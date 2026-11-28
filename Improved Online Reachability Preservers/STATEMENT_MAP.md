@@ -2396,6 +2396,18 @@ budget. [Native quotient machine](OnlineReachabilityPreservers/SteinerUnaryQuoti
 · [Exact quotient run](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L341)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L385).
 
+The native unary power machine copies the archived base into the
+product machine once per exponent tally. It returns exactly \(n^e\)
+for unary input \((e,n)\), including one tally at exponent zero. For
+every fixed exponent, Lean certifies a polynomial in the framed input
+length. Cubing the vertex count and comparing candidate fifth powers
+are ingredients in the thin-route threshold. [Native power machine](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L65)
+· [Unary exponent and base encoding](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L398)
+· [Exact power run](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L423)
+· [Fixed-exponent transition polynomial](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L455)
+· [Evaluation at a length cap](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L469)
+· [Monotonicity in the input length](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L475).
+
 
 
 
