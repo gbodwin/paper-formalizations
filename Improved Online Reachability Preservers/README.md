@@ -4367,9 +4367,22 @@ bounds the transitions linearly in the complete prepared frame.
 · [Prepared flag and candidate frame](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L74)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L325)
 · [Canonical graph output](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L362)
-· [Frame from the graph stages](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L389)
+· [Prepared graph-frame equality](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L389)
 · [Exact all-pairs frame length](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L396)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryArcMaskMachine.lean#L404).
+
+The original unary graph frame now drives membership, ordered pair
+enumeration, and filtering in one native run. The output contains
+one unary row per distinct arc in the source decoder's canonical
+order, including loops. The transition polynomial is in the complete
+original frame. The output length is at most \(2n^3\).
+[Native graph-to-arc table](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L122)
+· [Canonical output encoding](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L134)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L516)
+· [Uniform polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L607)
+· [Polynomial time from original rows](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L613)
+· [Inverse source rank order](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L626)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryCanonicalArcMachine.lean#L644).
 
 
 
