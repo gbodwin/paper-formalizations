@@ -3808,6 +3808,19 @@ transitions and emits at most \(3X\) symbols on input length \(X\).
 · [Linear native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L550)
 · [Graph transfer-code correspondence](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L564).
 
+The raw unary graph transducer reads framed rows whose endpoints
+are below the supplied vertex count. It saves the count, computes
+the adjacency bits in source-then-target order, and decodes the exact
+transfer matrix on the live flag stack. The output retains the vertex
+count, includes isolated vertices, and interprets repeated input arcs
+as one arc. If \(X\) is the input length and \(C=X^3+X^2+X\), the
+transition bound is \(5C^2+14C+2X^3+12X^2+19X+22\).
+[Native graph-to-code computation](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L89)
+· [Unary graph input](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L331)
+· [Exact transfer frame](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L335)
+· [Exact composite run](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L362)
+· [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L424).
+
 
 
 
