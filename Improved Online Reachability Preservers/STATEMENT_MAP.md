@@ -2491,6 +2491,19 @@ polynomial bounds for every fixed height.
 · [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L738)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L756).
 
+The prepared-budget machine accepts six supplied decoder dimensions.
+It duplicates the arc count and doubles both index widths to form the
+scaled product request. That frame has at most twice the input length.
+The native run returns the exact fair-bit budget when the dimensions
+are those of the source decoder at the graph's correct proposal width.
+[Prepared-budget machine](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L94)
+· [Six-field encoding](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L131)
+· [Scaled frame size](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L318)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L438)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L459)
+· [Exact decoder budget](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L473)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L488).
+
 
 
 
