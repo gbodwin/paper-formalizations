@@ -4163,7 +4163,8 @@ From the original framed unary rows it derives the vertex count,
 the distinct arc count, and the proposal width from the two
 orientation tables. It uses the verified graph-to-budget preparation
 and halts when its three-field input is ready. The output size and
-the native transition count are polynomial at fixed height.
+the native transition count are polynomial in the complete framed
+graph length at fixed height.
 [Native graph-to-dimensions machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L805)
 · [Exact three-field frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L817)
 · [Framed output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L994)
@@ -4172,17 +4173,31 @@ the native transition count are polynomial at fixed height.
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1043).
 
 The dimension preparation can also return the five decoder fields.
-From the vertex count, distinct arc count and supplied proposal width
-it computes the exact early-coordinate count and hub-draw count,
+From the supplied vertex count, arc count and proposal width it
+computes the exact early-coordinate count and hub-draw count,
 retains the three input dimensions, and halts at the existing
 count-based budget frame. Lean bounds the native execution and
-the frame length polynomially at each fixed height.
+the frame length polynomially in the complete input length at each
+fixed height.
 [Native decoder-count machine](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L881)
 · [Exact five-field frame](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L893)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1101)
 · [Polynomial frame size](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1126)
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1145)
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1163).
+
+The framing machine reads the five-field count output before the
+tape. It retains two copies of the arc count for the arc stage and
+writes the exact hub, arc and early headers in decoder order. The
+original tape remains in order behind those headers. The conversion
+takes at most three transitions per framed input symbol, and the
+result has at most twice as many symbols.
+[Native decoder framing](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L67)
+· [Five fields and a finite tape](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L79)
+· [Exact count-frame handoff](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L374)
+· [Output length bound](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L389)
+· [Native run](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L412)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L454).
 
 
 

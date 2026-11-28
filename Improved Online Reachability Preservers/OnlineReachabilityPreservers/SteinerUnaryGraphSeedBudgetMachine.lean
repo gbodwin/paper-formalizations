@@ -940,7 +940,7 @@ private theorem graphSeedDimensionsFinish (h : ℕ) (word : List GraphSeedSymbol
 private noncomputable def graphSeedDimensionsPrefixTime (h X : ℕ) : ℕ :=
   graphSeedWidthTime h X+graphSeedArcTime X+4*X+2*graphSeedWidthBound h X+X^2+6
 
-/-- The graph framing, width and count computations use this many transitions. -/
+/-- Bound the transitions used by graph framing, width computation and arc counting. -/
 noncomputable def steinerUnaryGraphDimensionsTime (h X : ℕ) : ℕ := graphSeedDimensionsPrefixTime h X+1
 
 private theorem graphSeedDimensionSizeBounds (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) :
