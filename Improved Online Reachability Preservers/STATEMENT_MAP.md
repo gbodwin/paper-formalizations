@@ -2797,16 +2797,29 @@ original framed graph and tape length.
 A native index-field converter accepts either the hub field or the arc
 field. Each selected word becomes its exact unary value. The rejection
 count, row order, field boundary, and every following symbol remain
-intact. Lean bounds the transitions and unary output length in the
+intact. Lean bounds the transitions and converted field length in the
 original field length and its population. The two input fields are
 identified within the exact native packet after early conversion.
 [Native index-field converter](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L86)
 · [Source high-first field](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L106)
 · [Exact unary field](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L110)
 · [Exact native run](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L436)
-· [Unary output length](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L475)
+· [Converted field length](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L475)
 · [Population and frame bound](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L485)
 · [Index fields after early conversion](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L501).
+
+The native packet converter now processes both index fields in order.
+It keeps the already-unary early choices while the hub and arc
+converters run on the same stack. All three fields end up in unary,
+with the exact rejection counts, delimiters, and both suffixes. The
+two exhaustion packets still pass through unchanged.
+[Native full-packet converter](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L70)
+· [Exact all-unary packet](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L82)
+· [Transition bound by field](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L324)
+· [Exact native run](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L331)
+· [Sampler exhaustion](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L380)
+· [Decoder exhaustion](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L390)
+· [Index fields fit in the original packet](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L401).
 
 
 
