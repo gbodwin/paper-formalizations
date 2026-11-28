@@ -4540,6 +4540,26 @@ target frame length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L784)
 · [Whole-table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L824).
 
+The native path loop accepts the original-order scored arc table, the
+source, and the exact source-to-target hop count. Each iteration
+decrements the count, restores the same table, and takes the first row
+with the current source and the new count. The route agrees with the
+shortest-path reconstruction from the exact target column. A success
+marker distinguishes the empty diagonal path from the unreachable
+answer. The quadratic transition bound covers the table copies,
+selections, and output writes in the prepared input length.
+[First matching destination](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L27)
+· [Exact step correspondence](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L37)
+· [Path source function](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L47)
+· [Exact graph path correspondence](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L105)
+· [Success and failure words](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L120)
+· [Native route loop](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L251)
+· [Input field order](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L271)
+· [Transition bound](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L849)
+· [Prepared-frame run](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L857)
+· [Run with exact graph scores](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L882)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L894).
+
 
 
 
