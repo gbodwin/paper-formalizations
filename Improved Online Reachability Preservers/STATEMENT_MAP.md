@@ -2441,6 +2441,19 @@ transition polynomial with height held fixed.
 · [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L583)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L588).
 
+With the vertex count \(n\), logarithm bound \(l\), and thin threshold
+\(r\) supplied in unary, the hub-count machine forms \(4ln\), divides
+by \(r+1\), and adds one draw. The empty vertex set has zero draws.
+For \(l=\log_2(n)+1\), the result equals the formalization's integer
+hub-draw count. The transition certificate is quadratic in the
+prepared framed length.
+[Native hub arithmetic](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L98)
+· [Operand framing](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L507)
+· [Source hub formula](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L520)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L544)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L605)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L620).
+
 
 
 
