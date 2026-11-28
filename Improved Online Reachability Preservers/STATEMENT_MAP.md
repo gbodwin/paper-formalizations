@@ -2923,6 +2923,19 @@ the machine uses at most five transitions per symbol of the prepared frame.
 · [Linear native polynomial](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L415)
 · [Canonical alignment in the native frame](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L436).
 
+The native postprocessor accepts the initializer's exact output format.
+On successful decoding, it places the keyed thin seed rows after the
+original graph and the early and hub fields. Both unread tape suffixes
+keep their order and their own boundary. Either failure returns the
+entire initializer output as supplied. The transition bound is seven
+times the length of that output.
+[Native postprocessor](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L114)
+· [Initializer frame](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L358)
+· [Exact successful output](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L364)
+· [Frame equals the previous stage's output](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L374)
+· [Native success run](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L422)
+· [Native run on either shortage](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L489).
+
 
 
 
