@@ -4228,6 +4228,19 @@ input length gives a native transition polynomial at fixed height.
 · [Original source decoder equality](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L656)
 · [Transition bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L665).
 
+On exactly the graph's fair-bit budget, the same native decoder has a
+fixed-height transition polynomial in the original graph frame alone.
+Its output agrees with the metered source decoder at cursor zero,
+including ordered choices, rejection counts and any unread bits in
+the saved word. The combined graph and supplied tape also bound the
+length of the native output.
+[Prepared decoder output length](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L961)
+· [Graph decoder output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L682)
+· [Exact-budget native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L716)
+· [Graph-length transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L734)
+· [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L739)
+· [Metered decoder at cursor zero](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L747).
+
 
 
 

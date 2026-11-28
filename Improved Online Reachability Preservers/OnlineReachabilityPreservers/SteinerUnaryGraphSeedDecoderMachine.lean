@@ -676,4 +676,95 @@ theorem steinerUnaryGraphSeedDecoderTime_mono (h : ℕ) : Monotone (steinerUnary
   rw [Polynomial.eval_eq_sum_range,Polynomial.eval_eq_sum_range]
   exact Finset.sum_le_sum fun i _ => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left le i)
 
+
+/-- The graph-dependent decoder output is polynomially bounded by its
+five-field preparation and the supplied finite tape. -/
+theorem steinerUnaryGraphSeedDecoderAnswer_length_le (h : ℕ) {n : ℕ}
+    (rows : List (Fin n × Fin n)) (bits : List Bool) :
+    (steinerUnaryGraphSeedDecoderAnswer h rows bits).length ≤
+      4*(steinerUnaryGraphSeedDecoderCountBound h (encodeSteinerUnaryGraphHopCodes rows).length+bits.length) := by
+  let dimensions := steinerUnaryGraphDecoderDimensions h rows
+  let counts := steinerUnaryDimensionSeedBudgetCounts h dimensions
+  let X := (encodeSteinerUnaryGraphHopCodes rows).length
+  have dimLength : (encodeSteinerUnaryDimensionSeedBudget dimensions).length ≤ steinerUnaryGraphSeedBudgetFrameBound h X := by
+    have same := congrArg List.length (graphDecoderDimensionsFrame h rows)
+    simp only [List.length_map] at same
+    change (steinerUnaryGraphDimensionsAnswer h rows).length = (encodeSteinerUnaryDimensionSeedBudget dimensions).length at same
+    rw [← same]
+    exact steinerUnaryGraphDimensionsAnswer_length_le h rows
+  have countLength : (steinerUnaryDecoderCountsAnswer h dimensions).length ≤ steinerUnaryGraphSeedDecoderCountBound h X :=
+    (steinerUnaryDecoderCountsAnswer_length_le h dimensions).trans (graphDecoderFieldsBound_mono h dimLength)
+  have inputLength : (encodeSteinerSeedDecoderFrame (counts,bits)).length ≤
+      steinerUnaryGraphSeedDecoderCountBound h X+bits.length := by
+    change (encodeSteinerSeedDecoderFrame (steinerUnaryDimensionSeedBudgetCounts h dimensions,bits)).length ≤ _
+    rw [encodeSteinerSeedDecoderFrame_fromCounts]
+    simp only [List.length_append,List.length_map]
+    omega
+  let frame := steinerSeedDecoderInputOfCounts counts bits
+  have output := (steinerPreparedSeedDecoderAnswer_length_le frame).trans
+    (Nat.mul_le_mul_left 2 ((steinerSeedDecoderFrame_length_le counts bits).trans (Nat.mul_le_mul_left 2 inputLength)))
+  change (steinerPreparedSeedDecoderAnswer frame).length ≤ 4*(steinerUnaryGraphSeedDecoderCountBound h X+bits.length)
+  simpa only [← Nat.mul_assoc] using output
+
+/-- Charge the decoder on one exactly budgeted fair word to the original
+graph size, including all the symbols in the saved seed. -/
+noncomputable def steinerUnaryGraphFixedSeedDecoderTime (h X : ℕ) : ℕ :=
+  steinerUnaryGraphSeedDecoderTime h (X+1+steinerUnaryGraphSeedBudgetValueBound h X)
+
+/-- Every choice of exactly the graph's fair-bit budget can be decoded
+in a uniform fixed-height polynomial in the original graph length. -/
+noncomputable def steinerUnaryGraphSeedDecoderMachine_fixedBudget (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n))
+    (bits : Fin (steinerBitBudget rows.toFinset h) → Bool) :
+    let tape := List.ofFn bits
+    TM2OutputsInTime (steinerUnaryGraphSeedDecoderMachine h) (encodeSteinerUnaryGraphSeedDecoder rows tape)
+      (some (steinerUnaryGraphSeedDecoderAnswer h rows tape))
+      (steinerUnaryGraphFixedSeedDecoderTime h (encodeSteinerUnaryGraphHopCodes rows).length) := by
+  let tape := List.ofFn bits
+  let X := (encodeSteinerUnaryGraphHopCodes rows).length
+  have budget := steinerUnaryGraphSeedBudgetValue_le h rows
+  have length : (encodeSteinerUnaryGraphSeedDecoder rows tape).length ≤ X+1+steinerUnaryGraphSeedBudgetValueBound h X := by
+    simp only [encodeSteinerUnaryGraphSeedDecoder,List.length_append,List.length_map,List.length_cons,tape,List.length_ofFn]
+    change steinerBitBudget rows.toFinset h ≤ steinerUnaryGraphSeedBudgetValueBound h X at budget
+    change X+(steinerBitBudget rows.toFinset h+1) ≤ _
+    omega
+  have run := steinerUnaryGraphSeedDecoderMachine_run h rows tape
+  exact ⟨run.toEvalsTo,run.steps_le_m.trans (steinerUnaryGraphSeedDecoderTime_mono h length)⟩
+
+/-- The graph-length polynomial for the exact-budget word decoder. -/
+noncomputable def steinerUnaryGraphFixedSeedDecoderPolynomial (h : ℕ) : Polynomial ℕ :=
+  (steinerUnaryGraphSeedDecoderMachine_polytime h).time.comp
+    (Polynomial.X+Polynomial.C 1+steinerUnaryGraphSeedBudgetValuePolynomial h)
+
+/-- Evaluation gives the explicit bound including the exact-budget frame. -/
+theorem steinerUnaryGraphFixedSeedDecoderPolynomial_eval (h X : ℕ) :
+    (steinerUnaryGraphFixedSeedDecoderPolynomial h).eval X = steinerUnaryGraphFixedSeedDecoderTime h X := by
+  simp only [steinerUnaryGraphFixedSeedDecoderPolynomial,Polynomial.eval_comp,Polynomial.eval_add,Polynomial.eval_X,
+    Polynomial.eval_C,steinerUnaryGraphSeedBudgetValuePolynomial_eval,steinerUnaryGraphSeedDecoderTime_eval,
+    steinerUnaryGraphFixedSeedDecoderTime]
+
+/-- On the saved fair word, the machine's output agrees with the exact
+metered decoder from cursor zero, preserving the success suffix. -/
+theorem steinerUnaryGraphSeedDecoderAnswer_fixedBudget_cursor (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n))
+    (coordinates : EarlySeedCoordinate rows.toFinset h ≃ Fin (Fintype.card (EarlySeedCoordinate rows.toFinset h)))
+    (vertices : Fin n ≃ Fin (Fintype.card (Fin n))) (arcs : rows.toFinset ≃ Fin rows.toFinset.card)
+    (bits : Fin (steinerBitBudget rows.toFinset h) → Bool)
+    (sizes : SteinerSeedDecoderSizes rows.toFinset h ((forestScale rows.toFinset h).log2+1)) :
+    let width := (forestScale rows.toFinset h).log2+1
+    let cursor : BitCursor (steinerBitBudget rows.toFinset h) := ⟨0,Nat.zero_le _⟩
+    let out := decodeCompleteSteinerSeedCursorWithWork rows.toFinset h width rfl sizes coordinates vertices arcs bits cursor
+    steinerUnaryGraphSeedDecoderAnswer h rows (List.ofFn bits) =
+      (out.1.1.map (fun (seed,rejections) => encodeSteinerPreparedSeedFields
+        (completeSteinerSeedFieldLists rows.toFinset h coordinates vertices arcs (seed,rejections,cursorSuffix bits out.1.2)))).getD [] := by
+  dsimp only
+  let width := (forestScale rows.toFinset h).log2+1
+  let cursor : BitCursor (steinerBitBudget rows.toFinset h) := ⟨0,Nat.zero_le _⟩
+  have fields := decodeCompleteSteinerSeedCursorWithWork_fieldLists rows.toFinset h width rfl sizes coordinates vertices arcs bits cursor
+  have tape : cursorSuffix bits cursor = List.ofFn bits := by simp [cursorSuffix,cursor]
+  rw [tape] at fields
+  rw [steinerUnaryGraphSeedDecoderAnswer_source h rows coordinates vertices arcs (List.ofFn bits)]
+  have original := decodeCompleteSteinerSeed_fieldLists rows.toFinset h coordinates vertices arcs (List.ofFn bits)
+  have same := original.trans fields.symm
+  have encoded := congrArg (fun values : Option (SteinerSeedFieldLists width (Fintype.card (Fin n)) rows.toFinset.card) =>
+    (values.map encodeSteinerPreparedSeedFields).getD []) same
+  simpa only [Option.map_map,Function.comp_def] using encoded
 end OnlineReachabilityPreservers

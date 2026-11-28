@@ -955,4 +955,40 @@ theorem steinerPreparedSeedDecoderAnswer_refines {V : Type*} [LinearOrder V] [Fi
     ← decodeCompleteSteinerSeed_fieldLists G height coordinates vertices arcs,Option.map_map]
   rfl
 
+
+/-- Returned fields and the unread suffix occupy at most twice the
+complete prepared frame length. -/
+theorem steinerPreparedSeedDecoderAnswer_length_le (input : SteinerPreparedSeedInput) :
+    (steinerPreparedSeedDecoderAnswer input).length ≤ 2*(encodeSteinerPreparedSeedDecoder input).length := by
+  have framed : (encodeSteinerPreparedSeedDecoder input).length =
+      input.hubCount+input.vertexCount+2*input.arcCount+input.earlyCount+input.width+input.tape.length+8 := by
+    simp only [encodeSteinerPreparedSeedDecoder,preparedHubHeader,preparedArcHeader,preparedEarlyFrame,
+      List.length_append,List.length_cons,List.length_map,preparedBatchFrameLength,preparedEarlyFrameLength,List.length_nil]
+    omega
+  unfold steinerPreparedSeedDecoderAnswer
+  rw [decodeSteinerSeedFieldLists_machineReaders]
+  cases first : consumeSteinerSeedWords input.width input.earlyCount input.tape with
+  | none => simp
+  | some values =>
+    rcases values with ⟨early,rest⟩
+    simp only [Option.bind_some]
+    have ⟨number,earlyAdvance⟩ := preparedEarlyRead_sizes first
+    have earlyLength : (preparedSeedEarlyPayload early).length+rest.length = input.tape.length+input.earlyCount := by
+      rw [preparedEarlyPayloadLength,number,Nat.mul_add,Nat.mul_one,Nat.mul_comm input.earlyCount input.width]
+      omega
+    cases second : consumeSteinerSeedIndices input.vertexCount input.hubCount rest with
+    | none => simp
+    | some values =>
+      rcases values with ⟨hubs,afterHubs⟩
+      simp only [Option.bind_some]
+      have hubLength := preparedIndexPayloadBound second
+      cases third : consumeSteinerSeedIndices input.arcCount input.arcCount afterHubs with
+      | none => simp
+      | some values =>
+        rcases values with ⟨arcs,tail⟩
+        have arcLength := preparedIndexPayloadBound third
+        simp only [Option.map_some,Option.getD_some,encodeSteinerPreparedSeedFields,List.length_append,
+          List.length_cons,List.length_map]
+        rw [framed]
+        omega
 end OnlineReachabilityPreservers
