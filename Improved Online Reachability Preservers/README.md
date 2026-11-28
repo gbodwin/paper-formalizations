@@ -4823,4 +4823,17 @@ padding. Reads and cleanup take linear time in the original frame.
 · [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L497)
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L510).
 
+One native run now computes the row-major address from the unary
+base, row, and column. It passes the exact product of base and row
+to the saved column-and-table frame. The reader then returns the
+same optional binary word as the metered read at that address.
+The original input length bounds the generated address and all
+copies by a polynomial.
+[Two factors, column, and table frame](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L11)
+· [Exact metered row-major result](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L19)
+· [Native address and read machine](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L141)
+· [Original-frame transition bound](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L526)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L530)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L576).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
