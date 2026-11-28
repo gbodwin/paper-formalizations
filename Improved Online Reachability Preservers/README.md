@@ -4199,6 +4199,19 @@ result has at most twice as many symbols.
 · [Native run](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L412)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerSeedDecoderFrameMachine.lean#L454).
 
+The count-frame converter returns directly to the three-stage
+decoder on the same live stack. The combined machine takes the five
+unary counts and the finite tape and returns the exact ordered
+fields or the exhaustion word. For the actual counts and proposal
+width of a graph, this encodes its source seed decoder. The native
+transition polynomial is in the original count-and-tape length.
+[Native decoder from the five counts](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L64)
+· [Exact decoded fields](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L76)
+· [Full native run](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L208)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L228)
+· [Exact graph decoder correspondence](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L242)
+· [Polynomial evaluation](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L253).
+
 
 
 
