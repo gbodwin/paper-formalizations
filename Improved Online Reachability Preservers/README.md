@@ -4332,10 +4332,11 @@ two exhaustion packets still pass through unchanged.
 The original graph and supplied tape now drive all three native value
 conversions in one run. At fixed height, the transition polynomial
 covers the exact graph-budget sample, decoding, and writing all three
-unary fields. On a complete sample the result agrees with the original
-decoder under any indexing order. The rejection counts and unread
-saved bits retain their order, and the external tape keeps its own
-boundary even when decoding exhausts the saved word.
+unary fields. On a complete sample the ordered numerical fields agree
+with the source decoder's projections on the saved prefix for every
+indexing order. The rejection counts and unread saved bits retain
+their order, and the external tape keeps its own boundary even when
+decoding exhausts the saved word.
 [Native graph-to-choices machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L68)
 · [Exact source answer](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L213)
 · [Sampler exhaustion](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L232)
@@ -4343,6 +4344,18 @@ boundary even when decoding exhausts the saved word.
 · [Transition bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L411)
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L418)
 · [Original decoder and separate suffix](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L432).
+
+The numerical seed indices match the source's canonical lookup order.
+A vertex uses its original finite label in either direction. Filtering
+the native all-pairs scan by the graph's membership flags gives the
+distinct arcs in lexicographic order. A position in that list is exactly
+the pair given by the inverse canonical arc index, including loops.
+[Canonical vertex label](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L9)
+· [Membership and order of present arcs](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L31)
+· [Exact distinct length](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L42)
+· [Canonical inverse arc index](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L67)
+· [Canonical inverse vertex label](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L88)
+· [All-pairs membership flags](OnlineReachabilityPreservers/SteinerNativeSeedIndexOrders.lean#L94).
 
 
 
