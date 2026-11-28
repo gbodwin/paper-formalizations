@@ -2990,6 +2990,19 @@ value.
 · [Uniform native run](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L376)
 · [Transition polynomial from the original frame](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L440).
 
+The native next-step search takes arc rows carrying their destination
+hop values. It scans the supplied order until the source and remaining
+distance agree, returns the matching destination in unary, and clears
+the work tapes. No matching row returns an empty word. The exact graph
+certificate uses the same ordered choice as the source path recursion.
+The native transition bound is four times the supplied frame length.
+[Native next-step search](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L95)
+· [Prepared query and row format](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L161)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L626)
+· [Exact source choice](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L655)
+· [Native run with graph distances](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L675)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L685).
+
 
 
 
