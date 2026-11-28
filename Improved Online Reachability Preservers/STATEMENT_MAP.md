@@ -3018,6 +3018,20 @@ at most \(3X+5\) archive steps to the graph lookup budget at input length
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L505)
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L586).
 
+The native table builder runs the scored-row computation on each raw
+arc in turn. A cursor walks the supplied order, and the graph and target
+archives supply each exact query. The output preserves repeated rows
+and contains one exact destination hop count per occurrence. A graph
+with no arcs returns the empty table. The transition polynomial covers
+all queries and record copies using only the original graph and unary
+target frame length.
+[Native scored table builder](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L159)
+· [Original graph and target frame](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L224)
+· [Exact ordered output](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L229)
+· [Bound on the full run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L781)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L784)
+· [Whole-table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoresMachine.lean#L824).
+
 
 
 
