@@ -2466,6 +2466,18 @@ native transition polynomial in \(n\).
 · [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L577)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L592).
 
+The unary factor machine starts with one and multiplies by each
+supplied factor. It has a native transition polynomial for every
+fixed number of factors. Five prepared operands give the exact early
+seed coordinate count for the supplied width, including zero coordinates
+at zero vertices.
+[Native factor product](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L65)
+· [Exact native fold](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L397)
+· [Fixed-arity polynomial](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L420)
+· [Five prepared operands](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L442)
+· [Early coordinate formula](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L446)
+· [Exact native early coordinate count](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L460).
+
 
 
 
