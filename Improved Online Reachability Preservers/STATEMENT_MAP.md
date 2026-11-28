@@ -2607,6 +2607,21 @@ per original framed symbol.
 · [Native run](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L373)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L391).
 
+The index-batch machine reads a supplied number of hub or arc
+indices from a common unary population. It preserves that population
+across the native draws and returns the rows in order, including each
+accepted word and its rejection count. A successful run leaves the
+untouched tape behind the batch delimiter. Exhaustion at any draw
+clears the batch, including previously completed rows. The quadratic
+transition polynomial is in the complete framed size.
+[Repeated source index reads](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L11)
+· [Native index batch](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L93)
+· [Population and draw-count frame](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L105)
+· [Index and rejection row](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L116)
+· [Exact batch size and suffix bound](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L508)
+· [Native batch run](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L595)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L622).
+
 
 
 
