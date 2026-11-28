@@ -3821,6 +3821,24 @@ transition bound is \(5C^2+14C+2X^3+12X^2+19X+22\).
 · [Exact composite run](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L362)
 · [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphHopCodesMachine.lean#L424).
 
+The target initializer reads the target index and the vertex count.
+It prepends the round count, the common sentinel \(n+1\), and a prior
+column with zero at the target and the sentinel elsewhere. It leaves
+the supplied matrix suffix on the input stack. Its exact output feeds
+the repeated hop machine on that same live stack. The composed run
+returns every source’s exact distance to the supplied target in native
+polynomial time from the transfer-code matrix.
+[Native target initializer](OnlineReachabilityPreservers/SteinerUnaryHopTargetFrameMachine.lean#L70)
+· [Exact initialized frame](OnlineReachabilityPreservers/SteinerUnaryHopTargetFrameMachine.lean#L428)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryHopTargetFrameMachine.lean#L500)
+· [Exact initial column](OnlineReachabilityPreservers/SteinerUnaryHopTargetFrameMachine.lean#L528)
+· [Exact repeated-round input](OnlineReachabilityPreservers/SteinerUnaryHopTargetFrameMachine.lean#L554)
+· [Native fixed-target machine](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L65)
+· [Compact target request](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L151)
+· [Uniform transition bound](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L162)
+· [Exact fixed-target run](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L167)
+· [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L206).
+
 
 
 
