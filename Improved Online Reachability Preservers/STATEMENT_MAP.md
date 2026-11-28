@@ -2375,8 +2375,8 @@ the original table, including entries at the unreachable sentinel.
 From one framed unary graph with endpoints below the supplied count,
 the forest adapter computes the hop tables of the graph and its
 reverse. At fixed height it builds both exact distance orders and
-passes them directly to the forest scale and width stages on the same
-stack. The complete native run returns the exact proposal width used
+passes the paired distance frame to the proposal-width machine on the
+same stack. The complete native run returns the exact proposal width used
 by the forest seed decoder and has a polynomial transition bound.
 [Two-orientation graph adapter](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L106)
 · [Exact forest input](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L467)
@@ -2386,6 +2386,15 @@ by the forest seed decoder and has a polynomial transition bound.
 · [Composed native width machine](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L69)
 · [Exact forest proposal width from graph rows](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L160)
 · [Composed transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L197).
+
+The native unary quotient machine computes the natural floor quotient,
+with zero output when the divisor is zero. For a framed input of
+length \(X\), it takes at most \(6X+8\) transitions and clears its work
+stacks. This supplies division for the hub-draw count in the seed
+budget. [Native quotient machine](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L62)
+· [Unary divisor and numerator encoding](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L319)
+· [Exact quotient run](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L341)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryQuotientMachine.lean#L385).
 
 
 
