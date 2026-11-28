@@ -3782,6 +3782,19 @@ input length and \(C=X^2+X\), the transition bound is
 · [Exact next-column answer](OnlineReachabilityPreservers/SteinerUnaryHopRoundMachine.lean#L285)
 · [Exact next-column run](OnlineReachabilityPreservers/SteinerUnaryHopRoundMachine.lean#L297).
 
+The repeated hop machine keeps a single copy of the transfer-code
+matrix, archives the next prior after each round, and returns an exact
+column from the supplied initialized column after one pass per vertex.
+The layout has room for every intermediate prior in the original input
+length \(X\), so every reconstructed request has length at most \(2X\).
+The transition polynomial is uniform in the unary round count.
+[Repeated native hop machine](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L138)
+· [Compact input with starting column](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L714)
+· [Uniform transition bound](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L851)
+· [Exact iteration](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L856)
+· [Exact target column](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L879)
+· [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L890).
+
 
 
 
