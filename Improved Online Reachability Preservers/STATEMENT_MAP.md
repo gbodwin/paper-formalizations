@@ -2564,6 +2564,21 @@ length, including the entire supplied tape.
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L507)
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L539).
 
+The fixed-width seed-word machine takes a prepared word count and
+proposal width with the finite tape. It reads the decoder's big-endian
+words in order and preserves each word's exact width, including leading
+zeros. It returns the delimited rows and the unread suffix, or clears
+the tapes on exhaustion. A width of zero yields the requested number
+of empty word rows. The native polynomial is in the complete framed
+length.
+[Fixed-width word reader](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L11)
+· [Native seed-word machine](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L76)
+· [Count and width frame](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L88)
+· [Exact numeric words](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L404)
+· [Exact exhaustion condition](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L414)
+· [Native run](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L483)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L502).
+
 
 
 
