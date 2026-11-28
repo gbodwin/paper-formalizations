@@ -2532,6 +2532,21 @@ a polynomial transition bound for each fixed height.
 · [Exact graph budget](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L852)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L861).
 
+The graph-to-budget machine accepts the original unary graph rows. It
+keeps the vertex count and runs the exact forest proposal-width and
+arc-count machines on separate copies of the rows. The latter counts
+the distinct arc set, including loops. It assembles the three dimensions
+on the live tape and returns exactly the fair-bit budget for that arc
+set. Lean bounds both transitions and budget magnitude polynomially
+in the original framed length at each fixed height.
+[Native graph-to-budget machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L127)
+· [Exact budget tally](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L161)
+· [Three-field length bound](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L656)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L678)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L720)
+· [Bit-budget magnitude](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L762)
+· [Value polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L786).
+
 
 
 
