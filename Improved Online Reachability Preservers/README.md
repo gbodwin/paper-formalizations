@@ -4681,6 +4681,24 @@ bound is quadratic in the original path-and-table length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L891)
 · [Whole-table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L933).
 
+One native run now takes the two demand keys and a signed capacity
+table, finds the ordered shortest residual path, and applies it to
+every signed word. Its leading flag records whether a route was
+found. An unreachable demand returns the original table with a
+false flag. A diagonal demand succeeds with an empty path and the
+same words. The table grows by at most one symbol per row, and a
+uniform polynomial bounds transitions in the original input length.
+The typed bounded augmentation loop also agrees with the metered
+result at every fuel budget, including the exact sent count.
+[Bounded source loop](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L27)
+· [Preserved keys and capacities](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L38)
+· [Exact metered result and count](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L53)
+· [Success and failure frames](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L88)
+· [Diagonal case](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L97)
+· [Native search and update](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L258)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L755)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L781)
+· [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L842).
 
 
 
