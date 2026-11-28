@@ -4718,7 +4718,7 @@ original framed input length.
 
 A native cut test takes one candidate arc and the raw graph and
 source that define the reachable side. It runs a query for each
-endpoint against the same graph. It keeps the arc exactly when the
+endpoint against the same graph. Its flag is true exactly when the
 tail is reachable and the head is unreachable. A diagonal query
 counts as reached. The native transition bound includes both
 queries, the copies, and the discarded path words.
@@ -4730,6 +4730,21 @@ queries, the copies, and the discarded path words.
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L624)
 · [Shared source-and-graph frame](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L639).
 
+The native cut scan tests the original arc rows against one saved
+residual graph. It retains every outgoing-cut occurrence in the
+original order, including duplicates. The same list is produced
+by the bit-metered cut from the corresponding signed flow table.
+The native output uses the original unary endpoint words and is
+no longer than the original row stream. One transition polynomial
+charges all queries and copies in the original input length.
+[Exact outgoing cut as a set](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L14)
+· [Exact metered cut from a signed table](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L39)
+· [Residual graph and original arc stream](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L67)
+· [Native cut stream scan](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L182)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L710)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L742)
+· [Output frame length bound](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L758)
+· [Exact handoff from the residual scan](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L769).
 
 
 
