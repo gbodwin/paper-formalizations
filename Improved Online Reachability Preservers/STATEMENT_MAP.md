@@ -2622,8 +2622,8 @@ transition polynomial is in the complete framed size.
 · [Native batch run](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L595)
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L622).
 
-The word reader followed by the hub and arc index readers gives the
-same three ordered fields as the source seed decoder. The correspondence
+Composing the source functions for the word, hub and arc readers gives
+the same three ordered fields as the source seed decoder. The correspondence
 preserves each rejection count and the unread suffix on success, and
 it represents exhaustion by the same empty option. The proof works
 for every coordinate, vertex and arc indexing equivalence and also
@@ -2633,6 +2633,22 @@ covers the metered cursor implementation.
 · [Cursor decoder correspondence](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1262)
 · [Metered decoder correspondence](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1281)
 · [Three machine readers](OnlineReachabilityPreservers/SteinerSeedFieldBridge.lean#L26).
+
+One native decoder now runs the early, hub and arc readers on the
+same finite tape. It takes the prepared counts and width, archives the
+two later input frames and passes the unread bits from one reader to
+the next. On success it returns all three ordered fields, including
+the exact rejection counts and unread suffix. Exhaustion at any stage
+clears the work tapes. The combined transition polynomial is in the
+prepared frame length, and the output agrees with the source decoder
+at the graph's actual dimensions.
+[Prepared decoder dimensions](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L11)
+· [Prepared native decoder](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L133)
+· [Three-stage input frame](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L152)
+· [Ordered output fields](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L165)
+· [Combined native run](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L772)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L930)
+· [Exact source decoder output](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L942).
 
 
 
