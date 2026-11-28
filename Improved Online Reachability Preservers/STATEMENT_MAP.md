@@ -2504,6 +2504,20 @@ are those of the source decoder at the graph's correct proposal width.
 · [Exact decoder budget](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L473)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L488).
 
+The count-based budget machine accepts the vertex and arc counts, the
+supplied proposal width, and the two prepared draw counts. It keeps the
+early, proposal and hub fields intact while it computes both index
+widths. The assembled input then runs on the prepared-budget machine,
+yielding the exact source budget under the decoder's width and count
+identities.
+[Count-based budget machine](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L116)
+· [Five-field encoding](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L152)
+· [Prepared frame size](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L535)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L561)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L623)
+· [Exact decoder budget](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L653)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L670).
+
 
 
 
