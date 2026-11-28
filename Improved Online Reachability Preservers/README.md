@@ -4746,6 +4746,20 @@ charges all queries and copies in the original input length.
 · [Output frame length bound](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L758)
 · [Exact handoff from the residual scan](OnlineReachabilityPreservers/SteinerUnaryCutRowsMachine.lean#L769).
 
+One native run now computes the outgoing cut directly from the
+original arc stream, a signed flow table, and the source. It derives
+the residual graph, restores the exact cut-query frame, and returns
+the original outgoing arc occurrences in order. A complete table
+with the stated values gives exactly the outgoing cut of the residual
+reachable side. The residual scan and copies add a linear charge to
+the cut scan's transition bound in the original input length.
+[Exact cut of a complete decoded table](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L10)
+· [Unprocessed source, arcs, and table](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L33)
+· [Native combined cut run](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L155)
+· [Original-frame overhead](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L579)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L582)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L625)
+· [Cut stream length](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L639).
 
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
