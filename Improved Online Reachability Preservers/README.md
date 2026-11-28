@@ -4511,6 +4511,21 @@ The native transition bound is four times the supplied frame length.
 · [Native run with graph distances](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L675)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDecreasingArcMachine.lean#L685).
 
+One native scoring run takes the original graph, a typed target, and
+one typed pair of arc endpoints. It copies the destination into the
+exact native graph query and archives both endpoints. It returns those
+endpoints with the exact destination-to-target hop value, including the
+unreachable value, and zero in the final row field. This gives the same
+scored record format as the next-step search. Its transition bound adds
+at most \(3X+5\) archive steps to the graph lookup budget at input length
+\(X\).
+[Native scoring machine](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L122)
+· [Original graph and three fields](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L153)
+· [Exact output fields](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L482)
+· [Bound on the combined run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L501)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L505)
+· [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphArcScoreMachine.lean#L586).
+
 
 
 
