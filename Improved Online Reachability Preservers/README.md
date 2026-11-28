@@ -3880,6 +3880,21 @@ the original table, including entries at the unreachable sentinel.
 · [Hop convention on unreachable pairs](OnlineReachabilityPreservers/SteinerHeightForest.lean#L294)
 · [Exact hop reversal](OnlineReachabilityPreservers/SteinerHeightForest.lean#L309).
 
+From one framed unary graph with endpoints below the supplied count,
+the forest adapter computes the hop tables of the graph and its
+reverse. At fixed height it builds both exact distance orders and
+passes them directly to the forest scale and width stages on the same
+stack. The complete native run returns the exact proposal width used
+by the forest seed decoder and has a polynomial transition bound.
+[Two-orientation graph adapter](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L106)
+· [Exact forest input](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L467)
+· [Forest frame size](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L494)
+· [Exact two-orientation run](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L525)
+· [Framing transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphForestFramesMachine.lean#L593)
+· [Composed native width machine](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L69)
+· [Exact forest proposal width from graph rows](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L160)
+· [Composed transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphForestProposalWidthMachine.lean#L197).
+
 
 
 
