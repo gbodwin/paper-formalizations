@@ -3839,6 +3839,20 @@ polynomial time from the transfer-code matrix.
 · [Exact fixed-target run](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L167)
 · [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopTargetMachine.lean#L206).
 
+The full-table machine keeps one framed transfer-code matrix and
+runs the initialized solver for each target in ascending order. It
+emits the vertex count and one row per target with source-ordered
+fields, including the sentinel for unreachable sources. Zero vertices
+produce the count prefix and no rows. The output fits a cubic bound
+in the supplied code-frame length, and the actual run has a uniform
+transition polynomial.
+[Native all-target machine](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L99)
+· [Supplied matrix input](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L408)
+· [Exact table layout](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L418)
+· [Output size bound](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L657)
+· [Exact native table](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L684)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L713).
+
 
 
 
