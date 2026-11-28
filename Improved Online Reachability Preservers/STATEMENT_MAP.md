@@ -2408,6 +2408,17 @@ are ingredients in the thin-route threshold. [Native power machine](OnlineReacha
 · [Evaluation at a length cap](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L469)
 · [Monotonicity in the input length](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L475).
 
+The native bounded fifth-root machine tests candidates in descending
+order using exact fifth powers. It restores the unary limit after a
+failed test and returns the greatest candidate at or below the supplied
+cap whose fifth power is within that limit. The run clears its work
+stacks, with a uniform polynomial in the framed input length.
+[Bounded root machine](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L73)
+· [Unary limit and cap encoding](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L545)
+· [Exact bounded fifth-root run](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L570)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L595)
+· [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L610).
+
 
 
 
