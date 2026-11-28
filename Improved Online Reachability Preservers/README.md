@@ -4836,4 +4836,16 @@ copies by a polynomial.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L530)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryLoadAddressMachine.lean#L576).
 
+The native thin capacity computation tests an arc against the active
+rows. An inactive arc receives the zero word. For an active arc it
+reads the row-major load and returns the same clipped power word as
+the bit-metered capacity builder, including the original ceiling bits
+on a tie. A missing cell uses exponent zero, as in the metered read.
+[Exact ordered capacity words](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L25)
+· [Width bound](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L56)
+· [Decoded thin capacity](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L64)
+· [Native capacity machine](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L261)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L683)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L755).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
