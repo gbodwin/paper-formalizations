@@ -4761,5 +4761,22 @@ the cut scan's transition bound in the original input length.
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L625)
 · [Cut stream length](OnlineReachabilityPreservers/SteinerUnaryFlowCutMachine.lean#L639).
 
+The native bounded separator runs the augmentations and subtracts
+their successful-step count from the saved unary supply. Reaching
+the supply gives the empty answer. Falling short starts the outgoing
+cut scan on the final signed table and marks the returned cut, even
+if its arc list is empty. With zero initial flows, the selected list
+agrees exactly with the metered separator from the original unsigned
+capacity words. Both branches have a uniform polynomial transition
+bound in the original framed input length.
+[Exact bounded separator source](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L11)
+· [Exact metered result from a supplied table](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L17)
+· [Exact metered separator from zero](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L47)
+· [Source, arcs, supply, target, and table](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L77)
+· [Native bounded separator](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L244)
+· [Exact marked and empty output cases](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L799)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L817)
+· [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L911)
+· [Zero-flow separator polynomial](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L930).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
