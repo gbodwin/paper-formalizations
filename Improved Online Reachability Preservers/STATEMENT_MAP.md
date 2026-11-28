@@ -3093,6 +3093,24 @@ the input length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L232)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L262).
 
+The native residual scan reads a signed flow table using unary endpoint
+labels and binary capacity and flow words. It tests each cell and
+preserves every retained arc occurrence in the original order.
+The result is a raw directed graph with the original vertex count.
+For a complete table with the stated decoded values, its arcs are
+exactly the residual arc set. The output fits within the input
+length and becomes a native route request with the two demand keys
+prepended. The transition bound is six times the input length plus two.
+[Ordered residual arc list](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L16)
+· [Exact bit-metered scan correspondence](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L30)
+· [Residual set of a complete decoded table](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L66)
+· [Signed flow table encoding](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L99)
+· [Raw graph matches the native route frame](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L110)
+· [Native residual table scan](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L188)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L552)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L587)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L609).
+
 
 
 
