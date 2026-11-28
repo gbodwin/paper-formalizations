@@ -3052,6 +3052,24 @@ selections, and output writes in the prepared input length.
 · [Run with exact graph scores](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L882)
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryScoredPathMachine.lean#L894).
 
+The raw graph and a typed demand now drive the complete native
+shortest-path routine. It archives the original source and the graph
+with its target. The exact distance lookup and the arc scorer then act
+on frames from the same original list, and their outputs feed the path
+loop in its original order. The empty output certifies
+unreachability. A successful output encodes a simple shortest path,
+including a marker-only path for diagonal demands. A uniform
+polynomial in the original unary frame length counts the three
+native stages and every intermediate copy.
+[Native graph-to-route machine](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L198)
+· [Raw demand and graph encoding](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L210)
+· [Exact encoded answer](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L215)
+· [Simple shortest-path specification](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L223)
+· [Intermediate frame bound](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L744)
+· [Full transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L749)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L756)
+· [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L840).
+
 
 
 
