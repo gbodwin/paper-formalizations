@@ -2770,7 +2770,7 @@ existing low-first converter, and replaces the early field with its
 exact unary values. Later fields and both suffixes stay in order on
 the live stack. The machine preserves the two distinct exhaustion
 outputs. Its transition bound depends on the early frame and its
-numerical values, with a fixed-height bound from the original graph.
+numerical values. The original graph bounds each value at fixed height.
 [Native early-field replacement](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L88)
 · [Exact unary frame](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L355)
 · [Exact run with untouched later fields](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L378)
@@ -2778,6 +2778,21 @@ numerical values, with a fixed-height bound from the original graph.
 · [Decoder exhaustion](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L418)
 · [Graph-dependent transition bound](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L440)
 · [Exact run on the decoder packet](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L463).
+
+The original graph and tape now drive both startup and unary
+early-field conversion on the same native stack machine. Its successful
+output agrees with the original decoder's fields for any indexing
+orders, with the early values in unary and the rest of the packet
+unchanged. Sampling exhaustion and decoder exhaustion retain their
+separate outputs. The fixed-height transition polynomial is in the
+original framed graph and tape length.
+[Native graph startup with unary early choices](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L67)
+· [Original source fields](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L99)
+· [On a complete sample](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L118)
+· [Sampling exhaustion](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L127)
+· [Exact combined run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L370)
+· [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L405)
+· [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L413).
 
 
 
