@@ -3145,8 +3145,8 @@ The native flow-cell updater reads a single arc, the supplied unary
 path, and the original signed word. It tests the directed arc and
 its reverse against the path. Equal membership flags preserve the
 signed word, including loop keys and pairs occurring in both
-directions. A single directed use applies the corresponding signed
-unit shift. The output agrees with the metered augmentation at
+directions. If exactly one direction is present, the corresponding
+signed unit shift applies. The output agrees with the metered augmentation at
 that cell, with a linear transition bound that includes both path
 copies and the signed update.
 [Two-direction signed update](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L13)
@@ -3156,6 +3156,22 @@ copies and the signed update.
 · [Native flow cell machine](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L236)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L736)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L781).
+
+With a supplied path and the original raw flow table, one native scan
+updates every signed word in order. It keeps a copy of the path for
+the per-cell calls, and it preserves both endpoints, the original
+capacity bits, and the vertex count. The output has the same raw
+table format. It agrees with the complete metered table update.
+Its length grows by at most one symbol per cell, and the transition
+bound is quadratic in the original path-and-table length.
+[Exact keys and capacity words](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L20)
+· [Exact bit-metered table update](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L36)
+· [Path and original flow frame](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L86)
+· [Native full table update](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L252)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L867)
+· [Original-frame transition bound](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L888)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L891)
+· [Whole-table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L933).
 
 
 
