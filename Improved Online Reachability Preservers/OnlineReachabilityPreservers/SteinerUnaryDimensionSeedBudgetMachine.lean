@@ -872,4 +872,304 @@ theorem steinerUnaryDimensionSeedBudgetTime_mono (h : ℕ) : Monotone (steinerUn
   rw [← steinerUnaryDimensionSeedBudgetTime_eval,← steinerUnaryDimensionSeedBudgetTime_eval]
   exact dimensionBudgetPolynomial_mono (steinerUnaryDimensionSeedBudgetMachine_polytime h).time bound
 
+
+private def dimensionDecoderCountsProgram (h : ℕ) : DimensionBudgetLabel → DimensionBudgetProgram
+  | .stageArc => dimensionBudgetTransfer 18 0 .stageArc (load (fun _ => dimensionBudgetInitial) halt)
+  | label => dimensionBudgetProgram h label
+
+/-- Return the five exact decoder fields at the count-based budget input. -/
+abbrev steinerUnaryDecoderCountsMachine (h : ℕ) : FinTM2 where
+  K := Fin 22
+  k₀ := 0
+  k₁ := 0
+  Γ _ := DimensionBudgetSymbol
+  Λ := DimensionBudgetLabel
+  main := .vertices
+  σ := DimensionBudgetRegister
+  initialState := dimensionBudgetInitial
+  m := dimensionDecoderCountsProgram h
+
+/-- The fields have the existing count-based budget framing. -/
+def steinerUnaryDecoderCountsAnswer (h : ℕ) (request : ℕ × ℕ × ℕ) : List DimensionBudgetSymbol :=
+  (encodeSteinerUnaryCountSeedBudget (steinerUnaryDimensionSeedBudgetCounts h request)).map some
+
+private def dimensionBudgetPrepares : Option DimensionBudgetLabel → Prop
+  | none => False
+  | some (.budget _) => False
+  | some _ => True
+
+private theorem dimensionBudgetFinalLabels (code : StackMachineTag.Program (Fin 10) Bool DimensionBudget.Λ DimensionBudget.σ)
+    (r : DimensionBudgetRegister) (tapes : Fin 22 → List DimensionBudgetSymbol) :
+    ¬ dimensionBudgetPrepares
+      (TM2.stepAux (StackIndexEmbedding.statement dimensionBudgetFinalSlots (dimensionBudgetFinalTag.statement code)) r tapes).l := by
+  induction code generalizing r tapes with
+  | push k f next ih => exact ih _ _
+  | peek k f next ih => exact ih _ _
+  | pop k f next ih => exact ih _ _
+  | load f next ih => exact ih _ _
+  | branch choose yes no left right =>
+    simp only [StackMachineTag.statement,StackIndexEmbedding.statement,TM2.stepAux]
+    cases choose (dimensionBudgetFinalTag.readRegister r) <;> first | exact right _ _ | exact left _ _
+  | goto f => exact id
+  | halt => exact id
+
+private theorem dimensionBudgetPrepares_backward (h : ℕ) {a b : (steinerUnaryDimensionSeedBudgetMachine h).Cfg}
+    (move : (steinerUnaryDimensionSeedBudgetMachine h).step a = some b) (last : dimensionBudgetPrepares b.l) :
+    dimensionBudgetPrepares a.l := by
+  rcases a with ⟨label,r,tapes⟩
+  cases label with
+  | none => contradiction
+  | some label =>
+    cases label <;> try exact True.intro
+    case budget l =>
+      have same : TM2.stepAux (StackIndexEmbedding.statement dimensionBudgetFinalSlots
+          (dimensionBudgetFinalTag.statement (DimensionBudget.m l))) r tapes = b :=
+        Option.some.inj move
+      rw [← same] at last
+      exact False.elim (dimensionBudgetFinalLabels (DimensionBudget.m l) r tapes last)
+
+private theorem dimensionDecoderCountsStep (h : ℕ) {a b : (steinerUnaryDimensionSeedBudgetMachine h).Cfg}
+    (move : (steinerUnaryDimensionSeedBudgetMachine h).step a = some b) (last : dimensionBudgetPrepares b.l) :
+    (steinerUnaryDecoderCountsMachine h).step a = some b := by
+  rcases a with ⟨label,r,tapes⟩
+  cases label with
+  | none => exact move
+  | some label =>
+    cases label <;> try exact move
+    case stageArc =>
+      cases pending : tapes 18 with
+      | nil =>
+        have next := congrArg TM2.Cfg.l (Option.some.inj move)
+        change (TM2.stepAux (dimensionBudgetProgram h .stageArc) r tapes).l = b.l at next
+        simp only [dimensionBudgetProgram,dimensionBudgetTransfer,dimensionBudgetPop,TM2.stepAux,pending,List.head?_nil,
+          Option.isSome_none,Bool.cond_false,dimensionBudgetNext] at next
+        rw [← next] at last
+        exact False.elim last
+      | cons mark rest =>
+        change some (TM2.stepAux (dimensionBudgetProgram h .stageArc) r tapes) = some b at move
+        change some (TM2.stepAux (dimensionDecoderCountsProgram h .stageArc) r tapes) = some b
+        simpa only [dimensionBudgetProgram,dimensionDecoderCountsProgram,dimensionBudgetTransfer,dimensionBudgetPop,
+          TM2.stepAux,pending,List.head?_cons,Option.isSome_some,Bool.cond_true] using move
+
+private theorem dimensionDecoderCountsIterate (h steps : ℕ) {a b : (steinerUnaryDimensionSeedBudgetMachine h).Cfg}
+    (trace : (flip bind (steinerUnaryDimensionSeedBudgetMachine h).step)^[steps] (some a) = some b)
+    (last : dimensionBudgetPrepares b.l) :
+    dimensionBudgetPrepares a.l ∧
+      (flip bind (steinerUnaryDecoderCountsMachine h).step)^[steps] (some a) = some b := by
+  induction steps generalizing a with
+  | zero =>
+    simp only [Function.iterate_zero,id_eq] at trace ⊢
+    obtain rfl := Option.some.inj trace
+    exact ⟨last,rfl⟩
+  | succ steps ih =>
+    rw [Function.iterate_succ_apply] at trace ⊢
+    change (flip bind (steinerUnaryDimensionSeedBudgetMachine h).step)^[steps]
+      ((steinerUnaryDimensionSeedBudgetMachine h).step a) = some b at trace
+    change dimensionBudgetPrepares a.l ∧ (flip bind (steinerUnaryDecoderCountsMachine h).step)^[steps]
+      ((steinerUnaryDecoderCountsMachine h).step a) = some b
+    cases step : (steinerUnaryDimensionSeedBudgetMachine h).step a with
+    | none =>
+      rw [step] at trace
+      have fixed : (flip bind (steinerUnaryDimensionSeedBudgetMachine h).step)^[steps] none = none :=
+        Function.iterate_fixed (f := flip bind (steinerUnaryDimensionSeedBudgetMachine h).step) rfl steps
+      rw [fixed] at trace
+      contradiction
+    | some mid =>
+      rw [step] at trace
+      obtain ⟨middle,replay⟩ := ih trace
+      rw [dimensionDecoderCountsStep h step middle]
+      exact ⟨dimensionBudgetPrepares_backward h step middle,replay⟩
+
+private def dimensionDecoderMoveArcs (h count : ℕ) (word : List DimensionBudgetSymbol) :
+    DimensionBudgetRun (h := h)
+      (dimensionBudgetCfg h (some .stageArc) word [] [] [] [] (dimensionBudgetTallies count) [] [] [])
+      (dimensionBudgetCfg h (some .stageArc) (dimensionBudgetTallies count++word) [] [] [] [] [] [] [] []) count := by
+  induction count generalizing word with
+  | zero =>
+    simp only [dimensionBudgetTallies,List.replicate_zero,List.nil_append]
+    exact ⟨⟨0,rfl⟩,le_rfl⟩
+  | succ count ih =>
+    have tick : (steinerUnaryDimensionSeedBudgetMachine h).step
+          (dimensionBudgetCfg h (some .stageArc) word [] [] [] [] (dimensionBudgetTallies (count+1)) [] [] []) =
+        some (dimensionBudgetCfg h (some .stageArc) (some true::word) [] [] [] [] (dimensionBudgetTallies count) [] [] []) := by
+      simp only [FinTM2.step,steinerUnaryDimensionSeedBudgetMachine,dimensionBudgetCfg,TM2.step,TM2.stepAux,dimensionBudgetProgram,
+        dimensionBudgetTransfer,dimensionBudgetPush,dimensionBudgetPop,dimensionBudgetNext,dimensionBudgetUpdate18,dimensionBudgetUpdate0]
+      rfl
+    simpa only [dimensionBudgetTallies,List.replicate_succ',List.append_assoc,List.singleton_append,Nat.add_comm] using
+      dimensionBudgetThen (dimensionBudgetOne tick) (ih (some true::word))
+
+private theorem dimensionDecoderCountsFinish (h : ℕ) (word : List DimensionBudgetSymbol) :
+    (steinerUnaryDecoderCountsMachine h).step (dimensionBudgetCfg h (some .stageArc) word [] [] [] [] [] [] [] []) =
+      some (haltList (steinerUnaryDecoderCountsMachine h) word) := by
+  have done : (steinerUnaryDecoderCountsMachine h).step (dimensionBudgetCfg h (some .stageArc) word [] [] [] [] [] [] [] []) =
+      some (dimensionBudgetCfg h none word [] [] [] [] [] [] [] []) := by
+    simp only [FinTM2.step,steinerUnaryDecoderCountsMachine,dimensionBudgetCfg,TM2.step,TM2.stepAux,dimensionDecoderCountsProgram,
+      dimensionBudgetTransfer,dimensionBudgetPush,dimensionBudgetPop,dimensionBudgetUpdate18]
+    rfl
+  rw [done]
+  apply congrArg some
+  apply congrArg (fun stk : Fin 22 → List DimensionBudgetSymbol =>
+    (⟨none,dimensionBudgetInitial,stk⟩ : (steinerUnaryDecoderCountsMachine h).Cfg))
+  funext i
+  fin_cases i <;> rfl
+
+private def dimensionDecoderCountsPrefixTime (h X : ℕ) : ℕ :=
+  steinerUnaryVertexHubCountTime X+steinerUnaryEarlyCoordinateTime h X+
+    4*X+2*dimensionBudgetHubBound X+dimensionBudgetEarlyBound h X+12
+
+/-- Time to compute and frame the five decoder fields at a fixed height. -/
+def steinerUnaryDecoderCountsTime (h X : ℕ) : ℕ := dimensionDecoderCountsPrefixTime h X+1
+
+private noncomputable def dimensionDecoderCountsPrefix (h : ℕ) (request : ℕ × ℕ × ℕ) :
+    let input := encodeSteinerUnaryDimensionSeedBudget request
+    DimensionBudgetRun (h := h) (initList (steinerUnaryDimensionSeedBudgetMachine h) input)
+      (dimensionBudgetCfg h (some .stageArc) (steinerUnaryDecoderCountsAnswer h request) [] [] [] [] [] [] [] [])
+      (dimensionDecoderCountsPrefixTime h input.length) := by
+  rcases request with ⟨n,m,w⟩
+  let early := earlySeedCoordinateCountByWidth (Fin n) h w
+  let hubs := steinerHubDraws n (steinerThinThreshold n)
+  let input := encodeSteinerUnaryDimensionSeedBudget (n,m,w)
+  let X := input.length
+  have xlen : X = n+m+w+2 := by
+    simp only [X,input,encodeSteinerUnaryDimensionSeedBudget,dimensionBudgetTallies,List.length_append,List.length_cons,List.length_replicate]
+    omega
+  have readN := dimensionBudgetReadVertices h n (dimensionBudgetTallies m++none::dimensionBudgetTallies w) [] [] []
+  simp only [List.append_nil] at readN
+  have readM := dimensionBudgetReadArcs h m (dimensionBudgetTallies w) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies n) (dimensionBudgetTallies n) []
+  rw [List.append_nil] at readM
+  have readW := dimensionBudgetReadWidth h w (dimensionBudgetTallies n) (dimensionBudgetTallies n) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) [] []
+  simp only [List.append_nil] at readW
+  have feedHub := dimensionBudgetFeedHub h n [] (dimensionBudgetTallies n) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies w)
+  rw [List.append_nil] at feedHub
+  have hub := dimensionBudgetHubRun h n (dimensionBudgetTallies n) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies w)
+  have saveHub := dimensionBudgetSaveHub h hubs [] (dimensionBudgetTallies n) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies w)
+  rw [List.append_nil] at saveHub
+  have feedW := dimensionBudgetFeedEarlyWidth h w [] (dimensionBudgetTallies n) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies hubs)
+  rw [List.append_nil] at feedW
+  have feedN := dimensionBudgetFeedEarlyVertex h n (some false::dimensionBudgetTallies w) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies hubs)
+  have coordinates := dimensionBudgetEarlyRun h n w (dimensionBudgetTallies n) (dimensionBudgetTallies m)
+    (dimensionBudgetTallies w) (dimensionBudgetTallies hubs)
+  have begin := dimensionBudgetOne (dimensionBudgetBegin h (dimensionBudgetTallies early) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w) (dimensionBudgetTallies hubs))
+  let hubField := dimensionBudgetTallies hubs++[some false]
+  let proposalField := dimensionBudgetTallies w++some false::hubField
+  let earlyField := dimensionBudgetTallies early++some false::proposalField
+  let vertexField := dimensionBudgetTallies n++some false::earlyField
+  have stageHub := dimensionBudgetStageHub h hubs [some false] (dimensionBudgetTallies early) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m) (dimensionBudgetTallies w)
+  have stageW := dimensionBudgetStageWidth h w (some false::hubField) (dimensionBudgetTallies early) (dimensionBudgetTallies n)
+    (dimensionBudgetTallies m)
+  have stageE := dimensionBudgetStageEarly h early (some false::proposalField) (dimensionBudgetTallies n) (dimensionBudgetTallies m)
+  have stageN := dimensionBudgetStageVertex h n (some false::earlyField) (dimensionBudgetTallies m)
+  have stageM := dimensionDecoderMoveArcs h m (some false::vertexField)
+  have read := dimensionBudgetThen (dimensionBudgetThen readN readM) readW
+  have buildHub := dimensionBudgetThen (dimensionBudgetThen feedHub hub) saveHub
+  have buildEarly := dimensionBudgetThen (dimensionBudgetThen feedW feedN) coordinates
+  have fields := dimensionBudgetThen (dimensionBudgetThen (dimensionBudgetThen (dimensionBudgetThen (dimensionBudgetThen begin stageHub)
+    stageW) stageE) stageN) stageM
+  have run := dimensionBudgetThen (dimensionBudgetThen (dimensionBudgetThen read buildHub) buildEarly) fields
+  have nLe : n ≤ X := by omega
+  have earlyInput : n+w+1 ≤ X := by omega
+  have hubBound : hubs ≤ dimensionBudgetHubBound X := (dimensionBudgetHubCount_le n).trans (by unfold dimensionBudgetHubBound; gcongr)
+  have earlyBound : early ≤ dimensionBudgetEarlyBound h X := (dimensionBudgetEarlyCount_le h n w).trans
+    (by unfold dimensionBudgetEarlyBound; gcongr)
+  have hubTime := dimensionBudgetPolynomial_mono steinerUnaryVertexHubCountMachine_polytime.time nLe
+  change steinerUnaryVertexHubCountMachine_polytime.time.eval n ≤ steinerUnaryVertexHubCountMachine_polytime.time.eval X at hubTime
+  rw [steinerUnaryVertexHubCountTime_eval,steinerUnaryVertexHubCountTime_eval] at hubTime
+  have earlyTime := dimensionBudgetPolynomial_mono (steinerUnaryEarlyCoordinateMachine_polytime h).time earlyInput
+  change (steinerUnaryEarlyCoordinateMachine_polytime h).time.eval (n+w+1) ≤
+    (steinerUnaryEarlyCoordinateMachine_polytime h).time.eval X at earlyTime
+  rw [steinerUnaryEarlyCoordinateTime_eval,steinerUnaryEarlyCoordinateTime_eval] at earlyTime
+  change DimensionBudgetRun (h := h) (initList (steinerUnaryDimensionSeedBudgetMachine h) input)
+    (dimensionBudgetCfg h (some .stageArc)
+      ((encodeSteinerUnaryCountSeedBudget (steinerUnaryDimensionSeedBudgetCounts h (n,m,w))).map some) [] [] [] [] [] [] [] [])
+    (dimensionDecoderCountsPrefixTime h X)
+  rw [dimensionBudgetInit,dimensionBudgetCountFrame]
+  refine dimensionBudgetRelax run ?_
+  unfold dimensionDecoderCountsPrefixTime
+  omega
+
+/-- The original three-dimensional input determines the five exact
+unary fields, including the newly computed early and hub counts. -/
+noncomputable def steinerUnaryDecoderCountsMachine_run (h : ℕ) (request : ℕ × ℕ × ℕ) :
+    let input := encodeSteinerUnaryDimensionSeedBudget request
+    TM2OutputsInTime (steinerUnaryDecoderCountsMachine h) input (some (steinerUnaryDecoderCountsAnswer h request))
+      (steinerUnaryDecoderCountsTime h input.length) := by
+  dsimp only
+  let input := encodeSteinerUnaryDimensionSeedBudget request
+  let answer := steinerUnaryDecoderCountsAnswer h request
+  let ready := dimensionBudgetCfg h (some .stageArc) answer [] [] [] [] [] [] [] []
+  have certificate : DimensionBudgetRun (h := h) (initList (steinerUnaryDimensionSeedBudgetMachine h) input) ready
+      (dimensionDecoderCountsPrefixTime h input.length) := dimensionDecoderCountsPrefix h request
+  have replay := (dimensionDecoderCountsIterate h certificate.steps certificate.evals_in_steps
+    (show dimensionBudgetPrepares ready.l from True.intro)).2
+  have start : initList (steinerUnaryDecoderCountsMachine h) input = initList (steinerUnaryDimensionSeedBudgetMachine h) input := rfl
+  have prepare : EvalsToInTime (steinerUnaryDecoderCountsMachine h).step (initList (steinerUnaryDecoderCountsMachine h) input)
+      (some ready) (dimensionDecoderCountsPrefixTime h input.length) := by
+    rw [start]
+    exact ⟨⟨certificate.steps,replay⟩,certificate.steps_le_m⟩
+  have last : EvalsToInTime (steinerUnaryDecoderCountsMachine h).step ready
+      (some (haltList (steinerUnaryDecoderCountsMachine h) answer)) 1 :=
+    ⟨⟨1,dimensionDecoderCountsFinish h answer⟩,le_rfl⟩
+  change EvalsToInTime (steinerUnaryDecoderCountsMachine h).step (initList (steinerUnaryDecoderCountsMachine h) input)
+    (some (haltList (steinerUnaryDecoderCountsMachine h) answer)) (steinerUnaryDecoderCountsTime h input.length)
+  simpa only [steinerUnaryDecoderCountsTime,Nat.add_comm] using EvalsToInTime.trans _ _ _ _ _ _ prepare last
+
+/-- The output frame has the size already used for the final budget call. -/
+theorem steinerUnaryDecoderCountsAnswer_length_le (h : ℕ) (request : ℕ × ℕ × ℕ) :
+    (steinerUnaryDecoderCountsAnswer h request).length ≤ steinerUnaryDimensionSeedBudgetFrameBound h
+      (encodeSteinerUnaryDimensionSeedBudget request).length := by
+  rcases request with ⟨n,m,w⟩
+  let X := (encodeSteinerUnaryDimensionSeedBudget (n,m,w)).length
+  have xlen : X = n+m+w+2 := by
+    simp only [X,encodeSteinerUnaryDimensionSeedBudget,dimensionBudgetTallies,List.length_append,List.length_cons,List.length_replicate]
+    omega
+  have hubBound : steinerHubDraws n (steinerThinThreshold n) ≤ dimensionBudgetHubBound X :=
+    (dimensionBudgetHubCount_le n).trans (by unfold dimensionBudgetHubBound; gcongr; omega)
+  have earlyInput : n+w+1 ≤ X := by omega
+  have earlyBound : earlySeedCoordinateCountByWidth (Fin n) h w ≤ dimensionBudgetEarlyBound h X :=
+    (dimensionBudgetEarlyCount_le h n w).trans (by unfold dimensionBudgetEarlyBound; gcongr)
+  rw [steinerUnaryDecoderCountsAnswer,List.length_map,dimensionBudgetCountFrameLength]
+  change _ ≤ steinerUnaryDimensionSeedBudgetFrameBound h X
+  unfold steinerUnaryDimensionSeedBudgetFrameBound
+  omega
+
+/-- The five fields are computed in native polynomial time at fixed height. -/
+noncomputable def steinerUnaryDecoderCountsMachine_polytime (h : ℕ) :
+    TM2ComputableInPolyTime encodeSteinerUnaryDimensionSeedBudget id (steinerUnaryDecoderCountsAnswer h) where
+  tm := steinerUnaryDecoderCountsMachine h
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time :=
+    let X : Polynomial ℕ := Polynomial.X
+    let hub := Polynomial.C 4*X^2+Polynomial.C 1
+    let early := Polynomial.C (16*(h+1)^2)*X^3*(Polynomial.C 2*(X+Polynomial.C 1)^h+Polynomial.C 1)
+    steinerUnaryVertexHubCountMachine_polytime.time+(steinerUnaryEarlyCoordinateMachine_polytime h).time+
+      Polynomial.C 4*X+Polynomial.C 2*hub+early+Polynomial.C 12+Polynomial.C 1
+  outputsFun request := by
+    simpa only [Equiv.refl,List.map_id_fun,id_eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+      Polynomial.eval_X,Polynomial.eval_C,steinerUnaryVertexHubCountTime_eval,steinerUnaryEarlyCoordinateTime_eval,
+      steinerUnaryDecoderCountsTime,dimensionDecoderCountsPrefixTime,dimensionBudgetHubBound,dimensionBudgetEarlyBound] using
+      steinerUnaryDecoderCountsMachine_run h request
+
+/-- Evaluation of the transition polynomial gives the explicit bound. -/
+theorem steinerUnaryDecoderCountsTime_eval (h X : ℕ) :
+    (steinerUnaryDecoderCountsMachine_polytime h).time.eval X = steinerUnaryDecoderCountsTime h X := by
+  simp only [steinerUnaryDecoderCountsMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+    Polynomial.eval_X,Polynomial.eval_C,steinerUnaryVertexHubCountTime_eval,steinerUnaryEarlyCoordinateTime_eval,
+    steinerUnaryDecoderCountsTime,dimensionDecoderCountsPrefixTime,dimensionBudgetHubBound,dimensionBudgetEarlyBound]
+
+/-- Monotonicity lets a larger input size charge the same preparation. -/
+theorem steinerUnaryDecoderCountsTime_mono (h : ℕ) : Monotone (steinerUnaryDecoderCountsTime h) := by
+  intro a b le
+  change steinerUnaryDecoderCountsTime h a ≤ steinerUnaryDecoderCountsTime h b
+  rw [← steinerUnaryDecoderCountsTime_eval,← steinerUnaryDecoderCountsTime_eval]
+  exact dimensionBudgetPolynomial_mono _ le
 end OnlineReachabilityPreservers

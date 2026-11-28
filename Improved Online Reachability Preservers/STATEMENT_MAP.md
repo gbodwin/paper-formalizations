@@ -2663,6 +2663,19 @@ the native transition count are polynomial at fixed height.
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1026)
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1043).
 
+The dimension preparation can also return the five decoder fields.
+From the vertex count, distinct arc count and supplied proposal width
+it computes the exact early-coordinate count and hub-draw count,
+retains the three input dimensions, and halts at the existing
+count-based budget frame. Lean bounds the native execution and
+the frame length polynomially at each fixed height.
+[Native decoder-count machine](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L881)
+· [Exact five-field frame](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L893)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1101)
+· [Polynomial frame size](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1126)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1145)
+· [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L1163).
+
 
 
 
