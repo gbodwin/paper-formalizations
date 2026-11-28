@@ -1,8 +1,9 @@
+import OnlineReachabilityPreservers.SteinerHeightIndexWork
 import OnlineReachabilityPreservers.SteinerUnaryProductMachine
 import OnlineReachabilityPreservers.SteinerStackFrame
 import OnlineReachabilityPreservers.SteinerStackReturn
 
-/-! Reuse one unary base for a fixed-exponent power. -/
+/-! Reuse one unary base for fixed powers and bounded history counts. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -13,7 +14,7 @@ private instance : Fintype PowerProduct.Λ := PowerProduct.ΛFin
 private instance : Fintype PowerProduct.σ := PowerProduct.σFin
 
 private inductive PowerLabel where
-  | exponent | base | next | copy | restore | previous | product (label : PowerProduct.Λ) | clear
+  | exponent | base | next | copy | restore | previous | product (label : PowerProduct.Λ) | addUnit | clear
   deriving Fintype
 
 private abbrev PowerRegister := Option Bool × PowerProduct.σ
@@ -37,13 +38,15 @@ private def powerSlots : Fin 5 ↪ Fin 8 where
   toFun i := ⟨i.val,i.isLt.trans (by decide)⟩
   inj' := fun _ _ h => Fin.ext (congrArg (Fin.val : Fin 8 → ℕ) h)
 
-private def powerProductCode : PowerLabel → StackMachineTag.Program (Fin 5) Bool PowerLabel PowerRegister
-  | .product label => powerTag.returningStatement .next (PowerProduct.m label)
+private def powerProductReturn (addOne : Bool) : PowerLabel := if addOne then .addUnit else .next
+
+private def powerProductCode (addOne : Bool) : PowerLabel → StackMachineTag.Program (Fin 5) Bool PowerLabel PowerRegister
+  | .product label => powerTag.returningStatement (powerProductReturn addOne) (PowerProduct.m label)
   | _ => halt
 
 private def powerStart : PowerLabel := .product PowerProduct.main
 
-private def powerProgram : PowerLabel → PowerProgram
+private def powerProgram (addOne : Bool) : PowerLabel → PowerProgram
   | .exponent => powerPop 0 <| branch (fun r => r.1 == some true)
       (push 7 (fun _ => true) (powerNext .exponent)) (powerNext .base)
   | .base => powerPop 0 <| branch (fun r => r.1.isSome)
@@ -56,13 +59,12 @@ private def powerProgram : PowerLabel → PowerProgram
       (push 5 (fun _ => true) (powerNext .restore)) (push 0 (fun _ => false) (powerNext .previous))
   | .previous => powerPop 4 <| branch (fun r => r.1.isSome)
       (push 0 (fun _ => true) (powerNext .previous)) (powerNext powerStart)
-  | .product label => StackIndexEmbedding.statement powerSlots (powerProductCode (.product label))
+  | .product label => StackIndexEmbedding.statement powerSlots (powerProductCode addOne (.product label))
+  | .addUnit => push 4 (fun _ => true) (powerNext .next)
   | .clear => powerPop 5 <| branch (fun r => r.1.isSome)
       (powerNext .clear) (load (fun _ => powerInitial) halt)
 
-/-- Multiply by the archived base once per unary exponent tally.
-The zero exponent starts with a single tally, including at base zero. -/
-abbrev steinerUnaryPowerMachine : FinTM2 where
+private abbrev unaryRepeatedProductMachine (addOne : Bool) : FinTM2 where
   K := Fin 8
   k₀ := 0
   k₁ := 4
@@ -71,7 +73,14 @@ abbrev steinerUnaryPowerMachine : FinTM2 where
   main := .exponent
   σ := PowerRegister
   initialState := powerInitial
-  m := powerProgram
+  m := powerProgram addOne
+
+/-- Multiply by the archived base once per unary exponent tally.
+The zero exponent starts with a single tally, including at base zero. -/
+abbrev steinerUnaryPowerMachine : FinTM2 := unaryRepeatedProductMachine false
+
+/-- Start at one and add a unit after each multiplication by the base. -/
+abbrev steinerUnaryHistoryCountMachine : FinTM2 := unaryRepeatedProductMachine true
 
 private def powerTallies (n : ℕ) : List Bool := List.replicate n true
 
@@ -106,179 +115,179 @@ private theorem powerUpdate7 (word result base work count newWord : List Bool) :
   funext i
   fin_cases i <;> simp [powerTapes,Function.update]
 
-private abbrev PowerRun (a b : steinerUnaryPowerMachine.Cfg) (time : ℕ) :=
-  EvalsToInTime steinerUnaryPowerMachine.step a (some b) time
+private abbrev PowerRun (addOne : Bool) (a b : steinerUnaryPowerMachine.Cfg) (time : ℕ) :=
+  EvalsToInTime (unaryRepeatedProductMachine addOne).step a (some b) time
 
-private def powerOne {a b : steinerUnaryPowerMachine.Cfg}
-    (move : steinerUnaryPowerMachine.step a = some b) : PowerRun a b 1 := ⟨⟨1,move⟩,le_rfl⟩
+private def powerOne (addOne : Bool) {a b : steinerUnaryPowerMachine.Cfg}
+    (move : (unaryRepeatedProductMachine addOne).step a = some b) : PowerRun addOne a b 1 := ⟨⟨1,move⟩,le_rfl⟩
 
-private def powerThen {a b c : steinerUnaryPowerMachine.Cfg} {x y : ℕ}
-    (first : PowerRun a b x) (second : PowerRun b c y) : PowerRun a c (x+y) := by
+private def powerThen (addOne : Bool) {a b c : steinerUnaryPowerMachine.Cfg} {x y : ℕ}
+    (first : PowerRun addOne a b x) (second : PowerRun addOne b c y) : PowerRun addOne a c (x+y) := by
   simpa only [Nat.add_comm] using EvalsToInTime.trans _ _ _ _ _ _ first second
 
-private def powerRelax {a b : steinerUnaryPowerMachine.Cfg} {x y : ℕ}
-    (run : PowerRun a b x) (bound : x ≤ y) : PowerRun a b y := ⟨run.toEvalsTo,run.steps_le_m.trans bound⟩
+private def powerRelax (addOne : Bool) {a b : steinerUnaryPowerMachine.Cfg} {x y : ℕ}
+    (run : PowerRun addOne a b x) (bound : x ≤ y) : PowerRun addOne a b y := ⟨run.toEvalsTo,run.steps_le_m.trans bound⟩
 
 private theorem powerAppend_push (n : ℕ) (tail : List Bool) :
     powerTallies n++true::tail = powerTallies (n+1)++tail := by
   simp only [powerTallies,List.replicate_succ',List.append_assoc,List.singleton_append]
 
-private theorem powerExponent_push (word count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .exponent) (true::word) [] [] [] count) =
+private theorem powerExponent_push (addOne : Bool) (word count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .exponent) (true::word) [] [] [] count) =
       some (powerCfg (some .exponent) word [] [] [] (true::count)) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate7]
   rfl
 
-private theorem powerExponent_end (word count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .exponent) (false::word) [] [] [] count) =
+private theorem powerExponent_end (addOne : Bool) (word count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .exponent) (false::word) [] [] [] count) =
       some (powerCfg (some .base) word [] [] [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0]
   rfl
 
-private def powerExponent (e : ℕ) (word count : List Bool) :
-    PowerRun (powerCfg (some .exponent) (powerTallies e++false::word) [] [] [] count)
+private def powerExponent (addOne : Bool) (e : ℕ) (word count : List Bool) :
+    PowerRun addOne (powerCfg (some .exponent) (powerTallies e++false::word) [] [] [] count)
       (powerCfg (some .base) word [] [] [] (powerTallies e++count)) (e+1) := by
   induction e generalizing count with
-  | zero => exact powerOne (powerExponent_end word count)
+  | zero => exact powerOne addOne (powerExponent_end addOne word count)
   | succ e ih =>
-    have run := powerThen (powerOne (powerExponent_push _ count)) (ih (true::count))
+    have run := powerThen addOne (powerOne addOne (powerExponent_push addOne _ count)) (ih (true::count))
     rw [powerAppend_push] at run
-    exact powerRelax run (by omega)
+    exact powerRelax addOne run (by omega)
 
-private theorem powerBase_push (word base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .base) (true::word) [] base [] count) =
+private theorem powerBase_push (addOne : Bool) (word base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .base) (true::word) [] base [] count) =
       some (powerCfg (some .base) word [] (true::base) [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate4]
   rfl
 
-private theorem powerBase_end (base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .base) [] [] base [] count) =
+private theorem powerBase_end (addOne : Bool) (base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .base) [] [] base [] count) =
       some (powerCfg (some .next) [] [true] base [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate4]
   rfl
 
-private def powerBase (n : ℕ) (base count : List Bool) :
-    PowerRun (powerCfg (some .base) (powerTallies n) [] base [] count)
+private def powerBase (addOne : Bool) (n : ℕ) (base count : List Bool) :
+    PowerRun addOne (powerCfg (some .base) (powerTallies n) [] base [] count)
       (powerCfg (some .next) [] [true] (powerTallies n++base) [] count) (n+1) := by
   induction n generalizing base with
-  | zero => exact powerOne (powerBase_end base count)
+  | zero => exact powerOne addOne (powerBase_end addOne base count)
   | succ n ih =>
-    have run := powerThen (powerOne (powerBase_push _ base count)) (ih (true::base))
+    have run := powerThen addOne (powerOne addOne (powerBase_push addOne _ base count)) (ih (true::base))
     rw [powerAppend_push] at run
-    exact powerRelax run (by omega)
+    exact powerRelax addOne run (by omega)
 
-private theorem powerNext_more (result base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .next) [] result base [] (true::count)) =
+private theorem powerNext_more (addOne : Bool) (result base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .next) [] result base [] (true::count)) =
       some (powerCfg (some .copy) [false] result base [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate7]
   rfl
 
-private theorem powerNext_done (result base : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .next) [] result base [] []) =
+private theorem powerNext_done (addOne : Bool) (result base : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .next) [] result base [] []) =
       some (powerCfg (some .clear) [] result base [] []) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate7]
   rfl
 
-private theorem powerCopy_push (word result base work count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .copy) word result (true::base) work count) =
+private theorem powerCopy_push (addOne : Bool) (word result base work count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .copy) word result (true::base) work count) =
       some (powerCfg (some .copy) (true::word) result base (true::work) count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate6]
   rfl
 
-private theorem powerCopy_end (word result work count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .copy) word result [] work count) =
+private theorem powerCopy_end (addOne : Bool) (word result work count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .copy) word result [] work count) =
       some (powerCfg (some .restore) word result [] work count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate6]
   rfl
 
-private def powerCopy (n : ℕ) (word result work count : List Bool) :
-    PowerRun (powerCfg (some .copy) word result (powerTallies n) work count)
+private def powerCopy (addOne : Bool) (n : ℕ) (word result work count : List Bool) :
+    PowerRun addOne (powerCfg (some .copy) word result (powerTallies n) work count)
       (powerCfg (some .restore) (powerTallies n++word) result [] (powerTallies n++work) count) (n+1) := by
   induction n generalizing word work with
-  | zero => exact powerOne (powerCopy_end word result work count)
+  | zero => exact powerOne addOne (powerCopy_end addOne word result work count)
   | succ n ih =>
-    have run := powerThen (powerOne (powerCopy_push word result _ work count)) (ih (true::word) (true::work))
+    have run := powerThen addOne (powerOne addOne (powerCopy_push addOne word result _ work count)) (ih (true::word) (true::work))
     rw [powerAppend_push,powerAppend_push] at run
-    exact powerRelax run (by omega)
+    exact powerRelax addOne run (by omega)
 
-private theorem powerRestore_push (word result base work count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .restore) word result base (true::work) count) =
+private theorem powerRestore_push (addOne : Bool) (word result base work count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .restore) word result base (true::work) count) =
       some (powerCfg (some .restore) word result (true::base) work count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate6]
   rfl
 
-private theorem powerRestore_end (word result base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .restore) word result base [] count) =
+private theorem powerRestore_end (addOne : Bool) (word result base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .restore) word result base [] count) =
       some (powerCfg (some .previous) (false::word) result base [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate5,powerUpdate6]
   rfl
 
-private def powerRestore (n : ℕ) (word result base count : List Bool) :
-    PowerRun (powerCfg (some .restore) word result base (powerTallies n) count)
+private def powerRestore (addOne : Bool) (n : ℕ) (word result base count : List Bool) :
+    PowerRun addOne (powerCfg (some .restore) word result base (powerTallies n) count)
       (powerCfg (some .previous) (false::word) result (powerTallies n++base) [] count) (n+1) := by
   induction n generalizing base with
-  | zero => exact powerOne (powerRestore_end word result base count)
+  | zero => exact powerOne addOne (powerRestore_end addOne word result base count)
   | succ n ih =>
-    have run := powerThen (powerOne (powerRestore_push word result base _ count)) (ih (true::base))
+    have run := powerThen addOne (powerOne addOne (powerRestore_push addOne word result base _ count)) (ih (true::base))
     rw [powerAppend_push] at run
-    exact powerRelax run (by omega)
+    exact powerRelax addOne run (by omega)
 
-private theorem powerPrevious_push (word result base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .previous) word (true::result) base [] count) =
+private theorem powerPrevious_push (addOne : Bool) (word result base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .previous) word (true::result) base [] count) =
       some (powerCfg (some .previous) (true::word) result base [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate0,powerUpdate4]
   rfl
 
-private theorem powerPrevious_end (word base count : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .previous) word [] base [] count) =
+private theorem powerPrevious_end (addOne : Bool) (word base count : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .previous) word [] base [] count) =
       some (powerCfg (some powerStart) word [] base [] count) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
     powerNext,powerUpdate4]
   rfl
 
-private def powerPrevious (q : ℕ) (word base count : List Bool) :
-    PowerRun (powerCfg (some .previous) word (powerTallies q) base [] count)
+private def powerPrevious (addOne : Bool) (q : ℕ) (word base count : List Bool) :
+    PowerRun addOne (powerCfg (some .previous) word (powerTallies q) base [] count)
       (powerCfg (some powerStart) (powerTallies q++word) [] base [] count) (q+1) := by
   induction q generalizing word with
-  | zero => exact powerOne (powerPrevious_end word base count)
+  | zero => exact powerOne addOne (powerPrevious_end addOne word base count)
   | succ q ih =>
-    have run := powerThen (powerOne (powerPrevious_push word _ base count)) (ih (true::word))
+    have run := powerThen addOne (powerOne addOne (powerPrevious_push addOne word _ base count)) (ih (true::word))
     rw [powerAppend_push] at run
-    exact powerRelax run (by omega)
+    exact powerRelax addOne run (by omega)
 
-private noncomputable def powerProductMounted (base count : List Bool) (c : PowerProduct.Cfg) :
+private noncomputable def powerProductMounted (addOne : Bool) (base count : List Bool) (c : PowerProduct.Cfg) :
     steinerUnaryPowerMachine.Cfg :=
   StackIndexEmbedding.configuration powerSlots (powerTapes [] [] base [] count)
-    (powerTag.returningConfiguration .next c)
+    (powerTag.returningConfiguration (powerProductReturn addOne) c)
 
-private theorem powerProduct_step (base count : List Bool) {a b : PowerProduct.Cfg}
+private theorem powerProduct_step (addOne : Bool) (base count : List Bool) {a b : PowerProduct.Cfg}
     (move : PowerProduct.step a = some b) :
-    steinerUnaryPowerMachine.step (powerProductMounted base count a) =
-      some (powerProductMounted base count b) := by
-  have tagged := powerTag.step_embedded_return .next (base := PowerProduct.m)
-    (host := powerProductCode) (fun _ => rfl) move
-  have mounted := StackIndexEmbedding.step_on powerSlots (base := powerProductCode)
-    (powerTapes [] [] base [] count) (powerTag.returningConfiguration .next a)
+    (unaryRepeatedProductMachine addOne).step (powerProductMounted addOne base count a) =
+      some (powerProductMounted addOne base count b) := by
+  have tagged := powerTag.step_embedded_return (powerProductReturn addOne) (base := PowerProduct.m)
+    (host := powerProductCode addOne) (fun _ => rfl) move
+  have mounted := StackIndexEmbedding.step_on powerSlots (base := powerProductCode addOne)
+    (powerTapes [] [] base [] count) (powerTag.returningConfiguration (powerProductReturn addOne) a)
   rw [tagged] at mounted
   rcases a with ⟨label,register,tapes⟩
   cases label with
   | none => contradiction
   | some label => exact mounted
 
-private theorem powerProduct_tapes (word result base count : List Bool) (c : PowerProduct.Cfg)
+private theorem powerProduct_tapes (addOne : Bool) (word result base count : List Bool) (c : PowerProduct.Cfg)
     (shape : c.stk = ![word,[],[],[],result]) :
-    (powerProductMounted base count c).stk = powerTapes word result base [] count := by
+    (powerProductMounted addOne base count c).stk = powerTapes word result base [] count := by
   change StackIndexEmbedding.tapesAt powerSlots (fun k => (c.stk k).map id)
     (powerTapes [] [] base [] count) = _
   funext j
@@ -296,103 +305,150 @@ private theorem powerProduct_tapes (word result base count : List Bool) (c : Pow
     rw [Function.update_of_ne outside4] at same4
     exact same0.trans same4
 
-private theorem powerProduct_init (word base count : List Bool) :
-    powerProductMounted base count (initList PowerProduct word) =
+private theorem powerProduct_init (addOne : Bool) (word base count : List Bool) :
+    powerProductMounted addOne base count (initList PowerProduct word) =
       powerCfg (some powerStart) word [] base [] count := by
   apply congrArg (fun tapes : Fin 8 → List Bool =>
     (⟨some powerStart,powerInitial,tapes⟩ : steinerUnaryPowerMachine.Cfg))
-  exact powerProduct_tapes word [] base count _ (by funext j; fin_cases j <;> rfl)
+  exact powerProduct_tapes addOne word [] base count _ (by funext j; fin_cases j <;> rfl)
 
-private theorem powerProduct_halt (result base count : List Bool) :
-    powerProductMounted base count (haltList PowerProduct result) =
-      powerCfg (some .next) [] result base [] count := by
+private theorem powerProduct_halt (addOne : Bool) (result base count : List Bool) :
+    powerProductMounted addOne base count (haltList PowerProduct result) =
+      powerCfg (some (powerProductReturn addOne)) [] result base [] count := by
   apply congrArg (fun tapes : Fin 8 → List Bool =>
-    (⟨some .next,powerInitial,tapes⟩ : steinerUnaryPowerMachine.Cfg))
-  exact powerProduct_tapes [] result base count _ (by funext j; fin_cases j <;> rfl)
+    (⟨some (powerProductReturn addOne),powerInitial,tapes⟩ : steinerUnaryPowerMachine.Cfg))
+  exact powerProduct_tapes addOne [] result base count _ (by funext j; fin_cases j <;> rfl)
 
 private theorem powerProductInput (q n : ℕ) :
     encodeSteinerUnaryProductRequests [(q,n)] = powerTallies q++false::(powerTallies n++[false]) := by
   change (powerTallies q++false::(powerTallies n++[false]))++[] = _
   exact List.append_nil _
 
-private noncomputable def powerProductRun (q n : ℕ) (count : List Bool) :
+private noncomputable def powerProductRun (addOne : Bool) (q n : ℕ) (count : List Bool) :
     let Y := q+n+2
-    PowerRun (powerCfg (some powerStart) (powerTallies q++false::(powerTallies n++[false])) [] (powerTallies n) [] count)
-      (powerCfg (some .next) [] (powerTallies (q*n)) (powerTallies n) [] count) (Y^2+4*Y+1) := by
+    PowerRun addOne (powerCfg (some powerStart) (powerTallies q++false::(powerTallies n++[false])) [] (powerTallies n) [] count)
+      (powerCfg (some (powerProductReturn addOne)) [] (powerTallies (q*n)) (powerTallies n) [] count) (Y^2+4*Y+1) := by
   let run := steinerUnaryProductMachine_run [(q,n)]
   let steps := run.steps
-  have moved := iterate_map_some (powerProductMounted (powerTallies n) count)
-    (fun move => powerProduct_step (powerTallies n) count move) steps run.evals_in_steps
-  rw [powerProduct_init,powerProduct_halt,powerProductInput] at moved
+  have moved := iterate_map_some (powerProductMounted addOne (powerTallies n) count)
+    (fun move => powerProduct_step addOne (powerTallies n) count move) steps run.evals_in_steps
+  rw [powerProduct_init addOne,powerProduct_halt addOne,powerProductInput] at moved
   have cost := steinerUnaryProductSteps_le [(q,n)]
   rw [powerProductInput] at cost
   simp only [powerTallies,List.length_append,List.length_replicate,List.length_cons,List.length_nil] at cost
   have length_eq : q+(n+1+1) = q+n+2 := by omega
   rw [length_eq] at cost
   have output (a : ℕ) : encodeSteinerUnaryProductCount a = powerTallies a := rfl
-  simpa only [output,steinerUnaryProductSum,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero] using
-    (show EvalsToInTime steinerUnaryPowerMachine.step _ _ ((q+n+2)^2+4*(q+n+2)+1) from
-      ⟨⟨steps,moved⟩,run.steps_le_m.trans cost⟩)
+  simp only [output,steinerUnaryProductSum,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Nat.add_zero] at moved
+  exact ⟨⟨steps,moved⟩,run.steps_le_m.trans cost⟩
 
-private noncomputable def powerCycle (q n count : ℕ) :
+private theorem powerClear_push (addOne : Bool) (result base : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .clear) [] result (true::base) [] []) =
+      some (powerCfg (some .clear) [] result base [] []) := by
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+    powerNext,powerUpdate5]
+  rfl
+
+private theorem powerClear_end (addOne : Bool) (result : List Bool) :
+    (unaryRepeatedProductMachine addOne).step (powerCfg (some .clear) [] result [] [] []) =
+      some (powerCfg none [] result [] [] []) := by
+  simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
+    powerUpdate5]
+  rfl
+
+private def powerClear (addOne : Bool) (result : List Bool) (n : ℕ) :
+    PowerRun addOne (powerCfg (some .clear) [] result (powerTallies n) [] [])
+      (powerCfg none [] result [] [] []) (n+1) := by
+  induction n with
+  | zero => exact powerOne addOne (powerClear_end addOne result)
+  | succ n ih => exact powerRelax addOne (powerThen addOne (powerOne addOne (powerClear_push addOne result _)) ih) (by omega)
+
+private def powerStepIncrement (addOne : Bool) : ℕ := if addOne then 1 else 0
+
+private def repeatedProductValue (addOne : Bool) (n : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | e+1 => repeatedProductValue addOne n e*n+powerStepIncrement addOne
+
+private theorem repeatedProductValue_bound (addOne : Bool) (n e : ℕ) :
+    repeatedProductValue addOne n e ≤ (n+1)^e := by
+  induction e with
+  | zero => rfl
+  | succ e ih =>
+    have unit : powerStepIncrement addOne ≤ 1 := by cases addOne <;> decide
+    have positive : 0 < (n+1)^e := pow_pos (by omega) _
+    calc
+      _ ≤ (n+1)^e*n+1 := Nat.add_le_add (Nat.mul_le_mul_right n ih) unit
+      _ ≤ (n+1)^e*(n+1) := by rw [Nat.mul_add,Nat.mul_one]; omega
+      _ = _ := (pow_succ _ _).symm
+
+private theorem repeatedProductValue_power (n e : ℕ) : repeatedProductValue false n e = n^e := by
+  induction e with
+  | zero => rfl
+  | succ e ih => simp only [repeatedProductValue,ih,powerStepIncrement,Bool.false_eq_true,ite_false,Nat.add_zero,pow_succ]
+
+private theorem repeatedProductValue_histories (n h : ℕ) :
+    repeatedProductValue true n h = heightLexBlockCount n h := by
+  induction h with
+  | zero => rfl
+  | succ h ih => simp only [repeatedProductValue,ih,powerStepIncrement,ite_true,heightLexBlockCount,Nat.mul_comm]
+
+private def powerAddUnit (addOne : Bool) (q n : ℕ) (count : List Bool) :
+    PowerRun addOne (powerCfg (some (powerProductReturn addOne)) [] (powerTallies q) (powerTallies n) [] count)
+      (powerCfg (some .next) [] (powerTallies (q+powerStepIncrement addOne)) (powerTallies n) [] count) (powerStepIncrement addOne) := by
+  cases addOne with
+  | false => exact ⟨⟨0,rfl⟩,le_rfl⟩
+  | true =>
+    apply powerOne true
+    simp only [FinTM2.step,unaryRepeatedProductMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerProductReturn,
+      powerNext,powerUpdate4,ite_true]
+    rfl
+
+private noncomputable def powerCycle (addOne : Bool) (q n count : ℕ) :
     let Y := q+n+2
-    PowerRun (powerCfg (some .next) [] (powerTallies q) (powerTallies n) [] (powerTallies (count+1)))
-      (powerCfg (some .next) [] (powerTallies (q*n)) (powerTallies n) [] (powerTallies count)) (Y^2+6*Y+8) := by
-  have start := powerOne (powerNext_more (powerTallies q) (powerTallies n) (powerTallies count))
-  have copy := powerCopy n [false] (powerTallies q) [] (powerTallies count)
+    PowerRun addOne (powerCfg (some .next) [] (powerTallies q) (powerTallies n) [] (powerTallies (count+1)))
+      (powerCfg (some .next) [] (powerTallies (q*n+powerStepIncrement addOne)) (powerTallies n) [] (powerTallies count))
+      (Y^2+6*Y+8+powerStepIncrement addOne) := by
+  have start := powerOne addOne (powerNext_more addOne (powerTallies q) (powerTallies n) (powerTallies count))
+  have copy := powerCopy addOne n [false] (powerTallies q) [] (powerTallies count)
   rw [List.append_nil] at copy
-  have restore := powerRestore n (powerTallies n++[false]) (powerTallies q) [] (powerTallies count)
+  have restore := powerRestore addOne n (powerTallies n++[false]) (powerTallies q) [] (powerTallies count)
   rw [List.append_nil] at restore
-  have previous := powerPrevious q (false::(powerTallies n++[false])) (powerTallies n) (powerTallies count)
-  have run := powerThen (powerThen (powerThen (powerThen start copy) restore) previous) (powerProductRun q n (powerTallies count))
-  change PowerRun _ _ ((q+n+2)^2+6*(q+n+2)+8)
-  exact powerRelax run (by omega)
+  have previous := powerPrevious addOne q (false::(powerTallies n++[false])) (powerTallies n) (powerTallies count)
+  have frame := powerThen addOne (powerThen addOne (powerThen addOne start copy) restore) previous
+  have product := powerThen addOne (powerProductRun addOne q n (powerTallies count))
+    (powerAddUnit addOne (q*n) n (powerTallies count))
+  have run := powerThen addOne frame product
+  change PowerRun addOne _ _ ((q+n+2)^2+6*(q+n+2)+8+powerStepIncrement addOne)
+  exact powerRelax addOne run (by omega)
 
-private noncomputable def powerRounds (n past remaining P : ℕ)
-    (wordBound : ∀ k, k < remaining → n^(past+k)+n+2 ≤ P) :
-    PowerRun (powerCfg (some .next) [] (powerTallies (n^past)) (powerTallies n) [] (powerTallies remaining))
-      (powerCfg (some .next) [] (powerTallies (n^(past+remaining))) (powerTallies n) [] [])
-      (remaining*(P^2+6*P+8)) := by
+private noncomputable def powerRounds (addOne : Bool) (n past remaining P : ℕ)
+    (wordBound : ∀ k, k < remaining → repeatedProductValue addOne n (past+k)+n+2 ≤ P) :
+    PowerRun addOne (powerCfg (some .next) [] (powerTallies (repeatedProductValue addOne n past))
+      (powerTallies n) [] (powerTallies remaining))
+      (powerCfg (some .next) [] (powerTallies (repeatedProductValue addOne n (past+remaining))) (powerTallies n) [] [])
+      (remaining*(P^2+6*P+8+powerStepIncrement addOne)) := by
   induction remaining generalizing past with
   | zero =>
     simp only [Nat.add_zero,Nat.zero_mul]
     exact ⟨⟨0,rfl⟩,le_rfl⟩
   | succ remaining ih =>
-    have first := powerCycle (n^past) n remaining
-    rw [← pow_succ] at first
-    have nextBound : ∀ k, k < remaining → n^(past+1+k)+n+2 ≤ P := by
+    have first := powerCycle addOne (repeatedProductValue addOne n past) n remaining
+    have stepValue : repeatedProductValue addOne n past*n+powerStepIncrement addOne =
+      repeatedProductValue addOne n (past+1) := rfl
+    rw [stepValue] at first
+    have nextBound : ∀ k, k < remaining → repeatedProductValue addOne n (past+1+k)+n+2 ≤ P := by
       intro k small
       rw [show past+1+k = past+(k+1) by omega]
       exact wordBound (k+1) (by omega)
     have rest := ih (past+1) nextBound
-    have run := powerThen first rest
+    have run := powerThen addOne first rest
     rw [show past+1+remaining = past+(remaining+1) by omega] at run
-    refine powerRelax run ?_
-    have firstLength : n^past+n+2 ≤ P := by simpa only [Nat.add_zero] using wordBound 0 (by omega)
+    refine powerRelax addOne run ?_
+    have firstLength : repeatedProductValue addOne n past+n+2 ≤ P := by
+      simpa only [Nat.add_zero] using wordBound 0 (by omega)
     have square := Nat.pow_le_pow_left firstLength 2
-    rw [show (remaining+1)*(P^2+6*P+8) = remaining*(P^2+6*P+8)+(P^2+6*P+8) by ring]
+    rw [Nat.succ_mul remaining (P^2+6*P+8+powerStepIncrement addOne)]
     omega
-
-private theorem powerClear_push (result base : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .clear) [] result (true::base) [] []) =
-      some (powerCfg (some .clear) [] result base [] []) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
-    powerNext,powerUpdate5]
-  rfl
-
-private theorem powerClear_end (result : List Bool) :
-    steinerUnaryPowerMachine.step (powerCfg (some .clear) [] result [] [] []) =
-      some (powerCfg none [] result [] [] []) := by
-  simp only [FinTM2.step,steinerUnaryPowerMachine,powerCfg,TM2.step,TM2.stepAux,powerProgram,powerPop,
-    powerUpdate5]
-  rfl
-
-private def powerClear (result : List Bool) (n : ℕ) :
-    PowerRun (powerCfg (some .clear) [] result (powerTallies n) [] [])
-      (powerCfg none [] result [] [] []) (n+1) := by
-  induction n with
-  | zero => exact powerOne (powerClear_end result)
-  | succ n ih => exact powerRelax (powerThen (powerOne (powerClear_push result _)) ih) (by omega)
 
 /-- Encode the exponent first, then its false delimiter, and finally the base. -/
 def encodeSteinerUnaryPowerInput (e n : ℕ) : List Bool := powerTallies e++false::powerTallies n
@@ -400,56 +456,88 @@ def encodeSteinerUnaryPowerInput (e n : ℕ) : List Bool := powerTallies e++fals
 /-- The output has one tally for each unit of the power. -/
 def steinerUnaryPowerAnswer (e n : ℕ) : List Bool := powerTallies (n^e)
 
+/-- The output counts the histories of length at most the supplied height. -/
+def steinerUnaryHistoryCountAnswer (h n : ℕ) : List Bool := powerTallies (heightLexBlockCount n h)
+
+private def repeatedProductTime (addOne : Bool) (e X : ℕ) : ℕ :=
+  let P := (X+1)^e+X+2
+  e*(P^2+6*P+8+powerStepIncrement addOne)+2*X+2
+
 /-- This bound is polynomial in the input length when the exponent is fixed. -/
 def steinerUnaryPowerTime (e X : ℕ) : ℕ :=
   let P := (X+1)^e+X+2
   e*(P^2+6*P+8)+2*X+2
 
-private theorem power_init (word : List Bool) :
-    initList steinerUnaryPowerMachine word = powerCfg (some .exponent) word [] [] [] [] := by
+/-- The block count has one extra transition after each multiplication. -/
+def steinerUnaryHistoryCountTime (h X : ℕ) : ℕ :=
+  let P := (X+1)^h+X+2
+  h*(P^2+6*P+9)+2*X+2
+
+private theorem power_init (addOne : Bool) (word : List Bool) :
+    initList (unaryRepeatedProductMachine addOne) word = powerCfg (some .exponent) word [] [] [] [] := by
   apply congrArg (fun tapes : Fin 8 → List Bool =>
     (⟨some .exponent,powerInitial,tapes⟩ : steinerUnaryPowerMachine.Cfg))
   funext i
   fin_cases i <;> rfl
 
-private theorem power_halt (result : List Bool) :
-    haltList steinerUnaryPowerMachine result = powerCfg none [] result [] [] [] := by
+private theorem power_halt (addOne : Bool) (result : List Bool) :
+    haltList (unaryRepeatedProductMachine addOne) result = powerCfg none [] result [] [] [] := by
   apply congrArg (fun tapes : Fin 8 → List Bool =>
     (⟨none,powerInitial,tapes⟩ : steinerUnaryPowerMachine.Cfg))
   funext i
   fin_cases i <;> rfl
+
+private noncomputable def repeatedProductRun (addOne : Bool) (e n : ℕ) :
+    let input := encodeSteinerUnaryPowerInput e n
+    TM2OutputsInTime (unaryRepeatedProductMachine addOne) input (some (powerTallies (repeatedProductValue addOne n e)))
+      (repeatedProductTime addOne e input.length) := by
+  let X := (encodeSteinerUnaryPowerInput e n).length
+  let P := (X+1)^e+X+2
+  have xlen : X = e+1+n := by
+    simp only [X,encodeSteinerUnaryPowerInput,powerTallies,List.length_append,List.length_cons,List.length_replicate]
+    omega
+  have stage := powerExponent addOne e (powerTallies n) []
+  rw [List.append_nil] at stage
+  have base := powerBase addOne n [] (powerTallies e)
+  rw [List.append_nil] at base
+  have wordBound : ∀ k, k < e → repeatedProductValue addOne n (0+k)+n+2 ≤ P := by
+    intro k small
+    have baseLe : n+1 ≤ X+1 := by omega
+    have exponentLe : 0+k ≤ e := by omega
+    have powerLe := (Nat.pow_le_pow_left baseLe (0+k)).trans
+      (Nat.pow_le_pow_right (by omega : 0 < X+1) exponentLe)
+    have valueLe := (repeatedProductValue_bound addOne n (0+k)).trans powerLe
+    dsimp only [P]
+    omega
+  have rounds := powerRounds addOne n 0 e P wordBound
+  rw [Nat.zero_add] at rounds
+  let value := repeatedProductValue addOne n e
+  have clear := powerThen addOne (powerOne addOne (powerNext_done addOne (powerTallies value) (powerTallies n)))
+    (powerClear addOne _ n)
+  have run := powerThen addOne (powerThen addOne (powerThen addOne stage base) rounds) clear
+  change PowerRun addOne (initList (unaryRepeatedProductMachine addOne) (encodeSteinerUnaryPowerInput e n))
+    (haltList (unaryRepeatedProductMachine addOne) (powerTallies value)) (repeatedProductTime addOne e X)
+  rw [power_init,power_halt]
+  refine powerRelax addOne run ?_
+  change (e+1+(n+1))+e*(P^2+6*P+8+powerStepIncrement addOne)+(1+(n+1)) ≤
+    e*(P^2+6*P+8+powerStepIncrement addOne)+2*X+2
+  omega
 
 /-- The native machine returns the exact natural power, with empty work stacks. -/
 noncomputable def steinerUnaryPowerMachine_run (e n : ℕ) :
     let input := encodeSteinerUnaryPowerInput e n
     TM2OutputsInTime steinerUnaryPowerMachine input (some (steinerUnaryPowerAnswer e n))
       (steinerUnaryPowerTime e input.length) := by
-  let X := (encodeSteinerUnaryPowerInput e n).length
-  let P := (X+1)^e+X+2
-  have xlen : X = e+1+n := by
-    simp only [X,encodeSteinerUnaryPowerInput,powerTallies,List.length_append,List.length_cons,List.length_replicate]
-    omega
-  have stage := powerExponent e (powerTallies n) []
-  rw [List.append_nil] at stage
-  have base := powerBase n [] (powerTallies e)
-  rw [List.append_nil] at base
-  have wordBound : ∀ k, k < e → n^(0+k)+n+2 ≤ P := by
-    intro k small
-    have baseLe : n ≤ X+1 := by omega
-    have exponentLe : 0+k ≤ e := by omega
-    have p := (Nat.pow_le_pow_left baseLe (0+k)).trans (Nat.pow_le_pow_right (by omega : 0 < X+1) exponentLe)
-    dsimp only [P]
-    omega
-  have rounds := powerRounds n 0 e P wordBound
-  rw [Nat.zero_add,pow_zero] at rounds
-  have clear := powerThen (powerOne (powerNext_done (powerTallies (n^e)) (powerTallies n))) (powerClear _ n)
-  have run := powerThen (powerThen (powerThen stage base) rounds) clear
-  change PowerRun (initList steinerUnaryPowerMachine (encodeSteinerUnaryPowerInput e n))
-    (haltList steinerUnaryPowerMachine (steinerUnaryPowerAnswer e n)) (steinerUnaryPowerTime e X)
-  rw [power_init,power_halt]
-  refine powerRelax run ?_
-  change (e+1+(n+1))+e*(P^2+6*P+8)+(1+(n+1)) ≤ e*(P^2+6*P+8)+2*X+2
-  omega
+  simpa only [repeatedProductValue_power,repeatedProductTime,steinerUnaryPowerTime,powerStepIncrement,Bool.false_eq_true,
+    ite_false,Nat.add_zero,steinerUnaryPowerAnswer] using repeatedProductRun false e n
+
+/-- The native history count uses the same archived base and exact products. -/
+noncomputable def steinerUnaryHistoryCountMachine_run (h n : ℕ) :
+    let input := encodeSteinerUnaryPowerInput h n
+    TM2OutputsInTime steinerUnaryHistoryCountMachine input (some (steinerUnaryHistoryCountAnswer h n))
+      (steinerUnaryHistoryCountTime h input.length) := by
+  simpa only [repeatedProductValue_histories,repeatedProductTime,steinerUnaryHistoryCountTime,powerStepIncrement,ite_true,
+    steinerUnaryHistoryCountAnswer] using repeatedProductRun true h n
 
 /-- Each fixed natural exponent has a polynomial native transition certificate. -/
 noncomputable def steinerUnaryPowerMachine_polytime (e : ℕ) :
@@ -476,5 +564,30 @@ theorem steinerUnaryPowerTime_mono (e : ℕ) : Monotone (steinerUnaryPowerTime e
   intro a b bound
   dsimp only [steinerUnaryPowerTime]
   gcongr
+
+/-- At fixed height the native history count has a polynomial certificate. -/
+noncomputable def steinerUnaryHistoryCountMachine_polytime (h : ℕ) :
+    TM2ComputableInPolyTime (encodeSteinerUnaryPowerInput h) id (steinerUnaryHistoryCountAnswer h) where
+  tm := steinerUnaryHistoryCountMachine
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time :=
+    let X : Polynomial ℕ := Polynomial.X
+    let P := (X+Polynomial.C 1)^h+X+Polynomial.C 2
+    Polynomial.C h*(P^2+Polynomial.C 6*P+Polynomial.C 9)+Polynomial.C 2*X+Polynomial.C 2
+  outputsFun n := by
+    simpa only [Equiv.refl,List.map_id_fun,id_eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+      Polynomial.eval_C,Polynomial.eval_X,steinerUnaryHistoryCountTime] using steinerUnaryHistoryCountMachine_run h n
+
+/-- The output length has the standard fixed-height history-count bound. -/
+theorem steinerUnaryHistoryCountAnswer_length_le (h n : ℕ) :
+    (steinerUnaryHistoryCountAnswer h n).length ≤ (n+1)^h := by
+  simpa only [steinerUnaryHistoryCountAnswer,powerTallies,List.length_replicate] using heightLexBlockCount_le_pow n h
+
+/-- The certificate evaluates to the explicit transition bound. -/
+theorem steinerUnaryHistoryCountTime_eval (h X : ℕ) :
+    (steinerUnaryHistoryCountMachine_polytime h).time.eval X = steinerUnaryHistoryCountTime h X := by
+  simp only [steinerUnaryHistoryCountMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+    Polynomial.eval_C,Polynomial.eval_X,steinerUnaryHistoryCountTime]
 
 end OnlineReachabilityPreservers

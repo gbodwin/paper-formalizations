@@ -293,20 +293,28 @@ private theorem thinThresholdCubeHalt (power archive : List Bool) :
     (⟨some .stageCap,thinThresholdInitial,tapes⟩ : steinerUnaryThinThresholdMachine.Cfg))
   exact thinThresholdCubeTapes [] power archive _ (by funext i; fin_cases i <;> rfl)
 
+private noncomputable def thinThresholdLiftCube (n limit : ℕ)
+    (run : EvalsToInTime ThinPower.step (initList ThinPower (encodeSteinerUnaryPowerInput 3 n))
+      (some (haltList ThinPower (steinerUnaryPowerAnswer 3 n))) limit) :
+    ThinThresholdRun (thinThresholdCfg (some thinThresholdCubeStart)
+      (thinThresholdTallies 3++false::thinThresholdTallies n) [] (thinThresholdTallies n))
+      (thinThresholdCfg (some .stageCap) [] (thinThresholdTallies (n^3)) (thinThresholdTallies n)) limit := by
+  have moved := iterate_map_some (thinThresholdCubeMounted (thinThresholdTallies n))
+    (fun move => thinThresholdCubeStep (thinThresholdTallies n) move) run.steps run.evals_in_steps
+  rw [thinThresholdCubeInit,thinThresholdCubeHalt] at moved
+  exact ⟨⟨run.steps,moved⟩,run.steps_le_m⟩
+
 private noncomputable def thinThresholdCubeRun (n : ℕ) :
     ThinThresholdRun (thinThresholdCfg (some thinThresholdCubeStart)
       (thinThresholdTallies 3++false::thinThresholdTallies n) [] (thinThresholdTallies n))
       (thinThresholdCfg (some .stageCap) [] (thinThresholdTallies (n^3)) (thinThresholdTallies n))
       (steinerUnaryPowerTime 3 (n+4)) := by
-  let run := steinerUnaryPowerMachine_run 3 n
-  have moved := iterate_map_some (thinThresholdCubeMounted (thinThresholdTallies n))
-    (fun move => thinThresholdCubeStep (thinThresholdTallies n) move) run.steps run.evals_in_steps
-  rw [thinThresholdCubeInit,thinThresholdCubeHalt] at moved
   have size : (encodeSteinerUnaryPowerInput 3 n).length = n+4 := by
     change (thinThresholdTallies 3++false::thinThresholdTallies n).length = _
     simp only [thinThresholdTallies,List.length_append,List.length_replicate,List.length_cons]
     omega
-  exact ⟨⟨run.steps,moved⟩,size ▸ run.steps_le_m⟩
+  exact thinThresholdRelax (thinThresholdLiftCube n _ (steinerUnaryPowerMachine_run 3 n))
+    (congrArg (steinerUnaryPowerTime 3) size).le
 
 private noncomputable def thinThresholdRootMounted (c : ThinRoot.Cfg) : steinerUnaryThinThresholdMachine.Cfg :=
   StackIndexEmbedding.configuration thinThresholdRootSlots (thinThresholdTapes [] [] []) (thinThresholdRootTag.configuration c)

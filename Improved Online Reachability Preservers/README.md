@@ -3909,12 +3909,12 @@ product machine once per exponent tally. It returns exactly \(n^e\)
 for unary input \((e,n)\), including one tally at exponent zero. For
 every fixed exponent, Lean certifies a polynomial in the framed input
 length. Cubing the vertex count and comparing candidate fifth powers
-are ingredients in the thin-route threshold. [Native power machine](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L65)
-· [Unary exponent and base encoding](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L398)
-· [Exact power run](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L423)
-· [Fixed-exponent transition polynomial](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L455)
-· [Evaluation at a length cap](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L469)
-· [Monotonicity in the input length](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L475).
+are ingredients in the thin-route threshold. [Native power machine](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L80)
+· [Unary exponent and base encoding](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L454)
+· [Exact power run](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L527)
+· [Fixed-exponent transition polynomial](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L543)
+· [Evaluation at a length cap](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L557)
+· [Monotonicity in the input length](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L563).
 
 The native bounded fifth-root machine tests candidates in descending
 order using exact fifth powers. It restores the unary limit after a
@@ -3922,10 +3922,10 @@ failed test and returns the greatest candidate at or below the supplied
 cap whose fifth power is within that limit. The run clears its work
 stacks, with a uniform polynomial in the framed input length.
 [Bounded root machine](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L73)
-· [Unary limit and cap encoding](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L545)
-· [Exact bounded fifth-root run](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L570)
-· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L595)
-· [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L610).
+· [Unary limit and cap encoding](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L552)
+· [Exact bounded fifth-root run](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L577)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L602)
+· [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L617).
 
 The thin-threshold machine archives the unary vertex count, computes
 its cube, and supplies the cube and original count directly to the
@@ -3933,10 +3933,21 @@ bounded fifth-root machine. It returns exactly the threshold in the
 source algorithm, with at most \(n\) output tallies and a native
 transition polynomial in the vertex count.
 [Native thin-threshold machine](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L86)
-· [Exact thin-threshold run](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L397)
-· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L419)
-· [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L434)
-· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L441).
+· [Exact thin-threshold run](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L405)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L427)
+· [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L442)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L449).
+
+The same archived-base loop counts histories at fixed height. It starts
+with the empty history and adds one tally after each multiplication by
+the vertex count, giving exactly \(1+n+\cdots+n^h\). The output has at
+most \((n+1)^h\) tallies. Lean checks the exact native run and the
+transition polynomial with height held fixed.
+[Native history-count machine](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L83)
+· [Exact history count](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L535)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L569)
+· [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L583)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryPowerMachine.lean#L588).
 
 
 

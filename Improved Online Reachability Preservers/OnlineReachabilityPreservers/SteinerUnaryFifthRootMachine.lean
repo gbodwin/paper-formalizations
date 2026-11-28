@@ -288,18 +288,25 @@ private theorem rootPowerHalt (candidate value : ℕ) :
     (⟨some .compare,rootInitial,tapes⟩ : steinerUnaryFifthRootMachine.Cfg))
   exact rootPowerTapes [] _ candidate value _ (by funext j; fin_cases j <;> rfl)
 
-private noncomputable def rootPowerRun (candidate value : ℕ) :
+private noncomputable def rootLiftPower (candidate value limit : ℕ)
+    (run : EvalsToInTime RootPower.step (initList RootPower (encodeSteinerUnaryPowerInput 5 candidate))
+      (some (haltList RootPower (steinerUnaryPowerAnswer 5 candidate))) limit) :
     RootRun (rootCfg (some rootStart) (rootTallies 5++false::rootTallies candidate) 0 candidate value 0)
-      (rootCfg (some .compare) [] (candidate^5) candidate value 0) (steinerUnaryPowerTime 5 (candidate+6)) := by
-  let run := steinerUnaryPowerMachine_run 5 candidate
+      (rootCfg (some .compare) [] (candidate^5) candidate value 0) limit := by
   have moved := iterate_map_some (rootPowerMounted candidate value)
     (fun move => rootPowerStep candidate value move) run.steps run.evals_in_steps
   rw [rootPowerInit,rootPowerHalt] at moved
+  exact ⟨⟨run.steps,moved⟩,run.steps_le_m⟩
+
+private noncomputable def rootPowerRun (candidate value : ℕ) :
+    RootRun (rootCfg (some rootStart) (rootTallies 5++false::rootTallies candidate) 0 candidate value 0)
+      (rootCfg (some .compare) [] (candidate^5) candidate value 0) (steinerUnaryPowerTime 5 (candidate+6)) := by
   have size : (encodeSteinerUnaryPowerInput 5 candidate).length = candidate+6 := by
     change (rootTallies 5++false::rootTallies candidate).length = _
     simp only [rootTallies,List.length_append,List.length_replicate,List.length_cons]
     omega
-  exact ⟨⟨run.steps,moved⟩,size ▸ run.steps_le_m⟩
+  exact rootRelax (rootLiftPower candidate value _ (steinerUnaryPowerMachine_run 5 candidate))
+    (congrArg (steinerUnaryPowerTime 5) size).le
 
 private noncomputable def rootTest (candidate value : ℕ) :
     let j := candidate+1
