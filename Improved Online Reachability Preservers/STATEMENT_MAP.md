@@ -3129,8 +3129,8 @@ all transitions in the original flow-and-query length.
 
 The native signed unit shift adds or subtracts one from one binary
 flow word. The machine scans the magnitude from its low bits
-with a carry or borrow. When a borrow leaves the magnitude at zero
-throughout the scan, it flips the sign and writes magnitude one.
+with a carry or borrow. When the borrow remains after the last
+digit, it flips the sign and writes the single-bit magnitude one.
 The result agrees with the metered update bit for bit, including
 the treatment of high zero digits and either sign of zero. The
 transition bound is twice the framed input length plus one.
@@ -3140,6 +3140,22 @@ transition bound is twice the framed input length plus one.
 · [Output length bound](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L327)
 · [Exact native run](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L336)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L362).
+
+The native flow-cell updater reads a single arc, the supplied unary
+path, and the original signed word. It tests the directed arc and
+its reverse against the path. Equal membership flags preserve the
+signed word, including loop keys and pairs occurring in both
+directions. A single directed use applies the corresponding signed
+unit shift. The output agrees with the metered augmentation at
+that cell, with a linear transition bound that includes both path
+copies and the signed update.
+[Two-direction signed update](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L13)
+· [Exact metered row correspondence](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L20)
+· [Arc, path, and signed flow frame](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L57)
+· [Flow word length bound](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L65)
+· [Native flow cell machine](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L236)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L736)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryRouteFlowCellMachine.lean#L781).
 
 
 
