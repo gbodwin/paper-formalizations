@@ -4392,6 +4392,20 @@ copies of their actual output frames.
 [Push bound over the finite program](OnlineReachabilityPreservers/SteinerStackOutputSize.lean#L59)
 · [Output-size theorem for a verified run](OnlineReachabilityPreservers/SteinerStackOutputSize.lean#L106).
 
+The joint native initializer retains the complete original graph frame,
+including its vertex count and repeated input rows. It also returns
+the canonical distinct arc table and the exact unary seed result in
+their own fields. Both graph fields remain available when sampling or
+decoding exhausts the tape. At fixed height, one transition polynomial
+in the original graph and tape length includes both computations and
+all copies of their actual outputs.
+[Native joint initializer](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L104)
+· [Exact output fields](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L119)
+· [Combined transition budget](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L509)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L515)
+· [Bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L597)
+· [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L605).
+
 
 
 
