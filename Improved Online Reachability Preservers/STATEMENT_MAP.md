@@ -2454,6 +2454,18 @@ prepared framed length.
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L605)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryHubCountMachine.lean#L620).
 
+The vertex-count machine archives the one unary count while the
+threshold and bit-width machines run. It then assembles their outputs
+with the original count for the hub arithmetic. The result is exactly
+\(\texttt{steinerHubDraws}\;n\;(\texttt{steinerThinThreshold}\;n)\),
+including zero draws when the count is zero. The complete run has a
+native transition polynomial in \(n\).
+[Vertex-count hub machine](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L111)
+· [Exact integer output](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L509)
+· [Exact composed native run](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L531)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L577)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryVertexHubCountMachine.lean#L592).
+
 
 
 
