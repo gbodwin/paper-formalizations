@@ -4263,14 +4263,29 @@ in low-bit-first order by the existing native unary converter. This
 includes zero-width words and leading zeros. The converter on a
 supplied low-first frame returns the ordered unary values. For the
 graph's early weights, their magnitudes are bounded by twice the
-forest scale bound, polynomial at fixed height. The decoder packet
-has the corresponding high-first field followed by its own delimiter.
+forest scale bound, polynomial at fixed height. A successful decoder
+packet starts with the corresponding high-first rows and delimiter.
 [Bit order and values](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L25)
 · [Native conversion in order](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L65)
 · [Conversion with a common cap](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L77)
 · [Graph-dependent magnitude](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L97)
 · [Native early-weight bound](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L110)
 · [Exact high-first packet prefix](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L144).
+
+The native converter can now read the decoder's high-first early
+field directly. It reverses each word on a work stack, runs the
+existing low-first converter, and replaces the early field with its
+exact unary values. Later fields and both suffixes stay in order on
+the live stack. The machine preserves the two distinct exhaustion
+outputs. Its transition bound depends on the early frame and its
+numerical values, with a fixed-height bound from the original graph.
+[Native early-field replacement](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L88)
+· [Exact unary frame](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L355)
+· [Exact run with untouched later fields](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L378)
+· [Sampler exhaustion](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L407)
+· [Decoder exhaustion](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L418)
+· [Graph-dependent transition bound](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L440)
+· [Exact run on the decoder packet](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L463).
 
 
 
