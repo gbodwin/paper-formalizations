@@ -4589,7 +4589,7 @@ with the same original-frame transition bound.
 · [Native run stated with the metered output](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L886).
 
 A native residual comparison takes the flow sign, its binary
-magnitude, and the unsigned capacity. For a nonnegative flow it
+magnitude, and the unsigned capacity. With a nonnegative sign, it
 compares the two numeric words. For a negative sign it checks whether
 either word contains a one. This also handles the negative encoding
 of zero exactly. The result agrees with the bit-metered solver’s
@@ -4618,6 +4618,22 @@ prepended. The transition bound is six times the input length plus two.
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L552)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L587)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryResidualGraphMachine.lean#L609).
+
+The signed flow table and the demand now give one native residual
+shortest-path run. The graph scan leaves the raw residual graph in
+place. Restoring the original query keys starts the route machine
+on that stack. With a complete decoded flow table, a successful
+answer is a simple shortest path in the reference residual graph.
+The route agrees with the bit-metered residual scan and search
+after decoding the endpoint labels. A uniform polynomial charges
+all transitions in the original flow-and-query length.
+[Native residual route machine](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L140)
+· [Signed flow and query input](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L23)
+· [Shortest route in the exact residual set](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L34)
+· [Exact bit-metered path comparison](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L48)
+· [Transition bound](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L476)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L480)
+· [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L524).
 
 
 
