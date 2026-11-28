@@ -4808,4 +4808,19 @@ bounded exponent run in the original input length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L607)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L672).
 
+The native binary word reader takes a unary address and a stream
+of delimited binary cells. It skips whole cells and writes the
+selected word with a leading delimiter. An empty selected word
+still has that delimiter, and a missing address gives the empty
+answer. At a natural row-major address the returned word matches
+the metered binary load read exactly, including its high zero
+padding. Reads and cleanup take linear time in the original frame.
+[Address and delimited cell stream](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L15)
+· [Empty cell and missing address formats](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L19)
+· [Exact metered row-major read](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L27)
+· [Native delimited word reader](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L109)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L475)
+· [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L497)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryBitWordLookupMachine.lean#L510).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
