@@ -2957,13 +2957,25 @@ remaining distance by one is the first accepted arc in the corresponding
 reverse-search layer. This holds in every supplied arc order. The
 reconstruction returns a simple shortest path on reachable pairs, the
 empty path on the diagonal, and failure at the unreachable sentinel.
-The column obtained after one relaxation round per vertex is exact for
-this reconstruction.
+The column obtained after \(n\) synchronous relaxation rounds on \(n\)
+vertices is exact for this reconstruction.
 [First decreasing arc](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L11)
 · [Same first arc as the reverse-search layer](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L18)
 · [Ordered reconstruction](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L43)
 · [Shortest simple path and unreachable cases](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L115)
 · [Relaxation-column correspondence](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L139).
+
+The native table lookup counts target rows and source fields on the
+original unary hop table format. It returns the exact unary entry,
+including zero and the unreachable sentinel. An absent row or field
+returns the empty word. All work tapes clear, and the native transition
+bound for a frame of length \(X\) is \(2X+4\).
+[Native table lookup](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L83)
+· [Result encoding](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L448)
+· [Prepared table and query frame](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L542)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L565)
+· [Lookup on the exact graph table](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L595)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L618).
 
 
 
