@@ -4130,6 +4130,18 @@ transition polynomial is in the complete framed size.
 · [Native batch run](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L595)
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerSeedIndexBatchMachine.lean#L622).
 
+The word reader followed by the hub and arc index readers gives the
+same three ordered fields as the source seed decoder. The correspondence
+preserves each rejection count and the unread suffix on success, and
+it represents exhaustion by the same empty option. The proof works
+for every coordinate, vertex and arc indexing equivalence and also
+covers the metered cursor implementation.
+[Ordered source fields](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1211)
+· [Original decoder correspondence](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1234)
+· [Cursor decoder correspondence](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1262)
+· [Metered decoder correspondence](OnlineReachabilityPreservers/SteinerBitSeed.lean#L1281)
+· [Three machine readers](OnlineReachabilityPreservers/SteinerSeedFieldBridge.lean#L26).
+
 
 
 

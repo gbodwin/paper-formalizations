@@ -1176,4 +1176,123 @@ theorem decodeCompleteSteinerSeedCursorWithWork_spec (G : Arcs V) (height width 
       refine ⟨?_,earlyMove.trans (hubMove.trans thinMove),by omega⟩
       simp only [Fin.cast_refl, id_eq]
 
+
+/-- Read a fixed number of values with one decoder and list them in
+the same index order as the array decoder. -/
+def consumeSteinerFieldList {A S : Type*} (read : S → Option (A × S)) (count : ℕ) (start : S) :
+    Option (List A × S) :=
+  (consumeBitArray count (fun _ => read) start).map fun (values,tail) => (List.ofFn values,tail)
+
+@[simp] theorem consumeSteinerFieldList_zero {A S : Type*} (read : S → Option (A × S)) (start : S) :
+    consumeSteinerFieldList read 0 start = some ([],start) := by
+  simp [consumeSteinerFieldList,consumeBitArray,List.ofFn_zero]
+
+theorem consumeSteinerFieldList_succ {A S : Type*} (read : S → Option (A × S)) (count : ℕ) (start : S) :
+    consumeSteinerFieldList read (count+1) start =
+      (read start).bind fun (value,rest) =>
+        (consumeSteinerFieldList read count rest).map fun (values,tail) => (value::values,tail) := by
+  cases first : read start with
+  | none => simp [consumeSteinerFieldList,consumeBitArray,first]
+  | some pair =>
+    rcases pair with ⟨value,rest⟩
+    cases further : consumeBitArray count (fun _ => read) rest with
+    | none => simp [consumeSteinerFieldList,consumeBitArray,first,further]
+    | some pair =>
+      rcases pair with ⟨values,tail⟩
+      simp [consumeSteinerFieldList,consumeBitArray,first,further,List.ofFn_succ]
+
+/-- Ordered early words, hub indices with rejection counts, arc indices
+with rejection counts, and the unread tape. -/
+abbrev SteinerSeedFieldLists (width vertices arcs : ℕ) :=
+  List (Fin (2^width)) × List (Fin vertices × ℕ) × List (Fin arcs × ℕ) × List Bool
+
+/-- Decode the three consecutive fields before assigning them to typed
+vertices, arcs and early coordinates. -/
+def decodeSteinerSeedFieldLists (width early vertices hubs arcs : ℕ) (bits : List Bool) :
+    Option (SteinerSeedFieldLists width vertices arcs) :=
+  (consumeSteinerFieldList (consumeFairWord width) early bits).bind fun first =>
+    (consumeSteinerFieldList (consumeFairIndex vertices) hubs first.2).bind fun second =>
+      (consumeSteinerFieldList (consumeFairIndex arcs) arcs second.2).map fun third =>
+        (first.1,second.1,third.1,third.2)
+
+/-- Enumerate the stored choices in the exact coordinate, vertex and
+arc orders used by the decoder. -/
+def completeSteinerSeedFieldLists (G : Arcs V) (height : ℕ)
+    (coordinates : EarlySeedCoordinate G height ≃ Fin (Fintype.card (EarlySeedCoordinate G height)))
+    (vertices : V ≃ Fin (Fintype.card V)) (arcs : G ≃ Fin G.card)
+    (result : (EarlyRoundSample G height × (Fin (completeSteinerHubCount V) → V) × ThinSample G) ×
+      ((Fin (completeSteinerHubCount V) → ℕ) × (G → ℕ)) × List Bool) :
+    SteinerSeedFieldLists ((forestScale G height).log2+1) (Fintype.card V) G.card :=
+  let (seed,rejections,tail) := result
+  (List.ofFn fun i => earlySeedCoordinates G height seed.1 (coordinates.symm i),
+    List.ofFn fun i => (vertices (seed.2.1 i),rejections.1 i),
+    List.ofFn fun i => (seed.2.2 (arcs.symm i),rejections.2 (arcs.symm i)),
+    tail)
+
+/-- The complete source decoder has exactly these three ordered
+fields, including its exhaustion behavior and the unread tape. -/
+theorem decodeCompleteSteinerSeed_fieldLists (G : Arcs V) (height : ℕ)
+    (coordinates : EarlySeedCoordinate G height ≃ Fin (Fintype.card (EarlySeedCoordinate G height)))
+    (vertices : V ≃ Fin (Fintype.card V)) (arcs : G ≃ Fin G.card) (bits : List Bool) :
+    (decodeCompleteSteinerSeed G height coordinates vertices arcs bits).map
+        (completeSteinerSeedFieldLists G height coordinates vertices arcs) =
+      decodeSteinerSeedFieldLists ((forestScale G height).log2+1)
+        (Fintype.card (EarlySeedCoordinate G height)) (Fintype.card V) (completeSteinerHubCount V) G.card bits := by
+  unfold decodeCompleteSteinerSeed decodeSteinerSeedFieldLists consumeSteinerFieldList
+  cases first : consumeBitArray (Fintype.card (EarlySeedCoordinate G height))
+      (fun _ => consumeFairWord ((forestScale G height).log2+1)) bits with
+  | none => simp only [Option.bind_none,Option.map_none]
+  | some early =>
+    rcases early with ⟨words,rest⟩
+    simp only [Option.bind_some,Option.map_some]
+    cases second : consumeBitArray (completeSteinerHubCount V)
+        (fun _ => consumeFairIndex (Fintype.card V)) rest with
+    | none => simp only [Option.bind_none,Option.map_none]
+    | some hubs =>
+      rcases hubs with ⟨choices,afterHubs⟩
+      simp only [Option.bind_some,Option.map_some]
+      cases third : consumeBitArray G.card (fun _ => consumeFairIndex G.card) afterHubs with
+      | none => simp only [Option.map_none]
+      | some thin =>
+        rcases thin with ⟨indices,tail⟩
+        simp [completeSteinerSeedFieldLists,Function.comp_def]
+
+/-- The requested three lists also describe the cursor decoder at
+the certified width. The last list starts at its exact final cursor. -/
+theorem decodeCompleteSteinerSeedCursor_fieldLists (G : Arcs V) (height width : ℕ)
+    (width_eq : width = (forestScale G height).log2+1)
+    (coordinates : EarlySeedCoordinate G height ≃ Fin (Fintype.card (EarlySeedCoordinate G height)))
+    (vertices : V ≃ Fin (Fintype.card V)) (arcs : G ≃ Fin G.card)
+    {budget : ℕ} (bits : Fin budget → Bool) (cursor : BitCursor budget) :
+    (decodeCompleteSteinerSeedCursorAtWidth G height width width_eq coordinates vertices arcs bits cursor).map
+      (fun (seed,rejections,next) =>
+        completeSteinerSeedFieldLists G height coordinates vertices arcs (seed,rejections,cursorSuffix bits next)) =
+      decodeSteinerSeedFieldLists ((forestScale G height).log2+1)
+        (Fintype.card (EarlySeedCoordinate G height)) (Fintype.card V) (completeSteinerHubCount V) G.card (cursorSuffix bits cursor) := by
+  rw [← decodeCompleteSteinerSeed_fieldLists G height coordinates vertices arcs,
+    ← decodeCompleteSteinerSeedAtWidth_eq G height width width_eq coordinates vertices arcs,
+    ← decodeCompleteSteinerSeedCursorAtWidth_spec G height width width_eq coordinates vertices arcs bits cursor,
+    Option.map_map]
+  rfl
+
+
+/-- The metered decoder's successful result has the same ordered fields,
+with the unread suffix recovered from its final cursor. -/
+theorem decodeCompleteSteinerSeedCursorWithWork_fieldLists (G : Arcs V) (height width : ℕ)
+    (width_eq : width = (forestScale G height).log2+1) (sizes : SteinerSeedDecoderSizes G height width)
+    (coordinates : EarlySeedCoordinate G height ≃ Fin (Fintype.card (EarlySeedCoordinate G height)))
+    (vertices : V ≃ Fin (Fintype.card V)) (arcs : G ≃ Fin G.card)
+    {budget : ℕ} (bits : Fin budget → Bool) (cursor : BitCursor budget) :
+    let out := decodeCompleteSteinerSeedCursorWithWork G height width width_eq sizes coordinates vertices arcs bits cursor
+    out.1.1.map (fun (seed,rejections) =>
+        completeSteinerSeedFieldLists G height coordinates vertices arcs (seed,rejections,cursorSuffix bits out.1.2)) =
+      decodeSteinerSeedFieldLists ((forestScale G height).log2+1)
+        (Fintype.card (EarlySeedCoordinate G height)) (Fintype.card V) (completeSteinerHubCount V) G.card (cursorSuffix bits cursor) := by
+  dsimp only
+  rw [(decodeCompleteSteinerSeedCursorWithWork_spec G height width width_eq sizes coordinates vertices arcs bits cursor).1]
+  rw [← decodeCompleteSteinerSeedCursor_fieldLists G height width width_eq coordinates vertices arcs bits cursor,
+    ← (decodeCompleteSteinerSeedCursorWithEndAtWidth_spec G height width width_eq coordinates vertices arcs bits cursor).1,
+    Option.map_map]
+  rfl
+
 end OnlineReachabilityPreservers
