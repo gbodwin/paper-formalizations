@@ -4459,6 +4459,20 @@ and their actual intermediate output length.
 · [Native run from graph and tape](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L302)
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L335).
 
+A single exact hop column suffices to reconstruct a shortest path.
+At each step, the first outgoing arc whose destination decreases the
+remaining distance by one is the first accepted arc in the corresponding
+reverse-search layer. This holds in every supplied arc order. The
+reconstruction returns a simple shortest path on reachable pairs, the
+empty path on the diagonal, and failure at the unreachable sentinel.
+The column obtained after one relaxation round per vertex is exact for
+this reconstruction.
+[First decreasing arc](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L11)
+· [Same first arc as the reverse-search layer](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L18)
+· [Ordered reconstruction](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L43)
+· [Shortest simple path and unreachable cases](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L115)
+· [Relaxation-column correspondence](OnlineReachabilityPreservers/SteinerHopColumnPaths.lean#L139).
+
 
 
 
