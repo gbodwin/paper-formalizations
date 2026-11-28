@@ -4716,6 +4716,19 @@ original framed input length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L769)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L806).
 
+A native cut test takes one candidate arc and the raw graph and
+source that define the reachable side. It runs a query for each
+endpoint against the same graph. It keeps the arc exactly when the
+tail is reachable and the head is unreachable. A diagonal query
+counts as reached. The native transition bound includes both
+queries, the copies, and the discarded path words.
+[Original graph and candidate arc](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L29)
+· [Exact outgoing-cut predicate](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L47)
+· [Native two-query test](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L163)
+· [Original-frame transition bound](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L553)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L557)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L624)
+· [Shared source-and-graph frame](OnlineReachabilityPreservers/SteinerUnaryCutArcMachine.lean#L639).
 
 
 
