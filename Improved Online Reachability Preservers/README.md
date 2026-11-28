@@ -426,7 +426,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The [terminal cut comparison](OnlineReachabilityPreservers/SteinerCutFlow.lean#L567)
   lets a cut implementation choose any valid augmenting paths. A valid flow
   that attains the supply or stalls gives the same reference result.
-  The [binary route search](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L297)
+  The [binary route search](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L298)
   finds a shortest simple path in supplied encoded arcs up to a specified depth.
   It uses the supplied arc order to choose among shortest paths. From a
   complete supplied capacity table, the [binary separator](OnlineReachabilityPreservers/SteinerBinaryFlowRunWork.lean#L249)
@@ -4577,6 +4577,16 @@ native stages and every intermediate copy.
 · [Full transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L749)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L756)
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L840).
+
+The bit-metered search and the hop-column search choose the same
+ordered route, even when several arcs can continue a shortest path.
+The equality covers every supplied search cutoff. At the full cutoff,
+decoding the metered route’s labels gives exactly the native output
+with the same original-frame transition bound.
+[Equality at every search cutoff](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L407)
+· [Equality at full search depth](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L460)
+· [Exact decoded metered route](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L860)
+· [Native run stated with the metered output](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L886).
 
 
 

@@ -855,4 +855,44 @@ noncomputable def steinerUnaryGraphShortestPathMachine_polytime :
       steinerUnaryScoredPathMachine_polytime,steinerUnaryScoredPathTime] using
       steinerUnaryGraphShortestPathMachine_run input.2.1 input.2.2.1 input.2.2.2
 
+/-- Decoding the metered search's selected path gives the same native
+answer under every vertex code that recovers the original labels. -/
+theorem steinerUnaryGraphShortestPathAnswer_eq_binary {n : ℕ} (rows : List (Fin n × Fin n)) (source target : Fin n)
+    (code : Fin n → List Bool) (decode : List Bool → ℕ) (roundtrip : ∀ v, decode (code v) = v.val)
+    (width : ℕ) (bounded : ∀ v, (code v).length ≤ width) :
+    steinerUnaryGraphShortestPathAnswer rows source target =
+      encodeSteinerUnaryScoredPathAnswer
+        ((binaryShortestPathWithWork (binaryEncodeArcs code rows) (code source) (code target) n).1.map
+          (List.map fun arc => (decode arc.1,decode arc.2))) := by
+  have injective : Function.Injective code := by
+    intro a b equal
+    apply Fin.ext
+    rw [← roundtrip a,← roundtrip b,equal]
+  have same := binaryShortestPathWithWork_eq_hopColumn code injective width bounded rows source target
+  simp only [Fintype.card_fin] at same
+  rw [same,steinerUnaryGraphShortestPathAnswer]
+  cases steinerShortestPathFromHopColumn rows (fun v => hops rows.toFinset v target) source target with
+  | none => rfl
+  | some path =>
+    simp only [Option.map_some]
+    have values : (binaryEncodeArcs code path).map (fun arc => (decode arc.1,decode arc.2)) =
+        path.map steinerUnaryArcValues := by
+      simp only [binaryEncodeArcs,List.map_map,Function.comp_def,roundtrip]
+      rfl
+    rw [values]
+
+/-- The original unary graph runs for the same certified time with its
+result stated directly in terms of the metered search's ordered route. -/
+noncomputable def steinerUnaryGraphShortestPathMachine_binary {n : ℕ} (rows : List (Fin n × Fin n)) (source target : Fin n)
+    (code : Fin n → List Bool) (decode : List Bool → ℕ) (roundtrip : ∀ v, decode (code v) = v.val)
+    (width : ℕ) (bounded : ∀ v, (code v).length ≤ width) :
+    let input := encodeSteinerUnaryGraphShortestPath rows source target
+    TM2OutputsInTime steinerUnaryGraphShortestPathMachine input
+      (some (encodeSteinerUnaryScoredPathAnswer
+        ((binaryShortestPathWithWork (binaryEncodeArcs code rows) (code source) (code target) n).1.map
+          (List.map fun arc => (decode arc.1,decode arc.2)))))
+      (steinerUnaryGraphShortestPathTime input.length) := by
+  simpa only [steinerUnaryGraphShortestPathAnswer_eq_binary rows source target code decode roundtrip width bounded] using
+    steinerUnaryGraphShortestPathMachine_run rows source target
+
 end OnlineReachabilityPreservers

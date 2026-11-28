@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.SteinerBinaryReachWork
+import OnlineReachabilityPreservers.SteinerHopColumnPaths
 
 /-! Find a shortest simple route on encoded arcs, using the supplied arc order at ties. -/
 
@@ -347,5 +348,122 @@ theorem binaryShortestPathWorkBudget_le {n n' arcs arcs' width width' depth dept
   unfold binaryShortestPathWorkBudget layerTestWorkBudget growBinaryShortestPathWorkBudget
     layerWorkBudget firstBinaryStepWorkBudget
   gcongr
+
+private theorem growBinaryShortestPathWithWork_eq_hopColumn
+    (code : V → List Bool) (injective : Function.Injective code) (width : ℕ)
+    (bounded : ∀ v, (code v).length ≤ width) (arcs : List (V × V)) (target : V)
+    (depth : ℕ) (source : V) (exactDepth : hops arcs.toFinset source target = depth)
+    (fits : depth ≤ Fintype.card V) :
+    (growBinaryShortestPathWithWork (binaryEncodeArcs code arcs) (code target) depth (code source)).1 =
+      (steinerPathFromHopColumn arcs (fun v => hops arcs.toFinset v target) target depth source).map
+        (binaryEncodeArcs code) := by
+  induction depth generalizing source with
+  | zero =>
+    have reached := (steinerHops_le_iff_reachIn arcs.toFinset source target fits).mp exactDepth.le
+    have equal : source = target := by simpa [reachIn] using reached
+    subst source
+    have flag := (binaryEqualWithWork_spec (code target) (code target)).1
+    simp only [growBinaryShortestPathWithWork,steinerPathFromHopColumn,flag,decide_true,ite_true,Option.map_some]
+    rfl
+  | succ remaining ih =>
+    let layers := reachInListWithWordWork arcs target remaining
+    let binaryLayer := binaryReachInListWithWork (binaryEncodeArcs code arcs) (code target) remaining
+    let column (v : V) := hops arcs.toFinset v target
+    obtain ⟨simple,vertices,_⟩ := reachInListWithWordWork_spec arcs target remaining
+    obtain ⟨mapped,_⟩ := binaryReachInListWithWork_spec code injective width bounded arcs target remaining
+    change layers.1.toFinset = reachIn arcs.toFinset target remaining at vertices
+    change binaryLayer.1 = layers.1.map code at mapped
+    have selection :
+        (firstBinaryStepWithWork (code source) binaryLayer.1 (binaryEncodeArcs code arcs)).1 =
+          (steinerFindDecreasingArc arcs column source remaining).map (fun e => (code e.1,code e.2)) := by
+      rw [mapped,(firstBinaryStepWithWork_spec code injective width bounded source layers.1 simple arcs).1]
+      rw [steinerFindDecreasingArc_eq_findReachIn arcs source target remaining exactDepth fits]
+      congr 1
+      apply List.find?_congr
+      intro edge _
+      rw [← vertices]
+      simp
+    cases selected : steinerFindDecreasingArc arcs column source remaining with
+    | none =>
+      rw [selected] at selection
+      rw [growBinaryShortestPathWithWork,steinerPathFromHopColumn,selected,selection]
+      rfl
+    | some edge =>
+      have found : arcs.find? (fun e => decide (source = e.1 ∧ column e.2 = remaining)) = some edge := selected
+      have accepted : decide (source = edge.1 ∧ column edge.2 = remaining) = true :=
+        List.find?_some (p := fun e : V × V => decide (source = e.1 ∧ column e.2 = remaining)) found
+      have nextDepth : column edge.2 = remaining := (of_decide_eq_true accepted).2
+      have tail := ih edge.2 nextDepth (by omega)
+      rw [selected] at selection
+      rw [growBinaryShortestPathWithWork,steinerPathFromHopColumn,selected,selection]
+      change (growBinaryShortestPathWithWork (binaryEncodeArcs code arcs) (code target) remaining (code edge.2)).1.map
+        ((code edge.1,code edge.2)::·) =
+          ((steinerPathFromHopColumn arcs column target remaining edge.2).map (edge::·)).map (binaryEncodeArcs code)
+      rw [tail]
+      cases steinerPathFromHopColumn arcs column target remaining edge.2 <;> rfl
+
+/-- The bit-metered search returns exactly the ordered path selected
+from the hop column, at every supplied search depth. -/
+theorem binaryShortestPathWithWork_eq_hopColumnAtDepth (code : V → List Bool)
+    (injective : Function.Injective code) (width : ℕ) (bounded : ∀ v, (code v).length ≤ width)
+    (arcs : List (V × V)) (source target : V) (searchDepth : ℕ) :
+    let distance := hops arcs.toFinset source target
+    (binaryShortestPathWithWork (binaryEncodeArcs code arcs) (code source) (code target) searchDepth).1 =
+      if distance ≤ min searchDepth (Fintype.card V) then
+        (steinerPathFromHopColumn arcs (fun v => hops arcs.toFinset v target) target distance source).map
+          (binaryEncodeArcs code)
+      else none := by
+  let distance := hops arcs.toFinset source target
+  let first := firstBinaryReachDepthWithWork (binaryEncodeArcs code arcs) (code source) (code target) (searchDepth+1) 0
+  have depthInfo := (firstBinaryReachDepthWithWork_spec code injective width bounded arcs source target searchDepth
+    (searchDepth+1) 0 (by omega)).1
+  change firstDepthInRange arcs.toFinset source target 0 (searchDepth+1) first.1 at depthInfo
+  unfold binaryShortestPathWithWork
+  change (match first.1 with
+    | none => (none,first.2+4)
+    | some steps =>
+      let path := growBinaryShortestPathWithWork (binaryEncodeArcs code arcs) (code target) steps (code source)
+      (path.1,first.2+path.2+6)).1 =
+    if distance ≤ min searchDepth (Fintype.card V) then
+      (steinerPathFromHopColumn arcs (fun v => hops arcs.toFinset v target) target distance source).map (binaryEncodeArcs code)
+    else none
+  cases found : first.1 with
+  | none =>
+    rw [found] at depthInfo
+    have unseen : ¬ distance ≤ min searchDepth (Fintype.card V) := by
+      intro inside
+      have both := le_min_iff.mp inside
+      have here := (steinerHops_le_iff_reachIn arcs.toFinset source target both.2).mp (show distance ≤ distance from le_rfl)
+      exact depthInfo distance (Nat.zero_le _) (by omega) here
+    simp only [unseen,ite_false]
+  | some steps =>
+    rw [found] at depthInfo
+    obtain ⟨_,inSearch,reached,firstReached⟩ := depthInfo
+    have reach := reachIn_sound reached
+    have inside : distance ≤ Fintype.card V := (hops_spec reach).1
+    have limit : distance ≤ steps := by
+      by_cases covered : steps ≤ Fintype.card V
+      · exact (steinerHops_le_iff_reachIn arcs.toFinset source target covered).mpr reached
+      · omega
+    have firstDistance : distance = steps := by
+      apply Nat.le_antisymm limit
+      by_contra! earlier
+      have here := (steinerHops_le_iff_reachIn arcs.toFinset source target inside).mp (show distance ≤ distance from le_rfl)
+      exact firstReached distance (Nat.zero_le _) earlier here
+    have available : distance ≤ min searchDepth (Fintype.card V) := le_min (by omega) inside
+    simp only [available,ite_true]
+    rw [← firstDistance]
+    exact growBinaryShortestPathWithWork_eq_hopColumn code injective width bounded arcs target distance source rfl inside
+
+/-- At the complete search depth, both implementations select the same
+ordered shortest path for every injective label encoding and arc order. -/
+theorem binaryShortestPathWithWork_eq_hopColumn (code : V → List Bool)
+    (injective : Function.Injective code) (width : ℕ) (bounded : ∀ v, (code v).length ≤ width)
+    (arcs : List (V × V)) (source target : V) :
+    (binaryShortestPathWithWork (binaryEncodeArcs code arcs) (code source) (code target) (Fintype.card V)).1 =
+      (steinerShortestPathFromHopColumn arcs (fun v => hops arcs.toFinset v target) source target).map
+        (binaryEncodeArcs code) := by
+  rw [binaryShortestPathWithWork_eq_hopColumnAtDepth code injective width bounded,steinerShortestPathFromHopColumn,min_self]
+  split <;> rfl
 
 end OnlineReachabilityPreservers

@@ -1086,7 +1086,7 @@ have equal values and equal residual source sides. The [bounded separator compar
 therefore obtains the exact reference response upon reaching the supply or
 stalling below it, even if the underlying valid flows differ.
 
-The [binary route search](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L297)
+The [binary route search](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L298)
 tests reverse reachability in increasing depth order, then chooses the first
 arc into the previous layer at each step. A returned route is simple and
 shortest, and failure means the target is unreachable at the supplied depth.
@@ -3069,6 +3069,16 @@ native stages and every intermediate copy.
 · [Full transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L749)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L756)
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L840).
+
+The bit-metered search and the hop-column search choose the same
+ordered route, even when several arcs can continue a shortest path.
+The equality covers every supplied search cutoff. At the full cutoff,
+decoding the metered route’s labels gives exactly the native output
+with the same original-frame transition bound.
+[Equality at every search cutoff](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L407)
+· [Equality at full search depth](OnlineReachabilityPreservers/SteinerBinaryPathWork.lean#L460)
+· [Exact decoded metered route](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L860)
+· [Native run stated with the metered output](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L886).
 
 
 
