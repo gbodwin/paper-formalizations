@@ -4089,7 +4089,7 @@ length.
 
 The rejection sampler reads one hub or arc index from the finite
 tape. A positive range of size `N` is supplied by the fixed-width
-big-endian upper limit `N - 1`. It compares successive complete
+big-endian upper limit `N - 1` of width `(N - 1).size`. It compares successive complete
 proposals against that limit, accepting equality. Its output is the
 first accepted word, the exact number of rejected proposals, and the
 unread bits. A singleton accepts its empty word without consuming bits.
@@ -4100,6 +4100,20 @@ bound is seven transitions per framed input symbol.
 · [Exact source decoder output](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L153)
 · [Native run](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L623)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L650).
+
+The unary-range sampler computes the upper-limit word directly from
+the unary population. For a positive population it removes one tally,
+repeatedly halves the rest, and prepends each parity bit to obtain the
+exact big-endian limit of width `(N - 1).size`. It passes that frame
+and the untouched tape to the rejection sampler. The native run
+refines the same source index reader in at most eleven transitions
+per original framed symbol.
+[Canonical binary word](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L42)
+· [Native sampler from unary population](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L129)
+· [Unary population and tape](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L141)
+· [Exact prepared range frame](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L279)
+· [Native run](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L373)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnarySeedRejectionMachine.lean#L391).
 
 
 
