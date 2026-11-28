@@ -2345,6 +2345,19 @@ transition polynomial.
 · [Exact native table](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L684)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopTableMachine.lean#L713).
 
+The complete graph-to-table machine passes the transfer-code frame
+directly to the all-target computation on the same stack. It computes
+all exact hop distances from the original framed unary arc list, with
+endpoints below the supplied vertex count. The table keeps the count,
+lists targets in ascending
+order, and lists sources in ascending order within each row. The
+composition is polynomial in the supplied unary graph length.
+[Native graph-to-table machine](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L66)
+· [Intermediate code-frame size](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L156)
+· [Uniform transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L173)
+· [Exact graph-to-table run](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L179)
+· [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L211).
+
 
 
 
