@@ -4681,8 +4681,8 @@ bound is quadratic in the original path-and-table length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L891)
 · [Whole-table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryRouteFlowTableMachine.lean#L933).
 
-One native run now takes the two demand keys and a signed capacity
-table, finds the ordered shortest residual path, and applies it to
+One native run now takes the two demand keys and a capacity table
+with signed flows, finds the ordered shortest residual path, and applies it to
 every signed word. Its leading flag records whether a route was
 found. An unreachable demand returns the original table with a
 false flag. A diagonal demand succeeds with an empty path and the
@@ -4700,6 +4700,21 @@ result at every fuel budget, including the exact sent count.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L781)
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryAugmentOnceMachine.lean#L842).
 
+The native augmentation loop saves the original demand keys and
+uses them for every unit step. The input supplies a unary fuel
+budget and the initial signed flow table. The loop stops at the
+first missing residual path or when the fuel has been consumed.
+It writes the exact unary count and final table of the metered
+augmentation loop. The table grows by at most the original row
+count per unit, giving a uniform transition polynomial in the
+original framed input length.
+[Fuel, demand, and input table](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L19)
+· [Count and final table](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L24)
+· [Native bounded loop](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L146)
+· [Count and table growth](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L736)
+· [Original-frame transition bound](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L763)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L769)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryAugmentationsMachine.lean#L806).
 
 
 

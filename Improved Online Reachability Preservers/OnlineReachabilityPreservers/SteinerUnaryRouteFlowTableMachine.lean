@@ -943,4 +943,10 @@ noncomputable def steinerUnaryRouteFlowTableMachine_polytime :
     simpa only [Equiv.refl,List.map_id_fun,id_eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,
       steinerUnaryRouteFlowTableTime] using steinerUnaryRouteFlowTableMachine_run input.2.1 input.2.2
 
+/-- The raw flow frame contains at least one symbol for every row occurrence. -/
+theorem encodeSteinerUnaryResidualGraph_rows_le {n : ℕ} (rows : List (BinaryCapacityFlowRow (Fin n × Fin n))) :
+    rows.length ≤ (encodeSteinerUnaryResidualGraph rows).length := by
+  rw [routeFlowTableFields,List.length_append]
+  exact (flowTableRowCount rows).trans (Nat.le_add_left _ _)
+
 end OnlineReachabilityPreservers
