@@ -4861,4 +4861,17 @@ have the signed table format consumed by the bounded separator.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L723)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L769).
 
+The native thin table builder takes the vertex header, ordered keys,
+and one shared copy of the active arcs, load table, and ceiling.
+For every supplied key it restores the shared state around the row
+call and appends the exact signed row. The result preserves all keys
+in order, including repeated rows, and has a quadratic length bound
+in the original input frame.
+[Single-copy input frame](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L21)
+· [Exact ordered signed table](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L27)
+· [Quadratic output bound](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L86)
+· [Native table builder](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L246)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L777)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L811).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
