@@ -3866,6 +3866,20 @@ composition is polynomial in the supplied unary graph length.
 · [Exact graph-to-table run](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L179)
 · [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphHopTableMachine.lean#L211).
 
+The reversal machine swaps the two unary endpoint fields in each row.
+It retains the vertex count, row order and multiplicity, takes at most
+\(3X+2\) native transitions and preserves encoded length \(X\). The
+reversed list describes the reverse arc set. Its hop table transposes
+the original table, including entries at the unreachable sentinel.
+[Native rowwise reversal](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L51)
+· [Length preservation](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L280)
+· [Exact reversal run](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L300)
+· [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L327)
+· [Reversed input for the graph machine](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L339)
+· [Exact reverse arc set](OnlineReachabilityPreservers/SteinerUnaryReverseGraphMachine.lean#L346)
+· [Hop convention on unreachable pairs](OnlineReachabilityPreservers/SteinerHeightForest.lean#L294)
+· [Exact hop reversal](OnlineReachabilityPreservers/SteinerHeightForest.lean#L309).
+
 
 
 

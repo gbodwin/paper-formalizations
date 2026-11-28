@@ -290,4 +290,26 @@ theorem heightForest_comparison (G Z : Arcs V) (sub : Z ⊆ G) (P : Finset (V ×
         mul_le_mul_of_nonneg_left charged (by dsimp [factor]; positivity)
       _ = _ := by dsimp [factor]; ring
 
+/-- The hop convention returns its sentinel at any unreachable pair. -/
+theorem hops_eq_sentinel_of_unreachable {G : Arcs V} {s t : V} (unreachable : ¬ Reach G s t) :
+    hops G s t = Fintype.card V+1 := by
+  let candidates := (range (Fintype.card V+1)).filter fun k => s ∈ reachIn G t k
+  change (least? candidates).getD (Fintype.card V+1) = _
+  have empty : candidates = ∅ := by
+    ext k
+    constructor
+    · intro present
+      exact (unreachable (reachIn_sound (mem_filter.mp present).2)).elim
+    · simp
+  rw [least?_eq_none.mpr empty]
+  rfl
+
+/-- Reversal transposes the whole distance table, including the
+unreachable sentinel. -/
+theorem hops_reverseArcs_all (G : Arcs V) (s t : V) : hops (reverseArcs G) t s = hops G s t := by
+  by_cases reachable : Reach G s t
+  · exact hops_reverse_eq reachable
+  · have reversed : ¬ Reach (reverseArcs G) t s := fun h => reachable (reach_reverseArcs.mp h)
+    rw [hops_eq_sentinel_of_unreachable reversed,hops_eq_sentinel_of_unreachable reachable]
+
 end OnlineReachabilityPreservers
