@@ -4635,6 +4635,20 @@ all transitions in the original flow-and-query length.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L480)
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryResidualRouteMachine.lean#L524).
 
+The native signed unit shift adds or subtracts one from one binary
+flow word. The machine scans the magnitude from its low bits
+with a carry or borrow. When a borrow leaves the magnitude at zero
+throughout the scan, it flips the sign and writes magnitude one.
+The result agrees with the metered update bit for bit, including
+the treatment of high zero digits and either sign of zero. The
+transition bound is twice the framed input length plus one.
+[Direction and signed word](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L90)
+· [Exact metered signed word](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L93)
+· [Native unit shift](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L139)
+· [Output length bound](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L327)
+· [Exact native run](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L336)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerBinarySignedShiftMachine.lean#L362).
+
 
 
 
