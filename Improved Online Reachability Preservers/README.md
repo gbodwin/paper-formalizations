@@ -4087,6 +4087,20 @@ length.
 · [Native run](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L483)
 · [Transition polynomial](OnlineReachabilityPreservers/SteinerFixedSeedWordsMachine.lean#L502).
 
+The rejection sampler reads one hub or arc index from the finite
+tape. A positive range of size `N` is supplied by the fixed-width
+big-endian upper limit `N - 1`. It compares successive complete
+proposals against that limit, accepting equality. Its output is the
+first accepted word, the exact number of rejected proposals, and the
+unread bits. A singleton accepts its empty word without consuming bits.
+An empty range or exhausted tape yields the empty output. The native
+bound is seven transitions per framed input symbol.
+[Native rejection sampler](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L126)
+· [Prepared range and bit tape](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L139)
+· [Exact source decoder output](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L153)
+· [Native run](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L623)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerSeedRejectionMachine.lean#L650).
+
 
 
 
