@@ -4203,7 +4203,7 @@ The count-frame converter returns directly to the three-stage
 decoder on the same live stack. The combined machine takes the five
 unary counts and the finite tape and returns the exact ordered
 fields or the exhaustion word. For the actual counts and proposal
-width of a graph, this encodes its source seed decoder. The native
+width of a graph on `Fin n`, this encodes its source seed decoder. The native
 transition polynomial is in the original count-and-tape length.
 [Native decoder from the five counts](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L64)
 · [Exact decoded fields](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L76)
@@ -4211,6 +4211,22 @@ transition polynomial is in the original count-and-tape length.
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L228)
 · [Exact graph decoder correspondence](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L242)
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerSeedCountsDecoderMachine.lean#L253).
+
+The graph decoder derives all five fields directly from the original
+framed unary graph rows with in-range vertex labels. It keeps the
+finite tape intact while computing the exact proposal width and counts,
+then decodes that tape into the early words, hub choices and arc choices.
+The source equality covers every indexing order, the exact rejection
+counts, the unread suffix on success, and exhaustion. The combined
+input length gives a native transition polynomial at fixed height.
+[Native graph and tape decoder](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L127)
+· [Original graph and tape frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L139)
+· [Exact graph dimensions](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L143)
+· [Five-count frame bound](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L513)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L524)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L635)
+· [Original source decoder equality](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L656)
+· [Transition bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L665).
 
 
 
