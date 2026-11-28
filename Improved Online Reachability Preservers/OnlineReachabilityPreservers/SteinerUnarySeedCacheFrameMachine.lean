@@ -361,8 +361,8 @@ def encodeSteinerUnarySeedCacheFrame {n : ℕ} (rows : List (Fin n × Fin n)) (s
 
 /-- The original graph and the early and hub seed fields precede the
 keyed rows of the thin cache. Both unread tape suffixes remain afterward. -/
-def encodeSteinerUnarySeedCacheAnswer {n w : ℕ} (rows : List (Fin n × Fin n))
-    (early : List (Fin (2^w))) (hubs : List (Fin n × ℕ))
+def encodeSteinerUnarySeedCacheAnswer {n w v : ℕ} (rows : List (Fin n × Fin n))
+    (early : List (Fin (2^w))) (hubs : List (Fin v × ℕ))
     (records : Fin rows.toFinset.card → Fin rows.toFinset.card × ℕ) (tail : List CacheSymbol) :
     List CacheSymbol :=
   cacheGraphRows rows++cacheGraphDivider::
@@ -419,13 +419,13 @@ private def cacheHeader {n : ℕ} (rows : List (Fin n × Fin n)) (seed : List Ca
 
 /-- On a successful source packet, replace the arc table and the arc
 seed field by the exact ordered keyed cache, in linear native time. -/
-noncomputable def steinerUnarySeedCacheFrameMachine_decoded {n w : ℕ} (rows : List (Fin n × Fin n))
-    (early : List (Fin (2^w))) (hubs : List (Fin n × ℕ))
+noncomputable def steinerUnarySeedCacheFrameMachine_decoded {n w v : ℕ} (rows : List (Fin n × Fin n))
+    (early : List (Fin (2^w))) (hubs : List (Fin v × ℕ))
     (records : Fin rows.toFinset.card → Fin rows.toFinset.card × ℕ)
     (internal external : List Bool) :
     let tail := internal.map (fun bit => steinerGraphSeedWordSymbol (some bit))++
       cacheUnit::external.map (fun bit => steinerGraphSeedWordSymbol (some bit))
-    let fields : SteinerSeedFieldLists w n rows.toFinset.card := (early,hubs,List.ofFn records,internal)
+    let fields : SteinerSeedFieldLists w v rows.toFinset.card := (early,hubs,List.ofFn records,internal)
     let input := encodeSteinerUnarySeedCacheFrame rows
       (encodeSteinerGraphSeedAllValuesPacket fields
         (cacheUnit::external.map (fun bit => steinerGraphSeedWordSymbol (some bit))))

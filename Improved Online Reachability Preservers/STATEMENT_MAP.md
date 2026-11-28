@@ -2936,6 +2936,21 @@ times the length of that output.
 · [Native success run](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L422)
 · [Native run on either shortage](OnlineReachabilityPreservers/SteinerUnarySeedCacheFrameMachine.lean#L489).
 
+One native machine now starts the exact keyed cache from the original
+unary graph frame and supplied finite tape. It computes the source fair-bit
+budget, decodes the saved word in the canonical rank orders and assembles
+its arc records on the same stack. The output also includes the original
+graph and preserves the separate tape suffixes and the two shortage
+formats. At fixed height the transition polynomial covers both stages
+and their actual intermediate output length.
+[Combined native machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L67)
+· [Successful source encoding](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L97)
+· [Source decoder on the saved prefix](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L118)
+· [Short supplied tape](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L131)
+· [Exact postprocessor input from the initializer](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L166)
+· [Native run from graph and tape](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L302)
+· [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedCacheMachine.lean#L335).
+
 
 
 
