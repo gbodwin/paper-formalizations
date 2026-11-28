@@ -2780,10 +2780,10 @@ numerical values. The original graph bounds each value at fixed height.
 · [Exact run on the decoder packet](OnlineReachabilityPreservers/SteinerSeedEarlyValuesMachine.lean#L463).
 
 The original graph and tape now drive both startup and unary
-early-field conversion on the same native stack machine. Its successful
-output agrees with the original decoder's fields for any indexing
-orders, with the early values in unary and the rest of the packet
-unchanged. Sampling exhaustion and decoder exhaustion retain their
+early-field conversion on the same native stack machine. On success
+the fields agree with the original decoder on the saved budget prefix
+for any indexing orders, with the early values in unary and the
+rest of the packet unchanged. Sampling exhaustion and decoder exhaustion retain their
 separate outputs. The fixed-height transition polynomial is in the
 original framed graph and tape length.
 [Native graph startup with unary early choices](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L67)
@@ -2793,6 +2793,20 @@ original framed graph and tape length.
 · [Exact combined run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L370)
 · [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L405)
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedEarlyMachine.lean#L413).
+
+A native index-field converter accepts either the hub field or the arc
+field. Each selected word becomes its exact unary value. The rejection
+count, row order, field boundary, and every following symbol remain
+intact. Lean bounds the transitions and unary output length in the
+original field length and its population. The two input fields are
+identified within the exact native packet after early conversion.
+[Native index-field converter](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L86)
+· [Source high-first field](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L106)
+· [Exact unary field](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L110)
+· [Exact native run](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L436)
+· [Unary output length](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L475)
+· [Population and frame bound](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L485)
+· [Index fields after early conversion](OnlineReachabilityPreservers/SteinerSeedIndexValuesMachine.lean#L501).
 
 
 
