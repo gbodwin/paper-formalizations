@@ -2977,6 +2977,19 @@ bound for a frame of length \(X\) is \(2X+4\).
 · [Lookup on the exact graph table](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L595)
 · [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopLookupMachine.lean#L618).
 
+The graph-and-query machine starts from the original graph frame and a
+typed source and target. It saves the unary query while computing the
+full exact hop table. The query is prepended to the table on its output
+stack, where the native lookup reads the requested field. The graph
+frame, the query, the table computation, and the actual intermediate
+lengths all enter the transition bound. The output agrees with the
+source hop function on every directed pair, including its unreachable
+value.
+[Combined graph-and-query machine](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L91)
+· [Original graph and query encoding](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L346)
+· [Uniform native run](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L376)
+· [Transition polynomial from the original frame](OnlineReachabilityPreservers/SteinerUnaryGraphHopLookupMachine.lean#L440).
+
 
 
 
