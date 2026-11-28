@@ -3795,6 +3795,19 @@ The transition polynomial is uniform in the unary round count.
 · [Exact target column](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L879)
 · [Native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopRoundLoopMachine.lean#L890).
 
+Given the vertex count and the source-ordered adjacency bits, the
+code-matrix adapter marks the diagonal and emits exact transfer codes
+with field and row delimiters. The diagonal has code zero even when
+the input contains a loop. The native run takes at most \(7X\)
+transitions and emits at most \(3X\) symbols on input length \(X\).
+[Native code-matrix adapter](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L59)
+· [Adjacency input encoding](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L377)
+· [Framed code matrix](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L381)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L481)
+· [Exact adapter run](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L507)
+· [Linear native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L550)
+· [Graph transfer-code correspondence](OnlineReachabilityPreservers/SteinerUnaryHopCodeMatrixMachine.lean#L564).
+
 
 
 
