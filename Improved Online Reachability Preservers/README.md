@@ -4327,7 +4327,22 @@ two exhaustion packets still pass through unchanged.
 · [Exact native run](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L331)
 · [Sampler exhaustion](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L380)
 · [Decoder exhaustion](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L390)
-· [Index fields fit in the original packet](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L401).
+· [Index fields fit in the original binary decoder packet](OnlineReachabilityPreservers/SteinerSeedAllValuesMachine.lean#L401).
+
+The original graph and supplied tape now drive all three native value
+conversions in one run. At fixed height, the transition polynomial
+covers the exact graph-budget sample, decoding, and writing all three
+unary fields. On a complete sample the result agrees with the original
+decoder under any indexing order. The rejection counts and unread
+saved bits retain their order, and the external tape keeps its own
+boundary even when decoding exhausts the saved word.
+[Native graph-to-choices machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L68)
+· [Exact source answer](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L213)
+· [Sampler exhaustion](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L232)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L375)
+· [Transition bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L411)
+· [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L418)
+· [Original decoder and separate suffix](OnlineReachabilityPreservers/SteinerUnaryGraphSeedChoicesMachine.lean#L432).
 
 
 
