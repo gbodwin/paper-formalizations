@@ -4793,4 +4793,19 @@ and keeps the original ceiling word on a tie, including its padding.
 · [Marked candidate or empty result](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L508)
 · [Exact native run](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L568)
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L593).
+
+The complete native clipped power saves the original ceiling word.
+When a candidate fits the width, it compares the two words and
+returns the candidate exactly when its value is strictly smaller.
+A tie or a missing candidate returns the original ceiling bits,
+including high zero padding. The result matches the metered word
+exactly. The comparison and copies add a linear charge to the
+bounded exponent run in the original input length.
+[Original exponent and ceiling frame](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L11)
+· [Exact metered output](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L15)
+· [Native clipped power](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L153)
+· [Transition bound](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L604)
+· [Exact native run](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L607)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryClippedPowerMachine.lean#L672).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
