@@ -711,8 +711,8 @@ graph size, including all the symbols in the saved seed. -/
 noncomputable def steinerUnaryGraphFixedSeedDecoderTime (h X : ℕ) : ℕ :=
   steinerUnaryGraphSeedDecoderTime h (X+1+steinerUnaryGraphSeedBudgetValueBound h X)
 
-/-- Every choice of exactly the graph's fair-bit budget can be decoded
-in a uniform fixed-height polynomial in the original graph length. -/
+/-- On a tape of exactly the graph's fair-bit budget, success and exhaustion
+both take a fixed-height polynomial in the original graph length. -/
 noncomputable def steinerUnaryGraphSeedDecoderMachine_fixedBudget (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n))
     (bits : Fin (steinerBitBudget rows.toFinset h) → Bool) :
     let tape := List.ofFn bits
@@ -767,4 +767,19 @@ theorem steinerUnaryGraphSeedDecoderAnswer_fixedBudget_cursor (h : ℕ) {n : ℕ
   have encoded := congrArg (fun values : Option (SteinerSeedFieldLists width (Fintype.card (Fin n)) rows.toFinset.card) =>
     (values.map encodeSteinerPreparedSeedFields).getD []) same
   simpa only [Option.map_map,Function.comp_def] using encoded
+
+/-- The five-count preparation bound is monotone in the original frame length. -/
+theorem steinerUnaryGraphSeedDecoderCountBound_mono (h : ℕ) :
+    Monotone (steinerUnaryGraphSeedDecoderCountBound h) :=
+  (graphDecoderFieldsBound_mono h).comp (graphDecoderDimensionsBound_mono h)
+
+/-- Polynomial for the length of the combined graph count preparation. -/
+noncomputable def steinerUnaryGraphSeedDecoderCountPolynomial (h : ℕ) : Polynomial ℕ :=
+  graphDecoderCountPolynomial h
+
+/-- Evaluation gives the bound on the unary five-count frame. -/
+theorem steinerUnaryGraphSeedDecoderCountPolynomial_eval (h X : ℕ) :
+    (steinerUnaryGraphSeedDecoderCountPolynomial h).eval X = steinerUnaryGraphSeedDecoderCountBound h X :=
+  graphDecoderCountPolynomial_eval h X
+
 end OnlineReachabilityPreservers

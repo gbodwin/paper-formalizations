@@ -2720,11 +2720,11 @@ input length gives a native transition polynomial at fixed height.
 · [Original source decoder equality](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L656)
 · [Transition bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L665).
 
-On exactly the graph's fair-bit budget, the same native decoder has a
-fixed-height transition polynomial in the original graph frame alone.
-Its output agrees with the metered source decoder at cursor zero,
-including ordered choices, rejection counts and any unread bits in
-the saved word. The combined graph and supplied tape also bound the
+On a supplied tape of exactly the graph's fair-bit budget, success
+and exhaustion both take a fixed-height transition polynomial in the
+original graph frame alone. The exact metered result at cursor zero
+preserves the ordered choices, rejection counts, and unread saved
+bits on success, and returns the empty word on exhaustion. The combined graph and supplied tape also bound the
 length of the native output.
 [Prepared decoder output length](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L961)
 · [Graph decoder output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L682)
@@ -2732,6 +2732,23 @@ length of the native output.
 · [Graph-length transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L734)
 · [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L739)
 · [Metered decoder at cursor zero](OnlineReachabilityPreservers/SteinerUnaryGraphSeedDecoderMachine.lean#L747).
+
+The native sampler and decoder now run in one machine on the original
+framed graph and finite tape. It decodes only the exact graph-budget
+prefix and retains the separate external suffix. Sampling exhaustion
+returns the empty word. If decoding exhausts a fully sampled prefix,
+the output still carries the external suffix after its own boundary.
+Successful decoding also preserves any unread bits within the saved
+word. Lean proves the source equality at cursor zero and a native
+transition polynomial in the full graph and tape length at fixed height.
+[Native sampler and decoder](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L123)
+· [Original input frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L135)
+· [Complete-prefix result](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L146)
+· [Sampling exhaustion](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L154)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L833)
+· [Bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L859)
+· [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L867)
+· [Metered source and both suffixes](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L883).
 
 
 
