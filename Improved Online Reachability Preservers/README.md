@@ -4013,8 +4013,8 @@ are those of the source decoder at the graph's correct proposal width.
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryPreparedSeedBudgetMachine.lean#L488).
 
 The count-based budget machine accepts the vertex and arc counts, the
-supplied proposal width, and the two prepared draw counts. It keeps the
-early, proposal and hub fields intact while it computes both index
+supplied proposal width, and the prepared early coordinate and hub-draw
+counts. It keeps those three fields intact while it computes both index
 widths. The assembled input then runs on the prepared-budget machine,
 yielding the exact source budget under the decoder's width and count
 identities.
@@ -4025,6 +4025,20 @@ identities.
 · [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L623)
 · [Exact decoder budget](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L653)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryCountSeedBudgetMachine.lean#L670).
+
+The dimension-based budget machine takes only the unary vertex count,
+arc count and supplied proposal width. It computes both the early
+coordinate count and the hub-draw count natively, derives the index
+widths, and evaluates the budget. For the actual graph counts and
+proposal width, the result is exactly its fair-bit budget. Lean proves
+a polynomial transition bound for each fixed height.
+[Dimension-based budget machine](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L126)
+· [Three-field encoding](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L161)
+· [Prepared frame bound](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L685)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L731)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L818)
+· [Exact graph budget](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L852)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L861).
 
 
 
