@@ -4779,4 +4779,18 @@ bound in the original framed input length.
 · [Original-frame transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L911)
 · [Zero-flow separator polynomial](OnlineReachabilityPreservers/SteinerUnaryBoundedSeparatorMachine.lean#L930).
 
+The first stage of native clipped powers consumes one available bit
+position per decrement of the binary exponent. The exact candidate
+is a one-hot word when its high bit fits the supplied width. The run
+returns an empty word when the width is exhausted first, even if the
+exponent itself is exponentially larger than the input. The reference
+clipped operation compares this candidate against the supplied ceiling
+and keeps the original ceiling word on a tie, including its padding.
+[Exact bounded one-hot word](OnlineReachabilityPreservers/SteinerBinaryClippedPowerWork.lean#L143)
+· [Exact metered clipped word](OnlineReachabilityPreservers/SteinerBinaryClippedPowerWork.lean#L172)
+· [Exponent and supplied-width frame](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L29)
+· [Native bounded decrement loop](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L130)
+· [Marked candidate or empty result](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L508)
+· [Exact native run](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L568)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerBinaryPowerCandidateMachine.lean#L593).
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

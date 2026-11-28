@@ -139,4 +139,53 @@ theorem binaryClippedPowerTwoWithWork_spec (exponent ceiling : List Bool) :
       rw [Nat.mul_add] at work
       omega
 
+/-- The one-hot word exists exactly when the supplied width contains its high bit. -/
+def steinerBinaryPowerTwoCandidate (exponent width : ℕ) : Option (List Bool) :=
+  if exponent < width then some (List.replicate exponent false++[true]) else none
+
+theorem steinerBinaryPowerTwoCandidate_succ (exponent width : ℕ) :
+    steinerBinaryPowerTwoCandidate (exponent+1) (width+1) =
+      (steinerBinaryPowerTwoCandidate exponent width).map (false::·) := by
+  by_cases fits : exponent < width
+  · have next : exponent+1 < width+1 := Nat.succ_lt_succ fits
+    simp only [steinerBinaryPowerTwoCandidate,fits,next,ite_true,List.replicate_succ,List.cons_append,Option.map_some]
+  · have next : ¬exponent+1 < width+1 := fun h => fits (Nat.lt_of_succ_lt_succ h)
+    simp only [steinerBinaryPowerTwoCandidate,fits,next,ite_false,Option.map_none]
+
+private theorem binaryPowerTwoWithinWithWork_exact (exponent witness : List Bool) :
+    (binaryPowerTwoWithinWithWork exponent witness).1 = steinerBinaryPowerTwoCandidate (binaryWordValue exponent) witness.length := by
+  induction witness generalizing exponent with
+  | nil => simp only [binaryPowerTwoWithinWithWork,steinerBinaryPowerTwoCandidate,List.length_nil,Nat.not_lt_zero,ite_false]
+  | cons first rest ih =>
+    have zero := (binaryZeroWithWork_spec exponent).1
+    change (binaryZeroWithWork exponent).1 = decide (binaryWordValue exponent = 0) at zero
+    rw [binaryPowerTwoWithinWithWork,zero]
+    by_cases empty : binaryWordValue exponent = 0
+    · simp only [empty,decide_true,ite_true,steinerBinaryPowerTwoCandidate,List.length_cons,Nat.zero_lt_succ,
+        List.replicate_zero,List.nil_append]
+    · have predecessor := (binaryDecrementWithWork_spec exponent).2.2 (Nat.pos_of_ne_zero empty)
+      simp only [empty,decide_false,Bool.false_eq_true,ite_false,List.length_cons]
+      rw [ih,← predecessor,steinerBinaryPowerTwoCandidate_succ]
+
+/-- The metered clipped result compares the exact one-hot candidate with the
+supplied ceiling and retains the original ceiling word on ties. -/
+theorem binaryClippedPowerTwoWithWork_eq_candidate (exponent ceiling : List Bool) :
+    (binaryClippedPowerTwoWithWork exponent ceiling).1 =
+      match steinerBinaryPowerTwoCandidate (binaryWordValue exponent) ceiling.length with
+      | none => ceiling
+      | some word => if binaryWordValue word < binaryWordValue ceiling then word else ceiling := by
+  unfold binaryClippedPowerTwoWithWork
+  dsimp only
+  rw [binaryPowerTwoWithinWithWork_exact]
+  cases steinerBinaryPowerTwoCandidate (binaryWordValue exponent) ceiling.length with
+  | none => rfl
+  | some word =>
+    have less := (binaryLessWithWork_noBorrow_spec word ceiling).1
+    change (binaryLessWithWork word ceiling false).1 = decide (binaryWordValue word < binaryWordValue ceiling) at less
+    change (if (binaryLessWithWork word ceiling false).1 then word else ceiling) =
+      (if binaryWordValue word < binaryWordValue ceiling then word else ceiling)
+    rw [less]
+    by_cases below : binaryWordValue word < binaryWordValue ceiling <;>
+      simp only [below,decide_true,decide_false,Bool.false_eq_true,ite_true,ite_false]
+
 end OnlineReachabilityPreservers
