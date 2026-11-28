@@ -2419,6 +2419,17 @@ stacks, with a uniform polynomial in the framed input length.
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L595)
 · [Transition polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryFifthRootMachine.lean#L610).
 
+The thin-threshold machine archives the unary vertex count, computes
+its cube, and supplies the cube and original count directly to the
+bounded fifth-root machine. It returns exactly the threshold in the
+source algorithm, with at most \(n\) output tallies and a native
+transition polynomial in the vertex count.
+[Native thin-threshold machine](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L86)
+· [Exact thin-threshold run](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L397)
+· [Transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L419)
+· [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L434)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryThinThresholdMachine.lean#L441).
+
 
 
 
