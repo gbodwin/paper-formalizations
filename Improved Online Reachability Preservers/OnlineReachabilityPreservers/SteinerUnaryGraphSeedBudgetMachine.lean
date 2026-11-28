@@ -795,4 +795,261 @@ theorem steinerUnaryGraphSeedBudgetValueBound_mono (h : ℕ) : Monotone (steiner
   rw [← steinerUnaryGraphSeedBudgetValuePolynomial_eval,← steinerUnaryGraphSeedBudgetValuePolynomial_eval]
   exact graphSeedPolynomial_mono (steinerUnaryGraphSeedBudgetValuePolynomial h) bound
 
+
+private def graphSeedDimensionsProgram (h : ℕ) : GraphSeedLabel → GraphSeedProgram
+  | .stageVertices => graphSeedTransfer 22 0 .stageVertices (load (fun _ => graphSeedInitial) halt)
+  | label => graphSeedProgram h label
+
+/-- Run the graph preparation and return the exact vertex count, distinct
+arc count and proposal width at the existing budget-input boundary. -/
+abbrev steinerUnaryGraphDimensionsMachine (h : ℕ) : FinTM2 where
+  K := Fin 26
+  k₀ := 5
+  k₁ := 0
+  Γ _ := GraphSeedSymbol
+  Λ := GraphSeedLabel
+  main := .header
+  σ := GraphSeedRegister
+  initialState := graphSeedInitial
+  m := graphSeedDimensionsProgram h
+
+/-- The unary three-field frame already used by the exact seed-budget machine. -/
+def steinerUnaryGraphDimensionsAnswer (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) : List GraphSeedSymbol :=
+  (encodeSteinerUnaryDimensionSeedBudget (n,rows.toFinset.card,(forestScale rows.toFinset h).log2+1)).map Sum.inr
+
+private def graphSeedIsPreparation : Option GraphSeedLabel → Prop
+  | none => False
+  | some (.budget _) => False
+  | some _ => True
+
+private theorem graphSeedBudgetLabels (code : StackMachineTag.Program (Fin 22) (Option Bool) GraphSeedBudgetLabel GraphSeedBudgetRegister)
+    (r : GraphSeedRegister) (tapes : Fin 26 → List GraphSeedSymbol) :
+    ¬ graphSeedIsPreparation
+      (TM2.stepAux (StackIndexEmbedding.statement graphSeedBudgetSlots (graphSeedBudgetTag.statement code)) r tapes).l := by
+  induction code generalizing r tapes with
+  | push k f next ih => exact ih _ _
+  | peek k f next ih => exact ih _ _
+  | pop k f next ih => exact ih _ _
+  | load f next ih => exact ih _ _
+  | branch choose yes no left right =>
+    simp only [StackMachineTag.statement,StackIndexEmbedding.statement,TM2.stepAux]
+    cases choose (graphSeedBudgetTag.readRegister r) <;> first | exact right _ _ | exact left _ _
+  | goto f => exact id
+  | halt => exact id
+
+private theorem graphSeedPreparationBackward (h : ℕ) {a b : (steinerUnaryGraphSeedBudgetMachine h).Cfg}
+    (move : (steinerUnaryGraphSeedBudgetMachine h).step a = some b) (last : graphSeedIsPreparation b.l) :
+    graphSeedIsPreparation a.l := by
+  rcases a with ⟨label,r,tapes⟩
+  cases label with
+  | none => contradiction
+  | some label =>
+    cases label <;> try exact True.intro
+    case budget l =>
+      have same : TM2.stepAux (StackIndexEmbedding.statement graphSeedBudgetSlots
+          (graphSeedBudgetTag.statement ((GraphSeedBudget h).m l))) r tapes = b :=
+        Option.some.inj move
+      rw [← same] at last
+      exact False.elim (graphSeedBudgetLabels ((GraphSeedBudget h).m l) r tapes last)
+
+private theorem graphSeedDimensionsStep (h : ℕ) {a b : (steinerUnaryGraphSeedBudgetMachine h).Cfg}
+    (move : (steinerUnaryGraphSeedBudgetMachine h).step a = some b) (last : graphSeedIsPreparation b.l) :
+    (steinerUnaryGraphDimensionsMachine h).step a = some b := by
+  rcases a with ⟨label,r,tapes⟩
+  cases label with
+  | none => exact move
+  | some label =>
+    cases label <;> try exact move
+    case stageVertices =>
+      cases upper : tapes 22 with
+      | nil =>
+        have next := congrArg TM2.Cfg.l (Option.some.inj move)
+        change (TM2.stepAux (graphSeedProgram h .stageVertices) r tapes).l = b.l at next
+        simp only [graphSeedProgram,graphSeedTransfer,graphSeedPop,TM2.stepAux,upper,List.head?_nil,
+          Option.isSome_none,Bool.cond_false,graphSeedNext] at next
+        rw [← next] at last
+        exact False.elim last
+      | cons mark rest =>
+        change some (TM2.stepAux (graphSeedProgram h .stageVertices) r tapes) = some b at move
+        change some (TM2.stepAux (graphSeedDimensionsProgram h .stageVertices) r tapes) = some b
+        simpa only [graphSeedProgram,graphSeedDimensionsProgram,graphSeedTransfer,graphSeedPop,TM2.stepAux,upper,
+          List.head?_cons,Option.isSome_some,Bool.cond_true] using move
+
+private theorem graphSeedDimensionsIterate (h steps : ℕ) {a b : (steinerUnaryGraphSeedBudgetMachine h).Cfg}
+    (trace : (flip bind (steinerUnaryGraphSeedBudgetMachine h).step)^[steps] (some a) = some b)
+    (last : graphSeedIsPreparation b.l) :
+    graphSeedIsPreparation a.l ∧
+      (flip bind (steinerUnaryGraphDimensionsMachine h).step)^[steps] (some a) = some b := by
+  induction steps generalizing a with
+  | zero =>
+    simp only [Function.iterate_zero,id_eq] at trace ⊢
+    obtain rfl := Option.some.inj trace
+    exact ⟨last,rfl⟩
+  | succ steps ih =>
+    rw [Function.iterate_succ_apply] at trace ⊢
+    change (flip bind (steinerUnaryGraphSeedBudgetMachine h).step)^[steps]
+      ((steinerUnaryGraphSeedBudgetMachine h).step a) = some b at trace
+    change graphSeedIsPreparation a.l ∧ (flip bind (steinerUnaryGraphDimensionsMachine h).step)^[steps]
+      ((steinerUnaryGraphDimensionsMachine h).step a) = some b
+    cases step : (steinerUnaryGraphSeedBudgetMachine h).step a with
+    | none =>
+      rw [step] at trace
+      have fixed : (flip bind (steinerUnaryGraphSeedBudgetMachine h).step)^[steps] none = none :=
+        Function.iterate_fixed (f := flip bind (steinerUnaryGraphSeedBudgetMachine h).step) rfl steps
+      rw [fixed] at trace
+      contradiction
+    | some mid =>
+      rw [step] at trace
+      obtain ⟨middle,replay⟩ := ih trace
+      rw [graphSeedDimensionsStep h step middle]
+      exact ⟨graphSeedPreparationBackward h step middle,replay⟩
+
+private def graphSeedMoveVertices (h count : ℕ) (word : List GraphSeedSymbol) :
+    GraphSeedRun (h := h)
+      (graphSeedCfg h (some .stageVertices) word [] [] (graphSeedTallies count) [] [] [])
+      (graphSeedCfg h (some .stageVertices) (graphSeedTallies count++word) [] [] [] [] [] []) count := by
+  induction count generalizing word with
+  | zero =>
+    simp only [graphSeedTallies,List.replicate_zero,List.nil_append]
+    exact ⟨⟨0,rfl⟩,le_rfl⟩
+  | succ count ih =>
+    have tick : (steinerUnaryGraphSeedBudgetMachine h).step
+          (graphSeedCfg h (some .stageVertices) word [] [] (graphSeedTallies (count+1)) [] [] []) =
+        some (graphSeedCfg h (some .stageVertices) (graphSeedTally::word) [] [] (graphSeedTallies count) [] [] []) := by
+      simp only [FinTM2.step,steinerUnaryGraphSeedBudgetMachine,graphSeedCfg,TM2.step,TM2.stepAux,graphSeedProgram,
+        graphSeedTransfer,graphSeedTrue,graphSeedPop,graphSeedNext,graphSeedUpdate22,graphSeedUpdate0]
+      rfl
+    simpa only [graphSeedTallies,List.replicate_succ',List.append_assoc,List.singleton_append,Nat.add_comm] using
+      graphSeedThen (graphSeedOne tick) (ih (graphSeedTally::word))
+
+private theorem graphSeedDimensionsFinish (h : ℕ) (word : List GraphSeedSymbol) :
+    (steinerUnaryGraphDimensionsMachine h).step (graphSeedCfg h (some .stageVertices) word [] [] [] [] [] []) =
+      some (haltList (steinerUnaryGraphDimensionsMachine h) word) := by
+  have done : (steinerUnaryGraphDimensionsMachine h).step (graphSeedCfg h (some .stageVertices) word [] [] [] [] [] []) =
+      some (graphSeedCfg h none word [] [] [] [] [] []) := by
+    simp only [FinTM2.step,steinerUnaryGraphDimensionsMachine,graphSeedCfg,TM2.step,TM2.stepAux,graphSeedDimensionsProgram,
+      graphSeedTransfer,graphSeedTrue,graphSeedPop,graphSeedUpdate22]
+    rfl
+  rw [done]
+  apply congrArg some
+  apply congrArg (fun stk : Fin 26 → List GraphSeedSymbol =>
+    (⟨none,graphSeedInitial,stk⟩ : (steinerUnaryGraphDimensionsMachine h).Cfg))
+  funext i
+  fin_cases i <;> rfl
+
+private noncomputable def graphSeedDimensionsPrefixTime (h X : ℕ) : ℕ :=
+  graphSeedWidthTime h X+graphSeedArcTime X+4*X+2*graphSeedWidthBound h X+X^2+6
+
+/-- The graph framing, width and count computations use this many transitions. -/
+noncomputable def steinerUnaryGraphDimensionsTime (h X : ℕ) : ℕ := graphSeedDimensionsPrefixTime h X+1
+
+private theorem graphSeedDimensionSizeBounds (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) :
+    let X := (encodeSteinerUnaryGraphHopCodes rows).length
+    n ≤ X ∧ rows.toFinset.card ≤ X^2 ∧ (forestScale rows.toFinset h).log2+1 ≤ graphSeedWidthBound h X := by
+  dsimp only
+  have nLe := graphSeedVertices_le rows
+  refine ⟨nLe,(graphSeedArc_le rows.toFinset).trans (Nat.pow_le_pow_left nLe 2),?_⟩
+  exact (graphSeedWidth_le rows.toFinset h).trans (by unfold graphSeedWidthBound; gcongr)
+
+private noncomputable def graphSeedDimensionsPrefix (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) :
+    let input := encodeSteinerUnaryGraphHopCodes rows
+    GraphSeedRun (h := h) (initList (steinerUnaryGraphSeedBudgetMachine h) input)
+      (graphSeedCfg h (some .stageVertices) (steinerUnaryGraphDimensionsAnswer h rows) [] [] [] [] [] [])
+      (graphSeedDimensionsPrefixTime h input.length) := by
+  let input := encodeSteinerUnaryGraphHopCodes rows
+  let X := input.length
+  let m := rows.toFinset.card
+  let w := (forestScale rows.toFinset h).log2+1
+  have read := graphSeedReadGraph h rows
+  have feedW := graphSeedFeedWidth h input.reverse [] (graphSeedTallies n) input.reverse
+  rw [List.reverse_reverse,List.append_nil,List.length_reverse] at feedW
+  have width := graphSeedWidthRun h rows (graphSeedTallies n) input.reverse
+  have saveW := graphSeedSaveWidth h w [] (graphSeedTallies n) input.reverse
+  rw [List.append_nil] at saveW
+  have feedM := graphSeedFeedArcs h input.reverse [] (graphSeedTallies n) (graphSeedTallies w)
+  rw [List.reverse_reverse,List.append_nil,List.length_reverse] at feedM
+  have arcs := graphSeedArcRun h rows (graphSeedTallies n) (graphSeedTallies w)
+  have stageW := graphSeedStageWidth h w [] (graphSeedTallies m) (graphSeedTallies n)
+  rw [List.append_nil] at stageW
+  have stageM := graphSeedStageArcs h m (graphSeedDelimiter::graphSeedTallies w) (graphSeedTallies n)
+  have stageN := graphSeedMoveVertices h n (graphSeedDelimiter::(graphSeedTallies m++graphSeedDelimiter::graphSeedTallies w))
+  have computeW := graphSeedThen (graphSeedThen feedW width) saveW
+  have computeM := graphSeedThen feedM arcs
+  have sizes := graphSeedThen (graphSeedThen stageW stageM) stageN
+  have all := graphSeedThen (graphSeedThen (graphSeedThen read computeW) computeM) sizes
+  obtain ⟨nLe,mLe,wLe⟩ := graphSeedDimensionSizeBounds h rows
+  change n ≤ X at nLe
+  change m ≤ X^2 at mLe
+  change w ≤ graphSeedWidthBound h X at wLe
+  change GraphSeedRun (h := h) (initList (steinerUnaryGraphSeedBudgetMachine h) input)
+    (graphSeedCfg h (some .stageVertices) ((encodeSteinerUnaryDimensionSeedBudget (n,m,w)).map Sum.inr) [] [] [] [] [] [])
+    (graphSeedDimensionsPrefixTime h X)
+  rw [graphSeedInit,graphSeedDimensionsFrame]
+  refine graphSeedRelax all ?_
+  change X+1+(X+1+graphSeedWidthTime h X+(w+1))+(X+1+graphSeedArcTime X)+(w+1+(m+1)+n) ≤ graphSeedDimensionsPrefixTime h X
+  unfold graphSeedDimensionsPrefixTime
+  omega
+
+/-- The exact prepared dimensions fit a polynomial-sized unary frame. -/
+theorem steinerUnaryGraphDimensionsAnswer_length_le (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) :
+    (steinerUnaryGraphDimensionsAnswer h rows).length ≤ steinerUnaryGraphSeedBudgetFrameBound h (encodeSteinerUnaryGraphHopCodes rows).length := by
+  obtain ⟨size,arcs,width⟩ := graphSeedDimensionSizeBounds h rows
+  rw [steinerUnaryGraphDimensionsAnswer,List.length_map,graphSeedDimensionsLength]
+  unfold steinerUnaryGraphSeedBudgetFrameBound
+  omega
+
+/-- Return the actual graph's counts and proposal width directly from its unary rows. -/
+noncomputable def steinerUnaryGraphDimensionsMachine_run (h : ℕ) {n : ℕ} (rows : List (Fin n × Fin n)) :
+    let input := encodeSteinerUnaryGraphHopCodes rows
+    TM2OutputsInTime (steinerUnaryGraphDimensionsMachine h) input (some (steinerUnaryGraphDimensionsAnswer h rows))
+      (steinerUnaryGraphDimensionsTime h input.length) := by
+  dsimp only
+  let input := encodeSteinerUnaryGraphHopCodes rows
+  let answer := steinerUnaryGraphDimensionsAnswer h rows
+  let prepared := graphSeedCfg h (some .stageVertices) answer [] [] [] [] [] []
+  have certificate : GraphSeedRun (h := h) (initList (steinerUnaryGraphSeedBudgetMachine h) input) prepared
+      (graphSeedDimensionsPrefixTime h input.length) := graphSeedDimensionsPrefix h rows
+  have replay := (graphSeedDimensionsIterate h certificate.steps certificate.evals_in_steps (show graphSeedIsPreparation prepared.l from True.intro)).2
+  have start : initList (steinerUnaryGraphDimensionsMachine h) input = initList (steinerUnaryGraphSeedBudgetMachine h) input := rfl
+  have build : EvalsToInTime (steinerUnaryGraphDimensionsMachine h).step (initList (steinerUnaryGraphDimensionsMachine h) input)
+      (some prepared) (graphSeedDimensionsPrefixTime h input.length) := by
+    rw [start]
+    exact ⟨⟨certificate.steps,replay⟩,certificate.steps_le_m⟩
+  have haltRun : EvalsToInTime (steinerUnaryGraphDimensionsMachine h).step prepared
+      (some (haltList (steinerUnaryGraphDimensionsMachine h) answer)) 1 :=
+    ⟨⟨1,graphSeedDimensionsFinish h answer⟩,le_rfl⟩
+  change EvalsToInTime (steinerUnaryGraphDimensionsMachine h).step (initList (steinerUnaryGraphDimensionsMachine h) input)
+    (some (haltList (steinerUnaryGraphDimensionsMachine h) answer)) (steinerUnaryGraphDimensionsTime h input.length)
+  simpa only [steinerUnaryGraphDimensionsTime,Nat.add_comm] using EvalsToInTime.trans _ _ _ _ _ _ build haltRun
+
+/-- The original graph-to-dimensions computation is polynomial at fixed height. -/
+noncomputable def steinerUnaryGraphDimensionsMachine_polytime (h : ℕ) :
+    TM2ComputableInPolyTime (fun request : Σ n : ℕ, List (Fin n × Fin n) => encodeSteinerUnaryGraphHopCodes request.2)
+      id (fun request => steinerUnaryGraphDimensionsAnswer h request.2) where
+  tm := steinerUnaryGraphDimensionsMachine h
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time :=
+    let X : Polynomial ℕ := Polynomial.X
+    let width := Polynomial.C 1+Polynomial.C 2*X*(X+Polynomial.C 1)^(h+1)
+    (steinerUnaryGraphForestProposalWidthMachine_polytime h).time+steinerUnaryGraphArcCountMachine_polytime.time+
+      Polynomial.C 4*X+Polynomial.C 2*width+X^2+Polynomial.C 6+Polynomial.C 1
+  outputsFun request := by
+    simpa only [Equiv.refl,List.map_id_fun,id_eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+      Polynomial.eval_X,Polynomial.eval_C,graphSeedWidthTime_eval,graphSeedArcTime_eval,
+      steinerUnaryGraphDimensionsTime,graphSeedDimensionsPrefixTime,graphSeedWidthBound] using steinerUnaryGraphDimensionsMachine_run h request.2
+
+/-- The transition polynomial evaluates to the stated framing bound. -/
+theorem steinerUnaryGraphDimensionsTime_eval (h X : ℕ) :
+    (steinerUnaryGraphDimensionsMachine_polytime h).time.eval X = steinerUnaryGraphDimensionsTime h X := by
+  simp only [steinerUnaryGraphDimensionsMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+    Polynomial.eval_X,Polynomial.eval_C,graphSeedWidthTime_eval,graphSeedArcTime_eval,steinerUnaryGraphDimensionsTime,
+    graphSeedDimensionsPrefixTime,graphSeedWidthBound]
+
+/-- A larger graph frame length bounds the same fixed-height computation. -/
+theorem steinerUnaryGraphDimensionsTime_mono (h : ℕ) : Monotone (steinerUnaryGraphDimensionsTime h) := by
+  intro a b le
+  change steinerUnaryGraphDimensionsTime h a ≤ steinerUnaryGraphDimensionsTime h b
+  rw [← steinerUnaryGraphDimensionsTime_eval,← steinerUnaryGraphDimensionsTime_eval]
+  exact graphSeedPolynomial_mono _ le
 end OnlineReachabilityPreservers

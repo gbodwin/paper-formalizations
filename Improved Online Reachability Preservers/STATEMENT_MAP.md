@@ -2650,6 +2650,19 @@ at the graph's actual dimensions.
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L930)
 · [Exact source decoder output](OnlineReachabilityPreservers/SteinerPreparedSeedDecoderMachine.lean#L942).
 
+The graph preparation can also return its three exact dimensions.
+From the original framed unary rows it derives the vertex count,
+the distinct arc count, and the proposal width from the two
+orientation tables. It uses the verified graph-to-budget preparation
+and halts when its three-field input is ready. The output size and
+the native transition count are polynomial at fixed height.
+[Native graph-to-dimensions machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L805)
+· [Exact three-field frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L817)
+· [Framed output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L994)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1002)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1026)
+· [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L1043).
+
 
 
 
