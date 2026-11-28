@@ -3080,6 +3080,19 @@ with the same original-frame transition bound.
 · [Exact decoded metered route](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L860)
 · [Native run stated with the metered output](OnlineReachabilityPreservers/SteinerUnaryGraphShortestPathMachine.lean#L886).
 
+A native residual comparison takes the flow sign, its binary
+magnitude, and the unsigned capacity. For a nonnegative flow it
+compares the two numeric words. For a negative sign it checks whether
+either word contains a one. This also handles the negative encoding
+of zero exactly. The result agrees with the bit-metered solver’s
+strict residual predicate, with a transition bound of three times
+the input length.
+[Signed residual comparison machine](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L55)
+· [Sign and two word fields](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L67)
+· [Exact residual capacity predicate](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L75)
+· [Exact native run](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L232)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerBinaryResidualTestMachine.lean#L262).
+
 
 
 
