@@ -4258,6 +4258,20 @@ transition polynomial in the full graph and tape length at fixed height.
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L867)
 · [Metered source and both suffixes](OnlineReachabilityPreservers/SteinerUnaryGraphSeedStartMachine.lean#L883).
 
+The early fair words have the same exact numerical values when read
+in low-bit-first order by the existing native unary converter. This
+includes zero-width words and leading zeros. The converter on a
+supplied low-first frame returns the ordered unary values. For the
+graph's early weights, their magnitudes are bounded by twice the
+forest scale bound, polynomial at fixed height. The decoder packet
+has the corresponding high-first field followed by its own delimiter.
+[Bit order and values](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L25)
+· [Native conversion in order](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L65)
+· [Conversion with a common cap](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L77)
+· [Graph-dependent magnitude](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L97)
+· [Native early-weight bound](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L110)
+· [Exact high-first packet prefix](OnlineReachabilityPreservers/SteinerSeedWordValues.lean#L144).
+
 
 
 
