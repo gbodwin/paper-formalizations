@@ -4040,8 +4040,9 @@ a polynomial transition bound for each fixed height.
 · [Exact graph budget](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L852)
 · [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryDimensionSeedBudgetMachine.lean#L861).
 
-The graph-to-budget machine accepts the original unary graph rows. It
-keeps the vertex count and runs the exact forest proposal-width and
+The graph-to-budget machine accepts the original framed unary graph
+rows with in-range vertex labels. It keeps the vertex count and runs
+the exact forest proposal-width and
 arc-count machines on separate copies of the rows. The latter counts
 the distinct arc set, including loops. It assembles the three dimensions
 on the live tape and returns exactly the fair-bit budget for that arc
@@ -4054,6 +4055,22 @@ in the original framed length at each fixed height.
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L720)
 · [Bit-budget magnitude](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L762)
 · [Value polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedBudgetMachine.lean#L786).
+
+The graph-to-tape machine accepts the original framed unary graph
+with in-range vertex labels and a finite bit tape. It computes the
+exact graph-dependent budget, then uses it to split the supplied bits.
+On success it returns the seed prefix followed by a separator and the
+untouched suffix in order. On exhaustion it returns the empty word.
+The fixed-height transition polynomial uses the combined input
+length, including the entire supplied tape.
+[Native graph-to-tape machine](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L101)
+· [Graph-and-tape encoding](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L113)
+· [Exact source sampler output](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L117)
+· [Prefix and trailing bits](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L123)
+· [Exhaustion](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L132)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L455)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L507)
+· [Polynomial evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedTapeMachine.lean#L539).
 
 
 
