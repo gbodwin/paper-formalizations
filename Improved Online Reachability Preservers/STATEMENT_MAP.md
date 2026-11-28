@@ -2478,6 +2478,19 @@ at zero vertices.
 · [Early coordinate formula](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L446)
 · [Exact native early coordinate count](OnlineReachabilityPreservers/SteinerUnaryFactorProductMachine.lean#L460).
 
+The early-coordinate machine takes the unary vertex count and a supplied
+proposal width. It computes the bit length and bounded history count,
+then assembles both with the original dimensions and fixed-height trial
+factor for the native product. It returns the exact early seed coordinate
+count at that width. The output tally and transition count both have
+polynomial bounds for every fixed height.
+[Native early-coordinate machine](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L124)
+· [Source-level count](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L628)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L656)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L722)
+· [Output tally bound](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L738)
+· [Transition evaluation](OnlineReachabilityPreservers/SteinerUnaryEarlyCoordinateMachine.lean#L756).
+
 
 
 
