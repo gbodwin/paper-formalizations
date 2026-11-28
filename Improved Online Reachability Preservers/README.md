@@ -4406,8 +4406,8 @@ all copies of their actual outputs.
 · [Bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L597)
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L605).
 
-Pairing the canonical arc rows and the decoded arc seed records by
-position gives the exact threshold and rejection count for each
+Pairing canonical arc rows with a complete set of seed records decoded in
+the same arc order gives the exact threshold and rejection count for each
 directed pair. The threshold projection has the same order as the
 source solver's indexed cache and gives the same threshold set for
 thin-demand rounding.
@@ -4417,6 +4417,19 @@ thin-demand rounding.
 · [Decoded source values and counts](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L36)
 · [Exact ordered threshold cache](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L52)
 · [Exact threshold set](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L67).
+
+The native pairing machine consumes a canonical arc table and the
+corresponding complete unary seed field. It emits one row per directed
+pair containing the two endpoints, its threshold, and its rejection
+count, leaving the arc-field boundary and trailer intact. The equality
+of input encodings identifies the actual graph table and seed field, and
+the machine uses at most five transitions per symbol of the prepared frame.
+[Native pairing machine](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L57)
+· [Prepared input format](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L74)
+· [Four output fields per arc](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L81)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L382)
+· [Linear native polynomial](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L415)
+· [Canonical alignment in the native frame](OnlineReachabilityPreservers/SteinerUnaryArcSeedPairMachine.lean#L436).
 
 
 
