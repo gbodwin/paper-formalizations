@@ -4848,4 +4848,17 @@ on a tie. A missing cell uses exponent zero, as in the metered read.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L683)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityCellMachine.lean#L755).
 
+The native row builder takes a unary arc key and the shared active
+arcs, base, load table, and ceiling. It constructs the cell query,
+keeps the original key, and emits the exact clipped capacity with an
+empty nonnegative flow. Consecutive row words after the vertex header
+have the signed table format consumed by the bounded separator.
+[Shared thin state frame](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L31)
+· [Exact signed table grammar](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L54)
+· [Equality to the metered signed table](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L76)
+· [Native row machine](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L276)
+· [Signed row length bound](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L104)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L723)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityRowMachine.lean#L769).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
