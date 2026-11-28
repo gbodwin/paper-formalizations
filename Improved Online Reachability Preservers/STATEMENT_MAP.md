@@ -2887,8 +2887,8 @@ copies of their actual output frames.
 The joint native initializer retains the complete original graph frame,
 including its vertex count and repeated input rows. It also returns
 the canonical distinct arc table and the exact unary seed result in
-their own fields. Both graph fields remain available when sampling or
-decoding exhausts the tape. At fixed height, one transition polynomial
+their own fields. Both graph fields stay available when the supplied
+tape is too short or the decoder exhausts the saved prefix. At fixed height, one transition polynomial
 in the original graph and tape length includes both computations and
 all copies of their actual outputs.
 [Native joint initializer](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L104)
@@ -2897,6 +2897,18 @@ all copies of their actual outputs.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L515)
 · [Bound evaluation](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L597)
 · [Fixed-height native polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedInitializationMachine.lean#L605).
+
+Pairing the canonical arc rows and the decoded arc seed records by
+position gives the exact threshold and rejection count for each
+directed pair. The threshold projection has the same order as the
+source solver's indexed cache and gives the same threshold set for
+thin-demand rounding.
+[Arc and seed pairing](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L11)
+· [Exact positions](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L16)
+· [One row per arc](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L29)
+· [Decoded source values and counts](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L36)
+· [Exact ordered threshold cache](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L52)
+· [Exact threshold set](OnlineReachabilityPreservers/SteinerCanonicalArcSeedRows.lean#L67).
 
 
 
