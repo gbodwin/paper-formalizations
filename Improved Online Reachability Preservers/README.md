@@ -5678,4 +5678,18 @@ symbols.
 · [Frame size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L549)
 · [Exact original history labels](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L557).
 
+The native table builder starts from the unary height and vertex
+count. It runs the existing history-count program once at each
+height down through zero and emits the full descending block table,
+including the top count. It retains both operands across a counting
+call and marks each returned field. The output size and native
+transition count are polynomial in the input length at fixed height.
+[Input frame](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L13)
+· [Canonical descending output](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L17)
+· [Native history table builder](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L149)
+· [Output size at fixed height](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L423)
+· [Composed transition bound](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L511)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L515)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L548).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
