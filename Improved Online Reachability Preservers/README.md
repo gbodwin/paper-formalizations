@@ -5118,7 +5118,8 @@ rounds that same demand on the updated load table. The result carries
 the miss bit and ordered rounded arcs, then the update count and entire
 table. The native polynomial includes both subroutines and the
 transfers. For an encoded feasible reference state, the result agrees
-with the metered binary routine and its decoded covered cut.
+with the metered binary routine. The decoded load table covers every
+reference cut for the demand.
 [Native input frame](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L22)
 · [Rounded graph, miss bit, update count and table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L28)
 · [Exact table handoff](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L48)
@@ -5127,5 +5128,16 @@ with the metered binary routine and its decoded covered cut.
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L717)
 · [Decoded fractional and rounded outputs](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L741)
 · [Equality to the metered binary result](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L781).
+
+A native demand frame has two fixed fragments with one slot for the
+latest table. The fractional loop preserves the complete encoded table
+length at every checked demand, including when it applies zero cuts.
+The exact answer framing exposes the service record and cut count
+before the table needed by the next arrival.
+[Two sides of the fractional request](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L662)
+· [Exact fractional input with a supplied load table](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L668)
+· [Invariance of the encoded table length](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L684)
+· [Exact native demand frame with a supplied table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L833)
+· [Returned service record, cut count and table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L843).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

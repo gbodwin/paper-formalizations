@@ -823,4 +823,33 @@ theorem steinerUnaryThinDemand_binary {n labels sampleWidth width : ℕ}
   rw [kept] at miss
   rw [miss]
 
+/-- The two static demand fragments share one newly supplied load table. -/
+def encodeSteinerUnaryThinDemandCellFrame {n : ℕ} (arcs keys : List (Fin n × Fin n))
+    (ceiling factor : List Bool) (samples : List (BinaryThinThresholdRow n)) (demand : Fin n × Fin n) (supply : ℕ) :
+    List ThinDemandSymbol × List ThinDemandSymbol :=
+  let frame := encodeSteinerUnaryThinLoadStepCellFrame arcs keys ceiling demand supply
+  (thinDemandHeader samples factor demand++thinDemandDivider::frame.1,frame.2)
+
+theorem encodeSteinerUnaryThinDemand_cells {n : ℕ} (arcs keys : List (Fin n × Fin n)) (cells : List (List Bool))
+    (ceiling factor : List Bool) (samples : List (BinaryThinThresholdRow n)) (demand : Fin n × Fin n) (supply : ℕ) :
+    let frame := encodeSteinerUnaryThinDemandCellFrame arcs keys ceiling factor samples demand supply
+    encodeSteinerUnaryThinDemand arcs keys cells ceiling factor samples demand supply =
+      frame.1++thinDemandCells cells++frame.2 := by
+  unfold encodeSteinerUnaryThinDemand encodeSteinerUnaryThinDemandCellFrame thinDemandCells
+  rw [encodeSteinerUnaryThinLoadStep_cells]
+  simp only [List.append_assoc,List.cons_append]
+
+/-- Expose the two results and the count delimiter for a subsequent arrival. -/
+theorem steinerUnaryThinDemandAnswer_payload {n : ℕ} (arcs keys : List (Fin n × Fin n)) (cells : List (List Bool))
+    (ceiling factor : List Bool) (samples : List (BinaryThinThresholdRow n)) (demand : Fin n × Fin n) (supply : ℕ) :
+    let updated := steinerThinLoadStep arcs keys cells ceiling demand supply
+    steinerUnaryThinDemandAnswer arcs keys cells ceiling factor samples demand supply =
+      steinerUnaryThinRoundedServiceAnswer samples factor updated.1 demand.1 demand.2++
+        steinerGraphSeedEarlyDivider::(List.replicate updated.2 (steinerGraphSeedWordSymbol (some true))++
+          steinerGraphSeedWordSymbol none::(encodeSteinerUnaryBitCells updated.1).map steinerGraphSeedWordSymbol) := by
+  dsimp only
+  let updated := steinerThinLoadStep arcs keys cells ceiling demand supply
+  exact congrArg (fun tail => steinerUnaryThinRoundedServiceAnswer samples factor updated.1 demand.1 demand.2++
+    steinerGraphSeedEarlyDivider::tail) (thinDemandLoadAnswer arcs keys cells ceiling demand supply)
+
 end OnlineReachabilityPreservers

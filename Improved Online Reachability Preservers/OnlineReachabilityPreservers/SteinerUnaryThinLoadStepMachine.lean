@@ -658,4 +658,49 @@ noncomputable def steinerUnaryThinLoadStepMachine_polytime :
       Polynomial.eval_C,Polynomial.eval_X,steinerUnaryThinLoadStepTime] using
       steinerUnaryThinLoadStepMachine_run rows keys cells ceiling demand supply
 
+/-- Cache the static parts of the native fractional request around the current table. -/
+def encodeSteinerUnaryThinLoadStepCellFrame {n : ℕ} (rows keys : List (Fin n × Fin n))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply : ℕ) :
+    List AutomaticThinSymbol × List AutomaticThinSymbol :=
+  let frame := encodeSteinerUnaryThinLoadLoopCellFrame rows keys ceiling demand supply 0
+  (automaticThinKey supply++frame.1.tail,frame.2)
+
+theorem encodeSteinerUnaryThinLoadStep_cells {n : ℕ} (rows keys : List (Fin n × Fin n)) (cells : List (List Bool))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply : ℕ) :
+    let frame := encodeSteinerUnaryThinLoadStepCellFrame rows keys ceiling demand supply
+    encodeSteinerUnaryThinLoadStep rows keys cells ceiling demand supply =
+      frame.1++(encodeSteinerUnaryBitCells cells).map steinerGraphSeedWordSymbol++frame.2 := by
+  let frame := encodeSteinerUnaryThinLoadLoopCellFrame rows keys ceiling demand supply 0
+  let data := (encodeSteinerUnaryBitCells cells).map steinerGraphSeedWordSymbol
+  have shape : encodeSteinerUnaryThinLoadLoop rows keys cells ceiling demand supply 0 = frame.1++data++frame.2 :=
+    encodeSteinerUnaryThinLoadLoop_cells rows keys cells ceiling demand supply 0
+  have present : frame.1 ≠ [] := encodeSteinerUnaryThinLoadLoopCellFrame_prefix_ne_nil rows keys ceiling demand supply 0
+  change automaticThinKey supply++(encodeSteinerUnaryThinLoadLoop rows keys cells ceiling demand supply 0).tail =
+    (automaticThinKey supply++frame.1.tail)++data++frame.2
+  rw [shape,List.tail_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil present data),List.tail_append_of_ne_nil present]
+  simp only [List.append_assoc]
+
+/-- Every cut update preserves the encoded table length, including when no cut is taken. -/
+theorem steinerThinLoadStep_tableLength {n : ℕ} (rows keys : List (Fin n × Fin n)) (cells : List (List Bool))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply : ℕ) :
+    (encodeSteinerUnaryBitCells (steinerThinLoadStep rows keys cells ceiling demand supply).1).length =
+      (encodeSteinerUnaryBitCells cells).length := by
+  unfold steinerThinLoadStep steinerThinLoadLoop
+  let active := steinerIntervalArcRows rows demand
+  generalize steinerThinLoadFuel supply = fuel
+  induction fuel generalizing cells with
+  | zero => rfl
+  | succ fuel ih =>
+    rw [steinerThinPreparedLoadLoop]
+    change (encodeSteinerUnaryBitCells
+      (match steinerThinPreparedLoadStep active keys cells ceiling demand.1 demand.2 supply with
+      | none => (cells,0)
+      | some next =>
+        let tail := steinerThinPreparedLoadLoop active keys ceiling demand.1 demand.2 supply fuel next
+        (tail.1,tail.2+1)).1).length = _
+    split
+    · rfl
+    · rename_i next report
+      exact (ih next).trans (steinerThinPreparedLoadStep_length active keys cells next ceiling demand.1 demand.2 supply report)
+
 end OnlineReachabilityPreservers

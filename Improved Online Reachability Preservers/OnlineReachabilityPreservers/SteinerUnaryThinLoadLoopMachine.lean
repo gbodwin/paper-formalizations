@@ -719,4 +719,27 @@ noncomputable def steinerUnaryThinLoadLoopMachine_polytime :
       Polynomial.eval_C,Polynomial.eval_X,steinerUnaryThinLoadLoopTime] using
       steinerUnaryThinLoadLoopMachine_run rows keys cells ceiling demand supply fuel
 
+/-- Split the original-graph request immediately before and after its load table. -/
+def encodeSteinerUnaryThinLoadLoopCellFrame {n : ℕ} (rows keys : List (Fin n × Fin n))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply fuel : ℕ) :
+    List OriginalThinLoopSymbol × List OriginalThinLoopSymbol :=
+  (originalThinLoopBefore n demand.1.val fuel++originalThinLoopDivider::
+      (originalThinLoopMiddle keys demand.2 supply++originalThinLoopDivider::
+        (originalThinLoopMark::(originalThinLoopFactor n++[originalThinLoopPreparedDivider]))),
+    originalThinLoopPreparedDivider::originalThinLoopMark::
+      (ceiling.map (steinerGraphSeedWordSymbol ∘ some)++originalThinLoopDivider::encodeSteinerUnaryIntervalRows rows demand))
+
+theorem encodeSteinerUnaryThinLoadLoop_cells {n : ℕ} (rows keys : List (Fin n × Fin n)) (cells : List (List Bool))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply fuel : ℕ) :
+    let frame := encodeSteinerUnaryThinLoadLoopCellFrame rows keys ceiling demand supply fuel
+    encodeSteinerUnaryThinLoadLoop rows keys cells ceiling demand supply fuel =
+      frame.1++(encodeSteinerUnaryBitCells cells).map steinerGraphSeedWordSymbol++frame.2 := by
+  simp only [encodeSteinerUnaryThinLoadLoop,encodeSteinerUnaryThinLoadLoopCellFrame,originalThinLoopTail,
+    List.append_assoc,List.cons_append,List.nil_append]
+
+theorem encodeSteinerUnaryThinLoadLoopCellFrame_prefix_ne_nil {n : ℕ} (rows keys : List (Fin n × Fin n))
+    (ceiling : List Bool) (demand : Fin n × Fin n) (supply fuel : ℕ) :
+    (encodeSteinerUnaryThinLoadLoopCellFrame rows keys ceiling demand supply fuel).1 ≠ [] := by
+  simp [encodeSteinerUnaryThinLoadLoopCellFrame,List.append_eq_nil_iff]
+
 end OnlineReachabilityPreservers
