@@ -6343,4 +6343,14 @@ the exact shared prefix for the capacity table in one native run.
 · [Exact execution from startup](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L564)
 · [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L634).
 
+The original-graph context machine runs native startup on the original
+vertex, height and arc fields. It mounts the context constructor so the
+startup output tape serves directly as its input. The complete shared
+capacity context has a polynomial size and clock at fixed height.
+[Original graph encoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L14)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L64)
+· [Prefix length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L159)
+· [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L177)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L210).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
