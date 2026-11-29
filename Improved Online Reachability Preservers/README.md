@@ -5419,4 +5419,16 @@ tallies the transition bound is \(4X+2\).
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L249)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L264).
 
+The native weighted controls take the sum of the paid costs in unary.
+They compute the exact round limit, the low-bit-first ceiling, and
+the unary supply \(\max(1,\text{total})\). The fields match the metered
+weighted cover, including the zero-total case. Their combined length
+is at most \(X^2+2X+5\) when the total has \(X\) tallies.
+[Exact reference fuel arithmetic](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L13)
+· [Exact metered fields](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L30)
+· [Native control machine](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L169)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L501)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L526)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L539).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
