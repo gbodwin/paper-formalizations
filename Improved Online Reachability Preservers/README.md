@@ -6478,4 +6478,15 @@ independent root activation gives the exact selection at that tier.
 · [Original capacity words](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L190)
 · [Selection with root activation](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L207).
 
+The native history loop scans the supplied capacity and draw records in
+depth order. It keeps one header and one current ancestor code, calls the
+binary cutoff program for each row, and returns the final decision and
+minimum code. Lean verifies a quadratic clock in the input length,
+including empty histories and a decision that has already failed.
+[Framed history records](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L25)
+· [Original forest-leg output](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L42)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L166)
+· [Result length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L597)
+· [Exact quadratic execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L607).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
