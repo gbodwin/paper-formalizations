@@ -6234,4 +6234,17 @@ fixed forest height.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L516)
 · [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L569).
 
+From one original graph and arrival list, the native assembler
+now writes the entire input to the weighted solver. It copies the
+dimensions while opening the graph word, preserves the original
+arrivals through startup, and passes the computed intrinsic mask
+to the chronological request loop. It then joins the exact startup
+prefix and exact request words in a tagged copy of the solver's alphabet.
+[Original graph and arrivals](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L29)
+· [Exact weighted input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L33)
+· [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L154)
+· [Polynomial output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L551)
+· [Exact native assembly](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L593)
+· [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L660).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
