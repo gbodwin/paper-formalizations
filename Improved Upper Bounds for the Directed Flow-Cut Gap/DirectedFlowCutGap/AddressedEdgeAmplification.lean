@@ -1,0 +1,183 @@
+import DirectedFlowCutGap.AddressedPlanAmplification
+import DirectedFlowCutGap.PaidDirectEdgeCost
+
+/-! Run the addressed vertex rounding through the existing edge gadget,
+line-plan sampling, and original edge-mask pullback. -/
+namespace DirectedFlowCutGap.AddressedEdgeAmplification
+
+open BinaryArithmetic BinaryRational RawNonnegativeRational Polynomial
+open EncodedEdgeLineInput EncodedVertexAmplification PhysicalSolverCostEnvelope
+open PhysicalCoverAccess (Read)
+open PhysicalAmplifiedEdgeSolver (EdgeResult model)
+open PhysicalIntegerRoundingCost (eval_mono)
+open PhysicalBinaryEdgeCost (roundPolynomial widthPolynomial)
+open PhysicalAmplifiedBinaryEdge (lineWithCost line_value)
+open BinaryEdgeProjection (outputBudget)
+open PaidDirectEdgeWire (roundUsing roundUsing_paid row_fits)
+
+private theorem round_observe {n : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) :
+    (PaidDirectEdgeWire.round D mode T r tape).1.map PhysicalIntegerRounding.Result.observe =
+      LiteralTapeComposition.execute T (EncodedEdgeSolver.round D (model mode) r) tape := by
+  have same := congrFun (congrFun (congrFun (PaidDirectEdgeWire.round_value D mode) T) r) tape
+  rw [same]
+  exact PhysicalAmplifiedBinaryEdge.round_observe D mode T r tape
+
+def edgeWithPlan {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) : Read (EdgeResult n) :=
+  PaidDirectEdgeWire.continueWithPlanUsing AddressedVertexRounding.run κ D mode line plan tape
+
+theorem edge_observe {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode) (tape : Bits) :
+    let line := (lineWithCost D).1
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    (edgeWithPlan κ D mode line plan tape).1.map EdgeResult.observe =
+      (PaidDirectEdgeWire.run κ D mode tape).1.map EdgeResult.observe := by
+  dsimp only
+  let line := (lineWithCost D).1
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+  let controls := BinarySolverOuterControls.edge n κ
+  let newer := roundUsing AddressedVertexRounding.run D mode
+  let before := roundUsing PaidVertexRounding.runner D mode
+  have sameNew : ∀ T input bits, (newer T input bits).1.map PhysicalIntegerRounding.Result.observe =
+      LiteralTapeComposition.execute T (EncodedEdgeSolver.round D (model mode) input) bits := by
+    intro T input bits
+    exact (PaidDirectEdgeWire.roundUsing_observe AddressedVertexRounding.run AddressedVertexRounding.run_observe
+      D mode T input bits).trans (round_observe D mode T input bits)
+  have sameOld : ∀ T input bits, (before T input bits).1.map PhysicalIntegerRounding.Result.observe =
+      LiteralTapeComposition.execute T (EncodedEdgeSolver.round D (model mode) input) bits :=
+    round_observe D mode
+  have chosen := AddressedPlanAmplification.canonical_plan_congr line newer before
+    (EncodedEdgeSolver.round D (model mode)) controls.draws controls.extra controls.confidence tape sameNew sameOld
+  have observed := congrArg (Option.map (fun (out,rest) => ((BinaryEdgeProjection.output D out).1,rest))) chosen
+  have old := (PaidDirectEdgeWire.continueWithPlan_comparison κ D mode tape).1
+  have kept :
+      (edgeWithPlan κ D mode line plan tape).1.map EdgeResult.observe =
+        (PaidDirectEdgeWire.continueWithPlanUsing PaidVertexRounding.runner κ D mode line plan tape).1.map EdgeResult.observe := by
+    rw [edgeWithPlan,PaidDirectEdgeWire.continueWithPlanUsing_observe,PaidDirectEdgeWire.continueWithPlanUsing_observe]
+    exact observed
+  rw [PaidDirectEdgeWire.continueWithPlanUsing_reference] at kept
+  exact kept.trans old
+
+attribute [local irreducible] lineWithCost BinaryFractionalGuesses.solveInput
+  PaidVertexAmplification.runWithPlan PaidDirectEdgeWire.roundUsing AddressedVertexRounding.run
+
+set_option maxHeartbeats 2300000 in
+theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (tape : Bits), 1 ≤ B →
+    (∀ u v : Fin n, D.costs[u.val][v.val].num.size ≤ B ∧ D.costs[u.val][v.val].den.size ≤ B) →
+      let line := (lineWithCost D).1
+      let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+      (edgeWithPlan κ D mode line plan tape).2 ≤ p.eval (n+D.demands.length+B+κ) := by
+  obtain ⟨q,hq⟩ := AddressedVertexRounding.polynomial_bound
+  obtain ⟨p,hp⟩ := PaidVertexAmplification.polynomial_on_rows (roundPolynomial q)
+  let line : Polynomial ℕ := X*2+X^2
+  let costs := line+X+line*(2*X)+1
+  let sourceSize := 2*(costs+line*line+X*(line+line))+3*(line+line+X)+3
+  let vertices := BinaryEdgeGadget.dimension (X : Polynomial ℕ)
+  let exponent : Polynomial ℕ := (X+2)*X+1
+  let pad := X+line+(costs+1)+sourceSize+vertices+exponent+drawPolynomial vertices
+  refine ⟨p.comp pad+outputBudget X+BinarySolverOuterControls.budget X X,?_⟩
+  intro n B κ D mode tape positive fits
+  let y := n+D.demands.length+B+κ
+  let x := pad.eval y
+  let z := trialEnvelope.eval x+x
+  let binary := (lineWithCost D).1
+  let W := ChargedVertexModes.priceWidth binary
+  let e := confidenceExponent n κ
+  let draw := EncodedEdgeSolver.drawBound n
+  let T := ChargedPhysicalVertexSolver.trialLimit (BinaryFractionalGuesses.decodeInput binary) draw e (e+1)
+  let cover := BinaryFractionalGuesses.solveInput binary
+  let plan := PhysicalCoverReader.plan cover.1
+  have hn : n ≤ y := by dsimp only [y]; omega
+  have hd : D.demands.length ≤ y := by dsimp only [y]; omega
+  have hb : B ≤ y := by dsimp only [y]; omega
+  have hk : κ ≤ y := by dsimp only [y]; omega
+  have yx : y ≤ x := by simp only [x,pad,eval_add,eval_X]; omega
+  have xz : x ≤ z := Nat.le_add_left _ _
+  have hline : lineSize n ≤ line.eval y := by
+    simp only [line,eval_add,eval_mul,eval_ofNat,eval_X,lineSize,pow_two]
+    gcongr
+  have hs : PhysicalEdgeSolver.lineInputSizeBound n D.demands.length B ≤ costs.eval y := by
+    simp only [costs,eval_add,eval_mul,eval_ofNat,eval_X,eval_one,PhysicalEdgeSolver.lineInputSizeBound]
+    gcongr
+  have hl : lineSize n ≤ x := by
+    apply hline.trans
+    simp only [x,pad,eval_add,eval_X]
+    omega
+  have store := PhysicalEdgeSolver.line_size_le D positive fits
+  rw [← line_value D] at store
+  change OriginalStoreInitial.inputSize binary.costs binary.demands ≤ _ at store
+  have hW : W ≤ x := by
+    have lim := store.trans hs
+    unfold OriginalStoreInitial.inputSize at lim
+    simp only [x,pad,eval_add,eval_one,W,ChargedVertexModes.priceWidth,eval_X]
+    omega
+  have he : e+1 ≤ x := by
+    have h := Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hk)) 1
+    have next : exponent.eval y ≤ x := by simp only [x,pad,eval_add,eval_X]; omega
+    simp only [exponent,eval_add,eval_mul,eval_ofNat,eval_X,eval_one] at next
+    exact h.trans next
+  have dim : BinaryEdgeGadget.dimension n ≤ vertices.eval y := by
+    simp only [vertices,BinaryEdgeGadget.dimension,eval_add,eval_mul,eval_ofNat,eval_X]
+    gcongr
+  have vsize : BinaryEdgeGadget.dimension n ≤ z := by
+    apply dim.trans
+    simp only [x,z,pad,eval_add,eval_X]
+    omega
+  have draws : draw ≤ x := by
+    have h : (drawPolynomial vertices).eval y ≤ x := by simp only [x,pad,eval_add,eval_X]; omega
+    rw [drawPolynomial_eval] at h
+    apply le_trans ?_ h
+    have hdim : 2*n*(Nat.log2 n+4) ≤ vertices.eval y :=
+      (Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.log2_le_self _) 4)).trans dim
+    unfold draw EncodedEdgeSolver.drawBound roundDrawBound EncodedUniformRounding.drawBound
+    gcongr
+  have source : (PhysicalSourceDispatch.input binary).length ≤ x := by
+    have h : sourceSize.eval y ≤ x := by simp only [x,pad,eval_add,eval_X]; omega
+    apply le_trans ?_ h
+    change (PhysicalSourceDispatch.input (lineWithCost D).1).length ≤ _
+    rw [line_value]
+    apply (PhysicalSourceSizeBounds.line_source_size_le D positive fits).trans
+    simp only [PhysicalSourceSizeBounds.lineSourceSizeBound,PhysicalSourceSizeBounds.sourceSizeBound,sourceSize,
+      eval_add,eval_mul,eval_ofNat,eval_X]
+    gcongr
+  have eBound : e ≤ x := (Nat.le_succ _).trans he
+  have good := ChargedVertexModes.priceWidth_bounds binary
+  have trials : T ≤ z :=
+    (trialLimit_le binary draw e (e+1) hl hW draws eBound he good).trans (Nat.le_add_right _ _)
+  have rounds : ∀ rows, plan=.covers rows → ∀ row ∈ rows, ∀ bits,
+      (roundUsing AddressedVertexRounding.run D mode T
+        (EncodedVertexSolver.roundingInput (BinaryFractionalGuesses.decodeInput binary) row) bits).2
+        ≤ (roundPolynomial q).eval z := by
+    intro rows stored row mem bits
+    let b := widthPolynomial.eval z
+    have bsize : b=z+1+PhysicalSourceDispatch.instructionPolynomial.eval z := by
+      simp only [b,widthPolynomial,eval_add,eval_X,eval_one]
+    have H := eval_mono PhysicalSourceDispatch.instructionPolynomial (source.trans xz)
+    have orig : B ≤ z := (hb.trans yx).trans xz
+    have field := PhysicalCoverWidthEnvelope.rows_width binary rows stored row mem
+    have actual : BinaryEdgeGadget.InputFits (roundingInput D row) b :=
+      row_fits D row (fun i => Code.bounded_mono (field i) (by omega))
+        (fun u v => ⟨(fits u v).1.trans (by omega),(fits u v).2.trans (by omega)⟩)
+    exact roundUsing_paid AddressedVertexRounding.run q hq D mode vsize ((hn.trans yx).trans xz) trials _ bits actual le_rfl
+  have work := hp binary (roundUsing AddressedVertexRounding.run D mode) draw e (e+1) plan 0 0 tape
+    hl hW draws eBound he (ChargedVertexModes.priceWidth_positive binary) good
+    (ChargedPhysicalVertexSolver.rowsCount_le binary) rounds
+  have liftOutput : outputBudget n ≤ (outputBudget (X : Polynomial ℕ)).eval y := by
+    simp only [outputBudget,BinaryEdgeProjection.readbackBudget,BinaryLineLabels.budget_eval,
+      eval_add,eval_mul,eval_ofNat,eval_X,eval_pow]
+    unfold BinaryLineLabels.budget
+    gcongr
+  have meter := (BinarySolverOuterControls.edge_paid n κ).trans (BinarySolverOuterControls.budget_mono hn hk)
+  have total := PaidDirectEdgeWire.continueWithPlanUsing_paid AddressedVertexRounding.run κ D mode binary plan tape
+  dsimp only at total
+  rw [BinarySolverOuterControls.edge_draws,BinarySolverOuterControls.edge_extra,BinarySolverOuterControls.edge_confidence] at total
+  change (PaidDirectEdgeWire.continueWithPlanUsing AddressedVertexRounding.run κ D mode binary plan tape).2 ≤ _
+  apply total.trans
+  simp only [eval_add,eval_comp,BinarySolverOuterControls.budget_eval,eval_X]
+  change _ ≤ (p.eval x+(outputBudget (X : Polynomial ℕ)).eval y)+BinarySolverOuterControls.budget y y
+  exact (Nat.add_le_add (Nat.add_le_add meter work) liftOutput).trans_eq
+    ((Nat.add_assoc _ _ _).trans (Nat.add_comm _ _))
+
+end DirectedFlowCutGap.AddressedEdgeAmplification

@@ -37,18 +37,40 @@ private theorem project_paid {n m : ℕ} (decode : Flags m → Flags n × ℕ) (
   | none => exact base.trans (Nat.le_add_right _ _)
   | some cut => exact Nat.add_le_add base (each cut.cut.mask)
 
+abbrev Cutoff := ∀ {n : ℕ}, ℕ → PairFlags n → ℕ → Bits → Read (PhysicalIntegerRounding.Result n × ℕ)
+
+def cutoffObservation {n : ℕ} (r : PhysicalIntegerRounding.Result n × ℕ) : Flags n × Bits := r.1.observe
+
+def Cutoff.Same (left right : Cutoff) : Prop :=
+  ∀ {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits),
+    (left T adj L tape).1.map cutoffObservation = (right T adj L tape).1.map cutoffObservation
+
+def Cutoff.Paid (cutoff : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ) : Prop :=
+  ∀ {n T L B : ℕ} (adj : PairFlags n) (tape : Bits), L.size ≤ B →
+    (cutoff T adj L tape).2 ≤ budget n L T+BinaryIntegerCutoff.budget n B
+
+private def observeResult {n : ℕ} (r : Result n) : Flags n × Bits := r.cut.observe
+
+private theorem project_observe {n m : ℕ} (decode : Flags m → Flags n × ℕ)
+    (work arithmeticBase arithmeticEnd : ℕ) (r : Read (Result m)) :
+    (project decode work arithmeticBase arithmeticEnd r).1.map observeResult =
+      (r.1.map observeResult).map (fun (mask,suffix) => ((decode mask).1,suffix)) := by
+  simp only [project_value,Option.map_map,Function.comp_def]
+  rfl
+
 section Uniform
 
 open EncodedUniformChain EncodedUniformOutput EncodedUniformWeightParameters
 
-def uniform {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
+def uniformUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    Read (PhysicalBinaryVertexRounding.Result n) :=
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let test := BinaryRawRational.le Code.one p.total
   if test.1 then
     let level := BinaryUniformArithmetic.cutoff p.average
     let chain := materializeWith p.ports p.average p.counts level.1
-    let cut := GuardedCutoffWork.runBinary T chain.data.adjacency chain.cutoff tape
+    let cut := round T chain.data.adjacency chain.cutoff tape
     project (originalMaskWithCost chain) (p.work+chain.work+10) (ready.2+test.2+level.2) 6
       (cut.1.map (fun (r,q) => ⟨r,q⟩),cut.2)
   else
@@ -56,17 +78,38 @@ def uniform {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBina
     let paid := ready.2+test.2+6
     (some ⟨⟨Vector.replicate n false,tape,work⟩,paid⟩,work+paid)
 
+def uniform {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
+  uniformUsing GuardedCutoffWork.runBinary T D tape
+
+theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left right)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    (uniformUsing left T D tape).1.map observeResult = (uniformUsing right T D tape).1.map observeResult := by
+  let ready := BinaryUniformArithmetic.compute D
+  let p := ready.1
+  let chain := materializeWith p.ports p.average p.counts (BinaryUniformArithmetic.cutoff p.average).1
+  unfold uniformUsing
+  dsimp only
+  split
+  · simp only [project_observe]
+    congr 1
+    simp only [Option.map_map,Function.comp_def,observeResult]
+    change (left T chain.data.adjacency chain.cutoff tape).1.map cutoffObservation =
+      (right T chain.data.adjacency chain.cutoff tape).1.map cutoffObservation
+    exact same T chain.data.adjacency chain.cutoff tape
+  · rfl
+
 theorem uniform_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (uniform T D tape).1=PhysicalBinaryVertexRounding.uniform T D tape := by
-  unfold uniform PhysicalBinaryVertexRounding.uniform
+  unfold uniform uniformUsing PhysicalBinaryVertexRounding.uniform
   dsimp only
   split
   · simp only [project_value,GuardedCutoffWork.binary_value,Option.map_map,Function.comp_def]
   · rfl
 
-theorem uniform_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+theorem uniformUsing_paid (round : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ) (paid : Cutoff.Paid round budget)
+    (p : Polynomial ℕ) (bounds : ∀ n L T, budget n L T ≤ p.eval (n+T))
     {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
-    (uniform T D tape).2 ≤ PhysicalVertexRoundingCost.uniformBudget p n T+PhysicalBinaryVertexRounding.uniformBudget n b := by
+    (uniformUsing round T D tape).2 ≤ PhysicalVertexRoundingCost.uniformBudget p n T+PhysicalBinaryVertexRounding.uniformBudget n b := by
   let ready := BinaryUniformArithmetic.compute D
   let test := BinaryRawRational.le Code.one ready.1.total
   let level := BinaryUniformArithmetic.cutoff ready.1.average
@@ -79,7 +122,7 @@ theorem uniform_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork
   have cmp : test.2 ≤ _ := BinaryRawRational.le_paid (Code.bounded_mono Code.bounded_one (Nat.zero_le _)) ht
   have k : level.2 ≤ _ := BinaryUniformArithmetic.cutoff_paid ha
   have counted : ready.1.work=(compute D).work := congrArg Parameters.work eq
-  unfold uniform
+  unfold uniformUsing
   dsimp only
   split
   next pass =>
@@ -102,11 +145,11 @@ theorem uniform_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork
     obtain ⟨inside,dimension,material,unpack⟩ := limits
     change chain.work ≤ 2160*n^2+351*n+36 at material
     change ∀ mask : Flags chain.size, (originalMaskWithCost chain mask).2 ≤ 120*n^2+224*n+24 at unpack
-    let cut := GuardedCutoffWork.runBinary T chain.data.adjacency chain.cutoff tape
+    let cut := round T chain.data.adjacency chain.cutoff tape
     let inner : Read (PhysicalBinaryVertexRounding.Result chain.size) := (cut.1.map (fun (r,q) => ⟨r,q⟩),cut.2)
     have gate : inner.2 ≤ p.eval (6*n+T)+BinaryIntegerCutoff.budget (6*n) (6*n) := by
       have levelBound := (BinaryNaturalOperations.size_le_self chain.cutoff).trans (inside.trans dimension)
-      exact (GuardedCutoffWork.binary_paid (T:=T) chain.data.adjacency tape levelBound).trans
+      exact (paid (T:=T) chain.data.adjacency tape levelBound).trans
         (Nat.add_le_add ((bounds _ _ _).trans (PhysicalIntegerRoundingCost.eval_mono p (Nat.add_le_add_right dimension T)))
           (BinaryIntegerCutoff.budget_mono dimension (Nat.le_refl _)))
     change (project (originalMaskWithCost chain) (ready.1.work+chain.work+10)
@@ -121,30 +164,47 @@ theorem uniform_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork
     unfold PhysicalVertexRoundingCost.uniformBudget PhysicalBinaryVertexRounding.uniformBudget
     omega
 
+theorem uniform_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+    {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
+    (uniform T D tape).2 ≤ PhysicalVertexRoundingCost.uniformBudget p n T+PhysicalBinaryVertexRounding.uniformBudget n b :=
+  uniformUsing_paid GuardedCutoffWork.runBinary GuardedCutoffWork.budget GuardedCutoffWork.binary_paid p bounds T D fits tape
+
 end Uniform
 
 section Weighted
 
 open EncodedUnitCostPreparation
 
-private def weightedWith {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits) : Read (Result n) :=
+private def weightedWith (round : Cutoff) {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits) : Read (Result n) :=
   match r.reduced with
   | .zero mask _ =>
       let out := r.prepared.pullbackMaskWithCost mask
       let work := r.work+out.2+5
       (some ⟨⟨out.1,tape,work⟩,paid+4⟩,work+paid+4)
   | .replicated _ counts replica _ =>
-      project (r.prepared.pullbackSampleWithCost counts replica) (r.work+5) (paid+4) 0 (uniform T replica.input tape)
+      project (r.prepared.pullbackSampleWithCost counts replica) (r.work+5) (paid+4) 0 (uniformUsing round T replica.input tape)
+
+def weightedUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  let prep := BinaryPortPreparation.prepareAndReduce D
+  weightedWith round T prep.1 prep.2 tape
 
 def weighted {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
-  let prep := BinaryPortPreparation.prepareAndReduce D
-  weightedWith T prep.1 prep.2 tape
+  weightedUsing GuardedCutoffWork.runBinary T D tape
+
+theorem weightedUsing_observe (left right : Cutoff) (same : Cutoff.Same left right)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    (weightedUsing left T D tape).1.map observeResult = (weightedUsing right T D tape).1.map observeResult := by
+  unfold weightedUsing weightedWith
+  dsimp only
+  split
+  · rfl
+  · simp only [project_observe,uniformUsing_observe left right same]
 
 theorem weighted_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (weighted T D tape).1=PhysicalBinaryVertexRounding.weighted T D tape := by
   let r := (BinaryPortPreparation.prepareAndReduce D).1
   let work := (BinaryPortPreparation.prepareAndReduce D).2
-  change (weightedWith T r work tape).1=(match r.reduced with
+  change (weightedWith GuardedCutoffWork.runBinary T r work tape).1=(match r.reduced with
     | .zero mask _ =>
         let out := r.prepared.pullbackMaskWithCost mask
         some ⟨⟨out.1,tape,r.work+out.2+5⟩,work+4⟩
@@ -156,12 +216,15 @@ theorem weighted_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
   cases r.reduced with
   | zero mask work => rfl
   | replicated qs counts replica work =>
-      simp only [project_value,uniform_value,Nat.add_zero]
+      simp only [project_value,Nat.add_zero]
+      rw [show (uniformUsing GuardedCutoffWork.runBinary T replica.input tape).1 = _ from
+        uniform_value T replica.input tape]
 
 set_option maxHeartbeats 1200000 in
-theorem weighted_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+theorem weightedUsing_paid (round : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ) (paid : Cutoff.Paid round budget)
+    (p : Polynomial ℕ) (bounds : ∀ n L T, budget n L T ≤ p.eval (n+T))
     {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
-    (weighted T D tape).2 ≤ PhysicalVertexRoundingCost.weightedBudget p n T+PhysicalBinaryVertexRounding.weightedBudget n b := by
+    (weightedUsing round T D tape).2 ≤ PhysicalVertexRoundingCost.weightedBudget p n T+PhysicalBinaryVertexRounding.weightedBudget n b := by
   let prep := BinaryPortPreparation.prepareAndReduce D
   let original := prepareAndReduce D
   let pre := build D
@@ -169,7 +232,7 @@ theorem weighted_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWor
   have observed : prep.1=original := BinaryPortPreparation.prepareAndReduce_value D
   have arithmetic : prep.2 ≤ _ := BinaryPortPreparation.prepareAndReduce_paid D fits
   have entrance : original.work ≤ _ := prepareAndReduce_work D
-  change (weightedWith T prep.1 prep.2 tape).2 ≤ _
+  change (weightedWith round T prep.1 prep.2 tape).2 ≤ _
   rw [observed]
   unfold weightedWith
   rw [show original.reduced=pre.data.reduce from rfl]
@@ -187,15 +250,20 @@ theorem weighted_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWor
       exact zero (empty_objective_zero D)
     let decode := pre.pullbackSampleWithCost pre.data.counts clone
     have dimension := build_clone_count D pos zero
-    have inner := (uniform_paid p bounds T clone.input (VertexReductionWidths.replica_fields D fits) tape).trans
+    have inner := (uniformUsing_paid round budget paid p bounds T clone.input (VertexReductionWidths.replica_fields D fits) tape).trans
       (Nat.add_le_add (PhysicalVertexRoundingCost.uniformBudget_mono p dimension T)
         (PhysicalBinaryVertexRounding.uniformBudget_mono dimension (Nat.le_refl _)))
     have unpack (mask : Flags (cloneList pre.data.counts).length) :
         (decode mask).2 ≤ 108*n^3+116*n^2+122*n+24 := pullbackSample_work_bound D pos zero mask
-    change (project decode (original.work+5) (prep.2+4) 0 (uniform T clone.input tape)).2 ≤ _
+    change (project decode (original.work+5) (prep.2+4) 0 (uniformUsing round T clone.input tape)).2 ≤ _
     refine (project_paid _ _ _ _ _ (Nat.le_refl _) inner unpack).trans ?_
     unfold PhysicalVertexRoundingCost.weightedBudget PhysicalBinaryVertexRounding.weightedBudget
     omega
+
+theorem weighted_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+    {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
+    (weighted T D tape).2 ≤ PhysicalVertexRoundingCost.weightedBudget p n T+PhysicalBinaryVertexRounding.weightedBudget n b :=
+  weightedUsing_paid GuardedCutoffWork.runBinary GuardedCutoffWork.budget GuardedCutoffWork.binary_paid p bounds T D fits tape
 
 end Weighted
 
@@ -203,9 +271,17 @@ section Size
 
 open EncodedHeavyVertexPreparation EncodedCubeRootThreshold
 
-def size {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+def sizeUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
   let p := BinaryHeavyPreparation.prepare D
-  project (combinedMaskWithCost p.1.1) (p.1.2+5) (p.2+4) 0 (weighted T p.1.1.data tape)
+  project (combinedMaskWithCost p.1.1) (p.1.2+5) (p.2+4) 0 (weightedUsing round T p.1.1.data tape)
+
+def size {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  sizeUsing GuardedCutoffWork.runBinary T D tape
+
+theorem sizeUsing_observe (left right : Cutoff) (same : Cutoff.Same left right)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    (sizeUsing left T D tape).1.map observeResult = (sizeUsing right T D tape).1.map observeResult := by
+  simp only [sizeUsing,project_observe,weightedUsing_observe left right same]
 
 attribute [local irreducible] BinaryHeavyPreparation.prepare PhysicalBinaryVertexRounding.weighted in
 set_option maxHeartbeats 1000000 in
@@ -219,9 +295,10 @@ theorem size_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
   rfl
 
 set_option maxHeartbeats 1000000 in
-theorem size_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+theorem sizeUsing_paid (round : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ) (paid : Cutoff.Paid round budget)
+    (p : Polynomial ℕ) (bounds : ∀ n L T, budget n L T ≤ p.eval (n+T))
     {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
-    (size T D tape).2 ≤ PhysicalVertexRoundingCost.sizeBudget p n T+PhysicalBinaryVertexRounding.sizeBudget n b := by
+    (sizeUsing round T D tape).2 ≤ PhysicalVertexRoundingCost.sizeBudget p n T+PhysicalBinaryVertexRounding.sizeBudget n b := by
   let prep := BinaryHeavyPreparation.prepare D
   have same : prep.1=prepare D := BinaryHeavyPreparation.prepare_value D
   have fields : InputFits prep.1.1.data (b+1) := same.symm ▸ VertexReductionWidths.heavy_fields D fits
@@ -231,27 +308,56 @@ theorem size_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.bu
   have unpack : ∀ mask : Flags prep.1.1.size, (combinedMaskWithCost prep.1.1 mask).2 ≤ 20*n^2+66*n+36 := by
     rw [same]
     exact build_combinedMask_work D (threshold n)
-  have inner := (weighted_paid p bounds T _ fields tape).trans
+  have inner := (weightedUsing_paid round budget paid p bounds T _ fields tape).trans
     (Nat.add_le_add (PhysicalVertexRoundingCost.weightedBudget_mono p small T)
       (PhysicalBinaryVertexRounding.weightedBudget_mono small (Nat.le_refl _)))
-  change (project (combinedMaskWithCost prep.1.1) (prep.1.2+5) (prep.2+4) 0 (weighted T prep.1.1.data tape)).2 ≤ _
+  change (project (combinedMaskWithCost prep.1.1) (prep.1.2+5) (prep.2+4) 0 (weightedUsing round T prep.1.1.data tape)).2 ≤ _
   refine (project_paid _ _ _ _ _ (Nat.le_refl _) inner unpack).trans ?_
   unfold PhysicalVertexRoundingCost.sizeBudget PhysicalBinaryVertexRounding.sizeBudget
   omega
+
+theorem size_paid (p : Polynomial ℕ) (bounds : ∀ n L T, GuardedCutoffWork.budget n L T ≤ p.eval (n+T))
+    {n b : ℕ} (T : ℕ) (D : Input n) (fits : InputFits D b) (tape : Bits) :
+    (size T D tape).2 ≤ PhysicalVertexRoundingCost.sizeBudget p n T+PhysicalBinaryVertexRounding.sizeBudget n b :=
+  sizeUsing_paid GuardedCutoffWork.runBinary GuardedCutoffWork.budget GuardedCutoffWork.binary_paid p bounds T D fits tape
 
 end Size
 
 open PhysicalBinaryVertexRounding.Result (charge)
 
+def runnerUsing (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
+    (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
+  let r := match mode with
+    | .mass => weightedUsing round T D tape
+    | .size => sizeUsing round T D tape
+  (r.1.map charge,r.2)
+
 def runner {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
     Read (PhysicalIntegerRounding.Result n) :=
-  let r := match mode with
-    | .mass => weighted T D tape
-    | .size => size T D tape
-  (r.1.map charge,r.2)
+  runnerUsing GuardedCutoffWork.runBinary mode T D tape
+
+theorem runnerUsing_observe (left right : Cutoff) (same : Cutoff.Same left right)
+    {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    (runnerUsing left mode T D tape).1.map PhysicalIntegerRounding.Result.observe =
+      (runnerUsing right mode T D tape).1.map PhysicalIntegerRounding.Result.observe := by
+  cases mode with
+  | mass =>
+      simp only [runnerUsing,Option.map_map]
+      exact weightedUsing_observe left right same T D tape
+  | size =>
+      simp only [runnerUsing,Option.map_map]
+      exact sizeUsing_observe left right same T D tape
 
 theorem runner_value {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
     (runner mode T D tape).1=PhysicalAmplifiedBinaryVertex.runner mode T D tape := by
-  cases mode <;> simp only [runner,PhysicalAmplifiedBinaryVertex.runner,weighted_value,size_value]
+  cases mode with
+  | mass =>
+      have same := weighted_value T D tape
+      rw [weighted] at same
+      simp only [runner,runnerUsing,PhysicalAmplifiedBinaryVertex.runner,same]
+  | size =>
+      have same := size_value T D tape
+      rw [size] at same
+      simp only [runner,runnerUsing,PhysicalAmplifiedBinaryVertex.runner,same]
 
 end DirectedFlowCutGap.PaidVertexRounding

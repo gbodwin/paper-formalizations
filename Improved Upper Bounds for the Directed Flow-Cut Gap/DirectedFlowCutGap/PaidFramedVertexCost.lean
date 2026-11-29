@@ -93,33 +93,41 @@ private theorem rowBits_le {x : ℕ} (qs : List Fraction) (fits : ∀ q ∈ qs, 
       simp only [LambdaRowProgram.rowBits,List.length_cons,Nat.add_mul,Nat.one_mul]
       omega
 
+noncomputable def vertexMeasureBound : Polynomial ℕ := X+X+1+C 2*X^2+X
+
+theorem vertexMeasure_le {n : ℕ} {D : BinaryFractionalGuesses.Input n} {source : Bits}
+    (accepted : EncodedVertexInput.parse source=some ⟨n,D⟩) (κ : ℕ) :
+    vertexSize D κ ≤ vertexMeasureBound.eval (source.length+κ) := by
+  let x := source.length+κ
+  have hS : source.length ≤ x := Nat.le_add_right _ _
+  have confidence : κ ≤ x := Nat.le_add_left _ _
+  have found : (ChargedSourceAssembly.vertex source).1=some ⟨n,D⟩ := by
+    rwa [ChargedSourceAssembly.vertex_value]
+  obtain ⟨size,demands,fields⟩ := ChargedSourceAssembly.vertex_dimensions found
+  have width := rowBits_le D.costs.toList fields
+  rw [Vector.length_toList] at width
+  change vertexSize D κ ≤ vertexMeasureBound.eval x
+  simp only [vertexMeasureBound,eval_add,eval_mul,eval_pow,eval_C,eval_X,eval_one,vertexSize,ChargedVertexModes.priceWidth]
+  have hn := size.trans hS
+  have w := width.trans (show n*(source.length+source.length) ≤ x*(x+x) by gcongr)
+  nlinarith [size.trans hS,demands.trans hS]
+
 set_option maxHeartbeats 1200000 in
 theorem wire_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
     (vertexWithCost κ mode source tape).2 ≤ p.eval (source.length+κ) := by
   obtain ⟨p,hp⟩ := run_polynomial
-  let pad : Polynomial ℕ := X+X+1+C 2*X^2+X
-  refine ⟨PhysicalSourceInputJoin.parsePolynomial+p.comp pad,?_⟩
+  refine ⟨PhysicalSourceInputJoin.parsePolynomial+p.comp vertexMeasureBound,?_⟩
   intro κ mode source tape
   let x := source.length+κ
-  have hS : source.length ≤ x := Nat.le_add_right _ _
-  have confidence : κ ≤ x := Nat.le_add_left _ _
   have parse := ((PhysicalSourceInputJoin.vertex_paid source).trans_eq
-    (PhysicalSourceInputJoin.parsePolynomial_eval _).symm).trans (eval_mono _ hS)
+    (PhysicalSourceInputJoin.parsePolynomial_eval _).symm).trans (eval_mono _ (Nat.le_add_right _ κ))
   rw [eval_add,eval_comp]
   unfold vertexWithCost
   apply Read.bind_bound parse
   rintro ⟨n,D⟩ stored
-  have found : (ChargedSourceAssembly.vertex source).1=some ⟨n,D⟩ := by
-    rwa [ChargedSourceAssembly.vertex_value,← PhysicalSourceInputJoin.vertex_value]
-  obtain ⟨size,demands,fields⟩ := ChargedSourceAssembly.vertex_dimensions found
-  have width := rowBits_le D.costs.toList fields
-  rw [Vector.length_toList] at width
-  have padded : vertexSize D κ ≤ pad.eval x := by
-    simp only [pad,eval_add,eval_mul,eval_pow,eval_C,eval_X,eval_one,vertexSize,ChargedVertexModes.priceWidth]
-    have hn := size.trans hS
-    have w := width.trans (show n*(source.length+source.length) ≤ x*(x+x) by gcongr)
-    nlinarith [size.trans hS,demands.trans hS]
-  exact (hp κ mode D tape).trans (eval_mono p padded)
+  have accepted : EncodedVertexInput.parse source=some ⟨n,D⟩ := by
+    rwa [PhysicalSourceInputJoin.vertex_value] at stored
+  exact (hp κ mode D tape).trans (eval_mono p (vertexMeasure_le accepted κ))
 
 noncomputable def serializedLengthBound : Polynomial ℕ := 10*X^2+9*X+3
 
