@@ -316,4 +316,36 @@ theorem run_terminal_frame_stack_reference {n : ℕ} (κ : ℕ) (mode : ChargedV
     exact PaidVertexAmplification.runWithPlanFrameStackWork_reference D _ _ _ _ _ _ _ _
   rw [same]
 
+/-- Use an already computed fractional cover. The caller accounts for the
+work of producing and reading that cover. -/
+def continueWithPlan {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  runFromSource κ mode D (some (plan,0,0)) tape
+
+theorem continueWithPlan_comparison {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (tape : Bits) :
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    let next := continueWithPlan κ mode D plan tape
+    let old := run κ mode D tape
+    next.1.map Result.observe = old.1.map Result.observe ∧ next.2 ≤ old.2 := by
+  let controls := BinarySolverOuterControls.vertex n κ
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+  obtain ⟨dispatch,oldReader,_,old,_,_⟩ := PhysicalSourceReadback.terminal_headers D
+  let before := PaidVertexAmplification.runWithPlan D (PaidVertexRounding.runner mode)
+    controls.draws controls.extra controls.confidence plan dispatch oldReader tape
+  let after := PaidVertexAmplification.runWithPlan D (PaidVertexRounding.runner mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  have same : (after.1.map Result.observe,after.2)=(before.1.map Result.observe,before.2) :=
+    PaidVertexAmplification.runWithPlan_headers D (PaidVertexRounding.runner mode)
+      controls.draws controls.extra controls.confidence plan dispatch oldReader 0 0 tape
+  have observation : Result.observe ∘ addControls (n := n) controls.paid = Result.observe := rfl
+  simp only [continueWithPlan,run,runFromSource,old]
+  constructor
+  · change (after.1.map (addControls controls.paid)).map Result.observe =
+      (before.1.map (addControls controls.paid)).map Result.observe
+    simpa only [Option.map_map,observation] using congrArg Prod.fst same
+  · change controls.paid+0+0+after.2 ≤ controls.paid+dispatch+oldReader+before.2
+    rw [congrArg Prod.snd same]
+    omega
+
 end DirectedFlowCutGap.PaidFramedVertexWire

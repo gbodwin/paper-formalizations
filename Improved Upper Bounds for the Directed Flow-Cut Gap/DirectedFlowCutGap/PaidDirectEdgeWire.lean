@@ -1343,4 +1343,64 @@ theorem edge_terminal_frame_stack_reference (κ : ℕ) (mode : ChargedVertexMode
     exact PaidVertexAmplification.runWithPlanFrameStackWork_reference data round draw extra confidence plan dispatch readback bits
   simp only [same]
 
+/-- Continue on the retained line input and cover. The previous preparation
+and dispatch phase has its own work account. -/
+def continueWithPlan {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let followed := PaidVertexAmplification.runWithPlan line (round D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  finish D controls.paid controls.paid followed
+
+private theorem finish_setup_observe {n : ℕ} (D : Input n) (a b sunk : ℕ)
+    (r : Read (PhysicalAmplifiedVertexSolver.Result (lineSize n))) :
+    (finish D a sunk r).1.map EdgeResult.observe = (finish D b sunk r).1.map EdgeResult.observe := by
+  simp only [finish_value,Option.map_map,Function.comp_def,PhysicalAmplifiedBinaryEdge.finish,EdgeResult.observe]
+
+attribute [local irreducible] PaidVertexAmplification.runWithPlan in
+set_option maxHeartbeats 700000 in
+theorem continueWithPlan_comparison {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (tape : Bits) :
+    let line := (PhysicalAmplifiedBinaryEdge.lineWithCost D).1
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    let next := continueWithPlan κ D mode line plan tape
+    let old := run κ D mode tape
+    next.1.map EdgeResult.observe = old.1.map EdgeResult.observe ∧ next.2 ≤ old.2 := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let line := PhysicalAmplifiedBinaryEdge.lineWithCost D
+  let cover := BinaryFractionalGuesses.solveInput line.1
+  let reader := DirectBinaryEdgeWire.read cover.1
+  let setup := line.2+controls.paid
+  let before := PaidVertexAmplification.runWithPlan line.1 (round D mode)
+    controls.draws controls.extra controls.confidence reader.1 cover.2 reader.2 tape
+  let after := PaidVertexAmplification.runWithPlan line.1 (round D mode)
+    controls.draws controls.extra controls.confidence reader.1 0 0 tape
+  have same : (after.1.map PhysicalAmplifiedVertexSolver.Result.observe,after.2) =
+      (before.1.map PhysicalAmplifiedVertexSolver.Result.observe,before.2) :=
+    PaidVertexAmplification.runWithPlan_headers line.1 (round D mode)
+      controls.draws controls.extra controls.confidence reader.1 cover.2 reader.2 0 0 tape
+  have sunk : controls.paid ≤ setup+cover.2+reader.2+0 := by
+    unfold setup
+    omega
+  have fee : after.2 = before.2 :=
+    congrArg (fun p : Option (EncodedVertexSolver.Output (lineSize n) × Bits) × ℕ => p.2) same
+  have compared := finish_headers D setup (setup+cover.2+reader.2) controls.paid 0
+    (congrArg Prod.fst same) fee sunk
+  have plan : reader.1 = PhysicalCoverReader.plan cover.1 := DirectBinaryEdgeWire.read_value _
+  unfold run runWithLineControl runWithBoundaryControl runWithRunner continueWithPlan
+  dsimp only
+  change (finish D controls.paid controls.paid
+      (PaidVertexAmplification.runWithPlan line.1 (round D mode) controls.draws controls.extra
+        controls.confidence (PhysicalCoverReader.plan cover.1) 0 0 tape)).1.map EdgeResult.observe = _ ∧ _
+  rw [← plan]
+  change (finish D controls.paid controls.paid after).1.map EdgeResult.observe =
+    (finish D setup (setup+cover.2+reader.2) before).1.map EdgeResult.observe ∧
+    (finish D controls.paid controls.paid after).2 ≤ (finish D setup (setup+cover.2+reader.2) before).2
+  refine ⟨(finish_setup_observe D controls.paid setup controls.paid after).trans compared.1,?_⟩
+  have sameCharge : (finish D controls.paid controls.paid after).2 = (finish D setup controls.paid after).2 := by
+    unfold finish finishWithControl
+    cases after.1 <;> rfl
+  simpa only [sameCharge,Nat.add_zero] using compared.2.1
+
 end DirectedFlowCutGap.PaidDirectEdgeWire

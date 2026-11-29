@@ -531,6 +531,34 @@ private theorem plan_same_result (n H : ℕ) (root : Bits) {first second : Bits 
       | flag b => cases b <;> first | apply ends | apply flags
       | pair _ _ => rfl
 
+/-- Read the terminal result with a supplied immutable cell-lookup operation. -/
+def readPlanWithLookup (n : ℕ) (get : Bits → Read (Cell Bits)) (cells : ℕ) (root : Bits) : Read (Plan n) :=
+  planWith n get cells root
+
+theorem readPlanWithLookup_value (n : ℕ) (get : Bits → Read (Cell Bits)) (heap : Heap) (root : Bits)
+    (same : ∀ addr, (get addr).1 = (access heap addr).1) :
+    (readPlanWithLookup n get heap.length root).1 = (readPlan n heap root).1 :=
+  plan_same_result n heap.length root same
+
+theorem readPlanWithLookup_paid (n : ℕ) (get : Bits → Read (Cell Bits)) {H B fee : ℕ} {root : Bits}
+    (nodes : n ≤ B) (rootWidth : root.length ≤ B)
+    (meter : ∀ {addr}, addr.length ≤ B → (get addr).2 ≤ fee)
+    (fields : ∀ {addr a b}, (get addr).1 = some (.pair a b) → a.length ≤ B ∧ b.length ≤ B) :
+    (readPlanWithLookup n get H root).2 ≤ budgetAt H B fee :=
+  plan_charge n nodes ⟨meter,fields⟩ rootWidth
+
+@[gcongr] theorem budgetAt_mono {H B fee H' B' fee' : ℕ}
+    (heap : H ≤ H') (width : B ≤ B') (charge : fee ≤ fee') :
+    budgetAt H B fee ≤ budgetAt H' B' fee' := by
+  unfold budgetAt bestBudget fractionBudget wordBudget arrayExtra endpointExtra fractionExtra
+  gcongr
+
+open Polynomial in
+theorem budgetAt_eval (H B fee : Polynomial ℕ) (x : ℕ) :
+    (budgetAt H B fee).eval x = budgetAt (H.eval x) (B.eval x) (fee.eval x) := by
+  simp only [budgetAt,bestBudget,fractionBudget,wordBudget,arrayExtra,endpointExtra,fractionExtra,
+    eval_add,eval_mul,eval_pow,eval_one,eval_ofNat]
+
 private def measuredAccess (s : CachedReferenceHeap.Store) (addr : Bits) : Read (Cell Bits) :=
   let read := CachedScalarRead.read s addr
   (read.1.1,read.1.2+read.2)

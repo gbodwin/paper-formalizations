@@ -5,19 +5,19 @@ open BinaryArithmetic BinaryRational Polynomial EncodedEdgeLineInput
 open PhysicalCoverAccess (Read)
 open PhysicalIntegerRoundingCost (eval_mono)
 
-private theorem stored_member {n : ℕ} (D : EncodedEdgeInput.Input n) (i : Fin (n*n)) :
+theorem stored_price_member {n : ℕ} (D : EncodedEdgeInput.Input n) (i : Fin (n*n)) :
     BinaryFractionalRows.get D.costs i ∈ D.costs.toList := by
   change D.costs[i.val] ∈ D.costs.toList
   have hi : i.val < D.costs.toList.length := by simp only [Vector.length_toList,i.isLt]
   simpa only [Vector.getElem_toList] using List.getElem_mem hi
 
-private theorem decoded_widths {n width : ℕ} (D : EncodedEdgeInput.Input n)
+theorem decoded_price_widths {n width : ℕ} (D : EncodedEdgeInput.Input n)
     (fields : ∀ q ∈ D.costs.toList, StoredBounded q width) (u v : Fin n) :
     let raw := (PhysicalBinaryEdgeWire.decodeWithCost D).1
     raw.costs[u.val][v.val].num.size ≤ width+1 ∧ raw.costs[u.val][v.val].den.size ≤ width+1 := by
   let i := finProdFinEquiv (u,v)
   let a := BinaryFractionalRows.get D.costs i
-  obtain ⟨hn,hd⟩ := fields a (stored_member D i)
+  obtain ⟨hn,hd⟩ := fields a (stored_price_member D i)
   simp only [PhysicalBinaryEdgeWire.decode_value,EncodedEdgeInput.decodeInput,Vector.getElem_ofFn,
     BinaryFractionalRows.decode_get]
   change (value a.num).size ≤ _ ∧ (value a.den).size ≤ _
@@ -46,8 +46,8 @@ theorem wire_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : Charged
   obtain ⟨dim,demands,fields⟩ := ChargedSourceAssembly.edge_dimensions found
   let raw := PhysicalBinaryEdgeWire.decodeWithCost D
   have original (i : Fin (n*n)) : StoredBounded (BinaryFractionalRows.get D.costs i) source.length :=
-    fields _ (stored_member D i)
-  have bound := decoded_widths D fields
+    fields _ (stored_price_member D i)
+  have bound := decoded_price_widths D fields
   have cap : n+raw.1.demands.length+(source.length+1)+κ ≤ pad.eval x := by
     change n+D.demands.length+(source.length+1)+κ ≤ _
     simp only [pad,eval_add,eval_mul,eval_ofNat,eval_one,eval_X]
@@ -83,7 +83,7 @@ theorem wire_line_polynomial : ∃ p : Polynomial ℕ,
     change (runOnWithLineControl κ mode D tape).2 ≤ _
     rw [runOn_line_work]
     have line := PhysicalAmplifiedBinaryEdge.line_control_paid (PhysicalBinaryEdgeWire.decodeWithCost D).1
-      (show 1 ≤ source.length+1 by omega) (decoded_widths D fields)
+      (show 1 ≤ source.length+1 by omega) (decoded_price_widths D fields)
     refine line.trans ?_
     simp only [PhysicalAmplifiedBinaryEdge.lineControlBudget_eval,dimension,width,eval_add,eval_mul,eval_X,
       eval_ofNat,eval_one,lineSize]
@@ -128,7 +128,7 @@ theorem wire_boundary_polynomial : ∃ p : Polynomial ℕ,
     obtain ⟨dim,_,fields⟩ := ChargedSourceAssembly.edge_dimensions original
     let work := (runOnWithBoundaryControl κ mode D tape).2
     have store (i : Fin (n*n)) : StoredBounded (BinaryFractionalRows.get D.costs i) source.length :=
-      fields _ (stored_member D i)
+      fields _ (stored_price_member D i)
     have prices : work.prices ≤ priceBudget.eval source.length := by
       rw [show work.prices=(PhysicalBinaryEdgeWire.decodeWithControl D).2 from runOn_prices_work κ mode D tape]
       apply (PhysicalBinaryEdgeWire.decode_control_paid D store).trans
@@ -291,7 +291,7 @@ private theorem wire_runner_work_polynomial (runner : Runner)
     rwa [ChargedSourceAssembly.edge_value,← PhysicalSourceInputJoin.edge_value]
   obtain ⟨dim,demands,fields⟩ := ChargedSourceAssembly.edge_dimensions original
   let raw := PhysicalBinaryEdgeWire.decodeWithCost D
-  have words := decoded_widths D fields
+  have words := decoded_price_widths D fields
   have lift : n+raw.1.demands.length+(source.length+1)+κ ≤ pad.eval x := by
     change n+D.demands.length+(source.length+1)+κ ≤ _
     simp only [pad,eval_add,eval_mul,eval_X,eval_ofNat,eval_one]
@@ -747,7 +747,7 @@ theorem wire_terminal_row_polynomial : ∃ p : Polynomial ℕ,
       simp only [pad,eval_add,eval_mul,eval_ofNat,eval_one,eval_X]
       omega
     intro dispatch reader
-    exact ((rowBound κ raw mode tape (Nat.succ_pos _) (decoded_widths D fields)) dispatch reader).trans
+    exact ((rowBound κ raw mode tape (Nat.succ_pos _) (decoded_price_widths D fields)) dispatch reader).trans
       (Nat.add_le_add_left (eval_mono row cap) _)
   change new.1.2+new.2.1.total+new.2.2≤(paid+row.comp pad).eval x
   rw [same,eval_add,eval_comp]
@@ -775,6 +775,6 @@ theorem serialized_line_length : ∃ p : Polynomial ℕ,
     omega
   change (BinarySourceSerialization.run line).1.length ≤ _
   rw [BinarySourceSerialization.run_value,eval_comp]
-  exact (line_encoding_length prices 0 (Nat.succ_pos _) (decoded_widths D fields)).trans (eval_mono _ cap)
+  exact (line_encoding_length prices 0 (Nat.succ_pos _) (decoded_price_widths D fields)).trans (eval_mono _ cap)
 
 end DirectedFlowCutGap.PaidDirectEdgeWire
