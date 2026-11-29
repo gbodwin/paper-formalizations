@@ -6034,4 +6034,17 @@ transition bound at fixed height.
 · [Typed forest weights in canonical order](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L403)
 · [Native run on the built packet stream](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L418).
 
+The native price input preprocessor takes the original graph,
+its size, and the forest height. It builds the count input from
+the two dimensions, enumerates the canonical ranks, and reuses
+the dimensions to build both shared prefixes. The prefix is
+placed directly before the rank rows for price packet assembly.
+The remaining transitions and added symbols are linear in the
+original word, beyond the cost and size of enumerating the pairs.
+[Original graph and dimensions input](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L22)
+· [Native shared input preprocessor](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L162)
+· [Prepared word size](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L441)
+· [Exact native preprocessor run](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L474)
+· [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L514).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
