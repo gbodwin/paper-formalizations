@@ -5048,4 +5048,14 @@ of the shift and sample.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L550)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L584).
 
+The native thin rounding test shifts the sample right by the stored
+load and compares the resulting word to the original factor. Its one
+bit agrees exactly with the metered strict inequality. The transition
+bound uses the supplied bit lengths for all exponents.
+[Exact metered rounding output](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L15)
+· [Reference rounding inequality](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L19)
+· [Native shift and comparison](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L135)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L508)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L551).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
