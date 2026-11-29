@@ -6035,7 +6035,7 @@ transition bound at fixed height.
 · [Native run on the built packet stream](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L418).
 
 The native price input preprocessor takes the original graph,
-its size, and the forest height. It builds the count input from
+its vertex count, and the forest height. It builds the count input from
 the two dimensions, enumerates the canonical ranks, and reuses
 the dimensions to build both shared prefixes. The prefix is
 placed directly before the rank rows for price packet assembly.
@@ -6046,5 +6046,18 @@ original word, beyond the cost and size of enumerating the pairs.
 · [Prepared word size](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L441)
 · [Exact native preprocessor run](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L474)
 · [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L514).
+
+One native run now starts with only the original graph and its
+dimensions and returns the exact classified weight of every
+ordered forest pair. Preparation, framing and price evaluation
+pass their output tapes directly to the next stage. The time
+bound composes the three transition bounds with the proved word
+size bounds at fixed forest height.
+[Native composition](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L86)
+· [Composed transition bound](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L209)
+· [Bound on the whole price column](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L215)
+· [Uniform native polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L260)
+· [Exact indexed copied weights](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L281)
+· [Exact native run from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L302).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
