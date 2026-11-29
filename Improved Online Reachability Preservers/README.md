@@ -5324,4 +5324,17 @@ request and the native separator's transition polynomial.
 · [Native compact-table separation](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L526)
 · [Uniform compact separation polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L584).
 
+One native weighted round separates on the current compact table
+and applies a reported cut to that table. Coverage returns the
+original table. A reported empty cut retains its marker. The output
+contains the ordered report and the exact next stored table. With
+matching bounded injective labels, the row model agrees with one
+separation in the metered weighted loop.
+[Exact one-round metered result](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L18)
+· [Fixed fields and current table splice](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L54)
+· [Ordered cut report and next table](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L704)
+· [Round output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L714)
+· [Native weighted round](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L735)
+· [Uniform round transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L816).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
