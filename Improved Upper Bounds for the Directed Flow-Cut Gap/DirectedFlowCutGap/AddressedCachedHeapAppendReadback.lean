@@ -144,8 +144,8 @@ def CorrectAppend (W B : ℕ) (previous : BitState 244) (base : Bits) (cell : Ce
 
 set_option maxHeartbeats 600000 in
 /-- The interpreter takes its newly generated script from the actual reads.
-The only additional raw input is the literal logical extent, whose pointer
-is checked against the same entering heap. The initialized layout supplies
+The only additional raw input is the literal logical extent, whose agreement
+with the pointer in the entering heap is a hypothesis. The initialized layout supplies
 the old data and headers and lies below that extent. -/
 theorem append {W B : ℕ} (previous : BitState 244) (base : Bits) (cell : Cell Bits)
     (s : BinaryPayloadTrie.Store) (legacy : BinaryPayloadStore.Store) (cache : CachedReferenceHeap.Store)

@@ -33,6 +33,8 @@ The [cache continuation proof](verification/ADDRESSED_CACHE_CONTINUATION_2026112
 
 The [read-backed cache append proof](verification/ADDRESSED_CACHE_READBACK_20261129.md) reads the cache length and both cumulative counters from the current physical trie and feeds the literal words into the next append. The initialized cache layout, its base, and the retained extent determine the operation. The physical heap length bounds the necessary read width.
 
+The [addressed controller proof](verification/ADDRESSED_CACHE_CONTROLLER_20261129.md) joins all fixed reference instructions on one live cache. Allocation reads the stored extent directly. A complete run starting from a represented cache preserves the original control state, call frames, unread tape and ordered events. The framing of the original source and a whole-solver structural time bound remain separate obligations.
+
 The hard integer cutoff now calls a terminating packed interpreter without evaluating an initial fuel formula. `PaidTotalRawGraphExecution.complete_trace` bounds a complete reference trace using a tape extension inside the termination proof. The executable receives the original tape. `GuardedFuelFreeRounding.meets_old_entry` preserves the returned option and proves that recorded work stays within the earlier bound for every positive-level packed input.
 
 The [packed cut-mask copy](verification/PACKED_MASK_ASSEMBLY_20261120.md) certifies the hard branch’s output word length, measured typed mask construction and each allocated address width. Its recorded allowance, returned mask and unread tape agree with the earlier implementation.
