@@ -121,6 +121,15 @@ private theorem budget_bounds (rows : List (Bits × Bits)) (limit : Bits) {B : �
 def keyWidth (s : Store) (a b : Bits) (count : ℕ) : ℕ :=
   max (max a.length b.length) s.next.length + 2*count+1
 
+theorem schedule_bounds (a b limit : Bits) (count width : ℕ)
+    (sourceWidth : a.length+2*count ≤ width) (destinationWidth : b.length+2*count ≤ width)
+    (limitWidth : limit.length ≤ width) :
+    PayloadTrieBlockProgram.stepBudget (schedule a b count) limit ≤ count*(56*width+51)+1 ∧
+    PayloadTrieBlockProgram.cellBudget (schedule a b count) limit ≤ count*(6*width+7) := by
+  have budget := budget_bounds (schedule a b count) limit limitWidth
+    (schedule_spec a b count width sourceWidth destinationWidth).2.2
+  rwa [schedule_length] at budget
+
 def heapBudget (s : Store) (a b : Bits) (count : ℕ) : ℕ :=
   PreparedPayloadTrie.cells s.tree+4*count+4*count*keyWidth s a b count+2*s.next.length+4
 
@@ -205,6 +214,16 @@ theorem prepare_spec (s : Store) (a b source : Bits) (count : ℕ) :
     change limit.operations ≤ 64*n^3 at stepFee
     change addresses.2 ≤ count*(100*(width+2))+1 at addrCharge
     omega
+
+/-- The packed state can accept another literal word on the same cursor.
+The new word constructor uses a fresh counter, separate from preparation. -/
+theorem prepared_extent (s : Store) (a b source : Bits) (count : ℕ) :
+    let p := (prepare s a b source count).1
+    PackedWordPairTable.StateBound ⟨p.heap,p.next,p.registers.d,0⟩ := by
+  have table := PackedWordPairTable.construct_valid (makeSchedule a b count).1
+  have trie := PreparedPayloadTrie.trie_spec s.tree table.bound
+  have extent := (PackedWordPairTable.word_spec s.next trie.bound).bound
+  exact ⟨extent.next_value,extent.next_width,extent.root_width,extent.heap_bound,Nat.zero_le _⟩
 
 theorem copy (s : Store) (a b source : Bits) (count : ℕ) :
     let h := heapBudget s a b count

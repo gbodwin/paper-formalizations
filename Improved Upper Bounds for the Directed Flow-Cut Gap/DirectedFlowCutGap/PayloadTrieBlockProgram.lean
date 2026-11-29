@@ -42,7 +42,7 @@ inductive Schedule (heap : NaturalHeap) : ℕ → List (Bits × Bits) → Prop w
     BoolList heap src (trim a).1 → BoolList heap dst (trim b).1 → Schedule heap tail more →
     Schedule heap root ((a,b)::more)
 
-private theorem grow {heap : NaturalHeap} {root : ℕ} {pairs : List (Bits × Bits)}
+theorem Schedule.extend {heap : NaturalHeap} {root : ℕ} {pairs : List (Bits × Bits)}
     (stored : Schedule heap root pairs) (extra : NaturalHeap) :
     Schedule (heap++extra) root pairs := by
   induction stored with
@@ -241,7 +241,7 @@ private theorem loop (pairs : List (Bits × Bits)) (s : Store) {heap : NaturalHe
       NaturalRun program t (state heap ⟨start,root,work,extent⟩ stack source 0) [] out ∧
       out.heap = heap++extra ∧ out.next = out.heap.length ∧
       out.stack = stack ∧ out.source = source ∧
-      OutputSpec out (result pairs s) ∧ Trie out.heap root s.tree := by
+      OutputSpec out (result pairs s) ∧ Trie out.heap root s.tree ∧ out.registers.d = extent := by
   induction pairs generalizing s heap start root work extent with
   | nil =>
     cases keys with
@@ -251,7 +251,7 @@ private theorem loop (pairs : List (Bits × Bits)) (s : Store) {heap : NaturalHe
           some ⟨final,[],0⟩ := by
         simp [tickNatural,program,state,ReferenceProgramInvocation.state,Registers.get,ends,tagBranch,final]
       exact ⟨1,[],final,by simp [stepBudget],by simp [cellBudget],.step done (.done _),
-        by simp [final,ReferenceProgramInvocation.state],rfl,rfl,rfl,⟨rfl,trie⟩,trie⟩
+        by simp [final,ReferenceProgramInvocation.state],rfl,rfl,rfl,⟨rfl,trie⟩,trie,rfl⟩
   | cons pair pairs ih =>
     rcases pair with ⟨a,b⟩
     cases keys with
@@ -262,7 +262,7 @@ private theorem loop (pairs : List (Bits × Bits)) (s : Store) {heap : NaturalHe
       | none =>
         rw [moved] at observed
         subst pc
-        refine ⟨k,extra,_,?_,?_,ran,rfl,rfl,rfl,rfl,?_,old⟩
+        refine ⟨k,extra,_,?_,?_,ran,rfl,rfl,rfl,rfl,?_,old,rfl⟩
         · simp only [stepBudget,List.map_cons,List.sum_cons]
           omega
         · simp only [cellBudget,List.map_cons,List.sum_cons]
@@ -275,10 +275,10 @@ private theorem loop (pairs : List (Bits × Bits)) (s : Store) {heap : NaturalHe
         have storedExtent : BoolList (heap++extra) extent next.next := by
           rw [sameExtent]
           exact boolList_extend limit extra
-        obtain ⟨j,more,final,jPaid,moreSpace,runTail,h,n,st,tape,answer,previous⟩ :=
-          ih next (work:=node) (grow rest extra) newTree storedExtent
+        obtain ⟨j,more,final,jPaid,moreSpace,runTail,h,n,st,tape,answer,previous,retainedExtent⟩ :=
+          ih next (work:=node) (rest.extend extra) newTree storedExtent
         rw [sameExtent] at jPaid moreSpace
-        refine ⟨k+j,extra++more,final,?_,?_,join ran runTail,?_,n,st,tape,?_,?_⟩
+        refine ⟨k+j,extra++more,final,?_,?_,join ran runTail,?_,n,st,tape,?_,?_,retainedExtent⟩
         · simp only [stepBudget,List.map_cons,List.sum_cons] at jPaid ⊢
           omega
         · simp only [cellBudget,List.map_cons,List.sum_cons,List.length_append] at moreSpace ⊢
@@ -287,6 +287,22 @@ private theorem loop (pairs : List (Bits × Bits)) (s : Store) {heap : NaturalHe
         · simpa [result,moved] using answer
         · rw [h]
           exact PayloadTrieWriteProgram.trie_extend old more
+
+theorem block_high_retains_extent (s : Store) (pairs : List (Bits × Bits)) (initial : NaturalState 119)
+    (start : initial.pc = 0) (dense : initial.next = initial.heap.length)
+    (keys : Schedule initial.heap initial.registers.a pairs)
+    (trie : Trie initial.heap initial.registers.b s.tree)
+    (extent : BoolList initial.heap initial.registers.d s.next) :
+    ∃ t extra out, t ≤ stepBudget pairs s.next ∧ extra.length ≤ cellBudget pairs s.next ∧
+      NaturalRun program t initial [] out ∧ out.heap = initial.heap++extra ∧
+      out.next = out.heap.length ∧ out.stack = initial.stack ∧ out.source = initial.source ∧
+      OutputSpec out (result pairs s) ∧ Trie out.heap initial.registers.b s.tree ∧
+      out.registers.d = initial.registers.d := by
+  rcases initial with ⟨heap,next,⟨a,b,c,d⟩,stack,pc,source⟩
+  change pc = 0 at start
+  change next = heap.length at dense
+  subst pc next
+  exact loop pairs s (work:=c) keys trie extent stack source
 
 theorem block_high (s : Store) (pairs : List (Bits × Bits)) (initial : NaturalState 119)
     (start : initial.pc = 0) (dense : initial.next = initial.heap.length)
@@ -297,11 +313,9 @@ theorem block_high (s : Store) (pairs : List (Bits × Bits)) (initial : NaturalS
       NaturalRun program t initial [] out ∧ out.heap = initial.heap++extra ∧
       out.next = out.heap.length ∧ out.stack = initial.stack ∧ out.source = initial.source ∧
       OutputSpec out (result pairs s) ∧ Trie out.heap initial.registers.b s.tree := by
-  rcases initial with ⟨heap,next,⟨a,b,c,d⟩,stack,pc,source⟩
-  change pc = 0 at start
-  change next = heap.length at dense
-  subst pc next
-  exact loop pairs s (work:=c) keys trie extent stack source
+  obtain ⟨t,extra,out,steps,cells,ran,heap,cursor,frames,tape,answer,original,_⟩ :=
+    block_high_retains_extent s pairs initial start dense keys trie extent
+  exact ⟨t,extra,out,steps,cells,ran,heap,cursor,frames,tape,answer,original⟩
 
 /-- A block copy on the fixed bit machine, using one represented schedule and
 an append-only heap. It stops on the first lost read or rejected write. -/
