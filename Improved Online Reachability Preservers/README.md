@@ -5071,4 +5071,17 @@ reference inequality for the associated arc.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L659)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L722).
 
+The native sample record keeps the original endpoint words while
+it builds the row-major load request from the shared factor and
+load table. A passing rounding test emits exactly those endpoint
+words. A failing test gives an empty result. The emitted key is
+bounded by the supplied record length.
+[Original keyed sample record](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L24)
+· [Shared factor and load frame](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L28)
+· [Exact selected key](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L38)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L43)
+· [Native sample record machine](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L238)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L718)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L778).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
