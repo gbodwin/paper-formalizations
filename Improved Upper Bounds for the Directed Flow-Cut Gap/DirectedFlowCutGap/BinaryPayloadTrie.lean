@@ -81,6 +81,36 @@ private theorem seek_put (word path query : Bits) (t : Tree) :
     | nil => cases bit <;> cases t <;> simp [seek,put,view]
     | cons b rest => cases bit <;> cases b <;> cases t <;> simp [seek,put,view,ih]
 
+def Tree.insert (t : Tree) (path word : Bits) : Tree := (put word path t).1
+
+def Tree.materialize (t : Tree) : Tree :=
+  let (entry,zero,one) := view t
+  .node entry zero one
+
+@[simp] theorem Tree.materialize_empty : Tree.empty.materialize = .node none .empty .empty := rfl
+
+@[simp] theorem Tree.materialize_node (entry : Option Bits) (zero one : Tree) :
+    (Tree.node entry zero one).materialize = .node entry zero one := rfl
+
+@[simp] theorem Tree.insert_materialize (t : Tree) (path word : Bits) :
+    t.materialize.insert path word = t.insert path word := by
+  cases t <;> cases path with
+  | nil => rfl
+  | cons bit rest => cases bit <;> rfl
+
+@[simp] theorem Tree.insert_here (entry : Option Bits) (zero one : Tree) (word : Bits) :
+    (Tree.node entry zero one).insert [] word = .node (some word) zero one := rfl
+
+@[simp] theorem Tree.insert_left (entry : Option Bits) (zero one : Tree) (path word : Bits) :
+    (Tree.node entry zero one).insert (false::path) word = .node entry (zero.insert path word) one := rfl
+
+@[simp] theorem Tree.insert_right (entry : Option Bits) (zero one : Tree) (path word : Bits) :
+    (Tree.node entry zero one).insert (true::path) word = .node entry zero (one.insert path word) := rfl
+
+theorem Tree.lookup_insert (t : Tree) (path query word : Bits) :
+    (t.insert path word).lookup query = if query = path then some word else t.lookup query :=
+  seek_put word path query t
+
 private theorem trim_eq_iff (a b : Bits) : (trim a).1 = (trim b).1 ↔ value a = value b := by
   obtain ⟨an,av,_,_⟩ := trim_spec a
   obtain ⟨bn,bv,_,_⟩ := trim_spec b
@@ -183,6 +213,14 @@ def write (s : Store) (address word : Bits) : Option Store × ℕ :=
     let updated := put saved.1 key.1 s.tree
     (some ⟨s.next,updated.1⟩,test.steps+key.2+saved.2+updated.2+5)
   else (none,test.steps+4)
+
+theorem write_value (s : Store) (address word : Bits) :
+    (write s address word).1 = if value address < value s.next then
+      some ⟨s.next,s.tree.insert (trim address).1 word⟩ else none := by
+  have comparison := (compare_spec address s.next).1
+  by_cases inside : value address < value s.next
+  · simp [write,comparison.mpr inside,inside,Tree.insert]
+  · rw [write,ite_eq_right (comparison.not.mpr inside),ite_eq_right inside]
 
 theorem write_refines {s : Store} {reference : BinaryPayloadStore.Store}
     (same : s.Represents reference) (address word : Bits) :

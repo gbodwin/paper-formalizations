@@ -1044,6 +1044,7 @@ import DirectedFlowCutGap.PathSystemCharging
 import DirectedFlowCutGap.PathSystemCounting
 import DirectedFlowCutGap.PayloadTrieEmitProgram
 import DirectedFlowCutGap.PayloadTrieReadProgram
+import DirectedFlowCutGap.PayloadTrieWriteProgram
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryEdge
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryVertex
 import DirectedFlowCutGap.PhysicalAmplifiedEdgeSolver
@@ -1123,6 +1124,7 @@ import DirectedFlowCutGap.PreparedPackingCallLift
 import DirectedFlowCutGap.PreparedPackingExecution
 import DirectedFlowCutGap.PreparedPackingProgram
 import DirectedFlowCutGap.PreparedPayloadTrie
+import DirectedFlowCutGap.PreparedPayloadTrieWrite
 import DirectedFlowCutGap.PreparedRowEmit
 import DirectedFlowCutGap.QueryBudgetArithmetic
 import DirectedFlowCutGap.RandomizedEdgeFamily
