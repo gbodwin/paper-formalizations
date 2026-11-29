@@ -5113,4 +5113,19 @@ the saved arc stream, and path cleanup.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L628)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L685).
 
+One thin arrival now runs the original-graph fractional update and
+rounds that same demand on the updated load table. The result carries
+the miss bit and ordered rounded arcs, then the update count and entire
+table. The native polynomial includes both subroutines and the
+transfers. For an encoded feasible reference state, the result agrees
+with the metered binary routine and its decoded covered cut.
+[Native input frame](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L22)
+· [Rounded graph, miss bit, update count and table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L28)
+· [Exact table handoff](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L48)
+· [Native one-arrival machine](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L243)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L646)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L717)
+· [Decoded fractional and rounded outputs](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L741)
+· [Equality to the metered binary result](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L781).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
