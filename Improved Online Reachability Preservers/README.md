@@ -6353,4 +6353,15 @@ capacity context has a polynomial size and clock at fixed height.
 · [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L177)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingContextMachine.lean#L210).
 
+The original weighted trace now feeds its result directly to the native
+table extractor. The combined program returns the compact weighted rows
+from the original graph and chronological arrivals, in the format
+required by the capacity context. Its bound includes the native weighted
+solve and one linear extraction pass.
+[Exact compact result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L19)
+· [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L70)
+· [Result length bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L157)
+· [Exact native run from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L171)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L202).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
