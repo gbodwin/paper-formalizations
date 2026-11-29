@@ -5927,4 +5927,18 @@ full-tag equality bit. The clock is \(8X+26\).
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L296)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L365).
 
+The joint native attachment check takes the prepared terminal
+tag frame and the copied-leaf frame. It runs both checks and
+returns their conjunction. A source tag sits on the left for
+entry, and a sink tag sits on the right for exit. The exact native
+verdict on canonical decoded vertices is membership in the true
+request entries or exits. The clock is \(10X+39\).
+[Exact entry and exit predicates](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L31)
+· [Exact typed attachment membership](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L42)
+· [Prepared endpoint input frames](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L56)
+· [Native joint checker](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L137)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L278)
+· [Native typed membership bit](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L305)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L325).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
