@@ -4913,4 +4913,18 @@ used by the prepared thin separator.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L902)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L932).
 
+The original-graph thin cut computes the ordered interval and inserts
+that exact stream into the separator prefix and capacity frame. It
+returns the same optional ordered cut as the metered original-graph
+computation. With complete pair keys, a decoded load table, and the
+ceiling and supply equal to the graph's arc count, a returned cut has
+the outgoing arc set of the reference thin violation side.
+[Exact metered cut on the original graph](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L16)
+· [Reference outgoing cut set](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L31)
+· [Original graph and load frame](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L70)
+· [Marked ordered cut encoding](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L80)
+· [Native original-graph thin cut](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L249)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L641)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L693).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
