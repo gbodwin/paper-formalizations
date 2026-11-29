@@ -6249,9 +6249,9 @@ prefix and exact request words in a tagged copy of the solver's alphabet.
 
 The assembled word now feeds the native weighted solver in the
 same run from the original graph and arrivals. The exact output
-encodes the chronological cuts and final table of the zero-start
-weighted forest phase. The existing forest refinement identifies
-those cuts and charges with the original network. Both the output
+encodes the chronological cut records and final table of the zero-start
+weighted forest phase. The forest refinement identifies their cut sets
+and encoded charges with the original network after relabeling. Both the output
 length and total transition clock are polynomial at fixed height.
 [Combined native weighted phase](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L105)
 · [Exact zero-start result encoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L31)
@@ -6259,5 +6259,16 @@ length and total transition clock are polynomial at fixed height.
 · [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L262)
 · [Exact native execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L302)
 · [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L333).
+
+The final-table extractor consumes the weighted trace's cut archive,
+recognizes the exact table boundary, and returns each stored row in order
+using the capacity packet alphabet. The existing capacity request format
+adds one shared context before those rows. Extraction is linear in the
+length of the weighted result word.
+[Trace result layout](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L349)
+· [Capacity packet format](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L28)
+· [Native final-table extractor](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L105)
+· [Linear execution](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L211)
+· [Application to the original graph's weighted result](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L244).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

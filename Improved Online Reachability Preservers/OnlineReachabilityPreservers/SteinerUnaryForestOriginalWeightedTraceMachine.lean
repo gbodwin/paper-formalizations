@@ -341,4 +341,23 @@ noncomputable def steinerUnaryForestOriginalWeightedTraceMachine_polytime (h : �
   outputsFun input := by
     simpa only [Equiv.refl,id_eq,List.map_id_fun] using steinerUnaryForestOriginalWeightedTraceMachine_run h input.2.1 input.2.2
 
+/-- The cut records before the table are in chronological order in the loop alphabet. -/
+def steinerForestOriginalWeightedTraceCutArchive {n : ℕ} (cuts : List (List (Fin n × Fin n))) : List SteinerWeightedStoredLoopSymbol :=
+  cuts.flatMap fun cut => (steinerUnaryWeightedStoredStepReport cut).map Sum.inr ++ [Sum.inl ()]
+
+/-- The outer trace boundary separates the loop-tagged cut archive from the step-tagged table. -/
+theorem encodeSteinerUnaryForestOriginalWeightedTraceResult_split {n : ℕ}
+    (table : List (BinaryWeightedPairRow (Fin n))) (cuts : List (List (Fin n × Fin n))) :
+    encodeSteinerUnaryForestOriginalWeightedTraceResult table cuts =
+        (steinerForestOriginalWeightedTraceCutArchive cuts).map
+          (fun piece => steinerForestWeightedStartupSymbol (steinerWeightedSharedTraceStoredSymbol (.inr piece))) ++
+        steinerForestWeightedStartupSymbol (steinerWeightedSharedTraceStoredSymbol (.inl ())) ::
+        (steinerUnaryWeightedStoredStepTable table).map (fun piece =>
+          steinerForestWeightedStartupSymbol (steinerWeightedSharedTraceStoredSymbol (.inr (.inr piece)))) := by
+  have archive : (steinerForestOriginalWeightedTraceCutArchive cuts).map Sum.inr = cuts.flatMap originalWeightedTraceCut := by
+    simp only [steinerForestOriginalWeightedTraceCutArchive,List.map_flatMap,List.map_append,List.map_singleton]
+    rfl
+  rw [encodeSteinerUnaryForestOriginalWeightedTraceResult, ← archive]
+  simp only [originalWeightedTraceTable,List.map_append,List.map_cons,List.map_map,Function.comp_def]
+
 end OnlineReachabilityPreservers
