@@ -5574,4 +5574,17 @@ arc set. For an input of \(X\) symbols, the output length is at most
 · [Exact original graph run](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L320)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L362).
 
+An indexed candidate in the forest layer can be tested using the
+shape of its two histories and at most one directed hop query per
+level. A candidate that passes those checks takes its price from
+the exact directed hop length between its original labels. This
+lookup procedure recovers exactly the forest links and distinguishes
+the paid links from the always-free zero-cost links.
+[Structural history queries](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L107)
+· [History query count](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L206)
+· [Exact copied forest membership](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L214)
+· [Exact local hop price](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L233)
+· [Paid links and prices](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L286)
+· [Zero-cost forest links](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L299).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
