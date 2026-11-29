@@ -5297,4 +5297,17 @@ output is exactly the existing signed capacity builder's input.
 · [Native capacity frame construction](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L556)
 · [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L585).
 
+The native packet scan uses one shared copy of the weighted query
+context to reframe the current stored table. It emits the complete
+ordered stream of the existing capacity requests. Appending that
+stream to the fixed separator prefix gives the exact input expected
+by the weighted separator. The output length and native transition
+count are both bounded by quadratic polynomials in the compact frame.
+[Shared capacity query context](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L21)
+· [Compact table and context input](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L40)
+· [Exact ordered separator input](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L51)
+· [Packet stream length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L725)
+· [Native capacity packet scan](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L744)
+· [Uniform packet-scan polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L775).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
