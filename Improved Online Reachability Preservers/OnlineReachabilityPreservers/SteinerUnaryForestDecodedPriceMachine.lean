@@ -26,12 +26,12 @@ private def decodedPriceRead : DecodedPriceSymbol → Option SteinerForestArcHea
   | .inr (.inr (.inr value)) => some (Sum.inr value)
   | _ => none
 
-private def decodedPriceCap (input : SteinerForestDecodedPriceInput) : List DecodedPriceSymbol :=
-  (encodeSteinerUnaryRoundCap input.vertices).map decodedPriceRaw
-private def decodedPriceGraph (input : SteinerForestDecodedPriceInput) : List DecodedPriceSymbol :=
-  (encodeSteinerUnaryGraphHopCodes input.graph).map decodedPriceRaw
-private def decodedPricePrefix (input : SteinerForestDecodedPriceInput) : List DecodedPriceSymbol :=
-  decodedPriceCap input++decodedPriceSeparator::(decodedPriceGraph input++[decodedPriceSeparator])
+private def decodedPriceCap (vertices : ℕ) : List DecodedPriceSymbol :=
+  (encodeSteinerUnaryRoundCap vertices).map decodedPriceRaw
+private def decodedPriceGraph {vertices : ℕ} (graph : List (Fin vertices × Fin vertices)) : List DecodedPriceSymbol :=
+  (encodeSteinerUnaryGraphHopCodes graph).map decodedPriceRaw
+private def decodedPricePrefix {vertices : ℕ} (graph : List (Fin vertices × Fin vertices)) : List DecodedPriceSymbol :=
+  decodedPriceCap vertices++decodedPriceSeparator::(decodedPriceGraph graph++[decodedPriceSeparator])
 private def decodedPriceFields (input : SteinerForestDecodedPriceInput) : SteinerForestRankFields × SteinerForestRankFields :=
   (steinerForestRankFields input.vertices input.height input.left.val,
     steinerForestRankFields input.vertices input.height input.right.val)
@@ -43,7 +43,7 @@ private noncomputable def decodedPriceArc (input : SteinerForestDecodedPriceInpu
 
 /-- One original cap and graph precede the two decoded vertex words. -/
 def encodeSteinerUnaryForestDecodedPrice (input : SteinerForestDecodedPriceInput) : List SteinerForestArcPriceSymbol :=
-  decodedPricePrefix input++(encodeSteinerUnaryForestArcHeader (decodedPriceFields input)).map decodedPriceWrite
+  decodedPricePrefix input.graph++(encodeSteinerUnaryForestArcHeader (decodedPriceFields input)).map decodedPriceWrite
 
 /-- Return the exact classified original-graph price on the corresponding typed network arc. -/
 noncomputable def steinerUnaryForestDecodedPriceAnswer (input : SteinerForestDecodedPriceInput) :
@@ -217,13 +217,13 @@ private theorem decodedPriceAllowed (cap : Bool) (word : List SteinerUnaryCapped
   rfl
 
 private theorem decodedPricePrefixLength (input : SteinerForestDecodedPriceInput) :
-    (decodedPricePrefix input).length = (decodedPriceCap input).length+(decodedPriceGraph input).length+2 := by
+    (decodedPricePrefix input.graph).length = (decodedPriceCap input.vertices).length+(decodedPriceGraph input.graph).length+2 := by
   simp only [decodedPricePrefix,List.length_cons,List.length_append,List.length_nil]
   omega
 
 private theorem decodedPriceInputLength (input : SteinerForestDecodedPriceInput) :
     (encodeSteinerUnaryForestDecodedPrice input).length =
-      (decodedPricePrefix input).length+(encodeSteinerUnaryForestArcHeader (decodedPriceFields input)).length := by
+      (decodedPricePrefix input.graph).length+(encodeSteinerUnaryForestArcHeader (decodedPriceFields input)).length := by
   simp only [encodeSteinerUnaryForestDecodedPrice,List.length_append,List.length_map]
 
 private def decodedPricePairWord (input : SteinerForestDecodedPriceInput) : List SteinerForestArcHeaderSymbol :=
@@ -231,15 +231,15 @@ private def decodedPricePairWord (input : SteinerForestDecodedPriceInput) : List
 
 private def decodedPricePrepare (input : SteinerForestDecodedPriceInput) :
     let word := encodeSteinerUnaryForestDecodedPrice input
-    let front := decodedPricePrefix input
+    let front := decodedPricePrefix input.graph
     DecodedPriceRun (decodedPriceCfg (some .cap) 27 word [])
       (decodedPriceCfg (some (.queries DecodedPriceQueries.main)) 27
         ((decodedPricePairWord input).map decodedPriceWrite) front.reverse) front.length := by
-  let C := decodedPriceCap input
-  let G := decodedPriceGraph input
+  let C := decodedPriceCap input.vertices
+  let G := decodedPriceGraph input.graph
   let D := (decodedPricePairWord input).map decodedPriceWrite
   let E := decodedPriceSeparator
-  let P := decodedPricePrefix input
+  let P := decodedPricePrefix input.graph
   let tail := G++E::D
   let raw := encodeSteinerUnaryForestDecodedPrice input
   let initial := decodedPriceTapes 27 raw []
@@ -349,13 +349,13 @@ private theorem decodedPriceQueries_exact (input : SteinerForestDecodedPriceInpu
 
 private theorem decodedPricePackShared (input : SteinerForestDecodedPriceInput)
     (history : List (Fin input.vertices × Fin input.vertices)) :
-    decodedPricePrefix input++(encodeSteinerUnaryForestArcQueryFrame (some (decodedPriceRowFrame input history))).map
+    decodedPricePrefix input.graph++(encodeSteinerUnaryForestArcQueryFrame (some (decodedPriceRowFrame input history))).map
       decodedPriceWrite =
       encodeSteinerUnaryForestSharedPrice input.graph history (forestMetricArcEndpoints (decodedPriceArc input)) := by
   let frame := decodedPriceRowFrame input history
   let rows := encodeSteinerUnaryArcRows frame.history++some false::encodeSteinerUnaryArcRows [frame.price]
-  let C := decodedPriceCap input
-  let G := decodedPriceGraph input
+  let C := decodedPriceCap input.vertices
+  let G := decodedPriceGraph input.graph
   let S := decodedPriceSeparator
   change (C++S::(G++[S]))++((rows.map Sum.inr).map decodedPriceWrite) =
     C++S::(G++S::rows.map (fun value => decodedPriceRaw (Sum.inr value)))
@@ -371,13 +371,13 @@ private theorem decodedPriceRows_notAbsent (frame : SteinerForestArcQueryFrame) 
 private noncomputable def decodedPriceRunQueries (input : SteinerForestDecodedPriceInput) :
     let raw := decodedPricePairWord input
     let result := steinerUnaryForestDecodedQueriesAnswer (decodedPriceFields input)
-    let archive := (decodedPricePrefix input).reverse
+    let archive := (decodedPricePrefix input.graph).reverse
     DecodedPriceRun
       (decodedPriceCfg (some (.queries DecodedPriceQueries.main)) 27 (raw.map decodedPriceWrite) archive)
       (decodedPriceCfg (some .dispatch) 26 (result.map decodedPriceWrite) archive) (35*raw.length+43) := by
   let raw := decodedPricePairWord input
   let result := steinerUnaryForestDecodedQueriesAnswer (decodedPriceFields input)
-  let archive := (decodedPricePrefix input).reverse
+  let archive := (decodedPricePrefix input.graph).reverse
   let extra := decodedPriceArchived archive
   have vacant (i : Fin 10) : extra (decodedPriceQuerySlots i) = [] := by fin_cases i <;> rfl
   have first := StackIndexEmbedding.mountedReturn_mappedSingleton decodedPriceQuerySlots decodedPriceQueryTag
@@ -493,7 +493,7 @@ noncomputable def steinerUnaryForestDecodedPriceMachine_run (input : SteinerFore
       (steinerUnaryForestDecodedPriceTime word.length) := by
   let word := encodeSteinerUnaryForestDecodedPrice input
   let X := word.length
-  let P := decodedPricePrefix input
+  let P := decodedPricePrefix input.graph
   let D := decodedPricePairWord input
   let Q := steinerUnaryForestDecodedQueriesAnswer (decodedPriceFields input)
   have inputSize : X = P.length+D.length := decodedPriceInputLength input
@@ -585,7 +585,7 @@ noncomputable def steinerUnaryForestDecodedPriceMachine_polytime :
 
 /-- The cap and original graph words that precede a priced forest candidate. -/
 def encodeSteinerUnaryForestPriceGraph (input : SteinerForestDecodedPriceInput) : List SteinerForestArcPriceSymbol :=
-  decodedPricePrefix input
+  decodedPricePrefix input.graph
 
 /-- Embed a symbol of the decoded pair format in the original graph pricing format. -/
 def embedSteinerUnaryForestRankSymbol (symbol : SteinerForestArcHeaderSymbol) : SteinerForestArcPriceSymbol :=
@@ -636,5 +636,21 @@ theorem steinerUnaryForestDecodedPriceTime_eval (X : ℕ) :
     steinerUnaryForestDecodedPriceMachine_polytime.time.eval X = steinerUnaryForestDecodedPriceTime X := by
   simp only [steinerUnaryForestDecodedPriceMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,
     Polynomial.eval_X,Polynomial.eval_comp,decodedPriceSharedTime_eval,steinerUnaryForestDecodedPriceTime]
+
+/-- The reusable cap and graph prefix needs no candidate ranks. -/
+def encodeSteinerUnaryForestPriceGraphShared {vertices : ℕ} (graph : List (Fin vertices × Fin vertices)) :
+    List SteinerForestArcPriceSymbol :=
+  decodedPricePrefix graph
+
+/-- This shared graph word is exactly the prefix of each ranked price input. -/
+theorem encodeSteinerUnaryForestPriceGraph_eq_shared (input : SteinerForestDecodedPriceInput) :
+    encodeSteinerUnaryForestPriceGraph input = encodeSteinerUnaryForestPriceGraphShared input.graph := rfl
+
+/-- The original graph word includes its unary cap and two boundaries. -/
+theorem encodeSteinerUnaryForestPriceGraphShared_length {vertices : ℕ} (graph : List (Fin vertices × Fin vertices)) :
+    (encodeSteinerUnaryForestPriceGraphShared graph).length = vertices+(encodeSteinerUnaryGraphHopCodes graph).length+3 := by
+  simp only [encodeSteinerUnaryForestPriceGraphShared,decodedPricePrefix,decodedPriceCap,decodedPriceGraph,
+    encodeSteinerUnaryRoundCap,List.length_map,List.length_append,List.length_replicate,List.length_cons,List.length_nil]
+  omega
 
 end OnlineReachabilityPreservers

@@ -6005,4 +6005,19 @@ word has length \(N^3+N^2\).
 · [Exact native enumeration from original inputs](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L172)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L200).
 
+The native price packet builder reads the graph and two rank word
+prefixes once. Each ordered pair uses copies of those prefixes and
+the two original unary ranks. The builder preserves row order and
+separates each exact ranked price input with a packet boundary.
+For a shared input of \(X\) symbols the output length is at most
+\(X^2+X\) and the clock is \(3X^2+10X+8\).
+[Source-preserving native word copy](OnlineReachabilityPreservers/SteinerStackWordCopy.lean#L117)
+· [Native packet builder](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L138)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L395)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L415)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L452)
+· [Canonical enumeration as input](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L480)
+· [Exact price packet for every canonical pair](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L523)
+· [Exact shared input length](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L534).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
