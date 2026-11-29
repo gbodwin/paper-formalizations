@@ -57,7 +57,7 @@ theorem steinerThinPreparedSeparatorRows_binary {n : ℕ} (active keys : List (F
     rw [steinerThinCapacityWord_binary active cells base ceiling keys code width size numeric bounded]
     exact steinerBoundedSeparatorRows_binary_zero active _ source target supply code injective width bounded
 
-/-- A correctly decoded complete table yields the same cut as the paper's prepared thin violation search. -/
+/-- A correctly decoded complete table gives the outgoing arcs of the reference thin violation side. -/
 theorem steinerThinPreparedSeparatorRows_refines {n width : ℕ} (G : Arcs (Fin n)) (demand : Fin n × Fin n)
     (table : FinThinLoadTable n) (active keys : List (Fin n × Fin n)) (cells : List (List Bool))
     (ceiling : List Bool) (interval : active.toFinset = intervalArcs G demand) (complete : ∀ e, e ∈ keys)

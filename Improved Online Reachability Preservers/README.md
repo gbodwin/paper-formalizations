@@ -4874,11 +4874,13 @@ in the original input frame.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L777)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L811).
 
-One native execution builds the signed thin table and feeds it directly
-to the bounded separator. The output gives the exact optional ordered
-cut, including the diagonal and a marked empty cut. With the supplied
-interval arcs, a complete key list, and correctly encoded loads and
-ceiling, the cut agrees with the reference thin violation search.
+One native execution builds the signed thin table and forms the
+bounded separator's input. The empty word represents no cut, including
+the diagonal. A lone marker represents a present empty cut. The decoded
+result gives the outgoing arc set of the reference thin violation side
+when the supplied arcs equal the demand interval, the keys cover every
+vertex pair, the load table decodes correctly, and both the ceiling
+value and the unary supply equal the original graph's arc count.
 [Exact metered prepared cut](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L40)
 · [Decoded thin violation result](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L61)
 · [Original prepared input frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L127)
@@ -4886,5 +4888,17 @@ ceiling, the cut agrees with the reference thin violation search.
 · [Native table and separator machine](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L288)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L648)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L700).
+
+An original arc belongs to a demand interval exactly when the source
+reaches its tail and its head reaches the target. The native test
+runs both searches on the same supplied graph. Filtering the original
+rows by their flags gives the exact ordered metered interval, including
+repeated occurrences.
+[Interval membership criterion](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L11)
+· [Exact flag on an original arc](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L35)
+· [Exact ordered metered interval](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L68)
+· [Native interval test](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L210)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L608)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L670).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
