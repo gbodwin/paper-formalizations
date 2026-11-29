@@ -5616,4 +5616,16 @@ length are polynomial in the supplied frame.
 · [Graph-query frame length](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L698)
 · [Exact local forest price](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L714).
 
+The arithmetic forest decoder recovers the layer, root, direction,
+and history from the canonical numeric rank. The decoded history has
+at most \(h\) original labels, all within the original vertex range.
+The source or sink leaf test uses the correct direction, full depth,
+and last original label. An empty history uses the root label.
+[Recursive history decoder](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L15)
+· [Exact history rank inversion](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L23)
+· [Arithmetic forest decoder](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L57)
+· [Correspondence for every valid index](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L106)
+· [Decoded coordinate bounds](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L115)
+· [Source and sink leaf test](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L141).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
