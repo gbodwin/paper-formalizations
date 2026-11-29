@@ -6376,4 +6376,13 @@ are polynomial at fixed height.
 · [Exact execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L499)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L551).
 
+The capacity-cell adapter keeps the unary vertex count and the exact binary
+capacity of each signed row. It preserves row order, empty words and padding.
+The output uses the dense cell format for native indexed reads, and the
+adapter scans and restores the cells in linear time.
+[Capacity-cell format](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L26)
+· [Native program](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L116)
+· [Result length](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L285)
+· [Exact linear execution](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L301).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
