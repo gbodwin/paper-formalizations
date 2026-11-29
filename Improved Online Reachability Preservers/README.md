@@ -6527,4 +6527,16 @@ values and canonical history ranks at the supplied tier.
 · [Exact execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L423)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L475).
 
+The address recurrence adds one and the next label’s remaining block
+offset to the parent rank. The orientation determines the order of the
+two copied vertex ranks. The root draw starts its trial, root and tier
+block. Each nonroot draw adds its side and child-history offset to that
+same block. Reading the indexed seed field at these positions gives
+exactly the canonical ranked tier input.
+[Prefix rank update](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L13)
+· [Exact copied edge addresses](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L158)
+· [Root draw address](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L194)
+· [History draw address](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L212)
+· [Canonical input from indexed words](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L259).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
