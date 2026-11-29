@@ -6357,11 +6357,23 @@ The original weighted trace now feeds its result directly to the native
 table extractor. The combined program returns the compact weighted rows
 from the original graph and chronological arrivals, in the format
 required by the capacity context. Its bound includes the native weighted
-solve and one linear extraction pass.
+solve, a linear scan and restoration of the row order.
 [Exact compact result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L19)
 · [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L70)
 · [Result length bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L157)
 · [Exact native run from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L171)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFinalTableMachine.lean#L202).
+
+The signed capacity program takes one original graph and its chronological
+arrivals. It reads the graph for the shared rounding context, restores the
+original trace for the weighted solver, and feeds the compact solver rows
+and context to the capacity evaluator. The result encodes the exact clipped
+units for every ordered pair in the copied forest. Its output size and clock
+are polynomial at fixed height.
+[Exact signed result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L17)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L165)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L471)
+· [Exact execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L499)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacitiesMachine.lean#L551).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
