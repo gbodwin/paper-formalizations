@@ -6424,4 +6424,14 @@ the same width recurrence for every supplied packet in linear time.
 · [Result length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L563)
 · [Exact linear execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L572).
 
+The composed history step reads both the capacity and the draw as
+low-first binary words. The native width reader supplies both significant
+lengths to the history evaluator with the original tier state. At a
+nonroot node the output bit equals the original cutoff test, and the
+remaining tallies encode the next ancestor minimum.
+[Native program](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L137)
+· [Result length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L462)
+· [Exact linear execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L474)
+· [Original cutoff test](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L524).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
