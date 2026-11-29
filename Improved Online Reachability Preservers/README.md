@@ -5575,16 +5575,30 @@ arc set. For an input of \(X\) symbols, the output length is at most
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L362).
 
 An indexed candidate in the forest layer can be tested using the
-shape of its two histories and at most one directed hop query per
-level. A candidate that passes those checks takes its price from
-the exact directed hop length between its original labels. This
-lookup procedure recovers exactly the forest links and distinguishes
-the paid links from the always-free zero-cost links.
+shape of its two histories and at most one directed history query per
+level. A candidate that passes those checks uses one additional
+query for the exact hop price between its original labels. This
+recovers the paid links and the always-free zero-cost links. Each
+demand supplies its source and sink attachments in its free arc list.
 [Structural history queries](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L107)
 · [History query count](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L206)
 · [Exact copied forest membership](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L214)
 · [Exact local hop price](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L233)
 · [Paid links and prices](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L286)
 · [Zero-cost forest links](OnlineReachabilityPreservers/SteinerForestMetricQueries.lean#L299).
+
+The native history gate reads the classified history lookups and the
+final price word. It keeps that word exactly when every lookup is
+present. A zero-distance lookup counts as present, and an absent
+ancestor makes the candidate absent even if its final price exists.
+The output agrees with the exact local forest price when supplied
+the candidate's classified queries. For \(X\) input symbols, the
+output has at most \(X\) symbols and the clock is \(2X+1\).
+[History and price frame](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L21)
+· [Native history gate](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L69)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L272)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L312)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L323)
+· [Exact price for the classified history](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L335).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
