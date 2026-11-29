@@ -5916,4 +5916,15 @@ the clock is \(6X+20\) for \(X\) input symbols.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L480)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L501).
 
+The native terminal tag check verifies layer one for a source
+or layer two for a sink. It then uses the height-zero leaf check
+on the remaining fields to require the correct orientation, the
+terminal as root, and an empty history. The output is the exact
+full-tag equality bit. The clock is \(8X+26\).
+[Designated source and sink layers](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L17)
+· [Exact full terminal tag predicate](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L21)
+· [Native terminal tag program](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L127)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L296)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestTerminalTagMachine.lean#L365).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
