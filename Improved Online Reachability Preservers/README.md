@@ -4874,4 +4874,17 @@ in the original input frame.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L777)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCapacityTableMachine.lean#L811).
 
+One native execution builds the signed thin table and feeds it directly
+to the bounded separator. The output gives the exact optional ordered
+cut, including the diagonal and a marked empty cut. With the supplied
+interval arcs, a complete key list, and correctly encoded loads and
+ceiling, the cut agrees with the reference thin violation search.
+[Exact metered prepared cut](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L40)
+· [Decoded thin violation result](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L61)
+· [Original prepared input frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L127)
+· [Marked ordered cut encoding](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L137)
+· [Native table and separator machine](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L288)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L648)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedSeparatorMachine.lean#L700).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
