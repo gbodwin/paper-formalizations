@@ -5798,4 +5798,19 @@ shared frame.
 · [Exact classified original forest price](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L222)
 · [Shared frame size for a structural forest arc](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L234).
 
+The native header check reads two decoded forest vertex records. It
+requires copied layer zero and equal roots, and selects an inward,
+outward, or root bridge candidate from the two directions. For an
+inward candidate it puts the right history first as the proposed
+parent. For an outward candidate the left history comes first. The
+output retains the common root and both history words for the separate
+shape check. The clock is \(5X+15\), and the output fits in \(X\)
+symbols.
+[Decoded pair format](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L56)
+· [Layer, root, and direction predicate](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L34)
+· [Native header machine](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L195)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L699)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L714)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L757).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
