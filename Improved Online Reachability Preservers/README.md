@@ -5058,4 +5058,17 @@ bound uses the supplied bit lengths for all exponents.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L508)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryThinRoundingTestMachine.lean#L551).
 
+The native rounding row reads the current binary load at the
+row-major address and passes its exact digits to the strict
+rounding comparison. A missing cell has zero load. The result agrees
+with the original metered row flag, and a decoded table gives the
+reference inequality for the associated arc.
+[Indexed rounding decision](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L15)
+· [Metered row flag equality](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L19)
+· [Decoded rounding decision](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L33)
+· [Sample and shared-table input](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L60)
+· [Native row query](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L229)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L659)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundingRowMachine.lean#L722).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
