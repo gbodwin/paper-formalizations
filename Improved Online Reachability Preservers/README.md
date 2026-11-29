@@ -5628,4 +5628,18 @@ and last original label. An empty history uses the root label.
 · [Decoded coordinate bounds](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L115)
 · [Source and sink leaf test](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L141).
 
+The native unary division routine returns the quotient and remainder
+in one frame. It reuses the quotient and product programs, then
+cancels the product from the saved dividend. Division by zero returns
+quotient zero and the original dividend as the remainder. For \(X\)
+input symbols the clock is \(16X+12\), and the result has at most
+\(X\) symbols. This supplies the arithmetic used to split a forest
+rank into fields.
+[Unary input frame](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L17)
+· [Quotient and remainder frame](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L21)
+· [Native division program](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L155)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L548)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L561)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L586).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

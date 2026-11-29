@@ -137,7 +137,7 @@ private theorem forestRankLastLabel {n h : ℕ} (root : Fin n) (history : Height
   rw [← intact,List.getLastD_eq_getLast?,List.getLast?_eq_some_getLast (List.cons_ne_nil _ _),Option.getD_some]
   rfl
 
-/-- Terminal attachments use exactly the decoded direction, full depth, and original label. -/
+/-- The terminal leaf predicate on the vertex body uses its decoded direction, full depth, and original label. -/
 theorem steinerForestRankFields_leaf {n h : ℕ} (vertex : ForestNetworkVertex (Fin n) h) (terminal : Fin n) (outward : Bool) :
     let body := (ofLex vertex).2
     let fields := steinerForestRankFields n h (steinerForestNetworkIndex n h vertex).val
