@@ -35,6 +35,8 @@ The [read-backed cache append proof](verification/ADDRESSED_CACHE_READBACK_20261
 
 The [addressed controller proof](verification/ADDRESSED_CACHE_CONTROLLER_20261129.md) joins all fixed reference instructions on one live cache. Allocation reads the stored extent directly. A complete run starting from a represented cache preserves the original control state, call frames, unread tape and ordered events. The framing of the original source and a whole-solver structural time bound remain separate obligations.
 
+The [addressed original source proof](verification/ADDRESSED_SOURCE_WIRES_20261129.md) begins with the literal source bits, constructs the empty cache, runs the original parser, reads the three retained tables, and hands them to the original typed validators. Both complete solver entries agree pointwise with the earlier framed solvers, including validity and the unread random suffix under the existing tape bound. A joined structural bit-time bound from source to cut remains open.
+
 The hard integer cutoff now calls a terminating packed interpreter without evaluating an initial fuel formula. `PaidTotalRawGraphExecution.complete_trace` bounds a complete reference trace using a tape extension inside the termination proof. The executable receives the original tape. `GuardedFuelFreeRounding.meets_old_entry` preserves the returned option and proves that recorded work stays within the earlier bound for every positive-level packed input.
 
 The [packed cut-mask copy](verification/PACKED_MASK_ASSEMBLY_20261120.md) certifies the hard branch’s output word length, measured typed mask construction and each allocated address width. Its recorded allowance, returned mask and unread tape agree with the earlier implementation.

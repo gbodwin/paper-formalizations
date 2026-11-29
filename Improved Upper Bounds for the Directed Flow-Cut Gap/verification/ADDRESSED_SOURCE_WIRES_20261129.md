@@ -1,0 +1,9 @@
+# Original graph source through an addressed cache
+
+`AddressedCachedBootstrap.start_spec` constructs the fixed empty cache and represents it with the actual initial physical root and extent. The executable takes a program label and the literal source. Its initialization charge and physical record count are constant in the source length.
+
+`AddressedRawSourceFraming.read_correct` runs the original finite source-framing table on that cache. The theorem preserves the three table representations, the end label, and the exact unused source. `read_none` gives exact rejection for the wire grammar. The executable counts actual request events so that the reference interpreter’s default false bit on an empty source cannot be used to accept a truncated wire.
+
+`AddressedCachedTableRead.table_spec` follows actual addresses in the live cache and returns every padded field unchanged. Each observation extends the same physical heap and preserves the logical heap, its root, the caller registers and stack, and the unread source. `AddressedCachedSourceInput.tables_value` joins the three scans and matches the original table parser on every bitstring. The existing typed validators then give `vertex_value` and `edge_value`.
+
+`AddressedOriginalWires.vertex` and `edge` feed this addressed input into the original paid solvers. Their entire result options agree with the earlier framed entries on every graph string and tape. Under the stated tape budget and successful graph validation, `vertex_complete` and `edge_complete` prove a valid output with the exact unread random suffix. These results cover functional execution from literal graph and tape to output. A common polynomial bound for the addressed parser and full source-to-cut structural bit time remain open. The scoped executable fixture covers the bootstrapped first request. The larger three-table executable diagnostic had no terminal receipt within its 900-second allowance.
