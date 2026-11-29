@@ -5659,4 +5659,23 @@ original vertex count at fixed height, and the transition clock is
 · [Frame size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L601)
 · [Exact native output for a valid index](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L610).
 
+The native history decoder reads a unary history rank and its supplied
+descending block sizes. At each positive rank it removes one tally,
+divides by the next block size, archives the quotient label, and
+continues with the remainder. Each label gets its own terminating
+mark, including zero. The output is the exact original label sequence
+for every bounded history on its canonical block table. Its length
+is at most the input rank, the supplied frame has polynomial size at
+fixed height, and the native clock is \(18X^2+36X+2\) for \(X\) input
+symbols.
+[Canonical descending blocks](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L13)
+· [History label format](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L40)
+· [Native prefix transfer](OnlineReachabilityPreservers/SteinerStackPrefixMove.lean#L118)
+· [Native history decoder](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L154)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L417)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L502)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L527)
+· [Frame size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L549)
+· [Exact original history labels](OnlineReachabilityPreservers/SteinerUnaryForestHistoryUnrankMachine.lean#L557).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
