@@ -5518,4 +5518,16 @@ weighted component with this prepared input.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L567)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L628).
 
+Relabeling the weighted graph by a vertex bijection preserves the
+exact separator cut. The proof transports a terminal flow and uses
+the canonical residual cut, so it also applies when the labels change
+the augmenting paths. The same bijection preserves the supply and
+round limit and transports every chronological cut and the final
+charges.
+[Canonical separator under relabeling](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L62)
+· [Weighted request cut](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L107)
+· [Unchanged scale](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L132)
+· [Unchanged round limit](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L139)
+· [Chronological trace and final charges](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L176).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
