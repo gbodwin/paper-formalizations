@@ -6539,4 +6539,15 @@ exactly the canonical ranked tier input.
 · [History draw address](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L212)
 · [Canonical input from indexed words](OnlineReachabilityPreservers/SteinerForestAncestorAddresses.lean#L259).
 
+The native rank update computes the remaining history block from the
+vertex count and remaining depth. It multiplies the block size by the
+new label and adds that product and one to the parent rank. The returned
+tallies give the canonical child rank on an exact prefix extension. Both
+the output length and clock are polynomial at fixed height.
+[Native input frame](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L27)
+· [Canonical prefix rank](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L38)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L137)
+· [Result length](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L479)
+· [Exact fixed-height execution](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L508).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
