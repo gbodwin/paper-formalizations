@@ -149,6 +149,53 @@ private def fromSlots : List BinaryPayloadStore.Slot → Tree
 
 def ofStore (s : BinaryPayloadStore.Store) : Store := ⟨s.next,fromSlots s.slots⟩
 
+theorem ofStore_empty (next : Bits) : (ofStore ⟨next,[]⟩).tree = .empty := rfl
+
+theorem ofStore_cons (next : Bits) (slot : BinaryPayloadStore.Slot) (tail : List BinaryPayloadStore.Slot) :
+    (ofStore ⟨next,slot::tail⟩).tree =
+      (ofStore ⟨next,tail⟩).tree.insert (trim slot.address).1 slot.payload := rfl
+
+def slotsSize (slots : List BinaryPayloadStore.Slot) : ℕ :=
+  (slots.map fun s => s.address.length+s.payload.length+1).sum
+
+private def fromSlotsPaid : List BinaryPayloadStore.Slot → Tree × ℕ
+  | [] => (.empty,1)
+  | slot::tail =>
+    let previous := fromSlotsPaid tail
+    let key := trim slot.address
+    let data := copyBits slot.payload
+    let updated := put data.1 key.1 previous.1
+    (updated.1,previous.2+key.2+data.2+updated.2+12)
+
+private theorem fromSlotsPaid_spec (slots : List BinaryPayloadStore.Slot) :
+    (fromSlotsPaid slots).1 = fromSlots slots ∧ (fromSlotsPaid slots).2 ≤ 32*slotsSize slots+1 := by
+  induction slots with
+  | nil => exact ⟨rfl,by decide⟩
+  | cons slot rest ih =>
+    have keyWidth := (trim_spec slot.address).2.2.1
+    have keyFee := (trim_spec slot.address).2.2.2
+    have tailFee := ih.2
+    unfold slotsSize at tailFee
+    refine ⟨by simp [fromSlotsPaid,fromSlots,copiedWord,ih.1],?_⟩
+    simp only [fromSlotsPaid,slotsSize,List.map_cons,List.sum_cons,copiedWordCost,put_paid]
+    omega
+
+def migrationSize (s : BinaryPayloadStore.Store) : ℕ := slotsSize s.slots+s.next.length+1
+
+/-- Rebuild once in oldest-to-newest order and pay for each stored key and
+payload, keeping the original padded logical extent. -/
+def ofStorePaid (s : BinaryPayloadStore.Store) : Store × ℕ :=
+  let tree := fromSlotsPaid s.slots
+  let extent := copyBits s.next
+  (⟨extent.1,tree.1⟩,tree.2+extent.2+8)
+
+theorem ofStorePaid_spec (s : BinaryPayloadStore.Store) :
+    (ofStorePaid s).1 = ofStore s ∧ (ofStorePaid s).2 ≤ 32*migrationSize s := by
+  have converted := fromSlotsPaid_spec s.slots
+  refine ⟨by simp [ofStorePaid,ofStore,copiedWord,converted.1],?_⟩
+  simp only [ofStorePaid,copiedWordCost,migrationSize]
+  omega
+
 def Store.Represents (s : Store) (reference : BinaryPayloadStore.Store) : Prop :=
   s.next = reference.next ∧
     ∀ address, (read s address).1 = (BinaryPayloadStore.read address reference.slots).1

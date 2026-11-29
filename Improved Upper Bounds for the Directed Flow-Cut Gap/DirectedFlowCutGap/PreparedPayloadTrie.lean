@@ -35,6 +35,42 @@ def cells : Tree → ℕ
   | .empty => 1
   | .node entry zero one => entryCells entry + cells zero + cells one + 2
 
+theorem cells_insert (t : Tree) (key word : Bits) :
+    cells (t.insert key word) ≤ cells t+4*key.length+2*word.length+5 := by
+  induction key generalizing t with
+  | nil =>
+    cases t with
+    | empty =>
+      rw [← Tree.insert_materialize Tree.empty]
+      simp [cells,entryCells]
+      omega
+    | node saved zero one =>
+      cases saved <;> simp [cells,entryCells] <;> omega
+  | cons bit key ih =>
+    cases bit <;> cases t with
+    | empty =>
+      rw [← Tree.insert_materialize Tree.empty]
+      have tail := ih .empty
+      simp [cells,entryCells] at tail ⊢
+      omega
+    | node saved zero one =>
+      have left := ih zero
+      have right := ih one
+      simp only [Tree.insert_left,Tree.insert_right,cells,List.length_cons]
+      omega
+
+theorem cells_ofStore (s : BinaryPayloadStore.Store) :
+    cells (ofStore s).tree ≤ 5*slotsSize s.slots+1 := by
+  rcases s with ⟨next,slots⟩
+  induction slots with
+  | nil => simp [ofStore_empty,cells,slotsSize]
+  | cons slot rest ih =>
+    rw [ofStore_cons]
+    have insert := cells_insert (ofStore ⟨next,rest⟩).tree (trim slot.address).1 slot.payload
+    have width := (trim_spec slot.address).2.2.1
+    simp only [slotsSize,List.map_cons,List.sum_cons] at ih ⊢
+    omega
+
 private theorem entry_extend {h k : Heap} (ext : Extends h k) {root : ℕ} {entry : Option Bits}
     (stored : Entry (eraseHeap h) root entry) : Entry (eraseHeap k) root entry := by
   cases stored with

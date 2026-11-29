@@ -774,6 +774,7 @@ import DirectedFlowCutGap.LambdaRowProgram
 import DirectedFlowCutGap.LambdaRowTrace
 import DirectedFlowCutGap.LastTwoWordProgram
 import DirectedFlowCutGap.LazyFairBitTrees
+import DirectedFlowCutGap.LegacyPayloadBlock
 import DirectedFlowCutGap.LevelCut
 import DirectedFlowCutGap.LevelCutProbability
 import DirectedFlowCutGap.LinkedSlotReplaceProgram
