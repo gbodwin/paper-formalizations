@@ -6444,4 +6444,15 @@ clipped rounding capacity.
 · [Native program](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L125)
 · [Exact polynomial execution](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L352).
 
+The original-trace capacity query takes both ranks and one graph and
+arrival word. It saves the ranks during the capacity computation and
+prepends them to the live cell table on the lookup input tape. The result
+is the exact selected binary word. Both the result length and the clock
+are polynomial at fixed height.
+[Clipped value of a copied edge](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L32)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L135)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L355)
+· [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L368)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L411).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
