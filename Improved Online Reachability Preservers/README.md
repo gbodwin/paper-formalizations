@@ -6458,13 +6458,24 @@ word. Both the result length and the clock are polynomial at fixed height.
 The original-trace ancestor program preserves the supplied tier state
 and draw while it reads the ranked capacity. It feeds the live binary
 word to the history step and returns the decision followed by the next
-minimum code. For a nonroot copied leg the comparison is the exact
-cutoff of the original fractional run. A missing cell gives an empty
-output. The program has a polynomial clock at fixed height.
+minimum code. With the scale-derived exponent, a permitted tier and the
+exact parent code, the comparison gives the original cutoff at a
+nonroot node. A missing cell gives an empty output. The program has a
+polynomial clock at fixed height.
 [Original forest cutoff](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L56)
 · [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L228)
 · [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L702)
 · [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L743)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L782).
+
+The forward history scan visits depths one through the node’s depth. It carries
+the ancestor minimum and the conjunction of the draw decisions. Lean
+proves that the exact capacity words from an original trace and the
+supplied draws give the original forest-leg decision. Including the
+independent root activation gives the exact selection at that tier.
+[Ordered history rows](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L58)
+· [Forward scan equivalence](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L111)
+· [Original capacity words](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L190)
+· [Selection with root activation](OnlineReachabilityPreservers/SteinerForestHistoryBitScan.lean#L207).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
