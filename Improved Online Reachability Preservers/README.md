@@ -4950,4 +4950,17 @@ and has the same encoded length as the original table.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L538)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L584).
 
+The native cut load update shares one unary base across the cut's
+ordered arc stream. Each occurrence updates the table returned by
+the preceding call. The empty cut preserves the original table, and
+a repeated occurrence advances its load again. The encoded table size
+stays constant over the whole update.
+[Ordered update fold](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L20)
+· [Exact metered cut equivalence](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L27)
+· [Unchanged table length](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L40)
+· [Base, cut, and original table frame](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L50)
+· [Native ordered cut update](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L245)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L824)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L850).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
