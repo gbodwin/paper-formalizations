@@ -5087,8 +5087,9 @@ bounded by the supplied record length.
 The ordered native rounding scan restores the same load table and
 factor around each supplied sample. It emits every qualifying arc
 occurrence in the original order. The result agrees with the
-metered scan when the binary endpoint labels decode to the
-supplied keys, and it fits within the original sample stream.
+metered scan when the binary base decodes to the vertex count and the
+binary endpoint labels decode to the supplied keys. The output fits
+within the original sample stream.
 [One shared rounding frame](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L38)
 · [Exact metered rounded arc list](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L49)
 · [Decoded reference selection](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L70)
@@ -5097,5 +5098,19 @@ supplied keys, and it fits within the original sample stream.
 · [Native ordered scan](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L263)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L773)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L801).
+
+The native rounded service query uses the selected rows as the input to
+certified directed reachability. It returns their original order and
+duplicates with one miss bit. A diagonal demand is served by the
+zero-hop path. The exact clock accounts for both mounted computations,
+the saved arc stream, and path cleanup.
+[Original service request](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L76)
+· [Append the current table to the request](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L81)
+· [Returned miss bit and ordered arcs](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L96)
+· [Exact reachability flag](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L18)
+· [Metered service equality](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L31)
+· [Native service machine](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L228)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L628)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundedServiceMachine.lean#L685).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
