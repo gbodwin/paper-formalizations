@@ -1,0 +1,9 @@
+# Addressed persistent bit-word array push
+
+`PayloadTrieCopyProgram.direct_write_bit` starts at the guarded store entry of the same fixed program used by the one-word copy. It accepts an already represented payload entry and a normalized destination. The binary comparison rejects the first free address. Successful insertion keeps both the old root and the new root readable in one append-only heap.
+
+`PayloadTrieCommandProgram.run_bit` loops over encoded copy and write records in a fixed 123-slot instruction table. Each successful operation feeds its new root to the next operation. The output matches the legacy sequential command semantics, including failure. The old heap prefix, unread tape and decoded caller stack survive. `PayloadTrieReserveCommandProgram.array_push_bit` begins by reserving through canonical binary addition, then executes the mixed commands in a single fixed 244-slot table.
+
+`PreparedPayloadTrieArrayPush.push` charges binary address generation, migration of a supplied legacy store, heap construction, every reached interpreter step and the terminal attempt. The initialized source data segment must end by the original extent. The program reserves exactly the old length plus three, writes both length and capacity headers, copies the old words in order, and appends the new payload. The output represents the existing `CachedHeapCopies.PushExec` relation. The returned root preserves all lookups outside the fresh array, and the original root remains readable. Separate bounds cover preparation, reached instructions and fresh physical cells in terms of the literal store size, numerical array length and word widths.
+
+The executable cases cover padded logical addresses, two copied words including an empty word, both headers, the old root and caller, a formerly empty array, a missing source, and a 31-to-32-bit logical carry. The combined addressed execution of the original solver and its other storage and control phases remains open.

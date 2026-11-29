@@ -247,6 +247,137 @@ private theorem finished {s : Store} {sourceAddress destinationAddress : Bits} {
     · rw [answer]
       rfl
 
+def WriteExit (s : Store) (address payload : Bits) (out : NaturalState 103) : Prop :=
+  if value address < value s.next then
+    out.pc = writeLabel 30 ∧ Trie out.heap out.registers.d (s.tree.insert (trim address).1 payload)
+  else out.pc = 11
+
+def writeStepBudget (address limit : Bits) : ℕ :=
+  33*address.length+16*limit.length+36
+
+theorem direct_write_high (s : Store) (address payload : Bits) (initial : NaturalState 103)
+    (entry : initial.pc = 1) (dense : initial.next = initial.heap.length)
+    (stored : Entry initial.heap initial.registers.a (some payload))
+    (trie : Trie initial.heap initial.registers.b s.tree)
+    (destination : BoolList initial.heap initial.registers.c (trim address).1)
+    (limit : BoolList initial.heap initial.registers.d s.next) :
+    ∃ t extra out, t ≤ writeStepBudget address s.next ∧ extra.length ≤ cellBudget address s.next ∧
+      NaturalRun program t initial [] out ∧ out.heap = initial.heap++extra ∧
+      out.next = out.heap.length ∧ out.stack = initial.stack ∧ out.source = initial.source ∧
+      WriteExit s address payload out ∧ Trie out.heap initial.registers.b s.tree := by
+  rcases initial with ⟨heap,next,⟨a,b,c,d⟩,stack,pc,source⟩
+  change pc = 1 at entry
+  change next = heap.length at dense
+  subst pc next
+  have branch : tickNatural program (state heap ⟨a,b,c,d⟩ stack source 1) =
+      some ⟨state heap ⟨a,b,c,d⟩ stack source 2,[],0⟩ := by
+    cases stored with
+    | word node bits =>
+      simp [tickNatural,program,state,ReferenceProgramInvocation.state,Registers.get,node,tagBranch]
+  obtain ⟨scratch,flag,checkSpace,checkRun⟩ := guard destination limit a b stack source
+  have checkTime := BinaryComparisonProgram.steps_bound s.next (trim address).1
+  have destinationWidth := (trim_spec address).2.2.1
+  have destinationValue := (trim_spec address).2.1
+  simp only [destinationValue] at checkRun
+  have checked := join (.step branch (.done _)) checkRun
+  have old := PayloadTrieWriteProgram.trie_extend trie scratch
+  by_cases inside : value address < value s.next
+  · simp only [ite_eq_left inside] at checked
+    obtain ⟨k,added,root,writeTime,writeSpace,writeRun,updated,previous⟩ :=
+      copied (boolList_extend destination scratch) old
+        (PayloadTrieWriteProgram.entry_extend stored scratch) stack source
+    refine ⟨_,scratch++added,_,?_,?_,join checked writeRun,
+      by simp [state,ReferenceProgramInvocation.state,List.append_assoc],rfl,rfl,rfl,?_,previous⟩
+    · unfold writeStepBudget
+      omega
+    · simp only [cellBudget,List.length_append]
+      omega
+    · simpa [WriteExit,inside,state,ReferenceProgramInvocation.state] using updated
+  · simp only [ite_eq_right inside] at checked
+    refine ⟨_,scratch,_,?_,?_,checked,rfl,rfl,rfl,rfl,?_,old⟩
+    · unfold writeStepBudget
+      omega
+    · unfold cellBudget
+      omega
+    · simp [WriteExit,inside,state,ReferenceProgramInvocation.state]
+
+private theorem write_halts {s : Store} {address payload : Bits} {out : NaturalState 103}
+    (status : WriteExit s address payload out) : program out.pc = .halt := by
+  unfold WriteExit at status
+  split at status
+  · rw [status.1]
+    rfl
+  · rw [status]
+    rfl
+
+theorem direct_write_result {s : Store} {address payload : Bits} {out : NaturalState 103}
+    (status : WriteExit s address payload out) :
+    match (BinaryPayloadTrie.write s address payload).1 with
+    | none => out.pc = 11
+    | some updated => MatchesResult out (some updated) := by
+  rw [BinaryPayloadTrie.write_value]
+  unfold WriteExit at status
+  split at status
+  · rename_i accepted
+    simpa only [ite_eq_left accepted,MatchesResult] using status
+  · rename_i rejected
+    simpa only [ite_eq_right rejected] using status
+
+theorem direct_write_reference {s : Store} {legacy : BinaryPayloadStore.Store}
+    {address payload : Bits} {out : NaturalState 103}
+    (same : s.Represents legacy) (status : WriteExit s address payload out) :
+    match (BinaryPayloadStore.write legacy address payload).1 with
+    | none => out.pc = 11
+    | some next => ∃ updated : Store, updated.Represents next ∧ MatchesResult out (some updated) := by
+  have checked := direct_write_result status
+  have equivalent := BinaryPayloadTrie.write_refines same address payload
+  generalize (BinaryPayloadTrie.write s address payload).1 = current at equivalent checked
+  generalize (BinaryPayloadStore.write legacy address payload).1 = previous at equivalent ⊢
+  cases equivalent with
+  | none => exact checked
+  | some rep => exact ⟨_,rep,checked⟩
+
+/-- Use the already represented payload pointer and current trie on one
+heap, including the actual destination comparison and terminal attempt. -/
+theorem direct_write_bit {H B : ℕ} (s : Store) (address payload : Bits) (initial : BitState 103)
+    (bounded : initial.Bounded H B) (entry : initial.pc = 1)
+    (dense : (eraseState initial).next = (eraseState initial).heap.length)
+    (stored : Entry (eraseState initial).heap (eraseState initial).registers.a (some payload))
+    (trie : Trie (eraseState initial).heap (eraseState initial).registers.b s.tree)
+    (destination : BoolList (eraseState initial).heap (eraseState initial).registers.c (trim address).1)
+    (limit : BoolList (eraseState initial).heap (eraseState initial).registers.d s.next) :
+    ∃ t charge out physical, t ≤ writeStepBudget address s.next ∧ physical.length ≤ cellBudget address s.next ∧
+      Run program t charge initial [] out ∧ out.heap = initial.heap++physical ∧
+      (eraseState out).next = (eraseState out).heap.length ∧
+      (eraseState out).stack = (eraseState initial).stack ∧ out.source = initial.source ∧
+      WriteExit s address payload (eraseState out) ∧
+      Trie (eraseState out).heap (eraseState initial).registers.b s.tree ∧
+      (attempt program out).result = none ∧
+      charge+(attempt program out).operations ≤ completeBound 103 H B t := by
+  obtain ⟨t,extra,final,steps,cells,ran,heap,cursor,stack,source,observed,previous⟩ :=
+    direct_write_high s address payload (eraseState initial) entry dense stored trie destination limit
+  obtain ⟨charge,out,low,same,_,_,tape⟩ := polynomial_simulation bounded ran
+  obtain ⟨physical,heapPrefix⟩ := PayloadTrieWriteProgram.run_extends low
+  have erasedHeap : eraseHeap out.heap = eraseHeap initial.heap++extra := by
+    change (eraseState out).heap = (eraseState initial).heap++extra
+    rw [same,heap]
+  have extraErasure : eraseHeap physical = extra := by
+    rw [heapPrefix,eraseHeap_append] at erasedHeap
+    exact List.append_cancel_left erasedHeap
+  have size : physical.length = extra.length := by
+    simpa [eraseHeap] using congrArg List.length extraErasure
+  have halt : program out.pc = .halt := by
+    change program (eraseState out).pc = .halt
+    rw [same]
+    exact write_halts observed
+  have terminal : (attempt program out).result = none := by rw [attempt_result,tick,halt]
+  refine ⟨t,charge,out,physical,steps,size ▸ cells,low,heapPrefix,?_,?_,tape.trans source,?_,?_,
+    terminal,(terminal_accounting low bounded terminal).2⟩
+  · rw [same]; exact cursor
+  · rw [same]; exact stack
+  · rw [same]; exact observed
+  · rw [same]; exact previous
+
 theorem copy_high (s : Store) (sourceAddress destinationAddress : Bits) (initial : NaturalState 103)
     (pc0 : initial.pc = 0) (dense : initial.next = initial.heap.length)
     (src : BoolList initial.heap initial.registers.a (trim sourceAddress).1)
@@ -281,36 +412,13 @@ theorem copy_high (s : Store) (sourceAddress destinationAddress : Bits) (initial
     · simp [ExitSpec,BinaryPayloadTrie.read_key,answer,state,ReferenceProgramInvocation.state]
   | some word =>
     have stored : Entry heap entry (some word) := answer ▸ found
-    have branch : tickNatural program (state heap ⟨entry,b,c,d⟩ stack source 1) =
-        some ⟨state heap ⟨entry,b,c,d⟩ stack source 2,[],0⟩ := by
-      cases stored with
-      | word node bits =>
-        simp [tickNatural,program,state,ReferenceProgramInvocation.state,Registers.get,node,tagBranch]
-    obtain ⟨checkCells,flag,checkSpace,checkRun⟩ := guard dest limit entry b stack source
-    have checkTime := BinaryComparisonProgram.steps_bound s.next (trim destinationAddress).1
-    have destValue := (trim_spec destinationAddress).2.1
-    simp only [destValue] at checkRun
-    have reach := join (join readRun (.step branch (.done _))) checkRun
-    have old := PayloadTrieWriteProgram.trie_extend trie checkCells
-    by_cases inside : value destinationAddress < value s.next
-    · simp only [ite_eq_left inside] at reach
-      obtain ⟨k,writeCells,root,writeTime,writeSpace,writeRun,updated,previous⟩ :=
-        copied (boolList_extend dest checkCells) old
-          (PayloadTrieWriteProgram.entry_extend stored checkCells) stack source
-      refine ⟨_,checkCells++writeCells,_,?_,?_,join reach writeRun,
-        by simp [state,ReferenceProgramInvocation.state,List.append_assoc],rfl,rfl,rfl,?_,previous⟩
-      · unfold stepBudget
-        omega
-      · simp only [cellBudget,List.length_append]
-        omega
-      · simpa [ExitSpec,BinaryPayloadTrie.read_key,answer,inside,state,ReferenceProgramInvocation.state] using updated
-    · simp only [ite_eq_right inside] at reach
-      refine ⟨_,checkCells,_,?_,?_,reach,rfl,rfl,rfl,rfl,?_,old⟩
-      · unfold stepBudget
-        omega
-      · unfold cellBudget
-        omega
-      · simp [ExitSpec,BinaryPayloadTrie.read_key,answer,inside,state,ReferenceProgramInvocation.state]
+    let entryState := state heap ⟨entry,b,c,d⟩ stack source 1
+    obtain ⟨k,extra,out,writeTime,writeSpace,run,heapEq,cursor,frames,tape,status,previous⟩ :=
+      direct_write_high s destinationAddress word entryState rfl rfl stored trie dest limit
+    refine ⟨n+k,extra,out,?_,writeSpace,join readRun run,heapEq,cursor,frames,tape,?_,previous⟩
+    · unfold stepBudget writeStepBudget at *
+      omega
+    · simpa [WriteExit,ExitSpec,BinaryPayloadTrie.read_key,answer] using status
 
 /-- Runs directly on a shared physical heap with represented normalized keys.
 The existing payload entry is reused, and the costs count reached addressed
