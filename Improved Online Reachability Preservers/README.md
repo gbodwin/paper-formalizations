@@ -5162,4 +5162,15 @@ incoming carry and any high zero padding.
 · [Exact reusable binary digits](OnlineReachabilityPreservers/SteinerRawBinaryWordSumMachine.lean#L193)
 · [Uniform linear transition bound](OnlineReachabilityPreservers/SteinerRawBinaryWordSumMachine.lean#L229).
 
+The native weighted candidate step compares the current divisor
+multiple with the numerator. A strict deficit advances the quotient
+and adds the divisor to the multiple. The output keeps both original
+words when the current multiple reaches the numerator. The step has a
+uniform linear clock.
+[Exact metered candidate step](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L19)
+· [Strict numeric comparison](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L29)
+· [Candidate word length bounds](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L52)
+· [Native exact execution](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L779)
+· [Uniform linear clock](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L818).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
