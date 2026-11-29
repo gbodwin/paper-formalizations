@@ -1315,4 +1315,50 @@ noncomputable def steinerUnaryWeightedSharedTraceFrameMachine_polytime :
       Polynomial.eval_pow,steinerUnaryWeightedSharedTraceFrameTime] using
       steinerUnaryWeightedSharedTraceFrameMachine_run prices arcs requests
 
+private theorem sharedArcWord_length_le {n : ℕ} (arcs : List (Fin n × Fin n)) :
+    (sharedArcWord arcs).length ≤ arcs.length*(2*n+2) := by
+  induction arcs with
+  | nil => exact Nat.zero_le _
+  | cons arc arcs ih =>
+    have first := arc.1.isLt
+    have last := arc.2.isLt
+    change (encodeSteinerUnaryArcRows (arcs.map steinerUnaryArcValues)).length ≤ arcs.length*(2*n+2) at ih
+    rw [sharedArcWord,List.map_cons,steinerUnaryArcValues,encodeSteinerUnaryArcRows_cons]
+    simp only [List.length_append,List.length_cons,List.length_replicate]
+    rw [Nat.succ_mul]
+    omega
+
+private theorem sharedDemand_length_le {n freeBound : ℕ} (request : WeightedNetworkRequestRows (Fin n))
+    (count : request.free.length ≤ freeBound) :
+    (sharedDemand request).length ≤ 2*n+3+freeBound*(2*n+2) := by
+  have free := (sharedArcWord_length_le request.free).trans (Nat.mul_le_mul_right (2*n+2) count)
+  have source := request.source.isLt
+  have target := request.target.isLt
+  rw [sharedDemandLength]
+  simp only [sharedTallies,List.length_replicate]
+  omega
+
+private theorem sharedDemandList_length_le {n freeBound : ℕ} (requests : List (WeightedNetworkRequestRows (Fin n)))
+    (free : ∀ request ∈ requests, request.free.length ≤ freeBound) :
+    (requests.flatMap sharedDemand).length ≤ requests.length*(2*n+3+freeBound*(2*n+2)) := by
+  induction requests with
+  | nil => exact Nat.zero_le _
+  | cons request rest ih =>
+    have first := sharedDemand_length_le request (free request List.mem_cons_self)
+    have next := ih (fun item inRest => free item (List.mem_cons_of_mem _ inRest))
+    rw [List.flatMap_cons,List.length_append,List.length_cons,Nat.succ_mul,Nat.add_comm]
+    exact Nat.add_le_add next first
+
+/-- Bound the shared arc and demand suffix using the vertex and attachment counts. -/
+theorem encodeSteinerUnaryWeightedSharedTraceSuffix_length_le {n : ℕ} (arcs : List (Fin n × Fin n))
+    (requests : List (WeightedNetworkRequestRows (Fin n))) (freeBound : ℕ)
+    (free : ∀ request ∈ requests, request.free.length ≤ freeBound) :
+    (encodeSteinerUnaryWeightedSharedTraceSuffix arcs requests).length ≤
+      arcs.length*(2*n+2)+n+3+requests.length*(2*n+3+freeBound*(2*n+2)) := by
+  have arcSize := sharedArcWord_length_le arcs
+  have requestSize := sharedDemandList_length_le requests free
+  simp only [encodeSteinerUnaryWeightedSharedTraceSuffix,sharedField,sharedRawWord,sharedTallies,List.length_cons,
+    List.length_append,List.length_map,List.length_replicate,List.length_nil]
+  omega
+
 end OnlineReachabilityPreservers

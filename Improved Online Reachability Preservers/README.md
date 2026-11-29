@@ -5530,4 +5530,20 @@ charges.
 · [Unchanged round limit](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L139)
 · [Chronological trace and final charges](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L176).
 
+The prepared input for the original metric forest uses the same
+finite vertex labels as the metered solver. Every ordered label pair
+appears once in the price table. Present prices are the positive
+original-graph hop lengths of paid links and are at most the original
+vertex count. Each request has its own free arcs and indexed
+terminals. The resulting cut sets and final charges agree with the
+original forest's weighted run under the vertex equivalence. At fixed
+height, the prepared frame length and the native run on that frame
+are polynomial in the original vertex and demand counts.
+[Exact arithmetic forest labels](OnlineReachabilityPreservers/SteinerBinaryForestLabelsWork.lean#L124)
+· [Paid links](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L61)
+· [Original graph price bound](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L77)
+· [Original forest cuts and final charges](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L96)
+· [Prepared frame bound](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L149)
+· [Native solver on the prepared forest frame](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L182).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

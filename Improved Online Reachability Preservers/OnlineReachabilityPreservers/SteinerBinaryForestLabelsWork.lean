@@ -112,4 +112,42 @@ theorem binaryFinForestNetworkLabelsWithWork_spec (n h : ℕ) :
     change 5*h+1+(bitLengthWithWork out.count).2+9 ≤ 5*h+7*out.count+13
     omega
 
+/-- The arithmetic count of the complete metric-forest network. -/
+abbrev steinerForestNetworkSize (n h : ℕ) : ℕ := 3*(n*(2*heightLexBlockCount n h))
+
+/-- The same vertex equivalence used in the metered forest separator. -/
+abbrev steinerForestNetworkIndex (n h : ℕ) :
+    ForestNetworkVertex (Fin n) h ≃ Fin (steinerForestNetworkSize n h) :=
+  finForestNetworkIndex n h
+
+/-- The arithmetic rank is a history offset within the root, side and layer blocks. -/
+theorem steinerForestNetworkIndex_value {n h : ℕ} (v : ForestNetworkVertex (Fin n) h) :
+    let part := (ofLex v).2
+    let block := heightLexBlockCount n h
+    let history := heightForestHistory part
+    (steinerForestNetworkIndex n h v).val =
+      (heightNodeLexIndex (Equiv.refl (Fin n)) h history).val +
+        block*(if heightForestSide part then 1 else 0) +
+        (2*block)*(heightForestRoot part).val +
+        (n*(2*block))*(ofLex v).1.val := by
+  let part := (ofLex v).2
+  let history := heightForestHistory part
+  obtain ⟨rank,_⟩ := heightNodeRankWithWordWork_spec (Equiv.refl (Fin n)) (fun i => (i.val,1)) 1
+    (fun _ => rfl) (fun _ => le_rfl) h history
+  have exactIndex := (rankFinForestNetworkWithWordWork_spec v).1.symm
+  dsimp only [rankFinForestNetworkWithWordWork] at exactIndex
+  change (steinerForestNetworkIndex n h v).val =
+    (heightNodeRankWithWordWork n (fun i : Fin n => (i.val,1)) h history).1 + _ + _ + _ at exactIndex
+  rw [rank] at exactIndex
+  exact exactIndex
+
+/-- The number of finite labels is polynomial in the original vertex count at fixed height. -/
+theorem steinerForestNetworkSize_le (n h : ℕ) : steinerForestNetworkSize n h ≤ 6*n*(n+1)^h := by
+  calc
+    _ ≤ 3*(n*(2*((n+1)^h))) := by
+      change 3*(n*(2*heightLexBlockCount n h)) ≤ _
+      gcongr
+      exact heightLexBlockCount_le_pow n h
+    _ = _ := by ring
+
 end OnlineReachabilityPreservers
