@@ -6306,11 +6306,20 @@ Its clock is cubic in the supplied word length.
 The original startup result supplies both operands for the rounding
 context. The native extractor reads the boot price word and counted
 intrinsic mask, drops the paid key list, and restores their order. The
-two fields use the exact alphabets of the boot and free-link machines.
+retained fields are tagged copies of the boot and free-link inputs.
 [Two retained fields](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L52)
 · [Native extraction program](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L151)
 · [Linear extraction](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L257)
 · [Agreement with the original startup result](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L321)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L344).
+
+The rounding controls machine runs the native weighted startup and
+retains its low-first binary ceiling and unary supply. Both fields
+encode the same paid scale used by the paper's original forest.
+[Exact original scale](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L31)
+· [Native control program](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L130)
+· [Bounded output length](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L278)
+· [Exact execution from the price word](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L292)
+· [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L339).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
