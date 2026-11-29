@@ -5941,4 +5941,18 @@ request entries or exits. The clock is \(10X+39\).
 · [Native typed membership bit](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L305)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentMachine.lean#L325).
 
+The native attachment framer reads one orientation, height,
+and terminal before the ordered decoded pair. It reuses the
+terminal for both endpoint checks, places the full tag record
+first, and preserves the complete leaf record for the other
+check. The output is exactly the joint checker input. Its
+clock is \(3X+2\). The added symbols are one terminal tally
+word with its side and delimiter.
+[One request and ordered decoded pair](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L17)
+· [Native tag and leaf framer](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L120)
+· [Exact output length](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L401)
+· [Output size bound](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L410)
+· [Exact native framing](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L425)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L460).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
