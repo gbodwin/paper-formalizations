@@ -4901,4 +4901,16 @@ repeated occurrences.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L608)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L670).
 
+The native interval loop scans the original arc stream and uses the
+same graph and demand for each endpoint test. It restores the shared
+search frame before the next arc and appends retained occurrences in
+order. The final output is the exact interval arc stream in the format
+used by the prepared thin separator.
+[Original graph and demand frame](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L22)
+· [Exact ordered interval output](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L27)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L88)
+· [Native interval loop](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L255)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L902)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L932).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

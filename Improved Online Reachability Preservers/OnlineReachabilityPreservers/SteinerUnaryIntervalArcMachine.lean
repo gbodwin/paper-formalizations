@@ -604,7 +604,7 @@ private theorem intervalArcAnswerLength {n : ℕ} (rows : List (Fin n × Fin n))
 noncomputable def steinerUnaryIntervalArcTime (size : ℕ) : ℕ :=
   2*steinerUnaryGraphShortestPathMachine_polytime.time.eval size+3*size+2*(2*size*size)+14
 
-/-- Both searches use the same exact graph and the two distinct demand directions. -/
+/-- Both directed endpoint queries use the same exact graph. -/
 noncomputable def steinerUnaryIntervalArcMachine_run {n : ℕ} (rows : List (Fin n × Fin n)) (demand edge : Fin n × Fin n) :
     let input := encodeSteinerUnaryIntervalArc rows demand edge
     TM2OutputsInTime steinerUnaryIntervalArcMachine input (some (steinerUnaryIntervalArcAnswer rows demand edge))
