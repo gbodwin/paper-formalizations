@@ -6271,4 +6271,14 @@ length of the weighted result word.
 · [Linear execution](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L211)
 · [Application to the original graph's weighted result](OnlineReachabilityPreservers/SteinerUnaryForestWeightedFinalTableMachine.lean#L244).
 
+One native run turns the compact weighted rows and a shared capacity
+context into the signed capacity table. The program assembles each
+capacity request, keeps the vertex header, and runs the exact capacity
+table machine on the requests in order. The table starts at zero flow.
+[Compact input layout](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L21)
+· [Native capacity program](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L110)
+· [Result length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L265)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L286)
+· [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L338).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
