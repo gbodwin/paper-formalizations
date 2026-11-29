@@ -6293,4 +6293,14 @@ compact weighted table as its input.
 · [Units at copied pairs](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L181)
 · [Execution with the intrinsic context](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L199).
 
+From the counted forest size and its stored intrinsic mask, the native
+selector generates the canonical key stream and prepares two all-false
+attachment columns. It returns each permanent free link in key order.
+Its clock is cubic in the supplied word length.
+[Exact input to the existing selector](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L26)
+· [Native selection program](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L144)
+· [Exact execution from the mask](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L319)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L401)
+· [Uniform cubic polynomial](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L387).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
