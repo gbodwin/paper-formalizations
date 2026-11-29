@@ -6077,4 +6077,18 @@ produces at most \(3X\) output symbols.
 · [Exact canonical pair and weight streams](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L805)
 · [Native run with the weighted forest encoding](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L815).
 
+The fixed weighted fields now have a single native construction
+from the original graph, its vertex count, and the forest height.
+The machine prepares a canonical key stream, preserves the original
+input for the copied-weight computation, and joins the two exact
+streams before the weighted table preparer runs. Its output gives
+the solver's boot prices and paid keys for any request list, plus
+one intrinsic free flag per canonical key.
+[Original graph encoding](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L29)
+· [Combined native machine](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L157)
+· [Bounded output size](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L444)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L461)
+· [Uniform fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L523)
+· [Agreement for every demand list](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L543).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
