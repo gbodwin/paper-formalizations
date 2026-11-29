@@ -5531,7 +5531,7 @@ charges.
 · [Chronological trace and final charges](OnlineReachabilityPreservers/SteinerWeightedNetworkRelabel.lean#L176).
 
 The prepared input for the original metric forest uses the same
-finite vertex labels as the metered solver. Every ordered label pair
+finite vertex indices as the metered solver. Every ordered index pair
 appears once in the price table. Present prices are the positive
 original-graph hop lengths of paid links and are at most the original
 vertex count. Each request has its own free arcs and indexed
@@ -5545,5 +5545,20 @@ are polynomial in the original vertex and demand counts.
 · [Original forest cuts and final charges](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L96)
 · [Prepared frame bound](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L149)
 · [Native solver on the prepared forest frame](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L182).
+
+A native distance classifier consumes the unary vertex cap and one
+lookup result. Missing or out-of-range distances return the absent
+mark. A valid zero returns the free mark, and a valid positive
+distance returns the paid mark and exact unary price. In the original
+graph a hop result is accepted exactly when the pair is reachable.
+For \(X\) input symbols, the output has at most \(X\) symbols and
+the transition bound is \(2X+1\).
+[Classifier input](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L15)
+· [Exact result encoding](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L23)
+· [Native classifier](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L77)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L349)
+· [Reachability correspondence](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L375)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L385)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L401).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
