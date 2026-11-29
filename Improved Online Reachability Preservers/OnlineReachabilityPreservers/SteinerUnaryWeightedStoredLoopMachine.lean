@@ -19,7 +19,7 @@ def steinerWeightedStoredLoopRows {n : ℕ} (arcs free : List (Fin n × Fin n)) 
       let tail := steinerWeightedStoredLoopRows arcs free ceiling source target supply fuel (steinerChargeWeightedStateRows cut rows)
       (tail.1,cut::tail.2)
 
-private theorem storedLoopLabels {n : ℕ} (cut : List (Fin n × Fin n)) (rows : List (BinaryWeightedPairRow (Fin n)))
+theorem steinerChargeWeightedStateRows_labels {n : ℕ} (cut : List (Fin n × Fin n)) (rows : List (BinaryWeightedPairRow (Fin n)))
     (code : Fin n → List Bool) (matching : ∀ row ∈ rows, row.labels = (code row.arc.1,code row.arc.2)) :
     ∀ row ∈ steinerChargeWeightedStateRows cut rows, row.labels = (code row.arc.1,code row.arc.2) := by
   intro row member
@@ -51,7 +51,7 @@ theorem steinerWeightedStoredLoopRows_binary {n labels : ℕ} (arcs free : List 
     | some cut =>
       let next := steinerChargeWeightedStateRows cut rows
       have advance := steinerChargeWeightedStateRows_binary cut rows code injective bounded matching
-      have tail := ih next (storedLoopLabels cut rows code matching)
+      have tail := ih next (steinerChargeWeightedStateRows_labels cut rows code matching)
       simp only [Option.map_some]
       rw [advance]
       change ((binaryWeightedCoverLoopWithWork (binaryEncodeArcs code arcs) (binaryEncodeArcs code free) ceiling

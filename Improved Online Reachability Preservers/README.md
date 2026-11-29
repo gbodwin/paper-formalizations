@@ -5365,4 +5365,18 @@ table bound and the cost of returning the accumulated reports.
 · [Native bounded weighted loop](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L1009)
 · [Uniform loop transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L1053).
 
+The stored trace model gives each demand its own list of free arcs
+and starts it from the preceding demand's final table. It returns the
+same ordered cuts and stored rows as the metered trace with matching
+injective vertex labels. With the reference scale and round limit,
+the rows represent the reference final charges and the ordered cuts
+decode to its cut sequence. The final table is the fold of all the
+reported cuts under the shared charge update.
+[Single demand correspondence](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L17)
+· [Chronological instance](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L44)
+· [Arbitrary request prefix and suffix](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L54)
+· [Trace table fold and report count](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L67)
+· [Exact metered trace correspondence](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L104)
+· [Reference charges and cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L141).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

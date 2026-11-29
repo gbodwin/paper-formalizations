@@ -27,7 +27,7 @@ private def appendWeightedCutsWithWork {A : Type*} (suffix : List A) : List A â†
     let more := appendWeightedCutsWithWork suffix rest
     (cut::more.1,more.2+5)
 
-private theorem appendWeightedCutsWithWork_spec {A : Type*} (first suffix : List A) :
+theorem appendWeightedCutsWithWork_spec {A : Type*} (first suffix : List A) :
     appendWeightedCutsWithWork suffix first = (first++suffix,2+5*first.length) := by
   induction first with
   | nil => rfl
