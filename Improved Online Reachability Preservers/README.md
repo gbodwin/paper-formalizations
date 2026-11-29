@@ -5021,4 +5021,18 @@ receives one tally, and the fuel is at most \(m^2+1\).
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L502)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L539).
 
+The fractional thin step prepares its fuel from the supplied arc
+count and runs the original-graph loop. Its result gives the exact
+number of cuts and the complete updated table. For a feasible demand
+on distinct original arcs, complete pair keys, the correct ceiling
+and arc count, and a valid starting load table, the decoded result
+is the reference thin cover step and satisfies its cut coverage
+and update-count bounds.
+[Fractional thin step](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L11)
+· [Decoded coverage and update bound](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L16)
+· [Arc count and original graph frame](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L56)
+· [Native fractional thin step](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L194)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L584)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L641).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
