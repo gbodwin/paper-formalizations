@@ -5010,10 +5010,10 @@ table and width invariants.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L652)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L704).
 
-The thin load fuel machine converts the unary arc count \(m\)
-into \(m(\lfloor\log_2 m\rfloor+1)+1\) tallies by measuring the
-bit width, multiplying by \(m\), and adding one. The empty graph
-receives one tally, and the fuel is at most \(m^2+1\).
+For a positive unary arc count \(m\), the thin load fuel machine
+returns \(m(\lfloor\log_2 m\rfloor+1)+1\) tallies by measuring the
+bit width, multiplying by \(m\), and adding one. An empty graph
+receives one tally. The fuel is at most \(m^2+1\).
 [Reference thin load fuel](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L14)
 · [Exact bit-width formula](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L17)
 · [Quadratic fuel bound](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L27)
@@ -5024,15 +5024,28 @@ receives one tally, and the fuel is at most \(m^2+1\).
 The fractional thin step prepares its fuel from the supplied arc
 count and runs the original-graph loop. Its result gives the exact
 number of cuts and the complete updated table. For a feasible demand
-on distinct original arcs, complete pair keys, the correct ceiling
-and arc count, and a valid starting load table, the decoded result
-is the reference thin cover step and satisfies its cut coverage
-and update-count bounds.
+on distinct original arcs, the ceiling value and supply must equal
+the graph's arc count and the pair keys must be complete. With an
+exactly decoded starting table, room for \(\lfloor\log_2 m\rfloor+1\) in
+the load width, and all graph loads bounded by \(\lfloor\log_2 m\rfloor+1\),
+the decoded result is the reference thin cover state with its cut
+coverage and update-count bounds.
 [Fractional thin step](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L11)
 · [Decoded coverage and update bound](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L16)
 · [Arc count and original graph frame](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L56)
 · [Native fractional thin step](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L194)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L584)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadStepMachine.lean#L641).
+
+The native binary right shift drops the low bits of the sample and
+preserves every high digit, including padding. A shift at least as
+large as the sample width gives the empty word. The computation uses
+the width-limited power candidate and is polynomial in the bit lengths
+of the shift and sample.
+[Exact metered suffix](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L11)
+· [Native output and metered equality](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L32)
+· [Native bounded right shift](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L145)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L550)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerBinaryShiftRightMachine.lean#L584).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
