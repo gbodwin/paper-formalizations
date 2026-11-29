@@ -5408,4 +5408,15 @@ transitions.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L404)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L425).
 
+The unary converter saves the remainder of each halving and returns
+the resulting bits in low-bit-first order. Its word agrees with the
+metered encoder at the exact bit width, and decoding the word gives
+the original value. Zero produces the empty word. For \(X\) input
+tallies the transition bound is \(4X+2\).
+[Exact metered word](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L20)
+· [Decoded value](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L34)
+· [Native converter](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L70)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L249)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryBinaryWordMachine.lean#L264).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
