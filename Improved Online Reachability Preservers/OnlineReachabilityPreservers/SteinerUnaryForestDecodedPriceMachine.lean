@@ -582,4 +582,59 @@ noncomputable def steinerUnaryForestDecodedPriceMachine_polytime :
       Polynomial.eval_X,Polynomial.eval_comp,decodedPriceSharedTime_eval,steinerUnaryForestDecodedPriceTime]
       using steinerUnaryForestDecodedPriceMachine_run input
 
+
+/-- The cap and original graph words that precede a priced forest candidate. -/
+def encodeSteinerUnaryForestPriceGraph (input : SteinerForestDecodedPriceInput) : List SteinerForestArcPriceSymbol :=
+  decodedPricePrefix input
+
+/-- Embed a symbol of the decoded pair format in the original graph pricing format. -/
+def embedSteinerUnaryForestRankSymbol (symbol : SteinerForestArcHeaderSymbol) : SteinerForestArcPriceSymbol :=
+  decodedPriceWrite symbol
+
+/-- Recover the smaller alphabet on a tape reserved for rank frames. -/
+def readSteinerUnaryForestRankSymbol (symbol : SteinerForestArcPriceSymbol) : Option SteinerForestArcHeaderSymbol :=
+  decodedPriceRead symbol
+
+theorem read_embedSteinerUnaryForestRankSymbol (symbol : SteinerForestArcHeaderSymbol) :
+    readSteinerUnaryForestRankSymbol (embedSteinerUnaryForestRankSymbol symbol) = some symbol := by
+  cases symbol <;> rfl
+
+theorem encodeSteinerUnaryForestDecodedPrice_eq (input : SteinerForestDecodedPriceInput) :
+    encodeSteinerUnaryForestDecodedPrice input =
+      encodeSteinerUnaryForestPriceGraph input++
+        (encodeSteinerUnaryForestArcHeader
+          (steinerForestRankFields input.vertices input.height input.left.val,
+            steinerForestRankFields input.vertices input.height input.right.val)).map embedSteinerUnaryForestRankSymbol :=
+  rfl
+
+theorem encodeSteinerUnaryForestPriceGraph_length (input : SteinerForestDecodedPriceInput) :
+    (encodeSteinerUnaryForestPriceGraph input).length = input.vertices+(encodeSteinerUnaryGraphHopCodes input.graph).length+3 := by
+  rw [encodeSteinerUnaryForestPriceGraph,decodedPricePrefixLength]
+  simp only [decodedPriceCap,decodedPriceGraph,encodeSteinerUnaryRoundCap,List.length_map,List.length_append,
+    List.length_replicate,List.length_cons,List.length_nil,Nat.zero_add]
+  omega
+
+theorem encodeSteinerUnaryForestPriceGraph_ne_flag (input : SteinerForestDecodedPriceInput)
+    {symbol : SteinerForestArcPriceSymbol} (present : symbol ∈ encodeSteinerUnaryForestPriceGraph input) (flag : Bool) :
+    symbol ≠ Sum.inl flag := by
+  simp only [encodeSteinerUnaryForestPriceGraph,decodedPricePrefix,List.mem_append,List.mem_cons,List.not_mem_nil,or_false] at present
+  rcases present with member | rfl | member | rfl
+  · obtain ⟨_,_,rfl⟩ := List.mem_map.mp member
+    simp [decodedPriceRaw]
+  · simp [decodedPriceSeparator]
+  · obtain ⟨_,_,rfl⟩ := List.mem_map.mp member
+    simp [decodedPriceRaw]
+  · simp [decodedPriceSeparator]
+
+theorem steinerUnaryForestDecodedPriceTime_mono : Monotone steinerUnaryForestDecodedPriceTime := by
+  intro a b lengths
+  have shared := decodedPriceSharedTime_mono (show 6*a+1 ≤ 6*b+1 by omega)
+  unfold steinerUnaryForestDecodedPriceTime
+  omega
+
+theorem steinerUnaryForestDecodedPriceTime_eval (X : ℕ) :
+    steinerUnaryForestDecodedPriceMachine_polytime.time.eval X = steinerUnaryForestDecodedPriceTime X := by
+  simp only [steinerUnaryForestDecodedPriceMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,
+    Polynomial.eval_X,Polynomial.eval_comp,decodedPriceSharedTime_eval,steinerUnaryForestDecodedPriceTime]
+
 end OnlineReachabilityPreservers

@@ -5888,4 +5888,18 @@ their transfers have a uniform polynomial at fixed height.
 · [Exact decoded words for two canonical indices](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L393)
 · [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L403).
 
+One native run takes the original graph and a pair of canonical
+rank words. It preserves the graph during both decodes, restores
+the graph immediately before the exact decoded pair, and runs the
+native candidate price solver. The output is the exact copied
+forest weight or absence. The input size and execution time are
+polynomial at fixed forest height.
+[Original graph and canonical rank input](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L17)
+· [Native rank-to-price program](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L111)
+· [Original input size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L262)
+· [Composed transition clock](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L284)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L288)
+· [Exact native copied forest weight](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L316)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L330).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
