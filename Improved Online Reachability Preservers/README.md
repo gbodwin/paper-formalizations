@@ -5445,4 +5445,18 @@ vertex count at fixed height.
 · [Forest total, scale, and fuel bounds](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L174)
 · [Forest control frame bound](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L203).
 
+The native price scan reads ordered unary keys and optional unary
+prices. It passes absent rows through and converts every present
+price to its exact binary word at its own width. The same scan tallies
+the prices and places that unary total after a reserved boundary.
+Each output part fits within the input length \(X\), and the scan
+uses at most \(8X+3\) transitions.
+[Input price frame](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L21)
+· [Exact output parts](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L30)
+· [Native price scan](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L199)
+· [Both output size bounds](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L577)
+· [Input length at bounded prices](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L585)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L616)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L639).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
