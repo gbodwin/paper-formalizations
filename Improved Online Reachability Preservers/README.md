@@ -4927,4 +4927,16 @@ the outgoing arc set of the reference thin violation side.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L641)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCutMachine.lean#L693).
 
+The native load cell update selects a unary address, increments the
+selected little-endian word at its original width, and re-encodes
+the entire table. An address beyond the table preserves every cell.
+The result is exactly the original metered binary load update at
+the corresponding row-major address.
+[Fixed-width cell replacement](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L11)
+· [Exact metered binary load update](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L28)
+· [Unchanged table length](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L53)
+· [Native fixed-width increment](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L117)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L444)
+· [Uniform linear transition bound](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L466).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
