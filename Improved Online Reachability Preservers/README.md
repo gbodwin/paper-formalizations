@@ -6281,4 +6281,16 @@ table machine on the requests in order. The table starts at zero flow.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L286)
 · [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredCapacitiesMachine.lean#L338).
 
+For the original graph, the rounding context contains the intrinsic
+zero-price links and uses the maximum of one and the total paid price
+as its scale. The signed table from the final weighted rows gives the
+exact clipped rounding units at every copied pair, including pairs
+with no forest link. The native certificate takes this context and the
+compact weighted table as its input.
+[Intrinsic links selected by the startup mask](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L38)
+· [Scale from the original paid prices](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L58)
+· [Exact ordered capacity values](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L126)
+· [Units at copied pairs](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L181)
+· [Execution with the intrinsic context](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicCapacities.lean#L199).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
