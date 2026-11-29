@@ -5285,4 +5285,16 @@ keeping the cost and numerator padding intact.
 · [Native extraction and framing](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L576)
 · [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L635).
 
+The native capacity frame builder combines one stored row with the
+supplied free attachments, ceiling word and unary supply. It uses the
+original directed key in the signed row and its attachment query,
+then places the division frame after the free-capacity data. The
+output is exactly the existing signed capacity builder's input.
+[Shared attachment and ceiling frame](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L41)
+· [Exact capacity-row frame decomposition](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L47)
+· [Stored row and shared data input](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L68)
+· [Frame length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L546)
+· [Native capacity frame construction](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L556)
+· [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityFrameMachine.lean#L585).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
