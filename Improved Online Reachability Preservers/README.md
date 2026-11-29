@@ -4981,9 +4981,11 @@ the original step frame.
 The prepared thin load loop uses the new table for each separator
 query. It stops at the first absent cut or when it has used the unary
 fuel. The result contains the number of applied cuts and the complete
-load table. For a feasible demand with a complete pair table and the
-stated capacity and load-width invariants, the decoded state and count
-agree with the reference thin cover loop.
+load table. The decoded state and count agree with the reference thin
+cover loop for a feasible demand when the active rows enumerate its
+interval without duplicates, the pair keys are complete, both the
+ceiling value and supply equal the graph's arc count, and the stated
+load-width invariants hold.
 [Repeated prepared load updates](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L11)
 · [Equality to the metered loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L22)
 · [Decoded thin cover loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L56)
@@ -4992,5 +4994,20 @@ agree with the reference thin cover loop.
 · [Native prepared thin load loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L321)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L959)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L992).
+
+The original-graph thin load loop computes the demand interval once.
+It inserts the ordered interval in both places in the prepared request
+and keeps that interval for all iterations. The output agrees with the
+metered original-graph loop, including the full final table and update
+count. The decoded theorem gives the reference thin cover state on a
+feasible demand with duplicate-free original arcs and the stated
+table and width invariants.
+[Original-graph load loop](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L11)
+· [Equality to the metered original-graph loop](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L16)
+· [Decoded reference state and update count](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L32)
+· [Original graph, demand, and fuel frame](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L76)
+· [Native original-graph thin load loop](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L259)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L652)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L704).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
