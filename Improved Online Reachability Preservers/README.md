@@ -5856,4 +5856,21 @@ and the result uses at most \(6X+1\) symbols.
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L233)
 · [Exact rows at every pair of canonical decoded ranks](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L244).
 
+The native candidate pricing machine takes one original graph,
+its cap, and the decoded records of two canonical forest ranks.
+It archives the cap and graph while it selects and frames the
+directed endpoint queries. A structurally invalid pair returns
+absence. For an accepted shape, the same framed rows and archived
+graph go to the native price solver. The result is absence or
+the exact free or paid weight of the typed copied forest edge.
+The bound is \(35X+46\) plus the shared-price clock on a frame
+of at most \(6X+1\) symbols.
+[One original graph and two canonical decoded ranks](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L45)
+· [Native candidate pricing program](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L163)
+· [Decoded input size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L443)
+· [Unary result length bound](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L470)
+· [Exact native candidate price](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L490)
+· [Exact copied forest weight](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L559)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L571).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
