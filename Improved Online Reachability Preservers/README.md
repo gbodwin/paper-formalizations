@@ -6501,4 +6501,17 @@ the emitted rows are exactly the sequence used by the forest-leg proof.
 · [Exact polynomial execution](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L695)
 · [Original history order and values](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L759).
 
+One native machine now computes the capacity table from the original
+graph and chronological arrivals, reuses it across the supplied ranked
+draws, and runs the full history scan. The capacity table is computed
+once. With the canonical ranked draws and tier state, the output is the
+exact original forest-leg decision and minimum. The input still supplies
+the rank and draw fields and the test's starting state.
+[Canonical supplied input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L57)
+· [Original forest-leg output](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L65)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L224)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L613)
+· [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L637)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L709).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
