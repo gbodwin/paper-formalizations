@@ -6060,4 +6060,21 @@ size bounds at fixed forest height.
 · [Exact indexed copied weights](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L281)
 · [Exact native run from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestWeightsMachine.lean#L302).
 
+The native price-table preparer reads the ordered keys with their
+classified weight stream. It writes every key into the weighted
+startup table, includes the exact cost and paid row for positive
+weights, and writes one intrinsic free flag per key. The flag is
+true exactly for a present zero-weight copied link. The boot and
+paid rows match the weighted solver's existing encoding.
+For \(X\) input symbols it takes at most \(5X+1\) transitions and
+produces at most \(3X\) output symbols.
+[Exact positive prices](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L43)
+· [Exact paid keys](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L68)
+· [Exact intrinsic free flags](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L92)
+· [Native table preparer](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L280)
+· [Linear output bound](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L668)
+· [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L707)
+· [Exact canonical pair and weight streams](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L805)
+· [Native run with the weighted forest encoding](OnlineReachabilityPreservers/SteinerUnaryForestPriceTableMachine.lean#L815).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
