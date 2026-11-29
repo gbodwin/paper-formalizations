@@ -5258,11 +5258,12 @@ bound is linear in the supplied update frame.
 · [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L801).
 
 The native weighted update reads one copy of the cut and uses it for
-every supplied row in order. The result retains the key and label
-sequences. With represented costs and charges, it encodes exactly
-the next reference charge vector and satisfies the increased word
-width allowances. The output fits in twice the previous stored table
-length, and the native clock includes restoring the cut for reuse.
+every supplied row in order. The row model retains the key and
+binary label sequences. With positive represented costs, represented
+charges and the stated width bounds, it stores the next reference
+charge at every supplied paid key. The native unary table fits in
+twice the previous stored length, and the clock includes restoring
+the cut for reuse.
 [Exact metered table charge](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L15)
 · [Decoded charge vector and word widths](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L29)
 · [Stable ordered state table](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L55)
@@ -5270,5 +5271,18 @@ length, and the native clock includes restoring the cut for reuse.
 · [Updated table length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L760)
 · [Native ordered table update](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L775)
 · [Uniform table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L803).
+
+The native capacity adapter takes a unary supply and one stored row
+from the current table. It returns the original directed key and the
+division request with the stored numerator, fixed cost, and empty
+quotient candidate. An absent row supplies the zero-budget request.
+The adapter consumes the stored remainder and power fields while
+keeping the cost and numerator padding intact.
+[Exact paid and absent division requests](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L20)
+· [Stored row and unary supply input](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L26)
+· [Returned directed key and division frame](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L31)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L559)
+· [Native extraction and framing](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L576)
+· [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityStateMachine.lean#L635).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
