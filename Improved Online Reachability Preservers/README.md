@@ -5980,4 +5980,16 @@ time are polynomial at fixed forest height.
 · [Exact native typed entry or exit membership](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L341)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L365).
 
+The native forest count computes the exact number of canonical
+ranks. It counts the histories at the original vertex count and
+height, then multiplies by the original root count and both
+side and layer factors. The result is the unary size expected
+by the native ordered-pair enumerator, including the empty
+network at vertex count zero.
+[Original height and vertex count](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L19)
+· [Native forest size computation](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L135)
+· [Output size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L405)
+· [Exact forest size in the enumerator format](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L428)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L460).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
