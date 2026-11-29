@@ -5473,4 +5473,19 @@ at most \(X^2+5X+6\).
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L544)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L578).
 
+The native request assembler reads the eight fields for a weighted
+demand and writes the exact input of the existing loop. It copies
+the supply word into both required positions and preserves the order
+of the paid and free arc streams. In the chronological frame, these
+packets follow the stable initial table. With an input of \(X\)
+symbols and a supply field of length \(S\), a packet has length
+\(X+S+9\), and the transition bound is \(5X+12\).
+[Exact loop packet](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L112)
+· [Exact chronological frame](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L143)
+· [Order of input fields](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L196)
+· [Native request assembler](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L322)
+· [Exact packet length](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L564)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L572)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L608).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
