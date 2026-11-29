@@ -6333,4 +6333,14 @@ input. The serializer preserves order in linear time.
 · [Linear execution](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L251)
 · [Uniform bound](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L307).
 
+Starting with the native original-graph startup result, the combined
+program opens the two operands, preserves the counted size, and
+computes both the permanent free keys and the paid scale. It returns
+the exact shared prefix for the capacity table in one native run.
+[Output context](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L25)
+· [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L207)
+· [Polynomial output length](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L542)
+· [Exact execution from startup](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L564)
+· [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRoundingContextFromStartup.lean#L634).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
