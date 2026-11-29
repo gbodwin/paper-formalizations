@@ -5228,4 +5228,19 @@ row computations and final copy.
 · [Native signed-table execution](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L593)
 · [Uniform table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L627).
 
+The native weighted separator builds the signed table and runs the
+bounded residual search. Its answer is the exact ordered cut of the
+metered computation. With complete represented pair keys, the same
+injective labels, positive paid costs and the encoded supply, a
+returned cut has exactly the reference violation's arcs. A present
+empty cut carries the same marker as any other returned cut. The
+transition polynomial includes the table construction and the search.
+[Exact ordered metered cut](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L15)
+· [Decoded weighted network violation](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L42)
+· [Separator input](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L102)
+· [Marked optional cut](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L108)
+· [Cut stream length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L114)
+· [Native weighted separation](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L564)
+· [Uniform separator transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L614).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
