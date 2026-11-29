@@ -57,13 +57,13 @@ private theorem join {s u v : NaturalState 31} {t k : ℕ} {events more : List E
   | step head _ ih =>
     simpa [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm,List.append_assoc] using NaturalRun.step head (ih second)
 
-private theorem entry_extend {heap : NaturalHeap} {root : ℕ} {entry : Option Bits}
+theorem entry_extend {heap : NaturalHeap} {root : ℕ} {entry : Option Bits}
     (rep : Entry heap root entry) (extra : NaturalHeap) : Entry (heap++extra) root entry := by
   cases rep with
   | empty hm => exact .empty (lookup_extend hm extra)
   | word hp hw => exact .word (lookup_extend hp extra) (boolList_extend hw extra)
 
-private theorem trie_extend {heap : NaturalHeap} {root : ℕ} {tree : Tree}
+theorem trie_extend {heap : NaturalHeap} {root : ℕ} {tree : Tree}
     (rep : Trie heap root tree) (extra : NaturalHeap) : Trie (heap++extra) root tree := by
   induction rep with
   | empty hm => exact .empty (lookup_extend hm extra)
@@ -360,7 +360,7 @@ private theorem step_extends {C : ℕ} {p : Program C} {s : BitState C} {r : Res
     | cases step <;> exact ⟨[],(List.append_nil _).symm⟩
     | split at step <;> (cases step; try exact ⟨[],(List.append_nil _).symm⟩)
 
-private theorem run_extends {C t charge : ℕ} {p : Program C} {s u : BitState C} {events : List Event}
+theorem run_extends {C t charge : ℕ} {p : Program C} {s u : BitState C} {events : List Event}
     (trace : Run p t charge s events u) : ∃ extra : Heap, u.heap = s.heap++extra := by
   induction trace with
   | done => exact ⟨[],(List.append_nil _).symm⟩

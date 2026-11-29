@@ -1042,6 +1042,7 @@ import DirectedFlowCutGap.PathCostMaterialization
 import DirectedFlowCutGap.PathExtraction
 import DirectedFlowCutGap.PathSystemCharging
 import DirectedFlowCutGap.PathSystemCounting
+import DirectedFlowCutGap.PayloadTrieCopyProgram
 import DirectedFlowCutGap.PayloadTrieEmitProgram
 import DirectedFlowCutGap.PayloadTrieReadProgram
 import DirectedFlowCutGap.PayloadTrieWriteProgram
