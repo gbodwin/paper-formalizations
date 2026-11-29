@@ -5692,4 +5692,21 @@ transition count are polynomial in the input length at fixed height.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L515)
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHistoryTableMachine.lean#L548).
 
+The complete native vertex decoder reads only the unary original
+vertex count, height, and numeric index. It computes the full block
+table, uses the top count to split the rank, and uses the lower
+counts to recover every original history label. The returned unary
+fields preserve the layer, root, direction, and ordered history of
+the indexed forest vertex. The frame size and transition count are
+polynomial in the original vertex count at fixed height.
+[Original unary input](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L18)
+· [Original vertex field format](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L25)
+· [Composed native decoder](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L186)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L612)
+· [Composed transition bound](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L641)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L646)
+· [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L709)
+· [Original size bound for every valid index](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L738)
+· [Exact native original fields](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L745).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
