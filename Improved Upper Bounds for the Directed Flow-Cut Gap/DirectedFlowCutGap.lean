@@ -111,6 +111,7 @@ import DirectedFlowCutGap.AdaptiveRoundRefreshProgram
 import DirectedFlowCutGap.AdaptiveRounding
 import DirectedFlowCutGap.AdaptiveVertexBound
 import DirectedFlowCutGap.AdaptiveWidthEnvelope
+import DirectedFlowCutGap.AddressedCachedHeapAppend
 import DirectedFlowCutGap.AmplificationFrameLayout
 import DirectedFlowCutGap.AmplifiedBudgetedSparsestEdge
 import DirectedFlowCutGap.AmplifiedNormalizedVertexSparsest
@@ -1043,6 +1044,7 @@ import DirectedFlowCutGap.PathCostMaterialization
 import DirectedFlowCutGap.PathExtraction
 import DirectedFlowCutGap.PathSystemCharging
 import DirectedFlowCutGap.PathSystemCounting
+import DirectedFlowCutGap.PayloadTrieArrayBatch
 import DirectedFlowCutGap.PayloadTrieArrayPush
 import DirectedFlowCutGap.PayloadTrieBlockProgram
 import DirectedFlowCutGap.PayloadTrieCommandProgram
@@ -1134,6 +1136,7 @@ import DirectedFlowCutGap.PreparedPackingCallLift
 import DirectedFlowCutGap.PreparedPackingExecution
 import DirectedFlowCutGap.PreparedPackingProgram
 import DirectedFlowCutGap.PreparedPayloadTrie
+import DirectedFlowCutGap.PreparedPayloadTrieArrayBatch
 import DirectedFlowCutGap.PreparedPayloadTrieArrayPush
 import DirectedFlowCutGap.PreparedPayloadTrieBlock
 import DirectedFlowCutGap.PreparedPayloadTrieCommands

@@ -27,6 +27,8 @@ The [round preparation layout](verification/ORIGINAL_ROUND_PREPARATION_20261120.
 
 The [persistent array push proof](verification/ADDRESSED_ARRAY_PUSH_20261129.md) executes the reservation, both headers, ordered data copies and appended word in one addressed run. It charges the binary command generator and physical heap construction from a supplied store. This realizes a single bit-word array push with initialized source data and retains the earlier root and all observations outside the fresh range.
 
+The [cached heap append proof](verification/ADDRESSED_CACHE_APPEND_20261129.md) combines three persistent array pushes into one addressed reservation and script. It prepares from supplied cached counters and encoded legacy data, verifies the exact appended cache cell and histories, and bounds preparation, reached instructions, physical growth and halt.
+
 The hard integer cutoff now calls a terminating packed interpreter without evaluating an initial fuel formula. `PaidTotalRawGraphExecution.complete_trace` bounds a complete reference trace using a tape extension inside the termination proof. The executable receives the original tape. `GuardedFuelFreeRounding.meets_old_entry` preserves the returned option and proves that recorded work stays within the earlier bound for every positive-level packed input.
 
 The [packed cut-mask copy](verification/PACKED_MASK_ASSEMBLY_20261120.md) certifies the hard branch’s output word length, measured typed mask construction and each allocated address width. Its recorded allowance, returned mask and unread tape agree with the earlier implementation.

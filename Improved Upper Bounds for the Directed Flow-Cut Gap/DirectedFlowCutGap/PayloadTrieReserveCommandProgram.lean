@@ -233,8 +233,8 @@ theorem matches_reference {s : Store} {legacy : BinaryPayloadStore.Store}
   | some rep => exact ⟨_,rep,observed⟩
 
 /-- The actual fixed instructions realize the persistent bit-word array push.
-The two headers and appended word use direct stores. Old slots are loaded
-through the original trie into the fresh range. -/
+The two headers and appended word use direct stores. The current trie loads
+the old slots from their original addresses below the fresh range. -/
 theorem array_push_bit {H B : ℕ} (s : Store) (legacy : BinaryPayloadStore.Store)
     (source : Bits) (xs : Array Bits) (word : Bits) (initial : BitState 244)
     (same : s.Represents legacy)

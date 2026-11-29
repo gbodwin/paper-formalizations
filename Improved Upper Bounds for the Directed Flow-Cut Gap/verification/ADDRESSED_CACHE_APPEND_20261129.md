@@ -1,0 +1,9 @@
+# Addressed append of the cached heap arrays
+
+`PayloadTrieArrayBatch.batch_bit` executes several initialized bit-word array pushes in one fresh reservation. It uses the same fixed 244-instruction table for the whole batch. Each requested old data segment must end by the original extent. The proof gives each newly stored array, the new extent, the previous root in the same heap, and every observation outside the whole reserved range.
+
+`PreparedPayloadTrieArrayBatch.push` constructs literal commands and the total binary span from source addresses, numerical old lengths and appended words. It converts the supplied legacy store and builds the trie and schedule once. `budgets` gives polynomial bounds for preparation, reached instructions and new physical cells in terms of the literal request and store sizes. The interpreter account includes the terminal attempt.
+
+`AddressedCachedHeapAppend.append` specializes the batch to the actual cached cell array and its two cumulative counter arrays. The old cache is supplied, and its three old data segments must be initialized in the legacy store. The existing measured scalar arithmetic computes the two new counters. A lossless tagged word encoding preserves all pointer padding. The result matches the three arrays of `CachedReferenceHeap.append`, reserves exactly three times the old cell count plus eleven slots, and retains the previous root and every outside lookup. The preparation budget includes the scalar work, word encoding, command schedule and single migration. A contiguous earlier layout can supply the initialized-data hypothesis via `ready_of_layout`.
+
+The executable cases cover a mixed cache with exact padded pointers, the first append with singleton counter histories, and a late missing counter word that preserves the earlier physical appends and old root. The outer solver still needs to use this cache operation across its reached control and data phases.
