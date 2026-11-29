@@ -5955,4 +5955,15 @@ word with its side and delimiter.
 · [Exact native framing](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L425)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentFrameMachine.lean#L460).
 
+The composed attachment machine checks the complete entry or
+exit condition from one terminal and the two decoded records.
+The exact output of the framer stays on the input tape of the
+joint checker. The result is the original typed request
+membership bit on canonical decoded vertices. The combined
+clock is \(23X+42\).
+[Composed native attachment program](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L68)
+· [Exact direct native execution](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L168)
+· [Exact typed entry or exit bit](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L175)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L186).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
