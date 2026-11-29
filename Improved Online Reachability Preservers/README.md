@@ -5173,4 +5173,15 @@ uniform linear clock.
 · [Native exact execution](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L779)
 · [Uniform linear clock](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionStepMachine.lean#L818).
 
+The native capped division keeps the fixed numerator and divisor and
+repeats the exact candidate step up to the supplied unary cap. It
+returns the metered quotient word and can stop as soon as the divisor
+multiple reaches the numerator. For a positive cost and its represented
+weighted load, the result is the rounded capacity clipped at the flow supply.
+The clock accounts for growth in both candidate words.
+[Unary cap and binary candidate frame](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L22)
+· [Exact native capped quotient](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L740)
+· [Decoded rounded weighted capacity](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L768)
+· [Uniform native transition polynomial](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L776).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
