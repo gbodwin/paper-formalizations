@@ -5196,13 +5196,25 @@ and positive cost the result represents one additional charge.
 
 The native weighted capacity query gives free attachments the supplied
 ceiling. It uses the clipped quotient for paid pairs and the zero word
-for absent pairs. The ordered key has the same membership decision as
-the metered routine when the binary labels encode that key. The
-represented state then gives the exact clipped reference capacity.
+for absent pairs. Metered agreement uses one shared injective vertex
+code and requires the query labels to be the exact words for its
+ordered endpoints. The decoded result uses a represented pair, positive
+edge costs, and a ceiling word equal to the flow supply.
 [Weighted capacity input frame](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L63)
 · [Exact metered capacity word](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L20)
 · [Decoded clipped weighted capacity](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L36)
 · [Native capacity selection](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L603)
 · [Uniform native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L657).
+
+A weighted capacity word is now framed with the original ordered
+endpoints and zero initial flow. The same row encoding is used by the
+native signed residual network. Concatenating these records in input
+order gives its full table after the vertex header.
+[Weighted signed-row input](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L32)
+· [Exact metered ordered zero-flow table](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L49)
+· [Exact signed residual encoding](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L80)
+· [Bounded signed row length](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L554)
+· [Native signed row construction](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L569)
+· [Uniform signed-row polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L605).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
