@@ -5489,9 +5489,10 @@ symbols and a supply field of length \(S\), a packet has length
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L572)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L608).
 
-A native framer reads the startup output and keeps one copy of the
-fixed weighted fields. The remaining input gives each demand's
-source, target, and free arcs in order. The output is the exact input
+A native framer reads the startup output, paid arc list, and vertex
+count. It keeps one copy of the fixed weighted fields. The remaining
+input gives each demand's source, target, and free arcs in order.
+The output is the exact input
 of the chronological weighted solver, including its initial table
 and every request packet. With \(X\) symbols supplied, the output
 has length at most \(2X^2+10X\), and the transition bound is
@@ -5502,5 +5503,19 @@ has length at most \(2X^2+10X\), and the transition bound is
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1240)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1257)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1303).
+
+One native machine now runs the weighted trace from a supplied unary
+price table, shared paid arcs, and prepared demands. Startup feeds
+the framer, whose output tape is the chronological solver's input
+tape. The exact output is the combined ordered cut archive and final
+weighted table. Both the output length and transition count are
+polynomial in the supplied frame length. These bounds apply to the
+weighted component with this prepared input.
+[Unary price and demand input](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L10)
+· [Exact output](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L17)
+· [Composed native machine](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L156)
+· [Archive and final table length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L498)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L567)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedNativeTraceMachine.lean#L628).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
