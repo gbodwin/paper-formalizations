@@ -5154,4 +5154,12 @@ supplied request frames and initial table.
 · [Exact native trace execution](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L836)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L874).
 
+For the weighted capacity calculation, separately framed ordinary words
+can now be added and returned as ordinary low-bit-first digits. The
+native result is exactly the word of the metered adder, including the
+incoming carry and any high zero padding.
+[Native two-word sum](OnlineReachabilityPreservers/SteinerRawBinaryWordSumMachine.lean#L60)
+· [Exact reusable binary digits](OnlineReachabilityPreservers/SteinerRawBinaryWordSumMachine.lean#L193)
+· [Uniform linear transition bound](OnlineReachabilityPreservers/SteinerRawBinaryWordSumMachine.lean#L229).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
