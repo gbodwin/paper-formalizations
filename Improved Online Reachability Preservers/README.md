@@ -5431,4 +5431,18 @@ is at most \(X^2+2X+5\) when the total has \(X\) tallies.
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L526)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedControlsMachine.lean#L539).
 
+The zero-start trace model uses a distinct complete pair table.
+Its optional prices count each paid arc once and produce the exact
+reference control fields. For simple paid arcs of positive cost, the
+returned rows represent the reference run's final charges, and the
+outputs decode to its chronological cut sets. In the forest built
+from the original unit-cost graph, the total paid price, unary scale,
+unary round allowance, and control frame length are polynomial in the
+vertex count at fixed height.
+[Sum over exactly the paid arcs](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L47)
+· [Exact reference control frame](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L59)
+· [Zero-start cut and charge correspondence](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L133)
+· [Forest total, scale, and fuel bounds](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L174)
+· [Forest control frame bound](OnlineReachabilityPreservers/SteinerUnaryWeightedTraceFromZero.lean#L203).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
