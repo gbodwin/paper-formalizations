@@ -6144,4 +6144,20 @@ its serialized length and a fixed-height transition polynomial.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L508)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L588).
 
+The original terminal rank uses the empty history. If \(B\) is
+the number of histories of length at most the forest height,
+the source rank is \(2(n+s)B\) and the sink rank is
+\((2(2n+t)+1)B\). The machine builds the layer and orientation
+factor, counts \(B\) from the original dimensions, and computes
+the unary product. Both outputs agree exactly with the indexed
+weighted request fields.
+[Canonical source rank](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L15)
+· [Canonical sink rank](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L24)
+· [Typed source field](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L47)
+· [Typed target field](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L60)
+· [Native terminal machine](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L167)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L466)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L484)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L524).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
