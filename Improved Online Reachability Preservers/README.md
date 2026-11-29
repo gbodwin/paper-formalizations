@@ -6131,4 +6131,17 @@ clock is \(4X\), and the output has at most \(X\) symbols.
 · [Exact canonical rank and verdict words](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L518)
 · [Native weighted request free rows](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L546).
 
+The per-request free-row machine takes the original dimensions and
+terminals with the intrinsic free flags from startup. It produces
+the canonical ranks and both attachment columns and passes the
+live words to the native selector. The output is the exact free
+list of the indexed weighted request, with a quadratic bound on
+its serialized length and a fixed-height transition polynomial.
+[Request fields and stored flags](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L28)
+· [Typed free rows](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L41)
+· [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L189)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L473)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L508)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRequestFreeMachine.lean#L588).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
