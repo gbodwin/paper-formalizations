@@ -2349,12 +2349,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
 Here `p` counts processed requests. For the paper's ordered set of distinct demands,
 this is its demand cardinality. The model admits self-pairs and unreachable pairs.
-For component contraction, unused vertex labels are isolated in the DAG, keeping
-the budget parameter `n` equal to the original vertex count. The distinct-demand
-lift forwards first occurrences in arrival order, even when two distinct original
-demands project to the same pair. It preserves every request and adds at most
-`2n` edges to a DAG budget that is monotone in demand and endpoint counts.
-[Theorem 9](OnlineReachabilityPreservers/DagReduction.lean).
+Theorem 9 holds for an arbitrary pointwise DAG budget. Keep every original
+vertex and request, and for each condensation edge put an auxiliary edge
+between every pair of vertices in its two components. The auxiliary graph
+is acyclic. The original connectors handle requests within a component,
+and each purchased auxiliary edge needs at most one original representative.
+This preserves all budget parameters and adds at most `2n` edges. Direct
+SCC contraction can lower the number of endpoints, so the earlier contracted
+construction uses a budget monotone in the projected counts.
+[Exact Theorem 9 bound](OnlineReachabilityPreservers/DagOriginalLabels.lean#L108)
+· [Online prefix guarantee](OnlineReachabilityPreservers/DagOriginalLabels.lean#L66)
+· [Change in endpoint count under contraction](OnlineReachabilityPreservers/DagOriginalLabels.lean#L124)
+· [Contracted variant](OnlineReachabilityPreservers/DagReduction.lean#L202).
 
 The algorithms are executable bounded searches on finite sets. The graph searches
 iterate at most `n` times over finite vertex and edge sets, with a deterministic

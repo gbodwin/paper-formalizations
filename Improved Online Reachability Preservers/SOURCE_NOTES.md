@@ -4,6 +4,32 @@ These notes concern [arXiv:2410.20471v1](https://arxiv.org/pdf/2410.20471v1).
 The SODA abstract agrees on the displayed rates. The full proceedings text was
 unavailable for comparison.
 
+## Theorem 9's demand parameters
+
+The printed proof passes projected demands to the DAG algorithm and uses
+the budget at the original demand and endpoint counts. Projection can
+lower the source count while keeping every demand pair distinct. On the
+four-vertex example, two distinct requests with sources 0 and 1 project
+to two distinct requests with source 0. Monotonicity of the budget in
+the projected counts supplies the comparison for the contracted variant.
+[Checked source-count example](OnlineReachabilityPreservers/DagOriginalLabels.lean#L124)
+· [Contracted variant](OnlineReachabilityPreservers/DagReduction.lean#L202).
+
+For an arbitrary pointwise budget, use the original vertex labels and
+make each condensation edge available between all original vertex pairs
+in its endpoint components. Each auxiliary edge projects to a condensation
+edge, so the auxiliary graph is acyclic. The DAG algorithm receives the
+original arrival list, preserving `n`, `p`, and the source or sink count.
+The fixed original connectors handle requests within components. The
+lift of the selected auxiliary edges costs at most one original edge per
+selected edge, with at most `2n` connector edges. The prefix guarantee
+and the stated edge bound both hold with this construction.
+[Auxiliary DAG](OnlineReachabilityPreservers/DagOriginalLabels.lean#L38)
+· [Prefix guarantee](OnlineReachabilityPreservers/DagOriginalLabels.lean#L66)
+· [Exact edge bound](OnlineReachabilityPreservers/DagOriginalLabels.lean#L108).
+
+## Path-system conventions
+
 Section 2.2 describes a set of nonempty vertex sequences. The path-system
 definition in [8] uses a multiset and requires each vertex to occur at most
 once on a path. Separate copies can participate in a 2-bridge. Lean uses
