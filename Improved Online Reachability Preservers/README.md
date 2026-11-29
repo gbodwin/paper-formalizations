@@ -5310,4 +5310,18 @@ count are both bounded by quadratic polynomials in the compact frame.
 · [Native capacity packet scan](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L744)
 · [Uniform packet-scan polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityPacketsMachine.lean#L775).
 
+The native separator now takes the current compact table with the
+fixed request fields. It rebuilds the capacity packets, calls the
+weighted separator, and returns its exact marked optional cut
+with one additional alphabet tag. The typed cut agreement uses the
+same representation assumptions as the weighted separator above.
+The combined clock accounts for the quadratic bound on the rebuilt
+request and the native separator's transition polynomial.
+[Compact stored separator input](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L16)
+· [Fixed fields and current table splice](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L22)
+· [Exact marked ordered cut](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L44)
+· [Cut stream length](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L57)
+· [Native compact-table separation](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L526)
+· [Uniform compact separation polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredSeparatorMachine.lean#L584).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
