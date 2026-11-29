@@ -1,0 +1,256 @@
+import OnlineReachabilityPreservers.SteinerForestMetricQueries
+import OnlineReachabilityPreservers.SteinerForestRankFields
+
+/-! Read a forest candidate's directed graph queries from two decoded vertex records. -/
+
+namespace OnlineReachabilityPreservers
+
+private def forestNumericLinkQueries (u v : ℕ) (leftSide rightSide : Bool) (left right : List ℕ) :
+    Option (List (ℕ × ℕ)) :=
+  if u = v then
+    if leftSide = false ∧ rightSide = false ∧ left ≠ [] ∧ right = left.dropLast then
+      some (forestHistoryLinkQueries false u left)
+    else if leftSide = true ∧ rightSide = true ∧ right ≠ [] ∧ left = right.dropLast then
+      some (forestHistoryLinkQueries true u right)
+    else if leftSide = false ∧ rightSide = true ∧ left = [] ∧ right = [] then
+      some []
+    else none
+  else none
+
+/-- Check the copied layers and local history shape using the decoded vertex fields. -/
+def steinerForestFieldsArcQueries (left right : SteinerForestRankFields) : Option (List (ℕ × ℕ)) :=
+  if left.layer = 0 ∧ right.layer = 0 then
+    forestNumericLinkQueries left.root right.root left.outward right.outward left.history right.history
+  else none
+
+/-- The final directed price query uses the two labels at the ends of the candidate. -/
+def steinerForestFieldsArcEndpoints (left right : SteinerForestRankFields) : ℕ × ℕ :=
+  (left.originalLabel,right.originalLabel)
+
+private def forestPairValues {n : ℕ} (edge : Fin n × Fin n) : ℕ × ℕ :=
+  (edge.1.val,edge.2.val)
+
+private theorem forestHistoryLinkQueries_values {n : ℕ} (outward : Bool) (root : Fin n) (history : List (Fin n)) :
+    (forestHistoryLinkQueries outward root history).map forestPairValues =
+      forestHistoryLinkQueries outward root.val (history.map Fin.val) := by
+  induction history generalizing root with
+  | nil => rfl
+  | cons label rest ih =>
+    cases outward <;> simp [forestHistoryLinkQueries,forestPairValues,ih]
+
+private theorem forestValueParent {n h : ℕ} (x y : HeightNode (Fin n) h) :
+    y.val.map Fin.val = (x.val.map Fin.val).dropLast ↔ y = heightParent x := by
+  rw [← List.map_dropLast]
+  change y.val.map Fin.val = (heightParent x).val.map Fin.val ↔ y = heightParent x
+  have injective : Function.Injective (List.map (Fin.val : Fin n → ℕ)) :=
+    List.map_injective_iff.mpr Fin.val_injective
+  constructor
+  · intro equal
+    exact Subtype.ext (injective equal)
+  · intro equal
+    rw [equal]
+
+private theorem forestValueRoot {n h : ℕ} (x : HeightNode (Fin n) h) :
+    x.val = [] ↔ x = heightRoot := by
+  constructor
+  · intro values
+    exact Subtype.ext values
+  · rintro rfl
+    rfl
+
+private theorem forestNumericLinkQueries_eq {n h : ℕ} (a b : HeightForestVertex (Fin n) h) :
+    forestNumericLinkQueries (heightForestRoot a).val (heightForestRoot b).val (heightForestSide a)
+      (heightForestSide b) ((heightForestHistory a).val.map Fin.val) ((heightForestHistory b).val.map Fin.val) =
+      (forestMetricLinkQueries (a,b)).map (List.map forestPairValues) := by
+  simp only [forestNumericLinkQueries,forestMetricLinkQueries,Fin.val_inj,forestValueParent,ne_eq,List.map_eq_nil_iff,
+    forestValueRoot]
+  split
+  · split
+    · simp only [Option.map_some,forestHistoryLinkQueries_values]
+    · split
+      · simp only [Option.map_some,forestHistoryLinkQueries_values]
+      · split <;> rfl
+  · rfl
+
+/-- The numeric history queries agree exactly with the original typed forest candidates. -/
+theorem steinerForestFieldsArcQueries_index {n h : ℕ} (arc : ForestNetworkVertex (Fin n) h × ForestNetworkVertex (Fin n) h) :
+    let left := steinerForestRankFields n h (steinerForestNetworkIndex n h arc.1).val
+    let right := steinerForestRankFields n h (steinerForestNetworkIndex n h arc.2).val
+    steinerForestFieldsArcQueries left right =
+      (forestMetricArcQueries arc).map (List.map fun edge => (edge.1.val,edge.2.val)) := by
+  dsimp only
+  rw [steinerForestRankFields_index,steinerForestRankFields_index]
+  simp only [steinerForestFieldsArcQueries,forestMetricArcQueries]
+  have castZero (v : Fin 3) : v.val = 0 ↔ v = 0 := by
+    change v.val = (0 : Fin 3).val ↔ v = 0
+    exact Fin.val_inj
+  simp only [castZero]
+  split
+  · exact forestNumericLinkQueries_eq _ _
+  · rfl
+
+/-- The final numeric price query is the original directed endpoint pair. -/
+theorem steinerForestFieldsArcEndpoints_index {n h : ℕ} (arc : ForestNetworkVertex (Fin n) h × ForestNetworkVertex (Fin n) h) :
+    let left := steinerForestRankFields n h (steinerForestNetworkIndex n h arc.1).val
+    let right := steinerForestRankFields n h (steinerForestNetworkIndex n h arc.2).val
+    steinerForestFieldsArcEndpoints left right =
+      ((forestMetricArcEndpoints arc).1.val,(forestMetricArcEndpoints arc).2.val) := by
+  simp only [steinerForestFieldsArcEndpoints,steinerForestRankFields_originalLabel]
+  rfl
+
+/-- The directed history checks are followed by one final price lookup. -/
+structure SteinerForestArcQueryFrame where
+  history : List (ℕ × ℕ)
+  price : ℕ × ℕ
+  deriving DecidableEq, Repr
+
+/-- A structural forest arc returns its exact original-graph query frame. -/
+def steinerForestFieldsArcQueryFrame (left right : SteinerForestRankFields) : Option SteinerForestArcQueryFrame :=
+  (steinerForestFieldsArcQueries left right).map fun checks =>
+    ⟨checks,steinerForestFieldsArcEndpoints left right⟩
+
+/-- Decode a pair of finite forest ranks and select its original directed queries. -/
+def steinerForestRankArcQueryFrame (n h left right : ℕ) : Option SteinerForestArcQueryFrame :=
+  steinerForestFieldsArcQueryFrame (steinerForestRankFields n h left) (steinerForestRankFields n h right)
+
+/-- Every pair of bounded ranks gives exactly the query frame of its typed forest arc. -/
+theorem steinerForestRankArcQueryFrame_index {n h : ℕ} (left right : Fin (steinerForestNetworkSize n h)) :
+    let arc := ((steinerForestNetworkIndex n h).symm left,(steinerForestNetworkIndex n h).symm right)
+    steinerForestRankArcQueryFrame n h left.val right.val =
+      (forestMetricArcQueries arc).map fun checks =>
+        ⟨checks.map fun edge => (edge.1.val,edge.2.val),
+          ((forestMetricArcEndpoints arc).1.val,(forestMetricArcEndpoints arc).2.val)⟩ := by
+  let arc := ((steinerForestNetworkIndex n h).symm left,(steinerForestNetworkIndex n h).symm right)
+  have queries := steinerForestFieldsArcQueries_index arc
+  have finalHop := steinerForestFieldsArcEndpoints_index arc
+  dsimp only [arc] at queries finalHop
+  rw [Equiv.apply_symm_apply,Equiv.apply_symm_apply] at queries finalHop
+  change steinerForestFieldsArcQueryFrame (steinerForestRankFields n h left.val) (steinerForestRankFields n h right.val) = _
+  rw [steinerForestFieldsArcQueryFrame,queries,finalHop]
+  cases forestMetricArcQueries arc <;> rfl
+
+/-- Each selected query uses original vertices and the frame has at most one history check per level. -/
+theorem steinerForestRankArcQueryFrame_bounds {n h : ℕ} (left right : Fin (steinerForestNetworkSize n h))
+    {frame : SteinerForestArcQueryFrame} (selected : steinerForestRankArcQueryFrame n h left.val right.val = some frame) :
+    frame.history.length ≤ h ∧ frame.price.1 < n ∧ frame.price.2 < n ∧
+      ∀ edge ∈ frame.history, edge.1 < n ∧ edge.2 < n := by
+  let arc := ((steinerForestNetworkIndex n h).symm left,(steinerForestNetworkIndex n h).symm right)
+  have typed := steinerForestRankArcQueryFrame_index left right
+  change steinerForestRankArcQueryFrame n h left.val right.val = (forestMetricArcQueries arc).map _ at typed
+  rw [typed] at selected
+  cases actual : forestMetricArcQueries arc with
+  | none =>
+    simp [actual] at selected
+  | some queries =>
+    rw [actual,Option.map_some] at selected
+    have fields := Option.some.inj selected
+    subst frame
+    refine ⟨?_,(forestMetricArcEndpoints arc).1.isLt,(forestMetricArcEndpoints arc).2.isLt,?_⟩
+    · rw [List.length_map]
+      exact forestMetricArcQueries_length_le arc actual
+    · intro edge present
+      obtain ⟨query,_,rfl⟩ := List.mem_map.mp present
+      exact ⟨query.1.isLt,query.2.isLt⟩
+
+/-- The decoded record at an original vertex's canonical rank. -/
+abbrev steinerForestRankFieldsAt {n h : ℕ} (vertex : ForestNetworkVertex (Fin n) h) : SteinerForestRankFields :=
+  steinerForestRankFields n h (steinerForestNetworkIndex n h vertex).val
+
+private theorem steinerForestRankFieldsAt_injective {n h : ℕ} :
+    Function.Injective (steinerForestRankFieldsAt (n := n) (h := h)) := by
+  intro u v same
+  change steinerForestRankFields n h (steinerForestNetworkIndex n h u).val =
+    steinerForestRankFields n h (steinerForestNetworkIndex n h v).val at same
+  rw [steinerForestRankFields_index,steinerForestRankFields_index] at same
+  let left := (ofLex u).2
+  let right := (ofLex v).2
+  have layer : (ofLex u).1 = (ofLex v).1 := Fin.ext (congrArg SteinerForestRankFields.layer same)
+  have root : heightForestRoot left = heightForestRoot right := Fin.ext (congrArg SteinerForestRankFields.root same)
+  have side : heightForestSide left = heightForestSide right := congrArg SteinerForestRankFields.outward same
+  have injective : Function.Injective (List.map (Fin.val : Fin n → ℕ)) :=
+    List.map_injective_iff.mpr Fin.val_injective
+  have history : heightForestHistory left = heightForestHistory right :=
+    Subtype.ext (injective (congrArg SteinerForestRankFields.history same))
+  have bodies : left = right := ofLex.injective (Prod.ext root (ofLex.injective (Prod.ext side history)))
+  exact ofLex.injective (Prod.ext layer bodies)
+
+private theorem steinerForestRankFieldsAt_copyLayer {n h : ℕ} (vertex : ForestNetworkVertex (Fin n) h) :
+    (steinerForestRankFieldsAt vertex).layer = 0 ↔ (ofLex vertex).1 = 0 := by
+  unfold steinerForestRankFieldsAt
+  rw [steinerForestRankFields_index]
+  change (ofLex vertex).1.val = (0 : Fin 3).val ↔ (ofLex vertex).1 = 0
+  exact Fin.val_inj
+
+/-- Recognize an entry arc for the current request using the decoded tags and source leaf. -/
+def steinerForestFieldsEntry (h terminal : ℕ) (left right : SteinerForestRankFields) : Prop :=
+  left = ⟨1,terminal,false,[]⟩ ∧ right.layer = 0 ∧ right.outward = false ∧
+    right.history.length = h ∧ right.originalLabel = terminal
+
+/-- Recognize an exit arc for the current request using the decoded sink leaf and tags. -/
+def steinerForestFieldsExit (h terminal : ℕ) (left right : SteinerForestRankFields) : Prop :=
+  right = ⟨2,terminal,true,[]⟩ ∧ left.layer = 0 ∧ left.outward = true ∧
+    left.history.length = h ∧ left.originalLabel = terminal
+
+instance (h terminal : ℕ) (left right : SteinerForestRankFields) :
+    Decidable (steinerForestFieldsEntry h terminal left right) := by
+  unfold steinerForestFieldsEntry
+  infer_instance
+
+/-- The decoded entry test gives exactly the genuine source attachments for the given request. -/
+theorem steinerForestFieldsEntry_index {n h : ℕ} (source : Fin n)
+    (arc : ForestNetworkVertex (Fin n) h × ForestNetworkVertex (Fin n) h) :
+    arc ∈ forestNetworkEntries source ↔
+      steinerForestFieldsEntry h source.val (steinerForestRankFieldsAt arc.1) (steinerForestRankFieldsAt arc.2) := by
+  have tag : steinerForestRankFieldsAt (forestNetworkSource (height := h) source) = ⟨1,source.val,false,[]⟩ :=
+    steinerForestRankFields_index (forestNetworkSource source)
+  have leaf := steinerForestRankFields_leaf arc.2 source false
+  change sourceLeaf source (ofLex arc.2).2 ↔
+    (steinerForestRankFieldsAt arc.2).outward = false ∧ (steinerForestRankFieldsAt arc.2).history.length = h ∧
+      (steinerForestRankFieldsAt arc.2).originalLabel = source.val at leaf
+  unfold steinerForestFieldsEntry
+  rw [← tag,steinerForestRankFieldsAt_injective.eq_iff,steinerForestRankFieldsAt_copyLayer,← leaf]
+  constructor
+  · intro present
+    obtain ⟨vertex,member,equal⟩ := Finset.mem_image.mp present
+    have qualifies := (Finset.mem_filter.mp member).2
+    subst arc
+    exact ⟨rfl,rfl,qualifies⟩
+  · rintro ⟨tagged,copied,qualifies⟩
+    refine Finset.mem_image.mpr ⟨(ofLex arc.2).2,Finset.mem_filter.mpr ⟨Finset.mem_univ _,qualifies⟩,?_⟩
+    apply Prod.ext tagged.symm
+    change toLex (0,(ofLex arc.2).2) = arc.2
+    rw [← copied]
+    rfl
+
+instance (h terminal : ℕ) (left right : SteinerForestRankFields) :
+    Decidable (steinerForestFieldsExit h terminal left right) := by
+  unfold steinerForestFieldsExit
+  infer_instance
+
+/-- The decoded exit test gives exactly the genuine sink attachments for the given request. -/
+theorem steinerForestFieldsExit_index {n h : ℕ} (sink : Fin n)
+    (arc : ForestNetworkVertex (Fin n) h × ForestNetworkVertex (Fin n) h) :
+    arc ∈ forestNetworkExits sink ↔
+      steinerForestFieldsExit h sink.val (steinerForestRankFieldsAt arc.1) (steinerForestRankFieldsAt arc.2) := by
+  have tag : steinerForestRankFieldsAt (forestNetworkSink (height := h) sink) = ⟨2,sink.val,true,[]⟩ :=
+    steinerForestRankFields_index (forestNetworkSink sink)
+  have leaf := steinerForestRankFields_leaf arc.1 sink true
+  change sinkLeaf sink (ofLex arc.1).2 ↔
+    (steinerForestRankFieldsAt arc.1).outward = true ∧ (steinerForestRankFieldsAt arc.1).history.length = h ∧
+      (steinerForestRankFieldsAt arc.1).originalLabel = sink.val at leaf
+  unfold steinerForestFieldsExit
+  rw [← tag,steinerForestRankFieldsAt_injective.eq_iff,steinerForestRankFieldsAt_copyLayer,← leaf]
+  constructor
+  · intro present
+    obtain ⟨vertex,member,equal⟩ := Finset.mem_image.mp present
+    have qualifies := (Finset.mem_filter.mp member).2
+    subst arc
+    exact ⟨rfl,rfl,qualifies⟩
+  · rintro ⟨tagged,copied,qualifies⟩
+    refine Finset.mem_image.mpr ⟨(ofLex arc.1).2,Finset.mem_filter.mpr ⟨Finset.mem_univ _,qualifies⟩,?_⟩
+    apply Prod.ext _ tagged.symm
+    change toLex (0,(ofLex arc.1).2) = arc.1
+    rw [← copied]
+    rfl
+
+end OnlineReachabilityPreservers

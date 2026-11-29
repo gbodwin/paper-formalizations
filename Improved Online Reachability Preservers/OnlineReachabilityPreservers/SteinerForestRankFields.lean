@@ -149,4 +149,11 @@ theorem steinerForestRankFields_leaf {n h : ℕ} (vertex : ForestNetworkVertex (
   simp only [SteinerForestRankFields.originalLabel,List.length_map,forestRankLastLabel]
   cases outward <;> simp [sourceLeaf,sinkLeaf,heightForestLabel,Fin.val_inj]
 
+/-- The last decoded history label, or its root at depth zero, is the original graph label. -/
+theorem steinerForestRankFields_originalLabel {n h : ℕ} (vertex : ForestNetworkVertex (Fin n) h) :
+    (steinerForestRankFields n h (steinerForestNetworkIndex n h vertex).val).originalLabel =
+      (heightForestLabel (ofLex vertex).2).val := by
+  rw [steinerForestRankFields_index]
+  exact forestRankLastLabel _ _
+
 end OnlineReachabilityPreservers

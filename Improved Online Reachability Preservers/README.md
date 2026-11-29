@@ -5697,8 +5697,9 @@ vertex count, height, and numeric index. It computes the full block
 table, uses the top count to split the rank, and uses the lower
 counts to recover every original history label. The returned unary
 fields preserve the layer, root, direction, and ordered history of
-the indexed forest vertex. The frame size and transition count are
-polynomial in the original vertex count at fixed height.
+the indexed forest vertex. On valid ranks the frame size and
+transition count are polynomial in the original vertex count at fixed
+height.
 [Original unary input](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L18)
 · [Original vertex field format](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L25)
 · [Composed native decoder](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L186)
@@ -5708,5 +5709,22 @@ polynomial in the original vertex count at fixed height.
 · [Fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L709)
 · [Original size bound for every valid index](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L738)
 · [Exact native original fields](OnlineReachabilityPreservers/SteinerUnaryForestVertexDecodeMachine.lean#L745).
+
+A pair of decoded records determines the numeric forest arc queries.
+Only copied vertices in layer zero can form a metric arc. The
+immediate parent step or directed root bridge gives the exact
+history checks, followed by the final price endpoints. For valid
+ranks these queries use original vertices and there are at most
+\(h\) history checks.
+The entry and exit tests also recognize the exact demand-local
+attachments using the full terminal tag and the copied leaf.
+[Numeric history queries](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L21)
+· [Exact forest candidate shape](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L76)
+· [Exact directed price endpoints](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L93)
+· [Query frame for bounded ranks](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L117)
+· [Number and range of queries](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L133)
+· [Original label from the decoded history](OnlineReachabilityPreservers/SteinerForestRankFields.lean#L153)
+· [Exact entry arcs](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L200)
+· [Exact exit arcs](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L231).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
