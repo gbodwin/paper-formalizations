@@ -5217,4 +5217,15 @@ order gives its full table after the vertex header.
 · [Native signed row construction](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L569)
 · [Uniform signed-row polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityRowMachine.lean#L605).
 
+The native weighted table scan keeps the original vertex header and
+processes each supplied row in order. It emits the exact signed
+residual frame with an outer tag on each symbol. The whole output fits
+within twice the original input length, and the clock includes the
+row computations and final copy.
+[Vertex header and ordered row requests](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L31)
+· [Exact signed residual table](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L36)
+· [Uniform output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L579)
+· [Native signed-table execution](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L593)
+· [Uniform table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityTableMachine.lean#L627).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
