@@ -137,7 +137,7 @@ private theorem storedWeightedFreeLimit {n : ℕ} (requests : List (WeightedNetw
     · exact le_max_left _ _
     · exact (short request member).trans (le_max_right _ _)
 
-/-- With the paper's scale and fuel, the chronological stored model represents the reference weighted run. -/
+/-- With the reference run's scale and fuel, the chronological stored model represents its charges and cuts. -/
 theorem steinerWeightedStoredTraceRows_refines {n labels costWidth remainderWidth powerWidth amountWidth : ℕ}
     (arcs : List (Fin n × Fin n)) (simple : arcs.Nodup) (weight charges : (Fin n × Fin n) → ℕ)
     (positive : ∀ e ∈ arcs.toFinset, 0 < weight e) (supply fuel : ℕ)

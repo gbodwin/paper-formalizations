@@ -5369,14 +5369,29 @@ The stored trace model gives each demand its own list of free arcs
 and starts it from the preceding demand's final table. It returns the
 same ordered cuts and stored rows as the metered trace with matching
 injective vertex labels. With the reference scale and round limit,
-the rows represent the reference final charges and the ordered cuts
-decode to its cut sequence. The final table is the fold of all the
-reported cuts under the shared charge update.
+a simple list of positive-cost paid arcs, a complete represented
+pair table, and valid ceiling, labels and widths, the rows represent
+the reference final charges and the chronological cuts decode to its
+sequence of cut sets. The final table is the fold of all the reported
+cuts under the shared charge update.
 [Single demand correspondence](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L17)
 · [Chronological instance](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L44)
 · [Arbitrary request prefix and suffix](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L54)
 · [Trace table fold and report count](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L67)
 · [Exact metered trace correspondence](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L104)
 · [Reference charges and cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTrace.lean#L141).
+
+The native trace reads the initial table once and handles the prepared
+requests in order. Each child receives the latest table with that
+request's supplied fields and unary allowances. The machine preserves
+every reported cut, including empty cuts, and returns them in a single
+archive before the final table. Both the output length and the number
+of native transitions are polynomial in the supplied frame length.
+[Native trace machine](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L199)
+· [Initial table and request frames](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L27)
+· [Exact archive and final table](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L38)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L917)
+· [Exact native trace](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L927)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L935).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
