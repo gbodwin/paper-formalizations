@@ -5394,4 +5394,18 @@ of native transitions are polynomial in the supplied frame length.
 · [Exact native trace](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L927)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredTraceMachine.lean#L935).
 
+The native table initializer takes ordered keys and their optional
+cost words. It preserves absent rows and initializes each paid row
+with empty remainder, unit power, and a numerator equal to its cost.
+The resulting stable table agrees exactly with the metered initial
+rows when supplied their cost words. For an input of \(X\) symbols the
+initializer returns at most \(3X\) symbols in at most \(6X+2\)
+transitions.
+[Agreement with the metered initial table](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L17)
+· [Optional cost frame](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L46)
+· [Native initializer](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L116)
+· [Exact output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L374)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L404)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedInitialTableMachine.lean#L425).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
