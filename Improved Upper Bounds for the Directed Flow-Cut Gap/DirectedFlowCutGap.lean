@@ -220,6 +220,8 @@ import DirectedFlowCutGap.BinaryNaturalOperations
 import DirectedFlowCutGap.BinaryNaturalView
 import DirectedFlowCutGap.BinaryPayloadBlockMove
 import DirectedFlowCutGap.BinaryPayloadStore
+import DirectedFlowCutGap.BinaryPayloadTrie
+import DirectedFlowCutGap.BinaryPayloadTrieBlockMove
 import DirectedFlowCutGap.BinaryPointerListRead
 import DirectedFlowCutGap.BinaryPortPreparation
 import DirectedFlowCutGap.BinaryPowerBound
@@ -1040,6 +1042,8 @@ import DirectedFlowCutGap.PathCostMaterialization
 import DirectedFlowCutGap.PathExtraction
 import DirectedFlowCutGap.PathSystemCharging
 import DirectedFlowCutGap.PathSystemCounting
+import DirectedFlowCutGap.PayloadTrieEmitProgram
+import DirectedFlowCutGap.PayloadTrieReadProgram
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryEdge
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryVertex
 import DirectedFlowCutGap.PhysicalAmplifiedEdgeSolver
@@ -1118,6 +1122,7 @@ import DirectedFlowCutGap.PreparedOrderedCounterPrefix
 import DirectedFlowCutGap.PreparedPackingCallLift
 import DirectedFlowCutGap.PreparedPackingExecution
 import DirectedFlowCutGap.PreparedPackingProgram
+import DirectedFlowCutGap.PreparedPayloadTrie
 import DirectedFlowCutGap.PreparedRowEmit
 import DirectedFlowCutGap.QueryBudgetArithmetic
 import DirectedFlowCutGap.RandomizedEdgeFamily
