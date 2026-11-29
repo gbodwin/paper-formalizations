@@ -4963,4 +4963,19 @@ stays constant over the whole update.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L824)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinCutLoadUpdateMachine.lean#L850).
 
+One prepared thin load step runs the separator on the current
+table. A returned cut updates each listed load and returns the complete
+new table after a marker. An absent cut returns the empty word. A
+present empty cut still returns a marked table. The new table has the
+same encoded size as the original, and each child input fits within
+the original step frame.
+[Exact prepared load step](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L20)
+· [Equality to the metered step](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L25)
+· [Preserved table length](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L41)
+· [Prepared request and table frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L55)
+· [Exact optional result frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L61)
+· [Native separator and update](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L237)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L704)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L783).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
