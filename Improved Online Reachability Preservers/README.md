@@ -5338,18 +5338,31 @@ separation in the metered weighted loop.
 · [Uniform round transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L816).
 
 Repeated cut charges preserve the row count, and each row keeps the
-same key and cost width bounds. After (k) charges, each remainder
-and power width increases by at most (k). With initial power
-width (p), the numerator width increases by at most
-(k(p+k+1)). If the initial table length and number of cuts are at
-most (X), the compact table length is at most
-(Xigl(X(2X+1)+7X+6igr)). These bounds also hold for arbitrary
-supplied words.
+same key and cost width bounds. For `k` supplied cuts, each remainder
+and power width increases by at most `k`. With initial power width
+`p`, the numerator width increases by at most `k * (p + k + 1)`.
+If the initial table length and number of cuts are at most `X`, the
+compact table length is at most `X * (X * (2 * X + 1) + 7 * X + 6)`.
+These bounds also hold for arbitrary supplied words.
 [Width bounds on a stored row](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L8)
 · [One cut's width growth](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L60)
 · [Encoded table length from word widths](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L154)
 · [Exact row count across cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L173)
 · [Word widths across chronological cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L183)
 · [Cubic bound for the stored table](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L208).
+
+The native weighted loop uses a supplied unary round budget for one
+prepared request. It reuses the fixed request fields and passes the
+table from each charge to the next separation. It stops on coverage
+or when the budget is exhausted. The report contains each ordered
+cut in chronological order, including a reported empty cut, and the
+final stored table. The transition polynomial includes the cubic
+table bound and the cost of returning the accumulated reports.
+[Exact chronological metered result](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L36)
+· [Final table as the fold of the reports](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L65)
+· [Fixed request and current table splice](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L107)
+· [Report and final table length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L983)
+· [Native bounded weighted loop](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L1009)
+· [Uniform loop transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredLoopMachine.lean#L1053).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
