@@ -5813,4 +5813,21 @@ symbols.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L714)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestArcHeaderMachine.lean#L757).
 
+The native shape check takes that header and tests the histories.
+A tree arc requires the proposed child history to extend the parent
+by exactly one complete label. A root bridge requires both histories
+to be empty. The machine returns the oriented root and complete
+child history in the path-query input format, or a rejection mark.
+The directed rows and final price endpoints agree with the typed
+forest query frame. The native clock is \(8X+12\) and the output has
+at most \(X\) symbols for an input of length \(X\).
+[Exact selected path](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L27)
+· [Native shape check](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L186)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L647)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L688)
+· [Exact handoff from native header](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L714)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestArcShapeMachine.lean#L721)
+· [Exact directed history rows](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L329)
+· [Exact complete query frame](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L391).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

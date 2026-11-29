@@ -1,8 +1,8 @@
 import OnlineReachabilityPreservers.SteinerForestMetricQueries
 import OnlineReachabilityPreservers.SteinerForestRankFields
+import OnlineReachabilityPreservers.SteinerUnaryForestArcShapeMachine
 
 /-! Read a forest candidate's directed graph queries from two decoded vertex records. -/
-
 namespace OnlineReachabilityPreservers
 
 private def forestNumericLinkQueries (u v : ℕ) (leftSide rightSide : Bool) (left right : List ℕ) :
@@ -313,5 +313,102 @@ theorem steinerForestFieldsArcQueryFrame_price {left right : SteinerForestRankFi
           · simp at selected
     · simp at selected
   · simp at selected
+
+private theorem forestShape_child_map {A : Type} (parent child : List ℕ) (answer : A) :
+    (steinerHistoryChildLabel parent child).map (fun _ => answer) =
+      if child ≠ [] ∧ parent = child.dropLast then some answer else none := by
+  by_cases live : child = []
+  · subst child
+    by_cases empty : parent = [] <;> simp [steinerHistoryChildLabel,empty]
+  · by_cases parentEq : parent = child.dropLast
+    · have tail := List.getLast?_eq_some_getLast live
+      simp [steinerHistoryChildLabel,live,parentEq,tail]
+    · simp [steinerHistoryChildLabel,live,parentEq,Ne.symm parentEq]
+
+/-- The validated path generates exactly the directed query rows of the decoded forest arc. -/
+theorem steinerForestFieldsArcPath_queries (left right : SteinerForestRankFields) :
+    (steinerForestFieldsArcPath left right).map (fun path => forestHistoryLinkQueries path.1 path.2.1 path.2.2) =
+      steinerForestFieldsArcQueries left right := by
+  rcases left with ⟨lLayer,lRoot,lSide,lHistory⟩
+  rcases right with ⟨rLayer,rRoot,rSide,rHistory⟩
+  by_cases leftZero : lLayer = 0
+  · subst lLayer
+    by_cases rightZero : rLayer = 0
+    · subst rLayer
+      by_cases shared : lRoot = rRoot
+      · subst rRoot
+        simp only [steinerForestFieldsArcPath,steinerForestArcHeader,eq_self,and_self,ite_true]
+        cases lSide <;> cases rSide
+        · change ((steinerHistoryChildLabel rHistory lHistory).map (fun _ => (false,lRoot,lHistory))).map
+            (fun path => forestHistoryLinkQueries path.1 path.2.1 path.2.2) = _
+          rw [Option.map_map]
+          simpa [steinerForestFieldsArcQueries,forestNumericLinkQueries,Function.comp_def] using
+            forestShape_child_map rHistory lHistory (forestHistoryLinkQueries false lRoot lHistory)
+        · change (if lHistory = [] ∧ rHistory = [] then some (false,lRoot,[]) else none).map
+            (fun path => forestHistoryLinkQueries path.1 path.2.1 path.2.2) = _
+          by_cases empty : lHistory = [] ∧ rHistory = [] <;>
+            simp [steinerForestFieldsArcQueries,forestNumericLinkQueries,empty,forestHistoryLinkQueries]
+        · change none = _
+          simp [steinerForestFieldsArcQueries,forestNumericLinkQueries]
+        · change ((steinerHistoryChildLabel lHistory rHistory).map (fun _ => (true,lRoot,rHistory))).map
+            (fun path => forestHistoryLinkQueries path.1 path.2.1 path.2.2) = _
+          rw [Option.map_map]
+          simpa [steinerForestFieldsArcQueries,forestNumericLinkQueries,Function.comp_def] using
+            forestShape_child_map lHistory rHistory (forestHistoryLinkQueries true lRoot rHistory)
+      · simp [steinerForestFieldsArcPath,steinerForestArcHeader,steinerForestFieldsArcQueries,forestNumericLinkQueries,shared]
+    · simp [steinerForestFieldsArcPath,steinerForestArcHeader,steinerForestFieldsArcQueries,rightZero]
+  · simp [steinerForestFieldsArcPath,steinerForestArcHeader,steinerForestFieldsArcQueries,leftZero]
+
+/-- The validated path retains the common original root. -/
+theorem steinerForestFieldsArcPath_root {left right : SteinerForestRankFields} {path : Bool × ℕ × List ℕ}
+    (selected : steinerForestFieldsArcPath left right = some path) : path.2.1 = left.root := by
+  obtain ⟨header,matched,chosen⟩ := Option.bind_eq_some_iff.mp selected
+  have shared : header.root = left.root := by
+    unfold steinerForestArcHeader at matched
+    split at matched
+    · obtain ⟨kind,_,rfl⟩ := Option.map_eq_some_iff.mp matched
+      cases kind <;> rfl
+    · contradiction
+  rw [← shared]
+  rcases header with ⟨kind,root,first,second⟩
+  cases kind with
+  | inward =>
+    change (steinerHistoryChildLabel first second).map (fun _ => (false,root,second)) = some path at chosen
+    obtain ⟨_,_,rfl⟩ := Option.map_eq_some_iff.mp chosen
+    rfl
+  | outward =>
+    change (steinerHistoryChildLabel first second).map (fun _ => (true,root,second)) = some path at chosen
+    obtain ⟨_,_,rfl⟩ := Option.map_eq_some_iff.mp chosen
+    rfl
+  | bridge =>
+    change (if first = [] ∧ second = [] then some (false,root,[]) else none) = some path at chosen
+    split at chosen
+    · obtain rfl := Option.some.inj chosen
+      rfl
+    · contradiction
+
+/-- The accepted path and its final directed lookup recover the complete typed query frame. -/
+theorem steinerForestFieldsArcPath_queryFrame (left right : SteinerForestRankFields) :
+    (steinerForestFieldsArcPath left right).map (fun path =>
+      let rows := forestHistoryLinkQueries path.1 path.2.1 path.2.2
+      (⟨rows,steinerForestHistoryFinalQuery path.2.1 rows⟩ : SteinerForestArcQueryFrame)) =
+        steinerForestFieldsArcQueryFrame left right := by
+  have queries := steinerForestFieldsArcPath_queries left right
+  cases chosen : steinerForestFieldsArcPath left right with
+  | none =>
+    simp only [chosen,Option.map_none] at queries ⊢
+    simp only [steinerForestFieldsArcQueryFrame,← queries,Option.map_none]
+  | some path =>
+    let rows := forestHistoryLinkQueries path.1 path.2.1 path.2.2
+    have frame : steinerForestFieldsArcQueryFrame left right =
+        some ⟨rows,steinerForestFieldsArcEndpoints left right⟩ := by
+      rw [steinerForestFieldsArcQueryFrame,← queries,chosen]
+      rfl
+    have price := steinerForestFieldsArcQueryFrame_price frame
+    rw [frame]
+    change some (⟨rows,steinerForestHistoryFinalQuery path.2.1 rows⟩ : SteinerForestArcQueryFrame) =
+      some ⟨rows,steinerForestFieldsArcEndpoints left right⟩
+    change steinerForestFieldsArcEndpoints left right = steinerForestHistoryFinalQuery left.root rows at price
+    rw [steinerForestFieldsArcPath_root chosen,← price]
 
 end OnlineReachabilityPreservers
