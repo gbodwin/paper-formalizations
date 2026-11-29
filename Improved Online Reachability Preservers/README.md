@@ -5474,8 +5474,9 @@ at most \(X^2+5X+6\).
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L578).
 
 The native request assembler reads the eight fields for a weighted
-demand and writes the exact input of the existing loop. It copies
-the supply word into both required positions and preserves the order
+demand and writes the chronological host’s request packet for the
+existing loop. It copies the supply word into both required positions
+and preserves the order
 of the paid and free arc streams. In the chronological frame, these
 packets follow the stable initial table. With an input of \(X\)
 symbols and a supply field of length \(S\), a packet has length
@@ -5487,5 +5488,19 @@ symbols and a supply field of length \(S\), a packet has length
 · [Exact packet length](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L564)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L572)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedRequestFieldsMachine.lean#L608).
+
+A native framer reads the startup output and keeps one copy of the
+fixed weighted fields. The remaining input gives each demand's
+source, target, and free arcs in order. The output is the exact input
+of the chronological weighted solver, including its initial table
+and every request packet. With \(X\) symbols supplied, the output
+has length at most \(2X^2+10X\), and the transition bound is
+\(26X^2+62X+8\).
+[Compact input](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L42)
+· [Exact chronological input](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L48)
+· [Native framer](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L225)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1240)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1257)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedSharedTraceFrameMachine.lean#L1303).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
