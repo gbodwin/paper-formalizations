@@ -5230,9 +5230,9 @@ row computations and final copy.
 
 The native weighted separator builds the signed table and runs the
 bounded residual search. Its answer is the exact ordered cut of the
-metered computation. With complete represented pair keys, the same
-injective labels, positive paid costs and the encoded supply, a
-returned cut has exactly the reference violation's arcs. A present
+metered computation. With a complete pair table representing costs
+and charges, matching injective labels, positive paid costs and the
+encoded supply, a returned cut has exactly the reference violation's arcs. A present
 empty cut carries the same marker as any other returned cut. The
 transition polynomial includes the table construction and the search.
 [Exact ordered metered cut](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L15)
@@ -5242,5 +5242,19 @@ transition polynomial includes the table construction and the search.
 · [Cut stream length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L114)
 · [Native weighted separation](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L564)
 · [Uniform separator transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedSeparatorMachine.lean#L614).
+
+The native cut charge tests an ordered key against the cut and runs
+one arithmetic charge on a selected paid row. Membership gives one
+charge even for repeated occurrences of the key. The encoded key,
+paid tag and cost are preserved. Every absent row or paid row outside
+the cut returns its stored words in the same order and with the same
+padding. The answer uses the stored row format and the transition
+bound is linear in the supplied update frame.
+[Exact metered state update](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L21)
+· [Stored weighted row](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L53)
+· [Cut and state update frame](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L57)
+· [Stored row length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L99)
+· [Native selected and unchanged rows](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L728)
+· [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L801).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
