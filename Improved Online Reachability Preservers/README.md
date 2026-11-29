@@ -6434,4 +6434,14 @@ remaining tallies encode the next ancestor minimum.
 · [Exact linear execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L474)
 · [Original cutoff test](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitStepMachine.lean#L524).
 
+The counted-table reader takes the source and target ranks followed by
+the table from the capacity stage. It rearranges the three unary fields
+and runs the native row-major reader. A present word keeps its marker and
+every binary digit. At a copied forest address, its value is the exact
+clipped rounding capacity.
+[Counted-table identity](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L26)
+· [Value at a copied forest address](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L34)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L125)
+· [Exact polynomial execution](OnlineReachabilityPreservers/SteinerUnaryCountedCapacityReadMachine.lean#L352).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
