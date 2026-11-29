@@ -5830,4 +5830,18 @@ at most \(X\) symbols for an input of length \(X\).
 · [Exact directed history rows](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L329)
 · [Exact complete query frame](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L391).
 
+The composed native endpoint framer reads a selected path or its
+rejection marker. On an accepted path it archives the root, writes
+the directed history queries, and attaches that root to the history
+rows for the final price framer. The final output contains exactly
+the history rows and the separately marked directed price pair.
+The rejection marker passes through. For an input of \(X\) symbols
+the clock is \(22X+15\) and the output has at most \(6X+1\) symbols.
+[Exact query frame encoding](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L18)
+· [Composed native path and price framer](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L138)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L396)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L416)
+· [Exact row frame for a decoded pair](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L460)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L469).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
