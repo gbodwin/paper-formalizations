@@ -5740,4 +5740,17 @@ the reject mark. The clock is \(4X+2\) for an input of \(X\) symbols.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L530)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L550).
 
+From a supplied orientation, root, and ordered history, the native
+path machine writes the exact directed query rows in the existing
+unary arc format. It retains the most recent original label to
+pair it with the next label and preserves the order of the history.
+An empty history produces no rows. The native clock is \(7X\) and
+the output has at most \(2X\) symbols for an input of length \(X\).
+[Oriented history input](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L18)
+· [Ordered unary arc rows](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L22)
+· [Native path query program](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L108)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L413)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L423)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L446).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
