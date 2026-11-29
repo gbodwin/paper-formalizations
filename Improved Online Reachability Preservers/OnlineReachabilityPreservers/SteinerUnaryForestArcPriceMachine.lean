@@ -724,4 +724,18 @@ theorem steinerUnaryForestArcPriceAnswer_forest {n h : ℕ} (graph : List (Fin n
   rw [steinerUnaryForestArcPriceAnswer,exact,List.map_map]
   rfl
 
+/-- A larger packet cap allows at least as many transitions for the local price computation. -/
+theorem steinerUnaryForestArcPriceTime_mono : Monotone steinerUnaryForestArcPriceTime := by
+  intro a b grows
+  have graph := arcPriceGraphTime_mono grows
+  unfold steinerUnaryForestArcPriceTime arcPriceQueryAllowance
+  gcongr
+
+/-- The uniform graph-query polynomial evaluates to the explicit price clock. -/
+theorem steinerUnaryForestArcPriceTime_eval (X : ℕ) :
+    steinerUnaryForestArcPriceMachine_polytime.time.eval X = steinerUnaryForestArcPriceTime X := by
+  simp only [steinerUnaryForestArcPriceMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,
+    Polynomial.eval_X,steinerUnaryGraphHopLookupPolynomial_eval,steinerUnaryForestArcPriceTime,
+    arcPriceQueryAllowance,steinerUnaryGraphMetricPriceTime]
+
 end OnlineReachabilityPreservers

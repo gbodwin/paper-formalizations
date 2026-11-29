@@ -687,4 +687,30 @@ def steinerUnaryForestGraphPacketsMachine_run_graph {n : ℕ} (graph : List (Fin
   simpa only [steinerUnaryForestGraphPacketsAnswer_graph] using
     steinerUnaryForestGraphPacketsMachine_run (steinerForestGraphPacketsOfGraph graph history price)
 
+private theorem graphPacketTypedRowsLength {n : ℕ} (rows : List (Fin n × Fin n)) :
+    (encodeSteinerUnaryArcRows (rows.map fun edge => (edge.1.val,edge.2.val))).length ≤ rows.length*(2*n+2) := by
+  induction rows with
+  | nil => simp [encodeSteinerUnaryArcRows,encodeSteinerUnaryEndpointValues]
+  | cons edge rows ih =>
+    have source := edge.1.isLt
+    have target := edge.2.isLt
+    simp only [List.map_cons,encodeSteinerUnaryArcRows_cons,List.length_append,List.length_cons,List.length_replicate]
+    rw [Nat.succ_mul rows.length (2*n+2)]
+    omega
+
+/-- The native frame needs one copy of the original graph and only the numeric endpoint rows. -/
+theorem encodeSteinerUnaryForestGraphPackets_graph_length_le {n : ℕ} (graph : List (Fin n × Fin n))
+    (history : List (Fin n × Fin n)) (price : Fin n × Fin n) :
+    (encodeSteinerUnaryForestGraphPackets (steinerForestGraphPacketsOfGraph graph history price)).length ≤
+      (encodeSteinerUnaryGraphHopCodes graph).length+n+(history.length+1)*(2*n+2)+4 := by
+  have cap : (encodeSteinerUnaryRoundCap n).length = n+1 := by
+    simp [encodeSteinerUnaryRoundCap]
+  have earlier := graphPacketTypedRowsLength history
+  have last := graphPacketTypedRowsLength [price]
+  simp only [List.length_singleton,Nat.one_mul,List.map_singleton] at last
+  rw [steinerForestGraphPacketsOfGraph,graphPacketInputLength,cap]
+  simp only [graphPacketRows,List.length_map,List.length_append,List.length_cons]
+  rw [Nat.succ_mul history.length (2*n+2)]
+  omega
+
 end OnlineReachabilityPreservers

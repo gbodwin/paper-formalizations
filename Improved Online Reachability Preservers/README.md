@@ -5781,4 +5781,21 @@ symbols.
 · [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L671)
 · [Exact native framing from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L682).
 
+The native shared-price computation reads one original graph and
+its cap with the supplied endpoint rows. It mounts the graph
+packet framer and passes the exact packet stream directly to the
+native price solver. On a selected structural arc, the result
+is the exact classified forest price, after checking all of its
+history links. The input includes at most \(h+1\) endpoint rows
+at height \(h\) and the composed clock is polynomial in this
+shared frame.
+[Single-graph input](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L11)
+· [Composed native program](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L72)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L163)
+· [Composed transition bound](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L173)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L177)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L203)
+· [Exact classified original forest price](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L222)
+· [Shared frame size for a structural forest arc](OnlineReachabilityPreservers/SteinerUnaryForestSharedPriceMachine.lean#L234).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
