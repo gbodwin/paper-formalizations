@@ -6385,4 +6385,15 @@ adapter scans and restores the cells in linear time.
 · [Result length](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L285)
 · [Exact linear execution](OnlineReachabilityPreservers/SteinerUnarySignedCapacityCellsMachine.lean#L301).
 
+The original-trace program now mounts that adapter directly on the signed
+capacity tape. It emits the forest size and the ordered binary cells. The
+source rank selects the row and the target rank selects its column. At
+that address, each copied forest edge has its exact rounding units clipped
+at the paper's scale.
+[Exact indexed values](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L56)
+· [Copied forest edge](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L75)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L163)
+· [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L269)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L298).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
