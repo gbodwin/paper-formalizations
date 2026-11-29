@@ -5642,4 +5642,21 @@ rank into fields.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L561)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryDivModMachine.lean#L586).
 
+The native rank decoder starts with the unary vertex count, history
+block size, and numeric rank. It divides successively by the block
+size, two, and the vertex count. On a valid index the exact output
+contains its layer, original root, direction number, and canonical
+bounded history index. The input frame has polynomial size in the
+original vertex count at fixed height, and the transition clock is
+\(54X+40\) for a frame of \(X\) symbols.
+[Input frame](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L37)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L41)
+· [Native rank decoder](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L164)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L505)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L513)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L551)
+· [Numeric fields on the original forest](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L562)
+· [Frame size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L601)
+· [Exact native output for a valid index](OnlineReachabilityPreservers/SteinerUnaryForestRankIndicesMachine.lean#L610).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
