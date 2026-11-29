@@ -5337,4 +5337,19 @@ separation in the metered weighted loop.
 · [Native weighted round](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L735)
 · [Uniform round transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredStepMachine.lean#L816).
 
+Repeated cut charges preserve the row count, and each row keeps the
+same key and cost width bounds. After (k) charges, each remainder
+and power width increases by at most (k). With initial power
+width (p), the numerator width increases by at most
+(k(p+k+1)). If the initial table length and number of cuts are at
+most (X), the compact table length is at most
+(Xigl(X(2X+1)+7X+6igr)). These bounds also hold for arbitrary
+supplied words.
+[Width bounds on a stored row](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L8)
+· [One cut's width growth](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L60)
+· [Encoded table length from word widths](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L154)
+· [Exact row count across cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L173)
+· [Word widths across chronological cuts](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L183)
+· [Cubic bound for the stored table](OnlineReachabilityPreservers/SteinerUnaryWeightedStoredBounds.lean#L208).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
