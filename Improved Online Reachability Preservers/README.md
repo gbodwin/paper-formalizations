@@ -6313,13 +6313,24 @@ retained fields are tagged copies of the boot and free-link inputs.
 · [Agreement with the original startup result](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L321)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L344).
 
-The rounding controls machine runs the native weighted startup and
-retains its low-first binary ceiling and unary supply. Both fields
-encode the same paid scale used by the paper's original forest.
+The rounding controls machine runs the native weighted startup on a
+supplied price word and retains its low-first binary ceiling and unary
+supply. For the exact original forest prices, both fields encode the
+paid scale used in the paper.
 [Exact original scale](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L31)
 · [Native control program](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L130)
 · [Bounded output length](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L278)
 · [Exact execution from the price word](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L292)
 · [Uniform polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingControlsMachine.lean#L339).
+
+The native serializer combines the counted size, intrinsic keys and
+both scale fields into the capacity program's vertex header and shared
+context. Appending the compact weighted rows gives the exact capacity
+input. The serializer preserves order in linear time.
+[Exact capacity input after joining the rows](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L33)
+· [Native context serializer](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L148)
+· [Exact output length](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L244)
+· [Linear execution](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L251)
+· [Uniform bound](OnlineReachabilityPreservers/SteinerUnaryWeightedRoundingContextMachine.lean#L307).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
