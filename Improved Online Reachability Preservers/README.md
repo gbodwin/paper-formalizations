@@ -4939,4 +4939,15 @@ the corresponding row-major address.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L444)
 · [Uniform linear transition bound](OnlineReachabilityPreservers/SteinerUnaryBitWordIncrementMachine.lean#L466).
 
+The native row-major update computes the base times the row, adds the
+column as a unary tally, and updates the corresponding fixed-width
+load. Its complete output table agrees with the metered binary update
+and has the same encoded length as the original table.
+[Row-major update frame](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L11)
+· [Exact metered address update](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L19)
+· [Preserved table length](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L26)
+· [Native row-major update](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L148)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L538)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryLoadIncrementMachine.lean#L584).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
