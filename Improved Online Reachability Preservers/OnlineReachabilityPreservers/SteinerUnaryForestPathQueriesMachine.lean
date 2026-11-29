@@ -248,13 +248,13 @@ private theorem pathQueryLabelLength (label : ℕ) (rest : List ℕ) :
   rw [pathQueryLabelWord]
   simp only [pathQueryUnary,List.length_append,List.length_cons,List.length_replicate]
   omega
-
-private theorem pathQueryRowArchive (source target : ℕ) (archive : List PathQuerySymbol) :
+/-- Reverse a unary arc row in front of a preserved suffix. -/
+theorem encodeSteinerUnaryArcRow_reverse_append (source target : ℕ) (archive : List (Option Bool)) :
     (encodeSteinerUnaryArcRows [(source,target)]).reverse++archive =
-      none :: (pathQueryUnary target ++ none :: (pathQueryUnary source ++ archive)) := by
+      none :: (List.replicate target (some true) ++ none :: (List.replicate source (some true) ++ archive)) := by
   rw [encodeSteinerUnaryArcRows_cons]
   change (pathQueryUnary source ++ none :: (pathQueryUnary target ++ [none])).reverse ++ archive = _
-  simp only [pathQueryUnary,List.reverse_append,List.reverse_cons,List.reverse_nil,List.reverse_replicate,
+  simp only [pathQueryUnary,pathQueryTally,List.reverse_append,List.reverse_cons,List.reverse_nil,List.reverse_replicate,
     List.append_assoc,List.cons_append,List.nil_append]
 
 private def pathQueryRow (outward : Bool) (u v : ℕ) (raw archive : List PathQuerySymbol) :
@@ -275,7 +275,7 @@ private def pathQueryRow (outward : Bool) (u v : ℕ) (raw archive : List PathQu
   have feedSecond : PathQueryRun ⟨some (.second outward),none,midway⟩ ⟨some (.retain outward),none,after⟩ (edge.2+1) := by
     refine pathQueryTransfer (.second outward) edge.2 [] midway after ?_ rfl rfl ?_
     · cases outward <;> exact (List.append_nil _).symm
-    · cases outward <;> funext i <;> fin_cases i <;> first | rfl | exact (pathQueryRowArchive _ _ _).symm
+    · cases outward <;> funext i <;> fin_cases i <;> first | rfl | exact (encodeSteinerUnaryArcRow_reverse_append _ _ _).symm
   have both := pathQueryThen feedFirst feedSecond
   exact pathQueryWithin both (by cases outward <;> simp [edge] <;> omega)
 

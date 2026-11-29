@@ -5753,4 +5753,17 @@ the output has at most \(2X\) symbols for an input of length \(X\).
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L423)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPathQueriesMachine.lean#L446).
 
+In a selected metric arc, the final directed price pair is the last
+history query. A root bridge has no history queries and uses the
+root for both endpoints. The native framer retains the supplied
+unary history rows, appends a distinct separator, and writes this
+exact price pair. Its clock is \(4X+3\) and its output has at most
+\(2X+1\) symbols for an input of length \(X\).
+[Price endpoints of a selected arc](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L287)
+· [Native last-row framer](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L116)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L439)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L452)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L491)
+· [Exact native pair for an accepted forest frame](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L502).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

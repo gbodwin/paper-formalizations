@@ -253,4 +253,65 @@ theorem steinerForestFieldsExit_index {n h : ℕ} (sink : Fin n)
     rw [← copied]
     rfl
 
+/-- The last history check is the price query. The empty history uses the root twice. -/
+def steinerForestHistoryFinalQuery (root : ℕ) (queries : List (ℕ × ℕ)) : ℕ × ℕ :=
+  queries.getLastD (root,root)
+
+private theorem forestHistoryLastStep (outward : Bool) (root : ℕ) (before : List ℕ) (last : ℕ) :
+    (forestHistoryLinkQueries outward root (before++[last])).getLast? =
+      some (if outward then (before.getLastD root,last) else (last,before.getLastD root)) := by
+  induction before generalizing root with
+  | nil => cases outward <;> rfl
+  | cons label before ih =>
+    have tail := ih label
+    have live : forestHistoryLinkQueries outward label (before++[last]) ≠ [] := by
+      intro empty
+      rw [empty] at tail
+      cases tail
+    change ((if outward then (root,label) else (label,root)) ::
+      forestHistoryLinkQueries outward label (before++[last])).getLast? = _
+    rw [List.getLast?_cons_of_ne_nil live,tail,List.getLastD_cons]
+
+private theorem forestHistoryPriceStep (outward : Bool) (root : ℕ) (parent child : List ℕ)
+    (nonempty : child ≠ []) (shorter : parent = child.dropLast) :
+    steinerForestHistoryFinalQuery root (forestHistoryLinkQueries outward root child) =
+      if outward then (parent.getLastD root,child.getLastD root) else (child.getLastD root,parent.getLastD root) := by
+  have last := forestHistoryLastStep outward root child.dropLast (child.getLast nonempty)
+  rw [List.dropLast_append_getLast nonempty] at last
+  have label : child.getLastD root = child.getLast nonempty := by
+    rw [List.getLastD_eq_getLast?,List.getLast?_eq_some_getLast nonempty,Option.getD_some]
+  unfold steinerForestHistoryFinalQuery
+  rw [List.getLastD_eq_getLast?,last,Option.getD_some,shorter,label]
+
+/-- A selected numeric forest frame can recover its exact price endpoints from the query rows. -/
+theorem steinerForestFieldsArcQueryFrame_price {left right : SteinerForestRankFields} {frame : SteinerForestArcQueryFrame}
+    (selected : steinerForestFieldsArcQueryFrame left right = some frame) :
+    frame.price = steinerForestHistoryFinalQuery left.root frame.history := by
+  unfold steinerForestFieldsArcQueryFrame steinerForestFieldsArcQueries at selected
+  split at selected
+  · unfold forestNumericLinkQueries at selected
+    split at selected
+    · rename_i root
+      split at selected
+      · rename_i inward
+        have fields := Option.some.inj selected
+        subst frame
+        rw [forestHistoryPriceStep false left.root right.history left.history inward.2.2.1 inward.2.2.2]
+        simp [steinerForestFieldsArcEndpoints,SteinerForestRankFields.originalLabel,root]
+      · split at selected
+        · rename_i outward
+          have fields := Option.some.inj selected
+          subst frame
+          rw [forestHistoryPriceStep true left.root left.history right.history outward.2.2.1 outward.2.2.2]
+          simp [steinerForestFieldsArcEndpoints,SteinerForestRankFields.originalLabel,root]
+        · split at selected
+          · rename_i bridge
+            have fields := Option.some.inj selected
+            subst frame
+            simp [steinerForestFieldsArcEndpoints,SteinerForestRankFields.originalLabel,steinerForestHistoryFinalQuery,
+              bridge.2.2.1,bridge.2.2.2,root]
+          · simp at selected
+    · simp at selected
+  · simp at selected
+
 end OnlineReachabilityPreservers
