@@ -5257,4 +5257,18 @@ bound is linear in the supplied update frame.
 · [Native selected and unchanged rows](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L728)
 · [Uniform linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStateRowMachine.lean#L801).
 
+The native weighted update reads one copy of the cut and uses it for
+every supplied row in order. The result retains the key and label
+sequences. With represented costs and charges, it encodes exactly
+the next reference charge vector and satisfies the increased word
+width allowances. The output fits in twice the previous stored table
+length, and the native clock includes restoring the cut for reuse.
+[Exact metered table charge](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L15)
+· [Decoded charge vector and word widths](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L29)
+· [Stable ordered state table](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L55)
+· [Shared cut and stored rows](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L59)
+· [Updated table length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L760)
+· [Native ordered table update](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L775)
+· [Uniform table transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedStateTableMachine.lean#L803).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
