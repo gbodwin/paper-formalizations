@@ -5902,4 +5902,18 @@ polynomial at fixed forest height.
 · [Exact native copied forest weight](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L316)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankPriceMachine.lean#L330).
 
+The native copied-leaf check takes the expected orientation,
+height, terminal, and one decoded record. It verifies copied
+layer zero and the side, consumes one height tally per marked
+history label, and checks the final label against the terminal.
+An empty history uses the root. This is the exact copied-leaf
+condition in an entry or exit test. The output is one bit and
+the clock is \(6X+20\) for \(X\) input symbols.
+[Copied leaf predicate](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L19)
+· [Exact entry leaf condition](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L24)
+· [Exact exit leaf condition](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L30)
+· [Native leaf check](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L139)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L480)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestLeafMachine.lean#L501).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
