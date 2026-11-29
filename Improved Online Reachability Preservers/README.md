@@ -6396,4 +6396,15 @@ at the paper's scale.
 · [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L269)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityCellsMachine.lean#L298).
 
+The dyadic rounding test has an equivalent formulation in significant bit
+lengths. A forward scan starts at the full tier capacity, carries the
+minimum width through the ancestor history, and checks each draw by an
+integer comparison. Lean checks the zero-capacity case and proves that the
+clipped capacity values give the original trial decisions.
+[Exact cutoff comparison](OnlineReachabilityPreservers/SteinerForestHistoryWidths.lean#L55)
+· [Root state](OnlineReachabilityPreservers/SteinerForestHistoryWidths.lean#L105)
+· [History update](OnlineReachabilityPreservers/SteinerForestHistoryWidths.lean#L137)
+· [Forest trial equivalence](OnlineReachabilityPreservers/SteinerForestHistoryWidths.lean#L165)
+· [Forward history recurrence](OnlineReachabilityPreservers/SteinerForestHistoryWidths.lean#L201).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
