@@ -37,6 +37,8 @@ The [addressed controller proof](verification/ADDRESSED_CACHE_CONTROLLER_2026112
 
 The [addressed original source proof](verification/ADDRESSED_SOURCE_WIRES_20261129.md) begins with the literal source bits, constructs the empty cache, runs the original parser, reads the three retained tables, and hands them to the original typed validators. Both complete solver entries agree pointwise with the earlier framed solvers, including validity and the unread random suffix under the existing tape bound. A joined structural bit-time bound from source to cut remains open.
 
+The [native addressed runner](verification/ADDRESSED_NATIVE_EXECUTION_20261129.md) uses a Lean-checked compiler rewrite. Its cached interpreter agrees with the modeled runner on the complete state, ordered request and emit events, fuel exhaustion and recorded charge. The executable checks include original framing and both original solver entries.
+
 The hard integer cutoff now calls a terminating packed interpreter without evaluating an initial fuel formula. `PaidTotalRawGraphExecution.complete_trace` bounds a complete reference trace using a tape extension inside the termination proof. The executable receives the original tape. `GuardedFuelFreeRounding.meets_old_entry` preserves the returned option and proves that recorded work stays within the earlier bound for every positive-level packed input.
 
 The [packed cut-mask copy](verification/PACKED_MASK_ASSEMBLY_20261120.md) certifies the hard branch’s output word length, measured typed mask construction and each allocated address width. Its recorded allowance, returned mask and unread tape agree with the earlier implementation.

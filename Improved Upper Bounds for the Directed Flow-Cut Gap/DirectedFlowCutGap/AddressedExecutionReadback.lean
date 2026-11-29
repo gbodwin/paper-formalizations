@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.AddressedPayloadObservation
+import DirectedFlowCutGap.CachedReferenceExecution
 
 /-! Executable readout of an actual addressed machine trace. A fuel limit
 only stops an unfinished run. A halt retains its charged attempt, and the
@@ -24,6 +25,59 @@ def execute {C : ℕ} (program : Program C) : ℕ → BitState C → Option (Exe
     | some step => (execute program fuel step.state).map fun tail =>
       ⟨tail.state,step.events++tail.events,
         first.operations+tail.operations+4*step.events.length+8⟩
+
+private def runCached {C : ℕ} (program : Program C) :
+    ℕ → CachedReferenceExecution.FastState C → Option (Execution C)
+  | 0,s =>
+    match CachedReferenceExecution.attempt program s with
+    | .stopped out pay => some ⟨out.freeze,[],pay+8⟩
+    | .completed _ => none
+  | fuel+1,s =>
+    match CachedReferenceExecution.attempt program s with
+    | .stopped out pay => some ⟨out.freeze,[],pay+8⟩
+    | .completed step => (runCached program fuel step.state).map fun tail =>
+      ⟨tail.state,step.events++tail.events,step.cost+tail.operations+4*step.events.length+8⟩
+
+private theorem runCached_eq {C : ℕ} (program : Program C) (fuel : ℕ)
+    (s : CachedReferenceExecution.FastState C) :
+    runCached program fuel s = execute program fuel s.freeze := by
+  induction fuel generalizing s with
+  | zero =>
+    have refinement := CachedReferenceExecution.attempt_eq program s
+    cases seen : CachedReferenceExecution.attempt program s with
+    | stopped out pay =>
+      have same := CachedReferenceExecution.stopped_state program seen
+      subst out
+      rw [seen] at refinement
+      simp only [runCached,seen,execute,← refinement]
+      rfl
+    | completed step =>
+      rw [seen] at refinement
+      simp only [runCached,seen,execute,← refinement]
+      rfl
+  | succ fuel ih =>
+    have refinement := CachedReferenceExecution.attempt_eq program s
+    cases seen : CachedReferenceExecution.attempt program s with
+    | stopped out pay =>
+      have same := CachedReferenceExecution.stopped_state program seen
+      subst out
+      rw [seen] at refinement
+      simp only [runCached,seen,execute,← refinement]
+      rfl
+    | completed step =>
+      rw [seen] at refinement
+      simp only [runCached,seen,execute,← refinement,ih]
+      rfl
+
+private def executeCached {C : ℕ} (program : Program C) (fuel : ℕ) (s : BitState C) :
+    Option (Execution C) :=
+  runCached program fuel (CachedReferenceExecution.FastState.ofReference s)
+
+/-- The native path reuses the existing exact cached interpreter. The
+terminal state, event order, fuel boundary and modeled work all agree. -/
+@[csimp] theorem execute_compiler_eq : @execute = @executeCached := by
+  funext C program fuel s
+  rw [executeCached,runCached_eq,CachedReferenceExecution.freeze_ofReference]
 
 theorem execute_exact {C t charge : ℕ} {program : Program C} {s out : BitState C} {events : List Event}
     (ran : Run program t charge s events out) (stopped : (attempt program out).result = none)
