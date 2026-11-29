@@ -6117,4 +6117,18 @@ the live words to the framer and attachment loop. A forest with
 · [Exact native attachment column](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L337)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L379).
 
+The native free-row scan reads the canonical keys and the three
+aligned intrinsic, entry, and exit columns. It consumes one bit
+from each column per key and keeps that key when any bit is true.
+The result is exactly the weighted solver's free list for the
+request, with the original key order. For \(X\) input symbols the
+clock is \(4X\), and the output has at most \(X\) symbols.
+[Native free-row scan](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L105)
+· [Linear output size](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L406)
+· [Exact native scan](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L416)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L437)
+· [Exact typed ordered free rows](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L476)
+· [Exact canonical rank and verdict words](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L518)
+· [Native weighted request free rows](OnlineReachabilityPreservers/SteinerUnaryForestFreeRowsMachine.lean#L546).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
