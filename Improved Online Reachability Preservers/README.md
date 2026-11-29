@@ -6247,4 +6247,17 @@ prefix and exact request words in a tagged copy of the solver's alphabet.
 · [Exact native assembly](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L593)
 · [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedInputMachine.lean#L660).
 
+The assembled word now feeds the native weighted solver in the
+same run from the original graph and arrivals. The exact output
+encodes the chronological cuts and final table of the zero-start
+weighted forest phase. The existing forest refinement identifies
+those cuts and charges with the original network. Both the output
+length and total transition clock are polynomial at fixed height.
+[Combined native weighted phase](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L105)
+· [Exact zero-start result encoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L31)
+· [Agreement with the forest cuts and charges](OnlineReachabilityPreservers/SteinerUnaryWeightedForestInput.lean#L96)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L262)
+· [Exact native execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L302)
+· [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalWeightedTraceMachine.lean#L333).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
