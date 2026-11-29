@@ -5727,4 +5727,17 @@ attachments using the full terminal tag and the copied leaf.
 · [Exact entry arcs](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L200)
 · [Exact exit arcs](OnlineReachabilityPreservers/SteinerForestRankQueries.lean#L231).
 
+The native history comparison checks whether a child extends its
+parent by exactly one original label. It compares the encoded
+parent prefix, checks that precisely one complete record remains,
+and returns its exact unary label with an accept mark. A zero
+label is an accepted empty tally word. Every other pair returns
+the reject mark. The clock is \(4X+2\) for an input of \(X\) symbols.
+[Exact immediate-child predicate](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L15)
+· [Input frame](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L34)
+· [Native comparison](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L101)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L514)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L530)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryHistoryChildMachine.lean#L550).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
