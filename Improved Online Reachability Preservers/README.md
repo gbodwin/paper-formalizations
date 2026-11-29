@@ -5084,4 +5084,18 @@ bounded by the supplied record length.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L718)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundingPacketMachine.lean#L778).
 
+The ordered native rounding scan restores the same load table and
+factor around each supplied sample. It emits every qualifying arc
+occurrence in the original order. The result agrees with the
+metered scan when the binary endpoint labels decode to the
+supplied keys, and it fits within the original sample stream.
+[One shared rounding frame](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L38)
+· [Exact metered rounded arc list](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L49)
+· [Decoded reference selection](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L70)
+· [Exact selected arc encoding](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L95)
+· [Selected stream length bound](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L678)
+· [Native ordered scan](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L263)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L773)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinRoundedRowsMachine.lean#L801).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
