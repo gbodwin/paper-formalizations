@@ -5873,4 +5873,19 @@ of at most \(6X+1\) symbols.
 · [Exact copied forest weight](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L559)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedPriceMachine.lean#L571).
 
+The native pair decoder starts with two original rank words,
+each carrying the graph vertex count and forest height. It
+preserves the second input during the first decode and archives
+the first decoded word during the second decode. A single native
+run returns the two intact decoded records in order, with the
+exact separator for the candidate query input. Both decodes and
+their transfers have a uniform polynomial at fixed height.
+[Ordered original rank frames](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L14)
+· [Native pair decoder](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L120)
+· [Input size for two canonical indices](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L344)
+· [Ordered output length bound](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L336)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L353)
+· [Exact decoded words for two canonical indices](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L393)
+· [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankPairMachine.lean#L403).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
