@@ -1,0 +1,9 @@
+# Addressed cache append driven by its own reads
+
+`AddressedExecutionReadback.execute_exact` folds the actual interpreter attempts into the exact state, events and charged terminal attempt. `readValue_spec` captures a live trie lookup as an optional literal bit word. Preparation appends only the key. The read retains the original caller, registers, trie root and unread tape on the extended heap.
+
+`AddressedCachedHeapReadback.read_spec` reads the cache length and both tail counters from the current trie, then computes the new counter words from those exact bits. The three read views extend the same physical heap in order. The executable cache read requires a base address and a read width. Its correctness theorem relates the result to an initialized contiguous cache layout and bounds the read, arithmetic and scalar conversions.
+
+`AddressedCachedHeapAppendReadback.append_from_heap` feeds those observations into the actual addressed append preparation and execution. Given the prior represented trie and extent and an initialized cache layout below that extent, the returned root represents all three arrays of the reference append. The exact initial heap prefix, original root, caller, unread tape and outside lookups are preserved. Every stage through halt has a checked cost. `AddressedStoredWordBounds` proves a finite stored word visits distinct spine addresses, so the number of incoming physical cells suffices as the read width.
+
+The executable cases run a subsequent append with the previous heap as its source for the header and counters, and reject a missing header or a too-small read allowance in the tested input. The append still takes the binary logical extent as a literal operand, and the full original solver needs to call it alongside its remaining addressed storage and control phases.
