@@ -5992,4 +5992,17 @@ network at vertex count zero.
 · [Exact forest size in the enumerator format](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L428)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestCardinalityMachine.lean#L460).
 
+The native enumeration takes the original graph vertex count
+and forest height. The exact forest cap passes directly to the
+ordered-pair enumerator. Its output contains one row for each
+ordered pair of canonical ranks, in the row order used by the
+weighted input tables. For forest size \(N\), the unary row
+word has length \(N^3+N^2\).
+[Canonical ordered pair rows](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L10)
+· [Native count and pair enumeration](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L63)
+· [Exact unary row length](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L152)
+· [Output size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L158)
+· [Exact native enumeration from original inputs](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L172)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPairEnumerationMachine.lean#L200).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
