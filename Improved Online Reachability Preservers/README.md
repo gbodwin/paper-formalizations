@@ -6446,13 +6446,25 @@ clipped rounding capacity.
 
 The original-trace capacity query takes both ranks and one graph and
 arrival word. It saves the ranks during the capacity computation and
-prepends them to the live cell table on the lookup input tape. The result
-is the exact selected binary word. Both the result length and the clock
-are polynomial at fixed height.
+prepends them to the live cell table on the lookup input tape. A present
+cell gives the exact marked binary word. A missing address gives an empty
+word. Both the result length and the clock are polynomial at fixed height.
 [Clipped value of a copied edge](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L32)
 · [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L135)
 · [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L355)
 · [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L368)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCapacityReadMachine.lean#L411).
+
+The original-trace ancestor program preserves the supplied tier state
+and draw while it reads the ranked capacity. It feeds the live binary
+word to the history step and returns the decision followed by the next
+minimum code. For a nonroot copied leg the comparison is the exact
+cutoff of the original fractional run. A missing cell gives an empty
+output. The program has a polynomial clock at fixed height.
+[Original forest cutoff](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L56)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L228)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L702)
+· [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L743)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalHistoryBitStepMachine.lean#L782).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
