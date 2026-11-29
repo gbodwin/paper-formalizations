@@ -5601,4 +5601,19 @@ output has at most \(X\) symbols and the clock is \(2X+1\).
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L323)
 · [Exact price for the classified history](OnlineReachabilityPreservers/SteinerUnaryForestHistoryGateMachine.lean#L335).
 
+The candidate machine runs every original-graph history lookup and
+the final price lookup, then passes their exact output words to the
+history gate. It consumes the candidate's supplied graph-query
+packets. For a structural forest candidate at height \(h\), at most
+\(h+1\) packets are needed. The frame is polynomial in the original
+graph size at fixed height, and the native execution time and output
+length are polynomial in the supplied frame.
+[Ordered graph-query input](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L26)
+· [Native candidate machine](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L127)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L608)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L615)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L670)
+· [Graph-query frame length](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L698)
+· [Exact local forest price](OnlineReachabilityPreservers/SteinerUnaryForestArcPriceMachine.lean#L714).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
