@@ -5561,4 +5561,17 @@ the transition bound is \(2X+1\).
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L385)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryMetricPriceMachine.lean#L401).
 
+A native graph query now computes and classifies the metric price of
+one supplied directed pair. It reads the original graph, obtains the
+exact hop lookup result, then feeds that result and the preserved
+vertex cap to the classifier. Duplicate graph rows represent the same
+arc set. For an input of \(X\) symbols, the output length is at most
+\(X\), and the clock adds \(4X+5\) to the existing graph lookup bound.
+[Original graph and pair input](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L16)
+· [Exact classified hop result](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L21)
+· [Composed native machine](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L94)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L309)
+· [Exact original graph run](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L320)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphMetricPriceMachine.lean#L362).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
