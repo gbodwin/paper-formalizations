@@ -7,7 +7,7 @@ namespace DirectedFlowCutGap.AddressedCachedBootstrap
 open BinaryArithmetic ImmutableReferenceSimulation BooleanTableRead
 open PayloadTrieReadProgram (Trie)
 open PackedWordPairTable (word word_spec)
-open AddressedCachedController (Machine Represents RepresentsStore)
+open AddressedCachedController (Machine Represents RepresentsStore ExtentWithin)
 
 private def seed : BinaryPayloadStore.Store :=
   ⟨(8 : ℕ).bits,
@@ -53,8 +53,11 @@ theorem start_cost {C : ℕ} (pc : Fin C) (tape : Bits) :
 theorem start_space {C : ℕ} (pc : Fin C) (tape : Bits) :
     (start pc tape).1.physical.heap.length = (start (0 : Fin 1) []).1.physical.heap.length := rfl
 
-theorem start_spec {C : ℕ} (pc : Fin C) (tape : Bits) :
-    Represents (start pc tape).1 (emptyState pc tape) := by
+theorem start_records {C : ℕ} (pc : Fin C) (tape : Bits) :
+    (start pc tape).1.physical.records = (start (0 : Fin 1) []).1.physical.records := rfl
+
+theorem start_with_extent {C : ℕ} (pc : Fin C) (tape : Bits) :
+    Represents (start pc tape).1 (emptyState pc tape) ∧ ExtentWithin (start pc tape).1 8 := by
   let typed := (BinaryPayloadTrie.ofStorePaid seed).1
   let root := PreparedPayloadTrie.trieInto typed.tree PackedWordPairTable.empty
   let extent := word typed.next root
@@ -77,6 +80,13 @@ theorem start_spec {C : ℕ} (pc : Fin C) (tape : Bits) :
       CachedReferenceHeap.empty.countPrefix.size+6 ≤ value seed.next := by decide
   have store : RepresentsStore (start pc tape).1.physical [] [] :=
     ⟨typed,seed,CachedReferenceHeap.empty,ready,trie,grown.representation,typedOk,seed_layout,room,rfl⟩
-  exact ⟨store,rfl,rfl,rfl,rfl,rfl⟩
+  have digits : typed.next = (8 : ℕ).bits := typedOk.1
+  have canonical : typed.next.length = (value typed.next).size := by
+    rw [digits,value_bits,Nat.size_eq_bits_len]
+  have fixed : value typed.next ≤ 8 := by rw [digits,value_bits]
+  exact ⟨⟨store,rfl,rfl,rfl,rfl,rfl⟩,⟨Nat.zero_le _,typed.next,grown.representation,canonical,fixed⟩⟩
+
+theorem start_spec {C : ℕ} (pc : Fin C) (tape : Bits) :
+    Represents (start pc tape).1 (emptyState pc tape) := (start_with_extent pc tape).1
 
 end DirectedFlowCutGap.AddressedCachedBootstrap

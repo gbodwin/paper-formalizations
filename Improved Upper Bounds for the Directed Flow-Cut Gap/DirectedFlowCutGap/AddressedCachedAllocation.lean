@@ -72,19 +72,25 @@ theorem stage_spec {C B : ℕ} (prior : BitState 244) (base : Bits) (s : BitStat
         cellBudget typed staged.prepared.script.commands staged.prepared.script.count ∧
       value reference.next = value legacy.next+3*cache.cells.size+11 ∧
       (∀ q, q < value legacy.next ∨ value legacy.next+3*cache.cells.size+11 ≤ q →
-        BinaryPayloadStore.observe q reference.slots = BinaryPayloadStore.observe q legacy.slots) := by
+        BinaryPayloadStore.observe q reference.slots = BinaryPayloadStore.observe q legacy.slots) ∧
+      staged.prepared.script = PreparedPayloadTrieArrayBatch.generate typed.next
+        (AddressedCachedHeapAppend.parts cache cell (AddressedCachedHeapAppend.sourcesAt cache base)).1 ∧
+      reference.next = (addCanonical legacy.next staged.prepared.script.count).1 ∧
+      physical.stack.length = prior.stack.length := by
   obtain ⟨extentFee,_,price,preparedExtent,verified⟩ :=
     AddressedRetainedExtent.prepare_spec prior base cell typed legacy cache fits trie extent same layout room cellWidth
   unfold CorrectAppend at verified
-  obtain ⟨prepared,t,pay,out,fresh,updated,reference,made,_,steps,space,ran,physical,valid,source,_,answer,
-    sameOut,oldRoot,newExtent,layoutOut,span,outside,halted,cost⟩ := verified
+  obtain ⟨prepared,t,pay,out,fresh,updated,reference,made,script,steps,space,ran,physical,valid,source,frames,answer,
+    sameOut,oldRoot,newExtent,layoutOut,span,outside,canonical,halted,cost⟩ := verified
   let staged : Allocation C := ⟨{prepared with operations := prepared.operations+extentFee+12+4*prior.heap.length+8},
     typed.next,(increment true s.next).1,s.registers.set dst (copyBits s.next).1,pc,events,
     (increment true s.next).2+(copyBits s.next).2+controlCost C+12⟩
   have sameCache := congrArg Prod.fst (CachedReferenceHeap.append_eq cache cell)
   have metafees := (increment_spec true s.next).2.2
+  have stackSize : out.stack.length = prior.stack.length := by
+    simpa only [eraseState,State.map,List.length_map] using congrArg List.length frames
   refine ⟨staged,t,pay,out,fresh,updated,reference,?_,ran,answer,sameOut,physical,valid,oldRoot,newExtent,?_,?_,
-    same.1,rfl,rfl,rfl,rfl,source.trans tape,halted,?_,?_,steps,space,span,outside⟩
+    same.1,rfl,rfl,rfl,rfl,source.trans tape,halted,?_,?_,steps,space,span,outside,script,canonical,stackSize⟩
   · simp only [stage,preparedExtent,made,Option.map_some,staged]
   · change AddressedCachedHeapAppend.Represents (CachedReferenceHeap.append cache cell).1 reference (value typed.next)
     rw [same.1]
@@ -163,6 +169,37 @@ theorem fuelPlan_paid (base : Bits) (script : PreparedPayloadTrieArrayBatch.Scri
   have total := commands (base.length+script.count.length+1) script.commands
   omega
 
+private theorem commandPlan_limit (width W : ℕ) (commands : List PayloadTrieCommands.Command)
+    (bounded : ∀ row ∈ commands, match row with
+      | .copy src dst => src.length ≤ W ∧ dst.length ≤ W
+      | .write dst payload => dst.length ≤ W ∧ payload.length ≤ W) :
+    (commandPlan width commands).1 ≤ commands.length*(40*W+16*width+54)+1 := by
+  induction commands with
+  | nil => simp [commandPlan]
+  | cons row rest ih =>
+    have fit := bounded row (List.mem_cons_self ..)
+    have enough := ih (fun c mem => bounded c (List.mem_cons_of_mem _ mem))
+    cases row with
+    | copy src dst =>
+      change src.length ≤ W ∧ dst.length ≤ W at fit
+      simp only [commandPlan,List.length_cons,Nat.add_mul,Nat.one_mul]
+      omega
+    | write dst payload =>
+      change dst.length ≤ W ∧ payload.length ≤ W at fit
+      simp only [commandPlan,List.length_cons,Nat.add_mul,Nat.one_mul]
+      omega
+
+theorem fuelPlan_bound (base : Bits) (script : PreparedPayloadTrieArrayBatch.Script) (W : ℕ)
+    (bounded : ∀ row ∈ script.commands, match row with
+      | .copy src dst => src.length ≤ W ∧ dst.length ≤ W
+      | .write dst payload => dst.length ≤ W ∧ payload.length ≤ W) :
+    let k := base.length+script.count.length+1
+    (fuelPlan base script).1 ≤ 200*(k+1)^2+6+script.commands.length*(40*W+16*k+54)+1 := by
+  have commands := commandPlan_limit (base.length+script.count.length+1) W script.commands bounded
+  unfold fuelPlan
+  dsimp only
+  omega
+
 structure Execution (C : ℕ) where
   physical : BitState 244
   base : Bits
@@ -183,7 +220,7 @@ def finish {C : ℕ} (staged : Allocation C) : Option (Execution C) :=
           staged.prepared.operations+staged.metaOperations+fuel.2+out.operations+12⟩
       else none
 
-private theorem span_after_push (cache : CachedReferenceHeap.Store) (cell : Cell Bits) :
+theorem span_after_push (cache : CachedReferenceHeap.Store) (cell : Cell Bits) :
     let new := (CachedReferenceHeap.append cache cell).1
     new.cells.size+new.cellPrefix.size+new.countPrefix.size+6 = 3*cache.cells.size+11 := by
   dsimp only
@@ -217,7 +254,11 @@ def CorrectStep {C : ℕ} (result : Option (Execution C)) (prior : BitState 244)
     t ≤ stepBudget before script.commands script.count ∧
     out.operations ≤ chargedBudget prior.heap.length B prior base cache.cells.size cell script t+
       AddressedRetainedExtent.budget (prior.heap.length+1)+4*prior.heap.length+
-      12*logical.next.length+controlCost C+24*((fuelPlan out.base script).1+1)+8*(t+1)+53
+      12*logical.next.length+controlCost C+24*((fuelPlan out.base script).1+1)+8*(t+1)+53 ∧
+    script = PreparedPayloadTrieArrayBatch.generate before.next
+      (AddressedCachedHeapAppend.parts cache cell (AddressedCachedHeapAppend.sourcesAt cache base)).1 ∧
+    reference.next = (addCanonical legacy.next script.count).1 ∧
+    out.physical.stack.length = prior.stack.length
 
 set_option maxHeartbeats 800000 in
 theorem execute {C B : ℕ} (prior : BitState 244) (base : Bits) (s : BitState C)
@@ -231,7 +272,8 @@ theorem execute {C B : ℕ} (prior : BitState 244) (base : Bits) (s : BitState C
     CorrectStep ((stage prior base s.next s.registers dst pc cell events).bind finish)
       prior base s (allocate s dst cell pc events) B typed legacy cache cell := by
   obtain ⟨staged,t,pay,out,fresh,updated,reference,made,ran,answer,sameOut,physical,valid,oldRoot,newExtent,
-    layoutOut,logicalHeap,newBase,registers,next,pc',events',source,halted,paid,metaFee,steps,growth,span,outside⟩ :=
+    layoutOut,logicalHeap,newBase,registers,next,pc',events',source,halted,paid,metaFee,steps,growth,span,outside,
+    script,canonical,stackSize⟩ :=
     stage_spec prior base s dst pc cell events typed legacy cache fits trie extent same layout room cellWidth tape heap
   have pcOk : out.pc = 137 := answer.1
   have rootOk : Trie (eraseState out).heap (eraseState out).registers.b updated.tree := answer.2
@@ -247,7 +289,7 @@ theorem execute {C B : ℕ} (prior : BitState 244) (base : Bits) (s : BitState C
     (pay+(attempt PayloadTrieReserveCommandProgram.program out).operations+8*(t+1))+12
   let result : Execution C := ⟨out,staged.base,staged.next,staged.registers,staged.pc,staged.events,charge⟩
   refine ⟨result,updated,reference,fresh,t,staged.prepared.script,?_,physical,valid,source,rootOk,?_,sameOut,
-    layoutOut,?_,logicalHeap,newBase,next,registers,pc',events',oldRoot,?_,growth,steps,?_⟩
+    layoutOut,?_,logicalHeap,newBase,next,registers,pc',events',oldRoot,?_,growth,steps,?_,script,canonical,stackSize⟩
   · simp only [made,Option.bind_some,finish,← show fuel = fuelPlan staged.base staged.prepared.script from rfl,
       terminal,pcOk,ite_true,List.length_nil,Nat.mul_zero,Nat.add_zero,result,charge]
   · rw [sameOut.1]

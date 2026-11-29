@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.AddressedCachedAllocation
 import DirectedFlowCutGap.AddressedCachedReadInstructions
+import DirectedFlowCutGap.AddressedCachedWorkBound
 
 /-! The addressed implementation of an arbitrary fixed reference machine.
 Its logical registers and call frames are distinct from the interpreter
@@ -87,36 +88,95 @@ def Refines {C : ℕ} (actual : Option (Step C)) (m : Machine C) (s : BitState C
   ∃ step fresh, actual = some step ∧ step.Agrees s expected ∧
     step.state.physical.heap = m.physical.heap++fresh
 
+structure PhysicalExtentWithin (physical : BitState 244) (baseWord : Bits) (E : ℕ) : Prop where
+  base : baseWord.length ≤ E
+  stored : ∃ word, BoolList (eraseState physical).heap (eraseState physical).registers.d word ∧
+    word.length = (value word).size ∧ value word ≤ E
+
+abbrev ExtentWithin {C : ℕ} (m : Machine C) (E : ℕ) : Prop := PhysicalExtentWithin m.physical m.base E
+
+theorem PhysicalExtentWithin.mono {E F : ℕ} {phys : BitState 244} {base : Bits}
+    (fits : PhysicalExtentWithin phys base E) (less : E ≤ F) : PhysicalExtentWithin phys base F := by
+  obtain ⟨word,stored,length,cap⟩ := fits.stored
+  exact ⟨fits.base.trans less,word,stored,length,cap.trans less⟩
+
+def stepCells (E H B : ℕ) : ℕ := 100000*(2*E+H+B+10)^3
+
+def stepWork (C P E H B : ℕ) : ℕ :=
+  AddressedCachedWorkBound.allocationBudget C P (2*E+H+B+10) B+
+  AddressedCachedWorkBound.readInstructionBudget C P E B+
+  ImmutableReferenceSimulation.stepBound C H B+24
+
+def RefinesWithBounds {C : ℕ} (actual : Option (Step C)) (m : Machine C) (s : BitState C)
+    (expected : Option (Result Bits C)) (H B : ℕ) : Prop :=
+  ∃ step fresh, actual = some step ∧ step.Agrees s expected ∧
+    step.state.physical.heap = m.physical.heap++fresh ∧
+    ∀ E, ExtentWithin m E →
+      ExtentWithin step.state (E+3*H+11) ∧
+      step.state.physical.records ≤ m.physical.records+stepCells E H B ∧
+      step.operations ≤ stepWork C m.physical.records E H B
+
+private theorem readCells {E H B : ℕ} : 4*(E+B+4)+2 ≤ stepCells E H B := by
+  let M := 2*E+H+B+10
+  have room : 4*(E+B+4)+2 ≤ 4*M := by unfold M; omega
+  have pos : 1 ≤ M := by unfold M; omega
+  have pow : M ≤ M^3 := by simpa using (Nat.pow_le_pow_right pos (by decide : 1 ≤ 3))
+  change _ ≤ 100000*M^3
+  omega
+
 set_option maxHeartbeats 650000 in
 private theorem read_refines {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
     (cmd : AddressedCachedReadInstructions.Command C) (related : Represents m s)
     (bounded : s.Bounded H B) (opcode : p s.pc = cmd.instruction) :
-    Refines (readStep cmd m) m s (ImmutableReferenceSimulation.tick p s) := by
+    RefinesWithBounds (readStep cmd m) m s (ImmutableReferenceSimulation.tick p s) H B := by
   obtain ⟨store,next,registers,stack,pc,tape⟩ := related
   obtain ⟨typed,legacy,cache,fit,trie,extent,same,layout,room,logicalHeap⟩ := store
   have sourceTrie : Trie (eraseState m.physical).heap ((eraseState m.physical).registers.get .r1) typed.tree := trie
-  obtain ⟨got,fresh,ran,act,heap,regs,frames,raw,valid,kept,_,_⟩ :=
+  obtain ⟨got,fresh,ran,act,heap,regs,frames,raw,valid,kept,space,paid⟩ :=
     AddressedCachedReadInstructions.step p s cmd m.physical .r1 m.base typed legacy cache fit sourceTrie
       same layout logicalHeap bounded.2.2.1 opcode
   have active : AddressedCachedReadInstructions.execute cmd m.physical .r1 m.base m.registers = some got := by
     rwa [registers]
   have rs : (eraseState got.heap).registers = (eraseState m.physical).registers :=
     congrArg (Registers.map value) regs
+  have extended : (eraseState got.heap).heap = (eraseState m.physical).heap++eraseHeap fresh := by
+    change eraseHeap got.heap.heap = eraseHeap m.physical.heap++eraseHeap fresh
+    simp only [heap,eraseHeap,List.map_append]
   have retained : RepresentsStore got.heap m.base s.heap := by
     refine ⟨typed,legacy,cache,valid,?_,?_,same,layout,room,logicalHeap⟩
     · rw [rs]
       exact kept
     · rw [rs]
-      have extended : (eraseState got.heap).heap = (eraseState m.physical).heap++eraseHeap fresh := by
-        change eraseHeap got.heap.heap = eraseHeap m.physical.heap++eraseHeap fresh
-        simp only [heap,eraseHeap,List.map_append]
       rw [extended]
       exact PackedBooleanConstructor.boolList_extend extent _
+  have resources (E : ℕ) (limits : ExtentWithin m E) :
+      ExtentWithin {m with physical := got.heap} (E+3*H+11) ∧
+      got.heap.records ≤ m.physical.records+stepCells E H B ∧
+      got.operations+12 ≤ stepWork C m.physical.records E H B := by
+    have addr := Registers.get_all bounded.2.2.2.1 cmd.source
+    have offset : AddressedCachedCellRead.keyWidth m.base (s.registers.get cmd.source) ≤ E+B+4 := by
+      have field := limits.base
+      unfold AddressedCachedCellRead.keyWidth
+      omega
+    have keySize : 4*AddressedCachedCellRead.keyWidth m.base (s.registers.get cmd.source)+2 ≤ 4*(E+B+4)+2 := by omega
+    have localSpace : fresh.length ≤ stepCells E H B := space.trans (keySize.trans readCells)
+    have h : m.physical.heap.length ≤ m.physical.records := by unfold State.records; omega
+    have fee := paid.trans (AddressedCachedWorkBound.read_paid (C:=C) h limits.base addr)
+    obtain ⟨word,stored,canonical,value⟩ := limits.stored
+    have held : BoolList (eraseState got.heap).heap (eraseState got.heap).registers.d word := by
+      rw [rs,extended]
+      exact PackedBooleanConstructor.boolList_extend stored _
+    refine ⟨⟨limits.base.trans (by omega),word,held,canonical,value.trans (by omega)⟩,?_,?_⟩
+    · unfold State.records
+      rw [heap,List.length_append,frames]
+      omega
+    · unfold stepWork
+      omega
   cases wanted : ImmutableReferenceSimulation.tick p s with
   | none =>
     have stopped : got.control = none := by simpa only [wanted,Option.map_none] using act
     refine ⟨⟨{m with physical := got.heap},[],false,got.operations+12⟩,fresh,?_,
-      ⟨rfl,rfl,⟨retained,next,registers,stack,pc,raw.trans tape⟩⟩,heap⟩
+      ⟨rfl,rfl,⟨retained,next,registers,stack,pc,raw.trans tape⟩⟩,heap,resources⟩
     simp only [readStep,active,Option.map_some,stopped]
   | some expected =>
     have acted : got.control = some (AddressedCachedReadInstructions.observe expected) := by
@@ -124,25 +184,84 @@ private theorem read_refines {C H B : ℕ} (p : Program C) (m : Machine C) (s : 
     obtain ⟨sameHeap,sameNext,sameStack,sameTape⟩ :=
       AddressedCachedReadInstructions.step_frame p s cmd opcode wanted
     refine ⟨⟨{m with physical := got.heap, registers := expected.state.registers,pc := expected.state.pc},
-      expected.events,true,got.operations+12⟩,fresh,?_,⟨rfl,rfl,?_⟩,heap⟩
+      expected.events,true,got.operations+12⟩,fresh,?_,⟨rfl,rfl,?_⟩,heap,resources⟩
     · simp only [readStep,active,Option.map_some,acted,AddressedCachedReadInstructions.observe]
     · exact ⟨sameHeap ▸ retained,next.trans sameNext.symm,rfl,stack.trans sameStack.symm,rfl,
         raw.trans (tape.trans sameTape.symm)⟩
 
-private theorem allocation_refines {C B : ℕ} (m : Machine C) (s : BitState C)
+set_option maxHeartbeats 1000000 in
+private theorem allocation_refines {C H B : ℕ} (m : Machine C) (s : BitState C)
     (plan : Option (AddressedCachedAllocation.Allocation C)) (expected : Result Bits C)
     (typed : BinaryPayloadTrie.Store) (legacy : BinaryPayloadStore.Store) (cache : CachedReferenceHeap.Store)
-    (cell : Cell Bits) (unchanged : expected.state.stack = s.stack) (stack : m.stack = s.stack)
+    (cell : Cell Bits) (unchanged : expected.state.stack = s.stack) (related : Represents m s)
+    (legacyMatch : typed.Represents legacy) (logical : s.heap = cache.cells.toList)
+    (priorExtent : BoolList (eraseState m.physical).heap (eraseState m.physical).registers.d typed.next)
+    (bounded : s.Bounded H B) (item : cell.Bounded B)
     (ran : AddressedCachedAllocation.CorrectStep (plan.bind AddressedCachedAllocation.finish)
       m.physical m.base s expected B typed legacy cache cell) :
-    Refines (allocationStep m plan) m s (some expected) := by
+    RefinesWithBounds (allocationStep m plan) m s (some expected) H B := by
   obtain ⟨out,typed',reference,fresh,t,script,produced,physical,fit,tape,trie,extent,same,layout,room,logicalHeap,
-    _,next,registers,pc,events,_,_,_,_,_⟩ := ran
-  refine ⟨⟨⟨out.physical,out.base,out.next,out.registers,m.stack,out.pc⟩,out.events,true,out.operations+12⟩,
-    fresh,?_,⟨rfl,events,?_⟩,physical⟩
-  · simp only [allocationStep,produced,Option.map_some]
+    newBase,next,registers,pc,events,_,_,growth,steps,paid,scriptEq,extentEq,stackSize⟩ := ran
+  let after : Machine C := ⟨out.physical,out.base,out.next,out.registers,m.stack,out.pc⟩
+  refine ⟨⟨after,out.events,true,out.operations+12⟩,fresh,?_,⟨rfl,events,?_⟩,physical,?_⟩
+  · simp only [allocationStep,produced,Option.map_some,after]
   · exact ⟨⟨typed',reference,(CachedReferenceHeap.append cache cell).1,fit,trie,extent,same,layout,room.le,
-        logicalHeap.symm⟩,next,registers,stack.trans unchanged.symm,pc,tape⟩
+        logicalHeap.symm⟩,next,registers,related.stack.trans unchanged.symm,pc,tape⟩
+  · intro E limits
+    obtain ⟨old,stored,canonical,oldCap⟩ := limits.stored
+    have oldEq := AddressedStoredWordBounds.unique stored priorExtent
+    rw [oldEq] at canonical oldCap
+    have priorWidth : typed.next.length ≤ E := by
+      rw [canonical]
+      exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans oldCap
+    have baseEq : out.base = typed.next := newBase.trans legacyMatch.1.symm
+    have count : cache.cells.size ≤ H := by
+      have copy := congrArg List.length logical
+      have recorded := bounded.1
+      simp only [Array.length_toList,State.records] at copy recorded
+      omega
+    have words : ImmutableReferenceSimulation.Heap.Bounded B cache.cells.toList := logical ▸ bounded.2.2.1
+    have shape := AddressedCachedAllocation.span_after_push cache cell
+    have currentCount : value typed'.next ≤ E+3*H+11 := by
+      rw [same.1]
+      rw [baseEq] at room
+      dsimp only at shape
+      omega
+    have nextWidth : typed'.next.length = (value typed'.next).size := by
+      rw [same.1]
+      exact AddressedCachedAppendBudget.add_extent_width extentEq
+    refine ⟨⟨?_,typed'.next,extent,nextWidth,currentCount⟩,?_,?_⟩
+    · change out.base.length ≤ E+3*H+11
+      rw [baseEq]
+      omega
+    · change out.physical.records ≤ m.physical.records+stepCells E H B
+      have work := (AddressedCachedAppendBudget.allocation_bounds typed cache cell m.base count words item).1
+      change script = PreparedPayloadTrieArrayBatch.generate typed.next
+        (AddressedCachedAppendBudget.parts cache cell m.base) at scriptEq
+      rw [scriptEq] at growth
+      have exactSize := growth.trans (work.trans (AddressedCachedAppendBudget.fresh_poly _ _ _ _))
+      have poly : 100000*(m.base.length+typed.next.length+H+B+10)^3 ≤ stepCells E H B := by
+        have a := limits.base
+        unfold stepCells
+        exact Nat.mul_le_mul_left 100000 (Nat.pow_le_pow_left (by omega) 3)
+      have covered := exactSize.trans poly
+      unfold State.records
+      rw [physical,List.length_append,stackSize]
+      omega
+    · change out.operations+12 ≤ stepWork C m.physical.records E H B
+      change script = PreparedPayloadTrieArrayBatch.generate typed.next
+        (AddressedCachedAppendBudget.parts cache cell m.base) at scriptEq
+      rw [scriptEq] at steps
+      have measured := AddressedCachedWorkBound.allocation_paid (C:=C) m.physical m.base typed cache cell count words item steps
+      rw [baseEq,scriptEq] at paid
+      have M : m.base.length+typed.next.length+H+B+10 ≤ 2*E+H+B+10 := by
+        have bound := limits.base
+        omega
+      have allowed := AddressedCachedWorkBound.allocationBudget_mono (C:=C) (P:=m.physical.records) (B:=B)
+        le_rfl M le_rfl
+      have n := bounded.2.1
+      unfold stepWork
+      omega
 
 private def plain {C : ℕ} : Instruction C → Prop
   | .move .. | .call .. | .ret .. | .halt => True
@@ -168,9 +287,10 @@ private theorem plain_frame {C : ℕ} (i : Instruction C) (s : BitState C) (ordi
     subst r
     exact ⟨rfl,rfl,rfl⟩
 
-private theorem control_refines {C : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
-    (i : Instruction C) (related : Represents m s) (ordinary : plain i) (opcode : p s.pc = i) :
-    Refines (controlStep i m) m s (ImmutableReferenceSimulation.tick p s) := by
+private theorem control_refines {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
+    (i : Instruction C) (related : Represents m s) (bounded : s.Bounded H B)
+    (ordinary : plain i) (opcode : p s.pc = i) :
+    RefinesWithBounds (controlStep i m) m s (ImmutableReferenceSimulation.tick p s) H B := by
   have small : m.controlState = {s with heap := []} := by
     simp [Machine.controlState,related.next,related.registers,related.stack,related.pc,related.tape]
   have unchanged : ImmutableReferenceSimulation.tick p s = ImmutableReferenceSimulation.tick (fun _ => i) s := by
@@ -180,27 +300,42 @@ private theorem control_refines {C : ℕ} (p : Program C) (m : Machine C) (s : B
     rw [attempt_result,small,unchanged]
     exact plain_drop i s ordinary
   let operations := (attempt (fun _ => i) m.controlState).operations+12
+  have shell : m.controlState.Bounded H B := by
+    obtain ⟨records,next,_,registers,stack⟩ := bounded
+    rw [small]
+    refine ⟨?_,next,?_,registers,stack⟩
+    · unfold State.records at records ⊢
+      change 0+s.stack.length+1 ≤ H
+      omega
+    · simp [ImmutableReferenceSimulation.Heap.Bounded]
+  have fare := attempt_bound (p:=fun _ => i) shell
+  have resources (E : ℕ) (ext : ExtentWithin m E) :
+      ExtentWithin m (E+3*H+11) ∧
+      m.physical.records ≤ m.physical.records+stepCells E H B ∧
+      operations ≤ stepWork C m.physical.records E H B := by
+    refine ⟨ext.mono (by omega),Nat.le_add_right _ _,?_⟩
+    unfold operations stepWork
+    omega
   cases wanted : ImmutableReferenceSimulation.tick p s with
   | none =>
     have stop : (attempt (fun _ => i) m.controlState).result = none := by simpa only [wanted,Option.map_none] using ran
-    refine ⟨⟨m,[],false,operations⟩,[],?_,⟨rfl,rfl,related⟩,by simp⟩
+    refine ⟨⟨m,[],false,operations⟩,[],?_,⟨rfl,rfl,related⟩,by simp,resources⟩
     simp only [controlStep,stop,operations]
   | some expected =>
     have took : (attempt (fun _ => i) m.controlState).result = some {expected with state := {expected.state with heap := []}} := by
       simpa only [wanted,Option.map_some] using ran
     obtain ⟨heap,next,tape⟩ := plain_frame i s ordinary (unchanged.symm.trans wanted)
     refine ⟨⟨{m with registers := expected.state.registers,stack := expected.state.stack,pc := expected.state.pc},
-      expected.events,true,operations⟩,[],?_,⟨rfl,rfl,?_⟩,by simp⟩
+      expected.events,true,operations⟩,[],?_,⟨rfl,rfl,?_⟩,by simp,resources⟩
     · simp only [controlStep,took,operations]
     · exact ⟨heap ▸ related.store,related.next.trans next.symm,rfl,rfl,rfl,related.tape.trans tape.symm⟩
 
-set_option maxHeartbeats 700000 in
-/-- Every original instruction is dispatched on the represented cache.
-The stopped outcome, exact ordered events, frame, and next control state
-agree, and the physical heap only grows by appending fresh records. -/
-theorem step {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
+set_option maxHeartbeats 750000 in
+/-- Each original instruction has the same outcome and a uniform local
+work and heap-growth bound from its represented physical and logical input. -/
+theorem step_with_bounds {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
     (related : Represents m s) (bounded : s.Bounded H B) :
-    Refines (tick p m) m s (ImmutableReferenceSimulation.tick p s) := by
+    RefinesWithBounds (tick p m) m s (ImmutableReferenceSimulation.tick p s) H B := by
   cases opcode : p s.pc with
   | branch src n f t pair =>
     simpa only [tick,related.pc,opcode] using read_refines p m s (.branch src n f t pair) related bounded opcode
@@ -209,14 +344,14 @@ theorem step {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
   | emit src next =>
     simpa only [tick,related.pc,opcode] using read_refines p m s (.emit src next) related bounded opcode
   | move dst src next =>
-    simpa only [tick,related.pc,opcode] using control_refines p m s (.move dst src next) related trivial opcode
+    simpa only [tick,related.pc,opcode] using control_refines p m s (.move dst src next) related bounded trivial opcode
   | call entry continuation destination =>
     simpa only [tick,related.pc,opcode] using
-      control_refines p m s (.call entry continuation destination) related trivial opcode
+      control_refines p m s (.call entry continuation destination) related bounded trivial opcode
   | ret result =>
-    simpa only [tick,related.pc,opcode] using control_refines p m s (.ret result) related trivial opcode
+    simpa only [tick,related.pc,opcode] using control_refines p m s (.ret result) related bounded trivial opcode
   | halt =>
-    simpa only [tick,related.pc,opcode] using control_refines p m s .halt related trivial opcode
+    simpa only [tick,related.pc,opcode] using control_refines p m s .halt related bounded trivial opcode
   | make dst recipe next =>
     obtain ⟨typed,legacy,cache,fits,trie,extent,same,layout,room,heap⟩ := related.store
     obtain ⟨out,wanted,ran⟩ := AddressedCachedAllocation.make p s m.physical m.base dst recipe next
@@ -226,7 +361,8 @@ theorem step {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
       rw [← wanted]
       rfl
     simp only [tick,related.pc,opcode,wanted]
-    apply allocation_refines m s _ out typed legacy cache (recipe.cell s.registers) stack related.stack
+    apply allocation_refines m s _ out typed legacy cache (recipe.cell s.registers) stack related same heap extent
+      bounded (recipe.bounded bounded.2.2.2.1)
     simpa only [related.next,related.registers] using ran
   | request dst next =>
     obtain ⟨typed,legacy,cache,fits,trie,extent,same,layout,room,heap⟩ := related.store
@@ -237,8 +373,17 @@ theorem step {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
       rw [← wanted]
       rfl
     simp only [tick,related.pc,opcode,wanted]
-    apply allocation_refines m s _ out typed legacy cache (.flag (s.source.headD false)) stack related.stack
+    apply allocation_refines m s _ out typed legacy cache (.flag (s.source.headD false)) stack related same heap extent
+      bounded trivial
     simpa only [related.next,related.registers] using ran
+
+/-- All instructions, including stopped attempts, preserve the exact
+logical semantics and extend the physical heap by a suffix. -/
+theorem step {C H B : ℕ} (p : Program C) (m : Machine C) (s : BitState C)
+    (related : Represents m s) (bounded : s.Bounded H B) :
+    Refines (tick p m) m s (ImmutableReferenceSimulation.tick p s) := by
+  obtain ⟨out,fresh,ran,agrees,heap,_⟩ := step_with_bounds p m s related bounded
+  exact ⟨out,fresh,ran,agrees,heap⟩
 
 structure Execution (C : ℕ) where
   state : Machine C

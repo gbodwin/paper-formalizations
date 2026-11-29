@@ -138,6 +138,7 @@ def CorrectAppend (W B : ℕ) (previous : BitState 244) (base : Bits) (cell : Ce
       value reference.next = value legacy.next+3*cache.cells.size+11 ∧
       (∀ q, q < value legacy.next ∨ value legacy.next+3*cache.cells.size+11 ≤ q →
         BinaryPayloadStore.observe q reference.slots = BinaryPayloadStore.observe q legacy.slots) ∧
+      reference.next = (addCanonical legacy.next prepared.script.count).1 ∧
       (attempt PayloadTrieReserveCommandProgram.program out).result = none ∧
       prepared.operations+pay+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤
         chargedBudget W B previous base cache.cells.size cell prepared.script t
@@ -184,10 +185,10 @@ theorem append {W B : ℕ} (previous : BitState 244) (base : Bits) (cell : Cell 
     rw [raw,heapAfter,PackedBooleanConstructor.eraseHeap_append]
     exact PackedBooleanConstructor.boolList_extend extent _
   have ready := AddressedCachedHeapAppend.ready_of_layout cache cell base legacy layout room
-  have done := AddressedArrayContinuation.run seen.state s legacy request valid same inputExtent inputTrie ready
+  have done := AddressedArrayContinuation.run_exact_extent seen.state s legacy request valid same inputExtent inputTrie ready
   rw [← scriptInput] at done
   obtain ⟨t,pay,out,fresh,steps,space,ran,heap,validOut,source,stack,oldRoot,
-    ⟨updated,reference,status,rep,field,outLayout,length,stable⟩,stopped,spent⟩ := done
+    ⟨updated,reference,status,rep,field,outLayout,length,canonical,stable⟩,stopped,spent⟩ := done
   let metadata := AddressedArrayContinuation.prepare seen.state script
   let prepared : Prepared :=
     ⟨metadata.1,script,seen.operations+generated.2+script.work+metadata.2+16⟩
@@ -196,7 +197,7 @@ theorem append {W B : ℕ} (previous : BitState 244) (base : Bits) (cell : Cell 
   have sameStack : (eraseState seen.state).stack = (eraseState previous).stack :=
     congrArg (List.map (Frame.map value)) heldStack
   refine ⟨prepared,t,pay,out,queries++fresh,updated,reference,?_,congrArg (generate s.next) planMatch,steps,?_,ran,?_,validOut,source.trans heldTape,
-    stack.trans sameStack,status,rep,?_,field,AddressedCachedHeapAppend.arrays outLayout,?_,?_,stopped,?_⟩
+    stack.trans sameStack,status,rep,?_,field,AddressedCachedHeapAppend.arrays outLayout,?_,?_,canonical,stopped,?_⟩
   · simp [prepare,read,prepared,metadata,script,generated]
   · simp only [List.length_append]
     change queries.length+fresh.length ≤ 6*keyWidth base cache.cells.size+3+

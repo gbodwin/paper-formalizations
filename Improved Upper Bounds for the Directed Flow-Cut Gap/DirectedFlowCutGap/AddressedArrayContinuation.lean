@@ -108,6 +108,63 @@ theorem prepare_spec (prior : BitState 244) (script : Script)
 
 /-- Extend and execute a second batch in the original physical heap. No
 store migration or reconstruction of the represented trie is performed. -/
+theorem run_exact_extent (prior : BitState 244) (s : Store) (legacy : BinaryPayloadStore.Store)
+    (requests : List Request) (fits : Fits prior) (same : s.Represents legacy)
+    (extent : BoolList (eraseState prior).heap (eraseState prior).registers.d s.next)
+    (trie : Trie (eraseState prior).heap (eraseState prior).registers.b s.tree)
+    (ready : Ready legacy (value legacy.next) requests) :
+    let script := generate s.next (requests.map Part.ofRequest)
+    let start := (prepare prior script).1
+    let h := records prior script
+    ∃ t charge out extra,
+      t ≤ PayloadTrieReserveCommandProgram.stepBudget s script.commands script.count ∧
+      extra.length ≤ cells script+PayloadTrieReserveCommandProgram.cellBudget s script.commands script.count ∧
+      Run PayloadTrieReserveCommandProgram.program t charge start [] out ∧ out.heap = prior.heap++extra ∧
+      Fits out ∧ out.source = prior.source ∧ (eraseState out).stack = (eraseState prior).stack ∧
+      Trie (eraseState out).heap (eraseState prior).registers.b s.tree ∧
+      (∃ updated reference, PayloadTrieReserveCommandProgram.OutputSpec (eraseState out) (some updated) ∧
+        updated.Represents reference ∧
+        BoolList (eraseState out).heap (eraseState out).registers.d reference.next ∧
+        Stored reference (value legacy.next) requests ∧ value reference.next = value legacy.next+totalSpan requests ∧
+        reference.next = (addCanonical legacy.next script.count).1 ∧
+        ∀ q, q < value legacy.next ∨ value legacy.next+totalSpan requests ≤ q →
+          BinaryPayloadStore.observe q reference.slots = BinaryPayloadStore.observe q legacy.slots) ∧
+      (attempt PayloadTrieReserveCommandProgram.program out).result = none ∧
+      script.work+(prepare prior script).2+charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤
+        script.work+64*h^3+18*PreparedPayloadTrieCommands.scriptSize script.commands+25+completeBound 244 h h t := by
+  let script := generate s.next (requests.map Part.ofRequest)
+  let start := (prepare prior script).1
+  obtain ⟨list,valueCount⟩ := PreparedPayloadTrieArrayBatch.generate_exact s.next requests
+  have scriptEq : script.commands = PayloadTrieArrayBatch.commands s.next requests := list
+  obtain ⟨valid,bounded,stack,tape,⟨prepended,heap⟩,heapSize,a,b,c,d,prep⟩ :=
+    prepare_spec prior script fits s extent trie
+  rw [scriptEq] at c
+  have dense : (eraseState start).next = (eraseState start).heap.length := by
+    simpa [eraseState,State.map,eraseHeap] using valid.1
+  obtain ⟨t,charge,out,fresh,updated,reference,time,memory,ran,h1,tapeOut,stackOut,status,refined,
+    earlier,newExtent,stored,finalSize,stable,halted,paid,canonical⟩ :=
+    PayloadTrieArrayBatch.batch_bit_exact_extent s legacy requests script.count start same valueCount ready bounded rfl dense
+      a b c d
+  have spread : prepended.length ≤ cells script := by
+    rw [heap,List.length_append] at heapSize
+    omega
+  have size : (prepended++fresh).length ≤ cells script+
+      PayloadTrieReserveCommandProgram.cellBudget s script.commands script.count := by
+    rw [List.length_append,scriptEq]
+    omega
+  have frames : (eraseState out).stack = (eraseState prior).stack := by
+    rw [stackOut]
+    exact congrArg (List.map (Frame.map value)) stack
+  have resultHeap : out.heap = prior.heap++(prepended++fresh) := by
+    rw [h1,heap,List.append_assoc]
+  refine ⟨t,charge,out,prepended++fresh,?_,size,ran,resultHeap,ReusableAddressedHeap.run ran valid,
+    tapeOut.trans tape,frames,earlier,⟨updated,reference,status,refined,newExtent,stored,finalSize,canonical,stable⟩,halted,?_⟩
+  · rwa [scriptEq]
+  · change script.work+(prepare prior script).2+charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤
+      script.work+64*(records prior script)^3+18*PreparedPayloadTrieCommands.scriptSize script.commands+25+
+        completeBound 244 (records prior script) (records prior script) t
+    omega
+
 theorem run (prior : BitState 244) (s : Store) (legacy : BinaryPayloadStore.Store)
     (requests : List Request) (fits : Fits prior) (same : s.Represents legacy)
     (extent : BoolList (eraseState prior).heap (eraseState prior).registers.d s.next)
@@ -131,37 +188,10 @@ theorem run (prior : BitState 244) (s : Store) (legacy : BinaryPayloadStore.Stor
       (attempt PayloadTrieReserveCommandProgram.program out).result = none ∧
       script.work+(prepare prior script).2+charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤
         script.work+64*h^3+18*PreparedPayloadTrieCommands.scriptSize script.commands+25+completeBound 244 h h t := by
-  let script := generate s.next (requests.map Part.ofRequest)
-  let start := (prepare prior script).1
-  obtain ⟨list,valueCount⟩ := PreparedPayloadTrieArrayBatch.generate_exact s.next requests
-  have scriptEq : script.commands = PayloadTrieArrayBatch.commands s.next requests := list
-  obtain ⟨valid,bounded,stack,tape,⟨prepended,heap⟩,heapSize,a,b,c,d,prep⟩ :=
-    prepare_spec prior script fits s extent trie
-  rw [scriptEq] at c
-  have dense : (eraseState start).next = (eraseState start).heap.length := by
-    simpa [eraseState,State.map,eraseHeap] using valid.1
-  obtain ⟨t,charge,out,fresh,updated,reference,time,memory,ran,h1,tapeOut,stackOut,status,refined,
-    earlier,newExtent,stored,finalSize,stable,halted,paid⟩ :=
-    PayloadTrieArrayBatch.batch_bit s legacy requests script.count start same valueCount ready bounded rfl dense
-      a b c d
-  have spread : prepended.length ≤ cells script := by
-    rw [heap,List.length_append] at heapSize
-    omega
-  have size : (prepended++fresh).length ≤ cells script+
-      PayloadTrieReserveCommandProgram.cellBudget s script.commands script.count := by
-    rw [List.length_append,scriptEq]
-    omega
-  have frames : (eraseState out).stack = (eraseState prior).stack := by
-    rw [stackOut]
-    exact congrArg (List.map (Frame.map value)) stack
-  have resultHeap : out.heap = prior.heap++(prepended++fresh) := by
-    rw [h1,heap,List.append_assoc]
-  refine ⟨t,charge,out,prepended++fresh,?_,size,ran,resultHeap,ReusableAddressedHeap.run ran valid,
-    tapeOut.trans tape,frames,earlier,⟨updated,reference,status,refined,newExtent,stored,finalSize,stable⟩,halted,?_⟩
-  · rwa [scriptEq]
-  · change script.work+(prepare prior script).2+charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤
-      script.work+64*(records prior script)^3+18*PreparedPayloadTrieCommands.scriptSize script.commands+25+
-        completeBound 244 (records prior script) (records prior script) t
-    omega
+  obtain ⟨t,charge,out,extra,steps,size,ran,heap,valid,tape,frames,oldRoot,
+    ⟨updated,reference,status,refined,newExtent,stored,finalSize,_,stable⟩,halted,paid⟩ :=
+    run_exact_extent prior s legacy requests fits same extent trie ready
+  exact ⟨t,charge,out,extra,steps,size,ran,heap,valid,tape,frames,oldRoot,
+    ⟨updated,reference,status,refined,newExtent,stored,finalSize,stable⟩,halted,paid⟩
 
 end DirectedFlowCutGap.AddressedArrayContinuation

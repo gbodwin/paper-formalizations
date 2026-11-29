@@ -215,6 +215,45 @@ theorem from_legacy (legacy : Store) (requests : List Request) (qty : Bits)
 
 /-- All requested pushes execute on one initialized addressed heap, with
 one reservation and a single linked command schedule. -/
+theorem batch_bit_exact_extent {H B : ℕ} (s : BinaryPayloadTrie.Store) (legacy : Store) (requests : List Request)
+    (count : Bits) (initial : BitState 244) (same : s.Represents legacy)
+    (countValue : value count = totalSpan requests)
+    (ready : Ready legacy (value legacy.next) requests)
+    (bounded : initial.Bounded H B) (start : initial.pc = 0)
+    (dense : (eraseState initial).next = (eraseState initial).heap.length)
+    (oldExtent : BoolList (eraseState initial).heap (eraseState initial).registers.a s.next)
+    (quantity : BoolList (eraseState initial).heap (eraseState initial).registers.b count)
+    (encoded : Schedule (eraseState initial).heap (eraseState initial).registers.c (commands s.next requests))
+    (trie : Trie (eraseState initial).heap (eraseState initial).registers.d s.tree) :
+    let rows := commands s.next requests
+    ∃ t charge out physical updated reference,
+      t ≤ PayloadTrieReserveCommandProgram.stepBudget s rows count ∧
+      physical.length ≤ PayloadTrieReserveCommandProgram.cellBudget s rows count ∧
+      Run PayloadTrieReserveCommandProgram.program t charge initial [] out ∧ out.heap = initial.heap++physical ∧
+      out.source = initial.source ∧ (eraseState out).stack = (eraseState initial).stack ∧
+      PayloadTrieReserveCommandProgram.OutputSpec (eraseState out) (some updated) ∧ updated.Represents reference ∧
+      Trie (eraseState out).heap (eraseState initial).registers.d s.tree ∧
+      BoolList (eraseState out).heap (eraseState out).registers.d reference.next ∧
+      Stored reference (value legacy.next) requests ∧ value reference.next = value legacy.next+totalSpan requests ∧
+      (∀ q, q < value legacy.next ∨ value legacy.next+totalSpan requests ≤ q →
+        observe q reference.slots = observe q legacy.slots) ∧
+      (attempt PayloadTrieReserveCommandProgram.program out).result = none ∧
+      charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤ completeBound 244 H B t ∧
+      reference.next = (addCanonical legacy.next count).1 := by
+  obtain ⟨reference,executed,stored,extent,size,retained⟩ := from_legacy legacy requests count countValue ready
+  have equality : s.next = legacy.next := same.1
+  obtain ⟨t,charge,out,fresh,steps,cells,ran,heap,_,stack,tape,status,_,extentWord,oldTrie,stop,paid⟩ :=
+    PayloadTrieReserveCommandProgram.reserve_run_bit s (commands s.next requests) count initial bounded start
+      dense oldExtent quantity encoded trie
+  have result := PayloadTrieReserveCommandProgram.matches_reference same status
+  rw [equality,executed] at result
+  obtain ⟨updated,related,success⟩ := result
+  have onHeap : BoolList (eraseState out).heap (eraseState out).registers.d reference.next := by
+    have ⟨h,_,_⟩ := BinaryPayloadTrie.allocate_refines same count
+    rwa [h.1,← extent] at extentWord
+  exact ⟨t,charge,out,fresh,updated,reference,steps,cells,ran,heap,tape,stack,success,related,oldTrie,
+    onHeap,stored,size,retained,stop,paid,extent⟩
+
 theorem batch_bit {H B : ℕ} (s : BinaryPayloadTrie.Store) (legacy : Store) (requests : List Request)
     (count : Bits) (initial : BitState 244) (same : s.Represents legacy)
     (countValue : value count = totalSpan requests)
@@ -239,18 +278,10 @@ theorem batch_bit {H B : ℕ} (s : BinaryPayloadTrie.Store) (legacy : Store) (re
         observe q reference.slots = observe q legacy.slots) ∧
       (attempt PayloadTrieReserveCommandProgram.program out).result = none ∧
       charge+(attempt PayloadTrieReserveCommandProgram.program out).operations ≤ completeBound 244 H B t := by
-  obtain ⟨reference,executed,stored,extent,size,retained⟩ := from_legacy legacy requests count countValue ready
-  have equality : s.next = legacy.next := same.1
-  obtain ⟨t,charge,out,fresh,steps,cells,ran,heap,_,stack,tape,status,_,extentWord,oldTrie,stop,paid⟩ :=
-    PayloadTrieReserveCommandProgram.reserve_run_bit s (commands s.next requests) count initial bounded start
-      dense oldExtent quantity encoded trie
-  have result := PayloadTrieReserveCommandProgram.matches_reference same status
-  rw [equality,executed] at result
-  obtain ⟨updated,related,success⟩ := result
-  have onHeap : BoolList (eraseState out).heap (eraseState out).registers.d reference.next := by
-    have ⟨h,_,_⟩ := BinaryPayloadTrie.allocate_refines same count
-    rwa [h.1,← extent] at extentWord
-  exact ⟨t,charge,out,fresh,updated,reference,steps,cells,ran,heap,tape,stack,success,related,oldTrie,
-    onHeap,stored,size,retained,stop,paid⟩
+  obtain ⟨t,pay,out,fresh,typed,reference,steps,cells,ran,heap,tape,frames,answer,related,oldRoot,next,storage,
+    size,retained,halted,charge,_⟩ := batch_bit_exact_extent s legacy requests count initial same countValue ready
+      bounded start dense oldExtent quantity encoded trie
+  exact ⟨t,pay,out,fresh,typed,reference,steps,cells,ran,heap,tape,frames,answer,related,oldRoot,next,storage,
+    size,retained,halted,charge⟩
 
 end DirectedFlowCutGap.PayloadTrieArrayBatch
