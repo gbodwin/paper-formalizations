@@ -29,6 +29,8 @@ The [persistent array push proof](verification/ADDRESSED_ARRAY_PUSH_20261129.md)
 
 The [cached heap append proof](verification/ADDRESSED_CACHE_APPEND_20261129.md) combines three persistent array pushes into one addressed reservation and script. It prepares from supplied cached counters and encoded legacy data, verifies the exact appended cache cell and histories, and bounds preparation, reached instructions, physical growth and halt.
 
+The [cache continuation proof](verification/ADDRESSED_CACHE_CONTINUATION_20261129.md) runs a second append from the root and extent returned by the first, without another legacy conversion or trie construction. The final heap retains both earlier roots. A paid live-heap lookup appends only the normalized key and distinguishes an absent key from an empty word.
+
 The hard integer cutoff now calls a terminating packed interpreter without evaluating an initial fuel formula. `PaidTotalRawGraphExecution.complete_trace` bounds a complete reference trace using a tape extension inside the termination proof. The executable receives the original tape. `GuardedFuelFreeRounding.meets_old_entry` preserves the returned option and proves that recorded work stays within the earlier bound for every positive-level packed input.
 
 The [packed cut-mask copy](verification/PACKED_MASK_ASSEMBLY_20261120.md) certifies the hard branch’s output word length, measured typed mask construction and each allocated address width. Its recorded allowance, returned mask and unread tape agree with the earlier implementation.
