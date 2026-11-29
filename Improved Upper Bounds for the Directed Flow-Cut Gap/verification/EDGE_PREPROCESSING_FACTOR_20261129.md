@@ -1,0 +1,9 @@
+# The exact edge factor can increase under preprocessing
+
+`ExactFlowCutGap.efg n W` is the least integer rounding factor valid for every graph on `n` vertices with total actual edge weight `W`. Its cost guarantee quantifies over all nonnegative prices.
+
+`factor_one_of_short_threshold_paths` proves a factor of one when the total weight is below (3/2) and each threshold simple path has at most two arcs. A unit-weight arc can be handled by selecting all arcs of weight at least one. Otherwise every threshold path has two arcs. Two qualifying pairs cannot be disjoint, and three pairwise-intersecting qualifying pairs with no common arc would consume at least (3/2) total weight. The family therefore shares an arc. Selecting that arc or all possible alternatives yields a valid cut. The cheaper cut costs at most the fractional objective. For three vertices the path-length condition holds for every simple path, so `efg_three_le_one` gives the global bound.
+
+`two_le_efg_three_half` uses a directed three-cycle of half-weight arcs. Each reversed arc has a two-edge demand path, so a cut must meet all three pairs of arcs. Unit prices give an integral cost of at least two and a fractional cost of (3/2). This rules out an integer factor of one at total (3/2).
+
+For the weights (1/2,1/2,1/4), the original total is (5/4). Tiny-edge preprocessing retains all three arcs and doubles their weights, and clipping at one leaves the resulting total (5/2). `clipped_preprocessing_increases_exact_factor` proves that the exact global parameter at the original total is at most one while the parameter at the new total is at least two. The proof is about the worst-case parameters indexed by total weight. The original-weight finite distribution remains available, and a uniform family with a near-linear number of cuts at the original factor on unrestricted dense graphs still requires a separate bound.

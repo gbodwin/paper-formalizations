@@ -1258,6 +1258,7 @@ import DirectedFlowCutGap.ShiftedGridRange
 import DirectedFlowCutGap.ShiftedGridTrace
 import DirectedFlowCutGap.ShortcutContraction
 import DirectedFlowCutGap.ShortcutReachability
+import DirectedFlowCutGap.SmallWeightEdgeFactor
 import DirectedFlowCutGap.SourceFrameCompletion
 import DirectedFlowCutGap.SourceMatrixExecution
 import DirectedFlowCutGap.SourceMatrixProjection
