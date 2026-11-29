@@ -41,13 +41,34 @@ private def frameExtent {R : Type*} [Semiring R] (fuel : R) : R := 8+fuel*(3*(1+
 private def frameRecords {R : Type*} [Semiring R] (records fuel : R) : R :=
   records+(fuel+1)*cells (frameExtent fuel) (1+fuel) (0+fuel)
 
+private def stepFormula {R : Type*} [Semiring R] (code physical extent logical width : R) : R :=
+  bounds code physical (2*extent+logical+width+10) width+
+    query code physical extent width+step code logical width+24
+
 private def runFormula {R : Type*} [Semiring R] (code records fuel : R) : R :=
   let logical := 1+fuel
   let extent := frameExtent fuel
   let physical := frameRecords records fuel
-  let work := bounds code physical (2*extent+logical+(0+fuel)+10) (0+fuel)+
-    query code physical extent (0+fuel)+step code logical (0+fuel)+24
-  (fuel+1)*(work+12)
+  (fuel+1)*(stepFormula code physical extent logical (0+fuel)+12)
+
+open Polynomial in
+set_option maxRecDepth 2048 in
+theorem step_work_polynomial (code : ℕ) (physical extent logical width : Polynomial ℕ) :
+    ∃ work : Polynomial ℕ, ∀ x, work.eval x =
+      AddressedCachedController.stepWork code (physical.eval x) (extent.eval x) (logical.eval x) (width.eval x) := by
+  refine ⟨stepFormula (C code) physical extent logical width,fun x => ?_⟩
+  change (stepFormula (C code) physical extent logical width).eval x =
+    stepFormula code (physical.eval x) (extent.eval x) (logical.eval x) (width.eval x)
+  simp only [stepFormula,bounds,query,lookup,terminal,step,eval_add,eval_mul,eval_pow,eval_C,eval_ofNat,eval_one]
+
+open Polynomial in
+theorem query_work_polynomial (physical extent width : Polynomial ℕ) :
+    ∃ work : Polynomial ℕ, ∀ x, work.eval x =
+      AddressedCachedTableRead.queryWork (physical.eval x) (extent.eval x) (width.eval x) := by
+  refine ⟨query 0 physical extent width+16,fun x => ?_⟩
+  change (query 0 physical extent width+16).eval x =
+    query 0 (physical.eval x) (extent.eval x) (width.eval x)+16
+  simp only [query,lookup,terminal,step,eval_add,eval_mul,eval_pow,eval_ofNat,eval_zero,eval_one]
 
 open Polynomial in
 set_option maxRecDepth 2048 in
@@ -56,7 +77,7 @@ theorem initialized_run_polynomial (code records : ℕ) (fuel : Polynomial ℕ) 
       work.eval x = AddressedCachedRunBudget.paidLimit code 1 0 records 8 (fuel.eval x) := by
   refine ⟨runFormula (C code) (C records) fuel,fun x => ?_⟩
   change (runFormula (C code) (C records) fuel).eval x = runFormula code records (fuel.eval x)
-  simp only [runFormula,frameExtent,frameRecords,cells,bounds,query,lookup,terminal,step,eval_add,eval_mul,
+  simp only [runFormula,stepFormula,frameExtent,frameRecords,cells,bounds,query,lookup,terminal,step,eval_add,eval_mul,
     eval_pow,eval_C,eval_ofNat,eval_zero,eval_one]
 
 open Polynomial in
@@ -85,7 +106,7 @@ theorem framing_work : ∃ p : Polynomial ℕ, ∀ n, p.eval n = AddressedRawSou
   let S := (AddressedCachedBootstrap.start (0 : Fin 1) []).2
   refine ⟨framingFormula (Polynomial.C R) (Polynomial.C S) Polynomial.X,fun n => ?_⟩
   change (framingFormula (Polynomial.C R) (Polynomial.C S) Polynomial.X).eval n = framingFormula R S n
-  simp only [framingFormula,runFormula,frameExtent,frameRecords,cells,bounds,query,lookup,terminal,step,Polynomial.eval_add,Polynomial.eval_mul,
+  simp only [framingFormula,runFormula,stepFormula,frameExtent,frameRecords,cells,bounds,query,lookup,terminal,step,Polynomial.eval_add,Polynomial.eval_mul,
     Polynomial.eval_pow,Polynomial.eval_C,Polynomial.eval_X,Polynomial.eval_ofNat,Polynomial.eval_zero,Polynomial.eval_one]
 
 theorem read_work_polynomial : ∃ p : Polynomial ℕ, ∀ source : BinaryArithmetic.Bits,

@@ -1,0 +1,85 @@
+import DirectedFlowCutGap.AddressedPackedResources
+import DirectedFlowCutGap.GuardedCutoffWork
+
+/-! Route the measured integer cutoff through the addressed packed hard round.
+The result keeps the old mask and literal tape suffix and records the new work. -/
+namespace DirectedFlowCutGap.AddressedIntegerCutoff
+
+open BinaryArithmetic RetainedGridState
+open PhysicalIntegerRounding (Result)
+open PhysicalCoverAccess (Read)
+open IntegerEpochParameters (cap)
+
+private theorem positive_level {n L : ℕ} (inside : (BinaryIntegerCutoff.compute n L).inside=true)
+    (hard : (BinaryIntegerCutoff.compute n L).hard=true) : 0<L := by
+  have enough := ((BinaryIntegerCutoff.hard_true n L ((BinaryIntegerCutoff.inside_true n L).mp inside)).mp hard).1
+  have positive : 0<cap n := by unfold cap; positivity
+  omega
+
+def runBinary {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) : Read (Result n × ℕ) :=
+  let gate := BinaryIntegerCutoff.compute n L
+  let setup := gate.parameters.work+2*n+10
+  let cut : Read (Result n) := if inside : gate.inside then
+    if hard : gate.hard then
+      let r := AddressedPackedRounding.hard T adj L (positive_level inside hard) tape
+      (r.1.map (fun (mask,suffix) => ⟨mask,suffix,setup+r.2⟩),setup+r.2)
+    else (some ⟨Vector.replicate n true,tape,setup⟩,setup)
+  else (some ⟨Vector.replicate n false,tape,setup⟩,setup)
+  (cut.1.map (fun r => (r,gate.paid)),cut.2+gate.paid)
+
+def observe {n : ℕ} (r : Result n × ℕ) : Flags n × Bits := (r.1.mask,r.1.suffix)
+
+theorem binary_value {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) :
+    (runBinary T adj L tape).1.map observe = (GuardedCutoffWork.runBinary T adj L tape).1.map observe := by
+  by_cases inside : (BinaryIntegerCutoff.compute n L).inside=true
+  · by_cases hard : (BinaryIntegerCutoff.compute n L).hard=true
+    · simp only [runBinary,GuardedCutoffWork.runBinary,dite_eq_left inside,dite_eq_left hard,
+        AddressedPackedRounding.hard_value,Option.map_map,Function.comp_def,observe,
+        PhysicalIntegerRounding.Result.observe]
+    · simp only [runBinary,GuardedCutoffWork.runBinary,dite_eq_left inside,dite_eq_right hard]
+  · simp only [runBinary,GuardedCutoffWork.runBinary,dite_eq_right inside]
+
+def budget (n L T : ℕ) : ℕ :=
+  EncodedEpochParameters.operationBound n+2*n+10+
+    (if L≤n ∧ 64*cap n≤L ∧ n≤L^3 then AddressedPackedResources.hardBudget n L T else 0)
+
+open Polynomial in
+theorem budget_polynomial : ∃ p : Polynomial ℕ, ∀ n L T, budget n L T ≤ p.eval (n+T) := by
+  obtain ⟨p,hard⟩ := AddressedPackedResources.hard_budget_polynomial
+  obtain ⟨q,old⟩ := PhysicalIntegerRoundingCost.round_budget_polynomial
+  refine ⟨q+p,fun n L T => ?_⟩
+  have setup : EncodedEpochParameters.operationBound n+2*n+10 ≤ q.eval (n+T) :=
+    (Nat.le_add_right _ _).trans (old n L T)
+  rw [eval_add]
+  unfold budget
+  split
+  next fits => exact Nat.add_le_add setup (hard n L T fits.1)
+  next => exact setup.trans (Nat.le_add_right _ _)
+
+theorem binary_paid {n T L B : ℕ} (adj : PairFlags n) (tape : Bits) (level : L.size ≤ B) :
+    (runBinary T adj L tape).2 ≤ budget n L T+BinaryIntegerCutoff.budget n B := by
+  let gate := BinaryIntegerCutoff.compute n L
+  have overhead : gate.paid ≤ BinaryIntegerCutoff.budget n B := BinaryIntegerCutoff.compute_paid level
+  have setup := EncodedEpochParameters.compute_bound n
+  by_cases inside : L≤n
+  · have hi := (BinaryIntegerCutoff.inside_true n L).mpr inside
+    by_cases constraints : 64*cap n≤L ∧ n≤L^3
+    · have hard := (BinaryIntegerCutoff.hard_true n L inside).mpr constraints
+      have core := AddressedPackedResources.hard_paid T adj L (positive_level hi hard) tape
+      simp only [runBinary,budget,BinaryIntegerCutoff.parameters_value,dite_eq_left hi,dite_eq_left hard,
+        ite_eq_left (And.intro inside constraints)]
+      change (EncodedEpochParameters.compute n).work+2*n+10+
+          (AddressedPackedRounding.hard T adj L (positive_level hi hard) tape).2+gate.paid ≤ _
+      omega
+    · have hard := fun h => constraints ((BinaryIntegerCutoff.hard_true n L inside).mp h)
+      simp only [runBinary,budget,BinaryIntegerCutoff.parameters_value,dite_eq_left hi,dite_eq_right hard,
+        ite_eq_right (fun h : L≤n ∧ 64*cap n≤L ∧ n≤L^3 => constraints h.2),Nat.add_zero]
+      change (EncodedEpochParameters.compute n).work+2*n+10+gate.paid ≤ _
+      omega
+  · have hi := fun h => inside ((BinaryIntegerCutoff.inside_true n L).mp h)
+    simp only [runBinary,budget,BinaryIntegerCutoff.parameters_value,dite_eq_right hi,
+      ite_eq_right (fun h : L≤n ∧ 64*cap n≤L ∧ n≤L^3 => inside h.1),Nat.add_zero]
+    change (EncodedEpochParameters.compute n).work+2*n+10+gate.paid ≤ _
+    omega
+
+end DirectedFlowCutGap.AddressedIntegerCutoff
