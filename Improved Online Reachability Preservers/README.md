@@ -5194,4 +5194,15 @@ and positive cost the result represents one additional charge.
 · [Exact native weighted charge](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L777)
 · [Uniform linear clock](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L817).
 
+The native weighted capacity query gives free attachments the supplied
+ceiling. It uses the clipped quotient for paid pairs and the zero word
+for absent pairs. The ordered key has the same membership decision as
+the metered routine when the binary labels encode that key. The
+represented state then gives the exact clipped reference capacity.
+[Weighted capacity input frame](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L63)
+· [Exact metered capacity word](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L20)
+· [Decoded clipped weighted capacity](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L36)
+· [Native capacity selection](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L603)
+· [Uniform native transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedCapacityCellMachine.lean#L657).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
