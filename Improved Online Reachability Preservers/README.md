@@ -5459,4 +5459,18 @@ uses at most \(8X+3\) transitions.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L616)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedPriceWordsMachine.lean#L639).
 
+One native startup machine now converts the supplied unary prices,
+initializes the stable weighted table, and derives the three controls
+from the accumulated total. The output contains the exact control
+fields followed by a distinct boundary and the zero-charge table.
+The polynomial includes all three calls and their tape transfers.
+For a price frame of \(X\) symbols, the combined output has length
+at most \(X^2+5X+6\).
+[Unary price input](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L21)
+· [Exact controls and table](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L25)
+· [Native startup machine](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L176)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L525)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L544)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryWeightedBootMachine.lean#L578).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
