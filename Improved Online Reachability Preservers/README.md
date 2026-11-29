@@ -5140,4 +5140,18 @@ before the table needed by the next arrival.
 · [Exact native demand frame with a supplied table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L833)
 · [Returned service record, cut count and table](OnlineReachabilityPreservers/SteinerUnaryThinDemandMachine.lean#L843).
 
+The chronological native thin runner carries one load table across the
+supplied arrivals. It returns the miss bit, ordered rounded arcs and
+cut count of each arrival, followed by the final table. A prefix yields
+the same records and state as when it is run before a continuation.
+The table length stays fixed, yielding a uniform polynomial in the
+supplied request frames and initial table.
+[Starting table and ordered request frames](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L29)
+· [Chronological result](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L40)
+· [Exact prefix and continuation](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L50)
+· [Decoded final load table](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L63)
+· [Native trace machine](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L224)
+· [Exact native trace execution](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L836)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinTraceMachine.lean#L874).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
