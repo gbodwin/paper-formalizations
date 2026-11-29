@@ -467,4 +467,34 @@ noncomputable def steinerUnaryForestAttachmentFrameMachine_polytime :
     simpa only [Equiv.refl,id_eq,List.map_id_fun,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X]
       using steinerUnaryForestAttachmentFrameMachine_run input
 
+
+/-- The request metadata without any vertex records. -/
+def encodeSteinerUnaryForestAttachmentRequest (outward : Bool) (height terminal : ℕ) :
+    List SteinerForestArcHeaderSymbol :=
+  attachmentFrameLeafHeader outward height terminal
+
+/-- Appending the ordered decoded pair gives the exact input of the native attachment framer. -/
+theorem encodeSteinerUnaryForestAttachmentFrame_eq (input : SteinerForestAttachmentInput) :
+    encodeSteinerUnaryForestAttachmentFrame input =
+      encodeSteinerUnaryForestAttachmentRequest input.outward input.height input.terminal++
+        encodeSteinerUnaryForestArcHeader (input.left,input.right) := by
+  simp only [encodeSteinerUnaryForestAttachmentFrame,encodeSteinerUnaryForestAttachmentRequest,attachmentFrameLeafHeader,
+    List.cons_append,List.append_assoc,List.nil_append]
+
+theorem encodeSteinerUnaryForestAttachmentRequest_length (outward : Bool) (height terminal : ℕ) :
+    (encodeSteinerUnaryForestAttachmentRequest outward height terminal).length = height+terminal+3 :=
+  attachmentFrameLeafHeader_length outward height terminal
+
+/-- The outer record separator is absent from the request metadata. -/
+theorem encodeSteinerUnaryForestAttachmentRequest_ne_boundary (outward : Bool) (height terminal : ℕ)
+    {symbol : SteinerForestArcHeaderSymbol} (present : symbol ∈ encodeSteinerUnaryForestAttachmentRequest outward height terminal) :
+    symbol ≠ Sum.inl () := by
+  have header : encodeSteinerUnaryForestAttachmentRequest outward height terminal =
+      (some outward::(List.replicate height (some true)++none::(List.replicate terminal (some true)++[none]))).map Sum.inr := by
+    simp only [encodeSteinerUnaryForestAttachmentRequest,attachmentFrameLeafHeader,attachmentFrameUnary,
+      attachmentFrameSide,attachmentFrameEnd,attachmentFrameTally,List.map_cons,List.map_append,List.map_replicate,List.map_nil]
+  rw [header] at present
+  obtain ⟨_,_,rfl⟩ := List.mem_map.mp present
+  simp
+
 end OnlineReachabilityPreservers

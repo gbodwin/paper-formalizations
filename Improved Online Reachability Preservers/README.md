@@ -5966,4 +5966,18 @@ clock is \(23X+42\).
 · [Exact typed entry or exit bit](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L175)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedAttachmentMachine.lean#L186).
 
+The native ranked attachment machine reads one request header
+and the two original canonical forest ranks. It retains the
+header during both decodes and prepends it directly to their
+ordered result. The native checker returns the exact original
+entry or exit membership bit. The input size and transition
+time are polynomial at fixed forest height.
+[One request and two canonical rank words](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L34)
+· [Native ranked attachment program](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L130)
+· [Original frame size at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L275)
+· [Composed clock](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L299)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L333)
+· [Exact native typed entry or exit membership](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L341)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentMachine.lean#L365).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
