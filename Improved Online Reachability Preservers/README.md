@@ -5844,4 +5844,16 @@ the clock is \(22X+15\) and the output has at most \(6X+1\) symbols.
 · [Exact row frame for a decoded pair](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L460)
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPathFrameMachine.lean#L469).
 
+The native decoded-pair machine puts the header, history shape,
+and endpoint framing stages on the same host. Their exact output
+words pass directly to the next stage. Every pair of decoded
+canonical ranks yields the typed forest query frame or the
+rejection marker. For \(X\) input symbols the clock is \(35X+43\)
+and the result uses at most \(6X+1\) symbols.
+[Native decoded-pair query machine](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L94)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L202)
+· [Exact native execution and handoffs](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L214)
+· [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L233)
+· [Exact rows at every pair of canonical decoded ranks](OnlineReachabilityPreservers/SteinerUnaryForestDecodedQueriesMachine.lean#L244).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
