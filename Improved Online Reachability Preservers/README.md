@@ -6186,4 +6186,19 @@ are polynomial at fixed forest height.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L573)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L644).
 
+For a chronological list of original requests, the native machine
+keeps one copy of the dimensions and one intrinsic flag column.
+Each iteration takes the next two labels, constructs that request's
+weighted word, and appends it to the accumulated suffix. Repeated
+arrivals retain their positions. The output is exactly the request
+portion of the weighted solver's input and has a fixed-height
+polynomial bound for both size and transitions.
+[Compact chronological input](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L24)
+· [Prefix order](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L39)
+· [Exact weighted solver suffix](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L46)
+· [Native chronological program](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L170)
+· [Polynomial output size](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L640)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L677)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L716).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

@@ -12,7 +12,7 @@ abbrev SteinerForestRequestPacketSymbol := SteinerWeightedSharedTraceSymbol ⊕ 
 private def requestPacketSeparatedEq {A : Type} (equal : DecidableEq A) : DecidableEq (Unit ⊕ A) :=
   @instDecidableEqSum Unit A inferInstance equal
 
-private instance : DecidableEq SteinerForestRequestPacketSymbol := by
+instance instDecidableEqSteinerForestRequestPacketSymbol : DecidableEq SteinerForestRequestPacketSymbol := by
   haveI : DecidableEq SteinerForestRequestFramesSymbol := by
     haveI : DecidableEq SteinerForestPriceFramesSymbol := inferInstanceAs (DecidableEq (Unit ⊕ SteinerForestArcPriceSymbol))
     unfold SteinerForestRequestFramesSymbol
