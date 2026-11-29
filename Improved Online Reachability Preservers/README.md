@@ -6044,8 +6044,8 @@ original word, beyond the cost and size of enumerating the pairs.
 [Original graph and dimensions input](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L22)
 · [Native shared input preprocessor](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L162)
 · [Prepared word size](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L441)
-· [Exact native preprocessor run](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L474)
-· [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L514).
+· [Exact native preprocessor run](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L532)
+· [Uniform transition polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L549).
 
 One native run now starts with only the original graph and its
 dimensions and returns the exact classified weight of every
@@ -6104,5 +6104,17 @@ pair. The order is the same as the copied price and free columns.
 · [One verdict per candidate](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L342)
 · [Exact input from the shared framer](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L346)
 · [Native typed entry or exit column](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L354).
+
+One native run now begins with the original dimensions, terminal,
+and orientation. It prepares the canonical pairs, changes the
+shared prefix separator to the attachment separator, and passes
+the live words to the framer and attachment loop. A forest with
+\(N\) indexed vertices gives exactly \(N^2\) typed verdict bits.
+[Reusable shared-prefix construction](OnlineReachabilityPreservers/SteinerUnaryForestPriceInputMachine.lean#L496)
+· [Original terminal input](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L22)
+· [Combined native program](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L118)
+· [Exact number of verdicts](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L330)
+· [Exact native attachment column](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L337)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestAttachmentColumnMachine.lean#L379).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

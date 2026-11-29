@@ -364,4 +364,11 @@ noncomputable def steinerUnaryForestAttachmentRowsMachine_run_terminal (input : 
   rw [encodeSteinerUnaryForestAttachmentRows_terminal_eq] at run
   exact run
 
+/-- Evaluate the fixed-height attachment stream polynomial at the concrete frame length. -/
+theorem steinerUnaryForestAttachmentRowsTime_eval (height X : ℕ) :
+    (steinerUnaryForestAttachmentRowsMachine_polytime height).time.eval X =
+      steinerUnaryForestAttachmentRowsTime height X := by
+  simp only [steinerUnaryForestAttachmentRowsMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,
+    Polynomial.eval_X,attachmentRowsChildTime_eval,steinerUnaryForestAttachmentRowsTime]
+
 end OnlineReachabilityPreservers

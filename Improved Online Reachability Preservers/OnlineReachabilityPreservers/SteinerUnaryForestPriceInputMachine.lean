@@ -470,13 +470,34 @@ private theorem priceInputEnumTime_mono (height : ℕ) : Monotone (steinerUnaryF
 def steinerUnaryForestPriceInputTime (height X : ℕ) : ℕ :=
   steinerUnaryForestPairEnumerationTime height X+9*X+12
 
-/-- The native preprocessor needs only the original graph and its dimensions. -/
-noncomputable def steinerUnaryForestPriceInputMachine_run {n : ℕ} (height : ℕ) (graph : List (Fin n × Fin n)) :
-    let raw := encodeSteinerUnaryForestPriceInput height graph
-    let output := encodeSteinerUnaryForestPriceFrames (steinerUnaryForestPriceFramesForGraph height graph)
-    TM2OutputsInTime steinerUnaryForestPriceInputMachine raw (some output) (steinerUnaryForestPriceInputTime height raw.length) := by
-  let raw := encodeSteinerUnaryForestPriceInput height graph
-  let g := priceInputGraph graph
+/-- The cardinality frame and one common prefix are supplied once. -/
+def encodeSteinerUnaryForestSharedPrefixInput (height n : ℕ) (word : List SteinerForestPriceFramesSymbol) :
+    List SteinerForestPriceFramesSymbol :=
+  (encodeSteinerUnaryForestCardinality height n).map steinerForestPriceFramesRowSymbol++Sum.inl ()::word
+
+/-- Prefix the canonically ordered rows with two copies of the dimensions and the supplied word. -/
+def steinerUnaryForestSharedPrefixAnswer (height n : ℕ) (word : List SteinerForestPriceFramesSymbol) :
+    List SteinerForestPriceFramesSymbol :=
+  let dims := priceInputDimensions n height
+  let ranks := (steinerUnaryForestPairEnumerationAnswer height n).map steinerForestPriceFramesRowSymbol
+  word++Sum.inr (Sum.inl false)::(dims++Sum.inl ()::
+    Sum.inr (embedSteinerUnaryForestRankSymbol (.inl ()))::(dims++Sum.inl ()::ranks))
+
+/-- The reusable dimension fields are exactly the zero-rank vertex prefix. -/
+theorem steinerUnaryForestSharedPrefixAnswer_fields (height n : ℕ) (word : List SteinerForestPriceFramesSymbol) :
+    let dims := (encodeSteinerUnaryForestVertexInput height n 0).map steinerForestPriceFramesRowSymbol
+    let ranks := (steinerUnaryForestPairEnumerationAnswer height n).map steinerForestPriceFramesRowSymbol
+    steinerUnaryForestSharedPrefixAnswer height n word =
+      word++Sum.inr (Sum.inl false)::(dims++Sum.inl ()::
+        Sum.inr (embedSteinerUnaryForestRankSymbol (.inl ()))::(dims++Sum.inl ()::ranks)) := by
+  simp only [steinerUnaryForestSharedPrefixAnswer,priceInputRankDimensions]
+
+/-- The dimension, pair and prefix computation also accepts a common request word. -/
+noncomputable def steinerUnaryForestSharedPrefixMachine_run (height n : ℕ) (g : List SteinerForestPriceFramesSymbol) :
+    let raw := encodeSteinerUnaryForestSharedPrefixInput height n g
+    TM2OutputsInTime steinerUnaryForestPriceInputMachine raw (some (steinerUnaryForestSharedPrefixAnswer height n g))
+      (steinerUnaryForestPriceInputTime height raw.length) := by
+  let raw := encodeSteinerUnaryForestSharedPrefixInput height n g
   let rows := (steinerUnaryForestPairEnumerationAnswer height n).map steinerForestPriceFramesRowSymbol
   let D := priceInputDimensions n height
   let C := encodeSteinerUnaryForestCardinality height n
@@ -488,21 +509,35 @@ noncomputable def steinerUnaryForestPriceInputMachine_run {n : ℕ} (height : �
   have written := priceInputWritePrefixes g D rows
   have stages := priceInputThen (priceInputThen (priceInputThen (priceInputThen split copy) enumerated) dimensions) written
   change PriceInputRun (initList _ raw) (haltList _ _) _
-  rw [priceInputInit,priceInputHalt,priceInputPreparedShape]
+  rw [priceInputInit,priceInputHalt]
   have rawShape : raw = priceInputUnary height++priceInputRankMark::(priceInputUnary n++priceInputBoundary::g) := by
-    simp only [raw,encodeSteinerUnaryForestPriceInput,priceInputCardShape,List.append_assoc,List.cons_append,g]
+    simp only [raw,encodeSteinerUnaryForestSharedPrefixInput,priceInputCardShape,priceInputBoundary,List.append_assoc,List.cons_append]
   rw [rawShape]
   refine ⟨stages.toEvalsTo,stages.steps_le_m.trans ?_⟩
   have dimensionLength : D.length = n+height+2 := priceInputDimensions_length n height
-  have inputLength : X = height+n+g.length+2 := priceInputLength height graph
+  have inputLength : X = height+n+g.length+2 := by
+    simp only [X,raw,encodeSteinerUnaryForestSharedPrefixInput,priceInputCardShape,List.length_append,List.length_cons,
+      priceInputUnary_length]
+    omega
   have cardLength : C.length ≤ X := by
-    simp only [X,raw,encodeSteinerUnaryForestPriceInput,List.length_append,List.length_map,C]
+    simp only [X,raw,encodeSteinerUnaryForestSharedPrefixInput,List.length_append,List.length_map,C]
     omega
   have clock := priceInputEnumTime_mono height cardLength
   change height+n+2+(2*(height+n)+5)+steinerUnaryForestPairEnumerationTime height C.length+(height+n+3)+
     (2*g.length+5*D.length+10) ≤ steinerUnaryForestPriceInputTime height X
   unfold steinerUnaryForestPriceInputTime
   omega
+
+/-- The native preprocessor needs only the original graph and its dimensions. -/
+noncomputable def steinerUnaryForestPriceInputMachine_run {n : ℕ} (height : ℕ) (graph : List (Fin n × Fin n)) :
+    let raw := encodeSteinerUnaryForestPriceInput height graph
+    let output := encodeSteinerUnaryForestPriceFrames (steinerUnaryForestPriceFramesForGraph height graph)
+    TM2OutputsInTime steinerUnaryForestPriceInputMachine raw (some output) (steinerUnaryForestPriceInputTime height raw.length) := by
+  have run := steinerUnaryForestSharedPrefixMachine_run height n (priceInputGraph graph)
+  have output : encodeSteinerUnaryForestPriceFrames (steinerUnaryForestPriceFramesForGraph height graph) =
+      steinerUnaryForestSharedPrefixAnswer height n (priceInputGraph graph) := priceInputPreparedShape height graph
+  rw [output]
+  exact run
 
 private theorem priceInputEnumTime_eval (height X : ℕ) :
     (steinerUnaryForestPairEnumerationMachine_polytime height).time.eval X = steinerUnaryForestPairEnumerationTime height X := by

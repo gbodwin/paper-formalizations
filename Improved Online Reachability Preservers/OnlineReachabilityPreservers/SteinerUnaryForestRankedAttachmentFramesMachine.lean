@@ -96,4 +96,18 @@ def steinerUnaryForestAttachmentBatchFramesMachine_run (input : SteinerForestAtt
   rw [steinerUnaryForestAttachmentBatchFrames_exact] at run
   exact run
 
+/-- The shared request and dimension fields have the original attachment input separators. -/
+theorem encodeSteinerUnaryForestAttachmentBatchFrameInput_fields (input : SteinerForestAttachmentBatchInput) :
+    let request := (encodeSteinerUnaryForestAttachmentRequest input.outward input.height input.terminal.val).map
+      (fun field => Sum.inr (embedSteinerUnaryForestRankSymbol field))
+    let inner : SteinerForestPriceFramesSymbol := Sum.inr (embedSteinerUnaryForestRankSymbol (.inl ()))
+    let dims := (encodeSteinerUnaryForestVertexInput input.height input.vertices 0).map steinerForestPriceFramesRowSymbol
+    let ranks := (steinerUnaryForestPairEnumerationAnswer input.height input.vertices).map steinerForestPriceFramesRowSymbol
+    encodeSteinerUnaryForestPriceFrames (steinerUnaryForestAttachmentBatchFrameInput input) =
+      request++inner::(dims++Sum.inl ()::inner::(dims++Sum.inl ()::ranks)) := by
+  rw [encodeSteinerUnaryForestAttachmentBatchFrameInput_eq]
+  simp only [steinerUnaryForestAttachmentBatchFrameInput,attachmentFramesFirst,attachmentFramesSecond,attachmentFramesDimensions,
+    List.map_append,List.map_cons,List.map_map,List.append_assoc,List.cons_append]
+  rfl
+
 end OnlineReachabilityPreservers
