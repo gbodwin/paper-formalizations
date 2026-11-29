@@ -5184,4 +5184,14 @@ The clock accounts for growth in both candidate words.
 · [Decoded rounded weighted capacity](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L768)
 · [Uniform native transition polynomial](OnlineReachabilityPreservers/SteinerBinaryCeilingDivisionLoopMachine.lean#L776).
 
+One native weighted charge adds the previous power to the numerator.
+It compares the incremented remainder with the fixed cost. The
+remainder and power advance exactly as in the metered routine,
+including reset and doubling at the boundary. For a represented load
+and positive cost the result represents one additional charge.
+[Exact weighted charge input](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L17)
+· [Decoded charge increment and widths](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L30)
+· [Exact native weighted charge](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L777)
+· [Uniform linear clock](OnlineReachabilityPreservers/SteinerBinaryWeightedChargeMachine.lean#L817).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
