@@ -6160,4 +6160,16 @@ weighted request fields.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L484)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestTerminalRankMachine.lean#L524).
 
+The shared request framer reads the height, vertex count, source,
+and sink once, followed by the stored intrinsic flags. It writes
+the two exact terminal-rank inputs and the exact free-row input.
+For an input of length \(X\), framing takes at most \(9X\) native
+transitions and emits at most \(7X\) symbols.
+[Single-copy request input](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L33)
+· [Exact child frames](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L40)
+· [Native request framer](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L130)
+· [Linear size bound](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L452)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L461)
+· [Uniform linear polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L481).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
