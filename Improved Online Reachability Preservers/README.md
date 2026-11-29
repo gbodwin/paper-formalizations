@@ -6489,4 +6489,16 @@ including empty histories and a decision that has already failed.
 · [Result length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L597)
 · [Exact quadratic execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryBitScanMachine.lean#L607).
 
+The ranked history framer reads one counted table and a sequence of
+source ranks, target ranks and binary draws. It preserves the table for
+each lookup and emits the capacity and draw in request order. A missing
+lookup contributes an empty capacity word. Every canonical copied pair
+has a present cell. On the original table and canonical prefix ranks,
+the emitted rows are exactly the sequence used by the forest-leg proof.
+[Ranked draw frame](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L30)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L190)
+· [Result length](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L675)
+· [Exact polynomial execution](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L695)
+· [Original history order and values](OnlineReachabilityPreservers/SteinerUnaryRankedHistoryRowsMachine.lean#L759).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
