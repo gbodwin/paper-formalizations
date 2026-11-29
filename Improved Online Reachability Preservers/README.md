@@ -5010,4 +5010,15 @@ table and width invariants.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L652)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadLoopMachine.lean#L704).
 
+The thin load fuel machine converts the unary arc count \(m\)
+into \(m(\lfloor\log_2 m\rfloor+1)+1\) tallies by measuring the
+bit width, multiplying by \(m\), and adding one. The empty graph
+receives one tally, and the fuel is at most \(m^2+1\).
+[Reference thin load fuel](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L14)
+· [Exact bit-width formula](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L17)
+· [Quadratic fuel bound](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L27)
+· [Native fuel computation](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L139)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L502)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLoadFuelMachine.lean#L539).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
