@@ -6020,4 +6020,18 @@ For a shared input of \(X\) symbols the output length is at most
 · [Exact price packet for every canonical pair](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L523)
 · [Exact shared input length](OnlineReachabilityPreservers/SteinerUnaryForestPriceFramesMachine.lean#L534).
 
+The native price loop opens each packet, runs the ranked price
+solver, and copies its classified result to the output in the
+same order. Every canonical pair returns the exact copied metric
+weight, including zero and absence. The result word fits within
+the input length, and the complete loop has a uniform polynomial
+transition bound at fixed height.
+[Native price loop](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L82)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L287)
+· [Exact native stream run](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L345)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L375)
+· [Exact handoff from the packet builder](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L395)
+· [Typed forest weights in canonical order](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L403)
+· [Native run on the built packet stream](OnlineReachabilityPreservers/SteinerUnaryForestPriceRowsMachine.lean#L418).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
