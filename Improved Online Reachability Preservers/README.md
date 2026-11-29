@@ -6514,4 +6514,17 @@ the rank and draw fields and the test's starting state.
 · [Exact execution from the original trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L637)
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedHistoryMachine.lean#L709).
 
+The native tier-leg program reads the supplied root draw before the
+original-trace history. A unit-capacity comparison accepts the root
+precisely when its draw is strictly below two to the tier. The machine
+starts the history scan with that decision and returns the joint
+verdict and final minimum. The correspondence uses the original draw
+values and canonical history ranks at the supplied tier.
+[Exact root comparison](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L32)
+· [Original root and leg selection](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L87)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L222)
+· [Polynomial result length](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L405)
+· [Exact execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L423)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierMachine.lean#L475).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
