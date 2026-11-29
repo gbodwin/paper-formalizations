@@ -6091,4 +6091,18 @@ one intrinsic free flag per canonical key.
 · [Uniform fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L523)
 · [Agreement for every demand list](OnlineReachabilityPreservers/SteinerUnaryForestPriceFieldsMachine.lean#L543).
 
+For one terminal and orientation, the shared framer reuses the
+request header and the dimension prefixes for all canonical pairs.
+The native attachment loop opens each resulting packet, runs the
+ranked attachment check, and emits one exact entry or exit bit per
+pair. The order is the same as the copied price and free columns.
+[Exact canonical payload](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentFramesMachine.lean#L39)
+· [Exact attachment packets](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentFramesMachine.lean#L72)
+· [Native shared framing](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentFramesMachine.lean#L89)
+· [Native attachment loop](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L94)
+· [Uniform fixed-height transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L327)
+· [One verdict per candidate](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L342)
+· [Exact input from the shared framer](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L346)
+· [Native typed entry or exit column](OnlineReachabilityPreservers/SteinerUnaryForestRankedAttachmentRowsMachine.lean#L354).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
