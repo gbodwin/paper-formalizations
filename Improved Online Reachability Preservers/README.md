@@ -6201,4 +6201,17 @@ polynomial bound for both size and transitions.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L677)
 · [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestChronologicalRequestsMachine.lean#L716).
 
+The fixed-field adapter takes the computed forest cardinality,
+boot prices, paid keys, and intrinsic flags. It writes the exact
+weighted startup prefix, with the intrinsic flags in a separate
+field for the request loop. It grows the word by one symbol and
+takes at most \(3X+1\) native transitions for \(X\) input symbols.
+[Calculated input fields](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L47)
+· [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L131)
+· [Exact output length](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L315)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L326)
+· [Uniform linear polynomial](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L353)
+· [Agreement with the calculated forest fields](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L367)
+· [Exact prefix of the weighted trace](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L382).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
