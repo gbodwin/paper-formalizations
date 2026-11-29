@@ -10,7 +10,7 @@ open StateTransition Turing Turing.TM2.Stmt
 /-- The exact chronological alphabet and the input pricing alphabet have distinct tags. -/
 abbrev SteinerForestWeightedStartupSymbol := SteinerForestRequestPacketSymbol ⊕ SteinerForestPriceTableSymbol
 
-private instance : DecidableEq SteinerForestWeightedStartupSymbol := by
+instance instDecidableEqSteinerForestWeightedStartupSymbol : DecidableEq SteinerForestWeightedStartupSymbol := by
   haveI : DecidableEq SteinerForestPriceFramesSymbol := inferInstanceAs (DecidableEq (Unit ⊕ SteinerForestArcPriceSymbol))
   haveI : DecidableEq SteinerWeightedBootSymbol := inferInstanceAs (DecidableEq (Unit ⊕ (SteinerAlignmentSymbol ⊕ Option Bool)))
   have table : DecidableEq SteinerForestPriceTableSymbol :=

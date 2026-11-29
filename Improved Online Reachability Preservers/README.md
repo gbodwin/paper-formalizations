@@ -6214,4 +6214,18 @@ takes at most \(3X+1\) native transitions for \(X\) input symbols.
 · [Agreement with the calculated forest fields](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L367)
 · [Exact prefix of the weighted trace](OnlineReachabilityPreservers/SteinerUnaryForestWeightedStartupMachine.lean#L382).
 
+One native startup now takes the original graph and its dimensions
+and computes the weighted prefix and the intrinsic mask. It keeps
+the graph while counting the forest vertices, computes the exact
+price and paid fields, and joins the live results in the adapter.
+The fixed prefix agrees with the solver for every later request
+list. The output length and transition clock are polynomial at
+fixed forest height.
+[Original graph input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L41)
+· [Combined native machine](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L188)
+· [Polynomial output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L466)
+· [Agreement for every request list](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L504)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L516)
+· [Uniform fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalStartupMachine.lean#L569).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
