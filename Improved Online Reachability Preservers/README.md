@@ -6414,4 +6414,14 @@ the exact count in unary, including zero for empty or all-zero words.
 · [Result length](OnlineReachabilityPreservers/SteinerBinarySignificantWidthMachine.lean#L31)
 · [Exact linear execution](OnlineReachabilityPreservers/SteinerBinarySignificantWidthMachine.lean#L161).
 
+The native history step takes the current tier, the parent code, the
+sample exponent and the two bit lengths. It computes the next ancestor
+minimum, spends the available exponent on the parent drop and draw
+width, and emits the decision followed by the new code. Lean verifies
+the same width recurrence for every supplied packet in linear time.
+[Exact step output](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L27)
+· [Native program](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L146)
+· [Result length](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L563)
+· [Exact linear execution](OnlineReachabilityPreservers/SteinerUnaryForestHistoryWidthStepMachine.lean#L572).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
