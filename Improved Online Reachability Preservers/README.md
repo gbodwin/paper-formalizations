@@ -4978,4 +4978,19 @@ the original step frame.
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L704)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadStepMachine.lean#L783).
 
+The prepared thin load loop uses the new table for each separator
+query. It stops at the first absent cut or when it has used the unary
+fuel. The result contains the number of applied cuts and the complete
+load table. For a feasible demand with a complete pair table and the
+stated capacity and load-width invariants, the decoded state and count
+agree with the reference thin cover loop.
+[Repeated prepared load updates](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L11)
+· [Equality to the metered loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L22)
+· [Decoded thin cover loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L56)
+· [Fuel and separated state frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L103)
+· [Exact count and table frame](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L109)
+· [Native prepared thin load loop](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L321)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L959)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinPreparedLoadLoopMachine.lean#L992).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
