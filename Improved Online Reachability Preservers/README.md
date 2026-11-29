@@ -5766,4 +5766,19 @@ exact price pair. Its clock is \(4X+3\) and its output has at most
 · [Linear transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L491)
 · [Exact native pair for an accepted forest frame](OnlineReachabilityPreservers/SteinerUnaryForestQueryPriceMachine.lean#L502).
 
+The native packet framer reads the original graph and its vertex
+cap once, followed by the ordered history and price rows. It
+retains both shared words, switches each endpoint pair to the
+target-first lookup order, and writes the exact graph lookup
+packets with the final price flag. For an input of \(X\) symbols,
+its clock is \(3X^2+14X+5\) and its output has at most \(X^2+3X\)
+symbols.
+[Shared graph input](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L32)
+· [Native packet framer](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L156)
+· [Exact existing lookup format](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L559)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L612)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L635)
+· [Quadratic transition polynomial](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L671)
+· [Exact native framing from the original graph](OnlineReachabilityPreservers/SteinerUnaryForestGraphPacketsMachine.lean#L682).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
