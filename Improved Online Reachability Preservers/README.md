@@ -6303,4 +6303,14 @@ Its clock is cubic in the supplied word length.
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L401)
 · [Uniform cubic polynomial](OnlineReachabilityPreservers/SteinerUnaryForestIntrinsicFreeMachine.lean#L387).
 
+The original startup result supplies both operands for the rounding
+context. The native extractor reads the boot price word and counted
+intrinsic mask, drops the paid key list, and restores their order. The
+two fields use the exact alphabets of the boot and free-link machines.
+[Two retained fields](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L52)
+· [Native extraction program](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L151)
+· [Linear extraction](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L257)
+· [Agreement with the original startup result](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L321)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestCapacityStartupFieldsMachine.lean#L344).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
