@@ -6172,4 +6172,18 @@ transitions and emits at most \(7X\) symbols.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L461)
 · [Uniform linear polynomial](OnlineReachabilityPreservers/SteinerUnaryForestRequestFramesMachine.lean#L481).
 
+The native request constructor starts with a single copy of the
+original request and dimensions and the stored intrinsic flags.
+It writes the exact source rank, sink rank, and free list in the
+order expected by the weighted trace. Each field uses the trace's
+actual unary symbols and separator. The size and transition bounds
+are polynomial at fixed forest height.
+[One weighted request word](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L64)
+· [Exact insertion into the weighted suffix](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L71)
+· [Original request with stored flags](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L79)
+· [Native request constructor](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L205)
+· [Polynomial output size](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L528)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L573)
+· [Uniform polynomial at fixed height](OnlineReachabilityPreservers/SteinerUnaryForestRequestPacketMachine.lean#L644).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
