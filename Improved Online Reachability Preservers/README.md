@@ -7361,4 +7361,17 @@ length stays fixed. This gives a polynomial clock at fixed height.
 · [Exact untreated stream after exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L840)
 · [Run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L877).
 
+The completion machine reads the stopped replay's purchases in order.
+At the end of the stream it returns those same purchases. After a
+permanent miss it appends the original graph for every later demand.
+After either shortage it appends empty graphs before the first non-self
+demand and the original graph from that demand onward. Both stages use
+the same graph encoding.
+[Input with the original and empty graphs](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L18)
+· [Shared trace encoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L29)
+· [Native completion machine](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L123)
+· [Clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L441)
+· [End-of-stream reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L445)
+· [Exact appended fallback purchases](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L476).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
