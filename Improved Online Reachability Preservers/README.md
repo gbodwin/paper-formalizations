@@ -6663,4 +6663,18 @@ emitted positions are exactly the corresponding decoder coordinates.
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L504)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L517).
 
+The native query calculation now feeds the original graph-and-tape
+startup and lookup. With supplied unary seed dimensions and a trial,
+root, tier, side offset, and history labels, the program computes the
+positions and uses them to read the corresponding seed cells. On
+canonical inputs those cells are the original root and ancestor draws.
+The program preserves the startup’s exhaustion responses and the later
+fields on success. Its transition count and output size are polynomial
+at fixed height.
+[Original input and coordinates](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L29)
+· [Exact source correspondence](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L39)
+· [Composed native run](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L326)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L378)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L395).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
