@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.PaidVertexSampling
+import DirectedFlowCutGap.AddressedSampleFrameCodec
 /-! Accumulate the work of every attempted sample on the literal tape. -/
 namespace DirectedFlowCutGap.PaidVertexAmplification
 
@@ -1108,5 +1109,150 @@ theorem runWithPlanAddressedStackWork_refines {n B : ℕ} (D : BinaryFractionalG
     (streamResult setup extra dispatch readback seen).2 ≤ (streamResult setup extra dispatch readback old).2+(extra+1)*cap
   simp only [streamResult, sameRead, true_and]
   omega
+
+private def sampleWord {n : ℕ} (saved : PendingSample (Output n)) : AddressedSampleFrameCodec.Frame n :=
+  ⟨saved.first.1,saved.first.2,saved.before,saved.measured⟩
+
+private def wordSample {n : ℕ} (word : AddressedSampleFrameCodec.Frame n) : PendingSample (Output n) :=
+  ⟨(word.output,word.selectedFee),word.sampleFee,word.measuredWork⟩
+
+private theorem wordSample_sampleWord {n : ℕ} (saved : PendingSample (Output n)) :
+    wordSample (sampleWord saved) = saved := by
+  obtain ⟨⟨_,_⟩,_,_⟩ := saved
+  rfl
+
+private def SampleFits {n : ℕ} (B : ℕ) (saved : PendingSample (Output n)) : Prop :=
+  saved.first.2.size ≤ B ∧ saved.before.size ≤ B ∧ saved.measured.size ≤ B
+
+private theorem descend_sample_width {n B : ℕ}
+    (one : Bits → Read ((Output n × ℕ) × Bits) × ℕ) (k : ℕ)
+    (fields : ∀ bits item, (one bits).1.1 = some item →
+      item.1.2.size ≤ B ∧ (one bits).1.2.size ≤ B ∧ (one bits).2.size ≤ B)
+    (tape : Bits) (stack : List (PendingSample (Output n))) (fit : ∀ item ∈ stack, SampleFits B item) :
+    ∀ item ∈ (descendSamples one k tape stack).2, SampleFits B item := by
+  induction k generalizing tape stack with
+  | zero => exact fit
+  | succ k ih =>
+    simp only [descendSamples]
+    cases reached : (one tape).1.1 with
+    | none => exact fit
+    | some pair =>
+      obtain ⟨first,rest⟩ := pair
+      exact ih rest _ (by
+        intro item member
+        rcases List.mem_cons.mp member with rfl | prior
+        · exact fields tape (first,rest) reached
+        · exact fit item prior)
+
+/-- Store the reached sample frames as binary words before resuming the
+minimum selection. The active tape stays outside the saved frames. -/
+def runWithAddressedSampleFrames {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let done := descendSamples one (extra+1) tape []
+  let (saved, work) :=
+    match AddressedSampleFrameCodec.run (done.2.map sampleWord) with
+    | none => (done.2,0)
+    | some (words, paid) => (words.map wordSample,paid)
+  let result := streamResult setup extra dispatch readback
+    (closeSummaries (saved.foldl (resumeSample score) done.1))
+  (result.1,result.2+work)
+
+theorem runWithAddressedSampleFrames_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (fields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+      ∀ bits item, (one bits).1.1 = some item →
+        item.1.2.size ≤ B ∧ (one bits).1.2.size ≤ B ∧ (one bits).2.size ≤ B) :
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ AddressedSampleFrameCodec.budget n (extra+1) B,
+      runWithAddressedSampleFrames D round draw extra confidence plan dispatch readback tape =
+        (prior.1,prior.2+work) := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let done := descendSamples one (extra+1) tape []
+  have reached := descend_sample_width one (extra+1) fields tape [] (by simp)
+  have fit (word : AddressedSampleFrameCodec.Frame n) (mem : word ∈ done.2.map sampleWord) :
+      word.selectedFee.size ≤ B ∧ word.sampleFee.size ≤ B ∧ word.measuredWork.size ≤ B := by
+    obtain ⟨saved,seen,rfl⟩ := List.mem_map.mp mem
+    exact reached saved seen
+  obtain ⟨work,paid,decoded⟩ := AddressedSampleFrameCodec.run_spec (done.2.map sampleWord) fit
+  have count : done.2.length ≤ extra+1 := by
+    simpa only [List.length_nil, Nat.zero_add] using descend_sample_count one (extra+1) tape []
+  refine ⟨work, ?_, ?_⟩
+  · rw [List.length_map] at paid
+    exact paid.trans (AddressedSampleFrameCodec.budget_count_mono n B count)
+  · have saved : (done.2.map sampleWord).map wordSample = done.2 := by
+      simp [List.map_map, Function.comp_def, wordSample_sampleWord]
+    let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+    let finish (stack : List (PendingSample (Output n))) := streamResult setup extra dispatch readback
+      (closeSummaries (stack.foldl (resumeSample score) done.1))
+    change (let (stack, fee) := match AddressedSampleFrameCodec.run (done.2.map sampleWord) with
+      | none => (done.2,0)
+      | some (frames, charged) => (frames.map wordSample,charged)
+      ((finish stack).1,(finish stack).2+fee)) = ((finish done.2).1,(finish done.2).2+work)
+    simp only [decoded, saved]
+
+private theorem firstAddressedSample_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) :
+    let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+    let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+    let total := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    (one tape).1.2 ≤ total.1.2 ∧ (one tape).2 ≤ total.2 := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let all := collectSummariesWithWork score one (extra+1) tape
+  simp only [runWithPlanAddressedStackWork, descend_samples_reference, List.foldl_nil, close_observed]
+  change (one tape).1.2 ≤ (streamResult setup extra dispatch readback all).1.2 ∧
+    (one tape).2 ≤ (streamResult setup extra dispatch readback all).2
+  have first : (one tape).1.2 ≤ all.1.2 ∧ (one tape).2 ≤ all.2 := by
+    simp only [all, collectSummariesWithWork, collectWithCharges]
+    cases (one tape).1.1 <;> simp only [BinaryNaturalOperations.add_value] <;> omega
+  simp only [streamResult, BinaryNaturalOperations.add_value]
+  omega
+
+set_option maxHeartbeats 1050000 in
+/-- The existing per-round accounting and a bound on the ordinary
+amplifier's total work supply widths for all saved sample fields. -/
+theorem runWithAddressedSampleFrames_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ AddressedSampleFrameCodec.budget n (extra+1) B,
+      runWithAddressedSampleFrames D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  apply runWithAddressedSampleFrames_refines
+  dsimp only
+  intro bits item seen
+  change (one bits).1.1 = some item at seen
+  change item.1.2.size ≤ B ∧ (one bits).1.2.size ≤ B ∧ (one bits).2.size ≤ B
+  obtain ⟨_,_,replaced⟩ := PaidVertexSampling.fromPlanWithAddressedStack_refines D setup.costs round setup.trials
+    plan bits (fun _ _ _ _ bits _ h => accounted _ _ bits _ h)
+  have sample : (one bits).1 = PaidVertexSampling.fromPlanWith D setup.costs round setup.trials plan bits := by
+    have agree := congrArg Prod.fst replaced
+    rw [PaidVertexSampling.fromPlanWithFrameStack_reference, PaidVertexSampling.fromPlanWithSelectionWork_reference] at agree
+    exact agree
+  have observed : (PaidVertexSampling.fromPlanWith D setup.costs round setup.trials plan bits).1 = some item :=
+    (congrArg Prod.fst sample).symm.trans seen
+  have selected := PaidVertexSampling.fromPlan_result_paid D setup.costs round setup.trials
+    (accounted setup.trials) plan bits observed
+  rw [← sample] at selected
+  let total := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+  have first : (one bits).1.2 ≤ total.1.2 ∧ (one bits).2 ≤ total.2 :=
+    firstAddressedSample_paid D round draw extra confidence plan dispatch readback bits
+  have totalPaid : total.1.2+total.2 ≤ B := paid bits
+  exact ⟨(BinaryNaturalOperations.size_le_self _).trans (by omega),
+    (BinaryNaturalOperations.size_le_self _).trans (by omega),
+    (BinaryNaturalOperations.size_le_self _).trans (by omega)⟩
 
 end DirectedFlowCutGap.PaidVertexAmplification

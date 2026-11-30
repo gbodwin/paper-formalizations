@@ -236,4 +236,61 @@ theorem vertexWithAddressedFrames_refines (round : Runner) (accounted : Runner.A
   rw [compared.1]
   exact ⟨rfl, by omega⟩
 
+/-- Charge addressed storage for both the reached cover rows and the saved
+sample results. -/
+def vertexWithAddressedSampleFrames (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithAddressedSampleFrames D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  (r.1.1, controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithAddressedSampleFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ r : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n) (tape : Bits),
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    let prior := vertexWithAddressedFrames round κ mode D plan tape
+    let actual := vertexWithAddressedSampleFrames round κ mode D plan tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+r.eval (vertexSize D κ) := by
+  obtain ⟨p, originalPaid⟩ := vertexWithRounding_paid round accounted bounded
+  obtain ⟨q, framedPaid⟩ := vertexWithAddressedFrames_refines round accounted bounded
+  let amount := p+q
+  refine ⟨AddressedSampleFrameCodec.budget X ((X+2)*X+1) amount, ?_⟩
+  intro n κ mode D tape
+  let y := vertexSize D κ
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+  let controls := BinarySolverOuterControls.vertex n κ
+  let before := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let after := PaidVertexAmplification.runWithAddressedSampleFrames D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  have priorPaid (bits : Bits) : (before bits).1.2+(before bits).2 ≤ amount.eval y := by
+    have bind := (framedPaid κ mode D bits).2
+    have envelope := Nat.add_le_add_right (originalPaid κ mode D bits) (q.eval y)
+    have total := bind.trans envelope
+    change controls.paid+((before bits).1.2+(before bits).2) ≤ p.eval y+q.eval y at total
+    change (before bits).1.2+(before bits).2 ≤ (p+q).eval y
+    rw [eval_add]
+    omega
+  obtain ⟨work, measured, restored⟩ := PaidVertexAmplification.runWithAddressedSampleFrames_refines_of_paid
+    D (round mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun T input bits _ seen => accounted mode T input bits seen) priorPaid
+  change (after tape) = ((before tape).1, (before tape).2+work) at restored
+  have hn : n ≤ y := by dsimp only [y, vertexSize]; omega
+  have hκ : κ ≤ y := by dsimp only [y, vertexSize]; omega
+  have extra : controls.extra+1 ≤ (y+2)*y+1 := by
+    simp only [controls, BinarySolverOuterControls.vertex_extra]
+    exact Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hκ)) 1
+  have fee := measured.trans (AddressedSampleFrameCodec.budget_mono hn extra (le_rfl : amount.eval y ≤ amount.eval y))
+  simp only [vertexWithAddressedSampleFrames, vertexWithAddressedFrames, AddressedSampleFrameCodec.budget_eval,
+    eval_mul, eval_add, eval_X, eval_one, eval_ofNat]
+  change (after tape).1.1 = (before tape).1.1 ∧
+    controls.paid+((after tape).1.2+(after tape).2) ≤
+      controls.paid+((before tape).1.2+(before tape).2)+
+        AddressedSampleFrameCodec.budget y ((y+2)*y+1) (amount.eval y)
+  rw [restored]
+  dsimp only
+  exact ⟨rfl, by omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

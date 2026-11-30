@@ -1,0 +1,150 @@
+import DirectedFlowCutGap.BinaryRowFrameCodec
+import DirectedFlowCutGap.EncodedVertexSolver
+
+/-! Save the output and the three fee counters of a reached sample as
+addressed binary words. The active continuation keeps the unread tape. -/
+namespace DirectedFlowCutGap.AddressedSampleFrameCodec
+
+open EncodedVertexSolver (Output)
+
+structure Frame (n : ℕ) where
+  output : Output n
+  selectedFee : ℕ
+  sampleFee : ℕ
+  measuredWork : ℕ
+
+private abbrev Word (n : ℕ) := AddressedRowFrameWords.Frame n
+
+private structure Fields (n : ℕ) where
+  mask : Vector Bool n
+  tag : ℕ
+  source : ℕ
+  target : ℕ
+
+private def fields {n : ℕ} : Output n → Fields n
+  | .invalid => ⟨Vector.replicate n false,0,0,0⟩
+  | .cut mask => ⟨mask,1,0,0⟩
+  | .infeasible (s,t) => ⟨Vector.replicate n false,2,s.val,t.val⟩
+
+private def pack {n : ℕ} (frame : Frame n) : List (Word n) :=
+  let data := fields frame.output
+  let empty := Vector.replicate n false
+  [⟨data.mask,data.tag,frame.selectedFee⟩,
+   ⟨empty,frame.sampleFee,frame.measuredWork⟩,
+   ⟨empty,data.source,data.target⟩]
+
+private def restoreOutput {n : ℕ} (first endpoints : Word n) : Option (Output n) :=
+  match first.paid with
+  | 0 => some .invalid
+  | 1 => some (.cut first.mask)
+  | 2 =>
+    if valid : endpoints.paid < n ∧ endpoints.fee < n then
+      some (.infeasible (⟨endpoints.paid,valid.1⟩,⟨endpoints.fee,valid.2⟩))
+    else none
+  | _ => none
+
+private def restore {n : ℕ} : List (Word n) → Option (List (Frame n))
+  | [] => some []
+  | first :: fees :: endpoints :: tail => do
+    let out ← restoreOutput first endpoints
+    let later ← restore tail
+    pure (⟨out,first.fee,fees.paid,fees.fee⟩ :: later)
+  | _ => none
+
+private theorem restore_append {n : ℕ} (frame : Frame n) (tail : List (Word n)) :
+    restore (pack frame ++ tail) = (restore tail).map (frame :: ·) := by
+  obtain ⟨out,selected,total,measured⟩ := frame
+  cases out with
+  | invalid =>
+    simp only [pack,fields,restore,List.cons_append,List.nil_append,restoreOutput]
+    cases restore tail <;> rfl
+  | cut mask =>
+    simp only [pack,fields,restore,List.cons_append,List.nil_append,restoreOutput]
+    cases restore tail <;> rfl
+  | infeasible demand =>
+    obtain ⟨s,t⟩ := demand
+    simp only [pack,fields,restore,List.cons_append,List.nil_append,restoreOutput,
+      s.isLt,t.isLt,and_self,dite_true]
+    cases restore tail <;> rfl
+
+private theorem restore_packed {n : ℕ} (frames : List (Frame n)) :
+    restore (frames.flatMap pack) = some frames := by
+  induction frames with
+  | nil => rfl
+  | cons frame later ih => simp only [List.flatMap_cons,restore_append,ih,Option.map_some]
+
+private theorem packed_count {n : ℕ} (frames : List (Frame n)) :
+    (frames.flatMap pack).length = 3*frames.length := by
+  induction frames with
+  | nil => rfl
+  | cons head tail ih =>
+    simp only [List.flatMap_cons,List.length_append,pack,List.length_cons,List.length_nil,ih,Nat.mul_succ]
+    omega
+
+private theorem fields_fit {n : ℕ} (out : Output n) :
+    (fields out).tag.size ≤ 2 ∧ (fields out).source.size ≤ n ∧ (fields out).target.size ≤ n := by
+  cases out with
+  | invalid => simp [fields]
+  | cut _ => simp [fields, Nat.size]
+  | infeasible pair =>
+    obtain ⟨s,t⟩ := pair
+    exact ⟨by change (2 : ℕ).size ≤ 2; decide,
+      (BinaryNaturalOperations.size_le_self _).trans s.isLt.le,
+      (BinaryNaturalOperations.size_le_self _).trans t.isLt.le⟩
+
+private theorem packed_fit {n B : ℕ} (frame : Frame n)
+    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B)
+    (word : Word n) (present : word ∈ pack frame) :
+    word.paid.size ≤ n+B+2 ∧ word.fee.size ≤ n+B+2 := by
+  obtain ⟨tag,source,target⟩ := fields_fit frame.output
+  obtain ⟨selected,total,work⟩ := fits
+  simp only [pack,List.mem_cons,List.mem_nil_iff,or_false] at present
+  rcases present with rfl | rfl | rfl <;> dsimp only <;> omega
+
+private def transportFee {R : Type*} [Semiring R] (n count : R) : R := count*(12*n+24)+4
+
+def budget {R : Type*} [Semiring R] (n count B : R) : R :=
+  BinaryRowFrameCodec.runBudget n (3*count) (n+B+2)+transportFee n count
+
+theorem budget_mono {n c B n' c' B' : ℕ} (dimension : n ≤ n') (count : c ≤ c') (width : B ≤ B') :
+    budget n c B ≤ budget n' c' B' := by
+  have words := BinaryRowFrameCodec.runBudget_mono dimension (Nat.mul_le_mul_left 3 count)
+    (Nat.add_le_add_right (Nat.add_le_add dimension width) 2)
+  have layout : transportFee n c ≤ transportFee n' c' := by
+    unfold transportFee
+    gcongr
+  exact Nat.add_le_add words layout
+
+theorem budget_count_mono (n B : ℕ) {c d : ℕ} (count : c ≤ d) :
+    budget n c B ≤ budget n d B :=
+  budget_mono le_rfl count le_rfl
+
+open Polynomial in
+theorem budget_eval (n count B : Polynomial ℕ) (x : ℕ) :
+    (budget n count B).eval x = budget (n.eval x) (count.eval x) (B.eval x) := by
+  simp only [budget, transportFee, BinaryRowFrameCodec.runBudget_eval, eval_add, eval_mul, eval_ofNat]
+
+/-- Take the reached sample frames through the binary row codec and recover
+the same tagged results and counters in the same order. -/
+def run {n : ℕ} (frames : List (Frame n)) : Option (List (Frame n) × ℕ) := do
+  let (words, work) ← BinaryRowFrameCodec.run (frames.flatMap pack)
+  let decoded ← restore words
+  pure (decoded,work+transportFee n frames.length)
+
+theorem run_spec {n B : ℕ} (frames : List (Frame n))
+    (fits : ∀ frame ∈ frames, frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    ∃ work ≤ budget n frames.length B, run frames = some (frames,work) := by
+  have encoded (word : Word n) (present : word ∈ frames.flatMap pack) :
+      word.paid.size ≤ n+B+2 ∧ word.fee.size ≤ n+B+2 := by
+    obtain ⟨frame, member, data⟩ := List.mem_flatMap.mp present
+    exact packed_fit frame (fits frame member) word data
+  obtain ⟨work, paid, exactWords⟩ := BinaryRowFrameCodec.run_spec (frames.flatMap pack) encoded
+  rw [packed_count] at paid
+  refine ⟨work+transportFee n frames.length,Nat.add_le_add_right paid _,?_⟩
+  change (BinaryRowFrameCodec.run (frames.flatMap pack)).bind _ = _
+  rw [exactWords]
+  change (restore (frames.flatMap pack)).bind _ = _
+  rw [restore_packed]
+  rfl
+
+end DirectedFlowCutGap.AddressedSampleFrameCodec

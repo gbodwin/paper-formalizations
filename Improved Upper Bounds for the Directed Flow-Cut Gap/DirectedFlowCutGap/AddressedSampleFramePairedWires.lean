@@ -1,0 +1,334 @@
+import DirectedFlowCutGap.AddressedRowFramePairedWires
+import DirectedFlowCutGap.AddressedPairedScore
+
+/-! The original paired entries can use addressed storage for the samples
+as well as for their cover rows. -/
+namespace DirectedFlowCutGap.AddressedSampleFramePairedWires
+
+open BinaryArithmetic BinaryRational Polynomial
+open PhysicalCoverAccess (Read)
+open AddressedFractionalEntry (VertexData EdgeData)
+open AddressedFractionalWires (VertexOutput EdgeOutput)
+open AddressedRowClosurePairedWires (run run_accounted run_polynomial)
+open PhysicalIntegerRoundingCost (eval_mono)
+
+private abbrev ModeRun (Data Out : ℕ → Type) :=
+  ∀ {n : ℕ}, ChargedVertexModes.Mode → Data n → Bits → Read (Out n × Bits)
+
+private abbrev Price (Data Out : ℕ → Type) :=
+  ∀ {n : ℕ}, Data n → Out n → Fraction × ℕ
+
+private def paired {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (score : Price Data Out) (mode : ModeRun Data Out) (tape : Bits) : Read (Σ n, Out n × Bits) :=
+  entry >>= fun ⟨n,data⟩ =>
+    let result := MeasuredPairedCutSearch.run (score data) (mode .mass data) (mode .size data) tape
+    (result.1.map (fun out => ⟨n,out⟩),result.2+6)
+
+private theorem paired_refines {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (score : Price Data Out) (before after : ModeRun Data Out) (fee : ℕ) (tape : Bits)
+    (each : ∀ (packet : Σ n, Data n), entry.1 = some packet → ∀ (mode : ChargedVertexModes.Mode) bits,
+      (after mode packet.2 bits).1 = (before mode packet.2 bits).1 ∧
+      (after mode packet.2 bits).2 ≤ (before mode packet.2 bits).2+fee) :
+    (paired entry score after tape).1 = (paired entry score before tape).1 ∧
+    (paired entry score after tape).2 ≤ (paired entry score before tape).2+fee+fee := by
+  unfold paired
+  change (Read.bind entry _).1 = (Read.bind entry _).1 ∧
+    (Read.bind entry _).2 ≤ (Read.bind entry _).2+fee+fee
+  cases found : entry.1 with
+  | none =>
+    simp only [Read.bind,found,true_and]
+    omega
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    have metered := MeasuredPairedCutSearch.run_refines_with_work (score data)
+      _ _ _ _ (P := fee) (Q := fee) (each ⟨n,data⟩ found .mass) (each ⟨n,data⟩ found .size) tape
+    dsimp only at metered
+    simp only [Read.bind,found]
+    exact ⟨congrArg (Option.map _) metered.1,by omega⟩
+
+private abbrev VertexAmplifier :=
+  ∀ {n : ℕ}, ℕ → ChargedVertexModes.Mode → BinaryFractionalGuesses.Input n →
+    PhysicalCoverReader.Plan n → Bits → Read (PhysicalAmplifiedVertexSolver.Result n)
+
+private def vertexMode (amplify : VertexAmplifier) (κ : ℕ) : ModeRun VertexData EncodedVertexSolver.Output :=
+  fun mode data tape =>
+    let result := amplify κ mode data.1 data.2 tape
+    (result.1.map PhysicalAmplifiedVertexSolver.Result.observe,result.2)
+
+private def vertexPrice : Price VertexData EncodedVertexSolver.Output :=
+  fun data => BinaryCutPriceSelection.cutScore data.1.costs
+
+def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  paired (AddressedBinaryPlanWires.vertexEntry source) vertexPrice
+    (vertexMode (AddressedPlanAmplification.vertexWithAddressedSampleFrames run) κ) tape
+
+set_option maxHeartbeats 1000000 in
+theorem vertex_refines : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertex κ source tape).1 = (AddressedRowFramePairedWires.vertex κ source tape).1 ∧
+    (vertex κ source tape).2 ≤ (AddressedRowFramePairedWires.vertex κ source tape).2+
+      p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q, works⟩ := AddressedPlanAmplification.vertexWithAddressedSampleFrames_refines
+    run run_accounted run_polynomial
+  refine ⟨q.comp PaidFramedVertexWire.vertexMeasureBound, ?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  refine paired_refines (AddressedBinaryPlanWires.vertexEntry source) vertexPrice
+    (vertexMode (AddressedPlanAmplification.vertexWithAddressedFrames run) κ)
+    (vertexMode (AddressedPlanAmplification.vertexWithAddressedSampleFrames run) κ) _ tape ?_
+  intro packet accepted mode bits
+  rw [AddressedBinaryPlanWires.vertexEntry_value] at accepted
+  cases parsed : EncodedVertexInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at accepted
+  | some input =>
+    rw [parsed,Option.map_some] at accepted
+    obtain rfl := Option.some.inj accepted
+    have bound := (works κ mode input.2 bits).2.trans (Nat.add_le_add_left
+      (eval_mono q (PaidFramedVertexWire.vertexMeasure_le parsed κ)) _)
+    exact ⟨congrArg (Option.map PhysicalAmplifiedVertexSolver.Result.observe) (works κ mode input.2 bits).1,bound⟩
+
+open EncodedEdgeLineInput (Input lineSize)
+
+private abbrev EdgeAmplifier :=
+  ∀ {n : ℕ}, ℕ → Input n → ChargedVertexModes.Mode → BinaryFractionalGuesses.Input (lineSize n) →
+    PhysicalCoverReader.Plan (lineSize n) → Bits → Read (PhysicalAmplifiedEdgeSolver.EdgeResult n)
+
+private def edgeMode (amplify : EdgeAmplifier) (κ : ℕ) : ModeRun EdgeData EncodedEdgeSolver.Output :=
+  fun mode data tape =>
+    let result := amplify κ data.1 mode data.2.1 data.2.2 tape
+    (result.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,result.2)
+
+private def edgePrice : Price EdgeData EncodedEdgeSolver.Output :=
+  fun data => PhysicalPairedEdge.score data.2.1.costs
+
+def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  paired (AddressedBinaryPlanWires.edgeEntry source) edgePrice
+    (edgeMode (AddressedEdgeAmplification.edgeWithAddressedSampleFrames run) κ) tape
+
+set_option maxHeartbeats 1000000 in
+theorem edge_refines : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edge κ source tape).1 = (AddressedRowFramePairedWires.edge κ source tape).1 ∧
+    (edge κ source tape).2 ≤ (AddressedRowFramePairedWires.edge κ source tape).2+
+      p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q, works⟩ := AddressedEdgeAmplification.edgeWithAddressedSampleFrames_refines
+    run run_accounted run_polynomial
+  let pad : Polynomial ℕ := 3*X+1
+  refine ⟨q.comp pad, ?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  refine paired_refines (AddressedBinaryPlanWires.edgeEntry source) edgePrice
+    (edgeMode (AddressedEdgeAmplification.edgeWithAddressedFrames run) κ)
+    (edgeMode (AddressedEdgeAmplification.edgeWithAddressedSampleFrames run) κ) _ tape ?_
+  intro packet accepted mode bits
+  rw [AddressedBinaryPlanWires.edgeEntry_value] at accepted
+  cases parsed : EncodedEdgeInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at accepted
+  | some input =>
+    obtain ⟨m,D⟩ := input
+    rw [parsed,Option.map_some] at accepted
+    obtain rfl := Option.some.inj accepted
+    have found : (ChargedSourceAssembly.edge source).1 = some ⟨m,D⟩ := by
+      rwa [ChargedSourceAssembly.edge_value]
+    obtain ⟨dimension,demands,fields⟩ := ChargedSourceAssembly.edge_dimensions found
+    let prices := EncodedEdgeInput.decodeInput D
+    let width := source.length+1
+    have fits (u v : Fin m) : prices.costs[u.val][v.val].num.size ≤ width ∧
+        prices.costs[u.val][v.val].den.size ≤ width := by
+      simpa only [PhysicalBinaryEdgeWire.decode_value] using PaidDirectEdgeWire.decoded_price_widths D fields u v
+    have allowance : m+prices.demands.length+width+κ ≤ pad.eval (source.length+κ) := by
+      change m+D.demands.length+(source.length+1)+κ ≤ _
+      simp only [pad,eval_add,eval_mul,eval_ofNat,eval_one,eval_X]
+      omega
+    have result := works κ prices mode bits (show 1 ≤ width by exact Nat.le_add_left _ _) fits
+    dsimp only at result
+    rw [PhysicalAmplifiedBinaryEdge.line_value] at result
+    exact ⟨congrArg (Option.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe) result.1,
+      result.2.trans (Nat.add_le_add_left (eval_mono q allowance) _)⟩
+
+theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertex κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p, old⟩ := AddressedRowFramePairedWires.vertex_polynomial
+  obtain ⟨q, new⟩ := vertex_refines
+  refine ⟨p+q+q, fun κ source tape => ?_⟩
+  simp only [eval_add]
+  have before := old κ source tape
+  have after := (new κ source tape).2
+  omega
+
+theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edge κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p, old⟩ := AddressedRowFramePairedWires.edge_polynomial
+  obtain ⟨q, new⟩ := edge_refines
+  refine ⟨p+q+q, fun κ source tape => ?_⟩
+  simp only [eval_add]
+  have before := old κ source tape
+  have after := (new κ source tape).2
+  omega
+
+
+open AddressedBinaryPlanWires (vertexEntry edgeEntry vertexEntry_value edgeEntry_value)
+open EncodedEdgeLineInput (lineInput lineInput_cost_width)
+
+private def vertexBudget {R : Type*} [Semiring R] (length : R) : R :=
+  AddressedCutPrices.budget length length
+
+private def edgeBudget {R : Type*} [Semiring R] (length : R) : R :=
+  AddressedCutPrices.budget (length*2+length*length) (length+1)
+
+private theorem vertexFields {n : ℕ} (data : VertexData n) (source : Bits)
+    (found : (vertexEntry source).1 = some ⟨n, data⟩) :
+    n ≤ source.length ∧ ∀ i, StoredBounded (BinaryFractionalRows.get data.1.costs i) source.length := by
+  rw [vertexEntry_value] at found
+  obtain ⟨⟨m, input⟩, parsed, matched⟩ := Option.map_eq_some_iff.mp found
+  change (⟨m, input, PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput input).1⟩ :
+    Σ a, VertexData a) = ⟨n, data⟩ at matched
+  cases matched
+  have read : (ChargedSourceAssembly.vertex source).1 = some ⟨n, input⟩ :=
+    (ChargedSourceAssembly.vertex_value source).trans parsed
+  obtain ⟨size, _, fields⟩ := ChargedSourceAssembly.vertex_dimensions read
+  refine ⟨size, fun i => fields _ ?_⟩
+  change input.costs[i.val] ∈ input.costs.toList
+  have fit : i.val < input.costs.toList.length := by simp only [Vector.length_toList, i.isLt]
+  simpa only [Vector.getElem_toList] using List.getElem_mem fit
+
+private theorem edgeFields {n : ℕ} (data : EdgeData n) (source : Bits)
+    (found : (edgeEntry source).1 = some ⟨n, data⟩) :
+    n ≤ source.length ∧ ∀ i, StoredBounded (BinaryFractionalRows.get data.2.1.costs i) (source.length+1) := by
+  rw [edgeEntry_value] at found
+  obtain ⟨⟨m, input⟩, parsed, matched⟩ := Option.map_eq_some_iff.mp found
+  let raw := EncodedEdgeInput.decodeInput input
+  let line := PhysicalEdgeSolver.binaryLineInput raw
+  change (⟨m, raw, line, PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1⟩ :
+    Σ a, EdgeData a) = ⟨n, data⟩ at matched
+  cases matched
+  have read : (ChargedSourceAssembly.edge source).1 = some ⟨n, input⟩ :=
+    (ChargedSourceAssembly.edge_value source).trans parsed
+  obtain ⟨size, _, fields⟩ := ChargedSourceAssembly.edge_dimensions read
+  have widths (u v : Fin n) : raw.costs[u.val][v.val].num.size ≤ source.length+1 ∧
+      raw.costs[u.val][v.val].den.size ≤ source.length+1 := by
+    simpa only [raw, PhysicalBinaryEdgeWire.decode_value] using
+      PaidDirectEdgeWire.decoded_price_widths input fields u v
+  refine ⟨size, fun i => ?_⟩
+  simp only [line, PhysicalEdgeSolver.binaryLineInput, BinaryFractionalRows.get, Vector.getElem_map]
+  let price := (lineInput raw).costs[i.val]
+  change price.num.bits.length ≤ _ ∧ price.den.bits.length ≤ _
+  rw [Nat.size_eq_bits_len, Nat.size_eq_bits_len]
+  exact lineInput_cost_width raw (by omega) widths i
+
+private theorem paired_score_refines {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (prior next : Price Data Out) (round : ModeRun Data Out) (fee : ℕ) (tape : Bits)
+    (each : ∀ (packet : Σ n, Data n), entry.1 = some packet → ∀ out,
+      (next packet.2 out).1 = (prior packet.2 out).1 ∧
+      (next packet.2 out).2 ≤ (prior packet.2 out).2 + fee) :
+    (paired entry next round tape).1 = (paired entry prior round tape).1 ∧
+    (paired entry next round tape).2 ≤ (paired entry prior round tape).2 + fee + fee := by
+  unfold paired
+  change (Read.bind entry _).1 = (Read.bind entry _).1 ∧
+    (Read.bind entry _).2 ≤ (Read.bind entry _).2 + fee + fee
+  cases found : entry.1 with
+  | none =>
+    simp only [Read.bind,found,true_and]
+    omega
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    have compared := AddressedPairedScore.run_refines (next data) (prior data) fee
+      (fun out => (each ⟨n,data⟩ found out).1) (fun out => (each ⟨n,data⟩ found out).2)
+      (round .mass data) (round .size data) tape
+    simp only [Read.bind,found]
+    exact ⟨congrArg (Option.map _) compared.1, by omega⟩
+
+def vertexWithAddressedScore (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  paired (vertexEntry source) (fun data => AddressedPairedScore.vertexScore data.1.costs)
+    (vertexMode (AddressedPlanAmplification.vertexWithAddressedSampleFrames run) κ) tape
+
+def edgeWithAddressedScore (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  paired (edgeEntry source) (fun data => AddressedPairedScore.edgeScore data.2.1.costs)
+    (edgeMode (AddressedEdgeAmplification.edgeWithAddressedSampleFrames run) κ) tape
+
+theorem vertexWithAddressedScore_refines (κ : ℕ) (source tape : Bits) :
+    (vertexWithAddressedScore κ source tape).1 = (vertex κ source tape).1 ∧
+    (vertexWithAddressedScore κ source tape).2 ≤ (vertex κ source tape).2 +
+      vertexBudget source.length + vertexBudget source.length := by
+  refine paired_score_refines (vertexEntry source) vertexPrice _ _ _ tape ?_
+  intro ⟨n,data⟩ found out
+  obtain ⟨size,fields⟩ := vertexFields data source found
+  obtain ⟨same,paid⟩ := AddressedPairedScore.vertexScore_refines data.1.costs out fields
+  exact ⟨same, paid.trans (Nat.add_le_add_left (AddressedCutPrices.budget_mono size le_rfl) _)⟩
+
+theorem edgeWithAddressedScore_refines (κ : ℕ) (source tape : Bits) :
+    (edgeWithAddressedScore κ source tape).1 = (edge κ source tape).1 ∧
+    (edgeWithAddressedScore κ source tape).2 ≤ (edge κ source tape).2 +
+      edgeBudget source.length + edgeBudget source.length := by
+  refine paired_score_refines (edgeEntry source) edgePrice _ _ _ tape ?_
+  intro ⟨n,data⟩ found out
+  obtain ⟨size,fields⟩ := edgeFields data source found
+  obtain ⟨same,paid⟩ := AddressedPairedScore.edgeScore_refines data.2.1.costs out fields
+  have lineSize_le : lineSize n ≤ source.length*2+source.length*source.length :=
+    Nat.add_le_add (Nat.mul_le_mul_right 2 size) (Nat.mul_le_mul size size)
+  exact ⟨same, paid.trans (Nat.add_le_add_left (AddressedCutPrices.budget_mono lineSize_le le_rfl) _)⟩
+
+private theorem recordedWork {solver prior : ℕ → Bits → Bits → ℕ} (cap : Polynomial ℕ)
+    (bounds : ∀ κ source tape, solver κ source tape ≤
+      prior κ source tape + cap.eval source.length + cap.eval source.length)
+    (previous : ∃ p : Polynomial ℕ, ∀ κ source tape, prior κ source tape ≤ p.eval (source.length+κ)) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape, solver κ source tape ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,paid⟩ := previous
+  refine ⟨p+cap+cap, fun κ source tape => ?_⟩
+  simp only [eval_add]
+  have fee := eval_mono cap (Nat.le_add_right source.length κ)
+  exact (bounds κ source tape).trans (Nat.add_le_add (Nat.add_le_add (paid κ source tape) fee) fee)
+
+theorem vertexWithAddressedScore_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithAddressedScore κ source tape).2 ≤ p.eval (source.length+κ) := by
+  apply recordedWork (vertexBudget X) _ vertex_polynomial
+  intro κ source tape
+  simpa only [vertexBudget, AddressedCutPrices.budget_eval, eval_X]
+    using (vertexWithAddressedScore_refines κ source tape).2
+
+theorem edgeWithAddressedScore_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithAddressedScore κ source tape).2 ≤ p.eval (source.length+κ) := by
+  apply recordedWork (edgeBudget X) _ edge_polynomial
+  intro κ source tape
+  simpa only [edgeBudget, AddressedCutPrices.budget_eval, eval_X, eval_mul, eval_add, eval_one, eval_ofNat]
+    using (edgeWithAddressedScore_refines κ source tape).2
+
+theorem vertexWithAddressedScore_value (κ : ℕ) (source tape : Bits) :
+    (vertexWithAddressedScore κ source tape).1 = (AddressedBinaryPairedWires.vertex κ source tape).1 := by
+  obtain ⟨_,sample⟩ := vertex_refines
+  calc
+    _ = (vertex κ source tape).1 := (vertexWithAddressedScore_refines κ source tape).1
+    _ = (AddressedRowFramePairedWires.vertex κ source tape).1 := (sample κ source tape).1
+    _ = (AddressedRowClosurePairedWires.vertex κ source tape).1 :=
+      AddressedRowFramePairedWires.vertex_value κ source tape
+    _ = (AddressedSurvivorPairedWires.vertex κ source tape).1 :=
+      AddressedReplicaPairedWires.vertexUsing_value run AddressedRowClosurePairedWires.run_observe
+        run_accounted run_polynomial κ source tape
+    _ = _ := AddressedSurvivorPairedWires.vertex_value κ source tape
+
+theorem edgeWithAddressedScore_value (κ : ℕ) (source tape : Bits) :
+    (edgeWithAddressedScore κ source tape).1 = (AddressedBinaryPairedWires.edge κ source tape).1 := by
+  obtain ⟨_,sample⟩ := edge_refines
+  calc
+    _ = (edge κ source tape).1 := (edgeWithAddressedScore_refines κ source tape).1
+    _ = (AddressedRowFramePairedWires.edge κ source tape).1 := (sample κ source tape).1
+    _ = (AddressedRowClosurePairedWires.edge κ source tape).1 :=
+      AddressedRowFramePairedWires.edge_value κ source tape
+    _ = (AddressedSurvivorPairedWires.edge κ source tape).1 :=
+      AddressedReplicaPairedWires.edgeUsing_value run AddressedRowClosurePairedWires.run_observe
+        run_accounted run_polynomial κ source tape
+    _ = _ := AddressedSurvivorPairedWires.edge_value κ source tape
+
+theorem vertexWithAddressedScore_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithAddressedScore κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [vertexWithAddressedScore_value] using AddressedBinaryPairedWires.vertex_fairTape κ D source parsed
+
+theorem edgeWithAddressedScore_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source : Bits)
+    (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithAddressedScore κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [edgeWithAddressedScore_value] using AddressedBinaryPairedWires.edge_fairTape κ D source parsed
+
+end DirectedFlowCutGap.AddressedSampleFramePairedWires

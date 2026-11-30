@@ -285,4 +285,50 @@ theorem edgeWithAddressedFrames_refines (round : Runner) (accounted : Runner.Acc
   have rows := BinaryRowFrameCodec.runBudget_mono dimension count (le_rfl : p.eval y ≤ p.eval y)
   exact ⟨compared.1, compared.2.trans (Nat.add_le_add_left (Nat.mul_le_mul extra rows) _)⟩
 
+def edgeWithAddressedSampleFrames (round : Runner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  PaidDirectEdgeWire.continueWithPlanWithSampleFrames round κ D mode line plan tape
+
+set_option maxHeartbeats 1350000 in
+theorem edgeWithAddressedSampleFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ r : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (tape : Bits), 1 ≤ B →
+    (∀ u v : Fin n, D.costs[u.val][v.val].num.size ≤ B ∧ D.costs[u.val][v.val].den.size ≤ B) →
+      let line := (lineWithCost D).1
+      let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+      let prior := edgeWithAddressedFrames round κ D mode line plan tape
+      let actual := edgeWithAddressedSampleFrames round κ D mode line plan tape
+      actual.1 = prior.1 ∧ actual.2 ≤ prior.2+r.eval (n+D.demands.length+B+κ) := by
+  obtain ⟨p, basePaid⟩ := edgeWithRounding_paid round accounted bounded
+  obtain ⟨q, rowPaid⟩ := edgeWithAddressedFrames_refines round accounted bounded
+  let linePoly : Polynomial ℕ := X*2+X^2
+  let amount := p+q
+  refine ⟨AddressedSampleFrameCodec.budget linePoly ((X+2)*X+1) amount, ?_⟩
+  intro n B κ D mode tape positive fields
+  let y := n+D.demands.length+B+κ
+  let line := (lineWithCost D).1
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+  let controls := BinarySolverOuterControls.edge n κ
+  have prior (bits : Bits) :
+      (PaidDirectEdgeWire.continueWithPlanWithAddressedFrames round κ D mode line plan bits).2 ≤ amount.eval y := by
+    have rows := (rowPaid κ D mode bits positive fields).2
+    have total := rows.trans (Nat.add_le_add_right (basePaid κ D mode bits positive fields) (q.eval y))
+    change (PaidDirectEdgeWire.continueWithPlanWithAddressedFrames round κ D mode line plan bits).2 ≤ (p+q).eval y
+    rwa [eval_add]
+  have compared := PaidDirectEdgeWire.continueWithPlanWithSampleFrames_refines
+    round κ D mode line plan tape (fun m T input bits _ seen => accounted m T input bits seen) prior
+  have hn : n ≤ y := by dsimp only [y]; omega
+  have hk : κ ≤ y := by dsimp only [y]; omega
+  have dimension : lineSize n ≤ linePoly.eval y := by
+    simp only [linePoly, eval_add, eval_mul, eval_X, eval_ofNat, lineSize, pow_two]
+    gcongr
+  have extra : controls.extra+1 ≤ (y+2)*y+1 := by
+    simp only [controls, BinarySolverOuterControls.edge_extra]
+    exact Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hk)) 1
+  have small := AddressedSampleFrameCodec.budget_mono dimension extra (le_rfl : amount.eval y ≤ amount.eval y)
+  simp only [edgeWithAddressedSampleFrames, edgeWithAddressedFrames, AddressedSampleFrameCodec.budget_eval,
+    eval_mul, eval_add, eval_X, eval_one, eval_ofNat]
+  exact ⟨compared.1, compared.2.trans (Nat.add_le_add_left small _)⟩
+
 end DirectedFlowCutGap.AddressedEdgeAmplification

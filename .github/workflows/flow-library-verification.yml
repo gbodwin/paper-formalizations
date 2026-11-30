@@ -1235,6 +1235,16 @@ jobs:
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
           done
           timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/EdgeFactorSearchDomainSmoke.lean"
+      - name: Verify addressed sample frames, price comparison, and heavy-edge horizon
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
+        run: |
+          paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
+          for part in AddressedSampleFrameCodec PaidVertexAmplification AddressedPlanAmplification PaidDirectEdgeWire AddressedEdgeAmplification AddressedFractionFields AddressedCutPrices AddressedPairedScore AddressedSampleFramePairedWires WeakDecompositionHeavyEdgeHorizon; do
+            lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
+          done
+          for fixture in AddressedSampleFrameCodecSmoke AddressedSampleAmplificationSmoke; do
+            timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
+          done
       - name: Verify addressed row frame storage and amplification
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |
@@ -1317,6 +1327,8 @@ jobs:
             module: DirectedFlowCutGap.AddressedRowFramePairedWires
           - fixture: AddressedCompactShortcutRowsSmoke
             module: DirectedFlowCutGap.AddressedCompactRowWires
+          - fixture: AddressedScoredSamplePairedWiresSmoke
+            module: DirectedFlowCutGap.AddressedSampleFramePairedWires
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Bind exact source

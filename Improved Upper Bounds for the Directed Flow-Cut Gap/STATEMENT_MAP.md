@@ -112,6 +112,10 @@ The [addressed shortcut row proof](verification/ADDRESSED_SHORTCUT_ROWS_20261130
 The [addressed cover-frame proof](verification/ADDRESSED_COVER_FRAMES_20261130.md) connects binary frame storage to both paired inputs. It preserves the complete result and unread tape with a polynomial bound on the additional recorded work.
 The [compact parser with shortcut rows](verification/COMPACT_PARSER_AND_SHORTCUT_ROWS_20261130.md) reuses the original shortcut-row continuation after compact literal parsing. Both positive original inputs and parser-only rejection have native gates.
 
+The [addressed sample frames and price comparison](verification/ADDRESSED_SAMPLE_FRAMES_AND_SCORE_20261130.md) store the reached samples and read the price fields for both original entries. They preserve the full result, unread tape, and prescribed fair-tape law with polynomial recorded work.
+
+The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
+
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 
 The current scoped gate is [the constructive workflow](../.github/workflows/flow-constructive-rounding.yml).
