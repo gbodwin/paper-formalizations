@@ -558,4 +558,48 @@ theorem steinerForestOriginalCanonicalRoundAnswer_length_le {n : ℕ} (h : ℕ)
     using steinerFinTM2OutputLength_le (CanonicalRoundHost h)
       (steinerUnaryForestOriginalCanonicalRoundMachine_run h graph arrivals tape)
 
+private theorem canonicalRoundJobsNonempty {n : ℕ} (h : ℕ) (G : Arcs (Fin n)) (vertex : Fin n) :
+    (steinerForestOriginalRoundingJobs h G).attach ≠ [] := by
+  have trials : 0 < earlyTrialCount (Fin n) h := by
+    unfold earlyTrialCount
+    positivity
+  obtain ⟨job,member,_⟩ := exists_steinerForestOriginalRoundingJob h G ⟨0,trials⟩
+    ⟨0,Nat.zero_lt_succ _⟩ (heightCopy vertex false heightRoot)
+  have present : (⟨job,member⟩ : {job // job ∈ steinerForestOriginalRoundingJobs h G}) ∈
+      (steinerForestOriginalRoundingJobs h G).attach := List.mem_attach _ _
+  intro empty
+  simp [empty] at present
+
+/-- With an original vertex, a short tape produces the sampling-shortage marker. -/
+theorem steinerForestOriginalCanonicalRoundAnswer_sampleShort {n : ℕ} (h : ℕ)
+    (graph arrivals : List (Fin n × Fin n)) (tape : List Bool) (vertex : Fin n)
+    (short : tape.length < steinerBitBudget graph.toFinset h) :
+    (steinerForestOriginalCanonicalRoundAnswer h graph arrivals tape).head? =
+      some (Sum.inr (Sum.inr (Sum.inl (some .sampleShort)))) := by
+  have nonempty := canonicalRoundJobsNonempty h graph.toFinset vertex
+  unfold steinerForestOriginalCanonicalRoundAnswer
+  cases listed : (steinerForestOriginalRoundingJobs h graph.toFinset).attach with
+  | nil => exact (nonempty listed).elim
+  | cons job rest =>
+    simp only [canonicalRoundAnswerFor,ite_eq_left short]
+    rfl
+
+/-- A long enough tape with a failed decode produces the distinct decoding-shortage marker. -/
+theorem steinerForestOriginalCanonicalRoundAnswer_decodeShort {n : ℕ} (h : ℕ)
+    (graph arrivals : List (Fin n × Fin n)) (tape : List Bool) (vertex : Fin n)
+    (enough : steinerBitBudget graph.toFinset h ≤ tape.length)
+    (read : decodeCompleteSteinerSeed graph.toFinset h
+      (finSteinerEarlyCoordinateIndexWithWordWork graph.toFinset h ((forestScale graph.toFinset h).log2+1) rfl)
+      (finSteinerVertexIndex n) (steinerArcIndex graph.toFinset) (tape.take (steinerBitBudget graph.toFinset h)) = none) :
+    (steinerForestOriginalCanonicalRoundAnswer h graph arrivals tape).head? =
+      some (Sum.inr (Sum.inr (Sum.inl (some .decodeShort)))) := by
+  have nonempty := canonicalRoundJobsNonempty h graph.toFinset vertex
+  change canonicalRoundDecode h graph tape = none at read
+  unfold steinerForestOriginalCanonicalRoundAnswer
+  cases listed : (steinerForestOriginalRoundingJobs h graph.toFinset).attach with
+  | nil => exact (nonempty listed).elim
+  | cons job rest =>
+    simp only [canonicalRoundAnswerFor,ite_eq_right (Nat.not_lt.mpr enough),read]
+    rfl
+
 end OnlineReachabilityPreservers

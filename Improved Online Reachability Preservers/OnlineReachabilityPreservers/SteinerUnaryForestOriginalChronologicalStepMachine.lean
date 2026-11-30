@@ -541,4 +541,43 @@ theorem steinerForestOriginalChronologicalStepAnswer_length_le {n : ℕ} (h : �
   simp only [steinerForestOriginalChronologicalStepAnswer,List.length_append,List.length_cons]
   omega
 
+private noncomputable def chronologicalStepDecode {n : ℕ} (h : ℕ)
+    (graph : List (Fin n × Fin n)) (tape : List Bool) :=
+  decodeCompleteSteinerSeed graph.toFinset h
+    (finSteinerEarlyCoordinateIndexWithWordWork graph.toFinset h ((forestScale graph.toFinset h).log2+1) rfl)
+    (finSteinerVertexIndex n) (steinerArcIndex graph.toFinset) (tape.take (steinerBitBudget graph.toFinset h))
+
+/-- On every finite tape, the active step returns a new state or the exact live shortage reply. -/
+noncomputable def steinerForestOriginalChronologicalStepReply {n : ℕ} (h : ℕ)
+    (graph arrivals : List (Fin n × Fin n)) (tape : List Bool) (prior : Arcs (Fin n)) (demand : Fin n × Fin n) :
+    List SteinerForestScheduledLegEndpointSymbol :=
+  let next := arrivals++[demand]
+  let short := steinerForestOriginalCanonicalRoundAnswer h graph next tape
+  if tape.length < steinerBitBudget graph.toFinset h then short
+  else match chronologicalStepDecode h graph tape with
+    | none => short
+    | some decoded => steinerForestEarlyPersistentStateWord (earlyPersistentRoundStep graph.toFinset h next decoded.1.1 (false,prior))
+
+/-- Run the same native chronological step on any finite tape, including either kind of exhaustion. -/
+noncomputable def steinerUnaryForestOriginalChronologicalStepMachine_run {n : ℕ} (h : ℕ)
+    (graph arrivals : List (Fin n × Fin n)) (tape : List Bool) (prior : Arcs (Fin n)) (demand : Fin n × Fin n) :
+    let input := encodeSteinerForestOriginalChronologicalStep h graph arrivals tape prior demand
+    let reply := steinerForestOriginalChronologicalStepReply h graph arrivals tape prior demand
+    let output := steinerForestOriginalChronologicalStepAnswer h graph arrivals tape demand reply
+    TM2OutputsInTime (ChronologicalStepHost h) input (some output)
+      ((steinerUnaryForestOriginalChronologicalStepClock h).eval input.length) := by
+  dsimp only [steinerForestOriginalChronologicalStepReply]
+  by_cases tooShort : tape.length < steinerBitBudget graph.toFinset h
+  · rw [ite_eq_left tooShort]
+    exact steinerUnaryForestOriginalChronologicalStepMachine_run_short h graph arrivals tape prior demand
+      (Or.inl (steinerForestOriginalCanonicalRoundAnswer_sampleShort h graph (arrivals++[demand]) tape demand.1 tooShort))
+  · rw [ite_eq_right tooShort]
+    have enough := Nat.le_of_not_gt tooShort
+    cases read : chronologicalStepDecode h graph tape with
+    | none =>
+      exact steinerUnaryForestOriginalChronologicalStepMachine_run_short h graph arrivals tape prior demand
+        (Or.inr (steinerForestOriginalCanonicalRoundAnswer_decodeShort h graph (arrivals++[demand]) tape demand.1 enough read))
+    | some decoded =>
+      exact steinerUnaryForestOriginalChronologicalStepMachine_run_decoded h graph arrivals tape prior demand enough read
+
 end OnlineReachabilityPreservers

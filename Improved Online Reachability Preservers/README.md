@@ -7273,4 +7273,14 @@ returns the same updated context and the exact shortage reply.
 · [Completed context and state size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L536)
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L182).
 
+An actual arrival supplies an original vertex and therefore a scheduled
+rounding job. The round's first symbol distinguishes a tape shorter
+than the budget from an unsuccessful decode with the full budget. The
+same native chronological step has an exact specification for every
+finite tape.
+[Sampling shortage marker](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L574)
+· [Decoding shortage marker](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L588)
+· [Exact step reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L551)
+· [Native run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L562).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
