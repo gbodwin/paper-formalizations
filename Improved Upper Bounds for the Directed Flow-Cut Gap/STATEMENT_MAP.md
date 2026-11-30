@@ -21,6 +21,8 @@ The [addressed packed rounding proof](verification/ADDRESSED_PACKED_ROUNDING_202
 
 The [addressed solver rounding proof](verification/ADDRESSED_SOLVER_ROUNDING_20261129.md) uses the addressed cutoff in both literal-source solvers after addressed fractional cover. The original output and unread tape agree pointwise with the earlier solvers. Successful parsing and sufficient tape give a valid result. A feasible fractional comparator gives an integral cut. The source length and numerical confidence bound the combined recorded work.
 
+The [measured solver control proof](verification/ADDRESSED_SOLVER_CONTROL_20261130.md) adds the binary arithmetic and selection costs of amplification to both original entries. The edge entry also charges measured decoding, line construction, gadget assembly, and edge-mask projection. The two entries still preserve the original optional output and unread tape, with a polynomial bound on the enlarged recorded work.
+
 The [amplification price selection](verification/AMPLIFICATION_PRICE_SELECTION_20261120.md) measures the reached mask and price reads and the binary fee sums while preserving the earlier minimum and ties. `vertex_terminal_selection_polynomial` and `wire_terminal_selection_polynomial` carry the polynomial bounds through the original vertex and edge sources.
 
 The [streamed amplification](verification/STREAMED_AMPLIFICATION_20261120.md) carries the current winner and totals through the literal sample walk. It records binary accumulation of the successful sample fees and preserves the earlier result and tape. `vertex_terminal_stream_polynomial` and `wire_terminal_stream_polynomial` bound the recorded work on both original sources.

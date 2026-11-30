@@ -122,6 +122,28 @@ theorem roundUsing_phase_paid (rounding : VertexRunner) {n : ℕ} (D : Input n)
   · rename_i cut _
     exact Nat.add_le_add_left (BinaryEdgeProjection.pullback_paid _ cut.mask) _
 
+attribute [local irreducible] BinaryEdgeGadget.build in
+theorem roundUsing_result_paid (rounding : VertexRunner)
+    (paid : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1=some cut → cut.paid ≤ (rounding mode T input bits).2)
+    {n : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) {out : Result (lineSize n)}
+    (reached : (roundUsing rounding D mode T r tape).1=some out) :
+    out.paid ≤ (roundUsing rounding D mode T r tape).2 := by
+  let input := BinaryEdgeProjection.roundingInput D r.weights
+  let graph := BinaryEdgeGadget.build input.1
+  let kept := rounding mode T graph.1.data tape
+  unfold roundUsing roundOnWithRunner at reached ⊢
+  dsimp only at reached ⊢
+  cases ran : kept.1 with
+  | none => simp only [input,graph,kept] at ran; simp only [ran,reduceCtorEq] at reached
+  | some cut =>
+    have work := paid mode T graph.1.data tape cut ran
+    simp only [input,graph,kept] at ran
+    simp only [ran,Option.some.injEq] at reached
+    obtain rfl := reached
+    exact Nat.add_le_add_right (Nat.add_le_add_left work _) _
+
 def roundControlBudget {R : Type*} [Semiring R] (n : R) : R :=
   BinaryEdgeProjection.gridControlBudget n 4 (BinaryVectorAccess.budget (n*2+n*n))+
     BinaryEdgeProjection.pullbackControlBudget n (BinaryEdgeGadget.dimension n)
@@ -154,6 +176,72 @@ theorem roundWithGadget_control_paid {n b : ℕ} (D : Input n) (mode : ChargedVe
   dsimp only
   rw [BinaryEdgeGadget.build_control_projection]
   exact Nat.add_le_add (round_control_paid D mode T r tape) paid
+
+private def roundControlParts {n : ℕ} (rounding : VertexRunner) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (r : EncodedVertexSolver.RoundingInput (lineSize n))
+    (tape : Bits) : Read (Result (lineSize n)) × ℕ :=
+  let input := BinaryEdgeProjection.roundingInputWithControl D r.weights
+  let graph := BinaryEdgeGadget.buildWithControl input.1.1
+  let result := roundOnWithRunner rounding graph.1 input.1.2 mode T tape
+  (result.1,input.2+result.2+graph.2)
+
+private theorem roundControlParts_value {n : ℕ} (rounding : VertexRunner) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) :
+    (roundControlParts rounding D mode T r tape).1=roundUsing rounding D mode T r tape := by
+  simp only [roundControlParts,roundUsing,BinaryEdgeProjection.roundingInput,BinaryEdgeGadget.build_control_projection]
+
+def roundUsingWithControl {n : ℕ} (rounding : VertexRunner) (D : Input n)
+    (mode : ChargedVertexModes.Mode) : PaidVertexSampling.Runner (lineSize n) :=
+  fun T r tape =>
+    let actual := roundControlParts rounding D mode T r tape
+    (actual.1.1,actual.1.2+actual.2)
+
+theorem roundUsingWithControl_value {n : ℕ} (rounding : VertexRunner) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) :
+    (roundUsingWithControl rounding D mode T r tape).1=(roundUsing rounding D mode T r tape).1 := by
+  change (roundControlParts rounding D mode T r tape).1.1=(roundUsing rounding D mode T r tape).1
+  exact congrArg Prod.fst (roundControlParts_value rounding D mode T r tape)
+
+attribute [local irreducible] BinaryEdgeGadget.build in
+theorem roundUsingWithControl_paid {n b : ℕ} (rounding : VertexRunner) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits)
+    (fits : BinaryEdgeGadget.InputFits (roundingInput D r.weights) b) :
+    (roundUsingWithControl rounding D mode T r tape).2 ≤
+      (roundUsing rounding D mode T r tape).2+(roundControlBudget n+BinaryEdgeGadget.controlBudget n b) := by
+  let input := BinaryEdgeProjection.roundingInputWithControl D r.weights
+  let graph := BinaryEdgeGadget.build input.1.1
+  let cut := roundOnWithRunner rounding graph input.1.2 mode T tape
+  have values : input.1.1=roundingInput D r.weights := BinaryEdgeProjection.roundingInput_value D r.weights
+  have graphPaid := BinaryEdgeGadget.build_control_paid input.1.1 (values ▸ fits)
+  have pull : cut.2 ≤ BinaryEdgeProjection.pullbackControlBudget n (BinaryEdgeGadget.dimension n) := by
+    unfold cut roundOnWithRunner
+    dsimp only
+    cases (rounding mode T graph.1.data tape).1 with
+    | none => exact Nat.zero_le _
+    | some out =>
+      exact (BinaryEdgeProjection.pullback_control_paid graph.1 out.mask).trans
+        (BinaryEdgeProjection.pullbackControlBudget_mono le_rfl (BinaryEdgeGadget.size_le _))
+  unfold roundUsingWithControl
+  dsimp only
+  rw [roundControlParts_value]
+  apply Nat.add_le_add_left
+  unfold roundControlParts
+  simp only [BinaryEdgeGadget.build_control_projection]
+  exact Nat.add_le_add (Nat.add_le_add (BinaryEdgeProjection.roundingInput_control_paid D r.weights) pull) graphPaid
+
+theorem roundUsingWithControl_result_paid {n : ℕ} (rounding : VertexRunner)
+    (paid : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1=some cut → cut.paid ≤ (rounding mode T input bits).2)
+    (D : Input n) (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) {out : Result (lineSize n)}
+    (reached : (roundUsingWithControl rounding D mode T r tape).1=some out) :
+    out.paid ≤ (roundUsingWithControl rounding D mode T r tape).2 := by
+  rw [roundUsingWithControl_value] at reached
+  exact (roundUsing_result_paid rounding paid D mode T r tape reached).trans (by
+    unfold roundUsingWithControl
+    dsimp only
+    rw [roundControlParts_value]
+    exact Nat.le_add_right _ _)
 
 theorem round_value {n : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode) :
     (fun T r bits => (round D mode T r bits).1)=PhysicalAmplifiedBinaryEdge.round D mode := by
@@ -1433,6 +1521,49 @@ theorem continueWithPlanUsing_paid (rounding : VertexRunner) {n : ℕ} (κ : ℕ
 theorem continueWithPlanUsing_reference {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
     (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :
     continueWithPlanUsing PaidVertexRounding.runner κ D mode line plan tape = continueWithPlan κ D mode line plan tape := rfl
+
+/-- Include the explicit row and sample stacks and control work for the
+final edge projection. -/
+def continueWithPlanWithControl (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithPlanFrameStackWork line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1,projected.1.2+chosen.2+projected.2)
+
+theorem continueWithPlanWithControl_value (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :
+    (continueWithPlanWithControl rounding κ D mode line plan tape).1 =
+      (continueWithPlanUsing rounding κ D mode line plan tape).1 := by
+  have agree : (fun T r bits => (roundUsingWithControl rounding D mode T r bits).1) =
+      (fun T r bits => (roundUsing rounding D mode T r bits).1) := by
+    funext T r bits
+    exact roundUsingWithControl_value rounding D mode T r bits
+  simp only [continueWithPlanWithControl,continueWithPlanUsing,finish_control_value,finish_value,
+    PaidVertexAmplification.runWithPlanFrameStackWork_value,PaidVertexAmplification.runWithPlan_value,agree]
+
+theorem continueWithPlanWithControl_paid (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :
+    let controls := BinarySolverOuterControls.edge n κ
+    let chosen := PaidVertexAmplification.runWithPlanFrameStackWork line (roundUsingWithControl rounding D mode)
+      controls.draws controls.extra controls.confidence plan 0 0 tape
+    (continueWithPlanWithControl rounding κ D mode line plan tape).2 ≤ controls.paid+(chosen.1.2+chosen.2)+
+      BinaryEdgeProjection.outputBudget n+BinaryEdgeProjection.outputControlBudget n := by
+  dsimp only
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithPlanFrameStackWork line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  have old := finish_paid D controls.paid controls.paid chosen.1
+  have extra := finish_control_paid D controls.paid controls.paid chosen.1
+  have combined := Nat.add_le_add (Nat.add_le_add_right old chosen.2) extra
+  change (finish D controls.paid controls.paid chosen.1).2+chosen.2+
+      (finishWithControl D controls.paid controls.paid chosen.1).2 ≤
+    controls.paid+(chosen.1.2+chosen.2)+BinaryEdgeProjection.outputBudget n+BinaryEdgeProjection.outputControlBudget n
+  exact combined.trans_eq (by ac_rfl)
 
 private theorem finish_setup_observe {n : ℕ} (D : Input n) (a b sunk : ℕ)
     (r : Read (PhysicalAmplifiedVertexSolver.Result (lineSize n))) :

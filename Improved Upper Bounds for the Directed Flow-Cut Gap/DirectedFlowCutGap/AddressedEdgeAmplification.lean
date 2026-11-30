@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.AddressedPlanAmplification
-import DirectedFlowCutGap.PaidDirectEdgeCost
+import DirectedFlowCutGap.PaidFramedEdgeCost
 
 /-! Run the addressed vertex rounding through the existing edge gadget,
 line-plan sampling, and original edge-mask pullback. -/
@@ -12,8 +12,9 @@ open PhysicalAmplifiedEdgeSolver (EdgeResult model)
 open PhysicalIntegerRoundingCost (eval_mono)
 open PhysicalBinaryEdgeCost (roundPolynomial widthPolynomial)
 open PhysicalAmplifiedBinaryEdge (lineWithCost line_value)
-open BinaryEdgeProjection (outputBudget)
-open PaidDirectEdgeWire (roundUsing roundUsing_paid row_fits)
+open BinaryEdgeProjection (outputBudget outputControlBudget)
+open PaidDirectEdgeWire (roundUsing roundUsing_paid roundUsingWithControl roundUsingWithControl_paid
+  roundControlBudget roundControlBudget_eval roundControlBudget_mono row_fits)
 
 private theorem round_observe {n : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode) (T : ℕ)
     (r : EncodedVertexSolver.RoundingInput (lineSize n)) (tape : Bits) :
@@ -26,7 +27,7 @@ private theorem round_observe {n : ℕ} (D : Input n) (mode : ChargedVertexModes
 def edgeWithPlan {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
     (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
     (tape : Bits) : Read (EdgeResult n) :=
-  PaidDirectEdgeWire.continueWithPlanUsing AddressedVertexRounding.run κ D mode line plan tape
+  PaidDirectEdgeWire.continueWithPlanWithControl AddressedVertexRounding.run κ D mode line plan tape
 
 theorem edge_observe {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode) (tape : Bits) :
     let line := (lineWithCost D).1
@@ -54,13 +55,14 @@ theorem edge_observe {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexMod
   have kept :
       (edgeWithPlan κ D mode line plan tape).1.map EdgeResult.observe =
         (PaidDirectEdgeWire.continueWithPlanUsing PaidVertexRounding.runner κ D mode line plan tape).1.map EdgeResult.observe := by
-    rw [edgeWithPlan,PaidDirectEdgeWire.continueWithPlanUsing_observe,PaidDirectEdgeWire.continueWithPlanUsing_observe]
+    rw [edgeWithPlan,PaidDirectEdgeWire.continueWithPlanWithControl_value,
+      PaidDirectEdgeWire.continueWithPlanUsing_observe,PaidDirectEdgeWire.continueWithPlanUsing_observe]
     exact observed
   rw [PaidDirectEdgeWire.continueWithPlanUsing_reference] at kept
   exact kept.trans old
 
 attribute [local irreducible] lineWithCost BinaryFractionalGuesses.solveInput
-  PaidVertexAmplification.runWithPlan PaidDirectEdgeWire.roundUsing AddressedVertexRounding.run
+  PaidVertexAmplification.runWithPlanFrameStackWork PaidDirectEdgeWire.roundUsing AddressedVertexRounding.run
 
 set_option maxHeartbeats 2300000 in
 theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
@@ -70,14 +72,15 @@ theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Inpu
       let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
       (edgeWithPlan κ D mode line plan tape).2 ≤ p.eval (n+D.demands.length+B+κ) := by
   obtain ⟨q,hq⟩ := AddressedVertexRounding.polynomial_bound
-  obtain ⟨p,hp⟩ := PaidVertexAmplification.polynomial_on_rows (roundPolynomial q)
+  let rowWork := roundPolynomial q+(roundControlBudget X+BinaryEdgeGadget.controlBudget X widthPolynomial)
+  obtain ⟨p,hp⟩ := PaidVertexAmplification.frame_stack_polynomial_on_rows rowWork
   let line : Polynomial ℕ := X*2+X^2
   let costs := line+X+line*(2*X)+1
   let sourceSize := 2*(costs+line*line+X*(line+line))+3*(line+line+X)+3
   let vertices := BinaryEdgeGadget.dimension (X : Polynomial ℕ)
   let exponent : Polynomial ℕ := (X+2)*X+1
   let pad := X+line+(costs+1)+sourceSize+vertices+exponent+drawPolynomial vertices
-  refine ⟨p.comp pad+outputBudget X+BinarySolverOuterControls.budget X X,?_⟩
+  refine ⟨p.comp pad+outputBudget X+outputControlBudget X+BinarySolverOuterControls.budget X X,?_⟩
   intro n B κ D mode tape positive fits
   let y := n+D.demands.length+B+κ
   let x := pad.eval y
@@ -147,9 +150,9 @@ theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Inpu
   have trials : T ≤ z :=
     (trialLimit_le binary draw e (e+1) hl hW draws eBound he good).trans (Nat.le_add_right _ _)
   have rounds : ∀ rows, plan=.covers rows → ∀ row ∈ rows, ∀ bits,
-      (roundUsing AddressedVertexRounding.run D mode T
+      (roundUsingWithControl AddressedVertexRounding.run D mode T
         (EncodedVertexSolver.roundingInput (BinaryFractionalGuesses.decodeInput binary) row) bits).2
-        ≤ (roundPolynomial q).eval z := by
+        ≤ rowWork.eval z := by
     intro rows stored row mem bits
     let b := widthPolynomial.eval z
     have bsize : b=z+1+PhysicalSourceDispatch.instructionPolynomial.eval z := by
@@ -160,24 +163,43 @@ theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Inpu
     have actual : BinaryEdgeGadget.InputFits (roundingInput D row) b :=
       row_fits D row (fun i => Code.bounded_mono (field i) (by omega))
         (fun u v => ⟨(fits u v).1.trans (by omega),(fits u v).2.trans (by omega)⟩)
-    exact roundUsing_paid AddressedVertexRounding.run q hq D mode vsize ((hn.trans yx).trans xz) trials _ bits actual le_rfl
-  have work := hp binary (roundUsing AddressedVertexRounding.run D mode) draw e (e+1) plan 0 0 tape
+    let input := EncodedVertexSolver.roundingInput (BinaryFractionalGuesses.decodeInput binary) row
+    have nLe := (hn.trans yx).trans xz
+    have original := roundUsing_paid AddressedVertexRounding.run q hq D mode vsize nLe trials input bits actual le_rfl
+    have controlled := roundUsingWithControl_paid AddressedVertexRounding.run D mode T input bits actual
+    have added := Nat.add_le_add (roundControlBudget_mono nLe) (BinaryEdgeGadget.controlBudget_mono nLe (le_refl b))
+    simp only [rowWork,eval_add,eval_X,roundControlBudget_eval,BinaryEdgeGadget.controlBudget_eval]
+    exact controlled.trans (Nat.add_le_add original added)
+  have work := hp binary (roundUsingWithControl AddressedVertexRounding.run D mode) draw e (e+1) plan 0 0 tape
     hl hW draws eBound he (ChargedVertexModes.priceWidth_positive binary) good
     (ChargedPhysicalVertexSolver.rowsCount_le binary) rounds
+    (fun T input bits _ seen => PaidDirectEdgeWire.roundUsingWithControl_result_paid AddressedVertexRounding.run
+      (fun mode trials D bits _ ok => AddressedVertexRounding.result_paid mode trials D bits ok)
+      D mode T input bits seen)
   have liftOutput : outputBudget n ≤ (outputBudget (X : Polynomial ℕ)).eval y := by
     simp only [outputBudget,BinaryEdgeProjection.readbackBudget,BinaryLineLabels.budget_eval,
       eval_add,eval_mul,eval_ofNat,eval_X,eval_pow]
     unfold BinaryLineLabels.budget
     gcongr
+  have liftControl : outputControlBudget n ≤ (outputControlBudget (X : Polynomial ℕ)).eval y := by
+    simp only [BinaryEdgeProjection.outputControlBudget_eval,eval_X]
+    unfold outputControlBudget BinaryEdgeProjection.gridControlBudget BinaryLineLabels.labelControlBudget
+      BinaryArrayBatch.childCeiling BinaryVectorAccess.budget
+    dsimp only
+    gcongr
   have meter := (BinarySolverOuterControls.edge_paid n κ).trans (BinarySolverOuterControls.budget_mono hn hk)
-  have total := PaidDirectEdgeWire.continueWithPlanUsing_paid AddressedVertexRounding.run κ D mode binary plan tape
+  have total := PaidDirectEdgeWire.continueWithPlanWithControl_paid AddressedVertexRounding.run κ D mode binary plan tape
   dsimp only at total
   rw [BinarySolverOuterControls.edge_draws,BinarySolverOuterControls.edge_extra,BinarySolverOuterControls.edge_confidence] at total
-  change (PaidDirectEdgeWire.continueWithPlanUsing AddressedVertexRounding.run κ D mode binary plan tape).2 ≤ _
+  change (PaidDirectEdgeWire.continueWithPlanWithControl AddressedVertexRounding.run κ D mode binary plan tape).2 ≤ _
   apply total.trans
   simp only [eval_add,eval_comp,BinarySolverOuterControls.budget_eval,eval_X]
-  change _ ≤ (p.eval x+(outputBudget (X : Polynomial ℕ)).eval y)+BinarySolverOuterControls.budget y y
-  exact (Nat.add_le_add (Nat.add_le_add meter work) liftOutput).trans_eq
-    ((Nat.add_assoc _ _ _).trans (Nat.add_comm _ _))
+  let outer := BinarySolverOuterControls.budget y y
+  let projection := (outputBudget (X : Polynomial ℕ)).eval y
+  let control := (outputControlBudget (X : Polynomial ℕ)).eval y
+  change _ ≤ ((p.eval x+projection)+control)+outer
+  have arrange (a b c d : ℕ) : ((a+b)+c)+d = ((b+c)+d)+a := by omega
+  exact (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add meter work) liftOutput) liftControl).trans_eq
+    (arrange outer (p.eval x) projection control)
 
 end DirectedFlowCutGap.AddressedEdgeAmplification

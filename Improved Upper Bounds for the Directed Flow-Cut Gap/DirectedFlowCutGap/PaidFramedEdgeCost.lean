@@ -160,13 +160,13 @@ theorem wire_work_with_boundary_polynomial : ∃ p : Polynomial ℕ,
   exact Nat.add_le_add (charged κ mode source tape)
     ((measured κ mode source tape).trans (eval_mono boundary (Nat.le_add_right ..)))
 
-private theorem roundControlBudget_eval (n : Polynomial ℕ) (x : ℕ) :
+theorem roundControlBudget_eval (n : Polynomial ℕ) (x : ℕ) :
     (roundControlBudget n).eval x=roundControlBudget (n.eval x) := by
   simp only [roundControlBudget,BinaryEdgeProjection.gridControlBudget_eval,
     BinaryEdgeProjection.pullbackControlBudget_eval,BinaryEdgeGadget.dimension,BinaryVectorAccess.budget,
     eval_ofNat,eval_mul,eval_add,eval_pow,eval_one]
 
-private theorem roundControlBudget_mono {n m : ℕ} (h : n ≤ m) : roundControlBudget n ≤ roundControlBudget m := by
+theorem roundControlBudget_mono {n m : ℕ} (h : n ≤ m) : roundControlBudget n ≤ roundControlBudget m := by
   unfold roundControlBudget
   apply Nat.add_le_add
   · unfold BinaryEdgeProjection.gridControlBudget BinaryArrayBatch.childCeiling BinaryVectorAccess.budget

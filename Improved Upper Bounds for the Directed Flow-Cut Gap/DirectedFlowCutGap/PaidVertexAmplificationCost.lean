@@ -131,4 +131,66 @@ theorem row_work_overhead (raw phase : Polynomial ℕ) : ∃ p : Polynomial ℕ,
   simp only [eval_mul,eval_add,eval_X,eval_one]
   gcongr
 
+/-- Charge the binary fee sums, field reads and candidate comparisons, and
+the explicit sample and row stacks on a tape with any length. -/
+theorem frame_stack_polynomial_on_rows (q : Polynomial ℕ) : ∃ p : Polynomial ℕ,
+    ∀ {n B x : ℕ} (D : BinaryFractionalGuesses.Input n) (round : PaidVertexSampling.Runner n)
+      (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n) (dispatch readback : ℕ) (tape : Bits),
+      n ≤ x → B ≤ x → draw ≤ x → extra ≤ x → confidence ≤ x →
+      1 ≤ B → (∀ i, StoredBounded (get D.costs i) B) →
+      rowsCount plan ≤ rowLimit (BinaryFractionalGuesses.decodeInput D) →
+      (∀ rows, plan=.covers rows → ∀ row ∈ rows, ∀ bits,
+        (round (trialLimit (BinaryFractionalGuesses.decodeInput D) draw extra confidence)
+          (roundingInput (BinaryFractionalGuesses.decodeInput D) row) bits).2 ≤ q.eval (trialEnvelope.eval x+x)) →
+      (∀ T input bits out, (round T input bits).1=some out → out.paid ≤ (round T input bits).2) →
+      let ran := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+      ran.1.2+ran.2 ≤ p.eval x := by
+  obtain ⟨raw,cap⟩ := polynomial_on_rows q
+  obtain ⟨row,rowBound⟩ := row_work_overhead q q
+  let width := raw+4
+  let controls := (X+2)*sampleControlBudget width+1+
+    BinaryCutPriceSelection.minimumControlBudget X (BinaryCutPriceSelection.fieldControlBudget X) width+
+    (X+1)*retainedFeeBudget width
+  refine ⟨raw+(controls+row),?_⟩
+  intro n B x D round draw extra confidence plan dispatch readback tape hn hb hd he hc positive fits planRows each paid
+  dsimp only
+  let old := runWithPlan D round draw extra confidence plan dispatch readback tape
+  let w := width.eval x
+  have rawPaid : old.2 ≤ raw.eval x :=
+    cap D round draw extra confidence plan dispatch readback tape hn hb hd he hc positive fits planRows each
+  have wEq : w=raw.eval x+4 := by simp only [w,width,eval_add,eval_ofNat]
+  have small : old.2+4 ≤ w := by rw [wEq]; exact Nat.add_le_add_right rawPaid 4
+  have length (k : ℕ) (bound : k≤old.2+4) : k.size≤w :=
+    (Nat.size_le.mpr Nat.lt_two_pow_self).trans (bound.trans small)
+  have scalar := runWithPlanScalarWork_paid D round draw extra confidence plan dispatch readback tape (length _ le_rfl)
+  have selection := runWithPlanSelectionWork_paid D round draw extra confidence plan dispatch readback tape
+    (length _ (Nat.le_add_right _ _))
+  have returned : ∀ out ∈ (runWithPlanSelectionWork D round draw extra confidence plan dispatch readback tape).1.1,
+      out.roundingAndSelection.size ≤ w := by
+    intro out member
+    rw [runWithPlanSelectionWork_reference,runWithPlanScalarWork_reference] at member
+    have seen : old.1=some out := Option.mem_def.mp member
+    have observed := runWithPlan_result_paid D round paid draw extra confidence plan dispatch readback tape seen
+    exact length _ (observed.trans (Nat.le_add_right _ _))
+  have streamed := runWithPlanStreamWork_paid D round draw extra confidence plan dispatch readback tape returned
+  have rows := rowBound D round draw extra confidence plan dispatch readback tape hn hb he positive fits planRows each
+    (fun entries canonical item member bits out reached => (paid _ _ _ _ reached).trans
+      (each entries canonical item member bits))
+  have extraPaid : (runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape).2 ≤
+      controls.eval x+row.eval x := by
+    rw [runWithPlanFrameStackWork_reference]
+    refine rows.trans (Nat.add_le_add_right ?_ _)
+    have extraLe := Nat.add_le_add_right he 1
+    have scalarLe := (Nat.add_le_add_right (Nat.mul_le_mul_right (sampleControlBudget w) (Nat.add_le_add_right he 2)) 1)
+    have selectLe := BinaryCutPriceSelection.minimumControlBudget_mono he
+      (BinaryCutPriceSelection.fieldControlBudget_mono hn) (Nat.le_refl w)
+    have streamLe := Nat.mul_le_mul_right (retainedFeeBudget w) extraLe
+    simp only [controls,eval_add,eval_mul,eval_X,eval_one,eval_ofNat,sampleControlBudget_eval,retainedFeeBudget_eval,
+      BinaryCutPriceSelection.minimumControlBudget_eval,BinaryCutPriceSelection.fieldControlBudget_eval]
+    exact (streamed.trans (Nat.add_le_add_right (selection.trans (Nat.add_le_add_right scalar _)) _)).trans
+      (Nat.add_le_add (Nat.add_le_add scalarLe selectLe) streamLe)
+  rw [runWithPlanFrameStackWork_value]
+  simp only [eval_add]
+  exact Nat.add_le_add rawPaid extraPaid
+
 end DirectedFlowCutGap.PaidVertexAmplification

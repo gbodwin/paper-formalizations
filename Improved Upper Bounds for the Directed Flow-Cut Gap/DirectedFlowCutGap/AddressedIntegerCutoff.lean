@@ -29,6 +29,26 @@ def runBinary {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) : 
 
 def observe {n : ℕ} (r : Result n × ℕ) : Flags n × Bits := (r.1.mask,r.1.suffix)
 
+attribute [local irreducible] AddressedPackedRounding.hard BinaryIntegerCutoff.compute in
+theorem result_paid {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) {out : Result n × ℕ}
+    (reached : (runBinary T adj L tape).1=some out) : out.1.paid+out.2 ≤ (runBinary T adj L tape).2 := by
+  by_cases inside : (BinaryIntegerCutoff.compute n L).inside=true
+  · by_cases hard : (BinaryIntegerCutoff.compute n L).hard=true
+    · simp only [runBinary,dite_eq_left inside,dite_eq_left hard] at reached ⊢
+      cases known : (AddressedPackedRounding.hard T adj L (positive_level inside hard) tape).1 with
+      | none => simp only [known,Option.map_none,reduceCtorEq] at reached
+      | some pair =>
+        simp only [known,Option.map_some,Option.some.injEq] at reached
+        obtain ⟨mask,suffix⟩ := pair
+        obtain rfl := reached
+        exact le_rfl
+    · simp only [runBinary,dite_eq_left inside,dite_eq_right hard,Option.map_some,Option.some.injEq] at reached ⊢
+      obtain rfl := reached
+      exact le_rfl
+  · simp only [runBinary,dite_eq_right inside,Option.map_some,Option.some.injEq] at reached ⊢
+    obtain rfl := reached
+    exact le_rfl
+
 theorem binary_value {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) :
     (runBinary T adj L tape).1.map observe = (GuardedCutoffWork.runBinary T adj L tape).1.map observe := by
   by_cases inside : (BinaryIntegerCutoff.compute n L).inside=true

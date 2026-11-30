@@ -55,9 +55,9 @@ theorem canonical_plan_congr {n : ℕ} (D : BinaryFractionalGuesses.Input n)
 def vertexWithPlan {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
     (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
   let controls := BinarySolverOuterControls.vertex n κ
-  let r := PaidVertexAmplification.runWithPlan D (AddressedVertexRounding.run mode) controls.draws controls.extra
+  let r := PaidVertexAmplification.runWithPlanFrameStackWork D (AddressedVertexRounding.run mode) controls.draws controls.extra
     controls.confidence plan 0 0 tape
-  (r.1,controls.paid+r.2)
+  (r.1.1,controls.paid+(r.1.2+r.2))
 
 theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
     (tape : Bits) :
@@ -84,6 +84,7 @@ theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D 
       Result.observe = baseline.1.map Result.observe
     rw [Option.map_map]
     rfl
+  simp only [vertexWithPlan,PaidVertexAmplification.runWithPlanFrameStackWork_value]
   exact compare.trans (unchanged.symm.trans original)
 
 attribute [local irreducible] vertexWithPlan
@@ -94,7 +95,7 @@ theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : C
     let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
     (vertexWithPlan κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) := by
   obtain ⟨q,hq⟩ := AddressedVertexRounding.polynomial_bound
-  obtain ⟨p,hp⟩ := PaidVertexAmplification.polynomial_on_rows q
+  obtain ⟨p,hp⟩ := PaidVertexAmplification.frame_stack_polynomial_on_rows q
   let wire : Polynomial ℕ := 2*(X+X*X+X*(X+X))+3*(X+X+X)+3
   let exponent : Polynomial ℕ := (X+2)*X+1
   let pad := X+wire+exponent+drawPolynomial X
@@ -143,6 +144,7 @@ theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : C
       have H := eval_mono PhysicalSourceDispatch.instructionPolynomial (source.trans hx)
       have price := (hb.trans hy).trans hx
       exact max_le (by omega) (by omega))
+    (fun trials input bits _ seen => AddressedVertexRounding.result_paid mode trials input bits seen)
   have meter := (BinarySolverOuterControls.vertex_paid n κ).trans (BinarySolverOuterControls.budget_mono hn confidence)
   simp only [vertexWithPlan,BinarySolverOuterControls.vertex_draws,BinarySolverOuterControls.vertex_extra,
     BinarySolverOuterControls.vertex_confidence,eval_add,eval_comp,BinarySolverOuterControls.budget_eval,eval_X]

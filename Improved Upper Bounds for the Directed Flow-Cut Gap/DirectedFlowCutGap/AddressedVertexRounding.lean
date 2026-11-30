@@ -17,6 +17,12 @@ theorem run_observe {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : In
   PaidVertexRounding.runnerUsing_observe AddressedIntegerCutoff.runBinary GuardedCutoffWork.runBinary
     AddressedIntegerCutoff.binary_value mode T D tape
 
+theorem result_paid {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits)
+    {out : Result n} (reached : (run mode T D tape).1=some out) : out.paid ≤ (run mode T D tape).2 :=
+  PaidVertexRounding.runnerUsing_result_paid AddressedIntegerCutoff.runBinary
+    (fun T adj L bits _ seen => AddressedIntegerCutoff.result_paid T adj L bits seen)
+    mode T D tape reached
+
 theorem polynomial_bound : ∃ q : Polynomial ℕ, ∀ {n b T y : ℕ},
     n ≤ y → T ≤ y → b ≤ y+1+PhysicalSourceDispatch.instructionPolynomial.eval y →
     ∀ (mode : ChargedVertexModes.Mode) (D : Input n), VertexReductionWidths.InputFits D b → ∀ tape,

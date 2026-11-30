@@ -17,8 +17,8 @@ def main : IO Unit := do
   match original.output,reached.output with
   | .cut previous,.cut actual =>
     unless previous == actual && actual[0][1] && reached.suffix == tape &&
-        reached.suffix == original.suffix && after.2 > 0 do
-      throw (IO.userError "addressed edge rounds changed the cut or unread tape")
+        reached.suffix == original.suffix && after.2 > before.2 do
+      throw (IO.userError "addressed edge rounds changed the cut or tape, or lost the additional work")
   | _,_ => throw (IO.userError "the one-row line plan did not give an edge cut")
   IO.println "PASS addressed line-plan rounding preserves the one-arc cut and unread tape"
   let rejected := AddressedPackedEdgeWire.edge 0 .mass [] tape

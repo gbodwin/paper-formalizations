@@ -49,6 +49,29 @@ def Cutoff.Paid (cutoff : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ) : Prop 
   ∀ {n T L B : ℕ} (adj : PairFlags n) (tape : Bits), L.size ≤ B →
     (cutoff T adj L tape).2 ≤ budget n L T+BinaryIntegerCutoff.budget n B
 
+def Cutoff.Accounted (cutoff : Cutoff) : Prop :=
+  ∀ {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (tape : Bits) (out : PhysicalIntegerRounding.Result n × ℕ),
+    (cutoff T adj L tape).1=some out → out.1.paid+out.2 ≤ (cutoff T adj L tape).2
+
+private def Accounted {n : ℕ} (r : Read (Result n)) : Prop :=
+  ∀ out, r.1=some out → out.cut.paid+out.arithmetic ≤ r.2
+
+private theorem project_accounted {n m : ℕ} (decode : Flags m → Flags n × ℕ)
+    (work arithmeticBase arithmeticEnd : ℕ) (r : Read (Result m)) (paid : Accounted r) :
+    Accounted (project decode work arithmeticBase arithmeticEnd r) := by
+  intro out reached
+  unfold project at reached ⊢
+  dsimp only at reached ⊢
+  cases read : r.1 with
+  | none => simp only [read,reduceCtorEq] at reached
+  | some before =>
+    simp only [read,Option.some.injEq] at reached
+    obtain rfl := reached
+    have safe := paid before read
+    change work+before.cut.paid+(decode before.cut.mask).2+(arithmeticBase+before.arithmetic+arithmeticEnd) ≤
+      work+arithmeticBase+arithmeticEnd+r.2+(decode before.cut.mask).2
+    omega
+
 private def observeResult {n : ℕ} (r : Result n) : Flags n × Bits := r.cut.observe
 
 private theorem project_observe {n m : ℕ} (decode : Flags m → Flags n × ℕ)
@@ -97,6 +120,19 @@ theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left righ
       (right T chain.data.adjacency chain.cutoff tape).1.map cutoffObservation
     exact same T chain.data.adjacency chain.cutoff tape
   · rfl
+
+private theorem uniformUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (uniformUsing round T D tape) := by
+  unfold uniformUsing
+  dsimp only
+  split
+  · apply project_accounted
+    intro out reached
+    obtain ⟨prior,ran,rfl⟩ := Option.map_eq_some_iff.mp reached
+    exact paid T _ _ tape prior ran
+  · intro out reached
+    obtain rfl := Option.some.inj reached
+    exact le_rfl
 
 theorem uniform_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (uniform T D tape).1=PhysicalBinaryVertexRounding.uniform T D tape := by
@@ -200,6 +236,16 @@ theorem weightedUsing_observe (left right : Cutoff) (same : Cutoff.Same left rig
   · rfl
   · simp only [project_observe,uniformUsing_observe left right same]
 
+private theorem weightedUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (weightedUsing round T D tape) := by
+  unfold weightedUsing weightedWith
+  dsimp only
+  split
+  · intro out reached
+    obtain rfl := Option.some.inj reached
+    exact (Nat.add_assoc _ _ _).ge
+  · exact project_accounted _ _ _ _ _ (uniformUsing_accounted round paid T _ tape)
+
 theorem weighted_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (weighted T D tape).1=PhysicalBinaryVertexRounding.weighted T D tape := by
   let r := (BinaryPortPreparation.prepareAndReduce D).1
@@ -283,6 +329,11 @@ theorem sizeUsing_observe (left right : Cutoff) (same : Cutoff.Same left right)
     (sizeUsing left T D tape).1.map observeResult = (sizeUsing right T D tape).1.map observeResult := by
   simp only [sizeUsing,project_observe,weightedUsing_observe left right same]
 
+private theorem sizeUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (sizeUsing round T D tape) := by
+  unfold sizeUsing
+  exact project_accounted _ _ _ _ _ (weightedUsing_accounted round paid T _ tape)
+
 attribute [local irreducible] BinaryHeavyPreparation.prepare PhysicalBinaryVertexRounding.weighted in
 set_option maxHeartbeats 1000000 in
 theorem size_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
@@ -347,6 +398,22 @@ theorem runnerUsing_observe (left right : Cutoff) (same : Cutoff.Same left right
   | size =>
       simp only [runnerUsing,Option.map_map]
       exact sizeUsing_observe left right same T D tape
+
+attribute [local irreducible] weightedUsing sizeUsing in
+theorem runnerUsing_result_paid (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits)
+    {out : PhysicalIntegerRounding.Result n} (reached : (runnerUsing round mode T D tape).1=some out) :
+    out.paid ≤ (runnerUsing round mode T D tape).2 := by
+  have transfer {r : Read (Result n)} (work : Accounted r) (found : r.1.map charge=some out) : out.paid ≤ r.2 := by
+    obtain ⟨answer,ran,rfl⟩ := Option.map_eq_some_iff.mp found
+    exact work answer ran
+  cases mode with
+  | mass =>
+      simp only [runnerUsing] at reached ⊢
+      exact transfer (weightedUsing_accounted round paid T D tape) reached
+  | size =>
+      simp only [runnerUsing] at reached ⊢
+      exact transfer (sizeUsing_accounted round paid T D tape) reached
 
 theorem runner_value {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
     (runner mode T D tape).1=PhysicalAmplifiedBinaryVertex.runner mode T D tape := by

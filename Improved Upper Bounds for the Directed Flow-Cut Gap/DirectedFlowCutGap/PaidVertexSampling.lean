@@ -337,6 +337,55 @@ def fromPlanWith {n : ℕ} (D : BinaryFractionalGuesses.Input n) (costs : Fracti
       (choice.1.map (fun (best,rest) => (((ChargedCutSelection.result best).elim .invalid .cut,best.2+4*n+10),rest)),
         choice.2+4*n+10)
 
+private theorem chooseRows_result_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (paid : ∀ input bits out, (round T input bits).1=some out → out.paid ≤ (round T input bits).2)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits) {out : RowResult D}
+    (reached : (chooseRowsWith D costs round T rows tape).1=some out) :
+    out.1.2 ≤ (chooseRowsWith D costs round T rows tape).2 := by
+  induction rows generalizing tape out with
+  | nil =>
+    obtain rfl := Option.some.inj reached
+    exact le_rfl
+  | cons y ys ih =>
+    let first := round T ⟨D.adjacency,y,costs⟩ tape
+    have branch := chooseRows_cons D costs round T y ys tape
+    rw [branch] at reached ⊢
+    cases arrived : first.1 with
+    | none =>
+      dsimp only [first] at arrived
+      simp only [arrived,reduceCtorEq] at reached
+    | some head =>
+      let tail := chooseRowsWith D costs round T ys head.suffix
+      have prior := paid ⟨D.adjacency,y,costs⟩ tape head arrived
+      dsimp only [first] at arrived
+      simp only [arrived] at reached ⊢
+      cases later : tail.1 with
+      | none =>
+        dsimp only [tail] at later
+        simp only [later,Read.failure,reduceCtorEq] at reached
+      | some rest =>
+        have remaining := ih head.suffix later
+        dsimp only [tail] at later
+        simp only [later,selectResult,Option.some.injEq] at reached
+        obtain rfl := reached
+        simp only [selectResult]
+        omega
+
+theorem fromPlan_result_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (paid : ∀ input bits out, (round T input bits).1=some out → out.paid ≤ (round T input bits).2)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) {out : (Output n × ℕ) × Bits}
+    (reached : (fromPlanWith D costs round T plan tape).1=some out) :
+    out.1.2 ≤ (fromPlanWith D costs round T plan tape).2 := by
+  cases plan with
+  | invalid | infeasible _ | zero _ =>
+    obtain rfl := Option.some.inj reached
+    exact le_rfl
+  | covers rows =>
+    obtain ⟨prior,read,rfl⟩ := Option.map_eq_some_iff.mp reached
+    exact Nat.add_le_add_right (Nat.add_le_add_right (chooseRows_result_paid D costs round T paid rows tape read) (4*n)) 10
+
 def fromPlanWithSelectionWork {n : ℕ} (D : BinaryFractionalGuesses.Input n) (costs : FractionalCoverRawCore.RawRow n)
     (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read ((Output n × ℕ) × Bits) × ℕ :=
   match plan with

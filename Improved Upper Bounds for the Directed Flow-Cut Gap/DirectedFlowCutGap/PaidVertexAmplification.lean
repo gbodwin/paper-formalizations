@@ -384,6 +384,53 @@ def runWithPlan {n : ℕ} (D : BinaryFractionalGuesses.Input n) (round : PaidVer
   let selected := all >>= fun (cuts,rest) => finish D.costs extra setup.paid dispatch readback cuts rest
   (selected.1,setup.paid+selected.2)
 
+private theorem samples_result_paid {A : Type} (one : Bits → Read ((A × ℕ) × Bits))
+    (paid : ∀ bits out, (one bits).1=some out → out.1.2 ≤ (one bits).2)
+    (k : ℕ) (tape : Bits) {out : (Fin k → A × ℕ) × Bits} (reached : (samples one k tape).1=some out) :
+    (List.ofFn fun i => (out.1 i).2).sum ≤ (samples one k tape).2 := by
+  induction k generalizing tape with
+  | zero => simp only [List.ofFn_zero,List.sum_nil,Nat.zero_le]
+  | succ k ih =>
+    simp only [samples,Read.bind_value,Read.pure_value] at reached
+    cases seen : (one tape).1 with
+    | none => simp only [seen,Option.bind_none,reduceCtorEq] at reached
+    | some first =>
+      obtain ⟨head,rest⟩ := first
+      simp only [seen,Option.bind_some] at reached
+      cases tail : (samples one k rest).1 with
+      | none => simp only [tail,Option.bind_none,reduceCtorEq] at reached
+      | some later =>
+        obtain ⟨answer,suffix⟩ := later
+        simp only [tail,Option.bind_some,Option.some.injEq] at reached
+        obtain rfl := reached
+        have chargeFirst := paid tape (head,rest) seen
+        have chargeRest := ih rest tail
+        simp only [List.ofFn_succ,List.sum_cons,Fin.cons_zero,Fin.cons_succ,samples_step_fee,seen,
+          Option.map_some,Option.getD_some]
+        exact (Nat.add_le_add chargeFirst chargeRest).trans (Nat.le_add_right _ _)
+
+theorem runWithPlan_result_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n) (round : PaidVertexSampling.Runner n)
+    (paid : ∀ T input bits result, (round T input bits).1=some result → result.paid ≤ (round T input bits).2)
+    (roundBound extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n) (dispatch readback : ℕ) (tape : Bits)
+    {out : Result n} (reached : (runWithPlan D round roundBound extra confidence plan dispatch readback tape).1=some out) :
+    out.roundingAndSelection ≤ (runWithPlan D round roundBound extra confidence plan dispatch readback tape).2 := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs roundBound extra confidence
+  let one := PaidVertexSampling.fromPlanWith D setup.costs round setup.trials plan
+  let all := samples one (extra+1) tape
+  let select (item : (Fin (extra+1) → Output n × ℕ) × Bits) :=
+    finish D.costs extra setup.paid dispatch readback item.1 item.2
+  change (Read.bind all select).1=some out at reached
+  change out.roundingAndSelection ≤ setup.paid+(Read.bind all select).2
+  cases seen : all.1 with
+  | none => simp only [Read.bind,seen,reduceCtorEq] at reached
+  | some items =>
+    have billed := samples_result_paid one (PaidVertexSampling.fromPlan_result_paid D setup.costs round setup.trials
+      (paid setup.trials) plan) (extra+1) tape seen
+    simp only [Read.bind,seen,select,finish,finishWithWinner,finishCalculated,Option.some.injEq] at reached ⊢
+    obtain rfl := reached
+    dsimp only [all]
+    omega
+
 /-- Carry measured sample accumulation and the two outer binary sums
 through the same amplification and selection execution. -/
 def runWithPlanScalarWork {n : ℕ} (D : BinaryFractionalGuesses.Input n)
@@ -918,5 +965,13 @@ theorem sampleFrameCode_bounds {n : ℕ} (D : BinaryFractionalGuesses.Input n) (
   have count : done.2.length ≤ extra+1 := by
     simpa only [done,List.length_nil,Nat.zero_add] using descend_sample_count one (extra+1) tape []
   exact ⟨space.trans_le (Nat.mul_le_mul_left _ count),work.trans_le (Nat.mul_le_mul_left _ count)⟩
+
+theorem runWithPlanFrameStackWork_value {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) :
+    (runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape).1 =
+      runWithPlan D round draw extra confidence plan dispatch readback tape := by
+  rw [runWithPlanFrameStackWork_reference,runWithPlanRowWork_reference,runWithPlanStreamWork_reference,
+    runWithPlanSelectionWork_reference,runWithPlanScalarWork_reference]
 
 end DirectedFlowCutGap.PaidVertexAmplification

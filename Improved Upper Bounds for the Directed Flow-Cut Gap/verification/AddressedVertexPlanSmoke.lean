@@ -15,8 +15,8 @@ private def check (mode : ChargedVertexModes.Mode) (name : String) : IO Unit := 
   match original.output,reached.output with
   | .cut previous,.cut actual =>
     unless previous.toList == actual.toList && actual[1] && reached.suffix == tape &&
-        reached.suffix == original.suffix && after.2 > 0 do
-      throw (IO.userError s!"{name}: addressed rounds changed the cut or unread tape")
+        reached.suffix == original.suffix && after.2 > before.2 do
+      throw (IO.userError s!"{name}: addressed rounds changed the cut or tape, or lost the additional work")
   | _,_ => throw (IO.userError s!"{name}: the one-row plan did not give a cut")
   IO.println s!"PASS {name} addressed plan rounds preserve the one-row path cut and unread tape"
 
