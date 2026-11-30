@@ -7156,4 +7156,16 @@ polynomial time and output bounds at fixed height.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L165)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L501).
 
+The round normalizer reads the original vertex count and a live rounding
+reply. On completion it sorts and deduplicates the purchased rows, keeping
+the original vertex header. For a completely decoded full original schedule,
+this is exactly the paper's expanded round graph. Either seed shortage
+preserves its exact reply.
+[Original count and live round reply](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L34)
+· [Exact expanded source graph](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L45)
+· [Native completed-round normalization](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L323)
+· [Exact shortage passthrough](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L376)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L145)
+· [Polynomial output bound](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L408).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
