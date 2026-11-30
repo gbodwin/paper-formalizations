@@ -1966,15 +1966,15 @@ private def descendSharedSamples {n : ℕ} (one : ArenaSample n) :
       let next ← written.1
       descendSharedSamples one k (index+1) next rest (paid+(reached.transport+key.2+written.2+8))
 
-private theorem descendSharedSamples_index {n : ℕ} (one : ArenaSample n)
+private theorem descendSharedSamples_range {n : ℕ} (one : ArenaSample n)
     (k index : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ)
     (done : SharedDescent n) (seen : descendSharedSamples one k index arena tape paid = some done) :
-    index ≤ done.next := by
+    index ≤ done.next ∧ done.next ≤ index+k := by
   induction k generalizing index arena tape paid with
   | zero =>
     simp only [descendSharedSamples,Option.some.injEq] at seen
     subst done
-    exact le_rfl
+    exact ⟨le_rfl,le_rfl⟩
   | succ k ih =>
     simp only [descendSharedSamples,Bind.bind] at seen
     cases called : one arena tape with
@@ -1985,7 +1985,7 @@ private theorem descendSharedSamples_index {n : ℕ} (one : ArenaSample n)
       | none =>
         simp only [response,Option.some.injEq] at seen
         subst done
-        exact le_rfl
+        exact ⟨le_rfl,Nat.le_add_right _ _⟩
       | some answer =>
         obtain ⟨first,rest⟩ := answer
         simp only [response] at seen
@@ -1997,22 +1997,27 @@ private theorem descendSharedSamples_index {n : ℕ} (one : ArenaSample n)
         | none => simp [saved] at seen
         | some next =>
           rw [saved,Option.bind_some] at seen
-          exact (Nat.le_succ index).trans (ih (index+1) next rest _ seen)
+          obtain ⟨lower,upper⟩ := ih (index+1) next rest _ seen
+          exact ⟨(Nat.le_succ index).trans lower,by omega⟩
 
 private def addStoredWork {n : ℕ} (paid : ℕ) (state : StoredLiveSamples n) : StoredLiveSamples n :=
   {state with work := paid+state.work}
 
-private def reloadSharedSample {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
-    (index : ℕ) (state : StoredLiveSamples n) : Option (StoredLiveSamples n) :=
-  let loaded := AddressedLiveSampleLoad.load n state.arena index.bits []
+private def reloadSharedSampleAt {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (key : Bits) (state : StoredLiveSamples n) : Option (StoredLiveSamples n) :=
+  let loaded := AddressedLiveSampleLoad.load n state.arena key []
   loaded.1.map fun (saved,returned) =>
     ⟨resumeSample score state.summary (wordSample saved),returned,state.work+loaded.2⟩
+
+private def reloadSharedSample {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (index : ℕ) (state : StoredLiveSamples n) : Option (StoredLiveSamples n) :=
+  reloadSharedSampleAt score index.bits state
 
 private theorem reloadSharedSample_addWork {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
     (index paid : ℕ) (state : StoredLiveSamples n) :
     reloadSharedSample score index (addStoredWork paid state) =
       (reloadSharedSample score index state).map (addStoredWork paid) := by
-  simp only [reloadSharedSample,addStoredWork,Option.map_map,Function.comp_def,Nat.add_assoc]
+  simp only [reloadSharedSample,reloadSharedSampleAt,addStoredWork,Option.map_map,Function.comp_def,Nat.add_assoc]
 
 private def restoreSharedSamples {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
     (first : ℕ) : ℕ → StoredLiveSamples n → Option (StoredLiveSamples n)
@@ -2084,7 +2089,7 @@ private theorem descendAndRestoreSharedSamples_eq {n : ℕ} (one : ArenaSample n
             rw [writtenStep,Option.bind_some]
             apply congrArg ((storeSharedSamples one score k (index+1) next rest).bind)
             funext tail
-            unfold reloadSharedSample
+            unfold reloadSharedSample reloadSharedSampleAt
             change (AddressedLiveSampleLoad.load n tail.arena key.1 []).1.bind _ = _
             rw [keyBits]
             cases loaded : (AddressedLiveSampleLoad.load n tail.arena index.bits []).1 with
@@ -2106,8 +2111,8 @@ private theorem descendAndRestoreSharedSamples_eq {n : ℕ} (one : ArenaSample n
               | some _ => simp [returned] at tail
             rw [absent,Option.bind_none,Option.map_none]
           | some done =>
-            have earlier : index+1 ≤ done.next := descendSharedSamples_index one k (index+1) next rest
-              (paid+initial) done doneStep
+            have earlier : index+1 ≤ done.next := (descendSharedSamples_range one k (index+1) next rest
+              (paid+initial) done doneStep).1
             have count : done.next-index = (done.next-(index+1))+1 := by omega
             simp only [doneStep,Option.bind_some] at tail ⊢
             rw [count,restoreSharedSamples_first,tail]
@@ -2131,6 +2136,116 @@ private def storeSharedSamplesTail {n : ℕ} (one : ArenaSample n)
   funext n one score k index arena tape
   rw [storeSharedSamplesTail,descendAndRestoreSharedSamples_eq]
   cases storeSharedSamples one score k index arena tape <;> simp [addStoredWork]
+
+def sampleReadbackBudget {R : Type*} [Semiring R] (slots : R) : R :=
+  BinaryRawRational.budget (slots+1)+16*(slots+1)^2+8
+
+theorem sampleReadbackBudget_mono {a b : ℕ} (bound : a ≤ b) :
+    sampleReadbackBudget a ≤ sampleReadbackBudget b := by
+  unfold sampleReadbackBudget BinaryRawRational.budget
+  gcongr
+
+open Polynomial in
+theorem sampleReadbackBudget_eval (slots : Polynomial ℕ) (x : ℕ) :
+    (sampleReadbackBudget slots).eval x = sampleReadbackBudget (slots.eval x) := by
+  simp [sampleReadbackBudget,BinaryRawRational.budget]
+
+private def sampleReadbackAddress (first offset : ℕ) : Bits × ℕ :=
+  let address := BinaryNaturalOperations.add first offset
+  let key := DirectNaturalView.encode address.1
+  (key.1,address.2+key.2+4)
+
+set_option maxHeartbeats 1500000 in
+private theorem sampleReadbackAddress_spec {first offset slots : ℕ} (fits : first+offset ≤ slots) :
+    (sampleReadbackAddress first offset).1 = (first+offset).bits ∧
+      (sampleReadbackAddress first offset).2 ≤ sampleReadbackBudget slots := by
+  let address := BinaryNaturalOperations.add first offset
+  let key := DirectNaturalView.encode address.1
+  have addressValue : address.1 = first+offset := BinaryNaturalOperations.add_value _ _
+  have firstFit : first ≤ slots+1 := (Nat.le_add_right first offset).trans (Nat.le_succ_of_le fits)
+  have offsetFit : offset ≤ slots+1 := (Nat.le_add_left offset first).trans (Nat.le_succ_of_le fits)
+  have addressPaid : address.2 ≤ BinaryRawRational.budget (slots+1)+4 :=
+    BinaryNaturalOperations.add_paid
+      ((BinaryNaturalOperations.size_le_self first).trans firstFit)
+      ((BinaryNaturalOperations.size_le_self offset).trans offsetFit)
+  have keyBits : key.1 = (first+offset).bits := by
+    simp only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,addressValue]
+  have keyPaid : key.2 ≤ 16*(slots+1)^2 := by
+    simp only [key,DirectNaturalView.encode_eq,addressValue]
+    have width := (BinaryNaturalOperations.size_le_self (first+offset)).trans fits
+    exact (BinaryNaturalView.encode_paid (first+offset)).trans
+      (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (Nat.add_le_add_right width 1) 2))
+  refine ⟨keyBits,?_⟩
+  change address.2+key.2+4 ≤ sampleReadbackBudget slots
+  calc
+    _ ≤ (BinaryRawRational.budget (slots+1)+4)+16*(slots+1)^2+4 :=
+      Nat.add_le_add_right (Nat.add_le_add addressPaid keyPaid) 4
+    _ = sampleReadbackBudget slots := by unfold sampleReadbackBudget; omega
+
+private def restoreSharedSamplesWithWork {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (first : ℕ) : ℕ → StoredLiveSamples n → ℕ → Read (StoredLiveSamples n)
+  | 0,state,paid => (some state,paid)
+  | k+1,state,paid =>
+    let key := sampleReadbackAddress first k
+    let work := paid+key.2
+    match reloadSharedSampleAt score key.1 state with
+    | none => (none,work)
+    | some returned => restoreSharedSamplesWithWork score first k returned work
+
+set_option maxHeartbeats 1500000 in
+private theorem restoreSharedSamplesWithWork_spec {n D : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (first k : ℕ) (state : StoredLiveSamples n) (paid : ℕ) (fits : first+k ≤ D) :
+    let reached := restoreSharedSamplesWithWork score first k state paid
+    reached.1 = restoreSharedSamples score first k state ∧ reached.2 ≤ paid+k*sampleReadbackBudget D := by
+  induction k generalizing state paid with
+  | zero =>
+    exact ⟨rfl,by simp only [restoreSharedSamplesWithWork,Nat.zero_mul,Nat.add_zero,le_rfl]⟩
+  | succ k ih =>
+    have room : first+k ≤ D := by omega
+    obtain ⟨keyBits,keyPaid⟩ := sampleReadbackAddress_spec room
+    let work := paid+(sampleReadbackAddress first k).2
+    have workBound : work ≤ paid+sampleReadbackBudget D := Nat.add_le_add_left keyPaid paid
+    have sameRead : reloadSharedSampleAt score (sampleReadbackAddress first k).1 state =
+        reloadSharedSample score (first+k) state :=
+      congrArg (fun bits => reloadSharedSampleAt score bits state) keyBits
+    simp only [restoreSharedSamplesWithWork,restoreSharedSamples,sameRead]
+    cases reloadSharedSample score (first+k) state with
+    | none =>
+      refine ⟨rfl,?_⟩
+      change work ≤ paid+(k+1)*sampleReadbackBudget D
+      rw [Nat.succ_mul]
+      omega
+    | some next =>
+      obtain ⟨result,paidNext⟩ := ih next work room
+      refine ⟨result,paidNext.trans ?_⟩
+      rw [Nat.succ_mul]
+      omega
+
+private def storeSharedSamplesWithReadbackWork {n : ℕ} (one : ArenaSample n)
+    (score : Output n → (Fraction × ℕ) × ℕ) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Read (StoredLiveSamples n) :=
+  match descendSharedSamples one k index arena tape 0 with
+  | none => (none,0)
+  | some done => restoreSharedSamplesWithWork score index (done.next-index) done.stored 0
+
+private theorem storeSharedSamplesWithReadbackWork_spec {n D : ℕ} (one : ArenaSample n)
+    (score : Output n → (Fraction × ℕ) × ℕ) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (room : index+k ≤ D) :
+    let reached := storeSharedSamplesWithReadbackWork one score k index arena tape
+    reached.1 = storeSharedSamples one score k index arena tape ∧ reached.2 ≤ k*sampleReadbackBudget D := by
+  rw [storeSharedSamples_compiler_eq]
+  unfold storeSharedSamplesWithReadbackWork storeSharedSamplesTail
+  cases seen : descendSharedSamples one k index arena tape 0 with
+  | none => exact ⟨rfl,Nat.zero_le _⟩
+  | some done =>
+    obtain ⟨lower,upper⟩ := descendSharedSamples_range one k index arena tape 0 done seen
+    have keys : index+(done.next-index) ≤ D := by omega
+    have count : done.next-index ≤ k := by omega
+    obtain ⟨result,paid⟩ := restoreSharedSamplesWithWork_spec score index (done.next-index) done.stored 0 keys
+    have bounded : (restoreSharedSamplesWithWork score index (done.next-index) done.stored 0).2 ≤
+        (done.next-index)*sampleReadbackBudget D := by
+      simpa only [Nat.zero_add] using paid
+    exact ⟨result,bounded.trans (Nat.mul_le_mul_right _ count)⟩
 
 private structure SharedLiveSetup where
   samples : ℕ
@@ -2201,6 +2316,13 @@ private theorem prepareSharedStorage_spec {n : ℕ} (plan : PhysicalCoverReader.
     unfold sharedStorageSetupBudget
     omega
 
+private def finishSharedStorage {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback initial : ℕ) : Option (StoredLiveSamples n) → Read (Result n) × ℕ
+  | none => ((none,0),initial)
+  | some saved =>
+    let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+    (result.1,result.2+saved.work+initial)
+
 /-- Samples occupy the first keys. The reached rows reuse a disjoint
 interval in the same addressed heap during every sample. -/
 def runWithSharedLiveStorage {n : ℕ} (D : BinaryFractionalGuesses.Input n)
@@ -2210,11 +2332,45 @@ def runWithSharedLiveStorage {n : ℕ} (D : BinaryFractionalGuesses.Input n)
   let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
   let prepared := prepareSharedStorage plan extra
   let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
-  match storeSharedSamples one score prepared.samples 0 prepared.arena tape with
-  | none => ((none,0),prepared.work)
-  | some saved =>
-    let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
-    (result.1,result.2+saved.work+prepared.work)
+  finishSharedStorage setup extra dispatch readback prepared.work
+    (storeSharedSamples one score prepared.samples 0 prepared.arena tape)
+
+/-- Account for reconstructing each sample address during reverse readback. -/
+def runWithChargedSampleReadback {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  let reached := storeSharedSamplesWithReadbackWork one score prepared.samples 0 prepared.arena tape
+  let result := finishSharedStorage setup extra dispatch readback prepared.work reached.1
+  (result.1,result.2+reached.2)
+
+theorem runWithChargedSampleReadback_refines {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) :
+    let prior := runWithSharedLiveStorage D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ (extra+1)*sampleReadbackBudget (extra+1),
+      runWithChargedSampleReadback D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  let reached := storeSharedSamplesWithReadbackWork one score prepared.samples 0 prepared.arena tape
+  obtain ⟨_,measured,_⟩ := prepareSharedStorage_spec plan extra
+  have sampleCount : prepared.samples = extra+1 := measured
+  have room : 0+prepared.samples ≤ extra+1 := by rw [Nat.zero_add,sampleCount]
+  obtain ⟨exactRead,paid⟩ := storeSharedSamplesWithReadbackWork_spec one score prepared.samples 0 prepared.arena tape room
+  let finish := finishSharedStorage setup extra dispatch readback prepared.work
+  refine ⟨reached.2,?_,?_⟩
+  · have bound : reached.2 ≤ prepared.samples*sampleReadbackBudget (extra+1) := paid
+    rwa [sampleCount] at bound
+  · have exactResult : finish reached.1 =
+        runWithSharedLiveStorage D round draw extra confidence plan dispatch readback tape :=
+      congrArg finish exactRead
+    change ((finish reached.1).1,(finish reached.1).2+reached.2) = _
+    rw [exactResult]
 
 def sharedLiveStorageBudget {R : Type*} [Semiring R] (n rows samples fees : R) : R :=
   let slots := samples+rows

@@ -1875,4 +1875,38 @@ theorem continueWithPlanWithSharedLiveStorage_refines (rounding : VertexRunner) 
   rw [equal]
   exact ⟨rfl, by omega⟩
 
+def continueWithPlanWithChargedSampleReadback (rounding : VertexRunner) {n : ℕ} (κ : ℕ)
+    (D : Input n) (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithChargedSampleReadback line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1,projected.1.2+chosen.2+projected.2)
+
+set_option maxHeartbeats 1100000 in
+theorem continueWithPlanWithChargedSampleReadback_refines (rounding : VertexRunner) {n : ℕ} (κ : ℕ)
+    (D : Input n) (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :
+    let prior := continueWithPlanWithSharedLiveStorage rounding κ D mode line plan tape
+    let actual := continueWithPlanWithChargedSampleReadback rounding κ D mode line plan tape
+    let count := (BinarySolverOuterControls.edge n κ).extra+1
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+count*PaidVertexAmplification.sampleReadbackBudget count := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let prior := PaidVertexAmplification.runWithSharedLiveStorage line round controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let actual := PaidVertexAmplification.runWithChargedSampleReadback line round controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let project := finishWithControl D controls.paid controls.paid
+  obtain ⟨work,paid,equal⟩ := PaidVertexAmplification.runWithChargedSampleReadback_refines
+    line round controls.draws controls.extra controls.confidence plan 0 0 tape
+  change actual = (prior.1,prior.2+work) at equal
+  change (project actual.1).1.1 = (project prior.1).1.1 ∧
+    (project actual.1).1.2+actual.2+(project actual.1).2 ≤
+      (project prior.1).1.2+prior.2+(project prior.1).2+
+        (controls.extra+1)*PaidVertexAmplification.sampleReadbackBudget (controls.extra+1)
+  rw [equal]
+  exact ⟨rfl,by dsimp only; omega⟩
+
 end DirectedFlowCutGap.PaidDirectEdgeWire

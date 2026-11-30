@@ -267,3 +267,5 @@ The [measured binary plan backend](verification/ADDRESSED_BINARY_PLAN_WIRES_2026
 returns the same canonical plan and original solver output through the measured
 binary source parser, fractional recurrence, row decoder, and existing rounded
 cut solver. The executable fixtures include nonempty original inputs.
+
+The [sample readback and indexed lookup](verification/ADDRESSED_SAMPLE_LOOKUP_20261130.md) combines two checked pieces. Both paired entries preserve their full output and fair-tape law with explicit reverse-address work. The fixed same-heap sum and lookup program reads and decodes one represented sample with a paid terminal attempt. The complete controller remains open.

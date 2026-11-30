@@ -661,4 +661,102 @@ theorem edgeWithSharedLiveStorage_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdge
   have equal (bits : Bits) := (compared κ source bits).1
   simpa only [equal] using edgeWithLiveSampleStorage_fairTape κ D source parsed
 
+def vertexWithChargedSampleReadback (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  paired (vertexEntry source) (fun data => AddressedPairedScore.vertexScore data.1.costs)
+    (vertexMode (AddressedPlanAmplification.vertexWithChargedSampleReadback run) κ) tape
+
+set_option maxHeartbeats 1000000 in
+theorem vertexWithChargedSampleReadback_refines (κ : ℕ) (source tape : Bits) :
+    let fee := AddressedPlanAmplification.sampleReadbackEnvelope.eval (source.length+κ)
+    (vertexWithChargedSampleReadback κ source tape).1 = (vertexWithSharedLiveStorage κ source tape).1 ∧
+    (vertexWithChargedSampleReadback κ source tape).2 ≤ (vertexWithSharedLiveStorage κ source tape).2+fee+fee := by
+  refine paired_refines (AddressedBinaryPlanWires.vertexEntry source)
+    (fun data => AddressedPairedScore.vertexScore data.1.costs)
+    (vertexMode (AddressedPlanAmplification.vertexWithSharedLiveStorage run) κ)
+    (vertexMode (AddressedPlanAmplification.vertexWithChargedSampleReadback run) κ) _ tape ?_
+  intro packet accepted mode bits
+  rw [AddressedBinaryPlanWires.vertexEntry_value] at accepted
+  cases parsed : EncodedVertexInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at accepted
+  | some input =>
+    obtain ⟨n,D⟩ := input
+    rw [parsed,Option.map_some] at accepted
+    obtain rfl := Option.some.inj accepted
+    have found : (ChargedSourceAssembly.vertex source).1 = some ⟨n,D⟩ := by
+      rwa [ChargedSourceAssembly.vertex_value]
+    have dimension := (ChargedSourceAssembly.vertex_dimensions found).1
+    have allowance : n+κ ≤ source.length+κ := Nat.add_le_add_right dimension κ
+    have exactRun := AddressedPlanAmplification.vertexWithChargedSampleReadback_refines run κ mode D
+      (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) bits
+    exact ⟨congrArg (Option.map PhysicalAmplifiedVertexSolver.Result.observe) exactRun.1,
+      exactRun.2.trans (Nat.add_le_add_left (eval_mono _ allowance) _)⟩
+
+theorem vertexWithChargedSampleReadback_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithChargedSampleReadback κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p, old⟩ := vertexWithSharedLiveStorage_polynomial
+  let q := AddressedPlanAmplification.sampleReadbackEnvelope
+  refine ⟨p+q+q, fun κ source tape => ?_⟩
+  simp only [eval_add]
+  exact (vertexWithChargedSampleReadback_refines κ source tape).2.trans
+    (Nat.add_le_add_right (Nat.add_le_add_right (old κ source tape) _) _)
+
+theorem vertexWithChargedSampleReadback_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithChargedSampleReadback κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  have equal (bits : Bits) := (vertexWithChargedSampleReadback_refines κ source bits).1
+  simpa only [equal] using vertexWithSharedLiveStorage_fairTape κ D source parsed
+
+def edgeWithChargedSampleReadback (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  paired (edgeEntry source) (fun data => AddressedPairedScore.edgeScore data.2.1.costs)
+    (edgeMode (AddressedEdgeAmplification.edgeWithChargedSampleReadback run) κ) tape
+
+set_option maxHeartbeats 1000000 in
+theorem edgeWithChargedSampleReadback_refines (κ : ℕ) (source tape : Bits) :
+    let fee := AddressedPlanAmplification.sampleReadbackEnvelope.eval (source.length+κ)
+    (edgeWithChargedSampleReadback κ source tape).1 = (edgeWithSharedLiveStorage κ source tape).1 ∧
+    (edgeWithChargedSampleReadback κ source tape).2 ≤ (edgeWithSharedLiveStorage κ source tape).2+fee+fee := by
+  refine paired_refines (AddressedBinaryPlanWires.edgeEntry source)
+    (fun data => AddressedPairedScore.edgeScore data.2.1.costs)
+    (edgeMode (AddressedEdgeAmplification.edgeWithSharedLiveStorage run) κ)
+    (edgeMode (AddressedEdgeAmplification.edgeWithChargedSampleReadback run) κ) _ tape ?_
+  intro packet accepted mode bits
+  rw [AddressedBinaryPlanWires.edgeEntry_value] at accepted
+  cases parsed : EncodedEdgeInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at accepted
+  | some input =>
+    obtain ⟨n,D⟩ := input
+    rw [parsed,Option.map_some] at accepted
+    obtain rfl := Option.some.inj accepted
+    have found : (ChargedSourceAssembly.edge source).1 = some ⟨n,D⟩ := by
+      rwa [ChargedSourceAssembly.edge_value]
+    have dimension := (ChargedSourceAssembly.edge_dimensions found).1
+    have allowance : n+κ ≤ source.length+κ := Nat.add_le_add_right dimension κ
+    let prices := EncodedEdgeInput.decodeInput D
+    let line := (PhysicalAmplifiedBinaryEdge.lineWithCost prices).1
+    have exactRun := AddressedEdgeAmplification.edgeWithChargedSampleReadback_refines run κ prices mode line
+      (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1) bits
+    dsimp only [line] at exactRun
+    rw [PhysicalAmplifiedBinaryEdge.line_value] at exactRun
+    exact ⟨congrArg (Option.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe) exactRun.1,
+      exactRun.2.trans (Nat.add_le_add_left (eval_mono _ allowance) _)⟩
+
+theorem edgeWithChargedSampleReadback_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithChargedSampleReadback κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p, old⟩ := edgeWithSharedLiveStorage_polynomial
+  let q := AddressedPlanAmplification.sampleReadbackEnvelope
+  refine ⟨p+q+q, fun κ source tape => ?_⟩
+  simp only [eval_add]
+  exact (edgeWithChargedSampleReadback_refines κ source tape).2.trans
+    (Nat.add_le_add_right (Nat.add_le_add_right (old κ source tape) _) _)
+
+theorem edgeWithChargedSampleReadback_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source : Bits)
+    (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithChargedSampleReadback κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  have equal (bits : Bits) := (edgeWithChargedSampleReadback_refines κ source bits).1
+  simpa only [equal] using edgeWithSharedLiveStorage_fairTape κ D source parsed
+
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

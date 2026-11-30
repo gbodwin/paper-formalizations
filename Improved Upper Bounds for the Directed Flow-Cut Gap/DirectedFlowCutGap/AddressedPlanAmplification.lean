@@ -473,4 +473,48 @@ theorem vertexWithSharedLiveStorage_refines (round : Runner) (accounted : Runner
   rw [equal]
   exact ⟨rfl, by omega⟩
 
+/-- A uniform bound for the reverse sample address work of either original
+entry, using a number at least as large as its dimension and confidence. -/
+noncomputable def sampleReadbackEnvelope : Polynomial ℕ :=
+  let count := (X+2)*X+1
+  count*PaidVertexAmplification.sampleReadbackBudget count
+
+theorem sampleReadbackEnvelope_le {n κ size : ℕ} (dimension : n ≤ size) (confidence : κ ≤ size) :
+    (confidenceExponent n κ+1)*PaidVertexAmplification.sampleReadbackBudget (confidenceExponent n κ+1) ≤
+      sampleReadbackEnvelope.eval size := by
+  have count : confidenceExponent n κ+1 ≤ (size+2)*size+1 :=
+    Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right dimension 2) confidence)) 1
+  simp [sampleReadbackEnvelope,PaidVertexAmplification.sampleReadbackBudget_eval]
+  exact Nat.mul_le_mul count (PaidVertexAmplification.sampleReadbackBudget_mono count)
+
+def vertexWithChargedSampleReadback (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithChargedSampleReadback D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  (r.1.1, controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1000000 in
+theorem vertexWithChargedSampleReadback_refines (round : Runner) {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) :
+    let prior := vertexWithSharedLiveStorage round κ mode D plan tape
+    let actual := vertexWithChargedSampleReadback round κ mode D plan tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+sampleReadbackEnvelope.eval (n+κ) := by
+  let controls := BinarySolverOuterControls.vertex n κ
+  let prior := PaidVertexAmplification.runWithSharedLiveStorage D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let actual := PaidVertexAmplification.runWithChargedSampleReadback D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  obtain ⟨work,paid,equal⟩ := PaidVertexAmplification.runWithChargedSampleReadback_refines
+    D (round mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+  have total : work ≤ sampleReadbackEnvelope.eval (n+κ) := paid.trans (by
+    simpa only [controls,BinarySolverOuterControls.vertex_extra] using
+      sampleReadbackEnvelope_le (n := n) (κ := κ) (Nat.le_add_right n κ) (Nat.le_add_left κ n))
+  change actual = (prior.1,prior.2+work) at equal
+  change actual.1.1 = prior.1.1 ∧ controls.paid+(actual.1.2+actual.2) ≤
+    controls.paid+(prior.1.2+prior.2)+sampleReadbackEnvelope.eval (n+κ)
+  rw [equal]
+  exact ⟨rfl,by dsimp only; omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

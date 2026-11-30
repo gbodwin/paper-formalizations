@@ -489,4 +489,21 @@ theorem edgeWithSharedLiveStorage_refines (round : Runner) (accounted : Runner.A
     eval_mul, eval_add, eval_X, eval_one, eval_ofNat]
   exact ⟨compared.1, compared.2.trans (Nat.add_le_add_left small _)⟩
 
+def edgeWithChargedSampleReadback (round : Runner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  PaidDirectEdgeWire.continueWithPlanWithChargedSampleReadback round κ D mode line plan tape
+
+theorem edgeWithChargedSampleReadback_refines (round : Runner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :
+    let prior := edgeWithSharedLiveStorage round κ D mode line plan tape
+    let actual := edgeWithChargedSampleReadback round κ D mode line plan tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+AddressedPlanAmplification.sampleReadbackEnvelope.eval (n+κ) := by
+  have compared := PaidDirectEdgeWire.continueWithPlanWithChargedSampleReadback_refines round κ D mode line plan tape
+  have bound := AddressedPlanAmplification.sampleReadbackEnvelope_le (n := n) (κ := κ)
+    (Nat.le_add_right n κ) (Nat.le_add_left κ n)
+  simp only [← BinarySolverOuterControls.edge_extra n κ] at bound
+  exact ⟨compared.1,compared.2.trans (Nat.add_le_add_left bound _)⟩
+
 end DirectedFlowCutGap.AddressedEdgeAmplification
