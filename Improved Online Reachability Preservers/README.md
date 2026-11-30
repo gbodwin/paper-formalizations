@@ -7347,4 +7347,18 @@ stream. Each branch has a linear clock in the response frame.
 · [Actual response after complete decode](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L569)
 · [Actual response after either shortage](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L617).
 
+The native active replay emits each early purchase in order. It stops
+at the first permanent miss, either seed shortage, or the end of the
+pending stream. The stopping reason and exact untreated demand suffix
+are part of the reply. Each active update moves the next demand from
+the pending stream into the saved context, so their combined encoded
+length stays fixed. This gives a polynomial clock at fixed height.
+[Active replay input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L22)
+· [Trace, stopping reason, and untouched requests](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L30)
+· [Native chronological loop](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L172)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L524)
+· [Exact active trace after decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L779)
+· [Exact untreated stream after exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L840)
+· [Run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalActiveReplayMachine.lean#L877).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
