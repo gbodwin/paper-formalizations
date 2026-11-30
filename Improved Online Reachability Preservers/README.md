@@ -7042,4 +7042,15 @@ stream and the two forms of exhaustion each have a dedicated marker.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L362)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L511).
 
+The decoded history determines the original graph endpoints of the
+purchased leg. The parent uses the root when the history has one label.
+The inward and outward copies give opposite directed orders. The
+graph's canonical arc order makes the native shortest-path routine
+choose exactly the route used by the original forest expansion, even
+when multiple shortest routes exist.
+[Exact endpoints at an original job](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L27)
+· [Canonical shortest route](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L171)
+· [Native canonical route](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L190)
+· [Exact expanded edges](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L200).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
