@@ -76,6 +76,17 @@ private theorem row_eval {m : ℕ} (b : ℚ) (terms : List (Fin m × ℚ)) (x : 
     simp only [apply_ite (fun q : ℚ => (q : ℝ)),Rat.cast_zero,ite_mul,zero_mul,
       Finset.sum_ite_eq',Finset.mem_univ,ite_true]
 
+/-- Impose rational lower and upper bounds on one edge coordinate. -/
+def lengthBounds {n : ℕ} (e : Edge n) (lo hi : ℚ) : List (Row (Space n)) :=
+  [row (-lo) [(lengthIndex e,1)],row hi [(lengthIndex e,-1)]]
+
+theorem lengthBounds_iff {n : ℕ} (x : Values n ℝ) (e : Edge n) (lo hi : ℚ) :
+    Satisfies (lengthBounds e lo hi) x ↔ (lo : ℝ) ≤ length x e ∧ length x e ≤ (hi : ℝ) := by
+  simp only [Satisfies,lengthBounds,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,
+    implies_true,and_true,row_eval,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,
+    Rat.cast_one,Rat.cast_neg,one_mul,neg_mul,add_zero,length]
+  constructor <;> rintro ⟨a,b⟩ <;> exact ⟨by linarith,by linarith⟩
+
 private def budgetRow {n : ℕ} (A : Adjacency n) (W : ℚ≥0) : Row (Space n) :=
   ⟨objective A (fun _ => -1),W⟩
 

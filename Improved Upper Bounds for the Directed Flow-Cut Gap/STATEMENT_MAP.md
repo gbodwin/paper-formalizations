@@ -109,6 +109,8 @@ The [depth-first search](verification/DEPTH_FIRST_EDGE_FACTOR_20261130.md) deliv
 The [bounded tight-constraint search](verification/BOUNDED_TIGHT_REGIONAL_SEARCH_20261130.md) streams candidates whose selected tight rows number at most the active coordinate dimension. The selected normals span every tight normal at an extreme minimizer, so the compiled evaluator retains the exact result for real weights and prices.
 The same evaluator now [streams the demand subsets](verification/STREAMED_DEMAND_SUBSETS_20261130.md) of each reached graph. The two subset orders have identical membership, and Lean proves that either order gives the same bounded maximum.
 
+The [floored reweighting feasibility test](verification/FLOORED_BUDGET_REWEIGHTING_20261130.md) preserves the original factor and vertex-sized horizon when its projected budget-and-demand constraints admit a solution. The fixed admissible floor still restricts which graphs succeed.
+
 The [heavy-edge cut criterion](verification/HEAVY_PATH_CUT_20261130.md) proves an integral cut when the allowed loss bounds the number of arcs on every original threshold-demand path that avoids the heavy edges. If sixteen times the original factor is at least `n - 1`, the single-cut uniform family meets the original marginal bound.
 
 The [ordered graph generator](verification/ORDERED_EDGE_GRAPH_GENERATION_20261130.md) constructs loopless supports row by row, requiring the next outdegree to be at least the previous one. The rational evaluator retains the universal exact specification and the Hamiltonian search cutoff.
@@ -268,4 +270,4 @@ returns the same canonical plan and original solver output through the measured
 binary source parser, fractional recurrence, row decoder, and existing rounded
 cut solver. The executable fixtures include nonempty original inputs.
 
-The [sample readback and indexed lookup](verification/ADDRESSED_SAMPLE_LOOKUP_20261130.md) combines two checked pieces. Both paired entries preserve their full output and fair-tape law with explicit reverse-address work. The fixed same-heap sum and lookup program reads and decodes one represented sample with a paid terminal attempt. The complete controller remains open.
+The [sample readback and indexed lookup](verification/ADDRESSED_SAMPLE_LOOKUP_20261130.md) combines two checked pieces. Both paired entries preserve their full output and fair-tape law with explicit reverse-address work. The fixed same-heap sum and lookup program reads and decodes one represented sample with a paid terminal attempt. The [reverse frame sequence](verification/REVERSE_FRAME_SEQUENCE_20261130.md) now bounds repeated lookup and heap growth when the already saved frames satisfy the cursor and width premises. Connecting the entire source solver to those premises remains open.

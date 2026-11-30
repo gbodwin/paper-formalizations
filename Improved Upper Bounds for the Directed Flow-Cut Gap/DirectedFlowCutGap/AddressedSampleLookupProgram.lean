@@ -145,7 +145,7 @@ private def initialNat (input : BitState 136) : NaturalState 116 :=
   ⟨eraseHeap input.heap,value input.next,(eraseState input).registers,[],CanonicalArithmeticProgram.top false,input.source⟩
 
 set_option maxHeartbeats 1300000 in
-theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B)
+theorem read_bit_with_growth {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B)
     (pc : input.pc = entry) (stack : input.stack = []) (dense : value input.next = input.heap.length)
     (xs ys : Bits) (store : BinaryPayloadTrie.Store)
     (left : BoolList (eraseHeap input.heap) (eraseState input).registers.a xs)
@@ -158,7 +158,8 @@ theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B
       Extends input.heap out.heap ∧ value out.next = out.heap.length ∧ out.source = input.source ∧
       out.pc = terminal answer ∧ Trie (eraseHeap out.heap) (eraseState input).registers.c store.tree ∧
       (attempt program out).result = none ∧
-      charge+(attempt program out).operations ≤ completeBound 136 H B t := by
+      charge+(attempt program out).operations ≤ completeBound 136 H B t ∧
+      out.heap.length ≤ input.heap.length+3*(xs.length+ys.length)+4 := by
   have known : (initialNat input).next = (initialNat input).heap.length := by
     simpa [initialNat,eraseHeap] using dense
   have sameInput : ReferenceProgramLabels.state arithmeticLabel (initialNat input) = eraseState input := by
@@ -169,7 +170,7 @@ theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B
       subst frames
       subst counter
       rfl
-  obtain ⟨t,final,time,trace,_,next,source,exit,retained⟩ :=
+  obtain ⟨t,final,time,trace,heapSize,next,source,exit,retained⟩ :=
     read_high (initialNat input) rfl known rfl left right root
   rw [sameInput] at trace
   have stopped : tickNatural program final = none := by rw [tickNatural,exit,terminal_halt]
@@ -177,7 +178,7 @@ theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B
   have cost := CanonicalArithmeticProgram.instructions_bound false xs ys
   have width := key_width xs ys
   simp only [expected]
-  refine ⟨t,charge,out,?_,run,PayloadTrieWriteProgram.run_extends run,?_,?_,?_,?_,halt,paid⟩
+  refine ⟨t,charge,out,?_,run,PayloadTrieWriteProgram.run_extends run,?_,?_,?_,?_,halt,paid,?_⟩
   · unfold PayloadTrieReadProgram.stepBudget at time
     omega
   · have h : (eraseState out).next = (eraseState out).heap.length := erased ▸ next
@@ -187,6 +188,16 @@ theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B
   · change Trie (eraseState out).heap _ _
     rw [erased]
     exact retained
+  · have outputCells : out.heap.length = final.heap.length := by
+      rw [← erased]
+      simp [eraseState,State.map]
+    have inputCells : (initialNat input).heap.length = input.heap.length := by
+      simp [initialNat,eraseHeap]
+    have added := BinaryAdditionProgram.cells_bound false xs ys
+    change final.heap.length = (initialNat input).heap.length+
+      BinaryAdditionProgram.cells false xs ys+(key xs ys).length at heapSize
+    rw [outputCells,heapSize,inputCells]
+    omega
 
 /-- Prepare both indices on the live heap while keeping the trie root. -/
 def prepare (arena : Arena) (first offset source : Bits) : BitState 136 × ℕ :=
@@ -207,7 +218,7 @@ private theorem prepare_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
       BoolList (eraseHeap input.1.heap) (eraseState input.1).registers.a first ∧
       BoolList (eraseHeap input.1.heap) (eraseState input.1).registers.b offset ∧
       Trie (eraseHeap input.1.heap) (eraseState input.1).registers.c store.tree ∧
-      input.2 ≤ 64*size^3+12 := by
+      input.2 ≤ 64*size^3+12 ∧ input.1.heap.length+1 = size := by
   obtain ⟨ready,_,_,trie,_,_⟩ := represented
   let left := word first arena.memory
   let right := word offset left
@@ -231,7 +242,7 @@ private theorem prepare_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
   have bounded : (prepare arena first offset source).1.Bounded (capacity arena first offset)
       (capacity arena first offset) := by
     exact fit.2.mono (by simpa [prepare,State.records] using size.le) room
-  refine ⟨bounded,fit,fresh,rs.extension.word ls.representation,rs.representation,?_,?_⟩
+  refine ⟨bounded,fit,fresh,rs.extension.word ls.representation,rs.representation,?_,?_,size⟩
   · obtain ⟨added,after⟩ := fresh
     change Trie (eraseHeap right.heap) (value arena.memory.root) store.tree
     rw [after,PackedBooleanConstructor.eraseHeap_append]
@@ -254,15 +265,18 @@ theorem read_in_arena {arena : Arena} {store : BinaryPayloadTrie.Store}
       out.pc = terminal answer ∧ Trie (eraseHeap out.heap) (value arena.memory.root) store.tree ∧
       (attempt program out).result = none ∧
       input.2+charge+(attempt program out).operations ≤ 64*size^3+12+completeBound 136 size size t := by
-  obtain ⟨bounded,fit,preparation,left,right,root,prepPaid⟩ := prepare_spec represented first offset source
-  obtain ⟨t,charge,out,time,executed,extended,next,tape,exit,retained,halt,paid⟩ :=
-    read_bit (prepare arena first offset source).1 bounded rfl rfl fit.1 first offset store left right root
+  obtain ⟨bounded,fit,preparation,left,right,root,prepPaid,_⟩ := prepare_spec represented first offset source
+  obtain ⟨t,charge,out,time,executed,extended,next,tape,exit,retained,halt,paid,_⟩ :=
+    read_bit_with_growth (prepare arena first offset source).1 bounded rfl rfl fit.1 first offset store left right root
   refine ⟨t,charge,out,time,executed,preparation.trans extended,next,tape,exit,retained,halt,?_⟩
   rw [Nat.add_assoc]
   exact Nat.add_le_add prepPaid paid
 
+private def lookupSteps (width payloadWidth : ℕ) : ℕ :=
+  200*(width+2)^2+2+7*(width+1)+3+4*payloadWidth+3
+
 private def lookupFuel (first offset : Bits) (payloadWidth : ℕ) : ℕ :=
-  200*(first.length+offset.length+2)^2+2+7*(first.length+offset.length+1)+3+4*payloadWidth+3
+  lookupSteps (first.length+offset.length) payloadWidth
 
 private def eventBit : Event → Option Bool
   | .emit bit => some bit
@@ -290,7 +304,7 @@ def readWord (arena : Arena) (first offset source : Bits) : Read (Option Bits ×
     else (none,paid)
 
 set_option maxHeartbeats 1500000 in
-theorem readWord_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
+theorem readWord_spec_with_growth {arena : Arena} {store : BinaryPayloadTrie.Store}
     (represented : arena.Represents store) (first offset source : Bits) :
     let answer := (BinaryPayloadTrie.read store (value first+value offset).bits).1
     let size := capacity arena first offset
@@ -298,14 +312,15 @@ theorem readWord_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
     ∃ next, (readWord arena first offset source).1 = some (answer,next) ∧ next.Represents store ∧
       Extends arena.memory.heap next.memory.heap ∧ next.payloadTotal = arena.payloadTotal ∧
       (readWord arena first offset source).2 ≤
-        64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8 := by
+        64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8 ∧
+      next.memory.heap.length ≤ arena.memory.heap.length+5*(first.length+offset.length)+6 := by
   let input := prepare arena first offset source
   let answer := (BinaryPayloadTrie.read store (value first+value offset).bits).1
   let fuel := lookupFuel first offset arena.payloadTotal
   let size := capacity arena first offset
-  obtain ⟨bounded,fit,preparation,left,right,root,prepPaid⟩ := prepare_spec represented first offset source
-  obtain ⟨t,charge,out,time,executed,extended,_,_,exit,trie,halt,paid⟩ :=
-    read_bit input.1 bounded rfl rfl fit.1 first offset store left right root
+  obtain ⟨bounded,fit,preparation,left,right,root,prepPaid,preparedSize⟩ := prepare_spec represented first offset source
+  obtain ⟨t,charge,out,time,executed,extended,_,_,exit,trie,halt,paid,outSize⟩ :=
+    read_bit_with_growth input.1 bounded rfl rfl fit.1 first offset store left right root
   obtain ⟨old,limit,limitWidth,_,extent,occupied⟩ := represented
   have seenWidth : (answer.getD []).length ≤ arena.payloadTotal := by
     cases found : answer with
@@ -319,7 +334,7 @@ theorem readWord_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
   have enough : t ≤ fuel := by
     change t ≤ 200*(first.length+offset.length+2)^2+2+
       7*(first.length+offset.length+1)+3+PayloadTrieEmitProgram.emitSteps answer at time
-    unfold fuel lookupFuel
+    unfold fuel lookupFuel lookupSteps
     omega
   let next := withOutput arena out
   let paidRun := charge+(attempt program out).operations+4*(answer.getD []).length+8*(t+1)
@@ -354,13 +369,17 @@ theorem readWord_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
     unfold completeBound runBound stepBound
     gcongr
   rw [result]
-  refine ⟨next,rfl,stored,grows,rfl,?_⟩
-  have total : charge+(attempt program out).operations ≤ completeBound 136 size size fuel := paid.trans monotone
-  change input.2 ≤ 64*size^3+12 at prepPaid
-  change input.2+(charge+(attempt program out).operations+4*(answer.getD []).length+8*(t+1))+
-    4*(answer.getD []).length+8 ≤
-      64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8
-  omega
+  refine ⟨next,rfl,stored,grows,rfl,?_,?_⟩
+  · have total : charge+(attempt program out).operations ≤ completeBound 136 size size fuel := paid.trans monotone
+    change input.2 ≤ 64*size^3+12 at prepPaid
+    change input.2+(charge+(attempt program out).operations+4*(answer.getD []).length+8*(t+1))+
+      4*(answer.getD []).length+8 ≤
+        64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8
+    omega
+  · change input.1.heap.length+1 = capacity arena first offset at preparedSize
+    unfold capacity at preparedSize
+    change out.heap.length ≤ _
+    omega
 
 /-- Decode the frame emitted by the indexed lookup, keeping the extended
 physical arena. Only a present and correctly encoded payload is a sample. -/
@@ -372,6 +391,71 @@ def readFrame (n : ℕ) (arena : Arena) (first offset source : Bits) : Read (Fra
     (decoded.1.map fun frame => (frame,next),stored.2+decoded.2)
   | _ => (none,stored.2)
 
+def frameReadBudget (n width heap payload fieldWidth : ℕ) : ℕ :=
+  let size := heap+2*width+3
+  let steps := lookupSteps width payload
+  64*size^3+12+completeBound 136 size size steps+8*payload+8*(steps+1)+8+payloadBudget n fieldWidth
+
+theorem frameReadBudget_mono {n width heap payload fieldWidth w h p : ℕ}
+    (bits : width ≤ w) (cells : heap ≤ h) (words : payload ≤ p) :
+    frameReadBudget n width heap payload fieldWidth ≤ frameReadBudget n w h p fieldWidth := by
+  unfold frameReadBudget lookupSteps completeBound runBound stepBound
+  dsimp only
+  gcongr
+
+theorem readFrame_spec_with_growth {n B : ℕ} {arena : Arena} {store : BinaryPayloadTrie.Store}
+    (represented : arena.Represents store) (first offset source : Bits) (frame : Frame n)
+    (stored : (BinaryPayloadTrie.read store (value first+value offset).bits).1 = some (writePayload frame).1)
+    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    ∃ next, (readFrame n arena first offset source).1 = some (frame,next) ∧ next.Represents store ∧
+      Extends arena.memory.heap next.memory.heap ∧ next.payloadTotal = arena.payloadTotal ∧
+      (readFrame n arena first offset source).2 ≤
+        frameReadBudget n (first.length+offset.length) arena.memory.heap.length arena.payloadTotal B ∧
+      next.memory.heap.length ≤ arena.memory.heap.length+5*(first.length+offset.length)+6 := by
+  obtain ⟨_,_,decoded,decodePaid⟩ := payload_spec frame fits
+  obtain ⟨next,result,representedNext,ext,total,paid,growth⟩ := readWord_spec_with_growth represented first offset source
+  rw [stored] at result
+  have exactFrame : readFrame n arena first offset source = (some (frame,next),
+      (readWord arena first offset source).2+(readPayload n (writePayload frame).1).2) := by
+    simp only [readFrame,result,decoded,Option.map_some]
+  rw [exactFrame]
+  refine ⟨next,rfl,representedNext,ext,total,?_,growth⟩
+  have expanded : capacity arena first offset = arena.memory.heap.length+2*(first.length+offset.length)+3 := by
+    unfold capacity
+    omega
+  simpa only [frameReadBudget,lookupFuel,expanded] using Nat.add_le_add paid decodePaid
+
+theorem read_bit {H B : ℕ} (input : BitState 136) (bounded : input.Bounded H B)
+    (pc : input.pc = entry) (stack : input.stack = []) (dense : value input.next = input.heap.length)
+    (xs ys : Bits) (store : BinaryPayloadTrie.Store)
+    (left : BoolList (eraseHeap input.heap) (eraseState input).registers.a xs)
+    (right : BoolList (eraseHeap input.heap) (eraseState input).registers.b ys)
+    (root : Trie (eraseHeap input.heap) (eraseState input).registers.c store.tree) :
+    let answer := (BinaryPayloadTrie.read store (value xs+value ys).bits).1
+    ∃ t charge out, t ≤ 200*(xs.length+ys.length+2)^2+2+
+        7*(xs.length+ys.length+1)+3+PayloadTrieEmitProgram.emitSteps answer ∧
+      Run program t charge input ((answer.getD []).map Event.emit) out ∧
+      Extends input.heap out.heap ∧ value out.next = out.heap.length ∧ out.source = input.source ∧
+      out.pc = terminal answer ∧ Trie (eraseHeap out.heap) (eraseState input).registers.c store.tree ∧
+      (attempt program out).result = none ∧
+      charge+(attempt program out).operations ≤ completeBound 136 H B t := by
+  obtain ⟨t,charge,out,time,run,extension,dense,tape,terminal,retained,halt,paid,_⟩ :=
+    read_bit_with_growth input bounded pc stack dense xs ys store left right root
+  exact ⟨t,charge,out,time,run,extension,dense,tape,terminal,retained,halt,paid⟩
+
+theorem readWord_spec {arena : Arena} {store : BinaryPayloadTrie.Store}
+    (represented : arena.Represents store) (first offset source : Bits) :
+    let answer := (BinaryPayloadTrie.read store (value first+value offset).bits).1
+    let size := capacity arena first offset
+    let fuel := lookupFuel first offset arena.payloadTotal
+    ∃ next, (readWord arena first offset source).1 = some (answer,next) ∧ next.Represents store ∧
+      Extends arena.memory.heap next.memory.heap ∧ next.payloadTotal = arena.payloadTotal ∧
+      (readWord arena first offset source).2 ≤
+        64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8 := by
+  obtain ⟨next,result,tracks,extension,payload,paid,_⟩ :=
+    readWord_spec_with_growth represented first offset source
+  exact ⟨next,result,tracks,extension,payload,paid⟩
+
 theorem readFrame_spec {n B : ℕ} {arena : Arena} {store : BinaryPayloadTrie.Store}
     (represented : arena.Represents store) (first offset source : Bits) (frame : Frame n)
     (stored : (BinaryPayloadTrie.read store (value first+value offset).bits).1 = some (writePayload frame).1)
@@ -382,13 +466,12 @@ theorem readFrame_spec {n B : ℕ} {arena : Arena} {store : BinaryPayloadTrie.St
       Extends arena.memory.heap next.memory.heap ∧ next.payloadTotal = arena.payloadTotal ∧
       (readFrame n arena first offset source).2 ≤
         64*size^3+12+completeBound 136 size size fuel+8*arena.payloadTotal+8*(fuel+1)+8+payloadBudget n B := by
-  obtain ⟨_,_,decoded,decodePaid⟩ := payload_spec frame fits
-  obtain ⟨next,result,representedNext,ext,total,paid⟩ := readWord_spec represented first offset source
-  rw [stored] at result
-  have exactFrame : readFrame n arena first offset source = (some (frame,next),
-      (readWord arena first offset source).2+(readPayload n (writePayload frame).1).2) := by
-    simp only [readFrame,result,decoded,Option.map_some]
-  rw [exactFrame]
-  exact ⟨next,rfl,representedNext,ext,total,Nat.add_le_add paid decodePaid⟩
+  obtain ⟨next,result,tracks,extension,payload,paid,_⟩ :=
+    readFrame_spec_with_growth represented first offset source frame stored fits
+  refine ⟨next,result,tracks,extension,payload,?_⟩
+  have width : capacity arena first offset = arena.memory.heap.length+2*(first.length+offset.length)+3 := by
+    unfold capacity
+    omega
+  simpa only [frameReadBudget,lookupFuel,width] using paid
 
 end DirectedFlowCutGap.AddressedSampleLookupProgram

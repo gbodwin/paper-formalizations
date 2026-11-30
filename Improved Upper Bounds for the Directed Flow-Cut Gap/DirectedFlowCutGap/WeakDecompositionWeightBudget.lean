@@ -53,6 +53,44 @@ private theorem edgeHorizon_mono {n : ℕ} (hn : 0<n) {W U : ℝ≥0} (le : W≤
   apply Real.log_le_log (by positivity)
   gcongr
 
+/-- A feasible reweighting whose positive edges meet the floor can use the
+original exact factor whenever its total stays within the original budget. -/
+theorem edge_uniform_of_floored_reweighting {n : ℕ} (hn : 0<n) (G : Digraph (Fin n))
+    (w q : Fin n × Fin n → ℝ≥0) (loss : ℝ≥0)
+    (mass : totalEdgeWeight G q ≤ totalEdgeWeight G w)
+    (demand : edgeThresholdDemands G w ⊆ edgeThresholdDemands G q)
+    (floor : ∀ e ∈ graphEdges G, 0 < q e → (2*(n : ℝ≥0))⁻¹ ≤ q e)
+    (upper : ∀ e, q e ≤ loss*w e) :
+    ∃ T ≤ edgeHorizon n (totalEdgeWeight G w), 0<T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤
+          4*(efg n (totalEdgeWeight G w) : ℝ)*(loss : ℝ)*(w e : ℝ) := by
+  classical
+  let α := efg n (totalEdgeWeight G w)
+  have bound : EdgeBound n (totalEdgeWeight G w) α := efg_bound n (totalEdgeWeight G w)
+  by_cases zero : α=0
+  · obtain ⟨Y,ok,cost⟩ := (bound G w rfl).real_cost_round (fun _ => 1) (fun _ => zero_le_one)
+    have zero_card : (Y.card : ℝ) ≤ 0 := by simpa [zero] using cost
+    have empty : Y=∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp (by exact_mod_cast zero_card))
+    subst Y
+    exact ⟨1,edgeHorizon_pos ..,Nat.one_pos,fun _ => ∅,fun _ => ok,by simp [α,zero]⟩
+  have alpha : (1 : ℝ) ≤ α := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr zero)
+  have oracle : HasEdgeRoundingFactor G q (α : ℝ) := efg_round_atMost hn G q mass
+  have hnFin : 0 < Fintype.card (Fin n) := by simpa only [Fintype.card_fin] using hn
+  have localFloor : ∀ e ∈ graphEdges G, 0 < q e → (2*(Fintype.card (Fin n) : ℝ≥0))⁻¹ ≤ q e := by
+    simpa only [Fintype.card_fin] using floor
+  obtain ⟨X,valid,_,marginal⟩ := edge_family_of_original_floor G q _ hnFin alpha oracle localFloor
+  refine ⟨edgeHorizon (Fintype.card (Fin n)) (totalEdgeWeight G q),?_,edgeHorizon_pos ..,X,?_,?_⟩
+  · simpa only [Fintype.card_fin] using edgeHorizon_mono hn mass
+  · intro i
+    exact ⟨(valid i).1,fun s t far => (valid i).2 s t (demand far)⟩
+  · intro e
+    have capped : (q e : ℝ) ≤ (loss : ℝ)*(w e : ℝ) := by exact_mod_cast upper e
+    have nonnegative : (0 : ℝ) ≤ 4*(α : ℝ) := by positivity
+    have paid := mul_le_mul_of_nonneg_left capped nonnegative
+    exact (marginal e).trans (by simpa only [mul_assoc] using paid)
+
 /-- Clipping the preprocessed weights at one leaves threshold demands intact.
 When the clipped total fits the original budget, a padded query to the exact
 original factor gives a near-linear uniform family. -/
@@ -65,15 +103,6 @@ theorem edge_uniform_of_clipped_mass {n : ℕ} (hn : 0<n) (G : Digraph (Fin n)) 
           8*(efg n (totalEdgeWeight G w) : ℝ)*(w e : ℝ) := by
   classical
   let q := clippedWeight w
-  let α := efg n (totalEdgeWeight G w)
-  have bound : EdgeBound n (totalEdgeWeight G w) α := efg_bound n (totalEdgeWeight G w)
-  by_cases zero : α=0
-  · obtain ⟨Y,ok,cost⟩ := (bound G w rfl).real_cost_round (fun _ => 1) (fun _ => zero_le_one)
-    have zero_card : (Y.card : ℝ) ≤ 0 := by simpa [zero] using cost
-    have empty : Y=∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp (by exact_mod_cast zero_card))
-    subst Y
-    exact ⟨1,edgeHorizon_pos ..,Nat.one_pos,fun _ => ∅,fun _ => ok,by simp [α,zero]⟩
-  have alpha : (1 : ℝ) ≤ α := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr zero)
   have npos : 0 < (Fintype.card (Fin n) : ℝ≥0) := by
     rw [Fintype.card_fin]
     exact_mod_cast hn
@@ -88,21 +117,15 @@ theorem edge_uniform_of_clipped_mass {n : ℕ} (hn : 0<n) (G : Digraph (Fin n)) 
     · apply le_trans _ lower
       apply (inv_le_inv₀ (by positivity) npos).mpr
       nlinarith
-  have oracle : HasEdgeRoundingFactor G q (α : ℝ) :=
-    efg_round_atMost hn G q mass
-  have hnFin : 0 < Fintype.card (Fin n) := by simpa only [Fintype.card_fin] using hn
-  obtain ⟨X,valid,_,marginal⟩ := edge_family_of_original_floor G q _ hnFin alpha oracle floor
-  refine ⟨edgeHorizon (Fintype.card (Fin n)) (totalEdgeWeight G q),?_,edgeHorizon_pos ..,X,?_,?_⟩
-  · simpa only [Fintype.card_fin] using edgeHorizon_mono hn mass
-  · intro i
-    exact ⟨(valid i).1,fun s t d => (valid i).2 s t (clipped_threshold G w d)⟩
-  · intro e
-    have upper := NNReal.coe_le_coe.mpr ((min_le_right 1 _).trans (TinyEdgePreprocessing.weight_le_twice w e))
-    push_cast at upper
-    calc
-      _ ≤ 4*(α : ℝ)*(q e : ℝ) := marginal e
-      _ ≤ 4*(α : ℝ)*(2*(w e : ℝ)) := mul_le_mul_of_nonneg_left upper (by positivity)
-      _ = _ := by unfold α; ring
+  have lower : ∀ e ∈ graphEdges G, 0 < q e → (2*(n : ℝ≥0))⁻¹ ≤ q e := by
+    simpa only [Fintype.card_fin] using floor
+  have up (e : Fin n × Fin n) : q e ≤ 2*w e :=
+    (min_le_right 1 _).trans (TinyEdgePreprocessing.weight_le_twice w e)
+  obtain ⟨T,tall,positive,X,valid,marginal⟩ :=
+    edge_uniform_of_floored_reweighting hn G w q 2 mass (clipped_threshold G w) lower up
+  refine ⟨T,tall,positive,X,valid,fun e => (marginal e).trans_eq ?_⟩
+  push_cast
+  ring
 
 theorem clipped_total_le_card {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
     totalEdgeWeight G (clippedWeight w) ≤ (graphEdges G).card := by
