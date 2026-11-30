@@ -7120,4 +7120,15 @@ decodes and separate markers for both exhaustion cases.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L393)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L607).
 
+A linear native scan appends the exact route rows from one job to the
+earlier purchases. It keeps the decision or exhaustion marker and the
+original later jobs. Lean also checks that the union of the collected
+rows over the source schedule equals the graph from the original
+rounding step.
+[Exact source round graph](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L34)
+· [Accumulator input and job reply](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L74)
+· [Native collection of the original job](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L402)
+· [Exact collected rows on a complete decode](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L424)
+· [Completion with earlier purchases](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L345).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
