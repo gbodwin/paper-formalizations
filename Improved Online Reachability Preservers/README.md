@@ -6617,4 +6617,16 @@ transport and access bounds at fixed height.
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L542)
 · [Original decoder projection](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L579).
 
+For a supplied trial, root, tier, direction, and history, the ordered query
+list starts with the gate and then includes every nonroot prefix. Its
+positions are the exact seed coordinates, with the prefix ranks from the
+native history scan. After a successful original decode, the lookup
+returns the full list before the preserved suffix. Pairing the replies with
+their copied edges gives the same decision and minimum capacity code as
+the original typed sample.
+[Exact positions](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L23)
+· [Native history ranks](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L65)
+· [Matching replies to copied edges](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L91)
+· [Exact reply and tier result](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L112).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
