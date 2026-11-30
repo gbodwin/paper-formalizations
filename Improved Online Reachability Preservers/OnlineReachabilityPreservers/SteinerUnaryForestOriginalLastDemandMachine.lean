@@ -851,4 +851,142 @@ noncomputable def steinerUnaryForestOriginalDemandNonselfMachine_run {n : ℕ} (
   simp only [steinerUnaryForestOriginalDemandNonselfClock,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,measure]
   omega
 
+private inductive OriginalArrivalFrameLabel where
+  | scan (target : Bool) | mark | restore
+  deriving Fintype
+
+private abbrev OriginalArrivalFrameCode :=
+  StackMachineTag.Program (Fin 2) OriginalLastDemandSymbol OriginalArrivalFrameLabel OriginalLastDemandRegister
+
+private def originalArrivalFrameAfter (target : Bool) : OriginalArrivalFrameLabel :=
+  if target then .mark else .scan true
+private def originalArrivalFrameScan (target : Bool) :
+    StackPrefixMove (Fin 2) OriginalLastDemandSymbol OriginalArrivalFrameLabel OriginalLastDemandRegister where
+  source := 0
+  destination := 1
+  apart := by decide
+  delimiter := some originalLastDemandSeparator
+  insert := [originalLastDemandSeparator]
+  again := .scan target
+  after := some (originalArrivalFrameAfter target)
+  initial := none
+  record := id
+  read := id
+  read_record _ := rfl
+
+private def originalArrivalFrameRestore :
+    StackPrefixMove (Fin 2) OriginalLastDemandSymbol OriginalArrivalFrameLabel OriginalLastDemandRegister where
+  source := 1
+  destination := 0
+  apart := by decide
+  delimiter := none
+  insert := []
+  again := .restore
+  after := none
+  initial := none
+  record := id
+  read := id
+  read_record _ := rfl
+
+private def originalArrivalFrameProgram : OriginalArrivalFrameLabel → OriginalArrivalFrameCode
+  | .scan target => (originalArrivalFrameScan target).code
+  | .mark => push 0 (fun _ => originalLastDemandBoundary) (goto fun _ => .restore)
+  | .restore => originalArrivalFrameRestore.code
+
+/-- Insert an outer boundary immediately after the next actual original demand. -/
+abbrev steinerUnaryForestOriginalArrivalFrameMachine : FinTM2 where
+  K := Fin 2
+  k₀ := 0
+  k₁ := 0
+  Γ _ := OriginalLastDemandSymbol
+  Λ := OriginalArrivalFrameLabel
+  σ := OriginalLastDemandRegister
+  m := originalArrivalFrameProgram
+  main := .scan false
+  initialState := none
+
+private abbrev OriginalArrivalFrameHost := steinerUnaryForestOriginalArrivalFrameMachine
+private def originalArrivalFrameCfg (state : Option OriginalArrivalFrameLabel) (input saved : List OriginalLastDemandSymbol) :
+    OriginalArrivalFrameHost.Cfg :=
+  ⟨state,none,originalDemandNonselfTapes input saved⟩
+
+private abbrev OriginalArrivalFrameRun (a b : OriginalArrivalFrameHost.Cfg) (steps : ℕ) :=
+  EvalsToInTime OriginalArrivalFrameHost.step a (some b) steps
+private def originalArrivalFrameThen {a b c : OriginalArrivalFrameHost.Cfg} {x y : ℕ}
+    (first : OriginalArrivalFrameRun a b x) (second : OriginalArrivalFrameRun b c y) : OriginalArrivalFrameRun a c (x+y) := by
+  simpa only [Nat.add_comm] using EvalsToInTime.trans _ _ _ _ _ _ first second
+
+private theorem originalArrivalFrameSingleton (state : Option OriginalArrivalFrameLabel) (input : List OriginalLastDemandSymbol) :
+    originalArrivalFrameCfg state input [] = ⟨state,none,fun slot => if slot = 0 then input else []⟩ := by
+  apply congrArg (TM2.Cfg.mk state none)
+  simp only [originalDemandNonselfTapes,Function.update_eq_self]
+  exact funext fun slot => Function.update_apply (fun _ : Fin 2 => []) 0 input slot
+
+private def originalArrivalFrameField (target : Bool) (count : ℕ) (rest saved : List OriginalLastDemandSymbol) :
+    OriginalArrivalFrameRun (originalArrivalFrameCfg (some (.scan target)) (originalLastDemandInputField count++rest) saved)
+      (originalArrivalFrameCfg (some (originalArrivalFrameAfter target)) rest ((originalLastDemandInputField count).reverse++saved))
+      (count+1) := by
+  let word := List.replicate count originalLastDemandTally
+  let tapes := originalDemandNonselfTapes (word++originalLastDemandSeparator::rest) saved
+  let field := originalArrivalFrameScan target
+  have keep : ∀ token ∈ word, field.accept (some token) = true := by
+    intro token member
+    obtain rfl := List.eq_of_mem_replicate member
+    change decide (some originalLastDemandTally ≠ some originalLastDemandSeparator) = true
+    decide
+  have run := field.run (host := originalArrivalFrameProgram) rfl word (originalLastDemandSeparator::rest) tapes rfl keep rfl
+  change OriginalArrivalFrameRun
+    (originalArrivalFrameCfg (some (.scan target)) (word++originalLastDemandSeparator::rest) saved)
+    ⟨some (originalArrivalFrameAfter target),none,
+      Function.update (Function.update tapes 1 ([originalLastDemandSeparator]++word.reverse++saved)) 0 rest⟩ (word.length+1) at run
+  simp only [tapes,originalDemandNonselfSetCount,originalDemandNonselfSetInput,word,List.length_replicate] at run
+  simpa only [originalArrivalFrameCfg,originalLastDemandInputField,List.append_assoc,List.singleton_append,List.reverse_append,
+    List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append,word] using run
+
+private def originalArrivalFrameMark (rest saved : List OriginalLastDemandSymbol) :
+    OriginalArrivalFrameRun (originalArrivalFrameCfg (some .mark) rest saved)
+      (originalArrivalFrameCfg (some .restore) (originalLastDemandBoundary::rest) saved) 1 := by
+  refine ⟨⟨1,?_⟩,le_rfl⟩
+  change some (TM2.stepAux (originalArrivalFrameProgram .mark) none (originalDemandNonselfTapes rest saved)) = _
+  rw [originalArrivalFrameProgram,TM2.stepAux,originalDemandNonselfInput,originalDemandNonselfSetInput]
+  rfl
+
+private def originalArrivalFrameEmit (word rest : List OriginalLastDemandSymbol) :
+    OriginalArrivalFrameRun
+      (originalArrivalFrameCfg (some .restore) (originalLastDemandBoundary::rest) word.reverse)
+      (originalArrivalFrameCfg none (word++originalLastDemandBoundary::rest) []) (word.length+1) := by
+  let tapes := originalDemandNonselfTapes (originalLastDemandBoundary::rest) word.reverse
+  have emit := originalArrivalFrameRestore.runAll (host := originalArrivalFrameProgram) rfl word.reverse tapes
+    (originalDemandNonselfCount ..) rfl
+  change OriginalArrivalFrameRun
+    (originalArrivalFrameCfg (some .restore) (originalLastDemandBoundary::rest) word.reverse)
+    ⟨none,none,Function.update (Function.update tapes 0 (word.reverse.reverse++originalLastDemandBoundary::rest)) 1 []⟩
+    (word.reverse.length+1) at emit
+  simpa only [tapes,originalArrivalFrameCfg,List.reverse_reverse,List.length_reverse,
+    originalDemandNonselfSetInput,originalDemandNonselfSetCount] using emit
+
+/-- Even with an arbitrary suffix, enclosing the next demand needs two passes over that demand alone. -/
+def steinerUnaryForestOriginalArrivalFrameMachine_run {n : ℕ} (demand : Fin n × Fin n)
+    (suffix : List SteinerForestScheduledLegEndpointSymbol) :
+    let word := steinerForestOriginalRoundArrivalWord demand
+    TM2OutputsInTime OriginalArrivalFrameHost (word++suffix) (some (word++(Sum.inl ())::suffix)) (2*word.length+2) := by
+  intro word
+  let source := originalLastDemandInputField demand.1.val
+  let target := originalLastDemandInputField demand.2.val
+  have first := originalArrivalFrameField false demand.1.val (target++suffix) []
+  simp only [List.append_nil] at first
+  have second := originalArrivalFrameField true demand.2.val suffix source.reverse
+  have shape : word.reverse = target.reverse++source.reverse := List.reverse_append
+  rw [← shape] at second
+  have mark := originalArrivalFrameMark suffix word.reverse
+  have emit := originalArrivalFrameEmit word suffix
+  have run := originalArrivalFrameThen (originalArrivalFrameThen (originalArrivalFrameThen first second) mark) emit
+  have inputEq : source++(target++suffix) = word++suffix := (List.append_assoc source target suffix).symm
+  rw [inputEq,originalArrivalFrameSingleton,originalArrivalFrameSingleton] at run
+  have ticks : demand.1.val+1+(demand.2.val+1)+1+(word.length+1) = 2*word.length+2 := by
+    have inputLength := steinerForestOriginalRoundArrivalWord_length demand
+    change word.length = demand.1.val+demand.2.val+2 at inputLength
+    omega
+  rwa [ticks] at run
+
 end OnlineReachabilityPreservers

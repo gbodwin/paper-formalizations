@@ -7304,4 +7304,11 @@ later arrival. The empty graph always has the original vertex count.
 · [Quadratic clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L582)
 · [Exact native replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L587).
 
+The native arrival frame reads the next two original endpoint fields
+and inserts an outer boundary after them. It copies only the current
+demand and leaves the later stream intact. Its time bound depends on
+the length of this demand alone.
+[Native arrival frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L897)
+· [Exact word, suffix and transition bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L969).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
