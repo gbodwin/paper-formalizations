@@ -104,6 +104,7 @@ The [active-coordinate evaluator and four-cycle bound](verification/ACTIVE_COORD
 The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND_WEIGHT_HORIZON_20261130.md) omit self loops and unreachable pairs in exact enumeration and give a uniform family at the original factor with scale depending on the smaller of the positive arc count and the vertex count times the ceiling of capped weight.
 
 The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
+The [depth-first search](verification/DEPTH_FIRST_EDGE_FACTOR_20261130.md) delivers each ordered support to the compiled factor evaluator as soon as it is complete and stops traversing when the attained value reaches the proved ceiling. The exhaustive reference, exact result at rational budgets, and general worst-case complexity retain their stated scope.
 
 The [ordered graph generator](verification/ORDERED_EDGE_GRAPH_GENERATION_20261130.md) constructs loopless supports row by row, requiring the next outdegree to be at least the previous one. The rational evaluator retains the universal exact specification and the Hamiltonian search cutoff.
 

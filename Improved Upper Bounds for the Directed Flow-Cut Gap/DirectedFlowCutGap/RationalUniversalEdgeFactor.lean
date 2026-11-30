@@ -275,12 +275,15 @@ theorem maxUntil_spec {A : Type*} (limit : ℕ) (measure : A → ℕ) (items : L
         exact least bound (max_le_iff.mpr ⟨before,allowed item (List.mem_cons_self ..)⟩)
           (fun a later => allowed a (List.mem_cons_of_mem _ later))
 
+private def candidateForGraph {n : ℕ} (limit : ℕ) (demandPairs : Adjacency n → List (Edge n))
+    (enumerate : RegionCandidates n) (W : ℚ≥0) (A : Adjacency n) : ℕ :=
+  maxUntil limit (fun P =>
+    maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0)
+    (demandPairs A).sublists 0
+
 private def candidateMaxUntil {n : ℕ} (limit : ℕ) (graphChoices : List (Adjacency n))
     (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n) (W : ℚ≥0) : ℕ :=
-  maxUntil limit (fun A =>
-    maxUntil limit (fun P =>
-      maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0)
-      (demandPairs A).sublists 0) graphChoices 0
+  maxUntil limit (candidateForGraph limit demandPairs enumerate W) graphChoices 0
 
 set_option maxHeartbeats 850000 in
 private theorem candidateMaxUntil_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
@@ -326,6 +329,63 @@ private theorem candidateMaxUntil_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
       exact ((maxUntil_spec limit (point A) _ (pointBound A listed P considered) 0).2.1 q valid).trans
         (((maxUntil_spec limit (byDemand A) _ (demandBound A listed) 0).2.1 P considered).trans (whole.2.1 A listed))
 
+private theorem graphCandidate_bound {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
+    (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
+    (sound : Sound enumerate W) (ceiling : efg n (W : ℝ≥0) ≤ limit) (A : Adjacency n) :
+    candidateForGraph limit demandPairs enumerate W A ≤ limit := by
+  let point := fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)
+  let byDemand := fun P => maxUntil limit point (enumerate A W P) 0
+  have bounded (P) (included : P ∈ (demandPairs A).sublists) : byDemand P ≤ limit := by
+    have each (q) (listed : q ∈ enumerate A W P) : point q ≤ limit := by
+      have occurs : point q ∈ caseFactors [A] demandPairs enumerate W :=
+        List.mem_flatMap.mpr ⟨A,List.mem_singleton_self _,List.mem_flatMap.mpr
+          ⟨P,included,List.mem_map.mpr ⟨q,listed,rfl⟩⟩⟩
+      exact (factor_le hn W sound occurs).trans ceiling
+    exact (maxUntil_spec limit point _ each 0).2.2 limit (Nat.zero_le _) each
+  exact (maxUntil_spec limit byDemand _ bounded 0).2.2 limit (Nat.zero_le _) bounded
+
+private theorem reached_ceiling_fold {A : Type*} (limit : ℕ) (measure : A → ℕ) (items : List A) (best : ℕ)
+    (finished : limit ≤ best) :
+    items.foldl (fun seen item => if limit ≤ seen then seen else max seen (measure item)) best = best := by
+  induction items with
+  | nil => rfl
+  | cons item rest ih => simpa only [List.foldl_cons,ite_eq_left finished] using ih
+
+private theorem foldl_maxUntil {A : Type*} (limit : ℕ) (measure : A → ℕ) (items : List A) (best : ℕ)
+    (bounded : ∀ a ∈ items, measure a ≤ limit) :
+    items.foldl (fun seen item => if limit ≤ seen then seen else max seen (measure item)) best =
+      maxUntil limit measure items best := by
+  induction items generalizing best with
+  | nil => rfl
+  | cons item rest ih =>
+    by_cases finished : limit ≤ best
+    · have atMost := (bounded item (List.mem_cons_self ..)).trans finished
+      rw [reached_ceiling_fold limit measure _ _ finished,maxUntil,max_eq_left atMost,ite_eq_left finished]
+    · simp only [List.foldl_cons,ite_eq_right finished,maxUntil]
+      by_cases reached : limit ≤ max best (measure item)
+      · rw [ite_eq_left reached,reached_ceiling_fold limit measure _ _ reached]
+      · rw [ite_eq_right reached]
+        exact ih _ (fun a member => bounded a (List.mem_cons_of_mem _ member))
+
+private def streamedCandidateMax {n : ℕ} (limit : ℕ) (demandPairs : Adjacency n → List (Edge n))
+    (enumerate : RegionCandidates n) (W : ℚ≥0) : ℕ :=
+  EdgeFactorOrderedGeneration.foldUntil (fun best : ℕ => decide (limit ≤ best))
+    (fun best support => max best (candidateForGraph limit demandPairs enumerate W (adjacencyOf support))) 0
+
+private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
+    (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
+    (sound : Sound enumerate W) (ceiling : efg n (W : ℝ≥0) ≤ limit) :
+    streamedCandidateMax limit demandPairs enumerate W = candidateMax (orderedGraphs n) demandPairs enumerate W := by
+  let measure := candidateForGraph limit demandPairs enumerate W
+  have loop : (orderedGraphs n).foldl (fun best A => if limit ≤ best then best else max best (measure A)) 0 =
+      candidateMaxUntil limit (orderedGraphs n) demandPairs enumerate W :=
+    foldl_maxUntil limit measure _ _ (fun A _ => graphCandidate_bound hn W demandPairs enumerate sound ceiling A)
+  have same : streamedCandidateMax limit demandPairs enumerate W =
+      (orderedGraphs n).foldl (fun best A => if limit ≤ best then best else max best (measure A)) 0 := by
+    simp only [streamedCandidateMax,EdgeFactorOrderedGeneration.foldUntil_eq_foldl,decide_eq_true_eq,
+      orderedGraphs,List.foldl_map,measure]
+  exact same.trans (loop.trans (candidateMaxUntil_eq hn W (orderedGraphs n) demandPairs enumerate sound ceiling))
+
 def cappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 := min W ((n*(n-1) : ℕ) : ℚ≥0)
 
 theorem cappedBudget_preserves_factor (n : ℕ) (W : ℚ≥0) :
@@ -342,7 +402,7 @@ private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
   else if n = 4 then 2
-  else candidateMaxUntil (n-2) (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
+  else streamedCandidateMax (n := n) (n-2) EdgeFactorSearchDomain.reachablePairs
     RationalEdgeFactorRegions.activeCandidates (cappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact
@@ -391,7 +451,7 @@ boundary cases leave the universal definition and theorem unchanged. -/
             have aboveReal : (1 : ℝ≥0) < (W : ℝ≥0) := by exact_mod_cast above
             exact (ExactFlowCutGap.efg_four_eq_two aboveReal).symm
           · have cap := ExactFlowCutGap.efg_le_sub_two (show 4 ≤ n by omega) (cappedBudget n W : ℝ≥0)
-            have same := candidateMaxUntil_eq (show 0<n by omega) (cappedBudget n W) (orderedGraphs n)
+            have same := streamedCandidateMax_eq (n := n) (show 0<n by omega) (cappedBudget n W)
               EdgeFactorSearchDomain.reachablePairs RationalEdgeFactorRegions.activeCandidates
               (fun A P _ h => RationalEdgeFactorRegions.activeCandidates_sound A _ P h) cap
             exact same.trans ((activeMax_exact (show 0<n by omega) (cappedBudget n W)).trans

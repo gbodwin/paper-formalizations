@@ -83,4 +83,78 @@ theorem edgeLists_complete {n : ℕ} (A : Adjacency n)
   · intro connected
     exact ⟨s,t,(mem_actualTargets A s t loopless).mpr connected,rfl,rfl⟩
 
+private def foldList {α β : Type*} (done : α → Bool) (step : α → β → α) : List β → α → α
+  | [],state => state
+  | item::rest,state => if done state then state else foldList done step rest (step state item)
+
+private theorem foldList_done {α β : Type*} (done : α → Bool) (step : α → β → α)
+    (items : List β) (state : α) (stopped : done state = true) : foldList done step items state = state := by
+  cases items <;> simp [foldList,stopped]
+
+private theorem foldList_append {α β : Type*} (done : α → Bool) (step : α → β → α)
+    (first second : List β) (state : α) :
+    foldList done step (first++second) state = foldList done step second (foldList done step first state) := by
+  induction first generalizing state with
+  | nil => rfl
+  | cons item rest ih =>
+    cases known : done state <;> simp [foldList,known,ih,foldList_done]
+
+private theorem foldList_flatMap {α β γ : Type*} (done : α → Bool) (step : α → γ → α)
+    (expand : β → List γ) (items : List β) (state : α) :
+    foldList done step (items.flatMap expand) state =
+      foldList done (fun seen item => foldList done step (expand item) seen) items state := by
+  induction items generalizing state with
+  | nil => rfl
+  | cons item rest ih =>
+    cases known : done state
+    · simp [foldList,known,List.flatMap_cons,foldList_append,ih]
+    · simp [foldList,known,foldList_done]
+
+private theorem foldList_map {α β γ : Type*} (done : α → Bool) (step : α → γ → α)
+    (applyTo : β → γ) (items : List β) (state : α) :
+    foldList done step (items.map applyTo) state =
+      foldList done (fun seen item => step seen (applyTo item)) items state := by
+  induction items generalizing state with
+  | nil => rfl
+  | cons item rest ih => simp [foldList,ih]
+
+private theorem foldList_eq_foldl {α β : Type*} (done : α → Bool) (step : α → β → α)
+    (items : List β) (state : α) :
+    foldList done step items state = items.foldl (fun seen item => if done seen then seen else step seen item) state := by
+  induction items generalizing state with
+  | nil => rfl
+  | cons item rest ih =>
+    cases known : done state
+    · simp [foldList,known,ih]
+    · simp [foldList,known,← ih,foldList_done]
+
+private def visit {n : ℕ} {α : Type*} (done : α → Bool) (step : α → List (Edge n) → α) :
+    List (Fin n) → ℕ → List (Edge n) → α → α
+  | [],_,chosen,state => if done state then state else step state chosen
+  | source::rest,floor,chosen,state =>
+    let allowed := targets source
+    foldList done (fun before degree =>
+      foldList done (fun seen row =>
+        visit done step rest degree (chosen++row.map (fun target => (source,target))) seen)
+        (allowed.sublistsLen degree) before)
+      (List.range' floor (allowed.length+1-floor)) state
+
+private theorem visit_eq {n : ℕ} {α : Type*} (done : α → Bool) (step : α → List (Edge n) → α)
+    (sources : List (Fin n)) (floor : ℕ) (earlier : List (Edge n)) (state : α) :
+    visit done step sources floor earlier state =
+      foldList done (fun before support => step before (earlier++support)) (supports sources floor) state := by
+  induction sources generalizing floor earlier state with
+  | nil => simp [visit,supports,foldList]
+  | cons source rest ih =>
+    simp only [visit,supports,foldList_flatMap,foldList_map,ih,List.append_assoc]
+
+/-- Visit retained supports in depth-first order and stop before
+constructing another graph once the consumer is finished. -/
+def foldUntil {n : ℕ} {α : Type*} (done : α → Bool) (step : α → List (Edge n) → α) (state : α) : α :=
+  visit done step (List.finRange n) 0 [] state
+
+theorem foldUntil_eq_foldl {n : ℕ} {α : Type*} (done : α → Bool) (step : α → List (Edge n) → α) (state : α) :
+    foldUntil done step state = (edgeLists n).foldl (fun before item => if done before then before else step before item) state := by
+  simp only [foldUntil,edgeLists,visit_eq,List.nil_append,foldList_eq_foldl]
+
 end DirectedFlowCutGap.EdgeFactorOrderedGeneration
