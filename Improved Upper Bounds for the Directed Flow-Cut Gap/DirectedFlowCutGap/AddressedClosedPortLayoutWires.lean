@@ -10,6 +10,7 @@ open BinaryArithmetic Polynomial
 open PhysicalCoverAccess (Read)
 open AddressedFractionalWires (VertexOutput EdgeOutput)
 open AddressedClosedPortLayoutRounding (run run_observe result_paid polynomial_bound)
+open AddressedClosedPortLayoutRounding (runFinal runFinal_observe runFinal_result_paid runFinal_polynomial_bound)
 open AddressedBinaryPlanWires (vertexEntry vertexEntry_value vertexEntry_polynomial edgeEntry edgeEntry_value edgeEntry_polynomial)
 open scoped NNReal
 
@@ -64,5 +65,31 @@ theorem edge_cut {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : Enco
       IsIntegralEdgeCut (EncodedEdgeInput.decodeInput D).graph (EncodedEdgeRounding.selectedEdges mask)
         {p | p ∈ (EncodedEdgeInput.decodeInput D).demands} := by
   simpa only [edge_value] using AddressedClosedPortWires.edge_cut κ mode D source tape parsed enough feasible
+
+def vertexFinal (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read VertexOutput :=
+  AddressedPackedVertexWire.vertexUsing runFinal vertexEntry κ mode source tape
+
+def edgeFinal (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
+  AddressedPackedEdgeWire.edgeUsing runFinal edgeEntry κ mode source tape
+
+theorem vertexFinal_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (vertexFinal κ mode source tape).1=(vertex κ mode source tape).1 :=
+  (AddressedPackedVertexWire.vertexUsing_value runFinal runFinal_observe vertexEntry vertexEntry_value κ mode source tape).trans
+    (AddressedPackedVertexWire.vertexUsing_value run run_observe vertexEntry vertexEntry_value κ mode source tape).symm
+
+theorem edgeFinal_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (edgeFinal κ mode source tape).1=(edge κ mode source tape).1 :=
+  (AddressedPackedEdgeWire.edgeUsing_value runFinal runFinal_observe edgeEntry edgeEntry_value κ mode source tape).trans
+    (AddressedPackedEdgeWire.edgeUsing_value run run_observe edgeEntry edgeEntry_value κ mode source tape).symm
+
+theorem vertexFinal_polynomial : ∃ p : Polynomial ℕ, ∀ κ mode source tape,
+    (vertexFinal κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  AddressedPackedVertexWire.vertexUsing_polynomial runFinal runFinal_result_paid runFinal_polynomial_bound vertexEntry
+    vertexEntry_value vertexEntry_polynomial
+
+theorem edgeFinal_polynomial : ∃ p : Polynomial ℕ, ∀ κ mode source tape,
+    (edgeFinal κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  AddressedPackedEdgeWire.edgeUsing_polynomial runFinal runFinal_result_paid runFinal_polynomial_bound edgeEntry
+    edgeEntry_value edgeEntry_polynomial
 
 end DirectedFlowCutGap.AddressedClosedPortLayoutWires

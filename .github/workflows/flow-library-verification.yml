@@ -1085,6 +1085,16 @@ jobs:
           for fixture in ClosedPortInputLayoutSmoke MeasuredVertexPullbacksSmoke ClosedPortLayoutWireSmoke AddressedHardGateSmoke; do
             timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
           done
+      - name: Verify final original-mask pullbacks and the replacement-walk edge family
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
+        run: |
+          paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
+          for part in BinaryMaskScans BinaryMaskProjections MeasuredVertexPullbacks MeasuredFinalPullbacks PaidVertexRounding AddressedClosedPortLayoutRounding AddressedClosedPortLayoutWires WeakDecompositionReplacementWalks; do
+            lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
+          done
+          for fixture in MeasuredFinalPullbacksSmoke ClosedPortFinalWireSmoke; do
+            timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
+          done
       - name: Recheck source identity
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

@@ -110,33 +110,50 @@ private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start
   unfold budget
   omega
 
+def coreFromLabels {A : Type} {n N : ℕ} (labels : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (start : ℕ) : (Vector Bool n × ℕ) × ℕ :=
+  project selected start fun is v => BinaryMaskScans.coreFromLabels labels key selected v is
+
 def core {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (start : ℕ) :
     (Vector Bool n × ℕ) × ℕ :=
-  project selected start fun is v => BinaryMaskScans.core out selected v is
+  coreFromLabels out.ports id selected start
+
+theorem coreFromLabels_value {A : Type} {n : ℕ} (out : Prepared n) (labels : Vector A out.size)
+    (key : A → Fin (3*n)) (same : ∀ i : Fin out.size, key labels[i.val]=out.ports[i.val])
+    (selected : Vector Bool out.size) (start : ℕ) :
+    (coreFromLabels labels key selected start).1=out.pullbackMaskWithCost selected := by
+  have fee (is : List (Fin out.size)) (v : Fin n) :=
+    BinaryMaskScans.coreFromLabels_fee labels key selected v is
+  rw [coreFromLabels,project_value selected start _ fee]
+  simp only [BinaryMaskScans.coreFromLabels_value out labels key same,Prepared.pullbackMaskWithCost,
+    Prepared.pullbackMask,Vector.size_toArray]
 
 theorem core_value {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (start : ℕ) :
-    (core out selected start).1=out.pullbackMaskWithCost selected := by
-  have fee (is : List (Fin out.size)) (v : Fin n) :
-      (BinaryMaskScans.core out selected v is).1.2=20*is.length+1 := by
-    rw [BinaryMaskScans.core_value,Prepared.coreScan_work]
-  rw [core,project_value selected start _ fee]
-  simp only [BinaryMaskScans.core_value,Prepared.pullbackMaskWithCost,Prepared.pullbackMask,Vector.size_toArray]
+    (core out selected start).1=out.pullbackMaskWithCost selected :=
+  coreFromLabels_value out out.ports id (fun _ => rfl) selected start
 
-theorem core_paid {n B : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (start : ℕ)
-    (width : out.size.size≤B) (address : (start+2*out.size).size≤B)
-    (port : (3*n).size≤B) (scan : (out.size*20+1).size≤B) (step : (20 : ℕ).size≤B)
-    (total : (n*(20*out.size+20)+14*out.size+20).size≤B) :
-    (core out selected start).2≤budget n out.size 20 B := by
+theorem coreFromLabels_paid {A : Type} {n N B : ℕ} (labels : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (start : ℕ) (width : N.size≤B) (address : (start+2*N).size≤B)
+    (port : (3*n).size≤B) (scan : (N*20+1).size≤B) (step : (20 : ℕ).size≤B)
+    (total : (n*(20*N+20)+14*N+20).size≤B) :
+    (coreFromLabels labels key selected start).2≤budget n N 20 B := by
   apply project_paid selected start
   · intro is v
-    rw [BinaryMaskScans.core_value,Prepared.coreScan_work]
+    exact BinaryMaskScans.coreFromLabels_fee labels key selected v is
   · intro v
-    have work := BinaryMaskScans.core_paid out selected v (retainedIndices selected)
+    have work := BinaryMaskScans.coreFromLabels_paid labels key selected v (retainedIndices selected)
       (BinaryIndexList.retained_length selected).le width port scan step
     rwa [BinaryIndexList.retained_length] at work
   · exact width
   · exact address
   · exact total
+
+theorem core_paid {n B : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (start : ℕ)
+    (width : out.size.size≤B) (address : (start+2*out.size).size≤B)
+    (port : (3*n).size≤B) (scan : (out.size*20+1).size≤B) (step : (20 : ℕ).size≤B)
+    (total : (n*(20*out.size+20)+14*out.size+20).size≤B) :
+    (core out selected start).2≤budget n out.size 20 B :=
+  coreFromLabels_paid out.ports id selected start width address port scan step total
 
 def fiber {m N : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N) (selected : Vector Bool N) (start : ℕ) :
     (Vector Bool m × ℕ) × ℕ :=

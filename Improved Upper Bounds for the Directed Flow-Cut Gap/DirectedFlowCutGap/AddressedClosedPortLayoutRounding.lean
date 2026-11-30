@@ -51,4 +51,37 @@ theorem polynomial_bound : Runner.PolynomialWork run := by
   exact Nat.add_le_add (compared.2.trans (Nat.add_le_add work added))
     (paid.trans (MeasuredVertexPullbacks.budget_mono dimension))
 
+def runFinal : Runner := PaidVertexRounding.runnerUsingClosedLayoutFinal materializeClosed runBinary
+
+private theorem runFinal_charge {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (D : EncodedUnitCostReplication.Input n) (tape : BinaryArithmetic.Bits) :
+    ∃ fee ≤ MeasuredFinalPullbacks.budget n,
+      runFinal mode T D tape=((run mode T D tape).1,(run mode T D tape).2+fee) :=
+  PaidVertexRounding.runnerUsingClosedLayoutFinal_charge materializeClosed materializeClosed_value runBinary mode T D tape
+
+theorem runFinal_observe : Runner.Sound runFinal := by
+  intro n mode T D tape
+  obtain ⟨_,_,same⟩ := runFinal_charge mode T D tape
+  change (runFinal mode T D tape).1.map PhysicalIntegerRounding.Result.observe=_
+  rw [same]
+  exact run_observe mode T D tape
+
+theorem runFinal_result_paid : Runner.Accounted runFinal := by
+  intro n mode T D tape out reached
+  obtain ⟨fee,_,same⟩ := runFinal_charge mode T D tape
+  change (runFinal mode T D tape).1=some out at reached
+  change out.paid ≤ (runFinal mode T D tape).2
+  rw [same] at reached ⊢
+  exact (result_paid mode T D tape reached).trans (Nat.le_add_right _ fee)
+
+theorem runFinal_polynomial_bound : Runner.PolynomialWork runFinal := by
+  obtain ⟨base,paid⟩ := polynomial_bound
+  refine ⟨base+MeasuredFinalPullbacks.budget X,?_⟩
+  intro n b T y dimension trials width mode D fits tape
+  obtain ⟨fee,feeBound,same⟩ := runFinal_charge mode T D tape
+  change (runFinal mode T D tape).2 ≤ _
+  rw [same,eval_add,MeasuredFinalPullbacks.budget_eval,eval_X]
+  exact Nat.add_le_add (paid dimension trials width mode D fits tape)
+    (feeBound.trans (MeasuredFinalPullbacks.budget_mono dimension))
+
 end DirectedFlowCutGap.AddressedClosedPortLayoutRounding

@@ -1,7 +1,7 @@
 import DirectedFlowCutGap.GuardedCutoffWork
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryVertex
 import DirectedFlowCutGap.BinaryUniformChainControl
-import DirectedFlowCutGap.MeasuredVertexPullbacks
+import DirectedFlowCutGap.MeasuredFinalPullbacks
 
 /-! Preserve incurred work through the existing binary preprocessing and mask
 pullbacks, including the case where packed rounding exhausts its tape. -/
@@ -59,6 +59,13 @@ private theorem projectWithWork_charge {n m : ℕ} (decode : Flags m → Flags n
   | some out =>
     refine ⟨(measure out.cut.mask).2,paid out.cut.mask,?_⟩
     simp only [PhysicalVertexRounding.project,value]
+
+private theorem projectWithWork_add_cost {n m : ℕ} (decode : Flags m → (Flags n × ℕ) × ℕ)
+    (work first last : ℕ) (run : Read (Result m)) (fee : ℕ) :
+    projectWithWork decode work first last (run.1,run.2+fee)=
+      ((projectWithWork decode work first last run).1,(projectWithWork decode work first last run).2+fee) := by
+  unfold projectWithWork
+  cases run.1 <;> simp only [Nat.add_comm,Nat.add_left_comm]
 
 private theorem project_paid {n m : ℕ} (decode : Flags m → Flags n × ℕ) (work arithmeticBase arithmeticEnd : ℕ)
     (r : Read (Result m)) {prepare core finish : ℕ} (first : work+arithmeticBase+arithmeticEnd ≤ prepare)
@@ -134,7 +141,25 @@ private def uniformProject {n : ℕ} (p : Parameters n) (setup : ℕ) (chain : C
   project (originalMaskWithCost chain) (p.work+chain.work+10) setup 6
     (cut.1.map (fun (r,q) => ⟨r,q⟩),cut.2)
 
-def uniformUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+private def uniformProjectMeasured {n : ℕ} (p : Parameters n) (setup : ℕ) (chain : Chain p.counts)
+    (round : Cutoff) (T : ℕ) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
+  let cut := round T chain.data.adjacency chain.cutoff tape
+  projectWithWork (MeasuredFinalPullbacks.chain chain) (p.work+chain.work+10) setup 6
+    (cut.1.map (fun (r,q) => ⟨r,q⟩),cut.2)
+
+private theorem uniformProjectMeasured_charge {n : ℕ} (p : Parameters n) (setup : ℕ) (chain : Chain p.counts)
+    (round : Cutoff) (T : ℕ) (tape : Bits) (size : chain.size ≤ 6*n) :
+    let prior := uniformProject p setup chain round T tape
+    ∃ fee ≤ MeasuredFinalPullbacks.uniformBudget n,
+      uniformProjectMeasured p setup chain round T tape=(prior.1,prior.2+fee) := by
+  have bound := MeasuredFinalPullbacks.chainBudget_mono (n:=n) le_rfl size
+  exact projectWithWork_charge _ _ _ _ _ _ _ (MeasuredFinalPullbacks.chain_value chain)
+    (fun mask => (MeasuredFinalPullbacks.chain_paid chain mask).trans bound)
+
+private abbrev UniformFinish := ∀ {n : ℕ} (p : Parameters n), ℕ → Chain p.counts →
+  Cutoff → ℕ → Bits → Read (PhysicalBinaryVertexRounding.Result n)
+
+private def uniformUsingWithFinish (finish : UniformFinish) (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
     (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
@@ -142,12 +167,55 @@ def uniformUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {
   if test.1 then
     let level := BinaryUniformArithmetic.cutoff p.average
     let prepared := makeChain p.ports p.average p.counts level.1
-    let result := uniformProject p (ready.2+test.2+level.2) prepared.1 round T tape
+    let result := finish p (ready.2+test.2+level.2) prepared.1 round T tape
     (result.1,result.2+prepared.2)
   else
     let work := p.work+4*n+10
     let paid := ready.2+test.2+6
     (some ⟨⟨Vector.replicate n false,tape,work⟩,paid⟩,work+paid)
+
+def uniformUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
+  uniformUsingWithFinish uniformProject makeChain round T D tape
+
+private theorem uniformUsingMeasuredProjection_charge (makeChain : UniformChainBuilder)
+    (sound : UniformChainBuilder.Sound makeChain) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := uniformUsingWithBuilder makeChain round T D tape
+    ∃ fee ≤ MeasuredFinalPullbacks.uniformBudget n,
+      uniformUsingWithFinish uniformProjectMeasured makeChain round T D tape=(prior.1,prior.2+fee) := by
+  let ready := BinaryUniformArithmetic.compute D
+  let p := ready.1
+  let test := BinaryRawRational.le Code.one p.total
+  let level := BinaryUniformArithmetic.cutoff p.average
+  unfold uniformUsingWithBuilder uniformUsingWithFinish
+  dsimp only
+  split
+  next pass =>
+    have positive : nontrivial D=true := by
+      change test.1=true at pass
+      unfold test p ready at pass
+      rw [BinaryRawRational.le_value,BinaryUniformArithmetic.compute_value] at pass
+      exact pass
+    have mass : 0<(compute D).total.realValue := by
+      rw [compute_total]
+      exact lt_of_lt_of_le (by norm_num) ((nontrivial_iff D).mp positive)
+    let done := makeChain p.ports p.average p.counts level.1
+    have size : done.1.size ≤ 6*n := by
+      change (makeChain p.ports p.average p.counts level.1).1.size ≤ 6*n
+      rw [sound]
+      dsimp only [p,ready,level]
+      rw [BinaryUniformArithmetic.compute_value,BinaryUniformArithmetic.cutoff_value]
+      exact expand_size_bound D mass
+    let setup := ready.2+test.2+level.2
+    let prior := uniformProject p setup done.1 round T tape
+    let next := uniformProjectMeasured p setup done.1 round T tape
+    obtain ⟨fee,paid,same⟩ := uniformProjectMeasured_charge p setup done.1 round T tape size
+    refine ⟨fee,paid,?_⟩
+    change (next.1,next.2+done.2)=(prior.1,prior.2+done.2+fee)
+    change next=(prior.1,prior.2+fee) at same
+    rw [same]
+    simp only [Nat.add_right_comm]
+  next => exact ⟨0,Nat.zero_le _,rfl⟩
 
 def uniformUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     Read (PhysicalBinaryVertexRounding.Result n) :=
@@ -165,7 +233,7 @@ private theorem uniform_builder_charge (makeChain : UniformChainBuilder) (budget
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let level := BinaryUniformArithmetic.cutoff p.average
-  unfold uniformUsing uniformUsingWithBuilder
+  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish
   dsimp only
   split
   next pass =>
@@ -200,7 +268,7 @@ theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left righ
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let chain := materializeWith p.ports p.average p.counts (BinaryUniformArithmetic.cutoff p.average).1
-  unfold uniformUsing uniformUsingWithBuilder uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
   dsimp only
   split
   · simp only [project_observe]
@@ -213,7 +281,7 @@ theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left righ
 
 private theorem uniformUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted round)
     {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (uniformUsing round T D tape) := by
-  unfold uniformUsing uniformUsingWithBuilder uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
   dsimp only
   split
   · apply project_accounted
@@ -226,7 +294,7 @@ private theorem uniformUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted
 
 theorem uniform_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (uniform T D tape).1=PhysicalBinaryVertexRounding.uniform T D tape := by
-  unfold uniform uniformUsing uniformUsingWithBuilder uniformProject PhysicalBinaryVertexRounding.uniform
+  unfold uniform uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject PhysicalBinaryVertexRounding.uniform
   dsimp only
   split
   · simp only [project_value,GuardedCutoffWork.binary_value,Option.map_map,Function.comp_def]
@@ -248,7 +316,7 @@ theorem uniformUsing_paid (round : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ
   have cmp : test.2 ≤ _ := BinaryRawRational.le_paid (Code.bounded_mono Code.bounded_one (Nat.zero_le _)) ht
   have k : level.2 ≤ _ := BinaryUniformArithmetic.cutoff_paid ha
   have counted : ready.1.work=(compute D).work := congrArg Parameters.work eq
-  unfold uniformUsing uniformUsingWithBuilder uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
   dsimp only
   split
   next pass =>
@@ -967,6 +1035,107 @@ theorem runnerUsingClosedLayoutPullbacks_charge (makeChain : UniformChainBuilder
   · simp only [runnerUsingClosedLayoutPullbacks,runnerUsingClosedLayout]
     exact run (sizeLayoutPullbacks uniform T D tape) (sizeLayout uniform T D tape)
       (sizeLayoutPullbacks_charge uniform T D tape)
+
+private def measuredUniform (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  uniformUsingWithFinish uniformProjectMeasured makeChain round T D tape
+
+private theorem weightedUniform_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
+    (round : Cutoff) {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits)
+    (clones : cloneCount r.reduced ≤ 4*n^2) :
+    let prior := weightedWithMeasuredPullbacks (fun t P bits => uniformUsingWithBuilder makeChain round t P bits) T r paid tape
+    let next := weightedWithMeasuredPullbacks (measuredUniform makeChain round) T r paid tape
+    ∃ fee ≤ MeasuredFinalPullbacks.uniformBudget (4*n^2), next=(prior.1,prior.2+fee) := by
+  dsimp only
+  unfold weightedWithMeasuredPullbacks
+  cases found : r.reduced with
+  | zero mask work => exact ⟨0,Nat.zero_le _,rfl⟩
+  | replicated weights counts replica work =>
+    rw [found] at clones
+    obtain ⟨fee,work,same⟩ := uniformUsingMeasuredProjection_charge makeChain sound round T replica.input tape
+    let projection := projectWithWork (sample r.prepared counts replica) (r.work+5) (paid+4) 0
+    let current := measuredUniform makeChain round T replica.input tape
+    let prior := uniformUsingWithBuilder makeChain round T replica.input tape
+    refine ⟨fee,work.trans (MeasuredFinalPullbacks.uniformBudget_mono clones),?_⟩
+    change projection current=((projection prior).1,(projection prior).2+fee)
+    have value : current=(prior.1,prior.2+fee) := same
+    rw [value]
+    exact projectWithWork_add_cost _ _ _ _ _ _
+
+private theorem weightedLayoutUniform_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
+    (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := weightedLayoutPullbacks (fun t P bits => uniformUsingWithBuilder makeChain round t P bits) T D tape
+    let next := weightedLayoutPullbacks (measuredUniform makeChain round) T D tape
+    ∃ fee ≤ MeasuredFinalPullbacks.uniformBudget (4*n^2), next=(prior.1,prior.2+fee) := by
+  let prep := BinaryPortPreparation.prepareAndReduceClosedLayout D
+  exact weightedUniform_charge makeChain sound round T prep.1 prep.2 tape (layout_dimensions D).2
+
+private def sizeLayoutFinal (uniformRound : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    Read (Result n) :=
+  let prep := BinaryHeavyPreparation.prepare D
+  projectWithWork (MeasuredFinalPullbacks.heavy prep.1.1) (prep.1.2+5) (prep.2+4) 0
+    (weightedLayoutPullbacks uniformRound T prep.1.1.data tape)
+
+private theorem sizeLayoutFinal_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
+    (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := sizeLayoutPullbacks (fun t P bits => uniformUsingWithBuilder makeChain round t P bits) T D tape
+    let next := sizeLayoutFinal (measuredUniform makeChain round) T D tape
+    ∃ fee ≤ MeasuredFinalPullbacks.budget n, next=(prior.1,prior.2+fee) := by
+  let prep := BinaryHeavyPreparation.prepare D
+  let residual := prep.1.1
+  have size : residual.size ≤ n := by
+    change (BinaryHeavyPreparation.prepare D).1.1.size ≤ n
+    exact (BinaryHeavyPreparation.prepare_value D).symm ▸ EncodedHeavyVertexPreparation.build_size_le D
+      (EncodedCubeRootThreshold.threshold n)
+  let before := weightedLayoutPullbacks (fun t P bits => uniformUsingWithBuilder makeChain round t P bits)
+    T residual.data tape
+  let after := weightedLayoutPullbacks (measuredUniform makeChain round) T residual.data tape
+  let projectOld := project (combinedMaskWithCost residual) (prep.1.2+5) (prep.2+4) 0
+  let projectNew := projectWithWork (MeasuredFinalPullbacks.heavy residual) (prep.1.2+5) (prep.2+4) 0
+  obtain ⟨inner,innerCost,weighted⟩ := weightedLayoutUniform_charge makeChain sound round T residual.data tape
+  obtain ⟨outer,outerCost,pulled⟩ := projectWithWork_charge (combinedMaskWithCost residual)
+    (MeasuredFinalPullbacks.heavy residual) (prep.1.2+5) (prep.2+4) 0
+    (MeasuredFinalPullbacks.heavyBudget n n) after (MeasuredFinalPullbacks.heavy_value residual)
+    (fun mask => (MeasuredFinalPullbacks.heavy_paid residual mask).trans
+      (MeasuredFinalPullbacks.heavyBudget_mono le_rfl size))
+  have sub : 4*residual.size^2 ≤ 4*n^2 := by gcongr
+  refine ⟨inner+outer,Nat.add_le_add (innerCost.trans (MeasuredFinalPullbacks.uniformBudget_mono sub)) outerCost,?_⟩
+  change projectNew after=((projectOld before).1,(projectOld before).2+(inner+outer))
+  have exactInner : after=(before.1,before.2+inner) := weighted
+  have exactOuter : projectNew after=((projectOld after).1,(projectOld after).2+outer) := pulled
+  have oldCharge : projectOld (before.1,before.2+inner)=((projectOld before).1,(projectOld before).2+inner) :=
+    project_add_cost _ _ _ _ _ _
+  rw [exactOuter,exactInner,oldCharge]
+  simp only [Nat.add_assoc]
+
+def runnerUsingClosedLayoutFinal (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  let result := match mode with
+    | .mass => weightedLayoutPullbacks uniform T D tape
+    | .size => sizeLayoutFinal uniform T D tape
+  (result.1.map charge,result.2)
+
+theorem runnerUsingClosedLayoutFinal_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
+    (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    let old := runnerUsingClosedLayoutPullbacks makeChain round mode T D tape
+    ∃ fee ≤ MeasuredFinalPullbacks.budget n,
+      runnerUsingClosedLayoutFinal makeChain round mode T D tape=(old.1,old.2+fee) := by
+  let old : UniformRunner := fun t P bits => uniformUsingWithBuilder makeChain round t P bits
+  let new : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  have run (next prior : Read (Result n))
+      (refines : ∃ fee ≤ MeasuredFinalPullbacks.budget n, next=(prior.1,prior.2+fee)) :
+      ∃ fee ≤ MeasuredFinalPullbacks.budget n, (next.1.map charge,next.2)=(prior.1.map charge,prior.2+fee) := by
+    obtain ⟨fee,paid,same⟩ := refines
+    exact ⟨fee,paid,by rw [same]⟩
+  cases mode
+  · simp only [runnerUsingClosedLayoutFinal,runnerUsingClosedLayoutPullbacks]
+    apply run (weightedLayoutPullbacks new T D tape) (weightedLayoutPullbacks old T D tape)
+    obtain ⟨fee,paid,same⟩ := weightedLayoutUniform_charge makeChain sound round T D tape
+    exact ⟨fee,paid.trans (Nat.le_add_right _ _),same⟩
+  · simp only [runnerUsingClosedLayoutFinal,runnerUsingClosedLayoutPullbacks]
+    exact run (sizeLayoutFinal new T D tape) (sizeLayoutPullbacks old T D tape)
+      (sizeLayoutFinal_charge makeChain sound round T D tape)
 
 end ClosedPreparation
 

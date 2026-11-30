@@ -14,8 +14,18 @@ private def coreWidth {R : Type*} [Semiring R] (n m : R) : R :=
 def coreBudget {R : Type*} [Semiring R] (n m : R) : R :=
   BinaryMaskProjections.budget n m 20 (coreWidth n m)
 
+def coreFromLabels {A : Type} {n m : ℕ} (labels : Vector A m) (key : A → Fin (3*n))
+    (mask : Vector Bool m) : (Vector Bool n × ℕ) × ℕ :=
+  BinaryMaskProjections.coreFromLabels labels key mask 0
+
 def core {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepared.size) : (Vector Bool n × ℕ) × ℕ :=
-  BinaryMaskProjections.core prepared mask 0
+  coreFromLabels prepared.ports id mask
+
+theorem coreFromLabels_value {A : Type} {n : ℕ} (prepared : Prepared n) (labels : Vector A prepared.size)
+    (key : A → Fin (3*n)) (same : ∀ i : Fin prepared.size, key labels[i.val]=prepared.ports[i.val])
+    (mask : Vector Bool prepared.size) :
+    (coreFromLabels labels key mask).1=prepared.pullbackMaskWithCost mask :=
+  BinaryMaskProjections.coreFromLabels_value prepared labels key same mask 0
 
 theorem core_value {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepared.size) :
     (core prepared mask).1=prepared.pullbackMaskWithCost mask :=
@@ -24,9 +34,8 @@ theorem core_value {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepare
 private theorem width_of_le {x B : ℕ} (bound : x ≤ B) : x.size ≤ B :=
   (Nat.size_le.mpr Nat.lt_two_pow_self).trans bound
 
-theorem core_paid {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepared.size) :
-    (core prepared mask).2 ≤ coreBudget n prepared.size := by
-  let m := prepared.size
+theorem coreFromLabels_paid {A : Type} {n m : ℕ} (labels : Vector A m) (key : A → Fin (3*n))
+    (mask : Vector Bool m) : (coreFromLabels labels key mask).2 ≤ coreBudget n m := by
   let B := coreWidth n m
   have size (x : ℕ) (bound : x ≤ B) : x.size ≤ B := width_of_le bound
   have width : m.size ≤ B := size m (by unfold B coreWidth; omega)
@@ -35,7 +44,11 @@ theorem core_paid {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepared
   have scan : (m*20+1).size ≤ B := size _ (by unfold B coreWidth; omega)
   have step : (20 : ℕ).size ≤ B := size _ (by unfold B coreWidth; omega)
   have total : (n*(20*m+20)+14*m+20).size ≤ B := size _ (by unfold B coreWidth; omega)
-  exact BinaryMaskProjections.core_paid prepared mask 0 width address port scan step total
+  exact BinaryMaskProjections.coreFromLabels_paid labels key mask 0 width address port scan step total
+
+theorem core_paid {n : ℕ} (prepared : Prepared n) (mask : Vector Bool prepared.size) :
+    (core prepared mask).2 ≤ coreBudget n prepared.size :=
+  coreFromLabels_paid prepared.ports id mask
 
 private def fiberWidth {R : Type*} [Semiring R] (m N : R) : R :=
   m*(9*N+20)+23*N+m+22
@@ -82,10 +95,15 @@ private def sampleWidth {R : Type*} [Semiring R] (n m N : R) : R :=
 def sampleBudget {R : Type*} [Semiring R] (n m N : R) : R :=
   fiberBudget m N+coreBudget n m+3*(96*(sampleWidth n m N+2)^2+4)+5
 
-private theorem coreBudget_mono {n n' m m' : ℕ} (rows : n ≤ n') (entries : m ≤ m') :
+theorem coreBudget_mono {n n' m m' : ℕ} (rows : n ≤ n') (entries : m ≤ m') :
     coreBudget n m ≤ coreBudget n' m' := by
   unfold coreBudget coreWidth
   gcongr
+
+theorem coreBudget_eval (n m : Polynomial ℕ) (x : ℕ) :
+    (coreBudget n m).eval x=coreBudget (n.eval x) (m.eval x) := by
+  simp only [coreBudget,coreWidth,BinaryMaskProjections.budget_eval,Polynomial.eval_add,Polynomial.eval_mul,
+    Polynomial.eval_ofNat]
 
 private theorem sampleBudget_mono {n n' m m' N N' : ℕ} (rows : n ≤ n') (ports : m ≤ m')
     (entries : N ≤ N') : sampleBudget n m N ≤ sampleBudget n' m' N' := by

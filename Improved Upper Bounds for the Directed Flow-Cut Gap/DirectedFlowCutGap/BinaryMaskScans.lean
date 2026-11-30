@@ -76,11 +76,11 @@ private theorem scan_paid {A : Type} (start : Bool) (merge : Bool → Bool → B
     simp only [scan,List.length_cons,Nat.add_mul,Nat.one_mul]
     omega
 
-private def coreTest {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size)
-    (v : Fin n) (i : Fin out.size) : Bool × ℕ :=
+private def coreTest {A : Type} {n N : ℕ} (ports : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (v : Fin n) (i : Fin N) : Bool × ℕ :=
   let bit := BinaryVectorAccess.read selected i
-  let label := BinaryVectorAccess.read out.ports i
-  let same := equalNatural label.1.val (encodePort (TerminalPorts.core v)).val
+  let label := BinaryVectorAccess.read ports i
+  let same := equalNatural (key label.1).val (encodePort (TerminalPorts.core v)).val
   (bit.1 && same.1,bit.2+label.2+same.2+4)
 
 private def fiberTest {m N : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N) (selected : Vector Bool N)
@@ -90,21 +90,37 @@ private def fiberTest {m N : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) 
   let same := equalNatural label.1.1.val v.val
   (!same.1 || bit.1,bit.2+label.2+same.2+4)
 
+def coreFromLabels {A : Type} {n N : ℕ} (ports : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (v : Fin n) (indices : List (Fin N)) : (Bool × ℕ) × ℕ :=
+  scan false Bool.or 20 (coreTest ports key selected v) indices
+
 def core {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (v : Fin n) (indices : List (Fin out.size)) :
-    (Bool × ℕ) × ℕ := scan false Bool.or 20 (coreTest out selected v) indices
+    (Bool × ℕ) × ℕ := coreFromLabels out.ports id selected v indices
 
 def fiber {m N : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N) (selected : Vector Bool N)
     (v : Fin m) (indices : List (Fin N)) : (Bool × ℕ) × ℕ :=
   scan true Bool.and 9 (fiberTest labels selected v) indices
 
-theorem core_value {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (v : Fin n)
-    (indices : List (Fin out.size)) : (core out selected v indices).1=out.coreScan selected v indices := by
+theorem coreFromLabels_value {A : Type} {n : ℕ} (out : Prepared n) (ports : Vector A out.size)
+    (key : A → Fin (3*n)) (same : ∀ i : Fin out.size, key ports[i.val]=out.ports[i.val])
+    (selected : Vector Bool out.size) (v : Fin n) (indices : List (Fin out.size)) :
+    (coreFromLabels ports key selected v indices).1=out.coreScan selected v indices := by
   induction indices with
   | nil => rfl
   | cons i rest ih =>
-    simp only [core] at ih ⊢
-    simp only [scan,coreTest,BinaryVectorAccess.read_value,equal_value,Fin.val_inj,
+    simp only [coreFromLabels] at ih ⊢
+    simp only [scan,coreTest,BinaryVectorAccess.read_value,same,equal_value,Fin.val_inj,
       BinaryNaturalOperations.add_value,ih,Prepared.coreScan]
+
+theorem core_value {n : ℕ} (out : Prepared n) (selected : Vector Bool out.size) (v : Fin n)
+    (indices : List (Fin out.size)) : (core out selected v indices).1=out.coreScan selected v indices :=
+  coreFromLabels_value out out.ports id (fun _ => rfl) selected v indices
+
+theorem coreFromLabels_fee {A : Type} {n N : ℕ} (ports : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (v : Fin n) (indices : List (Fin N)) :
+    (coreFromLabels ports key selected v indices).1.2=20*indices.length+1 := by
+  simpa only [coreFromLabels,Nat.mul_comm] using
+    scan_legacy false Bool.or 20 (coreTest ports key selected v) indices
 
 theorem fiber_value {m N : ℕ} (k : Vector ℕ m) (labels : Vector (Clone k) N)
     (selected : Vector Bool N) (v : Fin m) (indices : List (Fin N)) :
@@ -133,17 +149,17 @@ theorem scanBudget_eval (B : Polynomial ℕ) (x : ℕ) :
   simp only [scanBudget,testBudget,compareBudget,BinaryVectorAccess.budget,BinaryRawRational.budget,
     Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one]
 
-private theorem core_test_paid {n B : ℕ} (out : Prepared n) (selected : Vector Bool out.size)
-    (v : Fin n) (i : Fin out.size) (array : out.size.size≤B) (label : (3*n).size≤B) :
-    (coreTest out selected v i).2 ≤ testBudget B := by
+private theorem core_test_paid {A : Type} {n N B : ℕ} (ports : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (v : Fin n) (i : Fin N) (array : N.size≤B) (label : (3*n).size≤B) :
+    (coreTest ports key selected v i).2 ≤ testBudget B := by
   have a := BinaryVectorAccess.read_paid selected i array
-  have b := BinaryVectorAccess.read_paid out.ports i array
-  let stored := (BinaryVectorAccess.read out.ports i).1
+  have b := BinaryVectorAccess.read_paid ports i array
+  let stored := key (BinaryVectorAccess.read ports i).1
   let want := encodePort (TerminalPorts.core v)
   have eq := equal_paid ((Nat.size_le_size stored.isLt.le).trans label)
     ((Nat.size_le_size want.isLt.le).trans label)
   unfold testBudget
-  change (BinaryVectorAccess.read selected i).2+(BinaryVectorAccess.read out.ports i).2+
+  change (BinaryVectorAccess.read selected i).2+(BinaryVectorAccess.read ports i).2+
     (equalNatural stored.val want.val).2+4 ≤ _
   exact (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add a b) eq) 4).trans_eq (by ring)
 
@@ -160,13 +176,20 @@ private theorem fiber_test_paid {m N B : ℕ} {k : Vector ℕ m} (labels : Vecto
     (equalNatural stored.val v.val).2+4 ≤ _
   exact (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add a b) eq) 4).trans_eq (by ring)
 
+theorem coreFromLabels_paid {A : Type} {n N B : ℕ} (ports : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (v : Fin n) (indices : List (Fin N)) (count : indices.length≤N)
+    (array : N.size≤B) (label : (3*n).size≤B) (fee : (N*20+1).size≤B)
+    (step : (20 : ℕ).size≤B) :
+    (coreFromLabels ports key selected v indices).2 ≤ indices.length*scanBudget B+1 :=
+  scan_paid false Bool.or 20 (coreTest ports key selected v) indices count fee step
+    (fun i => core_test_paid ports key selected v i array label)
+
 theorem core_paid {n B : ℕ} (out : Prepared n) (selected : Vector Bool out.size)
     (v : Fin n) (indices : List (Fin out.size)) (count : indices.length≤out.size)
     (array : out.size.size≤B) (label : (3*n).size≤B) (fee : (out.size*20+1).size≤B)
     (step : (20 : ℕ).size≤B) :
-    (core out selected v indices).2 ≤ indices.length*scanBudget B+1 := by
-  exact scan_paid false Bool.or 20 (coreTest out selected v) indices count fee step
-    (fun i => core_test_paid out selected v i array label)
+    (core out selected v indices).2 ≤ indices.length*scanBudget B+1 :=
+  coreFromLabels_paid out.ports id selected v indices count array label fee step
 
 theorem fiber_paid {m N B : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N) (selected : Vector Bool N)
     (v : Fin m) (indices : List (Fin N)) (count : indices.length≤N) (array : N.size≤B) (label : m.size≤B)
