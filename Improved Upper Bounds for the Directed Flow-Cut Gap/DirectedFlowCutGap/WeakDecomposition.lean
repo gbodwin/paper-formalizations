@@ -143,32 +143,40 @@ theorem sum_actualEdgeWeight (G : Digraph V) (w : V × V → ℝ≥0) :
     (∑ e, (actualEdgeWeight G w e : ℝ)) = (totalEdgeWeight G w : ℝ) := by
   simp [actualEdgeWeight, totalEdgeWeight, graphEdges, Finset.sum_filter]
 
-/-- Corrected generic edge reduction. The oracle concerns the actual modified
-weight vector; its factor is supplied explicitly and is at least one. -/
-theorem edge_family_of_preprocessed_factor
-    (G : Digraph V) (w : V × V → ℝ≥0) (α : ℝ)
+/-- A modified weight vector gives an edge family at the original horizon
+when it preserves the demands, has a positive floor and is at most twice
+the original weight pointwise. -/
+theorem edge_family_of_scaled_floor
+    (G : Digraph V) (w q : V × V → ℝ≥0) (α : ℝ)
     (hn : 0 < Fintype.card V) (hα : 1 ≤ α)
-    (horacle : HasEdgeRoundingFactor G (TinyEdgePreprocessing.weight w) α) :
+    (horacle : HasEdgeRoundingFactor G q α)
+    (demands : edgeThresholdDemands G w ⊆ edgeThresholdDemands G q)
+    (floor : ∀ e ∈ graphEdges G, 0 < q e → (Fintype.card V : ℝ≥0)⁻¹ ≤ q e)
+    (scaled : ∀ e, q e ≤ 2*w e) :
     ∃ X : Fin (edgeHorizon (Fintype.card V) (totalEdgeWeight G w)) → Finset (V × V),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
-      (∀ i e, w e ≤ (2 * (Fintype.card V : ℝ≥0))⁻¹ → e ∉ X i) ∧
+      (∀ i e, e ∈ X i → 0 < q e) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) /
         (edgeHorizon (Fintype.card V) (totalEdgeWeight G w) : ℝ) ≤ 8 * α * (w e : ℝ) := by
   let n : ℝ := Fintype.card V
   have hnR : 0 < n := by dsimp [n]; exact_mod_cast hn
-  let a : V × V → ℝ := fun e => (actualEdgeWeight G (TinyEdgePreprocessing.weight w) e : ℝ)
+  let a : V × V → ℝ := fun e => (actualEdgeWeight G q e : ℝ)
   let δ : ℝ := n⁻¹
   have hδ : 0 < δ := inv_pos.mpr hnR
   have ha (e : V × V) : 0 ≤ a e := (actualEdgeWeight G _ e).coe_nonneg
   have hfloor (e : V × V) (he : 0 < a e) : δ ≤ a e := by
     by_cases hadj : G.Adj e.1 e.2
-    · have hp : 0 < TinyEdgePreprocessing.weight w e := by
+    · have hp : 0 < q e := by
         simpa [a, actualEdgeWeight, hadj] using he
-      have hh := TinyEdgePreprocessing.positive_weight_lower w e hp
+      have hh := floor e ((mem_graphEdges G e).mpr hadj) hp
       simpa [a, actualEdgeWeight, hadj, δ, n] using NNReal.coe_le_coe.mpr hh
     · simp [a, actualEdgeWeight, hadj] at he
   have hsum : (∑ e, max δ (a e)) ≤ 2 * (totalEdgeWeight G w : ℝ) + n := by
-    have hbound := NNReal.coe_le_coe.mpr (TinyEdgePreprocessing.totalWeight_le_twice G w)
+    have total : totalEdgeWeight G q ≤ 2*totalEdgeWeight G w := by
+      unfold totalEdgeWeight
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun e _ => scaled e
+    have hbound := NNReal.coe_le_coe.mpr total
     have hid : (Fintype.card (V × V) : ℝ) * δ = n := by
       simp only [Fintype.card_prod, Nat.cast_mul]
       dsimp [δ, n]
@@ -206,27 +214,46 @@ theorem edge_family_of_preprocessed_factor
     simpa [div_eq_mul_inv, mul_comm] using hlog.trans hdiv
   obtain ⟨X, hX, hpos, hmarginal⟩ := family_of_positive_floor a α δ ((2 * n)⁻¹)
     (fun X => X ⊆ graphEdges G ∧
-      IsIntegralEdgeCut G X (edgeThresholdDemands G (TinyEdgePreprocessing.weight w)))
+      IsIntegralEdgeCut G X (edgeThresholdDemands G q))
     ha (by linarith) hδ (by positivity) hfloor hscale horacle.real_cost_round
     (edgeHorizon (Fintype.card V) (totalEdgeWeight G w)) (edgeHorizon_pos _ _) ht
   refine ⟨X, ?_, ?_, ?_⟩
   · intro i
     exact ⟨(hX i).1, fun s t hst => (hX i).2 s t
-      (TinyEdgePreprocessing.thresholdDemands_subset G w hst)⟩
-  · intro i e he hi
-    have hz := TinyEdgePreprocessing.weight_zero_of_tiny w e he
-    have h := hpos i e hi
-    simp [a, actualEdgeWeight, hz] at h
+      (demands hst)⟩
+  · intro i e hi
+    have positive := hpos i e hi
+    have adj := (mem_graphEdges G e).mp ((hX i).1 hi)
+    exact NNReal.coe_pos.mp (by simpa [a,actualEdgeWeight,adj] using positive)
   · intro e
     have hpoint : a e ≤ 2 * (w e : ℝ) := by
       by_cases he : G.Adj e.1 e.2
       · simpa [a, actualEdgeWeight, he] using
-          NNReal.coe_le_coe.mpr (TinyEdgePreprocessing.weight_le_twice w e)
+          NNReal.coe_le_coe.mpr (scaled e)
       · simp [a, actualEdgeWeight, he]
     calc
       _ ≤ 4 * α * a e := hmarginal e
       _ ≤ 4 * α * (2 * (w e : ℝ)) := mul_le_mul_of_nonneg_left hpoint (by positivity)
       _ = _ := by ring
+
+/-- Use the original drop-and-double vector and avoid every discarded edge. -/
+theorem edge_family_of_preprocessed_factor
+    (G : Digraph V) (w : V × V → ℝ≥0) (α : ℝ)
+    (hn : 0 < Fintype.card V) (hα : 1 ≤ α)
+    (horacle : HasEdgeRoundingFactor G (TinyEdgePreprocessing.weight w) α) :
+    ∃ X : Fin (edgeHorizon (Fintype.card V) (totalEdgeWeight G w)) → Finset (V × V),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      (∀ i e, w e ≤ (2 * (Fintype.card V : ℝ≥0))⁻¹ → e ∉ X i) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) /
+        (edgeHorizon (Fintype.card V) (totalEdgeWeight G w) : ℝ) ≤ 8 * α * (w e : ℝ) := by
+  obtain ⟨X,valid,kept,marginal⟩ := edge_family_of_scaled_floor G w (TinyEdgePreprocessing.weight w) α hn hα
+    horacle (TinyEdgePreprocessing.thresholdDemands_subset G w)
+    (fun e _ => TinyEdgePreprocessing.positive_weight_lower w e) (TinyEdgePreprocessing.weight_le_twice w)
+  refine ⟨X,valid,?_,marginal⟩
+  intro i e tiny selected
+  have positive := kept i e selected
+  rw [TinyEdgePreprocessing.weight_zero_of_tiny w e tiny] at positive
+  exact (lt_irrefl 0) positive
 
 /-- Turn any proved finite family into a genuine cut-valued probability law.
 The support and marginal conclusions concern that same law. -/

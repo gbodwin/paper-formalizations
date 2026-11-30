@@ -141,6 +141,43 @@ theorem edge_uniform_at_preprocessed_weight {n : ℕ} (hn : 0<n)
   obtain ⟨X,valid,_,marginals⟩ := edge_family_of_preprocessed_factor G w _ hnFin hp oracle
   exact ⟨_,by simp only [Fintype.card_fin,le_rfl],edgeHorizon_pos ..,X,valid,marginals⟩
 
+/-- Capping the modified weights at one keeps the same original horizon
+and uses the exact factor at the smaller modified total. -/
+theorem edge_uniform_at_clipped_preprocessed_weight {n : ℕ} (hn : 0<n)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let α : ℝ := efg n (totalEdgeWeight G (clippedWeight w))
+    ∃ T ≤ edgeHorizon n (totalEdgeWeight G w), 0<T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤ 8*α*(w e : ℝ) := by
+  classical
+  let q := clippedWeight w
+  let factor := efg n (totalEdgeWeight G q)
+  have oracle : HasEdgeRoundingFactor G q (factor : ℝ) :=
+    efg_bound n (totalEdgeWeight G q) G q rfl
+  have demands := clipped_threshold G w
+  by_cases zero : factor=0
+  · obtain ⟨Y,valid,cost⟩ := oracle.real_cost_round (fun _ => 1) (fun _ => zero_le_one)
+    have zero_card : (Y.card : ℝ) ≤ 0 := by simpa [zero] using cost
+    have empty : Y=∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp (by exact_mod_cast zero_card))
+    subst Y
+    refine ⟨1,edgeHorizon_pos ..,Nat.one_pos,fun _ => ∅,fun _ => ⟨valid.1,?_⟩,?_⟩
+    · exact fun s t d => valid.2 s t (demands d)
+    · intro e
+      have nonneg : 0 ≤ 8*(factor : ℝ)*(w e : ℝ) := by positivity
+      simpa using nonneg
+  have alpha : (1 : ℝ) ≤ (factor : ℝ) := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr zero)
+  have hnFin : 0 < Fintype.card (Fin n) := by simpa only [Fintype.card_fin] using hn
+  have nOne : (1 : ℝ≥0) ≤ Fintype.card (Fin n) := by exact_mod_cast hnFin
+  have floor (e : Fin n × Fin n) (_ : e ∈ graphEdges G) (pos : 0<q e) :
+      (Fintype.card (Fin n) : ℝ≥0)⁻¹ ≤ q e := by
+    have above : 0<TinyEdgePreprocessing.weight w e := pos.trans_le (min_le_right ..)
+    exact le_min ((inv_le_one₀ (by positivity)).mpr nOne) (TinyEdgePreprocessing.positive_weight_lower w e above)
+  have scaled (e : Fin n × Fin n) : q e ≤ 2*w e :=
+    (min_le_right 1 _).trans (TinyEdgePreprocessing.weight_le_twice w e)
+  obtain ⟨X,valid,_,marginal⟩ := edge_family_of_scaled_floor G w q _ hnFin alpha oracle demands floor scaled
+  exact ⟨_,by simp only [Fintype.card_fin,le_rfl],edgeHorizon_pos ..,X,valid,marginal⟩
+
 theorem smallMassHorizon_mono {n k : ℕ} (hn : 0<n) {α : ℝ} (ha : 0≤α)
     {W U : ℝ≥0} (le : W≤U) : smallMassHorizon n k W α ≤ smallMassHorizon n k U α := by
   unfold smallMassHorizon
