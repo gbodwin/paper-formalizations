@@ -7168,4 +7168,17 @@ preserves its exact reply.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L145)
 · [Polynomial output bound](OnlineReachabilityPreservers/SteinerUnaryForestNormalizeRoundMachine.lean#L408).
 
+The native early rounding step copies the original vertex count directly
+from the encoded graph, restores the original context, and generates its
+schedule. A complete decode returns precisely the expanded rounding graph
+in canonical order. Insufficient sampling and decoding retain their exact
+status and later-job words. The proofs give polynomial bounds in the
+original context length at fixed height.
+[Canonical round graph word](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L40)
+· [Native machine from the original context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L153)
+· [Exact early graph after complete decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L455)
+· [All finite tapes and both shortages](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L496)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L170)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L552).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
