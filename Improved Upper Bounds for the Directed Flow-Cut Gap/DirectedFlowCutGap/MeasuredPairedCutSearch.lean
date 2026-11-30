@@ -76,6 +76,47 @@ theorem run_paid {A : Type} (score : A → Fraction × ℕ) (mass size : Solver 
       simp only [run,first,second]
       omega
 
+theorem run_refines {A : Type} (score : A → Fraction × ℕ) (mass size oldMass oldSize : Solver A)
+    (first : ∀ tape, (mass tape).1=(oldMass tape).1 ∧ (mass tape).2 ≤ (oldMass tape).2)
+    (second : ∀ tape, (size tape).1=(oldSize tape).1 ∧ (size tape).2 ≤ (oldSize tape).2)
+    (tape : Bits) : (run score mass size tape).1=(run score oldMass oldSize tape).1 ∧
+      (run score mass size tape).2 ≤ (run score oldMass oldSize tape).2 := by
+  have known := first tape
+  cases massResult : (mass tape).1 with
+  | none =>
+    have absent : (oldMass tape).1=none := known.1.symm.trans massResult
+    simp only [run,massResult,absent,true_and]
+    omega
+  | some result =>
+    obtain ⟨a,rest⟩ := result
+    have present : (oldMass tape).1=some (a,rest) := known.1.symm.trans massResult
+    have reached := second rest
+    cases sizeResult : (size rest).1 with
+    | none =>
+      have absent : (oldSize rest).1=none := reached.1.symm.trans sizeResult
+      simp only [run,massResult,present,sizeResult,absent,true_and]
+      omega
+    | some result =>
+      obtain ⟨b,suffix⟩ := result
+      have selected : (oldSize rest).1=some (b,suffix) := reached.1.symm.trans sizeResult
+      simp only [run,massResult,present,sizeResult,selected,true_and]
+      omega
+
+def addWork {A : Type} (work : ℕ) (mass : Solver A) : Solver A := fun tape =>
+  let r := mass tape
+  (r.1,work+r.2)
+
+theorem run_addWork {A : Type} (score : A → Fraction × ℕ) (mass size : Solver A)
+    (work : ℕ) (tape : Bits) :
+    run score (addWork work mass) size tape = addWork work (run score mass size) tape := by
+  cases first : (mass tape).1 with
+  | none => simp [run,addWork,first,Nat.add_assoc]
+  | some a =>
+    obtain ⟨out,suffix⟩ := a
+    cases second : (size suffix).1 with
+    | none => simp [run,addWork,first,second,Nat.add_assoc]
+    | some b => cases b; simp [run,addWork,first,second,Nat.add_assoc]
+
 open FiniteDrawTrees in
 theorem complete {A : Type} (solver : Solver A) (tree : FiniteDrawTrees.Tree A)
     (observed : ∀ bits, (solver bits).1=PairedCutSearch.observeTape tree bits)

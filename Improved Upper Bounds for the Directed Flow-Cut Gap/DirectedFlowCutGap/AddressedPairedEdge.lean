@@ -15,7 +15,7 @@ open PhysicalAmplifiedBinaryEdge (lineWithCost lineBudget line_paid)
 open EncodedEdgeLineInput (lineSize)
 open scoped NNReal
 
-private def one (n κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+def one (n κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
     Read (EncodedEdgeSolver.Output n × Bits) :=
   let out := AddressedClosedChainWires.edge κ mode source tape
   (out.1.bind (unpack n),out.2+4)
@@ -40,7 +40,7 @@ private theorem one_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode
   unfold PairedCutSearch.observeTape
   exact DirectBinaryEdgeWire.runOn_observe κ mode D tape
 
-private def runOn {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source tape : Bits) :
+def runOn {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source tape : Bits) :
     Read (EncodedEdgeSolver.Output n × Bits) :=
   let input := PhysicalBinaryEdgeWire.decodeWithCost D
   let line := lineWithCost input.1

@@ -13,7 +13,7 @@ open MeasuredPairedCutSearch (unpack unpack_map)
 open PhysicalIntegerRoundingCost (eval_mono)
 open scoped NNReal
 
-private def one (n κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+def one (n κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
     Read (EncodedVertexSolver.Output n × Bits) :=
   let out := AddressedClosedChainWires.vertex κ mode source tape
   (out.1.bind (unpack n),out.2+4)
@@ -40,7 +40,7 @@ private theorem one_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode
   unfold PairedCutSearch.observeTape
   exact PhysicalAmplifiedVertexSolver.vertex_observe κ mode D tape
 
-private def runOn {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n) (source tape : Bits) :
+def runOn {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n) (source tape : Bits) :
     Read (EncodedVertexSolver.Output n × Bits) :=
   MeasuredPairedCutSearch.run (BinaryCutPriceSelection.cutScore D.costs)
     (one n κ .mass source) (one n κ .size source) tape

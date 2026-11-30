@@ -198,3 +198,13 @@ executes both headline rounding modes sequentially from each original source.
 It chooses the cheaper actual cut using the original costs. Lean checks the
 finite fair-tape output law, the joint price bound, and the polynomial in source
 length plus numerical confidence for recorded work.
+
+The [shared plan checkpoint](verification/ADDRESSED_SHARED_PAIRED_WIRES_20261130.md)
+keeps one canonical plan per original instance and reuses it across both paired
+rounding invocations. The exact finite uniform output law is preserved. Both
+original formats use at most the previous paired recorded work on every tape.
+
+The [measured binary plan backend](verification/ADDRESSED_BINARY_PLAN_WIRES_20261130.md)
+returns the same canonical plan and original solver output through the measured
+binary source parser, fractional recurrence, row decoder, and existing rounded
+cut solver. The executable fixtures include nonempty original inputs.

@@ -13,10 +13,10 @@ open AddressedVertexRounding (Runner)
 open AddressedCompactSourceInput (validationPolynomial validationPolynomial_eval)
 open scoped NNReal
 
-private def vertexEntry : Bits → Read (Σ n, AddressedFractionalEntry.VertexData n) :=
+def vertexEntry : Bits → Read (Σ n, AddressedFractionalEntry.VertexData n) :=
   AddressedFractionalEntry.vertexWithReader AddressedCompactSourceInput.vertex AddressedCompactFractional.run
 
-private theorem vertexEntry_value (source : Bits) :
+theorem vertexEntry_value (source : Bits) :
     (vertexEntry source).1=(EncodedVertexInput.parse source).map AddressedFractionalEntry.vertexSpec :=
   AddressedFractionalEntry.vertexWithReader_value _ AddressedCompactSourceInput.vertex_value _ (fun D => (AddressedCompactFractional.run_value D).1) source
 
@@ -48,10 +48,10 @@ theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : Charg
     (vertex κ mode source tape).2 ≤ p.eval (source.length+κ) :=
   vertexUsing_polynomial run result_paid polynomial_bound
 
-private def edgeEntry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n) :=
+def edgeEntry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n) :=
   AddressedFractionalEntry.edgeWithReader AddressedCompactSourceInput.edge AddressedCompactFractional.run
 
-private theorem edgeEntry_value (source : Bits) :
+theorem edgeEntry_value (source : Bits) :
     (edgeEntry source).1=(EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec :=
   AddressedFractionalEntry.edgeWithReader_value _ AddressedCompactSourceInput.edge_value _ (fun D => (AddressedCompactFractional.run_value D).1) source
 
