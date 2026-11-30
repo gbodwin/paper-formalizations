@@ -6801,4 +6801,16 @@ adds at most the fixed height plus two symbols.
 · [Graph dimension handoff](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L416)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L440).
 
+The combined copied-address program starts with one original graph
+and leg coordinates. It calculates the dimensions, assembles the
+operands and runs the address scan. It returns the exact proposal width
+and tier followed by the row and column of each copied capacity edge
+on a canonical leg. Both execution time and output length are
+polynomial in the input length at fixed height.
+[Original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L23)
+· [Source addresses](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L43)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L480)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L537)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L552).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
