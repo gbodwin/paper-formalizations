@@ -6777,4 +6777,17 @@ transition and output bounds at fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L401)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L327).
 
+The copied address program takes the supplied history and vertex
+counts, root, direction, and ordered labels. It computes the block
+offset and each relative prefix rank, then feeds those live words into
+the row and column scan. With the original history and vertex counts
+and a canonical root and history, its records are exactly the copied
+capacity addresses at all nonroot prefixes.
+The transition and output bounds are polynomial at fixed height.
+[Input format](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L35)
+· [Original copied addresses](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L52)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L443)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L506)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L519).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
