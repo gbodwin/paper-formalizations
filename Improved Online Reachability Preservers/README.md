@@ -7237,4 +7237,17 @@ Its length is bounded by the original vertex count alone.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L143)
 · [Size bound in the original vertex count](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L40).
 
+Starting from an active early state, the native update uses the current
+round's service flag. Service adds the canonical union to the purchases.
+A miss installs the original graph and sets the fallback flag. Both
+shortage replies pass through with their exact status and remaining
+job word. Completed states have a uniform size bound in the original
+vertex count.
+[Original graph, prior purchases, and service reply](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L18)
+· [The active branch of the original recurrence](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L33)
+· [Exact native state update](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L501)
+· [Exact shortage passthrough](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L478)
+· [Uniform completed-state length](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L48)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L158).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
