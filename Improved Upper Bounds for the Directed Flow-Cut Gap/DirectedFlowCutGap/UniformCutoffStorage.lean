@@ -38,7 +38,8 @@ theorem arrays : ∃ cells copies : Polynomial ℕ, ∀ {n : ℕ} (T : ℕ) (D :
   | false =>
       obtain ⟨space,work⟩ := CutoffArrayStorage.constant_layout n
       refine ⟨CutoffArrayStorage.constantMaskCode n,?_,?_,?_⟩
-      · simp only [Model,PaidVertexRounding.uniform,check,active,Bool.false_eq_true,ite_false,Option.map_some,true_and]
+      · simp only [Model,PaidVertexRounding.uniform,PaidVertexRounding.uniformUsing,check,active,
+          Bool.false_eq_true,ite_false,Option.map_some,true_and]
       · rw [space]
         simp only [cells,eval_add,eval_X,eval_ofNat]
         omega
