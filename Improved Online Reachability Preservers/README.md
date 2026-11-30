@@ -6883,4 +6883,16 @@ for a supplied unary copy count within a quadratic transition bound.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L339)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L350).
 
+The original graph now drives the native copied-rank enumeration.
+From the graph header the program multiplies the root and history
+counts by the two directions, then emits the complete copied-rank
+stream. The vertex count, tier count and trial count are retained in
+its header. Both execution and output have polynomial bounds at
+fixed height.
+[Exact original graph frame](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L430)
+· [Enumeration from the four counts](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L351)
+· [Native execution from the graph](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L559)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L589)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L604).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
