@@ -6561,4 +6561,14 @@ The output length and transition count are polynomial at fixed height.
 · [Canonical prefix ranks](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L865)
 · [Exact address correspondence](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L889).
 
+The prepared seed converter turns each early draw from high-first order
+into a low-first binary lookup cell. It preserves the row order, every
+digit, the divider, and all later fields and unread tape. The low-first
+cell represents the exact original draw. The native clock is linear in
+the length of the early field.
+[Encoded binary cells](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L18)
+· [Native conversion](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L255)
+· [Exact prepared packet](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L288)
+· [Exhausted case](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L317).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
