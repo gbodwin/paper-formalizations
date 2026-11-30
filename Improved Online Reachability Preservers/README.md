@@ -7508,14 +7508,29 @@ The linear clock is independent of the unread tail.
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L176)
 · [Exact native step](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L179).
 
-The arrival gate checks whether the next original request is available.
-It handles an empty stream, restores the complete history and quota, and
-leaves the unread word in place after one peek. Its transition bound
-depends only on the history length and remaining quota.
+The arrival gate checks whether any unread symbol remains. For an encoded
+arrival list, this detects whether another request is available. It
+restores the complete history and quota and leaves the unread word in
+place after one peek. Its transition bound depends only on the history
+length and remaining quota.
 [Availability reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L20)
 · [Native gate](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L81)
 · [Exact native result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L153)
 · [Frontier word length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L202)
 · [Empty raw arrival list](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L212).
+
+The native routing loop takes the original arrival list and early quota
+and emits the two chronological request lists and one phase decision per
+arrival, including ignored self requests and duplicates. The exact output
+agrees with the chronological take and drop at the cutoff. The program
+can also start at a supplied revealed prefix. Appending future arrivals
+leaves each earlier phase decision intact. The total transition bound
+is quadratic in the encoded input length.
+[Prefix stability](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L37)
+· [Chronological early and late lists](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L46)
+· [Output from an empty history](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L111)
+· [Native routing loop](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L238)
+· [Quadratic clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L603)
+· [Exact native routing](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L607).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
