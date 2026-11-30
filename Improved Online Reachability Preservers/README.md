@@ -6813,4 +6813,15 @@ polynomial in the input length at fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L537)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCopiedAddressMachine.lean#L552).
 
+The combined seed reader and reply framer take the original graph, one
+leg, and a finite fair tape. The live lookup output flows directly to
+the framer on the same tape. For every canonical leg, the typed reply
+has the exact original encoding, including both exhaustion cases and
+the successful root and prefix words. The combined execution and
+output length are polynomial at fixed height.
+[Original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L14)
+· [Native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L188)
+· [Reply correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L180)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L202).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
