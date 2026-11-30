@@ -7489,8 +7489,9 @@ carried through as framed data.
 
 The next-arrival adapter takes the compact history, remaining quota, and
 the original unread stream starting with a complete request. It puts that
-request into the native classifier's exact input format. The remaining stream is preserved byte
-for byte, and its length adds no transitions to the adapter's bound.
+request into the native classifier's exact input format. The remaining
+stream is preserved byte for byte, and its length adds no transitions to
+the adapter's bound.
 [Unread stream format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L20)
 · [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L112)
 · [Exact output and transition bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L278).
@@ -7506,5 +7507,15 @@ The linear clock is independent of the unread tail.
 · [Native composition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L123)
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L176)
 · [Exact native step](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L179).
+
+The arrival gate checks whether the next original request is available.
+It handles an empty stream, restores the complete history and quota, and
+leaves the unread word in place after one peek. Its transition bound
+depends only on the history length and remaining quota.
+[Availability reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L20)
+· [Native gate](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L81)
+· [Exact native result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L153)
+· [Frontier word length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L202)
+· [Empty raw arrival list](OnlineReachabilityPreservers/SteinerUnaryForestOriginalUnreadGateMachine.lean#L212).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
