@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.BinaryUniformArithmetic
 
@@ -26,14 +27,20 @@ private def doubled (q : Code) : Code × ℕ :=
   let clip := BinaryUniformArithmetic.clip mul.1
   (clip.1,mul.2+clip.2+4)
 
-private def buildUsing {n : ℕ}
+private def buildUsingLayout {n : ℕ}
+    (layout : Input n → Vector Bool n → EncodedShortcutReachability.Input (3*n) × ℕ)
     (matrix : EncodedShortcutReachability.Input (3*n) → EncodedShortcutReachability.Input.Matrix (3*n))
-    (D : Input n) : Prepared n × ℕ :=
+    (D : Input n) : (Prepared n × ℕ) × ℕ :=
   let threshold := BinaryRawRational.div Code.one (Code.ofNat (2*n))
   let low := batch (fun i => BinaryRawRational.le D.weights[i.val] threshold.1)
   let weights := batch (fun i => doubled D.weights[i.val])
-  let port := dataWith D low.1
-  (buildFromMatrix D port (weightWith weights.1) (matrix port),threshold.2+low.2+weights.2+8)
+  let port := layout D low.1
+  ((buildFromMatrix D port.1 (weightWith weights.1) (matrix port.1),threshold.2+low.2+weights.2+8),port.2)
+
+private def buildUsing {n : ℕ}
+    (matrix : EncodedShortcutReachability.Input (3*n) → EncodedShortcutReachability.Input.Matrix (3*n))
+    (D : Input n) : Prepared n × ℕ :=
+  (buildUsingLayout (fun input low => (dataWith input low,0)) matrix D).1
 
 def build {n : ℕ} (D : Input n) : Prepared n × ℕ :=
   buildUsing EncodedShortcutReachability.Input.materialize D
@@ -58,9 +65,27 @@ theorem buildClosed_refines {n : ℕ} (D : Input n) :
     (buildClosed D).1={ (build D).1 with work := (buildClosed D).1.work } ∧
     (buildClosed D).2=(build D).2 ∧
     (buildClosed D).1.work ≤ (build D).1.work+ClosedShortcutMatrix.budget (3*n) := by
-  unfold buildClosed build buildUsing
+  unfold buildClosed build buildUsing buildUsingLayout
   dsimp only
   exact ⟨buildFromMatrix_replace _ _ _ _ (ClosedShortcutMatrix.run_value _),rfl,assembleClosed_paid _ _ _⟩
+
+def buildWithClosedLayout {n : ℕ} (D : Input n) : Prepared n × ℕ :=
+  let result := buildUsingLayout ClosedPortInputLayout.run closedMatrix D
+  (result.1.1,result.1.2+result.2)
+
+theorem buildWithClosedLayout_refines {n : ℕ} (D : Input n) :
+    ∃ fee ≤ ClosedPortInputLayout.budget n,
+      buildWithClosedLayout D=((buildClosed D).1,(buildClosed D).2+fee) := by
+  let threshold := BinaryRawRational.div Code.one (Code.ofNat (2*n))
+  let low := (batch (fun i : Fin n => BinaryRawRational.le D.weights[i.val] threshold.1)).1
+  let layout := ClosedPortInputLayout.run D low
+  have fields : layout.1=dataWith D low := ClosedPortInputLayout.run_value D low
+  refine ⟨layout.2,ClosedPortInputLayout.run_paid D low,?_⟩
+  unfold buildWithClosedLayout buildClosed buildUsing buildUsingLayout
+  dsimp only
+  change (buildFromMatrix D layout.1 _ (closedMatrix layout.1),_) =
+    (buildFromMatrix D (dataWith D low) _ (closedMatrix (dataWith D low)),_)
+  rw [fields]
 
 @[simp] theorem build_value {n : ℕ} (D : Input n) : (build D).1=EncodedUnitCostPreparation.build D := by
   let low := batch (fun i : Fin n => BinaryRawRational.le D.weights[i.val]
@@ -83,6 +108,7 @@ def portBudget {R : Type*} [Semiring R] (n b : R) : R :=
   BinaryRawRational.budget W+(n*BinaryRawRational.budget W+8*n+4)+
     (n*(2*BinaryRawRational.budget W+8)+8*n+4)+8
 
+set_option maxHeartbeats 650000 in
 private theorem build_paid {n b : ℕ} (D : Input n) (fits : InputFits D b) : (build D).2 ≤ portBudget n b := by
   let W := b+2*n+1
   let q := BinaryRawRational.div Code.one (Code.ofNat (2*n))
@@ -138,6 +164,21 @@ theorem prepareAndReduceClosed_refines {n : ℕ} (D : Input n) :
   · rw [prepared]
     dsimp only
     omega
+
+def prepareAndReduceClosedLayout {n : ℕ} (D : Input n) : EncodedUnitCostPreparation.Reduction n × ℕ :=
+  reduceBuilt (buildWithClosedLayout D)
+
+theorem prepareAndReduceClosedLayout_refines {n : ℕ} (D : Input n) :
+    ∃ fee ≤ ClosedPortInputLayout.budget n,
+      prepareAndReduceClosedLayout D=((prepareAndReduceClosed D).1,(prepareAndReduceClosed D).2+fee) := by
+  obtain ⟨fee,bounded,same⟩ := buildWithClosedLayout_refines D
+  refine ⟨fee,bounded,?_⟩
+  unfold prepareAndReduceClosedLayout prepareAndReduceClosed
+  rw [same]
+  simp only [reduceBuilt]
+  apply Prod.ext
+  · rfl
+  · ac_rfl
 
 @[simp] theorem prepareAndReduce_value {n : ℕ} (D : Input n) :
     (prepareAndReduce D).1=EncodedUnitCostPreparation.prepareAndReduce D := by

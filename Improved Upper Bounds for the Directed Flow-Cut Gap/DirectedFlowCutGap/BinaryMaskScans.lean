@@ -124,6 +124,15 @@ private def testBudget {R : Type*} [Semiring R] (B : R) : R :=
 def scanBudget {R : Type*} [Semiring R] (B : R) : R :=
   testBudget B+BinaryRawRational.budget B+10
 
+@[gcongr] theorem scanBudget_mono {B C : ℕ} (width : B ≤ C) : scanBudget B ≤ scanBudget C := by
+  unfold scanBudget testBudget compareBudget BinaryVectorAccess.budget BinaryRawRational.budget
+  gcongr
+
+theorem scanBudget_eval (B : Polynomial ℕ) (x : ℕ) :
+    (scanBudget B).eval x=scanBudget (B.eval x) := by
+  simp only [scanBudget,testBudget,compareBudget,BinaryVectorAccess.budget,BinaryRawRational.budget,
+    Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one]
+
 private theorem core_test_paid {n B : ℕ} (out : Prepared n) (selected : Vector Bool out.size)
     (v : Fin n) (i : Fin out.size) (array : out.size.size≤B) (label : (3*n).size≤B) :
     (coreTest out selected v i).2 ≤ testBudget B := by

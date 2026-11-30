@@ -132,6 +132,8 @@ import DirectedFlowCutGap.AddressedCachedTableRead
 import DirectedFlowCutGap.AddressedCachedWorkBound
 import DirectedFlowCutGap.AddressedClosedChainRounding
 import DirectedFlowCutGap.AddressedClosedChainWires
+import DirectedFlowCutGap.AddressedClosedPortLayoutRounding
+import DirectedFlowCutGap.AddressedClosedPortLayoutWires
 import DirectedFlowCutGap.AddressedClosedPortRounding
 import DirectedFlowCutGap.AddressedClosedPortWires
 import DirectedFlowCutGap.AddressedCompactAllocation
@@ -301,6 +303,7 @@ import DirectedFlowCutGap.BinaryPayloadStore
 import DirectedFlowCutGap.BinaryPayloadTrie
 import DirectedFlowCutGap.BinaryPayloadTrieBlockMove
 import DirectedFlowCutGap.BinaryPointerListRead
+import DirectedFlowCutGap.BinaryPortLabel
 import DirectedFlowCutGap.BinaryPortPreparation
 import DirectedFlowCutGap.BinaryPowerBound
 import DirectedFlowCutGap.BinaryPowerCallLift
@@ -459,7 +462,9 @@ import DirectedFlowCutGap.CheckedEdgeOracle
 import DirectedFlowCutGap.CheckedMWHistory
 import DirectedFlowCutGap.ClosedBooleanMatrix
 import DirectedFlowCutGap.ClosedCloneVector
+import DirectedFlowCutGap.ClosedFlagVector
 import DirectedFlowCutGap.ClosedNaturalVector
+import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
@@ -920,6 +925,7 @@ import DirectedFlowCutGap.MeasuredSparsitySelection
 import DirectedFlowCutGap.MeasuredTapeSelection
 import DirectedFlowCutGap.MeasuredTapeTrials
 import DirectedFlowCutGap.MeasuredThresholdScaling
+import DirectedFlowCutGap.MeasuredVertexPullbacks
 import DirectedFlowCutGap.MedianShortcuts
 import DirectedFlowCutGap.MinimumClosureCut
 import DirectedFlowCutGap.MinimumClosureOptimizer

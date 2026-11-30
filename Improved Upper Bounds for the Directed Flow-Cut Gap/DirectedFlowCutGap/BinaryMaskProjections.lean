@@ -59,6 +59,19 @@ def budget {R : Type*} [Semiring R] (m N per B : R) : R :=
     BinaryArrayBatch.childCeiling m (per*N+1) (N*BinaryMaskScans.scanBudget B+1)+
     2*(BinaryRawRational.budget B+4)+4*(96*(B+2)^2+4)+5
 
+@[gcongr] theorem budget_mono {m m' N N' per B B' : ℕ}
+    (rows : m ≤ m') (entries : N ≤ N') (width : B ≤ B') :
+    budget m N per B ≤ budget m' N' per B' := by
+  unfold budget BinaryIndexList.checkedBudget BinaryIndexList.decodeStep BinaryArrayBatch.childCeiling
+    BinaryRawRational.budget
+  gcongr
+
+theorem budget_eval (m N per B : Polynomial ℕ) (x : ℕ) :
+    (budget m N per B).eval x=budget (m.eval x) (N.eval x) (per.eval x) (B.eval x) := by
+  simp only [budget,BinaryIndexList.checkedBudget,BinaryIndexList.decodeStep,BinaryArrayBatch.childCeiling,
+    BinaryMaskScans.scanBudget_eval,BinaryRawRational.budget,Polynomial.eval_add,Polynomial.eval_mul,
+    Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one]
+
 private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start : ℕ)
     (test : List (Fin N) → Fin m → (Bool × ℕ) × ℕ)
     (fee : ∀ is i, (test is i).1.2=per*is.length+1)
