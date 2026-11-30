@@ -1,0 +1,7 @@
+# Paired original solvers with measured replica and residual preparation
+
+The cost reduction traverses the measured clone order and reads the actual induced adjacency and rational weights. It assigns one unit price per clone. Lean checks the entire previous reduction record and arithmetic charge, including the zero-objective branch. The measured heavy residual retains the original non-heavy vertices in order, their induced adjacency, doubled weights and original prices. It retains the two previous preparation fees.
+
+Both original formats share one canonical binary fractional plan. The mass and size rounds preserve the complete prior optional outputs. The second round receives the first unread suffix. The final output uses the cheaper cut at the original prices and the unread suffix after both rounds. A valid parse, sufficient tape and a feasible fractional comparator give a valid cut. The prescribed finite uniform tape gives the exact paired law and the price-failure bound under fixed positive exponent slack and a feasible comparator.
+
+Lean bounds the recorded work by a polynomial in literal source length plus numerical confidence. The bound includes the reached clone and residual reads. The focused executable cases check two clone layouts, a nonempty and an empty heavy residual, both positive-price original inputs with exact unread tape, and malformed-input fees. The two positive examples use the deterministic small-dimension cutoff. Complete addressed-machine bit time for the remaining typed copies and heap operations remains open.

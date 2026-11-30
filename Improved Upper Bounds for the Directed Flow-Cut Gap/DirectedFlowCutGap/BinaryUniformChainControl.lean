@@ -288,6 +288,43 @@ private theorem count_le_clones {m : ℕ} (k : Vector ℕ m) (i : Fin m) : k[i.v
   simp only [Fintype.card_fin]
   exact Finset.single_le_sum (f := fun u : Fin m => k[u.val]) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
 
+private theorem clone_count_sum {m : ℕ} (k : Vector ℕ m) :
+    ((List.finRange m).map fun v => k[v.val]).sum=(cloneList k).length := by
+  rw [cloneList_length,Fintype.card_sigma]
+  simp only [Fintype.card_fin]
+  rw [← List.sum_toFinset _ (List.nodup_finRange m)]
+  have all : (List.finRange m).toFinset=Finset.univ := by ext v; simp
+  rw [all]
+
+def cloneRowsMeasured {m : ℕ} (k : Vector ℕ m) : (List (Clone k) × ℕ) × ℕ :=
+  rows (typedCounts k) (List.finRange m)
+
+theorem cloneRowsMeasured_value {m : ℕ} (k : Vector ℕ m) :
+    (cloneRowsMeasured k).1=cloneRows k (List.finRange m) := rows_value (typedCounts k) _
+
+def cloneRowsBudget {R : Type*} [Semiring R] (B : R) : R :=
+  B*(incrementBudget B+2)+B*(BinaryVectorAccess.budget B+7)+1
+
+theorem cloneRowsMeasured_paid {m B : ℕ} (k : Vector ℕ m) (vertices : m ≤ B)
+    (clones : (cloneList k).length ≤ B) : (cloneRowsMeasured k).2 ≤ cloneRowsBudget B := by
+  have width := (BinaryNaturalOperations.size_le_self m).trans vertices
+  have counts (v : Fin m) : (typedCounts k v).2 ≤ BinaryVectorAccess.budget B :=
+    BinaryVectorAccess.read_paid k v width
+  have scan := rows_paid (typedCounts k) counts (List.finRange m)
+    (fun v => (count_le_clones k v).trans clones)
+  rw [clone_count_sum,List.length_finRange] at scan
+  exact scan.trans (Nat.add_le_add_right (Nat.add_le_add (Nat.mul_le_mul_right _ clones)
+    (Nat.mul_le_mul_right _ vertices)) 1)
+
+theorem cloneRowsBudget_mono {B C : ℕ} (width : B ≤ C) : cloneRowsBudget B ≤ cloneRowsBudget C := by
+  unfold cloneRowsBudget incrementBudget BinaryRawRational.budget BinaryVectorAccess.budget
+  gcongr
+
+theorem cloneRowsBudget_eval (B : Polynomial ℕ) (x : ℕ) :
+    (cloneRowsBudget B).eval x=cloneRowsBudget (B.eval x) := by
+  simp only [cloneRowsBudget,incrementBudget,BinaryRawRational.budget,BinaryVectorAccess.budget,
+    Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_one,Polynomial.eval_ofNat]
+
 set_option maxHeartbeats 700000 in
 private theorem materializeUsing_paid {m B adjacencyFee countFee labelFee encodeFee : ℕ}
     (adjacent : Fin m → Fin m → Bool × ℕ) (adjacencyPaid : ∀ u v, (adjacent u v).2≤adjacencyFee)
@@ -306,15 +343,9 @@ private theorem materializeUsing_paid {m B adjacencyFee countFee labelFee encode
   have buildPaid : stored.2≤encodeFee := (labelPaid _ dim).1
   have lookupPaid : ∀ i, (stored.1 i).2≤labelFee := (labelPaid _ dim).2
   have paid := matrix_paid adjacent adjacencyPaid counts countPaid stored.1 lookupPaid base dim known
-  have sum : ((List.finRange m).map fun v => k[v.val]).sum=(cloneList k).length := by
-    rw [cloneList_length,Fintype.card_sigma]
-    simp only [Fintype.card_fin]
-    rw [← List.sum_toFinset _ (List.nodup_finRange m)]
-    have allVertices : (List.finRange m).toFinset=Finset.univ := by ext v; simp
-    rw [allVertices]
   have labels : r.2≤B*(incrementBudget B+2)+B*(countFee+7)+1 := by
     have scan := rows_paid counts countPaid (List.finRange m) known
-    rw [sum,List.length_finRange] at scan
+    rw [clone_count_sum,List.length_finRange] at scan
     exact scan.trans (Nat.add_le_add_right (Nat.add_le_add (Nat.mul_le_mul_right _ expanded)
       (Nat.mul_le_mul_right _ base)) 1)
   change (matrix adjacent counts stored.1).2+stored.2+r.2 ≤ _
