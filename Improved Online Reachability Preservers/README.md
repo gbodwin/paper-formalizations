@@ -7181,4 +7181,17 @@ original context length at fixed height.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L170)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalCanonicalRoundMachine.lean#L552).
 
+The current-round service check reads the supplied last demand and the
+canonical round reply. It tests reachability in the just-rounded graph and preserves
+that graph while returning a Boolean marker. A diagonal demand has a
+successful empty walk. For the last demand of a fully decoded prefix,
+a false marker is exactly the paper's condition for fallback. A short
+reply passes through unchanged.
+[Last demand and exact round reply](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L35)
+· [Exact current-round miss](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L48)
+· [Service on a completed graph](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L376)
+· [Exact shortage passthrough](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L437)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L184)
+· [Expanded original rounding graph](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L464).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
