@@ -6968,4 +6968,16 @@ transition count and output size have linear bounds.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L328)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L338).
 
+One native tier run now starts with the prepared original graph,
+arrival and fair-tape words and one copy of the coordinate word. The
+assembler passes its live output directly to the tier worker. The
+result is the original verdict, capacity code and following seed
+fields, or the exact exhaustion response. The fixed-height transition
+and output bounds cover every finite tape at each canonical leg.
+[Input encoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L13)
+· [Native original tier](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L202)
+· [Exact successful decode](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L213)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L155)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L231).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
