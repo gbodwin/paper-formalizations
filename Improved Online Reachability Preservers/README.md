@@ -7464,4 +7464,14 @@ Only the length of the framed request and history enters the clock.
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L290)
 · [Exact native phase and quota](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L294).
 
+The quota initializer reads the vertex count directly from the original
+input and computes its integer cutoff with the native worker. It prefixes
+the exact quota frame and preserves the complete graph, finite tape, and
+request word. The clock depends only on the original vertex count.
+[Vertex header](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L28)
+· [Quota frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L33)
+· [Native initialization](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L121)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L260)
+· [Exact original input and quota](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L299).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
