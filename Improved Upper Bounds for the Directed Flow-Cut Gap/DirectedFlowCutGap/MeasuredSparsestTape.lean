@@ -64,9 +64,11 @@ private theorem runner_paid (p : Polynomial ℕ) (cutoff : ∀ n L T, GuardedCut
       (PhysicalBinaryVertexRounding.weightedBudget_mono (Nat.le_refl _) (Nat.le_succ _)).trans (by
         unfold PhysicalBinaryVertexRounding.sizeBudget
         exact Nat.le_add_left ..)
-    exact (PaidVertexRounding.weighted_paid p cutoff trials D fits bits).trans (Nat.add_le_add legacy binary)
+    simpa only [PaidVertexRounding.runner,PaidVertexRounding.runnerUsing,PaidVertexRounding.weighted,sampleBudget] using
+      (PaidVertexRounding.weighted_paid p cutoff trials D fits bits).trans (Nat.add_le_add legacy binary)
   | size =>
-    simpa only [PaidVertexRounding.runner,sampleBudget] using PaidVertexRounding.size_paid p cutoff trials D fits bits
+    simpa only [PaidVertexRounding.runner,PaidVertexRounding.runnerUsing,PaidVertexRounding.size,sampleBudget] using
+      PaidVertexRounding.size_paid p cutoff trials D fits bits
 
 def vertexTrials (n extra confidence : ℕ) : ℕ :=
   FairBitConfidence.trials ((extra+1)*RationalSparsestVertexRound.drawBound n) confidence
