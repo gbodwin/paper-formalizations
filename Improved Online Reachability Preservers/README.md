@@ -7064,4 +7064,14 @@ transitions.
 · [Native endpoint parser](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L538)
 · [Original selected job](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L567).
 
+A selected job now runs the shortest-path machine using the prepared
+canonical graph. The endpoint parser supplies the two keys directly.
+The original continuation stays on a passive tape during the route
+calculation and follows the exact path on output. The proof uses the
+original route order and gives a uniform polynomial clock.
+[Canonical graph word](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L33)
+· [Native selected-leg path](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L374)
+· [Exact original endpoints at the native call](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L441)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L361).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
