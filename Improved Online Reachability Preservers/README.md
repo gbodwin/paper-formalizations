@@ -7084,4 +7084,14 @@ cubic output-size bound.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L196)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L239).
 
+The selected leg can now expand from the original graph rows. The
+machine normalizes those rows, places the exact canonical graph word
+before the selected reply, and runs the original shortest-path rule.
+The result contains the exact path and the preserved later job stream.
+[Original input](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L32)
+· [Exact graph field](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L37)
+· [Native raw-graph expansion](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L281)
+· [Actual selected job reply](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L330)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L268).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
