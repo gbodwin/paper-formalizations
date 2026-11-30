@@ -1,0 +1,9 @@
+# Resource bounds for the compact addressed controller
+
+`AddressedCompactAllocationResources.append_bounds` bounds the size of the actual three-word append script and the resulting physical records. The physical extension depends on the stored extent, address and payload widths. The charge also accounts for operations on the earlier physical store.
+
+`AddressedCompactController.tick_metered` charges each instruction and the stopped attempt, preserving the physical prefix and fixed literal base. `AddressedCompactExecution.execute_metered` lifts the actual instruction bounds to a supplied terminating reference trace. With `t` logical steps, the complete execution charges at most `t+1` attempts, counts literal event handling, and increases the stored extent width by at most `3(t+1)`. The physical record cap uses the same instruction bound at the maximal logical widths throughout the trace. `AddressedCompactResourcePolynomial` gives polynomial forms that evaluate to those exact bounds.
+
+`AddressedCompactFractional.run_spec` and `run_polynomial` apply this model to the fixed 13,384-slot table. They bound the complete charged run by a polynomial in canonical serialized input length, including serialization, fuel computation, initialization and terminal plan readback. The output, source events and physical suffix still satisfy `run_value`. The general controller theorem assumes a represented, bounded start state and enough fuel for the supplied trace.
+
+The executable fixture exercises the complete charged path on a small program with allocation, source and emission events, a field read and call stack control. The earlier complete empty-graph fixture continues to check the fixed fractional program. The compact hard round, original solver integration and structural bit time of the remaining outer reductions remain open.

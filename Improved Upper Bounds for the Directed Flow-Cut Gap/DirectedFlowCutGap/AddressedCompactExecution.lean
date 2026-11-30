@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.AddressedCompactController
 import DirectedFlowCutGap.AddressedCachedBootstrap
+import DirectedFlowCutGap.AddressedGuardedRun
 
 /-! Execute a fixed program with a compact cache on one extended heap.
 The event accumulator records requests and emissions in literal order. -/
@@ -98,5 +99,113 @@ theorem execute_spec {C t paid : ℕ} {p : Program C} {s out : BitState C} {even
       result.events=events ∧ result.state.physical.heap=m.physical.heap++fresh := by
   obtain ⟨result,fresh,ran,rep,seen,heap,_⟩ := loop_spec trace stopped m related fuel enough [] 0
   exact ⟨result,fresh,ran,rep,seen,heap⟩
+
+open AddressedCompactController (ExtentWidth stepCells stepWork tick_metered stepCells_mono stepWork_mono)
+
+theorem start_extent {C : ℕ} (pc : Fin C) (tape : Bits) : ExtentWidth (start pc tape).1 0 := by
+  have root := PreparedPayloadTrie.trie_spec emptyTrie.tree PackedWordPairTable.empty_bound
+  have extent := PackedWordPairTable.word_spec emptyTrie.next root.bound
+  exact ⟨emptyTrie.next,extent.representation,le_rfl⟩
+
+theorem start_records {C : ℕ} (pc : Fin C) (tape : Bits) :
+    (start pc tape).1.physical.records=(start (0 : Fin 1) []).1.physical.records := rfl
+
+theorem start_cost {C : ℕ} (pc : Fin C) (tape : Bits) :
+    (start pc tape).2=(start (0 : Fin 1) []).2 := rfl
+
+private theorem one_event {C : ℕ} {p : Program C} {s : BitState C} {r : Result Bits C}
+    (ran : ImmutableReferenceSimulation.tick p s=some r) : r.events.length ≤ 1 := by
+  have run : Run p 1 (r.cost+0) s (r.events++[]) r.state := .step ran (.done _)
+  simpa only [List.append_nil] using AddressedGuardedRun.trace_events_le run
+
+set_option maxHeartbeats 1400000 in
+private theorem loop_metered {C t paid : ℕ} {p : Program C} {s out : BitState C} {events : List Event}
+    (trace : Run p t paid s events out) (stopped : ImmutableReferenceSimulation.tick p out=none)
+    (m : Machine C) (related : Represents m s) (fuel : ℕ) (enough : t ≤ fuel)
+    (previous : List Event) (spent : ℕ) (result : Execution C) (ran : loop p fuel m previous spent=some result)
+    {H B E A Hcap Bcap Ecap Pcap : ℕ}
+    (logical : s.Bounded H B) (extent : ExtentWidth m E) (base : m.base.length ≤ A)
+    (stepsH : H+t ≤ Hcap) (stepsB : B+t ≤ Bcap) (stepsE : E+3*(t+1) ≤ Ecap)
+    (space : m.physical.records+(t+1)*stepCells A Ecap Hcap Bcap ≤ Pcap) :
+    result.state.base=m.base ∧ ExtentWidth result.state (E+3*(t+1)) ∧
+    result.state.physical.records ≤ m.physical.records+(t+1)*stepCells A Ecap Hcap Bcap ∧
+    result.operations ≤ spent+(t+1)*(stepWork C Pcap A Ecap Hcap Bcap+12) := by
+  induction trace generalizing m fuel previous spent result H B E with
+  | done s =>
+    have heap : m.physical.records ≤ Pcap := by omega
+    obtain ⟨first,_,seen,agrees,_⟩ := tick_spec p m s related
+    obtain ⟨step,checked,fixed,width,footprint,paid⟩ := tick_metered p m s related logical extent base heap
+    have same := Option.some.inj (seen.symm.trans checked)
+    subst step
+    rw [stopped] at agrees
+    obtain ⟨closed,_,_⟩ := agrees
+    have done : some (⟨first.state,previous.reverse,spent+first.operations+8⟩ : Execution C)=some result := by
+      cases fuel <;> simpa only [loop,seen,Option.bind_some,closed,Bool.false_eq_true,ite_false] using ran
+    obtain rfl := Option.some.inj done
+    have h : H ≤ Hcap := by omega
+    have b : B ≤ Bcap := by omega
+    have e : E ≤ Ecap := by omega
+    have reached := footprint.trans (Nat.add_le_add_left (stepCells_mono le_rfl e h b) _)
+    have work := paid.trans (stepWork_mono le_rfl le_rfl e h b)
+    refine ⟨fixed,by simpa only [Nat.zero_add,Nat.mul_one] using width,?_,?_⟩
+    · simpa only [Nat.zero_add,Nat.one_mul] using reached
+    · change spent+first.operations+8 ≤ spent+(0+1)*(stepWork C Pcap A Ecap Hcap Bcap+12)
+      omega
+  | @step s out first t paid events taken tail ih =>
+    have h : H ≤ Hcap := by omega
+    have b : B ≤ Bcap := by omega
+    have e : E ≤ Ecap := by omega
+    have heap : m.physical.records ≤ Pcap := by omega
+    obtain ⟨step,_,seen,agrees,_⟩ := tick_spec p m s related
+    obtain ⟨measured,checked,fixed,width,footprint,paid⟩ := tick_metered p m s related logical extent base heap
+    have same := Option.some.inj (seen.symm.trans checked)
+    subst measured
+    rw [taken] at agrees
+    obtain ⟨active,effects,keep⟩ := agrees
+    have equivalent := (tick_controlled logical taken).1
+    have levelH : H+1+t ≤ Hcap := by omega
+    have levelB : B+1+t ≤ Bcap := by omega
+    have levelE : E+3+3*(t+1) ≤ Ecap := by omega
+    let growth := stepCells A Ecap Hcap Bcap
+    have recordBound : step.state.physical.records ≤ m.physical.records+growth :=
+      footprint.trans (Nat.add_le_add_left (stepCells_mono le_rfl e h b) _)
+    have remaining : step.state.physical.records+(t+1)*growth ≤ Pcap := by
+      change m.physical.records+(t+1+1)*growth ≤ Pcap at space
+      rw [Nat.add_mul,Nat.one_mul] at space
+      omega
+    have fee := paid.trans (stepWork_mono le_rfl le_rfl e h b)
+    have eventCap : step.events.length ≤ 1 := by rw [effects]; exact one_event taken
+    cases fuel with
+    | zero => omega
+    | succ left =>
+      simp only [loop,seen,Option.bind_some,active,ite_true] at ran
+      have budget := ih stopped step.state keep left (by omega) _ _ result ran equivalent width
+        (by rw [fixed]; exact base) levelH levelB levelE remaining
+      obtain ⟨lastBase,lastWidth,lastSpace,lastWork⟩ := budget
+      refine ⟨lastBase.trans fixed,lastWidth.mono (by omega),?_,?_⟩
+      · change result.state.physical.records ≤ m.physical.records+(t+1+1)*growth
+        change result.state.physical.records ≤ step.state.physical.records+(t+1)*growth at lastSpace
+        rw [Nat.add_mul,Nat.one_mul]
+        omega
+      · let budget := stepWork C Pcap A Ecap Hcap Bcap+12
+        change result.operations ≤ spent+(t+1+1)*budget
+        rw [Nat.add_mul,Nat.one_mul]
+        change result.operations ≤ spent+step.operations+4*step.events.length+8+(t+1)*budget at lastWork
+        omega
+
+theorem execute_metered {C t paid H B E A : ℕ} {p : Program C} {s out : BitState C} {events : List Event}
+    (trace : Run p t paid s events out) (stopped : ImmutableReferenceSimulation.tick p out=none)
+    (m : Machine C) (related : Represents m s) (fuel : ℕ) (enough : t ≤ fuel) (logical : s.Bounded H B)
+    (extent : ExtentWidth m E) (base : m.base.length ≤ A) :
+    let records := m.physical.records+(t+1)*stepCells A (E+3*(t+1)) (H+t) (B+t)
+    ∃ result fresh, execute p fuel m=some result ∧ Represents result.state out ∧
+      result.events=events ∧ result.state.physical.heap=m.physical.heap++fresh ∧
+      result.state.base=m.base ∧ ExtentWidth result.state (E+3*(t+1)) ∧ result.state.physical.records ≤ records ∧
+      result.operations ≤ (t+1)*(stepWork C records A (E+3*(t+1)) (H+t) (B+t)+12) := by
+  let records := m.physical.records+(t+1)*stepCells A (E+3*(t+1)) (H+t) (B+t)
+  obtain ⟨result,fresh,ran,represented,ordered,heapPrefix⟩ := execute_spec trace stopped m related fuel enough
+  obtain ⟨baseEq,preserved,space,work⟩ := loop_metered trace stopped m related fuel enough [] 0 result ran
+    logical extent base (Nat.le_refl _) (Nat.le_refl _) (Nat.le_refl _) (Pcap:=records) (Nat.le_refl _)
+  exact ⟨result,fresh,ran,represented,ordered,heapPrefix,baseEq,preserved,space,by simpa only [Nat.zero_add] using work⟩
 
 end DirectedFlowCutGap.AddressedCompactExecution

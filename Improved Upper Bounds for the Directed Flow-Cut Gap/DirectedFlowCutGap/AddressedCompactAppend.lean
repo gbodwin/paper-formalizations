@@ -184,7 +184,7 @@ def run (prior : BitState 244) (extent length payload address : Bits) (cell : Ce
     if out.state.pc=137 then some ⟨out.state,script.work+start.2+fuel.2+out.operations+12⟩ else none
 
 set_option maxHeartbeats 1000000 in
-theorem run_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legacy : Store)
+theorem run_exact_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legacy : Store)
     (cache : CachedReferenceHeap.Store) (base : ℕ) (length payload address : Bits) (cell : Cell Bits)
     (fits : Fits prior) (same : typed.Represents legacy)
     (extent : BoolList (eraseState prior).heap (eraseState prior).registers.d typed.next)
@@ -205,6 +205,7 @@ theorem run_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legac
       Trie (eraseState result.state).heap (eraseState prior).registers.b typed.tree ∧
       BoolList (eraseState result.state).heap (eraseState result.state).registers.d reference.next ∧
       value reference.next=value legacy.next+3 ∧
+      reference.next=(addCanonical legacy.next [true,true]).1 ∧
       (∀ q, q<value legacy.next ∨ value legacy.next+3≤q → observe q reference.slots=observe q legacy.slots) ∧
       extra.length ≤ AddressedArrayContinuation.cells script+
         PayloadTrieReserveCommandProgram.cellBudget typed script.commands script.count ∧
@@ -251,7 +252,7 @@ theorem run_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legac
     omega
   have totalHeap : out.heap=prior.heap++(prepared++fresh) := by rw [heap,extension,List.append_assoc]
   refine ⟨result,reference,updated,prepared++fresh,t,?_,ReusableAddressedHeap.run trace valid,totalHeap,
-    suffix.trans tape,oldFrames,represented,related,root,?_,sameExtent ▸ newExtent,extentValue,outside,?_,enough,?_⟩
+    suffix.trans tape,oldFrames,represented,related,root,?_,sameExtent ▸ newExtent,extentValue,extentBits,outside,?_,enough,?_⟩
   · simp only [run,← show script = plan typed.next length payload address cell from rfl,
       ← show start = AddressedArrayContinuation.prepare prior script from rfl,
       ← show fuel = AddressedCachedAllocation.fuelPlan typed.next script from rfl,
@@ -267,5 +268,38 @@ theorem run_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legac
     change fuel.2 ≤ 24*(fuel.1+1) at extra
     dsimp only [cost]
     omega
+
+theorem run_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legacy : Store)
+    (cache : CachedReferenceHeap.Store) (base : ℕ) (length payload address : Bits) (cell : Cell Bits)
+    (fits : Fits prior) (same : typed.Represents legacy)
+    (extent : BoolList (eraseState prior).heap (eraseState prior).registers.d typed.next)
+    (trie : Trie (eraseState prior).heap (eraseState prior).registers.b typed.tree)
+    (before : Represents cache legacy base) (size : value length=cache.cells.size)
+    (paid : value payload=cache.cellPrefix[cache.cells.size]?.getD 0)
+    (counted : value address=cache.countPrefix[cache.cells.size]?.getD 0) :
+    let script := plan typed.next length payload address cell
+    let h := AddressedArrayContinuation.records prior script
+    let fuel := (AddressedCachedAllocation.fuelPlan typed.next script).1
+    ∃ (result : Result) (reference : Store) (updated : BinaryPayloadTrie.Store) (extra : Heap) (t : ℕ),
+      run prior typed.next length payload address cell=some result ∧
+      Fits result.state ∧ result.state.heap=prior.heap++extra ∧ result.state.source=prior.source ∧
+      (eraseState result.state).stack=(eraseState prior).stack ∧
+      Represents (CachedReferenceHeap.append cache cell).1 reference base ∧
+      updated.Represents reference ∧
+      Trie (eraseState result.state).heap (eraseState result.state).registers.b updated.tree ∧
+      Trie (eraseState result.state).heap (eraseState prior).registers.b typed.tree ∧
+      BoolList (eraseState result.state).heap (eraseState result.state).registers.d reference.next ∧
+      value reference.next=value legacy.next+3 ∧
+      (∀ q, q<value legacy.next ∨ value legacy.next+3≤q → observe q reference.slots=observe q legacy.slots) ∧
+      extra.length ≤ AddressedArrayContinuation.cells script+
+        PayloadTrieReserveCommandProgram.cellBudget typed script.commands script.count ∧
+      t ≤ fuel ∧ result.operations ≤ script.work+64*h^3+
+        18*PreparedPayloadTrieCommands.scriptSize script.commands+25+
+        completeBound 244 h h t+24*(fuel+1)+8*(t+1)+12 := by
+  obtain ⟨result,reference,updated,extra,t,ran,ready,heap,tape,stack,rep,related,root,oldRoot,extent,dimension,
+    _,outside,space,steps,work⟩ := run_exact_spec prior typed legacy cache base length payload address
+      cell fits same extent trie before size paid counted
+  exact ⟨result,reference,updated,extra,t,ran,ready,heap,tape,stack,rep,related,root,oldRoot,extent,
+    dimension,outside,space,steps,work⟩
 
 end DirectedFlowCutGap.AddressedCompactAppend

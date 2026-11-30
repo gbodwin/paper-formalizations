@@ -94,14 +94,14 @@ def operandBudget (h bits : ℕ) : ℕ := AddressedRetainedExtent.budget (h+1)+
   4*(bits+1)+64*(h+1)+queryBudget h h+queryBudget (3*h+1) h+16
 
 set_option maxHeartbeats 1000000 in
-theorem readOperands_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store)
+theorem readOperands_exact (prior : BitState 244) (typed : BinaryPayloadTrie.Store)
     (legacy : BinaryPayloadStore.Store) (cache : CachedReferenceHeap.Store) (base : ℕ) (length : Bits)
     (ready : Ready prior typed) (same : typed.Represents legacy) (rep : Represents cache legacy base)
     (size : value length=cache.cells.size) :
     ∃ got extra,
       readOperands prior length=some got ∧ got.extent=typed.next ∧ Ready got.state typed ∧
-      value got.payload=cache.cellPrefix[cache.cells.size]?.getD 0 ∧
-      value got.address=cache.countPrefix[cache.cells.size]?.getD 0 ∧
+      got.payload=(cache.cellPrefix[cache.cells.size]?.getD 0).bits ∧
+      got.address=(cache.countPrefix[cache.cells.size]?.getD 0).bits ∧
       got.state.heap=prior.heap++extra ∧ extra.length ≤ 4*typed.next.length+2 ∧
       got.state.registers=prior.registers ∧ got.state.stack=prior.stack ∧ got.state.source=prior.source ∧
       got.operations ≤ operandBudget prior.heap.length length.length := by
@@ -120,10 +120,12 @@ theorem readOperands_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Stor
     let got : Operands := ⟨prior,typed.next,[],[],meter+(isZero length).2+8⟩
     refine ⟨got,[],?_,rfl,ready,?_,?_,(List.append_nil _).symm,by simp,rfl,rfl,rfl,?_⟩
     · simp only [readOperands,readExtent,Option.bind_some,zero,ite_true,got]
-    · change 0=cache.cellPrefix[cache.cells.size]?.getD 0
+    · change []=(cache.cellPrefix[cache.cells.size]?.getD 0).bits
       rw [noCells,emptyPayload]
-    · change 0=cache.countPrefix[cache.cells.size]?.getD 0
+      rfl
+    · change []=(cache.countPrefix[cache.cells.size]?.getD 0).bits
       rw [noCells,emptyAddress]
+      rfl
     · change meter+(isZero length).2+8 ≤ operandBudget h length.length
       unfold operandBudget
       omega
@@ -175,7 +177,7 @@ theorem readOperands_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Stor
     have prev₂ := (predecessor_spec keyAddress.1).2.2
     have rawPayload : query prior (predecessor (predecessor typed.next).1).1=some payload := gotPayload
     have rawAddress : query payload.state (predecessor typed.next).1=some address := gotAddress
-    refine ⟨got,added++further,?_,rfl,reached,value_bits _,value_bits _,?_,?_,reg₂.trans reg₁,
+    refine ⟨got,added++further,?_,rfl,reached,rfl,rfl,?_,?_,reg₂.trans reg₁,
       stack₂.trans stack₁,tape₂.trans tape₁,?_⟩
     · simp only [readOperands,readExtent,Option.bind_some,ite_eq_right zero,rawPayload,payBits,rawAddress,
         addrBits,Option.map_some,got,fees]
@@ -188,5 +190,22 @@ theorem readOperands_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Stor
       change keyAddress.2≤32*(typed.next.length+1) at prev₁
       change keyPayload.2≤32*(keyAddress.1.length+1) at prev₂
       omega
+
+theorem readOperands_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store)
+    (legacy : BinaryPayloadStore.Store) (cache : CachedReferenceHeap.Store) (base : ℕ) (length : Bits)
+    (ready : Ready prior typed) (same : typed.Represents legacy) (rep : Represents cache legacy base)
+    (size : value length=cache.cells.size) :
+    ∃ got extra,
+      readOperands prior length=some got ∧ got.extent=typed.next ∧ Ready got.state typed ∧
+      value got.payload=cache.cellPrefix[cache.cells.size]?.getD 0 ∧
+      value got.address=cache.countPrefix[cache.cells.size]?.getD 0 ∧
+      got.state.heap=prior.heap++extra ∧ extra.length ≤ 4*typed.next.length+2 ∧
+      got.state.registers=prior.registers ∧ got.state.stack=prior.stack ∧ got.state.source=prior.source ∧
+      got.operations ≤ operandBudget prior.heap.length length.length := by
+  obtain ⟨got,extra,ran,extent,reached,payload,address,heap,space,regs,stack,tape,fee⟩ :=
+    readOperands_exact prior typed legacy cache base length ready same rep size
+  refine ⟨got,extra,ran,extent,reached,?_,?_,heap,space,regs,stack,tape,fee⟩
+  · simpa only [value_bits] using congrArg value payload
+  · simpa only [value_bits] using congrArg value address
 
 end DirectedFlowCutGap.AddressedCompactReadback
