@@ -638,4 +638,32 @@ noncomputable def steinerUnaryForestOriginalArrivalStreamMachine_run {n : ℕ} (
   rw [show 30*input.length^2+32*input.length+3 = (input.length+1)*(30*input.length)+2*input.length+3 by ring]
   omega
 
+private theorem originalStreamFinalFrontier_length_le {n : ℕ} (cutoff : ℕ) (past arrivals : List (Fin n × Fin n)) :
+    (encodeSteinerForestOriginalArrivalStream cutoff (past++arrivals) []).length ≤
+      (encodeSteinerForestOriginalArrivalStream cutoff past arrivals).length := by
+  induction arrivals generalizing past with
+  | nil => simp only [List.append_nil,le_refl]
+  | cons demand later ih =>
+    rw [show past++demand::later = (past++[demand])++later by simp]
+    exact (ih (past++[demand])).trans (originalStreamInputNext_size cutoff past later demand)
+
+/-- The complete routing reply retains a bounded frontier and at most two new symbols per input symbol, plus delimiters. -/
+theorem steinerForestOriginalArrivalStreamAnswer_length_le {n : ℕ} (cutoff : ℕ) (past arrivals : List (Fin n × Fin n)) :
+    (steinerForestOriginalArrivalStreamAnswer cutoff past arrivals).length ≤
+      3*(encodeSteinerForestOriginalArrivalStream cutoff past arrivals).length+3 := by
+  let input := encodeSteinerForestOriginalArrivalStream cutoff past arrivals
+  let frontier := encodeSteinerForestOriginalArrivalStream cutoff (past++arrivals) []
+  let finished := originalStreamAppendRoutes originalStreamEmpty (steinerForestOriginalStreamRoutes cutoff past arrivals)
+  have frontierBound : frontier.length ≤ input.length := originalStreamFinalFrontier_length_le cutoff past arrivals
+  have inputSize := encodeSteinerForestOriginalNextArrival_length (distinctNonselfTrace past).reverse
+    (cutoff-(distinctNonselfTrace past).length) (originalStreamRows arrivals)
+  change input.length = _ at inputSize
+  have count := originalStreamRows_length_le arrivals
+  have logBound := originalStreamLogSize_end cutoff past arrivals originalStreamEmpty
+  change originalStreamLogSize finished ≤ 0+(originalStreamRows arrivals).length+arrivals.length at logBound
+  change (originalStreamAssembled finished frontier).length ≤ 3*input.length+3
+  simp only [originalStreamAssembled,List.length_append,List.length_cons]
+  unfold originalStreamLogSize at logBound
+  omega
+
 end OnlineReachabilityPreservers

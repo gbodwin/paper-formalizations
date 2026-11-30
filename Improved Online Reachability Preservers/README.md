@@ -7531,6 +7531,20 @@ is quadratic in the encoded input length.
 · [Output from an empty history](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L111)
 · [Native routing loop](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L238)
 · [Quadratic clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L603)
-· [Exact native routing](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L607).
+· [Exact native routing](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L607)
+· [Routing reply size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalArrivalStreamMachine.lean#L651).
+
+The route initializer takes the original encoded graph, finite tape and
+arrivals. It computes the integer cutoff from the vertex count and runs the
+complete routing loop from an empty history. The reply keeps the original
+graph and tape byte for byte, followed by the chronological phase flags, the
+accepted early and late requests, and the final compact history and quota.
+The execution and output size are polynomial in the original input length.
+[Preserved context and routing reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L23)
+· [Original word fields](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L29)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L153)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L286)
+· [Exact run from the original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L298)
+· [Quadratic output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L395).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
