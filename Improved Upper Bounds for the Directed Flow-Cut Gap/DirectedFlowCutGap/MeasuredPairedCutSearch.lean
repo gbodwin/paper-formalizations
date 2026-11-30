@@ -117,6 +117,38 @@ theorem run_addWork {A : Type} (score : A → Fraction × ℕ) (mass size : Solv
     | none => simp [run,addWork,first,second,Nat.add_assoc]
     | some b => cases b; simp [run,addWork,first,second,Nat.add_assoc]
 
+private theorem run_addWork_size {A : Type} (score : A → Fraction × ℕ) (mass size : Solver A)
+    (fee : ℕ) (tape : Bits) :
+    (run score mass (addWork fee size) tape).1=(run score mass size tape).1 ∧
+      (run score mass (addWork fee size) tape).2 ≤ (run score mass size tape).2+fee := by
+  cases first : (mass tape).1 with
+  | none =>
+    simp only [run,first,true_and]
+    exact Nat.le_add_right _ _
+  | some a =>
+    obtain ⟨value,suffix⟩ := a
+    cases second : (size suffix).1 with
+    | none =>
+      simp only [run,first,addWork,second,true_and]
+      omega
+    | some b =>
+      obtain ⟨other,rest⟩ := b
+      simp only [run,first,addWork,second,true_and]
+      omega
+
+theorem run_refines_with_work {A : Type} (score : A → Fraction × ℕ) (mass size oldMass oldSize : Solver A)
+    {P Q : ℕ} (first : ∀ tape, (mass tape).1=(oldMass tape).1 ∧ (mass tape).2≤(oldMass tape).2+P)
+    (second : ∀ tape, (size tape).1=(oldSize tape).1 ∧ (size tape).2≤(oldSize tape).2+Q) (tape : Bits) :
+    (run score mass size tape).1=(run score oldMass oldSize tape).1 ∧
+      (run score mass size tape).2≤(run score oldMass oldSize tape).2+P+Q := by
+  have compared := run_refines score mass size (addWork P oldMass) (addWork Q oldSize)
+    (fun bits => by simpa only [addWork,Nat.add_comm] using first bits)
+    (fun bits => by simpa only [addWork,Nat.add_comm] using second bits) tape
+  rw [run_addWork] at compared
+  simp only [addWork] at compared
+  have tail := run_addWork_size score oldMass oldSize Q tape
+  exact ⟨compared.1.trans tail.1,by omega⟩
+
 open FiniteDrawTrees in
 theorem complete {A : Type} (solver : Solver A) (tree : FiniteDrawTrees.Tree A)
     (observed : ∀ bits, (solver bits).1=PairedCutSearch.observeTape tree bits)

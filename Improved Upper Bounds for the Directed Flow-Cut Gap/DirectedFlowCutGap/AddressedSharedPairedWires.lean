@@ -7,7 +7,8 @@ namespace DirectedFlowCutGap.AddressedSharedPairedWires
 
 open BinaryArithmetic Polynomial
 open PhysicalCoverAccess (Read)
-open AddressedClosedChainRounding (run)
+open AddressedClosedChainRounding (run run_observe)
+open AddressedVertexRounding (Runner)
 open AddressedCompactFramedWires (vertexEntry edgeEntry vertexEntry_value edgeEntry_value)
 open AddressedFractionalEntry (VertexData EdgeData vertexSpec edgeSpec)
 open AddressedFractionalWires (VertexOutput EdgeOutput)
@@ -20,10 +21,14 @@ private theorem assembled {A B : Type} (entry : Read A) (finish : A → Read B)
   unfold Read.bind
   rw [found]
 
-private def vertexMode {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : VertexData n) (tape : Bits) :
+private def vertexModeUsing (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (data : VertexData n) (tape : Bits) :
     Read (EncodedVertexSolver.Output n × Bits) :=
-  let out := AddressedPlanAmplification.vertexWithRounding run κ mode data.1 data.2 tape
+  let out := AddressedPlanAmplification.vertexWithRounding round κ mode data.1 data.2 tape
   (out.1.map PhysicalAmplifiedVertexSolver.Result.observe,out.2)
+
+private def vertexMode {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : VertexData n) (tape : Bits) :
+    Read (EncodedVertexSolver.Output n × Bits) := vertexModeUsing run κ mode data tape
 
 private theorem vertexMode_eq {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : VertexData n)
     (source tape : Bits) (found : (vertexEntry source).1=some ⟨n,data⟩) :
@@ -34,7 +39,7 @@ private theorem vertexMode_eq {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mo
         (vertexEntry source).2+(vertexMode κ mode data tape).2) := by
     unfold AddressedClosedChainWires.vertex AddressedCompactFramedWires.vertexUsing AddressedPackedVertexWire.vertexUsing
     rw [assembled _ _ _ found]
-    simp only [vertexMode,Option.map_map,Function.comp_def]
+    simp only [vertexMode,vertexModeUsing,Option.map_map,Function.comp_def]
     rfl
   simp only [AddressedPairedVertex.one,wire,unpack_map]
 
@@ -48,6 +53,69 @@ private def pack {A : ℕ → Type} (n : ℕ) (out : Read (A n × Bits)) : Read 
 def vertexUsing (entry : Bits → Read (Σ n, VertexData n)) (κ : ℕ) (source tape : Bits) :
     Read VertexOutput :=
   entry source >>= fun ⟨n,data⟩ => pack n (vertexOn κ data tape)
+
+def vertexUsingRounding (round : Runner) (entry : Bits → Read (Σ n, VertexData n))
+    (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  entry source >>= fun ⟨n,data⟩ => pack n (MeasuredPairedCutSearch.run
+    (BinaryCutPriceSelection.cutScore data.1.costs)
+    (vertexModeUsing round κ .mass data) (vertexModeUsing round κ .size data) tape)
+
+private theorem vertexModeUsing_refines (round : Runner) (sound : Runner.Sound round)
+    (entry : Bits → Read (Σ n, VertexData n))
+    (entrySound : ∀ source, (entry source).1=(EncodedVertexInput.parse source).map vertexSpec)
+    {bound : ℕ} {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) (data : VertexData n)
+    (found : (entry source).1=some ⟨n,data⟩)
+    (paid : (AddressedPackedVertexWire.vertexUsing round entry κ mode source tape).2 ≤ bound) :
+    let next := vertexModeUsing round κ mode data tape
+    let old := vertexMode κ mode data tape
+    next.1=old.1 ∧ next.2 ≤ old.2+bound := by
+  have same := (AddressedPackedVertexWire.vertexUsing_value round sound entry entrySound κ mode source tape).trans
+    (AddressedPackedVertexWire.vertexUsing_value run run_observe entry entrySound κ mode source tape).symm
+  unfold AddressedPackedVertexWire.vertexUsing at same paid
+  rw [assembled _ _ _ found,assembled _ _ _ found] at same
+  rw [assembled _ _ _ found] at paid
+  have observed : (vertexModeUsing round κ mode data tape).1.map (fun x => (⟨n,x⟩ : VertexOutput))=
+      (vertexMode κ mode data tape).1.map (fun x => (⟨n,x⟩ : VertexOutput)) := by
+    simp only [vertexModeUsing,vertexMode,Option.map_map,Function.comp_def]
+    exact same
+  change (entry source).2+(vertexModeUsing round κ mode data tape).2 ≤ bound at paid
+  have output := congrArg (fun out => out.bind (MeasuredPairedCutSearch.unpack n)) observed
+  simp only [unpack_map] at output
+  exact ⟨output,by omega⟩
+
+theorem vertexUsingRounding_refines (round : Runner) (sound : Runner.Sound round)
+    (entry : Bits → Read (Σ n, VertexData n))
+    (entrySound : ∀ source, (entry source).1=(EncodedVertexInput.parse source).map vertexSpec)
+    (p : Polynomial ℕ)
+    (bound : ∀ κ mode source tape, (AddressedPackedVertexWire.vertexUsing round entry κ mode source tape).2 ≤ p.eval (source.length+κ))
+    (κ : ℕ) (source tape : Bits) :
+    let next := vertexUsingRounding round entry κ source tape
+    let old := vertexUsing entry κ source tape
+    let allowance := p.eval (source.length+κ)
+    next.1=old.1 ∧ next.2 ≤ old.2+allowance+allowance := by
+  let fee := p.eval (source.length+κ)
+  cases parsed : (entry source).1 with
+  | none =>
+    unfold vertexUsingRounding vertexUsing
+    dsimp only
+    change (Read.bind (entry source) _).1=(Read.bind (entry source) _).1 ∧
+      (Read.bind (entry source) _).2 ≤ (Read.bind (entry source) _).2+fee+fee
+    simp only [Read.bind,parsed,true_and]
+    omega
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    have mode (m : ChargedVertexModes.Mode) (bits : Bits) :=
+      vertexModeUsing_refines round sound entry entrySound κ m source bits data parsed (bound κ m source bits)
+    have metered := MeasuredPairedCutSearch.run_refines_with_work (BinaryCutPriceSelection.cutScore data.1.costs)
+      _ _ _ _ (P:=fee) (Q:=fee) (mode .mass) (mode .size) tape
+    unfold vertexUsingRounding vertexUsing
+    dsimp only
+    rw [assembled _ _ _ parsed,assembled _ _ _ parsed]
+    simp only [pack]
+    refine ⟨congrArg (Option.map _) metered.1,?_⟩
+    unfold vertexOn
+    dsimp only [fee] at metered
+    omega
 
 def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
   vertexUsing vertexEntry κ source tape
@@ -118,10 +186,14 @@ theorem vertex_refines (κ : ℕ) (source tape : Bits) :
     refine ⟨congrArg (Option.map _) result.1,?_⟩
     omega
 
-private def edgeMode {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : EdgeData n) (tape : Bits) :
+private def edgeModeUsing (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (data : EdgeData n) (tape : Bits) :
     Read (EncodedEdgeSolver.Output n × Bits) :=
-  let out := AddressedEdgeAmplification.edgeWithRounding run κ data.1 mode data.2.1 data.2.2 tape
+  let out := AddressedEdgeAmplification.edgeWithRounding round κ data.1 mode data.2.1 data.2.2 tape
   (out.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,out.2)
+
+private def edgeMode {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : EdgeData n) (tape : Bits) :
+    Read (EncodedEdgeSolver.Output n × Bits) := edgeModeUsing run κ mode data tape
 
 private theorem edgeMode_eq {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (data : EdgeData n)
     (source tape : Bits) (found : (edgeEntry source).1=some ⟨n,data⟩) :
@@ -132,7 +204,7 @@ private theorem edgeMode_eq {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode
         (edgeEntry source).2+(edgeMode κ mode data tape).2) := by
     unfold AddressedClosedChainWires.edge AddressedCompactFramedWires.edgeUsing AddressedPackedEdgeWire.edgeUsing
     rw [assembled _ _ _ found]
-    simp only [edgeMode,Option.map_map,Function.comp_def]
+    simp only [edgeMode,edgeModeUsing,Option.map_map,Function.comp_def]
     rfl
   simp only [AddressedPairedEdge.one,wire,unpack_map]
 
@@ -142,6 +214,69 @@ private def edgeOn {n : ℕ} (κ : ℕ) (data : EdgeData n) (tape : Bits) : Read
 
 def edgeUsing (entry : Bits → Read (Σ n, EdgeData n)) (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
   entry source >>= fun ⟨n,data⟩ => pack n (edgeOn κ data tape)
+
+def edgeUsingRounding (round : Runner) (entry : Bits → Read (Σ n, EdgeData n))
+    (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  entry source >>= fun ⟨n,data⟩ => pack n (MeasuredPairedCutSearch.run
+    (PhysicalPairedEdge.score data.2.1.costs)
+    (edgeModeUsing round κ .mass data) (edgeModeUsing round κ .size data) tape)
+
+private theorem edgeModeUsing_refines (round : Runner) (sound : Runner.Sound round)
+    (entry : Bits → Read (Σ n, EdgeData n))
+    (entrySound : ∀ source, (entry source).1=(EncodedEdgeInput.parse source).map edgeSpec)
+    {bound : ℕ} {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) (data : EdgeData n)
+    (found : (entry source).1=some ⟨n,data⟩)
+    (paid : (AddressedPackedEdgeWire.edgeUsing round entry κ mode source tape).2 ≤ bound) :
+    let next := edgeModeUsing round κ mode data tape
+    let old := edgeMode κ mode data tape
+    next.1=old.1 ∧ next.2 ≤ old.2+bound := by
+  have same := (AddressedPackedEdgeWire.edgeUsing_value round sound entry entrySound κ mode source tape).trans
+    (AddressedPackedEdgeWire.edgeUsing_value run run_observe entry entrySound κ mode source tape).symm
+  unfold AddressedPackedEdgeWire.edgeUsing at same paid
+  rw [assembled _ _ _ found,assembled _ _ _ found] at same
+  rw [assembled _ _ _ found] at paid
+  have observed : (edgeModeUsing round κ mode data tape).1.map (fun x => (⟨n,x⟩ : EdgeOutput))=
+      (edgeMode κ mode data tape).1.map (fun x => (⟨n,x⟩ : EdgeOutput)) := by
+    simp only [edgeModeUsing,edgeMode,Option.map_map,Function.comp_def]
+    exact same
+  change (entry source).2+(edgeModeUsing round κ mode data tape).2 ≤ bound at paid
+  have output := congrArg (fun out => out.bind (MeasuredPairedCutSearch.unpack n)) observed
+  simp only [unpack_map] at output
+  exact ⟨output,by omega⟩
+
+theorem edgeUsingRounding_refines (round : Runner) (sound : Runner.Sound round)
+    (entry : Bits → Read (Σ n, EdgeData n))
+    (entrySound : ∀ source, (entry source).1=(EncodedEdgeInput.parse source).map edgeSpec)
+    (p : Polynomial ℕ)
+    (bound : ∀ κ mode source tape, (AddressedPackedEdgeWire.edgeUsing round entry κ mode source tape).2 ≤ p.eval (source.length+κ))
+    (κ : ℕ) (source tape : Bits) :
+    let next := edgeUsingRounding round entry κ source tape
+    let old := edgeUsing entry κ source tape
+    let allowance := p.eval (source.length+κ)
+    next.1=old.1 ∧ next.2 ≤ old.2+allowance+allowance := by
+  let fee := p.eval (source.length+κ)
+  cases parsed : (entry source).1 with
+  | none =>
+    unfold edgeUsingRounding edgeUsing
+    dsimp only
+    change (Read.bind (entry source) _).1=(Read.bind (entry source) _).1 ∧
+      (Read.bind (entry source) _).2 ≤ (Read.bind (entry source) _).2+fee+fee
+    simp only [Read.bind,parsed,true_and]
+    omega
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    have mode (m : ChargedVertexModes.Mode) (bits : Bits) :=
+      edgeModeUsing_refines round sound entry entrySound κ m source bits data parsed (bound κ m source bits)
+    have metered := MeasuredPairedCutSearch.run_refines_with_work (PhysicalPairedEdge.score data.2.1.costs)
+      _ _ _ _ (P:=fee) (Q:=fee) (mode .mass) (mode .size) tape
+    unfold edgeUsingRounding edgeUsing
+    dsimp only
+    rw [assembled _ _ _ parsed,assembled _ _ _ parsed]
+    simp only [pack]
+    refine ⟨congrArg (Option.map _) metered.1,?_⟩
+    unfold edgeOn
+    dsimp only [fee] at metered
+    omega
 
 def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
   edgeUsing edgeEntry κ source tape
