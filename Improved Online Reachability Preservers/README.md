@@ -6583,4 +6583,13 @@ theorem identifies the result with the original typed seed decoder.
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L339)
 · [Typed seed correspondence](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L373).
 
+For a supplied trial, root, tier, direction, and history, the seed positions
+select the root draw and the draws at each ancestor in order. The padded
+fixed-width cells produce the same acceptance decision and minimum capacity
+code as the draws in the original typed decode. This correspondence also
+preserves decoder failure.
+[Indexed cell input](OnlineReachabilityPreservers/SteinerForestRankedTierSeedCells.lean#L53)
+· [Exact fixed-width result](OnlineReachabilityPreservers/SteinerForestRankedTierSeedCells.lean#L78)
+· [Decoded seed correspondence](OnlineReachabilityPreservers/SteinerForestRankedTierSeedCells.lean#L103).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
