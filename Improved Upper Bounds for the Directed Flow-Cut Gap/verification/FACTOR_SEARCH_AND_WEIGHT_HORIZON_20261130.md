@@ -1,0 +1,5 @@
+# Exact factor search and a weight-dependent family horizon
+
+The compiled rational evaluator enumerates loopless graphs. Removing loops preserves every threshold path and can only decrease a nonnegative weighted comparator. A closed Boolean reachability table limits the candidate demands to distinct endpoints joined by a path. The zero extension of the smaller rational regions and the original exact comparison theorem still cover all real graph weights and prices at each rational budget. General evaluation remains exhaustive.
+
+Let `W` be the original total and `U` the total after capping each arc length at one. For a graph with `n > 0`, take `k` to be the smaller of the positive arc count floored at one and `n max(1, ceil(U))`. Lean proves a uniform edge family with at most `smallMassHorizon n k W (efg(n,W))` members. Each cut hits the original threshold demands and each original arc's inclusion frequency is at most `16 efg(n,W) w(e)`. This gives a vertex-near-linear horizon up to logarithmic factors when the capped total is bounded or polylogarithmic. The unrestricted dense case can still have quadratic scale.

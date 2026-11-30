@@ -101,6 +101,7 @@ The [binary vertex fractional source proof](verification/BINARY_VERTEX_SOURCE_DI
 The [rational universal edge-factor computation](verification/UNIVERSAL_RATIONAL_EDGE_FACTOR_20261130.md) returns the exact universal integer factor at rational total weight by exhaustive enumeration. Its correctness covers real input assignments and real prices at that budget.
 The [exact small edge factors](verification/EXACT_SMALL_EDGE_FACTORS_20261130.md) give closed formulas through three vertices, a universal path-length bound, and saturation of the factor above total weight `n(n−1)`. The rational evaluator uses these formulas and caps the budget before running the general exhaustive search.
 The [active-coordinate evaluator and four-cycle bound](verification/ACTIVE_COORDINATE_EDGE_FACTORS_20261130.md) reduce each enumerated region to its actual arc lengths and selected demand potentials. Adding isolated vertices preserves the lower bound `efg(n,W) ≥ 2` when `n ≥ 4` and `W > 1`.
+The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND_WEIGHT_HORIZON_20261130.md) omit self loops and unreachable pairs in exact enumeration and give a uniform family at the original factor with scale depending on the smaller of the positive arc count and the vertex count times the ceiling of capped weight.
 
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 
@@ -109,6 +110,7 @@ The [addressed final mask proof](verification/ADDRESSED_FINAL_PROJECTION_WIRES_2
 The [compact-framed paired proof](verification/ADDRESSED_FINAL_FRAMED_PAIR_20261130.md) starts those same paired solvers with the verified compact literal parser and retains the exact optional result, unread tape, and polynomial recorded-work guarantee.
 The [addressed shortcut row proof](verification/ADDRESSED_SHORTCUT_ROWS_20261130.md) reads complete predecessor rows as addressed words. Both original solvers preserve their full optional results and unread tape, also when using compact framing. The positive-price original edge and vertex cases and parser-only rejection are covered by the native fixtures.
 The [addressed cover-frame proof](verification/ADDRESSED_COVER_FRAMES_20261130.md) connects binary frame storage to both paired inputs. It preserves the complete result and unread tape with a polynomial bound on the additional recorded work.
+The [compact parser with shortcut rows](verification/COMPACT_PARSER_AND_SHORTCUT_ROWS_20261130.md) reuses the original shortcut-row continuation after compact literal parsing. Both positive original inputs and parser-only rejection have native gates.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 
