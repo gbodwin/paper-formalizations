@@ -6945,4 +6945,16 @@ original round’s expanded edge set.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L247)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L262).
 
+The native job decoder pops one scheduled record and returns its exact
+leg coordinates. The original vertex count and every later record
+pass through intact for the next iteration. An empty schedule gives a
+finished marker. The Lean run identifies the original coordinates at
+every scheduled graph job and gives polynomial time and output bounds
+at each fixed height.
+[Exact original graph schedule tag](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L38)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L535)
+· [Native original job correspondence](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L569)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L585)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L595).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
