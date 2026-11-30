@@ -6,6 +6,7 @@ the original adjacency and weight fields for the parallel cost replica. -/
 namespace DirectedFlowCutGap.MeasuredCostReplica
 
 open EncodedUnitCostReplication
+open MeasuredSurvivorMatrix (Builder)
 open RawNonnegativeRational (Code)
 open BinaryUniformChainControl (cloneRowsMeasured cloneRowsMeasured_value cloneRowsMeasured_paid cloneRowsBudget)
 open BinaryArrayBatch (runWithChildWork runWithChildWork_value runWithChildWork_paid childCeiling childBudget_le)
@@ -32,13 +33,13 @@ private theorem field_paid {m N B : ℕ} {k : Vector ℕ m} (D : Input m) (label
   unfold fieldBudget
   omega
 
-private def fromRows {m : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
+private def fromRows (matrix : Builder) {m : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
     (size : rows.1.length=(cloneList k).length) : Replica k × ℕ :=
   let N := rows.1.length
   let labels : Vector (Clone k) N := ⟨rows.1.toArray,by simp [N]⟩
   let values := runWithChildWork (field D labels)
   let parents := values.1.1.map Prod.fst
-  let adj := MeasuredSurvivorMatrix.run D.adjacency parents
+  let adj := matrix D.adjacency parents
   ({ labels := size ▸ labels
      adjacency := size ▸ adj.1
      weights := size ▸ values.1.1.map Prod.snd
@@ -46,28 +47,41 @@ private def fromRows {m : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Cl
      work := rows.2+10*m+40*N^2+40*N+20 },
     values.2+adj.2+40*N+10*m+20)
 
-private theorem fromRows_value {m : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
+private theorem fromRows_value (matrix : Builder) (sound : Builder.Sound matrix) {m : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
     (size : rows.1.length=(cloneList k).length) (same : rows=cloneRows k (List.finRange m)) :
-    (fromRows D rows size).1=materialize D k := by
+    (fromRows matrix D rows size).1=materialize D k := by
   subst rows
-  simp only [fromRows,materialize,MeasuredSurvivorMatrix.run_value,runWithChildWork_value,
+  have adjacency {j : ℕ} (labels : Vector (Fin m) j) :
+      (matrix D.adjacency labels).1=(Vector.ofFn fun i => Vector.ofFn fun h =>
+        D.adjacency[labels[i.val].val][labels[h.val].val]) :=
+    (sound D.adjacency labels).trans (MeasuredSurvivorMatrix.run_value D.adjacency labels)
+  simp only [fromRows,materialize,adjacency,runWithChildWork_value,
     field_value,Vector.map_ofFn,Function.comp_def,Vector.getElem_ofFn]
   rfl
 
-def build {m : ℕ} (D : Input m) (k : Vector ℕ m) : Replica k × ℕ :=
+def buildUsing (matrix : Builder) {m : ℕ} (D : Input m) (k : Vector ℕ m) : Replica k × ℕ :=
   let rows := cloneRowsMeasured k
-  let ready := fromRows D rows.1 (congrArg (fun data => data.1.length) (cloneRowsMeasured_value k))
+  let ready := fromRows matrix D rows.1 (congrArg (fun data => data.1.length) (cloneRowsMeasured_value k))
   (ready.1,rows.2+ready.2)
 
+def build {m : ℕ} (D : Input m) (k : Vector ℕ m) : Replica k × ℕ := buildUsing MeasuredSurvivorMatrix.run D k
+
+theorem buildUsing_value (matrix : Builder) (sound : Builder.Sound matrix) {m : ℕ} (D : Input m) (k : Vector ℕ m) :
+    (buildUsing matrix D k).1=materialize D k :=
+  fromRows_value matrix sound D (cloneRowsMeasured k).1 _ (cloneRowsMeasured_value k)
+
 theorem build_value {m : ℕ} (D : Input m) (k : Vector ℕ m) : (build D k).1=materialize D k :=
-  fromRows_value D (cloneRowsMeasured k).1 _ (cloneRowsMeasured_value k)
+  buildUsing_value MeasuredSurvivorMatrix.run MeasuredSurvivorMatrix.run_sound D k
 
-def budget {R : Type*} [Semiring R] (B : R) : R :=
-  cloneRowsBudget B+(childCeiling B 0 (fieldBudget B)+MeasuredSurvivorMatrix.budget B+40*B+10*B+20)
+def budgetWithMatrix {R : Type*} [Semiring R] (B matrixFee : R) : R :=
+  cloneRowsBudget B+(childCeiling B 0 (fieldBudget B)+matrixFee+40*B+10*B+20)
 
-private theorem fromRows_paid {m B : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
-    (size : rows.1.length=(cloneList k).length) (vertices : m ≤ B) (clones : rows.1.length ≤ B) :
-    (fromRows D rows size).2 ≤ childCeiling B 0 (fieldBudget B)+MeasuredSurvivorMatrix.budget B+40*B+10*B+20 := by
+def budget {R : Type*} [Semiring R] (B : R) : R := budgetWithMatrix B (MeasuredSurvivorMatrix.budget B)
+
+private theorem fromRows_paid (matrix : Builder) {m B matrixFee : ℕ} {k : Vector ℕ m} (D : Input m) (rows : List (Clone k) × ℕ)
+    (size : rows.1.length=(cloneList k).length) (vertices : m ≤ B) (clones : rows.1.length ≤ B)
+    (matrixPaid : ∀ {j : ℕ} (labels : Vector (Fin m) j), j ≤ B → (matrix D.adjacency labels).2 ≤ matrixFee) :
+    (fromRows matrix D rows size).2 ≤ childCeiling B 0 (fieldBudget B)+matrixFee+40*B+10*B+20 := by
   let N := rows.1.length
   let labels : Vector (Clone k) N := ⟨rows.1.toArray,by simp [N]⟩
   let values := runWithChildWork (field D labels)
@@ -78,27 +92,40 @@ private theorem fromRows_paid {m B : ℕ} {k : Vector ℕ m} (D : Input m) (rows
   have more : childCeiling N 0 (fieldBudget B) ≤ childCeiling B 0 (fieldBudget B) := by
     unfold childCeiling
     gcongr
-  have edge := MeasuredSurvivorMatrix.run_paid_of_dimensions D.adjacency parents vertices clones
-  change values.2+(MeasuredSurvivorMatrix.run D.adjacency parents).2+40*N+10*m+20 ≤ _
+  have edge := matrixPaid parents clones
+  change values.2+(matrix D.adjacency parents).2+40*N+10*m+20 ≤ _
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (fields.trans more) edge)
     (Nat.mul_le_mul_left 40 clones)) (Nat.mul_le_mul_left 10 vertices)) 20
 
-theorem build_paid {m B : ℕ} (D : Input m) (k : Vector ℕ m) (vertices : m ≤ B)
-    (clones : (cloneList k).length ≤ B) : (build D k).2 ≤ budget B := by
+theorem buildUsing_paid (matrix : Builder) {m B matrixFee : ℕ} (D : Input m) (k : Vector ℕ m) (vertices : m ≤ B)
+    (clones : (cloneList k).length ≤ B)
+    (matrixPaid : ∀ {j : ℕ} (labels : Vector (Fin m) j), j ≤ B → (matrix D.adjacency labels).2 ≤ matrixFee) :
+    (buildUsing matrix D k).2 ≤ budgetWithMatrix B matrixFee := by
   have size : (cloneRowsMeasured k).1.1.length=(cloneList k).length :=
     congrArg (fun data => data.1.length) (cloneRowsMeasured_value k)
   exact Nat.add_le_add (cloneRowsMeasured_paid k vertices clones)
-    (fromRows_paid D _ size vertices (size.le.trans clones))
+    (fromRows_paid matrix D _ size vertices (size.le.trans clones) matrixPaid)
 
-theorem budget_mono {B C : ℕ} (width : B ≤ C) : budget B ≤ budget C := by
-  unfold budget fieldBudget childCeiling BinaryVectorAccess.budget
+theorem build_paid {m B : ℕ} (D : Input m) (k : Vector ℕ m) (vertices : m ≤ B)
+    (clones : (cloneList k).length ≤ B) : (build D k).2 ≤ budget B :=
+  buildUsing_paid MeasuredSurvivorMatrix.run D k vertices clones
+    (fun labels fit => MeasuredSurvivorMatrix.run_paid_of_dimensions D.adjacency labels vertices fit)
+
+theorem budgetWithMatrix_mono {B C fee cap : ℕ} (width : B ≤ C) (matrix : fee ≤ cap) :
+    budgetWithMatrix B fee ≤ budgetWithMatrix C cap := by
+  unfold budgetWithMatrix fieldBudget childCeiling BinaryVectorAccess.budget
   have labels := BinaryUniformChainControl.cloneRowsBudget_mono width
-  have matrix := MeasuredSurvivorMatrix.budget_mono width
   gcongr
 
+theorem budgetWithMatrix_eval (B fee : Polynomial ℕ) (x : ℕ) :
+    (budgetWithMatrix B fee).eval x=budgetWithMatrix (B.eval x) (fee.eval x) := by
+  simp [budgetWithMatrix,fieldBudget,childCeiling,BinaryUniformChainControl.cloneRowsBudget_eval,
+    BinaryVectorAccess.budget]
+
+theorem budget_mono {B C : ℕ} (width : B ≤ C) : budget B ≤ budget C :=
+  budgetWithMatrix_mono width (MeasuredSurvivorMatrix.budget_mono width)
+
 theorem budget_eval (B : Polynomial ℕ) (x : ℕ) : (budget B).eval x=budget (B.eval x) := by
-  simp only [budget,fieldBudget,childCeiling,BinaryUniformChainControl.cloneRowsBudget_eval,
-    MeasuredSurvivorMatrix.budget_eval,BinaryVectorAccess.budget,Polynomial.eval_add,
-    Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_zero,Polynomial.eval_one]
+  simp only [budget,budgetWithMatrix_eval,MeasuredSurvivorMatrix.budget_eval]
 
 end DirectedFlowCutGap.MeasuredCostReplica

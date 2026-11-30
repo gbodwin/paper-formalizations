@@ -33,6 +33,14 @@ theorem run_value {m k : ℕ} (matrix : PairFlags m) (labels : Vector (Fin m) k)
       Vector.ofFn (fun j : Fin k => matrix[labels[i.val].val][labels[j.val].val])) := by
   simp only [run,runWithChildWork_value,row,cell,BinaryVectorAccess.read_value,ClosedBooleanMatrix.read_value]
 
+abbrev Builder := ∀ {m k : ℕ}, PairFlags m → Vector (Fin m) k → PairFlags k × ℕ
+
+def Builder.Sound (build : Builder) : Prop :=
+  ∀ {m k : ℕ} (matrix : PairFlags m) (labels : Vector (Fin m) k),
+    (build matrix labels).1=(run matrix labels).1
+
+theorem run_sound : Builder.Sound run := fun _ _ => rfl
+
 private def cellBudget {R : Type*} [Semiring R] (m : R) : R :=
   BinaryVectorAccess.budget m+ClosedBooleanMatrix.readBudget m+2
 

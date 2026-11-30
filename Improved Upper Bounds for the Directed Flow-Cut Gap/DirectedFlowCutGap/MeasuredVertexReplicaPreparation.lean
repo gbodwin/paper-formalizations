@@ -10,7 +10,7 @@ open EncodedUnitCostPreparation (Reduction build build_size_le build_clone_count
 open BinaryPortPreparation (buildWithMeasuredSurvivors buildWithClosedLayout buildClosed
   prepareAndReduceMeasuredSurvivors)
 open BinaryVertexReductionArithmetic (reduce reduce_value)
-open MeasuredVertexReplicaReduction (replicaCount reduceWithMeasuredReplica reduceWithMeasuredReplica_charge)
+open MeasuredVertexReplicaReduction (replicaCount ReplicaBuilder reduceUsing reduceUsing_charge)
 
 private theorem build_replicaCount {n : ℕ} (D : Input n) :
     replicaCount (reduce (build D).data).1 ≤ 4*n^2 := by
@@ -26,16 +26,19 @@ private theorem build_replicaCount {n : ℕ} (D : Input n) :
     rw [Input.reduce_positive _ zero]
     exact build_clone_count D positive zero
 
-def prepare {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
+def prepareUsing (buildReplica : ReplicaBuilder) {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
   let ready := buildWithMeasuredSurvivors D
-  let expansion := reduceWithMeasuredReplica ready.1.1.data
+  let expansion := reduceUsing buildReplica ready.1.1.data
   ((⟨ready.1.1,expansion.1.1⟩,ready.1.2+expansion.1.2+4),ready.2+expansion.2)
 
-def budget {R : Type*} [Semiring R] (n : R) : R := MeasuredCostReplica.budget (3*n+4*n^2)
+def dimension {R : Type*} [Semiring R] (n : R) : R := 3*n+4*n^2
 
-theorem prepare_charge {n : ℕ} (D : Input n) :
-    ∃ fee ≤ budget n,
-      prepare D=((prepareAndReduceMeasuredSurvivors D).1,(prepareAndReduceMeasuredSurvivors D).2+fee) := by
+theorem prepareUsing_charge (buildReplica : ReplicaBuilder) (sound : ReplicaBuilder.Sound buildReplica)
+    {n bound : ℕ} (D : Input n)
+    (buildPaid : ∀ {m : ℕ} (P : Input m) (counts : Vector ℕ m), m ≤ dimension n →
+      (cloneList counts).length ≤ dimension n → (buildReplica P counts).2 ≤ bound) :
+    ∃ fee ≤ bound,
+      prepareUsing buildReplica D=((prepareAndReduceMeasuredSurvivors D).1,(prepareAndReduceMeasuredSurvivors D).2+fee) := by
   let ready := buildWithMeasuredSurvivors D
   obtain ⟨survivorFee,_,survivorEq⟩ := BinaryPortPreparation.buildWithMeasuredSurvivors_charge D
   obtain ⟨layoutFee,_,layoutEq⟩ := BinaryPortPreparation.buildWithClosedLayout_refines D
@@ -50,20 +53,38 @@ theorem prepare_charge {n : ℕ} (D : Input n) :
   have clones : replicaCount (reduce ready.1.1.data).1 ≤ 4*n^2 := by
     rw [aligned]
     exact build_replicaCount D
-  obtain ⟨fee,bounded,joined⟩ := reduceWithMeasuredReplica_charge ready.1.1.data
-    (vertices.trans (Nat.le_add_right _ _)) (clones.trans (Nat.le_add_left _ _))
+  have size : ready.1.1.size ≤ dimension n := vertices.trans (Nat.le_add_right _ _)
+  have count : replicaCount (reduce ready.1.1.data).1 ≤ dimension n := clones.trans (Nat.le_add_left _ _)
+  obtain ⟨fee,bounded,joined⟩ := reduceUsing_charge buildReplica sound ready.1.1.data count
+    (fun counts fit => buildPaid ready.1.1.data counts size fit)
   refine ⟨fee,bounded,?_⟩
-  unfold prepare
+  unfold prepareUsing
   dsimp only
   rw [joined]
   rfl
 
-theorem budget_mono {n m : ℕ} (size : n ≤ m) : budget n ≤ budget m := by
-  apply MeasuredCostReplica.budget_mono
+
+def prepare {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ := prepareUsing MeasuredCostReplica.build D
+
+def budget {R : Type*} [Semiring R] (n : R) : R := MeasuredCostReplica.budget (dimension n)
+
+theorem prepare_charge {n : ℕ} (D : Input n) :
+    ∃ fee ≤ budget n,
+      prepare D=((prepareAndReduceMeasuredSurvivors D).1,(prepareAndReduceMeasuredSurvivors D).2+fee) :=
+  prepareUsing_charge MeasuredCostReplica.build (fun input counts => MeasuredCostReplica.build_value input counts) D
+    (fun input counts vertices copies => MeasuredCostReplica.build_paid input counts vertices copies)
+
+theorem dimension_mono {n m : ℕ} (size : n ≤ m) : dimension n ≤ dimension m := by
+  unfold dimension
   gcongr
 
+theorem dimension_eval (n : Polynomial ℕ) (x : ℕ) : (dimension n).eval x=dimension (n.eval x) := by
+  simp [dimension]
+
+theorem budget_mono {n m : ℕ} (size : n ≤ m) : budget n ≤ budget m :=
+  MeasuredCostReplica.budget_mono (dimension_mono size)
+
 theorem budget_eval (n : Polynomial ℕ) (x : ℕ) : (budget n).eval x=budget (n.eval x) := by
-  simp only [budget,MeasuredCostReplica.budget_eval,Polynomial.eval_add,Polynomial.eval_mul,
-    Polynomial.eval_pow,Polynomial.eval_ofNat]
+  simp only [budget,MeasuredCostReplica.budget_eval,dimension_eval]
 
 end DirectedFlowCutGap.MeasuredVertexReplicaPreparation
