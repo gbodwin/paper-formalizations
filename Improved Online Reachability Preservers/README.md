@@ -6710,4 +6710,15 @@ bounds at fixed height, including the reader’s exhaustion responses.
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L611)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L628).
 
+The native reply framer distinguishes sampling exhaustion, decoder
+exhaustion, and returned draws. It gives the first draw a separate
+boundary and keeps the later history replies and unread seed fields
+as received. Every finite fair tape at canonical leg coordinates has
+one of these three input formats. The framer uses linear time and adds
+at most one symbol.
+[Original input formats](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L129)
+· [Exact successful root and prefix replies](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L104)
+· [Native execution](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L337)
+· [Output length](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L365).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
