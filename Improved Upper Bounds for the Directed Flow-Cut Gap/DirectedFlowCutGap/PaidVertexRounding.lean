@@ -156,10 +156,7 @@ private theorem uniformProjectMeasured_charge {n : ℕ} (p : Parameters n) (setu
   exact projectWithWork_charge _ _ _ _ _ _ _ (MeasuredFinalPullbacks.chain_value chain)
     (fun mask => (MeasuredFinalPullbacks.chain_paid chain mask).trans bound)
 
-private abbrev UniformFinish := ∀ {n : ℕ} (p : Parameters n), ℕ → Chain p.counts →
-  Cutoff → ℕ → Bits → Read (PhysicalBinaryVertexRounding.Result n)
-
-private def uniformUsingWithFinish (finish : UniformFinish) (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+def uniformUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
     (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
@@ -167,27 +164,38 @@ private def uniformUsingWithFinish (finish : UniformFinish) (makeChain : Uniform
   if test.1 then
     let level := BinaryUniformArithmetic.cutoff p.average
     let prepared := makeChain p.ports p.average p.counts level.1
-    let result := finish p (ready.2+test.2+level.2) prepared.1 round T tape
+    let result := uniformProject p (ready.2+test.2+level.2) prepared.1 round T tape
     (result.1,result.2+prepared.2)
   else
     let work := p.work+4*n+10
     let paid := ready.2+test.2+6
     (some ⟨⟨Vector.replicate n false,tape,work⟩,paid⟩,work+paid)
 
-def uniformUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+private def uniformUsingMeasuredProjection (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
     (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
-  uniformUsingWithFinish uniformProject makeChain round T D tape
+  let ready := BinaryUniformArithmetic.compute D
+  let p := ready.1
+  let test := BinaryRawRational.le Code.one p.total
+  if test.1 then
+    let level := BinaryUniformArithmetic.cutoff p.average
+    let prepared := makeChain p.ports p.average p.counts level.1
+    let result := uniformProjectMeasured p (ready.2+test.2+level.2) prepared.1 round T tape
+    (result.1,result.2+prepared.2)
+  else
+    let work := p.work+4*n+10
+    let paid := ready.2+test.2+6
+    (some ⟨⟨Vector.replicate n false,tape,work⟩,paid⟩,work+paid)
 
 private theorem uniformUsingMeasuredProjection_charge (makeChain : UniformChainBuilder)
     (sound : UniformChainBuilder.Sound makeChain) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     let prior := uniformUsingWithBuilder makeChain round T D tape
     ∃ fee ≤ MeasuredFinalPullbacks.uniformBudget n,
-      uniformUsingWithFinish uniformProjectMeasured makeChain round T D tape=(prior.1,prior.2+fee) := by
+      uniformUsingMeasuredProjection makeChain round T D tape=(prior.1,prior.2+fee) := by
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let test := BinaryRawRational.le Code.one p.total
   let level := BinaryUniformArithmetic.cutoff p.average
-  unfold uniformUsingWithBuilder uniformUsingWithFinish
+  unfold uniformUsingWithBuilder uniformUsingMeasuredProjection
   dsimp only
   split
   next pass =>
@@ -233,7 +241,7 @@ private theorem uniform_builder_charge (makeChain : UniformChainBuilder) (budget
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let level := BinaryUniformArithmetic.cutoff p.average
-  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish
+  unfold uniformUsing uniformUsingWithBuilder
   dsimp only
   split
   next pass =>
@@ -268,7 +276,7 @@ theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left righ
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let chain := materializeWith p.ports p.average p.counts (BinaryUniformArithmetic.cutoff p.average).1
-  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformProject
   dsimp only
   split
   · simp only [project_observe]
@@ -281,7 +289,7 @@ theorem uniformUsing_observe (left right : Cutoff) (same : Cutoff.Same left righ
 
 private theorem uniformUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted round)
     {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (uniformUsing round T D tape) := by
-  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformProject
   dsimp only
   split
   · apply project_accounted
@@ -294,7 +302,7 @@ private theorem uniformUsing_accounted (round : Cutoff) (paid : Cutoff.Accounted
 
 theorem uniform_value {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     (uniform T D tape).1=PhysicalBinaryVertexRounding.uniform T D tape := by
-  unfold uniform uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject PhysicalBinaryVertexRounding.uniform
+  unfold uniform uniformUsing uniformUsingWithBuilder uniformProject PhysicalBinaryVertexRounding.uniform
   dsimp only
   split
   · simp only [project_value,GuardedCutoffWork.binary_value,Option.map_map,Function.comp_def]
@@ -316,7 +324,7 @@ theorem uniformUsing_paid (round : Cutoff) (budget : ℕ → ℕ → ℕ → ℕ
   have cmp : test.2 ≤ _ := BinaryRawRational.le_paid (Code.bounded_mono Code.bounded_one (Nat.zero_le _)) ht
   have k : level.2 ≤ _ := BinaryUniformArithmetic.cutoff_paid ha
   have counted : ready.1.work=(compute D).work := congrArg Parameters.work eq
-  unfold uniformUsing uniformUsingWithBuilder uniformUsingWithFinish uniformProject
+  unfold uniformUsing uniformUsingWithBuilder uniformProject
   dsimp only
   split
   next pass =>
@@ -1038,7 +1046,7 @@ theorem runnerUsingClosedLayoutPullbacks_charge (makeChain : UniformChainBuilder
 
 private def measuredUniform (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
     (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
-  uniformUsingWithFinish uniformProjectMeasured makeChain round T D tape
+  uniformUsingMeasuredProjection makeChain round T D tape
 
 private theorem weightedUniform_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
     (round : Cutoff) {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits)
