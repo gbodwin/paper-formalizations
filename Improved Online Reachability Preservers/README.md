@@ -7017,4 +7017,16 @@ marker. The run and output have fixed-height polynomial bounds.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L298)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L371).
 
+The leading symbol of the native tier result now has a proved
+interpretation. A successful complete seed decode gives the strict
+root test together with the original history test. Combining that
+verdict with a nonempty history yields exactly the original job's
+selected forest arc. The sampling and decoding exhaustion replies
+have distinct tags.
+[Read the verdict](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L31)
+· [Sampling exhaustion](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L90)
+· [Decoding exhaustion](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L109)
+· [Exact decoded verdict](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L130)
+· [Original job decision](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L176).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
