@@ -118,6 +118,8 @@ The [compact parser with shortcut rows](verification/COMPACT_PARSER_AND_SHORTCUT
 
 The [addressed sample frames and price comparison](verification/ADDRESSED_SAMPLE_FRAMES_AND_SCORE_20261130.md) store the reached samples and read the price fields for both original entries. They preserve the full result, unread tape, and prescribed fair-tape law with polynomial recorded work.
 
+The [direct sample-storage proof](verification/DIRECT_ADDRESSED_SAMPLE_STORAGE_20261130.md) writes each reached successful sample before requesting the next. Both original-input entries restore the frames in reverse visit order, preserve the complete result and unread tape, and bound recorded work by a polynomial in source length plus numerical confidence.
+
 The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

@@ -1643,6 +1643,56 @@ theorem continueWithPlanWithSampleFrames_refines (rounding : VertexRunner) {n B 
   dsimp only
   exact ⟨rfl, by omega⟩
 
+def continueWithPlanWithDirectSampleStorage (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithDirectSampleStorage line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1, projected.1.2+chosen.2+projected.2)
+
+set_option maxHeartbeats 1100000 in
+theorem continueWithPlanWithDirectSampleStorage_refines (rounding : VertexRunner) {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (accounted : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1 = some cut → cut.paid ≤ (rounding mode T input bits).2)
+    (paid : ∀ bits, (continueWithPlanWithAddressedFrames rounding κ D mode line plan bits).2 ≤ B) :
+    let prior := continueWithPlanWithSampleFrames rounding κ D mode line plan tape
+    let actual := continueWithPlanWithDirectSampleStorage rounding κ D mode line plan tape
+    let controls := BinarySolverOuterControls.edge n κ
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      PaidVertexAmplification.directSampleStorageBudget (lineSize n) (controls.extra+1) B := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let before := PaidVertexAmplification.runWithPlanAddressedStackWork line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let stored := PaidVertexAmplification.runWithAddressedSampleFrames line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let after := PaidVertexAmplification.runWithDirectSampleStorage line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let project := finishWithControl D controls.paid controls.paid
+  have amplifierPaid (bits : Bits) : (before bits).1.2+(before bits).2 ≤ B := by
+    have included : (before bits).1.2 ≤ (project (before bits).1).1.2 :=
+      finishWithControl_fee_le D controls.paid controls.paid (before bits).1
+    have total := paid bits
+    change (project (before bits).1).1.2+(before bits).2+(project (before bits).1).2 ≤ B at total
+    omega
+  have compared := PaidVertexAmplification.runWithDirectSampleStorage_frames_refines_of_paid
+    line round controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun T input bits _ seen => roundUsingWithControl_result_paid rounding accounted D mode T input bits seen)
+    amplifierPaid
+  have equal : (after tape).1 = (stored tape).1 := compared.1
+  have measured : (after tape).2 ≤ (stored tape).2+
+    PaidVertexAmplification.directSampleStorageBudget (lineSize n) (controls.extra+1) B := compared.2
+  change (project (after tape).1).1.1 = (project (stored tape).1).1.1 ∧
+    (project (after tape).1).1.2+(after tape).2+(project (after tape).1).2 ≤
+      (project (stored tape).1).1.2+(stored tape).2+(project (stored tape).1).2+
+        PaidVertexAmplification.directSampleStorageBudget (lineSize n) (controls.extra+1) B
+  rw [equal]
+  exact ⟨rfl, by omega⟩
+
 theorem continueWithPlanWithControl_value (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
     (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
     (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :

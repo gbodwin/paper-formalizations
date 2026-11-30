@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.PaidVertexSampling
 import DirectedFlowCutGap.AddressedSampleFrameCodec
+import DirectedFlowCutGap.AddressedSamplePayloadStore
 /-! Accumulate the work of every attempted sample on the literal tape. -/
 namespace DirectedFlowCutGap.PaidVertexAmplification
 
@@ -1220,18 +1221,18 @@ private theorem firstAddressedSample_paid {n : ℕ} (D : BinaryFractionalGuesses
 set_option maxHeartbeats 1050000 in
 /-- The existing per-round accounting and a bound on the ordinary
 amplifier's total work supply widths for all saved sample fields. -/
-theorem runWithAddressedSampleFrames_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+private theorem addressedSampleFields_fit {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
     (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
-    (dispatch readback : ℕ) (tape : Bits)
+    (dispatch readback : ℕ)
     (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
     (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
       r.1.2+r.2 ≤ B) :
-    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
-    ∃ work ≤ AddressedSampleFrameCodec.budget n (extra+1) B,
-      runWithAddressedSampleFrames D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+    let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+    let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+    ∀ bits item, (one bits).1.1 = some item →
+      item.1.2.size ≤ B ∧ (one bits).1.2.size ≤ B ∧ (one bits).2.size ≤ B := by
   let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
   let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
-  apply runWithAddressedSampleFrames_refines
   dsimp only
   intro bits item seen
   change (one bits).1.1 = some item at seen
@@ -1254,5 +1255,235 @@ theorem runWithAddressedSampleFrames_refines_of_paid {n B : ℕ} (D : BinaryFrac
   exact ⟨(BinaryNaturalOperations.size_le_self _).trans (by omega),
     (BinaryNaturalOperations.size_le_self _).trans (by omega),
     (BinaryNaturalOperations.size_le_self _).trans (by omega)⟩
+
+theorem runWithAddressedSampleFrames_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ AddressedSampleFrameCodec.budget n (extra+1) B,
+      runWithAddressedSampleFrames D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) :=
+  runWithAddressedSampleFrames_refines D round draw extra confidence plan dispatch readback tape
+    (addressedSampleFields_fit D round draw extra confidence plan dispatch readback accounted paid)
+
+private structure StoredSamples (n : ℕ) where
+  summary : StackedSummary (Output n)
+  store : BinaryPayloadTrie.Store
+  work : ℕ
+
+private def storeSamples {n : ℕ}
+    (one : Bits → Read ((Output n × ℕ) × Bits) × ℕ) (score : Output n → (Fraction × ℕ) × ℕ) :
+    ℕ → ℕ → BinaryPayloadTrie.Store → Bits → Option (StoredSamples n)
+  | 0,_,store,tape => some ⟨((some (none,tape),1),1),store,0⟩
+  | k+1,index,store,tape =>
+    let sample := one tape
+    match sample.1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add sample.1.2 4
+      some ⟨((none,fee.1),fee.2+4+sample.2),store,0⟩
+    | some (first,rest) =>
+      let key := DirectNaturalView.encode index
+      let saved := AddressedSamplePayloadStore.save store key.1 (sampleWord ⟨first,sample.1.2,sample.2⟩)
+      saved.1.bind fun next =>
+        (storeSamples one score k (index+1) next rest).bind fun later =>
+          let loaded := AddressedSamplePayloadStore.load n later.store key.1
+          loaded.1.map fun restored => ⟨resumeSample score later.summary (wordSample restored),later.store,
+            key.2+saved.2+later.work+loaded.2+8⟩
+
+private def storeSampleBudget {R : Type*} [Semiring R] (n width fees : R) : R :=
+  16*(width+1)^2 + AddressedSamplePayloadStore.saveBudget n width fees +
+    AddressedSamplePayloadStore.loadBudget n width fees + 8
+
+def directSampleStorageBudget {R : Type*} [Semiring R] (n count fees : R) : R :=
+  count * storeSampleBudget n count fees + 16*(count+1)^2+4
+
+theorem directSampleStorageBudget_mono {n n' count count' fees fees' : ℕ}
+    (dimension : n ≤ n') (samples : count ≤ count') (width : fees ≤ fees') :
+    directSampleStorageBudget n count fees ≤ directSampleStorageBudget n' count' fees' := by
+  unfold directSampleStorageBudget storeSampleBudget AddressedSamplePayloadStore.saveBudget
+    AddressedSamplePayloadStore.loadBudget AddressedSampleFrameCodec.payloadBudget AddressedSampleFrameCodec.payloadWidth
+    BinaryPayloadTrie.writeBudget BinaryPayloadTrie.readBudget BinaryRowFrameCodec.budget AddressedRowFrameWords.width
+  gcongr
+
+open Polynomial in
+theorem directSampleStorageBudget_eval (n count fees : Polynomial ℕ) (x : ℕ) :
+    (directSampleStorageBudget n count fees).eval x = directSampleStorageBudget (n.eval x) (count.eval x) (fees.eval x) := by
+  simp [directSampleStorageBudget, storeSampleBudget, AddressedSamplePayloadStore.saveBudget,
+    AddressedSamplePayloadStore.loadBudget, AddressedSampleFrameCodec.payloadBudget, AddressedSampleFrameCodec.payloadWidth,
+    BinaryPayloadTrie.writeBudget, BinaryPayloadTrie.readBudget, BinaryRowFrameCodec.budget, AddressedRowFrameWords.width]
+
+set_option maxHeartbeats 1500000 in
+private theorem storeSamples_spec {n B D : ℕ}
+    (one : Bits → Read ((Output n × ℕ) × Bits) × ℕ) (score : Output n → (Fraction × ℕ) × ℕ)
+    (fields : ∀ tape item, (one tape).1.1 = some item →
+      item.1.2.size ≤ B ∧ (one tape).1.2.size ≤ B ∧ (one tape).2.size ≤ B)
+    (k index : ℕ) (store : BinaryPayloadTrie.Store) (tape : Bits)
+    (range : index+k ≤ BinaryArithmetic.value store.next) (indices : index+k ≤ D)
+    (extent : store.next.length ≤ D) :
+    ∃ result : StoredSamples n, storeSamples one score k index store tape = some result ∧
+      result.summary = observeSummaries k (collectSummariesWithWork score one k tape) ∧
+      result.store.next = store.next ∧ result.work ≤ k*storeSampleBudget n D B ∧
+      ∀ query, BinaryArithmetic.value query < index ∨ index+k ≤ BinaryArithmetic.value query →
+        (BinaryPayloadTrie.read result.store query).1 = (BinaryPayloadTrie.read store query).1 := by
+  induction k generalizing index store tape with
+  | zero => exact ⟨_,rfl,rfl,rfl,by simp,fun _ _ => rfl⟩
+  | succ k ih =>
+    cases reached : (one tape).1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add (one tape).1.2 4
+      refine ⟨⟨((none,fee.1),fee.2+4+(one tape).2),store,0⟩,?_,?_,rfl,Nat.zero_le _,fun _ _ => rfl⟩
+      · simp only [storeSamples, reached, fee]
+      · simp only [collectSummariesWithWork,collectWithCharges,reached,observeSummaries,Option.map_none,fee]
+    | some item =>
+      obtain ⟨first,rest⟩ := item
+      let pending : PendingSample (Output n) := ⟨first,(one tape).1.2,(one tape).2⟩
+      let frame := sampleWord pending
+      let key := DirectNaturalView.encode index
+      have keyValue : BinaryArithmetic.value key.1 = index := by
+        simp only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,BinaryArithmetic.value_bits]
+      have keySize : index.size ≤ D := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+      have keyWidth : key.1.length ≤ D := by
+        simpa only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len] using keySize
+      have keyPaid : key.2 ≤ 16*(D+1)^2 := by
+        change (DirectNaturalView.encode index).2 ≤ _
+        rw [DirectNaturalView.encode_eq]
+        exact (BinaryNaturalView.encode_paid index).trans (by gcongr)
+      have keyRange : BinaryArithmetic.value key.1 < BinaryArithmetic.value store.next := by
+        rw [keyValue]
+        omega
+      have fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B :=
+        fields tape (first,rest) reached
+      obtain ⟨next,saved,unchanged,savePaid,entries⟩ :=
+        AddressedSamplePayloadStore.save_spec store key.1 frame (B := B) keyRange extent keyWidth fits
+      have nextRange : index+1+k ≤ BinaryArithmetic.value next.next := by
+        rw [unchanged]
+        omega
+      obtain ⟨later,descended,summary,retained,laterPaid,untouched⟩ :=
+        ih (index+1) next rest nextRange (by omega) (by rwa [unchanged])
+      have slot : (BinaryPayloadTrie.read later.store key.1).1 =
+          some (AddressedSampleFrameCodec.writePayload frame).1 := by
+        rw [untouched key.1 (Or.inl (by rw [keyValue]; omega)),entries,ite_eq_left rfl]
+      obtain ⟨loaded,loadPaid⟩ := AddressedSamplePayloadStore.load_spec later.store key.1 frame keyWidth slot fits
+      let work := key.2+(AddressedSamplePayloadStore.save store key.1 frame).2+later.work+
+        (AddressedSamplePayloadStore.load n later.store key.1).2+8
+      refine ⟨⟨resumeSample score later.summary pending,later.store,work⟩,?_,?_,
+        retained.trans unchanged,?_,?_⟩
+      · simp only [storeSamples,reached]
+        change (AddressedSamplePayloadStore.save store key.1 frame).1.bind _ = _
+        rw [saved,Option.bind_some,descended,Option.bind_some,loaded,Option.map_some]
+        change some (⟨resumeSample score later.summary (wordSample (sampleWord pending)),later.store,work⟩ : StoredSamples n) = _
+        rw [wordSample_sampleWord]
+      · rw [show later.summary = _ from summary]
+        simp only [collectSummariesWithWork,collectWithCharges,reached]
+        exact (observe_resume score k (collectSummariesWithWork score one k rest) pending).symm
+      · dsimp only [work]
+        rw [Nat.succ_mul]
+        change _ ≤ k*storeSampleBudget n D B + (16*(D+1)^2 + AddressedSamplePayloadStore.saveBudget n D B +
+          AddressedSamplePayloadStore.loadBudget n D B + 8)
+        omega
+      · intro query outside
+        have earlier : BinaryArithmetic.value query < index+1 ∨
+            index+1+k ≤ BinaryArithmetic.value query := by omega
+        have different : BinaryArithmetic.value query ≠ BinaryArithmetic.value key.1 := by
+          rw [keyValue]
+          omega
+        exact (untouched query earlier).trans (by rw [entries,ite_eq_right different])
+
+/-- Each successful sample is saved before the next request. The final fold
+loads those addresses in reverse visit order and keeps no typed sample list. -/
+def runWithDirectSampleStorage {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let extent := DirectNaturalView.encode (extra+1)
+  let root : BinaryPayloadTrie.Store := ⟨extent.1,.empty⟩
+  match storeSamples one score (extra+1) 0 root tape with
+  | none => ((none,0),extent.2+4)
+  | some saved =>
+    let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+    (result.1,result.2+saved.work+extent.2+4)
+
+set_option maxHeartbeats 1200000 in
+theorem runWithDirectSampleStorage_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (fields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+      ∀ tape item, (one tape).1.1 = some item →
+        item.1.2.size ≤ B ∧ (one tape).1.2.size ≤ B ∧ (one tape).2.size ≤ B) :
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ directSampleStorageBudget n (extra+1) B,
+      runWithDirectSampleStorage D round draw extra confidence plan dispatch readback tape =
+        (prior.1,prior.2+work) := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let extent := DirectNaturalView.encode (extra+1)
+  let root : BinaryPayloadTrie.Store := ⟨extent.1,.empty⟩
+  have range : 0+(extra+1) ≤ BinaryArithmetic.value root.next := by
+    simp only [root,extent,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,
+      BinaryArithmetic.value_bits,Nat.zero_add,le_rfl]
+  have width : root.next.length ≤ extra+1 := by
+    simpa only [root,extent,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len]
+      using BinaryNaturalOperations.size_le_self (extra+1)
+  have extentPaid : extent.2 ≤ 16*(extra+2)^2 := by
+    change (DirectNaturalView.encode (extra+1)).2 ≤ _
+    rw [DirectNaturalView.encode_eq]
+    have plusOne : (extra+1).size+1 ≤ extra+2 := by
+      have h := BinaryNaturalOperations.size_le_self (extra+1)
+      omega
+    exact (BinaryNaturalView.encode_paid (extra+1)).trans
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left plusOne 2))
+  obtain ⟨result,found,summary,_,paid,_⟩ := storeSamples_spec (B := B) (D := extra+1) one score fields (extra+1) 0 root tape range
+    (by simp) width
+  let observed := observeSummaries (extra+1) (collectSummariesWithWork score one (extra+1) tape)
+  let expected := streamResult setup extra dispatch readback (closeSummaries observed)
+  have previous : runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape = expected := by
+    let done := descendSamples one (extra+1) tape []
+    change streamResult setup extra dispatch readback (closeSummaries (done.2.foldl (resumeSample score) done.1)) = _
+    rw [descend_samples_reference score one (extra+1) tape []]
+    rfl
+  have countWidth : extra+1+1 = extra+2 := by omega
+  refine ⟨result.work+extent.2+4,by unfold directSampleStorageBudget; rw [countWidth]; omega,?_⟩
+  rw [previous,runWithDirectSampleStorage,found]
+  let actual := streamResult setup extra dispatch readback (closeSummaries result.summary)
+  have equal : actual = expected := congrArg
+    (fun seen : StackedSummary (Output n) => streamResult setup extra dispatch readback (closeSummaries seen)) summary
+  change (actual.1,actual.2+result.work+extent.2+4) = _
+  rw [equal]
+  exact Prod.ext rfl (by omega)
+
+theorem runWithDirectSampleStorage_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ directSampleStorageBudget n (extra+1) B,
+      runWithDirectSampleStorage D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) :=
+  runWithDirectSampleStorage_refines D round draw extra confidence plan dispatch readback tape
+    (addressedSampleFields_fit D round draw extra confidence plan dispatch readback accounted paid)
+
+theorem runWithDirectSampleStorage_frames_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithAddressedSampleFrames D round draw extra confidence plan dispatch readback tape
+    let actual := runWithDirectSampleStorage D round draw extra confidence plan dispatch readback tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+directSampleStorageBudget n (extra+1) B := by
+  obtain ⟨oldFee,_,oldResult⟩ := runWithAddressedSampleFrames_refines_of_paid
+    D round draw extra confidence plan dispatch readback tape accounted paid
+  obtain ⟨newFee,payment,newResult⟩ := runWithDirectSampleStorage_refines_of_paid
+    D round draw extra confidence plan dispatch readback tape accounted paid
+  dsimp only
+  rw [oldResult,newResult]
+  exact ⟨rfl,by dsimp only; omega⟩
 
 end DirectedFlowCutGap.PaidVertexAmplification

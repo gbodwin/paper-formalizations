@@ -226,4 +226,41 @@ theorem run_spec {n B : ℕ} (frames : List (Frame n))
     rw [decoded]
     rfl
 
+/-- Decode one row frame and return the rest of its addressed payload. -/
+def readPrefix (n : ℕ) (source : Bits) : Read (Frame n × Bits) := do
+  let (mask, more) ← readWord source
+  let (first, more) ← readWord more
+  let (second, suffix) ← readWord more
+  if size : mask.length = n then
+    let paid := DirectNaturalView.decode first
+    let fee := DirectNaturalView.decode second
+    (some (⟨⟨mask.toArray, by simpa using size⟩, paid.1, fee.1⟩, suffix), paid.2+fee.2+8*n+12)
+  else (none, 4)
+
+theorem readPrefix_spec {n B : ℕ} (frame : Frame n) (suffix : Bits)
+    (paid : frame.paid.size ≤ B) (fee : frame.fee.size ≤ B) :
+    (readPrefix n (AddressedRowFrameWords.encode frame ++ suffix)).1 = some (frame,suffix) ∧
+      (readPrefix n (AddressedRowFrameWords.encode frame ++ suffix)).2 ≤ budget n B := by
+  obtain ⟨mask, first, last⟩ := frame
+  change first.size ≤ B at paid
+  change last.size ≤ B at fee
+  have firstCost := (BinaryNaturalView.decode_paid first.bits).trans
+    (show 16*(first.bits.length+1)^2 ≤ 16*(B+1)^2 from by
+      rw [Nat.size_eq_bits_len]
+      gcongr)
+  have lastCost := (BinaryNaturalView.decode_paid last.bits).trans
+    (show 16*(last.bits.length+1)^2 ≤ 16*(B+1)^2 from by
+      rw [Nat.size_eq_bits_len]
+      gcongr)
+  let input := encode mask.toList ++ encode first.bits ++ encode last.bits ++ suffix
+  change (readPrefix n input).1 = some (⟨mask, first, last⟩,suffix) ∧ (readPrefix n input).2 ≤ _
+  simp [readPrefix, input, List.append_assoc, readWord_exact,
+    Bind.bind, Read.bind, DirectNaturalView.decode_eq, BinaryNaturalView.decode_value,
+    BinaryArithmetic.value_bits, Nat.size_eq_bits_len]
+  refine ⟨?_, ?_⟩
+  · cases mask
+    simp
+  · unfold budget
+    omega
+
 end DirectedFlowCutGap.BinaryRowFrameCodec

@@ -6,6 +6,8 @@ addressed binary words. The active continuation keeps the unread tape. -/
 namespace DirectedFlowCutGap.AddressedSampleFrameCodec
 
 open EncodedVertexSolver (Output)
+open BinaryArithmetic (Bits)
+open PhysicalCoverAccess (Read)
 
 structure Frame (n : ℕ) where
   output : Output n
@@ -146,5 +148,96 @@ theorem run_spec {n B : ℕ} (frames : List (Frame n))
   change (restore (frames.flatMap pack)).bind _ = _
   rw [restore_packed]
   rfl
+
+private def writeWords {n : ℕ} : List (Word n) → Bits × ℕ
+  | [] => ([],4)
+  | first :: rest =>
+    let encoded := BinaryRowFrameCodec.write first
+    let later := writeWords rest
+    (encoded.1 ++ later.1,encoded.2+later.2+encoded.1.length+4)
+
+private theorem writeWords_spec {n B : ℕ} (words : List (Word n))
+    (fits : ∀ word ∈ words, word.paid.size ≤ B ∧ word.fee.size ≤ B) :
+    (writeWords words).1 = words.flatMap AddressedRowFrameWords.encode ∧
+      (writeWords words).1.length ≤ words.length * AddressedRowFrameWords.width n B ∧
+      (writeWords words).2 ≤ words.length *
+        (BinaryRowFrameCodec.budget n B+AddressedRowFrameWords.width n B+4)+4 := by
+  induction words with
+  | nil => simp [writeWords]
+  | cons first rest ih =>
+    obtain ⟨fitsPaid,fitsFee⟩ := fits first (by simp)
+    obtain ⟨encoded,paid⟩ := BinaryRowFrameCodec.write_spec first fitsPaid fitsFee
+    have encodedWidth : (BinaryRowFrameCodec.write first).1.length ≤ AddressedRowFrameWords.width n B := by
+      rw [encoded]
+      exact AddressedRowFrameWords.encode_width first fitsPaid fitsFee
+    obtain ⟨remaining,remainingWidth,remainingPaid⟩ := ih
+      (fun word member => fits word (List.mem_cons_of_mem _ member))
+    refine ⟨by simp only [writeWords,encoded,remaining,List.flatMap_cons],?_,?_⟩
+    · simp only [writeWords,List.length_append,List.length_cons,Nat.add_mul,Nat.one_mul]
+      omega
+    · simp only [writeWords,List.length_cons,Nat.add_mul,Nat.one_mul]
+      omega
+
+private def readWords (n : ℕ) : ℕ → Bits → Read (List (Word n) × Bits)
+  | 0,source => (some ([],source),4)
+  | k+1,source => do
+    let (first,rest) ← BinaryRowFrameCodec.readPrefix n source
+    let (words,suffix) ← readWords n k rest
+    (some (first :: words,suffix),4)
+
+private theorem readWords_spec {n B : ℕ} (words : List (Word n)) (suffix : Bits)
+    (fits : ∀ word ∈ words, word.paid.size ≤ B ∧ word.fee.size ≤ B) :
+    (readWords n words.length (words.flatMap AddressedRowFrameWords.encode ++ suffix)).1 =
+      some (words,suffix) ∧
+    (readWords n words.length (words.flatMap AddressedRowFrameWords.encode ++ suffix)).2 ≤
+      words.length*(BinaryRowFrameCodec.budget n B+4)+4 := by
+  induction words with
+  | nil => simp [readWords]
+  | cons first rest ih =>
+    obtain ⟨fitsPaid,fitsFee⟩ := fits first (by simp)
+    obtain ⟨encoded,paid⟩ := BinaryRowFrameCodec.readPrefix_spec first
+      (rest.flatMap AddressedRowFrameWords.encode ++ suffix) fitsPaid fitsFee
+    obtain ⟨remaining,remainingPaid⟩ := ih (fun word member => fits word (List.mem_cons_of_mem _ member))
+    simp only [List.flatMap_cons,List.append_assoc,List.length_cons,readWords,Bind.bind,Read.bind,
+      encoded,remaining,Nat.add_mul,Nat.one_mul,true_and]
+    omega
+
+/-- The three row words of one sample form one self-delimited payload. -/
+def writePayload {n : ℕ} (frame : Frame n) : Bits × ℕ := writeWords (pack frame)
+
+def readPayload (n : ℕ) (source : Bits) : Read (Frame n) := do
+  let (words,suffix) ← readWords n 3 source
+  if suffix.isEmpty then
+    match restore words with
+    | some [frame] => (some frame,8)
+    | _ => (none,8)
+  else (none,4)
+
+def payloadWidth {R : Type*} [Semiring R] (n B : R) : R :=
+  3*AddressedRowFrameWords.width n (n+B+2)
+
+def payloadBudget {R : Type*} [Semiring R] (n B : R) : R :=
+  3*(BinaryRowFrameCodec.budget n (n+B+2)+AddressedRowFrameWords.width n (n+B+2)+4)+12
+
+theorem payload_spec {n B : ℕ} (frame : Frame n)
+    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    (writePayload frame).1.length ≤ payloadWidth n B ∧
+    (writePayload frame).2 ≤ payloadBudget n B ∧
+    (readPayload n (writePayload frame).1).1 = some frame ∧
+    (readPayload n (writePayload frame).1).2 ≤ payloadBudget n B := by
+  have count : (pack frame).length = 3 := rfl
+  obtain ⟨encoded,width,paid⟩ := writeWords_spec (pack frame) (packed_fit frame fits)
+  obtain ⟨decoded,readPaid⟩ := readWords_spec (pack frame) [] (packed_fit frame fits)
+  have restored : restore (pack frame) = some [frame] := by
+    simpa only [List.flatMap_cons,List.flatMap_nil,List.append_nil] using restore_packed [frame]
+  rw [count] at width paid decoded readPaid
+  simp only [List.append_nil] at decoded readPaid
+  simp only [writePayload,readPayload,encoded,Bind.bind,Read.bind,decoded,List.isEmpty_nil,ite_true,restored]
+  refine ⟨?_,?_,trivial,?_⟩
+  · simpa only [encoded,payloadWidth] using width
+  · unfold payloadBudget
+    omega
+  · unfold payloadBudget
+    omega
 
 end DirectedFlowCutGap.AddressedSampleFrameCodec
