@@ -2,6 +2,7 @@ import DirectedFlowCutGap.NormalizedEdgeLP
 import DirectedFlowCutGap.RationalFacetCandidates
 import DirectedFlowCutGap.ExactEdgeWeightPadding
 import DirectedFlowCutGap.BinaryRawRational
+import DirectedFlowCutGap.RationalCoordinateProjection
 
 /-! A bounded rational system for the weights and distance potentials of a
 fixed graph and demand list. It keeps each requested threshold at one. -/
@@ -303,6 +304,127 @@ theorem region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n 
   refine ⟨q,hq,good,NNReal.coe_le_coe.mp ?_⟩
   rw [← objective_weight _ _ _ good.nonneg,← witness_cost]
   exact minimum
+
+open RationalCoordinateProjection (Coordinates expand restrict project expand_restrict expand_zero
+  expand_at_index project_satisfies sum_expand)
+
+/-- Lengths matter only on the actual arcs. Potentials matter only for the
+chosen demands. The coordinate order is fixed before enumeration. -/
+def activeCoordinates {n : ℕ} (A : Adjacency n) (P : List (Edge n)) : Coordinates (Space n) :=
+  let keys := (arcs A).map lengthIndex ++ P.flatMap fun p => (List.finRange n).map (potentialIndex p)
+  ⟨keys.dedup, List.nodup_dedup keys⟩
+
+private theorem active_length {n : ℕ} (A : Adjacency n) (P : List (Edge n)) (x : Values n ℝ)
+    (e : Edge n) (enabled : flag A e = true) :
+    let C := activeCoordinates A P
+    length (expand C (restrict C x)) e = length x e := by
+  apply expand_restrict
+  simp only [activeCoordinates, List.mem_dedup, List.mem_append]
+  exact Or.inl (List.mem_map_of_mem ((mem_arcs A e).mpr ((flag_iff A e).mp enabled)))
+
+private theorem active_potential {n : ℕ} (A : Adjacency n) (P : List (Edge n)) (x : Values n ℝ)
+    (p : Edge n) (member : p ∈ P) (v : Fin n) :
+    let C := activeCoordinates A P
+    potential (expand C (restrict C x)) p v = potential x p v := by
+  apply expand_restrict
+  simp only [activeCoordinates, List.mem_dedup, List.mem_append]
+  exact Or.inr (List.mem_flatMap.mpr ⟨p,member,List.mem_map_of_mem (List.mem_finRange v)⟩)
+
+private theorem active_witness {n : ℕ} {A : Adjacency n} {W : ℚ≥0} {P : List (Edge n)}
+    {x : Values n ℝ} (valid : Valid A W P x) :
+    let C := activeCoordinates A P
+    Valid A W P (expand C (restrict C x)) := by
+  let C := activeCoordinates A P
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    by_cases kept : i ∈ C.keys
+    · rw [expand_restrict C x i kept]
+      exact valid.nonneg i
+    · rw [expand_zero _ _ _ kept]
+  · intro i
+    by_cases kept : i ∈ C.keys
+    · rw [expand_restrict C x i kept]
+      exact valid.bounded i
+    · rw [expand_zero _ _ _ kept]
+      positivity
+  · have eq : (∑ e, if flag A e then length (expand C (restrict C x)) e else 0) =
+        ∑ e, if flag A e then length x e else 0 := by
+      apply Finset.sum_congr rfl
+      intro e _
+      by_cases enabled : flag A e = true
+      · simpa only [ite_eq_left enabled] using active_length A P x e enabled
+      · simp only [ite_eq_right enabled]
+    rw [eq]
+    exact valid.mass
+  · intro p member
+    rw [active_potential A P x p member]
+    exact valid.start p member
+  · intro p member
+    rw [active_potential A P x p member]
+    exact valid.finish p member
+  · intro p member e enabled
+    simp only [active_potential A P x p member, active_length A P x e ((flag_iff A e).mpr enabled)]
+    exact valid.step p member e enabled
+
+def activeCandidates {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) : List (Values n ℚ) :=
+  let C := activeCoordinates A P
+  (RationalFacetCandidates.candidates (project C (rows A W P))).map (expand C)
+
+theorem activeCandidates_sound {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n))
+    {x : Values n ℚ} (member : x ∈ activeCandidates A W P) : Satisfies (rows A W P) x := by
+  obtain ⟨q, found, rfl⟩ := List.mem_map.mp member
+  exact (project_satisfies _ _ _).mp (RationalFacetCandidates.candidates_sound _ _ found)
+
+private theorem expanded_cast {n : ℕ} (C : Coordinates n) (x : Fin C.size → ℚ) :
+    (fun i => ((expand C x i : ℚ) : ℝ)) = expand C (fun i => (x i : ℝ)) := by
+  funext i
+  by_cases present : i ∈ C.keys <;> simp only [expand, present, dite_true, dite_false, Rat.cast_zero]
+
+set_option maxHeartbeats 950000 in
+/-- Minimizing on the active coordinates still returns a valid witness for
+every real weight and price query in the original region. -/
+theorem active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n → ℝ≥0)
+    (P : List (Edge n)) (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
+    (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) :
+    ∃ q ∈ activeCandidates A W P,
+      let x : Values n ℝ := fun i => q i
+      Valid A W P x ∧ weightedEdgeCost (graph A) c (weight x) ≤ weightedEdgeCost (graph A) c w := by
+  let C := activeCoordinates A P
+  let reduced := project C (rows A W P)
+  let price := objective A (fun e => (c e : ℝ))
+  let before := witness A w
+  let U : ℝ := max 1 ((W : ℚ) : ℝ)
+  have boxed (x : Fin C.size → ℝ) (valid : Satisfies reduced x) (i : Fin C.size) : -U ≤ x i ∧ x i ≤ U := by
+    have good := (rows_iff A W P (expand C x)).mp ((project_satisfies _ _ _).mp valid)
+    have nonneg := good.nonneg (C.index i)
+    have bound := good.bounded (C.index i)
+    rw [expand_at_index] at nonneg bound
+    have positive : 0 ≤ U := zero_le_one.trans (le_max_left _ _)
+    exact ⟨(neg_nonpos.mpr positive).trans nonneg, bound⟩
+  have initial : Satisfies reduced (restrict C before) :=
+    (project_satisfies _ _ _).mpr ((rows_iff A W P _).mpr
+      (active_witness (witness_valid A W w P budget far)))
+  obtain ⟨q, found, best⟩ := RationalFacetCandidates.candidates_minimize reduced
+    (restrict C price) (restrict C before) U boxed initial
+  let full := expand C q
+  have member : full ∈ activeCandidates A W P := List.mem_map.mpr ⟨q,found,rfl⟩
+  have good := (rows_iff A W P (fun i => (full i : ℝ))).mp
+    (rational_to_real _ _ (activeCandidates_sound A W P member))
+  refine ⟨full,member,good,NNReal.coe_le_coe.mp ?_⟩
+  rw [← objective_weight _ _ _ good.nonneg, ← witness_cost]
+  have reducedBefore : (∑ i, price i*expand C (restrict C before) i) = ∑ i, price i*before i := by
+    simp only [price, sum_objective]
+    apply Finset.sum_congr rfl
+    intro e _
+    by_cases enabled : flag A e = true
+    · simp only [ite_eq_left enabled]
+      exact congrArg ((c e : ℝ)* ·) (active_length A P before e enabled)
+    · simp only [ite_eq_right enabled]
+  change (∑ i, price i*(full i : ℝ)) ≤ ∑ i, price i*before i
+  have castAt (i : Fin (Space n)) : (full i : ℝ) = expand C (fun j => (q j : ℝ)) i :=
+    congrFun (expanded_cast C q) i
+  simp only [castAt, sum_expand]
+  exact best.trans ((sum_expand C price (restrict C before)).symm.trans reducedBefore).le
 
 def encode {n : ℕ} (x : Values n ℚ) : RationalEdgeThresholds.Weights n :=
   Vector.ofFn fun u => Vector.ofFn fun v =>

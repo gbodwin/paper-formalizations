@@ -8,7 +8,7 @@ weight. This enumerates all labelled graphs and demand sets, then a
 finite list of rational assignments that covers every real price query. -/
 namespace DirectedFlowCutGap.RationalUniversalEdgeFactor
 
-open scoped BigOperators NNReal NNRat
+open scoped BigOperators NNReal NNRat ENNReal
 open BinaryFractionalWalkOracle (Adjacency graph)
 open ExactFlowCutGap (EdgeBound efg efg_le efg_round_atMost)
 open RationalEdgeFactorRegions (Edge pairs mem_pairs rows rows_iff encode encode_value)
@@ -34,17 +34,35 @@ private theorem graphs_complete {n : ℕ} (G : Digraph (Fin n)) :
   rw [adjacencyOf_iff]
   simp [edges,mem_pairs]
 
-private def caseFactors (n : ℕ) (W : ℚ≥0) : List ℕ :=
-  (graphs n).flatMap fun A => (pairs n).sublists.flatMap fun P =>
-    (candidates (rows A W P)).map fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)
+private abbrev RegionCandidates (n : ℕ) :=
+  Adjacency n → ℚ≥0 → List (Edge n) → List (RationalEdgeFactorRegions.Values n ℚ)
 
-private def candidateMax (n : ℕ) (W : ℚ≥0) : ℕ := (caseFactors n W).max?.getD 0
+private def facets {n : ℕ} : RegionCandidates n := fun A W P => candidates (rows A W P)
+
+private def Sound {n : ℕ} (enumerate : RegionCandidates n) (W : ℚ≥0) : Prop :=
+  ∀ A P q, q ∈ enumerate A W P → RationalFourierMotzkin.Satisfies (rows A W P) q
+
+private def Complete {n : ℕ} (enumerate : RegionCandidates n) (W : ℚ≥0) : Prop :=
+  ∀ (A : Adjacency n) (w c : Edge n → ℝ≥0) (P : List (Edge n)),
+    totalEdgeWeight (graph A) w ≤ (W : ℝ≥0) →
+    (∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) →
+    ∃ q ∈ enumerate A W P,
+      let x : RationalEdgeFactorRegions.Values n ℝ := fun i => q i
+      RationalEdgeFactorRegions.Valid A W P x ∧
+        weightedEdgeCost (graph A) c (RationalEdgeFactorRegions.weight x) ≤ weightedEdgeCost (graph A) c w
+
+private def caseFactors {n : ℕ} (demandPairs : List (Edge n)) (enumerate : RegionCandidates n) (W : ℚ≥0) : List ℕ :=
+  (graphs n).flatMap fun A => demandPairs.sublists.flatMap fun P =>
+    (enumerate A W P).map fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)
+
+private def candidateMax {n : ℕ} (demandPairs : List (Edge n)) (enumerate : RegionCandidates n) (W : ℚ≥0) : ℕ :=
+  (caseFactors demandPairs enumerate W).max?.getD 0
 
 def compute : (n : ℕ) → ℚ≥0 → ℕ
   | 0,_ => 0
-  | n+1,W => candidateMax (n+1) W
+  | n+1,W => candidateMax (pairs (n+1)) facets W
 
-private theorem compute_positive {n : ℕ} (hn : 0<n) (W : ℚ≥0) : compute n W = candidateMax n W := by
+private theorem compute_positive {n : ℕ} (hn : 0<n) (W : ℚ≥0) : compute n W = candidateMax (pairs n) facets W := by
   cases n with
   | zero => exact (Nat.lt_irrefl 0 hn).elim
   | succ => rfl
@@ -56,44 +74,51 @@ private theorem empty_edge_factor (W : ℝ≥0) : efg 0 W = 0 := by
   refine ⟨by norm_num,fun _ => ⟨∅,Finset.empty_subset _,fun s => s.elim0,?_⟩⟩
   simp [edgeCutCost]
 
-private theorem factor_le {n : ℕ} (hn : 0<n) (W : ℚ≥0) {f : ℕ}
-    (occurs : f ∈ caseFactors n W) : f ≤ efg n (W : ℝ≥0) := by
+private theorem factor_le {n : ℕ} (hn : 0<n) (W : ℚ≥0) {f : ℕ} {demandPairs : List (Edge n)}
+    {enumerate : RegionCandidates n} (sound : Sound enumerate W)
+    (occurs : f ∈ caseFactors demandPairs enumerate W) : f ≤ efg n (W : ℝ≥0) := by
   obtain ⟨A,_,later⟩ := List.mem_flatMap.mp occurs
   obtain ⟨P,_,last⟩ := List.mem_flatMap.mp later
   obtain ⟨q,q_mem,rfl⟩ := List.mem_map.mp last
   have good := (rows_iff A W P (fun i => (q i : ℝ))).mp
-    (RationalFourierMotzkin.rational_to_real _ _ (candidates_sound _ _ q_mem))
+    (RationalFourierMotzkin.rational_to_real _ _ (sound A P q q_mem))
   rw [RationalInstanceEdgeFactor.leastSupported_eq]
   apply RationalInstanceEdgeFactor.least_le_of_factor
   rw [encode_value q good.nonneg]
   exact efg_round_atMost hn _ _ (RationalEdgeFactorRegions.weight_budget good)
 
-private theorem max_le {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
-    candidateMax n W ≤ efg n (W : ℝ≥0) := by
+private theorem max_le {n : ℕ} (hn : 0<n) {demandPairs : List (Edge n)} {enumerate : RegionCandidates n}
+    (W : ℚ≥0) (sound : Sound enumerate W) : candidateMax demandPairs enumerate W ≤ efg n (W : ℝ≥0) := by
   unfold candidateMax
-  cases top : (caseFactors n W).max? with
+  cases top : (caseFactors demandPairs enumerate W).max? with
   | none => simp
-  | some f => exact factor_le hn W (List.max?_eq_some_iff.mp top).1
+  | some _ => exact factor_le hn W sound (List.max?_eq_some_iff.mp top).1
 
-private theorem factor_le_max {n : ℕ} (W : ℚ≥0) {f : ℕ}
-    (occurs : f ∈ caseFactors n W) : f ≤ candidateMax n W := by
+private theorem factor_le_max {n : ℕ} {demandPairs : List (Edge n)} {enumerate : RegionCandidates n}
+    (W : ℚ≥0) {f : ℕ} (occurs : f ∈ caseFactors demandPairs enumerate W) :
+    f ≤ candidateMax demandPairs enumerate W := by
   unfold candidateMax
-  cases top : (caseFactors n W).max? with
+  cases top : (caseFactors demandPairs enumerate W).max? with
   | none => exact (List.not_mem_nil ((List.max?_eq_none_iff.mp top) ▸ occurs)).elim
   | some k => exact (List.max?_eq_some_iff.mp top).2 _ occurs
 
-private theorem max_factor (n : ℕ) (W : ℚ≥0) : EdgeBound n (W : ℝ≥0) (candidateMax n W) := by
+private theorem max_factor {n : ℕ} {demandPairs : List (Edge n)} {enumerate : RegionCandidates n}
+    (W : ℚ≥0) (complete : Complete enumerate W)
+    (available : ∀ G w p, p ∈ edgeThresholdDemands G w → p ∈ demandPairs) :
+    EdgeBound n (W : ℝ≥0) (candidateMax demandPairs enumerate W) := by
   classical
   intro G w total
   obtain ⟨A,A_mem,graph_eq⟩ := graphs_complete G
   subst G
   refine ⟨by positivity,fun c => ?_⟩
-  let P := (pairs n).filter fun p => decide (p ∈ edgeThresholdDemands (graph A) w)
-  have demand_iff (p : Edge n) : p ∈ P ↔ p ∈ edgeThresholdDemands (graph A) w := by simp [P,mem_pairs]
-  obtain ⟨q,q_mem,good,cheaper⟩ := RationalEdgeFactorRegions.region_minimize A W w c P total.le
+  let P := demandPairs.filter fun p => decide (p ∈ edgeThresholdDemands (graph A) w)
+  have demand_iff (p : Edge n) : p ∈ P ↔ p ∈ edgeThresholdDemands (graph A) w := by
+    simp only [P, List.mem_filter, decide_eq_true_eq]
+    exact ⟨And.right, fun far => ⟨available _ _ p far,far⟩⟩
+  obtain ⟨q,q_mem,good,cheaper⟩ := complete A w c P total.le
     (fun p hp => (demand_iff p).mp hp)
   let f := RationalInstanceEdgeFactor.leastSupported A (encode q)
-  have f_mem : f ∈ caseFactors n W := List.mem_flatMap.mpr ⟨A,A_mem,
+  have f_mem : f ∈ caseFactors demandPairs enumerate W := List.mem_flatMap.mpr ⟨A,A_mem,
     List.mem_flatMap.mpr ⟨P,List.mem_sublists.mpr List.filter_sublist,List.mem_map.mpr ⟨q,q_mem,rfl⟩⟩⟩
   have factor : HasEdgeRoundingFactor (graph A) (RationalEdgeThresholds.weights (encode q)) (f : ℝ) := by
     change HasEdgeRoundingFactor _ _ (RationalInstanceEdgeFactor.leastSupported A (encode q) : ℝ)
@@ -103,12 +128,18 @@ private theorem max_factor (n : ℕ) (W : ℚ≥0) : EdgeBound n (W : ℝ≥0) (
   obtain ⟨X,arcs,valid,cost⟩ := factor.round c
   refine ⟨X,arcs,fun s t demand => valid s t
     (RationalEdgeFactorRegions.weight_threshold good ((demand_iff (s,t)).mpr demand)),?_⟩
-  have numeric : (f : ℝ) ≤ candidateMax n W := by exact_mod_cast factor_le_max W f_mem
+  have numeric : (f : ℝ) ≤ candidateMax demandPairs enumerate W := by exact_mod_cast factor_le_max W f_mem
   calc
     _ ≤ (f : ℝ)*(weightedEdgeCost (graph A) c (RationalEdgeFactorRegions.weight (fun i => (q i : ℝ))) : ℝ) := cost
     _ ≤ (f : ℝ)*(weightedEdgeCost (graph A) c w : ℝ) :=
       mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr cheaper) (by positivity)
     _ ≤ _ := mul_le_mul_of_nonneg_right numeric (NNReal.coe_nonneg _)
+
+private theorem candidateMax_exact {n : ℕ} (hn : 0<n) {demandPairs : List (Edge n)}
+    {enumerate : RegionCandidates n} (W : ℚ≥0) (sound : Sound enumerate W) (complete : Complete enumerate W)
+    (available : ∀ G w p, p ∈ edgeThresholdDemands G w → p ∈ demandPairs) :
+    candidateMax demandPairs enumerate W = efg n (W : ℝ≥0) :=
+  le_antisymm (max_le hn W sound) (efg_le (max_factor W complete available))
 
 /-- On rational budgets the executable maximum is the exact universal
 integer factor, including all real weight vectors at that budget. -/
@@ -118,7 +149,27 @@ theorem compute_eq (n : ℕ) (W : ℚ≥0) : compute n W = efg n (W : ℝ≥0) :
     exact (empty_edge_factor _).symm
   · have hn := Nat.pos_of_ne_zero zero
     rw [compute_positive hn]
-    exact le_antisymm (max_le hn W) (efg_le (max_factor n W))
+    exact candidateMax_exact hn W (fun A P q found => candidates_sound (rows A W P) q found)
+      (fun A w c P => RationalEdgeFactorRegions.region_minimize A W w c P) (fun _ _ p _ => mem_pairs p)
+
+private def distinctPairs (n : ℕ) : List (Edge n) :=
+  (pairs n).filter fun e => decide (e.1 ≠ e.2)
+
+private theorem demands_distinct {n : ℕ} (G : Digraph (Fin n)) (w : Edge n → ℝ≥0) (p : Edge n)
+    (far : p ∈ edgeThresholdDemands G w) : p ∈ distinctPairs n := by
+  have different : p.1 ≠ p.2 := by
+    obtain ⟨s,t⟩ := p
+    change s ≠ t
+    rintro rfl
+    have bad : (1 : ℝ≥0∞) ≤ 0 := by
+      simpa only [edgeThresholdDemands, Set.mem_ofPred_eq, edgeDistance_self] using far
+    exact (not_le_of_gt zero_lt_one) bad
+  exact List.mem_filter.mpr ⟨mem_pairs p, decide_eq_true_eq.mpr different⟩
+
+private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
+    candidateMax (distinctPairs n) RationalEdgeFactorRegions.activeCandidates W = efg n (W : ℝ≥0) :=
+  candidateMax_exact hn W (fun A P _ valid => RationalEdgeFactorRegions.activeCandidates_sound A W P valid)
+    (fun A w c P => RationalEdgeFactorRegions.active_region_minimize A W w c P) demands_distinct
 
 def cappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 := min W ((n*(n-1) : ℕ) : ℚ≥0)
 
@@ -135,7 +186,7 @@ private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   else if W < 1 then 0
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
-  else candidateMax n (cappedBudget n W)
+  else candidateMax (distinctPairs n) RationalEdgeFactorRegions.activeCandidates (cappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact
 boundary cases leave the universal definition and theorem unchanged. -/
@@ -174,7 +225,7 @@ boundary cases leave the universal definition and theorem unchanged. -/
               have rationalAbove : (3/2 : ℚ≥0) ≤ W := le_of_not_gt above
               simpa only [NNRat.cast_div, NNRat.cast_ofNat] using (NNRat.cast_le (K := ℝ≥0)).mpr rationalAbove
             exact (ExactFlowCutGap.efg_three_eq_two realAbove).symm
-        · rw [← compute_positive (show 0<n by omega), compute_eq]
-          exact (cappedBudget_preserves_factor n W).symm
+        · exact (activeMax_exact (show 0<n by omega) (cappedBudget n W)).trans
+            (cappedBudget_preserves_factor n W).symm
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor

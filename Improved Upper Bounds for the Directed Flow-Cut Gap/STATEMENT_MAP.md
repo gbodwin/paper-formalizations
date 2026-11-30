@@ -100,6 +100,7 @@ The [binary vertex fractional source proof](verification/BINARY_VERTEX_SOURCE_DI
 
 The [rational universal edge-factor computation](verification/UNIVERSAL_RATIONAL_EDGE_FACTOR_20261130.md) returns the exact universal integer factor at rational total weight by exhaustive enumeration. Its correctness covers real input assignments and real prices at that budget.
 The [exact small edge factors](verification/EXACT_SMALL_EDGE_FACTORS_20261130.md) give closed formulas through three vertices, a universal path-length bound, and saturation of the factor above total weight `n(n−1)`. The rational evaluator uses these formulas and caps the budget before running the general exhaustive search.
+The [active-coordinate evaluator and four-cycle bound](verification/ACTIVE_COORDINATE_EDGE_FACTORS_20261130.md) reduce each enumerated region to its actual arc lengths and selected demand potentials. Adding isolated vertices preserves the lower bound `efg(n,W) ≥ 2` when `n ≥ 4` and `W > 1`.
 
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 

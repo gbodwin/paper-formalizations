@@ -1219,6 +1219,14 @@ jobs:
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
           done
           timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/ExactSmallEdgeFactorsSmoke.lean"
+      - name: Verify active edge-factor coordinates and the four-cycle lower bound
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
+        run: |
+          paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
+          for part in ExactEdgeFactorVertexCount ExactFourCycleEdgeFactor RationalCoordinateProjection RationalEdgeFactorRegions RationalUniversalEdgeFactor; do
+            lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
+          done
+          timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalActiveFactorRegionsSmoke.lean"
       - name: Verify retained addressed execution and exact edge-factor boundaries
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |
