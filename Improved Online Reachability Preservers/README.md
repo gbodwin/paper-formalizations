@@ -7334,4 +7334,17 @@ purchase trace at every prefix.
 · [State on the first miss](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L65)
 · [Exact original prefix trace](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L101).
 
+On a decided response the native replay returns the new purchase
+graph. An active response also builds the frame for the next
+round. A permanent miss leaves the later stream ready for fallback.
+Both shortages leave the current demand at the front of the untreated
+stream. Each branch has a linear clock in the response frame.
+[Active response frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L29)
+· [Permanent miss response](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L35)
+· [Untreated stream after exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L40)
+· [Native response machine](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L151)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L475)
+· [Actual response after complete decode](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L569)
+· [Actual response after either shortage](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayFeedbackMachine.lean#L617).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
