@@ -6918,4 +6918,18 @@ output size are bounded by cubic polynomials in the input length.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L467)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L510).
 
+The copied-rank frame now feeds both native prefix products. The first
+adds the tier to each copied rank and the second adds the trial. The
+result carries the vertex count followed by the complete ordered job
+list. Each bounded record decodes to its own original leg coordinates.
+Lean checks the native run from the graph-derived frame and gives
+polynomial time and output bounds.
+[Exact job bounds](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L23)
+· [Exact job count](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L66)
+· [Original leg coordinates](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L33)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L469)
+· [Graph-frame interface](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L515)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L527)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L543).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
