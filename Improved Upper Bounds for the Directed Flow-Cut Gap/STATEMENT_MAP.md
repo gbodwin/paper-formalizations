@@ -106,6 +106,8 @@ The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND
 The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
 The [depth-first search](verification/DEPTH_FIRST_EDGE_FACTOR_20261130.md) delivers each ordered support to the compiled factor evaluator as soon as it is complete and stops traversing when the attained value reaches the proved ceiling. The exhaustive reference, exact result at rational budgets, and general worst-case complexity retain their stated scope.
 
+The [heavy-edge cut criterion](verification/HEAVY_PATH_CUT_20261130.md) proves an integral cut when the allowed loss bounds the number of arcs on every original threshold-demand path that avoids the heavy edges. If sixteen times the original factor is at least `n - 1`, the single-cut uniform family meets the original marginal bound.
+
 The [ordered graph generator](verification/ORDERED_EDGE_GRAPH_GENERATION_20261130.md) constructs loopless supports row by row, requiring the next outdegree to be at least the previous one. The rational evaluator retains the universal exact specification and the Hamiltonian search cutoff.
 
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
@@ -127,6 +129,8 @@ The [Hamiltonian path bound](verification/HAMILTONIAN_EDGE_FACTOR_CAP_20261130.m
 The [direct sample-storage proof](verification/DIRECT_ADDRESSED_SAMPLE_STORAGE_20261130.md) writes each reached successful sample before requesting the next. Both original-input entries restore the frames in reverse visit order, preserve the complete result and unread tape, and bound recorded work by a polynomial in source length plus numerical confidence.
 
 The [live addressed sample-storage proof](verification/LIVE_ADDRESSED_SAMPLE_STORAGE_20261130.md) keeps successive writes and reads in one append-only heap. The accumulated payload lengths give enough fuel to restore every saved frame. Both original solvers preserve the complete result and fair-tape law, with polynomial recorded work.
+
+The [shared row and sample heap](verification/SHARED_LIVE_STORAGE_20261130.md) uses a disjoint, reusable interval for the reached rows in that same heap. Both original-input entries preserve the optional result and tape suffix, have polynomial recorded work in source length plus numerical confidence, and preserve the fair-tape law under its parser and tape-budget hypotheses.
 
 The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
 

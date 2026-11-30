@@ -64,36 +64,32 @@ private theorem decode_events (bits : Bits) : (bits.map Event.emit).filterMap ou
 
 private def readFuel (address : Bits) (width : ℕ) : ℕ := 7*address.length+4*width+7
 
-def load (n : ℕ) (arena : Arena) (address tape : Bits) : Read (Frame n × Arena) :=
+def loadWord (arena : Arena) (address tape : Bits) : Read (Bits × Arena) :=
   let prep := readInput arena address tape
   match execute (readFuel address arena.payloadTotal) (start prep.1) with
   | none => (none,prep.2+4)
   | some (output,events,spent) =>
     if output.pc = PayloadTrieEmitProgram.terminal (some []) then
-      let frame := readPayload n (events.filterMap outputBit)
       let next : Arena := {arena with memory := ⟨output.heap,output.next,arena.memory.root,0⟩}
-      (frame.1.map fun value => (value,next),prep.2+spent+4*events.length+8+frame.2)
+      (some (events.filterMap outputBit,next),prep.2+spent+4*events.length+8)
     else (none,prep.2+spent+4)
 
-theorem load_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
-    (represented : arena.Represents logical) (address : Bits) (frame : Frame n) (tape : Bits)
-    (index : address.length ≤ D)
-    (stored : (BinaryPayloadTrie.read logical address).1 = some (writePayload frame).1)
-    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+theorem loadWord_spec {D P : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
+    (represented : arena.Represents logical) (address payload tape : Bits)
+    (index : address.length ≤ D) (stored : (BinaryPayloadTrie.read logical address).1 = some payload)
+    (payloadLength : payload.length ≤ P) :
     let h := arena.memory.heap.length+2*D+1
-    let steps := 7*D+4*payloadWidth n B+6
+    let steps := 7*D+4*P+6
     ∃ next : Arena,
-      (load n arena address tape).1 = some (frame,next) ∧ next.Represents logical ∧
+      (loadWord arena address tape).1 = some (payload,next) ∧ next.Represents logical ∧
       Extends arena.memory.heap next.memory.heap ∧ next.memory.heap.length ≤ h ∧
       next.payloadTotal = arena.payloadTotal ∧
-      (load n arena address tape).2 ≤ 64*h^3+8*D+13+completeBound 19 (h+1) h steps+
-        2*(steps+1)+4*payloadWidth n B+8+payloadBudget n B := by
+      (loadWord arena address tape).2 ≤ 64*h^3+8*D+13+completeBound 19 (h+1) h steps+2*(steps+1)+4*P+8 := by
   obtain ⟨base,limit,limitWidth,trie,extent,occupied⟩ := represented
   let key := word (trim address).1 arena.memory
   let prep := readInput arena address tape
   let h := arena.memory.heap.length+2*D+1
-  let cap := 7*D+4*payloadWidth n B+6
-  let payload := (writePayload frame).1
+  let cap := 7*D+4*P+6
   have keySpec := word_spec (trim address).1 base
   have trimmed := (trim_spec address).2.2.1.trans index
   have keySize : key.heap.length ≤ h := by
@@ -121,10 +117,8 @@ theorem load_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Sto
     rfl
   obtain ⟨charge,out,ran,seen,halt,paid,_⟩ := terminating_simulation initial high stopped
   obtain ⟨sameHeap,sameNext,_,_⟩ := PayloadTrieEmitProgram.run_preserves ran
-  obtain ⟨payloadLength,_,decodes,decodePaid⟩ := payload_spec frame fits
   simp only [PayloadTrieReadProgram.stepBudget,PayloadTrieEmitProgram.emitSteps] at steps
   change t ≤ 7*(trim address).1.length+3+(4*payload.length+3) at steps
-  change payload.length ≤ payloadWidth n B at payloadLength
   have fuel : t < readFuel address arena.payloadTotal := by
     have normalized := (trim_spec address).2.2.1
     have fitsWidth : payload.length ≤ arena.payloadTotal := occupied _ _ stored
@@ -143,16 +137,14 @@ theorem load_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Sto
   let used := charge+(attempt PayloadTrieEmitProgram.program out).operations+2*(t+1)
   change execute (readFuel address arena.payloadTotal) (start (readInput arena address tape).1) =
     some (out,payload.map Event.emit,used) at execution
-  have loaded : load n arena address tape =
-      (some (frame,next),prep.2+used+4*payload.length+8+(readPayload n payload).2) := by
-    simp only [load]
+  have loaded : loadWord arena address tape = (some (payload,next),prep.2+used+4*payload.length+8) := by
+    simp only [loadWord]
     rw [execution]
     dsimp only
-    rw [ite_eq_left endPc,decode_events,decodes]
+    rw [ite_eq_left endPc,decode_events]
     change out.heap = key.heap at sameHeap
     change out.next = key.next at sameNext
     rw [sameHeap,sameNext,List.length_map]
-    rfl
   have prepBound : prep.2 ≤ 64*h^3+8*D+13 := by
     change key.operations+(trim address).2+12 ≤ _
     have preparePaid := keySpec.bound.charge.trans (Nat.mul_le_mul_left 64 (Nat.pow_le_pow_left keySize 3))
@@ -166,10 +158,39 @@ theorem load_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Sto
   have usedBound := paid.trans capPaid
   refine ⟨next,by rw [loaded],hasNext,keySpec.extension,keySize,rfl,?_⟩
   rw [loaded]
-  change prep.2+used+4*payload.length+8+(readPayload n payload).2 ≤
-    64*h^3+8*D+13+completeBound 19 (h+1) h cap+2*(cap+1)+4*payloadWidth n B+8+payloadBudget n B
-  change (readPayload n payload).2 ≤ payloadBudget n B at decodePaid
+  change prep.2+used+4*payload.length+8 ≤ 64*h^3+8*D+13+completeBound 19 (h+1) h cap+2*(cap+1)+4*P+8
   unfold used
   omega
+
+def load (n : ℕ) (arena : Arena) (address tape : Bits) : Read (Frame n × Arena) :=
+  let stored := loadWord arena address tape
+  match stored.1 with
+  | none => (none,stored.2)
+  | some (payload,next) =>
+    let decoded := readPayload n payload
+    (decoded.1.map fun frame => (frame,next),stored.2+decoded.2)
+
+theorem load_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
+    (represented : arena.Represents logical) (address : Bits) (frame : Frame n) (tape : Bits)
+    (index : address.length ≤ D)
+    (stored : (BinaryPayloadTrie.read logical address).1 = some (writePayload frame).1)
+    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    let h := arena.memory.heap.length+2*D+1
+    let steps := 7*D+4*payloadWidth n B+6
+    ∃ next : Arena,
+      (load n arena address tape).1 = some (frame,next) ∧ next.Represents logical ∧
+      Extends arena.memory.heap next.memory.heap ∧ next.memory.heap.length ≤ h ∧
+      next.payloadTotal = arena.payloadTotal ∧
+      (load n arena address tape).2 ≤ 64*h^3+8*D+13+completeBound 19 (h+1) h steps+
+        2*(steps+1)+4*payloadWidth n B+8+payloadBudget n B := by
+  obtain ⟨width,_,decoded,decodePaid⟩ := payload_spec frame fits
+  obtain ⟨next,result,track,extension,cells,total,paid⟩ :=
+    loadWord_spec represented address (writePayload frame).1 tape index stored width
+  have loaded : load n arena address tape = (some (frame,next),
+      (loadWord arena address tape).2+(readPayload n (writePayload frame).1).2) := by
+    simp only [load,result,decoded,Option.map_some]
+  refine ⟨next,by rw [loaded],track,extension,cells,total,?_⟩
+  rw [loaded]
+  exact Nat.add_le_add paid decodePaid
 
 end DirectedFlowCutGap.AddressedLiveSampleLoad

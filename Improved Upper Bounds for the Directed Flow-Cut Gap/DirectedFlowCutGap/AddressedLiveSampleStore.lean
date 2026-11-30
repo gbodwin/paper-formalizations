@@ -109,8 +109,7 @@ private theorem writeInput_spec {arena : Arena} {logical : BinaryPayloadTrie.Sto
 
 private def writeFuel (arena : Arena) (address : Bits) : ℕ := 33*address.length+16*arena.limitWidth+37
 
-def save {n : ℕ} (arena : Arena) (address : Bits) (frame : Frame n) (tape : Bits) : Read Arena :=
-  let payload := writePayload frame
+def saveWord (arena : Arena) (address : Bits) (payload : Bits × ℕ) (tape : Bits) : Read Arena :=
   let made := writeInput arena address payload.1 tape
   match GuardedReferenceExecution.execute PayloadTrieCopyProgram.program (writeFuel arena address) made.1
       (payload.2+made.2) with
@@ -125,26 +124,23 @@ def save {n : ℕ} (arena : Arena) (address : Bits) (frame : Frame n) (tape : Bi
 private theorem guard_no_reads (source : Bits) : GuardedReferenceExecution.requestCount [] ≤ source.length :=
   Nat.zero_le _
 
-theorem save_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
-    (represented : arena.Represents logical) (address : Bits) (frame : Frame n) (tape : Bits)
+theorem saveWord_spec {P D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
+    (represented : arena.Represents logical) (address : Bits) (payload : Bits × ℕ) (tape : Bits)
     (inRange : value address < value logical.next) (extent : logical.next.length ≤ D) (index : address.length ≤ D)
-    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
-    let h := arena.memory.heap.length+2*D+2*payloadWidth n B+3
+    (width : payload.1.length ≤ P) :
+    let h := arena.memory.heap.length+2*D+2*P+3
     let steps := 49*D+36
     ∃ (next : Arena) (logical' : BinaryPayloadTrie.Store),
-      (save arena address frame tape).1 = some next ∧ next.Represents logical' ∧
-      (AddressedSamplePayloadStore.save logical address frame).1 = some logical' ∧
+      (saveWord arena address payload tape).1 = some next ∧ next.Represents logical' ∧
+      (BinaryPayloadTrie.write logical address payload.1).1 = some logical' ∧
       Extends arena.memory.heap next.memory.heap ∧ next.memory.heap.length ≤ h+6*D+6 ∧
-      next.payloadTotal ≤ arena.payloadTotal+payloadWidth n B ∧
-      (save arena address frame tape).2 ≤ payloadBudget n B+64*h^3+8*D+17+
+      next.payloadTotal ≤ arena.payloadTotal+P ∧
+      (saveWord arena address payload tape).2 ≤ payload.2+64*h^3+8*D+17+
         completeBound 103 (h+1) h steps+(steps+1)*GuardedReferenceExecution.guardCost 103+
-        payloadWidth n B+BinaryRawRational.budget (arena.payloadTotal+payloadWidth n B)+4 := by
-  let payload := writePayload frame
+        P+BinaryRawRational.budget (arena.payloadTotal+P)+4 := by
   let p := writeInput arena address payload.1 tape
-  let h := arena.memory.heap.length+2*D+2*payloadWidth n B+3
+  let h := arena.memory.heap.length+2*D+2*P+3
   let steps := 49*D+36
-  obtain ⟨width,serialized,_,_⟩ := payload_spec frame fits
-  change payload.1.length ≤ payloadWidth n B at width
   obtain ⟨ready,extension,_,size,entry,trie,key,limit,prepared⟩ := writeInput_spec represented address payload.1 tape
   have readyHeap : p.1.heap.length ≤ h := by
     have trimmed := (trim_spec address).2.2.1.trans index
@@ -204,29 +200,50 @@ theorem save_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Sto
   let work := payload.2+p.2+charge+(attempt PayloadTrieCopyProgram.program out).operations+
     (t+1)*GuardedReferenceExecution.guardCost 103
   change GuardedReferenceExecution.execute PayloadTrieCopyProgram.program (writeFuel arena address)
-    (writeInput arena address (writePayload frame).1 tape).1
-    ((writePayload frame).2+(writeInput arena address (writePayload frame).1 tape).2) = some (out,work) at execution
-  have ranSave : save arena address frame tape = (some fresh,work+4+payload.1.length+tally.2) := by
-    simp only [save]
+    (writeInput arena address payload.1 tape).1
+    (payload.2+(writeInput arena address payload.1 tape).2) = some (out,work) at execution
+  have ranSave : saveWord arena address payload tape = (some fresh,work+4+payload.1.length+tally.2) := by
+    simp only [saveWord]
     rw [execution]
     dsimp only
     rw [ite_eq_left accepted.1]
-  have total : fresh.payloadTotal ≤ arena.payloadTotal+payloadWidth n B := by
+  have total : fresh.payloadTotal ≤ arena.payloadTotal+P := by
     simp only [fresh,tally,BinaryNaturalOperations.add_value]
     exact Nat.add_le_add_left width _
-  have tallyPaid : tally.2 ≤ BinaryRawRational.budget (arena.payloadTotal+payloadWidth n B)+4 :=
+  have tallyPaid : tally.2 ≤ BinaryRawRational.budget (arena.payloadTotal+P)+4 :=
     BinaryNaturalOperations.add_paid ((BinaryNaturalOperations.size_le_self _).trans (Nat.le_add_right _ _))
       ((BinaryNaturalOperations.size_le_self _).trans (width.trans (Nat.le_add_left _ _)))
   refine ⟨fresh,logical',?_,observed,?_,whole,sizeBound,total,?_⟩
   · rw [ranSave]
   · exact saved
   · have capped := paid.trans runCap
-    change payload.2 ≤ payloadBudget n B at serialized
     rw [ranSave]
-    change work+4+payload.1.length+tally.2 ≤ payloadBudget n B+64*h^3+8*D+17+completeBound 103 (h+1) h steps+
-      (steps+1)*GuardedReferenceExecution.guardCost 103+payloadWidth n B+
-      BinaryRawRational.budget (arena.payloadTotal+payloadWidth n B)+4
+    change work+4+payload.1.length+tally.2 ≤ payload.2+64*h^3+8*D+17+completeBound 103 (h+1) h steps+
+      (steps+1)*GuardedReferenceExecution.guardCost 103+P+BinaryRawRational.budget (arena.payloadTotal+P)+4
     unfold work
     omega
+
+def save {n : ℕ} (arena : Arena) (address : Bits) (frame : Frame n) (tape : Bits) : Read Arena :=
+  saveWord arena address (writePayload frame) tape
+
+theorem save_spec {n B D : ℕ} {arena : Arena} {logical : BinaryPayloadTrie.Store}
+    (represented : arena.Represents logical) (address : Bits) (frame : Frame n) (tape : Bits)
+    (inRange : value address < value logical.next) (extent : logical.next.length ≤ D) (index : address.length ≤ D)
+    (fits : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    let h := arena.memory.heap.length+2*D+2*payloadWidth n B+3
+    let steps := 49*D+36
+    ∃ (next : Arena) (logical' : BinaryPayloadTrie.Store),
+      (save arena address frame tape).1 = some next ∧ next.Represents logical' ∧
+      (AddressedSamplePayloadStore.save logical address frame).1 = some logical' ∧
+      Extends arena.memory.heap next.memory.heap ∧ next.memory.heap.length ≤ h+6*D+6 ∧
+      next.payloadTotal ≤ arena.payloadTotal+payloadWidth n B ∧
+      (save arena address frame tape).2 ≤ payloadBudget n B+64*h^3+8*D+17+
+        completeBound 103 (h+1) h steps+(steps+1)*GuardedReferenceExecution.guardCost 103+
+        payloadWidth n B+BinaryRawRational.budget (arena.payloadTotal+payloadWidth n B)+4 := by
+  obtain ⟨width,encoded,_,_⟩ := payload_spec frame fits
+  obtain ⟨next,logical',saved,tracks,result,extension,cells,total,paid⟩ :=
+    saveWord_spec represented address (writePayload frame) tape inRange extent index width
+  refine ⟨next,logical',saved,tracks,result,extension,cells,total,paid.trans ?_⟩
+  gcongr
 
 end DirectedFlowCutGap.AddressedLiveSampleStore

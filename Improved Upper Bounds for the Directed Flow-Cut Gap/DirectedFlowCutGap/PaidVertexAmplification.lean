@@ -9,6 +9,7 @@ open BinaryArithmetic BinaryFractionalRows BinaryRational
 open EncodedVertexSolver (Output)
 open PhysicalCoverAccess (Read)
 open PhysicalAmplifiedVertexSolver (Result)
+open PackedWordPairTable (Extends)
 
 def samples {A : Type} (one : Bits → Read ((A × ℕ) × Bits)) :
     (k : ℕ) → Bits → Read ((Fin k → A × ℕ) × Bits)
@@ -1777,5 +1778,426 @@ theorem runWithLiveSampleStorage_frames_refines_of_paid {n B : ℕ} (D : BinaryF
   dsimp only
   rw [oldResult,newResult]
   exact ⟨rfl,by dsimp only; omega⟩
+
+private abbrev ArenaSample (n : ℕ) := AddressedLiveSampleStore.Arena → Bits → Option (PaidVertexSampling.ArenaPlanResult n)
+
+private def storeSharedSamples {n : ℕ} (one : ArenaSample n) (score : Output n → (Fraction × ℕ) × ℕ) :
+    ℕ → ℕ → AddressedLiveSampleStore.Arena → Bits → Option (StoredLiveSamples n)
+  | 0,_,arena,tape => some ⟨((some (none,tape),1),1),arena,0⟩
+  | k+1,index,arena,tape => do
+    let reached ← one arena tape
+    let response := reached.result
+    match response.1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add response.1.2 4
+      some ⟨((none,fee.1),fee.2+4+response.2),reached.arena,reached.transport⟩
+    | some (first,rest) => do
+      let key := DirectNaturalView.encode index
+      let frame := sampleWord ⟨first,response.1.2,response.2⟩
+      let written := AddressedLiveSampleStore.save reached.arena key.1 frame rest
+      let initial := reached.transport+key.2+written.2+8
+      let next ← written.1
+      let later ← storeSharedSamples one score k (index+1) next rest
+      let loaded := AddressedLiveSampleLoad.load n later.arena key.1 []
+      let (saved,returned) ← loaded.1
+      pure ⟨resumeSample score later.summary (wordSample saved),returned,initial+later.work+loaded.2⟩
+
+set_option maxHeartbeats 3100000 in
+private theorem storeSharedSamples_spec {n B D H W rowCells rowWords rowFee base : ℕ}
+    (one : ArenaSample n) (reference : Bits → Read ((Output n × ℕ) × Bits) × ℕ)
+    (score : Output n → (Fraction × ℕ) × ℕ) (extent : Bits)
+    (fits : ∀ tape item, (reference tape).1.1 = some item →
+      item.1.2.size ≤ B ∧ (reference tape).1.2.size ≤ B ∧ (reference tape).2.size ≤ B)
+    (ready : ∀ (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits),
+      arena.Represents logical → logical.next = extent →
+      arena.memory.heap.length+rowCells ≤ H → arena.payloadTotal+rowWords ≤ W →
+      ∃ (out : PaidVertexSampling.ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+        one arena tape = some out ∧ out.result = reference tape ∧ out.arena.Represents returned ∧
+        returned.next = extent ∧ Extends arena.memory.heap out.arena.memory.heap ∧
+        out.arena.memory.heap.length ≤ arena.memory.heap.length+rowCells ∧
+        out.arena.payloadTotal ≤ arena.payloadTotal+rowWords ∧ out.transport ≤ rowFee ∧
+        ∀ query, value query < base →
+          (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1)
+    (baseRange : base ≤ value extent) (baseIndex : base ≤ D) (extentWidth : extent.length ≤ D)
+    (k index : ℕ) (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
+    (represented : arena.Represents logical) (reserved : logical.next = extent) (range : index+k ≤ base)
+    (heapRoom : arena.memory.heap.length+k*(rowCells+liveSampleSpan n D B) ≤ H)
+    (wordRoom : arena.payloadTotal+k*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W) :
+    let span := rowCells+liveSampleSpan n D B
+    let width := rowWords+AddressedSampleFrameCodec.payloadWidth n B
+    ∃ (result : StoredLiveSamples n) (returned : BinaryPayloadTrie.Store),
+      storeSharedSamples one score k index arena tape = some result ∧
+      result.summary = observeSummaries k (collectSummariesWithWork score reference k tape) ∧
+      result.arena.Represents returned ∧ returned.next = extent ∧
+      Extends arena.memory.heap result.arena.memory.heap ∧
+      result.arena.memory.heap.length ≤ arena.memory.heap.length+k*span ∧
+      result.arena.payloadTotal ≤ arena.payloadTotal+k*width ∧
+      result.work ≤ k*(rowFee+liveSampleBudget n D B H W) ∧
+      ∀ query, value query < base → (value query < index ∨ index+k ≤ value query) →
+        (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1 := by
+  induction k generalizing index arena logical tape with
+  | zero => exact ⟨_,logical,rfl,rfl,represented,reserved,Extends.refl _,by simp,by simp,by simp,fun _ _ _ => rfl⟩
+  | succ k ih =>
+    let P := AddressedSampleFrameCodec.payloadWidth n B
+    let span := rowCells+liveSampleSpan n D B
+    let width := rowWords+P
+    have spanEq : span = rowCells+(10*D+2*P+10) := rfl
+    have widthEq : width = rowWords+P := rfl
+    change arena.memory.heap.length+(k+1)*span ≤ H at heapRoom
+    change arena.payloadTotal+(k+1)*width ≤ W at wordRoom
+    rw [Nat.succ_mul] at heapRoom wordRoom
+    obtain ⟨rows,rowStore,runRows,response,rowTracks,rowExtent,rowExtension,rowHeap,rowWord,rowPaid,rowUntouched⟩ :=
+      ready arena logical tape represented reserved (by omega) (by omega)
+    cases observed : (reference tape).1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add (reference tape).1.2 4
+      refine ⟨⟨((none,fee.1),fee.2+4+(reference tape).2),rows.arena,rows.transport⟩,rowStore,?_,?_,
+        rowTracks,rowExtent,rowExtension,?_,?_,?_,fun q inside _ => rowUntouched q inside⟩
+      · simp only [storeSharedSamples,runRows,Bind.bind,Option.bind_some,response,observed,fee]
+      · simp only [collectSummariesWithWork,collectWithCharges,observed,observeSummaries,Option.map_none,fee]
+      · change rows.arena.memory.heap.length ≤ arena.memory.heap.length+(k+1)*span
+        rw [Nat.succ_mul]
+        omega
+      · change rows.arena.payloadTotal ≤ arena.payloadTotal+(k+1)*width
+        rw [Nat.succ_mul]
+        omega
+      · change rows.transport ≤ (k+1)*(rowFee+liveSampleBudget n D B H W)
+        rw [Nat.succ_mul]
+        omega
+    | some item =>
+      obtain ⟨first,rest⟩ := item
+      let pending : PendingSample (Output n) := ⟨first,(reference tape).1.2,(reference tape).2⟩
+      let frame := sampleWord pending
+      let key := DirectNaturalView.encode index
+      have keyValue : value key.1 = index := by
+        simp only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,value_bits]
+      have keySize : index.size ≤ D := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+      have keyWidth : key.1.length ≤ D := by
+        simpa only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len] using keySize
+      have keyPaid : key.2 ≤ 16*(D+1)^2 := by
+        change (DirectNaturalView.encode index).2 ≤ _
+        rw [DirectNaturalView.encode_eq]
+        exact (BinaryNaturalView.encode_paid index).trans (by gcongr)
+      have keyRange : value key.1 < value rowStore.next := by
+        rw [keyValue,rowExtent]
+        omega
+      have allowed : frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B :=
+        fits tape (first,rest) observed
+      obtain ⟨next,logicalNext,stored,tracks,agrees,writeExtension,writeSize,writeWords,savePaid⟩ :=
+        AddressedLiveSampleStore.save_spec rowTracks key.1 frame rest keyRange (by rwa [rowExtent]) keyWidth allowed
+      obtain ⟨updated,typedSaved,unchanged,_,entries⟩ :=
+        AddressedSamplePayloadStore.save_spec rowStore key.1 frame keyRange (by rwa [rowExtent]) keyWidth allowed
+      have equalStores : logicalNext = updated := Option.some.inj (agrees.symm.trans typedSaved)
+      subst logicalNext
+      change next.memory.heap.length ≤ rows.arena.memory.heap.length+2*D+2*P+3+6*D+6 at writeSize
+      change next.payloadTotal ≤ rows.arena.payloadTotal+P at writeWords
+      have nextHeap : next.memory.heap.length+k*span ≤ H := by omega
+      have nextWords : next.payloadTotal+k*width ≤ W := by omega
+      obtain ⟨later,after,descended,summary,representedAfter,retained,laterExtension,heapSize,wordsSize,laterPaid,untouched⟩ :=
+        ih (index+1) next updated rest tracks (unchanged.trans rowExtent) (by omega) nextHeap nextWords
+      have insideKey : value key.1 < base := by rw [keyValue]; omega
+      have slot : (BinaryPayloadTrie.read after key.1).1 = some (AddressedSampleFrameCodec.writePayload frame).1 := by
+        rw [untouched key.1 insideKey (Or.inl (by rw [keyValue]; omega)),entries,ite_eq_left rfl]
+      obtain ⟨final,loaded,representedFinal,readExtension,readSize,readWords,loadPaid⟩ :=
+        AddressedLiveSampleLoad.load_spec representedAfter key.1 frame [] keyWidth slot allowed
+      change later.arena.memory.heap.length ≤ next.memory.heap.length+k*span at heapSize
+      change later.arena.payloadTotal ≤ next.payloadTotal+k*width at wordsSize
+      change final.memory.heap.length ≤ later.arena.memory.heap.length+2*D+1 at readSize
+      have beforeWrite : rows.arena.memory.heap.length+2*D+2*P+3 ≤ H := by omega
+      have beforeRead : later.arena.memory.heap.length+2*D+1 ≤ H := by omega
+      have countedWords : rows.arena.payloadTotal+P ≤ W := by omega
+      have saveLimit := savePaid.trans (show _ ≤ liveWriteBudget n D B H W from by
+        change liveWriteBudget n D B (rows.arena.memory.heap.length+2*D+2*P+3) (rows.arena.payloadTotal+P) ≤ _
+        unfold liveWriteBudget liveExecutionBudget BinaryRawRational.budget
+        dsimp only
+        gcongr)
+      have loadLimit := loadPaid.trans (show _ ≤ liveReadBudget n D B H from by
+        change liveReadBudget n D B (later.arena.memory.heap.length+2*D+1) ≤ _
+        unfold liveReadBudget liveExecutionBudget
+        dsimp only
+        gcongr)
+      let work := (rows.transport+key.2+(AddressedLiveSampleStore.save rows.arena key.1 frame rest).2+8)+
+        later.work+(AddressedLiveSampleLoad.load n later.arena key.1 []).2
+      refine ⟨⟨resumeSample score later.summary pending,final,work⟩,after,?_,?_,representedFinal,
+        retained,rowExtension.trans (writeExtension.trans (laterExtension.trans readExtension)),?_,?_,?_,?_⟩
+      · simp only [storeSharedSamples,runRows,Bind.bind,Option.bind_some,response,observed]
+        change (AddressedLiveSampleStore.save rows.arena key.1 frame rest).1.bind _ = _
+        rw [stored,Option.bind_some,descended,Option.bind_some,loaded,Option.bind_some]
+        change some (⟨resumeSample score later.summary (wordSample (sampleWord pending)),final,work⟩ : StoredLiveSamples n) = _
+        rw [wordSample_sampleWord]
+      · rw [show later.summary = _ from summary]
+        simp only [collectSummariesWithWork,collectWithCharges,observed]
+        exact (observe_resume score k (collectSummariesWithWork score reference k rest) pending).symm
+      · change final.memory.heap.length ≤ arena.memory.heap.length+(k+1)*span
+        rw [Nat.succ_mul]
+        omega
+      · change final.payloadTotal ≤ arena.payloadTotal+(k+1)*width
+        rw [Nat.succ_mul,readWords]
+        omega
+      · dsimp only [work]
+        rw [Nat.succ_mul]
+        change _ ≤ k*(rowFee+liveSampleBudget n D B H W)+
+          (rowFee+(16*(D+1)^2+liveWriteBudget n D B H W+liveReadBudget n D B H+8))
+        omega
+      · intro query inside outside
+        have earlier : value query < index+1 ∨ index+1+k ≤ value query := by omega
+        have different : value query ≠ value key.1 := by rw [keyValue]; omega
+        rw [untouched query inside earlier,entries,ite_eq_right different]
+        exact rowUntouched query inside
+
+private structure SharedLiveSetup where
+  samples : ℕ
+  arena : AddressedLiveSampleStore.Arena
+  work : ℕ
+
+private def prepareSharedStorage {n : ℕ} (plan : PhysicalCoverReader.Plan n) (extra : ℕ) : SharedLiveSetup :=
+  let counted := PaidVertexSampling.rowsCountWithWork plan
+  let samples := BinaryNaturalOperations.add extra 1
+  let capacity := BinaryNaturalOperations.add samples.1 counted.1
+  let extent := DirectNaturalView.encode capacity.1
+  let initialized := AddressedLiveSampleStore.start extent.1
+  ⟨samples.1,initialized.1,counted.2+samples.2+capacity.2+extent.2+initialized.2+8⟩
+
+private def sharedStorageSetupBudget {R : Type*} [Semiring R] (rows slots : R) : R :=
+  (rows*(BinaryRawRational.budget (slots+1)+8)+1)+2*(BinaryRawRational.budget (slots+1)+4)+
+    16*(slots+1)^2+64*(2*slots+2)^3+slots+12
+
+set_option maxHeartbeats 2200000 in
+private theorem prepareSharedStorage_spec {n : ℕ} (plan : PhysicalCoverReader.Plan n) (extra : ℕ) :
+    let rows := ChargedPhysicalVertexSolver.rowsCount plan
+    let slots := extra+1+rows
+    let prepared := prepareSharedStorage plan extra
+    ∃ extent : Bits, prepared.samples = extra+1 ∧ value extent = slots ∧ extent.length ≤ slots ∧
+      prepared.arena.Represents ⟨extent,.empty⟩ ∧ prepared.arena.memory.heap.length ≤ 2*slots+2 ∧
+      prepared.arena.payloadTotal = 0 ∧ prepared.work ≤ sharedStorageSetupBudget rows slots := by
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  let count := extra+1
+  let slots := count+rows
+  let counted := PaidVertexSampling.rowsCountWithWork plan
+  let samples := BinaryNaturalOperations.add extra 1
+  let capacity := BinaryNaturalOperations.add samples.1 counted.1
+  let extent := DirectNaturalView.encode capacity.1
+  let initialized := AddressedLiveSampleStore.start extent.1
+  have countFits : count ≤ slots := Nat.le_add_right _ _
+  have rowsFit : rows ≤ slots := Nat.le_add_left _ _
+  obtain ⟨rowsValue,rowsPaid⟩ := PaidVertexSampling.rowsCountWithWork_spec plan rowsFit
+  have sampleValue : samples.1 = count := BinaryNaturalOperations.add_value _ _
+  have capacityValue : capacity.1 = slots := by
+    simp only [capacity,BinaryNaturalOperations.add_value,sampleValue,counted,rowsValue,slots,rows]
+  have extentValue : value extent.1 = slots := by
+    simp only [extent,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,value_bits,capacityValue]
+  have extentWidth : extent.1.length ≤ slots := by
+    simpa only [extent,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len,capacityValue]
+      using BinaryNaturalOperations.size_le_self slots
+  have extentPaid : extent.2 ≤ 16*(slots+1)^2 := by
+    simp only [extent,DirectNaturalView.encode_eq,capacityValue]
+    exact (BinaryNaturalView.encode_paid slots).trans
+      (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (Nat.add_le_add_right (BinaryNaturalOperations.size_le_self slots) 1) 2))
+  have samplePaid : samples.2 ≤ BinaryRawRational.budget (slots+1)+4 := by
+    apply BinaryNaturalOperations.add_paid
+    · exact (BinaryNaturalOperations.size_le_self extra).trans (by dsimp only [slots,count]; omega)
+    · simp
+  have capacityPaid : capacity.2 ≤ BinaryRawRational.budget (slots+1)+4 := by
+    apply BinaryNaturalOperations.add_paid
+    · rw [sampleValue]
+      exact (BinaryNaturalOperations.size_le_self count).trans (Nat.le_succ_of_le countFits)
+    · rw [show counted.1 = rows from rowsValue]
+      exact (BinaryNaturalOperations.size_le_self rows).trans (Nat.le_succ_of_le rowsFit)
+  obtain ⟨represented,heapSize,initializedPaid⟩ := AddressedLiveSampleStore.start_spec extent.1
+  have initBound : initialized.2 ≤ 64*(2*slots+2)^3+slots+4 := initializedPaid.trans (by gcongr)
+  refine ⟨extent.1,sampleValue,extentValue,extentWidth,represented,?_,rfl,?_⟩
+  · change initialized.1.memory.heap.length ≤ 2*slots+2
+    rw [show initialized.1.memory.heap.length = 2*extent.1.length+2 from heapSize]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_left 2 extentWidth) 2
+  · have rowCharge : counted.2 ≤ rows*(BinaryRawRational.budget (slots+1)+8)+1 := rowsPaid
+    change counted.2+samples.2+capacity.2+extent.2+initialized.2+8 ≤ sharedStorageSetupBudget rows slots
+    unfold sharedStorageSetupBudget
+    omega
+
+/-- Samples occupy the first keys. The reached rows reuse a disjoint
+interval in the same addressed heap during every sample. -/
+def runWithSharedLiveStorage {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  match storeSharedSamples one score prepared.samples 0 prepared.arena tape with
+  | none => ((none,0),prepared.work)
+  | some saved =>
+    let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+    (result.1,result.2+saved.work+prepared.work)
+
+def sharedLiveStorageBudget {R : Type*} [Semiring R] (n rows samples fees : R) : R :=
+  let slots := samples+rows
+  let heap := 2*slots+2+samples*(rows*PaidVertexSampling.liveRowSpan n slots fees+liveSampleSpan n slots fees)
+  let words := samples*(rows*AddressedRowFrameWords.width n fees+AddressedSampleFrameCodec.payloadWidth n fees)
+  samples*(rows*PaidVertexSampling.liveRowBudget n slots fees heap words+liveSampleBudget n slots fees heap words)+
+    sharedStorageSetupBudget rows slots
+
+set_option maxHeartbeats 2500000 in
+theorem runWithSharedLiveStorage_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (width : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits, (reference bits).1.2.size ≤ B)
+    (fields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits item, (reference bits).1.1 = some item → item.1.2.size ≤ B ∧ (reference bits).2.size ≤ B) :
+    let prior := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ sharedLiveStorageBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B,
+      runWithSharedLiveStorage D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  let count := extra+1
+  let slots := count+rows
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  let rowCells := rows*PaidVertexSampling.liveRowSpan n slots B
+  let rowWords := rows*AddressedRowFrameWords.width n B
+  let H := 2*slots+2+count*(rowCells+liveSampleSpan n slots B)
+  let W := count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B)
+  let rowFee := rows*PaidVertexSampling.liveRowBudget n slots B H W
+  obtain ⟨extent,sampleValue,extentValue,extentWidth,represented,heapSize,payloadSize,initPaid⟩ :=
+    prepareSharedStorage_spec plan extra
+  have sampleCount : prepared.samples = count := sampleValue
+  have countFits : count ≤ slots := Nat.le_add_right _ _
+  let logical : BinaryPayloadTrie.Store := ⟨extent,.empty⟩
+  have heapRoom : prepared.arena.memory.heap.length+count*(rowCells+liveSampleSpan n slots B) ≤ H :=
+    Nat.add_le_add_right heapSize _
+  have wordRoom : prepared.arena.payloadTotal+count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W := by
+    change prepared.arena.payloadTotal+W ≤ W
+    rw [show prepared.arena.payloadTotal = 0 from payloadSize,Nat.zero_add]
+  have ready (arena : AddressedLiveSampleStore.Arena) (stored : BinaryPayloadTrie.Store) (bits : Bits)
+      (tracks : arena.Represents stored) (reserved : stored.next = extent)
+      (room : arena.memory.heap.length+rowCells ≤ H) (words : arena.payloadTotal+rowWords ≤ W) :
+      ∃ (out : PaidVertexSampling.ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+        one arena bits = some out ∧ out.result = reference bits ∧ out.arena.Represents returned ∧
+        returned.next = extent ∧ Extends arena.memory.heap out.arena.memory.heap ∧
+        out.arena.memory.heap.length ≤ arena.memory.heap.length+rowCells ∧
+        out.arena.payloadTotal ≤ arena.payloadTotal+rowWords ∧ out.transport ≤ rowFee ∧
+        ∀ query, value query < count →
+          (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read stored query).1 := by
+    have rowRange : prepared.samples+rows ≤ value stored.next := by rw [sampleCount,reserved,extentValue]
+    have indices : prepared.samples+rows ≤ slots := by rw [sampleCount]
+    obtain ⟨out,returned,reached,exactResult,tracked,next,extension,cells,payload,work,untouched⟩ :=
+      PaidVertexSampling.fromPlanInArena_spec D setup.costs round setup.trials plan prepared.samples arena stored bits
+        (fun _ _ _ _ _ _ found => accounted _ _ _ _ found) (width bits) tracks
+        (by simpa only [reserved] using extentWidth) rowRange indices room words
+    refine ⟨out,returned,reached,exactResult,tracked,next.trans reserved,extension,cells,payload,work,?_⟩
+    intro query earlier
+    exact untouched query (Or.inl (by simpa only [sampleCount] using earlier))
+  have sampleFields (bits : Bits) (item : (Output n × ℕ) × Bits) (seen : (reference bits).1.1 = some item) :
+      item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B :=
+    ⟨(fields bits item seen).1,width bits,(fields bits item seen).2⟩
+  obtain ⟨saved,_,found,summary,_,_,_,_,_,storedPaid,_⟩ :=
+    storeSharedSamples_spec one reference score extent sampleFields ready
+      (by simpa only [extentValue] using countFits) countFits extentWidth count 0 prepared.arena logical tape
+      represented rfl (by simp) heapRoom wordRoom
+  refine ⟨saved.work+prepared.work,Nat.add_le_add storedPaid initPaid,?_⟩
+  · let observed := observeSummaries count (collectSummariesWithWork score reference count tape)
+    let finish := streamResult setup extra dispatch readback (closeSummaries observed)
+    have exactPrior : runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape = finish := by
+      simp only [runWithPlanFrameStackWork,descend_samples_reference,List.foldl_nil,finish,observed,reference,count,score,setup]
+    change (match storeSharedSamples one score prepared.samples 0 prepared.arena tape with
+      | none => ((none,0),prepared.work)
+      | some saved =>
+        let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+        (result.1,result.2+saved.work+prepared.work)) = _
+    rw [← sampleCount] at found
+    rw [found]
+    let actual := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+    change (actual.1,actual.2+saved.work+prepared.work) = _
+    have exactResult : actual = finish := congrArg (fun seen : StackedSummary (Output n) =>
+      streamResult setup extra dispatch readback (closeSummaries seen)) summary
+    rw [exactResult,exactPrior,Nat.add_assoc]
+
+attribute [local gcongr] PaidVertexSampling.liveRowBudget_mono in
+theorem sharedLiveStorageBudget_mono {n n' rows rows' samples samples' fees fees' : ℕ}
+    (dimension : n ≤ n') (rowCount : rows ≤ rows') (sampleCount : samples ≤ samples') (width : fees ≤ fees') :
+    sharedLiveStorageBudget n rows samples fees ≤ sharedLiveStorageBudget n' rows' samples' fees' := by
+  unfold sharedLiveStorageBudget sharedStorageSetupBudget PaidVertexSampling.liveRowSpan
+    liveSampleSpan liveSampleBudget liveWriteBudget liveReadBudget liveExecutionBudget
+    AddressedRowFrameWords.width AddressedSampleFrameCodec.payloadWidth
+    AddressedSampleFrameCodec.payloadBudget BinaryRawRational.budget BinaryRowFrameCodec.budget
+  dsimp only
+  gcongr <;> (unfold AddressedRowFrameWords.width; gcongr)
+
+open Polynomial in
+theorem sharedLiveStorageBudget_eval (n rows samples fees : Polynomial ℕ) (x : ℕ) :
+    (sharedLiveStorageBudget n rows samples fees).eval x =
+      sharedLiveStorageBudget (n.eval x) (rows.eval x) (samples.eval x) (fees.eval x) := by
+  simp [sharedLiveStorageBudget,sharedStorageSetupBudget,PaidVertexSampling.liveRowSpan,
+    PaidVertexSampling.liveRowBudget_eval,liveSampleSpan,liveSampleBudget,liveWriteBudget,
+    liveReadBudget,liveExecutionBudget,AddressedRowFrameWords.width,AddressedSampleFrameCodec.payloadWidth,
+    AddressedSampleFrameCodec.payloadBudget,BinaryRawRational.budget,BinaryRowFrameCodec.budget]
+
+set_option maxHeartbeats 2500000 in
+theorem runWithSharedLiveStorage_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithLiveSampleStorage D round draw extra confidence plan dispatch readback tape
+    let actual := runWithSharedLiveStorage D round draw extra confidence plan dispatch readback tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      sharedLiveStorageBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let addressed := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let earlier := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+  let later := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+  have each (bits : Bits) : (reference bits).1 = (addressed bits).1 ∧ (reference bits).2 ≤ (addressed bits).2 := by
+    obtain ⟨work,_,compared⟩ := PaidVertexSampling.fromPlanWithAddressedStack_refines
+      D setup.costs round setup.trials plan bits (fun _ _ _ _ _ _ found => accounted _ _ _ _ found)
+    rw [show addressed bits = ((reference bits).1,(reference bits).2+work) from compared]
+    exact ⟨rfl,Nat.le_add_right _ _⟩
+  have width (bits : Bits) : (reference bits).1.2.size ≤ B := by
+    rw [(each bits).1]
+    let run := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+    have first : (addressed bits).1.2 ≤ run.1.2 :=
+      (firstAddressedSample_paid D round draw extra confidence plan dispatch readback bits).1
+    have bound : run.1.2+run.2 ≤ B := paid bits
+    exact (BinaryNaturalOperations.size_le_self _).trans (first.trans (by omega))
+  have fields (bits : Bits) (item : (Output n × ℕ) × Bits) (seen : (reference bits).1.1 = some item) :
+      item.1.2.size ≤ B ∧ (reference bits).2.size ≤ B := by
+    have seenAddressed : (addressed bits).1.1 = some item := by
+      rw [← (each bits).1]
+      exact seen
+    obtain ⟨selected,_,measured⟩ := addressedSampleFields_fit D round draw extra confidence
+      plan dispatch readback accounted paid bits item seenAddressed
+    exact ⟨selected,(Nat.size_le_size (each bits).2).trans measured⟩
+  obtain ⟨readEqual,measured⟩ := collectWithCharges_refines () (pushSummary score) addressed reference (extra+1)
+    (fun bits => (each bits).1) tape
+  let prior := collectSummariesWithWork score reference (extra+1) tape
+  let current := collectSummariesWithWork score addressed (extra+1) tape
+  have readSame : prior.1 = current.1 := readEqual
+  have noMore : prior.2 ≤ current.2 := by
+    simpa only [prior,current,collectSummariesWithWork,Nat.mul_zero,Nat.add_zero] using measured 0
+      (fun bits => by simpa only [Nat.add_zero] using (each bits).2)
+  have ordered : earlier.1 = later.1 ∧ earlier.2 ≤ later.2 := by
+    simp only [earlier,later,runWithPlanFrameStackWork,runWithPlanAddressedStackWork,
+      descend_samples_reference,List.foldl_nil,close_observed]
+    change (streamResult setup extra dispatch readback prior).1 =
+      (streamResult setup extra dispatch readback current).1 ∧
+        (streamResult setup extra dispatch readback prior).2 ≤ (streamResult setup extra dispatch readback current).2
+    simp only [streamResult,readSame,true_and]
+    omega
+  obtain ⟨extraWork,workBound,result⟩ :=
+    runWithSharedLiveStorage_refines D round draw extra confidence plan dispatch readback tape accounted width fields
+  obtain ⟨previousWork,_,previous⟩ :=
+    runWithLiveSampleStorage_refines_of_paid D round draw extra confidence plan dispatch readback tape accounted paid
+  dsimp only at result previous ⊢
+  rw [result,previous]
+  refine ⟨ordered.1,?_⟩
+  change earlier.2+extraWork ≤ later.2+previousWork+_
+  omega
 
 end DirectedFlowCutGap.PaidVertexAmplification

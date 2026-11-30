@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.EncodedFrameStack
 import DirectedFlowCutGap.PhysicalAmplifiedVertexSolver
 import DirectedFlowCutGap.BinaryRowFrameCodec
+import DirectedFlowCutGap.AddressedLiveSampleLoad
 
 /-! The work of earlier rows remains available when a later row runs out of tape. -/
 namespace DirectedFlowCutGap.PaidVertexSampling
@@ -9,6 +10,7 @@ open BinaryArithmetic BinaryFractionalRows BinaryRational EncodedVertexSolver
 open RetainedGridState (Flags)
 open PhysicalIntegerRounding (Result)
 open PhysicalCoverAccess (Read)
+open PackedWordPairTable (Extends)
 
 abbrev Runner (n : ℕ) := ℕ → RoundingInput n → Bits → Read (Result n)
 
@@ -836,5 +838,326 @@ theorem fromPlanWithAddressedStack_refines {n : ℕ} (D : BinaryFractionalGuesse
     have width := Nat.size_le_size (finishFrameRows_fee selected)
     refine ⟨work, paid.trans (BinaryRowFrameCodec.runBudget_width_mono n rows.length width), ?_⟩
     simp only [fromPlanWithAddressedStack, completed, fromPlanWithFrameStack]
+
+private theorem descendRows_append {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits) (head tail : List (PendingRow n)) :
+    (descendRows D costs round T rows tape (head++tail)).2 =
+      (descendRows D costs round T rows tape head).2++tail := by
+  induction rows generalizing tape head with
+  | nil => rfl
+  | cons row rows ih =>
+    let first := round T ⟨D.adjacency,row,costs⟩ tape
+    simp only [descendRows]
+    cases found : first.1 with
+    | none => rfl
+    | some answer => exact ih answer.suffix ((answer,first.2)::head)
+
+private structure StoredLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n) where
+  choice : Read (RowResult D) × ℕ
+  arena : AddressedLiveSampleStore.Arena
+  work : ℕ
+
+private def storeLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) :
+    List (FractionalCoverRawCore.RawRow n) → ℕ → AddressedLiveSampleStore.Arena → Bits → Option (StoredLiveRows D)
+  | [],_,arena,tape => some ⟨((some ((none,1),tape),1),1),arena,0⟩
+  | row::rows,index,arena,tape =>
+    let first := round T ⟨D.adjacency,row,costs⟩ tape
+    match first.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add first.2 4
+      some ⟨((none,fee.1),fee.2+4),arena,0⟩
+    | some answer =>
+      let key := DirectNaturalView.encode index
+      let payload := BinaryRowFrameCodec.write (frameWord (answer,first.2))
+      let saved := AddressedLiveSampleStore.saveWord arena key.1 payload answer.suffix
+      saved.1.bind fun next =>
+        (storeLiveRows D costs round T rows (index+1) next answer.suffix).bind fun later =>
+          let loaded := AddressedLiveSampleLoad.loadWord later.arena key.1 answer.suffix
+          loaded.1.bind fun (bytes,returned) =>
+            let decoded := BinaryRowFrameCodec.read n bytes
+            decoded.1.map fun frame =>
+              ⟨resumeFrame later.choice frame,returned,key.2+saved.2+later.work+loaded.2+decoded.2+8⟩
+
+def liveRowSpan {R : Type*} [Semiring R] (n D B : R) : R :=
+  10*D+2*AddressedRowFrameWords.width n B+10
+
+private def rowExecutionBudget {R : Type*} [Semiring R] (controls H steps : R) : R :=
+  let rate := controls+16+128
+  rate*steps*((H+1)+H+2*steps+1)^2+rate*((H+1)+steps+1)*(H+steps+1)
+
+private def rowWriteBudget {R : Type*} [Semiring R] (n D B H W : R) : R :=
+  let steps := 49*D+36
+  let width := AddressedRowFrameWords.width n B
+  BinaryRowFrameCodec.budget n B+64*H^3+8*D+17+rowExecutionBudget 103 H steps+
+    (steps+1)*(103+16+4)+width+BinaryRawRational.budget W+4
+
+private def rowReadBudget {R : Type*} [Semiring R] (n D B H : R) : R :=
+  let width := AddressedRowFrameWords.width n B
+  let steps := 7*D+4*width+6
+  64*H^3+8*D+13+rowExecutionBudget 19 H steps+
+    2*(steps+1)+4*width+8+BinaryRowFrameCodec.budget n B
+
+def liveRowBudget {R : Type*} [Semiring R] (n D B H W : R) : R :=
+  16*(D+1)^2+rowWriteBudget n D B H W+rowReadBudget n D B H+8
+
+set_option maxHeartbeats 2800000 in
+private theorem storeLiveRows_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
+    (fits : ∀ saved ∈ (descendRows input costs round T rows tape []).2,
+      saved.1.paid.size ≤ B ∧ saved.2.size ≤ B)
+    (represented : arena.Represents logical) (range : index+rows.length ≤ value logical.next)
+    (indices : index+rows.length ≤ D) (extent : logical.next.length ≤ D)
+    (heapRoom : arena.memory.heap.length+rows.length*liveRowSpan n D B ≤ H)
+    (wordRoom : arena.payloadTotal+rows.length*AddressedRowFrameWords.width n B ≤ W) :
+    ∃ (result : StoredLiveRows input) (returned : BinaryPayloadTrie.Store),
+      storeLiveRows input costs round T rows index arena tape = some result ∧
+      result.choice = chooseRowsWithSelectionWork input costs round T rows tape ∧
+      result.arena.Represents returned ∧ returned.next = logical.next ∧
+      Extends arena.memory.heap result.arena.memory.heap ∧
+      result.arena.memory.heap.length ≤ arena.memory.heap.length+rows.length*liveRowSpan n D B ∧
+      result.arena.payloadTotal ≤ arena.payloadTotal+rows.length*AddressedRowFrameWords.width n B ∧
+      result.work ≤ rows.length*liveRowBudget n D B H W ∧
+      ∀ query, value query < index ∨ index+rows.length ≤ value query →
+        (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1 := by
+  induction rows generalizing index arena logical tape with
+  | nil => exact ⟨_,logical,rfl,rfl,represented,rfl,Extends.refl _,by simp,by simp,by simp,fun _ _ => rfl⟩
+  | cons row rows ih =>
+    let first := round T ⟨input.adjacency,row,costs⟩ tape
+    cases reached : first.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add first.2 4
+      refine ⟨⟨((none,fee.1),fee.2+4),arena,0⟩,logical,?_,?_,represented,rfl,Extends.refl _,
+        Nat.le_add_right _ _,Nat.le_add_right _ _,Nat.zero_le _,fun _ _ => rfl⟩
+      · simp only [storeLiveRows,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,fee]
+        rfl
+      · simp only [chooseRowsWithSelectionWork,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,
+          fee]
+        rfl
+    | some answer =>
+      let pending : PendingRow n := (answer,first.2)
+      let frame := frameWord pending
+      let key := DirectNaturalView.encode index
+      let encoded := BinaryRowFrameCodec.write frame
+      let P := AddressedRowFrameWords.width n B
+      let span := liveRowSpan n D B
+      have spanEq : span = 10*D+2*P+10 := rfl
+      have stack : (descendRows input costs round T (row::rows) tape []).2 =
+          (descendRows input costs round T rows answer.suffix []).2++[pending] := by
+        change (match first.1 with
+          | none => _
+          | some answer => descendRows input costs round T rows answer.suffix [(answer,first.2)]).2 = _
+        rw [reached]
+        exact descendRows_append input costs round T rows answer.suffix [] [pending]
+      rw [stack] at fits
+      have tailFits : ∀ saved ∈ (descendRows input costs round T rows answer.suffix []).2,
+          saved.1.paid.size ≤ B ∧ saved.2.size ≤ B :=
+        fun _ member => fits _ (List.mem_append_left _ member)
+      obtain ⟨firstFee,secondFee⟩ := fits pending (List.mem_append_right _ (List.mem_singleton_self pending))
+      obtain ⟨serialized,encodedPaid⟩ := BinaryRowFrameCodec.write_spec frame firstFee secondFee
+      have wordWidth : encoded.1.length ≤ P := by
+        change (BinaryRowFrameCodec.write frame).1.length ≤ _
+        rw [serialized]
+        exact AddressedRowFrameWords.encode_width frame firstFee secondFee
+      have keyValue : value key.1 = index := by
+        simp only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,value_bits]
+      simp only [List.length_cons] at range indices
+      have keySize : index.size ≤ D := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+      have keyWidth : key.1.length ≤ D := by
+        simpa only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len] using keySize
+      have keyPaid : key.2 ≤ 16*(D+1)^2 := by
+        change (DirectNaturalView.encode index).2 ≤ _
+        rw [DirectNaturalView.encode_eq]
+        exact (BinaryNaturalView.encode_paid index).trans (by gcongr)
+      have keyRange : value key.1 < value logical.next := by rw [keyValue]; omega
+      obtain ⟨next,updated,stored,tracks,agrees,writeExtension,writeSize,writeWords,savePaid⟩ :=
+        AddressedLiveSampleStore.saveWord_spec represented key.1 encoded answer.suffix keyRange extent keyWidth wordWidth
+      rw [BinaryPayloadTrie.write_value,ite_eq_left keyRange,Option.some.injEq] at agrees
+      subst updated
+      let updated : BinaryPayloadTrie.Store := ⟨logical.next,logical.tree.insert (trim key.1).1 encoded.1⟩
+      change arena.memory.heap.length+(rows.length+1)*span ≤ H at heapRoom
+      change arena.payloadTotal+(rows.length+1)*P ≤ W at wordRoom
+      change next.memory.heap.length ≤ arena.memory.heap.length+2*D+2*P+3+6*D+6 at writeSize
+      change next.payloadTotal ≤ arena.payloadTotal+P at writeWords
+      rw [Nat.succ_mul] at heapRoom wordRoom
+      have nextRange : index+1+rows.length ≤ value updated.next := by change _ ≤ value logical.next; omega
+      have nextHeap : next.memory.heap.length+rows.length*span ≤ H := by omega
+      have nextWords : next.payloadTotal+rows.length*P ≤ W := by omega
+      obtain ⟨later,after,descended,choice,representedAfter,retained,laterExtension,heapSize,wordsSize,laterPaid,untouched⟩ :=
+        ih (index+1) next updated answer.suffix tailFits tracks nextRange (by omega) extent nextHeap nextWords
+      have slot : (BinaryPayloadTrie.read after key.1).1 = some encoded.1 := by
+        rw [untouched key.1 (Or.inl (by rw [keyValue]; omega)),BinaryPayloadTrie.read_key]
+        change (logical.tree.insert (trim key.1).1 encoded.1).lookup (trim key.1).1 = _
+        rw [BinaryPayloadTrie.Tree.lookup_insert,ite_eq_left rfl]
+      obtain ⟨final,loaded,representedFinal,readExtension,readSize,readWords,loadPaid⟩ :=
+        AddressedLiveSampleLoad.loadWord_spec representedAfter key.1 encoded.1 answer.suffix keyWidth slot wordWidth
+      have bytes : encoded.1 = AddressedRowFrameWords.encode frame := serialized
+      have decode := BinaryRowFrameCodec.read_spec frame firstFee secondFee
+      rw [← bytes] at decode
+      change later.arena.memory.heap.length ≤ next.memory.heap.length+rows.length*span at heapSize
+      change later.arena.payloadTotal ≤ next.payloadTotal+rows.length*P at wordsSize
+      change final.memory.heap.length ≤ later.arena.memory.heap.length+2*D+1 at readSize
+      have beforeWrite : arena.memory.heap.length+2*D+2*P+3 ≤ H := by omega
+      have beforeRead : later.arena.memory.heap.length+2*D+1 ≤ H := by omega
+      have countedWords : arena.payloadTotal+P ≤ W := by omega
+      have saveLimit := savePaid.trans (show _ ≤ rowWriteBudget n D B H W from by
+        unfold rowWriteBudget rowExecutionBudget BinaryRawRational.budget
+          ImmutableReferenceTerminal.completeBound ImmutableReferenceSimulation.runBound
+          ImmutableReferenceSimulation.stepBound ImmutableReferenceSimulation.controlCost GuardedReferenceExecution.guardCost
+        dsimp only
+        gcongr
+        rfl)
+      have loadLimit := (Nat.add_le_add loadPaid decode.2).trans (show _ ≤ rowReadBudget n D B H from by
+        change rowReadBudget n D B (later.arena.memory.heap.length+2*D+1) ≤ _
+        unfold rowReadBudget rowExecutionBudget
+        dsimp only
+        gcongr)
+      let work := key.2+(AddressedLiveSampleStore.saveWord arena key.1 encoded answer.suffix).2+later.work+
+        (AddressedLiveSampleLoad.loadWord later.arena key.1 answer.suffix).2+(BinaryRowFrameCodec.read n encoded.1).2+8
+      refine ⟨⟨resumeRow later.choice pending,final,work⟩,after,?_,?_,representedFinal,retained,
+        writeExtension.trans (laterExtension.trans readExtension),?_,?_,?_,?_⟩
+      · simp only [storeLiveRows,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached]
+        change (AddressedLiveSampleStore.saveWord arena key.1 encoded answer.suffix).1.bind _ = _
+        rw [stored,Option.bind_some,descended,Option.bind_some,loaded,Option.bind_some,decode.1,Option.map_some]
+        exact congrArg (fun selected => some (⟨selected,final,work⟩ : StoredLiveRows input))
+          (resumeFrame_exact later.choice pending)
+      · rw [show later.choice = _ from choice]
+        simp only [chooseRowsWithSelectionWork,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached,
+          resumeRow,pending]
+        rfl
+      · change final.memory.heap.length ≤ arena.memory.heap.length+(rows.length+1)*span
+        rw [Nat.succ_mul]
+        omega
+      · change final.payloadTotal ≤ arena.payloadTotal+(rows.length+1)*P
+        rw [Nat.succ_mul,readWords]
+        omega
+      · dsimp only [work]
+        rw [List.length_cons,Nat.succ_mul]
+        change _ ≤ rows.length*liveRowBudget n D B H W+
+          (16*(D+1)^2+rowWriteBudget n D B H W+rowReadBudget n D B H+8)
+        omega
+      · intro query outside
+        simp only [List.length_cons] at outside
+        have earlier : value query < index+1 ∨ index+1+rows.length ≤ value query := by omega
+        have different : value query ≠ value key.1 := by rw [keyValue]; omega
+        have distinct : (trim query).1 ≠ (trim key.1).1 := by
+          intro equal
+          exact different (by simpa only [(trim_spec query).2.1,(trim_spec key.1).2.1] using congrArg value equal)
+        rw [untouched query earlier,BinaryPayloadTrie.read_key,BinaryPayloadTrie.read_key]
+        change (logical.tree.insert (trim key.1).1 encoded.1).lookup (trim query).1 = _
+        rw [BinaryPayloadTrie.Tree.lookup_insert,ite_eq_right distinct]
+
+private def countLiveRows {α : Type*} : List α → ℕ × ℕ
+  | [] => (0,1)
+  | _::rest =>
+    let previous := countLiveRows rest
+    let count := BinaryNaturalOperations.add previous.1 1
+    (count.1,previous.2+count.2+4)
+
+private theorem countLiveRows_spec {α : Type*} (rows : List α) {C : ℕ} (fits : rows.length ≤ C) :
+    (countLiveRows rows).1 = rows.length ∧
+      (countLiveRows rows).2 ≤ rows.length*(BinaryRawRational.budget (C+1)+8)+1 := by
+  induction rows with
+  | nil => simp [countLiveRows]
+  | cons row rows ih =>
+    simp only [List.length_cons] at fits
+    obtain ⟨counted,paid⟩ := ih (by omega)
+    have head := BinaryNaturalOperations.add_paid
+      ((BinaryNaturalOperations.size_le_self (countLiveRows rows).1).trans (by rw [counted]; omega))
+      (show (1 : ℕ).size ≤ C+1 by simp)
+    simp only [countLiveRows,BinaryNaturalOperations.add_value,counted,List.length_cons,Nat.succ_mul,true_and]
+    rw [counted] at head
+    omega
+
+def rowsCountWithWork {n : ℕ} : PhysicalCoverReader.Plan n → ℕ × ℕ
+  | .covers rows => countLiveRows rows
+  | _ => (0,1)
+
+theorem rowsCountWithWork_spec {n C : ℕ} (plan : PhysicalCoverReader.Plan n)
+    (fits : ChargedPhysicalVertexSolver.rowsCount plan ≤ C) :
+    (rowsCountWithWork plan).1 = ChargedPhysicalVertexSolver.rowsCount plan ∧
+      (rowsCountWithWork plan).2 ≤ ChargedPhysicalVertexSolver.rowsCount plan*(BinaryRawRational.budget (C+1)+8)+1 := by
+  cases plan with
+  | invalid | infeasible _ | zero _ => exact ⟨rfl,by simp [rowsCountWithWork,ChargedPhysicalVertexSolver.rowsCount]⟩
+  | covers rows => exact countLiveRows_spec rows fits
+
+theorem liveRowBudget_mono {n n' D D' B B' H H' W W' : ℕ}
+    (dimension : n ≤ n') (extent : D ≤ D') (width : B ≤ B')
+    (heap : H ≤ H') (words : W ≤ W') :
+    liveRowBudget n D B H W ≤ liveRowBudget n' D' B' H' W' := by
+  unfold liveRowBudget rowWriteBudget rowReadBudget rowExecutionBudget
+    BinaryRowFrameCodec.budget AddressedRowFrameWords.width BinaryRawRational.budget
+  dsimp only
+  gcongr
+
+open Polynomial in
+theorem liveRowBudget_eval (n D B H W : Polynomial ℕ) (x : ℕ) :
+    (liveRowBudget n D B H W).eval x =
+      liveRowBudget (n.eval x) (D.eval x) (B.eval x) (H.eval x) (W.eval x) := by
+  simp [liveRowBudget,rowWriteBudget,rowReadBudget,rowExecutionBudget,
+    BinaryRowFrameCodec.budget,AddressedRowFrameWords.width,BinaryRawRational.budget]
+
+structure ArenaPlanResult (n : ℕ) where
+  result : Read ((Output n × ℕ) × Bits) × ℕ
+  arena : AddressedLiveSampleStore.Arena
+  transport : ℕ
+
+/-- Run a plan using a reserved address interval in the caller's arena. -/
+def fromPlanInArena {n : ℕ} (input : BinaryFractionalGuesses.Input n) (costs : FractionalCoverRawCore.RawRow n)
+    (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n) (index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Option (ArenaPlanResult n) :=
+  match plan with
+  | .covers rows => (storeLiveRows input costs round T rows index arena tape).map fun saved =>
+      ⟨finishFrameRows saved.choice,saved.arena,saved.work⟩
+  | _ => some ⟨fromPlanWithFrameStack input costs round T plan tape,arena,0⟩
+
+theorem fromPlanInArena_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
+    (accounted : ∀ rows, plan = .covers rows → ∀ y ∈ rows, ∀ bits out,
+      (round T ⟨input.adjacency,y,costs⟩ bits).1 = some out → out.paid ≤ (round T ⟨input.adjacency,y,costs⟩ bits).2)
+    (width : (fromPlanWithFrameStack input costs round T plan tape).1.2.size ≤ B)
+    (represented : arena.Represents logical) (extent : logical.next.length ≤ D)
+    (range : index+ChargedPhysicalVertexSolver.rowsCount plan ≤ value logical.next)
+    (indices : index+ChargedPhysicalVertexSolver.rowsCount plan ≤ D)
+    (heapRoom : arena.memory.heap.length+ChargedPhysicalVertexSolver.rowsCount plan*liveRowSpan n D B ≤ H)
+    (wordRoom : arena.payloadTotal+ChargedPhysicalVertexSolver.rowsCount plan*AddressedRowFrameWords.width n B ≤ W) :
+    let count := ChargedPhysicalVertexSolver.rowsCount plan
+    ∃ (out : ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+      fromPlanInArena input costs round T plan index arena tape = some out ∧
+      out.result = fromPlanWithFrameStack input costs round T plan tape ∧
+      out.arena.Represents returned ∧ returned.next = logical.next ∧
+      Extends arena.memory.heap out.arena.memory.heap ∧
+      out.arena.memory.heap.length ≤ arena.memory.heap.length+count*liveRowSpan n D B ∧
+      out.arena.payloadTotal ≤ arena.payloadTotal+count*AddressedRowFrameWords.width n B ∧
+      out.transport ≤ count*liveRowBudget n D B H W ∧
+      ∀ query, value query < index ∨ index+count ≤ value query →
+        (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1 := by
+  cases plan with
+  | invalid | infeasible _ | zero _ =>
+    exact ⟨_,logical,rfl,rfl,represented,rfl,Extends.refl _,Nat.le_add_right _ _,Nat.le_add_right _ _,Nat.zero_le _,fun _ _ => rfl⟩
+  | covers rows =>
+    let reached := descendRows input costs round T rows tape []
+    let reference := chooseRowsWithFrameStack input costs round T rows tape
+    have fees := (saved_fee_le reached.1 reached.2).2
+    have owned := reached_paid input costs round T rows tape [] (by simp) (accounted rows rfl)
+    have billed := finishFrameRows_fee reference
+    have fits : ∀ frame ∈ reached.2, frame.1.paid.size ≤ B ∧ frame.2.size ≤ B := by
+      intro frame member
+      have paid : frame.2 ≤ reference.1.2 := fees frame member
+      exact ⟨(Nat.size_le_size ((owned frame member).trans (paid.trans billed))).trans width,
+        (Nat.size_le_size (paid.trans billed)).trans width⟩
+    obtain ⟨saved,returned,found,choice,tracks,retained,extension,cells,words,paid,untouched⟩ :=
+      storeLiveRows_spec input costs round T rows index arena logical tape fits represented range indices extent heapRoom wordRoom
+    have observed : saved.choice = reference :=
+      choice.trans (chooseRowsWithFrameStack_reference input costs round T rows tape).symm
+    refine ⟨⟨finishFrameRows saved.choice,saved.arena,saved.work⟩,returned,?_,?_,tracks,retained,
+      extension,cells,words,paid,untouched⟩
+    · simp only [fromPlanInArena,found,Option.map_some]
+    · change finishFrameRows saved.choice = finishFrameRows reference
+      rw [observed]
 
 end DirectedFlowCutGap.PaidVertexSampling
