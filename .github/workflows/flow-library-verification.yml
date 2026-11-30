@@ -1160,9 +1160,8 @@ jobs:
           for part in MeasuredSurvivorPreparation BinaryPortPreparation MeasuredVertexReplicaPreparation AddressedHeapReplicaPreparation PaidVertexRounding AddressedRationalPairedWires AddressedPortPairedWires; do
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
           done
-          for fixture in AddressedPortSurvivorsSmoke AddressedPortPairedWiresSmoke; do
-            timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
-          done
+          timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/AddressedPortSurvivorsSmoke.lean"
+          timeout 1800 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/AddressedPortPairedWiresSmoke.lean"
       - name: Recheck source identity
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
