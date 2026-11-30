@@ -6629,4 +6629,15 @@ the original typed sample.
 · [Matching replies to copied edges](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L91)
 · [Exact reply and tier result](OnlineReachabilityPreservers/SteinerForestSeedPositionBatch.lean#L112).
 
+Given the unary dimensions, the native root-position program computes
+`trial × vertex count + root`, forms the tier index within that root,
+and multiplies by twice the history count plus one. With the graph’s
+exact history count and proposal width, the result is the canonical
+position of the root draw. The tape lengths and transition count are
+polynomial in the supplied unary input.
+[Root-position correspondence](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L57)
+· [Native run](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L478)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L524)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L536).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
