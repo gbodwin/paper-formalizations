@@ -208,6 +208,8 @@ import DirectedFlowCutGap.AddressedRawSourceFraming
 import DirectedFlowCutGap.AddressedReplicaPairedWires
 import DirectedFlowCutGap.AddressedRetainedExtent
 import DirectedFlowCutGap.AddressedRowClosurePairedWires
+import DirectedFlowCutGap.AddressedRowFramePairedWires
+import DirectedFlowCutGap.AddressedRowFrameWords
 import DirectedFlowCutGap.AddressedRowFramedPairedWires
 import DirectedFlowCutGap.AddressedSharedPairedWires
 import DirectedFlowCutGap.AddressedShortcutMatrix
@@ -357,6 +359,7 @@ import DirectedFlowCutGap.BinaryRationalCeiling
 import DirectedFlowCutGap.BinaryRationalNormalize
 import DirectedFlowCutGap.BinaryRawRational
 import DirectedFlowCutGap.BinaryRawScalarPolynomial
+import DirectedFlowCutGap.BinaryRowFrameCodec
 import DirectedFlowCutGap.BinarySamplerCost
 import DirectedFlowCutGap.BinaryShortScan
 import DirectedFlowCutGap.BinarySigned

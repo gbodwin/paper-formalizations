@@ -224,4 +224,65 @@ theorem edge_paid : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Inpu
       (edgeWithPlan κ D mode line plan tape).2 ≤ p.eval (n+D.demands.length+B+κ) :=
   edgeWithRounding_paid AddressedVertexRounding.run AddressedVertexRounding.result_paid AddressedVertexRounding.polynomial_bound
 
+/-- Use the addressed row codec while sampling the original edge line cover. -/
+def edgeWithAddressedFrames (round : Runner) {n : ℕ} (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) : Read (EdgeResult n) :=
+  PaidDirectEdgeWire.continueWithPlanWithAddressedFrames round κ D mode line plan tape
+
+set_option maxHeartbeats 1200000 in
+theorem edgeWithAddressedFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ q : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (tape : Bits), 1 ≤ B →
+    (∀ u v : Fin n, D.costs[u.val][v.val].num.size ≤ B ∧ D.costs[u.val][v.val].den.size ≤ B) →
+      let line := (lineWithCost D).1
+      let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+      let prior := edgeWithRounding round κ D mode line plan tape
+      let actual := edgeWithAddressedFrames round κ D mode line plan tape
+      actual.1 = prior.1 ∧ actual.2 ≤ prior.2+q.eval (n+D.demands.length+B+κ) := by
+  obtain ⟨p, paid⟩ := edgeWithRounding_paid round accounted bounded
+  let linePoly : Polynomial ℕ := X*2+X^2
+  let costPoly := linePoly+X+linePoly*(2*X)+1
+  let rowPoly := 2*(costPoly+1)+2*linePoly+3
+  refine ⟨((X+2)*X+1)*BinaryRowFrameCodec.runBudget linePoly rowPoly p, ?_⟩
+  intro n B κ D mode tape positive fields
+  let y := n+D.demands.length+B+κ
+  let line := (lineWithCost D).1
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+  let controls := BinarySolverOuterControls.edge n κ
+  have prior (bits : Bits) : (PaidDirectEdgeWire.continueWithPlanWithControl round κ D mode line plan bits).2 ≤ p.eval y :=
+    paid κ D mode bits positive fields
+  have compared := PaidDirectEdgeWire.continueWithPlanWithAddressedFrames_refines
+    round κ D mode line plan tape (fun mode T data bits _ seen => accounted mode T data bits seen) prior
+  have hn : n ≤ y := by dsimp only [y]; omega
+  have hd : D.demands.length ≤ y := by dsimp only [y]; omega
+  have hb : B ≤ y := by dsimp only [y]; omega
+  have hk : κ ≤ y := by dsimp only [y]; omega
+  have dimension : lineSize n ≤ linePoly.eval y := by
+    simp only [linePoly, eval_add, eval_mul, eval_X, eval_ofNat, lineSize, pow_two]
+    gcongr
+  have store := PhysicalEdgeSolver.line_size_le D positive fields
+  rw [← line_value D] at store
+  change OriginalStoreInitial.inputSize line.costs line.demands ≤ _ at store
+  have cost : PhysicalEdgeSolver.lineInputSizeBound n D.demands.length B ≤ costPoly.eval y := by
+    simp only [costPoly, eval_add, eval_mul, eval_ofNat, eval_X, eval_one, PhysicalEdgeSolver.lineInputSizeBound]
+    gcongr
+  have fieldWidth : ChargedVertexModes.priceWidth line ≤ costPoly.eval y+1 := by
+    have bound := store.trans cost
+    unfold OriginalStoreInitial.inputSize at bound
+    unfold ChargedVertexModes.priceWidth
+    omega
+  have count : ChargedPhysicalVertexSolver.rowsCount plan ≤ rowPoly.eval y := by
+    apply (ChargedPhysicalVertexSolver.rowsCount_le line).trans
+    apply (rowLimit_le line (ChargedVertexModes.priceWidth_bounds line)).trans
+    simp only [rowEnvelope, rowPoly, eval_add, eval_mul, eval_ofNat, eval_one]
+    gcongr
+  have extra : controls.extra+1 ≤ (y+2)*y+1 := by
+    simp only [controls, BinarySolverOuterControls.edge_extra]
+    exact Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hk)) 1
+  simp only [edgeWithAddressedFrames, edgeWithRounding, eval_mul, eval_add, eval_X, eval_one, eval_ofNat,
+    BinaryRowFrameCodec.runBudget_eval]
+  have rows := BinaryRowFrameCodec.runBudget_mono dimension count (le_rfl : p.eval y ≤ p.eval y)
+  exact ⟨compared.1, compared.2.trans (Nat.add_le_add_left (Nat.mul_le_mul extra rows) _)⟩
+
 end DirectedFlowCutGap.AddressedEdgeAmplification

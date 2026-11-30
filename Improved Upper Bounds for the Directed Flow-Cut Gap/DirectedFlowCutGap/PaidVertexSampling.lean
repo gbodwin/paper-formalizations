@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.EncodedFrameStack
 import DirectedFlowCutGap.PhysicalAmplifiedVertexSolver
+import DirectedFlowCutGap.BinaryRowFrameCodec
 
 /-! The work of earlier rows remains available when a later row runs out of tape. -/
 namespace DirectedFlowCutGap.PaidVertexSampling
@@ -679,19 +680,21 @@ theorem rowFrameCode_bounds {n : ℕ} (D : BinaryFractionalGuesses.Input n)
   unfold rowFrameCode
   exact ⟨space.trans_le (Nat.mul_le_mul_left _ count),work.trans_le (Nat.mul_le_mul_left _ count)⟩
 
+private def finishFrameRows {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D) × ℕ) : Read ((Output n × ℕ) × Bits) × ℕ :=
+  let overhead := 4*n+10
+  let billed := CachedScalarRead.sumMeasured [choice.1.2,4*n,10]
+  match choice.1.1 with
+  | none => ((none,billed.1),choice.2+billed.2+4)
+  | some (best,rest) =>
+    let charge := BinaryNaturalOperations.add best.2 overhead
+    ((some (((ChargedCutSelection.result best).elim .invalid .cut,charge.1),rest),billed.1),
+      choice.2+billed.2+charge.2+8)
+
 def fromPlanWithFrameStack {n : ℕ} (D : BinaryFractionalGuesses.Input n) (costs : FractionalCoverRawCore.RawRow n)
     (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read ((Output n × ℕ) × Bits) × ℕ :=
   match plan with
-  | .covers rows =>
-    let choice := chooseRowsWithFrameStack D costs round T rows tape
-    let overhead := 4*n+10
-    let billed := CachedScalarRead.sumMeasured [choice.1.2,4*n,10]
-    match choice.1.1 with
-    | none => ((none,billed.1),choice.2+billed.2+4)
-    | some (best,rest) =>
-      let charge := BinaryNaturalOperations.add best.2 overhead
-      ((some (((ChargedCutSelection.result best).elim .invalid .cut,charge.1),rest),billed.1),
-        choice.2+billed.2+charge.2+8)
+  | .covers rows => finishFrameRows (chooseRowsWithFrameStack D costs round T rows tape)
   | _ => (fromPlanWith D costs round T plan tape,0)
 
 theorem fromPlanWithFrameStack_reference {n : ℕ} (D : BinaryFractionalGuesses.Input n)
@@ -701,6 +704,137 @@ theorem fromPlanWithFrameStack_reference {n : ℕ} (D : BinaryFractionalGuesses.
   cases plan with
   | invalid | infeasible _ | zero _ => rfl
   | covers rows =>
-    simp only [fromPlanWithFrameStack,fromPlanWithSelectionWork,chooseRowsWithFrameStack_reference]
+    simp only [fromPlanWithFrameStack,finishFrameRows,fromPlanWithSelectionWork,chooseRowsWithFrameStack_reference]
+
+private def frameWord {n : ℕ} (saved : PendingRow n) : AddressedRowFrameWords.Frame n :=
+  ⟨saved.1.mask, saved.1.paid, saved.2⟩
+
+private def resumeFrame {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (later : Read (RowResult D) × ℕ) (frame : AddressedRowFrameWords.Frame n) : Read (RowResult D) × ℕ :=
+  resumeRow later (⟨frame.mask, [], frame.paid⟩, frame.fee)
+
+private theorem resumeFrame_exact {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (later : Read (RowResult D) × ℕ) (saved : PendingRow n) : resumeFrame later (frameWord saved) = resumeRow later saved := by
+  unfold resumeFrame resumeRow
+  cases later.1.1 <;> rfl
+
+private theorem resumeRow_fees {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (later : Read (RowResult D) × ℕ) (saved : PendingRow n) :
+    saved.2 ≤ (resumeRow later saved).1.2 ∧ later.1.2 ≤ (resumeRow later saved).1.2 := by
+  simp only [resumeRow, CachedScalarRead.sum_value, List.sum_cons, List.sum_nil, Nat.add_zero]
+  omega
+
+private theorem saved_fee_le {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (later : Read (RowResult D) × ℕ) (stack : List (PendingRow n)) :
+    later.1.2 ≤ (stack.foldl resumeRow later).1.2 ∧
+      ∀ saved ∈ stack, saved.2 ≤ (stack.foldl resumeRow later).1.2 := by
+  induction stack generalizing later with
+  | nil => simp
+  | cons head rest ih =>
+    have fees := resumeRow_fees later head
+    have subsequent := ih (resumeRow later head)
+    refine ⟨fees.2.trans subsequent.1, fun saved member => ?_⟩
+    rcases List.mem_cons.mp member with rfl | other
+    · exact fees.1.trans subsequent.1
+    · exact subsequent.2 saved other
+
+private theorem reached_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits) (stack : List (PendingRow n))
+    (owned : ∀ saved ∈ stack, saved.1.paid ≤ saved.2)
+    (accounted : ∀ y ∈ rows, ∀ bits out, (round T ⟨D.adjacency, y, costs⟩ bits).1 = some out →
+      out.paid ≤ (round T ⟨D.adjacency, y, costs⟩ bits).2) :
+    ∀ saved ∈ (descendRows D costs round T rows tape stack).2, saved.1.paid ≤ saved.2 := by
+  induction rows generalizing tape stack with
+  | nil => exact owned
+  | cons y ys ih =>
+    simp only [descendRows]
+    let current := round T ⟨D.adjacency, y, costs⟩ tape
+    cases found : current.1 with
+    | none => exact owned
+    | some out =>
+      apply ih out.suffix ((out,current.2)::stack)
+      · intro saved member
+        rcases List.mem_cons.mp member with rfl | earlier
+        · exact accounted y (List.mem_cons_self ..) tape out found
+        · exact owned _ earlier
+      · exact fun row member => accounted row (List.mem_cons_of_mem _ member)
+
+/-- Move just the masks and fees of reached frames through the addressed
+word store before resuming. Each row receives the original unread tape. -/
+def chooseRowsWithAddressedFrames {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits) : Option ((Read (RowResult D) × ℕ) × ℕ) := do
+  let reached := descendRows D costs round T rows tape []
+  let (frames, work) ← BinaryRowFrameCodec.run (reached.2.map frameWord)
+  pure (frames.foldl resumeFrame reached.1, work)
+
+theorem chooseRowsWithAddressedFrames_spec {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits)
+    (accounted : ∀ y ∈ rows, ∀ bits out, (round T ⟨D.adjacency, y, costs⟩ bits).1 = some out →
+      out.paid ≤ (round T ⟨D.adjacency, y, costs⟩ bits).2) :
+    let reference := chooseRowsWithFrameStack D costs round T rows tape
+    ∃ work ≤ BinaryRowFrameCodec.runBudget n rows.length reference.1.2.size,
+      chooseRowsWithAddressedFrames D costs round T rows tape = some (reference, work) := by
+  let reached := descendRows D costs round T rows tape []
+  let reference := reached.2.foldl resumeRow reached.1
+  have fees := (saved_fee_le reached.1 reached.2).2
+  have recorded := reached_paid D costs round T rows tape [] (by simp) accounted
+  have fits : ∀ stored ∈ reached.2.map frameWord, stored.paid.size ≤ reference.1.2.size ∧
+      stored.fee.size ≤ reference.1.2.size := by
+    intro stored member
+    obtain ⟨saved, inStack, rfl⟩ := List.mem_map.mp member
+    have maximum : saved.2 ≤ reference.1.2 := fees saved inStack
+    exact ⟨Nat.size_le_size ((recorded saved inStack).trans maximum), Nat.size_le_size maximum⟩
+  obtain ⟨work, paid, saved⟩ := BinaryRowFrameCodec.run_spec (reached.2.map frameWord) fits
+  have count := frameStack_bound D costs round T rows tape
+  rw [List.length_map] at paid
+  refine ⟨work, paid.trans (BinaryRowFrameCodec.runBudget_count_mono _ _ count), ?_⟩
+  change (BinaryRowFrameCodec.run (reached.2.map frameWord)).bind
+    (fun (frames, work) => some (frames.foldl resumeFrame reached.1, work)) = some (reference, work)
+  rw [saved]
+  change some ((reached.2.map frameWord).foldl resumeFrame reached.1, work) = _
+  simp only [List.foldl_map, resumeFrame_exact, reference]
+
+private theorem finishFrameRows_fee {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D) × ℕ) : choice.1.2 ≤ (finishFrameRows choice).1.2 := by
+  cases found : choice.1.1 <;>
+    simp only [finishFrameRows, found, CachedScalarRead.sum_value, List.sum_cons, List.sum_nil, Nat.add_zero] <;>
+    omega
+
+/-- Use addressed frame storage in the reached cover plan and retain the
+logical sample result. Charge the frame transport to measured work. -/
+def fromPlanWithAddressedStack {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read ((Output n × ℕ) × Bits) × ℕ :=
+  match plan with
+  | .covers rows =>
+    match chooseRowsWithAddressedFrames D costs round T rows tape with
+    | some (choice, work) =>
+      let result := finishFrameRows choice
+      (result.1, result.2+work)
+    | none => fromPlanWithFrameStack D costs round T plan tape
+  | _ => fromPlanWithFrameStack D costs round T plan tape
+
+theorem fromPlanWithAddressedStack_refines {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (accounted : ∀ rows, plan = .covers rows → ∀ y ∈ rows, ∀ bits out,
+      (round T ⟨D.adjacency, y, costs⟩ bits).1 = some out →
+        out.paid ≤ (round T ⟨D.adjacency, y, costs⟩ bits).2) :
+    let prior := fromPlanWithFrameStack D costs round T plan tape
+    ∃ work ≤ BinaryRowFrameCodec.runBudget n (ChargedPhysicalVertexSolver.rowsCount plan) prior.1.2.size,
+      fromPlanWithAddressedStack D costs round T plan tape = (prior.1, prior.2+work) := by
+  cases plan with
+  | invalid | infeasible _ | zero _ =>
+    exact ⟨0, Nat.zero_le _, by simp [fromPlanWithAddressedStack]⟩
+  | covers rows =>
+    obtain ⟨work, paid, completed⟩ :=
+      chooseRowsWithAddressedFrames_spec D costs round T rows tape (accounted rows rfl)
+    let selected := chooseRowsWithFrameStack D costs round T rows tape
+    have width := Nat.size_le_size (finishFrameRows_fee selected)
+    refine ⟨work, paid.trans (BinaryRowFrameCodec.runBudget_width_mono n rows.length width), ?_⟩
+    simp only [fromPlanWithAddressedStack, completed, fromPlanWithFrameStack]
 
 end DirectedFlowCutGap.PaidVertexSampling

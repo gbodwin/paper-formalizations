@@ -108,6 +108,7 @@ The [addressed weighted mask proof](verification/ADDRESSED_WEIGHTED_PROJECTIONS_
 The [addressed final mask proof](verification/ADDRESSED_FINAL_PROJECTION_WIRES_20261130.md) extends those reads to the final uniform and heavy projections on both original formats, with the same complete result and a polynomial recorded-work bound.
 The [compact-framed paired proof](verification/ADDRESSED_FINAL_FRAMED_PAIR_20261130.md) starts those same paired solvers with the verified compact literal parser and retains the exact optional result, unread tape, and polynomial recorded-work guarantee.
 The [addressed shortcut row proof](verification/ADDRESSED_SHORTCUT_ROWS_20261130.md) reads complete predecessor rows as addressed words. Both original solvers preserve their full optional results and unread tape, also when using compact framing. The positive-price original edge and vertex cases and parser-only rejection are covered by the native fixtures.
+The [addressed cover-frame proof](verification/ADDRESSED_COVER_FRAMES_20261130.md) connects binary frame storage to both paired inputs. It preserves the complete result and unread tape with a polynomial bound on the additional recorded work.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 

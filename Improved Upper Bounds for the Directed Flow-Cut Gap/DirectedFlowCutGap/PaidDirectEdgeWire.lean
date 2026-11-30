@@ -1533,6 +1533,63 @@ def continueWithPlanWithControl (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (
   let projected := finishWithControl D controls.paid controls.paid chosen.1
   (projected.1.1,projected.1.2+chosen.2+projected.2)
 
+/-- Charge addressed row storage while sampling the retained line cover. -/
+def continueWithPlanWithAddressedFrames (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithPlanAddressedStackWork line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1, projected.1.2+chosen.2+projected.2)
+
+set_option maxHeartbeats 1050000 in
+theorem continueWithPlanWithAddressedFrames_refines (rounding : VertexRunner) {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (accounted : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1 = some cut → cut.paid ≤ (rounding mode T input bits).2)
+    (paid : ∀ bits, (continueWithPlanWithControl rounding κ D mode line plan bits).2 ≤ B) :
+    let prior := continueWithPlanWithControl rounding κ D mode line plan tape
+    let actual := continueWithPlanWithAddressedFrames rounding κ D mode line plan tape
+    let controls := BinarySolverOuterControls.edge n κ
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      (controls.extra+1)*BinaryRowFrameCodec.runBudget (lineSize n) (ChargedPhysicalVertexSolver.rowsCount plan) B := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let setup := BinaryAmplificationPreparation.prepare line.costs controls.draws controls.extra controls.confidence
+  let prior := PaidVertexAmplification.runWithPlanFrameStackWork line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let actual := PaidVertexAmplification.runWithPlanAddressedStackWork line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let project := finishWithControl D controls.paid controls.paid
+  have width (bits : Bits) :
+      (PaidVertexSampling.fromPlanWithFrameStack line setup.costs round setup.trials plan bits).1.2.size ≤ B := by
+    have first := PaidVertexAmplification.firstFrameSample_paid line round controls.draws controls.extra
+      controls.confidence plan 0 0 bits
+    change (PaidVertexSampling.fromPlanWithFrameStack line setup.costs round setup.trials plan bits).1.2 ≤
+      (prior bits).1.2 at first
+    have lower : (prior bits).1.2 ≤ (project (prior bits).1).1.2 := by
+      unfold project finishWithControl
+      cases (prior bits).1.1 <;> dsimp only <;> omega
+    have total := paid bits
+    change (project (prior bits).1).1.2+(prior bits).2+(project (prior bits).1).2 ≤ B at total
+    exact (BinaryNaturalOperations.size_le_self _).trans (first.trans (by omega))
+  have related := PaidVertexAmplification.runWithPlanAddressedStackWork_refines
+    line round controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun _ _ row _ bits _ seen =>
+      roundUsingWithControl_result_paid rounding accounted D mode setup.trials
+        ⟨line.adjacency, row, setup.costs⟩ bits seen) width
+  change (actual tape).1 = (prior tape).1 ∧ (actual tape).2 ≤ (prior tape).2+
+    (controls.extra+1)*BinaryRowFrameCodec.runBudget (lineSize n) (ChargedPhysicalVertexSolver.rowsCount plan) B
+    at related
+  change (project (actual tape).1).1.1 = (project (prior tape).1).1.1 ∧
+    (project (actual tape).1).1.2+(actual tape).2+(project (actual tape).1).2 ≤
+      (project (prior tape).1).1.2+(prior tape).2+(project (prior tape).1).2+
+        (controls.extra+1)*BinaryRowFrameCodec.runBudget (lineSize n) (ChargedPhysicalVertexSolver.rowsCount plan) B
+  rw [related.1]
+  exact ⟨rfl, by omega⟩
+
 theorem continueWithPlanWithControl_value (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
     (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
     (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) :

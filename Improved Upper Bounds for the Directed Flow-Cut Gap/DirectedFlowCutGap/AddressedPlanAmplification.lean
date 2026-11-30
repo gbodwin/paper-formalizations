@@ -168,4 +168,72 @@ theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : C
     (vertexWithPlan κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) :=
   vertexWithRounding_paid AddressedVertexRounding.run AddressedVertexRounding.result_paid AddressedVertexRounding.polynomial_bound
 
+/-- Charge the addressed row frames inside each reached cover sample. -/
+def vertexWithAddressedFrames (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  (r.1.1, controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1300000 in
+/-- On the canonical plan, the addressed frames preserve the entire optional
+result and add only polynomial recorded work. Every visited tape is covered
+by the original solver's uniform bound on its first cover sample. -/
+theorem vertexWithAddressedFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ q : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n) (tape : Bits),
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    let prior := vertexWithRounding round κ mode D plan tape
+    let actual := vertexWithAddressedFrames round κ mode D plan tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+q.eval (vertexSize D κ) := by
+  obtain ⟨p, paid⟩ := vertexWithRounding_paid round accounted bounded
+  refine ⟨((X+2)*X+1)*BinaryRowFrameCodec.runBudget X (4*X+3) p, ?_⟩
+  intro n κ mode D tape
+  let y := vertexSize D κ
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+  let controls := BinarySolverOuterControls.vertex n κ
+  let setup := BinaryAmplificationPreparation.prepare D.costs controls.draws controls.extra controls.confidence
+  let before := PaidVertexAmplification.runWithPlanFrameStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let after := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  have width (bits : Bits) :
+      (PaidVertexSampling.fromPlanWithFrameStack D setup.costs (round mode) setup.trials plan bits).1.2.size ≤
+        p.eval y := by
+    have first := PaidVertexAmplification.firstFrameSample_paid D (round mode) controls.draws
+      controls.extra controls.confidence plan 0 0 bits
+    change (PaidVertexSampling.fromPlanWithFrameStack D setup.costs (round mode) setup.trials plan bits).1.2 ≤
+      (before bits).1.2 at first
+    have original : controls.paid+((before bits).1.2+(before bits).2) ≤ p.eval y := by
+      simpa only [vertexWithRounding] using paid κ mode D bits
+    exact (BinaryNaturalOperations.size_le_self _).trans (first.trans (by omega))
+  have compared := PaidVertexAmplification.runWithPlanAddressedStackWork_refines
+    D (round mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun _ _ row _ bits _ seen => accounted mode setup.trials ⟨D.adjacency, row, setup.costs⟩ bits seen) width
+  change (after tape).1 = (before tape).1 ∧ (after tape).2 ≤ (before tape).2+
+    (controls.extra+1)*BinaryRowFrameCodec.runBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (p.eval y)
+    at compared
+  have hn : n ≤ y := by dsimp only [y, vertexSize]; omega
+  have hκ : κ ≤ y := by dsimp only [y, vertexSize]; omega
+  have hw : ChargedVertexModes.priceWidth D ≤ y := by dsimp only [y, vertexSize]; omega
+  have rows : ChargedPhysicalVertexSolver.rowsCount plan ≤ 4*y+3 := by
+    apply (ChargedPhysicalVertexSolver.rowsCount_le D).trans
+    apply (PhysicalSolverCostEnvelope.rowLimit_le D (ChargedVertexModes.priceWidth_bounds D)).trans
+    unfold PhysicalSolverCostEnvelope.rowEnvelope
+    omega
+  have extra : controls.extra+1 ≤ (y+2)*y+1 := by
+    simp only [controls, BinarySolverOuterControls.vertex_extra]
+    exact Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hκ)) 1
+  have added := compared.2.trans
+    (Nat.add_le_add_left (Nat.mul_le_mul extra (BinaryRowFrameCodec.runBudget_mono hn rows le_rfl)) _)
+  simp only [vertexWithAddressedFrames, vertexWithRounding, eval_mul, eval_add, eval_X, eval_one, eval_ofNat,
+    BinaryRowFrameCodec.runBudget_eval]
+  change (after tape).1.1 = (before tape).1.1 ∧
+    controls.paid+((after tape).1.2+(after tape).2) ≤
+      controls.paid+((before tape).1.2+(before tape).2)+
+        ((y+2)*y+1)*BinaryRowFrameCodec.runBudget y (4*y+3) (p.eval y)
+  rw [compared.1]
+  exact ⟨rfl, by omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

@@ -117,6 +117,63 @@ theorem vertexUsingRounding_refines (round : Runner) (sound : Runner.Sound round
     dsimp only [fee] at metered
     omega
 
+private def vertexModeWithFrames (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (data : VertexData n) (tape : Bits) : Read (EncodedVertexSolver.Output n × Bits) :=
+  let out := AddressedPlanAmplification.vertexWithAddressedFrames round κ mode data.1 data.2 tape
+  (out.1.map PhysicalAmplifiedVertexSolver.Result.observe, out.2)
+
+/-- Run both vertex modes through addressed row frames, using the same
+fractional-cover plan and the same final cut comparison. -/
+def vertexUsingAddressedFrames (round : Runner) (entry : Bits → Read (Σ n, VertexData n))
+    (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  entry source >>= fun ⟨n, data⟩ => pack n (MeasuredPairedCutSearch.run
+    (BinaryCutPriceSelection.cutScore data.1.costs)
+    (vertexModeWithFrames round κ .mass data) (vertexModeWithFrames round κ .size data) tape)
+
+set_option maxHeartbeats 900000 in
+theorem vertexUsingAddressedFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) (entry : Bits → Read (Σ n, VertexData n))
+    (entrySound : ∀ source, (entry source).1 = (EncodedVertexInput.parse source).map vertexSpec) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape,
+      let next := vertexUsingAddressedFrames round entry κ source tape
+      let old := vertexUsingRounding round entry κ source tape
+      next.1 = old.1 ∧ next.2 ≤ old.2+p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q, charge⟩ := AddressedPlanAmplification.vertexWithAddressedFrames_refines round accounted bounded
+  refine ⟨q.comp PaidFramedVertexWire.vertexMeasureBound, ?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  let cap := q.eval (PaidFramedVertexWire.vertexMeasureBound.eval (source.length+κ))
+  cases parsed : EncodedVertexInput.parse source with
+  | none =>
+    have absent : (entry source).1 = none := by simp only [entrySound, parsed, Option.map_none]
+    simp only [vertexUsingAddressedFrames, vertexUsingRounding, Read.bind_value, absent, Option.bind_none,
+      true_and]
+    change (Read.bind (entry source) _).2 ≤ (Read.bind (entry source) _).2+cap+cap
+    simp only [Read.bind, absent]
+    omega
+  | some x =>
+    obtain ⟨n, D⟩ := x
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    let data : VertexData n := (D, plan)
+    have present : (entry source).1 = some ⟨n, data⟩ := by
+      simp only [entrySound, parsed, Option.map_some, vertexSpec, data, plan]
+    have fit := PhysicalIntegerRoundingCost.eval_mono q (PaidFramedVertexWire.vertexMeasure_le parsed κ)
+    have mode (m : ChargedVertexModes.Mode) (bits : Bits) :
+        (vertexModeWithFrames round κ m data bits).1 = (vertexModeUsing round κ m data bits).1 ∧
+        (vertexModeWithFrames round κ m data bits).2 ≤ (vertexModeUsing round κ m data bits).2+cap := by
+      have one := charge κ m D bits
+      exact ⟨congrArg (Option.map PhysicalAmplifiedVertexSolver.Result.observe) one.1,
+        one.2.trans (Nat.add_le_add_left fit _)⟩
+    have metered := MeasuredPairedCutSearch.run_refines_with_work (BinaryCutPriceSelection.cutScore data.1.costs)
+      _ _ _ _ (P := cap) (Q := cap) (mode .mass) (mode .size) tape
+    unfold vertexUsingAddressedFrames vertexUsingRounding
+    dsimp only
+    rw [assembled _ _ _ present, assembled _ _ _ present]
+    simp only [pack]
+    refine ⟨congrArg (Option.map _) metered.1, ?_⟩
+    dsimp only [cap] at metered
+    omega
+
 def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
   vertexUsing vertexEntry κ source tape
 
@@ -276,6 +333,78 @@ theorem edgeUsingRounding_refines (round : Runner) (sound : Runner.Sound round)
     refine ⟨congrArg (Option.map _) metered.1,?_⟩
     unfold edgeOn
     dsimp only [fee] at metered
+    omega
+
+private def edgeModeWithFrames (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (data : EdgeData n) (tape : Bits) : Read (EncodedEdgeSolver.Output n × Bits) :=
+  let out := AddressedEdgeAmplification.edgeWithAddressedFrames round κ data.1 mode data.2.1 data.2.2 tape
+  (out.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe, out.2)
+
+/-- Run both edge modes through addressed row frames and compare the same
+projected cuts at the original prices. -/
+def edgeUsingAddressedFrames (round : Runner) (entry : Bits → Read (Σ n, EdgeData n))
+    (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  entry source >>= fun ⟨n, data⟩ => pack n (MeasuredPairedCutSearch.run
+    (PhysicalPairedEdge.score data.2.1.costs)
+    (edgeModeWithFrames round κ .mass data) (edgeModeWithFrames round κ .size data) tape)
+
+set_option maxHeartbeats 1100000 in
+theorem edgeUsingAddressedFrames_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) (entry : Bits → Read (Σ n, EdgeData n))
+    (entrySound : ∀ source, (entry source).1 = (EncodedEdgeInput.parse source).map edgeSpec) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape,
+      let next := edgeUsingAddressedFrames round entry κ source tape
+      let old := edgeUsingRounding round entry κ source tape
+      next.1 = old.1 ∧ next.2 ≤ old.2+p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q, charge⟩ := AddressedEdgeAmplification.edgeWithAddressedFrames_refines round accounted bounded
+  let pad : Polynomial ℕ := 3*X+1
+  refine ⟨q.comp pad, ?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  let cap := q.eval (pad.eval (source.length+κ))
+  cases parsed : EncodedEdgeInput.parse source with
+  | none =>
+    have absent : (entry source).1 = none := by simp only [entrySound, parsed, Option.map_none]
+    simp only [edgeUsingAddressedFrames, edgeUsingRounding, Read.bind_value, absent, Option.bind_none, true_and]
+    change (Read.bind (entry source) _).2 ≤ (Read.bind (entry source) _).2+cap+cap
+    simp only [Read.bind, absent]
+    omega
+  | some input =>
+    obtain ⟨n, D⟩ := input
+    let prices := EncodedEdgeInput.decodeInput D
+    let line := PhysicalEdgeSolver.binaryLineInput prices
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    let data : EdgeData n := (prices, line, plan)
+    have present : (entry source).1 = some ⟨n, data⟩ := by
+      simp only [entrySound, parsed, Option.map_some, edgeSpec, data, plan, line, prices]
+    have found : (ChargedSourceAssembly.edge source).1 = some ⟨n, D⟩ := by
+      rwa [ChargedSourceAssembly.edge_value]
+    obtain ⟨dim, demands, fields⟩ := ChargedSourceAssembly.edge_dimensions found
+    let width := source.length+1
+    have fits (u v : Fin n) : prices.costs[u.val][v.val].num.size ≤ width ∧
+        prices.costs[u.val][v.val].den.size ≤ width := by
+      simpa only [PhysicalBinaryEdgeWire.decode_value] using PaidDirectEdgeWire.decoded_price_widths D fields u v
+    have measure : n+prices.demands.length+width+κ ≤ pad.eval (source.length+κ) := by
+      change n+D.demands.length+(source.length+1)+κ ≤ _
+      simp only [pad, eval_add, eval_mul, eval_ofNat, eval_one, eval_X]
+      omega
+    have fit := PhysicalIntegerRoundingCost.eval_mono q measure
+    have mode (m : ChargedVertexModes.Mode) (bits : Bits) :
+        (edgeModeWithFrames round κ m data bits).1 = (edgeModeUsing round κ m data bits).1 ∧
+        (edgeModeWithFrames round κ m data bits).2 ≤ (edgeModeUsing round κ m data bits).2+cap := by
+      have one := charge κ prices m bits (show 1 ≤ width by exact Nat.le_add_left _ _) fits
+      dsimp only at one
+      rw [PhysicalAmplifiedBinaryEdge.line_value] at one
+      exact ⟨congrArg (Option.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe) one.1,
+        one.2.trans (Nat.add_le_add_left fit _)⟩
+    have metered := MeasuredPairedCutSearch.run_refines_with_work (PhysicalPairedEdge.score data.2.1.costs)
+      _ _ _ _ (P := cap) (Q := cap) (mode .mass) (mode .size) tape
+    unfold edgeUsingAddressedFrames edgeUsingRounding
+    dsimp only
+    rw [assembled _ _ _ present, assembled _ _ _ present]
+    simp only [pack]
+    refine ⟨congrArg (Option.map _) metered.1, ?_⟩
+    dsimp only [cap] at metered
     omega
 
 def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=

@@ -75,18 +75,19 @@ def samplesWithCharges {A : Type} (one : Bits → Read ((A × ℕ) × Bits)) :
   collectWithCharges (answers := fun k => Fin k → A × ℕ) Fin.elim0
     (fun _ first later => Fin.cons (α := fun _ => A × ℕ) first later) (fun bits => (one bits,0))
 
-private theorem collectWithCharges_child {A : Type} {answers : ℕ → Type} (empty : answers 0)
+private theorem collectWithCharges_refines {A : Type} {answers : ℕ → Type} (empty : answers 0)
     (prepend : ∀ k, A × ℕ → answers k → answers (k+1))
-    (old : Bits → Read ((A × ℕ) × Bits)) (new : Bits → Read ((A × ℕ) × Bits) × ℕ) (k : ℕ)
-    (same : ∀ bits, (new bits).1=old bits) (tape : Bits) :
-    let before := collectWithCharges empty prepend (fun bits => (old bits,0)) k tape
+    (old new : Bits → Read ((A × ℕ) × Bits) × ℕ) (k : ℕ)
+    (same : ∀ bits, (new bits).1=(old bits).1) (tape : Bits) :
+    let before := collectWithCharges empty prepend old k tape
     let after := collectWithCharges empty prepend new k tape
-    after.1=before.1 ∧ ∀ cap, (∀ bits, (new bits).2≤cap) → after.2≤before.2+k*cap := by
+    after.1=before.1 ∧ ∀ cap, (∀ bits, (new bits).2≤(old bits).2+cap) →
+      after.2≤before.2+k*cap := by
   induction k generalizing tape with
   | zero => exact ⟨rfl,fun cap _ => by simp only [collectWithCharges,Nat.zero_mul,Nat.add_zero,le_refl]⟩
   | succ k ih =>
-    simp only [collectWithCharges,same,Nat.add_zero]
-    cases (old tape).1 with
+    simp only [collectWithCharges,same]
+    cases (old tape).1.1 with
     | none =>
       refine ⟨rfl,fun cap paid => ?_⟩
       have head := paid tape
@@ -103,6 +104,16 @@ private theorem collectWithCharges_child {A : Type} {answers : ℕ → Type} (em
       have remaining := tail.2 cap paid
       rw [Nat.succ_mul]
       omega
+
+private theorem collectWithCharges_child {A : Type} {answers : ℕ → Type} (empty : answers 0)
+    (prepend : ∀ k, A × ℕ → answers k → answers (k+1))
+    (old : Bits → Read ((A × ℕ) × Bits)) (new : Bits → Read ((A × ℕ) × Bits) × ℕ) (k : ℕ)
+    (same : ∀ bits, (new bits).1=old bits) (tape : Bits) :
+    let before := collectWithCharges empty prepend (fun bits => (old bits,0)) k tape
+    let after := collectWithCharges empty prepend new k tape
+    after.1=before.1 ∧ ∀ cap, (∀ bits, (new bits).2≤cap) → after.2≤before.2+k*cap := by
+  obtain ⟨equal, charged⟩ := collectWithCharges_refines empty prepend (fun bits => (old bits,0)) new k same tape
+  exact ⟨equal, fun cap fits => charged cap (fun bits => by simpa only [Nat.zero_add] using fits bits)⟩
 
 private theorem bind_charge {A B : Type} (r : Read A) (k : A → Read B) :
     (r >>= k).2=r.2+(r.1.map fun a => (k a).2).getD 0 := by
@@ -862,6 +873,62 @@ private def descendSamples {A : Type} (one : Bits → Read ((A × ℕ) × Bits) 
       (((none,fee.1),fee.2+4+r.2),stack)
     | some (first,rest) => descendSamples one k rest (⟨first,r.1.2,r.2⟩::stack)
 
+private def sameShortTape : ℕ → Bits → Bits → Bool
+  | _, [], [] => true
+  | width+1, a::left, b::right => (a == b) && sameShortTape width left right
+  | _, _, _ => false
+
+private theorem sameShortTape_sound (width : ℕ) (left right : Bits) :
+    sameShortTape width left right = true → left = right := by
+  induction left generalizing width right with
+  | nil =>
+    cases right <;> cases width <;> simp [sameShortTape]
+  | cons a rest ih =>
+    cases right with
+    | nil => cases width <;> simp [sameShortTape]
+    | cons b suffix =>
+      cases width with
+      | zero => simp [sameShortTape]
+      | succ width =>
+        simp only [sameShortTape, Bool.and_eq_true, beq_iff_eq]
+        rintro ⟨same, words⟩
+        exact congrArg₂ List.cons same (ih width suffix words)
+
+private def reuseFirst {A : Type} (draw : Bits → A) (original : Bits) (result : A) (requested : Bits) : A :=
+  if sameShortTape 64 requested original then result else draw requested
+
+private theorem reuseFirst_eq {A : Type} (draw : Bits → A) (original : Bits) :
+    reuseFirst draw original (draw original) = draw := by
+  funext requested
+  unfold reuseFirst
+  split
+  next same =>
+    rw [sameShortTape_sound _ _ _ same]
+  next => rfl
+
+private def descendSamplesReusingFirst {A : Type} (one : Bits → Read ((A × ℕ) × Bits) × ℕ) :
+    ℕ → Bits → List (PendingSample A) → StackedSummary A × List (PendingSample A)
+  | 0, tape, stack => descendSamples one 0 tape stack
+  | k+1, tape, stack =>
+    let first := one tape
+    match first.1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add first.1.2 4
+      (((none,fee.1),fee.2+4+first.2),stack)
+    | some (item,rest) =>
+      let read := reuseFirst one tape first
+      descendSamples read k rest (⟨item,first.1.2,first.2⟩::stack)
+
+/-- The compiled collector can reuse its first result when a later request has
+exactly the same short tape. The comparison inspects at most 64 bits, and the
+complete reference result, recorded work, and sample stack are unchanged. -/
+@[csimp] private theorem descendSamples_compiler_eq : @descendSamples = @descendSamplesReusingFirst := by
+  funext A one k tape stack
+  cases k with
+  | zero => rfl
+  | succ k =>
+    simp only [descendSamplesReusingFirst, descendSamples, reuseFirst_eq]
+
 private theorem observe_resume {A : Type} (score : A → (Fraction × ℕ) × ℕ) (k : ℕ)
     (tail : Read (Summary A k × Bits) × ℕ) (saved : PendingSample A) :
     let before := BinaryNaturalOperations.add saved.before tail.1.2
@@ -930,6 +997,24 @@ theorem runWithPlanFrameStackWork_reference {n : ℕ} (D : BinaryFractionalGuess
   funext bits
   exact PaidVertexSampling.fromPlanWithFrameStack_reference _ _ _ _ _ bits
 
+theorem firstFrameSample_paid {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) :
+    let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+    (PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan tape).1.2 ≤
+      (runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape).1.2 := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let one := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  simp only [runWithPlanFrameStackWork, descend_samples_reference, List.foldl_nil, close_observed]
+  change (one tape).1.2 ≤
+    (streamResult setup extra dispatch readback (collectSummariesWithWork score one (extra+1) tape)).1.2
+  have first : (one tape).1.2 ≤ (collectSummariesWithWork score one (extra+1) tape).1.2 := by
+    simp only [collectSummariesWithWork, collectWithCharges]
+    cases (one tape).1.1 <;> simp only [BinaryNaturalOperations.add_value] <;> omega
+  simp only [streamResult, BinaryNaturalOperations.add_value]
+  omega
+
 
 private theorem descend_sample_count {A : Type} (one : Bits → Read ((A × ℕ) × Bits) × ℕ)
     (k : ℕ) (tape : Bits) (stack : List (PendingSample A)) :
@@ -973,5 +1058,55 @@ theorem runWithPlanFrameStackWork_value {n : ℕ} (D : BinaryFractionalGuesses.I
       runWithPlan D round draw extra confidence plan dispatch readback tape := by
   rw [runWithPlanFrameStackWork_reference,runWithPlanRowWork_reference,runWithPlanStreamWork_reference,
     runWithPlanSelectionWork_reference,runWithPlanScalarWork_reference]
+
+/-- Walk the explicit sample stack, charging addressed encoding and
+readback of the reached cover rows in each sample. -/
+def runWithPlanAddressedStackWork {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let one := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let done := descendSamples one (extra+1) tape []
+  streamResult setup extra dispatch readback (closeSummaries (done.2.foldl (resumeSample score) done.1))
+
+theorem runWithPlanAddressedStackWork_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      ∀ rows, plan = .covers rows → ∀ y ∈ rows, ∀ bits out,
+        (round setup.trials ⟨D.adjacency, y, setup.costs⟩ bits).1 = some out →
+          out.paid ≤ (round setup.trials ⟨D.adjacency, y, setup.costs⟩ bits).2)
+    (width : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      ∀ bits, (PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan bits).1.2.size ≤ B) :
+    let prior := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+    let actual := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      (extra+1)*BinaryRowFrameCodec.runBudget n (ChargedPhysicalVertexSolver.rowsCount plan) B := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
+  let before := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let after := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  let cap := BinaryRowFrameCodec.runBudget n (ChargedPhysicalVertexSolver.rowsCount plan) B
+  have each (bits : Bits) : (after bits).1 = (before bits).1 ∧ (after bits).2 ≤ (before bits).2+cap := by
+    obtain ⟨work, paid, result⟩ :=
+      PaidVertexSampling.fromPlanWithAddressedStack_refines D setup.costs round setup.trials plan bits accounted
+    have estimated : work ≤ cap :=
+      paid.trans (BinaryRowFrameCodec.runBudget_width_mono _ _ (width bits))
+    have replaced : after bits = ((before bits).1, (before bits).2+work) := result
+    rw [replaced]
+    exact ⟨rfl, Nat.add_le_add_left estimated _⟩
+  obtain ⟨same, measured⟩ := collectWithCharges_refines () (pushSummary score) before after
+    (extra+1) (fun bits => (each bits).1) tape
+  let seen := collectSummariesWithWork score after (extra+1) tape
+  let old := collectSummariesWithWork score before (extra+1) tape
+  have sameRead : seen.1 = old.1 := same
+  have paid : seen.2 ≤ old.2+(extra+1)*cap := measured cap (fun bits => (each bits).2)
+  simp only [runWithPlanAddressedStackWork, runWithPlanFrameStackWork, descend_samples_reference,
+    List.foldl_nil, close_observed]
+  change (streamResult setup extra dispatch readback seen).1 = (streamResult setup extra dispatch readback old).1 ∧
+    (streamResult setup extra dispatch readback seen).2 ≤ (streamResult setup extra dispatch readback old).2+(extra+1)*cap
+  simp only [streamResult, sameRead, true_and]
+  omega
 
 end DirectedFlowCutGap.PaidVertexAmplification
