@@ -7283,4 +7283,14 @@ finite tape.
 · [Exact step reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L551)
 · [Native run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L562).
 
+The native endpoint comparison reads one original demand and returns
+whether its endpoints differ. Every symbol after that demand is
+preserved. The comparison can identify the first non-self demand for
+the exhausted-tape fallback.
+[Exact arrival size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L626)
+· [Non-self flag](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L633)
+· [Native endpoint comparison](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L662)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L816)
+· [Exact flag and preserved suffix](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L819).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

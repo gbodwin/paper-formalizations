@@ -622,4 +622,233 @@ theorem steinerForestOriginalRoundArrivalWord_safe {n : ℕ} (demand : Fin n × 
     List.mem_append,List.mem_replicate,List.mem_singleton] at found
   rcases found with (⟨_,same⟩|same)|(⟨_,same⟩|same) <;> cases same
 
+/-- The next original demand contributes at least its two endpoint separators. -/
+theorem steinerForestOriginalRoundArrivalWord_length {n : ℕ} (demand : Fin n × Fin n) :
+    (steinerForestOriginalRoundArrivalWord demand).length = demand.1.val+demand.2.val+2 := by
+  simp only [steinerForestOriginalRoundArrivalWord,originalLastDemandTerminal,originalLastDemandInputField,
+    List.length_append,List.length_replicate,List.length_singleton]
+  omega
+
+/-- The first symbol of the comparison reply records whether the original endpoints differ. -/
+def steinerForestOriginalDemandNonselfFlag (different : Bool) : SteinerForestScheduledLegEndpointSymbol :=
+  Sum.inr (Sum.inr (Sum.inl (some (.decided different))))
+
+private inductive OriginalDemandNonselfLabel where
+  | count | compare (pastCount : Bool) | drain (different : Bool)
+  deriving Fintype
+
+private abbrev OriginalDemandNonselfCode :=
+  StackMachineTag.Program (Fin 2) OriginalLastDemandSymbol OriginalDemandNonselfLabel OriginalLastDemandRegister
+
+private def originalDemandNonselfNext (label : OriginalDemandNonselfLabel) : OriginalDemandNonselfCode :=
+  load (fun _ => none) (goto fun _ => label)
+
+private def originalDemandNonselfProgram : OriginalDemandNonselfLabel → OriginalDemandNonselfCode
+  | .count => pop 0 (fun _ seen => seen) <|
+      branch (fun seen => decide (seen = some originalLastDemandTally))
+        (push 1 (fun _ => originalLastDemandTally) (originalDemandNonselfNext .count))
+        (originalDemandNonselfNext (.compare false))
+  | .compare pastCount => pop 0 (fun _ seen => seen) <|
+      branch (fun seen => decide (seen = some originalLastDemandTally))
+        (pop 1 (fun _ seen => seen) <|
+          branch (fun seen => pastCount || seen.isNone)
+            (originalDemandNonselfNext (.compare true)) (originalDemandNonselfNext (.compare false)))
+        (originalDemandNonselfNext (.drain pastCount))
+  | .drain different => pop 1 (fun _ seen => seen) <|
+      branch Option.isSome (originalDemandNonselfNext (.drain true))
+        (push 0 (fun _ => steinerForestOriginalDemandNonselfFlag different) (load (fun _ => none) halt))
+
+/-- Decide if the next raw original demand is non-self and carry the untouched suffix. -/
+abbrev steinerUnaryForestOriginalDemandNonselfMachine : FinTM2 where
+  K := Fin 2
+  k₀ := 0
+  k₁ := 0
+  Γ _ := OriginalLastDemandSymbol
+  Λ := OriginalDemandNonselfLabel
+  σ := OriginalLastDemandRegister
+  m := originalDemandNonselfProgram
+  main := .count
+  initialState := none
+
+private abbrev OriginalDemandNonselfHost := steinerUnaryForestOriginalDemandNonselfMachine
+private def originalDemandNonselfTapes (input count : List OriginalLastDemandSymbol) : Fin 2 → List OriginalLastDemandSymbol :=
+  Function.update (Function.update (fun _ => []) 1 count) 0 input
+private def originalDemandNonselfCfg (state : Option OriginalDemandNonselfLabel) (input : List OriginalLastDemandSymbol)
+    (count : ℕ) : OriginalDemandNonselfHost.Cfg :=
+  ⟨state,none,originalDemandNonselfTapes input (List.replicate count originalLastDemandTally)⟩
+
+private abbrev OriginalDemandNonselfRun (a b : OriginalDemandNonselfHost.Cfg) (time : ℕ) :=
+  EvalsToInTime OriginalDemandNonselfHost.step a (some b) time
+private def originalDemandNonselfTick {a b : OriginalDemandNonselfHost.Cfg}
+    (step : OriginalDemandNonselfHost.step a = some b) : OriginalDemandNonselfRun a b 1 :=
+  ⟨⟨1,step⟩,le_rfl⟩
+private def originalDemandNonselfThen {a b c : OriginalDemandNonselfHost.Cfg} {x y : ℕ}
+    (first : OriginalDemandNonselfRun a b x) (second : OriginalDemandNonselfRun b c y) :
+    OriginalDemandNonselfRun a c (x+y) := by
+  simpa only [Nat.add_comm] using EvalsToInTime.trans _ _ _ _ _ _ first second
+
+private theorem originalDemandNonselfInput (input count : List OriginalLastDemandSymbol) :
+    originalDemandNonselfTapes input count 0 = input := Function.update_self ..
+private theorem originalDemandNonselfCount (input count : List OriginalLastDemandSymbol) :
+    originalDemandNonselfTapes input count 1 = count := by
+  simp only [originalDemandNonselfTapes,Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0),Function.update_self]
+private theorem originalDemandNonselfSetInput (input count next : List OriginalLastDemandSymbol) :
+    Function.update (originalDemandNonselfTapes input count) 0 next = originalDemandNonselfTapes next count :=
+  Function.update_idem ..
+private theorem originalDemandNonselfSetCount (input count next : List OriginalLastDemandSymbol) :
+    Function.update (originalDemandNonselfTapes input count) 1 next = originalDemandNonselfTapes input next := by
+  funext slot
+  fin_cases slot <;> rfl
+
+private theorem originalDemandNonselfSingleton (state : Option OriginalDemandNonselfLabel) (input : List OriginalLastDemandSymbol) :
+    originalDemandNonselfCfg state input 0 = ⟨state,none,fun slot => if slot = 0 then input else []⟩ := by
+  apply congrArg (TM2.Cfg.mk state none)
+  simp only [originalDemandNonselfTapes,List.replicate_zero,Function.update_eq_self]
+  exact funext fun slot => Function.update_apply (fun _ : Fin 2 => []) 0 input slot
+
+private theorem originalDemandNonselfSeparatorPresent :
+    decide (some originalLastDemandSeparator = some originalLastDemandTally) = false := by decide
+
+private def originalDemandNonselfCountRun (length count : ℕ) (rest : List OriginalLastDemandSymbol) :
+    OriginalDemandNonselfRun
+      (originalDemandNonselfCfg (some .count) (originalLastDemandInputField length++rest) count)
+      (originalDemandNonselfCfg (some (.compare false)) rest (length+count)) (length+1) := by
+  induction length generalizing count with
+  | zero =>
+    simp only [originalLastDemandInputField,List.replicate_zero,List.nil_append,List.singleton_append,Nat.zero_add]
+    apply originalDemandNonselfTick
+    change some (TM2.stepAux (originalDemandNonselfProgram .count) none (originalDemandNonselfTapes
+      (originalLastDemandSeparator::rest) (List.replicate count originalLastDemandTally))) = _
+    simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfInput,List.head?_cons,List.tail_cons,
+      originalDemandNonselfSeparatorPresent,Bool.cond_false,originalDemandNonselfNext,originalDemandNonselfSetInput]
+    rfl
+  | succ length ih =>
+    let pending := originalLastDemandInputField length++rest
+    have step : OriginalDemandNonselfRun (originalDemandNonselfCfg (some .count) (originalLastDemandTally::pending) count)
+        (originalDemandNonselfCfg (some .count) pending (count+1)) 1 := by
+      apply originalDemandNonselfTick
+      change some (TM2.stepAux (originalDemandNonselfProgram .count) none (originalDemandNonselfTapes
+        (originalLastDemandTally::pending) (List.replicate count originalLastDemandTally))) = _
+      simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfInput,List.head?_cons,List.tail_cons,
+        originalDemandNonselfNext,originalDemandNonselfSetInput,
+        originalDemandNonselfCount,originalDemandNonselfSetCount]
+      rfl
+    have next := originalDemandNonselfThen step (ih (count+1))
+    have total : length+(count+1) = length+1+count := by omega
+    change OriginalDemandNonselfRun (originalDemandNonselfCfg (some .count) (originalLastDemandTally::pending) count)
+      (originalDemandNonselfCfg (some (.compare false)) rest (length+1+count)) (length+1+1)
+    simpa only [total,Nat.add_comm 1] using next
+
+private def originalDemandNonselfCompareRun (length count : ℕ) (past : Bool) (rest : List OriginalLastDemandSymbol) :
+    OriginalDemandNonselfRun
+      (originalDemandNonselfCfg (some (.compare past)) (originalLastDemandInputField length++rest) count)
+      (originalDemandNonselfCfg (some (.drain (past || decide (count < length)))) rest (count-length)) (length+1) := by
+  induction length generalizing count past with
+  | zero =>
+    simp only [originalLastDemandInputField,List.replicate_zero,List.nil_append,List.singleton_append,Nat.sub_zero,
+      Nat.not_lt_zero,decide_false,Bool.or_false]
+    apply originalDemandNonselfTick
+    change some (TM2.stepAux (originalDemandNonselfProgram (.compare past)) none (originalDemandNonselfTapes
+      (originalLastDemandSeparator::rest) (List.replicate count originalLastDemandTally))) = _
+    simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfInput,List.head?_cons,List.tail_cons,
+      originalDemandNonselfSeparatorPresent,Bool.cond_false,originalDemandNonselfNext,originalDemandNonselfSetInput]
+    rfl
+  | succ length ih =>
+    let pending := originalLastDemandInputField length++rest
+    cases count with
+    | zero =>
+      have tick : OriginalDemandNonselfRun
+          (originalDemandNonselfCfg (some (.compare past)) (originalLastDemandTally::pending) 0)
+          (originalDemandNonselfCfg (some (.compare true)) pending 0) 1 := by
+        apply originalDemandNonselfTick
+        change some (TM2.stepAux (originalDemandNonselfProgram (.compare past)) none
+          (originalDemandNonselfTapes (originalLastDemandTally::pending) [])) = _
+        simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfInput,List.head?_cons,List.tail_cons,
+          originalDemandNonselfNext,originalDemandNonselfSetInput,
+          originalDemandNonselfCount,originalDemandNonselfSetCount,List.head?_nil,List.tail_nil,Option.isNone_none,Bool.or_true,
+          Bool.cond_true]
+        rfl
+      change OriginalDemandNonselfRun (originalDemandNonselfCfg (some (.compare past)) (originalLastDemandTally::pending) 0)
+        (originalDemandNonselfCfg (some (.drain (past || decide (0 < length+1)))) rest (0-(length+1))) (length+1+1)
+      simpa only [Nat.zero_lt_succ,decide_true,Bool.or_true,Bool.true_or,Nat.zero_sub,Nat.add_comm 1] using
+        originalDemandNonselfThen tick (ih 0 true)
+    | succ count =>
+      have tick : OriginalDemandNonselfRun
+          (originalDemandNonselfCfg (some (.compare past)) (originalLastDemandTally::pending) (count+1))
+          (originalDemandNonselfCfg (some (.compare past)) pending count) 1 := by
+        apply originalDemandNonselfTick
+        change some (TM2.stepAux (originalDemandNonselfProgram (.compare past)) none (originalDemandNonselfTapes
+          (originalLastDemandTally::pending) (originalLastDemandTally::List.replicate count originalLastDemandTally))) = _
+        simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfInput,List.head?_cons,List.tail_cons,
+          originalDemandNonselfNext,originalDemandNonselfSetInput,
+          originalDemandNonselfCount,originalDemandNonselfSetCount,Option.isNone_some,Bool.or_false]
+        cases past <;> rfl
+      change OriginalDemandNonselfRun (originalDemandNonselfCfg (some (.compare past)) (originalLastDemandTally::pending) (count+1))
+        (originalDemandNonselfCfg (some (.drain (past || decide (count+1 < length+1)))) rest ((count+1)-(length+1))) (length+1+1)
+      simpa only [Nat.succ_lt_succ_iff,Nat.succ_sub_succ_eq_sub,Nat.add_comm 1] using
+        originalDemandNonselfThen tick (ih count past)
+
+private def originalDemandNonselfDrainRun (count : ℕ) (different : Bool) (rest : List OriginalLastDemandSymbol) :
+    OriginalDemandNonselfRun (originalDemandNonselfCfg (some (.drain different)) rest count)
+      (originalDemandNonselfCfg none (steinerForestOriginalDemandNonselfFlag (different || decide (0 < count))::rest) 0)
+      (count+1) := by
+  induction count generalizing different with
+  | zero =>
+    simp only [lt_self_iff_false,decide_false,Bool.or_false]
+    apply originalDemandNonselfTick
+    change some (TM2.stepAux (originalDemandNonselfProgram (.drain different)) none (originalDemandNonselfTapes rest [])) = _
+    simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfCount,List.head?_nil,List.tail_nil,
+      Option.isSome_none,Bool.cond_false,originalDemandNonselfSetCount,originalDemandNonselfInput,originalDemandNonselfSetInput]
+    rfl
+  | succ count ih =>
+    have tick : OriginalDemandNonselfRun (originalDemandNonselfCfg (some (.drain different)) rest (count+1))
+        (originalDemandNonselfCfg (some (.drain true)) rest count) 1 := by
+      apply originalDemandNonselfTick
+      change some (TM2.stepAux (originalDemandNonselfProgram (.drain different)) none
+        (originalDemandNonselfTapes rest (originalLastDemandTally::List.replicate count originalLastDemandTally))) = _
+      simp only [originalDemandNonselfProgram,TM2.stepAux,originalDemandNonselfCount,List.head?_cons,List.tail_cons,
+        Option.isSome_some,Bool.cond_true,originalDemandNonselfNext,originalDemandNonselfSetCount]
+      rfl
+    simpa only [Nat.zero_lt_succ,decide_true,Bool.or_true,Bool.true_or,Nat.add_comm 1] using
+      originalDemandNonselfThen tick (ih true)
+
+/-- Endpoint comparison uses at most twice the original word length. -/
+noncomputable def steinerUnaryForestOriginalDemandNonselfClock : Polynomial ℕ := Polynomial.C 2*Polynomial.X
+
+/-- The native comparison reads exactly the next two endpoint fields and leaves every following symbol untouched. -/
+noncomputable def steinerUnaryForestOriginalDemandNonselfMachine_run {n : ℕ} (demand : Fin n × Fin n)
+    (suffix : List OriginalLastDemandSymbol) :
+    let input := steinerForestOriginalRoundArrivalWord demand++suffix
+    let reply := steinerForestOriginalDemandNonselfFlag (decide (demand.1 ≠ demand.2))::suffix
+    TM2OutputsInTime OriginalDemandNonselfHost input (some reply)
+      (steinerUnaryForestOriginalDemandNonselfClock.eval input.length) := by
+  intro input reply
+  let source := demand.1.val
+  let target := demand.2.val
+  have measure : input.length = source+target+2+suffix.length := by
+    simp only [input,List.length_append,steinerForestOriginalRoundArrivalWord_length,source,target]
+  have pair : input = originalLastDemandInputField source++(originalLastDemandInputField target++suffix) := by
+    simp only [input,steinerForestOriginalRoundArrivalWord,originalLastDemandTerminal,List.append_assoc,source,target]
+  have count := originalDemandNonselfCountRun source 0 (originalLastDemandInputField target++suffix)
+  rw [Nat.add_zero,← pair] at count
+  have compare := originalDemandNonselfCompareRun target source false suffix
+  simp only [Bool.false_or] at compare
+  have drained := originalDemandNonselfDrainRun (source-target) (decide (source < target)) suffix
+  have flag : (decide (source < target) || decide (0 < source-target)) = decide (demand.1 ≠ demand.2) := by
+    rw [← Bool.decide_or,decide_eq_decide]
+    change (demand.1.val < demand.2.val ∨ 0 < demand.1.val-demand.2.val) ↔ demand.1 ≠ demand.2
+    constructor
+    · intro order same
+      rw [same] at order
+      omega
+    · intro different
+      have values : demand.1.val ≠ demand.2.val := fun eq => different (Fin.ext eq)
+      omega
+  rw [flag] at drained
+  have run := originalDemandNonselfThen (originalDemandNonselfThen count compare) drained
+  rw [originalDemandNonselfSingleton,originalDemandNonselfSingleton] at run
+  refine ⟨run.toEvalsTo,run.steps_le_m.trans ?_⟩
+  simp only [steinerUnaryForestOriginalDemandNonselfClock,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,measure]
+  omega
+
 end OnlineReachabilityPreservers
