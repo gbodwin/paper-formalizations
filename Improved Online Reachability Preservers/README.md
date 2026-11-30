@@ -7074,4 +7074,14 @@ original route order and gives a uniform polynomial clock.
 · [Exact original endpoints at the native call](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L441)
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegPathMachine.lean#L361).
 
+The canonical graph machine now retains the complete vertex header
+while ordering the original arc rows and removing duplicates. The
+result is the shortest-path worker’s full graph word, including
+isolated vertices. The proof gives a uniform polynomial clock and a
+cubic output-size bound.
+[Canonical graph word](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L21)
+· [Native normalization with vertex header](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L200)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L196)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryCanonicalGraphWordMachine.lean#L239).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
