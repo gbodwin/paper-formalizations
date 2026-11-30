@@ -7053,4 +7053,15 @@ when multiple shortest routes exist.
 · [Native canonical route](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L190)
 · [Exact expanded edges](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L200).
 
+For a selected job the native endpoint parser reads the original root,
+side and history records. It takes the last two labels, using the root
+as parent for a single-label history. It emits the shortest-path worker's
+target and source fields and preserves the exact remaining job stream.
+The proof bounds the parser by four times the input length plus fifteen
+transitions.
+[Exact selected reply](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L50)
+· [Shortest-path fields](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L67)
+· [Native endpoint parser](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L538)
+· [Original selected job](OnlineReachabilityPreservers/SteinerUnaryForestScheduledLegEndpointsMachine.lean#L567).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
