@@ -6677,4 +6677,13 @@ at fixed height.
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L378)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedLegLookupMachine.lean#L395).
 
+The native dimension program takes the original unary graph. It computes
+the vertex count, distinct arc count, and proposal width, then uses the
+computed vertex tally to count all histories up to the fixed height.
+The four exact fields have polynomial transition and output bounds.
+[Exact dimension fields](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L36)
+· [Native run on the original graph](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L356)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L395)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L418).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
