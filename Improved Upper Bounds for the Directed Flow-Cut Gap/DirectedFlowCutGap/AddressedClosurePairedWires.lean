@@ -16,7 +16,7 @@ open AddressedHeapReplicaPreparation (budgetWithPortReads)
 open BinaryUniformChainControl (materializeClosed materializeClosed_value materializeClosed_paid closedBudget)
 open AddressedCompactIntegerCutoff (runBinary)
 open PhysicalCoverAccess (Read)
-open PaidVertexRounding (MeasuredPreparation PreparationWorkRefines closedLayoutPreparation)
+open PaidVertexRounding (MeasuredPreparation PreparationWorkRefines PreparationAccountingRefines closedLayoutPreparation)
 
 private def portBuilder : BinaryPortPreparation.MeasuredBuilder :=
   BinaryPortPreparation.buildWithClosure AddressedShortcutMatrix.run AddressedHeapHeavyResidual.matrix
@@ -55,40 +55,65 @@ theorem budget_eval (n : Polynomial ℕ) (x : ℕ) : (budget n).eval x=budget (n
 
 def run : Runner := AddressedRationalPairedWires.runUsing prepare
 
-theorem run_refines {n b : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+theorem runUsing_refines (prepare : MeasuredPreparation) (bound : ℕ → ℕ) (mono : Monotone bound)
+    (correct : PreparationAccountingRefines prepare closedLayoutPreparation bound) {n b : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ)
     (D : Input n) (tape : Bits) (fits : InputFits D b) :
-    (run mode T D tape).1.map PhysicalIntegerRounding.Result.observe=
+    let next := AddressedRationalPairedWires.runUsing prepare mode T D tape
+    next.1.map PhysicalIntegerRounding.Result.observe=
       (runFinal mode T D tape).1.map PhysicalIntegerRounding.Result.observe ∧
-    (run mode T D tape).2 ≤ (runFinal mode T D tape).2+(budget n+AddressedHeapRationalResidual.budget n b) := by
-  simpa only [run,AddressedRationalPairedWires.runUsing,runFinal,PaidVertexRounding.runnerUsingMeasuredPreparation_closedLayout] using
-    PaidVertexRounding.runnerUsingMeasuredPreparation_refines prepare closedLayoutPreparation
-      AddressedHeapRationalResidual.prepare (fun m => budget m) (fun _ _ => budget_mono) prepare_refines
+    next.2 ≤ (runFinal mode T D tape).2+(bound n+AddressedHeapRationalResidual.budget n b) := by
+  simpa only [AddressedRationalPairedWires.runUsing,runFinal,PaidVertexRounding.runnerUsingMeasuredPreparation_closedLayout] using
+    PaidVertexRounding.runnerUsingMeasuredPreparation_refines_accounting prepare closedLayoutPreparation
+      AddressedHeapRationalResidual.prepare bound mono correct
       materializeClosed runBinary mode T D tape (AddressedHeapRationalResidual.budget n b)
       (AddressedHeapRationalResidual.prepare_charge D fits)
 
-theorem run_observe : Runner.Sound run := by
+theorem runUsing_observe (prepare : MeasuredPreparation) (bound : ℕ → ℕ) (mono : Monotone bound)
+    (correct : PreparationAccountingRefines prepare closedLayoutPreparation bound) :
+    Runner.Sound (AddressedRationalPairedWires.runUsing prepare) := by
   intro n mode T D tape
   obtain ⟨_,width⟩ := AddressedRationalPairedWires.finiteWidth D
-  exact (run_refines mode T D tape width).1.trans
+  exact (runUsing_refines prepare bound mono correct mode T D tape width).1.trans
     (AddressedClosedPortLayoutRounding.runFinal_observe mode T D tape)
 
-theorem run_accounted : Runner.Accounted run := by
+theorem runUsing_accounted (prepare : MeasuredPreparation) : Runner.Accounted (AddressedRationalPairedWires.runUsing prepare) := by
   intro n mode T D tape out reached
   exact PaidVertexRounding.runnerUsingMeasuredPreparation_result_paid prepare AddressedHeapRationalResidual.prepare
     materializeClosed closedBudget materializeClosed_value materializeClosed_paid runBinary
     (fun T adj L tape _ found => AddressedCompactIntegerCutoff.result_paid T adj L tape found)
     mode T D tape out reached
 
-theorem run_polynomial : Runner.PolynomialWork run := by
+theorem runUsing_polynomial (prepare : MeasuredPreparation) (bound : ℕ → ℕ) (mono : Monotone bound)
+    (correct : PreparationAccountingRefines prepare closedLayoutPreparation bound) (cost : Polynomial ℕ)
+    (costFit : ∀ {n y : ℕ}, n ≤ y → bound n ≤ cost.eval y) :
+    Runner.PolynomialWork (AddressedRationalPairedWires.runUsing prepare) := by
   obtain ⟨base,paid⟩ := AddressedClosedPortLayoutRounding.runFinal_polynomial_bound
   let widthCap : Polynomial ℕ := X+1+PhysicalSourceDispatch.instructionPolynomial
-  refine ⟨base+(budget X+AddressedHeapRationalResidual.budget X widthCap),?_⟩
+  refine ⟨base+(cost+AddressedHeapRationalResidual.budget X widthCap),?_⟩
   intro n b T y dimension trials width mode D fits tape
-  have work := (run_refines mode T D tape fits).2
-  change (run mode T D tape).2 ≤ _
-  simp only [eval_add,budget_eval,AddressedHeapRationalResidual.budget_eval,widthCap,eval_X,eval_one]
+  have work := (runUsing_refines prepare bound mono correct mode T D tape fits).2
+  change (AddressedRationalPairedWires.runUsing prepare mode T D tape).2 ≤ _
+  simp only [eval_add,AddressedHeapRationalResidual.budget_eval,widthCap,eval_X,eval_one]
   exact work.trans (Nat.add_le_add (paid dimension trials width mode D fits tape)
-    (Nat.add_le_add (budget_mono dimension) (AddressedHeapRationalResidual.budget_mono dimension width)))
+    (Nat.add_le_add (costFit dimension) (AddressedHeapRationalResidual.budget_mono dimension width)))
+
+theorem run_refines {n b : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (D : Input n) (tape : Bits) (fits : InputFits D b) :
+    (run mode T D tape).1.map PhysicalIntegerRounding.Result.observe=
+      (runFinal mode T D tape).1.map PhysicalIntegerRounding.Result.observe ∧
+    (run mode T D tape).2 ≤ (runFinal mode T D tape).2+(budget n+AddressedHeapRationalResidual.budget n b) :=
+  runUsing_refines prepare _ (fun _ _ => budget_mono) prepare_refines.accounting mode T D tape fits
+
+theorem run_observe : Runner.Sound run :=
+  runUsing_observe prepare _ (fun _ _ => budget_mono) prepare_refines.accounting
+
+theorem run_accounted : Runner.Accounted run := runUsing_accounted prepare
+
+theorem run_polynomial : Runner.PolynomialWork run :=
+  runUsing_polynomial prepare _ (fun _ _ => budget_mono) prepare_refines.accounting (budget X) (fun fit => by
+    rw [budget_eval,eval_X]
+    exact budget_mono fit)
 
 def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput := AddressedReplicaPairedWires.vertexUsing run κ source tape
 def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput := AddressedReplicaPairedWires.edgeUsing run κ source tape

@@ -1,0 +1,7 @@
+# Addressed original port fields and pivot flags
+
+`AddressedFlagVector.lookup_spec` proves that an addressed lookup returns the exact stored flag, keeps the prior heap prefix, and retains the unread source tape. `AddressedPortInputLayout.run_value` identifies the complete prepared adjacency and removal fields with the reference layout, including each permanent source-to-sink arc. The closure packs its removal flags once and reads them at the actual pivot test. Its read of the preceding table and its final diagonal pass use the same addressed Boolean representation.
+
+`AddressedPortLayoutPairedWires.prepare_refines` identifies the prepared graph and cost replica and separately accounts for the measured preparation and arithmetic fees. This proof uses the bound on their sum, including the additional measured survivor and replica work. A change in those counters preserves the observed cut and unread tape. Both original input formats return the same entire optional output as the previous closure entries, with a polynomial bound on recorded work. The prior parse, tape, comparator and exponent-slack hypotheses still apply to their cut and pricing laws.
+
+The focused tests compare all 36 port adjacency cells and all six flags, check a permanent arc and the empty layout, then exercise a two-pivot closure, no removed pivot, and an empty closure. Separate fixtures check both original positive-price inputs and malformed-input fees. The positive tests use dimensions below the actual hard cutoff.

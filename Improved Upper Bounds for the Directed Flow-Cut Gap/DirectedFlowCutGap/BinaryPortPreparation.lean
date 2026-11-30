@@ -100,11 +100,17 @@ theorem buildWithClosedLayout_refines {n : ℕ} (D : Input n) :
 
 abbrev MeasuredBuilder := ∀ {n : ℕ}, Input n → (Prepared n × ℕ) × ℕ
 
-def buildWithClosure (close : ShortcutClosure) (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder := fun D =>
+abbrev Layout := ∀ {n : ℕ}, Input n → Vector Bool n → EncodedShortcutReachability.Input (3*n) × ℕ
+
+def buildWithLayoutAndClosure (layout : Layout) (close : ShortcutClosure)
+    (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder := fun D =>
   let ready := prepareInputs D
-  let port := ClosedPortInputLayout.run D ready.1.1
+  let port := layout D ready.1.1
   let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 (closureMatrix close port.1)
   ((retained.1,ready.2+port.2),retained.2)
+
+def buildWithClosure (close : ShortcutClosure) (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder :=
+  buildWithLayoutAndClosure ClosedPortInputLayout.run close buildMatrix
 
 def buildWithSurvivorMatrix (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder :=
   buildWithClosure ClosedShortcutMatrix.run buildMatrix
@@ -139,6 +145,50 @@ theorem buildWithClosure_charge (close : ShortcutClosure) (buildMatrix : Measure
   · simp only [buildFromMatrix,same]
   · have left := buildFromMatrix_work D port.1 weight matrix
     have right := buildFromMatrix_work D port.1 weight (closedMatrix port.1)
+    omega
+
+theorem buildWithLayoutAndClosure_charge (layout : Layout) (close : ShortcutClosure)
+    (buildMatrix : MeasuredSurvivorMatrix.Builder) (sound : MeasuredSurvivorMatrix.Builder.Sound buildMatrix)
+    {n bound closureCap layoutCap : ℕ} (D : Input n)
+    (layoutValue : ∀ low : Vector Bool n, (layout D low).1=(ClosedPortInputLayout.run D low).1)
+    (layoutPaid : ∀ low : Vector Bool n, (layout D low).2 ≤ layoutCap)
+    (closeValue : ∀ P : EncodedShortcutReachability.Input (3*n), (close P).1=(ClosedShortcutMatrix.run P).1)
+    (closePaid : ∀ P : EncodedShortcutReachability.Input (3*n), (close P).2 ≤ closureCap)
+    (matrixPaid : ∀ {k : ℕ} (matrix : RetainedGridState.PairFlags (3*n)) (ports : Vector (Fin (3*n)) k),
+      k ≤ 3*n → (buildMatrix matrix ports).2 ≤ bound) :
+    let next := buildWithLayoutAndClosure layout close buildMatrix D
+    let prior := buildWithClosedLayout D
+    ∃ fee ≤ MeasuredSurvivorPreparation.budgetWithMatrix n bound,
+      next=(({prior.1 with work := next.1.1.work},next.1.2),fee) ∧
+      next.1.1.work ≤ prior.1.work+closureCap ∧ next.1.2 ≤ prior.2+layoutCap := by
+  let ready := prepareInputs D
+  let port := layout D ready.1.1
+  let original := ClosedPortInputLayout.run D ready.1.1
+  let matrix := closureMatrix close port.1
+  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 matrix
+  let weight := MeasuredSurvivorPreparation.portWeight ready.1.2
+  have portEq : port.1=original.1 := layoutValue ready.1.1
+  have paid := MeasuredSurvivorPreparation.buildUsing_paid buildMatrix D port.1 ready.1.2 matrix
+    (matrixPaid matrix.adjacency)
+  have value : retained.1=buildFromMatrix D port.1 weight matrix :=
+    MeasuredSurvivorPreparation.buildUsing_value buildMatrix sound D port.1 ready.1.2 matrix
+  have same : matrix.adjacency=(closedMatrix original.1).adjacency := by
+    change (close port.1).1=(ClosedShortcutMatrix.run original.1).1
+    rw [portEq]
+    exact closeValue original.1
+  have fees : matrix.work ≤ closureCap := closePaid port.1
+  have setup : port.2 ≤ layoutCap := layoutPaid ready.1.1
+  refine ⟨retained.2,paid,?_⟩
+  change ((retained.1,ready.2+port.2),retained.2)=
+    (({buildFromMatrix D original.1 weight (closedMatrix original.1) with work := retained.1.work},
+      ready.2+port.2),retained.2) ∧
+    retained.1.work ≤ (buildFromMatrix D original.1 weight (closedMatrix original.1)).work+closureCap ∧
+    ready.2+port.2 ≤ ready.2+original.2+layoutCap
+  rw [value,portEq]
+  refine ⟨?_,?_,by omega⟩
+  · simp only [buildFromMatrix,same]
+  · have left := buildFromMatrix_work D original.1 weight matrix
+    have right := buildFromMatrix_work D original.1 weight (closedMatrix original.1)
     omega
 
 theorem buildWithSurvivorMatrix_charge (buildMatrix : MeasuredSurvivorMatrix.Builder)

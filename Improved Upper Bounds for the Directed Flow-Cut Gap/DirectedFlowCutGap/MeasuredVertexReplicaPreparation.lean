@@ -99,6 +99,34 @@ theorem prepareWithBuilders_work (buildPorts : MeasuredBuilder)
   rw [same,copiesEq]
   rfl
 
+theorem prepareWithBuilders_accounting (buildPorts : MeasuredBuilder)
+    (buildReplica : ReplicaBuilder) (sound : ReplicaBuilder.Sound buildReplica)
+    {n portBound replicaBound closureCap layoutCap : ℕ} (D : Input n)
+    (portPaid :
+      let prior := buildWithClosedLayout D
+      let next := buildPorts D
+      ∃ fee ≤ portBound, next=(({prior.1 with work := next.1.1.work},next.1.2),fee) ∧
+        next.1.1.work ≤ prior.1.work+closureCap ∧ next.1.2 ≤ prior.2+layoutCap)
+    (replicaPaid : ∀ {m : ℕ} (P : Input m) (counts : Vector ℕ m), m ≤ dimension n →
+      (cloneList counts).length ≤ dimension n → (buildReplica P counts).2 ≤ replicaBound) :
+    let prior := prepareAndReduceClosedLayout D
+    ∃ work arithmetic fee, prepareWithBuilders buildPorts buildReplica D=((prior.1.withPreparationWork work,arithmetic),fee) ∧
+      work ≤ prior.1.prepared.work+closureCap ∧ arithmetic ≤ prior.2+layoutCap ∧ fee ≤ portBound+replicaBound := by
+  obtain ⟨ports,portsPaid,portsEq,closurePaid,layoutPaid⟩ := portPaid
+  obtain ⟨copies,copiesPaid,copiesEq⟩ := replica_charge buildReplica sound D replicaPaid
+  let work := (buildPorts D).1.1.work
+  let portFee := (buildPorts D).1.2
+  let replicaFee := (reduce (buildWithClosedLayout D).1.data).2
+  have same : buildPorts D=(( {(buildWithClosedLayout D).1 with work := work},portFee),ports) := portsEq
+  refine ⟨work,portFee+replicaFee+4,ports+copies,?_,closurePaid,?_,Nat.add_le_add portsPaid copiesPaid⟩
+  · unfold prepareWithBuilders
+    dsimp only
+    rw [same,copiesEq]
+    rfl
+  · change portFee+replicaFee+4 ≤ (buildWithClosedLayout D).2+replicaFee+4+layoutCap
+    change portFee ≤ (buildWithClosedLayout D).2+layoutCap at layoutPaid
+    omega
+
 def prepareUsing (buildReplica : ReplicaBuilder) {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
   prepareWithBuilders buildWithMeasuredSurvivors buildReplica D
 
