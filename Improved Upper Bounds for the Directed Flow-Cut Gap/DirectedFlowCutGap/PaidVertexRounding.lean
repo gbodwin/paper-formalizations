@@ -1190,14 +1190,14 @@ def runnerUsingMeasuredPreparation (prepare : MeasuredPreparation) (residual : M
     | .size => sizeWithPreparation prepare residual uniform T D tape
   (result.1.map charge,result.2)
 
-theorem runnerUsingMeasuredPreparation_charge (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
-    (innerBound outerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
+theorem runnerUsingMeasuredPreparation_charge_of_work (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
+    (innerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
     (weighted : ∀ {m : ℕ} (D : Input m), ∃ fee ≤ innerBound m, prepare D=((reference D).1,(reference D).2+fee))
-    (heavy : ∀ {m : ℕ} (D : Input m), ∃ fee ≤ outerBound m, residual D=(BinaryHeavyPreparation.prepare D,fee))
     (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
-    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) (outerBound : ℕ)
+    (heavy : ∃ fee ≤ outerBound, residual D=(BinaryHeavyPreparation.prepare D,fee)) :
     let prior := runnerUsingMeasuredPreparation reference retainedHeavyPreparation makeChain round mode T D tape
-    ∃ fee ≤ innerBound n+outerBound n,
+    ∃ fee ≤ innerBound n+outerBound,
       runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape=(prior.1,prior.2+fee) := by
   let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
   cases mode
@@ -1213,7 +1213,7 @@ theorem runnerUsingMeasuredPreparation_charge (prepare reference : MeasuredPrepa
       (BinaryHeavyPreparation.prepare_value D).symm ▸ EncodedHeavyVertexPreparation.build_size_le D
         (EncodedCubeRootThreshold.threshold n)
     obtain ⟨inner,paid,same⟩ := weighted ready.1.1.data
-    obtain ⟨outer,bounded,reached⟩ := heavy D
+    obtain ⟨outer,bounded,reached⟩ := heavy
     refine ⟨inner+outer,Nat.add_le_add (paid.trans (innerMono size)) bounded,?_⟩
     have compared := weightedWithPreparation_charge prepare reference uniform T ready.1.1.data tape inner same
     change ((sizeWithPreparation prepare residual uniform T D tape).1.map charge,
@@ -1229,6 +1229,18 @@ theorem runnerUsingMeasuredPreparation_charge (prepare reference : MeasuredPrepa
       rfl
     rw [whole]
     rfl
+
+theorem runnerUsingMeasuredPreparation_charge (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
+    (innerBound outerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
+    (weighted : ∀ {m : ℕ} (D : Input m), ∃ fee ≤ innerBound m, prepare D=((reference D).1,(reference D).2+fee))
+    (heavy : ∀ {m : ℕ} (D : Input m), ∃ fee ≤ outerBound m, residual D=(BinaryHeavyPreparation.prepare D,fee))
+    (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := runnerUsingMeasuredPreparation reference retainedHeavyPreparation makeChain round mode T D tape
+    ∃ fee ≤ innerBound n+outerBound n,
+      runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape=(prior.1,prior.2+fee) :=
+  runnerUsingMeasuredPreparation_charge_of_work prepare reference residual innerBound innerMono weighted
+    makeChain round mode T D tape (outerBound n) (heavy D)
 
 def runnerUsingSurvivorPreparation (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
     (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=

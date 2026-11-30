@@ -19,7 +19,7 @@ theorem matrix_value : MatrixBuilder.Sound matrix := by
   obtain ⟨_,_,same⟩ := AddressedSurvivorMatrix.run_spec D labels
   simp only [matrix,same,Option.getD_some]
 
-private def matrixBudget {R : Type*} [Semiring R] (n : R) : R :=
+def matrixBudget {R : Type*} [Semiring R] (n : R) : R :=
   AddressedSurvivorMatrix.budget n n+12*n*n+8
 
 theorem matrix_paid {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) (fit : k ≤ m) :
