@@ -7228,4 +7228,13 @@ early algorithm at every prefix, including the empty one.
 · [Resume a saved prefix](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L92)
 · [Replay from the empty graph](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L108).
 
+The native graph union keeps the shared original vertex header and
+combines the two complete arc words. The result is the canonical
+set union of the previous purchases and the current rounding graph.
+Its length is bounded by the original vertex count alone.
+[Two complete graph words](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L22)
+· [Exact native graph union](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L310)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L143)
+· [Size bound in the original vertex count](OnlineReachabilityPreservers/SteinerUnaryForestRoundGraphUnionMachine.lean#L40).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
