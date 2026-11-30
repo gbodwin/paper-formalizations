@@ -50,9 +50,15 @@ private def buildUsing {n : ℕ}
 def build {n : ℕ} (D : Input n) : Prepared n × ℕ :=
   buildUsing EncodedShortcutReachability.Input.materialize D
 
-private def closedMatrix {m : ℕ} (P : EncodedShortcutReachability.Input m) : EncodedShortcutReachability.Input.Matrix m :=
-  let checked := ClosedShortcutMatrix.run P
+abbrev ShortcutClosure := ∀ {m : ℕ}, EncodedShortcutReachability.Input m → RetainedGridState.PairFlags m × ℕ
+
+private def closureMatrix (close : ShortcutClosure) {m : ℕ} (P : EncodedShortcutReachability.Input m) :
+    EncodedShortcutReachability.Input.Matrix m :=
+  let checked := close P
   ⟨checked.1,checked.2⟩
+
+private def closedMatrix {m : ℕ} (P : EncodedShortcutReachability.Input m) : EncodedShortcutReachability.Input.Matrix m :=
+  closureMatrix ClosedShortcutMatrix.run P
 
 def buildClosed {n : ℕ} (D : Input n) : Prepared n × ℕ :=
   buildUsing closedMatrix D
@@ -94,11 +100,46 @@ theorem buildWithClosedLayout_refines {n : ℕ} (D : Input n) :
 
 abbrev MeasuredBuilder := ∀ {n : ℕ}, Input n → (Prepared n × ℕ) × ℕ
 
-def buildWithSurvivorMatrix (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder := fun D =>
+def buildWithClosure (close : ShortcutClosure) (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder := fun D =>
   let ready := prepareInputs D
   let port := ClosedPortInputLayout.run D ready.1.1
-  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 (closedMatrix port.1)
+  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 (closureMatrix close port.1)
   ((retained.1,ready.2+port.2),retained.2)
+
+def buildWithSurvivorMatrix (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder :=
+  buildWithClosure ClosedShortcutMatrix.run buildMatrix
+
+theorem buildWithClosure_charge (close : ShortcutClosure) (buildMatrix : MeasuredSurvivorMatrix.Builder)
+    (sound : MeasuredSurvivorMatrix.Builder.Sound buildMatrix) {n bound closureCap : ℕ} (D : Input n)
+    (closeValue : ∀ P : EncodedShortcutReachability.Input (3*n), (close P).1=(ClosedShortcutMatrix.run P).1)
+    (closePaid : ∀ P : EncodedShortcutReachability.Input (3*n), (close P).2 ≤ closureCap)
+    (matrixPaid : ∀ {k : ℕ} (matrix : RetainedGridState.PairFlags (3*n)) (ports : Vector (Fin (3*n)) k),
+      k ≤ 3*n → (buildMatrix matrix ports).2 ≤ bound) :
+    let next := buildWithClosure close buildMatrix D
+    let prior := buildWithClosedLayout D
+    ∃ fee ≤ MeasuredSurvivorPreparation.budgetWithMatrix n bound,
+      next=(({prior.1 with work := next.1.1.work},prior.2),fee) ∧ next.1.1.work ≤ prior.1.work+closureCap := by
+  let ready := prepareInputs D
+  let port := ClosedPortInputLayout.run D ready.1.1
+  let matrix := closureMatrix close port.1
+  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 matrix
+  let weight := MeasuredSurvivorPreparation.portWeight ready.1.2
+  have paid := MeasuredSurvivorPreparation.buildUsing_paid buildMatrix D port.1 ready.1.2 matrix
+    (matrixPaid matrix.adjacency)
+  have value : retained.1=buildFromMatrix D port.1 weight matrix :=
+    MeasuredSurvivorPreparation.buildUsing_value buildMatrix sound D port.1 ready.1.2 matrix
+  have same : matrix.adjacency=(closedMatrix port.1).adjacency := closeValue port.1
+  have fees : matrix.work ≤ closureCap := closePaid port.1
+  refine ⟨retained.2,paid,?_⟩
+  change ((retained.1,ready.2+port.2),retained.2)=
+    (({buildFromMatrix D port.1 weight (closedMatrix port.1) with work := retained.1.work},ready.2+port.2),retained.2) ∧
+    retained.1.work ≤ (buildFromMatrix D port.1 weight (closedMatrix port.1)).work+closureCap
+  rw [value]
+  refine ⟨?_,?_⟩
+  · simp only [buildFromMatrix,same]
+  · have left := buildFromMatrix_work D port.1 weight matrix
+    have right := buildFromMatrix_work D port.1 weight (closedMatrix port.1)
+    omega
 
 theorem buildWithSurvivorMatrix_charge (buildMatrix : MeasuredSurvivorMatrix.Builder)
     (sound : MeasuredSurvivorMatrix.Builder.Sound buildMatrix) {n bound : ℕ} (D : Input n)

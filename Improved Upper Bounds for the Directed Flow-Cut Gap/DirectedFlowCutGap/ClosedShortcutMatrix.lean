@@ -11,10 +11,20 @@ namespace DirectedFlowCutGap.ClosedShortcutMatrix
 open Polynomial
 open EncodedShortcutReachability (Input)
 open RetainedGridState (PairFlags)
-open EncodedSequenceAccess (Value)
-open ClosedBooleanMatrix (read)
 open BinaryArrayBatch (runWithChildWork runWithChildWork_value runWithChildWork_paid childBudget_le childCeiling)
 open ShortcutInteriorReach (Reach)
+
+structure Storage where
+  State : Type
+  pack : ∀ {m : ℕ}, PairFlags m → State × ℕ
+  read : ∀ {m : ℕ}, State → Fin m → Fin m → Bool × ℕ
+
+def Storage.Sound (storage : Storage) : Prop :=
+  ∀ {m : ℕ} (table : PairFlags m) (s t : Fin m), (storage.read (storage.pack table).1 s t).1=table[s.val][t.val]
+
+def Storage.Paid (storage : Storage) (packCap readCap : ℕ → ℕ) : Prop :=
+  (∀ {m : ℕ} (table : PairFlags m), (storage.pack table).2 ≤ packCap m) ∧
+  (∀ {m : ℕ} (table : PairFlags m) (s t : Fin m), (storage.read (storage.pack table).1 s t).2 ≤ readCap m)
 
 private def fillRow {m : ℕ} (f : Fin m → Fin m → Bool × ℕ) (s : Fin m) :
     (Vector Bool m × ℕ) × ℕ :=
@@ -40,88 +50,96 @@ private theorem fill_paid {m B : ℕ} (f : Fin m → Fin m → Bool × ℕ)
     ((result.1.1,0),result.2)
   exact (runWithChildWork_paid makeRow (fun _ => le_refl 0) row).trans (childBudget_le _ _ _)
 
-private def admit {m : ℕ} (stored : Value) (p s t : Fin m) : Bool × ℕ :=
-  let direct := read stored s t
+private def admit (storage : Storage) {m : ℕ} (stored : storage.State) (p s t : Fin m) : Bool × ℕ :=
+  let direct := storage.read stored s t
   if direct.1 then (true,direct.2+4)
   else
-    let incoming := read stored s p
+    let incoming := storage.read stored s p
     if incoming.1 then
-      let outgoing := read stored p t
+      let outgoing := storage.read stored p t
       (outgoing.1,direct.2+incoming.2+outgoing.2+8)
     else (false,direct.2+incoming.2+8)
 
-private theorem admit_value {m : ℕ} (table : PairFlags m) (p s t : Fin m) :
-    (admit (ClosedBooleanMatrix.encode table).1 p s t).1 =
+private theorem admit_value (storage : Storage) (sound : storage.Sound) {m : ℕ}
+    (table : PairFlags m) (p s t : Fin m) :
+    (admit storage (storage.pack table).1 p s t).1 =
       (table[s.val][t.val] || (table[s.val][p.val] && table[p.val][t.val])) := by
-  simp only [admit,ClosedBooleanMatrix.read_value]
+  unfold Storage.Sound at sound
+  simp only [admit,sound]
   cases table[s.val][t.val] <;> cases table[s.val][p.val] <;> simp
 
-private theorem admit_paid {m : ℕ} (table : PairFlags m) (p s t : Fin m) :
-    (admit (ClosedBooleanMatrix.encode table).1 p s t).2 ≤ 3*ClosedBooleanMatrix.readBudget m+8 := by
-  have direct := ClosedBooleanMatrix.read_paid table s t
-  have incoming := ClosedBooleanMatrix.read_paid table s p
-  have outgoing := ClosedBooleanMatrix.read_paid table p t
+private theorem admit_paid (storage : Storage) {m bound : ℕ} (table : PairFlags m)
+    (paid : ∀ s t : Fin m, (storage.read (storage.pack table).1 s t).2 ≤ bound) (p s t : Fin m) :
+    (admit storage (storage.pack table).1 p s t).2 ≤ 3*bound+8 := by
+  have direct := paid s t
+  have incoming := paid s p
+  have outgoing := paid p t
   unfold admit
   dsimp only
   split
   · omega
   · split <;> dsimp only <;> omega
 
-private def step {m : ℕ} (table : PairFlags m) (p : Fin m) : PairFlags m × ℕ :=
-  let packed := ClosedBooleanMatrix.encode table
-  let updated := fill (admit packed.1 p)
+private def step (storage : Storage) {m : ℕ} (table : PairFlags m) (p : Fin m) : PairFlags m × ℕ :=
+  let packed := storage.pack table
+  let updated := fill (admit storage packed.1 p)
   (updated.1,packed.2+updated.2+4)
 
-private def stepBudget {R : Type*} [Semiring R] (m : R) : R :=
-  ClosedBooleanMatrix.encodeBudget m+fillBudget m (3*ClosedBooleanMatrix.readBudget m+8)+4
+private def stepBudget {R : Type*} [Semiring R] (m packCost readCost : R) : R :=
+  packCost+fillBudget m (3*readCost+8)+4
 
-private theorem step_paid {m : ℕ} (table : PairFlags m) (p : Fin m) : (step table p).2 ≤ stepBudget m := by
-  exact Nat.add_le_add_right (Nat.add_le_add (ClosedBooleanMatrix.encode_paid table)
-    (fill_paid _ (admit_paid table p))) 4
+private theorem step_paid (storage : Storage) {packCap readCap : ℕ → ℕ} (paid : storage.Paid packCap readCap)
+    {m : ℕ} (table : PairFlags m) (p : Fin m) :
+    (step storage table p).2 ≤ stepBudget m (packCap m) (readCap m) := by
+  exact Nat.add_le_add_right (Nat.add_le_add (paid.1 table)
+    (fill_paid _ (admit_paid storage table (paid.2 table) p))) 4
 
 private def Correct {m : ℕ} (D : Input m) (S : Finset (Fin m)) (table : PairFlags m) : Prop :=
   ∀ s t : Fin m, table[s.val][t.val]=true ↔ Reach D.graph S s t
 
-private theorem step_correct {m : ℕ} (D : Input m) (S : Finset (Fin m)) (table : PairFlags m)
-    (correct : Correct D S table) (p : Fin m) : Correct D (insert p S) (step table p).1 := by
+private theorem step_correct (storage : Storage) (sound : storage.Sound)
+    {m : ℕ} (D : Input m) (S : Finset (Fin m)) (table : PairFlags m)
+    (correct : Correct D S table) (p : Fin m) : Correct D (insert p S) (step storage table p).1 := by
   intro s t
-  simp only [step,fill_cell,admit_value,Bool.or_eq_true,Bool.and_eq_true,correct s t,correct s p,correct p t,
+  simp only [step,fill_cell,admit_value storage sound,Bool.or_eq_true,Bool.and_eq_true,correct s t,correct s p,correct p t,
     ShortcutInteriorReach.insert_iff]
 
-private def scan {m : ℕ} (D : Input m) (table : PairFlags m) : List (Fin m) → PairFlags m × ℕ
+private def scan (storage : Storage) {m : ℕ} (D : Input m) (table : PairFlags m) : List (Fin m) → PairFlags m × ℕ
   | [] => (table,4)
   | p::tail =>
     let flag := BinaryVectorAccess.read D.removed p
-    let updated := if flag.1 then step table p else (table,0)
-    let result := scan D updated.1 tail
+    let updated := if flag.1 then step storage table p else (table,0)
+    let result := scan storage D updated.1 tail
     (result.1,flag.2+updated.2+result.2+6)
 
-private def passBudget {R : Type*} [Semiring R] (m : R) : R :=
-  BinaryVectorAccess.budget m+stepBudget m+6
+private def passBudget {R : Type*} [Semiring R] (m packCost readCost : R) : R :=
+  BinaryVectorAccess.budget m+stepBudget m packCost readCost+6
 
-private theorem scan_paid {m : ℕ} (D : Input m) (table : PairFlags m) (pivots : List (Fin m)) :
-    (scan D table pivots).2 ≤ pivots.length*passBudget m+4 := by
+private theorem scan_paid (storage : Storage) {packCap readCap : ℕ → ℕ} (paid : storage.Paid packCap readCap)
+    {m : ℕ} (D : Input m) (table : PairFlags m) (pivots : List (Fin m)) :
+    (scan storage D table pivots).2 ≤ pivots.length*passBudget m (packCap m) (readCap m)+4 := by
   induction pivots generalizing table with
   | nil => simp only [scan,List.length_nil,zero_mul,zero_add,le_refl]
   | cons p tail ih =>
     let flag := BinaryVectorAccess.read D.removed p
-    let updated := if flag.1 then step table p else (table,0)
+    let updated := if flag.1 then step storage table p else (table,0)
     have test : flag.2 ≤ BinaryVectorAccess.budget m :=
       BinaryVectorAccess.read_paid D.removed p (Nat.size_le.mpr Nat.lt_two_pow_self)
-    have advance : updated.2 ≤ stepBudget m := by
+    have advance : updated.2 ≤ stepBudget m (packCap m) (readCap m) := by
       unfold updated
       split
-      · exact step_paid table p
+      · exact step_paid storage paid table p
       · exact Nat.zero_le _
     have rest := ih updated.1
-    change flag.2+updated.2+(scan D updated.1 tail).2+6 ≤ _
+    change flag.2+updated.2+(scan storage D updated.1 tail).2+6 ≤ _
     simp only [List.length_cons,Nat.add_mul,Nat.one_mul]
     unfold passBudget at rest ⊢
     omega
 
-private theorem scan_correct {m : ℕ} (D : Input m) (table : PairFlags m) (pivots : List (Fin m))
+private theorem scan_correct (storage : Storage) (sound : storage.Sound)
+    {m : ℕ} (D : Input m) (table : PairFlags m) (pivots : List (Fin m))
     (S : Finset (Fin m)) (correct : Correct D S table) :
-    Correct D (S ∪ pivots.toFinset.filter (fun v => D.removed[v.val]=true)) (scan D table pivots).1 := by
+    Correct D (S ∪ pivots.toFinset.filter (fun v => D.removed[v.val]=true)) (scan storage D table pivots).1 := by
   induction pivots generalizing S table with
   | nil => simpa only [scan,List.toFinset_nil,Finset.filter_empty,Finset.union_empty] using correct
   | cons p tail ih =>
@@ -134,7 +152,7 @@ private theorem scan_correct {m : ℕ} (D : Input m) (table : PairFlags m) (pivo
         · simp [pivot]
       rw [same]
       simpa only [scan,BinaryVectorAccess.read_value,allowed,ite_true] using
-        ih (step table p).1 (insert p S) (step_correct D S table correct p)
+        ih (step storage table p).1 (insert p S) (step_correct storage sound D S table correct p)
     · have same : S ∪ (p::tail).toFinset.filter (fun v => D.removed[v.val]=true)=
           S ∪ tail.toFinset.filter (fun v => D.removed[v.val]=true) := by
         ext v
@@ -144,50 +162,52 @@ private theorem scan_correct {m : ℕ} (D : Input m) (table : PairFlags m) (pivo
       rw [same]
       simpa only [scan,BinaryVectorAccess.read_value,allowed,Bool.false_eq_true,ite_false] using ih table S correct
 
-private def offDiagonal {m : ℕ} (stored : Value) (s t : Fin m) : Bool × ℕ :=
+private def offDiagonal (storage : Storage) {m : ℕ} (stored : storage.State) (s t : Fin m) : Bool × ℕ :=
   let equal := BinaryEdgeGadget.equalNatural s.val t.val
   if equal.1 then (false,equal.2+4)
   else
-    let found := read stored s t
+    let found := storage.read stored s t
     (found.1,equal.2+found.2+4)
 
-private theorem offDiagonal_true {m : ℕ} (table : PairFlags m) (s t : Fin m) :
-    (offDiagonal (ClosedBooleanMatrix.encode table).1 s t).1=true ↔ s≠t ∧ table[s.val][t.val]=true := by
+private theorem offDiagonal_true (storage : Storage) (sound : storage.Sound)
+    {m : ℕ} (table : PairFlags m) (s t : Fin m) :
+    (offDiagonal storage (storage.pack table).1 s t).1=true ↔ s≠t ∧ table[s.val][t.val]=true := by
   by_cases same : s=t
   · subst t
     simp [offDiagonal,(BinaryEdgeGadget.equalNatural_value _ _).mpr rfl]
   · have distinct : ¬(BinaryEdgeGadget.equalNatural s.val t.val).1=true :=
       fun h => same (Fin.ext ((BinaryEdgeGadget.equalNatural_value _ _).mp h))
-    simp [offDiagonal,distinct,ClosedBooleanMatrix.read_value,same]
+    simp [offDiagonal,distinct,sound table s t,same]
 
-private theorem offDiagonal_paid {m : ℕ} (table : PairFlags m) (s t : Fin m) :
-    (offDiagonal (ClosedBooleanMatrix.encode table).1 s t).2 ≤ 64*(m+1)^2+ClosedBooleanMatrix.readBudget m+4 := by
+private theorem offDiagonal_paid (storage : Storage) {m bound : ℕ} (table : PairFlags m)
+    (s t : Fin m) (actual : (storage.read (storage.pack table).1 s t).2 ≤ bound) :
+    (offDiagonal storage (storage.pack table).1 s t).2 ≤ 64*(m+1)^2+bound+4 := by
   have equal := BinaryEdgeGadget.equalNatural_paid s.isLt.le t.isLt.le
-  have actual := ClosedBooleanMatrix.read_paid table s t
   unfold offDiagonal
   dsimp only
   split <;> dsimp only <;> omega
 
-def run {m : ℕ} (D : Input m) : PairFlags m × ℕ :=
-  let scanned := scan D D.adjacency (List.finRange m)
-  let packed := ClosedBooleanMatrix.encode scanned.1
-  let result := fill (offDiagonal packed.1)
+def runUsing (storage : Storage) {m : ℕ} (D : Input m) : PairFlags m × ℕ :=
+  let scanned := scan storage D D.adjacency (List.finRange m)
+  let packed := storage.pack scanned.1
+  let result := fill (offDiagonal storage packed.1)
   (result.1,scanned.2+packed.2+result.2+4)
 
-def budget {R : Type*} [Semiring R] (m : R) : R :=
-  m*passBudget m+4+ClosedBooleanMatrix.encodeBudget m+
-    fillBudget m (64*(m+1)^2+ClosedBooleanMatrix.readBudget m+4)+4
+def budgetWithStorage {R : Type*} [Semiring R] (m packCost readCost : R) : R :=
+  m*passBudget m packCost readCost+4+packCost+fillBudget m (64*(m+1)^2+readCost+4)+4
 
-theorem run_paid {m : ℕ} (D : Input m) : (run D).2 ≤ budget m := by
-  let scanned := scan D D.adjacency (List.finRange m)
-  have loop : scanned.2 ≤ m*passBudget m+4 := by
-    simpa only [List.length_finRange] using scan_paid D D.adjacency (List.finRange m)
-  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add loop (ClosedBooleanMatrix.encode_paid scanned.1))
-    (fill_paid _ (offDiagonal_paid scanned.1))) 4
+theorem runUsing_paid (storage : Storage) {packCap readCap : ℕ → ℕ} (paid : storage.Paid packCap readCap)
+    {m : ℕ} (D : Input m) : (runUsing storage D).2 ≤ budgetWithStorage m (packCap m) (readCap m) := by
+  let scanned := scan storage D D.adjacency (List.finRange m)
+  have loop : scanned.2 ≤ m*passBudget m (packCap m) (readCap m)+4 := by
+    simpa only [List.length_finRange] using scan_paid storage paid D D.adjacency (List.finRange m)
+  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add loop (paid.1 scanned.1))
+    (fill_paid _ (fun s t => offDiagonal_paid storage scanned.1 s t (paid.2 scanned.1 s t)))) 4
 
-theorem run_cell {m : ℕ} (D : Input m) (s t : Fin m) :
-    (run D).1[s.val][t.val]=D.materialize.adjacency[s.val][t.val] := by
-  let scanned := scan D D.adjacency (List.finRange m)
+private theorem runUsing_cell (storage : Storage) (sound : storage.Sound) {m : ℕ}
+    (D : Input m) (s t : Fin m) :
+    (runUsing storage D).1[s.val][t.val]=D.materialize.adjacency[s.val][t.val] := by
+  let scanned := scan storage D D.adjacency (List.finRange m)
   have start : Correct D ∅ D.adjacency := by
     intro s t
     change D.graph.Adj s t ↔ _
@@ -196,27 +216,61 @@ theorem run_cell {m : ℕ} (D : Input m) (s t : Fin m) :
     ext v
     simp
   have closed : Correct D D.removedSet scanned.1 :=
-    allowed ▸ scan_correct D D.adjacency (List.finRange m) ∅ start
+    allowed ▸ scan_correct storage sound D D.adjacency (List.finRange m) ∅ start
   apply Bool.eq_iff_iff.mpr
   rw [Input.materialize_cell,Input.shortcut_true]
-  change (fill (offDiagonal (ClosedBooleanMatrix.encode scanned.1).1)).1[s.val][t.val]=true ↔ _
-  rw [fill_cell,offDiagonal_true,closed s t]
+  change (fill (offDiagonal storage (storage.pack scanned.1).1)).1[s.val][t.val]=true ↔ _
+  rw [fill_cell,offDiagonal_true storage sound,closed s t]
   exact and_congr_right ShortcutInteriorReach.restricted_iff
 
-theorem run_value {m : ℕ} (D : Input m) : (run D).1=D.materialize.adjacency := by
+theorem runUsing_value (storage : Storage) (sound : storage.Sound) {m : ℕ} (D : Input m) :
+    (runUsing storage D).1=D.materialize.adjacency := by
   apply Vector.ext
   intro i hi
   apply Vector.ext
   intro j hj
-  exact run_cell D ⟨i,hi⟩ ⟨j,hj⟩
+  exact runUsing_cell storage sound D ⟨i,hi⟩ ⟨j,hj⟩
 
-theorem budget_mono {m n : ℕ} (size : m ≤ n) : budget m ≤ budget n := by
-  unfold budget passBudget stepBudget fillBudget childCeiling ClosedBooleanMatrix.encodeBudget
-    ClosedBooleanMatrix.readBudget BinaryVectorAccess.budget
+theorem budgetWithStorage_mono {m n p q r s : ℕ} (size : m ≤ n) (pack : p ≤ q) (read : r ≤ s) :
+    budgetWithStorage m p r ≤ budgetWithStorage n q s := by
+  unfold budgetWithStorage passBudget stepBudget fillBudget childCeiling BinaryVectorAccess.budget
   gcongr
 
+theorem budgetWithStorage_eval (m packCost readCost : Polynomial ℕ) (x : ℕ) :
+    (budgetWithStorage m packCost readCost).eval x=
+      budgetWithStorage (m.eval x) (packCost.eval x) (readCost.eval x) := by
+  simp only [budgetWithStorage,passBudget,stepBudget,fillBudget,childCeiling,BinaryVectorAccess.budget,
+    eval_add,eval_mul,eval_pow,eval_ofNat,eval_one,eval_zero]
+
+private def typed : Storage :=
+  ⟨EncodedSequenceAccess.Value,ClosedBooleanMatrix.encode,ClosedBooleanMatrix.read⟩
+
+private theorem typed_sound : typed.Sound := fun table s t => ClosedBooleanMatrix.read_value table s t
+
+def run {m : ℕ} (D : Input m) : PairFlags m × ℕ := runUsing typed D
+
+def budget {R : Type*} [Semiring R] (m : R) : R :=
+  budgetWithStorage m (ClosedBooleanMatrix.encodeBudget m) (ClosedBooleanMatrix.readBudget m)
+
+theorem run_paid {m : ℕ} (D : Input m) : (run D).2 ≤ budget m :=
+  runUsing_paid typed ⟨fun table => ClosedBooleanMatrix.encode_paid table,fun table s t =>
+    ClosedBooleanMatrix.read_paid table s t⟩ D
+
+theorem run_cell {m : ℕ} (D : Input m) (s t : Fin m) :
+    (run D).1[s.val][t.val]=D.materialize.adjacency[s.val][t.val] :=
+  runUsing_cell typed typed_sound D s t
+
+theorem run_value {m : ℕ} (D : Input m) : (run D).1=D.materialize.adjacency :=
+  runUsing_value typed typed_sound D
+
+theorem budget_mono {m n : ℕ} (size : m ≤ n) : budget m ≤ budget n := by
+  apply budgetWithStorage_mono size
+  · unfold ClosedBooleanMatrix.encodeBudget
+    gcongr
+  · unfold ClosedBooleanMatrix.readBudget
+    gcongr
+
 theorem budget_eval (m : Polynomial ℕ) (x : ℕ) : (budget m).eval x=budget (m.eval x) := by
-  simp only [budget,passBudget,stepBudget,fillBudget,childCeiling,ClosedBooleanMatrix.encodeBudget,
-    ClosedBooleanMatrix.readBudget,BinaryVectorAccess.budget,eval_add,eval_mul,eval_pow,eval_ofNat,eval_one,eval_zero]
+  simp only [budget,budgetWithStorage_eval,ClosedBooleanMatrix.encodeBudget_eval,ClosedBooleanMatrix.readBudget_eval]
 
 end DirectedFlowCutGap.ClosedShortcutMatrix

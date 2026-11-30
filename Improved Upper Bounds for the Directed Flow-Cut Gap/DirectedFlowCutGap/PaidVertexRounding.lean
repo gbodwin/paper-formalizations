@@ -639,6 +639,61 @@ private theorem project_work_replace {n m : ℕ} (decode : Flags m → Flags n �
   unfold project
   cases r.1 <;> dsimp only <;> omega
 
+private theorem projectWithWork_observe {n m : ℕ} (decode : Flags m → (Flags n × ℕ) × ℕ)
+    (work first last : ℕ) (r : Read (Result m)) :
+    (projectWithWork decode work first last r).1.map observeResult=
+      (r.1.map observeResult).map (fun (mask,suffix) => ((decode mask).1.1,suffix)) := by
+  unfold projectWithWork
+  cases r.1 <;> rfl
+
+private theorem projectWithWork_work {n m : ℕ} (decode : Flags m → (Flags n × ℕ) × ℕ)
+    (before after first last : ℕ) (r : Read (Result m)) :
+    (projectWithWork decode after first last r).1.map observeResult=
+      (projectWithWork decode before first last r).1.map observeResult ∧
+    (projectWithWork decode after first last r).2+before=(projectWithWork decode before first last r).2+after := by
+  refine ⟨by simp only [projectWithWork_observe],?_⟩
+  unfold projectWithWork
+  cases r.1 <;> dsimp only <;> omega
+
+private theorem projectWithWork_refines {n m : ℕ} (decode : Flags m → (Flags n × ℕ) × ℕ)
+    (work first last : ℕ) (new old : Read (Result m)) {fee : ℕ}
+    (same : new.1.map observeResult=old.1.map observeResult) (paid : new.2 ≤ old.2+fee) :
+    (projectWithWork decode work first last new).1.map observeResult=
+      (projectWithWork decode work first last old).1.map observeResult ∧
+    (projectWithWork decode work first last new).2 ≤ (projectWithWork decode work first last old).2+fee := by
+  refine ⟨by simp only [projectWithWork_observe,same],?_⟩
+  unfold projectWithWork
+  cases newCase : new.1 with
+  | none =>
+    cases oldCase : old.1 with
+    | none => dsimp only; omega
+    | some oldResult => simp [newCase,oldCase] at same
+  | some newResult =>
+    cases oldCase : old.1 with
+    | none => simp [newCase,oldCase] at same
+    | some oldResult =>
+      have mask : newResult.cut.mask=oldResult.cut.mask := congrArg Prod.fst
+        (by simpa only [newCase,oldCase,Option.map_some,Option.some.injEq] using same :
+          observeResult newResult=observeResult oldResult)
+      dsimp only
+      rw [mask]
+      omega
+
+private theorem projectWithWork_accounted {n m : ℕ} (decode : Flags m → (Flags n × ℕ) × ℕ)
+    (work first last : ℕ) (r : Read (Result m)) (paid : Accounted r) :
+    Accounted (projectWithWork decode work first last r) := by
+  intro out reached
+  unfold projectWithWork at reached ⊢
+  cases ran : r.1 with
+  | none => simp only [ran,reduceCtorEq] at reached
+  | some prior =>
+    simp only [ran,Option.some.injEq] at reached
+    subst out
+    have charged := paid prior ran
+    change work+prior.cut.paid+(decode prior.cut.mask).1.2+(first+prior.arithmetic+last) ≤
+      work+first+last+r.2+(decode prior.cut.mask).1.2+(decode prior.cut.mask).2
+    omega
+
 private theorem project_refines {n m : ℕ} (decode : Flags m → Flags n × ℕ)
     (work first last : ℕ) (new old : Read (Result m)) {fee : ℕ}
     (same : new.1.map observeResult=old.1.map observeResult) (paid : new.2 ≤ old.2+fee) :
@@ -945,6 +1000,46 @@ private def weightedWithMeasuredPullbacks (uniformRound : UniformRunner) {n : �
       projectWithWork (sample r.prepared counts replica) (r.work+5) (paid+4) 0
         (uniformRound T replica.input tape)
 
+private theorem weightedWithMeasuredPullbacks_work {n : ℕ} (uniformRound : UniformRunner) (T : ℕ)
+    (r : Reduction n) (before fee : ℕ) (tape : Bits) :
+    let next := weightedWithMeasuredPullbacks uniformRound T (r.withPreparationWork before) fee tape
+    let prior := weightedWithMeasuredPullbacks uniformRound T r fee tape
+    next.1.map observeResult=prior.1.map observeResult ∧ next.2+r.prepared.work=prior.2+before := by
+  rcases r with ⟨⟨m,ports,D,oldWork⟩,reduced⟩
+  let prepared : Prepared n := ⟨m,ports,D,oldWork⟩
+  cases reduced with
+  | zero mask base =>
+    have same : core ({prepared with work := before} : Prepared n) mask=core prepared mask := rfl
+    dsimp only [weightedWithMeasuredPullbacks,Reduction.withPreparationWork,Reduction.work]
+    rw [same]
+    exact ⟨rfl,by dsimp only [prepared]; omega⟩
+  | replicated weights counts replica base =>
+    have same : sample ({prepared with work := before} : Prepared n) counts replica=sample prepared counts replica := rfl
+    dsimp only [weightedWithMeasuredPullbacks,Reduction.withPreparationWork,Reduction.work]
+    rw [same]
+    let component := (Input.Result.replicated weights counts replica base).work
+    have after := projectWithWork_work (sample prepared counts replica)
+      (oldWork+component+4+5) (before+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)
+    refine ⟨after.1,?_⟩
+    have eq := after.2
+    change (projectWithWork (sample prepared counts replica)
+      (before+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)).2+oldWork =
+      (projectWithWork (sample prepared counts replica)
+      (oldWork+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)).2+before
+    omega
+
+private theorem weightedWithMeasuredPullbacks_accounted (uniformRound : UniformRunner)
+    (accounted : ∀ {m : ℕ} (T : ℕ) (D : Input m) (tape : Bits), Accounted (uniformRound T D tape))
+    {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits) :
+    Accounted (weightedWithMeasuredPullbacks uniformRound T r paid tape) := by
+  unfold weightedWithMeasuredPullbacks
+  split
+  · intro out reached
+    obtain rfl := Option.some.inj reached
+    dsimp only
+    omega
+  · exact projectWithWork_accounted _ _ _ _ _ (accounted T _ tape)
+
 private def cloneCount {m : ℕ} : Input.Result m → ℕ
   | .zero _ _ => 0
   | .replicated _ counts _ _ => (cloneList counts).length
@@ -1149,6 +1244,13 @@ theorem runnerUsingClosedLayoutFinal_charge (makeChain : UniformChainBuilder) (s
 with a separate charge for additional measured work. -/
 abbrev MeasuredPreparation := ∀ {m : ℕ}, Input m → (Reduction m × ℕ) × ℕ
 
+/-- A replacement can change the preparation counter and add measured work
+while keeping the reduction data and the arithmetic fee. -/
+def PreparationWorkRefines (prepare reference : MeasuredPreparation) (bound : ℕ → ℕ) : Prop :=
+  ∀ {n : ℕ} (D : Input n), ∃ work extra,
+    prepare D=(((reference D).1.1.withPreparationWork work,(reference D).1.2),(reference D).2+extra) ∧
+      work+extra ≤ (reference D).1.1.prepared.work+bound n
+
 /-- A size preparation supplies its reference heavy residual and two fees,
 along with the additional measured charge. -/
 abbrev MeasuredResidual := ∀ {m : ℕ}, Input m → ((EncodedHeavyVertexPreparation.Residual m × ℕ) × ℕ) × ℕ
@@ -1171,6 +1273,19 @@ private theorem weightedWithPreparation_charge (prepare reference : MeasuredPrep
     let prior := weightedWithPreparation reference uniform T D tape
     weightedWithPreparation prepare uniform T D tape=(prior.1,prior.2+fee) := by
   simp only [weightedWithPreparation,same,Nat.add_assoc]
+
+private theorem weightedWithPreparation_refines (prepare reference : MeasuredPreparation) (bound : ℕ → ℕ)
+    (correct : PreparationWorkRefines prepare reference bound)
+    (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let next := weightedWithPreparation prepare uniform T D tape
+    let prior := weightedWithPreparation reference uniform T D tape
+    next.1.map observeResult=prior.1.map observeResult ∧ next.2 ≤ prior.2+bound n := by
+  obtain ⟨work,extra,same,paid⟩ := correct D
+  change work+extra ≤ (reference D).1.1.prepared.work+bound n at paid
+  have compared := weightedWithMeasuredPullbacks_work uniform T (reference D).1.1 work (reference D).1.2 tape
+  simp only [weightedWithPreparation,same]
+  dsimp only at compared ⊢
+  exact ⟨compared.1,by have changed := compared.2; omega⟩
 
 private def sizeWithPreparation (prepare : MeasuredPreparation) (residual : MeasuredResidual)
     (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
@@ -1197,6 +1312,72 @@ theorem runnerUsingMeasuredPreparation_closedLayout (makeChain : UniformChainBui
   cases mode <;> simp only [runnerUsingMeasuredPreparation,runnerUsingClosedLayoutFinal,
     sizeWithPreparation,retainedHeavyPreparation,weightedWithPreparation,closedLayoutPreparation,
     sizeLayoutFinal,weightedLayoutPullbacks,Nat.add_zero]
+
+theorem runnerUsingMeasuredPreparation_refines (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
+    (innerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
+    (weighted : PreparationWorkRefines prepare reference innerBound)
+    (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) (outerBound : ℕ)
+    (heavy : ∃ fee ≤ outerBound, residual D=(BinaryHeavyPreparation.prepare D,fee)) :
+    let prior := runnerUsingMeasuredPreparation reference retainedHeavyPreparation makeChain round mode T D tape
+    let next := runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape
+    next.1.map PhysicalIntegerRounding.Result.observe=prior.1.map PhysicalIntegerRounding.Result.observe ∧
+      next.2 ≤ prior.2+(innerBound n+outerBound) := by
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  have observed (r : Read (Result n)) :
+      (r.1.map charge).map PhysicalIntegerRounding.Result.observe=r.1.map observeResult := by
+    rw [Option.map_map]
+    rfl
+  cases mode
+  · simp only [runnerUsingMeasuredPreparation,observed]
+    obtain ⟨same,paid⟩ := weightedWithPreparation_refines prepare reference innerBound weighted uniform T D tape
+    exact ⟨same,paid.trans (Nat.add_le_add_left (Nat.le_add_right _ _) _)⟩
+  · let ready := BinaryHeavyPreparation.prepare D
+    have size : ready.1.1.size ≤ n :=
+      (BinaryHeavyPreparation.prepare_value D).symm ▸ EncodedHeavyVertexPreparation.build_size_le D
+        (EncodedCubeRootThreshold.threshold n)
+    obtain ⟨fee,paid,reached⟩ := heavy
+    let new := weightedWithPreparation prepare uniform T ready.1.1.data tape
+    let old := weightedWithPreparation reference uniform T ready.1.1.data tape
+    obtain ⟨same,work⟩ := weightedWithPreparation_refines prepare reference innerBound weighted uniform T ready.1.1.data tape
+    have narrowed : new.2 ≤ old.2+innerBound n :=
+      work.trans (Nat.add_le_add_left (innerMono size) _)
+    obtain ⟨matched,bounded⟩ := projectWithWork_refines (MeasuredFinalPullbacks.heavy ready.1.1)
+      (ready.1.2+5) (ready.2+4) 0 new old same narrowed
+    simp only [runnerUsingMeasuredPreparation,observed]
+    unfold sizeWithPreparation
+    dsimp only
+    rw [reached]
+    dsimp only [retainedHeavyPreparation,Nat.add_zero]
+    exact ⟨matched,(Nat.add_le_add bounded paid).trans (by rw [Nat.add_assoc])⟩
+
+theorem runnerUsingMeasuredPreparation_result_paid (prepare : MeasuredPreparation) (residual : MeasuredResidual)
+    (makeChain : UniformChainBuilder) (budget : ℕ → ℕ) (sound : UniformChainBuilder.Sound makeChain)
+    (metered : UniformChainBuilder.Paid makeChain budget) (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits)
+    (out : PhysicalIntegerRounding.Result n)
+    (reached : (runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape).1=some out) :
+    out.paid ≤ (runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape).2 := by
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  have inner {m : ℕ} (T : ℕ) (P : Input m) (bits : Bits) : Accounted (uniform T P bits) := by
+    obtain ⟨fee,_,same⟩ := uniformUsingMeasuredProjection_charge makeChain sound round T P bits
+    change Accounted (uniformUsingMeasuredProjection makeChain round T P bits)
+    rw [same]
+    intro out reached
+    exact (uniformWithBuilder_accounted makeChain budget sound metered round paid T P bits out reached).trans
+      (Nat.le_add_right _ fee)
+  have charged {m : ℕ} (r : Read (Result m)) (fee : ℕ) (work : Accounted r) :
+      Accounted (r.1,r.2+fee) := fun result ran => (work result ran).trans (Nat.le_add_right _ fee)
+  have weighted {m : ℕ} (T : ℕ) (P : Input m) (bits : Bits) :
+      Accounted (weightedWithPreparation prepare uniform T P bits) :=
+    charged _ _ (weightedWithMeasuredPullbacks_accounted uniform inner T _ _ bits)
+  cases mode
+  · exact charge_accounted (weighted T D tape) reached
+  · let ready := residual D
+    have size : Accounted (sizeWithPreparation prepare residual uniform T D tape) :=
+      charged _ ready.2 (projectWithWork_accounted _ _ _ _ _
+        (weighted T ready.1.1.1.data tape))
+    exact charge_accounted size reached
 
 theorem runnerUsingMeasuredPreparation_charge_of_work (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
     (innerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
