@@ -6640,4 +6640,16 @@ polynomial in the supplied unary input.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L524)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedBaseMachine.lean#L536).
 
+The native batch accepts a root base, a side offset, and the ordered unary
+prefix ranks. It writes the gate query first, then adds the side offset,
+one, and each prefix rank. The output is the address prefix of the native
+lookup input. Both tape length and transition count are quadratic in the
+supplied unary frame. The correspondence identifies these requests with
+the exact original decoder positions on the canonical operands.
+[Canonical requests](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L24)
+· [Rank input wire](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L40)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L439)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L467)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L511).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
