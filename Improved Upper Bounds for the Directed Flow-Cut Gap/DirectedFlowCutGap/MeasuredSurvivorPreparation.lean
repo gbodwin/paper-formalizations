@@ -68,13 +68,14 @@ private theorem scalar_paid {n k : ℕ} (D : Input n) (weights : Vector Code n)
   · dsimp only
     omega
 
-private def assemble {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+private def assemble (buildMatrix : MeasuredSurvivorMatrix.Builder)
+    {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
     (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n))
     (found : List (Survivor P.removed) × ℕ) : Prepared n × ℕ :=
   let k := found.1.length
   let tags : Vector (Survivor P.removed) k := ⟨found.1.toArray,by simp [k]⟩
   let ports := tags.map Subtype.val
-  let adj := MeasuredSurvivorMatrix.run matrix.adjacency ports
+  let adj := buildMatrix matrix.adjacency ports
   let bounds := BinaryPortLabel.prepare n
   let values := runWithChildWork (scalar bounds.1 D weights ports)
   ({ size := k, ports := ports,
@@ -82,28 +83,35 @@ private def assemble {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.In
      work := portWork n+matrix.work+found.2+10*(3*n)+40*k^2+100*k+30 },
    adj.2+bounds.2+values.2+40*k+8)
 
-def build {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+def buildUsing (buildMatrix : MeasuredSurvivorMatrix.Builder)
+    {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
     (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) : Prepared n × ℕ :=
   let found := MeasuredSurvivorEnumeration.run P.removed
-  let ready := assemble D P weights matrix found.1
+  let ready := assemble buildMatrix D P weights matrix found.1
   (ready.1,found.2+ready.2)
 
-theorem build_value {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+theorem buildUsing_value (buildMatrix : MeasuredSurvivorMatrix.Builder)
+    (sound : MeasuredSurvivorMatrix.Builder.Sound buildMatrix)
+    {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
     (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) :
-    (build D P weights matrix).1=buildFromMatrix D P (portWeight weights) matrix := by
-  unfold build
+    (buildUsing buildMatrix D P weights matrix).1=buildFromMatrix D P (portWeight weights) matrix := by
+  unfold MeasuredSurvivorMatrix.Builder.Sound at sound
+  unfold buildUsing
   dsimp only
   rw [MeasuredSurvivorEnumeration.run_value]
-  simp only [assemble,buildFromMatrix,MeasuredSurvivorMatrix.run_value,runWithChildWork_value,scalar_value,
+  simp only [assemble,buildFromMatrix,sound,MeasuredSurvivorMatrix.run_value,runWithChildWork_value,scalar_value,
     Vector.map_ofFn,Function.comp_def]
 
-def budget {R : Type*} [Semiring R] (n : R) : R :=
-  MeasuredSurvivorEnumeration.budget (3*n)+(MeasuredSurvivorMatrix.budget (3*n)+
+def budgetWithMatrix {R : Type*} [Semiring R] (n adjacency : R) : R :=
+  MeasuredSurvivorEnumeration.budget (3*n)+(adjacency+
     BinaryPortLabel.prepareBudget n+childCeiling (3*n) 0 (scalarBudget n)+40*(3*n)+8)
 
-theorem build_paid {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
-    (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) :
-    (build D P weights matrix).2 ≤ budget n := by
+theorem buildUsing_paid (buildMatrix : MeasuredSurvivorMatrix.Builder) {n bound : ℕ}
+    (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n))
+    (matrixPaid : ∀ {k : ℕ} (ports : Vector (Fin (3*n)) k), k ≤ 3*n →
+      (buildMatrix matrix.adjacency ports).2 ≤ bound) :
+    (buildUsing buildMatrix D P weights matrix).2 ≤ budgetWithMatrix n bound := by
   let found := MeasuredSurvivorEnumeration.run P.removed
   let k := found.1.1.length
   let tags : Vector (Survivor P.removed) k := ⟨found.1.1.toArray,by simp [k]⟩
@@ -113,7 +121,7 @@ theorem build_paid {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Inpu
     rw [MeasuredSurvivorEnumeration.run_value]
     exact RetainedSurvivorEnumeration.labels_length_le P.removed
   have kept := MeasuredSurvivorEnumeration.run_paid P.removed
-  have adj := MeasuredSurvivorMatrix.run_paid matrix.adjacency ports fit
+  have adj := matrixPaid ports fit
   have labels := BinaryPortLabel.prepare_paid n
   let callback := scalar (BinaryPortLabel.prepare n).1 D weights ports
   have fees (i : Fin k) : (callback i).1.2 ≤ 0 := by simp only [callback,scalar_value,le_refl]
@@ -121,24 +129,50 @@ theorem build_paid {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Inpu
   have larger : childCeiling k 0 (scalarBudget n) ≤ childCeiling (3*n) 0 (scalarBudget n) := by
     unfold childCeiling
     gcongr
-  change found.2+((MeasuredSurvivorMatrix.run matrix.adjacency ports).2+(BinaryPortLabel.prepare n).2+
+  change found.2+((buildMatrix matrix.adjacency ports).2+(BinaryPortLabel.prepare n).2+
     (runWithChildWork callback).2+40*k+8) ≤ _
-  unfold budget
+  unfold budgetWithMatrix
   exact Nat.add_le_add kept (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add adj labels)
     (values.trans larger)) (Nat.mul_le_mul_left 40 fit)) 8)
 
-theorem budget_mono {n m : ℕ} (fit : n ≤ m) : budget n ≤ budget m := by
-  unfold budget scalarBudget childCeiling BinaryPortLabel.prepareBudget BinaryPortLabel.decodeBudget
+theorem budgetWithMatrix_mono {n m a b : ℕ} (fit : n ≤ m) (adjacency : a ≤ b) :
+    budgetWithMatrix n a ≤ budgetWithMatrix m b := by
+  unfold budgetWithMatrix scalarBudget childCeiling BinaryPortLabel.prepareBudget BinaryPortLabel.decodeBudget
     BinaryVectorAccess.budget
   dsimp only
   have survivors := MeasuredSurvivorEnumeration.budget_mono (Nat.mul_le_mul_left 3 fit)
-  have adjacency := MeasuredSurvivorMatrix.budget_mono (Nat.mul_le_mul_left 3 fit)
   gcongr
 
-theorem budget_eval (n : Polynomial ℕ) (x : ℕ) : (budget n).eval x=budget (n.eval x) := by
-  simp only [budget,scalarBudget,childCeiling,MeasuredSurvivorEnumeration.budget_eval,
-    MeasuredSurvivorMatrix.budget_eval,BinaryPortLabel.prepareBudget,BinaryPortLabel.decodeBudget,
+theorem budgetWithMatrix_eval (n adjacency : Polynomial ℕ) (x : ℕ) :
+    (budgetWithMatrix n adjacency).eval x=budgetWithMatrix (n.eval x) (adjacency.eval x) := by
+  simp only [budgetWithMatrix,scalarBudget,childCeiling,MeasuredSurvivorEnumeration.budget_eval,
+    BinaryPortLabel.prepareBudget,BinaryPortLabel.decodeBudget,
     BinaryVectorAccess.budget,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
     Polynomial.eval_zero,Polynomial.eval_one,Polynomial.eval_ofNat]
+
+def build {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) : Prepared n × ℕ :=
+  buildUsing MeasuredSurvivorMatrix.run D P weights matrix
+
+theorem build_value {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) :
+    (build D P weights matrix).1=buildFromMatrix D P (portWeight weights) matrix :=
+  buildUsing_value MeasuredSurvivorMatrix.run MeasuredSurvivorMatrix.run_sound D P weights matrix
+
+def budget {R : Type*} [Semiring R] (n : R) : R :=
+  budgetWithMatrix n (MeasuredSurvivorMatrix.budget (3*n))
+
+theorem build_paid {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weights : Vector Code n) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) :
+    (build D P weights matrix).2 ≤ budget n :=
+  buildUsing_paid MeasuredSurvivorMatrix.run D P weights matrix
+    (fun ports fit => MeasuredSurvivorMatrix.run_paid matrix.adjacency ports fit)
+
+theorem budget_mono {n m : ℕ} (fit : n ≤ m) : budget n ≤ budget m :=
+  budgetWithMatrix_mono fit (MeasuredSurvivorMatrix.budget_mono (Nat.mul_le_mul_left 3 fit))
+
+theorem budget_eval (n : Polynomial ℕ) (x : ℕ) : (budget n).eval x=budget (n.eval x) := by
+  simp only [budget,budgetWithMatrix_eval,MeasuredSurvivorMatrix.budget_eval,Polynomial.eval_mul,
+    Polynomial.eval_ofNat]
 
 end DirectedFlowCutGap.MeasuredSurvivorPreparation

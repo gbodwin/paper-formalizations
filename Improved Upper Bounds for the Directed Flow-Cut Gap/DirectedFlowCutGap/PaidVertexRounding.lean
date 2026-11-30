@@ -1156,7 +1156,7 @@ abbrev MeasuredResidual := ∀ {m : ℕ}, Input m → ((EncodedHeavyVertexPrepar
 def retainedHeavyPreparation : MeasuredResidual :=
   fun D => (BinaryHeavyPreparation.prepare D,0)
 
-private def closedLayoutPreparation : MeasuredPreparation :=
+def closedLayoutPreparation : MeasuredPreparation :=
   fun D => (BinaryPortPreparation.prepareAndReduceClosedLayout D,0)
 
 private def weightedWithPreparation (prepare : MeasuredPreparation) (uniform : UniformRunner) {n : ℕ}
@@ -1189,6 +1189,14 @@ def runnerUsingMeasuredPreparation (prepare : MeasuredPreparation) (residual : M
     | .mass => weightedWithPreparation prepare uniform T D tape
     | .size => sizeWithPreparation prepare residual uniform T D tape
   (result.1.map charge,result.2)
+
+theorem runnerUsingMeasuredPreparation_closedLayout (makeChain : UniformChainBuilder) (round : Cutoff)
+    {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    runnerUsingMeasuredPreparation closedLayoutPreparation retainedHeavyPreparation makeChain round mode T D tape=
+      runnerUsingClosedLayoutFinal makeChain round mode T D tape := by
+  cases mode <;> simp only [runnerUsingMeasuredPreparation,runnerUsingClosedLayoutFinal,
+    sizeWithPreparation,retainedHeavyPreparation,weightedWithPreparation,closedLayoutPreparation,
+    sizeLayoutFinal,weightedLayoutPullbacks,Nat.add_zero]
 
 theorem runnerUsingMeasuredPreparation_charge_of_work (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
     (innerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
@@ -1256,12 +1264,8 @@ theorem runnerUsingSurvivorPreparation_charge (makeChain : UniformChainBuilder) 
       BinaryPortPreparation.prepareAndReduceMeasuredSurvivors P=
         ((closedLayoutPreparation P).1,(closedLayoutPreparation P).2+fee) := by
     simpa only [closedLayoutPreparation,Nat.zero_add] using BinaryPortPreparation.prepareAndReduceMeasuredSurvivors_charge P
-  have old : runnerUsingMeasuredPreparation closedLayoutPreparation retainedHeavyPreparation makeChain round mode T D tape =
-      runnerUsingClosedLayoutFinal makeChain round mode T D tape := by
-    cases mode <;> simp only [runnerUsingMeasuredPreparation,runnerUsingClosedLayoutFinal,
-      sizeWithPreparation,retainedHeavyPreparation,weightedWithPreparation,closedLayoutPreparation,
-      sizeLayoutFinal,weightedLayoutPullbacks,Nat.add_zero]
-  simpa only [runnerUsingSurvivorPreparation,old,Nat.add_zero] using runnerUsingMeasuredPreparation_charge
+  simpa only [runnerUsingSurvivorPreparation,runnerUsingMeasuredPreparation_closedLayout,Nat.add_zero] using
+    runnerUsingMeasuredPreparation_charge
     BinaryPortPreparation.prepareAndReduceMeasuredSurvivors closedLayoutPreparation retainedHeavyPreparation
     (fun m => MeasuredSurvivorPreparation.budget m) (fun _ => 0)
     (fun _ _ => MeasuredSurvivorPreparation.budget_mono) prep (fun _ => ⟨0,le_rfl,rfl⟩)

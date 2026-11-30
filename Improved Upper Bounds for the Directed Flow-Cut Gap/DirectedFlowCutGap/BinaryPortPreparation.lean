@@ -92,25 +92,40 @@ theorem buildWithClosedLayout_refines {n : ℕ} (D : Input n) :
     (buildFromMatrix D (dataWith D low) _ (closedMatrix (dataWith D low)),_)
   rw [fields]
 
-def buildWithMeasuredSurvivors {n : ℕ} (D : Input n) : (Prepared n × ℕ) × ℕ :=
+abbrev MeasuredBuilder := ∀ {n : ℕ}, Input n → (Prepared n × ℕ) × ℕ
+
+def buildWithSurvivorMatrix (buildMatrix : MeasuredSurvivorMatrix.Builder) : MeasuredBuilder := fun D =>
   let ready := prepareInputs D
   let port := ClosedPortInputLayout.run D ready.1.1
-  let retained := MeasuredSurvivorPreparation.build D port.1 ready.1.2 (closedMatrix port.1)
+  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 (closedMatrix port.1)
   ((retained.1,ready.2+port.2),retained.2)
 
-theorem buildWithMeasuredSurvivors_charge {n : ℕ} (D : Input n) :
-    ∃ fee ≤ MeasuredSurvivorPreparation.budget n,
-      buildWithMeasuredSurvivors D=(buildWithClosedLayout D,fee) := by
+theorem buildWithSurvivorMatrix_charge (buildMatrix : MeasuredSurvivorMatrix.Builder)
+    (sound : MeasuredSurvivorMatrix.Builder.Sound buildMatrix) {n bound : ℕ} (D : Input n)
+    (matrixPaid : ∀ {k : ℕ} (matrix : RetainedGridState.PairFlags (3*n)) (ports : Vector (Fin (3*n)) k),
+      k ≤ 3*n → (buildMatrix matrix ports).2 ≤ bound) :
+    ∃ fee ≤ MeasuredSurvivorPreparation.budgetWithMatrix n bound,
+      buildWithSurvivorMatrix buildMatrix D=(buildWithClosedLayout D,fee) := by
   let ready := prepareInputs D
   let port := ClosedPortInputLayout.run D ready.1.1
-  let retained := MeasuredSurvivorPreparation.build D port.1 ready.1.2 (closedMatrix port.1)
-  have paid : retained.2 ≤ _ := MeasuredSurvivorPreparation.build_paid D port.1 ready.1.2 (closedMatrix port.1)
+  let retained := MeasuredSurvivorPreparation.buildUsing buildMatrix D port.1 ready.1.2 (closedMatrix port.1)
+  have paid := MeasuredSurvivorPreparation.buildUsing_paid buildMatrix D port.1 ready.1.2 (closedMatrix port.1)
+    (matrixPaid (closedMatrix port.1).adjacency)
   refine ⟨retained.2,paid,?_⟩
   change ((retained.1,ready.2+port.2),retained.2)=(buildWithClosedLayout D,retained.2)
-  have same := MeasuredSurvivorPreparation.build_value D port.1 ready.1.2 (closedMatrix port.1)
+  have same := MeasuredSurvivorPreparation.buildUsing_value buildMatrix sound D port.1 ready.1.2 (closedMatrix port.1)
   change retained.1=_ at same
   rw [same]
   rfl
+
+def buildWithMeasuredSurvivors {n : ℕ} (D : Input n) : (Prepared n × ℕ) × ℕ :=
+  buildWithSurvivorMatrix MeasuredSurvivorMatrix.run D
+
+theorem buildWithMeasuredSurvivors_charge {n : ℕ} (D : Input n) :
+    ∃ fee ≤ MeasuredSurvivorPreparation.budget n,
+      buildWithMeasuredSurvivors D=(buildWithClosedLayout D,fee) :=
+  buildWithSurvivorMatrix_charge MeasuredSurvivorMatrix.run MeasuredSurvivorMatrix.run_sound D
+    (fun matrix ports fit => MeasuredSurvivorMatrix.run_paid matrix ports fit)
 
 @[simp] theorem build_value {n : ℕ} (D : Input n) : (build D).1=EncodedUnitCostPreparation.build D := by
   let low := batch (fun i : Fin n => BinaryRawRational.le D.weights[i.val]

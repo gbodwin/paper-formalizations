@@ -7,8 +7,8 @@ namespace DirectedFlowCutGap.MeasuredVertexReplicaPreparation
 
 open EncodedUnitCostReplication
 open EncodedUnitCostPreparation (Reduction build build_size_le build_clone_count empty_objective_zero)
-open BinaryPortPreparation (buildWithMeasuredSurvivors buildWithClosedLayout buildClosed
-  prepareAndReduceMeasuredSurvivors)
+open BinaryPortPreparation (MeasuredBuilder buildWithMeasuredSurvivors buildWithClosedLayout buildClosed
+  prepareAndReduceClosedLayout prepareAndReduceMeasuredSurvivors)
 open BinaryVertexReductionArithmetic (reduce reduce_value)
 open MeasuredVertexReplicaReduction (replicaCount ReplicaBuilder reduceUsing reduceUsing_charge)
 
@@ -26,12 +26,56 @@ private theorem build_replicaCount {n : ℕ} (D : Input n) :
     rw [Input.reduce_positive _ zero]
     exact build_clone_count D positive zero
 
-def prepareUsing (buildReplica : ReplicaBuilder) {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
-  let ready := buildWithMeasuredSurvivors D
+def prepareWithBuilders (buildPorts : MeasuredBuilder) (buildReplica : ReplicaBuilder)
+    {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
+  let ready := buildPorts D
   let expansion := reduceUsing buildReplica ready.1.1.data
   ((⟨ready.1.1,expansion.1.1⟩,ready.1.2+expansion.1.2+4),ready.2+expansion.2)
 
 def dimension {R : Type*} [Semiring R] (n : R) : R := 3*n+4*n^2
+
+private theorem replica_charge (buildReplica : ReplicaBuilder) (sound : ReplicaBuilder.Sound buildReplica)
+    {n bound : ℕ} (D : Input n)
+    (buildPaid : ∀ {m : ℕ} (P : Input m) (counts : Vector ℕ m), m ≤ dimension n →
+      (cloneList counts).length ≤ dimension n → (buildReplica P counts).2 ≤ bound) :
+    let P := (buildWithClosedLayout D).1.data
+    ∃ fee ≤ bound, reduceUsing buildReplica P=(reduce P,fee) := by
+  let ready := buildWithClosedLayout D
+  obtain ⟨layoutFee,_,layoutEq⟩ := BinaryPortPreparation.buildWithClosedLayout_refines D
+  have aligned : ready.1={build D with work := (buildClosed D).1.work} := by
+    change (buildWithClosedLayout D).1=_
+    rw [layoutEq]
+    exact (BinaryPortPreparation.buildClosed_refines D).1.trans
+      (congrArg (fun P => {P with work := (buildClosed D).1.work}) (BinaryPortPreparation.build_value D))
+  have vertices : ready.1.size ≤ 3*n := by
+    rw [aligned]
+    exact build_size_le D
+  have clones : replicaCount (reduce ready.1.data).1 ≤ 4*n^2 := by
+    rw [aligned]
+    exact build_replicaCount D
+  have size : ready.1.size ≤ dimension n := vertices.trans (Nat.le_add_right _ _)
+  have count : replicaCount (reduce ready.1.data).1 ≤ dimension n := clones.trans (Nat.le_add_left _ _)
+  exact reduceUsing_charge buildReplica sound ready.1.data count
+    (fun counts fit => buildPaid ready.1.data counts size fit)
+
+theorem prepareWithBuilders_charge (buildPorts : MeasuredBuilder)
+    (buildReplica : ReplicaBuilder) (sound : ReplicaBuilder.Sound buildReplica)
+    {n portBound replicaBound : ℕ} (D : Input n)
+    (portPaid : ∃ fee ≤ portBound, buildPorts D=(buildWithClosedLayout D,fee))
+    (replicaPaid : ∀ {m : ℕ} (P : Input m) (counts : Vector ℕ m), m ≤ dimension n →
+      (cloneList counts).length ≤ dimension n → (buildReplica P counts).2 ≤ replicaBound) :
+    ∃ fee ≤ portBound+replicaBound,
+      prepareWithBuilders buildPorts buildReplica D=(prepareAndReduceClosedLayout D,fee) := by
+  obtain ⟨ports,portsPaid,portsEq⟩ := portPaid
+  obtain ⟨copies,copiesPaid,copiesEq⟩ := replica_charge buildReplica sound D replicaPaid
+  refine ⟨ports+copies,Nat.add_le_add portsPaid copiesPaid,?_⟩
+  unfold prepareWithBuilders
+  dsimp only
+  rw [portsEq,copiesEq]
+  rfl
+
+def prepareUsing (buildReplica : ReplicaBuilder) {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ :=
+  prepareWithBuilders buildWithMeasuredSurvivors buildReplica D
 
 theorem prepareUsing_charge (buildReplica : ReplicaBuilder) (sound : ReplicaBuilder.Sound buildReplica)
     {n bound : ℕ} (D : Input n)
@@ -39,30 +83,13 @@ theorem prepareUsing_charge (buildReplica : ReplicaBuilder) (sound : ReplicaBuil
       (cloneList counts).length ≤ dimension n → (buildReplica P counts).2 ≤ bound) :
     ∃ fee ≤ bound,
       prepareUsing buildReplica D=((prepareAndReduceMeasuredSurvivors D).1,(prepareAndReduceMeasuredSurvivors D).2+fee) := by
-  let ready := buildWithMeasuredSurvivors D
-  obtain ⟨survivorFee,_,survivorEq⟩ := BinaryPortPreparation.buildWithMeasuredSurvivors_charge D
-  obtain ⟨layoutFee,_,layoutEq⟩ := BinaryPortPreparation.buildWithClosedLayout_refines D
-  have aligned : ready.1.1={build D with work := (buildClosed D).1.work} := by
-    change (buildWithMeasuredSurvivors D).1.1=_
-    rw [survivorEq,layoutEq]
-    exact (BinaryPortPreparation.buildClosed_refines D).1.trans
-      (congrArg (fun P => {P with work := (buildClosed D).1.work}) (BinaryPortPreparation.build_value D))
-  have vertices : ready.1.1.size ≤ 3*n := by
-    rw [aligned]
-    exact build_size_le D
-  have clones : replicaCount (reduce ready.1.1.data).1 ≤ 4*n^2 := by
-    rw [aligned]
-    exact build_replicaCount D
-  have size : ready.1.1.size ≤ dimension n := vertices.trans (Nat.le_add_right _ _)
-  have count : replicaCount (reduce ready.1.1.data).1 ≤ dimension n := clones.trans (Nat.le_add_left _ _)
-  obtain ⟨fee,bounded,joined⟩ := reduceUsing_charge buildReplica sound ready.1.1.data count
-    (fun counts fit => buildPaid ready.1.1.data counts size fit)
-  refine ⟨fee,bounded,?_⟩
-  unfold prepareUsing
+  obtain ⟨ports,_,portsEq⟩ := BinaryPortPreparation.buildWithMeasuredSurvivors_charge D
+  obtain ⟨copies,copiesPaid,copiesEq⟩ := replica_charge buildReplica sound D buildPaid
+  refine ⟨copies,copiesPaid,?_⟩
+  unfold prepareUsing prepareWithBuilders prepareAndReduceMeasuredSurvivors
   dsimp only
-  rw [joined]
+  rw [portsEq,copiesEq]
   rfl
-
 
 def prepare {n : ℕ} (D : Input n) : (Reduction n × ℕ) × ℕ := prepareUsing MeasuredCostReplica.build D
 

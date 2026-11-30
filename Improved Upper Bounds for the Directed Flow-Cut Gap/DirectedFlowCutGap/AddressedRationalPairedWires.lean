@@ -19,7 +19,7 @@ open BinaryUniformChainControl (materializeClosed)
 open AddressedCompactIntegerCutoff (runBinary)
 open PaidVertexRounding (MeasuredPreparation)
 
-private theorem finiteWidth {n : ℕ} (D : Input n) : ∃ b, InputFits D b := by
+theorem finiteWidth {n : ℕ} (D : Input n) : ∃ b, InputFits D b := by
   obtain ⟨w,lengths⟩ := AddressedRationalFields.exists_fits D.weights
   obtain ⟨c,prices⟩ := AddressedRationalFields.exists_fits D.costs
   exact ⟨max w c,fun i => Code.bounded_mono (lengths i) (le_max_left _ _),
