@@ -101,16 +101,16 @@ theorem labels_paid {n b : ℕ} (D : Input n) (fit : InputFits D b) : (labels D)
 private theorem depth_le (n : ℕ) : DyadicEdgeWeights.depth n ≤ n+1 :=
   Nat.add_le_add_right (Nat.log_le_self 2 n) 1
 
-private def equalNatural (a b : ℕ) : Bool × ℕ :=
+def equalNatural (a b : ℕ) : Bool × ℕ :=
   let x := BinaryNaturalView.encode a
   let y := BinaryNaturalView.encode b
   let result := BinaryArithmetic.compare x.1 y.1
   (result.equal,x.2+y.2+result.steps+4)
 
-private theorem equalNatural_value (a b : ℕ) : (equalNatural a b).1=true ↔ a=b := by
+theorem equalNatural_value (a b : ℕ) : (equalNatural a b).1=true ↔ a=b := by
   simp only [equalNatural,(compare_spec ..).2.1,BinaryNaturalView.encode_value]
 
-private theorem equalNatural_paid {a b bound : ℕ} (aa : a ≤ bound) (bb : b ≤ bound) :
+theorem equalNatural_paid {a b bound : ℕ} (aa : a ≤ bound) (bb : b ≤ bound) :
     (equalNatural a b).2 ≤ 64*(bound+1)^2 := by
   have aw := (BinaryNaturalOperations.size_le_self a).trans aa
   have bw := (BinaryNaturalOperations.size_le_self b).trans bb
