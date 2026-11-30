@@ -6592,4 +6592,15 @@ preserves decoder failure.
 · [Exact fixed-width result](OnlineReachabilityPreservers/SteinerForestRankedTierSeedCells.lean#L78)
 · [Decoded seed correspondence](OnlineReachabilityPreservers/SteinerForestRankedTierSeedCells.lean#L103).
 
+The native seed-cell reader uses a supplied list of positions to read the
+prepared low-first packet. It keeps the order and repetitions of requests,
+returns an empty word for an absent position, and preserves the early-field
+divider and every subsequent symbol. The transition count and output length
+are polynomial in the complete prepared packet and unary address stream.
+[Raw packet framing](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L48)
+· [Ordered lookups](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L55)
+· [Output frame](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L329)
+· [Exact native lookup run](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L352)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L394).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
