@@ -7374,4 +7374,18 @@ the same graph encoding.
 · [End-of-stream reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L445)
 · [Exact appended fallback purchases](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyCompletionMachine.lean#L476).
 
+The combined native early replay runs both stages on the prepared input
+and emits one canonical purchase graph for every new prefix. The same
+fixed tape supplies all decisions. The proof covers complete decoding,
+both kinds of exhaustion, and the empty pending stream. Adding the
+initial empty graph to the emitted trace recovers the source trace at
+every prefix under the early-round recurrence or the bounded-bit fallback.
+[Prepared input and fixed tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L18)
+· [Native early replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L121)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L268)
+· [Native decoded trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L348)
+· [Exact native replay on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L399)
+· [Source equality after decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L418)
+· [Source equality after exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L431).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
