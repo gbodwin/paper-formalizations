@@ -6743,4 +6743,15 @@ length are quadratic in the supplied unary word.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L614)
 · [Quadratic output length](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L566).
 
+The native join takes the address records and the successful seed
+reply. In depth order, it appends each draw to its copied capacity
+address, producing the exact ranked-history records. It preserves the
+complete root word and later seed fields. A successful original batch
+has exactly one nonroot reply per address. The join takes linear time
+and its result fits within the input length.
+[Exact original requests](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L24)
+· [Matching record counts](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L41)
+· [Native join](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L516)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L505).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
