@@ -6571,4 +6571,16 @@ the length of the early field.
 · [Exact prepared packet](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L288)
 · [Exhausted case](OnlineReachabilityPreservers/SteinerSeedEarlyLowCellsMachine.lean#L317).
 
+The native graph and tape startup samples the exact seed budget and decodes
+the seed before converting the early draws into low-first binary cells.
+The converter preserves the order and numerical values of those draws,
+the later seed fields, and the unread tape. The output distinguishes
+sampling exhaustion from decoding exhaustion. Its length and the native
+transition bound are polynomial at fixed height. The correspondence
+theorem identifies the result with the original typed seed decoder.
+[Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L287)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L303)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L339)
+· [Typed seed correspondence](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellsMachine.lean#L373).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
