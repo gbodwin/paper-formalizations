@@ -7432,4 +7432,14 @@ the candidate and history fields, with the suffix carried through untouched.
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L423)
 · [Exact flag and preserved input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L426).
 
+One native phase transition reads the first-occurrence flag and the
+remaining early count. It skips repeated and self requests, consumes
+one slot for each new early request, and sends new requests after the
+cutoff to the late phase. The proof matches the update of the first
+occurrence trace and its exact chronological early and late lists.
+[Phase update](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L15)
+· [Agreement with the exact cutoff](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L23)
+· [Native transition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L108)
+· [Exact output and time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L120).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
