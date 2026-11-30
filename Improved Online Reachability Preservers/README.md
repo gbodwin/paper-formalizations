@@ -7421,4 +7421,15 @@ composes the clocks using bounds on both intermediate words.
 · [Composite polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyInputMachine.lean#L165)
 · [Exact early trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyInputMachine.lean#L222).
 
+The native demand test first compares the original endpoints. For a
+non-self pair, it tests directed membership in the revealed demand
+history. The result flags precisely a first non-self occurrence and
+preserves the original input word. The transition bound depends only on
+the candidate and history fields, with the suffix carried through untouched.
+[Input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L19)
+· [First-occurrence trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L34)
+· [Native test](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L236)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L423)
+· [Exact flag and preserved input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandFreshMachine.lean#L426).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
