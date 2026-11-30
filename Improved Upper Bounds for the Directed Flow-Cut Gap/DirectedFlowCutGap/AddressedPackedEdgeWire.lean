@@ -17,12 +17,18 @@ private def finish (κ : ℕ) (mode : ChargedVertexModes.Mode) (tape : Bits)
   let ran := AddressedEdgeAmplification.edgeWithPlan κ prepared.2.1 mode prepared.2.2.1 prepared.2.2.2 tape
   (ran.1.map (fun result => ⟨prepared.1,result.observe⟩),ran.2)
 
-def edge (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
-  AddressedFractionalEntry.edge source >>= finish κ mode tape
+def edgeWith (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
+  prepare source >>= finish κ mode tape
 
-theorem edge_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
-    (edge κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge := by
-  simp only [edge,AddressedOriginalWires.edge,Read.bind_value,AddressedFractionalEntry.edge_value,
+def edge (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
+  edgeWith AddressedFractionalEntry.edge κ mode source tape
+
+theorem edgeWith_value (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (sound : ∀ source, (prepare source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (edgeWith prepare κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge := by
+  simp only [edgeWith,AddressedOriginalWires.edge,Read.bind_value,sound,
     AddressedCachedSourceInput.edge_value]
   cases original : EncodedEdgeInput.parse source with
   | none => rfl
@@ -36,17 +42,24 @@ theorem edge_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bi
       AddressedFractionalEntry.edgeSpec,finish,PaidDirectEdgeWire.runOn_reference,
       PhysicalBinaryEdgeWire.decode_value,EdgeResult.observe] using lifted
 
-theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
-    (edge κ mode source tape).2 ≤ p.eval (source.length+κ) := by
-  obtain ⟨prepare,preparePaid⟩ := AddressedFractionalEntry.edge_polynomial
+theorem edge_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (edge κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge :=
+  edgeWith_value AddressedFractionalEntry.edge AddressedFractionalEntry.edge_value κ mode source tape
+
+theorem edgeWith_polynomial (entry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (sound : ∀ source, (entry source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
+    (metered : ∃ p : Polynomial ℕ, ∀ source : Bits, (entry source).2 ≤ p.eval source.length) :
+    ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
+      (edgeWith entry κ mode source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨prepare,preparePaid⟩ := metered
   obtain ⟨round,roundPaid⟩ := AddressedEdgeAmplification.edge_paid
   let pad : Polynomial ℕ := 3*X+1
   refine ⟨prepare+round.comp pad,fun κ mode source tape => ?_⟩
   simp only [eval_add,eval_comp]
-  unfold edge
+  unfold edgeWith
   apply Read.bind_bound ((preparePaid source).trans (eval_mono _ (Nat.le_add_right _ κ)))
   intro packet stored
-  rw [AddressedFractionalEntry.edge_value] at stored
+  rw [sound] at stored
   cases accepted : EncodedEdgeInput.parse source with
   | none => simp only [accepted,Option.map_none,reduceCtorEq] at stored
   | some x =>
@@ -68,6 +81,11 @@ theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : Charged
     dsimp only at paid
     rw [PhysicalAmplifiedBinaryEdge.line_value] at paid
     exact paid.trans (eval_mono _ cap)
+
+theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
+    (edge κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  edgeWith_polynomial AddressedFractionalEntry.edge AddressedFractionalEntry.edge_value
+    AddressedFractionalEntry.edge_polynomial
 
 theorem edge_complete {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : EncodedEdgeInput.Input n)
     (source tape : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩)

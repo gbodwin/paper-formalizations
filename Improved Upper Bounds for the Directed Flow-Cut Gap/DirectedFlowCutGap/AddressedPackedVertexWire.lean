@@ -17,12 +17,18 @@ private def finish (κ : ℕ) (mode : ChargedVertexModes.Mode) (tape : Bits)
   let ran := AddressedPlanAmplification.vertexWithPlan κ mode prepared.2.1 prepared.2.2 tape
   (ran.1.map (fun result => ⟨prepared.1,result.observe⟩),ran.2)
 
-def vertex (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read VertexOutput :=
-  AddressedFractionalEntry.vertex source >>= finish κ mode tape
+def vertexWith (prepare : Bits → Read (Σ n, AddressedFractionalEntry.VertexData n))
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read VertexOutput :=
+  prepare source >>= finish κ mode tape
 
-theorem vertex_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
-    (vertex κ mode source tape).1 = (AddressedOriginalWires.vertex κ mode source tape).1.map observeVertex := by
-  simp only [vertex,AddressedOriginalWires.vertex,Read.bind_value,AddressedFractionalEntry.vertex_value,
+def vertex (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read VertexOutput :=
+  vertexWith AddressedFractionalEntry.vertex κ mode source tape
+
+theorem vertexWith_value (prepare : Bits → Read (Σ n, AddressedFractionalEntry.VertexData n))
+    (sound : ∀ source, (prepare source).1 = (EncodedVertexInput.parse source).map AddressedFractionalEntry.vertexSpec)
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (vertexWith prepare κ mode source tape).1 = (AddressedOriginalWires.vertex κ mode source tape).1.map observeVertex := by
+  simp only [vertexWith,AddressedOriginalWires.vertex,Read.bind_value,sound,
     AddressedCachedSourceInput.vertex_value]
   cases original : EncodedVertexInput.parse source with
   | none => rfl
@@ -33,22 +39,34 @@ theorem vertex_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : 
     simpa only [Option.map_some,Option.bind_some,Option.map_map,Function.comp_def,observeVertex,
       AddressedFractionalEntry.vertexSpec,finish] using lifted
 
-theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
-    (vertex κ mode source tape).2 ≤ p.eval (source.length+κ) := by
-  obtain ⟨prepare,preparePaid⟩ := AddressedFractionalEntry.vertex_polynomial
+theorem vertex_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (vertex κ mode source tape).1 = (AddressedOriginalWires.vertex κ mode source tape).1.map observeVertex :=
+  vertexWith_value AddressedFractionalEntry.vertex AddressedFractionalEntry.vertex_value κ mode source tape
+
+theorem vertexWith_polynomial (entry : Bits → Read (Σ n, AddressedFractionalEntry.VertexData n))
+    (sound : ∀ source, (entry source).1 = (EncodedVertexInput.parse source).map AddressedFractionalEntry.vertexSpec)
+    (metered : ∃ p : Polynomial ℕ, ∀ source : Bits, (entry source).2 ≤ p.eval source.length) :
+    ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
+      (vertexWith entry κ mode source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨prepare,preparePaid⟩ := metered
   obtain ⟨round,roundPaid⟩ := AddressedPlanAmplification.vertex_paid
   refine ⟨prepare+round.comp PaidFramedVertexWire.vertexMeasureBound,fun κ mode source tape => ?_⟩
   simp only [eval_add,eval_comp]
-  unfold vertex
+  unfold vertexWith
   apply Read.bind_bound ((preparePaid source).trans (eval_mono _ (Nat.le_add_right _ κ)))
   intro packet stored
-  rw [AddressedFractionalEntry.vertex_value] at stored
+  rw [sound] at stored
   cases accepted : EncodedVertexInput.parse source with
   | none => simp only [accepted,Option.map_none,reduceCtorEq] at stored
   | some x =>
     rw [accepted,Option.map_some] at stored
     obtain rfl := Option.some.inj stored
     exact (roundPaid κ mode x.2 tape).trans (eval_mono _ (PaidFramedVertexWire.vertexMeasure_le accepted κ))
+
+theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
+    (vertex κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  vertexWith_polynomial AddressedFractionalEntry.vertex AddressedFractionalEntry.vertex_value
+    AddressedFractionalEntry.vertex_polynomial
 
 theorem vertex_complete {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
     (source tape : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩)
