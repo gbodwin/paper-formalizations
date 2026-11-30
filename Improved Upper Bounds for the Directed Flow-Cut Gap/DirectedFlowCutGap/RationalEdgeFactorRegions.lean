@@ -1,0 +1,324 @@
+import DirectedFlowCutGap.NormalizedEdgeLP
+import DirectedFlowCutGap.RationalFacetCandidates
+import DirectedFlowCutGap.ExactEdgeWeightPadding
+import DirectedFlowCutGap.BinaryRawRational
+
+/-! A bounded rational system for the weights and distance potentials of a
+fixed graph and demand list. It keeps each requested threshold at one. -/
+namespace DirectedFlowCutGap.RationalEdgeFactorRegions
+
+open RationalFourierMotzkin
+open BinaryFractionalWalkOracle (Adjacency graph)
+open scoped BigOperators NNReal NNRat ENNReal
+
+abbrev Edge (n : ℕ) := Fin n × Fin n
+abbrev Space (n : ℕ) := NormalizedEdgeLP.dimension n (n*n)
+abbrev Values (n : ℕ) (K : Type*) := Fin (Space n) → K
+
+private def indices (n : ℕ) : (Edge n ⊕ (Edge n × Fin n)) ≃ Fin (Space n) :=
+  (Equiv.sumCongr (Equiv.refl _) (Equiv.prodCongr finProdFinEquiv (Equiv.refl _))).trans
+    (NormalizedEdgeLP.coordinates n (n*n))
+
+private def lengthIndex {n : ℕ} (e : Edge n) : Fin (Space n) := indices n (.inl e)
+private def potentialIndex {n : ℕ} (p : Edge n) (v : Fin n) : Fin (Space n) := indices n (.inr (p,v))
+
+def length {n : ℕ} {K : Type*} (x : Values n K) (e : Edge n) : K := x (lengthIndex e)
+def potential {n : ℕ} {K : Type*} (x : Values n K) (p : Edge n) (v : Fin n) : K :=
+  x (potentialIndex p v)
+
+def pairs (n : ℕ) : List (Edge n) := (List.finRange n ×ˢ List.finRange n)
+
+theorem mem_pairs {n : ℕ} (e : Edge n) : e ∈ pairs n :=
+  List.mem_product.mpr ⟨List.mem_finRange _,List.mem_finRange _⟩
+
+private def flag {n : ℕ} (A : Adjacency n) (e : Edge n) : Bool := A[e.1.val][e.2.val]
+
+private theorem flag_iff {n : ℕ} (A : Adjacency n) (e : Edge n) :
+    flag A e=true ↔ (graph A).Adj e.1 e.2 := Iff.rfl
+
+private def arcs {n : ℕ} (A : Adjacency n) : List (Edge n) := (pairs n).filter (flag A)
+
+private theorem mem_arcs {n : ℕ} (A : Adjacency n) (e : Edge n) :
+    e ∈ arcs A ↔ (graph A).Adj e.1 e.2 := by
+  rw [arcs,List.mem_filter,flag_iff]
+  exact and_iff_right (mem_pairs _)
+
+def objective {n : ℕ} {K : Type*} [Zero K] (A : Adjacency n) (c : Edge n → K)
+    (i : Fin (Space n)) : K :=
+  match (indices n).symm i with
+  | .inl e => if flag A e then c e else 0
+  | .inr _ => 0
+
+private theorem sum_objective {n : ℕ} (A : Adjacency n) (c : Edge n → ℝ) (x : Values n ℝ) :
+    ∑ i, objective A c i * x i = ∑ e, if flag A e then c e*length x e else 0 := by
+  rw [← Equiv.sum_comp (indices n) (fun i => objective A c i * x i)]
+  rw [Fintype.sum_sum_type]
+  simp only [objective, Equiv.symm_apply_apply, zero_mul, Finset.sum_const_zero, add_zero]
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases adj : flag A e = true <;> simp [adj,length,lengthIndex]
+
+private def upper (W : ℚ≥0) : ℚ := max 1 (W : ℚ)
+
+private def row {m : ℕ} (b : ℚ) (terms : List (Fin m × ℚ)) : Row m :=
+  ⟨fun i => (terms.map fun term => if i=term.1 then term.2 else 0).sum,b⟩
+
+private theorem row_eval {m : ℕ} (b : ℚ) (terms : List (Fin m × ℚ)) (x : Fin m → ℝ) :
+    (row b terms).eval x=(b : ℝ)+(terms.map fun term => (term.2 : ℝ)*x term.1).sum := by
+  unfold row Row.eval
+  congr 1
+  induction terms with
+  | nil => simp
+  | cons first later ih =>
+    simp only [List.map_cons,List.sum_cons,Rat.cast_add,add_mul,Finset.sum_add_distrib,ih]
+    congr 1
+    simp only [apply_ite (fun q : ℚ => (q : ℝ)),Rat.cast_zero,ite_mul,zero_mul,
+      Finset.sum_ite_eq',Finset.mem_univ,ite_true]
+
+private def budgetRow {n : ℕ} (A : Adjacency n) (W : ℚ≥0) : Row (Space n) :=
+  ⟨objective A (fun _ => -1),W⟩
+
+private theorem budget_eval {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (x : Values n ℝ) :
+    (budgetRow A W).eval x = ((W : ℚ) : ℝ) - ∑ e, if flag A e then length x e else 0 := by
+  have cast (i : Fin (Space n)) : ((objective A (fun _ => (-1 : ℚ)) i : ℚ) : ℝ) =
+      objective A (fun _ => (-1 : ℝ)) i := by
+    unfold objective
+    split
+    · rename_i e _
+      by_cases h : flag A e = true <;> simp [h]
+    · exact Rat.cast_zero
+  simp only [budgetRow, Row.eval, cast, sum_objective, neg_mul, one_mul]
+  rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases h : flag A e = true <;> simp [h]
+
+private def boxRows {n : ℕ} (W : ℚ≥0) (i : Fin (Space n)) : List (Row (Space n)) :=
+  [row 0 [(i,1)], row (upper W) [(i,-1)]]
+
+private def demandRows {n : ℕ} (A : Adjacency n) (p : Edge n) : List (Row (Space n)) :=
+  row 0 [(potentialIndex p p.1,-1)] ::
+  row (-1) [(potentialIndex p p.2,1)] ::
+  (arcs A).map fun e => row 0 [(lengthIndex e,1),(potentialIndex p e.1,1),(potentialIndex p e.2,-1)]
+
+def rows {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) : List (Row (Space n)) :=
+  budgetRow A W :: (List.finRange (Space n)).flatMap (boxRows W) ++ P.flatMap (demandRows A)
+
+structure Valid {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) (x : Values n ℝ) : Prop where
+  nonneg : ∀ i, 0 ≤ x i
+  bounded : ∀ i, x i ≤ max 1 ((W : ℚ) : ℝ)
+  mass : (∑ e, if flag A e then length x e else 0) ≤ ((W : ℚ) : ℝ)
+  start : ∀ p ∈ P, potential x p p.1 ≤ 0
+  finish : ∀ p ∈ P, 1 ≤ potential x p p.2
+  step : ∀ p ∈ P, ∀ e, (graph A).Adj e.1 e.2 →
+    potential x p e.2 ≤ potential x p e.1+length x e
+
+private theorem box_evaluation {n : ℕ} (W : ℚ≥0) (x : Values n ℝ) (i : Fin (Space n)) :
+    (∀ r ∈ boxRows W i, 0 ≤ r.eval x) ↔ 0 ≤ x i ∧ x i ≤ max 1 ((W : ℚ) : ℝ) := by
+  simp only [boxRows,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,
+    and_true,row_eval,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Rat.cast_zero,
+    Rat.cast_one,Rat.cast_neg,one_mul,neg_mul,zero_add,add_zero,upper,Rat.cast_max]
+  constructor <;> rintro ⟨nonneg,bound⟩ <;> exact ⟨nonneg,by linarith⟩
+
+private theorem demand_evaluation {n : ℕ} (A : Adjacency n) (x : Values n ℝ) (p : Edge n) :
+    (∀ r ∈ demandRows A p, 0 ≤ r.eval x) ↔
+      potential x p p.1 ≤ 0 ∧ 1 ≤ potential x p p.2 ∧
+      ∀ e, (graph A).Adj e.1 e.2 → potential x p e.2 ≤ potential x p e.1+length x e := by
+  simp only [demandRows,List.forall_mem_cons,List.forall_mem_map,mem_arcs,row_eval,
+    List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,Rat.cast_zero,Rat.cast_one,
+    Rat.cast_neg,one_mul,neg_mul,zero_add,add_zero, potential,length]
+  constructor
+  · rintro ⟨hstart,hfinish,hstep⟩
+    exact ⟨by linarith,by linarith,fun e arc => by have bound := hstep e arc; linarith⟩
+  · rintro ⟨hstart,hfinish,hstep⟩
+    exact ⟨by linarith,by linarith,fun e arc => by have bound := hstep e arc; linarith⟩
+
+theorem rows_iff {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) (x : Values n ℝ) :
+    Satisfies (rows A W P) x ↔ Valid A W P x := by
+  simp only [Satisfies,rows,List.forall_mem_cons,List.forall_mem_append,List.forall_mem_flatMap,
+    box_evaluation,demand_evaluation,budget_eval,sub_nonneg,List.mem_finRange,forall_true_left]
+  constructor
+  · rintro ⟨⟨mass,boxes⟩,demands⟩
+    exact ⟨fun i => (boxes i).1,fun i => (boxes i).2,mass,fun p mem => (demands p mem).1,
+      fun p mem => (demands p mem).2.1,fun p mem => (demands p mem).2.2⟩
+  · intro good
+    exact ⟨⟨good.mass,fun i => ⟨good.nonneg i,good.bounded i⟩⟩,
+      fun p mem => ⟨good.start p mem,good.finish p mem,good.step p mem⟩⟩
+
+noncomputable def weight {n : ℕ} (x : Values n ℝ) (e : Edge n) : ℝ≥0 :=
+  (length x e).toNNReal
+
+private theorem weight_value {n : ℕ} (x : Values n ℝ) (nonneg : ∀ i, 0 ≤ x i) (e : Edge n) :
+    (weight x e : ℝ)=length x e :=
+  Real.coe_toNNReal _ (nonneg _)
+
+private noncomputable def distancePotential {n : ℕ} (x : Values n ℝ) (p : Edge n) (v : Fin n) : ℝ≥0 :=
+  (potential x p v).toNNReal
+
+private theorem potential_value {n : ℕ} (x : Values n ℝ) (nonneg : ∀ i, 0 ≤ x i) (p : Edge n) (v : Fin n) :
+    (distancePotential x p v : ℝ)=potential x p v :=
+  Real.coe_toNNReal _ (nonneg _)
+
+theorem weight_budget {n : ℕ} {A : Adjacency n} {W : ℚ≥0} {P : List (Edge n)} {x : Values n ℝ}
+    (valid : Valid A W P x) : totalEdgeWeight (graph A) (weight x) ≤ (W : ℝ≥0) := by
+  apply NNReal.coe_le_coe.mp
+  rw [← WeakDecomposition.sum_actualEdgeWeight]
+  convert valid.mass using 1 <;> try rfl
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases h : flag A e = true
+  · rw [ite_eq_left h,actualEdgeWeight_of_adj _ _ ((flag_iff A e).mp h),weight_value _ valid.nonneg]
+  · rw [ite_eq_right h,actualEdgeWeight_of_not_adj _ _ (fun edge => h ((flag_iff A e).mpr edge)),NNReal.coe_zero]
+
+theorem weight_threshold {n : ℕ} {A : Adjacency n} {W : ℚ≥0} {P : List (Edge n)} {x : Values n ℝ}
+    (valid : Valid A W P x) {p : Edge n} (member : p ∈ P) :
+    p ∈ edgeThresholdDemands (graph A) (weight x) := by
+  have start : distancePotential x p p.1=0 := by
+    apply NNReal.coe_injective
+    rw [potential_value _ valid.nonneg,NNReal.coe_zero]
+    exact le_antisymm (valid.start p member) (valid.nonneg _)
+  have steps (u v : Fin n) (adj : (graph A).Adj u v) :
+      distancePotential x p v ≤ distancePotential x p u+weight x (u,v) := by
+    apply NNReal.coe_le_coe.mp
+    rw [NNReal.coe_add,potential_value _ valid.nonneg,potential_value _ valid.nonneg,
+      weight_value _ valid.nonneg]
+    exact valid.step p member (u,v) adj
+  have target : 1 ≤ distancePotential x p p.2 := by
+    apply NNReal.coe_le_coe.mp
+    rw [potential_value _ valid.nonneg,NNReal.coe_one]
+    exact valid.finish p member
+  change 1 ≤ edgeDistance (graph A) (weight x) p.1 p.2
+  exact (ENNReal.coe_le_coe.mpr target).trans
+    (SparsestNormalizedPotentials.potential_le_distance (graph A) (weight x) (distancePotential x p) p.1 p.2 start steps)
+
+theorem objective_weight {n : ℕ} (A : Adjacency n) (c : Edge n → ℝ≥0) (x : Values n ℝ)
+    (nonneg : ∀ i, 0 ≤ x i) :
+    (∑ i, objective A (fun e => (c e : ℝ)) i * x i) =
+      (weightedEdgeCost (graph A) c (weight x) : ℝ) := by
+  rw [sum_objective,coe_weightedEdgeCost_eq_mwPotential,mwPotential]
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases h : flag A e = true
+  · rw [ite_eq_left h,actualEdgeWeight_of_adj _ _ ((flag_iff A e).mp h),weight_value _ nonneg]
+  · rw [ite_eq_right h,actualEdgeWeight_of_not_adj _ _ (fun edge => h ((flag_iff A e).mpr edge)),NNReal.coe_zero,mul_zero]
+
+private noncomputable def witness {n : ℕ} (A : Adjacency n) (w : Edge n → ℝ≥0) : Values n ℝ :=
+  fun i => match (indices n).symm i with
+    | .inl e => actualEdgeWeight (graph A) w e
+    | .inr (p,v) => SparsestNormalizedPotentials.capped (graph A) w 1 p.1 v
+
+private theorem witness_length {n : ℕ} (A : Adjacency n) (w : Edge n → ℝ≥0) (e : Edge n) :
+    length (witness A w) e=(actualEdgeWeight (graph A) w e : ℝ) := by
+  simp only [length,witness,lengthIndex,Equiv.symm_apply_apply]
+
+private theorem witness_potential {n : ℕ} (A : Adjacency n) (w : Edge n → ℝ≥0)
+    (p : Edge n) (v : Fin n) :
+    potential (witness A w) p v=(SparsestNormalizedPotentials.capped (graph A) w 1 p.1 v : ℝ) := by
+  simp only [potential,witness,potentialIndex,Equiv.symm_apply_apply]
+
+private theorem witness_nonneg {n : ℕ} (A : Adjacency n) (w : Edge n → ℝ≥0) (i : Fin (Space n)) :
+    0 ≤ witness A w i := by
+  unfold witness
+  split
+  · exact NNReal.coe_nonneg _
+  · exact NNReal.coe_nonneg _
+
+private theorem capped_le_one {n : ℕ} (A : Adjacency n) (w : Edge n → ℝ≥0) (s v : Fin n) :
+    SparsestNormalizedPotentials.capped (graph A) w 1 s v ≤ 1 := by
+  apply ENNReal.coe_le_coe.mp
+  rw [SparsestNormalizedPotentials.capped_value]
+  exact min_le_right _ _
+
+private theorem witness_valid {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w : Edge n → ℝ≥0) (P : List (Edge n))
+    (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
+    (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) : Valid A W P (witness A w) := by
+  refine ⟨witness_nonneg A w,?_,?_,?_,?_,?_⟩
+  · intro i
+    obtain ⟨slot,rfl⟩ := (indices n).surjective i
+    cases slot with
+    | inl e =>
+      change length (witness A w) e ≤ _
+      rw [witness_length]
+      apply le_max_of_le_right
+      calc
+        _ ≤ ∑ f, (actualEdgeWeight (graph A) w f : ℝ) :=
+          Finset.single_le_sum (fun f _ => NNReal.coe_nonneg _) (Finset.mem_univ e)
+        _ = (totalEdgeWeight (graph A) w : ℝ) := WeakDecomposition.sum_actualEdgeWeight _ _
+        _ ≤ _ := NNReal.coe_le_coe.mpr budget
+    | inr pair =>
+      change potential (witness A w) pair.1 pair.2 ≤ _
+      rw [witness_potential]
+      exact le_max_of_le_left (NNReal.coe_le_coe.mpr (capped_le_one A w pair.1.1 pair.2))
+  · calc
+      _ = ∑ e, (actualEdgeWeight (graph A) w e : ℝ) := by
+        apply Finset.sum_congr rfl
+        intro e _
+        by_cases h : flag A e = true
+        · simp only [h,ite_true,witness_length]
+        · rw [ite_eq_right h,actualEdgeWeight_of_not_adj _ _ (fun edge => h ((flag_iff A e).mpr edge)),NNReal.coe_zero]
+      _ = (totalEdgeWeight (graph A) w : ℝ) := WeakDecomposition.sum_actualEdgeWeight _ _
+      _ ≤ _ := NNReal.coe_le_coe.mpr budget
+  · intro p _
+    rw [witness_potential]
+    simp [SparsestNormalizedPotentials.capped]
+  · intro p mem
+    rw [witness_potential]
+    have hit : 1 ≤ edgeDistance (graph A) w p.1 p.2 := far p mem
+    have eq : SparsestNormalizedPotentials.capped (graph A) w 1 p.1 p.2=1 := by
+      apply ENNReal.coe_injective
+      rw [SparsestNormalizedPotentials.capped_value,ENNReal.coe_one,min_eq_right hit]
+    simp [eq]
+  · intro p _ e adj
+    rw [witness_potential,witness_potential,witness_length,actualEdgeWeight_of_adj _ _ adj]
+    exact NNReal.coe_le_coe.mpr (SparsestNormalizedPotentials.capped_arc (graph A) w 1 p.1 e.1 e.2 adj)
+
+private theorem witness_cost {n : ℕ} (A : Adjacency n) (w c : Edge n → ℝ≥0) :
+    (∑ i, objective A (fun e => (c e : ℝ)) i * witness A w i) =
+      (weightedEdgeCost (graph A) c w : ℝ) := by
+  rw [sum_objective,coe_weightedEdgeCost_eq_mwPotential,mwPotential]
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases h : flag A e = true
+  · rw [ite_eq_left h,witness_length]
+  · rw [ite_eq_right h,actualEdgeWeight_of_not_adj _ _ (fun edge => h ((flag_iff A e).mpr edge)),NNReal.coe_zero,mul_zero]
+
+theorem region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n → ℝ≥0) (P : List (Edge n))
+    (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
+    (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) :
+    ∃ q ∈ RationalFacetCandidates.candidates (rows A W P),
+      let x : Values n ℝ := fun i => q i
+      Valid A W P x ∧ weightedEdgeCost (graph A) c (weight x) ≤ weightedEdgeCost (graph A) c w := by
+  let U : ℝ := max 1 ((W : ℚ) : ℝ)
+  have boxed (x : Values n ℝ) (h : Satisfies (rows A W P) x) (i : Fin (Space n)) :
+      -U ≤ x i ∧ x i ≤ U := by
+    have ok := (rows_iff A W P x).mp h
+    have pos : 0≤U := zero_le_one.trans (le_max_left _ _)
+    exact ⟨(neg_nonpos.mpr pos).trans (ok.nonneg i),ok.bounded i⟩
+  have valid := (rows_iff A W P (witness A w)).mpr (witness_valid A W w P budget far)
+  obtain ⟨q,hq,minimum⟩ := RationalFacetCandidates.candidates_minimize
+    (rows A W P) (objective A fun e => (c e : ℝ)) (witness A w) U boxed valid
+  have good := (rows_iff A W P (fun i => q i)).mp
+    (rational_to_real _ q (RationalFacetCandidates.candidates_sound (rows A W P) q hq))
+  refine ⟨q,hq,good,NNReal.coe_le_coe.mp ?_⟩
+  rw [← objective_weight _ _ _ good.nonneg,← witness_cost]
+  exact minimum
+
+def encode {n : ℕ} (x : Values n ℚ) : RationalEdgeThresholds.Weights n :=
+  Vector.ofFn fun u => Vector.ofFn fun v =>
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (length x (u,v)).toNNRat)).1
+
+theorem encode_value {n : ℕ} (x : Values n ℚ) (nonneg : ∀ i, 0 ≤ (x i : ℝ)) :
+    RationalEdgeThresholds.weights (encode x) = weight (fun i => (x i : ℝ)) := by
+  funext e
+  rcases e with ⟨u,v⟩
+  apply NNReal.coe_injective
+  rw [weight_value _ nonneg]
+  unfold RationalEdgeThresholds.weights BinaryFractionalWalkOracle.decodeCost RationalEdgeThresholds.cost encode
+  simp only [Vector.getElem_ofFn,BinaryRawRational.encode_value,RawNonnegativeRational.Code.value_ofNNRat]
+  change (((length x (u,v)).toNNRat : ℚ) : ℝ) = ((length x (u,v) : ℚ) : ℝ)
+  have nonnegEntry : 0 ≤ length x (u,v) :=
+    Rat.cast_nonneg.mp (nonneg (lengthIndex (u,v)))
+  exact congrArg (fun q : ℚ => (q : ℝ)) (Rat.coe_toNNRat (length x (u,v)) nonnegEntry)
+
+end DirectedFlowCutGap.RationalEdgeFactorRegions
