@@ -6603,4 +6603,18 @@ are polynomial in the complete prepared packet and unary address stream.
 · [Exact native lookup run](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L352)
 · [Polynomial time](OnlineReachabilityPreservers/SteinerSeedLowCellLookupMachine.lean#L394).
 
+The composed native program takes the original graph and fair tape with a
+supplied ordered list of positions. It reads and decodes the exact budget
+before accessing those early draws on the live tape. Each reply contains
+the selected word and an empty second field in the history-row encoding.
+Sampling exhaustion yields an empty result. Decoder exhaustion returns
+the external suffix marker and its unread bits. A successful reply keeps
+every later seed field and both unread tape suffixes. These are exact
+transport and access bounds at fixed height.
+[Original input with positions](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L113)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L505)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L525)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L542)
+· [Original decoder projection](OnlineReachabilityPreservers/SteinerUnaryGraphSeedLowCellLookupMachine.lean#L579).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
