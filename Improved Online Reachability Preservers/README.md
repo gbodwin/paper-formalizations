@@ -6550,4 +6550,15 @@ the output length and clock are polynomial at fixed height.
 · [Result length](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L479)
 · [Exact fixed-height execution](OnlineReachabilityPreservers/SteinerUnaryHistoryRankAdvanceMachine.lean#L508).
 
+The native rank scan reads a whole list of vertex labels. It retains the
+vertex count, decreases the remaining depth, and carries each prefix rank
+into the next update. For a height-bounded history of valid vertex labels,
+the output records give the canonical nonroot prefix ranks in depth order.
+The same ranks appear in the copied capacity and seed-address formulas.
+The output length and transition count are polynomial at fixed height.
+[Input frame](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L32)
+· [Native scan](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L778)
+· [Canonical prefix ranks](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L865)
+· [Exact address correspondence](OnlineReachabilityPreservers/SteinerUnaryHistoryRankScanMachine.lean#L889).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
