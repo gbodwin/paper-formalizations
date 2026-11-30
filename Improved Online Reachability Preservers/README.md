@@ -6907,4 +6907,15 @@ the permanent fallback when a prefix misses its last demand.
 · [Retained purchases](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L151)
 · [Early online graph](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L164).
 
+A native row enumerator repeats an ordered list of framed rows at each
+ordinal below a supplied unary bound. It prefixes the ordinal to each
+row and keeps the row order within each group. The same component can
+add a tier field and then a trial field to the copied ranks. Its time and
+output size are bounded by cubic polynomials in the input length.
+[Exact row product](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L34)
+· [Output row count](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L38)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L432)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L467)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryRoundingPrefixRowsMachine.lean#L510).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
