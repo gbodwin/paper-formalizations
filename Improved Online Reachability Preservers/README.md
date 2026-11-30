@@ -7029,4 +7029,17 @@ have distinct tags.
 · [Exact decoded verdict](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L130)
 · [Original job decision](OnlineReachabilityPreservers/SteinerForestScheduledTierDecision.lean#L176).
 
+The native choice machine starts at the raw job stream and applies this
+rule to the actual tier result. It reads a history record boundary,
+which is present even when the label is zero. It returns the checked
+decision with the exact decoded leg and remaining job stream. A finished
+stream and the two forms of exhaustion each have a dedicated marker.
+[Native choice](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L383)
+· [Exact original decision after decoding](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L451)
+· [Finished stream](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L366)
+· [Sampling exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L488)
+· [Decoding exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L499)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L362)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobChoiceMachine.lean#L511).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
