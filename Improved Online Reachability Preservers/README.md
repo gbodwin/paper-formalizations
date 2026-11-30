@@ -7474,4 +7474,17 @@ request word. The clock depends only on the original vertex count.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L260)
 · [Exact original input and quota](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyQuotaSetupMachine.lean#L299).
 
+The native history update receives the selected phase and the remaining
+quota. It keeps first-occurrence rows newest first for exact membership
+tests. A new early or late request also appears once in the emitted field
+for that phase. A skipped request leaves the history intact. Only the
+current request is scanned. The prior history, quota, and suffix are
+carried through as framed data.
+[Exact reverse first-occurrence history](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L31)
+· [Classifier reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L47)
+· [Accepted request and updated history](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L53)
+· [Native update](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L171)
+· [Request-only clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L358)
+· [Exact native result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L361).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
