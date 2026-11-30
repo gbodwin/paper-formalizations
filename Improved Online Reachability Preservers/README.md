@@ -6932,4 +6932,17 @@ polynomial time and output bounds.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L527)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobsMachine.lean#L543).
 
+A single native program now generates the full job list directly from
+the original graph at fixed height. It derives the copied-rank frame
+and feeds both native products. Lean identifies every job with its
+original trial, tier and copied vertex. Applying the original decision
+to these jobs and expanding the accepted legs gives exactly the
+original round’s expanded edge set.
+[Coverage of original jobs](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L22)
+· [Exact accepted legs](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L56)
+· [Exact expanded round graph](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L83)
+· [Native scheduling from the graph](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L218)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L247)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundingJobsMachine.lean#L262).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
