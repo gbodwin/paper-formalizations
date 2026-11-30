@@ -6848,4 +6848,15 @@ canonical leg at fixed height with polynomial time and output bounds.
 · [Successful decoder correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L583)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L601).
 
+The enumeration header now derives all four bounds from the original
+graph. It keeps the history count, vertex count and proposal width,
+and obtains the trial count by multiplying the vertex bit width by
+the height-dependent factor. The empty vertex count uses width one
+in the trial formula. The native header has polynomial time and
+length bounds at fixed height.
+[Enumeration counts](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L21)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L484)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L509)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L522).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
