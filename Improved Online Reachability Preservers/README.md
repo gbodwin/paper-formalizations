@@ -6765,4 +6765,16 @@ boundary. The framing takes linear time and has linear output length.
 · [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L544)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L529).
 
+The assembled input now runs the native tier worker on the original
+graph and ordered arrivals. The worker decides the root gate and
+reads the capacities for every ranked draw. Its result carries the
+verdict and the capacity code, followed by the retained seed fields.
+For cells from the original decoder, Lean identifies the result with
+the typed tier computation. The combined stage has polynomial
+transition and output bounds at fixed height.
+[Decoded sample correspondence](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L64)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L354)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L401)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierJoinedMachine.lean#L327).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
