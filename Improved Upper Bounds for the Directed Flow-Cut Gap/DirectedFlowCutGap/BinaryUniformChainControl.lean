@@ -382,37 +382,33 @@ private def closedLabels {m : ℕ} (k : Vector ℕ m) : LabelBuilder k := fun la
   let stored := ClosedCloneVector.encode labels
   (ClosedCloneVector.read stored.1,stored.2)
 
-/-- Retain the adjacency, counts and clone coordinates once for the uniform-chain construction. -/
-def materializeClosed {m : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ) : Chain k × ℕ :=
-  let adjacency := ClosedBooleanMatrix.encode P.adjacency
+def materializeWithAdjacency {m : ℕ} (adjacent : Fin m → Fin m → Bool × ℕ) (adjacencySetup : ℕ)
+    (average : Code) (k : Vector ℕ m) (level : ℕ) : Chain k × ℕ :=
   let counts := ClosedNaturalVector.encode k
-  let result := materializeUsing (ClosedBooleanMatrix.read adjacency.1) average k
+  let result := materializeUsing adjacent average k
     (closedCounts k counts.1 rfl) (closedLabels k) level
-  (result.1,adjacency.2+counts.2+result.2)
+  (result.1,adjacencySetup+counts.2+result.2)
 
-def closedBudget {R : Type*} [Semiring R] (B : R) : R :=
+def closedBudgetWithAdjacency {R : Type*} [Semiring R] (B packFee adjacencyFee : R) : R :=
   let countFee := ClosedNaturalVector.readBudget B
   let labelFee := ClosedCloneVector.readBudget B
-  let adjacencyFee := ClosedBooleanMatrix.readBudget B
-  ClosedBooleanMatrix.encodeBudget B+ClosedNaturalVector.encodeBudget B B+
+  packFee+ClosedNaturalVector.encodeBudget B B+
     (budgetWith B (2*labelFee+countFee) countFee adjacencyFee+ClosedCloneVector.encodeBudget B)
 
-theorem materializeClosed_value {m : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ) :
-    (materializeClosed P average k level).1=materializeWith P average k level :=
-  materializeUsing_value P _ (ClosedBooleanMatrix.read_value P.adjacency) average k _ _
+theorem materializeWithAdjacency_value {m : ℕ} (P : Input m) (adjacent : Fin m → Fin m → Bool × ℕ)
+    (adjacencySetup : ℕ) (sound : ∀ u v, (adjacent u v).1=P.adjacency[u.val][v.val])
+    (average : Code) (k : Vector ℕ m) (level : ℕ) :
+    (materializeWithAdjacency adjacent adjacencySetup average k level).1=materializeWith P average k level :=
+  materializeUsing_value P adjacent sound average k _ _
     (fun labels i => ClosedCloneVector.read_value (ClosedCloneVector.encode labels).1 i) level
 
-theorem materializeClosed_paid {m B : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ)
+theorem materializeWithAdjacency_paid {m B packFee arcFee adjacencySetup : ℕ} (adjacent : Fin m → Fin m → Bool × ℕ)
+    (setup : adjacencySetup ≤ packFee) (arcs : ∀ u v, (adjacent u v).2 ≤ arcFee)
+    (average : Code) (k : Vector ℕ m) (level : ℕ)
     (base : m≤B) (expanded : (cloneList k).length≤B) :
-    (materializeClosed P average k level).2 ≤ closedBudget B := by
+    (materializeWithAdjacency adjacent adjacencySetup average k level).2 ≤ closedBudgetWithAdjacency B packFee arcFee := by
   have known (v : Fin m) : k[v.val]≤B := (count_le_clones k v).trans expanded
   have width (v : Fin m) : k[v.val].size≤B := (BinaryNaturalOperations.size_le_self _).trans (known v)
-  have adjacencyBuild : ClosedBooleanMatrix.encodeBudget m ≤ ClosedBooleanMatrix.encodeBudget B := by
-    unfold ClosedBooleanMatrix.encodeBudget
-    gcongr
-  have adjacencyRead : ClosedBooleanMatrix.readBudget m ≤ ClosedBooleanMatrix.readBudget B := by
-    unfold ClosedBooleanMatrix.readBudget
-    gcongr
   have countsBuild : ClosedNaturalVector.encodeBudget m B ≤ ClosedNaturalVector.encodeBudget B B := by
     unfold ClosedNaturalVector.encodeBudget
     gcongr
@@ -423,23 +419,57 @@ theorem materializeClosed_paid {m B : ℕ} (P : Input m) (average : Code) (k : V
         ∀ i, ((closedLabels k values).1 i).2≤ClosedCloneVector.readBudget B :=
     ⟨ClosedCloneVector.encode_paid values base fit known,
       fun i => ClosedCloneVector.read_paid (ClosedCloneVector.encode values).1 base fit known i⟩
-  exact Nat.add_le_add (Nat.add_le_add ((ClosedBooleanMatrix.encode_paid P.adjacency).trans adjacencyBuild)
-      ((ClosedNaturalVector.encode_paid k width).trans countsBuild))
-    (materializeUsing_paid _ (fun u v => (ClosedBooleanMatrix.read_paid P.adjacency u v).trans adjacencyRead)
-      average k _ countsRead _ labelPaid level base expanded)
+  exact Nat.add_le_add (Nat.add_le_add setup ((ClosedNaturalVector.encode_paid k width).trans countsBuild))
+    (materializeUsing_paid adjacent arcs average k _ countsRead _ labelPaid level base expanded)
+
+open Polynomial in
+theorem closedBudgetWithAdjacency_eval (B packFee arcFee : Polynomial ℕ) (x : ℕ) :
+    (closedBudgetWithAdjacency B packFee arcFee).eval x=
+      closedBudgetWithAdjacency (B.eval x) (packFee.eval x) (arcFee.eval x) := by
+  simp only [closedBudgetWithAdjacency,budgetWith,matrixBudget,incrementBudget,cellBudget,childCeiling,
+    BinaryRawRational.budget,ClosedNaturalVector.encodeBudget_eval,ClosedNaturalVector.readBudget_eval,
+    ClosedCloneVector.encodeBudget_eval,ClosedCloneVector.readBudget_eval,eval_add,eval_mul,eval_pow,eval_ofNat,eval_zero,eval_one]
+
+theorem closedBudgetWithAdjacency_mono {B C p q r s : ℕ}
+    (bound : B ≤ C) (packFee : p ≤ q) (arcFee : r ≤ s) :
+    closedBudgetWithAdjacency B p r ≤ closedBudgetWithAdjacency C q s := by
+  unfold closedBudgetWithAdjacency budgetWith matrixBudget incrementBudget childCeiling cellBudget BinaryRawRational.budget
+    ClosedCloneVector.encodeBudget ClosedCloneVector.readBudget ClosedNaturalVector.encodeBudget ClosedNaturalVector.readBudget
+  dsimp only
+  gcongr
+
+/-- Retain the adjacency, counts and clone coordinates once for the uniform-chain construction. -/
+def materializeClosed {m : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ) : Chain k × ℕ :=
+  let adjacency := ClosedBooleanMatrix.encode P.adjacency
+  materializeWithAdjacency (ClosedBooleanMatrix.read adjacency.1) adjacency.2 average k level
+
+def closedBudget {R : Type*} [Semiring R] (B : R) : R :=
+  closedBudgetWithAdjacency B (ClosedBooleanMatrix.encodeBudget B) (ClosedBooleanMatrix.readBudget B)
+
+theorem materializeClosed_value {m : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ) :
+    (materializeClosed P average k level).1=materializeWith P average k level :=
+  materializeWithAdjacency_value P _ _ (ClosedBooleanMatrix.read_value P.adjacency) average k level
+
+theorem materializeClosed_paid {m B : ℕ} (P : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ)
+    (base : m≤B) (expanded : (cloneList k).length≤B) : (materializeClosed P average k level).2 ≤ closedBudget B := by
+  have packed : ClosedBooleanMatrix.encodeBudget m ≤ ClosedBooleanMatrix.encodeBudget B := by
+    unfold ClosedBooleanMatrix.encodeBudget
+    gcongr
+  have read : ClosedBooleanMatrix.readBudget m ≤ ClosedBooleanMatrix.readBudget B := by
+    unfold ClosedBooleanMatrix.readBudget
+    gcongr
+  exact materializeWithAdjacency_paid _ ((ClosedBooleanMatrix.encode_paid P.adjacency).trans packed)
+    (fun u v => (ClosedBooleanMatrix.read_paid P.adjacency u v).trans read) average k level base expanded
 
 open Polynomial in
 theorem closedBudget_eval (B : Polynomial ℕ) (x : ℕ) : (closedBudget B).eval x=closedBudget (B.eval x) := by
-  simp only [closedBudget,budgetWith,matrixBudget,incrementBudget,cellBudget,childCeiling,
-    BinaryRawRational.budget,ClosedBooleanMatrix.encodeBudget_eval,ClosedBooleanMatrix.readBudget_eval,
-    ClosedNaturalVector.encodeBudget_eval,ClosedNaturalVector.readBudget_eval,ClosedCloneVector.encodeBudget_eval,
-    ClosedCloneVector.readBudget_eval,eval_add,eval_mul,eval_pow,eval_ofNat,eval_zero,eval_one]
+  simp only [closedBudget,closedBudgetWithAdjacency_eval,ClosedBooleanMatrix.encodeBudget_eval,ClosedBooleanMatrix.readBudget_eval]
 
 theorem closedBudget_mono {B C : ℕ} (bound : B≤C) : closedBudget B≤closedBudget C := by
-  unfold closedBudget budgetWith matrixBudget incrementBudget childCeiling cellBudget BinaryRawRational.budget
-    ClosedBooleanMatrix.encodeBudget ClosedBooleanMatrix.readBudget ClosedCloneVector.encodeBudget ClosedCloneVector.readBudget
-    ClosedNaturalVector.encodeBudget ClosedNaturalVector.readBudget
-  dsimp only
-  gcongr
+  apply closedBudgetWithAdjacency_mono bound
+  · unfold ClosedBooleanMatrix.encodeBudget
+    gcongr
+  · unfold ClosedBooleanMatrix.readBudget
+    gcongr
 
 end DirectedFlowCutGap.BinaryUniformChainControl

@@ -225,6 +225,46 @@ private theorem uniformUsingMeasuredProjection_charge (makeChain : UniformChainB
     simp only [Nat.add_right_comm]
   next => exact ⟨0,Nat.zero_le _,rfl⟩
 
+private theorem uniformUsingMeasuredProjection_builder_refines (makeChain reference : UniformChainBuilder)
+    (budget : ℕ → ℕ) (sound : UniformChainBuilder.Sound makeChain) (priorSound : UniformChainBuilder.Sound reference)
+    (metered : UniformChainBuilder.Paid makeChain budget) (round : Cutoff)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let next := uniformUsingMeasuredProjection makeChain round T D tape
+    let prior := uniformUsingMeasuredProjection reference round T D tape
+    next.1=prior.1 ∧ next.2 ≤ prior.2+budget (6*n) := by
+  let ready := BinaryUniformArithmetic.compute D
+  let p := ready.1
+  let level := BinaryUniformArithmetic.cutoff p.average
+  unfold uniformUsingMeasuredProjection
+  dsimp only
+  split
+  next pass =>
+    have positive : nontrivial D=true := by
+      change (BinaryRawRational.le Code.one ready.1.total).1=true at pass
+      rw [BinaryRawRational.le_value,BinaryUniformArithmetic.compute_value] at pass
+      exact pass
+    have mass : 0<(compute D).total.realValue := by
+      rw [compute_total]
+      exact lt_of_lt_of_le (by norm_num) ((nontrivial_iff D).mp positive)
+    have amount : (cloneList p.counts).length ≤ 6*n := by
+      change (cloneList (BinaryUniformArithmetic.compute D).1.counts).length ≤ 6*n
+      rw [BinaryUniformArithmetic.compute_value]
+      exact expand_size_bound D mass
+    have paid := metered p.ports p.average p.counts level.1 (show 3*n ≤ 6*n by omega) amount
+    have same := (sound p.ports p.average p.counts level.1).trans
+      (priorSound p.ports p.average p.counts level.1).symm
+    let next := makeChain p.ports p.average p.counts level.1
+    let prior := reference p.ports p.average p.counts level.1
+    let setup := ready.2+(BinaryRawRational.le Code.one p.total).2+level.2
+    change (uniformProjectMeasured p setup next.1 round T tape).1=
+      (uniformProjectMeasured p setup prior.1 round T tape).1 ∧
+      (uniformProjectMeasured p setup next.1 round T tape).2+next.2 ≤
+        (uniformProjectMeasured p setup prior.1 round T tape).2+prior.2+budget (6*n)
+    change next.1=prior.1 at same
+    rw [same]
+    exact ⟨rfl,(Nat.add_le_add_left (paid.trans (Nat.le_add_left _ prior.2)) _).trans_eq (Nat.add_assoc _ _ _).symm⟩
+  next => exact ⟨rfl,Nat.le_add_right _ _⟩
+
 def uniformUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
     Read (PhysicalBinaryVertexRounding.Result n) :=
   uniformUsingWithBuilder (fun P average k L => (materializeWith P average k L,0)) round T D tape
@@ -1146,6 +1186,27 @@ private def measuredUniform (makeChain : UniformChainBuilder) (round : Cutoff) {
     (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
   uniformUsingMeasuredProjection makeChain round T D tape
 
+private theorem weightedWithMeasuredPullbacks_builder_refines (makeChain reference : UniformChainBuilder)
+    (budget : ℕ → ℕ) (sound : UniformChainBuilder.Sound makeChain) (priorSound : UniformChainBuilder.Sound reference)
+    (metered : UniformChainBuilder.Paid makeChain budget) (mono : Monotone budget) (round : Cutoff)
+    {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits) (clones : cloneCount r.reduced ≤ 4*n^2) :
+    let next := weightedWithMeasuredPullbacks (measuredUniform makeChain round) T r paid tape
+    let prior := weightedWithMeasuredPullbacks (measuredUniform reference round) T r paid tape
+    next.1.map observeResult=prior.1.map observeResult ∧ next.2 ≤ prior.2+budget (6*(4*n^2)) := by
+  dsimp only
+  unfold weightedWithMeasuredPullbacks
+  cases seen : r.reduced with
+  | zero mask work => exact ⟨rfl,Nat.le_add_right _ _⟩
+  | replicated weights counts replica work =>
+    rw [seen] at clones
+    obtain ⟨same,bounded⟩ := uniformUsingMeasuredProjection_builder_refines makeChain reference budget sound priorSound
+      metered round T replica.input tape
+    let next := measuredUniform makeChain round T replica.input tape
+    let prior := measuredUniform reference round T replica.input tape
+    have matched : next.1.map observeResult=prior.1.map observeResult := congrArg (Option.map observeResult) same
+    have grown := mono (Nat.mul_le_mul_left 6 clones)
+    exact projectWithWork_refines _ _ _ _ next prior matched (bounded.trans (Nat.add_le_add_left grown _))
+
 private theorem weightedUniform_charge (makeChain : UniformChainBuilder) (sound : UniformChainBuilder.Sound makeChain)
     (round : Cutoff) {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits)
     (clones : cloneCount r.reduced ≤ 4*n^2) :
@@ -1331,6 +1392,50 @@ theorem runnerUsingMeasuredPreparation_closedLayout (makeChain : UniformChainBui
   cases mode <;> simp only [runnerUsingMeasuredPreparation,runnerUsingClosedLayoutFinal,
     sizeWithPreparation,retainedHeavyPreparation,weightedWithPreparation,closedLayoutPreparation,
     sizeLayoutFinal,weightedLayoutPullbacks,Nat.add_zero]
+
+theorem runnerUsingMeasuredPreparation_builder_refines (prepare : MeasuredPreparation) (residual : MeasuredResidual)
+    {prepCap : ℕ → ℕ} (prepared : PreparationAccountingRefines prepare closedLayoutPreparation prepCap)
+    (makeChain reference : UniformChainBuilder) (budget : ℕ → ℕ) (sound : UniformChainBuilder.Sound makeChain)
+    (priorSound : UniformChainBuilder.Sound reference) (metered : UniformChainBuilder.Paid makeChain budget)
+    (mono : Monotone budget) (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode)
+    (T : ℕ) (D : Input n) (tape : Bits) (heavySize : (residual D).1.1.1.size ≤ n) :
+    let next := runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape
+    let prior := runnerUsingMeasuredPreparation prepare residual reference round mode T D tape
+    next.1.map PhysicalIntegerRounding.Result.observe=prior.1.map PhysicalIntegerRounding.Result.observe ∧
+      next.2 ≤ prior.2+budget (6*(4*n^2)) := by
+  let nextUniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  let priorUniform : UniformRunner := fun t P bits => measuredUniform reference round t P bits
+  have clones {m : ℕ} (P : Input m) : cloneCount (prepare P).1.1.reduced ≤ 4*m^2 := by
+    obtain ⟨work,arithmetic,extra,exactPrep,_⟩ := prepared P
+    change prepare P=(((closedLayoutPreparation P).1.1.withPreparationWork work,arithmetic),
+      (closedLayoutPreparation P).2+extra) at exactPrep
+    rw [exactPrep]
+    exact (layout_dimensions P).2
+  have weighted {m : ℕ} (P : Input m) :
+      let next := weightedWithPreparation prepare nextUniform T P tape
+      let prior := weightedWithPreparation prepare priorUniform T P tape
+      next.1.map observeResult=prior.1.map observeResult ∧ next.2 ≤ prior.2+budget (6*(4*m^2)) := by
+    obtain ⟨same,paid⟩ := weightedWithMeasuredPullbacks_builder_refines makeChain reference budget sound priorSound
+      metered mono round T (prepare P).1.1 (prepare P).1.2 tape (clones P)
+    simp only [weightedWithPreparation]
+    exact ⟨same,(Nat.add_le_add_right paid _).trans_eq (Nat.add_right_comm _ _ _)⟩
+  have observed (r : Read (Result n)) :
+      (r.1.map charge).map PhysicalIntegerRounding.Result.observe=r.1.map observeResult := by
+    rw [Option.map_map]
+    rfl
+  cases mode
+  · simpa only [runnerUsingMeasuredPreparation,observed] using weighted D
+  · let ready := residual D
+    let next := weightedWithPreparation prepare nextUniform T ready.1.1.1.data tape
+    let prior := weightedWithPreparation prepare priorUniform T ready.1.1.1.data tape
+    obtain ⟨same,paid⟩ := weighted ready.1.1.1.data
+    have growth : 6*(4*ready.1.1.1.size^2) ≤ 6*(4*n^2) := by gcongr
+    have fee : next.2 ≤ prior.2+budget (6*(4*n^2)) :=
+      paid.trans (Nat.add_le_add_left (mono growth) _)
+    obtain ⟨sameResult,paidResult⟩ := projectWithWork_refines (MeasuredFinalPullbacks.heavy ready.1.1.1)
+      (ready.1.1.2+5) (ready.1.2+4) 0 next prior same fee
+    simp only [runnerUsingMeasuredPreparation,observed,sizeWithPreparation]
+    exact ⟨sameResult,(Nat.add_le_add_right paidResult _).trans_eq (Nat.add_right_comm _ _ _)⟩
 
 theorem runnerUsingMeasuredPreparation_refines_accounting (prepare reference : MeasuredPreparation) (residual : MeasuredResidual)
     (innerBound : ℕ → ℕ) (innerMono : Monotone innerBound)
