@@ -6731,4 +6731,16 @@ history count, this is the base for all ancestor capacity addresses.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L318)
 · [Quadratic output length](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L329).
 
+The native address scanner takes a copied block offset, a direction,
+and the relative prefix ranks. Starting with rank zero, it adds the
+offset and pairs each child with its preceding parent in the direction
+required by the capacity table. The result is exactly the ordered
+sequence of ancestor address fields. Both its runtime and output
+length are quadratic in the supplied unary word.
+[Canonical ancestor addresses](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L23)
+· [Address fields](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L67)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L584)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L614)
+· [Quadratic output length](OnlineReachabilityPreservers/SteinerUnaryForestCopiedRankPairsMachine.lean#L566).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
