@@ -389,6 +389,77 @@ def materializeWithAdjacency {m : ℕ} (adjacent : Fin m → Fin m → Bool × �
     (closedCounts k counts.1 rfl) (closedLabels k) level
   (result.1,adjacencySetup+counts.2+result.2)
 
+private def cachedLabels {m : ℕ} (k : Vector ℕ m) : LabelBuilder k := fun labels =>
+  let stored := closedLabels k labels
+  let fields := Vector.ofFn stored.1
+  (fun i => fields[i.val],stored.2)
+
+private theorem cachedLabels_eq {m : ℕ} (k : Vector ℕ m) : @cachedLabels m k = @closedLabels m k := by
+  funext N labels
+  unfold cachedLabels
+  dsimp only
+  congr 1
+  funext i
+  simp only [Vector.getElem_ofFn]
+  rfl
+
+private def countWords {m : ℕ} {k : Vector ℕ m} (counts : CountAccess k) : Vector (ℕ × ℕ) m :=
+  Vector.ofFn fun i => ((counts i).1.val,(counts i).2)
+
+private def countAt {m : ℕ} {k : Vector ℕ m} (counts : CountAccess k) (stored : Vector (ℕ × ℕ) m)
+    (fields : stored = countWords counts) : CountAccess k := fun i =>
+  let word := stored[i.val]
+  (⟨word.1,by
+    change stored[i.val].1 = k[i.val]
+    rw [fields,countWords,Vector.getElem_ofFn]
+    exact (counts i).1.property⟩,word.2)
+
+private theorem countAt_eq {m : ℕ} {k : Vector ℕ m} (counts : CountAccess k) :
+    countAt counts (countWords counts) rfl = counts := by
+  funext i
+  simp only [countAt,countWords,Vector.getElem_ofFn]
+
+private def materializeUsingCache {m : ℕ} (adjacent : Fin m → Fin m → Bool × ℕ)
+    (average : Code) (k : Vector ℕ m) (counts : CountAccess k) (level : ℕ) : Chain k × ℕ :=
+  let countTable := countWords counts
+  let readCount := countAt counts countTable rfl
+  -- A sparse expansion can use the original lookup immediately.
+  let cellTable := if m ≤ k.toList.sum then
+    some (Vector.ofFn fun i => Vector.ofFn (adjacent i)) else none
+  let readCell : Fin m → Fin m → Bool × ℕ := fun i j =>
+    match cellTable with
+    | none => adjacent i j
+    | some table => table[i.val][j.val]
+  materializeUsing readCell average k readCount (cachedLabels k) level
+
+private theorem materializeUsingCache_eq {m : ℕ} (adjacent : Fin m → Fin m → Bool × ℕ)
+    (average : Code) (k : Vector ℕ m) (counts : CountAccess k) (level : ℕ) :
+    materializeUsingCache adjacent average k counts level =
+      materializeUsing adjacent average k counts (closedLabels k) level := by
+  have cells : (fun i j : Fin m =>
+      match (if m ≤ k.toList.sum then
+        some (Vector.ofFn fun v => Vector.ofFn (adjacent v)) else none) with
+      | none => adjacent i j
+      | some table => table[i.val][j.val]) = adjacent := by
+    funext i j
+    by_cases dense : m ≤ k.toList.sum
+    · simp only [ite_eq_left dense,Vector.getElem_ofFn]
+    · simp only [ite_eq_right dense]
+  unfold materializeUsingCache
+  dsimp only
+  rw [countAt_eq,cachedLabels_eq,cells]
+
+private def materializeWithAdjacencyCached {m : ℕ} (adjacent : Fin m → Fin m → Bool × ℕ) (adjacencySetup : ℕ)
+    (average : Code) (k : Vector ℕ m) (level : ℕ) : Chain k × ℕ :=
+  let counts := ClosedNaturalVector.encode k
+  let result := materializeUsingCache adjacent average k (closedCounts k counts.1 rfl) level
+  (result.1,adjacencySetup+counts.2+result.2)
+
+@[csimp] theorem materializeWithAdjacency_compiler_eq :
+    @materializeWithAdjacency = @materializeWithAdjacencyCached := by
+  funext m adjacent fee average k level
+  simp only [materializeWithAdjacency,materializeWithAdjacencyCached,materializeUsingCache_eq]
+
 def closedBudgetWithAdjacency {R : Type*} [Semiring R] (B packFee adjacencyFee : R) : R :=
   let countFee := ClosedNaturalVector.readBudget B
   let labelFee := ClosedCloneVector.readBudget B

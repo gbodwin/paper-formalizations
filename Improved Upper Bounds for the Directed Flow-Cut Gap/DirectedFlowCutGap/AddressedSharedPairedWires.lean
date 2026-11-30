@@ -278,6 +278,26 @@ def edgeUsingRounding (round : Runner) (entry : Bits → Read (Σ n, EdgeData n)
     (PhysicalPairedEdge.score data.2.1.costs)
     (edgeModeUsing round κ .mass data) (edgeModeUsing round κ .size data) tape)
 
+/-- Select the rounding implementation when a parsed input reaches that mode. -/
+def edgeUsingRoundingBy (roundFor : ∀ {n : ℕ}, ChargedVertexModes.Mode → EdgeData n → Runner)
+    (entry : Bits → Read (Σ n, EdgeData n)) (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  entry source >>= fun ⟨n,data⟩ => pack n (MeasuredPairedCutSearch.run
+    (PhysicalPairedEdge.score data.2.1.costs)
+    (fun bits => edgeModeUsing (roundFor .mass data) κ .mass data bits)
+    (fun bits => edgeModeUsing (roundFor .size data) κ .size data bits) tape)
+
+theorem edgeUsingRoundingBy_eq (roundFor : ∀ {n : ℕ}, ChargedVertexModes.Mode → EdgeData n → Runner)
+    (round : Runner) (entry : Bits → Read (Σ n, EdgeData n)) (κ : ℕ) (source tape : Bits)
+    (same : ∀ {n : ℕ} (mode : ChargedVertexModes.Mode) (data : EdgeData n),
+      @roundFor n mode data = @round) :
+    edgeUsingRoundingBy roundFor entry κ source tape = edgeUsingRounding round entry κ source tape := by
+  have constant : @roundFor = fun {_} _ _ => @round := by
+    funext n mode data
+    exact same mode data
+  unfold edgeUsingRoundingBy
+  rw [constant]
+  rfl
+
 private theorem edgeModeUsing_refines (round : Runner) (sound : Runner.Sound round)
     (entry : Bits → Read (Σ n, EdgeData n))
     (entrySound : ∀ source, (entry source).1=(EncodedEdgeInput.parse source).map edgeSpec)

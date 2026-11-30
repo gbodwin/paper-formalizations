@@ -27,6 +27,139 @@ def trieInto : Tree → Prepared → Prepared
     let children := PackedWordPairTable.allocate (.pair left.root right.root) right
     PackedWordPairTable.allocate (.pair saved.root children.root) children
 
+private def cellCopyWork (c : Cell Bits) : ℕ := (copyCell c).2+2
+
+private def prefixCopyWork (heap : Heap) : ℕ := (heap.map cellCopyWork).sum
+
+private theorem append_work (heap : Heap) (cell : Cell Bits) :
+    (appendCell heap cell).2 = prefixCopyWork heap+cellCopyWork cell := by
+  induction heap with
+  | nil => simp [appendCell,prefixCopyWork,cellCopyWork]
+  | cons first rest ih =>
+    simp only [appendCell,ih,prefixCopyWork,List.map_cons,List.sum_cons,cellCopyWork]
+    omega
+
+private theorem prefixCopyWork_reverse (heap : Heap) : prefixCopyWork heap.reverse = prefixCopyWork heap := by
+  simp only [prefixCopyWork,List.map_reverse,List.sum_reverse]
+
+private structure Builder where
+  reversed : Heap
+  copyWork : ℕ
+  recordsCopyWork : copyWork = prefixCopyWork reversed
+  next : Bits
+  root : Bits
+  operations : ℕ
+
+private def Builder.start (s : Prepared) : Builder :=
+  ⟨s.heap.reverse,prefixCopyWork s.heap.reverse,rfl,s.next,s.root,s.operations⟩
+
+private def Builder.finish (s : Builder) : Prepared :=
+  ⟨s.reversed.reverse,s.next,s.root,s.operations⟩
+
+private def Builder.allocate (s : Builder) (c : Cell Bits) : Builder :=
+  let work := s.copyWork+cellCopyWork c
+  let root := EncodedSequenceAccess.copyBits s.next
+  let next := increment true s.next
+  ⟨c::s.reversed,work,by simp only [work,s.recordsCopyWork,prefixCopyWork,List.map_cons,List.sum_cons,Nat.add_comm],
+    next.1,root.1,s.operations+work+root.2+next.2+32⟩
+
+private theorem Builder.start_finish (s : Prepared) : (Builder.start s).finish = s := by
+  cases s
+  simp only [Builder.start,Builder.finish,List.reverse_reverse]
+
+private theorem Builder.finish_allocate (s : Builder) (c : Cell Bits) :
+    (s.allocate c).finish = PackedWordPairTable.allocate c s.finish := by
+  simp only [Builder.allocate,Builder.finish,PackedWordPairTable.allocate,appendCell_value,append_work,
+    List.reverse_cons,prefixCopyWork_reverse,s.recordsCopyWork]
+
+private def buildWord : Bits → Builder → Builder
+  | [], s => s.allocate .nil
+  | bit::rest, s =>
+    let tail := buildWord rest s
+    let flag := tail.allocate (.flag bit)
+    flag.allocate (.pair flag.root tail.root)
+
+private theorem buildWord_eq (bits : Bits) (s : Builder) : (buildWord bits s).finish = word bits s.finish := by
+  induction bits generalizing s with
+  | nil => exact s.finish_allocate .nil
+  | cons bit rest ih =>
+    have saved := ih s
+    have flag := (buildWord rest s).finish_allocate (.flag bit)
+    have tailRoot := congrArg Prepared.root saved
+    have flagRoot := congrArg Prepared.root (flag.trans (congrArg (PackedWordPairTable.allocate (.flag bit)) saved))
+    simp only [buildWord,word,Builder.finish_allocate,saved]
+    change PackedWordPairTable.allocate (.pair (Builder.allocate (buildWord rest s) (.flag bit)).root
+      (buildWord rest s).root) (PackedWordPairTable.allocate (.flag bit) (word rest s.finish)) = _
+    rw [show (buildWord rest s).root = (word rest s.finish).root from tailRoot,
+      show (Builder.allocate (buildWord rest s) (.flag bit)).root =
+        (PackedWordPairTable.allocate (.flag bit) (word rest s.finish)).root from flagRoot]
+
+private def buildEntry (entry : Option Bits) (s : Builder) : Builder :=
+  match entry with
+  | none => s.allocate .nil
+  | some bits =>
+    let saved := buildWord bits s
+    saved.allocate (.pair saved.root saved.root)
+
+private theorem buildEntry_eq (entry : Option Bits) (s : Builder) :
+    (buildEntry entry s).finish = entryInto entry s.finish := by
+  cases entry with
+  | none => exact s.finish_allocate .nil
+  | some bits =>
+    have saved := buildWord_eq bits s
+    have root : (buildWord bits s).root = (word bits s.finish).root := congrArg Prepared.root saved
+    simp only [buildEntry,entryInto,Builder.finish_allocate,saved,root]
+
+private def buildTrie : Tree → Builder → Builder
+  | .empty, s => s.allocate .nil
+  | .node entry zero one, s =>
+    let saved := buildEntry entry s
+    let left := buildTrie zero saved
+    let right := buildTrie one left
+    let children := right.allocate (.pair left.root right.root)
+    children.allocate (.pair saved.root children.root)
+
+private theorem buildTrie_eq (tree : Tree) (s : Builder) : (buildTrie tree s).finish = trieInto tree s.finish := by
+  induction tree generalizing s with
+  | empty => exact s.finish_allocate .nil
+  | node entry zero one hz ho =>
+    let saved := buildEntry entry s
+    let left := buildTrie zero saved
+    let right := buildTrie one left
+    let children := right.allocate (.pair left.root right.root)
+    have savedEq : saved.finish = entryInto entry s.finish := buildEntry_eq entry s
+    have leftEq : left.finish = trieInto zero (entryInto entry s.finish) := by
+      change (buildTrie zero saved).finish = _
+      rw [hz,savedEq]
+    have rightEq : right.finish = trieInto one (trieInto zero (entryInto entry s.finish)) := by
+      change (buildTrie one left).finish = _
+      rw [ho,leftEq]
+    have savedRoot : saved.root = (entryInto entry s.finish).root := congrArg Prepared.root savedEq
+    have leftRoot : left.root = (trieInto zero (entryInto entry s.finish)).root := congrArg Prepared.root leftEq
+    have rightRoot : right.root = (trieInto one (trieInto zero (entryInto entry s.finish))).root :=
+      congrArg Prepared.root rightEq
+    have childrenEq : children.finish = PackedWordPairTable.allocate
+        (.pair (trieInto zero (entryInto entry s.finish)).root
+          (trieInto one (trieInto zero (entryInto entry s.finish))).root)
+        (trieInto one (trieInto zero (entryInto entry s.finish))) := by
+      change (right.allocate (.pair left.root right.root)).finish = _
+      rw [Builder.finish_allocate,leftRoot,rightRoot,rightEq]
+    have childrenRoot : children.root = (PackedWordPairTable.allocate
+        (.pair (trieInto zero (entryInto entry s.finish)).root
+          (trieInto one (trieInto zero (entryInto entry s.finish))).root)
+        (trieInto one (trieInto zero (entryInto entry s.finish)))).root := congrArg Prepared.root childrenEq
+    change (children.allocate (.pair saved.root children.root)).finish = _
+    rw [Builder.finish_allocate,savedRoot,childrenRoot,childrenEq,trieInto]
+
+private def trieIntoWithBuilder (tree : Tree) (s : Prepared) : Prepared :=
+  (buildTrie tree (Builder.start s)).finish
+
+/-- Build the identical ordered heap and charge by maintaining the cost of
+copying its prefix. Each native allocation prepends one cell to the builder. -/
+@[csimp] theorem trieInto_compiler_eq : trieInto = trieIntoWithBuilder := by
+  funext tree s
+  simp only [trieIntoWithBuilder,buildTrie_eq,Builder.start_finish]
+
 private def entryCells : Option Bits → ℕ
   | none => 1
   | some payload => 2+2*payload.length
