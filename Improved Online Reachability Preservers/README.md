@@ -7261,4 +7261,16 @@ new prefix, and it grows by only the serialized demand length.
 · [Exact context growth](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L222)
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L87).
 
+One native active step inserts the next original arrival, rounds and
+tests the updated prefix, and advances the purchased graph. The
+result carries the exact updated context for reuse on another arrival.
+A complete decode agrees with the early recurrence. Either shortage
+returns the same updated context and the exact shortage reply.
+[Original active-state input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L20)
+· [Native chronological step](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L165)
+· [Exact next prefix after complete decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L482)
+· [Exact context and either shortage reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L515)
+· [Completed context and state size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L536)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalChronologicalStepMachine.lean#L182).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
