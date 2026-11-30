@@ -536,6 +536,7 @@ import DirectedFlowCutGap.EdgeProjectionArrayStorage
 import DirectedFlowCutGap.EdgeRoundStorage
 import DirectedFlowCutGap.EdgeRounding
 import DirectedFlowCutGap.EdgeToVertexReduction
+import DirectedFlowCutGap.EdgeZeroContraction
 import DirectedFlowCutGap.EmptyDemandEdgeCallLift
 import DirectedFlowCutGap.EmptyDemandEdgeCalls
 import DirectedFlowCutGap.EmptyDemandEdgeExecution
@@ -1262,6 +1263,9 @@ import DirectedFlowCutGap.RationalTwoSideOracle
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon
+import DirectedFlowCutGap.RationalZeroClassFamily
+import DirectedFlowCutGap.RationalZeroClasses
+import DirectedFlowCutGap.RationalZeroContraction
 import DirectedFlowCutGap.RawGraphControllerLaw
 import DirectedFlowCutGap.RawGraphControllerProgram
 import DirectedFlowCutGap.RawGraphInputStore
@@ -1451,6 +1455,7 @@ import DirectedFlowCutGap.WeakDecompositionPositiveArcCount
 import DirectedFlowCutGap.WeakDecompositionSmallMass
 import DirectedFlowCutGap.WeakDecompositionThresholdSlack
 import DirectedFlowCutGap.WeakDecompositionWeightBudget
+import DirectedFlowCutGap.WeakDecompositionZeroContraction
 import DirectedFlowCutGap.WeightSelfReduction
 import DirectedFlowCutGap.WitnessPrefix
 import DirectedFlowCutGap.WitnessSystem
