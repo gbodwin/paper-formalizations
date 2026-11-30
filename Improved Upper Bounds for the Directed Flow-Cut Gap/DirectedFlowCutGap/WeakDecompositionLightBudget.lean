@@ -22,19 +22,40 @@ private def outgoingLightMax {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n
 def outgoingLightLoss {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (cutoff : ℝ≥0) : ℝ≥0 :=
   ∑ u : Fin n, outgoingLightMax G w cutoff u
 
+def outgoingLightTails {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (cutoff : ℝ≥0) : Finset (Fin n) :=
+  Finset.univ.filter fun u => 0<outgoingLightMax G w cutoff u
+
+private theorem outgoingLightMax_le {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (cutoff : ℝ≥0) (u : Fin n) : outgoingLightMax G w cutoff u ≤ cutoff := by
+  apply Finset.sup_le
+  intro v _
+  unfold lightWeight
+  dsimp only
+  split
+  · assumption
+  · exact bot_le
+
 theorem outgoing_light_loss_le {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (cutoff : ℝ≥0) :
     outgoingLightLoss G w cutoff ≤ (n : ℝ≥0)*cutoff := by
-  have point (u : Fin n) : outgoingLightMax G w cutoff u ≤ cutoff := by
-    apply Finset.sup_le
-    intro v _
-    unfold lightWeight
-    dsimp only
-    split
-    · assumption
-    · exact bot_le
   calc
-    _ ≤ ∑ _u : Fin n, cutoff := Finset.sum_le_sum fun u _ => point u
+    _ ≤ ∑ _u : Fin n, cutoff := Finset.sum_le_sum fun u _ => outgoingLightMax_le G w cutoff u
     _ = _ := by simp [nsmul_eq_mul]
+
+theorem outgoing_light_loss_le_active_tails {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (cutoff : ℝ≥0) :
+    outgoingLightLoss G w cutoff ≤ ((outgoingLightTails G w cutoff).card : ℝ≥0)*cutoff := by
+  let tails := outgoingLightTails G w cutoff
+  have sum_eq : (∑ u ∈ tails, outgoingLightMax G w cutoff u)=outgoingLightLoss G w cutoff := by
+    apply Finset.sum_subset (Finset.subset_univ _)
+    intro u _ absent
+    have nonpos : outgoingLightMax G w cutoff u≤0 := le_of_not_gt (fun positive =>
+      absent (Finset.mem_filter.mpr ⟨Finset.mem_univ _,positive⟩))
+    exact le_antisymm nonpos bot_le
+  rw [← sum_eq]
+  calc
+    _ ≤ ∑ _u ∈ tails, cutoff := Finset.sum_le_sum fun u _ => outgoingLightMax_le G w cutoff u
+    _ = _ := by simp [tails,nsmul_eq_mul]
 
 theorem edge_path_light_loss_le {n : ℕ} {G : Digraph (Fin n)} {s t : Fin n} (p : SimplePath G s t)
     (w : Fin n × Fin n → ℝ≥0) (cutoff : ℝ≥0) :
@@ -56,19 +77,37 @@ theorem edge_path_light_loss_le {n : ℕ} {G : Digraph (Fin n)} {s t : Fin n} (p
 
 def originalLightCutoff (n factor : ℕ) : ℝ≥0 := (4*(factor : ℝ≥0)*(n : ℝ≥0))⁻¹
 
+theorem originalLightCutoff_bounds {n k factor : ℕ} (nk : n≤k) (hk : 0<k) (positive : 0<factor) :
+    let d := originalLightCutoff k factor
+    (factor : ℝ)*((k : ℝ)*(d : ℝ))=1/4 ∧ (n : ℝ)*(d : ℝ)≤1/4 := by
+  let d := originalLightCutoff k factor
+  have kpos : (0 : ℝ)<k := by exact_mod_cast hk
+  have alpha_ge : (1 : ℝ)≤factor := by exact_mod_cast positive
+  have displayed : (d : ℝ)=(4*(factor : ℝ)*(k : ℝ))⁻¹ := by simp [d,originalLightCutoff]
+  have eq : (factor : ℝ)*((k : ℝ)*(d : ℝ))=1/4 := by
+    rw [displayed]
+    have apos : (0 : ℝ)<factor := zero_lt_one.trans_le alpha_ge
+    field_simp
+  refine ⟨eq,?_⟩
+  calc
+    _≤(k : ℝ)*(d : ℝ) := mul_le_mul_of_nonneg_right (by exact_mod_cast nk) d.coe_nonneg
+    _=1*((k : ℝ)*(d : ℝ)) := (one_mul _).symm
+    _≤(factor : ℝ)*((k : ℝ)*(d : ℝ)) := mul_le_mul_of_nonneg_right alpha_ge (mul_nonneg kpos.le d.coe_nonneg)
+    _=_ := eq
+
 set_option maxHeartbeats 1600000 in
 /-- A near-linear family at the exact original gap when the removed mass
 and clipping savings cover the rescaling. -/
-theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph (Fin n))
+theorem edge_uniform_of_outgoing_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : n≤k) (G : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (positive : 0 < efg n (totalEdgeWeight G w))
     (budget :
       let capped e := min 1 (w e)
-      let cutoff := originalLightCutoff n (efg n (totalEdgeWeight G w))
+      let cutoff := originalLightCutoff k (efg n (totalEdgeWeight G w))
       totalEdgeWeight G capped ≤ (1-outgoingLightLoss G capped cutoff)*totalEdgeWeight G w+
         ∑ e, lightWeight G capped cutoff e) :
     let W := totalEdgeWeight G w
     let α : ℝ := efg n W
-    ∃ T ≤ smallMassHorizon n n W α, 0<T ∧
+    ∃ T ≤ smallMassHorizon n k W α, 0<T ∧
       ∃ X : Fin T → Finset (Fin n × Fin n),
         (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
         ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤ 16*α*(w e : ℝ) := by
@@ -77,7 +116,7 @@ theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph 
   let factor := efg n W
   let α : ℝ := factor
   let capped (e : Fin n × Fin n) := min 1 (w e)
-  let cutoff := originalLightCutoff n factor
+  let cutoff := originalLightCutoff k factor
   let loss := outgoingLightLoss G capped cutoff
   let scale : ℝ≥0 := 1-loss
   let actual := actualEdgeWeight G capped
@@ -87,13 +126,11 @@ theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph 
     change (1 : ℝ)≤(factor : ℝ)
     exact_mod_cast positive
   have apos := zero_lt_one.trans_le alpha
-  have npos : (0 : ℝ)<n := by exact_mod_cast hn
+  have hk : 0<k := hn.trans_le nk
   have n1 : (1 : ℝ)≤n := by exact_mod_cast hn
-  have cutoff_real : (cutoff : ℝ)=(4*α*(n : ℝ))⁻¹ := by simp [cutoff,originalLightCutoff,α]
-  have mul_cutoff : (n : ℝ)*(cutoff : ℝ)≤1/4 := by
-    rw [cutoff_real,← div_eq_mul_inv]
-    apply (div_le_iff₀ (by positivity : 0<4*α*(n : ℝ))).mpr
-    nlinarith [mul_le_mul_of_nonneg_right alpha npos.le]
+  have cutoff_real : (cutoff : ℝ)=(4*α*(k : ℝ))⁻¹ := by simp [cutoff,originalLightCutoff,α]
+  have mul_cutoff : (n : ℝ)*(cutoff : ℝ)≤1/4 :=
+    (originalLightCutoff_bounds nk hk positive).2
   have loss_le : (loss : ℝ) ≤ 1/4 := (NNReal.coe_le_coe.mpr (outgoing_light_loss_le G capped cutoff)).trans
     (by exact_mod_cast mul_cutoff)
   have cutoff_lt : cutoff<1 := by
@@ -172,11 +209,11 @@ theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph 
           (lt_min cutoff_lt ((lt_of_not_ge light).trans_le retained))).elim
     · simp [actualEdgeWeight_of_not_adj G adjusted edge]
   have oracle : HasEdgeRoundingFactor G adjusted α := efg_round_atMost hn G adjusted mass
-  have small : α*smallEdgeMass G adjusted (4*α*(n : ℝ))⁻¹≤1/4 := by
+  have small : α*smallEdgeMass G adjusted (4*α*(k : ℝ))⁻¹≤1/4 := by
     rw [← cutoff_real,no_light]
     norm_num
-  obtain ⟨X,valid,probability⟩ := edge_family_of_small_mass G adjusted α n (Fintype.card_fin n) hn hn apos oracle small
-  refine ⟨smallMassHorizon n n (totalEdgeWeight G adjusted) α,smallMassHorizon_mono hn apos.le mass,
+  obtain ⟨X,valid,probability⟩ := edge_family_of_small_mass G adjusted α k (Fintype.card_fin n) hn hk apos oracle small
+  refine ⟨smallMassHorizon n k (totalEdgeWeight G adjusted) α,smallMassHorizon_mono hn apos.le mass,
     Nat.zero_lt_succ _,X,?_,?_⟩
   · intro i
     exact ⟨(valid i).1,fun s t d => (valid i).2 s t (thresholds d)⟩
@@ -187,6 +224,21 @@ theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph 
       _ ≤ 8*α*(adjusted e : ℝ) := probability e
       _ ≤ 8*α*(2*(w e : ℝ)) := mul_le_mul_of_nonneg_left compare (by positivity)
       _ = _ := by ring
+
+theorem edge_uniform_of_outgoing_light_budget {n : ℕ} (hn : 0<n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (positive : 0 < efg n (totalEdgeWeight G w))
+    (budget :
+      let capped e := min 1 (w e)
+      let cutoff := originalLightCutoff n (efg n (totalEdgeWeight G w))
+      totalEdgeWeight G capped ≤ (1-outgoingLightLoss G capped cutoff)*totalEdgeWeight G w+
+        ∑ e, lightWeight G capped cutoff e) :
+    let W := totalEdgeWeight G w
+    let α : ℝ := efg n W
+    ∃ T ≤ smallMassHorizon n n W α, 0<T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤ 16*α*(w e : ℝ) :=
+  edge_uniform_of_outgoing_light_budget_at_scale hn le_rfl G w positive budget
 
 end
 

@@ -45,8 +45,26 @@ private def vertexOn {n : ℕ} (κ : ℕ) (data : VertexData n) (tape : Bits) : 
 private def pack {A : ℕ → Type} (n : ℕ) (out : Read (A n × Bits)) : Read (Σ m, A m × Bits) :=
   (out.1.map (fun x => ⟨n,x⟩),out.2+6)
 
+def vertexUsing (entry : Bits → Read (Σ n, VertexData n)) (κ : ℕ) (source tape : Bits) :
+    Read VertexOutput :=
+  entry source >>= fun ⟨n,data⟩ => pack n (vertexOn κ data tape)
+
 def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
-  vertexEntry source >>= fun ⟨n,data⟩ => pack n (vertexOn κ data tape)
+  vertexUsing vertexEntry κ source tape
+
+private theorem bind_replace {A B : Type} (old next : Read A) (finish : A → Read B)
+    (same : next.1=old.1) :
+    (Read.bind next finish).1=(Read.bind old finish).1 ∧
+      (Read.bind next finish).2+old.2=(Read.bind old finish).2+next.2 := by
+  unfold Read.bind
+  rw [same]
+  cases old.1 <;> simp [Nat.add_comm,Nat.add_left_comm]
+
+theorem vertexUsing_replace (entry : Bits → Read (Σ n, VertexData n)) (κ : ℕ) (source tape : Bits)
+    (same : (entry source).1=(vertexEntry source).1) :
+    (vertexUsing entry κ source tape).1=(vertex κ source tape).1 ∧
+      (vertexUsing entry κ source tape).2+(vertexEntry source).2=(vertex κ source tape).2+(entry source).2 :=
+  bind_replace _ _ _ same
 
 private theorem vertexOn_refines {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
     (data : VertexData n) (source tape : Bits) (same : data.1=D)
@@ -83,7 +101,7 @@ theorem vertex_refines (κ : ℕ) (source tape : Bits) :
       change (Read.bind (AddressedCompactSourceInput.vertex source) _).2=_
       unfold Read.bind
       rw [validation]
-    unfold vertex AddressedPairedVertex.run
+    unfold vertex vertexUsing AddressedPairedVertex.run
     change (Read.bind (vertexEntry source) _).1=(Read.bind (AddressedCompactSourceInput.vertex source) _).1 ∧
       (Read.bind (vertexEntry source) _).2≤(Read.bind (AddressedCompactSourceInput.vertex source) _).2
     simp only [Read.bind,entry,validation,charge,le_refl,and_self]
@@ -94,7 +112,7 @@ theorem vertex_refines (κ : ℕ) (source tape : Bits) :
     let data := (vertexSpec ⟨n,D⟩).2
     have found : (vertexEntry source).1=some ⟨n,data⟩ := entry
     have result := vertexOn_refines κ D data source tape rfl found
-    unfold vertex AddressedPairedVertex.run
+    unfold vertex vertexUsing AddressedPairedVertex.run
     rw [assembled _ _ _ found,assembled _ _ _ validation]
     simp only [pack]
     refine ⟨congrArg (Option.map _) result.1,?_⟩
@@ -122,8 +140,17 @@ private def edgeOn {n : ℕ} (κ : ℕ) (data : EdgeData n) (tape : Bits) : Read
   MeasuredPairedCutSearch.run (PhysicalPairedEdge.score data.2.1.costs)
     (edgeMode κ .mass data) (edgeMode κ .size data) tape
 
+def edgeUsing (entry : Bits → Read (Σ n, EdgeData n)) (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  entry source >>= fun ⟨n,data⟩ => pack n (edgeOn κ data tape)
+
 def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
-  edgeEntry source >>= fun ⟨n,data⟩ => pack n (edgeOn κ data tape)
+  edgeUsing edgeEntry κ source tape
+
+theorem edgeUsing_replace (entry : Bits → Read (Σ n, EdgeData n)) (κ : ℕ) (source tape : Bits)
+    (same : (entry source).1=(edgeEntry source).1) :
+    (edgeUsing entry κ source tape).1=(edge κ source tape).1 ∧
+      (edgeUsing entry κ source tape).2+(edgeEntry source).2=(edge κ source tape).2+(entry source).2 :=
+  bind_replace _ _ _ same
 
 private theorem edgeOn_refines {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
     (data : EdgeData n) (source tape : Bits)
@@ -165,7 +192,7 @@ theorem edge_refines (κ : ℕ) (source tape : Bits) :
       change (Read.bind (AddressedCompactSourceInput.edge source) _).2=_
       unfold Read.bind
       rw [validation]
-    unfold edge AddressedPairedEdge.run
+    unfold edge edgeUsing AddressedPairedEdge.run
     change (Read.bind (edgeEntry source) _).1=(Read.bind (AddressedCompactSourceInput.edge source) _).1 ∧
       (Read.bind (edgeEntry source) _).2≤(Read.bind (AddressedCompactSourceInput.edge source) _).2
     simp only [Read.bind,entry,validation,charge,le_refl,and_self]
@@ -178,7 +205,7 @@ theorem edge_refines (κ : ℕ) (source tape : Bits) :
     have line : data.2.1=(PhysicalAmplifiedBinaryEdge.lineWithCost (PhysicalBinaryEdgeWire.decodeWithCost D).1).1 := by
       simp only [data,edgeSpec,PhysicalBinaryEdgeWire.decode_value,PhysicalAmplifiedBinaryEdge.line_value]
     have result := edgeOn_refines κ D data source tape line found
-    unfold edge AddressedPairedEdge.run
+    unfold edge edgeUsing AddressedPairedEdge.run
     rw [assembled _ _ _ found,assembled _ _ _ validation]
     simp only [pack]
     refine ⟨congrArg (Option.map _) result.1,?_⟩
