@@ -517,4 +517,68 @@ theorem vertexWithChargedSampleReadback_refines (round : Runner) {n : ℕ} (κ :
   rw [equal]
   exact ⟨rfl,by dsimp only; omega⟩
 
+def vertexWithFixedSampleLookup (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithFixedSampleLookup D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  (r.1.1, controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithFixedSampleLookup_refines (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ r : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n) (tape : Bits),
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    let prior := vertexWithChargedSampleReadback round κ mode D plan tape
+    let actual := vertexWithFixedSampleLookup round κ mode D plan tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+r.eval (vertexSize D κ) := by
+  obtain ⟨p, originalPaid⟩ := vertexWithRounding_paid round accounted bounded
+  obtain ⟨q, rowPaid⟩ := vertexWithAddressedFrames_refines round accounted bounded
+  let amount := p+q
+  refine ⟨PaidVertexAmplification.fixedSampleLookupBudget X (4*X+3) ((X+2)*X+1) amount, ?_⟩
+  intro n κ mode D tape
+  let y := vertexSize D κ
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+  let controls := BinarySolverOuterControls.vertex n κ
+  let before := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let stored := PaidVertexAmplification.runWithChargedSampleReadback D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let after := PaidVertexAmplification.runWithFixedSampleLookup D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  have priorPaid (bits : Bits) : (before bits).1.2+(before bits).2 ≤ amount.eval y := by
+    have total := (rowPaid κ mode D bits).2.trans
+      (Nat.add_le_add_right (originalPaid κ mode D bits) (q.eval y))
+    change controls.paid+((before bits).1.2+(before bits).2) ≤ p.eval y+q.eval y at total
+    change (before bits).1.2+(before bits).2 ≤ (p+q).eval y
+    rw [eval_add]
+    omega
+  have compared := PaidVertexAmplification.runWithFixedSampleLookup_refines_of_paid
+    D (round mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun T input bits _ seen => accounted mode T input bits seen) priorPaid
+  have equal : (after tape).1 = (stored tape).1 := compared.1
+  have measured : (after tape).2 ≤ (stored tape).2 +
+      PaidVertexAmplification.fixedSampleLookupBudget n (ChargedPhysicalVertexSolver.rowsCount plan)
+        (controls.extra+1) (amount.eval y) := compared.2
+  have hn : n ≤ y := by dsimp only [y, vertexSize]; omega
+  have hκ : κ ≤ y := by dsimp only [y, vertexSize]; omega
+  have hw : ChargedVertexModes.priceWidth D ≤ y := by dsimp only [y, vertexSize]; omega
+  have rows : ChargedPhysicalVertexSolver.rowsCount plan ≤ 4*y+3 := by
+    apply (ChargedPhysicalVertexSolver.rowsCount_le D).trans
+    apply (PhysicalSolverCostEnvelope.rowLimit_le D (ChargedVertexModes.priceWidth_bounds D)).trans
+    unfold PhysicalSolverCostEnvelope.rowEnvelope
+    omega
+  have extra : controls.extra+1 ≤ (y+2)*y+1 := by
+    simp only [controls, BinarySolverOuterControls.vertex_extra]
+    exact Nat.add_le_add_right ((exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hκ)) 1
+  have fee := PaidVertexAmplification.fixedSampleLookupBudget_mono hn rows extra (le_rfl : amount.eval y ≤ amount.eval y)
+  simp only [vertexWithFixedSampleLookup, vertexWithChargedSampleReadback,
+    PaidVertexAmplification.fixedSampleLookupBudget_eval, eval_mul, eval_add, eval_X, eval_one, eval_ofNat]
+  change (after tape).1.1 = (stored tape).1.1 ∧
+    controls.paid+((after tape).1.2+(after tape).2) ≤
+      controls.paid+((stored tape).1.2+(stored tape).2)+
+        PaidVertexAmplification.fixedSampleLookupBudget y (4*y+3) ((y+2)*y+1) (amount.eval y)
+  rw [equal]
+  exact ⟨rfl, by omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

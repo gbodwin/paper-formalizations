@@ -433,15 +433,24 @@ private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥
       orderedGraphs,List.foldl_map,measure,streamedGraphCandidate_eq hn W demandPairs enumerate sound ceiling]
   exact same.trans (loop.trans (candidateMaxUntil_eq hn W (orderedGraphs n) demandPairs enumerate sound ceiling))
 
-/-- Evaluate each completed active-region candidate while visiting only tight
-subsets of size at most the active dimension. -/
+/-- Skip infeasible active regions. In feasible regions, reuse the first
+solution and visit only tight subsets of size at most the active dimension. -/
 def streamedActiveRegionMax {n : ℕ} (limit : ℕ) (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) : ℕ :=
   let C := RationalEdgeFactorRegions.activeCoordinates A P
   let constraints := RationalCoordinateProjection.project C (rows A W P)
-  EdgeFactorOrderedGeneration.foldSmallSublistsUntil (fun best : ℕ => decide (limit ≤ best))
-    (fun best tight => max best ((RationalFacetCandidates.solveTight constraints tight).elim 0 fun q =>
-      RationalInstanceEdgeFactor.leastSupported A (encode (RationalCoordinateProjection.expand C q))))
-    constraints C.size 0
+  if limit = 0 then 0
+  else
+    match RationalFacetCandidates.solveTight constraints [] with
+    | none => 0
+    | some base =>
+      EdgeFactorOrderedGeneration.foldSmallSublistsUntil (fun best : ℕ => decide (limit ≤ best))
+        (fun best tight =>
+          let candidate := match tight with
+            | [] => some base
+            | _ :: _ => RationalFacetCandidates.solveTight constraints tight
+          max best (candidate.elim 0 fun q =>
+            RationalInstanceEdgeFactor.leastSupported A (encode (RationalCoordinateProjection.expand C q))))
+        constraints C.size 0
 
 set_option maxHeartbeats 1400000 in
 theorem streamedActiveRegionMax_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
@@ -475,12 +484,40 @@ theorem streamedActiveRegionMax_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
     cases found : RationalFacetCandidates.solveTight constraints t with
     | none => simpa only [measure,found,Option.elim_none] using Nat.zero_le limit
     | some q => simpa only [measure,found,Option.elim_some] using pointBound _ (included t listed q found)
-  have result : streamedActiveRegionMax limit A W P = maxUntil limit measure small 0 := by
-    simp only [streamedActiveRegionMax,EdgeFactorOrderedGeneration.foldSmallSublistsUntil_eq_foldl,
-      decide_eq_true_eq]
-    exact foldl_maxUntil limit measure small 0 subsetBound
   have old := maxUntil_spec limit point points pointBound 0
   have new := maxUntil_spec limit measure small subsetBound 0
+  have result : streamedActiveRegionMax limit A W P = maxUntil limit measure small 0 := by
+    change (if limit = 0 then 0 else match RationalFacetCandidates.solveTight constraints [] with
+      | none => 0
+      | some base => EdgeFactorOrderedGeneration.foldSmallSublistsUntil
+          (fun best => decide (limit ≤ best))
+          (fun best tight => max best ((match tight with
+            | [] => some base
+            | _ :: _ => RationalFacetCandidates.solveTight constraints tight).elim 0 fun q =>
+              point (RationalCoordinateProjection.expand C q))) constraints C.size 0) = _
+    by_cases zero : limit = 0
+    · rw [ite_eq_left zero]
+      exact (Nat.eq_zero_of_le_zero (new.2.2 0 (le_refl _) (fun t listed =>
+        (subsetBound t listed).trans (Nat.le_of_eq zero)))).symm
+    rw [ite_eq_right zero]
+    cases base : RationalFacetCandidates.solveTight constraints [] with
+    | none =>
+      have noPoint (t : List _) : measure t ≤ 0 := by
+        change ((RationalFacetCandidates.solveTight constraints t).elim 0 fun q =>
+          point (RationalCoordinateProjection.expand C q)) ≤ 0
+        rw [RationalFacetCandidates.solveTight_none_of_base_none constraints t base]
+        exact Nat.le_refl _
+      exact (Nat.eq_zero_of_le_zero (new.2.2 0 (le_refl _) (fun t _ => noPoint t))).symm
+    | some q =>
+      have cached (tight : List _) : ((match tight with
+          | [] => some q
+          | _ :: _ => RationalFacetCandidates.solveTight constraints tight).elim 0 fun x =>
+            point (RationalCoordinateProjection.expand C x)) = measure tight := by
+        cases tight with
+        | nil => simp only [measure,base]
+        | cons _ _ => rfl
+      simp only [cached,EdgeFactorOrderedGeneration.foldSmallSublistsUntil_eq_foldl,decide_eq_true_eq]
+      exact foldl_maxUntil limit measure small 0 subsetBound
   rw [result]
   refine le_antisymm (new.2.2 _ old.1 ?_) (old.2.2 _ new.1 ?_)
   · intro t listed

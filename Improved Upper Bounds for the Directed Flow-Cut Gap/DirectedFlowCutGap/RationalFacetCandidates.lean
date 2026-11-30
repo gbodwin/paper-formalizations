@@ -20,6 +20,18 @@ private theorem negative_eval {n : ℕ} (r : Row n) (x : Fin n → ℝ) :
 def solveTight {n : ℕ} (rows tight : List (Row n)) : Option (Fin n → ℚ) :=
   solve n (rows ++ tight.map negative)
 
+theorem solveTight_none_of_base_none {n : ℕ} (rows tight : List (Row n))
+    (absent : solveTight rows [] = none) : solveTight rows tight = none := by
+  cases found : solveTight rows tight with
+  | none => rfl
+  | some q =>
+    have feasible := solve_sound (rows ++ tight.map negative) q found
+    have base := solve_complete rows q fun r present => feasible r (List.mem_append_left _ present)
+    have unavailable : solve n rows = none := by
+      simpa only [solveTight,List.map_nil,List.append_nil] using absent
+    rw [unavailable] at base
+    contradiction
+
 def candidates {n : ℕ} (rows : List (Row n)) : List (Fin n → ℚ) :=
   rows.sublists.filterMap (solveTight rows)
 
