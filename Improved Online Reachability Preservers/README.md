@@ -7487,4 +7487,12 @@ carried through as framed data.
 · [Request-only clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L358)
 · [Exact native result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L361).
 
+The next-arrival adapter takes the compact history, remaining quota, and
+the original unread stream. It puts the first request into the native
+classifier's exact input format. The remaining stream is preserved byte
+for byte, and its length adds no transitions to the adapter's bound.
+[Unread stream format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L20)
+· [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L112)
+· [Exact output and transition bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L278).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
