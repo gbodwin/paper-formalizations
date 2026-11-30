@@ -198,4 +198,86 @@ theorem fiber_paid {m N B : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N
   scan_paid true Bool.and 9 (fiberTest labels selected v) indices count fee step
     (fun i => fiber_test_paid labels selected v i array label)
 
+private theorem scan_agrees {A : Type} (start : Bool) (merge : Bool → Bool → Bool) (per : ℕ)
+    (next prior : A → Bool × ℕ) (same : ∀ i, (next i).1=(prior i).1) (indices : List A) :
+    (scan start merge per next indices).1=(scan start merge per prior indices).1 := by
+  induction indices with
+  | nil => rfl
+  | cons i rest ih => simp only [scan,same,ih]
+
+private def readTest {N : ℕ} (combine : Bool → Bool → Bool)
+    (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ) (target : ℕ) (i : Fin N) : Bool × ℕ :=
+  let name := label i
+  let bit := mask i
+  let matchKey := equalNatural name.1 target
+  (combine bit.1 matchKey.1,bit.2+name.2+matchKey.2+4)
+
+def coreReading {n N : ℕ} (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (v : Fin n) (indices : List (Fin N)) : (Bool × ℕ) × ℕ :=
+  scan false Bool.or 20 (readTest Bool.and label mask (encodePort (TerminalPorts.core v)).val) indices
+
+def fiberReading {m N : ℕ} (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (v : Fin m) (indices : List (Fin N)) : (Bool × ℕ) × ℕ :=
+  scan true Bool.and 9 (readTest (fun bit same => !same || bit) label mask v.val) indices
+
+theorem coreReading_value {A : Type} {n N : ℕ} (labels : Vector A N) (key : A → Fin (3*n))
+    (selected : Vector Bool N) (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (label_ok : ∀ i : Fin N, (label i).1=(key labels[i.val]).val)
+    (mask_ok : ∀ i : Fin N, (mask i).1=selected[i.val]) (v : Fin n) (indices : List (Fin N)) :
+    (coreReading label mask v indices).1=(coreFromLabels labels key selected v indices).1 := by
+  apply scan_agrees
+  intro i
+  simp only [readTest,label_ok,mask_ok,coreTest,BinaryVectorAccess.read_value]
+
+theorem fiberReading_value {m N : ℕ} {k : Vector ℕ m} (labels : Vector (Clone k) N)
+    (selected : Vector Bool N) (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (label_ok : ∀ i : Fin N, (label i).1=labels[i.val].1.val)
+    (mask_ok : ∀ i : Fin N, (mask i).1=selected[i.val]) (v : Fin m) (indices : List (Fin N)) :
+    (fiberReading label mask v indices).1=(fiber labels selected v indices).1 := by
+  apply scan_agrees
+  intro i
+  simp only [readTest,label_ok,mask_ok,fiberTest,BinaryVectorAccess.read_value]
+
+def readScanBudget {R : Type*} [Semiring R] (B labels masks : R) : R :=
+  masks+labels+compareBudget B+4+BinaryRawRational.budget B+10
+
+private theorem readTest_paid {N B lc mc : ℕ} (combine : Bool → Bool → Bool)
+    (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ) (target : ℕ)
+    (label_width : ∀ i : Fin N, (label i).1.size ≤ B) (target_width : target.size ≤ B)
+    (label_fee : ∀ i : Fin N, (label i).2 ≤ lc) (mask_fee : ∀ i : Fin N, (mask i).2 ≤ mc) (i : Fin N) :
+    (readTest combine label mask target i).2 ≤ mc+lc+compareBudget B+4 := by
+  have eq := equal_paid (label_width i) target_width
+  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (mask_fee i) (label_fee i)) eq) 4
+
+theorem coreReading_paid {n N B lc mc : ℕ} (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (v : Fin n) (indices : List (Fin N)) (count : indices.length ≤ N)
+    (label_width : ∀ i : Fin N, (label i).1.size ≤ B) (port_width : (3*n).size ≤ B)
+    (label_fee : ∀ i : Fin N, (label i).2 ≤ lc) (mask_fee : ∀ i : Fin N, (mask i).2 ≤ mc)
+    (fee : (N*20+1).size ≤ B) (step : (20 : ℕ).size ≤ B) :
+    (coreReading label mask v indices).2 ≤ indices.length*readScanBudget B lc mc+1 := by
+  let p := encodePort (TerminalPorts.core v)
+  have key_width := (Nat.size_le_size p.isLt.le).trans port_width
+  exact scan_paid false Bool.or 20 (readTest Bool.and label mask p.val) indices count fee step
+    (readTest_paid Bool.and label mask p.val label_width key_width label_fee mask_fee)
+
+theorem fiberReading_paid {m N B lc mc : ℕ} (label : Fin N → ℕ × ℕ) (mask : Fin N → Bool × ℕ)
+    (v : Fin m) (indices : List (Fin N)) (count : indices.length ≤ N)
+    (label_width : ∀ i : Fin N, (label i).1.size ≤ B) (m_width : m.size ≤ B)
+    (label_fee : ∀ i : Fin N, (label i).2 ≤ lc) (mask_fee : ∀ i : Fin N, (mask i).2 ≤ mc)
+    (fee : (N*9+1).size ≤ B) (step : (9 : ℕ).size ≤ B) :
+    (fiberReading label mask v indices).2 ≤ indices.length*readScanBudget B lc mc+1 :=
+  scan_paid true Bool.and 9 (readTest (fun bit same => !same || bit) label mask v.val) indices count fee step
+    (readTest_paid (fun bit same => !same || bit) label mask v.val label_width
+      ((Nat.size_le_size v.isLt.le).trans m_width) label_fee mask_fee)
+
+theorem readScanBudget_mono {B C l l' r r' : ℕ} (width : B ≤ C) (labels : l ≤ l') (masks : r ≤ r') :
+    readScanBudget B l r ≤ readScanBudget C l' r' := by
+  unfold readScanBudget compareBudget BinaryRawRational.budget
+  gcongr
+
+theorem readScanBudget_eval (B labels masks : Polynomial ℕ) (x : ℕ) :
+    (readScanBudget B labels masks).eval x=readScanBudget (B.eval x) (labels.eval x) (masks.eval x) := by
+  simp only [readScanBudget,compareBudget,BinaryRawRational.budget,
+    Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one]
+
 end DirectedFlowCutGap.BinaryMaskScans

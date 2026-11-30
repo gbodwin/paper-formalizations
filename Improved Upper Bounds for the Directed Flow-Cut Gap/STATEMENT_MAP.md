@@ -102,6 +102,8 @@ The [rational universal edge-factor computation](verification/UNIVERSAL_RATIONAL
 
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 
+The [addressed weighted mask proof](verification/ADDRESSED_WEIGHTED_PROJECTIONS_20261130.md) reads the original selection bits and native labels from addressed storage in both modes, retaining the exact cut, suffix, and reference fees.
+
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 
 The current scoped gate is [the constructive workflow](../.github/workflows/flow-constructive-rounding.yml).

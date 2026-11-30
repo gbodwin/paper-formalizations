@@ -2,6 +2,7 @@ import DirectedFlowCutGap.GuardedCutoffWork
 import DirectedFlowCutGap.PhysicalAmplifiedBinaryVertex
 import DirectedFlowCutGap.BinaryUniformChainControl
 import DirectedFlowCutGap.MeasuredFinalPullbacks
+import DirectedFlowCutGap.AddressedProjectionPullbacks
 
 /-! Preserve incurred work through the existing binary preprocessing and mask
 pullbacks, including the case where packed rounding exhausts its tape. -/
@@ -1662,5 +1663,178 @@ theorem runner_value {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : I
       have same := size_value T D tape
       rw [size] at same
       simp only [runner,runnerUsing,PhysicalAmplifiedBinaryVertex.runner,same]
+
+open EncodedUnitCostPreparation
+open MeasuredVertexPullbacks (core core_value sample sample_value)
+
+private def weightedWithAddressedPullbacks (uniformRound : UniformRunner) {n : ℕ} (T : ℕ) (r : Reduction n)
+    (paid : ℕ) (tape : Bits) : Read (Result n) :=
+  match r.reduced with
+  | .zero mask _ =>
+      let out := AddressedProjectionPullbacks.core r.prepared.ports id mask
+      let work := r.work+out.1.2+5
+      (some ⟨⟨out.1.1,tape,work⟩,paid+4⟩,work+paid+4+out.2)
+  | .replicated _ counts replica _ =>
+      projectWithWork (AddressedProjectionPullbacks.sample r.prepared counts replica) (r.work+5) (paid+4) 0
+        (uniformRound T replica.input tape)
+
+private theorem projectWithWork_change_decoder {n m : ℕ} (next prior : Flags m → (Flags n × ℕ) × ℕ)
+    (work first last cap : ℕ) (input : Read (Result m))
+    (equal : ∀ mask, (next mask).1=(prior mask).1) (room : ∀ mask, (next mask).2 ≤ cap) :
+    (projectWithWork next work first last input).1=(projectWithWork prior work first last input).1 ∧
+      (projectWithWork next work first last input).2 ≤ (projectWithWork prior work first last input).2+cap := by
+  cases seen : input.1 with
+  | none => simp only [projectWithWork,seen,true_and]; omega
+  | some result =>
+    have fee := room result.cut.mask
+    simp only [projectWithWork,seen,equal,true_and]
+    omega
+
+private theorem weightedWithAddressedPullbacks_refines {n : ℕ} (uniformRound : UniformRunner) (T : ℕ)
+    (r : Reduction n) (paid : ℕ) (tape : Bits) (ports : r.prepared.size ≤ 3*n)
+    (clones : cloneCount r.reduced ≤ 4*n^2) :
+    let next := weightedWithAddressedPullbacks uniformRound T r paid tape
+    let prior := weightedWithMeasuredPullbacks uniformRound T r paid tape
+    next.1=prior.1 ∧ next.2 ≤ prior.2+AddressedProjectionPullbacks.weightedBudget n := by
+  unfold weightedWithAddressedPullbacks weightedWithMeasuredPullbacks
+  dsimp only
+  cases seen : r.reduced with
+  | zero mask _ =>
+    have b := (AddressedProjectionPullbacks.core_paid r.prepared.ports id mask).trans
+      (AddressedProjectionPullbacks.budget_mono (m := n) le_rfl ports)
+    have equal : (AddressedProjectionPullbacks.core r.prepared.ports id mask).1=(core r.prepared mask).1 :=
+      (AddressedProjectionPullbacks.prepared_core_value r.prepared mask).trans (core_value r.prepared mask).symm
+    simp only [equal,AddressedProjectionPullbacks.weightedBudget,true_and]
+    omega
+  | replicated _ counts replica _ =>
+    have count : (cloneList counts).length ≤ 4*n^2 := by simpa only [seen,cloneCount] using clones
+    apply projectWithWork_change_decoder
+    · intro mask
+      exact (AddressedProjectionPullbacks.sample_value r.prepared counts replica mask).trans
+        (sample_value r.prepared counts replica mask).symm
+    · intro mask
+      exact ((AddressedProjectionPullbacks.sample_paid r.prepared counts replica mask).trans
+        (AddressedProjectionPullbacks.sampleBudget_mono le_rfl ports count)).trans (Nat.le_add_left _ _)
+
+private theorem weightedWithAddressedPullbacks_accounted (uniformRound : UniformRunner)
+    (accounted : ∀ {m : ℕ} (T : ℕ) (D : Input m) (tape : Bits), Accounted (uniformRound T D tape))
+    {n : ℕ} (T : ℕ) (r : Reduction n) (paid : ℕ) (tape : Bits) :
+    Accounted (weightedWithAddressedPullbacks uniformRound T r paid tape) := by
+  unfold weightedWithAddressedPullbacks
+  split
+  · intro out reached
+    obtain rfl := Option.some.inj reached
+    dsimp only
+    omega
+  · exact projectWithWork_accounted _ _ _ _ _ (accounted T _ tape)
+
+def PreparationDimensions (prepare : MeasuredPreparation) : Prop :=
+  ∀ {n : ℕ} (D : Input n),
+    (prepare D).1.1.prepared.size ≤ 3*n ∧ cloneCount (prepare D).1.1.reduced ≤ 4*n^2
+
+theorem preparationDimensions_of_accounting {prepare : MeasuredPreparation} {bound : ℕ → ℕ}
+    (accounts : PreparationAccountingRefines prepare closedLayoutPreparation bound) :
+    PreparationDimensions prepare := by
+  intro n D
+  obtain ⟨work,arithmetic,extra,same,_⟩ := accounts D
+  rw [same]
+  exact layout_dimensions D
+
+private def addressedWeightedPreparation (prepare : MeasuredPreparation) (uniform : UniformRunner)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  let formed := prepare D
+  let inner := weightedWithAddressedPullbacks uniform T formed.1.1 formed.1.2 tape
+  (inner.1,inner.2+formed.2)
+
+private theorem addressedWeightedPreparation_refines (prepare : MeasuredPreparation)
+    (fits : PreparationDimensions prepare) (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n)
+    (tape : Bits) :
+    let next := addressedWeightedPreparation prepare uniform T D tape
+    let prior := weightedWithPreparation prepare uniform T D tape
+    next.1=prior.1 ∧ next.2 ≤ prior.2+AddressedProjectionPullbacks.weightedBudget n := by
+  have ⟨ports,clones⟩ := fits D
+  have checked := weightedWithAddressedPullbacks_refines uniform T (prepare D).1.1 (prepare D).1.2 tape ports clones
+  refine ⟨checked.1,?_⟩
+  have fee := checked.2
+  dsimp only [addressedWeightedPreparation,weightedWithPreparation] at *
+  omega
+
+private def addressedSizePreparation (prepare : MeasuredPreparation) (residual : MeasuredResidual)
+    (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  let ready := residual D
+  let prepared := ready.1
+  let inner := addressedWeightedPreparation prepare uniform T prepared.1.1.data tape
+  let result := projectWithWork (MeasuredFinalPullbacks.heavy prepared.1.1) (prepared.1.2+5) (prepared.2+4) 0 inner
+  (result.1,result.2+ready.2)
+
+def runnerUsingAddressedWeightedPullbacks (prepare : MeasuredPreparation) (residual : MeasuredResidual)
+    (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    Read (PhysicalIntegerRounding.Result n) :=
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  let out := match mode with
+    | .mass => addressedWeightedPreparation prepare uniform T D tape
+    | .size => addressedSizePreparation prepare residual uniform T D tape
+  (out.1.map charge,out.2)
+
+theorem runnerUsingAddressedWeightedPullbacks_refines (prepare : MeasuredPreparation) (fits : PreparationDimensions prepare)
+    (residual : MeasuredResidual)
+    (sizeCap : ∀ {m : ℕ} (D : Input m), (residual D).1.1.1.size ≤ m)
+    (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    let next := runnerUsingAddressedWeightedPullbacks prepare residual makeChain round mode T D tape
+    let prior := runnerUsingMeasuredPreparation prepare residual makeChain round mode T D tape
+    next.1=prior.1 ∧ next.2 ≤ prior.2+AddressedProjectionPullbacks.weightedBudget n := by
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  cases mode with
+  | mass =>
+    have checked := addressedWeightedPreparation_refines prepare fits uniform T D tape
+    exact ⟨congrArg (Option.map charge) checked.1,checked.2⟩
+  | size =>
+    let p := (residual D).1
+    let next := addressedWeightedPreparation prepare uniform T p.1.1.data tape
+    let prior := weightedWithPreparation prepare uniform T p.1.1.data tape
+    have checked := addressedWeightedPreparation_refines prepare fits uniform T p.1.1.data tape
+    have same : next.1=prior.1 := checked.1
+    have cost : next.2 ≤ prior.2+AddressedProjectionPullbacks.weightedBudget n :=
+      checked.2.trans (Nat.add_le_add_left (AddressedProjectionPullbacks.weightedBudget_mono (sizeCap D)) _)
+    let finish := projectWithWork (MeasuredFinalPullbacks.heavy p.1.1) (p.1.2+5) (p.2+4) 0
+    have result : (finish next).1=(finish prior).1 := by
+      unfold finish projectWithWork
+      rw [same]
+      cases prior.1 <;> rfl
+    have work := (projectWithWork_refines (MeasuredFinalPullbacks.heavy p.1.1) (p.1.2+5) (p.2+4) 0 next prior
+      (congrArg (Option.map observeResult) same) cost).2
+    exact ⟨congrArg (Option.map charge) result,by
+      change (finish next).2+(residual D).2 ≤ (finish prior).2+(residual D).2+_
+      change (finish next).2 ≤ (finish prior).2+_ at work
+      omega⟩
+
+theorem runnerUsingAddressedWeightedPullbacks_result_paid (prepare : MeasuredPreparation) (residual : MeasuredResidual)
+    (makeChain : UniformChainBuilder) (budget : ℕ → ℕ) (sound : UniformChainBuilder.Sound makeChain)
+    (metered : UniformChainBuilder.Paid makeChain budget) (round : Cutoff) (paid : Cutoff.Accounted round)
+    {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits)
+    (out : PhysicalIntegerRounding.Result n)
+    (reached : (runnerUsingAddressedWeightedPullbacks prepare residual makeChain round mode T D tape).1=some out) :
+    out.paid ≤ (runnerUsingAddressedWeightedPullbacks prepare residual makeChain round mode T D tape).2 := by
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  have inner {m : ℕ} (t : ℕ) (P : Input m) (bits : Bits) : Accounted (uniform t P bits) := by
+    obtain ⟨fee,_,same⟩ := uniformUsingMeasuredProjection_charge makeChain sound round t P bits
+    change Accounted (uniformUsingMeasuredProjection makeChain round t P bits)
+    rw [same]
+    intro out reached
+    exact (uniformWithBuilder_accounted makeChain budget sound metered round paid t P bits out reached).trans
+      (Nat.le_add_right _ fee)
+  have charged {m : ℕ} (r : Read (Result m)) (fee : ℕ) (work : Accounted r) :
+      Accounted (r.1,r.2+fee) := fun result ran => (work result ran).trans (Nat.le_add_right _ fee)
+  have weighted {m : ℕ} (T : ℕ) (P : Input m) (bits : Bits) :
+      Accounted (addressedWeightedPreparation prepare uniform T P bits) :=
+    charged _ _ (weightedWithAddressedPullbacks_accounted uniform inner T _ _ bits)
+  cases mode
+  · exact charge_accounted (weighted T D tape) reached
+  · let ready := residual D
+    have size : Accounted (addressedSizePreparation prepare residual uniform T D tape) :=
+      charged _ ready.2 (projectWithWork_accounted _ _ _ _ _ (weighted T ready.1.1.1.data tape))
+    exact charge_accounted size reached
 
 end DirectedFlowCutGap.PaidVertexRounding

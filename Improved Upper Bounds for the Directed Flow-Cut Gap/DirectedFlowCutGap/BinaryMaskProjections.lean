@@ -54,31 +54,41 @@ private theorem project_value {m N per : ℕ} (selected : Vector Bool N) (start 
       BinaryNaturalOperations.mul_value,Vector.size_toArray]
     ring
 
-def budget {R : Type*} [Semiring R] (m N per B : R) : R :=
+def budgetWithChild {R : Type*} [Semiring R] (m N per B child : R) : R :=
   BinaryIndexList.checkedBudget N B+
-    BinaryArrayBatch.childCeiling m (per*N+1) (N*BinaryMaskScans.scanBudget B+1)+
+    BinaryArrayBatch.childCeiling m (per*N+1) child+
     2*(BinaryRawRational.budget B+4)+4*(96*(B+2)^2+4)+5
+
+def budget {R : Type*} [Semiring R] (m N per B : R) : R :=
+  budgetWithChild m N per B (N*BinaryMaskScans.scanBudget B+1)
+
+theorem budgetWithChild_eval (m N per B child : Polynomial ℕ) (x : ℕ) :
+    (budgetWithChild m N per B child).eval x=
+      budgetWithChild (m.eval x) (N.eval x) (per.eval x) (B.eval x) (child.eval x) := by
+  simp only [budgetWithChild,BinaryIndexList.checkedBudget,BinaryIndexList.decodeStep,BinaryArrayBatch.childCeiling,
+    BinaryRawRational.budget,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_ofNat,
+    Polynomial.eval_one]
 
 @[gcongr] theorem budget_mono {m m' N N' per B B' : ℕ}
     (rows : m ≤ m') (entries : N ≤ N') (width : B ≤ B') :
     budget m N per B ≤ budget m' N' per B' := by
-  unfold budget BinaryIndexList.checkedBudget BinaryIndexList.decodeStep BinaryArrayBatch.childCeiling
+  unfold budget budgetWithChild BinaryIndexList.checkedBudget BinaryIndexList.decodeStep BinaryArrayBatch.childCeiling
     BinaryRawRational.budget
   gcongr
 
 theorem budget_eval (m N per B : Polynomial ℕ) (x : ℕ) :
     (budget m N per B).eval x=budget (m.eval x) (N.eval x) (per.eval x) (B.eval x) := by
-  simp only [budget,BinaryIndexList.checkedBudget,BinaryIndexList.decodeStep,BinaryArrayBatch.childCeiling,
+  simp only [budget,budgetWithChild,BinaryIndexList.checkedBudget,BinaryIndexList.decodeStep,BinaryArrayBatch.childCeiling,
     BinaryMaskScans.scanBudget_eval,BinaryRawRational.budget,Polynomial.eval_add,Polynomial.eval_mul,
     Polynomial.eval_pow,Polynomial.eval_ofNat,Polynomial.eval_one]
 
-private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start : ℕ)
+private theorem projectWithChild_bound {m N per B childCap : ℕ} (selected : Vector Bool N) (start : ℕ)
     (test : List (Fin N) → Fin m → (Bool × ℕ) × ℕ)
     (fee : ∀ is i, (test is i).1.2=per*is.length+1)
-    (child : ∀ i, (test (retainedIndices selected) i).2 ≤ N*BinaryMaskScans.scanBudget B+1)
+    (child : ∀ i, (test (retainedIndices selected) i).2 ≤ childCap)
     (width : N.size≤B) (address : (start+2*N).size≤B)
     (total : (m*(per*N+20)+14*N+20).size≤B) :
-    (project selected start test).2 ≤ budget m N per B := by
+    (project selected start test).2 ≤ budgetWithChild m N per B childCap := by
   let batch := BinaryArrayBatch.runWithChildWork (test (indices selected start))
   let rows := BinaryNaturalOperations.mul m 11
   let cells := BinaryNaturalOperations.mul selected.toArray.size 14
@@ -86,10 +96,10 @@ private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start
   have listed := BinaryIndexList.checkedMask_paid selected start width address
   have each (i : Fin m) : (test (indices selected start) i).1.2 ≤ per*N+1 := by
     rw [fee,indices_value,BinaryIndexList.retained_length]
-  have step (i : Fin m) : (test (indices selected start) i).2 ≤ N*BinaryMaskScans.scanBudget B+1 := by
+  have step (i : Fin m) : (test (indices selected start) i).2 ≤ childCap := by
     rw [indices_value]
     exact child i
-  have filled : batch.2≤BinaryArrayBatch.childCeiling m (per*N+1) (N*BinaryMaskScans.scanBudget B+1) :=
+  have filled : batch.2 ≤ BinaryArrayBatch.childCeiling m (per*N+1) childCap :=
     (BinaryArrayBatch.runWithChildWork_paid _ each step).trans (BinaryArrayBatch.childBudget_le ..)
   have fits {x : ℕ} (h : x ≤ m*(per*N+20)+14*N+20) : x.size≤B := (Nat.size_le_size h).trans total
   have rowFits : m.size≤B := fits (by
@@ -107,8 +117,39 @@ private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start
     nlinarith)
   have summed : (sumMeasured fees).2≤4*(96*(B+2)^2+4)+1 := sum_paid fees sumFits
   change (BinaryIndexList.checkedMask selected start).2+batch.2+rows.2+cells.2+(sumMeasured fees).2+4≤_
-  unfold budget
+  unfold budgetWithChild
   omega
+
+private theorem project_paid {m N per B : ℕ} (selected : Vector Bool N) (start : ℕ)
+    (test : List (Fin N) → Fin m → (Bool × ℕ) × ℕ)
+    (fee : ∀ is i, (test is i).1.2=per*is.length+1)
+    (child : ∀ i, (test (retainedIndices selected) i).2 ≤ N*BinaryMaskScans.scanBudget B+1)
+    (width : N.size≤B) (address : (start+2*N).size≤B)
+    (total : (m*(per*N+20)+14*N+20).size≤B) :
+    (project selected start test).2 ≤ budget m N per B :=
+  projectWithChild_bound selected start test fee child width address total
+
+def projectWithTests {m N : ℕ} (selected : Vector Bool N) (start : ℕ)
+    (test : List (Fin N) → Fin m → (Bool × ℕ) × ℕ) : (Vector Bool m × ℕ) × ℕ :=
+  project selected start test
+
+theorem projectWithTests_refines {m N per : ℕ} (selected : Vector Bool N) (start : ℕ)
+    (test reference : List (Fin N) → Fin m → (Bool × ℕ) × ℕ)
+    (same : ∀ is i, (test is i).1=(reference is i).1)
+    (fee : ∀ is i, (reference is i).1.2=per*is.length+1) :
+    (projectWithTests selected start test).1=(projectWithTests selected start reference).1 := by
+  have nextFee (is : List (Fin N)) (i : Fin m) : (test is i).1.2=per*is.length+1 := by
+    rw [same,fee]
+  simp only [projectWithTests,project_value _ _ _ nextFee,project_value _ _ _ fee,same]
+
+theorem projectWithTests_paid {m N per B childCap : ℕ} (selected : Vector Bool N) (start : ℕ)
+    (test : List (Fin N) → Fin m → (Bool × ℕ) × ℕ)
+    (fee : ∀ is i, (test is i).1.2=per*is.length+1)
+    (child : ∀ i, (test (retainedIndices selected) i).2 ≤ childCap)
+    (width : N.size≤B) (address : (start+2*N).size≤B)
+    (total : (m*(per*N+20)+14*N+20).size≤B) :
+    (projectWithTests selected start test).2 ≤ budgetWithChild m N per B childCap :=
+  projectWithChild_bound selected start test fee child width address total
 
 def coreFromLabels {A : Type} {n N : ℕ} (labels : Vector A N) (key : A → Fin (3*n))
     (selected : Vector Bool N) (start : ℕ) : (Vector Bool n × ℕ) × ℕ :=
