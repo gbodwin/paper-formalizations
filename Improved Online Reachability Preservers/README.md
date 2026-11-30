@@ -6686,4 +6686,15 @@ The four exact fields have polynomial transition and output bounds.
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L395)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryGraphSeedHistoryDimensionsMachine.lean#L418).
 
+The native query framer accepts the four computed dimensions and the
+trial, root, tier, direction, and ordered history labels. It writes
+the exact input for the native address calculation, including the
+direction-dependent history offset and the repeated vertex tally for
+ranking. The unary input clock is linear. The output length is linear
+in that input at fixed height.
+[Graph dimension wire](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L59)
+· [Exact native assembly](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L528)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L557)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L574).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
