@@ -6859,4 +6859,16 @@ length bounds at fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L509)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRoundingDimensionsMachine.lean#L522).
 
+A native rounding-leg decoder reads a trial, a tier, the vertex count,
+the height, and one canonical copied-vertex rank. It recovers the
+original root, orientation and ordered history in the coordinate field
+used by the tier input. The Lean proof
+identifies the output at every original copied vertex and bounds the
+rearrangement cost by twice the unary input length.
+[Original coordinates](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L47)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L404)
+· [Execution on original copies](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L442)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L454)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L464).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
