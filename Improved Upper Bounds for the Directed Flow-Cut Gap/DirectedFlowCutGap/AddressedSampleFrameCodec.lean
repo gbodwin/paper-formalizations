@@ -240,4 +240,56 @@ theorem payload_spec {n B : ℕ} (frame : Frame n)
   · unfold payloadBudget
     omega
 
+/-- Read the reached number of self-delimited payloads from a concatenated
+stream and return the exact remaining bits. -/
+def readPayloadStream (n count : ℕ) (source : Bits) : Read (List (Frame n) × Bits) := do
+  let (words,suffix) ← readWords n (3*count) source
+  ((restore words).map (fun frames => (frames,suffix)),transportFee n count)
+
+def payloadStreamBudget {R : Type*} [Semiring R] (n count B : R) : R :=
+  3*count*(BinaryRowFrameCodec.budget n (n+B+2)+4)+4+transportFee n count
+
+theorem payloadStreamBudget_count_mono (n B : ℕ) {count upper : ℕ} (bounded : count ≤ upper) :
+    payloadStreamBudget n count B ≤ payloadStreamBudget n upper B := by
+  unfold payloadStreamBudget transportFee
+  gcongr
+
+theorem payloadStreamBudget_mono {n count B n' count' B' : ℕ}
+    (dimension : n ≤ n') (length : count ≤ count') (width : B ≤ B') :
+    payloadStreamBudget n count B ≤ payloadStreamBudget n' count' B' := by
+  unfold payloadStreamBudget transportFee BinaryRowFrameCodec.budget
+  gcongr
+
+open Polynomial in
+theorem payloadStreamBudget_eval (n count B : Polynomial ℕ) (x : ℕ) :
+    (payloadStreamBudget n count B).eval x = payloadStreamBudget (n.eval x) (count.eval x) (B.eval x) := by
+  simp [payloadStreamBudget,transportFee,BinaryRowFrameCodec.budget]
+
+private theorem stream_encoding {n B : ℕ} (frames : List (Frame n))
+    (fits : ∀ frame ∈ frames, frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    (frames.flatMap pack).flatMap AddressedRowFrameWords.encode = frames.flatMap (fun frame => (writePayload frame).1) := by
+  induction frames with
+  | nil => rfl
+  | cons frame tail ih =>
+    obtain ⟨word,_,_⟩ := writeWords_spec (pack frame) (packed_fit frame (fits frame (List.mem_cons_self ..)))
+    have rest := ih (fun item member => fits item (List.mem_cons_of_mem _ member))
+    simp only [List.flatMap_cons,List.flatMap_append,writePayload,word,rest]
+
+theorem readPayloadStream_spec {n B : ℕ} (frames : List (Frame n)) (suffix : Bits)
+    (fits : ∀ frame ∈ frames, frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) :
+    let read := readPayloadStream n frames.length (frames.flatMap (fun frame => (writePayload frame).1) ++ suffix)
+    read.1 = some (frames,suffix) ∧ read.2 ≤ payloadStreamBudget n frames.length B := by
+  let words := frames.flatMap pack
+  have encoded : words.flatMap AddressedRowFrameWords.encode = frames.flatMap (fun frame => (writePayload frame).1) :=
+    stream_encoding frames fits
+  have widths (word : Word n) (present : word ∈ words) : word.paid.size ≤ n+B+2 ∧ word.fee.size ≤ n+B+2 := by
+    obtain ⟨frame,known,member⟩ := List.mem_flatMap.mp present
+    exact packed_fit frame (fits frame known) word member
+  obtain ⟨loaded,paid⟩ := readWords_spec words suffix widths
+  have count : words.length = 3*frames.length := packed_count frames
+  rw [count,encoded] at loaded paid
+  have parsed : restore words = some frames := restore_packed frames
+  simp only [readPayloadStream,Bind.bind,Read.bind,loaded,parsed,Option.map_some,true_and]
+  exact Nat.add_le_add_right paid _
+
 end DirectedFlowCutGap.AddressedSampleFrameCodec

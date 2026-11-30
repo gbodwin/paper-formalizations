@@ -114,16 +114,17 @@ private theorem emit_entry {heap : NaturalHeap} {d : ℕ} {answer : Option Bits}
     refine ⟨tail,last,?_⟩
     simpa [emitSteps,terminal,Nat.add_assoc] using NaturalRun.step t11 (.step t12 emits)
 
-theorem read_high {key : Bits} {tree : Tree} (initial : NaturalState 12) (pc0 : initial.pc = 0)
+theorem read_high_with_stack {key : Bits} {tree : Tree} (initial : NaturalState 12) (pc0 : initial.pc = 0)
     (storedKey : BoolList initial.heap initial.registers.a key)
     (storedTrie : Trie initial.heap initial.registers.b tree) :
     let answer := tree.lookup key
     ∃ t out, t ≤ PayloadTrieReadProgram.stepBudget key + emitSteps answer ∧
       NaturalRun program t (ReferenceProgramLabels.state lookupLabel initial)
         ((answer.getD []).map Event.emit) out ∧
-      out.heap = initial.heap ∧ out.next = initial.next ∧ out.source = initial.source ∧
+      out.heap = initial.heap ∧ out.next = initial.next ∧ out.stack = initial.stack.map (ReferenceProgramLabels.frame lookupLabel) ∧
+      out.source = initial.source ∧
       out.pc = terminal answer := by
-  obtain ⟨t,middle,steps,search,heap,next,_,source,pc,found⟩ :=
+  obtain ⟨t,middle,steps,search,heap,next,stack,source,pc,found⟩ :=
     PayloadTrieReadProgram.read_high initial pc0 storedKey storedTrie
   have first := ReferenceProgramLabels.run lookupLabel PayloadTrieReadProgram.program program lookup_slots search
   obtain ⟨a',c',last⟩ := emit_entry found middle.next middle.registers.a middle.registers.b
@@ -140,8 +141,21 @@ theorem read_high {key : Bits} {tree : Tree} (initial : NaturalState 12) (pc0 : 
   rw [hmiddle] at first
   let out := state middle.heap middle.next a' middle.registers.b c' middle.registers.d
     (middle.stack.map (ReferenceProgramLabels.frame lookupLabel)) middle.source (terminal (tree.lookup key))
-  refine ⟨t+emitSteps (tree.lookup key),out,Nat.add_le_add_right steps _,?_,heap,next,source,rfl⟩
-  exact join first last
+  refine ⟨t+emitSteps (tree.lookup key),out,Nat.add_le_add_right steps _,?_,heap,next,?_,source,rfl⟩
+  · exact join first last
+  · simp only [out,state,stack]
+
+theorem read_high {key : Bits} {tree : Tree} (initial : NaturalState 12) (pc0 : initial.pc = 0)
+    (storedKey : BoolList initial.heap initial.registers.a key)
+    (storedTrie : Trie initial.heap initial.registers.b tree) :
+    let answer := tree.lookup key
+    ∃ t out, t ≤ PayloadTrieReadProgram.stepBudget key + emitSteps answer ∧
+      NaturalRun program t (ReferenceProgramLabels.state lookupLabel initial)
+        ((answer.getD []).map Event.emit) out ∧
+      out.heap = initial.heap ∧ out.next = initial.next ∧ out.source = initial.source ∧
+      out.pc = terminal answer := by
+  obtain ⟨t,out,time,ran,heap,next,_,source,stop⟩ := read_high_with_stack initial pc0 storedKey storedTrie
+  exact ⟨t,out,time,ran,heap,next,source,stop⟩
 
 def prepare (s : BinaryPayloadTrie.Store) (address source : Bits) : BitState 19 × ℕ :=
   let packed := PreparedPayloadTrie.prepare s address source

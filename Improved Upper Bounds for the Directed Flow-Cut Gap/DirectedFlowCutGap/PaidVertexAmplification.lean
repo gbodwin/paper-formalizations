@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.AddressedReverseSampleReadback
+import DirectedFlowCutGap.AddressedSavedFrameStream
 import DirectedFlowCutGap.PaidVertexSampling
 import DirectedFlowCutGap.AddressedSampleFrameCodec
 import DirectedFlowCutGap.AddressedSamplePayloadStore
@@ -2163,19 +2164,50 @@ private theorem descendSharedFrames_spec {n B D H W rowCells rowWords rowFee bas
         omega
       · simpa only [descendSamples,observed,pending] using available
 
-private def storeSharedSamplesFixed {n : ℕ} (one : ArenaSample n)
+private abbrev SampleFrameRestore (n : ℕ) :=
+  (StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n)) →
+    ℕ → Bits → AddressedLiveSampleStore.Arena → StackedSummary (Output n) → ℕ →
+      Read (StackedSummary (Output n) × AddressedLiveSampleStore.Arena)
+
+private def restoreStreamedSampleFrames {n : ℕ} : SampleFrameRestore n :=
+  fun step count cursor arena seed paid =>
+    if count = 0 then (some (seed,arena),paid)
+    else
+      let saved := AddressedSavedFrameStream.readFrames n arena cursor []
+      (saved.1.map fun (frames,next) => (frames.foldl step seed,next),paid+saved.2+4*count+4)
+
+private def SampleRestoreContract {n : ℕ} (restore : SampleFrameRestore n)
+    (D H W B readSpan readFee : ℕ) : Prop :=
+  ∀ (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n))
+      (cursor : Bits) (initial : StackedSummary (Output n)) (paid : ℕ)
+      (expected : List (AddressedSampleFrameCodec.Frame n))
+      (arena : AddressedLiveSampleStore.Arena) (store : BinaryPayloadTrie.Store),
+    arena.Represents store → Normal cursor → value cursor = expected.length → cursor.length ≤ D → expected.length ≤ D →
+    arena.memory.heap.length+expected.length*readSpan ≤ H → arena.payloadTotal ≤ W →
+    (∀ j (inside : j < expected.length),
+      (BinaryPayloadTrie.read store (value []+(expected.length-1-j)).bits).1 =
+        some (AddressedSampleFrameCodec.writePayload expected[j]).1) →
+    (∀ frame ∈ expected, frame.selectedFee.size ≤ B ∧ frame.sampleFee.size ≤ B ∧ frame.measuredWork.size ≤ B) →
+    let actual := restore step expected.length cursor arena initial paid
+    ∃ next : AddressedLiveSampleStore.Arena, actual.1 = some (expected.foldl step initial,next) ∧
+      next.Represents store ∧ Extends arena.memory.heap next.memory.heap ∧ next.payloadTotal = arena.payloadTotal ∧
+      next.memory.heap.length ≤ arena.memory.heap.length+expected.length*readSpan ∧
+      actual.2 ≤ paid+expected.length*readFee
+
+private def storeSharedSamplesBy {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
     (score : Output n → (Fraction × ℕ) × ℕ) (k : ℕ)
     (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Option (StoredLiveSamples n) := do
   let done ← descendSharedSamples one k 0 arena tape 0
   let cursor := DirectNaturalView.encode done.next
-  let resumed := AddressedReverseSampleReadback.reverseFold
-    (fun summary frame => resumeSample score summary (wordSample frame)) [] []
+  let resumed := restore (fun summary frame => resumeSample score summary (wordSample frame))
     done.next cursor.1 done.stored.arena done.stored.summary (done.stored.work+cursor.2)
   let (summary,returned) ← resumed.1
   pure ⟨summary,returned,resumed.2⟩
 
 set_option maxHeartbeats 3700000 in
-private theorem storeSharedSamplesFixed_spec {n B D H W rowCells rowWords rowFee base : ℕ}
+private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee base : ℕ}
+    (restore : SampleFrameRestore n) (readSpan readFee : ℕ)
+    (valid : SampleRestoreContract restore D H W B readSpan readFee)
     (one : ArenaSample n) (reference : Bits → Read ((Output n × ℕ) × Bits) × ℕ)
     (score : Output n → (Fraction × ℕ) × ℕ) (extent : Bits)
     (fits : ∀ tape item, (reference tape).1.1 = some item →
@@ -2193,18 +2225,17 @@ private theorem storeSharedSamplesFixed_spec {n B D H W rowCells rowWords rowFee
     (baseRange : base ≤ value extent) (baseIndex : base ≤ D) (extentWidth : extent.length ≤ D)
     (k : ℕ) (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
     (represented : arena.Represents logical) (reserved : logical.next = extent) (range : k ≤ base)
-    (heapRoom : arena.memory.heap.length+k*(rowCells+liveSampleSpan n D B+(10*D+6)) ≤ H)
+    (heapRoom : arena.memory.heap.length+k*(rowCells+liveSampleSpan n D B+readSpan) ≤ H)
     (wordRoom : arena.payloadTotal+k*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W) :
     ∃ (result : StoredLiveSamples n) (returned : BinaryPayloadTrie.Store),
-      storeSharedSamplesFixed one score k arena tape = some result ∧
+      storeSharedSamplesBy restore one score k arena tape = some result ∧
       result.summary = observeSummaries k (collectSummariesWithWork score reference k tape) ∧
       result.arena.Represents returned ∧ returned.next = extent ∧
       Extends arena.memory.heap result.arena.memory.heap ∧ result.arena.memory.heap.length ≤ H ∧
       result.arena.payloadTotal ≤ W ∧
       result.work ≤ k*(sharedDescentBudget n D B H W rowFee+
-        AddressedReverseSampleReadback.stepBudget n D H W B)+16*(D+1)^2 := by
+        readFee)+16*(D+1)^2 := by
   let span := rowCells+liveSampleSpan n D B
-  let readSpan := 10*D+6
   have writeRoom : arena.memory.heap.length+k*span ≤ H := by
     change arena.memory.heap.length+k*(span+readSpan) ≤ H at heapRoom
     rw [Nat.mul_add] at heapRoom
@@ -2223,6 +2254,12 @@ private theorem storeSharedSamplesFixed_spec {n B D H W rowCells rowWords rowFee
     simpa only [frames,List.length_map,pending,Nat.zero_add] using count
   have cursorCount : value cursor.1 = frames.length := by
     simp only [cursor,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,value_bits,exactCount]
+  have cursorCanonical : Normal cursor.1 := by
+    simp only [cursor,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits]
+    have normal := (trim_spec done.next.bits).1
+    have canonical := normal_bits normal
+    rw [(trim_spec done.next.bits).2.1,value_bits] at canonical
+    rwa [← canonical] at normal
   have cursorWidth : cursor.1.length ≤ D := by
     have room := (exactCount.le.trans steps).trans (range.trans baseIndex)
     have width := (BinaryNaturalOperations.size_le_self done.next).trans room
@@ -2250,19 +2287,20 @@ private theorem storeSharedSamplesFixed_spec {n B D H W rowCells rowWords rowFee
     obtain ⟨raw,listMember,rfl⟩ := List.mem_map.mp member
     exact descend_sample_width reference k fits tape [] (by simp) raw listMember
   let step := fun summary frame => resumeSample score summary (wordSample frame)
-  let folded := AddressedReverseSampleReadback.reverseFold step [] [] frames.length cursor.1
+  let folded := restore step frames.length cursor.1
     done.stored.arena done.stored.summary (done.stored.work+cursor.2)
   obtain ⟨out,readResult,representedOut,readExtension,sameWords,size,readPaid⟩ :=
-    AddressedReverseSampleReadback.reverseFold_spec step [] [] cursor.1 done.stored.summary
-      (done.stored.work+cursor.2) frames tracks cursorCount (by simp) cursorWidth readRoom remainingWords installed fields
+    valid step cursor.1 done.stored.summary (done.stored.work+cursor.2) frames done.stored.arena store
+      tracks cursorCanonical cursorCount cursorWidth (steps.trans (range.trans baseIndex))
+      readRoom remainingWords installed fields
   let result : StoredLiveSamples n := ⟨frames.foldl step done.stored.summary,out,folded.2⟩
-  let resumedBefore := AddressedReverseSampleReadback.reverseFold step [] [] done.next cursor.1
+  let resumedBefore := restore step done.next cursor.1
     done.stored.arena done.stored.summary (done.stored.work+cursor.2)
   have resumed : resumedBefore = folded :=
-    congrArg (fun k => AddressedReverseSampleReadback.reverseFold step [] [] k cursor.1 done.stored.arena
+    congrArg (fun k => restore step k cursor.1 done.stored.arena
       done.stored.summary (done.stored.work+cursor.2)) exactCount
   refine ⟨result,store,?_,?_,representedOut,extentEq,ext.trans readExtension,size.trans readRoom,?_,?_⟩
-  · simp only [storeSharedSamplesFixed,descended,Bind.bind,Option.bind_some]
+  · simp only [storeSharedSamplesBy,descended,Bind.bind,Option.bind_some]
     change (resumedBefore.1.bind (fun answer => some (⟨answer.1,answer.2,resumedBefore.2⟩ : StoredLiveSamples n))) =
       some result
     rw [resumed]
@@ -2277,8 +2315,8 @@ private theorem storeSharedSamplesFixed_spec {n B D H W rowCells rowWords rowFee
     rwa [sameWords]
   · change folded.2 ≤ _
     change folded.2 ≤ done.stored.work+cursor.2+
-      frames.length*AddressedReverseSampleReadback.stepBudget n D H W B at readPaid
-    have readBound := Nat.mul_le_mul_right (AddressedReverseSampleReadback.stepBudget n D H W B) steps
+      frames.length*readFee at readPaid
+    have readBound := Nat.mul_le_mul_right (readFee) steps
     rw [Nat.mul_add]
     omega
 
@@ -2742,8 +2780,7 @@ theorem runWithSharedLiveStorage_refines {n B : ℕ} (D : BinaryFractionalGuesse
       streamResult setup extra dispatch readback (closeSummaries seen)) summary
     rw [exactResult,exactPrior,Nat.add_assoc]
 
-/-- Use the fixed addition-and-lookup machine for each reached sample read. -/
-def runWithFixedSampleLookup {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+private def runWithRestoredSamples {n : ℕ} (restore : SampleFrameRestore n) (D : BinaryFractionalGuesses.Input n)
     (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
     (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
   let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
@@ -2751,29 +2788,105 @@ def runWithFixedSampleLookup {n : ℕ} (D : BinaryFractionalGuesses.Input n)
   let prepared := prepareSharedStorage plan extra
   let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
   finishSharedStorage setup extra dispatch readback prepared.work
-    (storeSharedSamplesFixed one score prepared.samples prepared.arena tape)
+    (storeSharedSamplesBy restore one score prepared.samples prepared.arena tape)
 
-private def fixedReverseReadBudget {R : Type*} [Semiring R] (n slots heap words fees : R) : R :=
+/-- Use the fixed addition-and-lookup machine for each reached sample read. -/
+def runWithFixedSampleLookup {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  runWithRestoredSamples (fun advance => AddressedReverseSampleReadback.reverseFold advance [] [])
+    D round draw extra confidence plan dispatch readback tape
+
+/-- Restore the reached samples with one addressed reverse execution and one
+streamed decoder before folding their reference scoring results. -/
+def runWithStreamedSampleRestoration {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  runWithRestoredSamples restoreStreamedSampleFrames D round draw extra confidence plan dispatch readback tape
+
+private def fixedFrameLoadBudget {R : Type*} [Semiring R] (n slots heap words fees : R) : R :=
   let width := 2*slots
   let size := heap+2*width+3
   let steps := 200*(width+2)^2+2+7*(width+1)+3+4*words+3
   let machine := 280*steps*(size+size+2*steps+1)^2+280*(size+steps+1)*(size+steps+1)
-  64*size^3+12+machine+8*words+8*(steps+1)+8+AddressedSampleFrameCodec.payloadBudget n fees+32*(slots+1)+4
+  64*size^3+12+machine+8*words+8*(steps+1)+8+AddressedSampleFrameCodec.payloadBudget n fees
 
-def fixedSampleLookupBudget {R : Type*} [Semiring R] (n rows samples fees : R) : R :=
+private def fixedReverseReadBudget {R : Type*} [Semiring R] (n slots heap words fees : R) : R :=
+  fixedFrameLoadBudget n slots heap words fees+32*(slots+1)+4
+
+private def streamedSampleReadBudget {R : Type*} [Semiring R] (n slots heap words fees : R) : R :=
+  let size := heap+2*slots+2
+  let steps := 1+slots*(31*slots+4*words+43)
+  let machine := 232*steps*(size+size+2*steps+1)^2+232*(size+steps+1)*(size+steps+1)
+  64*size^3+8+machine+4*(slots*words)+8*(steps+1)+4*(slots*words)+8+
+    AddressedSampleFrameCodec.payloadStreamBudget n slots fees+8
+
+private def sampleRestoreBudget {R : Type*} [Semiring R] (n rows samples fees : R)
+    (growth : R → R) (readFee : R → R → R → R → R) : R :=
   let slots := samples+rows
   let heap := 2*slots+2+samples*(rows*PaidVertexSampling.liveRowSpan n slots fees+
-    liveSampleSpan n slots fees+(10*slots+6))
+    liveSampleSpan n slots fees+growth slots)
   let words := samples*(rows*AddressedRowFrameWords.width n fees+AddressedSampleFrameCodec.payloadWidth n fees)
   let rowFee := rows*PaidVertexSampling.liveRowBudget n slots fees heap words
-  samples*(sharedDescentBudget n slots fees heap words rowFee+fixedReverseReadBudget n slots heap words fees)+
+  samples*(sharedDescentBudget n slots fees heap words rowFee+readFee slots heap words fees)+
     16*(slots+1)^2+sharedStorageSetupBudget rows slots
+
+def fixedSampleLookupBudget {R : Type*} [Semiring R] (n rows samples fees : R) : R :=
+  sampleRestoreBudget n rows samples fees (fun slots => 10*slots+6) (fixedReverseReadBudget n)
+
+def streamedSampleRestorationBudget {R : Type*} [Semiring R] (n rows samples fees : R) : R :=
+  sampleRestoreBudget n rows samples fees (fun slots => 5*slots+5) (streamedSampleReadBudget n)
+
+set_option maxHeartbeats 2100000 in
+private theorem restoreStreamedSampleFrames_spec {n D H W B : ℕ} :
+    SampleRestoreContract (n := n) restoreStreamedSampleFrames D H W B (5*D+5)
+      (streamedSampleReadBudget n D H W B) := by
+  intro step cursor seed paid expected arena store represented canonical counted cursorWidth countWidth heapRoom payloadRoom
+    available fields
+  cases expected with
+  | nil =>
+    exact ⟨arena,rfl,represented,Extends.refl _,rfl,by simp,by simp [restoreStreamedSampleFrames]⟩
+  | cons first rest =>
+    let count := (first::rest).length
+    have positive : 1 ≤ count := by simp [count]
+    have nonzero : count ≠ 0 := by omega
+    have heap : arena.memory.heap.length ≤ H := (Nat.le_add_right _ _).trans heapRoom
+    have installed : ∀ j (inside : j < count),
+        (BinaryPayloadTrie.read store (count-1-j).bits).1 =
+          some (AddressedSampleFrameCodec.writePayload (first::rest)[j]).1 := by
+      simpa only [value,Nat.zero_add] using available
+    let loaded := AddressedSavedFrameStream.readFrames n arena cursor []
+    obtain ⟨next,observed,tracks,extension,sameWords,grows,charged⟩ :=
+      AddressedSavedFrameStream.readFrames_spec represented cursor [] (first::rest) canonical counted installed fields
+    let cap := AddressedSavedFrameStream.readFramesBudget n D H D W B
+    have work : loaded.2 ≤ cap := charged.trans
+      (AddressedSavedFrameStream.readFramesBudget_mono cursorWidth heap countWidth payloadRoom)
+    have prep : 2*cursor.length+1 ≤ count*(2*D+1) := by
+      have monotone : 2*cursor.length+1 ≤ 2*D+1 := by omega
+      exact monotone.trans (by simpa only [Nat.one_mul] using Nat.mul_le_mul_right (2*D+1) positive)
+    have perRead : count*(3*cursor.length+4) ≤ count*(3*D+4) := Nat.mul_le_mul_left count (by omega)
+    have growth : next.memory.heap.length ≤ arena.memory.heap.length+count*(5*D+5) := by
+      calc
+        _ ≤ arena.memory.heap.length+2*cursor.length+1+count*(3*cursor.length+4) := grows
+        _ ≤ arena.memory.heap.length+count*(2*D+1)+count*(3*D+4) := by omega
+        _ = _ := by ring
+    have exactResult : restoreStreamedSampleFrames step count cursor arena seed paid =
+        (some ((first::rest).foldl step seed,next),paid+loaded.2+4*count+4) := by
+      simp only [restoreStreamedSampleFrames,nonzero,ite_false,observed,Option.map_some]
+      rfl
+    rw [exactResult]
+    refine ⟨next,rfl,tracks,extension,sameWords,growth,?_⟩
+    have times : cap ≤ count*cap := by simpa only [Nat.one_mul] using Nat.mul_le_mul_right cap positive
+    change paid+loaded.2+4*count+4 ≤ paid+count*(cap+8)
+    rw [Nat.mul_add]
+    omega
 
 attribute [local gcongr] PaidVertexSampling.liveRowBudget_mono in
 theorem fixedSampleLookupBudget_mono {n n' rows rows' samples samples' fees fees' : ℕ}
     (dimension : n ≤ n') (rowCount : rows ≤ rows') (sampleCount : samples ≤ samples') (width : fees ≤ fees') :
     fixedSampleLookupBudget n rows samples fees ≤ fixedSampleLookupBudget n' rows' samples' fees' := by
-  unfold fixedSampleLookupBudget fixedReverseReadBudget sharedDescentBudget sharedStorageSetupBudget
+  unfold fixedSampleLookupBudget sampleRestoreBudget fixedReverseReadBudget fixedFrameLoadBudget
+    sharedDescentBudget sharedStorageSetupBudget
     PaidVertexSampling.liveRowSpan liveSampleSpan liveWriteBudget liveExecutionBudget
     AddressedRowFrameWords.width AddressedSampleFrameCodec.payloadWidth AddressedSampleFrameCodec.payloadBudget
     BinaryRawRational.budget BinaryRowFrameCodec.budget
@@ -2784,13 +2897,38 @@ open Polynomial in
 theorem fixedSampleLookupBudget_eval (n rows samples fees : Polynomial ℕ) (x : ℕ) :
     (fixedSampleLookupBudget n rows samples fees).eval x =
       fixedSampleLookupBudget (n.eval x) (rows.eval x) (samples.eval x) (fees.eval x) := by
-  simp [fixedSampleLookupBudget,fixedReverseReadBudget,sharedDescentBudget,sharedStorageSetupBudget,
+  simp [fixedSampleLookupBudget,sampleRestoreBudget,fixedReverseReadBudget,fixedFrameLoadBudget,
+    sharedDescentBudget,sharedStorageSetupBudget,
     PaidVertexSampling.liveRowSpan,PaidVertexSampling.liveRowBudget_eval,liveSampleSpan,
     liveWriteBudget,liveExecutionBudget,AddressedRowFrameWords.width,AddressedSampleFrameCodec.payloadWidth,
     AddressedSampleFrameCodec.payloadBudget,BinaryRawRational.budget,BinaryRowFrameCodec.budget]
 
+attribute [local gcongr] PaidVertexSampling.liveRowBudget_mono AddressedSampleFrameCodec.payloadStreamBudget_mono in
+theorem streamedSampleRestorationBudget_mono {n n' rows rows' samples samples' fees fees' : ℕ}
+    (dimension : n ≤ n') (rowCount : rows ≤ rows') (sampleCount : samples ≤ samples') (width : fees ≤ fees') :
+    streamedSampleRestorationBudget n rows samples fees ≤ streamedSampleRestorationBudget n' rows' samples' fees' := by
+  unfold streamedSampleRestorationBudget sampleRestoreBudget streamedSampleReadBudget sharedDescentBudget
+    sharedStorageSetupBudget PaidVertexSampling.liveRowSpan liveSampleSpan liveWriteBudget liveExecutionBudget
+    AddressedRowFrameWords.width AddressedSampleFrameCodec.payloadWidth AddressedSampleFrameCodec.payloadBudget
+    BinaryRawRational.budget BinaryRowFrameCodec.budget
+  dsimp only
+  gcongr <;> (unfold AddressedRowFrameWords.width; gcongr)
+
+open Polynomial in
+theorem streamedSampleRestorationBudget_eval (n rows samples fees : Polynomial ℕ) (x : ℕ) :
+    (streamedSampleRestorationBudget n rows samples fees).eval x =
+      streamedSampleRestorationBudget (n.eval x) (rows.eval x) (samples.eval x) (fees.eval x) := by
+  simp [streamedSampleRestorationBudget,sampleRestoreBudget,streamedSampleReadBudget,sharedDescentBudget,
+    sharedStorageSetupBudget,PaidVertexSampling.liveRowSpan,PaidVertexSampling.liveRowBudget_eval,liveSampleSpan,
+    liveWriteBudget,liveExecutionBudget,AddressedRowFrameWords.width,AddressedSampleFrameCodec.payloadWidth,
+    AddressedSampleFrameCodec.payloadBudget,AddressedSampleFrameCodec.payloadStreamBudget_eval,
+    BinaryRawRational.budget,BinaryRowFrameCodec.budget]
+
 set_option maxHeartbeats 2500000 in
-theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+private theorem runWithRestoredSamples_refines {n B : ℕ}
+    (restore : SampleFrameRestore n) (growth : ℕ → ℕ) (readFee : ℕ → ℕ → ℕ → ℕ → ℕ)
+    (valid : ∀ D H W B, SampleRestoreContract restore D H W B (growth D) (readFee D H W B))
+   (D : BinaryFractionalGuesses.Input n)
     (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
     (dispatch readback : ℕ) (tape : Bits)
     (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
@@ -2801,8 +2939,8 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
       let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
       ∀ bits item, (reference bits).1.1 = some item → item.1.2.size ≤ B ∧ (reference bits).2.size ≤ B) :
     let prior := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
-    ∃ work ≤ fixedSampleLookupBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B,
-      runWithFixedSampleLookup D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+    ∃ work ≤ sampleRestoreBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B growth readFee,
+      runWithRestoredSamples restore D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
   let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
   let score := BinaryCutPriceSelection.cutScoreWithControl D.costs
   let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
@@ -2813,7 +2951,7 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
   let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
   let rowCells := rows*PaidVertexSampling.liveRowSpan n slots B
   let rowWords := rows*AddressedRowFrameWords.width n B
-  let H := 2*slots+2+count*(rowCells+liveSampleSpan n slots B+(10*slots+6))
+  let H := 2*slots+2+count*(rowCells+liveSampleSpan n slots B+growth slots)
   let W := count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B)
   let rowFee := rows*PaidVertexSampling.liveRowBudget n slots B H W
   obtain ⟨extent,sampleValue,extentValue,extentWidth,represented,heapSize,payloadSize,initPaid⟩ :=
@@ -2821,7 +2959,7 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
   have sampleCount : prepared.samples = count := sampleValue
   have countFits : count ≤ slots := Nat.le_add_right _ _
   let logical : BinaryPayloadTrie.Store := ⟨extent,.empty⟩
-  have heapRoom : prepared.arena.memory.heap.length+count*(rowCells+liveSampleSpan n slots B+(10*slots+6)) ≤ H :=
+  have heapRoom : prepared.arena.memory.heap.length+count*(rowCells+liveSampleSpan n slots B+growth slots) ≤ H :=
     Nat.add_le_add_right heapSize _
   have wordRoom : prepared.arena.payloadTotal+count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W := by
     change prepared.arena.payloadTotal+W ≤ W
@@ -2849,7 +2987,7 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
       item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B :=
     ⟨(fields bits item seen).1,width bits,(fields bits item seen).2⟩
   obtain ⟨saved,_,found,summary,_,_,_,_,_,storedPaid⟩ :=
-    storeSharedSamplesFixed_spec one reference score extent sampleFields ready
+    storeSharedSamplesBy_spec restore _ _ (valid slots H W B) one reference score extent sampleFields ready
       (by simpa only [extentValue] using countFits) countFits extentWidth count prepared.arena logical tape
       represented rfl le_rfl heapRoom wordRoom
   refine ⟨saved.work+prepared.work,Nat.add_le_add storedPaid initPaid,?_⟩
@@ -2857,7 +2995,7 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
     let finish := streamResult setup extra dispatch readback (closeSummaries observed)
     have exactPrior : runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape = finish := by
       simp only [runWithPlanFrameStackWork,descend_samples_reference,List.foldl_nil,finish,observed,reference,count,score,setup]
-    change (match storeSharedSamplesFixed one score prepared.samples prepared.arena tape with
+    change (match storeSharedSamplesBy restore one score prepared.samples prepared.arena tape with
       | none => ((none,0),prepared.work)
       | some saved =>
         let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
@@ -2869,6 +3007,44 @@ theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesse
     have exactResult : actual = finish := congrArg (fun seen : StackedSummary (Output n) =>
       streamResult setup extra dispatch readback (closeSummaries seen)) summary
     rw [exactResult,exactPrior,Nat.add_assoc]
+
+theorem runWithFixedSampleLookup_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (width : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits, (reference bits).1.2.size ≤ B)
+    (fields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits item, (reference bits).1.1 = some item → item.1.2.size ≤ B ∧ (reference bits).2.size ≤ B) :
+    let prior := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ fixedSampleLookupBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B,
+      runWithFixedSampleLookup D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+  let restore : SampleFrameRestore n := fun step => AddressedReverseSampleReadback.reverseFold step [] []
+  have valid (D H W B : ℕ) : SampleRestoreContract restore D H W B (10*D+6) (fixedReverseReadBudget n D H W B) := by
+    intro step cursor initial paid expected saved store tracks _ count width _ room mass entries frameFields
+    exact AddressedReverseSampleReadback.reverseFold_spec step [] [] cursor initial paid expected
+      tracks count (by simp) width room mass entries frameFields
+  exact runWithRestoredSamples_refines restore _ _ valid D round draw extra confidence plan dispatch readback tape
+    accounted width fields
+
+theorem runWithStreamedSampleRestoration_refines {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (width : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits, (reference bits).1.2.size ≤ B)
+    (fields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits item, (reference bits).1.1 = some item → item.1.2.size ≤ B ∧ (reference bits).2.size ≤ B) :
+    let prior := runWithPlanFrameStackWork D round draw extra confidence plan dispatch readback tape
+    ∃ work ≤ streamedSampleRestorationBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B,
+      runWithStreamedSampleRestoration D round draw extra confidence plan dispatch readback tape = (prior.1,prior.2+work) := by
+  exact runWithRestoredSamples_refines restoreStreamedSampleFrames (fun slots => 5*slots+5)
+    (streamedSampleReadBudget n) (fun _ _ _ _ => restoreStreamedSampleFrames_spec)
+    D round draw extra confidence plan dispatch readback tape accounted width fields
 
 attribute [local gcongr] PaidVertexSampling.liveRowBudget_mono in
 theorem sharedLiveStorageBudget_mono {n n' rows rows' samples samples' fees fees' : ℕ}
@@ -2954,16 +3130,19 @@ theorem runWithSharedLiveStorage_refines_of_paid {n B : ℕ} (D : BinaryFraction
   omega
 
 set_option maxHeartbeats 2500000 in
-theorem runWithFixedSampleLookup_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+private theorem runWithRestoredSamples_refines_of_paid {n B : ℕ}
+    (restore : SampleFrameRestore n) (growth : ℕ → ℕ) (readFee : ℕ → ℕ → ℕ → ℕ → ℕ)
+    (valid : ∀ D H W B, SampleRestoreContract restore D H W B (growth D) (readFee D H W B))
+    (D : BinaryFractionalGuesses.Input n)
     (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
     (dispatch readback : ℕ) (tape : Bits)
     (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
     (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
       r.1.2+r.2 ≤ B) :
     let prior := runWithChargedSampleReadback D round draw extra confidence plan dispatch readback tape
-    let actual := runWithFixedSampleLookup D round draw extra confidence plan dispatch readback tape
+    let actual := runWithRestoredSamples restore D round draw extra confidence plan dispatch readback tape
     actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
-      fixedSampleLookupBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B := by
+      sampleRestoreBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B growth readFee := by
   let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
   let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
   let addressed := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
@@ -2989,7 +3168,7 @@ theorem runWithFixedSampleLookup_refines_of_paid {n B : ℕ} (D : BinaryFraction
       plan dispatch readback accounted paid bits item seenAddressed
     exact ⟨selected,(Nat.size_le_size (each bits).2).trans measured⟩
   obtain ⟨extraWork,workBound,result⟩ :=
-    runWithFixedSampleLookup_refines D round draw extra confidence plan dispatch readback tape accounted width fields
+    runWithRestoredSamples_refines restore growth readFee valid D round draw extra confidence plan dispatch readback tape accounted width fields
   obtain ⟨sharedWork,_,shared⟩ :=
     runWithSharedLiveStorage_refines D round draw extra confidence plan dispatch readback tape accounted width fields
   obtain ⟨cursorWork,_,previous⟩ :=
@@ -2999,5 +3178,37 @@ theorem runWithFixedSampleLookup_refines_of_paid {n B : ℕ} (D : BinaryFraction
   refine ⟨rfl,?_⟩
   change earlier.2+extraWork ≤ earlier.2+sharedWork+cursorWork+_
   omega
+
+theorem runWithFixedSampleLookup_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithChargedSampleReadback D round draw extra confidence plan dispatch readback tape
+    let actual := runWithFixedSampleLookup D round draw extra confidence plan dispatch readback tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      fixedSampleLookupBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B := by
+  let restore : SampleFrameRestore n := fun step => AddressedReverseSampleReadback.reverseFold step [] []
+  have valid (D H W B : ℕ) : SampleRestoreContract restore D H W B (10*D+6) (fixedReverseReadBudget n D H W B) := by
+    intro step cursor initial paid expected saved store tracks _ count width _ room mass entries frameFields
+    exact AddressedReverseSampleReadback.reverseFold_spec step [] [] cursor initial paid expected
+      tracks count (by simp) width room mass entries frameFields
+  exact runWithRestoredSamples_refines_of_paid restore _ _ valid
+    D round draw extra confidence plan dispatch readback tape accounted paid
+
+theorem runWithStreamedSampleRestoration_refines_of_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let r := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      r.1.2+r.2 ≤ B) :
+    let prior := runWithChargedSampleReadback D round draw extra confidence plan dispatch readback tape
+    let actual := runWithStreamedSampleRestoration D round draw extra confidence plan dispatch readback tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+
+      streamedSampleRestorationBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B := by
+  exact runWithRestoredSamples_refines_of_paid restoreStreamedSampleFrames (fun slots => 5*slots+5)
+    (streamedSampleReadBudget n) (fun _ _ _ _ => restoreStreamedSampleFrames_spec)
+    D round draw extra confidence plan dispatch readback tape accounted paid
 
 end DirectedFlowCutGap.PaidVertexAmplification

@@ -377,6 +377,35 @@ private theorem active_witness {n : ℕ} {A : Adjacency n} {W : ℚ≥0} {P : Li
     simp only [active_potential A P x p member, active_length A P x e ((flag_iff A e).mpr enabled)]
     exact valid.step p member e enabled
 
+/-- A feasible real weighting has an active-coordinate witness with its
+actual arc lengths and zero length away from the graph. -/
+theorem exists_active_weight_witness {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w : Edge n → ℝ≥0)
+    (P : List (Edge n)) (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
+    (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) :
+    let C := activeCoordinates A P
+    ∃ z : Fin C.size → ℝ, Valid A W P (expand C z) ∧
+      ∀ e, length (expand C z) e = (actualEdgeWeight (graph A) w e : ℝ) := by
+  let C := activeCoordinates A P
+  let x := witness A w
+  refine ⟨restrict C x,active_witness (witness_valid A W w P budget far),?_⟩
+  intro e
+  by_cases original : (graph A).Adj e.1 e.2
+  · exact (active_length A P x e ((flag_iff A e).mpr original)).trans (witness_length A w e)
+  · have absent : lengthIndex e ∉ C.keys := by
+      intro included
+      simp only [C,activeCoordinates,List.mem_dedup,List.mem_append] at included
+      rcases included with direct | potential
+      · obtain ⟨a,edge,same⟩ := List.mem_map.mp direct
+        have equal := Sum.inl.inj ((indices n).injective same)
+        subst a
+        exact original ((mem_arcs A e).mp edge)
+      · obtain ⟨p,_,inBlock⟩ := List.mem_flatMap.mp potential
+        obtain ⟨v,_,same⟩ := List.mem_map.mp inBlock
+        have opposite : Sum.inr (p,v) = Sum.inl e := (indices n).injective same
+        cases opposite
+    change expand C (restrict C x) (lengthIndex e) = _
+    rw [expand_zero _ _ _ absent,actualEdgeWeight_of_not_adj _ _ original,NNReal.coe_zero]
+
 def activeCandidates {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) : List (Values n ℚ) :=
   let C := activeCoordinates A P
   (RationalFacetCandidates.candidates (project C (rows A W P))).map (expand C)
