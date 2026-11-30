@@ -7488,11 +7488,23 @@ carried through as framed data.
 · [Exact native result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalPhaseHistoryMachine.lean#L361).
 
 The next-arrival adapter takes the compact history, remaining quota, and
-the original unread stream. It puts the first request into the native
-classifier's exact input format. The remaining stream is preserved byte
+the original unread stream starting with a complete request. It puts that
+request into the native classifier's exact input format. The remaining stream is preserved byte
 for byte, and its length adds no transitions to the adapter's bound.
 [Unread stream format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L20)
 · [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L112)
 · [Exact output and transition bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalNextArrivalMachine.lean#L278).
+
+The combined next-arrival step mounts the adapter, classifier, and history
+update. It emits the phase decision and the accepted request, then returns
+the updated history and quota in the input format for the following arrival.
+For each original prefix, the emitted early and late rows are the respective
+increments of the chronological take and drop of the distinct non-self requests.
+The linear clock is independent of the unread tail.
+[Exact output format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L17)
+· [Chronological increment](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L25)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L123)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L176)
+· [Exact native step](OnlineReachabilityPreservers/SteinerUnaryForestOriginalClassifiedArrivalMachine.lean#L179).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
