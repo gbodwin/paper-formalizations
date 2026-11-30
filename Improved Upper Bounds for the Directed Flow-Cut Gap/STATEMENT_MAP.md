@@ -105,6 +105,7 @@ The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND
 
 The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
 The [depth-first search](verification/DEPTH_FIRST_EDGE_FACTOR_20261130.md) delivers each ordered support to the compiled factor evaluator as soon as it is complete and stops traversing when the attained value reaches the proved ceiling. The exhaustive reference, exact result at rational budgets, and general worst-case complexity retain their stated scope.
+The same evaluator now [streams the demand subsets](verification/STREAMED_DEMAND_SUBSETS_20261130.md) of each reached graph. The two subset orders have identical membership, and Lean proves that either order gives the same bounded maximum.
 
 The [heavy-edge cut criterion](verification/HEAVY_PATH_CUT_20261130.md) proves an integral cut when the allowed loss bounds the number of arcs on every original threshold-demand path that avoids the heavy edges. If sixteen times the original factor is at least `n - 1`, the single-cut uniform family meets the original marginal bound.
 
@@ -131,6 +132,7 @@ The [direct sample-storage proof](verification/DIRECT_ADDRESSED_SAMPLE_STORAGE_2
 The [live addressed sample-storage proof](verification/LIVE_ADDRESSED_SAMPLE_STORAGE_20261130.md) keeps successive writes and reads in one append-only heap. The accumulated payload lengths give enough fuel to restore every saved frame. Both original solvers preserve the complete result and fair-tape law, with polynomial recorded work.
 
 The [shared row and sample heap](verification/SHARED_LIVE_STORAGE_20261130.md) uses a disjoint, reusable interval for the reached rows in that same heap. Both original-input entries preserve the optional result and tape suffix, have polynomial recorded work in source length plus numerical confidence, and preserve the fair-tape law under its parser and tape-budget hypotheses.
+The [compiled sample traversal](verification/TAIL_SAMPLE_CONTROL_20261130.md) now separates descent from reverse readback. Lean proves equality of the full storage response, including the returned heap and recorded work.
 
 The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
 

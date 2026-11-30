@@ -329,19 +329,27 @@ private theorem candidateMaxUntil_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
       exact ((maxUntil_spec limit (point A) _ (pointBound A listed P considered) 0).2.1 q valid).trans
         (((maxUntil_spec limit (byDemand A) _ (demandBound A listed) 0).2.1 P considered).trans (whole.2.1 A listed))
 
+private theorem demandCandidate_bound {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
+    (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
+    (sound : Sound enumerate W) (ceiling : efg n (W : ℝ≥0) ≤ limit) (A : Adjacency n)
+    (P : List (Edge n)) (included : P ∈ (demandPairs A).sublists) :
+    maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0 ≤ limit := by
+  let point := fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)
+  have each (q) (listed : q ∈ enumerate A W P) : point q ≤ limit := by
+    have occurs : point q ∈ caseFactors [A] demandPairs enumerate W :=
+      List.mem_flatMap.mpr ⟨A,List.mem_singleton_self _,List.mem_flatMap.mpr
+        ⟨P,included,List.mem_map.mpr ⟨q,listed,rfl⟩⟩⟩
+    exact (factor_le hn W sound occurs).trans ceiling
+  exact (maxUntil_spec limit point _ each 0).2.2 limit (Nat.zero_le _) each
+
 private theorem graphCandidate_bound {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
     (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
     (sound : Sound enumerate W) (ceiling : efg n (W : ℝ≥0) ≤ limit) (A : Adjacency n) :
     candidateForGraph limit demandPairs enumerate W A ≤ limit := by
-  let point := fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)
-  let byDemand := fun P => maxUntil limit point (enumerate A W P) 0
-  have bounded (P) (included : P ∈ (demandPairs A).sublists) : byDemand P ≤ limit := by
-    have each (q) (listed : q ∈ enumerate A W P) : point q ≤ limit := by
-      have occurs : point q ∈ caseFactors [A] demandPairs enumerate W :=
-        List.mem_flatMap.mpr ⟨A,List.mem_singleton_self _,List.mem_flatMap.mpr
-          ⟨P,included,List.mem_map.mpr ⟨q,listed,rfl⟩⟩⟩
-      exact (factor_le hn W sound occurs).trans ceiling
-    exact (maxUntil_spec limit point _ each 0).2.2 limit (Nat.zero_le _) each
+  let byDemand := fun P =>
+    maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0
+  have bounded : ∀ P ∈ (demandPairs A).sublists, byDemand P ≤ limit :=
+    demandCandidate_bound hn W demandPairs enumerate sound ceiling A
   exact (maxUntil_spec limit byDemand _ bounded 0).2.2 limit (Nat.zero_le _) bounded
 
 private theorem reached_ceiling_fold {A : Type*} (limit : ℕ) (measure : A → ℕ) (items : List A) (best : ℕ)
@@ -367,10 +375,40 @@ private theorem foldl_maxUntil {A : Type*} (limit : ℕ) (measure : A → ℕ) (
       · rw [ite_eq_right reached]
         exact ih _ (fun a member => bounded a (List.mem_cons_of_mem _ member))
 
+private def streamedGraphCandidate {n : ℕ} (limit : ℕ) (demandPairs : Adjacency n → List (Edge n))
+    (enumerate : RegionCandidates n) (W : ℚ≥0) (A : Adjacency n) : ℕ :=
+  EdgeFactorOrderedGeneration.foldSublistsUntil (fun best : ℕ => decide (limit ≤ best))
+    (fun best P => max best
+      (maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0))
+    (demandPairs A) 0
+
+private theorem streamedGraphCandidate_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
+    (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
+    (sound : Sound enumerate W) (ceiling : efg n (W : ℝ≥0) ≤ limit) (A : Adjacency n) :
+    streamedGraphCandidate limit demandPairs enumerate W A = candidateForGraph limit demandPairs enumerate W A := by
+  let measure := fun P =>
+    maxUntil limit (fun q => RationalInstanceEdgeFactor.leastSupported A (encode q)) (enumerate A W P) 0
+  let ds := demandPairs A
+  have sameMembers (P : List (Edge n)) : P ∈ ds.sublists' ↔ P ∈ ds.sublists :=
+    List.mem_sublists'.trans List.mem_sublists.symm
+  have oldBound : ∀ P ∈ ds.sublists, measure P ≤ limit :=
+    demandCandidate_bound hn W demandPairs enumerate sound ceiling A
+  have newBound : ∀ P ∈ ds.sublists', measure P ≤ limit := fun P member => oldBound P ((sameMembers P).mp member)
+  have exactFold : streamedGraphCandidate limit demandPairs enumerate W A = maxUntil limit measure ds.sublists' 0 := by
+    rw [streamedGraphCandidate,EdgeFactorOrderedGeneration.foldSublistsUntil_eq_foldl]
+    simp only [decide_eq_true_eq]
+    exact foldl_maxUntil limit measure ds.sublists' 0 newBound
+  have first := maxUntil_spec limit measure ds.sublists' newBound 0
+  have second := maxUntil_spec limit measure ds.sublists oldBound 0
+  rw [exactFold]
+  exact le_antisymm
+    (first.2.2 _ second.1 (fun P member => second.2.1 P ((sameMembers P).mp member)))
+    (second.2.2 _ first.1 (fun P member => first.2.1 P ((sameMembers P).mpr member)))
+
 private def streamedCandidateMax {n : ℕ} (limit : ℕ) (demandPairs : Adjacency n → List (Edge n))
     (enumerate : RegionCandidates n) (W : ℚ≥0) : ℕ :=
   EdgeFactorOrderedGeneration.foldUntil (fun best : ℕ => decide (limit ≤ best))
-    (fun best support => max best (candidateForGraph limit demandPairs enumerate W (adjacencyOf support))) 0
+    (fun best support => max best (streamedGraphCandidate limit demandPairs enumerate W (adjacencyOf support))) 0
 
 private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
     (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
@@ -383,7 +421,7 @@ private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥
   have same : streamedCandidateMax limit demandPairs enumerate W =
       (orderedGraphs n).foldl (fun best A => if limit ≤ best then best else max best (measure A)) 0 := by
     simp only [streamedCandidateMax,EdgeFactorOrderedGeneration.foldUntil_eq_foldl,decide_eq_true_eq,
-      orderedGraphs,List.foldl_map,measure]
+      orderedGraphs,List.foldl_map,measure,streamedGraphCandidate_eq hn W demandPairs enumerate sound ceiling]
   exact same.trans (loop.trans (candidateMaxUntil_eq hn W (orderedGraphs n) demandPairs enumerate sound ceiling))
 
 def cappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 := min W ((n*(n-1) : ℕ) : ℚ≥0)

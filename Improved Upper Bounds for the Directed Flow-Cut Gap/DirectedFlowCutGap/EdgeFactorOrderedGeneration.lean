@@ -157,4 +157,34 @@ theorem foldUntil_eq_foldl {n : ℕ} {α : Type*} (done : α → Bool) (step : �
     foldUntil done step state = (edgeLists n).foldl (fun before item => if done before then before else step before item) state := by
   simp only [foldUntil,edgeLists,visit_eq,List.nil_append,foldList_eq_foldl]
 
+private def visitSublists {α β : Type*} (done : β → Bool) (step : β → List α → β) :
+    List α → List α → β → β
+  | [],chosen,state => if done state then state else step state chosen.reverse
+  | item::rest,chosen,state =>
+    if done state then state
+    else visitSublists done step rest (item::chosen) (visitSublists done step rest chosen state)
+
+private theorem visitSublists_eq {α β : Type*} (done : β → Bool) (step : β → List α → β)
+    (items chosen : List α) (state : β) :
+    visitSublists done step items chosen state =
+      foldList done (fun before part => step before (chosen.reverse++part)) items.sublists' state := by
+  induction items generalizing chosen state with
+  | nil => simp [visitSublists,foldList]
+  | cons item rest ih =>
+    rw [List.sublists'_cons,foldList_append,foldList_map]
+    cases stopped : done state
+    · simp [visitSublists,stopped,ih,List.reverse_cons,List.append_assoc]
+    · rw [visitSublists,ite_eq_left stopped,foldList_done done _ _ _ stopped,foldList_done done _ _ _ stopped]
+
+/-- Visit each sublist when its membership choices have been made. The
+consumer can stop the traversal without generating the remaining sublists. -/
+def foldSublistsUntil {α β : Type*} (done : β → Bool) (step : β → List α → β) (items : List α) (state : β) : β :=
+  visitSublists done step items [] state
+
+theorem foldSublistsUntil_eq_foldl {α β : Type*} (done : β → Bool) (step : β → List α → β)
+    (items : List α) (state : β) :
+    foldSublistsUntil done step items state =
+      items.sublists'.foldl (fun before part => if done before then before else step before part) state := by
+  simp only [foldSublistsUntil,visitSublists_eq,List.reverse_nil,List.nil_append,foldList_eq_foldl]
+
 end DirectedFlowCutGap.EdgeFactorOrderedGeneration

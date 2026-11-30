@@ -1945,6 +1945,193 @@ private theorem storeSharedSamples_spec {n B D H W rowCells rowWords rowFee base
         rw [untouched query inside earlier,entries,ite_eq_right different]
         exact rowUntouched query inside
 
+private structure SharedDescent (n : ℕ) where
+  stored : StoredLiveSamples n
+  next : ℕ
+
+private def descendSharedSamples {n : ℕ} (one : ArenaSample n) :
+    ℕ → ℕ → AddressedLiveSampleStore.Arena → Bits → ℕ → Option (SharedDescent n)
+  | 0,index,arena,tape,paid => some ⟨⟨((some (none,tape),1),1),arena,paid⟩,index⟩
+  | k+1,index,arena,tape,paid => do
+    let reached ← one arena tape
+    let response := reached.result
+    match response.1.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add response.1.2 4
+      some ⟨⟨((none,fee.1),fee.2+4+response.2),reached.arena,paid+reached.transport⟩,index⟩
+    | some (first,rest) => do
+      let key := DirectNaturalView.encode index
+      let frame := sampleWord ⟨first,response.1.2,response.2⟩
+      let written := AddressedLiveSampleStore.save reached.arena key.1 frame rest
+      let next ← written.1
+      descendSharedSamples one k (index+1) next rest (paid+(reached.transport+key.2+written.2+8))
+
+private theorem descendSharedSamples_index {n : ℕ} (one : ArenaSample n)
+    (k index : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ)
+    (done : SharedDescent n) (seen : descendSharedSamples one k index arena tape paid = some done) :
+    index ≤ done.next := by
+  induction k generalizing index arena tape paid with
+  | zero =>
+    simp only [descendSharedSamples,Option.some.injEq] at seen
+    subst done
+    exact le_rfl
+  | succ k ih =>
+    simp only [descendSharedSamples,Bind.bind] at seen
+    cases called : one arena tape with
+    | none => simp [called] at seen
+    | some reached =>
+      simp only [called,Option.bind_some] at seen
+      cases response : reached.result.1.1 with
+      | none =>
+        simp only [response,Option.some.injEq] at seen
+        subst done
+        exact le_rfl
+      | some answer =>
+        obtain ⟨first,rest⟩ := answer
+        simp only [response] at seen
+        let key := DirectNaturalView.encode index
+        let frame := sampleWord ⟨first,reached.result.1.2,reached.result.2⟩
+        let written := AddressedLiveSampleStore.save reached.arena key.1 frame rest
+        change written.1.bind _ = some done at seen
+        cases saved : written.1 with
+        | none => simp [saved] at seen
+        | some next =>
+          rw [saved,Option.bind_some] at seen
+          exact (Nat.le_succ index).trans (ih (index+1) next rest _ seen)
+
+private def addStoredWork {n : ℕ} (paid : ℕ) (state : StoredLiveSamples n) : StoredLiveSamples n :=
+  {state with work := paid+state.work}
+
+private def reloadSharedSample {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (index : ℕ) (state : StoredLiveSamples n) : Option (StoredLiveSamples n) :=
+  let loaded := AddressedLiveSampleLoad.load n state.arena index.bits []
+  loaded.1.map fun (saved,returned) =>
+    ⟨resumeSample score state.summary (wordSample saved),returned,state.work+loaded.2⟩
+
+private theorem reloadSharedSample_addWork {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (index paid : ℕ) (state : StoredLiveSamples n) :
+    reloadSharedSample score index (addStoredWork paid state) =
+      (reloadSharedSample score index state).map (addStoredWork paid) := by
+  simp only [reloadSharedSample,addStoredWork,Option.map_map,Function.comp_def,Nat.add_assoc]
+
+private def restoreSharedSamples {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (first : ℕ) : ℕ → StoredLiveSamples n → Option (StoredLiveSamples n)
+  | 0,state => some state
+  | k+1,state => (reloadSharedSample score (first+k) state).bind (restoreSharedSamples score first k)
+
+private theorem restoreSharedSamples_first {n : ℕ} (score : Output n → (Fraction × ℕ) × ℕ)
+    (k first : ℕ) (state : StoredLiveSamples n) :
+    restoreSharedSamples score first (k+1) state =
+      (restoreSharedSamples score (first+1) k state).bind (reloadSharedSample score first) := by
+  induction k generalizing state with
+  | zero =>
+    cases loaded : reloadSharedSample score first state <;> simp [restoreSharedSamples,loaded]
+  | succ k ih =>
+    have address : first+(k+1) = (first+1)+k := by omega
+    change (reloadSharedSample score (first+(k+1)) state).bind (restoreSharedSamples score first (k+1)) =
+      ((reloadSharedSample score ((first+1)+k) state).bind (restoreSharedSamples score (first+1) k)).bind
+        (reloadSharedSample score first)
+    rw [address,Option.bind_assoc]
+    apply congrArg (fun step => (reloadSharedSample score ((first+1)+k) state).bind step)
+    funext next
+    exact ih next
+
+set_option maxHeartbeats 2000000 in
+private theorem descendAndRestoreSharedSamples_eq {n : ℕ} (one : ArenaSample n)
+    (score : Output n → (Fraction × ℕ) × ℕ) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ) :
+    (descendSharedSamples one k index arena tape paid).bind
+      (fun done => restoreSharedSamples score index (done.next-index) done.stored) =
+      (storeSharedSamples one score k index arena tape).map (addStoredWork paid) := by
+  induction k generalizing index arena tape paid with
+  | zero => simp [descendSharedSamples,restoreSharedSamples,storeSharedSamples,addStoredWork]
+  | succ k ih =>
+    cases called : one arena tape with
+    | none => simp [descendSharedSamples,storeSharedSamples,called]
+    | some reached =>
+      cases response : reached.result.1.1 with
+      | none =>
+        simp [descendSharedSamples,restoreSharedSamples,storeSharedSamples,called,response,addStoredWork]
+      | some answer =>
+        obtain ⟨first,rest⟩ := answer
+        let key := DirectNaturalView.encode index
+        let frame := sampleWord ⟨first,reached.result.1.2,reached.result.2⟩
+        let written := AddressedLiveSampleStore.save reached.arena key.1 frame rest
+        let initial := reached.transport+key.2+written.2+8
+        cases writtenStep : written.1 with
+        | none =>
+          simp only [descendSharedSamples,storeSharedSamples,called,Bind.bind,Option.bind_some,response]
+          change (written.1.bind _).bind _ = (written.1.bind _).map _
+          simp only [writtenStep,Option.bind_none,Option.map_none]
+        | some next =>
+          have descended : descendSharedSamples one (k+1) index arena tape paid =
+              descendSharedSamples one k (index+1) next rest (paid+initial) := by
+            simp only [descendSharedSamples,called,Bind.bind,Option.bind_some,response]
+            change written.1.bind _ = _
+            rw [writtenStep,Option.bind_some]
+          have keyBits : key.1 = index.bits := by
+            simp only [key,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits]
+          have writeCost : initial =
+              reached.transport+(DirectNaturalView.encode index).2+
+                (AddressedLiveSampleStore.save reached.arena index.bits frame rest).2+8 := by
+            unfold initial written
+            rw [keyBits]
+          have stored : storeSharedSamples one score (k+1) index arena tape =
+              (storeSharedSamples one score k (index+1) next rest).bind
+                (fun tail => (reloadSharedSample score index tail).map (addStoredWork initial)) := by
+            simp only [storeSharedSamples,called,Bind.bind,Option.bind_some,response]
+            change written.1.bind _ = _
+            rw [writtenStep,Option.bind_some]
+            apply congrArg ((storeSharedSamples one score k (index+1) next rest).bind)
+            funext tail
+            unfold reloadSharedSample
+            change (AddressedLiveSampleLoad.load n tail.arena key.1 []).1.bind _ = _
+            rw [keyBits]
+            cases loaded : (AddressedLiveSampleLoad.load n tail.arena index.bits []).1 with
+            | none => simp [loaded]
+            | some data =>
+              obtain ⟨saved,returned⟩ := data
+              simp [addStoredWork,writeCost,Nat.add_assoc,loaded,frame]
+          rw [descended,stored]
+          let result := descendSharedSamples one k (index+1) next rest (paid+initial)
+          have tail := ih (index+1) next rest (paid+initial)
+          change result.bind _ = _ at tail
+          change result.bind _ = _
+          cases doneStep : result with
+          | none =>
+            simp only [doneStep,Option.bind_none] at tail ⊢
+            have absent : storeSharedSamples one score k (index+1) next rest = none := by
+              cases returned : storeSharedSamples one score k (index+1) next rest with
+              | none => rfl
+              | some _ => simp [returned] at tail
+            rw [absent,Option.bind_none,Option.map_none]
+          | some done =>
+            have earlier : index+1 ≤ done.next := descendSharedSamples_index one k (index+1) next rest
+              (paid+initial) done doneStep
+            have count : done.next-index = (done.next-(index+1))+1 := by omega
+            simp only [doneStep,Option.bind_some] at tail ⊢
+            rw [count,restoreSharedSamples_first,tail]
+            cases storeSharedSamples one score k (index+1) next rest with
+            | none => rfl
+            | some saved =>
+              change reloadSharedSample score index (addStoredWork (paid+initial) saved) =
+                ((reloadSharedSample score index saved).map (addStoredWork initial)).map (addStoredWork paid)
+              rw [reloadSharedSample_addWork,Option.map_map]
+              congr 1
+              funext state
+              simp [addStoredWork,Nat.add_assoc]
+
+private def storeSharedSamplesTail {n : ℕ} (one : ArenaSample n)
+    (score : Output n → (Fraction × ℕ) × ℕ) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Option (StoredLiveSamples n) :=
+  (descendSharedSamples one k index arena tape 0).bind
+    (fun done => restoreSharedSamples score index (done.next-index) done.stored)
+
+@[csimp] private theorem storeSharedSamples_compiler_eq : @storeSharedSamples = @storeSharedSamplesTail := by
+  funext n one score k index arena tape
+  rw [storeSharedSamplesTail,descendAndRestoreSharedSamples_eq]
+  cases storeSharedSamples one score k index arena tape <;> simp [addStoredWork]
+
 private structure SharedLiveSetup where
   samples : ℕ
   arena : AddressedLiveSampleStore.Arena
