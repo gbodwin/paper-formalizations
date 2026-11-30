@@ -615,4 +615,24 @@ theorem steinerForestOriginalScheduledJobAnswer_length_le (h : ℕ) {n : ℕ} (g
     using steinerFinTM2OutputLength_le (OriginalScheduledJobHost h)
       (steinerUnaryForestOriginalScheduledJobMachine_run h graph arrivals tape job member rest)
 
+private def originalScheduledJobUntagGraph : OriginalScheduledJobSymbol → Option SteinerUnaryCappedRowsSymbol
+  | .inr (.inl (.inr (.inr atom))) => some atom
+  | _ => none
+
+/-- Recover graph atoms in the untagged alphabet of the native schedule generator. -/
+def steinerForestOriginalScheduledJobGraphAtom (symbol : SteinerForestScheduledLegEndpointSymbol) :
+    Option SteinerUnaryCappedRowsSymbol :=
+  (originalScheduledJobReadGraph symbol).bind originalScheduledJobUntagGraph
+
+/-- The original context exposes the complete raw input for graph-derived scheduling. -/
+theorem steinerForestOriginalScheduledJob_graphAtoms {n : ℕ} (h : ℕ) (graph arrivals : List (Fin n × Fin n))
+    (tape : List Bool) (stream : SteinerForestRoundingJobStream) :
+    (encodeSteinerForestOriginalScheduledJob h graph arrivals tape stream).filterMap steinerForestOriginalScheduledJobGraphAtom =
+      encodeSteinerUnaryGraphHopCodes graph := by
+  change (encodeSteinerForestOriginalScheduledJob h graph arrivals tape stream).filterMap
+    (fun symbol => (originalScheduledJobReadGraph symbol).bind originalScheduledJobUntagGraph) = _
+  rw [← List.filterMap_filterMap,steinerForestOriginalScheduledJob_graphWord,List.filterMap_map]
+  change (encodeSteinerUnaryGraphHopCodes graph).filterMap some = _
+  rw [List.filterMap_some]
+
 end OnlineReachabilityPreservers

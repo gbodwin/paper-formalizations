@@ -7144,4 +7144,16 @@ fixed-height polynomial clock and output bound.
 · [Fixed-height polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L629)
 · [Polynomial output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L915).
 
+The encoded context of the original graph, chronological arrivals, and
+finite seed tape now suffices for one native round. The machine reads the graph
+from that context, generates every original job, and joins their exact
+schedule with the restored context. It runs the whole round with
+polynomial time and output bounds at fixed height.
+[Original graph in the fixed context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L330)
+· [Exact graph-generated schedule handoff](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L11)
+· [Native round on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L471)
+· [Exact native route rows on a complete decode](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L481)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L165)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundFromContextMachine.lean#L501).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
