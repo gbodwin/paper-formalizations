@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.PayloadTrieCommandProgram
-import DirectedFlowCutGap.PackedWordPairTable
+import DirectedFlowCutGap.CachedWordPairTable
 
 /-! Construct the literal linked argument records. All heap allocation uses
 the existing charged binary append, word copy and cursor increment. -/
@@ -147,6 +147,109 @@ def into : List Command → Prepared → Prepared × ℕ
     let tail := into rest s
     let next := prepend c tail.1
     (next.1,tail.2+next.2)
+
+private def freezeCommand (r : CachedWordPairTable.Prepared × ℕ) : Prepared × ℕ :=
+  (CachedWordPairTable.freeze r.1,r.2)
+
+private def operandCached (c : Command) (s : CachedWordPairTable.Prepared) :
+    CachedWordPairTable.Prepared × ℕ :=
+  match c with
+  | .copy source _ =>
+    let key := trim source
+    (CachedWordPairTable.word key.1 s,key.2+4)
+  | .write _ payload =>
+    let data := CachedWordPairTable.word payload s
+    (CachedWordPairTable.allocate (.pair data.root data.root) data,4)
+
+private theorem operandCached_eq (c : Command) (s : CachedWordPairTable.Prepared) :
+    freezeCommand (operandCached c s)=operand c (CachedWordPairTable.freeze s) := by
+  cases c with
+  | copy source destination =>
+    simp only [freezeCommand,operandCached,operand,CachedWordPairTable.freeze_word]
+  | write destination payload =>
+    let word := CachedWordPairTable.word payload s
+    have same := CachedWordPairTable.freeze_word payload s
+    have rootSame : word.root=(PackedWordPairTable.word payload (CachedWordPairTable.freeze s)).root :=
+      congrArg PackedWordPairTable.Prepared.root same
+    change (CachedWordPairTable.freeze (CachedWordPairTable.allocate (.pair word.root word.root) word),4)=_
+    rw [CachedWordPairTable.freeze_allocate,rootSame,same]
+    rfl
+
+private def prependCached (c : Command) (s : CachedWordPairTable.Prepared) : CachedWordPairTable.Prepared × ℕ :=
+  let source := operandCached c s
+  let key := trim c.destination
+  let dest := CachedWordPairTable.word key.1 source.1
+  let tag := CachedWordPairTable.allocate (.flag (writing c)) dest
+  let args := CachedWordPairTable.allocate (.pair source.1.root dest.root) tag
+  let desc := CachedWordPairTable.allocate (.pair tag.root args.root) args
+  (CachedWordPairTable.allocate (.pair desc.root s.root) desc,source.2+key.2+12)
+
+private theorem prependCached_eq (c : Command) (s : CachedWordPairTable.Prepared) :
+    freezeCommand (prependCached c s)=prepend c (CachedWordPairTable.freeze s) := by
+  let source := operandCached c s
+  let expected := operand c (CachedWordPairTable.freeze s)
+  let key := trim c.destination
+  let dest := CachedWordPairTable.word key.1 source.1
+  let tag := CachedWordPairTable.allocate (.flag (writing c)) dest
+  let args := CachedWordPairTable.allocate (.pair source.1.root dest.root) tag
+  let desc := CachedWordPairTable.allocate (.pair tag.root args.root) args
+  have src : CachedWordPairTable.freeze source.1=expected.1 := congrArg Prod.fst (operandCached_eq c s)
+  have sourcePaid : source.2=expected.2 := congrArg Prod.snd (operandCached_eq c s)
+  have srcRoot : source.1.root=expected.1.root := congrArg Prepared.root src
+  have dst : CachedWordPairTable.freeze dest=word key.1 expected.1 := by
+    unfold dest
+    rw [CachedWordPairTable.freeze_word,src]
+  have dstRoot : dest.root=(word key.1 expected.1).root := congrArg Prepared.root dst
+  let op := allocate (.flag (writing c)) (word key.1 expected.1)
+  have tagSame : CachedWordPairTable.freeze tag=op := by
+    unfold tag op
+    rw [CachedWordPairTable.freeze_allocate,dst]
+  have tagRoot : tag.root=op.root := congrArg Prepared.root tagSame
+  let parameters := allocate (.pair expected.1.root (word key.1 expected.1).root) op
+  have argsSame : CachedWordPairTable.freeze args=parameters := by
+    unfold args parameters
+    rw [CachedWordPairTable.freeze_allocate,srcRoot,dstRoot,tagSame]
+  have argsRoot : args.root=parameters.root := congrArg Prepared.root argsSame
+  let instruction := allocate (.pair op.root parameters.root) parameters
+  have descSame : CachedWordPairTable.freeze desc=instruction := by
+    unfold desc instruction
+    rw [CachedWordPairTable.freeze_allocate,tagRoot,argsRoot,argsSame]
+  have descRoot : desc.root=instruction.root := congrArg Prepared.root descSame
+  change (CachedWordPairTable.freeze (CachedWordPairTable.allocate (.pair desc.root s.root) desc),
+    source.2+key.2+12)=_
+  rw [CachedWordPairTable.freeze_allocate,descRoot,descSame,sourcePaid]
+  rfl
+
+/-- Build the literal argument table without rebuilding the prefix cache between words. -/
+def intoCached : List Command → CachedWordPairTable.Prepared → CachedWordPairTable.Prepared × ℕ
+  | [],s => (CachedWordPairTable.allocate .nil s,1)
+  | c::rest,s =>
+    let tail := intoCached rest s
+    let next := prependCached c tail.1
+    (next.1,tail.2+next.2)
+
+theorem intoCached_eq (commands : List Command) (s : CachedWordPairTable.Prepared) :
+    (CachedWordPairTable.freeze (intoCached commands s).1,(intoCached commands s).2)=
+      into commands (CachedWordPairTable.freeze s) := by
+  induction commands with
+  | nil => simp only [intoCached,into,CachedWordPairTable.freeze_allocate]
+  | cons c rest ih =>
+    let tail := intoCached rest s
+    let head := prependCached c tail.1
+    have tailState : CachedWordPairTable.freeze tail.1=(into rest (CachedWordPairTable.freeze s)).1 :=
+      congrArg Prod.fst ih
+    have tailPaid : tail.2=(into rest (CachedWordPairTable.freeze s)).2 := congrArg Prod.snd ih
+    have headEq := prependCached_eq c tail.1
+    rw [tailState] at headEq
+    have headPaid : (freezeCommand (prependCached c tail.1)).2=
+        (prepend c (into rest (CachedWordPairTable.freeze s)).1).2 := congrArg Prod.snd headEq
+    have headState : (freezeCommand (prependCached c tail.1)).1=
+        (prepend c (into rest (CachedWordPairTable.freeze s)).1).1 := congrArg Prod.fst headEq
+    change head.2=_ at headPaid
+    change CachedWordPairTable.freeze head.1=_ at headState
+    change (CachedWordPairTable.freeze head.1,tail.2+head.2)=_
+    rw [tailPaid,headState,headPaid]
+    rfl
 
 theorem into_spec (commands : List Command) {s : Prepared} (valid : StateBound s) :
     let p := into commands s

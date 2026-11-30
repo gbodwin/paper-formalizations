@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.AddressedPayloadObservation
 import DirectedFlowCutGap.CachedReferenceExecution
+import DirectedFlowCutGap.CachedWordPairTable
 
 /-! Executable readout of an actual addressed machine trace. A fuel limit
 only stops an unfinished run. A halt retains its charged attempt, and the
@@ -26,21 +27,32 @@ def execute {C : ℕ} (program : Program C) : ℕ → BitState C → Option (Exe
       ⟨tail.state,step.events++tail.events,
         first.operations+tail.operations+4*step.events.length+8⟩
 
-private def runCached {C : ℕ} (program : Program C) :
-    ℕ → CachedReferenceExecution.FastState C → Option (Execution C)
+structure RetainedExecution (C : ℕ) where
+  state : CachedReferenceExecution.FastState C
+  events : List Event
+  operations : ℕ
+
+def RetainedExecution.freeze {C : ℕ} (result : RetainedExecution C) : Execution C :=
+  ⟨result.state.freeze,result.events,result.operations⟩
+
+def executeRetained {C : ℕ} (program : Program C) :
+    ℕ → CachedReferenceExecution.FastState C → Option (RetainedExecution C)
   | 0,s =>
     match CachedReferenceExecution.attempt program s with
-    | .stopped out pay => some ⟨out.freeze,[],pay+8⟩
+    | .stopped out pay => some ⟨out,[],pay+8⟩
     | .completed _ => none
   | fuel+1,s =>
     match CachedReferenceExecution.attempt program s with
-    | .stopped out pay => some ⟨out.freeze,[],pay+8⟩
-    | .completed step => (runCached program fuel step.state).map fun tail =>
+    | .stopped out pay => some ⟨out,[],pay+8⟩
+    | .completed step => (executeRetained program fuel step.state).map fun tail =>
       ⟨tail.state,step.events++tail.events,step.cost+tail.operations+4*step.events.length+8⟩
 
-private theorem runCached_eq {C : ℕ} (program : Program C) (fuel : ℕ)
+def executeFromCache {C : ℕ} (program : Program C) (fuel : ℕ) (s : CachedReferenceExecution.FastState C) :
+    Option (Execution C) := (executeRetained program fuel s).map RetainedExecution.freeze
+
+theorem executeFromCache_eq {C : ℕ} (program : Program C) (fuel : ℕ)
     (s : CachedReferenceExecution.FastState C) :
-    runCached program fuel s = execute program fuel s.freeze := by
+    executeFromCache program fuel s = execute program fuel s.freeze := by
   induction fuel generalizing s with
   | zero =>
     have refinement := CachedReferenceExecution.attempt_eq program s
@@ -49,11 +61,11 @@ private theorem runCached_eq {C : ℕ} (program : Program C) (fuel : ℕ)
       have same := CachedReferenceExecution.stopped_state program seen
       subst out
       rw [seen] at refinement
-      simp only [runCached,seen,execute,← refinement]
+      simp only [executeFromCache,executeRetained,seen,execute,← refinement,Option.map_some]
       rfl
     | completed step =>
       rw [seen] at refinement
-      simp only [runCached,seen,execute,← refinement]
+      simp only [executeFromCache,executeRetained,seen,execute,← refinement]
       rfl
   | succ fuel ih =>
     have refinement := CachedReferenceExecution.attempt_eq program s
@@ -62,22 +74,25 @@ private theorem runCached_eq {C : ℕ} (program : Program C) (fuel : ℕ)
       have same := CachedReferenceExecution.stopped_state program seen
       subst out
       rw [seen] at refinement
-      simp only [runCached,seen,execute,← refinement]
+      simp only [executeFromCache,executeRetained,seen,execute,← refinement,Option.map_some]
       rfl
     | completed step =>
       rw [seen] at refinement
-      simp only [runCached,seen,execute,← refinement,ih]
-      rfl
+      have tail := ih step.state
+      simp only [executeFromCache] at tail
+      simp only [executeFromCache,executeRetained,seen,execute,← refinement,Option.map_map,
+        CachedReferenceExecution.FastAttempt.freeze,success,CachedReferenceExecution.FastResult.freeze,
+        ← tail,Function.comp_def,RetainedExecution.freeze]
 
 private def executeCached {C : ℕ} (program : Program C) (fuel : ℕ) (s : BitState C) :
     Option (Execution C) :=
-  runCached program fuel (CachedReferenceExecution.FastState.ofReference s)
+  executeFromCache program fuel (CachedReferenceExecution.FastState.ofReference s)
 
 /-- The native path reuses the existing exact cached interpreter. The
 terminal state, event order, fuel boundary and modeled work all agree. -/
 @[csimp] theorem execute_compiler_eq : @execute = @executeCached := by
   funext C program fuel s
-  rw [executeCached,runCached_eq,CachedReferenceExecution.freeze_ofReference]
+  rw [executeCached,executeFromCache_eq,CachedReferenceExecution.freeze_ofReference]
 
 theorem execute_exact {C t charge : ℕ} {program : Program C} {s out : BitState C} {events : List Event}
     (ran : Run program t charge s events out) (stopped : (attempt program out).result = none)
@@ -101,20 +116,105 @@ structure Result (C : ℕ) where
   state : BitState C
   operations : ℕ
 
-def readValue {C : ℕ} (width : ℕ) (prior : BitState C) (root : Reg) (address : Bits) :
-    Option (Result C) :=
-  let query := AddressedPayloadObservation.prepare prior root address
-  match execute PayloadTrieEmitProgram.program (7*address.length+4*width+6) query.1 with
+private def finishRead {C : ℕ} (prior : BitState C) (preparation : ℕ) :
+    Option (Execution 19) → Option (Result C)
   | none => none
   | some got =>
     let finish (payload : Option Bits) : Result C :=
       ⟨payload,{prior with heap:=got.state.heap,next:=got.state.next,source:=got.state.source},
-        query.2+got.operations+4*got.events.length+20⟩
+        preparation+got.operations+4*got.events.length+20⟩
     if got.state.pc = 17 then
       some (finish (some (got.events.filterMap fun event => match event with
         | .emit bit => some bit
         | .request _ => none)))
     else if got.state.pc = 18 then some (finish none) else none
+
+def readValue {C : ℕ} (width : ℕ) (prior : BitState C) (root : Reg) (address : Bits) :
+    Option (Result C) :=
+  let query := AddressedPayloadObservation.prepare prior root address
+  finishRead prior query.2 (execute PayloadTrieEmitProgram.program (7*address.length+4*width+6) query.1)
+
+private def prepareRetained {C : ℕ} (prior : CachedReferenceExecution.FastState C) (root : Reg)
+    (address : Bits) : CachedReferenceExecution.FastState 19 × ℕ :=
+  let key := trim address
+  let before : CachedWordPairTable.Prepared := ⟨prior.store,prior.next,prior.registers.get root,0⟩
+  let stored := CachedWordPairTable.word key.1 before
+  (⟨stored.store,stored.next,⟨stored.root,prior.registers.get root,[],[]⟩,[],0,prior.source⟩,
+    stored.operations+key.2+12)
+
+private theorem prepareRetained_eq {C : ℕ} (prior : CachedReferenceExecution.FastState C) (root : Reg)
+    (address : Bits) :
+    let cached := prepareRetained prior root address
+    (cached.1.freeze,cached.2)=AddressedPayloadObservation.prepare prior.freeze root address := by
+  let key := trim address
+  let before : CachedWordPairTable.Prepared := ⟨prior.store,prior.next,prior.registers.get root,0⟩
+  let finish (s : PackedWordPairTable.Prepared) : BitState 19 × ℕ :=
+    (⟨s.heap,s.next,⟨s.root,prior.registers.get root,[],[]⟩,[],0,prior.source⟩,s.operations+key.2+12)
+  exact congrArg finish (CachedWordPairTable.freeze_word key.1 before)
+
+structure RetainedRead (C : ℕ) where
+  payload : Option Bits
+  state : CachedReferenceExecution.FastState C
+  operations : ℕ
+
+def RetainedRead.freeze {C : ℕ} (r : RetainedRead C) : Result C := ⟨r.payload,r.state.freeze,r.operations⟩
+
+private def finishRetainedRead {C : ℕ} (prior : CachedReferenceExecution.FastState C) (preparation : ℕ) :
+    Option (RetainedExecution 19) → Option (RetainedRead C)
+  | none => none
+  | some got =>
+    let finish (payload : Option Bits) : RetainedRead C :=
+      ⟨payload,{prior with store:=got.state.store,next:=got.state.next,source:=got.state.source},
+        preparation+got.operations+4*got.events.length+20⟩
+    if got.state.pc = 17 then
+      some (finish (some (got.events.filterMap fun event => match event with
+        | .emit bit => some bit
+        | .request _ => none)))
+    else if got.state.pc = 18 then some (finish none) else none
+
+private theorem finishRetainedRead_eq {C : ℕ} (prior : CachedReferenceExecution.FastState C)
+    (preparation : ℕ) (r : Option (RetainedExecution 19)) :
+    (finishRetainedRead prior preparation r).map RetainedRead.freeze =
+      finishRead prior.freeze preparation (r.map RetainedExecution.freeze) := by
+  cases r with
+  | none => rfl
+  | some result =>
+    by_cases first : result.state.pc=17
+    · simp only [finishRetainedRead,finishRead,Option.map_some,RetainedExecution.freeze,
+        CachedReferenceExecution.FastState.freeze,first,ite_true,RetainedRead.freeze]
+    · by_cases last : result.state.pc=18
+      · have different : (18 : Fin 19) ≠ 17 := by decide
+        simp only [finishRetainedRead,finishRead,Option.map_some,RetainedExecution.freeze,
+          CachedReferenceExecution.FastState.freeze,last,different,ite_false,ite_true,RetainedRead.freeze]
+      · simp only [finishRetainedRead,finishRead,Option.map_some,RetainedExecution.freeze,
+          CachedReferenceExecution.FastState.freeze,first,last,ite_false,Option.map_none]
+
+def readRetained {C : ℕ} (width : ℕ) (prior : CachedReferenceExecution.FastState C) (root : Reg)
+    (address : Bits) : Option (RetainedRead C) :=
+  let query := prepareRetained prior root address
+  finishRetainedRead prior query.2 (executeRetained PayloadTrieEmitProgram.program (7*address.length+4*width+6) query.1)
+
+theorem readRetained_eq {C : ℕ} (width : ℕ) (prior : CachedReferenceExecution.FastState C) (root : Reg)
+    (address : Bits) : (readRetained width prior root address).map RetainedRead.freeze =
+      readValue width prior.freeze root address := by
+  simp only [readRetained,finishRetainedRead_eq]
+  let query := prepareRetained prior root address
+  change finishRead prior.freeze query.2
+    (executeFromCache PayloadTrieEmitProgram.program (7*address.length+4*width+6) query.1)=_
+  rw [executeFromCache_eq]
+  let finish (query : BitState 19 × ℕ) :=
+    finishRead prior.freeze query.2 (execute PayloadTrieEmitProgram.program (7*address.length+4*width+6) query.1)
+  exact congrArg finish (prepareRetained_eq prior root address)
+
+private def readValueCached {C : ℕ} (width : ℕ) (prior : BitState C) (root : Reg) (address : Bits) :
+    Option (Result C) :=
+  (readRetained width (CachedReferenceExecution.FastState.ofReference prior) root address).map RetainedRead.freeze
+
+/-- Native preparation and execution share one prefix cache. The compiled
+reader returns the same complete heap, tape, retained word and charge. -/
+@[csimp] theorem readValue_compiler_eq : @readValue = @readValueCached := by
+  funext C width prior root address
+  simp only [readValueCached,readRetained_eq,CachedReferenceExecution.freeze_ofReference]
 
 private theorem events_decode (word : Bits) :
     (word.map Event.emit).filterMap (fun event => match event with
@@ -179,7 +279,7 @@ theorem readValue_spec {C W : ℕ} (prior : BitState C) (root : Reg) (address : 
     · intro frame member
       exact (fits.2.2.2.2.2 frame member).mono fun _ h => h.trans keepSize
   refine ⟨⟨answer,output,cost⟩,extra,t,?_,rfl,enough,heap,space,rfl,rfl,tape,⟨dense,outputWidths⟩,retained,?_⟩
-  · dsimp only [readValue]
+  · dsimp only [readValue,finishRead]
     rw [evaluated]
     change out.pc = PayloadTrieEmitProgram.terminal answer at pc
     cases selected : answer with

@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.ReusableAddressedHeap
 import DirectedFlowCutGap.PreparedPayloadTrieArrayBatch
+import DirectedFlowCutGap.CachedReferenceExecution
 
 /-! Pack new command records in the heap actually returned by the last
 script. The previous result root and extent are reused by address. -/
@@ -23,6 +24,48 @@ def prepare (prior : BitState 244) (script : Script) : BitState 244 × ℕ :=
   (⟨n.heap,n.next,⟨prior.registers.d,n.root,schedule.1.root,prior.registers.b⟩,
       prior.stack,0,prior.source⟩,
     schedule.2+n.operations+24)
+
+/-- Prepare the literal command table and count directly in the retained prefix cache. -/
+def prepareRetained (prior : CachedReferenceExecution.FastState 244) (script : Script) :
+    CachedReferenceExecution.FastState 244 × ℕ :=
+  let cached : CachedWordPairTable.Prepared := ⟨prior.store,prior.next,prior.registers.get .r3,0⟩
+  let schedule := PreparedPayloadTrieCommands.intoCached script.commands cached
+  let n := CachedWordPairTable.word script.count schedule.1
+  (⟨n.store,n.next,⟨prior.registers.d,n.root,schedule.1.root,prior.registers.b⟩,
+      prior.stack,0,prior.source⟩,
+    schedule.2+n.operations+24)
+
+theorem prepareRetained_eq (prior : CachedReferenceExecution.FastState 244) (script : Script) :
+    let cached := prepareRetained prior script
+    (cached.1.freeze,cached.2)=prepare prior.freeze script := by
+  let before : CachedWordPairTable.Prepared := ⟨prior.store,prior.next,prior.registers.get .r3,0⟩
+  let schedule := PreparedPayloadTrieCommands.intoCached script.commands before
+  let expected := PreparedPayloadTrieCommands.into script.commands (seed prior.freeze .r3)
+  let count := CachedWordPairTable.word script.count schedule.1
+  have scheduleEq : (CachedWordPairTable.freeze schedule.1,schedule.2)=expected := by
+    change (CachedWordPairTable.freeze schedule.1,schedule.2)=
+      PreparedPayloadTrieCommands.into script.commands (CachedWordPairTable.freeze before)
+    exact PreparedPayloadTrieCommands.intoCached_eq script.commands before
+  have stateEq : CachedWordPairTable.freeze schedule.1=expected.1 := congrArg Prod.fst scheduleEq
+  have countEq : CachedWordPairTable.freeze count=PackedWordPairTable.word script.count expected.1 := by
+    unfold count
+    rw [CachedWordPairTable.freeze_word,stateEq]
+  let finish (p : PackedWordPairTable.Prepared × ℕ) (n : PackedWordPairTable.Prepared) : BitState 244 × ℕ :=
+    (⟨n.heap,n.next,⟨prior.registers.d,n.root,p.1.root,prior.registers.b⟩,
+        prior.stack,0,prior.source⟩,
+      p.2+n.operations+24)
+  change finish (CachedWordPairTable.freeze schedule.1,schedule.2) (CachedWordPairTable.freeze count)=_
+  rw [scheduleEq,countEq]
+  rfl
+
+def prepareFromCache (prior : BitState 244) (script : Script) : CachedReferenceExecution.FastState 244 × ℕ :=
+  prepareRetained (CachedReferenceExecution.FastState.ofReference prior) script
+
+theorem prepareFromCache_eq (prior : BitState 244) (script : Script) :
+    let cached := prepareFromCache prior script
+    (cached.1.freeze,cached.2)=prepare prior script := by
+  have prepared := prepareRetained_eq (CachedReferenceExecution.FastState.ofReference prior) script
+  simpa only [prepareFromCache,CachedReferenceExecution.freeze_ofReference] using prepared
 
 def records (prior : BitState 244) (script : Script) : ℕ := prior.records+cells script
 

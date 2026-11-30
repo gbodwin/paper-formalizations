@@ -176,12 +176,35 @@ structure Result where
   state : BitState 244
   operations : ℕ
 
+def finishRun (work preparation fuel : ℕ) :
+    Option (AddressedExecutionReadback.Execution 244) → Option Result
+  | none => none
+  | some out => if out.state.pc=137 then some ⟨out.state,work+preparation+fuel+out.operations+12⟩ else none
+
 def run (prior : BitState 244) (extent length payload address : Bits) (cell : Cell Bits) : Option Result :=
   let script := plan extent length payload address cell
   let start := AddressedArrayContinuation.prepare prior script
   let fuel := AddressedCachedAllocation.fuelPlan extent script
-  (AddressedExecutionReadback.execute PayloadTrieReserveCommandProgram.program fuel.1 start.1).bind fun out =>
-    if out.state.pc=137 then some ⟨out.state,script.work+start.2+fuel.2+out.operations+12⟩ else none
+  finishRun script.work start.2 fuel.2
+    (AddressedExecutionReadback.execute PayloadTrieReserveCommandProgram.program fuel.1 start.1)
+
+private def runFromCache (prior : BitState 244) (extent length payload address : Bits) (cell : Cell Bits) : Option Result :=
+  let script := plan extent length payload address cell
+  let start := AddressedArrayContinuation.prepareFromCache prior script
+  let fuel := AddressedCachedAllocation.fuelPlan extent script
+  finishRun script.work start.2 fuel.2
+    (AddressedExecutionReadback.executeFromCache PayloadTrieReserveCommandProgram.program fuel.1 start.1)
+
+/-- The command-table encoder and actual reserve program share one prefix cache.
+The native replacement preserves the whole reached heap and payment. -/
+@[csimp] theorem run_compiler_eq : @run = @runFromCache := by
+  funext prior extent length payload address cell
+  simp only [runFromCache,AddressedExecutionReadback.executeFromCache_eq]
+  let script := plan extent length payload address cell
+  let fuel := AddressedCachedAllocation.fuelPlan extent script
+  let finish (start : BitState 244 × ℕ) := finishRun script.work start.2 fuel.2
+    (AddressedExecutionReadback.execute PayloadTrieReserveCommandProgram.program fuel.1 start.1)
+  exact (congrArg finish (AddressedArrayContinuation.prepareFromCache_eq prior script)).symm
 
 set_option maxHeartbeats 1000000 in
 theorem run_exact_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) (legacy : Store)
@@ -253,10 +276,10 @@ theorem run_exact_spec (prior : BitState 244) (typed : BinaryPayloadTrie.Store) 
   have totalHeap : out.heap=prior.heap++(prepared++fresh) := by rw [heap,extension,List.append_assoc]
   refine ⟨result,reference,updated,prepared++fresh,t,?_,ReusableAddressedHeap.run trace valid,totalHeap,
     suffix.trans tape,oldFrames,represented,related,root,?_,sameExtent ▸ newExtent,extentValue,extentBits,outside,?_,enough,?_⟩
-  · simp only [run,← show script = plan typed.next length payload address cell from rfl,
+  · simp only [run,finishRun,← show script = plan typed.next length payload address cell from rfl,
       ← show start = AddressedArrayContinuation.prepare prior script from rfl,
       ← show fuel = AddressedCachedAllocation.fuelPlan typed.next script from rfl,
-      reached,Option.bind_some,stopped,ite_true,List.length_nil,Nat.mul_zero,Nat.add_zero,result,cost]
+      reached,stopped,ite_true,List.length_nil,Nat.mul_zero,Nat.add_zero,result,cost]
   · change Trie (eraseState out).heap (value prior.registers.b) typed.tree
     exact oldTree
   · exact List.length_append .. ▸ Nat.add_le_add setupSize space

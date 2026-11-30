@@ -1,0 +1,7 @@
+# Retained cache for the compact addressed evaluator
+
+The packed metadata constructor retains one array of physical cells and its two cumulative charge arrays. It appends every original literal record, preserves padded addresses and roots, and returns the exact previous preparation charge. Cached reads and writes share this store with the fixed physical programs. The completed logical instruction retains the updated physical heap, including its metadata records.
+
+`AddressedCompactRetainedController.tick_eq` projects one cached instruction to the complete original compact instruction result. `AddressedCompactExecution.execute_compiler_eq` and `executeTotal_compiler_eq` preserve the optional returned state, event order, and total charge for the bounded and proof-erased fuel-free loops. The equations cover stopped and rejected attempts. The original resource and solver theorems retain their existing statements and hypotheses.
+
+The full addressed hard-table fixture uses the production compact hard-round function on an empty graph, with level one and zero trials. It exercises packing, the fixed program, the tape guard, and the reached mask reader. It checks the actual empty mask, the exact unread tape, and a positive recorded charge. The direct call lies outside the integer cutoff’s hard-branch conditions. Complete addressed-machine bit time for the residual typed solver operations and a successful whole positive-cover executable receipt remain separate work.

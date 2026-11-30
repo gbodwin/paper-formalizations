@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.AddressedCompactController
+import DirectedFlowCutGap.AddressedCompactRetainedController
 import DirectedFlowCutGap.AddressedCachedBootstrap
 import DirectedFlowCutGap.AddressedGuardedRun
 
@@ -89,6 +89,179 @@ decreasing_by exact progress
 Lean erases the accessibility witness. -/
 def executeTotal {C : ℕ} (p : Program C) (ready : ReadyMachine p) : Option (Execution C) :=
   totalLoop p ready [] 0
+
+private abbrev RetainedMachine := AddressedCompactRetainedController.Machine
+private abbrev retainedTick {C : ℕ} := @AddressedCompactRetainedController.tick C
+
+private structure RetainedResult (C : ℕ) where
+  state : RetainedMachine C
+  events : List Event
+  operations : ℕ
+
+private def RetainedResult.freeze {C : ℕ} (result : RetainedResult C) : Execution C :=
+  ⟨result.state.freeze,result.events,result.operations⟩
+
+private def retainedLoop {C : ℕ} (p : Program C) :
+    ℕ → RetainedMachine C → List Event → ℕ → Option (RetainedResult C)
+  | 0,m,events,paid => (retainedTick p m).bind fun first =>
+    if first.advanced then none else some ⟨first.state,events.reverse,paid+first.operations+8⟩
+  | fuel+1,m,events,paid => (retainedTick p m).bind fun first =>
+    if first.advanced then
+      retainedLoop p fuel first.state (first.events.reverse++events) (paid+first.operations+4*first.events.length+8)
+    else some ⟨first.state,events.reverse,paid+first.operations+8⟩
+
+private theorem retainedLoop_eq {C : ℕ} (p : Program C) (fuel : ℕ) (m : RetainedMachine C)
+    (events : List Event) (paid : ℕ) :
+    (retainedLoop p fuel m events paid).map RetainedResult.freeze=loop p fuel m.freeze events paid := by
+  induction fuel generalizing m events paid with
+  | zero =>
+    have agrees := AddressedCompactRetainedController.tick_eq p m
+    change (retainedTick p m).map AddressedCompactRetainedController.Step.freeze=_ at agrees
+    cases ran : retainedTick p m with
+    | none =>
+      have stop : tick p m.freeze=none := by simpa only [ran,Option.map_none] using agrees.symm
+      simp only [retainedLoop,ran,loop,stop,Option.bind_none,Option.map_none]
+    | some step =>
+      have reached : tick p m.freeze=some step.freeze := by
+        simpa only [ran,Option.map_some] using agrees.symm
+      cases advanced : step.advanced <;>
+        simp only [retainedLoop,ran,loop,reached,Option.bind_some,AddressedCompactRetainedController.Step.freeze,advanced,ite_true,
+          Bool.false_eq_true,ite_false,Option.map_some,Option.map_none,RetainedResult.freeze]
+  | succ fuel ih =>
+    have agrees := AddressedCompactRetainedController.tick_eq p m
+    change (retainedTick p m).map AddressedCompactRetainedController.Step.freeze=_ at agrees
+    cases ran : retainedTick p m with
+    | none =>
+      have stop : tick p m.freeze=none := by simpa only [ran,Option.map_none] using agrees.symm
+      simp only [retainedLoop,ran,loop,stop,Option.bind_none,Option.map_none]
+    | some step =>
+      have reached : tick p m.freeze=some step.freeze := by
+        simpa only [ran,Option.map_some] using agrees.symm
+      cases advanced : step.advanced with
+      | false => simp only [retainedLoop,ran,loop,reached,Option.bind_some,AddressedCompactRetainedController.Step.freeze,advanced,
+          Bool.false_eq_true,ite_false,Option.map_some,RetainedResult.freeze]
+      | true => simp only [retainedLoop,ran,loop,reached,Option.bind_some,AddressedCompactRetainedController.Step.freeze,advanced,ite_true,ih]
+
+private def executeCached {C : ℕ} (p : Program C) (fuel : ℕ) (m : Machine C) : Option (Execution C) :=
+  (retainedLoop p fuel (AddressedCompactRetainedController.Machine.ofReference m) [] 0).map RetainedResult.freeze
+
+/-- The compiled fuel-bounded loop retains one physical prefix cache. -/
+@[csimp] theorem execute_compiler_eq : @execute = @executeCached := by
+  funext C p fuel m
+  simp only [executeCached,retainedLoop_eq,AddressedCompactRetainedController.Machine.freeze_ofReference,execute]
+
+private def NextRetained {C : ℕ} (p : Program C) (after before : RetainedMachine C) : Prop :=
+  ∃ step, retainedTick p before=some step ∧ step.advanced=true ∧ step.state=after
+
+private theorem next_freeze {C : ℕ} {p : Program C} {after before : RetainedMachine C}
+    (advanced : NextRetained p after before) : Next p after.freeze before.freeze := by
+  obtain ⟨step,seen,advanced,rfl⟩ := advanced
+  have check := AddressedCompactRetainedController.tick_eq p before
+  change (retainedTick p before).map AddressedCompactRetainedController.Step.freeze=_ at check
+  simp only [seen,Option.map_some] at check
+  exact ⟨step.freeze,check.symm,advanced,rfl⟩
+
+private theorem retained_accessible {C : ℕ} (p : Program C) {m : Machine C} (access : Acc (Next p) m) :
+    ∀ (cached : RetainedMachine C), cached.freeze=m → Acc (NextRetained p) cached := by
+  induction access with
+  | intro m _ ih =>
+    intro cached same
+    refine Acc.intro _ ?_
+    intro after next
+    have reached := next_freeze next
+    rw [same] at reached
+    exact ih _ reached after rfl
+
+private abbrev ReadyRetained {C : ℕ} (p : Program C) := {m : RetainedMachine C // Acc (NextRetained p) m}
+
+private theorem retained_lift_access {C : ℕ} (p : Program C) {m : RetainedMachine C} (access : Acc (NextRetained p) m) :
+    ∀ proof : Acc (NextRetained p) m, Acc (fun u v : ReadyRetained p => NextRetained p u.1 v.1) ⟨m,proof⟩ := by
+  induction access with
+  | intro m _ ih =>
+    intro proof
+    exact .intro _ (fun u step => ih u.1 step u.2)
+
+private instance {C : ℕ} (p : Program C) : WellFoundedRelation (ReadyRetained p) :=
+  ⟨fun u v => NextRetained p u.1 v.1,⟨fun v => retained_lift_access p v.2 v.2⟩⟩
+
+private def retainedTotal {C : ℕ} (p : Program C) (ready : ReadyRetained p) (events : List Event) (paid : ℕ) :
+    Option (RetainedResult C) :=
+  match inspected : retainedTick p ready.1 with
+  | none => none
+  | some step =>
+    if advanced : step.advanced=true then
+      let progress : NextRetained p step.state ready.1 := ⟨step,inspected,advanced,rfl⟩
+      retainedTotal p ⟨step.state,ready.2.inv progress⟩ (step.events.reverse++events)
+        (paid+step.operations+4*step.events.length+8)
+    else some ⟨step.state,events.reverse,paid+step.operations+8⟩
+termination_by ready
+decreasing_by exact progress
+
+set_option maxHeartbeats 800000 in
+private theorem retainedTotal_eq {C : ℕ} (p : Program C) {m : Machine C} (access : Acc (Next p) m) :
+    ∀ (cached : RetainedMachine C) (_same : cached.freeze=m) (certificate : Acc (NextRetained p) cached)
+      (events : List Event) (paid : ℕ),
+      (retainedTotal p ⟨cached,certificate⟩ events paid).map RetainedResult.freeze =
+        totalLoop p ⟨m,access⟩ events paid := by
+  induction access with
+  | intro m _ ih =>
+    intro cached same certificate events paid
+    subst m
+    have agrees := AddressedCompactRetainedController.tick_eq p cached
+    change (retainedTick p cached).map AddressedCompactRetainedController.Step.freeze=_ at agrees
+    rw [retainedTotal]
+    split
+    next ran =>
+      change retainedTick p cached=none at ran
+      have stopped : tick p cached.freeze=none := by simpa only [ran,Option.map_none] using agrees.symm
+      rw [totalLoop]
+      split
+      · rfl
+      · rename_i old seen
+        change tick p cached.freeze=some old at seen
+        rw [stopped] at seen
+        cases seen
+    next step ran =>
+      change retainedTick p cached=some step at ran
+      have reached : tick p cached.freeze=some step.freeze := by
+        simpa only [ran,Option.map_some] using agrees.symm
+      by_cases advanced : step.advanced=true
+      · have progress : Next p step.state.freeze cached.freeze := ⟨step.freeze,reached,advanced,rfl⟩
+        rw [dite_eq_left advanced,totalLoop]
+        split
+        · rename_i stopped
+          change tick p cached.freeze=none at stopped
+          rw [reached] at stopped
+          cases stopped
+        · rename_i old seen
+          change tick p cached.freeze=some old at seen
+          have same : old=step.freeze := Option.some.inj (seen.symm.trans reached)
+          subst old
+          rw [dite_eq_left (show step.freeze.advanced=true from advanced)]
+          exact ih _ progress step.state rfl _ _ _
+      · rw [dite_eq_right advanced,totalLoop]
+        split
+        · rename_i stopped
+          change tick p cached.freeze=none at stopped
+          rw [reached] at stopped
+          cases stopped
+        · rename_i old seen
+          change tick p cached.freeze=some old at seen
+          have same : old=step.freeze := Option.some.inj (seen.symm.trans reached)
+          subst old
+          rw [dite_eq_right (show step.freeze.advanced≠true from advanced)]
+          rfl
+
+private def executeTotalCached {C : ℕ} (p : Program C) (ready : ReadyMachine p) : Option (Execution C) :=
+  let cached := AddressedCompactRetainedController.Machine.ofReference ready.1
+  let proof := retained_accessible p ready.2 cached (AddressedCompactRetainedController.Machine.freeze_ofReference ready.1)
+  (retainedTotal p ⟨cached,proof⟩ [] 0).map RetainedResult.freeze
+
+/-- The proof-erased compiled loop preserves the complete bounded model's
+result and charge while retaining the physical cache across every step. -/
+@[csimp] theorem executeTotal_compiler_eq : @executeTotal = @executeTotalCached := by
+  funext C p ready
+  exact (retainedTotal_eq p ready.2 _ (AddressedCompactRetainedController.Machine.freeze_ofReference ready.1) _ [] 0).symm
 
 private theorem accessible_of_loop {C : ℕ} {p : Program C} {m : Machine C} {fuel paid : ℕ}
     {events : List Event} {result : Execution C} (ran : loop p fuel m events paid=some result) :

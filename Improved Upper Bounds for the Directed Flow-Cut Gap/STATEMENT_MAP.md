@@ -186,3 +186,9 @@ compact framed graph entries. The full optional result and unread random tape
 are unchanged. The new charges enter the same theorem for recorded work. Typed
 conversions and the rest of the outer graph reductions still require a complete
 addressed bit-time proof.
+
+The [retained addressed evaluator](verification/ADDRESSED_LIVE_CACHE_20261130.md)
+keeps the same heap and charge prefixes through compact framing, fractional
+cover and hard rounding. The compiler-equivalence proofs preserve the complete
+reached state, ordered events, terminal behavior and recorded work. An executable
+fixture completes the addressed hard table directly on an empty graph.

@@ -28,7 +28,7 @@ structure Represents {C : ℕ} (m : Machine C) (s : BitState C) : Prop where
   pc : m.pc=s.pc
   tape : m.physical.source=s.source
 
-private def readStep {C : ℕ} (cmd : Command C) (m : Machine C) : Option (Step C) :=
+def readStep {C : ℕ} (cmd : Command C) (m : Machine C) : Option (Step C) :=
   (AddressedCompactCellRead.read m.physical m.base m.next (m.registers.get cmd.source)).map fun got =>
     let after := control cmd m.registers got.cell
     let fee := got.operations+after.2+12
@@ -36,7 +36,7 @@ private def readStep {C : ℕ} (cmd : Command C) (m : Machine C) : Option (Step 
     | none => ⟨{m with physical:=got.state},[],false,fee⟩
     | some moved => ⟨{m with physical:=got.state,registers:=moved.registers,pc:=moved.pc},moved.events,true,fee⟩
 
-private def allocateStep {C : ℕ} (m : Machine C) (dst : Reg) (cell : Cell Bits) (next : Fin C)
+def allocateStep {C : ℕ} (m : Machine C) (dst : Reg) (cell : Cell Bits) (next : Fin C)
     (events : List Event) : Option (Step C) :=
   (AddressedCompactAllocation.append m.physical m.next cell).map fun got =>
     let address := EncodedSequenceAccess.copyBits m.next
