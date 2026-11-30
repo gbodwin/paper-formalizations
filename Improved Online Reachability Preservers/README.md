@@ -7547,4 +7547,16 @@ The execution and output size are polynomial in the original input length.
 · [Exact run from the original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L298)
 · [Quadratic output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedInputMachine.lean#L395).
 
+The early replay adapter reads the complete routing reply. It prepares the
+original graph, finite tape and accepted early requests on the live tape.
+Separate archives retain the original context, chronological phase flags,
+and late remainder. The exact preparation takes at most three transitions
+per input symbol.
+[Routed reply format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L23)
+· [Exact early input and late remainder](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L41)
+· [Replay input size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L81)
+· [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L156)
+· [Prepared tapes](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L177)
+· [Exact run on the original routing reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L338).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
