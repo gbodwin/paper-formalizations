@@ -6697,4 +6697,17 @@ in that input at fixed height.
 · [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L557)
 · [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryFrameMachine.lean#L574).
 
+One native program now reads the gate and history draws for a tier from
+the original graph and supplied fair tape using only the leg coordinates.
+It computes the dimensions on a live copy of the graph, then uses the
+result to build the query while keeping the graph and tape for the reader.
+The typed output theorem identifies every position with the original
+seed coordinates. The whole stage has polynomial transition and output
+bounds at fixed height, including the reader’s exhaustion responses.
+[Original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L51)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L528)
+· [Native original reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L599)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L611)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedLegMachine.lean#L628).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
