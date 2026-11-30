@@ -7205,4 +7205,16 @@ input context. An empty arrival list produces an empty key field.
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L215)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L544).
 
+The native prefix worker reads the last request from the original
+round context, runs the rounding step, and tests service on its graph.
+A complete decode gives the paper's expanded rounding graph for this
+prefix and its exact service flag. Either short reply is preserved.
+An empty arrival list stops before sampling or service.
+[Native service from the original context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L138)
+· [Exact graph and flag after complete decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L407)
+· [Exact shortage reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L423)
+· [Stop on empty arrivals](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L436)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L155)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L479).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
