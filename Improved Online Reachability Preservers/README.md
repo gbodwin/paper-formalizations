@@ -7004,4 +7004,17 @@ fixed-height polynomial time and size bounds.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L344)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L439).
 
+The native tier step now starts from the raw job stream. The decoder
+receives the scheduler's original words while the machine holds the
+graph, arrivals and fair tape on a separate stack. It restores those
+fields before calling the tier worker, which returns the tier result
+and the untouched later jobs. The empty stream returns the finished
+marker. The run and output have fixed-height polynomial bounds.
+[Input encoding](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L38)
+· [Exact scheduler words](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L44)
+· [Native raw-stream tier](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L357)
+· [Finished stream](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L350)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L298)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledTierMachine.lean#L371).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
