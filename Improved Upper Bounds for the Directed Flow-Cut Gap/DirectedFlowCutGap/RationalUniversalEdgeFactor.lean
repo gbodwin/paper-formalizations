@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
+import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -117,5 +118,36 @@ theorem compute_eq (n : ℕ) (W : ℚ≥0) : compute n W = efg n (W : ℝ≥0) :
   · have hn := Nat.pos_of_ne_zero zero
     rw [compute_positive hn]
     exact le_antisymm (max_le hn W) (efg_le (max_factor n W))
+
+private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
+  if n ≤ 1 then 0
+  else if W < 1 then 0
+  else if n = 2 ∨ W = 1 then 1
+  else candidateMax n W
+
+/-- Use the closed formulas before running finite enumeration. These exact
+boundary cases leave the universal definition and theorem unchanged. -/
+@[csimp] theorem compute_compiler_eq : @compute = @computeAtBoundaries := by
+  funext n W
+  rw [compute_eq]
+  symm
+  unfold computeAtBoundaries
+  split
+  · rename_i few
+    exact (ExactFlowCutGap.efg_zero_of_card_le_one few _).symm
+  · rename_i many
+    split
+    · rename_i small
+      exact (ExactFlowCutGap.efg_zero_of_small_budget (by exact_mod_cast small)).symm
+    · rename_i enough
+      split
+      · rename_i boundary
+        rcases boundary with two | unit
+        · subst n
+          have enough_real : (1 : ℝ≥0) ≤ (W : ℝ≥0) := by exact_mod_cast le_of_not_gt enough
+          exact (ExactFlowCutGap.efg_two_eq_one enough_real).symm
+        · subst W
+          simpa only [NNRat.cast_one] using (ExactFlowCutGap.efg_one_budget_eq_one (show 2 ≤ n by omega)).symm
+      · rw [← compute_positive (show 0<n by omega), compute_eq]
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor

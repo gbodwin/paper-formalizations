@@ -196,6 +196,28 @@ def runUsingFlags (storage : Storage) {m : ℕ} (D : Input m) (flags : FlagReade
   let result := fill (offDiagonal storage packed.1)
   (result.1,scanned.2+packed.2+result.2+4)
 
+theorem runUsingFlags_storage_eq (prior retained : Storage) {m : ℕ} (D : Input m) (flags : FlagReader m)
+    (fees : ∀ table : PairFlags m, (retained.pack table).2=(prior.pack table).2)
+    (reads : ∀ (table : PairFlags m) (s t : Fin m),
+      retained.read (retained.pack table).1 s t=prior.read (prior.pack table).1 s t) :
+    runUsingFlags retained D flags=runUsingFlags prior D flags := by
+  have sameStep (table : PairFlags m) (pivot : Fin m) :
+      step retained table pivot=step prior table pivot := by
+    have cells : admit retained (retained.pack table).1 pivot=admit prior (prior.pack table).1 pivot := by
+      funext s t
+      simp only [admit,reads]
+    simp only [step,cells,fees]
+  have sameScan (table : PairFlags m) (pivots : List (Fin m)) :
+      scan retained flags table pivots=scan prior flags table pivots := by
+    induction pivots generalizing table with
+    | nil => rfl
+    | cons p rest ih => simp only [scan,sameStep,ih]
+  have finalCells (table : PairFlags m) :
+      offDiagonal retained (m := m) (retained.pack table).1=offDiagonal prior (m := m) (prior.pack table).1 := by
+    funext s t
+    simp only [offDiagonal,reads]
+  simp only [runUsingFlags,sameScan,finalCells,fees]
+
 def budgetWithFlags {R : Type*} [Semiring R] (m packCost readCost flagCost : R) : R :=
   m*passBudget m packCost readCost flagCost+4+packCost+fillBudget m (64*(m+1)^2+readCost+4)+4
 

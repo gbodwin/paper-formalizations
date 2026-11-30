@@ -15,6 +15,25 @@ def run {n : ℕ} (D : Input n) (low : Flags n) : EncodedShortcutReachability.In
   let flags := AddressedFlagVector.pack low []
   runWithReaders (AddressedClosedBooleanMatrix.read arcs.1) (AddressedFlagVector.read flags.1) arcs.2 flags.2
 
+private def runRetained {n : ℕ} (D : Input n) (low : Flags n) :
+    EncodedShortcutReachability.Input (3*n) × ℕ :=
+  let arcs := AddressedClosedBooleanMatrix.packRetained D.adjacency []
+  let flags := AddressedFlagVector.packRetained low []
+  runWithReaders (AddressedClosedBooleanMatrix.readRetained arcs.1)
+    (AddressedFlagVector.readRetained flags.1) arcs.2 flags.2
+
+@[csimp] theorem run_compiler_eq : @run = @runRetained := by
+  funext n D low
+  have arcs : AddressedClosedBooleanMatrix.readRetained (m := n) (AddressedClosedBooleanMatrix.packRetained D.adjacency []).1 =
+      AddressedClosedBooleanMatrix.read (m := n) (AddressedClosedBooleanMatrix.pack D.adjacency []).1 := by
+    funext s t
+    exact AddressedClosedBooleanMatrix.readRetained_pack D.adjacency [] s t
+  have flags : AddressedFlagVector.readRetained (n := n) (AddressedFlagVector.packRetained low []).1 =
+      AddressedFlagVector.read (n := n) (AddressedFlagVector.pack low []).1 :=
+    funext (AddressedFlagVector.readRetained_pack low [])
+  simp only [run,runRetained,arcs,flags,AddressedClosedBooleanMatrix.packRetained_fee,
+    AddressedFlagVector.packRetained_fee]
+
 theorem run_value {n : ℕ} (D : Input n) (low : Flags n) :
     (run D low).1=(ClosedPortInputLayout.run D low).1 := by
   rw [ClosedPortInputLayout.run_value]

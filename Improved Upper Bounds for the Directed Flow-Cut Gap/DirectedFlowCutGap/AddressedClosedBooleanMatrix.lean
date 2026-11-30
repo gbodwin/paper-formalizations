@@ -32,6 +32,19 @@ def lookup {m : ℕ} (stored : BitState 1) (s t : Fin m) : Option (Result 1) :=
 def read {m : ℕ} (stored : BitState 1) (s t : Fin m) : Bool × ℕ :=
   AddressedFlagVector.read stored (finProdFinEquiv (s,t))
 
+def packRetained {m : ℕ} (table : PairFlags m) (source : Bits) : CachedReferenceExecution.FastState 1 × ℕ :=
+  AddressedFlagVector.packRetained (flatten table) source
+
+def readRetained {m : ℕ} (stored : CachedReferenceExecution.FastState 1) (s t : Fin m) : Bool × ℕ :=
+  AddressedFlagVector.readRetained stored (finProdFinEquiv (s,t))
+
+theorem packRetained_fee {m : ℕ} (table : PairFlags m) (source : Bits) :
+    (packRetained table source).2=(pack table source).2 := rfl
+
+theorem readRetained_pack {m : ℕ} (table : PairFlags m) (source : Bits) (s t : Fin m) :
+    readRetained (packRetained table source).1 s t=read (pack table source).1 s t :=
+  AddressedFlagVector.readRetained_pack (flatten table) source (finProdFinEquiv (s,t))
+
 def packBudget {R : Type*} [Semiring R] (m : R) : R := AddressedFlagVector.packBudget (m*m)
 
 def readBudget {R : Type*} [Semiring R] (m : R) : R := AddressedFlagVector.readBudget (m*m)

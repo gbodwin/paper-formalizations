@@ -100,6 +100,8 @@ The [binary vertex fractional source proof](verification/BINARY_VERTEX_SOURCE_DI
 
 The [rational universal edge-factor computation](verification/UNIVERSAL_RATIONAL_EDGE_FACTOR_20261130.md) returns the exact universal integer factor at rational total weight by exhaustive enumeration. Its correctness covers real input assignments and real prices at that budget.
 
+The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
+
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 
 The current scoped gate is [the constructive workflow](../.github/workflows/flow-constructive-rounding.yml).

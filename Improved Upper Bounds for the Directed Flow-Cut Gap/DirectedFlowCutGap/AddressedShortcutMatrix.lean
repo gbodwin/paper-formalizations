@@ -47,6 +47,36 @@ def runWithAddressedFlags {m : ℕ} (D : Input m) : PairFlags m × ℕ :=
   let closure := runUsingFlags storage D (AddressedFlagVector.read flags.1)
   (closure.1,flags.2+closure.2+4)
 
+private def retainedStorage : Storage :=
+  ⟨CachedReferenceExecution.FastState 1,fun table => AddressedClosedBooleanMatrix.packRetained table [],
+    AddressedClosedBooleanMatrix.readRetained⟩
+
+private theorem retainedStorage_eq {m : ℕ} (D : Input m) (flags : ClosedShortcutMatrix.FlagReader m) :
+    runUsingFlags retainedStorage D flags=runUsingFlags storage D flags :=
+  ClosedShortcutMatrix.runUsingFlags_storage_eq storage retainedStorage D flags
+    (fun table => AddressedClosedBooleanMatrix.packRetained_fee table [])
+    (fun table s t => AddressedClosedBooleanMatrix.readRetained_pack table [] s t)
+
+private def runRetained {m : ℕ} (D : Input m) : PairFlags m × ℕ := runUsing retainedStorage D
+
+@[csimp] theorem run_compiler_eq : @run = @runRetained := by
+  funext m D
+  exact (retainedStorage_eq D (BinaryVectorAccess.read D.removed)).symm
+
+private def runFlagsRetained {m : ℕ} (D : Input m) : PairFlags m × ℕ :=
+  let flags := AddressedFlagVector.packRetained D.removed []
+  let closure := runUsingFlags retainedStorage D (AddressedFlagVector.readRetained flags.1)
+  (closure.1,flags.2+closure.2+4)
+
+/-- Keep the physical matrix and pivot flags in one retained representation per
+phase. Every addressed lookup, return value, and recorded charge is identical. -/
+@[csimp] theorem runWithAddressedFlags_compiler_eq : @runWithAddressedFlags = @runFlagsRetained := by
+  funext m D
+  have same : AddressedFlagVector.readRetained (n := m) (AddressedFlagVector.packRetained D.removed []).1 =
+      AddressedFlagVector.read (n := m) (AddressedFlagVector.pack D.removed []).1 :=
+    funext (AddressedFlagVector.readRetained_pack D.removed [])
+  simp only [runWithAddressedFlags,runFlagsRetained,same,AddressedFlagVector.packRetained_fee,retainedStorage_eq]
+
 def addressedFlagsBudget {R : Type*} [Semiring R] (m : R) : R :=
   AddressedFlagVector.packBudget m+budgetWithFlags m (packBudget m) (readBudget m)
     (AddressedFlagVector.readBudget m)+4

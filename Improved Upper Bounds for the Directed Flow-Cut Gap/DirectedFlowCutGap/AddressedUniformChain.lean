@@ -15,6 +15,19 @@ def materialize {n : ℕ} (P : Input n) (average : Code) (k : Vector ℕ n) (lev
   let stored := pack P.adjacency []
   materializeWithAdjacency (read stored.1) stored.2 average k level
 
+private def materializeRetained {n : ℕ} (P : Input n) (average : Code) (k : Vector ℕ n) (level : ℕ) :
+    Chain k × ℕ :=
+  let stored := AddressedClosedBooleanMatrix.packRetained P.adjacency []
+  materializeWithAdjacency (AddressedClosedBooleanMatrix.readRetained stored.1) stored.2 average k level
+
+@[csimp] theorem materialize_compiler_eq : @materialize = @materializeRetained := by
+  funext n P average k level
+  have matrix : AddressedClosedBooleanMatrix.readRetained (m := n) (AddressedClosedBooleanMatrix.packRetained P.adjacency []).1 =
+      read (m := n) (pack P.adjacency []).1 := by
+    funext s t
+    exact AddressedClosedBooleanMatrix.readRetained_pack P.adjacency [] s t
+  simp only [materialize,materializeRetained,matrix,AddressedClosedBooleanMatrix.packRetained_fee]
+
 theorem materialize_value {n : ℕ} (P : Input n) (average : Code) (k : Vector ℕ n) (level : ℕ) :
     (materialize P average k level).1=materializeWith P average k level :=
   BinaryUniformChainControl.materializeWithAdjacency_value P _ _

@@ -644,6 +644,7 @@ import DirectedFlowCutGap.EpochScanData
 import DirectedFlowCutGap.EpochScanHeadProgram
 import DirectedFlowCutGap.EpochScanProgram
 import DirectedFlowCutGap.EpochSelectedRoundProgram
+import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 import DirectedFlowCutGap.ExactEdgeWeightPadding
 import DirectedFlowCutGap.FairBitConfidence
 import DirectedFlowCutGap.FairBitWords

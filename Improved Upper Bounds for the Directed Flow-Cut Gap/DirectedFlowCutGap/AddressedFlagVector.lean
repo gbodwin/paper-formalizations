@@ -21,6 +21,29 @@ def read {n : ℕ} (stored : BitState 1) (i : Fin n) : Bool × ℕ :=
   | none => (false,0)
   | some result => ((result.payload.getD []).headD false,result.operations+4)
 
+def packRetained {n : ℕ} (flags : Vector Bool n) (source : Bits) :
+    CachedReferenceExecution.FastState 1 × ℕ :=
+  let packed := pack flags source
+  (CachedReferenceExecution.FastState.ofReference packed.1,packed.2)
+
+def readRetained {n : ℕ} (stored : CachedReferenceExecution.FastState 1) (i : Fin n) : Bool × ℕ :=
+  match AddressedVectorRead.readObservationRetained stored .r1 [] i with
+  | none => (false,0)
+  | some (payload,operations) => ((payload.getD []).headD false,operations+4)
+
+theorem readRetained_eq {n : ℕ} (stored : CachedReferenceExecution.FastState 1) (i : Fin n) :
+    readRetained stored i=read stored.freeze i := by
+  rw [readRetained,AddressedVectorRead.readObservationRetained_eq,read,lookup]
+  cases AddressedVectorRead.read stored.freeze .r1 [] i <;> rfl
+
+theorem packRetained_fee {n : ℕ} (flags : Vector Bool n) (source : Bits) :
+    (packRetained flags source).2=(pack flags source).2 := rfl
+
+theorem readRetained_pack {n : ℕ} (flags : Vector Bool n) (source : Bits) (i : Fin n) :
+    readRetained (packRetained flags source).1 i=read (pack flags source).1 i := by
+  rw [readRetained_eq]
+  simp only [packRetained,CachedReferenceExecution.freeze_ofReference]
+
 def packBudget {R : Type*} [Semiring R] (n : R) : R :=
   AddressedVectorSetup.packBudget n (n+1) 1+12*n+4
 

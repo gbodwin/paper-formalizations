@@ -1,0 +1,5 @@
+# Reusing retained readers and computing exact boundary factors
+
+The compiled addressed reader keeps one immutable retained heap across repeated queries. The port input, removed pivots, shortcut matrices and uniform-chain entries reuse their prepared state. Each query runs the existing addressed program and copies out its observation. The compiler equalities preserve returned values, failure behavior and recorded charges. The closure fixture checks a two-pivot graph and the empty table against the earlier execution on the same addressed heap.
+
+The exact edge factor is zero below total weight one and with at most one vertex. It equals one on two vertices when the budget is at least one, and at budget one when there are at least two vertices. At budget one every reachable threshold path uses every actual positive-weight arc, so a cheapest such arc suffices. A single arc of weight at least one witnesses the lower bound. The compiled universal rational-budget computation uses these closed formulas and runs the same exhaustive search on all remaining inputs.

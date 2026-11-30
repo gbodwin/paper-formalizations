@@ -165,6 +165,50 @@ def readMany {C n : ℕ} (prior : BitState C) (root : Reg) (base : Bits) :
     let tail ← readMany prior root base rest
     return (word::tail.1,item.operations+tail.2+8)
 
+/-- Reuse the compact representation of an immutable state. The payload and
+charge are copied out and the scratch state is discarded. -/
+def readObservationRetained {C n : ℕ} (prior : CachedReferenceExecution.FastState C)
+    (root : Reg) (base : Bits) (i : Fin n) : Option (Option Bits × ℕ) :=
+  let digits := key base i
+  (AddressedExecutionReadback.readRetained prior.store.cells.size prior root digits.1).map
+    fun result => (result.payload,digits.2+result.operations+8)
+
+theorem readObservationRetained_eq {C n : ℕ} (prior : CachedReferenceExecution.FastState C)
+    (root : Reg) (base : Bits) (i : Fin n) :
+    readObservationRetained prior root base i =
+      (read prior.freeze root base i).map fun result => (result.payload,result.operations) := by
+  have extent : prior.freeze.heap.length=prior.store.cells.size := by
+    simp [CachedReferenceExecution.FastState.freeze]
+  simp only [readObservationRetained,read,extent,← AddressedExecutionReadback.readRetained_eq,
+    Option.map_map,Function.comp_def,AddressedExecutionReadback.RetainedRead.freeze]
+
+private def readManyRetained {C n : ℕ} (prior : CachedReferenceExecution.FastState C)
+    (root : Reg) (base : Bits) : List (Fin n) → Option (List Bits × ℕ)
+  | [] => some ([],4)
+  | i::rest => do
+    let item ← readObservationRetained prior root base i
+    let word ← item.1
+    let tail ← readManyRetained prior root base rest
+    return (word::tail.1,item.2+tail.2+8)
+
+private theorem readManyRetained_eq {C n : ℕ} (prior : CachedReferenceExecution.FastState C)
+    (root : Reg) (base : Bits) (queries : List (Fin n)) :
+    readManyRetained prior root base queries=readMany prior.freeze root base queries := by
+  induction queries with
+  | nil => rfl
+  | cons i tail ih =>
+    rw [readManyRetained,readMany,readObservationRetained_eq,ih]
+    cases read prior.freeze root base i <;> rfl
+
+private def readManyCached {C n : ℕ} (prior : BitState C) (root : Reg) (base : Bits)
+    (indices : List (Fin n)) : Option (List Bits × ℕ) :=
+  readManyRetained (CachedReferenceExecution.FastState.ofReference prior) root base indices
+
+/-- Reuse one retained heap for the complete native lookup sequence. -/
+@[csimp] theorem readMany_compiler_eq : @readMany = @readManyCached := by
+  funext C n prior root base indices
+  simp only [readManyCached,readManyRetained_eq,CachedReferenceExecution.freeze_ofReference]
+
 theorem readMany_spec {C n B H : ℕ} (prior : BitState C) (root : Reg) (base : Bits)
     (entries : Vector Bits n) (indices : List (Fin n)) (stored : BinaryPayloadTrie.Store)
     (reference : BinaryPayloadStore.Store) (fits : Fits prior)
