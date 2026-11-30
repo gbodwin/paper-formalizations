@@ -14,57 +14,82 @@ open AddressedBinaryPlanWires (vertexEntry edgeEntry vertexEntry_value edgeEntry
   vertexEntry_polynomial edgeEntry_polynomial)
 open scoped NNReal
 
-def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
-  AddressedSharedPairedWires.vertexUsingRounding run vertexEntry κ source tape
+open AddressedVertexRounding (Runner)
 
-def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
-  AddressedSharedPairedWires.edgeUsingRounding run edgeEntry κ source tape
+def vertexUsing (round : Runner) (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  AddressedSharedPairedWires.vertexUsingRounding round vertexEntry κ source tape
 
-private theorem vertex_refines :
+def edgeUsing (round : Runner) (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSharedPairedWires.edgeUsingRounding round edgeEntry κ source tape
+
+private theorem vertexUsing_refines (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) :
     ∃ p : Polynomial ℕ, ∀ κ source tape,
-      (vertex κ source tape).1=(AddressedBinaryPairedWires.vertex κ source tape).1 ∧
-      (vertex κ source tape).2 ≤ (AddressedBinaryPairedWires.vertex κ source tape).2+
+      (vertexUsing round κ source tape).1=(AddressedBinaryPairedWires.vertex κ source tape).1 ∧
+      (vertexUsing round κ source tape).2 ≤ (AddressedBinaryPairedWires.vertex κ source tape).2+
         p.eval (source.length+κ)+p.eval (source.length+κ) := by
-  obtain ⟨p,bound⟩ := AddressedPackedVertexWire.vertexUsing_polynomial run run_accounted run_polynomial
+  obtain ⟨p,bound⟩ := AddressedPackedVertexWire.vertexUsing_polynomial round accounted work
     vertexEntry vertexEntry_value vertexEntry_polynomial
-  exact ⟨p,AddressedSharedPairedWires.vertexUsingRounding_refines run
-    run_observe vertexEntry vertexEntry_value p bound⟩
+  exact ⟨p,AddressedSharedPairedWires.vertexUsingRounding_refines round sound vertexEntry vertexEntry_value p bound⟩
 
-private theorem edge_refines :
+private theorem edgeUsing_refines (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) :
     ∃ p : Polynomial ℕ, ∀ κ source tape,
-      (edge κ source tape).1=(AddressedBinaryPairedWires.edge κ source tape).1 ∧
-      (edge κ source tape).2 ≤ (AddressedBinaryPairedWires.edge κ source tape).2+
+      (edgeUsing round κ source tape).1=(AddressedBinaryPairedWires.edge κ source tape).1 ∧
+      (edgeUsing round κ source tape).2 ≤ (AddressedBinaryPairedWires.edge κ source tape).2+
         p.eval (source.length+κ)+p.eval (source.length+κ) := by
-  obtain ⟨p,bound⟩ := AddressedPackedEdgeWire.edgeUsing_polynomial run run_accounted run_polynomial
+  obtain ⟨p,bound⟩ := AddressedPackedEdgeWire.edgeUsing_polynomial round accounted work
     edgeEntry edgeEntry_value edgeEntry_polynomial
-  exact ⟨p,AddressedSharedPairedWires.edgeUsingRounding_refines run
-    run_observe edgeEntry edgeEntry_value p bound⟩
+  exact ⟨p,AddressedSharedPairedWires.edgeUsingRounding_refines round sound edgeEntry edgeEntry_value p bound⟩
 
-theorem vertex_value (κ : ℕ) (source tape : Bits) :
-    (vertex κ source tape).1=(AddressedSurvivorPairedWires.vertex κ source tape).1 := by
-  obtain ⟨_,compare⟩ := vertex_refines
+theorem vertexUsing_value (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) (κ : ℕ) (source tape : Bits) :
+    (vertexUsing round κ source tape).1=(AddressedSurvivorPairedWires.vertex κ source tape).1 := by
+  obtain ⟨_,compare⟩ := vertexUsing_refines round sound accounted work
   exact (compare κ source tape).1.trans (AddressedSurvivorPairedWires.vertex_value κ source tape).symm
 
-theorem edge_value (κ : ℕ) (source tape : Bits) :
-    (edge κ source tape).1=(AddressedSurvivorPairedWires.edge κ source tape).1 := by
-  obtain ⟨_,compare⟩ := edge_refines
+theorem edgeUsing_value (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) (κ : ℕ) (source tape : Bits) :
+    (edgeUsing round κ source tape).1=(AddressedSurvivorPairedWires.edge κ source tape).1 := by
+  obtain ⟨_,compare⟩ := edgeUsing_refines round sound accounted work
   exact (compare κ source tape).1.trans (AddressedSurvivorPairedWires.edge_value κ source tape).symm
 
-theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
-    (vertex κ source tape).2 ≤ p.eval (source.length+κ) := by
-  obtain ⟨p,compare⟩ := vertex_refines
+theorem vertexUsing_polynomial (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape, (vertexUsing round κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,compare⟩ := vertexUsing_refines round sound accounted work
   obtain ⟨reference,prior⟩ := AddressedBinaryPairedWires.vertex_polynomial
   refine ⟨reference+p+p,fun κ source tape => ?_⟩
   rw [eval_add,eval_add]
   exact (compare κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (prior κ source tape) _) _)
 
-theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
-    (edge κ source tape).2 ≤ p.eval (source.length+κ) := by
-  obtain ⟨p,compare⟩ := edge_refines
+theorem edgeUsing_polynomial (round : Runner) (sound : Runner.Sound round)
+    (accounted : Runner.Accounted round) (work : Runner.PolynomialWork round) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape, (edgeUsing round κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,compare⟩ := edgeUsing_refines round sound accounted work
   obtain ⟨reference,prior⟩ := AddressedBinaryPairedWires.edge_polynomial
   refine ⟨reference+p+p,fun κ source tape => ?_⟩
   rw [eval_add,eval_add]
   exact (compare κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (prior κ source tape) _) _)
+
+def vertex (κ : ℕ) (source tape : Bits) : Read VertexOutput := vertexUsing run κ source tape
+def edge (κ : ℕ) (source tape : Bits) : Read EdgeOutput := edgeUsing run κ source tape
+
+theorem vertex_value (κ : ℕ) (source tape : Bits) :
+    (vertex κ source tape).1=(AddressedSurvivorPairedWires.vertex κ source tape).1 :=
+  vertexUsing_value run run_observe run_accounted run_polynomial κ source tape
+
+theorem edge_value (κ : ℕ) (source tape : Bits) :
+    (edge κ source tape).1=(AddressedSurvivorPairedWires.edge κ source tape).1 :=
+  edgeUsing_value run run_observe run_accounted run_polynomial κ source tape
+
+theorem vertex_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertex κ source tape).2 ≤ p.eval (source.length+κ) :=
+  vertexUsing_polynomial run run_observe run_accounted run_polynomial
+
+theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edge κ source tape).2 ≤ p.eval (source.length+κ) :=
+  edgeUsing_polynomial run run_observe run_accounted run_polynomial
 
 def vertexTapeOutput (n κ : ℕ) (source tape : Bits) : Option (EncodedVertexSolver.Output n) :=
   ((vertex κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst
@@ -144,5 +169,34 @@ theorem edge_approximation_uniform :
               (weightedEdgeCost G.graph G.cost w : ℝ) < EncodedEdgeSolver.outputPrice G a)) ≤
           ((max 1 n : ℕ) : ℝ)^(-(κ : ℝ)) := by
   simpa only [edgeTapeOutput_value] using AddressedSurvivorPairedWires.edge_approximation_uniform
+
+open AddressedMeasuredReplicaRounding (runWithAddressedHeavy runWithAddressedHeavy_observe
+  runWithAddressedHeavy_accounted runWithAddressedHeavy_polynomial)
+
+def vertexWithAddressedHeavy (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  vertexUsing runWithAddressedHeavy κ source tape
+
+def edgeWithAddressedHeavy (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  edgeUsing runWithAddressedHeavy κ source tape
+
+theorem vertexWithAddressedHeavy_value (κ : ℕ) (source tape : Bits) :
+    (vertexWithAddressedHeavy κ source tape).1=(vertex κ source tape).1 :=
+  (vertexUsing_value runWithAddressedHeavy runWithAddressedHeavy_observe runWithAddressedHeavy_accounted
+    runWithAddressedHeavy_polynomial κ source tape).trans (vertex_value κ source tape).symm
+
+theorem edgeWithAddressedHeavy_value (κ : ℕ) (source tape : Bits) :
+    (edgeWithAddressedHeavy κ source tape).1=(edge κ source tape).1 :=
+  (edgeUsing_value runWithAddressedHeavy runWithAddressedHeavy_observe runWithAddressedHeavy_accounted
+    runWithAddressedHeavy_polynomial κ source tape).trans (edge_value κ source tape).symm
+
+theorem vertexWithAddressedHeavy_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithAddressedHeavy κ source tape).2 ≤ p.eval (source.length+κ) :=
+  vertexUsing_polynomial runWithAddressedHeavy runWithAddressedHeavy_observe runWithAddressedHeavy_accounted
+    runWithAddressedHeavy_polynomial
+
+theorem edgeWithAddressedHeavy_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithAddressedHeavy κ source tape).2 ≤ p.eval (source.length+κ) :=
+  edgeUsing_polynomial runWithAddressedHeavy runWithAddressedHeavy_observe runWithAddressedHeavy_accounted
+    runWithAddressedHeavy_polynomial
 
 end DirectedFlowCutGap.AddressedReplicaPairedWires

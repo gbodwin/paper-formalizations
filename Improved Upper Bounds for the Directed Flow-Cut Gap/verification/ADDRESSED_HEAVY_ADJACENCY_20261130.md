@@ -1,0 +1,7 @@
+# Addressed adjacency reads in paired size rounding
+
+Lean checks the physical trie layout for a contiguous vector of literal words. The reader calculates each binary key and executes the addressed emit program on the reached state. It preserves previous cells, registers, the stack and the literal source. Repeated and reordered reads preserve the requested order and distinguish a missing slot from a stored empty word. Lean bounds the heap growth and recorded work.
+
+The size round in both original input formats packs the original adjacency and reads every retained row and column through that path. The heavy residual has the same Boolean labels, induced adjacency, doubled rational lengths, prices and reference fees. The cost replica and other graph fields use the measured typed operations. Both paired entries have the same complete optional output and unread tape as the prior checked entries. This equality transports the validity and finite fair-tape results under their existing hypotheses. The work bound uses literal source length plus numerical confidence.
+
+The fixtures check stored and missing words, empty and nonempty contiguous packing, an induced matrix with repeated and reordered labels, the heavy residual, both positive original inputs, and malformed-input fees. The addressed matrix starts in its own packed heap. Complete addressed-machine bit time across all phases remains open.

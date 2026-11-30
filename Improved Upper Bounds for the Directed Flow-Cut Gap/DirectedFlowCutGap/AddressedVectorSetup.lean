@@ -1,0 +1,151 @@
+import DirectedFlowCutGap.AddressedVectorRead
+
+/-! Pack a contiguous vector of literal words into the physical trie used by
+the addressed reader. Both the logical extent and heap cursor are retained. -/
+namespace DirectedFlowCutGap.AddressedVectorSetup
+
+open BinaryArithmetic ImmutableReferenceSimulation
+open BinaryPayloadStore (Slot Store observe)
+open PayloadTrieReadProgram (Trie)
+open ReusableAddressedHeap (Fits)
+open AddressedVectorRead (Stores key key_value key_bounds keyBudget)
+
+private def slots {n : ℕ} (base : Bits) (entries : Vector Bits n) : List (Fin n) → List Slot × ℕ
+  | [] => ([],4)
+  | i::rest =>
+    let prior := slots base entries rest
+    let address := key base i
+    (⟨address.1,entries[i.val]⟩::prior.1,address.2+prior.2+8)
+
+private theorem slots_at {n : ℕ} (base : Bits) (entries : Vector Bits n) (i : Fin n)
+    (indices : List (Fin n)) (present : i ∈ indices) :
+    observe (value base+i.val) (slots base entries indices).1 = some entries[i.val] := by
+  induction indices with
+  | nil => simp at present
+  | cons j rest ih =>
+    simp only [slots,observe,key_value]
+    by_cases same : j=i
+    · subst j
+      rw [ite_eq_left rfl]
+    · have distinct : value base+j.val ≠ value base+i.val := by
+        intro equal
+        exact same (Fin.ext (Nat.add_left_cancel equal))
+      rw [ite_eq_right distinct]
+      exact ih ((List.mem_cons.mp present).resolve_left (Ne.symm same))
+
+private theorem slots_bound {n B W : ℕ} (base : Bits) (entries : Vector Bits n)
+    (baseWidth : base.length ≤ B) (size : n.size ≤ B) (words : ∀ i : Fin n, entries[i.val].length ≤ W)
+    (indices : List (Fin n)) :
+    BinaryPayloadTrie.slotsSize (slots base entries indices).1 ≤ indices.length*(2*B+W+2) ∧
+      (slots base entries indices).2 ≤ indices.length*(keyBudget B+8)+4 := by
+  induction indices with
+  | nil => simp [slots,BinaryPayloadTrie.slotsSize]
+  | cons i rest ih =>
+    obtain ⟨width,paid⟩ := key_bounds base i baseWidth size
+    have length := words i
+    simp only [slots,BinaryPayloadTrie.slotsSize,List.map_cons,List.sum_cons]
+    rw [List.length_cons,Nat.add_mul,Nat.one_mul,Nat.add_mul,Nat.one_mul]
+    exact ⟨by
+      have previous := ih.1
+      unfold BinaryPayloadTrie.slotsSize at previous
+      omega,by have previous := ih.2; omega⟩
+
+def pack {C n : ℕ} (pc : Fin C) (base : Bits) (entries : Vector Bits n) (source : Bits) : BitState C × ℕ :=
+  let numbered := slots base entries (List.finRange n)
+  let extent := key base (Fin.last n)
+  let stored := BinaryPayloadTrie.ofStorePaid ⟨extent.1,numbered.1⟩
+  let heap := PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty
+  (⟨heap.heap,heap.next,⟨[],heap.root,[],[]⟩,[],pc,source⟩,numbered.2+extent.2+stored.2+heap.operations+12)
+
+def heapBudget {R : Type*} [Semiring R] (n B W : R) : R := 5*(n*(2*B+W+2))+1
+
+def packBudget {R : Type*} [Semiring R] (n B W : R) : R :=
+  n*(keyBudget B+8)+4+keyBudget B+32*(n*(2*B+W+2)+(2*B+1)+1)+64*(heapBudget n B W)^3+12
+
+theorem pack_spec {C n B W : ℕ} (pc : Fin C) (base : Bits) (entries : Vector Bits n) (source : Bits)
+    (baseWidth : base.length ≤ B) (size : (n+1).size ≤ B) (words : ∀ i : Fin n, entries[i.val].length ≤ W) :
+    let out := pack pc base entries source
+    ∃ (stored : BinaryPayloadTrie.Store) (reference : Store),
+      stored.Represents reference ∧ Stores reference (value base) entries ∧
+      value reference.next = value base+n ∧ Fits out.1 ∧
+      Trie (eraseState out.1).heap (eraseState out.1).registers.b stored.tree ∧
+      out.1.source=source ∧ out.1.heap.length ≤ heapBudget n B W ∧ out.2 ≤ packBudget n B W := by
+  let out := pack pc base entries source
+  let numbered := slots base entries (List.finRange n)
+  let extent := key base (Fin.last n)
+  let reference : Store := ⟨extent.1,numbered.1⟩
+  let stored := BinaryPayloadTrie.ofStorePaid reference
+  let heap := PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty
+  obtain ⟨cells,scanFee⟩ := slots_bound base entries baseWidth
+    ((Nat.size_le_size (Nat.le_succ n)).trans size) words (List.finRange n)
+  obtain ⟨extentWidth,extentFee⟩ := key_bounds base (Fin.last n) baseWidth size
+  obtain ⟨tree,copyFee⟩ := BinaryPayloadTrie.ofStorePaid_spec reference
+  have packed := PreparedPayloadTrie.trie_spec stored.1.tree PackedWordPairTable.empty_bound
+  let good := packed.bound
+  have right : stored.1.Represents reference := tree.symm ▸ BinaryPayloadTrie.ofStore_represents reference
+  have indices : Stores reference (value base) entries := fun i =>
+    slots_at base entries i (List.finRange n) (List.mem_finRange i)
+  have span : value reference.next=value base+n := key_value base (Fin.last n)
+  have fits : Fits out.1 := by
+    have emptyFits : ([] : Bits).length ≤ heap.heap.length := Nat.zero_le _
+    refine ⟨good.next_value,le_rfl,good.next_width,good.heap_bound,
+      ⟨emptyFits,good.root_width,emptyFits,emptyFits⟩,?_⟩
+    intro frame visible
+    cases visible
+  have heapCount : heap.heap.length ≤ heapBudget n B W := by
+    have shape : heap.heap.length = PreparedPayloadTrie.cells stored.1.tree := by
+      change (PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty).heap.length = _
+      rw [packed.length]
+      exact Nat.zero_add _
+    rw [shape,show stored.1=BinaryPayloadTrie.ofStore reference from tree]
+    have bound := PreparedPayloadTrie.cells_ofStore reference
+    change BinaryPayloadTrie.slotsSize reference.slots ≤ (List.finRange n).length*(2*B+W+2) at cells
+    rw [List.length_finRange] at cells
+    exact bound.trans (by unfold heapBudget; omega)
+  have processed : stored.2 ≤ 32*(n*(2*B+W+2)+(2*B+1)+1) := by
+    change BinaryPayloadTrie.slotsSize reference.slots ≤ (List.finRange n).length*(2*B+W+2) at cells
+    rw [List.length_finRange] at cells
+    have extentFits : reference.next.length ≤ 2*B+1 := extentWidth
+    exact copyFee.trans (by unfold BinaryPayloadTrie.migrationSize; omega)
+  have allocated : heap.operations ≤ 64*(heapBudget n B W)^3 := good.charge.trans (by gcongr)
+  refine ⟨stored.1,reference,right,indices,span,fits,packed.representation,rfl,heapCount,?_⟩
+  change numbered.2+extent.2+stored.2+heap.operations+12 ≤ _
+  change numbered.2 ≤ (List.finRange n).length*(keyBudget B+8)+4 at scanFee
+  rw [List.length_finRange] at scanFee
+  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add scanFee extentFee) processed) allocated) 12
+
+def gather {n : ℕ} (base : Bits) (entries : Vector Bits n) (indices : List (Fin n)) (source : Bits) :
+    Option (AddressedVectorRead.Gathered 1) :=
+  let initial := pack (0 : Fin 1) base entries source
+  (AddressedVectorRead.gather initial.1 .r1 base indices).map fun out =>
+    {out with operations := initial.2+out.operations+4}
+
+def gatherBudget {R : Type*} [Semiring R] (n count B W : R) : R :=
+  packBudget n B W+count*(AddressedVectorRead.budget (heapBudget n B W+count*(4*B+3)) B+8)+8
+
+theorem gatherBudget_eval (n count B W : Polynomial ℕ) (x : ℕ) :
+    (gatherBudget n count B W).eval x=gatherBudget (n.eval x) (count.eval x) (B.eval x) (W.eval x) := by
+  simp [gatherBudget,packBudget,heapBudget,AddressedVectorRead.budget_eval,AddressedVectorRead.keyBudget]
+
+theorem gather_spec {n B W : ℕ} (base : Bits) (entries : Vector Bits n) (indices : List (Fin n)) (source : Bits)
+    (baseWidth : base.length ≤ B) (size : (n+1).size ≤ B) (words : ∀ i : Fin n, entries[i.val].length ≤ W) :
+    ∃ out, gather base entries indices source=some out ∧ out.words=indices.map (fun i => entries[i.val]) ∧
+      out.state.source=source ∧ out.operations ≤ gatherBudget n indices.length B W := by
+  let initial := pack (0 : Fin 1) base entries source
+  let H := heapBudget n B W+indices.length*(4*B+3)
+  obtain ⟨stored,reference,related,layout,_,fits,trie,tape,space,prepareFee⟩ :=
+    pack_spec (0 : Fin 1) base entries source baseWidth size words
+  have width : n.size ≤ B := (Nat.size_le_size (Nat.le_succ n)).trans size
+  have capacity : initial.1.heap.length+indices.length*(4*B+3) ≤ H := Nat.add_le_add_right space _
+  obtain ⟨out,_,ran,read,_,_,_,_,suffix,_,_,paid⟩ := AddressedVectorRead.gather_spec
+    initial.1 .r1 base entries indices stored reference fits trie related layout baseWidth width capacity
+  refine ⟨{out with operations := initial.2+out.operations+4},?_,read,suffix.trans tape,?_⟩
+  · simp only [gather,initial,ran,Option.map_some]
+  · change initial.2+out.operations+4 ≤ gatherBudget n indices.length B W
+    unfold gatherBudget
+    change initial.2 ≤ packBudget n B W at prepareFee
+    have work := Nat.add_le_add prepareFee paid
+    change _ ≤ packBudget n B W+indices.length*(AddressedVectorRead.budget H B+8)+8
+    omega
+
+end DirectedFlowCutGap.AddressedVectorSetup
