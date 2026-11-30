@@ -7453,4 +7453,15 @@ The polynomial clock uses the exact lengths of the three worker inputs.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L302)
 · [Exact integer cutoff](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L310).
 
+The native request classifier runs the first-occurrence test and the
+phase transition together. Given the current request, revealed history,
+and remaining early count, it returns the phase and updated count.
+The request, history, and following data are preserved byte for byte.
+Only the length of the framed request and history enters the clock.
+[Framed request](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L21)
+· [Exact reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L26)
+· [Native classification](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L139)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L290)
+· [Exact native phase and quota](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRequestPhaseMachine.lean#L294).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
