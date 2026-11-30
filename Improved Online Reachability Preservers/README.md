@@ -7411,4 +7411,14 @@ a linear size bound and a linear transition bound at fixed height.
 · [Exact native output](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L508)
 · [Prepared input size bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L557).
 
+The original-input early machine runs both startup stages and then the
+full early replay. Its input is the original graph, finite fair tape,
+and supplied early arrivals. Starting with empty purchases and no
+previous arrivals, it emits exactly one purchase graph per arrival
+under the early recurrence or its finite-tape fallback. The proof
+composes the clocks using bounds on both intermediate words.
+[Native original-input early replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyInputMachine.lean#L83)
+· [Composite polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyInputMachine.lean#L165)
+· [Exact early trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyInputMachine.lean#L222).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
