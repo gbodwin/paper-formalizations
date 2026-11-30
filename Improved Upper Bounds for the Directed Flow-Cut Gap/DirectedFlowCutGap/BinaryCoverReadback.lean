@@ -531,6 +531,17 @@ private theorem plan_same_result (n H : ℕ) (root : Bits) {first second : Bits 
       | flag b => cases b <;> first | apply ends | apply flags
       | pair _ _ => rfl
 
+theorem readWordWithLookup_value (get : Bits → Read (Cell Bits)) (heap : Heap) (root : Bits)
+    (same : ∀ addr, (get addr).1=(access heap addr).1) :
+    (readWordWith get heap.length root).1=(readWord heap root).1 :=
+  word_same_result same heap.length root
+
+theorem readWordWithLookup_paid {get : Bits → Read (Cell Bits)} {width fee limit : ℕ} {root : Bits}
+    (fits : root.length≤width) (charge : ∀ {addr}, addr.length≤width → (get addr).2≤fee)
+    (fields : ∀ {addr a b}, (get addr).1=some (.pair a b) → a.length≤width ∧ b.length≤width) :
+    (readWordWith get limit root).2≤limit*(fee+fee) :=
+  word_charge ⟨charge,fields⟩ fits
+
 /-- Read the terminal result with a supplied immutable cell-lookup operation. -/
 def readPlanWithLookup (n : ℕ) (get : Bits → Read (Cell Bits)) (cells : ℕ) (root : Bits) : Read (Plan n) :=
   planWith n get cells root

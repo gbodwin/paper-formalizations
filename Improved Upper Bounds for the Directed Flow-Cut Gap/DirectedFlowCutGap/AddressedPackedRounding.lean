@@ -51,11 +51,11 @@ def budget (n H B cells steps : ℕ) : ℕ :=
   importBudget cells B+(paidLimit 26704 H B P E steps+8*(steps+1)+8)+
     AddressedPackedMask.budget n physical extent (B+steps)+8
 
-private def referenceRead {n : ℕ} (legacy : Option (BitState 26704 × ℕ)) : Option (Flags n × Bits) :=
+def referenceRead {n : ℕ} (legacy : Option (BitState 26704 × ℕ)) : Option (Flags n × Bits) :=
   legacy.bind fun out =>
     ((PhysicalCoverAccess.readWord out.1.heap out.1.registers.d).1).map fun bits => (fromWord n bits,out.1.source)
 
-private theorem reference_mask {n L H B : ℕ} {adj : PairFlags n} {trials : Bits}
+theorem reference_mask {n L H B : ℕ} {adj : PairFlags n} {trials : Bits}
     {packed : BitState 26704} (data : RawGraphControllerLaw.Input (L:=L) adj trials H B packed)
     (positive : 0<L) {logical : BitState 26704} {paid : ℕ}
     (actual : GuardedReferenceExecution.execute program (instructionBound n L H trials+1) packed 0 = some (logical,paid)) :

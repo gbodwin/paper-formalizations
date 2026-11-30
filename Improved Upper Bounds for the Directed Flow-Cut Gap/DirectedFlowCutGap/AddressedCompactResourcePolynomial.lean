@@ -106,6 +106,29 @@ theorem runLimit_eval (slots physical base extent logical width steps : Polynomi
   simp only [runLimit,instructionWork,allocationWork,allocationWidth,lookupWork,recordWord,queryWork_eval,
     extentWork,interpreter,recordLimit_eval,eval_add,eval_mul,eval_pow,eval_ofNat,eval_one]
 
+@[gcongr] theorem lookupWork_mono {P A B P' A' B' : ℕ}
+    (physical : P≤P') (base : A≤A') (width : B≤B') :
+    lookupWork P A B≤lookupWork P' A' B' := by
+  dsimp only [lookupWork,queryWork,interpreter]
+  gcongr
+
+@[gcongr] theorem recordLimit_mono_args {P A E H B t P' A' E' H' B' t' : ℕ}
+    (physical : P≤P') (base : A≤A') (extent : E≤E') (logical : H≤H') (width : B≤B') (steps : t≤t') :
+    recordLimit P A E H B t≤recordLimit P' A' E' H' B' t' := by
+  dsimp only [recordLimit,growth,allocationWidth,recordWord]
+  gcongr
+
+@[gcongr] theorem runLimit_mono_args {C P A E H B t P' A' E' H' B' t' : ℕ}
+    (physical : P≤P') (base : A≤A') (extent : E≤E') (logical : H≤H') (width : B≤B') (steps : t≤t') :
+    runLimit C P A E H B t≤runLimit C P' A' E' H' B' t' := by
+  rw [runLimit_nat,runLimit_nat]
+  apply Nat.mul_le_mul (Nat.add_le_add_right steps 1)
+  apply Nat.add_le_add_right
+  exact AddressedCompactController.stepWork_mono
+    (recordLimit_mono_args physical base extent logical width steps) base
+    (Nat.add_le_add extent (Nat.mul_le_mul_left 3 (Nat.add_le_add_right steps 1)))
+    (Nat.add_le_add logical steps) (Nat.add_le_add width steps)
+
 theorem recordLimit_mono (physical base extent logical width : ℕ) {a b : ℕ} (le : a≤b) :
     recordLimit physical base extent logical width a≤recordLimit physical base extent logical width b := by
   simpa only [recordLimit_eval,eval_C,eval_X] using

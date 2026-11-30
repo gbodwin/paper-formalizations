@@ -8,16 +8,17 @@ namespace DirectedFlowCutGap.AddressedPlanAmplification
 
 open BinaryArithmetic BinaryRational Polynomial EncodedVertexAmplification
 open PhysicalCoverAccess (Read)
+open AddressedVertexRounding (Runner)
 open PhysicalAmplifiedVertexSolver (Result)
 open PhysicalSolverCostEnvelope (vertexSize trialEnvelope trialLimit_le drawPolynomial drawPolynomial_eval exponent_le)
 open ChargedPhysicalVertexSolver (trialLimit)
 open PhysicalIntegerRoundingCost (eval_mono)
 
-private theorem addressed_observe {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+private theorem addressed_observe (round : Runner) (sound : Runner.Sound round) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
     (D : EncodedUnitCostReplication.Input n) (tape : Bits) :
-    (AddressedVertexRounding.run mode T D tape).1.map PhysicalIntegerRounding.Result.observe =
+    (round mode T D tape).1.map PhysicalIntegerRounding.Result.observe =
       LiteralTapeComposition.execute T (ChargedVertexModes.round n mode D) tape := by
-  rw [AddressedVertexRounding.run_observe,PaidVertexRounding.runner_value]
+  rw [sound,PaidVertexRounding.runner_value]
   exact PhysicalAmplifiedBinaryVertex.runner_observe mode T D tape
 
 /-- Reusing the decoded plan is equivalent to taking it from the original
@@ -52,17 +53,21 @@ theorem canonical_plan_congr {n : ℕ} (D : BinaryFractionalGuesses.Input n)
   exact (PhysicalAmplifiedVertexSolver.run_observe D _ model draw extra confidence tape sameLeft).trans
     (PhysicalAmplifiedVertexSolver.run_observe D _ model draw extra confidence tape sameRight).symm
 
-def vertexWithPlan {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+def vertexWithRounding (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
     (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
   let controls := BinarySolverOuterControls.vertex n κ
-  let r := PaidVertexAmplification.runWithPlanFrameStackWork D (AddressedVertexRounding.run mode) controls.draws controls.extra
+  let r := PaidVertexAmplification.runWithPlanFrameStackWork D (round mode) controls.draws controls.extra
     controls.confidence plan 0 0 tape
   (r.1.1,controls.paid+(r.1.2+r.2))
 
-theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+def vertexWithPlan {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) : Read (Result n) :=
+  vertexWithRounding AddressedVertexRounding.run κ mode D plan tape
+
+theorem vertexWithRounding_observe (round : Runner) (sound : Runner.Sound round) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
     (tape : Bits) :
     let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
-    (vertexWithPlan κ mode D plan tape).1.map Result.observe = (PaidFramedVertexWire.run κ mode D tape).1.map Result.observe := by
+    (vertexWithRounding round κ mode D plan tape).1.map Result.observe = (PaidFramedVertexWire.run κ mode D tape).1.map Result.observe := by
   dsimp only
   let controls := BinarySolverOuterControls.vertex n κ
   have before : ∀ T input bits,
@@ -71,9 +76,9 @@ theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D 
     intro T input bits
     rw [PaidVertexRounding.runner_value]
     exact PhysicalAmplifiedBinaryVertex.runner_observe mode T input bits
-  have compare := canonical_plan_congr D (AddressedVertexRounding.run mode) (PaidVertexRounding.runner mode)
+  have compare := canonical_plan_congr D (round mode) (PaidVertexRounding.runner mode)
     (ChargedVertexModes.round n mode) controls.draws controls.extra controls.confidence tape
-    (addressed_observe mode) before
+    (addressed_observe round sound mode) before
   have original := (PaidFramedVertexWire.continueWithPlan_comparison κ mode D tape).1
   let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
   let baseline := PaidVertexAmplification.runWithPlan D (PaidVertexRounding.runner mode) controls.draws controls.extra
@@ -84,17 +89,18 @@ theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D 
       Result.observe = baseline.1.map Result.observe
     rw [Option.map_map]
     rfl
-  simp only [vertexWithPlan,PaidVertexAmplification.runWithPlanFrameStackWork_value]
+  simp only [vertexWithRounding,PaidVertexAmplification.runWithPlanFrameStackWork_value]
   exact compare.trans (unchanged.symm.trans original)
 
-attribute [local irreducible] vertexWithPlan
+attribute [local irreducible] vertexWithRounding
 
 set_option maxHeartbeats 1400000 in
-theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+theorem vertexWithRounding_paid (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
     (D : BinaryFractionalGuesses.Input n) (tape : Bits),
     let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
-    (vertexWithPlan κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) := by
-  obtain ⟨q,hq⟩ := AddressedVertexRounding.polynomial_bound
+    (vertexWithRounding round κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) := by
+  obtain ⟨q,hq⟩ := bounded
   obtain ⟨p,hp⟩ := PaidVertexAmplification.frame_stack_polynomial_on_rows q
   let wire : Polynomial ℕ := 2*(X+X*X+X*(X+X))+3*(X+X+X)+3
   let exponent : Polynomial ℕ := (X+2)*X+1
@@ -137,17 +143,29 @@ theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : C
   have ht : T ≤ z := (trialLimit_le D (roundDrawBound n) e (e+1) (hn.trans hy) (hb.trans hy)
     draw eBound he fits).trans (Nat.le_add_right _ _)
   let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
-  have work := hp D (AddressedVertexRounding.run mode) (roundDrawBound n) e (e+1) plan 0 0 tape
+  have work := hp D (round mode) (roundDrawBound n) e (e+1) plan 0 0 tape
     (hn.trans hy) (hb.trans hy) draw eBound he positive fits (ChargedPhysicalVertexSolver.rowsCount_le D)
     (fun rows stored row member bits => by
       apply hq ((hn.trans hy).trans hx) ht _ mode _ (VertexReductionWidths.fractional_input D stored member) bits
       have H := eval_mono PhysicalSourceDispatch.instructionPolynomial (source.trans hx)
       have price := (hb.trans hy).trans hx
       exact max_le (by omega) (by omega))
-    (fun trials input bits _ seen => AddressedVertexRounding.result_paid mode trials input bits seen)
+    (fun trials input bits _ seen => accounted mode trials input bits seen)
   have meter := (BinarySolverOuterControls.vertex_paid n κ).trans (BinarySolverOuterControls.budget_mono hn confidence)
-  simp only [vertexWithPlan,BinarySolverOuterControls.vertex_draws,BinarySolverOuterControls.vertex_extra,
+  simp only [vertexWithRounding,BinarySolverOuterControls.vertex_draws,BinarySolverOuterControls.vertex_extra,
     BinarySolverOuterControls.vertex_confidence,eval_add,eval_comp,BinarySolverOuterControls.budget_eval,eval_X]
   exact (Nat.add_le_add meter work).trans_eq (Nat.add_comm _ _)
+
+theorem vertex_observe {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (tape : Bits) :
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    (vertexWithPlan κ mode D plan tape).1.map Result.observe = (PaidFramedVertexWire.run κ mode D tape).1.map Result.observe :=
+  vertexWithRounding_observe AddressedVertexRounding.run AddressedVertexRounding.run_observe κ mode D tape
+
+theorem vertex_paid : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (tape : Bits),
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    (vertexWithPlan κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) :=
+  vertexWithRounding_paid AddressedVertexRounding.run AddressedVertexRounding.result_paid AddressedVertexRounding.polynomial_bound
 
 end DirectedFlowCutGap.AddressedPlanAmplification

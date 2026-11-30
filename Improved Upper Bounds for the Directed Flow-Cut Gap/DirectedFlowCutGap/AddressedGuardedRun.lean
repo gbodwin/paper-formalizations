@@ -56,6 +56,12 @@ def guard {C : ℕ} (tape : Bits) : Option (Execution C) → Option (Machine C) 
       let enough := checks run.events tape
       (if enough.1 then some run.state else none,run.operations+enough.2+8)
 
+theorem guard_spec {C : ℕ} (tape : Bits) (run : Execution C) :
+    (guard tape (some run)).1=(if requestCount run.events≤tape.length then some run.state else none) ∧
+      (guard tape (some run)).2≤run.operations+8*(run.events.length+1)+8 := by
+  simp only [guard,checks_value]
+  exact ⟨trivial,Nat.add_le_add_right (Nat.add_le_add_left (checks_paid run.events tape) _) 8⟩
+
 def execute {C : ℕ} (p : Program C) (fuel : ℕ) (initial : Machine C) : Option (Machine C) × ℕ :=
   guard initial.physical.source (AddressedCachedController.execute p fuel initial)
 

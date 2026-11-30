@@ -15,7 +15,7 @@ open RawGraphControllerProgram (instructionBound)
 open PhysicalIntegerRoundingCost (boundaryBudget)
 open AddressedPackedRounding (budget hard)
 
-private theorem boundary_paid (n L T : ℕ) : (boundaryWords n L T).paid ≤ boundaryBudget n L T := by
+theorem boundary_paid (n L T : ℕ) : (boundaryWords n L T).paid ≤ boundaryBudget n L T := by
   have cap (x : ℕ) : (BinaryNaturalView.encode x).2 ≤ 16*(x+1)^2 :=
     (BinaryNaturalView.encode_paid x).trans (Nat.mul_le_mul_left 16
       (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.size_le.mpr Nat.lt_two_pow_self) 1) 2))
@@ -53,7 +53,7 @@ theorem hard_paid {n : ℕ} (T : ℕ) (adj : PairFlags n) (L : ℕ) (positive : 
   rw [size] at core
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (boundary_paid n L T) inputFee) core) 8
 
-private theorem steps_le_base (n L T : ℕ) :
+theorem steps_le_base (n L T : ℕ) :
     instructionBound n L (preparedCells n L T+1) T.bits ≤ packedCost n L T := by
   let t := instructionBound n L (preparedCells n L T+1) T.bits
   let guard := GuardedReferenceExecution.guardCost 26704

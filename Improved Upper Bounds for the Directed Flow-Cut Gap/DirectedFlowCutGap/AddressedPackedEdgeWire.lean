@@ -8,55 +8,68 @@ namespace DirectedFlowCutGap.AddressedPackedEdgeWire
 
 open BinaryArithmetic Polynomial
 open PhysicalCoverAccess (Read)
+open AddressedVertexRounding (Runner)
 open PhysicalAmplifiedEdgeSolver (EdgeResult)
 open AddressedFractionalWires (EdgeOutput observeEdge)
 open PhysicalIntegerRoundingCost (eval_mono)
 
-private def finish (κ : ℕ) (mode : ChargedVertexModes.Mode) (tape : Bits)
+private def finishUsing (round : Runner) (κ : ℕ) (mode : ChargedVertexModes.Mode) (tape : Bits)
     (prepared : Σ n, AddressedFractionalEntry.EdgeData n) : Read EdgeOutput :=
-  let ran := AddressedEdgeAmplification.edgeWithPlan κ prepared.2.1 mode prepared.2.2.1 prepared.2.2.2 tape
+  let ran := AddressedEdgeAmplification.edgeWithRounding round κ prepared.2.1 mode prepared.2.2.1 prepared.2.2.2 tape
   (ran.1.map (fun result => ⟨prepared.1,result.observe⟩),ran.2)
+
+def edgeUsing (round : Runner) (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
+  prepare source >>= finishUsing round κ mode tape
 
 def edgeWith (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
     (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
-  prepare source >>= finish κ mode tape
+  edgeUsing AddressedVertexRounding.run prepare κ mode source tape
 
 def edge (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
   edgeWith AddressedFractionalEntry.edge κ mode source tape
 
-theorem edgeWith_value (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+theorem edgeUsing_value (round : Runner) (roundSound : Runner.Sound round)
+    (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
     (sound : ∀ source, (prepare source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
     (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
-    (edgeWith prepare κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge := by
-  simp only [edgeWith,AddressedOriginalWires.edge,Read.bind_value,sound,
+    (edgeUsing round prepare κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge := by
+  simp only [edgeUsing,AddressedOriginalWires.edge,Read.bind_value,sound,
     AddressedCachedSourceInput.edge_value]
   cases original : EncodedEdgeInput.parse source with
   | none => rfl
   | some x =>
-    have same := AddressedEdgeAmplification.edge_observe κ (EncodedEdgeInput.decodeInput x.2) mode tape
+    have same := AddressedEdgeAmplification.edgeWithRounding_observe round roundSound κ (EncodedEdgeInput.decodeInput x.2) mode tape
     dsimp only at same
     rw [PhysicalAmplifiedBinaryEdge.line_value] at same
     have lifted := congrArg (Option.map (fun value : EncodedEdgeSolver.Output x.1 × Bits =>
       (⟨x.1,value⟩ : EdgeOutput))) same
     simpa only [Option.map_some,Option.bind_some,Option.map_map,Function.comp_def,observeEdge,
-      AddressedFractionalEntry.edgeSpec,finish,PaidDirectEdgeWire.runOn_reference,
+      AddressedFractionalEntry.edgeSpec,finishUsing,PaidDirectEdgeWire.runOn_reference,
       PhysicalBinaryEdgeWire.decode_value,EdgeResult.observe] using lifted
+
+theorem edgeWith_value (prepare : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (sound : ∀ source, (prepare source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
+    (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (edgeWith prepare κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge :=
+  edgeUsing_value AddressedVertexRounding.run AddressedVertexRounding.run_observe prepare sound κ mode source tape
 
 theorem edge_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
     (edge κ mode source tape).1 = (AddressedOriginalWires.edge κ mode source tape).1.map observeEdge :=
   edgeWith_value AddressedFractionalEntry.edge AddressedFractionalEntry.edge_value κ mode source tape
 
-theorem edgeWith_polynomial (entry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+theorem edgeUsing_polynomial (round : Runner) (roundAccounted : Runner.Accounted round)
+    (roundBounded : Runner.PolynomialWork round) (entry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
     (sound : ∀ source, (entry source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
     (metered : ∃ p : Polynomial ℕ, ∀ source : Bits, (entry source).2 ≤ p.eval source.length) :
     ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
-      (edgeWith entry κ mode source tape).2 ≤ p.eval (source.length+κ) := by
+      (edgeUsing round entry κ mode source tape).2 ≤ p.eval (source.length+κ) := by
   obtain ⟨prepare,preparePaid⟩ := metered
-  obtain ⟨round,roundPaid⟩ := AddressedEdgeAmplification.edge_paid
+  obtain ⟨roundWork,roundPaid⟩ := AddressedEdgeAmplification.edgeWithRounding_paid round roundAccounted roundBounded
   let pad : Polynomial ℕ := 3*X+1
-  refine ⟨prepare+round.comp pad,fun κ mode source tape => ?_⟩
+  refine ⟨prepare+roundWork.comp pad,fun κ mode source tape => ?_⟩
   simp only [eval_add,eval_comp]
-  unfold edgeWith
+  unfold edgeUsing
   apply Read.bind_bound ((preparePaid source).trans (eval_mono _ (Nat.le_add_right _ κ)))
   intro packet stored
   rw [sound] at stored
@@ -81,6 +94,14 @@ theorem edgeWith_polynomial (entry : Bits → Read (Σ n, AddressedFractionalEnt
     dsimp only at paid
     rw [PhysicalAmplifiedBinaryEdge.line_value] at paid
     exact paid.trans (eval_mono _ cap)
+
+theorem edgeWith_polynomial (entry : Bits → Read (Σ n, AddressedFractionalEntry.EdgeData n))
+    (sound : ∀ source, (entry source).1 = (EncodedEdgeInput.parse source).map AddressedFractionalEntry.edgeSpec)
+    (metered : ∃ p : Polynomial ℕ, ∀ source : Bits, (entry source).2 ≤ p.eval source.length) :
+    ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
+      (edgeWith entry κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  edgeUsing_polynomial AddressedVertexRounding.run AddressedVertexRounding.result_paid AddressedVertexRounding.polynomial_bound
+    entry sound metered
 
 theorem edge_polynomial : ∃ p : Polynomial ℕ, ∀ (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits),
     (edge κ mode source tape).2 ≤ p.eval (source.length+κ) :=

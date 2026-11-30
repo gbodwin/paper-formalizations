@@ -57,6 +57,88 @@ private def loop {C : ℕ} (p : Program C) :
 def execute {C : ℕ} (p : Program C) (fuel : ℕ) (m : Machine C) : Option (Execution C) :=
   loop p fuel m [] 0
 
+def Next {C : ℕ} (p : Program C) (next current : Machine C) : Prop :=
+  ∃ step, tick p current=some step ∧ step.advanced=true ∧ step.state=next
+
+abbrev ReadyMachine {C : ℕ} (p : Program C) := {m : Machine C // Acc (Next p) m}
+
+private theorem lift_access {C : ℕ} (p : Program C) {m : Machine C} (h : Acc (Next p) m) :
+    ∀ proof : Acc (Next p) m, Acc (fun u v : ReadyMachine p => Next p u.1 v.1) ⟨m,proof⟩ := by
+  induction h with
+  | intro m _ ih =>
+    intro ready
+    exact .intro _ (fun u step => ih u.1 step u.2)
+
+instance {C : ℕ} (p : Program C) : WellFoundedRelation (ReadyMachine p) :=
+  ⟨fun u v => Next p u.1 v.1,⟨fun v => lift_access p v.2 v.2⟩⟩
+
+private def totalLoop {C : ℕ} (p : Program C) (ready : ReadyMachine p) (events : List Event) (paid : ℕ) :
+    Option (Execution C) :=
+  match inspected : tick p ready.1 with
+  | none => none
+  | some step =>
+    if advanced : step.advanced=true then
+      let progress : Next p step.state ready.1 := ⟨step,inspected,advanced,rfl⟩
+      totalLoop p ⟨step.state,ready.2.inv progress⟩ (step.events.reverse++events)
+        (paid+step.operations+4*step.events.length+8)
+    else some ⟨step.state,events.reverse,paid+step.operations+8⟩
+termination_by ready
+decreasing_by exact progress
+
+/-- Same compact machine operations without a computed runtime fuel value.
+Lean erases the accessibility witness. -/
+def executeTotal {C : ℕ} (p : Program C) (ready : ReadyMachine p) : Option (Execution C) :=
+  totalLoop p ready [] 0
+
+private theorem accessible_of_loop {C : ℕ} {p : Program C} {m : Machine C} {fuel paid : ℕ}
+    {events : List Event} {result : Execution C} (ran : loop p fuel m events paid=some result) :
+    Acc (Next p) m := by
+  induction fuel generalizing m events paid result with
+  | zero =>
+    refine .intro _ ?_
+    rintro next ⟨step,inspected,advanced,rfl⟩
+    simp only [loop,inspected,Option.bind_some,advanced,ite_true,reduceCtorEq] at ran
+  | succ fuel ih =>
+    refine .intro _ ?_
+    rintro next ⟨step,inspected,advanced,rfl⟩
+    simp only [loop,inspected,Option.bind_some,advanced,ite_true] at ran
+    exact ih ran
+
+theorem ready_of_execute {C : ℕ} {p : Program C} {m : Machine C} {fuel : ℕ} {result : Execution C}
+    (ran : execute p fuel m=some result) : Acc (Next p) m :=
+  accessible_of_loop ran
+
+private theorem totalLoop_matches {C : ℕ} {p : Program C} {fuel paid : ℕ} (ready : ReadyMachine p)
+    {events : List Event} {result : Execution C} (ran : loop p fuel ready.1 events paid=some result) :
+    totalLoop p ready events paid=some result := by
+  induction fuel generalizing ready events paid result with
+  | zero =>
+    rw [totalLoop]
+    split
+    · rename_i missing
+      simp only [loop,missing,Option.bind_none,reduceCtorEq] at ran
+    · rename_i step inspected
+      by_cases advanced : step.advanced=true
+      · simp only [loop,inspected,Option.bind_some,advanced,ite_true,reduceCtorEq] at ran
+      · rw [dite_eq_right advanced]
+        simpa only [loop,inspected,Option.bind_some,ite_eq_right advanced] using ran
+  | succ fuel ih =>
+    rw [totalLoop]
+    split
+    · rename_i missing
+      simp only [loop,missing,Option.bind_none,reduceCtorEq] at ran
+    · rename_i step inspected
+      by_cases advanced : step.advanced=true
+      · rw [dite_eq_left advanced]
+        simp only [loop,inspected,Option.bind_some,advanced,ite_true] at ran
+        exact ih _ ran
+      · rw [dite_eq_right advanced]
+        simpa only [loop,inspected,Option.bind_some,ite_eq_right advanced] using ran
+
+theorem total_matches {C : ℕ} {p : Program C} {fuel : ℕ} (ready : ReadyMachine p) {result : Execution C}
+    (ran : execute p fuel ready.1=some result) : executeTotal p ready=some result :=
+  totalLoop_matches ready ran
+
 set_option maxHeartbeats 850000 in
 private theorem loop_spec {C t paid : ℕ} {p : Program C} {s out : BitState C} {events : List Event}
     (trace : Run p t paid s events out) (stopped : ImmutableReferenceSimulation.tick p out=none)
