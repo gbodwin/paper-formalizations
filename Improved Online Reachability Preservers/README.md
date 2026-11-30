@@ -6871,4 +6871,16 @@ rearrangement cost by twice the unary input length.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L454)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRoundingLegMachine.lean#L464).
 
+The copied tree vertices occupy the initial interval of the forest’s
+canonical network ranks. The Lean equivalence lists each copy once in
+that order, and the decoder correspondence identifies its own root,
+direction and history. A native ordinal machine emits the exact rows
+for a supplied unary copy count within a quadratic transition bound.
+[Copied rank interval](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L24)
+· [Copy index](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L64)
+· [Leg decoder correspondence](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L111)
+· [Native enumeration](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L329)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L339)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyEnumerationMachine.lean#L350).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
