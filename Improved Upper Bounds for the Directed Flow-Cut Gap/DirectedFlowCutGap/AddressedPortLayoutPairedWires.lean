@@ -15,10 +15,10 @@ open PhysicalCoverAccess (Read)
 
 private def portBuilder : BinaryPortPreparation.MeasuredBuilder :=
   BinaryPortPreparation.buildWithLayoutAndClosure AddressedPortInputLayout.run
-    AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrix
+    AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrixReusingPack
 
 def prepare : MeasuredPreparation := fun D =>
-  MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.build D
+  MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.buildReusingPack D
 
 def budget {R : Type*} [Semiring R] (n : R) : R :=
   AddressedShortcutMatrix.addressedFlagsBudget (3*n)+AddressedPortInputLayout.budget n+budgetWithPortReads n
@@ -27,16 +27,17 @@ theorem prepare_refines : PreparationAccountingRefines prepare closedLayoutPrepa
   intro n D
   let prior := BinaryPortPreparation.prepareAndReduceClosedLayout D
   obtain ⟨work,arithmetic,fee,same,workPaid,layoutPaid,extraPaid⟩ :=
-    MeasuredVertexReplicaPreparation.prepareWithBuilders_accounting portBuilder AddressedCostReplica.build
-      (fun P counts => AddressedCostReplica.build_value P counts) D
+    MeasuredVertexReplicaPreparation.prepareWithBuilders_accounting portBuilder AddressedCostReplica.buildReusingPack
+      (fun P counts => AddressedCostReplica.buildReusingPack_value P counts) D
       (BinaryPortPreparation.buildWithLayoutAndClosure_charge AddressedPortInputLayout.run
-        AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrix
-        AddressedHeapHeavyResidual.matrix_value D (AddressedPortInputLayout.run_value D) (AddressedPortInputLayout.run_paid D)
+        AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrixReusingPack
+        AddressedHeapHeavyResidual.matrixReusingPack_value D
+        (AddressedPortInputLayout.run_value D) (AddressedPortInputLayout.run_paid D)
         AddressedShortcutMatrix.runWithAddressedFlags_matches AddressedShortcutMatrix.runWithAddressedFlags_paid
-        AddressedHeapHeavyResidual.matrix_paid)
-      (fun P counts vertices copies => AddressedCostReplica.build_paid P counts vertices copies)
+        AddressedHeapHeavyResidual.matrixReusingPack_paid)
+      (fun P counts vertices copies => AddressedCostReplica.buildReusingPack_paid P counts vertices copies)
   refine ⟨work,arithmetic,fee,?_,?_⟩
-  · change MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.build D=
+  · change MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.buildReusingPack D=
       ((prior.1.withPreparationWork work,arithmetic),0+fee)
     rw [Nat.zero_add]
     exact same

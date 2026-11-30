@@ -27,4 +27,17 @@ theorem budget_mono {B C : ℕ} (fit : B ≤ C) : budget B ≤ budget C :=
 theorem budget_eval (B : Polynomial ℕ) (x : ℕ) : (budget B).eval x=budget (B.eval x) := by
   simp only [budget,MeasuredCostReplica.budgetWithMatrix_eval,AddressedHeapHeavyResidual.matrixBudget_eval]
 
+def buildReusingPack {m : ℕ} (D : Input m) (k : Vector ℕ m) : Replica k × ℕ :=
+  MeasuredCostReplica.buildUsing AddressedHeapHeavyResidual.matrixReusingPack D k
+
+theorem buildReusingPack_value {m : ℕ} (D : Input m) (k : Vector ℕ m) :
+    (buildReusingPack D k).1=materialize D k :=
+  MeasuredCostReplica.buildUsing_value AddressedHeapHeavyResidual.matrixReusingPack
+    AddressedHeapHeavyResidual.matrixReusingPack_value D k
+
+theorem buildReusingPack_paid {m B : ℕ} (D : Input m) (k : Vector ℕ m) (vertices : m ≤ B)
+    (copies : (cloneList k).length ≤ B) : (buildReusingPack D k).2 ≤ budget B :=
+  MeasuredCostReplica.buildUsing_paid AddressedHeapHeavyResidual.matrixReusingPack D k vertices copies
+    (fun labels fit => AddressedHeapHeavyResidual.matrixReusingPack_paid_of_bounds D.adjacency labels vertices fit)
+
 end DirectedFlowCutGap.AddressedCostReplica

@@ -102,4 +102,38 @@ theorem run_spec {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) :
   refine ⟨output.operations+12*k*k+8,Nat.add_le_add_right (Nat.add_le_add_right paid _) _,?_⟩
   simp only [run,ran,read,restored_value]
 
+def runReusingPack {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) : Option (PairFlags k) × ℕ :=
+  match AddressedVectorSetup.readMany [] (words D) (indices labels) [] with
+  | none => (none,0)
+  | some (values,fee) => (some (restored k values),fee+marshalling m k+12*k*k+8)
+
+def reusedBudget {R : Type*} [Semiring R] (m k : R) : R :=
+  AddressedVectorSetup.readManyBudget (m*m) (k*k) (m*m+1) 1+marshalling m k+12*k*k+8
+
+theorem reusedBudget_le (m k : ℕ) : reusedBudget m k ≤ budget m k+12*k*k+8 := by
+  unfold reusedBudget budget
+  exact Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add_right (AddressedVectorSetup.readManyBudget_le_gatherBudget _ _ _ _) _) _) 8
+
+theorem runReusingPack_spec {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) :
+    ∃ fee ≤ reusedBudget m k, runReusingPack D labels=(some (MeasuredSurvivorMatrix.run D labels).1,fee) := by
+  have widths (i : Fin (m*m)) : ((words D)[i.val]).length ≤ 1 := by
+    simp only [words,Vector.getElem_ofFn,List.length_singleton,le_rfl]
+  obtain ⟨fee,paid,ran⟩ := AddressedVectorSetup.readMany_spec
+    [] (words D) (indices labels) [] (Nat.zero_le _) (BinaryNaturalOperations.size_le_self _) widths
+  have count : (indices labels).length=k*k := by simp only [indices,List.length_map,List.length_finRange]
+  rw [count] at paid
+  refine ⟨fee+marshalling m k+12*k*k+8,Nat.add_le_add_right
+    (Nat.add_le_add_right (Nat.add_le_add_right paid _) _) _,?_⟩
+  simp only [runReusingPack,ran,loaded,restored_value]
+
+theorem reusedBudget_eval (m k : Polynomial ℕ) (x : ℕ) :
+    (reusedBudget m k).eval x=reusedBudget (m.eval x) (k.eval x) := by
+  simp [reusedBudget,marshalling,AddressedVectorSetup.readManyBudget_eval]
+
+theorem reusedBudget_mono {m k N K : ℕ} (hm : m ≤ N) (hk : k ≤ K) : reusedBudget m k ≤ reusedBudget N K := by
+  dsimp only [reusedBudget,marshalling,AddressedVectorSetup.readManyBudget,AddressedVectorSetup.packBudget,
+    AddressedVectorSetup.heapBudget,AddressedVectorRead.budget,AddressedVectorRead.keyBudget]
+  gcongr
+
 end DirectedFlowCutGap.AddressedSurvivorMatrix

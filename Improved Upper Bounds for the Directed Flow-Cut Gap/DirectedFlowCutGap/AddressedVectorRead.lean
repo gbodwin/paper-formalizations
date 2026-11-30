@@ -64,7 +64,7 @@ theorem budget_eval (heap width : Polynomial ℕ) (x : ℕ) :
     (budget heap width).eval x=budget (heap.eval x) (width.eval x) := by
   simp [budget,keyBudget]
 
-private theorem budget_heap_mono {heap cap width : ℕ} (fit : heap ≤ cap) : budget heap width ≤ budget cap width := by
+theorem budget_heap_mono {heap cap width : ℕ} (fit : heap ≤ cap) : budget heap width ≤ budget cap width := by
   dsimp only [budget]
   gcongr
 
@@ -153,5 +153,36 @@ theorem gather_spec {C n B H : ℕ} (prior : BitState C) (root : Reg) (base : Bi
     · change item.operations+tail.operations+8 ≤ (i::rest).length*(budget H B+8)+4
       rw [List.length_cons,Nat.add_mul,Nat.one_mul]
       omega
+
+/-! Read-only clients can reuse the same packed state for each lookup. The
+decoded payload is retained, and each lookup's scratch state is discarded. -/
+def readMany {C n : ℕ} (prior : BitState C) (root : Reg) (base : Bits) :
+    List (Fin n) → Option (List Bits × ℕ)
+  | [] => some ([],4)
+  | i::rest => do
+    let item ← read prior root base i
+    let word ← item.payload
+    let tail ← readMany prior root base rest
+    return (word::tail.1,item.operations+tail.2+8)
+
+theorem readMany_spec {C n B H : ℕ} (prior : BitState C) (root : Reg) (base : Bits)
+    (entries : Vector Bits n) (indices : List (Fin n)) (stored : BinaryPayloadTrie.Store)
+    (reference : BinaryPayloadStore.Store) (fits : Fits prior)
+    (trie : Trie (eraseState prior).heap ((eraseState prior).registers.get root) stored.tree)
+    (same : stored.Represents reference) (layout : Stores reference (value base) entries)
+    (baseWidth : base.length ≤ B) (size : n.size ≤ B) (cap : prior.heap.length ≤ H) :
+    ∃ fee ≤ indices.length*(budget H B+8)+4,
+      readMany prior root base indices=some (indices.map (fun i => entries[i.val]),fee) := by
+  induction indices with
+  | nil => exact ⟨4,by simp,rfl⟩
+  | cons i rest ih =>
+    obtain ⟨item,_,ran,word,_,_,_,_,_,_,_,paid⟩ :=
+      read_spec prior root base entries i stored reference fits trie same layout baseWidth size
+    obtain ⟨fee,total,tail⟩ := ih
+    refine ⟨item.operations+fee+8,?_,?_⟩
+    · have first := paid.trans (budget_heap_mono cap)
+      rw [List.length_cons,Nat.add_mul,Nat.one_mul]
+      omega
+    · simp [readMany,ran,word,tail,Bind.bind]
 
 end DirectedFlowCutGap.AddressedVectorRead

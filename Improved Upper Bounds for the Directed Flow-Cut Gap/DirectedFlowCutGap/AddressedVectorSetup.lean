@@ -148,4 +148,40 @@ theorem gather_spec {n B W : ℕ} (base : Bits) (entries : Vector Bits n) (indic
     change _ ≤ packBudget n B W+indices.length*(AddressedVectorRead.budget H B+8)+8
     omega
 
+def readMany {n : ℕ} (base : Bits) (entries : Vector Bits n) (indices : List (Fin n)) (source : Bits) :
+    Option (List Bits × ℕ) :=
+  let initial := pack (0 : Fin 1) base entries source
+  (AddressedVectorRead.readMany initial.1 .r1 base indices).map fun out => (out.1,initial.2+out.2+4)
+
+def readManyBudget {R : Type*} [Semiring R] (n count B W : R) : R :=
+  packBudget n B W+count*(AddressedVectorRead.budget (heapBudget n B W) B+8)+8
+
+theorem readManyBudget_le_gatherBudget (n count B W : ℕ) : readManyBudget n count B W ≤ gatherBudget n count B W := by
+  have heap : heapBudget n B W ≤ heapBudget n B W+count*(4*B+3) := Nat.le_add_right _ _
+  have read := AddressedVectorRead.budget_heap_mono (width:=B) heap
+  unfold readManyBudget gatherBudget
+  exact Nat.add_le_add_right
+    (Nat.add_le_add_left (Nat.mul_le_mul_left count (Nat.add_le_add_right read 8)) _) 8
+
+theorem readManyBudget_eval (n count B W : Polynomial ℕ) (x : ℕ) :
+    (readManyBudget n count B W).eval x=readManyBudget (n.eval x) (count.eval x) (B.eval x) (W.eval x) := by
+  simp [readManyBudget,packBudget,heapBudget,AddressedVectorRead.budget_eval,AddressedVectorRead.keyBudget]
+
+theorem readMany_spec {n B W : ℕ} (base : Bits) (entries : Vector Bits n) (indices : List (Fin n)) (source : Bits)
+    (baseWidth : base.length ≤ B) (size : (n+1).size ≤ B) (words : ∀ i : Fin n, entries[i.val].length ≤ W) :
+    ∃ fee ≤ readManyBudget n indices.length B W,
+      readMany base entries indices source=some (indices.map (fun i => entries[i.val]),fee) := by
+  let initial := pack (0 : Fin 1) base entries source
+  obtain ⟨stored,reference,related,layout,_,fits,trie,_,space,prepareFee⟩ :=
+    pack_spec (0 : Fin 1) base entries source baseWidth size words
+  have width : n.size ≤ B := (Nat.size_le_size (Nat.le_succ n)).trans size
+  obtain ⟨reading,paid,ran⟩ :=
+    AddressedVectorRead.readMany_spec initial.1 .r1 base entries indices stored reference fits trie related layout
+      baseWidth width space
+  refine ⟨initial.2+reading+4,?_,?_⟩
+  · change initial.2 ≤ packBudget n B W at prepareFee
+    unfold readManyBudget
+    omega
+  · simp only [readMany,initial,ran,Option.map_some]
+
 end DirectedFlowCutGap.AddressedVectorSetup

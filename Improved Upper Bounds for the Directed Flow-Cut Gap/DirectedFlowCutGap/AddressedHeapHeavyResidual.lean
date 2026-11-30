@@ -34,6 +34,26 @@ theorem matrix_paid_of_bounds {m k B : ℕ} (D : PairFlags m) (labels : Vector (
 theorem matrix_paid {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) (fit : k ≤ m) :
     (matrix D labels).2 ≤ matrixBudget m := matrix_paid_of_bounds D labels le_rfl fit
 
+def matrixReusingPack : MatrixBuilder := fun {m k} (D : PairFlags m) (labels : Vector (Fin m) k) =>
+  let read := AddressedSurvivorMatrix.runReusingPack D labels
+  (read.1.getD (Vector.replicate k (Vector.replicate k false)),read.2)
+
+theorem matrixReusingPack_value : MatrixBuilder.Sound matrixReusingPack := by
+  intro m k D labels
+  obtain ⟨_,_,same⟩ := AddressedSurvivorMatrix.runReusingPack_spec D labels
+  simp only [matrixReusingPack,same,Option.getD_some]
+
+theorem matrixReusingPack_paid_of_bounds {m k B : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k)
+    (vertices : m ≤ B) (copies : k ≤ B) : (matrixReusingPack D labels).2 ≤ matrixBudget B := by
+  obtain ⟨fee,paid,same⟩ := AddressedSurvivorMatrix.runReusingPack_spec D labels
+  change (AddressedSurvivorMatrix.runReusingPack D labels).2 ≤ _
+  rw [same]
+  exact paid.trans ((AddressedSurvivorMatrix.reusedBudget_mono vertices copies).trans
+    (AddressedSurvivorMatrix.reusedBudget_le B B))
+
+theorem matrixReusingPack_paid {m k : ℕ} (D : PairFlags m) (labels : Vector (Fin m) k) (fit : k ≤ m) :
+    (matrixReusingPack D labels).2 ≤ matrixBudget m := matrixReusingPack_paid_of_bounds D labels le_rfl fit
+
 theorem matrixBudget_mono {n m : ℕ} (fit : n ≤ m) : matrixBudget n ≤ matrixBudget m := by
   have found := AddressedSurvivorMatrix.budget_mono fit fit
   unfold matrixBudget
