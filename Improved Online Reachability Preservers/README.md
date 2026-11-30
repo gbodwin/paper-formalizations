@@ -6895,4 +6895,16 @@ fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L589)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingCopyFrameMachine.lean#L604).
 
+The early-round graph can be reconstructed by enumerating trial and
+tier decisions at each nonempty copied history. Each accepted history
+supplies its inward or outward parent edge. Zero-weight links
+contribute no original arcs, so the expanded decisions give the exact
+round graph. The same enumeration preserves all earlier purchases and
+the permanent fallback when a prefix misses its last demand.
+[Accepted original legs](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L81)
+· [Exact round graph](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L123)
+· [Exact prefix miss](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L130)
+· [Retained purchases](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L151)
+· [Early online graph](OnlineReachabilityPreservers/SteinerEarlyLegEnumeration.lean#L164).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
