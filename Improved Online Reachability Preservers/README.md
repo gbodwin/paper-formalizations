@@ -7094,4 +7094,16 @@ The result contains the exact path and the preserved later job stream.
 · [Actual selected job reply](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L330)
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRawScheduledLegPathMachine.lean#L268).
 
+The scheduled job dispatcher expands a selected history into its exact
+original shortest path. Rejection and either kind of seed exhaustion
+leave all later job bytes intact, with a distinct outcome marker for
+each. An empty schedule ends with its own marker. The dispatch time and
+output length have polynomial bounds.
+[Original reply and graph input](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L40)
+· [Tagged job result](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L51)
+· [Exact original dispatch](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L466)
+· [Finished schedule](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L403)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L330)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L519).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
