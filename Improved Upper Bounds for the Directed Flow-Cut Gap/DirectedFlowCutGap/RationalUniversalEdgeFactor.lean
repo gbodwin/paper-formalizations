@@ -2,7 +2,7 @@ import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 import DirectedFlowCutGap.ExactSmallEdgeFactors
-import DirectedFlowCutGap.EdgeFactorSearchDomain
+import DirectedFlowCutGap.EdgeFactorDegreeOrder
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -167,6 +167,9 @@ private def distinctPairs (n : ℕ) : List (Edge n) :=
 private def looplessGraphs (n : ℕ) : List (Adjacency n) :=
   (distinctPairs n).sublists.map adjacencyOf
 
+private def orderedGraphs (n : ℕ) : List (Adjacency n) :=
+  (looplessGraphs n).filter EdgeFactorDegreeOrder.degreeOrdered
+
 private theorem loopless_complete {n : ℕ} (G : Digraph (Fin n)) (loopless : ∀ v, ¬G.Adj v v) :
     ∃ A ∈ looplessGraphs n, graph A = G := by
   classical
@@ -194,20 +197,37 @@ private theorem demanded_path_reachable {n : ℕ} (A : Adjacency n) (w : Edge n 
   exact (EdgeFactorSearchDomain.mem_reachablePairs A p).mpr ⟨different,path⟩
 
 private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
-    candidateMax (looplessGraphs n) EdgeFactorSearchDomain.reachablePairs
+    candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
       RationalEdgeFactorRegions.activeCandidates W = efg n (W : ℝ≥0) := by
   apply le_antisymm (max_le hn W (fun A P _ valid => RationalEdgeFactorRegions.activeCandidates_sound A W P valid))
   apply efg_le
   intro G w total
   apply EdgeFactorSearchDomain.transfer_factor G w
-  obtain ⟨A,admitted,same⟩ := loopless_complete (EdgeFactorSearchDomain.withoutLoops G)
+  obtain ⟨A,_,same⟩ := loopless_complete (EdgeFactorSearchDomain.withoutLoops G)
     (EdgeFactorSearchDomain.no_self_edge G)
+  obtain ⟨e,ordered⟩ := EdgeFactorDegreeOrder.exists_degree_ordered_relabel A
+  let B := EdgeFactorDegreeOrder.relabel e A
+  have loopless (v : Fin n) : ¬ (graph B).Adj v v := by
+    intro adjacent
+    have old := (EdgeFactorDegreeOrder.relabel_adj e A v v).mp adjacent
+    rw [same] at old
+    exact EdgeFactorSearchDomain.no_self_edge G (e v) old
+  obtain ⟨C,inList,repr⟩ := loopless_complete (graph B) loopless
+  have admitted : B ∈ orderedGraphs n := by
+    have identical := EdgeFactorDegreeOrder.graph_injective repr
+    rw [identical] at inList
+    exact List.mem_filter.mpr ⟨inList,ordered⟩
   have budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0) := by
     rw [same]
     exact (EdgeFactorSearchDomain.total_le G w).trans_eq total
+  let weight : Edge n → ℝ≥0 := fun p => w ((Equiv.prodCongr e e) p)
+  have relabeled : totalEdgeWeight (graph B) weight ≤ (W : ℝ≥0) := by
+    rw [EdgeFactorDegreeOrder.relabel_total e A w]
+    exact budget
   rw [← same]
+  apply EdgeFactorDegreeOrder.transfer_factor e A w
   exact max_factor_on W (fun A w c P => RationalEdgeFactorRegions.active_region_minimize A W w c P)
-    demanded_path_reachable A admitted w budget
+    demanded_path_reachable B admitted weight relabeled
 
 def cappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 := min W ((n*(n-1) : ℕ) : ℚ≥0)
 
@@ -224,7 +244,7 @@ private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   else if W < 1 then 0
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
-  else candidateMax (looplessGraphs n) EdgeFactorSearchDomain.reachablePairs
+  else candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
     RationalEdgeFactorRegions.activeCandidates (cappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact

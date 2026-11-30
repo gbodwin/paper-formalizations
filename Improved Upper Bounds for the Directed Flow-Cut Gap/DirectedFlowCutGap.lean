@@ -572,6 +572,7 @@ import DirectedFlowCutGap.DirectBinaryEdgeWireCost
 import DirectedFlowCutGap.DirectNaturalView
 import DirectedFlowCutGap.DyadicEdgeWeights
 import DirectedFlowCutGap.EarlyStopRetainedFlow
+import DirectedFlowCutGap.EdgeFactorDegreeOrder
 import DirectedFlowCutGap.EdgeFactorSearchDomain
 import DirectedFlowCutGap.EdgeFlow
 import DirectedFlowCutGap.EdgeGadgetArrayStorage

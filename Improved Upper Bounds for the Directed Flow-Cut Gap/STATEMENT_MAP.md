@@ -103,6 +103,8 @@ The [exact small edge factors](verification/EXACT_SMALL_EDGE_FACTORS_20261130.md
 The [active-coordinate evaluator and four-cycle bound](verification/ACTIVE_COORDINATE_EDGE_FACTORS_20261130.md) reduce each enumerated region to its actual arc lengths and selected demand potentials. Adding isolated vertices preserves the lower bound `efg(n,W) ≥ 2` when `n ≥ 4` and `W > 1`.
 The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND_WEIGHT_HORIZON_20261130.md) omit self loops and unreachable pairs in exact enumeration and give a uniform family at the original factor with scale depending on the smaller of the positive arc count and the vertex count times the ceiling of capped weight.
 
+The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
+
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 
 The [addressed weighted mask proof](verification/ADDRESSED_WEIGHTED_PROJECTIONS_20261130.md) reads the original selection bits and native labels from addressed storage in both modes, retaining the exact cut, suffix, and reference fees.
