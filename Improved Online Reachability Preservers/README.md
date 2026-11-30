@@ -7323,4 +7323,15 @@ shortage response. The extra transport takes linear time.
 · [Native run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L424)
 · [Pending stream boundary](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L482).
 
+With a decoded sample, the active replay ends at the first permanent
+miss or the end of the arrival stream. It leaves exactly the demands
+that have yet to arrive. Appending the original graph for each of
+these remaining demands after a miss recovers the original early
+purchase trace at every prefix.
+[Active replay until a miss](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L16)
+· [Exact pending suffix](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L27)
+· [Exhausted arrival stream](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L42)
+· [State on the first miss](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L65)
+· [Exact original prefix trace](OnlineReachabilityPreservers/SteinerEarlyRoundStop.lean#L101).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
