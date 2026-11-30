@@ -7217,4 +7217,15 @@ An empty arrival list stops before sampling or service.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L155)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundServiceMachine.lean#L479).
 
+The chronological early-phase recurrence keeps the previously purchased
+graph and the persistent fallback flag. A successful round adds its
+expanded edges. The first missed demand buys the original graph, and
+all later steps keep that graph. The replay agrees with the original
+early algorithm at every prefix, including the empty one.
+[Exact first-miss recurrence](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L17)
+· [Exact metric purchase update](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L31)
+· [One persistent update](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L57)
+· [Resume a saved prefix](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L92)
+· [Replay from the empty graph](OnlineReachabilityPreservers/SteinerEarlyPersistentRound.lean#L108).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
