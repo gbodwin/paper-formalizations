@@ -107,6 +107,8 @@ The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md)
 
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 
+The [exact four-vertex formula](verification/EXACT_FOUR_EDGE_FACTORS_20261130.md) gives zero below weight one, one at weight one, and two above weight one. The rational evaluator uses this formula before attempting its general search.
+
 The [addressed weighted mask proof](verification/ADDRESSED_WEIGHTED_PROJECTIONS_20261130.md) reads the original selection bits and native labels from addressed storage in both modes, retaining the exact cut, suffix, and reference fees.
 The [addressed final mask proof](verification/ADDRESSED_FINAL_PROJECTION_WIRES_20261130.md) extends those reads to the final uniform and heavy projections on both original formats, with the same complete result and a polynomial recorded-work bound.
 The [compact-framed paired proof](verification/ADDRESSED_FINAL_FRAMED_PAIR_20261130.md) starts those same paired solvers with the verified compact literal parser and retains the exact optional result, unread tape, and polynomial recorded-work guarantee.

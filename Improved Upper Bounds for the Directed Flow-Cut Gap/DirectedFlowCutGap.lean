@@ -669,6 +669,7 @@ import DirectedFlowCutGap.ExactEdgeFactorSaturation
 import DirectedFlowCutGap.ExactEdgeFactorVertexCount
 import DirectedFlowCutGap.ExactEdgeWeightPadding
 import DirectedFlowCutGap.ExactFourCycleEdgeFactor
+import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.FairBitConfidence
 import DirectedFlowCutGap.FairBitWords

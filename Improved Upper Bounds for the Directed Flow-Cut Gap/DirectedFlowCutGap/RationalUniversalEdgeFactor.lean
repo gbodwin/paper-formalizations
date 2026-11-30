@@ -2,6 +2,7 @@ import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 import DirectedFlowCutGap.ExactSmallEdgeFactors
+import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.EdgeFactorDegreeOrder
 
 /-! Compute the paper's least integer edge factor for a rational total
@@ -244,6 +245,7 @@ private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   else if W < 1 then 0
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
+  else if n = 4 then 2
   else candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
     RationalEdgeFactorRegions.activeCandidates (cappedBudget n W)
 
@@ -270,7 +272,8 @@ boundary cases leave the universal definition and theorem unchanged. -/
           exact (ExactFlowCutGap.efg_two_eq_one enough_real).symm
         · subst W
           simpa only [NNRat.cast_one] using (ExactFlowCutGap.efg_one_budget_eq_one (show 2 ≤ n by omega)).symm
-      · split
+      · rename_i notBoundary
+        split
         · rename_i three
           subst n
           split
@@ -284,7 +287,14 @@ boundary cases leave the universal definition and theorem unchanged. -/
               have rationalAbove : (3/2 : ℚ≥0) ≤ W := le_of_not_gt above
               simpa only [NNRat.cast_div, NNRat.cast_ofNat] using (NNRat.cast_le (K := ℝ≥0)).mpr rationalAbove
             exact (ExactFlowCutGap.efg_three_eq_two realAbove).symm
-        · exact (activeMax_exact (show 0<n by omega) (cappedBudget n W)).trans
-            (cappedBudget_preserves_factor n W).symm
+        · split
+          · rename_i four
+            subst n
+            have above : (1 : ℚ≥0) < W := lt_of_le_of_ne (le_of_not_gt enough)
+              (fun equal => notBoundary (Or.inr equal.symm))
+            have aboveReal : (1 : ℝ≥0) < (W : ℝ≥0) := by exact_mod_cast above
+            exact (ExactFlowCutGap.efg_four_eq_two aboveReal).symm
+          · exact (activeMax_exact (show 0<n by omega) (cappedBudget n W)).trans
+              (cappedBudget_preserves_factor n W).symm
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor
