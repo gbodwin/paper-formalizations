@@ -7293,4 +7293,15 @@ the exhausted-tape fallback.
 · [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L816)
 · [Exact flag and preserved suffix](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L819).
 
+The native fallback replay emits one canonical graph for each remaining
+arrival. After seed exhaustion it buys the original graph at the first
+non-self demand. After a permanent miss it emits that graph for every
+later arrival. The empty graph always has the original vertex count.
+[Exhausted-tape source trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L31)
+· [Permanent miss trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L38)
+· [Original fallback input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L52)
+· [Native replay machine](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L180)
+· [Quadratic clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L582)
+· [Exact native replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalFallbackReplayMachine.lean#L587).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
