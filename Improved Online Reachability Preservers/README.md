@@ -7311,4 +7311,16 @@ the length of this demand alone.
 [Native arrival frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L897)
 · [Exact word, suffix and transition bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L969).
 
+One native replay step reads the first demand from the pending stream
+and supplies it to the chronological round with the saved purchases
+and revealed context. The reply includes that demand, the untouched
+pending stream, and the updated context followed by the exact state or
+shortage response. The extra transport takes linear time.
+[Replay step input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L20)
+· [Exact framed reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L27)
+· [Native replay step](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L147)
+· [Fixed-height clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L161)
+· [Native run on every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L424)
+· [Pending stream boundary](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayStepMachine.lean#L482).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
