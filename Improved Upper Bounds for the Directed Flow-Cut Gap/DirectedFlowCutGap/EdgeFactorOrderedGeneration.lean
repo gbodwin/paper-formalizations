@@ -187,4 +187,68 @@ theorem foldSublistsUntil_eq_foldl {α β : Type*} (done : β → Bool) (step : 
       items.sublists'.foldl (fun before part => if done before then before else step before part) state := by
   simp only [foldSublistsUntil,visitSublists_eq,List.reverse_nil,List.nil_append,foldList_eq_foldl]
 
+/-- Sublists of length at most the remaining capacity, in depth-first order. -/
+def smallSublists {α : Type*} : List α → ℕ → List (List α)
+  | [],_ => [[]]
+  | _::_,0 => [[]]
+  | item::rest,capacity+1 =>
+    smallSublists rest (capacity+1) ++ (smallSublists rest capacity).map (item :: ·)
+
+theorem mem_smallSublists {α : Type*} (items chosen : List α) (capacity : ℕ) :
+    chosen ∈ smallSublists items capacity ↔ List.Sublist chosen items ∧ chosen.length ≤ capacity := by
+  induction items generalizing chosen capacity with
+  | nil => cases chosen <;> simp [smallSublists]
+  | cons item rest ih =>
+    cases capacity with
+    | zero => cases chosen <;> simp [smallSublists]
+    | succ capacity =>
+      simp only [smallSublists,List.mem_append,List.mem_map,ih,List.sublist_cons_iff]
+      constructor
+      · rintro (⟨included,size⟩ | ⟨part,⟨included,size⟩,rfl⟩)
+        · exact ⟨Or.inl included,size⟩
+        · exact ⟨Or.inr ⟨part,rfl,included⟩,Nat.succ_le_succ size⟩
+      · rintro ⟨included,size⟩
+        rcases included with earlier | ⟨part,rfl,earlier⟩
+        · exact Or.inl ⟨earlier,size⟩
+        · exact Or.inr ⟨part,⟨earlier,Nat.le_of_succ_le_succ size⟩,rfl⟩
+
+private def visitSmallSublists {α β : Type*} (done : β → Bool) (step : β → List α → β) :
+    List α → List α → ℕ → β → β
+  | [],chosen,_,state => if done state then state else step state chosen.reverse
+  | _::_,chosen,0,state => if done state then state else step state chosen.reverse
+  | item::rest,chosen,capacity+1,state =>
+    if done state then state
+    else visitSmallSublists done step rest (item::chosen) capacity
+      (visitSmallSublists done step rest chosen (capacity+1) state)
+
+private theorem visitSmallSublists_eq {α β : Type*} (done : β → Bool) (step : β → List α → β)
+    (items chosen : List α) (capacity : ℕ) (state : β) :
+    visitSmallSublists done step items chosen capacity state =
+      foldList done (fun before part => step before (chosen.reverse++part))
+        (smallSublists items capacity) state := by
+  induction items generalizing chosen capacity state with
+  | nil => simp [visitSmallSublists,smallSublists,foldList]
+  | cons item rest ih =>
+    cases capacity with
+    | zero => simp [visitSmallSublists,smallSublists,foldList]
+    | succ capacity =>
+      rw [smallSublists,foldList_append,foldList_map]
+      cases stopped : done state
+      · simp [visitSmallSublists,stopped,ih,List.reverse_cons,List.append_assoc]
+      · rw [visitSmallSublists,ite_eq_left stopped,foldList_done done _ _ _ stopped,
+          foldList_done done _ _ _ stopped]
+
+/-- Apply the step as soon as a sublist is fixed. Stop once the consumer is
+done, and omit branches that exceed the capacity. -/
+def foldSmallSublistsUntil {α β : Type*} (done : β → Bool) (step : β → List α → β)
+    (items : List α) (capacity : ℕ) (state : β) : β :=
+  visitSmallSublists done step items [] capacity state
+
+theorem foldSmallSublistsUntil_eq_foldl {α β : Type*} (done : β → Bool) (step : β → List α → β)
+    (items : List α) (capacity : ℕ) (state : β) :
+    foldSmallSublistsUntil done step items capacity state =
+      (smallSublists items capacity).foldl (fun before part => if done before then before else step before part)
+        state := by
+  simp only [foldSmallSublistsUntil,visitSmallSublists_eq,List.reverse_nil,List.nil_append,foldList_eq_foldl]
+
 end DirectedFlowCutGap.EdgeFactorOrderedGeneration

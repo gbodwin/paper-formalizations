@@ -105,6 +105,8 @@ The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND
 
 The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
 The [depth-first search](verification/DEPTH_FIRST_EDGE_FACTOR_20261130.md) delivers each ordered support to the compiled factor evaluator as soon as it is complete and stops traversing when the attained value reaches the proved ceiling. The exhaustive reference, exact result at rational budgets, and general worst-case complexity retain their stated scope.
+
+The [bounded tight-constraint search](verification/BOUNDED_TIGHT_REGIONAL_SEARCH_20261130.md) streams candidates whose selected tight rows number at most the active coordinate dimension. The selected normals span every tight normal at an extreme minimizer, so the compiled evaluator retains the exact result for real weights and prices.
 The same evaluator now [streams the demand subsets](verification/STREAMED_DEMAND_SUBSETS_20261130.md) of each reached graph. The two subset orders have identical membership, and Lean proves that either order gives the same bounded maximum.
 
 The [heavy-edge cut criterion](verification/HEAVY_PATH_CUT_20261130.md) proves an integral cut when the allowed loss bounds the number of arcs on every original threshold-demand path that avoids the heavy edges. If sixteen times the original factor is at least `n - 1`, the single-cut uniform family meets the original marginal bound.

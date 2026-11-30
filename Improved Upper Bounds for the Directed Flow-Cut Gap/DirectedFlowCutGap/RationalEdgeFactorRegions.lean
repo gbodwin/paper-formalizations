@@ -375,6 +375,21 @@ theorem activeCandidates_sound {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : Li
   obtain ⟨q, found, rfl⟩ := List.mem_map.mp member
   exact (project_satisfies _ _ _).mp (RationalFacetCandidates.candidates_sound _ _ found)
 
+def boundedActiveCandidates {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n)) :
+    List (Values n ℚ) :=
+  let C := activeCoordinates A P
+  (RationalFacetCandidates.boundedCandidates (project C (rows A W P))).map (expand C)
+
+private theorem boundedActiveCandidates_subset {n : ℕ} (A : Adjacency n) (W : ℚ≥0)
+    (P : List (Edge n)) : boundedActiveCandidates A W P ⊆ activeCandidates A W P := by
+  intro x member
+  obtain ⟨q,found,rfl⟩ := List.mem_map.mp member
+  exact List.mem_map.mpr ⟨q,RationalFacetCandidates.boundedCandidates_subset _ found,rfl⟩
+
+theorem boundedActiveCandidates_sound {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (P : List (Edge n))
+    {x : Values n ℚ} (member : x ∈ boundedActiveCandidates A W P) : Satisfies (rows A W P) x :=
+  activeCandidates_sound A W P (boundedActiveCandidates_subset A W P member)
+
 private theorem expanded_cast {n : ℕ} (C : Coordinates n) (x : Fin C.size → ℚ) :
     (fun i => ((expand C x i : ℚ) : ℝ)) = expand C (fun i => (x i : ℝ)) := by
   funext i
@@ -383,10 +398,10 @@ private theorem expanded_cast {n : ℕ} (C : Coordinates n) (x : Fin C.size → 
 set_option maxHeartbeats 950000 in
 /-- Minimizing on the active coordinates still returns a valid witness for
 every real weight and price query in the original region. -/
-theorem active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n → ℝ≥0)
+theorem bounded_active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n → ℝ≥0)
     (P : List (Edge n)) (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
     (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) :
-    ∃ q ∈ activeCandidates A W P,
+    ∃ q ∈ boundedActiveCandidates A W P,
       let x : Values n ℝ := fun i => q i
       Valid A W P x ∧ weightedEdgeCost (graph A) c (weight x) ≤ weightedEdgeCost (graph A) c w := by
   let C := activeCoordinates A P
@@ -404,12 +419,12 @@ theorem active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : 
   have initial : Satisfies reduced (restrict C before) :=
     (project_satisfies _ _ _).mpr ((rows_iff A W P _).mpr
       (active_witness (witness_valid A W w P budget far)))
-  obtain ⟨q, found, best⟩ := RationalFacetCandidates.candidates_minimize reduced
+  obtain ⟨q, found, best⟩ := RationalFacetCandidates.boundedCandidates_minimize reduced
     (restrict C price) (restrict C before) U boxed initial
   let full := expand C q
-  have member : full ∈ activeCandidates A W P := List.mem_map.mpr ⟨q,found,rfl⟩
+  have member : full ∈ boundedActiveCandidates A W P := List.mem_map.mpr ⟨q,found,rfl⟩
   have good := (rows_iff A W P (fun i => (full i : ℝ))).mp
-    (rational_to_real _ _ (activeCandidates_sound A W P member))
+    (rational_to_real _ _ (boundedActiveCandidates_sound A W P member))
   refine ⟨full,member,good,NNReal.coe_le_coe.mp ?_⟩
   rw [← objective_weight _ _ _ good.nonneg, ← witness_cost]
   have reducedBefore : (∑ i, price i*expand C (restrict C before) i) = ∑ i, price i*before i := by
@@ -425,6 +440,15 @@ theorem active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : 
     congrFun (expanded_cast C q) i
   simp only [castAt, sum_expand]
   exact best.trans ((sum_expand C price (restrict C before)).symm.trans reducedBefore).le
+
+theorem active_region_minimize {n : ℕ} (A : Adjacency n) (W : ℚ≥0) (w c : Edge n → ℝ≥0)
+    (P : List (Edge n)) (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0))
+    (far : ∀ p ∈ P, p ∈ edgeThresholdDemands (graph A) w) :
+    ∃ q ∈ activeCandidates A W P,
+      let x : Values n ℝ := fun i => q i
+      Valid A W P x ∧ weightedEdgeCost (graph A) c (weight x) ≤ weightedEdgeCost (graph A) c w := by
+  obtain ⟨q,member,best⟩ := bounded_active_region_minimize A W w c P budget far
+  exact ⟨q,boundedActiveCandidates_subset A W P member,best⟩
 
 def encode {n : ℕ} (x : Values n ℚ) : RationalEdgeThresholds.Weights n :=
   Vector.ofFn fun u => Vector.ofFn fun v =>

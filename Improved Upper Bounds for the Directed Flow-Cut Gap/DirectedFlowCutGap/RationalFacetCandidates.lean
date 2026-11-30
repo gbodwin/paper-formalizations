@@ -1,11 +1,11 @@
 import DirectedFlowCutGap.RationalFourierMotzkin
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.Data.List.Sublists
+import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-! A finite list of rational feasible points contains a minimizer for every
 real linear objective on a nonempty bounded rational system. At an extreme
-minimizer the tight constraints determine the point, so it suffices to solve
-each subset of constraints as equalities. -/
+minimizer, a basis of tight constraint normals suffices to determine the point. -/
 namespace DirectedFlowCutGap.RationalFacetCandidates
 
 open RationalFourierMotzkin
@@ -17,8 +17,34 @@ private theorem negative_eval {n : ℕ} (r : Row n) (x : Fin n → ℝ) :
     (negative r).eval x = -(r.eval x) := by
   simp only [negative, Row.eval, Rat.cast_neg, neg_mul, Finset.sum_neg_distrib, neg_add]
 
+def solveTight {n : ℕ} (rows tight : List (Row n)) : Option (Fin n → ℚ) :=
+  solve n (rows ++ tight.map negative)
+
 def candidates {n : ℕ} (rows : List (Row n)) : List (Fin n → ℚ) :=
-  rows.sublists.filterMap fun tight => solve n (rows ++ tight.map negative)
+  rows.sublists.filterMap (solveTight rows)
+
+def smallTightSubsets {n : ℕ} (rows : List (Row n)) : List (List (Row n)) :=
+  (List.range (n+1)).flatMap fun size => rows.sublistsLen size
+
+theorem mem_smallTightSubsets {n : ℕ} (rows tight : List (Row n)) :
+    tight ∈ smallTightSubsets rows ↔ List.Sublist tight rows ∧ tight.length ≤ n := by
+  constructor
+  · intro listed
+    obtain ⟨size,range,subset⟩ := List.mem_flatMap.mp listed
+    obtain ⟨chosen,length⟩ := List.mem_sublistsLen.mp subset
+    exact ⟨chosen,length.trans_le (Nat.le_of_lt_succ (List.mem_range.mp range))⟩
+  · rintro ⟨chosen,length⟩
+    exact List.mem_flatMap.mpr ⟨tight.length,List.mem_range.mpr (Nat.lt_succ_of_le length),
+      List.mem_sublistsLen.mpr ⟨chosen,rfl⟩⟩
+
+def boundedCandidates {n : ℕ} (rows : List (Row n)) : List (Fin n → ℚ) :=
+  (smallTightSubsets rows).filterMap (solveTight rows)
+
+theorem boundedCandidates_subset {n : ℕ} (rows : List (Row n)) :
+    boundedCandidates rows ⊆ candidates rows := by
+  intro q member
+  obtain ⟨tight,listed,found⟩ := List.mem_filterMap.mp member
+  exact List.mem_filterMap.mpr ⟨tight,List.mem_sublists.mpr ((mem_smallTightSubsets rows tight).mp listed).1,found⟩
 
 theorem candidates_sound {n : ℕ} (rows : List (Row n)) (q : Fin n → ℚ)
     (member : q ∈ candidates rows) : Satisfies rows q := by
@@ -148,10 +174,98 @@ private theorem tight_unique {n : ℕ} (rows : List (Row n)) (c x y : Fin n → 
   change x i+s*(y i-x i)=x i at coordinate
   exact sub_eq_zero.mp ((mul_eq_zero.mp (by linarith : s*(y i-x i)=0)).resolve_left spos.ne')
 
-theorem candidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
+private theorem chooseRepresentatives {A B : Type*} [DecidableEq B] (key : A → B)
+    (rows : List A) (wanted : Finset B) (covered : ∀ v ∈ wanted, ∃ r ∈ rows, key r = v) :
+    ∃ chosen, List.Sublist chosen rows ∧ chosen.length = wanted.card ∧
+      ∀ v ∈ wanted, ∃ r ∈ chosen, key r = v := by
+  induction rows generalizing wanted with
+  | nil =>
+    have empty : wanted = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun v member => by
+      obtain ⟨r,found,_⟩ := covered v member
+      simp at found
+    subst wanted
+    exact ⟨[],List.Sublist.refl _,rfl,by simp⟩
+  | cons row rows ih =>
+    by_cases takes : key row ∈ wanted
+    · have remaining (v) (member : v ∈ wanted.erase (key row)) : ∃ r ∈ rows, key r = v := by
+        obtain ⟨different,original⟩ := Finset.mem_erase.mp member
+        obtain ⟨r,seen,equal⟩ := covered v original
+        rcases List.mem_cons.mp seen with rfl | later
+        · exact (different equal.symm).elim
+        · exact ⟨r,later,equal⟩
+      obtain ⟨chosen,subset,size,represents⟩ := ih (wanted.erase (key row)) remaining
+      refine ⟨row::chosen,subset.cons_cons row,?_,?_⟩
+      · rw [List.length_cons,size,Finset.card_erase_add_one takes]
+      · intro v member
+        by_cases same : key row = v
+        · exact ⟨row,List.mem_cons_self ..,same⟩
+        · obtain ⟨r,seen,equal⟩ := represents v (Finset.mem_erase.mpr ⟨Ne.symm same,member⟩)
+          exact ⟨r,List.mem_cons_of_mem _ seen,equal⟩
+    · have remaining (v) (member : v ∈ wanted) : ∃ r ∈ rows, key r = v := by
+        obtain ⟨r,seen,equal⟩ := covered v member
+        rcases List.mem_cons.mp seen with rfl | later
+        · exact (takes (equal.symm ▸ member)).elim
+        · exact ⟨r,later,equal⟩
+      obtain ⟨chosen,subset,size,represents⟩ := ih wanted remaining
+      exact ⟨chosen,subset.cons row,size,represents⟩
+
+private def rowNormal {n : ℕ} (r : Row n) (i : Fin n) : ℝ := r.coeff i
+
+private def rowNormals {n : ℕ} (rows : List (Row n)) : Set (Fin n → ℝ) :=
+  {v | ∃ r ∈ rows, rowNormal r = v}
+
+private theorem chooseSpanningRows {n : ℕ} (rows : List (Row n)) :
+    ∃ chosen, List.Sublist chosen rows ∧ chosen.length ≤ n ∧
+      Submodule.span ℝ (rowNormals chosen) = Submodule.span ℝ (rowNormals rows) := by
+  classical
+  let all := (rows.map rowNormal).toFinset
+  have allEq : (all : Set (Fin n → ℝ)) = rowNormals rows := by
+    ext v
+    simp only [all,Finset.mem_coe,List.mem_toFinset,List.mem_map,rowNormals,Set.mem_ofPred_eq]
+  obtain ⟨basis,included,spans,independent⟩ := exists_linearIndependent ℝ (all : Set (Fin n → ℝ))
+  let finite := all.finite_toSet.subset included
+  let wanted := finite.toFinset
+  have wantedEq : (wanted : Set (Fin n → ℝ)) = basis := finite.coe_toFinset
+  have wantedIndependent : LinearIndependent ℝ (fun v : ↥(wanted : Set (Fin n → ℝ)) => v.val) := by
+    rw [wantedEq]
+    exact independent
+  have bound : wanted.card ≤ n := by
+    simpa only [Module.finrank_fintype_fun_eq_card,Fintype.card_fin] using
+      LinearIndependent.finset_card_le_finrank (b := wanted) wantedIndependent
+  have covered (v) (member : v ∈ wanted) : ∃ r ∈ rows, rowNormal r = v := by
+    have inside : v ∈ basis := wantedEq ▸ Finset.mem_coe.mpr member
+    have original := included inside
+    rwa [allEq] at original
+  obtain ⟨chosen,subset,size,represented⟩ := chooseRepresentatives rowNormal rows wanted covered
+  refine ⟨chosen,subset,size.trans_le bound,le_antisymm ?_ ?_⟩
+  · apply Submodule.span_mono
+    rintro v ⟨r,listed,rfl⟩
+    exact ⟨r,subset.subset listed,rfl⟩
+  · rw [← allEq,← spans]
+    apply Submodule.span_mono
+    intro v member
+    exact represented v (Finset.mem_coe.mp (wantedEq.symm ▸ member))
+
+private noncomputable def dotAt {n : ℕ} (x : Fin n → ℝ) : (Fin n → ℝ) →ₗ[ℝ] ℝ where
+  toFun v := dot v x
+  map_add' a b := by simp only [dot,Pi.add_apply,add_mul,Finset.sum_add_distrib]
+  map_smul' s a := by
+    change dot (s • a) x = s*dot a x
+    simp only [dot,Pi.smul_apply,smul_eq_mul,mul_assoc,Finset.mul_sum]
+
+private theorem rowNormal_eval_sub {n : ℕ} (r : Row n) (p q : Fin n → ℝ) :
+    dot (rowNormal r) (q-p) = r.eval q-r.eval p := by
+  rw [dot_sub]
+  simp only [dot,rowNormal,Row.eval]
+  ring
+
+set_option maxHeartbeats 1700000 in
+/-- At an extreme minimizer at most one row per dimension suffices to
+preserve all tight equalities. -/
+theorem boundedCandidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
     (boxed : ∀ z, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
     (valid : Satisfies rows x) :
-    ∃ q ∈ candidates rows, (∑ i, c i * (q i : ℝ)) ≤ ∑ i, c i * x i := by
+    ∃ q ∈ boundedCandidates rows, (∑ i, c i * (q i : ℝ)) ≤ ∑ i, c i * x i := by
   classical
   have compact : IsCompact (region rows) :=
     isCompact_Icc.of_isClosed_subset (region_closed rows) (fun z hz =>
@@ -169,30 +283,57 @@ theorem candidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ
   have current_extreme : p ∈ ({z ∈ region rows | dot c z=dot c p}).extremePoints ℝ := by
     rwa [at_face.2]
   let tight := rows.filter fun r => decide (r.eval p=0)
-  let system := rows ++ tight.map negative
+  obtain ⟨selected,selectedRows,small,spans⟩ := chooseSpanningRows tight
+  let system := rows ++ selected.map negative
+  have tightZero (r) (listed : r ∈ tight) : r.eval p=0 := of_decide_eq_true (List.mem_filter.mp listed).2
   have sat : Satisfies system p := by
     intro r member
     rcases List.mem_append.mp member with original | tight_member
     · exact at_face.1 r original
     · obtain ⟨t, remains, rfl⟩ := List.mem_map.mp tight_member
-      have t_zero := of_decide_eq_true (List.mem_filter.mp remains).2
+      have t_zero := tightZero t (selectedRows.subset remains)
       rw [negative_eval,t_zero,neg_zero]
   have exists_q := solve_complete system p sat
   cases produced : solve n system with
   | none => simp [produced] at exists_q
   | some q =>
     have cq := rational_to_real system q (solve_sound system q produced)
+    let y : Fin n → ℝ := fun i => q i
+    let shift := dotAt (y-p)
+    have zeroSelected (r) (member : r ∈ selected) : r.eval y=0 := by
+      have original : r ∈ rows := (List.mem_filter.mp (selectedRows.subset member)).1
+      have forward := cq r (List.mem_append_left _ original)
+      have backward := cq (negative r) (List.mem_append_right _ (List.mem_map.mpr ⟨r,member,rfl⟩))
+      rw [negative_eval] at backward
+      exact le_antisymm (neg_nonneg.mp backward) forward
+    have annihilates : Submodule.span ℝ (rowNormals selected) ≤ LinearMap.ker shift := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨r,member,rfl⟩
+      apply LinearMap.mem_ker.mpr
+      change dot (rowNormal r) (y-p)=0
+      rw [rowNormal_eval_sub,zeroSelected r member,tightZero r (selectedRows.subset member),sub_self]
     have fixed : ∀ r ∈ rows, r.eval p=0 → r.eval (fun i => (q i : ℝ))=0 := by
       intro r member zero
-      have forward := cq r (List.mem_append_left _ member)
-      have backward := cq (negative r) (List.mem_append_right _ (List.mem_map.mpr
-        ⟨r,List.mem_filter.mpr ⟨member,decide_eq_true zero⟩,rfl⟩))
-      rw [negative_eval] at backward
-      linarith
+      have listed : r ∈ tight := List.mem_filter.mpr ⟨member,decide_eq_true zero⟩
+      have within : rowNormal r ∈ Submodule.span ℝ (rowNormals tight) :=
+        Submodule.subset_span ⟨r,listed,rfl⟩
+      rw [← spans] at within
+      have diff : dot (rowNormal r) (y-p)=0 := LinearMap.mem_ker.mp (annihilates within)
+      rw [rowNormal_eval_sub,zero,sub_zero] at diff
+      exact diff
     have same := tight_unique rows c p (fun i => (q i : ℝ)) current_extreme minimum fixed
-    refine ⟨q,List.mem_filterMap.mpr ⟨tight,List.mem_sublists.mpr List.filter_sublist,produced⟩,?_⟩
+    have chosen : selected ∈ smallTightSubsets rows :=
+      (mem_smallTightSubsets rows selected).mpr ⟨selectedRows.trans List.filter_sublist,small⟩
+    refine ⟨q,List.mem_filterMap.mpr ⟨selected,chosen,produced⟩,?_⟩
     change dot c (fun i => (q i : ℝ)) ≤ dot c x
     rw [same]
     exact minimum x valid
+
+theorem candidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
+    (boxed : ∀ z, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
+    (valid : Satisfies rows x) :
+    ∃ q ∈ candidates rows, (∑ i, c i * (q i : ℝ)) ≤ ∑ i, c i * x i := by
+  obtain ⟨q,listed,bound⟩ := boundedCandidates_minimize rows c x U boxed valid
+  exact ⟨q,boundedCandidates_subset rows listed,bound⟩
 
 end DirectedFlowCutGap.RationalFacetCandidates
