@@ -6957,4 +6957,15 @@ at each fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L585)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestRoundingJobLegMachine.lean#L595).
 
+The tier packet assembler takes one decoded coordinate word. It emits
+both differently tagged copies that the tier worker expects, between
+fixed words from the original graph, arrivals and fair tape. Lean checks
+that the output matches the original worker input exactly. Both the
+transition count and output size have linear bounds.
+[Exact original worker input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L54)
+· [Native packet assembly](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L246)
+· [Native original packet correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L314)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L328)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierPacketMachine.lean#L338).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
