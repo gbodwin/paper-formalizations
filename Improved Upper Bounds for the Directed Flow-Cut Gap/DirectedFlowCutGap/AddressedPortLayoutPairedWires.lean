@@ -13,48 +13,63 @@ open AddressedHeapReplicaPreparation (budgetWithPortReads)
 open PaidVertexRounding (MeasuredPreparation PreparationAccountingRefines closedLayoutPreparation)
 open PhysicalCoverAccess (Read)
 
-private def portBuilder : BinaryPortPreparation.MeasuredBuilder :=
+private def portBuilder (close : BinaryPortPreparation.ShortcutClosure) : BinaryPortPreparation.MeasuredBuilder :=
   BinaryPortPreparation.buildWithLayoutAndClosure AddressedPortInputLayout.run
-    AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrixReusingPack
+    close AddressedHeapHeavyResidual.matrixReusingPack
 
-def prepare : MeasuredPreparation := fun D =>
-  MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.buildReusingPack D
+def prepareWithClosure (close : BinaryPortPreparation.ShortcutClosure) : MeasuredPreparation := fun D =>
+  MeasuredVertexReplicaPreparation.prepareWithBuilders (portBuilder close) AddressedCostReplica.buildReusingPack D
+
+def prepare : MeasuredPreparation := prepareWithClosure AddressedShortcutMatrix.runWithAddressedFlags
+
+def budgetWithClosure {R : Type*} [Semiring R] (n closure : R) : R :=
+  closure+AddressedPortInputLayout.budget n+budgetWithPortReads n
 
 def budget {R : Type*} [Semiring R] (n : R) : R :=
-  AddressedShortcutMatrix.addressedFlagsBudget (3*n)+AddressedPortInputLayout.budget n+budgetWithPortReads n
+  budgetWithClosure n (AddressedShortcutMatrix.addressedFlagsBudget (3*n))
 
-theorem prepare_refines : PreparationAccountingRefines prepare closedLayoutPreparation (fun n => budget n) := by
+theorem prepareWithClosure_refines (close : BinaryPortPreparation.ShortcutClosure) (closure : ℕ → ℕ)
+    (sameClosure : ∀ {m : ℕ} (input : EncodedShortcutReachability.Input m),
+      (close input).1=(ClosedShortcutMatrix.run input).1)
+    (paidClosure : ∀ {m : ℕ} (input : EncodedShortcutReachability.Input m), (close input).2≤closure m) :
+    PreparationAccountingRefines (prepareWithClosure close) closedLayoutPreparation
+      (fun n => budgetWithClosure n (closure (3*n))) := by
   intro n D
   let prior := BinaryPortPreparation.prepareAndReduceClosedLayout D
   obtain ⟨work,arithmetic,fee,same,workPaid,layoutPaid,extraPaid⟩ :=
-    MeasuredVertexReplicaPreparation.prepareWithBuilders_accounting portBuilder AddressedCostReplica.buildReusingPack
+    MeasuredVertexReplicaPreparation.prepareWithBuilders_accounting (portBuilder close) AddressedCostReplica.buildReusingPack
       (fun P counts => AddressedCostReplica.buildReusingPack_value P counts) D
       (BinaryPortPreparation.buildWithLayoutAndClosure_charge AddressedPortInputLayout.run
-        AddressedShortcutMatrix.runWithAddressedFlags AddressedHeapHeavyResidual.matrixReusingPack
+        close AddressedHeapHeavyResidual.matrixReusingPack
         AddressedHeapHeavyResidual.matrixReusingPack_value D
         (AddressedPortInputLayout.run_value D) (AddressedPortInputLayout.run_paid D)
-        AddressedShortcutMatrix.runWithAddressedFlags_matches AddressedShortcutMatrix.runWithAddressedFlags_paid
+        sameClosure paidClosure
         AddressedHeapHeavyResidual.matrixReusingPack_paid)
       (fun P counts vertices copies => AddressedCostReplica.buildReusingPack_paid P counts vertices copies)
   refine ⟨work,arithmetic,fee,?_,?_⟩
-  · change MeasuredVertexReplicaPreparation.prepareWithBuilders portBuilder AddressedCostReplica.buildReusingPack D=
+  · change MeasuredVertexReplicaPreparation.prepareWithBuilders (portBuilder close) AddressedCostReplica.buildReusingPack D=
       ((prior.1.withPreparationWork work,arithmetic),0+fee)
     rw [Nat.zero_add]
     exact same
   · change fee ≤ budgetWithPortReads n at extraPaid
-    change work+arithmetic+fee ≤ prior.1.prepared.work+prior.2+budget n
+    change work+arithmetic+fee ≤ prior.1.prepared.work+prior.2+budgetWithClosure n (closure (3*n))
     calc
-      _ ≤ (prior.1.prepared.work+AddressedShortcutMatrix.addressedFlagsBudget (3*n))+
+      _ ≤ (prior.1.prepared.work+closure (3*n))+
           (prior.2+AddressedPortInputLayout.budget n)+budgetWithPortReads n :=
         Nat.add_le_add (Nat.add_le_add workPaid layoutPaid) extraPaid
-      _ = _ := by unfold budget; ac_rfl
+      _ = _ := by unfold budgetWithClosure; ac_rfl
+
+theorem prepare_refines : PreparationAccountingRefines prepare closedLayoutPreparation (fun n => budget n) :=
+  prepareWithClosure_refines AddressedShortcutMatrix.runWithAddressedFlags
+    (fun m => AddressedShortcutMatrix.addressedFlagsBudget m)
+    AddressedShortcutMatrix.runWithAddressedFlags_matches AddressedShortcutMatrix.runWithAddressedFlags_paid
 
 theorem budget_mono {n m : ℕ} (fit : n ≤ m) : budget n ≤ budget m :=
   Nat.add_le_add (Nat.add_le_add (AddressedShortcutMatrix.addressedFlagsBudget_mono (Nat.mul_le_mul_left 3 fit))
     (AddressedPortInputLayout.budget_mono fit)) (AddressedHeapReplicaPreparation.budgetWithPortReads_mono fit)
 
 theorem budget_eval (n : Polynomial ℕ) (x : ℕ) : (budget n).eval x=budget (n.eval x) := by
-  simp only [budget,AddressedShortcutMatrix.addressedFlagsBudget_eval,AddressedPortInputLayout.budget_eval,
+  simp only [budget,budgetWithClosure,AddressedShortcutMatrix.addressedFlagsBudget_eval,AddressedPortInputLayout.budget_eval,
     AddressedHeapReplicaPreparation.budgetWithPortReads_eval,eval_add,eval_mul,eval_ofNat]
 
 def run : Runner := AddressedRationalPairedWires.runUsing prepare
