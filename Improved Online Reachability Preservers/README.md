@@ -6790,4 +6790,15 @@ The transition and output bounds are polynomial at fixed height.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L506)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressMachine.lean#L519).
 
+The address framer reads the graph dimension word and the original leg
+coordinates. It keeps the proposal width and tier, then writes the
+exact input for the copied address program. The same wire carries the
+dimension program's output and the two operand frames, including their
+distinct separators. The native framing is linear in its input and
+adds at most the fixed height plus two symbols.
+[Exact framed input](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L31)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L396)
+· [Graph dimension handoff](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L416)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestCopiedAddressFrameMachine.lean#L440).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
