@@ -7550,13 +7550,26 @@ The execution and output size are polynomial in the original input length.
 The early replay adapter reads the complete routing reply. It prepares the
 original graph, finite tape and accepted early requests on the live tape.
 Separate archives retain the original context, chronological phase flags,
-and late remainder. The exact preparation takes at most three transitions
-per input symbol.
+late rows, final history, and quota. The exact preparation takes at most
+three transitions per input symbol.
 [Routed reply format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L23)
 · [Exact early input and late remainder](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L41)
 · [Replay input size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L81)
 · [Native adapter](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L156)
 · [Prepared tapes](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L177)
 · [Exact run on the original routing reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L338).
+
+The composed machine starts with the original graph, finite tape and full
+arrival list. It computes the cutoff and the two phases and runs the early
+algorithm on exactly the accepted early requests. Its live tape contains
+the purchase graph after each such request, including the fallback on
+either kind of shortage. The original context, phase flags, and late data
+remain available on separate tapes. The combined clock is polynomial in
+the original input length at fixed height.
+[Exact early purchase trace](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L19)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L101)
+· [Exact live trace and archives](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L117)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L239)
+· [Exact run on the full original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L250).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
