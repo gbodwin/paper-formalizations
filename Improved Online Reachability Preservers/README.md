@@ -7106,4 +7106,18 @@ output length have polynomial bounds.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L330)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobDispatchMachine.lean#L519).
 
+One native job now runs directly from the original graph and arrival
+frames, the finite fair tape, and the raw schedule. A linear scan
+recovers the original graph word from the job input and restores that
+input for the chooser. The dispatcher then uses the same graph. The
+proof covers every finite tape, with exact source decisions on complete
+decodes and separate markers for both exhaustion cases.
+[Original job input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L38)
+· [Exact original graph projection](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L68)
+· [Source outcome on a finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L483)
+· [Exact native job for every finite tape](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L552)
+· [Exact finished schedule](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L451)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L393)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledJobMachine.lean#L607).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
