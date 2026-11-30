@@ -7388,4 +7388,15 @@ every prefix under the early-round recurrence or the bounded-bit fallback.
 · [Source equality after decoding](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L418)
 · [Source equality after exhaustion](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyReplayMachine.lean#L431).
 
+The native graph setup uses one raw original graph. It sorts and deduplicates
+the arc rows, keeps the original vertex count including isolated vertices,
+and builds the original and empty graph fields in the order the early
+replay needs. The supplied context and arrival bytes carry through intact.
+[Raw input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L46)
+· [Required graph fields](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L51)
+· [Native preparation](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L200)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L480)
+· [Preservation of the supplied suffix](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L490)
+· [Exact input to the full early replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L544).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
