@@ -7131,4 +7131,17 @@ rounding step.
 · [Exact collected rows on a complete decode](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L424)
 · [Completion with earlier purchases](OnlineReachabilityPreservers/SteinerUnaryForestScheduledJobRouteRowsMachine.lean#L345).
 
+The native loop processes the supplied original schedule with the same
+graph, chronological arrivals, and finite seed tape for every job.
+It preserves the order of the accumulated arcs. A shortage stops the
+loop with the exact marker, earlier purchases, and later job stream.
+On a complete decode it returns the original round's route rows, with a
+fixed-height polynomial clock and output bound.
+[Exact context and raw schedule](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L22)
+· [Finite-tape round result](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L71)
+· [Exact native full original schedule](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L870)
+· [Native round on a complete decode](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L891)
+· [Fixed-height polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L629)
+· [Polynomial output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalScheduledRoundMachine.lean#L915).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
