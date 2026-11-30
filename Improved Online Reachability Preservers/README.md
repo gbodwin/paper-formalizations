@@ -6721,4 +6721,14 @@ at most one symbol.
 · [Native execution](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L337)
 · [Output length](OnlineReachabilityPreservers/SteinerForestSeedReplyFrameMachine.lean#L365).
 
+The copied vertex block starts at (B(2r+b)), where (B) is the
+history count, (r) is the root rank and (b) records the direction.
+The unary offset program frames two product terms, runs the existing
+native scaled product, and returns that exact offset. At the original
+history count, this is the base for all ancestor capacity addresses.
+[Canonical offset](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L23)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L287)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L318)
+· [Quadratic output length](OnlineReachabilityPreservers/SteinerUnaryForestCopyRankOffsetMachine.lean#L329).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
