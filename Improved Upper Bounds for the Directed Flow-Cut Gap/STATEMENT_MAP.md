@@ -192,3 +192,9 @@ keeps the same heap and charge prefixes through compact framing, fractional
 cover and hard rounding. The compiler-equivalence proofs preserve the complete
 reached state, ordered events, terminal behavior and recorded work. An executable
 fixture completes the addressed hard table directly on an empty graph.
+
+The [paired original-wire proof](verification/ADDRESSED_PAIRED_WIRES_20261130.md)
+executes both headline rounding modes sequentially from each original source.
+It chooses the cheaper actual cut using the original costs. Lean checks the
+finite fair-tape output law, the joint price bound, and the polynomial in source
+length plus numerical confidence for recorded work.

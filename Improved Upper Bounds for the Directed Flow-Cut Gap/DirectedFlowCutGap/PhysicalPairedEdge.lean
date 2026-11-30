@@ -36,7 +36,7 @@ private theorem lineOutput_paid {n : ℕ} (a : EncodedEdgeSolver.Output n) :
   | cut mask => exact Nat.add_le_add_right (BinaryEdgeProjection.toLine_paid mask) 2
   | infeasible _ | invalid => exact Nat.le_add_left _ _
 
-private def score {n : ℕ} (c : BinaryFractionalRows.Row (lineSize n)) (a : EncodedEdgeSolver.Output n) : Fraction × ℕ :=
+def score {n : ℕ} (c : BinaryFractionalRows.Row (lineSize n)) (a : EncodedEdgeSolver.Output n) : Fraction × ℕ :=
   let output := lineOutput a
   let measured := BinaryCutPriceSelection.cutScore c output.1
   (measured.1,measured.2+output.2)
@@ -191,9 +191,29 @@ private theorem selection_fields {n B : ℕ} (D : Input n) (positive : 1 ≤ B)
   obtain ⟨width,work⟩ := BinaryCutPriceSelection.cutScore_charge (lineWithCost D).1.costs (lineOutput a).1 positive stored
   exact ⟨width,Nat.add_le_add work (lineOutput_paid a)⟩
 
-private def selectionBudget {R : Type*} [Semiring R] (n l b : R) : R :=
+def selectionBudget {R : Type*} [Semiring R] (n l b : R) : R :=
   2*(l*(2048*((l+1)*(b+1)+1)^2+4)+1+(BinaryEdgeProjection.lineMaskBudget n+2))+
     2048*(l*(b+1)+2)^2+16
+
+theorem selectionBudget_eval (n l b : Polynomial ℕ) (x : ℕ) :
+    (selectionBudget n l b).eval x = selectionBudget (n.eval x) (l.eval x) (b.eval x) := by
+  simp only [selectionBudget,BinaryEdgeProjection.lineMaskBudget_eval,eval_mul,eval_add,eval_pow,eval_ofNat,eval_one]
+
+theorem selectionBudget_mono {n N l L b B : ℕ} (hn : n≤N) (hl : l≤L) (hb : b≤B) :
+    selectionBudget n l b ≤ selectionBudget N L B := by
+  have mask := BinaryEdgeProjection.lineMaskBudget_mono hn
+  unfold selectionBudget
+  gcongr
+
+theorem select_paid {n B : ℕ} (D : Input n) (positive : 1≤B)
+    (fits : ∀ u v : Fin n, D.costs[u.val][v.val].num.size≤B ∧ D.costs[u.val][v.val].den.size≤B)
+    (a b : EncodedEdgeSolver.Output n) :
+    (PairedCutSearch.select (score (lineWithCost D).1.costs) a b).2 ≤ selectionBudget n (lineSize n) B := by
+  have selected := PairedCutSearch.select_paid _ (selection_fields D positive fits) a b
+  change (PairedCutSearch.select (score (lineWithCost D).1.costs) a b).2 ≤
+    2*(BinaryFractionalRows.sumBound (lineSize n) B+(BinaryEdgeProjection.lineMaskBudget n+2))+
+      2048*(lineSize n*(B+1)+2)^2+16
+  exact selected.trans (Nat.add_le_add_left (by decide : 8≤16) _)
 
 attribute [local irreducible] PhysicalSourceReadback.run PhysicalAmplifiedBinaryEdge.run
 
