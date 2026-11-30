@@ -6824,4 +6824,16 @@ output length are polynomial at fixed height.
 · [Reply correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L180)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalSeedReplyMachine.lean#L202).
 
+The original ranked draw program uses two raw views of the same graph
+and leg, with the fair tape supplied to the seed reader. A successful
+decode supplies one draw for each copied capacity edge. The program
+runs the address scan and joins the two streams in depth order, keeping
+the width, tier, root word and later seed fields. Both exhaustion
+replies bypass the address scan and keep the framed seed-reader response.
+The execution and output bounds are polynomial at fixed height.
+[Successful decoder correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L40)
+· [All original finite tapes](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L60)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L747)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L761).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
