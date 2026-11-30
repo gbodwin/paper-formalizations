@@ -105,6 +105,8 @@ The [reduced search and weight-dependent horizon](verification/FACTOR_SEARCH_AND
 
 The [degree-ordered search](verification/DEGREE_ORDERED_EDGE_SEARCH_20261130.md) filters the loopless adjacency matrices before enumerating reachable demands. Relabeling preserves the exact all-cost specification.
 
+The [ordered graph generator](verification/ORDERED_EDGE_GRAPH_GENERATION_20261130.md) constructs loopless supports row by row, requiring the next outdegree to be at least the previous one. The rational evaluator retains the universal exact specification and the Hamiltonian search cutoff.
+
 The [exact boundary cases](verification/RETAINED_READS_AND_EXACT_BOUNDARIES_20261130.md) give the universal edge factor below weight one, at weight one, and for at most two vertices. The compiled entry uses these cases directly.
 
 The [exact four-vertex formula](verification/EXACT_FOUR_EDGE_FACTORS_20261130.md) gives zero below weight one, one at weight one, and two above weight one. The rational evaluator uses this formula before attempting its general search.
@@ -125,6 +127,8 @@ The [direct sample-storage proof](verification/DIRECT_ADDRESSED_SAMPLE_STORAGE_2
 The [live addressed sample-storage proof](verification/LIVE_ADDRESSED_SAMPLE_STORAGE_20261130.md) keeps successive writes and reads in one append-only heap. The accumulated payload lengths give enough fuel to restore every saved frame. Both original solvers preserve the complete result and fair-tape law, with polynomial recorded work.
 
 The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
+
+The [demand-path horizon](verification/DEMAND_PATH_EDGE_FAMILY_20261130.md) also discards residual arcs outside every simple path for the original threshold demands. The original factor holds with a horizon determined by the retained positive arcs and capped total weight.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
 

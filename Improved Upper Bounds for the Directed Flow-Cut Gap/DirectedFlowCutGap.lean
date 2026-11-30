@@ -576,6 +576,7 @@ import DirectedFlowCutGap.DirectNaturalView
 import DirectedFlowCutGap.DyadicEdgeWeights
 import DirectedFlowCutGap.EarlyStopRetainedFlow
 import DirectedFlowCutGap.EdgeFactorDegreeOrder
+import DirectedFlowCutGap.EdgeFactorOrderedGeneration
 import DirectedFlowCutGap.EdgeFactorSearchDomain
 import DirectedFlowCutGap.EdgeFlow
 import DirectedFlowCutGap.EdgeGadgetArrayStorage
@@ -1515,6 +1516,7 @@ import DirectedFlowCutGap.VertexToEdgeReduction
 import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.WeakDecomposition
 import DirectedFlowCutGap.WeakDecompositionBounds
+import DirectedFlowCutGap.WeakDecompositionDemandPathHorizon
 import DirectedFlowCutGap.WeakDecompositionDoubledBudget
 import DirectedFlowCutGap.WeakDecompositionExactWeight
 import DirectedFlowCutGap.WeakDecompositionHeavyEdgeHorizon

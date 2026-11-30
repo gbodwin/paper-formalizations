@@ -3,7 +3,7 @@ import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.ExactFourEdgeFactors
-import DirectedFlowCutGap.EdgeFactorDegreeOrder
+import DirectedFlowCutGap.EdgeFactorOrderedGeneration
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -169,7 +169,7 @@ private def looplessGraphs (n : ℕ) : List (Adjacency n) :=
   (distinctPairs n).sublists.map adjacencyOf
 
 private def orderedGraphs (n : ℕ) : List (Adjacency n) :=
-  (looplessGraphs n).filter EdgeFactorDegreeOrder.degreeOrdered
+  (EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf
 
 private theorem loopless_complete {n : ℕ} (G : Digraph (Fin n)) (loopless : ∀ v, ¬G.Adj v v) :
     ∃ A ∈ looplessGraphs n, graph A = G := by
@@ -213,11 +213,13 @@ private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
     have old := (EdgeFactorDegreeOrder.relabel_adj e A v v).mp adjacent
     rw [same] at old
     exact EdgeFactorSearchDomain.no_self_edge G (e v) old
-  obtain ⟨C,inList,repr⟩ := loopless_complete (graph B) loopless
+  obtain ⟨edges,listed,represents⟩ := EdgeFactorOrderedGeneration.edgeLists_complete B loopless
+    ((EdgeFactorDegreeOrder.degreeOrdered_iff B).mp ordered)
+  have sameGraph : graph (adjacencyOf edges) = graph B := by
+    ext s t
+    exact (adjacencyOf_iff edges s t).trans (represents s t)
   have admitted : B ∈ orderedGraphs n := by
-    have identical := EdgeFactorDegreeOrder.graph_injective repr
-    rw [identical] at inList
-    exact List.mem_filter.mpr ⟨inList,ordered⟩
+    exact List.mem_map.mpr ⟨edges,listed,EdgeFactorDegreeOrder.graph_injective sameGraph⟩
   have budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0) := by
     rw [same]
     exact (EdgeFactorSearchDomain.total_le G w).trans_eq total
