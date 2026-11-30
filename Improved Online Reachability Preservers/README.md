@@ -6980,4 +6980,16 @@ and output bounds cover every finite tape at each canonical leg.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L155)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestOriginalTierFromPacketMachine.lean#L231).
 
+The next-job reply can now supply the tier input while keeping the
+decoded coordinates available for expansion. The native framer combines
+that reply with the original graph, arrival and fair-tape words. It
+returns the exact worker packet followed by the unchanged job reply,
+including every remaining scheduled record. An empty schedule returns
+the finished marker. Both bounds are linear in the framed input length.
+[Exact job-decoder reply](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L68)
+· [Exact original worker packet](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L83)
+· [Native schedule-to-packet framing](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L448)
+· [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L467)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L477).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
