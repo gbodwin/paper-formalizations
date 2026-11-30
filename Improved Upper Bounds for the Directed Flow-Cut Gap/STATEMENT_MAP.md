@@ -122,6 +122,8 @@ The [Hamiltonian path bound](verification/HAMILTONIAN_EDGE_FACTOR_CAP_20261130.m
 
 The [direct sample-storage proof](verification/DIRECT_ADDRESSED_SAMPLE_STORAGE_20261130.md) writes each reached successful sample before requesting the next. Both original-input entries restore the frames in reverse visit order, preserve the complete result and unread tape, and bound recorded work by a polynomial in source length plus numerical confidence.
 
+The [live addressed sample-storage proof](verification/LIVE_ADDRESSED_SAMPLE_STORAGE_20261130.md) keeps successive writes and reads in one append-only heap. The accumulated payload lengths give enough fuel to restore every saved frame. Both original solvers preserve the complete result and fair-tape law, with polynomial recorded work.
+
 The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) sizes the original-factor family after deleting the arcs permitted in every cut. Reinstating those arcs preserves all original threshold demands and marginals.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
