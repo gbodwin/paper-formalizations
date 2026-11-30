@@ -6754,4 +6754,15 @@ and its result fits within the input length.
 · [Native join](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L516)
 · [Output length](OnlineReachabilityPreservers/SteinerUnaryForestRankedDrawJoinMachine.lean#L505).
 
+The native tier framer takes the proposal width, tier, original graph
+and arrival trace, and the joined seed reply. It builds the gate
+comparison and the ranked-history header, with initial parent code
+one above the tier. The root word and ranked draws go to the worker
+in its exact alphabet, and the later seed fields follow a separate
+boundary. The framing takes linear time and has linear output length.
+[Joined input](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L56)
+· [Exact worker frame](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L62)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L544)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestRankedTierFrameMachine.lean#L529).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
