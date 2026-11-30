@@ -7442,4 +7442,15 @@ occurrence trace and its exact chronological early and late lists.
 · [Native transition](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L108)
 · [Exact output and time](OnlineReachabilityPreservers/SteinerUnaryForestOriginalDemandPhaseMachine.lean#L120).
 
+The native early cutoff machine computes the square of the original
+vertex count and its sixth power. It uses the square to cap the
+bounded fifth-root search on the sixth power, then adds one tally.
+This is the formalization’s integer cutoff for Section 5, including zero vertices.
+The polynomial clock uses the exact lengths of the three worker inputs.
+[Unary vertex count](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L124)
+· [Exact cutoff word](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L127)
+· [Native cutoff calculation](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L112)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L302)
+· [Exact integer cutoff](OnlineReachabilityPreservers/SteinerUnaryEarlyCutoffMachine.lean#L310).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

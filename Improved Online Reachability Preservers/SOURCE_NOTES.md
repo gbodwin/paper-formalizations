@@ -2614,10 +2614,17 @@ preserver, the resulting early input can depend on the same coins
 used to estimate its expected cost. A bound on fixed demand sequences
 does not by itself cover this filtering.
 
+Section 5.2 writes \(T=n^{6/5}\). Lean uses the first integer strictly
+above that value, \(T_{\mathrm{int}}=\lfloor n^{6/5}\rfloor+1\).
+At integral thresholds the count increases by one. For positive \(n\)
+the Lean cutoff lies between \(n^{6/5}\) and \(2n^{6/5}\).
+[Integer definition and bounds](OnlineReachabilityPreservers/SteinerRate.lean#L43).
+
 The checked algorithm counts distinct non-self requests in arrival
-order and gives the first \(T\) to the early routine. The trace is
-fixed before the random samples. If the late phase starts, Lemma 20
-still gives \(T\le |Z|^2\) for every feasible offline solution \(Z\).
+order and gives the first \(T_{\mathrm{int}}\) to the early routine.
+The trace is fixed before the random samples. If the late phase starts,
+Lemma 20 gives \(T_{\mathrm{int}}\le |Z|^2\) for every feasible offline
+solution \(Z\).
 Earlier feasible requests, repetitions, and self-requests all
 remain served. The expected rate and per-realization prefix
 guarantees are checked for this construction.
