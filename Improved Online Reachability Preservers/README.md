@@ -6992,4 +6992,16 @@ the finished marker. Both bounds are linear in the framed input length.
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L467)
 · [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierFrameMachine.lean#L477).
 
+The decoded job and prepared original context now drive one native tier
+run. The pending job reply stays on a separate tape during the worker
+call. Afterward the machine returns the exact tier result followed by
+that unchanged reply, including the leg and all later jobs. A finished
+stream returns its marker immediately after framing. The proof gives
+fixed-height polynomial time and size bounds.
+[Input encoding](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L22)
+· [Native scheduled tier](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L392)
+· [Finished stream](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L373)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L344)
+· [Output size](OnlineReachabilityPreservers/SteinerUnaryForestScheduledTierRunMachine.lean#L439).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
