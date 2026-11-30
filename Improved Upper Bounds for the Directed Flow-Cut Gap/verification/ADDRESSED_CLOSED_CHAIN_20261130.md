@@ -1,0 +1,9 @@
+# Retained uniform-chain reads in both original solvers
+
+`ClosedBooleanMatrix`, `ClosedNaturalVector`, and `ClosedCloneVector` retain the original adjacency, the binary multiplicities, and the two binary coordinates of each clone. The readers traverse those retained pair spines, decode the selected word, and charge the visited shapes, binary index work, and decoding. The bounds cover their construction and every valid lookup. The closed clone reader reconstructs both dependent finite coordinates using erased range proofs.
+
+`BinaryUniformChainControl.materializeClosed` builds each retained representation once per chain and reuses it during enumeration and adjacency construction. Lean proves that the original typed chain, its cutoff, and its work field match the reference builder. The additional measured record includes packing and lookup charges. The legacy typed builder keeps its public value and budget contracts.
+
+`AddressedClosedChainWires.vertex` and `.edge` use this builder in the mass and size modes through the compact hard cutoff. They preserve the entire optional solver result and exact unread tape on every literal source and tape. The correctness theorems require a valid parse and sufficient tape. The cut-only guarantee also requires a feasible fractional comparator. Lean bounds the recorded work in source bit length plus numerical confidence.
+
+The executable fixture covers clone successors, wraparound arcs, a zero multiplicity, multi-bit retained words, original chain layout, and paid rejection through both original formats. Its positive mass and size cases supply cutoffs to isolate the chain builder and check that spent work survives a cutoff rejection. The encoders begin with typed vectors. Complete bit time for those conversions and subsequent typed graph reduction and projection remains open.

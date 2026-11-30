@@ -178,3 +178,11 @@ actual approximate-packing trace has a proved pathwise 3-alpha marginal bound
 under its stated reached-state oracle contract. It does not supply that oracle,
 the adaptive success law, binary mass construction or final exact-W algorithm.
 No additional whole-paper result is declared complete by this integration.
+
+
+The [retained uniform-chain checkpoint](verification/ADDRESSED_CLOSED_CHAIN_20261130.md) applies
+closed adjacency, multiplicity and clone-coordinate reads to both original
+compact framed graph entries. The full optional result and unread random tape
+are unchanged. The new charges enter the same theorem for recorded work. Typed
+conversions and the rest of the outer graph reductions still require a complete
+addressed bit-time proof.

@@ -95,6 +95,14 @@ open EncodedUniformChain EncodedUniformOutput EncodedUniformWeightParameters
 
 abbrev UniformChainBuilder := ∀ {m : ℕ}, Input m → Code → (k : Vector ℕ m) → ℕ → Chain k × ℕ
 
+def UniformChainBuilder.Sound (makeChain : UniformChainBuilder) : Prop :=
+  ∀ {m : ℕ} (D : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ),
+    (makeChain D average k level).1=materializeWith D average k level
+
+def UniformChainBuilder.Paid (makeChain : UniformChainBuilder) (budget : ℕ → ℕ) : Prop :=
+  ∀ {m B : ℕ} (D : Input m) (average : Code) (k : Vector ℕ m) (level : ℕ),
+    m≤B → (cloneList k).length≤B → (makeChain D average k level).2≤budget B
+
 private def uniformProject {n : ℕ} (p : Parameters n) (setup : ℕ) (chain : Chain p.counts)
     (round : Cutoff) (T : ℕ) (tape : Bits) : Read (PhysicalBinaryVertexRounding.Result n) :=
   let cut := round T chain.data.adjacency chain.cutoff tape
@@ -124,14 +132,15 @@ def uniformUsingWithControl (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (
     Read (PhysicalBinaryVertexRounding.Result n) :=
   uniformUsingWithBuilder BinaryUniformChainControl.materialize round T D tape
 
-private theorem uniform_control_charge (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
-    ∃ fee ≤ BinaryUniformChainControl.budget (6*n),
-      uniformUsingWithControl round T D tape =
+private theorem uniform_builder_charge (makeChain : UniformChainBuilder) (budget : ℕ → ℕ)
+    (sound : UniformChainBuilder.Sound makeChain) (metered : UniformChainBuilder.Paid makeChain budget) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    ∃ fee ≤ budget (6*n),
+      uniformUsingWithBuilder makeChain round T D tape =
         ((uniformUsing round T D tape).1,(uniformUsing round T D tape).2+fee) := by
   let ready := BinaryUniformArithmetic.compute D
   let p := ready.1
   let level := BinaryUniformArithmetic.cutoff p.average
-  unfold uniformUsingWithControl uniformUsing uniformUsingWithBuilder
+  unfold uniformUsing uniformUsingWithBuilder
   dsimp only
   split
   next pass =>
@@ -146,11 +155,14 @@ private theorem uniform_control_charge (round : Cutoff) {n : ℕ} (T : ℕ) (D :
       change (cloneList (BinaryUniformArithmetic.compute D).1.counts).length ≤ 6*n
       rw [BinaryUniformArithmetic.compute_value]
       exact expand_size_bound D mass
-    let done := BinaryUniformChainControl.materialize p.ports p.average p.counts level.1
-    have paid : done.2≤BinaryUniformChainControl.budget (6*n) :=
-      BinaryUniformChainControl.materialize_paid p.ports p.average p.counts level.1 (by omega) amount
+    let done := makeChain p.ports p.average p.counts level.1
+    have paid : done.2≤budget (6*n) :=
+      metered p.ports p.average p.counts level.1 (by omega) amount
     refine ⟨done.2,paid,?_⟩
-    simp only [BinaryUniformChainControl.materialize_value,Nat.add_zero]
+    have same := sound (BinaryUniformArithmetic.compute D).1.ports
+      (BinaryUniformArithmetic.compute D).1.average (BinaryUniformArithmetic.compute D).1.counts
+      (BinaryUniformArithmetic.cutoff (BinaryUniformArithmetic.compute D).1.average).1
+    simp only [same,Nat.add_zero]
     rfl
   next => exact ⟨0,Nat.zero_le _,rfl⟩
 
@@ -285,22 +297,27 @@ def weightedUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bit
   let prep := BinaryPortPreparation.prepareAndReduce D
   weightedWith round T prep.1 prep.2 tape
 
-def weightedUsingWithControl (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+def weightedUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
   let prep := BinaryPortPreparation.prepareAndReduce D
-  weightedWithRunner (fun T D tape => uniformUsingWithControl round T D tape) T prep.1 prep.2 tape
+  weightedWithRunner (fun T D tape => uniformUsingWithBuilder makeChain round T D tape) T prep.1 prep.2 tape
+
+def weightedUsingWithControl (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  weightedUsingWithBuilder BinaryUniformChainControl.materialize round T D tape
 
 set_option maxHeartbeats 1200000 in
-private theorem weighted_control_charge (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
-    ∃ fee ≤ BinaryUniformChainControl.budget (6*(4*n^2)),
-      weightedUsingWithControl round T D tape =
+private theorem weighted_builder_charge (makeChain : UniformChainBuilder) (budget : ℕ → ℕ)
+    (sound : UniformChainBuilder.Sound makeChain) (metered : UniformChainBuilder.Paid makeChain budget)
+    (monotone : Monotone budget) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    ∃ fee ≤ budget (6*(4*n^2)),
+      weightedUsingWithBuilder makeChain round T D tape =
         ((weightedUsing round T D tape).1,(weightedUsing round T D tape).2+fee) := by
   let prep := BinaryPortPreparation.prepareAndReduce D
   let original := prepareAndReduce D
   let pre := build D
   let clone := materialize pre.data pre.data.counts
   have observed : prep.1=original := BinaryPortPreparation.prepareAndReduce_value D
-  unfold weightedUsingWithControl weightedUsing weightedWith
-  change ∃ fee ≤ _, weightedWithRunner (fun T D tape => uniformUsingWithControl round T D tape) T prep.1 prep.2 tape =
+  unfold weightedUsingWithBuilder weightedUsing weightedWith
+  change ∃ fee ≤ _, weightedWithRunner (fun T D tape => uniformUsingWithBuilder makeChain round T D tape) T prep.1 prep.2 tape =
     ((weightedWithRunner (fun T D tape => uniformUsing round T D tape) T prep.1 prep.2 tape).1,
      (weightedWithRunner (fun T D tape => uniformUsing round T D tape) T prep.1 prep.2 tape).2+fee)
   rw [observed]
@@ -315,10 +332,10 @@ private theorem weighted_control_charge (round : Cutoff) {n : ℕ} (T : ℕ) (D 
       obtain rfl : n=0 := by omega
       exact zero (empty_objective_zero D)
     have dimension := build_clone_count D pos zero
-    obtain ⟨fee,bound,same⟩ := uniform_control_charge round T clone.input tape
+    obtain ⟨fee,bound,same⟩ := uniform_builder_charge makeChain budget sound metered round T clone.input tape
     let decode := pre.pullbackSampleWithCost pre.data.counts clone
     let projectResult := project decode (original.work+5) (prep.2+4) 0
-    exact ⟨fee,bound.trans (BinaryUniformChainControl.budget_mono (Nat.mul_le_mul_left 6 dimension)),
+    exact ⟨fee,bound.trans (monotone (Nat.mul_le_mul_left 6 dimension)),
       (congrArg projectResult same).trans (project_add_cost _ _ _ _ _ _)⟩
 
 def weighted {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
@@ -418,21 +435,26 @@ def sizeUsing (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
   let p := BinaryHeavyPreparation.prepare D
   project (combinedMaskWithCost p.1.1) (p.1.2+5) (p.2+4) 0 (weightedUsing round T p.1.1.data tape)
 
-def sizeUsingWithControl (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+def sizeUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
   let p := BinaryHeavyPreparation.prepare D
-  project (combinedMaskWithCost p.1.1) (p.1.2+5) (p.2+4) 0 (weightedUsingWithControl round T p.1.1.data tape)
+  project (combinedMaskWithCost p.1.1) (p.1.2+5) (p.2+4) 0 (weightedUsingWithBuilder makeChain round T p.1.1.data tape)
+
+def sizeUsingWithControl (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
+  sizeUsingWithBuilder BinaryUniformChainControl.materialize round T D tape
 
 attribute [local irreducible] BinaryHeavyPreparation.prepare in
-private theorem size_control_charge (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
-    ∃ fee ≤ BinaryUniformChainControl.budget (6*(4*n^2)),
-      sizeUsingWithControl round T D tape = ((sizeUsing round T D tape).1,(sizeUsing round T D tape).2+fee) := by
+private theorem size_builder_charge (makeChain : UniformChainBuilder) (budget : ℕ → ℕ)
+    (sound : UniformChainBuilder.Sound makeChain) (metered : UniformChainBuilder.Paid makeChain budget)
+    (monotone : Monotone budget) (round : Cutoff) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    ∃ fee ≤ budget (6*(4*n^2)),
+      sizeUsingWithBuilder makeChain round T D tape = ((sizeUsing round T D tape).1,(sizeUsing round T D tape).2+fee) := by
   let prep := BinaryHeavyPreparation.prepare D
   have same : prep.1=prepare D := BinaryHeavyPreparation.prepare_value D
   have small : prep.1.1.size ≤ n := same.symm ▸ build_size_le D (threshold n)
-  obtain ⟨fee,bound,read⟩ := weighted_control_charge round T prep.1.1.data tape
+  obtain ⟨fee,bound,read⟩ := weighted_builder_charge makeChain budget sound metered monotone round T prep.1.1.data tape
   have dimension : 6*(4*prep.1.1.size^2) ≤ 6*(4*n^2) := by gcongr
   let projectResult := project (combinedMaskWithCost prep.1.1) (prep.1.2+5) (prep.2+4) 0
-  exact ⟨fee,bound.trans (BinaryUniformChainControl.budget_mono dimension),
+  exact ⟨fee,bound.trans (monotone dimension),
     (congrArg projectResult read).trans (project_add_cost _ _ _ _ _ _)⟩
 
 def size {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Read (Result n) :=
@@ -497,26 +519,40 @@ def runnerUsing (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T :
     | .size => sizeUsing round T D tape
   (r.1.map charge,r.2)
 
-def runnerUsingWithControl (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
+def runnerUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
     (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
   let r := match mode with
-    | .mass => weightedUsingWithControl round T D tape
-    | .size => sizeUsingWithControl round T D tape
+    | .mass => weightedUsingWithBuilder makeChain round T D tape
+    | .size => sizeUsingWithBuilder makeChain round T D tape
   (r.1.map charge,r.2)
 
-attribute [local irreducible] weightedUsing weightedUsingWithControl sizeUsing sizeUsingWithControl in
-theorem runner_control_charge (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
-    (D : Input n) (tape : Bits) : ∃ fee ≤ BinaryUniformChainControl.budget (6*(4*n^2)),
-      runnerUsingWithControl round mode T D tape = ((runnerUsing round mode T D tape).1,
+def runnerUsingWithControl (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
+    (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
+  runnerUsingWithBuilder BinaryUniformChainControl.materialize round mode T D tape
+
+attribute [local irreducible] weightedUsing weightedUsingWithBuilder sizeUsing sizeUsingWithBuilder in
+theorem runner_builder_charge (makeChain : UniformChainBuilder) (budget : ℕ → ℕ)
+    (sound : UniformChainBuilder.Sound makeChain) (metered : UniformChainBuilder.Paid makeChain budget)
+    (monotone : Monotone budget) (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (D : Input n) (tape : Bits) : ∃ fee ≤ budget (6*(4*n^2)),
+      runnerUsingWithBuilder makeChain round mode T D tape = ((runnerUsing round mode T D tape).1,
         (runnerUsing round mode T D tape).2+fee) := by
   let result := fun r : Read (Result n) => (r.1.map charge,r.2)
   cases mode with
   | mass =>
-      obtain ⟨fee,bound,same⟩ := weighted_control_charge round T D tape
+      obtain ⟨fee,bound,same⟩ := weighted_builder_charge makeChain budget sound metered monotone round T D tape
       exact ⟨fee,bound,congrArg result same⟩
   | size =>
-      obtain ⟨fee,bound,same⟩ := size_control_charge round T D tape
+      obtain ⟨fee,bound,same⟩ := size_builder_charge makeChain budget sound metered monotone round T D tape
       exact ⟨fee,bound,congrArg result same⟩
+
+theorem runner_control_charge (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (D : Input n) (tape : Bits) : ∃ fee ≤ BinaryUniformChainControl.budget (6*(4*n^2)),
+      runnerUsingWithControl round mode T D tape = ((runnerUsing round mode T D tape).1,
+        (runnerUsing round mode T D tape).2+fee) :=
+  runner_builder_charge BinaryUniformChainControl.materialize BinaryUniformChainControl.budget
+    BinaryUniformChainControl.materialize_value BinaryUniformChainControl.materialize_paid
+    (fun _ _ le => BinaryUniformChainControl.budget_mono le) round mode T D tape
 
 def runner {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
     Read (PhysicalIntegerRounding.Result n) :=
