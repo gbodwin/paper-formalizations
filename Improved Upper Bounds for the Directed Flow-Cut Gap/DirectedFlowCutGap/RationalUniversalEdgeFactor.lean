@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
+import DirectedFlowCutGap.ExactSmallEdgeFactors
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -119,11 +120,22 @@ theorem compute_eq (n : ℕ) (W : ℚ≥0) : compute n W = efg n (W : ℝ≥0) :
     rw [compute_positive hn]
     exact le_antisymm (max_le hn W) (efg_le (max_factor n W))
 
+def cappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 := min W ((n*(n-1) : ℕ) : ℚ≥0)
+
+theorem cappedBudget_preserves_factor (n : ℕ) (W : ℚ≥0) :
+    efg n (W : ℝ≥0) = efg n (cappedBudget n W : ℝ≥0) := by
+  by_cases small : W ≤ ((n*(n-1) : ℕ) : ℚ≥0)
+  · rw [cappedBudget, min_eq_left small]
+  · rw [cappedBudget, min_eq_right (le_of_not_ge small)]
+    simpa only [NNRat.cast_natCast] using ExactFlowCutGap.efg_saturated n (W : ℝ≥0) (by
+      exact_mod_cast le_of_not_ge small)
+
 private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   if n ≤ 1 then 0
   else if W < 1 then 0
   else if n = 2 ∨ W = 1 then 1
-  else candidateMax n W
+  else if n = 3 then if W < 3/2 then 1 else 2
+  else candidateMax n (cappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact
 boundary cases leave the universal definition and theorem unchanged. -/
@@ -148,6 +160,21 @@ boundary cases leave the universal definition and theorem unchanged. -/
           exact (ExactFlowCutGap.efg_two_eq_one enough_real).symm
         · subst W
           simpa only [NNRat.cast_one] using (ExactFlowCutGap.efg_one_budget_eq_one (show 2 ≤ n by omega)).symm
-      · rw [← compute_positive (show 0<n by omega), compute_eq]
+      · split
+        · rename_i three
+          subst n
+          split
+          · rename_i below
+            have realEnough : (1 : ℝ≥0) ≤ (W : ℝ≥0) := by exact_mod_cast le_of_not_gt enough
+            have realBelow : (W : ℝ≥0) < 3/2 := by
+              simpa only [NNRat.cast_div, NNRat.cast_ofNat] using (NNRat.cast_lt (K := ℝ≥0)).mpr below
+            exact (ExactFlowCutGap.efg_three_eq_one realEnough realBelow).symm
+          · rename_i above
+            have realAbove : (3/2 : ℝ≥0) ≤ (W : ℝ≥0) := by
+              have rationalAbove : (3/2 : ℚ≥0) ≤ W := le_of_not_gt above
+              simpa only [NNRat.cast_div, NNRat.cast_ofNat] using (NNRat.cast_le (K := ℝ≥0)).mpr rationalAbove
+            exact (ExactFlowCutGap.efg_three_eq_two realAbove).symm
+        · rw [← compute_positive (show 0<n by omega), compute_eq]
+          exact (cappedBudget_preserves_factor n W).symm
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor
