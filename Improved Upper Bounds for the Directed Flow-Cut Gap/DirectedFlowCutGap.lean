@@ -132,6 +132,8 @@ import DirectedFlowCutGap.AddressedCachedTableRead
 import DirectedFlowCutGap.AddressedCachedWorkBound
 import DirectedFlowCutGap.AddressedClosedChainRounding
 import DirectedFlowCutGap.AddressedClosedChainWires
+import DirectedFlowCutGap.AddressedClosedPortRounding
+import DirectedFlowCutGap.AddressedClosedPortWires
 import DirectedFlowCutGap.AddressedCompactAllocation
 import DirectedFlowCutGap.AddressedCompactAllocationResources
 import DirectedFlowCutGap.AddressedCompactAppend
@@ -458,6 +460,7 @@ import DirectedFlowCutGap.CheckedMWHistory
 import DirectedFlowCutGap.ClosedBooleanMatrix
 import DirectedFlowCutGap.ClosedCloneVector
 import DirectedFlowCutGap.ClosedNaturalVector
+import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompleteCacheTraffic
@@ -1355,6 +1358,7 @@ import DirectedFlowCutGap.ShiftedGridProgram
 import DirectedFlowCutGap.ShiftedGridRange
 import DirectedFlowCutGap.ShiftedGridTrace
 import DirectedFlowCutGap.ShortcutContraction
+import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.ShortcutReachability
 import DirectedFlowCutGap.SmallWeightEdgeFactor
 import DirectedFlowCutGap.SourceFrameCompletion

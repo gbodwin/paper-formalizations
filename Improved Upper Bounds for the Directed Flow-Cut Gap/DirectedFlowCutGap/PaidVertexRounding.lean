@@ -526,6 +526,196 @@ def runnerUsingWithBuilder (makeChain : UniformChainBuilder) (round : Cutoff) {n
     | .size => sizeUsingWithBuilder makeChain round T D tape
   (r.1.map charge,r.2)
 
+section ClosedPreparation
+
+open EncodedUnitCostPreparation EncodedHeavyVertexPreparation
+
+private theorem project_work_replace {n m : ℕ} (decode : Flags m → Flags n × ℕ)
+    (before after first last : ℕ) (r : Read (Result m)) :
+    (project decode after first last r).1.map observeResult=(project decode before first last r).1.map observeResult ∧
+      (project decode after first last r).2+before=(project decode before first last r).2+after := by
+  refine ⟨by simp only [project_observe],?_⟩
+  unfold project
+  cases r.1 <;> dsimp only <;> omega
+
+private theorem project_refines {n m : ℕ} (decode : Flags m → Flags n × ℕ)
+    (work first last : ℕ) (new old : Read (Result m)) {fee : ℕ}
+    (same : new.1.map observeResult=old.1.map observeResult) (paid : new.2 ≤ old.2+fee) :
+    (project decode work first last new).1.map observeResult=(project decode work first last old).1.map observeResult ∧
+      (project decode work first last new).2 ≤ (project decode work first last old).2+fee := by
+  refine ⟨by simp only [project_observe,same],?_⟩
+  unfold project
+  cases newCase : new.1 with
+  | none =>
+    cases oldCase : old.1 with
+    | none => dsimp only; omega
+    | some oldResult => simp [newCase,oldCase] at same
+  | some newResult =>
+    cases oldCase : old.1 with
+    | none => simp [newCase,oldCase] at same
+    | some oldResult =>
+      have mask : newResult.cut.mask=oldResult.cut.mask := congrArg Prod.fst
+        (by simpa only [newCase,oldCase,Option.map_some,Option.some.injEq] using same :
+          observeResult newResult=observeResult oldResult)
+      dsimp only
+      rw [mask]
+      omega
+
+private theorem mask_preparation_work {n : ℕ} (prepared : Prepared n) (work : ℕ)
+    (mask : Flags prepared.size) :
+    ({prepared with work := work} : Prepared n).pullbackMaskWithCost mask = prepared.pullbackMaskWithCost mask := by
+  have scan (v : Fin n) (indices : List (Fin prepared.size)) :
+      ({prepared with work := work} : Prepared n).coreScan mask v indices = prepared.coreScan mask v indices := by
+    induction indices with
+    | nil => rfl
+    | cons i rest ih => simp only [Prepared.coreScan,ih]
+  simp only [Prepared.pullbackMaskWithCost,Prepared.pullbackMask,scan]
+
+private theorem sample_preparation_work {n : ℕ} (prepared : Prepared n) (work : ℕ)
+    (counts : Vector ℕ prepared.size) (replica : Replica counts) (mask : Flags (cloneList counts).length) :
+    ({prepared with work := work} : Prepared n).pullbackSampleWithCost counts replica mask =
+      prepared.pullbackSampleWithCost counts replica mask := by
+  simp only [Prepared.pullbackSampleWithCost,mask_preparation_work prepared]
+
+private theorem weighted_preparation_work {n : ℕ} (uniformRound : UniformRunner) (T : ℕ)
+    (r : Reduction n) (before fee : ℕ) (tape : Bits) :
+    let next := weightedWithRunner uniformRound T (r.withPreparationWork before) fee tape
+    let old := weightedWithRunner uniformRound T r fee tape
+    next.1.map observeResult=old.1.map observeResult ∧ next.2+r.prepared.work=old.2+before := by
+  rcases r with ⟨⟨m,ports,D,prior⟩,reduced⟩
+  let prepared : Prepared n := ⟨m,ports,D,prior⟩
+  cases reduced with
+  | zero mask base =>
+    have same := mask_preparation_work prepared before mask
+    dsimp only [weightedWithRunner,Reduction.withPreparationWork,Reduction.work]
+    rw [same]
+    exact ⟨rfl,by dsimp only [prepared]; omega⟩
+  | replicated weights counts replica base =>
+    have same := fun mask => sample_preparation_work prepared before counts replica mask
+    have decoders := funext same
+    dsimp only [weightedWithRunner,Reduction.withPreparationWork,Reduction.work]
+    rw [decoders]
+    let component := (Input.Result.replicated weights counts replica base).work
+    have after := project_work_replace (prepared.pullbackSampleWithCost counts replica)
+      (prior+component+4+5) (before+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)
+    refine ⟨after.1,?_⟩
+    have work := after.2
+    change (project (prepared.pullbackSampleWithCost counts replica)
+      (before+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)).2+prior =
+      (project (prepared.pullbackSampleWithCost counts replica)
+      (prior+component+4+5) (fee+4) 0 (uniformRound T replica.input tape)).2+before
+    omega
+
+private def weightedClosed (uniformRound : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    Read (Result n) :=
+  let prep := BinaryPortPreparation.prepareAndReduceClosed D
+  weightedWithRunner uniformRound T prep.1 prep.2 tape
+
+private theorem weightedClosed_refines (uniformRound : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let prep := BinaryPortPreparation.prepareAndReduce D
+    let original := weightedWithRunner uniformRound T prep.1 prep.2 tape
+    let updated := weightedClosed uniformRound T D tape
+    updated.1.map observeResult=original.1.map observeResult ∧ updated.2 ≤ original.2+ClosedShortcutMatrix.budget (3*n) := by
+  obtain ⟨prepared,binary,_⟩ := BinaryPortPreparation.prepareAndReduceClosed_refines D
+  have paid := (BinaryPortPreparation.buildClosed_refines D).2.2
+  let old := BinaryPortPreparation.prepareAndReduce D
+  let newWork := (BinaryPortPreparation.buildClosed D).1.work
+  have replace := weighted_preparation_work uniformRound T old.1 newWork old.2 tape
+  have oldWork : old.1.prepared.work=(BinaryPortPreparation.build D).1.work := rfl
+  change (weightedClosed uniformRound T D tape).1.map observeResult=
+    (weightedWithRunner uniformRound T old.1 old.2 tape).1.map observeResult ∧
+    (weightedClosed uniformRound T D tape).2 ≤
+      (weightedWithRunner uniformRound T old.1 old.2 tape).2+ClosedShortcutMatrix.budget (3*n)
+  unfold weightedClosed
+  dsimp only
+  rw [prepared,binary]
+  refine ⟨replace.1,?_⟩
+  let oldRun := weightedWithRunner uniformRound T old.1 old.2 tape
+  let newRun := weightedWithRunner uniformRound T (old.1.withPreparationWork newWork) old.2 tape
+  change newRun.2 ≤ oldRun.2+ClosedShortcutMatrix.budget (3*n)
+  have eq : newRun.2+(BinaryPortPreparation.build D).1.work=oldRun.2+newWork := by
+    simpa only [oldWork] using replace.2
+  change newWork ≤ _ at paid
+  omega
+
+private theorem weightedClosed_accounted (uniformRound : UniformRunner)
+    (accounted : ∀ {m : ℕ} (T : ℕ) (D : Input m) (tape : Bits), Accounted (uniformRound T D tape))
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) : Accounted (weightedClosed uniformRound T D tape) := by
+  unfold weightedClosed weightedWithRunner
+  dsimp only
+  split
+  · intro out reached
+    obtain rfl := Option.some.inj reached
+    exact (Nat.add_assoc _ _ _).ge
+  · exact project_accounted _ _ _ _ _ (accounted T _ tape)
+
+private def sizeClosed (uniformRound : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    Read (Result n) :=
+  let prep := BinaryHeavyPreparation.prepare D
+  project (combinedMaskWithCost prep.1.1) (prep.1.2+5) (prep.2+4) 0 (weightedClosed uniformRound T prep.1.1.data tape)
+
+private theorem sizeClosed_refines (makeChain : UniformChainBuilder) (round : Cutoff)
+    {n : ℕ} (T : ℕ) (D : Input n) (tape : Bits) :
+    let next := sizeClosed (fun t P bits => uniformUsingWithBuilder makeChain round t P bits) T D tape
+    let old := sizeUsingWithBuilder makeChain round T D tape
+    next.1.map observeResult=old.1.map observeResult ∧ next.2 ≤ old.2+ClosedShortcutMatrix.budget (3*n) := by
+  let p := BinaryHeavyPreparation.prepare D
+  let uniform : UniformRunner := fun t P bits => uniformUsingWithBuilder makeChain round t P bits
+  have size : p.1.1.size ≤ n :=
+    (BinaryHeavyPreparation.prepare_value D).symm ▸ EncodedHeavyVertexPreparation.build_size_le D
+      (EncodedCubeRootThreshold.threshold n)
+  have width := ClosedShortcutMatrix.budget_mono (Nat.mul_le_mul_left 3 size)
+  have compared := weightedClosed_refines uniform T p.1.1.data tape
+  exact project_refines _ _ _ _ _ _ compared.1 (compared.2.trans (Nat.add_le_add_left width _))
+
+def runnerUsingClosed (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
+  let uniform : UniformRunner := fun trials P bits => uniformUsingWithBuilder makeChain round trials P bits
+  let r := match mode with
+    | .mass => weightedClosed uniform T D tape
+    | .size => sizeClosed uniform T D tape
+  (r.1.map charge,r.2)
+
+theorem runnerUsingClosed_refines (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    let next := runnerUsingClosed makeChain round mode T D tape
+    let old := runnerUsingWithBuilder makeChain round mode T D tape
+    next.1.map PhysicalIntegerRounding.Result.observe=old.1.map PhysicalIntegerRounding.Result.observe ∧
+      next.2 ≤ old.2+ClosedShortcutMatrix.budget (3*n) := by
+  cases mode with
+  | mass =>
+    simp only [runnerUsingClosed,runnerUsingWithBuilder,Option.map_map]
+    exact weightedClosed_refines (fun t P bits => uniformUsingWithBuilder makeChain round t P bits) T D tape
+  | size =>
+    simp only [runnerUsingClosed,runnerUsingWithBuilder,Option.map_map]
+    exact sizeClosed_refines makeChain round T D tape
+
+theorem runnerUsingClosed_accounted (makeChain : UniformChainBuilder) (budget : ℕ → ℕ)
+    (sound : UniformChainBuilder.Sound makeChain) (metered : UniformChainBuilder.Paid makeChain budget)
+    (round : Cutoff) (paid : Cutoff.Accounted round) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits)
+    {out : PhysicalIntegerRounding.Result n} (reached : (runnerUsingClosed makeChain round mode T D tape).1=some out) :
+    out.paid ≤ (runnerUsingClosed makeChain round mode T D tape).2 := by
+  let uniform : UniformRunner := fun trials P bits => uniformUsingWithBuilder makeChain round trials P bits
+  have account (m : ℕ) (t : ℕ) (P : Input m) (bits : Bits) : Accounted (uniform t P bits) := by
+    obtain ⟨extra,_,same⟩ := uniform_builder_charge makeChain budget sound metered round t P bits
+    change Accounted (uniformUsingWithBuilder makeChain round t P bits)
+    rw [same]
+    intro result reached
+    exact (uniformUsing_accounted round paid t P bits result reached).trans (Nat.le_add_right _ _)
+  have transfer {r : Read (Result n)} (work : Accounted r) (found : r.1.map charge=some out) : out.paid ≤ r.2 := by
+    obtain ⟨answer,ran,rfl⟩ := Option.map_eq_some_iff.mp found
+    exact work answer ran
+  cases mode with
+  | mass =>
+    simp only [runnerUsingClosed] at reached ⊢
+    exact transfer (weightedClosed_accounted uniform (account _) T D tape) reached
+  | size =>
+    simp only [runnerUsingClosed,sizeClosed] at reached ⊢
+    exact transfer (project_accounted _ _ _ _ _ (weightedClosed_accounted uniform (account _) _ _ _)) reached
+
+end ClosedPreparation
+
 def runnerUsingWithControl (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
     (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
   runnerUsingWithBuilder BinaryUniformChainControl.materialize round mode T D tape

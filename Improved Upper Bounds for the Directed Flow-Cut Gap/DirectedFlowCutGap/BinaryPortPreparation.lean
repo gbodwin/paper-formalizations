@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.BinaryUniformArithmetic
 
 /-! Binary low-mask and retained core-weight operations for the weighted
@@ -25,11 +26,41 @@ private def doubled (q : Code) : Code × ℕ :=
   let clip := BinaryUniformArithmetic.clip mul.1
   (clip.1,mul.2+clip.2+4)
 
-def build {n : ℕ} (D : Input n) : Prepared n × ℕ :=
+private def buildUsing {n : ℕ}
+    (matrix : EncodedShortcutReachability.Input (3*n) → EncodedShortcutReachability.Input.Matrix (3*n))
+    (D : Input n) : Prepared n × ℕ :=
   let threshold := BinaryRawRational.div Code.one (Code.ofNat (2*n))
   let low := batch (fun i => BinaryRawRational.le D.weights[i.val] threshold.1)
   let weights := batch (fun i => doubled D.weights[i.val])
-  (buildWith D (dataWith D low.1) (weightWith weights.1),threshold.2+low.2+weights.2+8)
+  let port := dataWith D low.1
+  (buildFromMatrix D port (weightWith weights.1) (matrix port),threshold.2+low.2+weights.2+8)
+
+def build {n : ℕ} (D : Input n) : Prepared n × ℕ :=
+  buildUsing EncodedShortcutReachability.Input.materialize D
+
+private def closedMatrix {m : ℕ} (P : EncodedShortcutReachability.Input m) : EncodedShortcutReachability.Input.Matrix m :=
+  let checked := ClosedShortcutMatrix.run P
+  ⟨checked.1,checked.2⟩
+
+def buildClosed {n : ℕ} (D : Input n) : Prepared n × ℕ :=
+  buildUsing closedMatrix D
+
+private theorem assembleClosed_paid {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weight : Port n → Code) :
+    (buildFromMatrix D P weight (closedMatrix P)).work ≤
+      (buildWith D P weight).work+ClosedShortcutMatrix.budget (3*n) := by
+  calc
+    _ ≤ (buildFromMatrix D P weight (closedMatrix P)).work+P.materialize.work := Nat.le_add_right _ _
+    _ = (buildWith D P weight).work+(closedMatrix P).work := buildFromMatrix_work D P weight (closedMatrix P)
+    _ ≤ _ := Nat.add_le_add_left (ClosedShortcutMatrix.run_paid P) _
+
+theorem buildClosed_refines {n : ℕ} (D : Input n) :
+    (buildClosed D).1={ (build D).1 with work := (buildClosed D).1.work } ∧
+    (buildClosed D).2=(build D).2 ∧
+    (buildClosed D).1.work ≤ (build D).1.work+ClosedShortcutMatrix.budget (3*n) := by
+  unfold buildClosed build buildUsing
+  dsimp only
+  exact ⟨buildFromMatrix_replace _ _ _ _ (ClosedShortcutMatrix.run_value _),rfl,assembleClosed_paid _ _ _⟩
 
 @[simp] theorem build_value {n : ℕ} (D : Input n) : (build D).1=EncodedUnitCostPreparation.build D := by
   let low := batch (fun i : Fin n => BinaryRawRational.le D.weights[i.val]
@@ -84,14 +115,33 @@ private theorem build_paid {n b : ℕ} (D : Input n) (fits : InputFits D b) : (b
   dsimp only
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add h low) weights) _
 
-def prepareAndReduce {n : ℕ} (D : Input n) : EncodedUnitCostPreparation.Reduction n × ℕ :=
-  let p := build D
+private def reduceBuilt {n : ℕ} (p : Prepared n × ℕ) : EncodedUnitCostPreparation.Reduction n × ℕ :=
   let r := BinaryVertexReductionArithmetic.reduce p.1.data
   (⟨p.1,r.1⟩,p.2+r.2+4)
 
+def prepareAndReduce {n : ℕ} (D : Input n) : EncodedUnitCostPreparation.Reduction n × ℕ :=
+  reduceBuilt (build D)
+
+def prepareAndReduceClosed {n : ℕ} (D : Input n) : EncodedUnitCostPreparation.Reduction n × ℕ :=
+  reduceBuilt (buildClosed D)
+
+theorem prepareAndReduceClosed_refines {n : ℕ} (D : Input n) :
+    (prepareAndReduceClosed D).1=(prepareAndReduce D).1.withPreparationWork (buildClosed D).1.work ∧
+    (prepareAndReduceClosed D).2=(prepareAndReduce D).2 ∧
+    (prepareAndReduceClosed D).1.work ≤ (prepareAndReduce D).1.work+ClosedShortcutMatrix.budget (3*n) := by
+  obtain ⟨prepared,binary,paid⟩ := buildClosed_refines D
+  unfold prepareAndReduceClosed prepareAndReduce reduceBuilt Reduction.withPreparationWork Reduction.work
+  dsimp only
+  refine ⟨?_,?_,?_⟩
+  · rw [prepared]
+  · rw [prepared,binary]
+  · rw [prepared]
+    dsimp only
+    omega
+
 @[simp] theorem prepareAndReduce_value {n : ℕ} (D : Input n) :
     (prepareAndReduce D).1=EncodedUnitCostPreparation.prepareAndReduce D := by
-  simp only [prepareAndReduce,BinaryVertexReductionArithmetic.reduce_value]
+  simp only [prepareAndReduce,reduceBuilt,BinaryVertexReductionArithmetic.reduce_value]
   exact congrArg (fun p : Prepared n => (⟨p,p.data.reduce⟩ : Reduction n)) (build_value D)
 
 theorem prepareAndReduce_paid {n b : ℕ} (D : Input n) (fits : InputFits D b) :

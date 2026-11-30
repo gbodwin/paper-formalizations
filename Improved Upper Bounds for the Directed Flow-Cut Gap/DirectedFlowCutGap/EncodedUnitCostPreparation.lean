@@ -49,9 +49,8 @@ The quadratic allowance pays at most 80 operations per port-adjacency cell;
 the linear allowance pays all masks, decode branches and vector setup. -/
 def portWork (n : ℕ) : ℕ := 80*(3*n)^2+160*n+60
 
-def buildWith {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
-    (weight : Port n → Code) : Prepared n :=
-  let matrix := P.materialize
+def buildFromMatrix {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weight : Port n → Code) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) : Prepared n :=
   let r := RetainedSurvivorEnumeration.scan P.removed (List.finRange (3*n))
   let N := r.1.length
   let labels : Vector (RetainedSurvivorEnumeration.Survivor P.removed) N :=
@@ -65,6 +64,23 @@ def buildWith {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*
         weights := Vector.ofFn (n := N) fun i => weight (decodePort ports[i.val])
         costs := Vector.ofFn (n := N) fun i => preparedCostCode D (decodePort ports[i.val]) }
     work := portWork n+matrix.work+r.2+10*(3*n)+40*N^2+100*N+30 }
+
+def buildWith {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weight : Port n → Code) : Prepared n :=
+  buildFromMatrix D P weight P.materialize
+
+theorem buildFromMatrix_replace {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weight : Port n → Code) (matrix : EncodedShortcutReachability.Input.Matrix (3*n))
+    (same : matrix.adjacency=P.materialize.adjacency) :
+    buildFromMatrix D P weight matrix =
+      { buildWith D P weight with work := (buildFromMatrix D P weight matrix).work } := by
+  simp only [buildWith,buildFromMatrix,same]
+
+theorem buildFromMatrix_work {n : ℕ} (D : Input n) (P : EncodedShortcutReachability.Input (3*n))
+    (weight : Port n → Code) (matrix : EncodedShortcutReachability.Input.Matrix (3*n)) :
+    (buildFromMatrix D P weight matrix).work+P.materialize.work=(buildWith D P weight).work+matrix.work := by
+  simp only [buildWith,buildFromMatrix]
+  omega
 
 def build {n : ℕ} (D : Input n) : Prepared n := buildWith D (portData D) (preparedWeightCode D)
 
@@ -101,7 +117,7 @@ noncomputable def preparedEquiv {n : ℕ} (D : Input n) :
 @[simp] theorem ports_get {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (build D).ports[i.val] =
       ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val]).val := by
-  simp [build,buildWith,RetainedSurvivorEnumeration.vector,RetainedSurvivorEnumeration.labels]
+  simp [build,buildWith,buildFromMatrix,RetainedSurvivorEnumeration.vector,RetainedSurvivorEnumeration.labels]
 
 @[simp] theorem preparedEquiv_val {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (preparedEquiv D i).val = decodePort (build D).ports[i.val] := by
@@ -110,17 +126,17 @@ noncomputable def preparedEquiv {n : ℕ} (D : Input n) :
 
 @[simp] theorem build_weights_get {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (build D).data.weights[i.val] = preparedWeightCode D (decodePort (build D).ports[i.val]) := by
-  simp [build,buildWith]
+  simp [build,buildWith,buildFromMatrix]
 
 @[simp] theorem build_costs_get {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (build D).data.costs[i.val] = preparedCostCode D (decodePort (build D).ports[i.val]) := by
-  simp [build,buildWith]
+  simp [build,buildWith,buildFromMatrix]
 
 theorem build_graph {n : ℕ} (D : Input n) (i j : Fin (build D).size) :
     (build D).data.graph.Adj i j ↔
       (UnitCostReduction.preparedGraph D.graph D.weight).Adj (preparedEquiv D i) (preparedEquiv D j) := by
   simp only [preparedEquiv_apply]
-  simpa [Input.graph, build,buildWith,
+  simpa [Input.graph, build,buildWith,buildFromMatrix,
     RetainedSurvivorEnumeration.vector,RetainedSurvivorEnumeration.labels] using
     preparedShortcut_refines D
       ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val])
@@ -128,17 +144,15 @@ theorem build_graph {n : ℕ} (D : Input n) (i j : Fin (build D).size) :
 
 theorem build_weight {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (build D).data.weight i = UnitCostReduction.preparedWeight D.weight (preparedEquiv D i) := by
-  simp only [preparedEquiv_apply]
-  simpa [Input.weight, build,buildWith,
-    RetainedSurvivorEnumeration.vector,RetainedSurvivorEnumeration.labels] using
-    preparedWeight_refines D ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val])
+  change ((build D).data.weights[i.val]).realValue = _
+  rw [build_weights_get,ports_get,preparedEquiv_apply]
+  exact preparedWeight_refines D ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val])
 
 theorem build_cost {n : ℕ} (D : Input n) (i : Fin (build D).size) :
     (build D).data.cost i = UnitCostReduction.preparedCost D.weight D.cost (preparedEquiv D i) := by
-  simp only [preparedEquiv_apply]
-  simpa [Input.cost, build,buildWith,
-    RetainedSurvivorEnumeration.vector,RetainedSurvivorEnumeration.labels] using
-    preparedCost_refines D ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val])
+  change ((build D).data.costs[i.val]).realValue = _
+  rw [build_costs_get,ports_get,preparedEquiv_apply]
+  exact preparedCost_refines D ((RetainedSurvivorEnumeration.vector (portData D).removed)[i.val])
 
 theorem build_totalWeight {n : ℕ} (D : Input n) :
     totalWeight (build D).data.weight = totalWeight (UnitCostReduction.preparedWeight D.weight) := by
@@ -232,6 +246,9 @@ later pulls it back through the same stored port labels. -/
 structure Reduction (n : ℕ) where
   prepared : Prepared n
   reduced : Input.Result prepared.size
+
+def Reduction.withPreparationWork {n : ℕ} (out : Reduction n) (work : ℕ) : Reduction n :=
+  ⟨{out.prepared with work := work},out.reduced⟩
 
 def prepareAndReduce {n : ℕ} (D : Input n) : Reduction n :=
   let out := build D

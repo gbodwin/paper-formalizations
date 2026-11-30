@@ -76,7 +76,7 @@ theorem ports {n : ℕ} (D : Input n) :
   let survivors := (RetainedSurvivorEnumeration.scan data.removed (List.finRange (3*n))).1
   obtain ⟨copied,shape⟩ := ArrayMaterializationLayout.copy survivors
   rw [BinaryPortPreparation.build_value]
-  dsimp only [EncodedUnitCostPreparation.build,EncodedUnitCostPreparation.buildWith]
+  dsimp only [EncodedUnitCostPreparation.build,EncodedUnitCostPreparation.buildWith,EncodedUnitCostPreparation.buildFromMatrix]
   refine ⟨ArrayMaterializationLayout.matrix _,ArrayMaterializationLayout.ofFn _,scratch,adjacency,
     rfl,by simp,copied,shape,ArrayMaterializationLayout.map _ _,⟨?_,?_,?_⟩⟩
   · exact ArrayMaterializationLayout.matrix _
