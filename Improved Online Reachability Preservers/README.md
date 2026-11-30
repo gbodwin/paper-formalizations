@@ -6836,4 +6836,16 @@ The execution and output bounds are polynomial at fixed height.
 · [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L747)
 · [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedDrawMachine.lean#L761).
 
+One complete native tier now runs from the graph-and-arrival trace and
+the draw program's two graph-and-leg views with the finite fair tape. After a
+successful decode, it converts the calculated width and supplied tier
+to the worker format and feeds it the joined draws and original arrivals.
+It returns the exact verdict, capacity code and later seed fields. Both
+exhaustion responses pass through. The Lean statements cover every
+canonical leg at fixed height with polynomial time and output bounds.
+[Original input format](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L40)
+· [Native execution](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L572)
+· [Successful decoder correspondence](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L583)
+· [Output bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRankedTierMachine.lean#L601).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
