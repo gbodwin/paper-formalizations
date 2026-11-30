@@ -6652,4 +6652,15 @@ the exact original decoder positions on the canonical operands.
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L467)
 · [Polynomial time](OnlineReachabilityPreservers/SteinerUnaryForestSeedPositionBatchMachine.lean#L511).
 
+One native machine now computes the root base and the prefix ranks, then
+uses their live outputs to write the address prefix. The input supplies
+the unary seed dimensions, side offset, trial, root, tier, and history
+labels. At fixed height the clock and output length are polynomial in this
+input. With the canonical dimensions, side offset, and history, the
+emitted positions are exactly the corresponding decoder coordinates.
+[Canonical address prefix](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L59)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L459)
+· [Fixed-height polynomial](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L504)
+· [Output frame](OnlineReachabilityPreservers/SteinerUnaryForestSeedQueryMachine.lean#L517).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
