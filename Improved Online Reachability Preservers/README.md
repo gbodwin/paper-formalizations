@@ -7399,4 +7399,16 @@ replay needs. The supplied context and arrival bytes carry through intact.
 · [Preservation of the supplied suffix](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L490)
 · [Exact input to the full early replay](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayGraphSetupMachine.lean#L544).
 
+The native context setup reads the raw graph and finite tape once. It builds
+the fixed price, address, and seed fields with no previous arrivals. It
+restores the original graph bytes and leaves incoming demand words unread.
+Its output is the exact framed input expected by the graph setup, with
+a linear size bound and a linear transition bound at fixed height.
+[Original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L125)
+· [Prepared context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L131)
+· [Native context scan](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L217)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L505)
+· [Exact native output](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L508)
+· [Prepared input size bound](OnlineReachabilityPreservers/SteinerUnaryForestOriginalReplayContextSetupMachine.lean#L557).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
