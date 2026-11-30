@@ -7194,4 +7194,15 @@ reply passes through unchanged.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L184)
 · [Expanded original rounding graph](OnlineReachabilityPreservers/SteinerUnaryForestCanonicalRoundServiceMachine.lean#L464).
 
+A reverse scan recovers the last demand from the original chronological
+arrivals inside the round context. The machine returns the exact
+target and source keys used by the service check and preserves the full
+input context. An empty arrival list produces an empty key field.
+[Original chronological input tags](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L26)
+· [Exact newest demand frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L112)
+· [Matches the service check’s key order](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L118)
+· [Native extraction from the original context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L504)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L215)
+· [Output length](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L544).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
