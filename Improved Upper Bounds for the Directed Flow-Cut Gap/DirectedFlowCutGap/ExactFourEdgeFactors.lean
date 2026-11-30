@@ -326,6 +326,309 @@ theorem efg_four_le_two (W : ℝ≥0) : efg 4 W ≤ 2 := by
 theorem efg_four_eq_two {W : ℝ≥0} (large : 1 < W) : efg 4 W = 2 :=
   le_antisymm (efg_four_le_two W) (two_le_efg_four_of_one_lt large)
 
+private theorem shortcut_light {V : Type*} [DecidableEq V] {G : Digraph V} {s t : V}
+    (p : SimplePath G s t) (i j : Fin (p.edgeLength+1)) (skip : i.val+1 < j.val)
+    (adj : G.Adj (p.vertex i) (p.vertex j)) (w : V × V → ℝ≥0) (c : ℝ≥0)
+    (thin : ∀ e ∈ p.edges, w e < c) (shortcut : w (p.vertex i,p.vertex j) < c) :
+    ∃ q : SimplePath G s t, q.edgeLength < p.edgeLength ∧ ∀ e ∈ q.edges, w e < c := by
+  let remove := j.val-i.val-1
+  let size := p.edgeLength-remove
+  have hu : i.val+1 ≤ size := by
+    have hj := j.isLt
+    dsimp [size, remove]
+    omega
+  let ix (k : Fin (size+1)) : Fin (p.edgeLength+1) :=
+    ⟨if k.val ≤ i.val then k.val else k.val+remove,by
+      have hk := k.isLt
+      dsimp [size] at hk
+      split <;> omega⟩
+  have before (k : Fin (size+1)) (h : k.val ≤ i.val) : (ix k).val = k.val := by simp [ix,h]
+  have after (k : Fin (size+1)) (h : i.val < k.val) : (ix k).val = k.val+remove := by
+    simp [ix,not_le.mpr h]
+  have actual (k : Fin size) :
+      (∃ l : Fin p.edgeLength, ix k.castSucc = l.castSucc ∧ ix k.succ = l.succ) ∨
+      (ix k.castSucc = i ∧ ix k.succ = j) := by
+    by_cases h : k.val < i.val
+    · refine Or.inl ⟨⟨k.val,by dsimp [size] at k; omega⟩,Fin.ext ?_,Fin.ext ?_⟩
+      · exact before k.castSucc (by simpa using h.le)
+      · exact before k.succ (by change k.val+1 ≤ i.val; omega)
+    · by_cases same : k.val = i.val
+      · refine Or.inr ⟨Fin.ext ?_,Fin.ext ?_⟩
+        · exact (before k.castSucc (by simpa using same.le)).trans same
+        · rw [after k.succ (by change i.val < k.val+1; omega)]
+          change k.val+1+remove = j.val
+          dsimp [remove]
+          omega
+      · have later : i.val < k.val := by omega
+        have kfit := k.isLt
+        dsimp only [size] at kfit
+        refine Or.inl ⟨⟨k.val+remove,by omega⟩,Fin.ext ?_,Fin.ext ?_⟩
+        · exact after k.castSucc (by simpa using later)
+        · rw [after k.succ (by change i.val < k.val+1; omega)]
+          change k.val+1+remove = k.val+remove+1
+          omega
+  let q : SimplePath G s t := {
+    edgeLength := size
+    vertex := fun k => p.vertex (ix k)
+    source_eq := by
+      have eq0 : ix 0 = 0 := Fin.ext (before 0 (Nat.zero_le _))
+      rw [eq0,p.source_eq]
+    target_eq := by
+      have last : ix (Fin.last size) = Fin.last p.edgeLength := by
+        apply Fin.ext
+        rw [after _ (by change i.val < size; omega)]
+        change size+remove = p.edgeLength
+        dsimp only [size]
+        have hj := j.isLt
+        dsimp [remove]
+        omega
+      rw [last,p.target_eq]
+    injective := by
+      intro a b equal
+      have eq := congrArg Fin.val (p.injective equal)
+      apply Fin.ext
+      by_cases x : a.val ≤ i.val <;> by_cases y : b.val ≤ i.val
+      · rw [before a x,before b y] at eq
+        exact eq
+      · rw [before a x,after b (not_le.mp y)] at eq
+        omega
+      · rw [after a (not_le.mp x),before b y] at eq
+        omega
+      · rw [after a (not_le.mp x),after b (not_le.mp y)] at eq
+        omega
+    adjacent := by
+      intro k
+      rcases actual k with ⟨l,x,y⟩ | ⟨x,y⟩
+      · rw [x,y]
+        exact p.adjacent l
+      · rw [x,y]
+        exact adj }
+  refine ⟨q,?_,?_⟩
+  · dsimp [q,size,remove]
+    have hj := j.isLt
+    omega
+  · intro e he
+    obtain ⟨l,rfl⟩ := (q.mem_edges e).mp he
+    change w (p.vertex (ix l.castSucc),p.vertex (ix l.succ)) < c
+    rcases actual l with ⟨k,x,y⟩ | ⟨x,y⟩
+    · rw [x,y]
+      exact thin _ (p.edgeAt_mem_edges k)
+    · rw [x,y]
+      exact shortcut
+
+private def hamiltonCutoff (n : ℕ) : ℝ≥0 := ((n-2 : ℕ) : ℝ≥0)⁻¹
+
+private theorem light_required_length {n : ℕ} (large : 4 ≤ n) {G : Digraph (Fin n)}
+    {w : Fin n × Fin n → ℝ≥0} {s t : Fin n} (demand : (s,t) ∈ edgeThresholdDemands G w)
+    (p : SimplePath G s t) (light : ∀ e ∈ p.edges, w e < hamiltonCutoff n) : p.edgeLength = n-1 := by
+  have pBound : p.edgeLength < n := by simpa only [Fintype.card_fin] using p.edgeLength_lt_card
+  have needed := (isFractionalEdgeCut_iff G w _).mp (isFractionalEdgeCut_thresholdDemands G w) s t demand p
+  by_contra! short
+  have length : p.edgeLength ≤ n-2 := by omega
+  have hasEdges : p.edges.Nonempty := by
+    by_contra absent
+    rw [Finset.not_nonempty_iff_eq_empty] at absent
+    simp [SimplePath.edgeWeight,absent] at needed
+  obtain ⟨e,he⟩ := hasEdges
+  have estimate : p.edgeWeight w < ∑ _a ∈ p.edges, hamiltonCutoff n :=
+    Finset.sum_lt_sum (fun a ha => (light a ha).le) ⟨e,he,light e he⟩
+  have degree : (p.edges.card : ℝ≥0) ≤ (n-2 : ℕ) := by rw [p.card_edges]; exact_mod_cast length
+  have nonzero : ((n-2 : ℕ) : ℝ≥0) ≠ 0 := by exact_mod_cast (show n-2 ≠ 0 by omega)
+  have cap : (∑ _a ∈ p.edges, hamiltonCutoff n) ≤ 1 := by
+    rw [Finset.sum_const,nsmul_eq_mul,hamiltonCutoff]
+    exact (mul_le_mul_of_nonneg_right degree bot_le).trans_eq (mul_inv_cancel₀ nonzero)
+  exact (not_lt_of_ge needed) (estimate.trans_le cap)
+
+private theorem same_light_required_edges {n : ℕ} (large : 4 ≤ n) {G : Digraph (Fin n)}
+    {w : Fin n × Fin n → ℝ≥0} {s t u : Fin n} (p : SimplePath G s t) (q : SimplePath G s u)
+    (pt : (s,t) ∈ edgeThresholdDemands G w) (qt : (s,u) ∈ edgeThresholdDemands G w)
+    (pl : ∀ e ∈ p.edges, w e < hamiltonCutoff n) (ql : ∀ e ∈ q.edges, w e < hamiltonCutoff n) :
+    p.edges = q.edges := by
+  have hp := light_required_length large pt p pl
+  have hq := light_required_length large qt q ql
+  obtain ⟨d,v,v0,vd,iv,av⟩ := p
+  obtain ⟨f,z,z0,zf,iz,az⟩ := q
+  change d = n-1 at hp
+  change f = n-1 at hq
+  have same : f = d := hq.trans hp.symm
+  clear hq
+  subst f
+  have card : d+1=n := by omega
+  have vv : Function.Bijective v := (Fintype.bijective_iff_injective_and_card _).mpr ⟨iv,by simpa using card⟩
+  have zz : Function.Bijective z := (Fintype.bijective_iff_injective_and_card _).mpr ⟨iz,by simpa using card⟩
+  let positions := (Equiv.ofBijective z zz).trans (Equiv.ofBijective v vv).symm
+  have aligned (a : Fin (d+1)) : v (positions a) = z a := (Equiv.ofBijective v vv).apply_symm_apply (z a)
+  have zero : positions 0 = 0 := iv ((aligned 0).trans (z0.trans v0.symm))
+  have step (a : Fin d) : (positions a.succ).val ≤ (positions a.castSucc).val+1 := by
+    by_contra! jump
+    have edge : G.Adj (v (positions a.castSucc)) (v (positions a.succ)) := by
+      rw [aligned,aligned]
+      exact az a
+    have light : w (v (positions a.castSucc),v (positions a.succ)) < hamiltonCutoff n := by
+      rw [aligned,aligned]
+      exact ql _ ((⟨d,z,z0,zf,iz,az⟩ : SimplePath G s u).edgeAt_mem_edges a)
+    obtain ⟨short,smaller,thin⟩ := shortcut_light (⟨d,v,v0,vd,iv,av⟩ : SimplePath G s t)
+      (positions a.castSucc) (positions a.succ) jump edge w (hamiltonCutoff n) pl light
+    have exactLength := light_required_length large pt short thin
+    change short.edgeLength < d at smaller
+    omega
+  have bounded (a : Fin (d+1)) : (positions a).val ≤ a.val := by
+    refine Fin.induction ?_ ?_ a
+    · rw [zero]
+    · intro b previous
+      have h := step b
+      simpa only [Fin.val_castSucc,Fin.val_succ] using h.trans (Nat.add_le_add_right previous 1)
+  have sums : (∑ a : Fin (d+1), (positions a).val) = ∑ a : Fin (d+1), a.val :=
+    positions.sum_comp Fin.val
+  have position (a : Fin (d+1)) : positions a = a := by
+    apply Fin.ext
+    apply le_antisymm (bounded a)
+    by_contra! tooLow
+    have h := Finset.sum_lt_sum (fun b _ => bounded b) ⟨a,Finset.mem_univ a,tooLow⟩
+    rw [sums] at h
+    exact (lt_irrefl _) h
+  have sameVertices : v = z := by
+    funext a
+    simpa only [position a] using aligned a
+  change Finset.univ.image (fun a : Fin d => (v a.castSucc,v a.succ)) =
+    Finset.univ.image (fun a : Fin d => (z a.castSucc,z a.succ))
+  rw [sameVertices]
+
+private theorem union_cut_cost {E : Type*} [DecidableEq E] (c : E → ℝ≥0) (A B : Finset E) :
+    (∑ e ∈ A ∪ B, c e) ≤ (∑ e ∈ A, c e)+(∑ e ∈ B, c e) := by
+  calc
+    _ ≤ (∑ e ∈ A ∪ B, c e)+(∑ e ∈ A ∩ B, c e) := le_add_of_nonneg_right bot_le
+    _ = _ := Finset.sum_union_inter
+
+private theorem hit_requirements_in_pairs {E : Type*} [DecidableEq E] (U : Finset E)
+    (requirements : List (Finset E)) (c w : E → ℝ≥0)
+    (inside : ∀ R ∈ requirements, R ⊆ U)
+    (weight : ∀ R ∈ requirements, R.Nonempty → 1 ≤ ∑ e ∈ R, w e) :
+    ∃ X ⊆ U, (∀ R ∈ requirements, hitsIfNonempty X R) ∧
+      (∑ e ∈ X, c e) ≤ (((requirements.length+1)/2 : ℕ) : ℝ≥0)*(∑ e ∈ U, c e*w e) := by
+  match requirements with
+  | [] => exact ⟨∅,Finset.empty_subset _,by simp,by simp⟩
+  | [first] =>
+    obtain ⟨X,subset,hit,_,price⟩ := hit_two_sets U first ∅ c w
+      (inside first (by simp)) (Finset.empty_subset _) (weight first (by simp)) (by simp)
+    refine ⟨X,subset,?_,?_⟩
+    · intro R found
+      simpa only [List.mem_singleton.mp found] using hit
+    · simpa using price
+  | first::second::rest =>
+    obtain ⟨X,early,hitFirst,hitSecond,headPrice⟩ := hit_two_sets U first second c w
+      (inside first (by simp)) (inside second (by simp)) (weight first (by simp)) (weight second (by simp))
+    obtain ⟨Y,late,hitRest,tailPrice⟩ := hit_requirements_in_pairs U rest c w
+      (fun R h => inside R (by simp [h])) (fun R h => weight R (by simp [h]))
+    refine ⟨X∪Y,Finset.union_subset early late,?_,?_⟩
+    · intro R found occupied
+      rcases List.mem_cons.mp found with rfl | found
+      · obtain ⟨e,on,hit⟩ := hitFirst occupied
+        exact ⟨e,on,Finset.mem_union_left _ hit⟩
+      · rcases List.mem_cons.mp found with rfl | found
+        · obtain ⟨e,on,hit⟩ := hitSecond occupied
+          exact ⟨e,on,Finset.mem_union_left _ hit⟩
+        · obtain ⟨e,on,hit⟩ := hitRest R found occupied
+          exact ⟨e,on,Finset.mem_union_right _ hit⟩
+    · have groups : ((first::second::rest).length+1)/2 = (rest.length+1)/2+1 := by
+        simp only [List.length_cons]
+        omega
+      rw [groups,Nat.cast_add,Nat.cast_one,add_mul,one_mul,add_comm]
+      exact (union_cut_cost c X Y).trans (add_le_add headPrice tailPrice)
+termination_by requirements.length
+
+/-- A path using only edges of weight below `1/(n-2)` is Hamiltonian
+whenever it connects a threshold demand. Each source gives at most one
+such path, and every two of them can be hit at fractional cost. -/
+theorem efg_le_sub_two {n : ℕ} (large : 4 ≤ n) (W : ℝ≥0) : efg n W ≤ n-2 := by
+  apply efg_le
+  intro G w _
+  classical
+  let heavy := (graphEdges G).filter (fun e => hamiltonCutoff n ≤ w e)
+  let light := graphEdges G \ heavy
+  let present (s : Fin n) := ∃ t, ∃ p : SimplePath G s t, (s,t) ∈ edgeThresholdDemands G w ∧
+    ∀ e ∈ p.edges, w e < hamiltonCutoff n
+  let chosen (s : Fin n) (h : present s) : SimplePath G s (Classical.choose h) :=
+    Classical.choose (Classical.choose_spec h)
+  have demand (s : Fin n) (h : present s) : (s,Classical.choose h) ∈ edgeThresholdDemands G w :=
+    (Classical.choose_spec (Classical.choose_spec h)).1
+  have thin (s : Fin n) (h : present s) : ∀ e ∈ (chosen s h).edges, w e < hamiltonCutoff n :=
+    (Classical.choose_spec (Classical.choose_spec h)).2
+  let required (s : Fin n) : Finset (Fin n × Fin n) := if h : present s then (chosen s h).edges else ∅
+  let requirements := (List.finRange n).map required
+  have heavySubset : heavy ⊆ graphEdges G := Finset.filter_subset _ _
+  have requiredSubset (s : Fin n) : required s ⊆ light := by
+    intro e he
+    by_cases h : present s
+    · simp only [required,dite_eq_left h] at he
+      exact Finset.mem_sdiff.mpr ⟨(chosen s h).edges_subset_graphEdges he,
+        fun large => (not_le_of_gt (thin s h e he)) (Finset.mem_filter.mp large).2⟩
+    · simp [required,h] at he
+  have requiredWeight (s : Fin n) (he : (required s).Nonempty) : 1 ≤ ∑ e ∈ required s, w e := by
+    by_cases h : present s
+    · have reaches := (isFractionalEdgeCut_iff G w _).mp (isFractionalEdgeCut_thresholdDemands G w)
+        s (Classical.choose h) (demand s h) (chosen s h)
+      simpa only [required,dite_eq_left h,SimplePath.edgeWeight] using reaches
+    · simp [required,h] at he
+  have memRequired (s : Fin n) : required s ∈ requirements := List.mem_map.mpr ⟨s,List.mem_finRange s,rfl⟩
+  have requiredExact {s t : Fin n} (p : SimplePath G s t) (far : (s,t) ∈ edgeThresholdDemands G w)
+      (thinP : ∀ e ∈ p.edges, w e < hamiltonCutoff n) : required s = p.edges := by
+    have h : present s := ⟨t,p,far,thinP⟩
+    simpa only [required,dite_eq_left h] using
+      same_light_required_edges large (chosen s h) p (demand s h) far (thin s h) thinP
+  refine ⟨by positivity,fun c => ?_⟩
+  have subs : ∀ R ∈ requirements, R ⊆ light := by
+    intro R hr
+    obtain ⟨s,_,rfl⟩ := List.mem_map.mp hr
+    exact requiredSubset s
+  have costs : ∀ R ∈ requirements, R.Nonempty → 1 ≤ ∑ e ∈ R, w e := by
+    intro R hr
+    obtain ⟨s,_,rfl⟩ := List.mem_map.mp hr
+    exact requiredWeight s
+  obtain ⟨Y,yLight,hits,price⟩ := hit_requirements_in_pairs light requirements c w subs costs
+  let X := heavy ∪ Y
+  have actual : X ⊆ graphEdges G := Finset.union_subset heavySubset (yLight.trans Finset.sdiff_subset)
+  refine ⟨X,actual,?_,?_⟩
+  · intro s t far p
+    by_cases found : ∃ e ∈ p.edges, e ∈ heavy
+    · obtain ⟨e,on,member⟩ := found
+      exact ⟨e,on,Finset.mem_union_left _ member⟩
+    · have th : ∀ e ∈ p.edges, w e < hamiltonCutoff n := by
+        intro e on
+        exact lt_of_not_ge (fun high => found ⟨e,on,Finset.mem_filter.mpr ⟨p.edges_subset_graphEdges on,high⟩⟩)
+      have exactEdges := requiredExact p far th
+      have occupied : (required s).Nonempty := by
+        rw [exactEdges,← Finset.card_pos,p.card_edges,light_required_length large far p th]
+        omega
+      obtain ⟨e,on,member⟩ := hits (required s) (memRequired s) occupied
+      exact ⟨e,exactEdges ▸ on,Finset.mem_union_right _ member⟩
+  · let factor := ((n-2 : ℕ) : ℝ≥0)
+    have nonzero : factor ≠ 0 := by
+      change ((n-2 : ℕ) : ℝ≥0) ≠ 0
+      exact_mod_cast (show n-2 ≠ 0 by omega)
+    have heavyPaid : (∑ e ∈ heavy, c e) ≤ factor*(∑ e ∈ heavy, c e*w e) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro e he
+      have enough : (1 : ℝ≥0) ≤ factor*w e := by
+        rw [← mul_inv_cancel₀ nonzero]
+        exact mul_le_mul_of_nonneg_left (Finset.mem_filter.mp he).2 bot_le
+      calc
+        c e = 1*c e := (one_mul _).symm
+        _ ≤ (factor*w e)*c e := mul_le_mul_of_nonneg_right enough bot_le
+        _ = _ := by ring
+    have groups : ((requirements.length+1)/2 : ℕ) ≤ n-2 := by
+      simp only [requirements,List.length_map,List.length_finRange]
+      omega
+    have lightPaid : (∑ e ∈ Y, c e) ≤ factor*(∑ e ∈ light, c e*w e) :=
+      price.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr groups) bot_le)
+    have partition : (∑ e ∈ light, c e*w e)+(∑ e ∈ heavy, c e*w e) = weightedEdgeCost G c w :=
+      Finset.sum_sdiff heavySubset
+    have total : edgeCutCost G c X ≤ factor*weightedEdgeCost G c w := by
+      rw [edgeCutCost_eq_sum_of_subset G c actual,← partition,mul_add,add_comm (factor * (∑ e ∈ light, c e*w e))]
+      exact (union_cut_cost c heavy Y).trans (add_le_add heavyPaid lightPaid)
+    exact_mod_cast total
+
 end
 
 end DirectedFlowCutGap.ExactFlowCutGap
