@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.BinaryUniformArithmetic
+import DirectedFlowCutGap.MeasuredSurvivorPreparation
 
 /-! Binary low-mask and retained core-weight operations for the weighted
 vertex preparation, followed by the measured binary replication arithmetic. -/
@@ -27,15 +28,19 @@ private def doubled (q : Code) : Code × ℕ :=
   let clip := BinaryUniformArithmetic.clip mul.1
   (clip.1,mul.2+clip.2+4)
 
+private def prepareInputs {n : ℕ} (D : Input n) : (Vector Bool n × Vector Code n) × ℕ :=
+  let threshold := BinaryRawRational.div Code.one (Code.ofNat (2*n))
+  let low := batch (fun i => BinaryRawRational.le D.weights[i.val] threshold.1)
+  let weights := batch (fun i => doubled D.weights[i.val])
+  ((low.1,weights.1),threshold.2+low.2+weights.2+8)
+
 private def buildUsingLayout {n : ℕ}
     (layout : Input n → Vector Bool n → EncodedShortcutReachability.Input (3*n) × ℕ)
     (matrix : EncodedShortcutReachability.Input (3*n) → EncodedShortcutReachability.Input.Matrix (3*n))
     (D : Input n) : (Prepared n × ℕ) × ℕ :=
-  let threshold := BinaryRawRational.div Code.one (Code.ofNat (2*n))
-  let low := batch (fun i => BinaryRawRational.le D.weights[i.val] threshold.1)
-  let weights := batch (fun i => doubled D.weights[i.val])
-  let port := layout D low.1
-  ((buildFromMatrix D port.1 (weightWith weights.1) (matrix port.1),threshold.2+low.2+weights.2+8),port.2)
+  let ready := prepareInputs D
+  let port := layout D ready.1.1
+  ((buildFromMatrix D port.1 (weightWith ready.1.2) (matrix port.1),ready.2),port.2)
 
 private def buildUsing {n : ℕ}
     (matrix : EncodedShortcutReachability.Input (3*n) → EncodedShortcutReachability.Input.Matrix (3*n))
@@ -66,7 +71,7 @@ theorem buildClosed_refines {n : ℕ} (D : Input n) :
     (buildClosed D).2=(build D).2 ∧
     (buildClosed D).1.work ≤ (build D).1.work+ClosedShortcutMatrix.budget (3*n) := by
   unfold buildClosed build buildUsing buildUsingLayout
-  dsimp only
+  dsimp only [prepareInputs]
   exact ⟨buildFromMatrix_replace _ _ _ _ (ClosedShortcutMatrix.run_value _),rfl,assembleClosed_paid _ _ _⟩
 
 def buildWithClosedLayout {n : ℕ} (D : Input n) : Prepared n × ℕ :=
@@ -82,10 +87,30 @@ theorem buildWithClosedLayout_refines {n : ℕ} (D : Input n) :
   have fields : layout.1=dataWith D low := ClosedPortInputLayout.run_value D low
   refine ⟨layout.2,ClosedPortInputLayout.run_paid D low,?_⟩
   unfold buildWithClosedLayout buildClosed buildUsing buildUsingLayout
-  dsimp only
+  dsimp only [prepareInputs]
   change (buildFromMatrix D layout.1 _ (closedMatrix layout.1),_) =
     (buildFromMatrix D (dataWith D low) _ (closedMatrix (dataWith D low)),_)
   rw [fields]
+
+def buildWithMeasuredSurvivors {n : ℕ} (D : Input n) : (Prepared n × ℕ) × ℕ :=
+  let ready := prepareInputs D
+  let port := ClosedPortInputLayout.run D ready.1.1
+  let retained := MeasuredSurvivorPreparation.build D port.1 ready.1.2 (closedMatrix port.1)
+  ((retained.1,ready.2+port.2),retained.2)
+
+theorem buildWithMeasuredSurvivors_charge {n : ℕ} (D : Input n) :
+    ∃ fee ≤ MeasuredSurvivorPreparation.budget n,
+      buildWithMeasuredSurvivors D=(buildWithClosedLayout D,fee) := by
+  let ready := prepareInputs D
+  let port := ClosedPortInputLayout.run D ready.1.1
+  let retained := MeasuredSurvivorPreparation.build D port.1 ready.1.2 (closedMatrix port.1)
+  have paid : retained.2 ≤ _ := MeasuredSurvivorPreparation.build_paid D port.1 ready.1.2 (closedMatrix port.1)
+  refine ⟨retained.2,paid,?_⟩
+  change ((retained.1,ready.2+port.2),retained.2)=(buildWithClosedLayout D,retained.2)
+  have same := MeasuredSurvivorPreparation.build_value D port.1 ready.1.2 (closedMatrix port.1)
+  change retained.1=_ at same
+  rw [same]
+  rfl
 
 @[simp] theorem build_value {n : ℕ} (D : Input n) : (build D).1=EncodedUnitCostPreparation.build D := by
   let low := batch (fun i : Fin n => BinaryRawRational.le D.weights[i.val]
@@ -179,6 +204,18 @@ theorem prepareAndReduceClosedLayout_refines {n : ℕ} (D : Input n) :
   apply Prod.ext
   · rfl
   · ac_rfl
+
+def prepareAndReduceMeasuredSurvivors {n : ℕ} (D : Input n) :
+    (EncodedUnitCostPreparation.Reduction n × ℕ) × ℕ :=
+  let ready := buildWithMeasuredSurvivors D
+  (reduceBuilt ready.1,ready.2)
+
+theorem prepareAndReduceMeasuredSurvivors_charge {n : ℕ} (D : Input n) :
+    ∃ fee ≤ MeasuredSurvivorPreparation.budget n,
+      prepareAndReduceMeasuredSurvivors D=(prepareAndReduceClosedLayout D,fee) := by
+  obtain ⟨fee,paid,same⟩ := buildWithMeasuredSurvivors_charge D
+  refine ⟨fee,paid,?_⟩
+  simp only [prepareAndReduceMeasuredSurvivors,prepareAndReduceClosedLayout,same]
 
 @[simp] theorem prepareAndReduce_value {n : ℕ} (D : Input n) :
     (prepareAndReduce D).1=EncodedUnitCostPreparation.prepareAndReduce D := by

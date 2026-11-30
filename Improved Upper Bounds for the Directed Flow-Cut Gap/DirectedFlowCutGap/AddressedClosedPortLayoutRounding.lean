@@ -84,4 +84,37 @@ theorem runFinal_polynomial_bound : Runner.PolynomialWork runFinal := by
   exact Nat.add_le_add (paid dimension trials width mode D fits tape)
     (feeBound.trans (MeasuredFinalPullbacks.budget_mono dimension))
 
+def runWithSurvivorPreparation : Runner := PaidVertexRounding.runnerUsingSurvivorPreparation materializeClosed runBinary
+
+private theorem runWithSurvivorPreparation_charge {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ)
+    (D : EncodedUnitCostReplication.Input n) (tape : BinaryArithmetic.Bits) :
+    ∃ fee ≤ MeasuredSurvivorPreparation.budget n,
+      runWithSurvivorPreparation mode T D tape=((runFinal mode T D tape).1,(runFinal mode T D tape).2+fee) :=
+  PaidVertexRounding.runnerUsingSurvivorPreparation_charge materializeClosed runBinary mode T D tape
+
+theorem runWithSurvivorPreparation_observe : Runner.Sound runWithSurvivorPreparation := by
+  intro n mode T D tape
+  obtain ⟨_,_,same⟩ := runWithSurvivorPreparation_charge mode T D tape
+  change (runWithSurvivorPreparation mode T D tape).1.map PhysicalIntegerRounding.Result.observe=_
+  rw [same]
+  exact runFinal_observe mode T D tape
+
+theorem runWithSurvivorPreparation_accounted : Runner.Accounted runWithSurvivorPreparation := by
+  intro n mode T D tape out reached
+  obtain ⟨fee,_,same⟩ := runWithSurvivorPreparation_charge mode T D tape
+  change (runWithSurvivorPreparation mode T D tape).1=some out at reached
+  change out.paid ≤ (runWithSurvivorPreparation mode T D tape).2
+  rw [same] at reached ⊢
+  exact (runFinal_result_paid mode T D tape reached).trans (Nat.le_add_right _ fee)
+
+theorem runWithSurvivorPreparation_polynomial : Runner.PolynomialWork runWithSurvivorPreparation := by
+  obtain ⟨base,paid⟩ := runFinal_polynomial_bound
+  refine ⟨base+MeasuredSurvivorPreparation.budget X,?_⟩
+  intro n b T y dimension trials width mode D fits tape
+  obtain ⟨fee,feeBound,same⟩ := runWithSurvivorPreparation_charge mode T D tape
+  change (runWithSurvivorPreparation mode T D tape).2 ≤ _
+  rw [same,eval_add,MeasuredSurvivorPreparation.budget_eval,eval_X]
+  exact Nat.add_le_add (paid dimension trials width mode D fits tape)
+    (feeBound.trans (MeasuredSurvivorPreparation.budget_mono dimension))
+
 end DirectedFlowCutGap.AddressedClosedPortLayoutRounding

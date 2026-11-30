@@ -11,6 +11,8 @@ open PhysicalCoverAccess (Read)
 open AddressedFractionalWires (VertexOutput EdgeOutput)
 open AddressedClosedPortLayoutRounding (run run_observe result_paid polynomial_bound)
 open AddressedClosedPortLayoutRounding (runFinal runFinal_observe runFinal_result_paid runFinal_polynomial_bound)
+open AddressedClosedPortLayoutRounding (runWithSurvivorPreparation runWithSurvivorPreparation_observe
+  runWithSurvivorPreparation_accounted runWithSurvivorPreparation_polynomial)
 open AddressedBinaryPlanWires (vertexEntry vertexEntry_value vertexEntry_polynomial edgeEntry edgeEntry_value edgeEntry_polynomial)
 open scoped NNReal
 
@@ -91,5 +93,33 @@ theorem edgeFinal_polynomial : ∃ p : Polynomial ℕ, ∀ κ mode source tape,
     (edgeFinal κ mode source tape).2 ≤ p.eval (source.length+κ) :=
   AddressedPackedEdgeWire.edgeUsing_polynomial runFinal runFinal_result_paid runFinal_polynomial_bound edgeEntry
     edgeEntry_value edgeEntry_polynomial
+
+def vertexWithSurvivorPreparation (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read VertexOutput :=
+  AddressedPackedVertexWire.vertexUsing runWithSurvivorPreparation vertexEntry κ mode source tape
+
+def edgeWithSurvivorPreparation (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) : Read EdgeOutput :=
+  AddressedPackedEdgeWire.edgeUsing runWithSurvivorPreparation edgeEntry κ mode source tape
+
+theorem vertexWithSurvivorPreparation_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (vertexWithSurvivorPreparation κ mode source tape).1=(vertexFinal κ mode source tape).1 :=
+  (AddressedPackedVertexWire.vertexUsing_value runWithSurvivorPreparation runWithSurvivorPreparation_observe
+    vertexEntry vertexEntry_value κ mode source tape).trans
+    (AddressedPackedVertexWire.vertexUsing_value runFinal runFinal_observe vertexEntry vertexEntry_value κ mode source tape).symm
+
+theorem edgeWithSurvivorPreparation_value (κ : ℕ) (mode : ChargedVertexModes.Mode) (source tape : Bits) :
+    (edgeWithSurvivorPreparation κ mode source tape).1=(edgeFinal κ mode source tape).1 :=
+  (AddressedPackedEdgeWire.edgeUsing_value runWithSurvivorPreparation runWithSurvivorPreparation_observe
+    edgeEntry edgeEntry_value κ mode source tape).trans
+    (AddressedPackedEdgeWire.edgeUsing_value runFinal runFinal_observe edgeEntry edgeEntry_value κ mode source tape).symm
+
+theorem vertexWithSurvivorPreparation_polynomial : ∃ p : Polynomial ℕ, ∀ κ mode source tape,
+    (vertexWithSurvivorPreparation κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  AddressedPackedVertexWire.vertexUsing_polynomial runWithSurvivorPreparation runWithSurvivorPreparation_accounted
+    runWithSurvivorPreparation_polynomial vertexEntry vertexEntry_value vertexEntry_polynomial
+
+theorem edgeWithSurvivorPreparation_polynomial : ∃ p : Polynomial ℕ, ∀ κ mode source tape,
+    (edgeWithSurvivorPreparation κ mode source tape).2 ≤ p.eval (source.length+κ) :=
+  AddressedPackedEdgeWire.edgeUsing_polynomial runWithSurvivorPreparation runWithSurvivorPreparation_accounted
+    runWithSurvivorPreparation_polynomial edgeEntry edgeEntry_value edgeEntry_polynomial
 
 end DirectedFlowCutGap.AddressedClosedPortLayoutWires

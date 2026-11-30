@@ -1145,6 +1145,72 @@ theorem runnerUsingClosedLayoutFinal_charge (makeChain : UniformChainBuilder) (s
     exact run (sizeLayoutFinal new T D tape) (sizeLayoutPullbacks old T D tape)
       (sizeLayoutFinal_charge makeChain sound round T D tape)
 
+private def weightedWithSurvivorPreparation (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n)
+    (tape : Bits) : Read (Result n) :=
+  let prepared := BinaryPortPreparation.prepareAndReduceMeasuredSurvivors D
+  let inner := weightedWithMeasuredPullbacks uniform T prepared.1.1 prepared.1.2 tape
+  (inner.1,inner.2+prepared.2)
+
+private theorem weightedWithSurvivorPreparation_charge (uniform : UniformRunner) {n : ℕ}
+    (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := weightedLayoutPullbacks uniform T D tape
+    ∃ extra ≤ MeasuredSurvivorPreparation.budget n,
+      weightedWithSurvivorPreparation uniform T D tape=(prior.1,prior.2+extra) := by
+  obtain ⟨extra,paid,same⟩ := BinaryPortPreparation.prepareAndReduceMeasuredSurvivors_charge D
+  refine ⟨extra,paid,?_⟩
+  unfold weightedWithSurvivorPreparation weightedLayoutPullbacks
+  dsimp only
+  rw [same]
+
+private def sizeWithSurvivorPreparation (uniform : UniformRunner) {n : ℕ} (T : ℕ) (D : Input n)
+    (tape : Bits) : Read (Result n) :=
+  let ready := BinaryHeavyPreparation.prepare D
+  projectWithWork (MeasuredFinalPullbacks.heavy ready.1.1) (ready.1.2+5) (ready.2+4) 0
+    (weightedWithSurvivorPreparation uniform T ready.1.1.data tape)
+
+private theorem sizeWithSurvivorPreparation_charge (uniform : UniformRunner) {n : ℕ}
+    (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := sizeLayoutFinal uniform T D tape
+    ∃ extra ≤ MeasuredSurvivorPreparation.budget n,
+      sizeWithSurvivorPreparation uniform T D tape=(prior.1,prior.2+extra) := by
+  let ready := BinaryHeavyPreparation.prepare D
+  have size : ready.1.1.size ≤ n := by
+    change (BinaryHeavyPreparation.prepare D).1.1.size ≤ n
+    exact (BinaryHeavyPreparation.prepare_value D).symm ▸ EncodedHeavyVertexPreparation.build_size_le D
+      (EncodedCubeRootThreshold.threshold n)
+  obtain ⟨extra,paid,same⟩ := weightedWithSurvivorPreparation_charge uniform T ready.1.1.data tape
+  refine ⟨extra,paid.trans (MeasuredSurvivorPreparation.budget_mono size),?_⟩
+  unfold sizeWithSurvivorPreparation sizeLayoutFinal
+  dsimp only
+  rw [same,projectWithWork_add_cost]
+
+def runnerUsingSurvivorPreparation (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) : Read (PhysicalIntegerRounding.Result n) :=
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  let result := match mode with
+    | .mass => weightedWithSurvivorPreparation uniform T D tape
+    | .size => sizeWithSurvivorPreparation uniform T D tape
+  (result.1.map charge,result.2)
+
+theorem runnerUsingSurvivorPreparation_charge (makeChain : UniformChainBuilder) (round : Cutoff) {n : ℕ}
+    (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n) (tape : Bits) :
+    let prior := runnerUsingClosedLayoutFinal makeChain round mode T D tape
+    ∃ extra ≤ MeasuredSurvivorPreparation.budget n,
+      runnerUsingSurvivorPreparation makeChain round mode T D tape=(prior.1,prior.2+extra) := by
+  let uniform : UniformRunner := fun t P bits => measuredUniform makeChain round t P bits
+  have mapped (new old : Read (Result n))
+      (refines : ∃ extra ≤ MeasuredSurvivorPreparation.budget n, new=(old.1,old.2+extra)) :
+      ∃ extra ≤ MeasuredSurvivorPreparation.budget n, (new.1.map charge,new.2)=(old.1.map charge,old.2+extra) := by
+    obtain ⟨extra,paid,same⟩ := refines
+    exact ⟨extra,paid,by rw [same]⟩
+  cases mode
+  · simp only [runnerUsingSurvivorPreparation,runnerUsingClosedLayoutFinal]
+    exact mapped (weightedWithSurvivorPreparation uniform T D tape) (weightedLayoutPullbacks uniform T D tape)
+      (weightedWithSurvivorPreparation_charge uniform T D tape)
+  · simp only [runnerUsingSurvivorPreparation,runnerUsingClosedLayoutFinal]
+    exact mapped (sizeWithSurvivorPreparation uniform T D tape) (sizeLayoutFinal uniform T D tape)
+      (sizeWithSurvivorPreparation_charge uniform T D tape)
+
 end ClosedPreparation
 
 def runnerUsingWithControl (round : Cutoff) {n : ℕ} (mode : ChargedVertexModes.Mode) (T : ℕ) (D : Input n)
