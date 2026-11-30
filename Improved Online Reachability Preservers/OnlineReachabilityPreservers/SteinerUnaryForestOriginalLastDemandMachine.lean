@@ -549,4 +549,77 @@ theorem steinerForestOriginalLastDemandAnswer_length_le {n : ℕ} (h : ℕ) (gra
   simpa only [steinerUnaryForestOriginalLastDemandSize,Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_mul,Polynomial.eval_C]
     using steinerFinTM2OutputLength_le OriginalLastDemandHost (steinerUnaryForestOriginalLastDemandMachine_run h graph arrivals tape)
 
+
+/-- Serialize one original arrival in the weighted context's chronological alphabet. -/
+def steinerForestOriginalRoundArrivalWord {n : ℕ} (demand : Fin n × Fin n) :
+    List SteinerForestScheduledLegEndpointSymbol := originalLastDemandTerminal demand
+
+/-- The chronological field follows the original graph and precedes the other round fields. -/
+def steinerForestOriginalRoundChronology {n : ℕ} (h : ℕ) (graph arrivals : List (Fin n × Fin n)) :
+    List SteinerForestScheduledLegEndpointSymbol :=
+  (encodeSteinerUnaryForestOriginalWeightedInput h graph arrivals).map originalLastDemandWire
+
+/-- This marker immediately follows the complete original weighted input field. -/
+def steinerForestOriginalRoundChronologyEnd : SteinerForestScheduledLegEndpointSymbol :=
+  originalLastDemandFixed (Sum.inr (Sum.inl (Sum.inl ())))
+
+theorem steinerForestOriginalRoundChronology_safe {n : ℕ} (h : ℕ) (graph arrivals : List (Fin n × Fin n)) :
+    steinerForestOriginalRoundChronologyEnd ∉ steinerForestOriginalRoundChronology h graph arrivals := by
+  intro member
+  obtain ⟨token,_,eq⟩ := List.mem_map.mp member
+  cases eq
+
+/-- The original graph, fair tape, and remaining fields give the same suffix for all arrival prefixes. -/
+theorem steinerForestOriginalRoundContext_chronologyCut {n : ℕ} (h : ℕ) (graph : List (Fin n × Fin n))
+    (tape : List Bool) :
+    ∃ suffix, ∀ arrivals,
+      steinerForestOriginalScheduledRoundContext h graph arrivals tape =
+        steinerForestOriginalRoundChronology h graph arrivals++steinerForestOriginalRoundChronologyEnd::suffix := by
+  let joined : SteinerForestOriginalRankedTierSymbol := Sum.inr (Sum.inl (Sum.inl ()))
+  let endGraph : SteinerForestOriginalRankedTierSymbol := Sum.inr (Sum.inr (Sum.inl (Sum.inl ())))
+  let rawGraph := encodeSteinerUnaryGraphQueryFrame (n,graph.map steinerUnaryArcValues)
+  let remaining : List SteinerForestOriginalRankedTierSymbol :=
+    Sum.inl ()::(rawGraph.map originalLastDemandGraphAddress++[endGraph])
+  let tail := steinerForestOriginalTierPacketTail graph tape
+  let suffix := remaining.map originalLastDemandFixed++
+    originalLastDemandCapacityBoundary::(tail.map originalLastDemandFixed++[originalLastDemandCapacityBoundary])
+  refine ⟨suffix,fun arrivals => ?_⟩
+  have head : steinerForestOriginalTierPacketHead h graph arrivals =
+      (encodeSteinerUnaryForestOriginalCapacities h graph arrivals).map originalLastDemandCapacity++joined::remaining := by
+    simp only [steinerForestOriginalTierPacketHead,encodeSteinerUnaryGraphHopCodes,rawGraph,remaining,List.map_map,
+      List.append_assoc,List.cons_append,List.nil_append]
+    rfl
+  change (steinerForestOriginalTierPacketHead h graph arrivals).map originalLastDemandFixed++
+      originalLastDemandCapacityBoundary::(tail.map originalLastDemandFixed++[originalLastDemandCapacityBoundary]) = _
+  rw [head]
+  simp only [steinerForestOriginalRoundChronology,steinerForestOriginalRoundChronologyEnd,encodeSteinerUnaryForestOriginalCapacities,
+    encodeSteinerUnaryForestOriginalFinalTable,List.map_append,List.map_cons,List.map_map,List.append_assoc,List.cons_append,
+    suffix,joined]
+  rfl
+
+/-- Appending a demand adds exactly its two serialized endpoint fields. -/
+theorem steinerForestOriginalRoundChronology_append {n : ℕ} (h : ℕ) (graph arrivals : List (Fin n × Fin n))
+    (demand : Fin n × Fin n) :
+    steinerForestOriginalRoundChronology h graph (arrivals++[demand]) =
+      steinerForestOriginalRoundChronology h graph arrivals++steinerForestOriginalRoundArrivalWord demand := by
+  simp only [steinerForestOriginalRoundChronology,encodeSteinerUnaryForestOriginalWeightedInput,List.flatMap_append,
+    List.flatMap_cons,List.flatMap_nil,List.append_nil,List.map_append,List.map_cons,List.append_assoc,List.cons_append]
+  congr 3
+  change ((List.replicate demand.1.val
+    (steinerForestWeightedStartupSymbol (steinerWeightedSharedTraceFieldSymbol (some true))))++
+    steinerForestWeightedStartupSymbol (.inl ())::((List.replicate demand.2.val
+      (steinerForestWeightedStartupSymbol (steinerWeightedSharedTraceFieldSymbol (some true))))++
+      [steinerForestWeightedStartupSymbol (.inl ())])).map originalLastDemandWire = _
+  simp only [steinerForestOriginalRoundArrivalWord,originalLastDemandTerminal,originalLastDemandInputField,List.map_append,
+    List.map_cons,List.map_replicate,List.map_nil,List.append_assoc,List.singleton_append]
+  rfl
+
+/-- Every raw new arrival word is disjoint from the outer context framing marker. -/
+theorem steinerForestOriginalRoundArrivalWord_safe {n : ℕ} (demand : Fin n × Fin n) :
+    (Sum.inl () : SteinerForestScheduledLegEndpointSymbol) ∉ steinerForestOriginalRoundArrivalWord demand := by
+  intro found
+  simp only [steinerForestOriginalRoundArrivalWord,originalLastDemandTerminal,originalLastDemandInputField,
+    List.mem_append,List.mem_replicate,List.mem_singleton] at found
+  rcases found with (⟨_,same⟩|same)|(⟨_,same⟩|same) <;> cases same
+
 end OnlineReachabilityPreservers

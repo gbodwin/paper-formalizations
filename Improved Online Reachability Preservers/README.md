@@ -7250,4 +7250,15 @@ vertex count.
 · [Uniform completed-state length](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L48)
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestRoundAdvanceMachine.lean#L158).
 
+The native context update inserts the next demand into the original
+chronological field. The graph, fair tape, and the other encoded fields
+stay in their original order. The result is exactly the context of the
+new prefix, and it grows by only the serialized demand length.
+[Original endpoint fields](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L554)
+· [Fixed continuation after the chronological field](OnlineReachabilityPreservers/SteinerUnaryForestOriginalLastDemandMachine.lean#L573)
+· [New demand and the prior context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L14)
+· [Exact native next-prefix context](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L187)
+· [Exact context growth](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L222)
+· [Linear clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoundAppendMachine.lean#L87).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
