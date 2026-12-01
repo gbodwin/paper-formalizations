@@ -8369,4 +8369,15 @@ for the next search.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L306)
 · [Exact native successor execution](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L312).
 
+The native priority selector looks for an eligible successor in the
+already purchased adjacency first. If that search fails, it searches
+all directed arcs of the graph. Its result agrees with the source-level
+priority rule, and both adjacencies, the source and the prepared
+candidate and reachability words remain available.
+
+[Native old-edge-first selector](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L101)
+· [Returned selection and retained words](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L139)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L308)
+· [Exact native priority execution](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L312).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
