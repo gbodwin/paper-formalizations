@@ -8972,4 +8972,15 @@ parameter routines start.
 · [Sampling shortage](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L349)
 · [Decoder shortage](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L365).
 
+The native startup archives five words in reverse byte order for the
+reveal program and restores the original copies. Together with the two
+unary counts and reversed sample stream, those archives give every
+shared field and the initial table. The startup theorem derives them
+from the original graph and accepted finite tape.
+
+[Five native archive copies](OnlineReachabilityPreservers/SteinerUnaryThinStartupArchiveMachine.lean#L159)
+· [Native original-input startup](OnlineReachabilityPreservers/SteinerUnaryThinOriginalStartupMachine.lean#L173)
+· [Exact shared fields and table](OnlineReachabilityPreservers/SteinerUnaryThinOriginalStartupFields.lean#L53)
+· [Accepted finite-tape execution](OnlineReachabilityPreservers/SteinerUnaryThinOriginalStartupFields.lean#L103).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
