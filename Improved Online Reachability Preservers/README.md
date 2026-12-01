@@ -8764,4 +8764,14 @@ continuation intact. The bound is linear in the encoded history length.
 · [Exact framed execution and linear bound](OnlineReachabilityPreservers/SteinerUnaryReverseCutRowsMachine.lean#L202)
 · [Exact chronological output on a bare input](OnlineReachabilityPreservers/SteinerUnaryReverseCutRowsMachine.lean#L211).
 
+Given a prepared cache reply with a decoded seed, the native thin-cache
+reader archives the original graph, early samples, and hub fields and
+leaves the keyed rows and following tape on the live stack. On either
+finite-tape shortage it retains the original graph, canonical keys, and
+any unread external bits and returns the distinct shortage tag.
+
+[Native thin-cache reader](OnlineReachabilityPreservers/SteinerUnaryThinCacheFieldsMachine.lean#L78)
+· [Exact decoded layout](OnlineReachabilityPreservers/SteinerUnaryThinCacheFieldsMachine.lean#L238)
+· [Exact finite-tape shortage layouts](OnlineReachabilityPreservers/SteinerUnaryThinCacheFieldsMachine.lean#L269).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
