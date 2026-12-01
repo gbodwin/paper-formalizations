@@ -2,6 +2,7 @@ import DirectedFlowCutGap.EdgeFactorWeakConnectivityCheck
 import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
+import DirectedFlowCutGap.ExactEdgeFactorHalfBudget
 import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.EdgeFactorOrderedGeneration
@@ -630,13 +631,28 @@ theorem cappedBudget_preserves_factor (n : ℕ) (W : ℚ≥0) :
     simpa only [NNRat.cast_natCast] using ExactFlowCutGap.efg_saturated n (W : ℝ≥0) (by
       exact_mod_cast le_of_not_ge small)
 
+def halfCappedBudget (n : ℕ) (W : ℚ≥0) : ℚ≥0 :=
+  min W (((n*(n-1) : ℕ) : ℚ≥0)/2)
+
+theorem halfCappedBudget_preserves_factor {n : ℕ} (large : 4≤n) (W : ℚ≥0) :
+    efg n (W : ℝ≥0) = efg n (halfCappedBudget n W : ℝ≥0) := by
+  by_cases small : W ≤ (((n*(n-1) : ℕ) : ℚ≥0)/2)
+  · rw [halfCappedBudget,min_eq_left small]
+  · rw [halfCappedBudget,min_eq_right (le_of_not_ge small)]
+    have enough : (((n*(n-1) : ℕ) : ℝ≥0)/2) ≤ (W : ℝ≥0) := by
+      have below : (((n*(n-1) : ℕ) : ℚ≥0)/2) ≤ W := le_of_not_ge small
+      simpa only [NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_ofNat] using
+        (NNRat.cast_le (K := ℝ≥0)).mpr below
+    simpa only [NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_ofNat] using
+      ExactFlowCutGap.efg_eq_at_half_nonloop_budget large enough
+
 private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   if n ≤ 1 then 0
   else if W < 1 then 0
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
   else if n = 4 then 2
-  else streamedActiveFactor n (n-2) (cappedBudget n W)
+  else streamedActiveFactor n (n-2) (halfCappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact
 boundary cases leave the universal definition and theorem unchanged. -/
@@ -683,12 +699,12 @@ boundary cases leave the universal definition and theorem unchanged. -/
               (fun equal => notBoundary (Or.inr equal.symm))
             have aboveReal : (1 : ℝ≥0) < (W : ℝ≥0) := by exact_mod_cast above
             exact (ExactFlowCutGap.efg_four_eq_two aboveReal).symm
-          · have cap := ExactFlowCutGap.efg_le_sub_two (show 4 ≤ n by omega) (cappedBudget n W : ℝ≥0)
-            have same := streamedCandidateMax_eq (n := n) (show 0<n by omega) (cappedBudget n W)
+          · have cap := ExactFlowCutGap.efg_le_sub_two (show 4 ≤ n by omega) (halfCappedBudget n W : ℝ≥0)
+            have same := streamedCandidateMax_eq (n := n) (show 0<n by omega) (halfCappedBudget n W)
               EdgeFactorSearchDomain.reachablePairs RationalEdgeFactorRegions.boundedActiveCandidates
               (fun A P _ h => RationalEdgeFactorRegions.boundedActiveCandidates_sound A _ P h) cap
-            exact (streamedActiveFactor_eq (show 0<n by omega) (cappedBudget n W) cap).trans
-              (same.trans ((activeMax_exact (show 0<n by omega) (cappedBudget n W)).trans
-              (cappedBudget_preserves_factor n W).symm))
+            exact (streamedActiveFactor_eq (show 0<n by omega) (halfCappedBudget n W) cap).trans
+              (same.trans ((activeMax_exact (show 0<n by omega) (halfCappedBudget n W)).trans
+              (halfCappedBudget_preserves_factor (by omega) W).symm))
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor

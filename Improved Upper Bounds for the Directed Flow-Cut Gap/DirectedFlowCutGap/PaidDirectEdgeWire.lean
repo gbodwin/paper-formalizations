@@ -2158,6 +2158,16 @@ theorem continueWithPlanWithMachineSampleOrder_refines (rounding : VertexRunner)
   · dsimp only [prior] at allowance ⊢
     omega
 
+private def coverRowsUsing (controls : BinarySolverOuterControls.Controls) (rounding : VertexRunner)
+    {n width : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) : Read (EdgeResult n) :=
+  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons line
+    (roundUsingWithControl rounding D mode) controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1,projected.1.2+chosen.2+projected.2)
+
 /-- Compare priced rows on the shared machine arena before projecting the selected line cut. -/
 def continueWithPlanWithMachineCoverRows (rounding : VertexRunner) {n width : ℕ} (κ : ℕ) (D : Input n)
     (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
@@ -2165,11 +2175,7 @@ def continueWithPlanWithMachineCoverRows (rounding : VertexRunner) {n width : �
     (positive : 1 ≤ width)
     (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
     Read (EdgeResult n) :=
-  let controls := BinarySolverOuterControls.edge n κ
-  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons line
-    (roundUsingWithControl rounding D mode) controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
-  let projected := finishWithControl D controls.paid controls.paid chosen.1
-  (projected.1.1,projected.1.2+chosen.2+projected.2)
+  coverRowsUsing (BinarySolverOuterControls.edge n κ) rounding D mode line plan tape positive fields
 
 set_option maxHeartbeats 1800000 in
 theorem continueWithPlanWithMachineCoverRows_refines (rounding : VertexRunner) {n width B : ℕ}
@@ -2227,5 +2233,90 @@ theorem continueWithPlanWithMachineCoverRows_refines (rounding : VertexRunner) {
   · simp only [project,finishWithControl_observed]
     exact congrArg (Option.map _) equal
   · omega
+
+/-- Feed the addressed draw-count program into the original edge line-cover amplifier. -/
+def continueWithPlanWithMachineCoverDraws (rounding : VertexRunner) {n width : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    Read (EdgeResult n) :=
+  coverRowsUsing (BinarySolverOuterControls.edgeWithMachineDraws n κ) rounding D mode line plan tape positive fields
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1500000 in
+private theorem coverRowsUsing_refines (rounding : VertexRunner) {n width cap : ℕ}
+    (D : Input n) (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width)
+    {prev next : BinarySolverOuterControls.Controls}
+    (draw : next.draws = prev.draws) (extra : next.extra = prev.extra)
+    (confidence : next.confidence = prev.confidence) (paid : next.paid ≤ prev.paid+cap) :
+    let previous := coverRowsUsing prev rounding D mode line plan tape positive fields
+    let current := coverRowsUsing next rounding D mode line plan tape positive fields
+    current.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      previous.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧ current.2 ≤ previous.2+cap := by
+  let sample := fun c : BinarySolverOuterControls.Controls =>
+    PaidVertexAmplification.runWithMachineCoverRowsAndComparisons line (roundUsingWithControl rounding D mode)
+      c.draws c.extra c.confidence plan 0 0 tape positive fields
+  have same : sample next = sample prev := by
+    simp only [sample,draw,extra,confidence]
+  let close := fun c : BinarySolverOuterControls.Controls => finishWithControl D c.paid c.paid (sample prev).1
+  have fit : (close next).1.2+(close next).2 ≤ (close prev).1.2+(close prev).2+cap := by
+    simp only [close,finishWithControl_work]
+    omega
+  change
+    (finishWithControl D next.paid next.paid (sample next).1).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      (close prev).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    ((finishWithControl D next.paid next.paid (sample next).1).1.2+(sample next).2+
+      (finishWithControl D next.paid next.paid (sample next).1).2) ≤
+      (close prev).1.2+(sample prev).2+(close prev).2+cap
+  rw [same]
+  change (close next).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+    (close prev).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    (close next).1.2+(sample prev).2+(close next).2 ≤ (close prev).1.2+(sample prev).2+(close prev).2+cap
+  refine ⟨?_,by omega⟩
+  simp only [close,finishWithControl_observed]
+
+attribute [local irreducible] BinarySolverOuterControls.edgeWithMachineDraws
+
+theorem continueWithPlanWithMachineCoverDraws_refines (rounding : VertexRunner) {n width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let previous := continueWithPlanWithMachineCoverRows rounding κ D mode line plan tape positive fields
+    let current := continueWithPlanWithMachineCoverDraws rounding κ D mode line plan tape positive fields
+    current.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      previous.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    current.2 ≤ previous.2+BinarySolverOuterControls.machineDrawsExtra n := by
+  obtain ⟨draw,extra,confidence⟩ := BinarySolverOuterControls.edgeWithMachineDraws_values n κ
+  unfold continueWithPlanWithMachineCoverRows continueWithPlanWithMachineCoverDraws
+  exact coverRowsUsing_refines rounding D mode line plan tape positive fields draw extra confidence
+    (BinarySolverOuterControls.edgeWithMachineDraws_paid n κ)
+
+/-- Use fixed scalar arithmetic to set up the addressed edge line-cover run. -/
+def continueWithPlanWithMachineCoverArithmetic (rounding : VertexRunner) {n width : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) : Read (EdgeResult n) :=
+  coverRowsUsing (BinarySolverOuterControls.edgeWithMachineArithmetic n κ) rounding D mode line plan tape positive fields
+
+attribute [local irreducible] BinarySolverOuterControls.edgeWithMachineArithmetic in
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1200000 in
+theorem continueWithPlanWithMachineCoverArithmetic_refines (rounding : VertexRunner) {n width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let previous := continueWithPlanWithMachineCoverDraws rounding κ D mode line plan tape positive fields
+    let current := continueWithPlanWithMachineCoverArithmetic rounding κ D mode line plan tape positive fields
+    current.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      previous.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    current.2 ≤ previous.2+BinarySolverOuterControls.machineArithmeticExtra n κ := by
+  obtain ⟨draw,extra,confidence,paid⟩ := BinarySolverOuterControls.edgeWithMachineArithmetic_refines n κ
+  unfold continueWithPlanWithMachineCoverDraws continueWithPlanWithMachineCoverArithmetic
+  exact coverRowsUsing_refines rounding D mode line plan tape positive fields draw extra confidence paid
 
 end DirectedFlowCutGap.PaidDirectEdgeWire

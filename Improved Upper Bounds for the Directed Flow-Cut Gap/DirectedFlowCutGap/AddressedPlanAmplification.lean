@@ -765,15 +765,21 @@ theorem vertexWithMachineSampleOrder_refines (round : Runner) {n width : ℕ} (�
     controls.paid+(after.1.2+after.2) ≤ prior+PaidVertexAmplification.machineSampleComparisonBudget n width controls.extra prior
   exact ⟨same,by dsimp only [prior] at allowance ⊢; omega⟩
 
+private def coverRowsUsing (controls : BinarySolverOuterControls.Controls) (round : Runner)
+    {n width : ℕ} (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    Read (Result n) :=
+  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons D (round mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  (chosen.1.1,controls.paid+(chosen.1.2+chosen.2))
+
 /-- Use the framed comparison both within a cover and across the samples. -/
 def vertexWithMachineCoverRows (round : Runner) {n width : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
     (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
     (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
     Read (Result n) :=
-  let controls := BinarySolverOuterControls.vertex n κ
-  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons D (round mode)
-    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
-  (chosen.1.1,controls.paid+(chosen.1.2+chosen.2))
+  coverRowsUsing (BinarySolverOuterControls.vertex n κ) round mode D plan tape positive fields
 
 theorem vertexWithAddressedFrames_polynomial (round : Runner) (accounted : Runner.Accounted round)
     (bounded : Runner.PolynomialWork round) : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
@@ -821,5 +827,64 @@ theorem vertexWithMachineCoverRows_refines (round : Runner) {n width B : ℕ} (�
     PaidVertexAmplification.machineCoverRowsAndComparisonsBudget n width
       (ChargedPhysicalVertexSolver.rowsCount plan) (controls.extra+1) B
   exact ⟨equal,by omega⟩
+
+/-- Feed the addressed draw-count program into the row and sample amplifier. -/
+def vertexWithMachineCoverDraws (round : Runner) {n width : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    Read (Result n) :=
+  coverRowsUsing (BinarySolverOuterControls.vertexWithMachineDraws n κ) round mode D plan tape positive fields
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 850000 in
+private theorem coverRowsUsing_refines (round : Runner) {n width cap : ℕ} (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width)
+    {prev next : BinarySolverOuterControls.Controls}
+    (draw : next.draws = prev.draws) (extra : next.extra = prev.extra)
+    (confidence : next.confidence = prev.confidence) (paid : next.paid ≤ prev.paid+cap) :
+    let previous := coverRowsUsing prev round mode D plan tape positive fields
+    let current := coverRowsUsing next round mode D plan tape positive fields
+    current.1 = previous.1 ∧ current.2 ≤ previous.2+cap := by
+  let chosen :=
+    PaidVertexAmplification.runWithMachineCoverRowsAndComparisons D (round mode)
+      prev.draws prev.extra prev.confidence plan 0 0 tape positive fields
+  simp only [coverRowsUsing,draw,extra,confidence,true_and]
+  change next.paid+(chosen.1.2+chosen.2) ≤ prev.paid+(chosen.1.2+chosen.2)+cap
+  exact (Nat.add_le_add_right paid (chosen.1.2+chosen.2)).trans_eq (Nat.add_right_comm _ _ _)
+
+attribute [local irreducible] BinarySolverOuterControls.vertexWithMachineDraws
+
+theorem vertexWithMachineCoverDraws_refines (round : Runner) {n width : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    let previous := vertexWithMachineCoverRows round κ mode D plan tape positive fields
+    let current := vertexWithMachineCoverDraws round κ mode D plan tape positive fields
+    current.1 = previous.1 ∧ current.2 ≤ previous.2+BinarySolverOuterControls.machineDrawsExtra n := by
+  obtain ⟨draw,extra,confidence⟩ := BinarySolverOuterControls.vertexWithMachineDraws_values n κ
+  unfold vertexWithMachineCoverRows vertexWithMachineCoverDraws
+  exact coverRowsUsing_refines round mode D plan tape positive fields draw extra confidence
+    (BinarySolverOuterControls.vertexWithMachineDraws_paid n κ)
+
+/-- Use the fixed scalar arithmetic before the addressed row and sample run. -/
+def vertexWithMachineCoverArithmetic (round : Runner) {n width : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    Read (Result n) :=
+  coverRowsUsing (BinarySolverOuterControls.vertexWithMachineArithmetic n κ) round mode D plan tape positive fields
+
+attribute [local irreducible] BinarySolverOuterControls.vertexWithMachineArithmetic in
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
+theorem vertexWithMachineCoverArithmetic_refines (round : Runner) {n width : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    let previous := vertexWithMachineCoverDraws round κ mode D plan tape positive fields
+    let current := vertexWithMachineCoverArithmetic round κ mode D plan tape positive fields
+    current.1 = previous.1 ∧ current.2 ≤ previous.2+BinarySolverOuterControls.machineArithmeticExtra n κ := by
+  obtain ⟨draw,extra,confidence,paid⟩ := BinarySolverOuterControls.vertexWithMachineArithmetic_refines n κ
+  unfold vertexWithMachineCoverDraws vertexWithMachineCoverArithmetic
+  exact coverRowsUsing_refines round mode D plan tape positive fields draw extra confidence paid
 
 end DirectedFlowCutGap.AddressedPlanAmplification
