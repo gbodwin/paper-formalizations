@@ -8508,4 +8508,15 @@ following data, and the reversed original-and-projected records.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L348)
 · [Exact native projection run](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L353).
 
+One native run starts from the original graph and the original demand
+list. It computes the condensation, frames it with the original vertex
+dimension, and projects the demands through the same component table.
+It returns both graph words, the bare ordered quotient demands, and
+the crossing, label, and projection archives.
+
+[Native original-graph demand preparation](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L96)
+· [Exact graph and demand outputs](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L132)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L320)
+· [Native preparation from the original input](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L326).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
