@@ -8287,4 +8287,15 @@ vertices are those that can still reach the current target.
 · [Least-rank correspondence](OnlineReachabilityPreservers/SteinerUnaryPrioritySuccessor.lean#L47)
 · [Old-edge priority](OnlineReachabilityPreservers/SteinerUnaryPrioritySuccessor.lean#L59).
 
+The native reachability test reads the success marker from the existing
+original-graph route program and clears the route word. The success
+marker distinguishes a reachable zero-edge demand from an unreachable demand.
+The result is the exact membership bit for the set of vertices reaching
+the target.
+
+[Native reachability flag](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L61)
+· [Reachability correspondence](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L197)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L161)
+· [Exact native reachability execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L207).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
