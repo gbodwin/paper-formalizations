@@ -8798,4 +8798,14 @@ flag used by the mathematical algorithm.
 · [Rounded arc-set correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L73)
 · [Exact miss flag](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L103).
 
+Given the unary cell count and bit width, the native table writer makes
+one zero cell template and copies it for each cell. The output contains
+the exact zero digits and delimiter of every cell, including at width
+zero. The bound charges the template and every copied symbol, and the
+output suffix is preserved.
+
+[Native zero-cell writer](OnlineReachabilityPreservers/SteinerUnaryThinZeroTableMachine.lean#L61)
+· [Exact initial table encoding](OnlineReachabilityPreservers/SteinerUnaryThinZeroTableMachine.lean#L171)
+· [Framed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinZeroTableMachine.lean#L185).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
