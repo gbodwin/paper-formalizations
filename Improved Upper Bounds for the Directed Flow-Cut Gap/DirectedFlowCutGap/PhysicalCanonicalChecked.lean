@@ -22,6 +22,11 @@ private def indexed : Fin 13384 → Instruction 13384 := instructions.get
   have address : (⟨pc.val, pc.isLt⟩ : Fin 13384) = pc := Fin.ext rfl
   exact (congrArg original address).symm.trans (Vector.getElem_ofFn (f := original) pc.isLt).symm
 
+def checkedInstructions : Vector (Instruction 13384) 13384 := instructions
+
+theorem checkedInstructions_value : checkedInstructions.get = program :=
+  program_compiler_eq.symm
+
 def run {n : Nat} (threshold : Nat) (D : BinaryFractionalGuesses.Input n) : Run 13384 :=
   CheckedCompactDispatch.run program threshold (PhysicalSourceDispatch.steps D + 1)
     (initial (PhysicalSourceDispatch.parseLabel 48) (PhysicalSourceDispatch.input D))

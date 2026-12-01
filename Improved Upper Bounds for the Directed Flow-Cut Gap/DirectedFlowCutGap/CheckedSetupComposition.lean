@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.CheckedFuelRun
+import DirectedFlowCutGap.CheckedCanonicalValidated
 import DirectedFlowCutGap.BinarySourceSerialization
 
 /-! Compose the charged binary serializer and the dispatcher with its
@@ -70,5 +71,42 @@ theorem measured_polynomial (threshold : Nat) :
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
       (measured threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
   compose_work serializer core threshold
+
+
+private def validatedRun (n threshold : Nat) (source : Bits) : Read (Plan n) :=
+  if 0 < threshold then CheckedCanonicalValidated.fromSource n threshold source
+  else CheckedFuelRun.measured n threshold source
+
+private theorem validatedRun_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (validatedRun n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  rw [validatedRun,ite_eq_left positive]
+  exact CheckedCanonicalValidated.fromSource_value D positive
+
+private theorem validatedRun_polynomial (threshold : Nat) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (validatedRun n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length := by
+  by_cases positive : 0 < threshold
+  · obtain ⟨p,paid⟩ := CheckedCanonicalValidated.fromSource_polynomial positive
+    exact ⟨p,fun D => by simpa only [validatedRun,ite_eq_left positive] using paid D⟩
+  · obtain ⟨p,paid⟩ := CheckedFuelRun.measured_polynomial threshold
+    exact ⟨p,fun D => by simpa only [validatedRun,ite_eq_right positive] using paid D⟩
+
+private opaque validatedCore : Core :=
+  ⟨validatedRun,validatedRun_value,validatedRun_polynomial⟩
+
+def validated {n : Nat} (threshold : Nat) (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
+  compose serializer validatedCore threshold D
+
+theorem validated_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n) (positive : 0 < threshold) :
+    (validated threshold D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  compose_value serializer validatedCore D positive
+
+theorem validated_polynomial (threshold : Nat) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (validated threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
+  compose_work serializer validatedCore threshold
 
 end DirectedFlowCutGap.CheckedSetupComposition

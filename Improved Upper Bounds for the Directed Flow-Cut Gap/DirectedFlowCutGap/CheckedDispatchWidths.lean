@@ -69,7 +69,7 @@ private theorem finish_preserves {slots : Nat} (program : Fin slots → Instruct
         cases finished
         rfl
 
-private theorem prepare_safe {slots threshold : Nat} (positive : 0 < threshold)
+theorem prepare_safe {slots threshold : Nat} (positive : 0 < threshold)
     (elapsed : Nat) {s : State slots} (safe : Safe s) :
     Safe (prepare (CheckedCompactDispatch.propose threshold elapsed) s) := by
   rcases safe with cold | warm
@@ -82,7 +82,7 @@ private theorem prepare_safe {slots threshold : Nat} (positive : 0 < threshold)
   · obtain ⟨_,moved⟩ := prepare_preserves (CheckedCompactDispatch.propose threshold elapsed) warm
     exact Or.inr (selfOf moved)
 
-private theorem advance_safe {slots : Nat} (program : Fin slots → Instruction slots)
+theorem advance_safe {slots : Nat} (program : Fin slots → Instruction slots)
     {s t : State slots} (safe : Safe s) {event : Option Event}
     (finished : step program s = .advanced t event) : Safe t := by
   rcases safe with cold | warm

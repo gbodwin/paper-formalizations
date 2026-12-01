@@ -527,6 +527,7 @@ import DirectedFlowCutGap.CheckedBitAddresses
 import DirectedFlowCutGap.CheckedBitInstructions
 import DirectedFlowCutGap.CheckedCanonicalPlan
 import DirectedFlowCutGap.CheckedCanonicalResources
+import DirectedFlowCutGap.CheckedCanonicalValidated
 import DirectedFlowCutGap.CheckedCollectorReached
 import DirectedFlowCutGap.CheckedCompactDispatch
 import DirectedFlowCutGap.CheckedCompactFootprint
@@ -543,6 +544,8 @@ import DirectedFlowCutGap.CheckedMWHistory
 import DirectedFlowCutGap.CheckedOriginalResources
 import DirectedFlowCutGap.CheckedOriginalWires
 import DirectedFlowCutGap.CheckedSetupComposition
+import DirectedFlowCutGap.CheckedValidatedDispatch
+import DirectedFlowCutGap.CheckedValidatedPrepare
 import DirectedFlowCutGap.ClosedBooleanMatrix
 import DirectedFlowCutGap.ClosedCloneVector
 import DirectedFlowCutGap.ClosedFlagVector
@@ -1593,6 +1596,7 @@ import DirectedFlowCutGap.UniformPreparationArrays
 import DirectedFlowCutGap.UniformWeightReduction
 import DirectedFlowCutGap.UnitCostReduction
 import DirectedFlowCutGap.ValidatedFractionalRows
+import DirectedFlowCutGap.ValidatedOriginalWires
 import DirectedFlowCutGap.VertexFlow
 import DirectedFlowCutGap.VertexGraphArrayLayout
 import DirectedFlowCutGap.VertexGridDistances
