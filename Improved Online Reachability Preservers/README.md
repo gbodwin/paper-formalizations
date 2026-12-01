@@ -8411,4 +8411,15 @@ bytes remain in place throughout the advance.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L121)
 · [Exact native advance on vertices](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L169).
 
+The guarded priority step uses the current and target keys and the
+supplied exact reaching flags. It marks that the target was reached,
+stops on exhaustion or absence of an eligible successor, or advances
+along the priority edge. An advance updates both the current key and
+the reversed path while preserving the two graph adjacencies.
+
+[Native guarded priority step](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L138)
+· [Returned step state](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L177)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L420)
+· [Exact native step execution](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L426).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
