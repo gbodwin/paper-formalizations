@@ -47,6 +47,8 @@ The [cached dispatcher and plan reader](verification/CACHED_DISPATCH_RECORDS_202
 
 The [heap ownership and framed original-input proofs](verification/CACHED_HEAP_OWNERSHIP_AND_FRAMES_20261201.md) preserve the complete cached run and fee while releasing the old heap before append. The framed entries run the shared fractional plan through the addressed shortcut and row-frame operations in both rounding modes. Their complete outputs, including unread tape, agree with the checked original solvers. The bound counts recorded work in source length plus numerical confidence.
 
+The [copied original inputs with machine row comparisons](verification/COPIED_ORIGINAL_MACHINE_ROWS_20261201.md) join that fractional entry to the addressed sample and cover row machines. One computation of the original-source controls supplies both rounding modes and final price selection. Lean proves equality of the complete optional output and unread tape, and a recorded-work polynomial in source length plus numerical confidence.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

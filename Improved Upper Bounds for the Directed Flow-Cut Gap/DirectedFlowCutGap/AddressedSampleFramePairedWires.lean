@@ -2348,4 +2348,108 @@ theorem edgeWithSharedProjectionControls_polynomial : ∃ p : Polynomial ℕ, �
     (edgeWithSharedProjectionControls κ source tape).2 ≤ p.eval (source.length+κ) := by
   simpa only [edgeWithSharedProjectionControls_eq] using edgeWithProjectionSourceControls_polynomial
 
+private theorem pairedWithSharedSourceControls_replace_entry {Data Out : ℕ → Type}
+    (current model : Read (Σ n, Data n)) (equal : current.1 = model.1)
+    (rows : Rows (AcceptedPacket model) Out) (line : Bool) (source : Bits)
+    (mode : (width : ℕ) → width = source.length + 1 → ModeRun (AcceptedPacket model) Out)
+    (tape : Bits) :
+    let before := pairedWithSharedSourceControls (certifyEntry model) rows line source mode tape
+    let after := pairedWithSharedSourceControls (certifyFrom current model equal) rows line source mode tape
+    after.1 = before.1 ∧ after.2 + model.2 = before.2 + current.2 := by
+  have currentPaid : (certifyFrom current model equal).2 = current.2 := rfl
+  have modelPaid : (certifyEntry model).2 = model.2 := rfl
+  unfold pairedWithSharedSourceControls
+  change (Read.bind (certifyFrom current model equal) _).1 = (Read.bind (certifyEntry model) _).1 ∧
+    (Read.bind (certifyFrom current model equal) _).2 + model.2 =
+      (Read.bind (certifyEntry model) _).2 + current.2
+  simp only [Read.bind, certifyFrom_value current model equal, currentPaid, modelPaid]
+  cases (certifyEntry model).1 <;> simp only [true_and]
+  all_goals omega
+
+/-- Supply a different fractional solver while sharing the actual source
+controls across both modes and the final machine comparison. -/
+def vertexUsingSharedProjection (entry : Bits → Read (Σ n, VertexData n))
+    (sound : ∀ source, (entry source).1 = (vertexEntry source).1)
+    (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithSharedSourceControls (certifyFrom (entry source) (vertexEntry source) (sound source))
+    (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs) false source
+    (vertexProjectionModeAtWidth κ source) tape
+
+def edgeUsingSharedProjection (entry : Bits → Read (Σ n, EdgeData n))
+    (sound : ∀ source, (entry source).1 = (edgeEntry source).1)
+    (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithSharedSourceControls (certifyFrom (entry source) (edgeEntry source) (sound source))
+    (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs) true source
+    (edgeProjectionModeAtWidth κ source) tape
+
+theorem vertexUsingSharedProjection_refines (entry : Bits → Read (Σ n, VertexData n))
+    (sound : ∀ source, (entry source).1 = (vertexEntry source).1) (κ : ℕ) (source tape : Bits) :
+    let model := vertexWithSharedProjectionControls κ source tape
+    let actual := vertexUsingSharedProjection entry sound κ source tape
+    actual.1 = model.1 ∧ actual.2 + (vertexEntry source).2 = model.2 + (entry source).2 :=
+  pairedWithSharedSourceControls_replace_entry (entry source) (vertexEntry source) (sound source)
+    (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs) false source
+    (vertexProjectionModeAtWidth κ source) tape
+
+theorem edgeUsingSharedProjection_refines (entry : Bits → Read (Σ n, EdgeData n))
+    (sound : ∀ source, (entry source).1 = (edgeEntry source).1) (κ : ℕ) (source tape : Bits) :
+    let model := edgeWithSharedProjectionControls κ source tape
+    let actual := edgeUsingSharedProjection entry sound κ source tape
+    actual.1 = model.1 ∧ actual.2 + (edgeEntry source).2 = model.2 + (entry source).2 :=
+  pairedWithSharedSourceControls_replace_entry (entry source) (edgeEntry source) (sound source)
+    (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs) true source
+    (edgeProjectionModeAtWidth κ source) tape
+
+theorem vertexUsingSharedProjection_polynomial (entry : Bits → Read (Σ n, VertexData n))
+    (sound : ∀ source, (entry source).1 = (vertexEntry source).1)
+    (bounded : ∃ p : Polynomial ℕ, ∀ source, (entry source).2 ≤ p.eval source.length) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape,
+      (vertexUsingSharedProjection entry sound κ source tape).2 ≤ p.eval (source.length + κ) := by
+  obtain ⟨q, paid⟩ := bounded
+  refine scoringWork q (fun κ source tape => ?_) vertexWithSharedProjectionControls_polynomial
+  have sameFee := (vertexUsingSharedProjection_refines entry sound κ source tape).2
+  have limit := paid source
+  omega
+
+theorem edgeUsingSharedProjection_polynomial (entry : Bits → Read (Σ n, EdgeData n))
+    (sound : ∀ source, (entry source).1 = (edgeEntry source).1)
+    (bounded : ∃ p : Polynomial ℕ, ∀ source, (entry source).2 ≤ p.eval source.length) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape,
+      (edgeUsingSharedProjection entry sound κ source tape).2 ≤ p.eval (source.length + κ) := by
+  obtain ⟨q, paid⟩ := bounded
+  refine scoringWork q (fun κ source tape => ?_) edgeWithSharedProjectionControls_polynomial
+  have sameFee := (edgeUsingSharedProjection_refines entry sound κ source tape).2
+  have limit := paid source
+  omega
+
+theorem vertexWithSharedProjectionControls_value (κ : ℕ) (source tape : Bits) :
+    (vertexWithSharedProjectionControls κ source tape).1 = (AddressedPairedVertex.run κ source tape).1 := by
+  obtain ⟨_,coverRows⟩ := vertexWithMachineCoverRows_refines
+  obtain ⟨_,restored⟩ := vertexWithStreamedSampleRestoration_refines
+  obtain ⟨_,shared⟩ := vertexWithSharedLiveStorage_refines
+  obtain ⟨_,live⟩ := vertexWithLiveSampleStorage_refines
+  rw [vertexWithSharedProjectionControls_eq, (vertexWithProjectionSourceControls_refines κ source tape).1,
+    vertexWithCompactProjectionArithmetic_value, (vertexWithCompactMachineCoverArithmetic_refines κ source tape).1,
+    (vertexWithMachineCoverArithmetic_refines κ source tape).1, (vertexWithMachineCoverDraws_refines κ source tape).1,
+    (coverRows κ source tape).1, (vertexWithMachineSampleComparisons_refines κ source tape).1,
+    vertexWithMachineSampleScoring_value, (vertexWithMachineRowScoring_refines κ source tape).1,
+    (restored κ source tape).1, (vertexWithChargedSampleReadback_refines κ source tape).1,
+    (shared κ source tape).1, (live κ source tape).1, vertexWithAddressedScore_value,
+    AddressedBinaryPairedWires.vertex_value]
+
+theorem edgeWithSharedProjectionControls_value (κ : ℕ) (source tape : Bits) :
+    (edgeWithSharedProjectionControls κ source tape).1 = (AddressedPairedEdge.run κ source tape).1 := by
+  obtain ⟨_,coverRows⟩ := edgeWithMachineCoverRows_refines
+  obtain ⟨_,restored⟩ := edgeWithStreamedSampleRestoration_refines
+  obtain ⟨_,shared⟩ := edgeWithSharedLiveStorage_refines
+  obtain ⟨_,live⟩ := edgeWithLiveSampleStorage_refines
+  rw [edgeWithSharedProjectionControls_eq, (edgeWithProjectionSourceControls_refines κ source tape).1,
+    edgeWithCompactProjectionArithmetic_value, (edgeWithCompactMachineCoverArithmetic_refines κ source tape).1,
+    (edgeWithMachineCoverArithmetic_refines κ source tape).1, (edgeWithMachineCoverDraws_refines κ source tape).1,
+    (coverRows κ source tape).1, (edgeWithMachineSampleComparisons_refines κ source tape).1,
+    edgeWithMachineSampleScoring_value, (edgeWithMachineRowScoring_refines κ source tape).1,
+    (restored κ source tape).1, (edgeWithChargedSampleReadback_refines κ source tape).1,
+    (shared κ source tape).1, (live κ source tape).1, edgeWithAddressedScore_value,
+    AddressedBinaryPairedWires.edge_value]
+
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

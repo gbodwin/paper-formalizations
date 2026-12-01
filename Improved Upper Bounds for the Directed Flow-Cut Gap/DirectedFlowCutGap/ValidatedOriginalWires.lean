@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedSampleFramePairedWires
 import DirectedFlowCutGap.AddressedRowClosurePairedWires
 import DirectedFlowCutGap.CheckedSetupComposition
 import DirectedFlowCutGap.CheckedOriginalWires
@@ -262,5 +263,51 @@ theorem edgeFramed_polynomial : ∃ p : Polynomial Nat, ∀ confidence source ta
   refine ⟨base+added,fun confidence source tape => ?_⟩
   rw [Polynomial.eval_add]
   exact (refines confidence source tape).2.trans (Nat.add_le_add_right (paid confidence source tape) _)
+
+private theorem copiedVertexAccepted (source : Bits) :
+    (copiedRunner.vertexEntry source).1 = (AddressedBinaryPlanWires.vertexEntry source).1 :=
+  (copiedRunner.vertex_entry_value source).trans (AddressedBinaryPlanWires.vertexEntry_value source).symm
+
+private theorem copiedEdgeAccepted (source : Bits) :
+    (copiedRunner.edgeEntry source).1 = (AddressedBinaryPlanWires.edgeEntry source).1 :=
+  (copiedRunner.edge_entry_value source).trans (AddressedBinaryPlanWires.edgeEntry_value source).symm
+
+/-- Use the copied fractional entry with the addressed machine for sample
+and cover rows, projections, and final price comparison. -/
+def vertexWithMachineRows (confidence : Nat) (source tape : Bits) : Read VertexOutput :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection copiedRunner.vertexEntry copiedVertexAccepted
+    confidence source tape
+
+def edgeWithMachineRows (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection copiedRunner.edgeEntry copiedEdgeAccepted
+    confidence source tape
+
+theorem vertexWithMachineRows_value (confidence : Nat) (source tape : Bits) :
+    (vertexWithMachineRows confidence source tape).1 = (CheckedOriginalWires.vertex confidence source tape).1 := by
+  have entry := (AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines
+    copiedRunner.vertexEntry copiedVertexAccepted confidence source tape).1
+  have prior := (CheckedOriginalWires.vertex_value confidence source tape).trans
+    (AddressedSharedPairedWires.vertex_refines confidence source tape).1
+  exact entry.trans ((AddressedSampleFramePairedWires.vertexWithSharedProjectionControls_value
+    confidence source tape).trans prior.symm)
+
+theorem edgeWithMachineRows_value (confidence : Nat) (source tape : Bits) :
+    (edgeWithMachineRows confidence source tape).1 = (CheckedOriginalWires.edge confidence source tape).1 := by
+  have entry := (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines
+    copiedRunner.edgeEntry copiedEdgeAccepted confidence source tape).1
+  have prior := (CheckedOriginalWires.edge_value confidence source tape).trans
+    (AddressedSharedPairedWires.edge_refines confidence source tape).1
+  exact entry.trans ((AddressedSampleFramePairedWires.edgeWithSharedProjectionControls_value
+    confidence source tape).trans prior.symm)
+
+theorem vertexWithMachineRows_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (vertexWithMachineRows confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection_polynomial copiedRunner.vertexEntry
+    copiedVertexAccepted copiedRunner.vertex_entry_polynomial
+
+theorem edgeWithMachineRows_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithMachineRows confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial copiedRunner.edgeEntry
+    copiedEdgeAccepted copiedRunner.edge_entry_polynomial
 
 end DirectedFlowCutGap.ValidatedOriginalWires
