@@ -8497,4 +8497,15 @@ original adjacency needed by later workers.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L177)
 · [Exact native framing](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L180).
 
+The native demand projection reuses the component table for all requests.
+The output is the directed demand list with each endpoint replaced by its
+component label. The worker keeps the original order, repeated requests,
+and same-component requests as diagonal pairs. It also retains the table,
+following data, and the reversed original-and-projected records.
+
+[Native ordered demand projection](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L98)
+· [Exact projected demand list](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L140)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L348)
+· [Exact native projection run](OnlineReachabilityPreservers/SteinerUnarySccDemandProjectionMachine.lean#L353).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
