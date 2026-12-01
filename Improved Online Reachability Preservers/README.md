@@ -8959,4 +8959,17 @@ replies.
 · [Sample shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L304)
 · [Decoder shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L319).
 
+The two parameter routines share the live graph counts. They return
+the rounding factor, capacity ceiling, zero-load table, and ordered
+pair keys. The original graph and finite tape feed this stage through
+the accepted cache directly. Both shortage replies return before the
+parameter routines start.
+
+[Shared count execution](OnlineReachabilityPreservers/SteinerUnaryThinParametersMachine.lean#L188)
+· [Exact parameter words](OnlineReachabilityPreservers/SteinerUnaryThinParametersMachine.lean#L214)
+· [Original-input parameter execution](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L334)
+· [Original-input polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L217)
+· [Sampling shortage](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L349)
+· [Decoder shortage](OnlineReachabilityPreservers/SteinerUnaryThinOriginalParametersMachine.lean#L365).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
