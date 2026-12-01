@@ -9028,4 +9028,16 @@ trace purchases the empty graph.
 · [Exact miss event](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L117)
 · [Exact purchase graph](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L180).
 
+The native record fold accumulates each service reply’s rounded
+directed arcs and leaves a marker for every miss. Its transition bound
+is linear in the actual serialized record stream. The final graph
+worker uses the rounded stream when every request was served and
+copies the supplied original graph when a miss was recorded.
+
+[One native record update](OnlineReachabilityPreservers/SteinerUnaryThinReplyFoldMachine.lean#L217)
+· [Exact chronological fold](OnlineReachabilityPreservers/SteinerUnaryThinReplyFoldReplay.lean#L110)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryThinReplyFoldReplay.lean#L77)
+· [Exact marker test](OnlineReachabilityPreservers/SteinerUnaryThinReplyFoldReplay.lean#L87)
+· [Native graph choice](OnlineReachabilityPreservers/SteinerUnaryThinReplyChooseGraphMachine.lean#L129).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
