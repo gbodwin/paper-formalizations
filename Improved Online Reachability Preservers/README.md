@@ -8635,4 +8635,16 @@ history as running the Section 5 phase rule on that suffix.
 [Exact one-request history update](OnlineReachabilityPreservers/SteinerLateHubLegReplay.lean#L37)
 · [Exact replay over a revealed suffix](OnlineReachabilityPreservers/SteinerLateHubLegReplay.lean#L55).
 
+The original-input hub step takes one graph, a finite seed tape, one
+revealed request, and the earlier incoming and outgoing leg histories.
+The native router computes the next decision, and its live original
+graph and request feed the prior coverage and admission workers.
+Both leg additions, the seed status and decoded payload, and the
+original decision archives are returned.
+
+[Native original-input hub step](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L99)
+· [Exact returned leg additions](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L444)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L428)
+· [Exact native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L460).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
