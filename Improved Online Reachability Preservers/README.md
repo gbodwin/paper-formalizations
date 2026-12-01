@@ -7923,7 +7923,8 @@ quadratic transition bound pays for the entire loop and its membership scans.
 · [Source insertion order](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L24)
 · [Native deduplication loop](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L111)
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L445)
-· [Exact ordered adjacency and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L450).
+· [Exact ordered adjacency and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L487)
+· [Insertion into a saved adjacency](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L466).
 
 The composed native condensation starts from one original graph. It returns
 the exact directed quotient adjacency in the source insertion order. The
@@ -8453,5 +8454,16 @@ It also retains the full graph and the target preparation.
 · [Returned path and graph data](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L156)
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L373)
 · [Exact native forward path](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L378).
+
+The native forward step runs the complete priority search with the
+purchased adjacency fixed. After a successful search, it processes the
+arcs in path order, prepending each missing arc. If the search returns
+no path, the saved word stays intact. With a duplicate-free saved list the
+resulting edge set is exactly `forwardStep`.
+
+[Native forward purchase program](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L114)
+· [Exact source edge update](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L162)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L429)
+· [Exact native forward step](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L435).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

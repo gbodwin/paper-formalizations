@@ -446,6 +446,43 @@ noncomputable def steinerUnarySccAdjacencyRowsClock : Polynomial ℕ :=
   let X : Polynomial ℕ := Polynomial.X
   Polynomial.C 9*X^2+Polynomial.C 20*X+Polynomial.C 1
 
+/-- Start inserting framed rows into the saved adjacency on tape seven. -/
+def steinerUnarySccAdjacencyRowsStartFrom (pending seen : SccAdjacencyRowsWord) : SccAdjacencyRowsHost.Cfg :=
+  sccAdjacencyRowsCfg (some .next) [] seen pending [] []
+
+/-- Inserting rows extends the saved encoding by at most the length of the inserted stream. -/
+theorem steinerUnarySccAdjacencyRowsFrom_length_le {n : ℕ} (arcs seen : List (Fin n × Fin n)) :
+    (encodeSteinerUnaryCutRowStream (insertListWithChecks arcs seen).1).length≤
+      (encodeSteinerUnaryCutRowStream arcs).length+(encodeSteinerUnaryCutRowStream seen).length := by
+  induction arcs generalizing seen with
+  | nil => simp [insertListWithChecks,encodeSteinerUnaryCutRowStream,encodeSteinerUnaryArcRows]
+  | cons edge later ih =>
+    rw [sccAdjacencyRowsSourceStep,sccAdjacencyRowsWordCons,List.length_append]
+    have rest := ih (steinerUnarySccAdjacencyInsertRows edge seen)
+    have inserted := sccAdjacencyRowsNextSize edge seen
+    omega
+
+/-- Insert new directed arcs into an arbitrary saved adjacency, preserving existing bytes and the suffix. -/
+noncomputable def steinerUnarySccAdjacencyRowsMachine_run_from {n : ℕ} (arcs seen : List (Fin n × Fin n))
+    (suffix : SccAdjacencyRowsWord) :
+    let history := encodeSteinerUnaryCutRowStream seen
+    let input := encodeSteinerUnarySccAdjacencyRows arcs suffix
+    let answer := encodeSteinerUnaryCutRowStream (insertListWithChecks arcs seen).1
+    let size := (encodeSteinerUnaryCutRowStream arcs).length+history.length
+    SccAdjacencyRowsRun (steinerUnarySccAdjacencyRowsStartFrom input history)
+      (steinerUnarySccAdjacencyRowsHalted (sccAdjacencyRowsDivider::suffix) answer)
+      (steinerUnarySccAdjacencyRowsClock.eval size) := by
+  intro history input answer size
+  have loop := sccAdjacencyRowsLoop arcs seen suffix
+  refine ⟨loop.toEvalsTo,loop.steps_le_m.trans ?_⟩
+  simp only [steinerUnarySccAdjacencyRowsClock,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,
+    Polynomial.eval_C,Polynomial.eval_X]
+  have count : arcs.length≤size := (sccAdjacencyRowsCount arcs).trans (Nat.le_add_right _ _)
+  calc
+    (9*size+20)*arcs.length+1 ≤ (9*size+20)*size+1 :=
+      Nat.add_le_add_right (Nat.mul_le_mul_left _ count) 1
+    _ = _ := by ring
+
 /-- Deduplicate the framed adjacency and retain the following data, with the directed source insertion order. -/
 noncomputable def steinerUnarySccAdjacencyRowsMachine_run {n : ℕ} (arcs : List (Fin n × Fin n))
     (suffix : SccAdjacencyRowsWord) :
@@ -455,22 +492,12 @@ noncomputable def steinerUnarySccAdjacencyRowsMachine_run {n : ℕ} (arcs : List
       (steinerUnarySccAdjacencyRowsHalted (sccAdjacencyRowsDivider::suffix) (steinerUnarySccAdjacencyRowsAnswer arcs))
       (steinerUnarySccAdjacencyRowsClock.eval size) := by
   intro input size
-  have start : initList SccAdjacencyRowsHost input = sccAdjacencyRowsCfg (some .next) [] [] input [] [] := by
+  have start : initList SccAdjacencyRowsHost input = steinerUnarySccAdjacencyRowsStartFrom input [] := by
     apply congrArg (fun tapes : SccAdjacencyRowsTapes => (⟨some .next,sccAdjacencyRowsInitial,tapes⟩ : SccAdjacencyRowsHost.Cfg))
     funext i
     fin_cases i <;> rfl
-  have loop := sccAdjacencyRowsLoop arcs [] suffix
-  change SccAdjacencyRowsRun (sccAdjacencyRowsCfg (some .next) [] [] input [] [])
-    (steinerUnarySccAdjacencyRowsHalted (sccAdjacencyRowsDivider::suffix) (steinerUnarySccAdjacencyRowsAnswer arcs))
-    ((9*(size+0)+20)*arcs.length+1) at loop
   rw [start]
-  refine ⟨loop.toEvalsTo,loop.steps_le_m.trans ?_⟩
-  simp only [Nat.add_zero,steinerUnarySccAdjacencyRowsClock,Polynomial.eval_add,Polynomial.eval_mul,
-    Polynomial.eval_pow,Polynomial.eval_C,Polynomial.eval_X]
-  have count := Nat.mul_le_mul_left (9*size+20) (sccAdjacencyRowsCount arcs)
-  change (9*size+20)*arcs.length ≤ (9*size+20)*size at count
-  calc
-    _ ≤ (9*size+20)*size+1 := Nat.add_le_add_right count 1
-    _ = _ := by ring
+  simpa only [steinerUnarySccAdjacencyRowsAnswer,show encodeSteinerUnaryCutRowStream ([] : List (Fin n × Fin n))=[] from rfl,
+    List.length_nil,Nat.add_zero] using steinerUnarySccAdjacencyRowsMachine_run_from arcs [] suffix
 
 end OnlineReachabilityPreservers
