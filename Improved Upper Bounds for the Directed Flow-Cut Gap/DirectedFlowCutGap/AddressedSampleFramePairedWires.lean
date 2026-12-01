@@ -2273,4 +2273,79 @@ theorem edgeWithProjectionSourceControls_fairTape {n : ℕ} (κ : ℕ) (D : Enco
   simpa only [(edgeWithProjectionSourceControls_refines κ source _).1] using
     edgeWithCompactProjectionArithmetic_fairTape κ D source parsed
 
+private def pairedWithSharedSourceControls {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (line : Bool) (source : Bits)
+    (mode : (width : ℕ) → width=source.length+1 → ModeRun Data Out) (tape : Bits) :
+    Read (Σ n, Out n × Bits) :=
+  entry >>= fun ⟨n,data⟩ =>
+    let shape := AddressedSourceComparisonControls.prepare line source
+    let width : shape.fieldWidth=source.length+1 :=
+      (AddressedSourceComparisonControls.prepare_spec line source).2.1
+    let solver := mode shape.fieldWidth width
+    let result := MachinePairedRowSearch.run (rows data) shape.rowCount shape.fieldWidth
+      (solver .mass data) (solver .size data) tape
+    (result.1.map (fun out => ⟨n,out⟩),result.2+6+shape.paid)
+
+private theorem modeAtWidth_eq {T : Type} {width expected : ℕ}
+    (mode : (w : ℕ) → w=expected → T) (same : width=expected) :
+    mode width same=mode expected rfl := by
+  cases same
+  rfl
+
+private theorem pairedWithSharedSourceControls_eq {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (line : Bool) (source : Bits)
+    (mode : (width : ℕ) → width=source.length+1 → ModeRun Data Out) (tape : Bits) :
+    pairedWithSharedSourceControls entry rows line source mode tape=
+      pairedWithSourceControls entry rows (mode (source.length+1) rfl) line source tape := by
+  have same := modeAtWidth_eq mode (AddressedSourceComparisonControls.prepare_spec line source).2.1
+  simp only [pairedWithSharedSourceControls,pairedWithSourceControls,same]
+
+private def vertexProjectionModeAtWidth (κ : ℕ) (source : Bits) (width : ℕ) (same : width=source.length+1) :
+    ModeRun (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := AddressedPlanAmplification.vertexWithMachineCoverArithmetic (width:=width)
+      AddressedShortcutProjectionRounding.run κ mode data.1 data.2 tape
+      (by rw [same]; exact Nat.succ_pos _) (by rw [same]; exact vertexRowPrices source data packet.2)
+    (chosen.1.map PhysicalAmplifiedVertexSolver.Result.observe,chosen.2)
+
+private def edgeProjectionModeAtWidth (κ : ℕ) (source : Bits) (width : ℕ) (same : width=source.length+1) :
+    ModeRun (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := PaidDirectEdgeWire.continueWithPlanWithMachineCoverArithmetic (width:=width)
+      AddressedShortcutProjectionRounding.run κ data.1 mode data.2.1 data.2.2 tape
+      (by rw [same]; exact Nat.succ_pos _) (by rw [same]; exact (edgeFields data source packet.2).2)
+    (chosen.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,chosen.2)
+
+/-- Both reached modes and the final comparison use the same computed field
+width. Frame and fractional-plan failures occur before this computation. -/
+def vertexWithSharedProjectionControls (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithSharedSourceControls (certifyEntry (vertexEntry source))
+    (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs) false source
+    (vertexProjectionModeAtWidth κ source) tape
+
+def edgeWithSharedProjectionControls (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithSharedSourceControls (certifyEntry (edgeEntry source))
+    (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs) true source
+    (edgeProjectionModeAtWidth κ source) tape
+
+theorem vertexWithSharedProjectionControls_eq (κ : ℕ) (source tape : Bits) :
+    vertexWithSharedProjectionControls κ source tape=vertexWithProjectionSourceControls κ source tape := by
+  unfold vertexWithSharedProjectionControls vertexWithProjectionSourceControls
+  rw [pairedWithSharedSourceControls_eq]; rfl
+
+theorem edgeWithSharedProjectionControls_eq (κ : ℕ) (source tape : Bits) :
+    edgeWithSharedProjectionControls κ source tape=edgeWithProjectionSourceControls κ source tape := by
+  unfold edgeWithSharedProjectionControls edgeWithProjectionSourceControls
+  rw [pairedWithSharedSourceControls_eq]; rfl
+
+theorem vertexWithSharedProjectionControls_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithSharedProjectionControls κ source tape).2 ≤ p.eval (source.length+κ) := by
+  simpa only [vertexWithSharedProjectionControls_eq] using vertexWithProjectionSourceControls_polynomial
+
+theorem edgeWithSharedProjectionControls_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithSharedProjectionControls κ source tape).2 ≤ p.eval (source.length+κ) := by
+  simpa only [edgeWithSharedProjectionControls_eq] using edgeWithProjectionSourceControls_polynomial
+
 end DirectedFlowCutGap.AddressedSampleFramePairedWires
