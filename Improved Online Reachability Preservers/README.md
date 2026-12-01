@@ -8595,4 +8595,15 @@ program, the flag agrees with the coverage test in Section 5.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L210)
 · [Exact native coverage execution](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L214).
 
+The prior-purchase program takes the original graph, the admitted hub
+leg histories, and a directed query list. It passes the purchases it
+just computed to the coverage program and returns the flags with the
+purchase archive. With the two actual admitted-hit histories, the
+query is checked against exactly the current hub preserver.
+
+[Native prior-purchase query program](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L79)
+· [Returned coverage flag tape](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L226)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L355)
+· [Exact native coverage after purchases](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L368).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
