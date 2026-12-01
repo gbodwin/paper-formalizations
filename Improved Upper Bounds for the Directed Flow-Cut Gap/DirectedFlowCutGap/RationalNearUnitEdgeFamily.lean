@@ -100,7 +100,7 @@ private theorem mandatory_mass {n : ℕ} (A : Adjacency n) (w : Weights n)
   have halves : (1/2 : ℚ≥0)+1/2=1 := by norm_num
   exact (add_le_add_iff_left (1/2 : ℚ≥0)).mp (halves.le.trans (total.trans (add_le_add small le_rfl)))
 
-private def doubledFields {n : ℕ} (A : Adjacency n) (w : Weights n) : Weights n :=
+def doubledFields {n : ℕ} (A : Adjacency n) (w : Weights n) : Weights n :=
   let total := originalTotal A w
   Vector.ofFn fun s => Vector.ofFn fun t =>
     if total < 1+originalWeight A w (s,t) then

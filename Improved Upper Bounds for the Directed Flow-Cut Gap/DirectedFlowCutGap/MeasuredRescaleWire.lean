@@ -45,6 +45,26 @@ theorem unpack_encode {n : ℕ} (A : Adjacency n) (w : Weights n) :
   change some (⟨n,(A,lengthMatrix (frame A w))⟩ : Σ k, Adjacency k × Weights k) = _
   rw [lengthMatrix_frame]
 
+theorem unpack_fields {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (unpacked : unpack source = some ⟨n,(A,w)⟩) :
+    n ≤ source.length ∧ ∀ s t : Fin n, StoredBounded w[s.val][t.val] source.length := by
+  unfold unpack at unpacked
+  obtain ⟨frame,parsed,matched⟩ := Option.map_eq_some_iff.mp unpacked
+  obtain ⟨m,D⟩ := frame
+  have vertices : m = n := congrArg Sigma.fst matched
+  subst n
+  have fields : (D.adjacency,lengthMatrix D) = (A,w) := by
+    simpa only [Sigma.mk.injEq,heq_eq_eq,true_and] using matched
+  have raw : (ChargedSourceAssembly.edge source).1 = some ⟨m,D⟩ := by
+    rw [ChargedSourceAssembly.edge_value]
+    exact (Option.filter_eq_some_iff.mp parsed).1
+  have width := ChargedSourceAssembly.edge_dimensions raw
+  refine ⟨width.1,fun s t => ?_⟩
+  have sameWeights : lengthMatrix D = w := congrArg Prod.snd fields
+  rw [← sameWeights]
+  simp only [lengthMatrix,Vector.getElem_ofFn,Fin.eta]
+  exact width.2.2 _ (Vector.mem_toList_iff.mpr (Vector.getElem_mem (finProdFinEquiv (s,t)).isLt))
+
 structure Checked (n : ℕ) where
   adjacency : Adjacency n
   lengths : Weights n
@@ -55,6 +75,50 @@ private def prepareFrame {n : ℕ} (D : EncodedEdgeInput.Input n) : Checked n :=
   ⟨D.adjacency,w,prepare D.adjacency w⟩
 
 private def layoutWork (n : ℕ) : ℕ := 20*n*n+12*n+8
+
+/-- Decode once and record the graph parser and original length-matrix work. -/
+def unpackPaid (source : Bits) : Option (Σ n, Adjacency n × Weights n) × ℕ :=
+  let decoded := ChargedSourceAssembly.edge source
+  match decoded.1 with
+  | none => (none,decoded.2+3)
+  | some ⟨n,D⟩ =>
+    if D.demands.isEmpty then (some ⟨n,(D.adjacency,lengthMatrix D)⟩,decoded.2+layoutWork n)
+    else (none,decoded.2+5)
+
+theorem unpackPaid_value (source : Bits) : (unpackPaid source).1 = unpack source := by
+  unfold unpackPaid unpack parse
+  rw [← ChargedSourceAssembly.edge_value]
+  dsimp only
+  cases (ChargedSourceAssembly.edge source).1 with
+  | none => rfl
+  | some frame =>
+    obtain ⟨n,D⟩ := frame
+    by_cases empty : D.demands.isEmpty = true <;> simp [Option.filter,empty]
+
+def unpackBudget (n width : ℕ) : ℕ := ChargedSourceAssembly.parseBudget width+layoutWork n+5
+
+theorem unpackPaid_paid (source : Bits) : (unpackPaid source).2 ≤
+    unpackBudget (((unpackPaid source).1.map Sigma.fst).getD 0) source.length := by
+  have parser := ChargedSourceAssembly.edge_paid source
+  unfold unpackPaid
+  dsimp only
+  cases (ChargedSourceAssembly.edge source).1 with
+  | none =>
+    change (ChargedSourceAssembly.edge source).2+3 ≤ unpackBudget 0 source.length
+    unfold unpackBudget
+    omega
+  | some frame =>
+    obtain ⟨n,D⟩ := frame
+    dsimp only
+    by_cases empty : D.demands.isEmpty = true
+    · rw [ite_eq_left empty]
+      change (ChargedSourceAssembly.edge source).2+layoutWork n ≤ unpackBudget n source.length
+      unfold unpackBudget
+      omega
+    · rw [ite_eq_right empty]
+      change (ChargedSourceAssembly.edge source).2+5 ≤ unpackBudget 0 source.length
+      unfold unpackBudget
+      omega
 
 def sourceBudget (n width : ℕ) : ℕ :=
   ChargedSourceAssembly.parseBudget width + prepareBudget n width + layoutWork n
