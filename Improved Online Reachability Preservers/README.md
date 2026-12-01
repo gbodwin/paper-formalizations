@@ -8876,4 +8876,14 @@ and the exact sequence of fragments for a chronological trace.
 · [Exact request fragments](OnlineReachabilityPreservers/SteinerUnaryThinTraceLayout.lean#L103)
 · [Exact chronological framing](OnlineReachabilityPreservers/SteinerUnaryThinTraceLayout.lean#L130).
 
+The native packet writer takes the nine reversed field words for one
+revealed demand. It emits the exact two marked solver fragments in
+their forward order. The writer restores each field to its original
+tape and leaves any bytes following the packet in place. The transition
+bound is linear in the written packet length.
+
+[Native packet writer](OnlineReachabilityPreservers/SteinerUnaryThinPacketWriterMachine.lean#L76)
+· [Framed native execution](OnlineReachabilityPreservers/SteinerUnaryThinPacketWriterMachine.lean#L241)
+· [Exact solver-ready packet](OnlineReachabilityPreservers/SteinerUnaryThinPacketWriterMachine.lean#L256).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
