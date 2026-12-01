@@ -9055,4 +9055,18 @@ fixed height.
 · [Exact purchase graph on feasible input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseOnline.lean#L46)
 · [Polynomial bound over all revealed prefixes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseOnline.lean#L77).
 
+The native late hub worker now starts with the original graph and
+finite seed. It reconstructs the saved seed once, consumes the
+revealed late queue in order, and returns directed arc rows from
+both hub orientations. With accepted seed fields, the set of those
+rows is the Section 5 hub preserver after the early quota with an
+empty hub history. Its transition bound is
+polynomial in the encoded original input and revealed queue at
+fixed height.
+
+[Native raw-input worker](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L64)
+· [Original-input execution bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L221)
+· [Exact returned tape contents](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L272)
+· [Section 5 hub graph correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L287).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
