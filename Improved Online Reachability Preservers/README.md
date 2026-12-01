@@ -8278,4 +8278,13 @@ edge set of the SCC lifting rule.
 · [Exact native lifting and connectors](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L341)
 · [Edge set correspondence](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L392).
 
+Scanning the ascending vertex ranks finds the least eligible successor.
+The priority scan tries the already bought graph first and scans the full
+graph if it finds no eligible old successor. In Algorithm 1, eligible
+vertices are those that can still reach the current target.
+
+[Ascending successor scan](OnlineReachabilityPreservers/SteinerUnaryPrioritySuccessor.lean#L42)
+· [Least-rank correspondence](OnlineReachabilityPreservers/SteinerUnaryPrioritySuccessor.lean#L47)
+· [Old-edge priority](OnlineReachabilityPreservers/SteinerUnaryPrioritySuccessor.lean#L59).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
