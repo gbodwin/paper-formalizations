@@ -471,7 +471,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at every feasible prefix, including the budget-exhaustion fallback.
   Its [whole-run tally](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2808)
   includes preparation, seed decoding, indexing, and the mixed work
-  at every replayed prefix. A native execution bound remains open.
+  at every replayed prefix. The [native original-prefix program](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L270)
+  has a polynomial transition bound for one revealed prefix and its supplied finite tape.
   In the early weighted cover, the [binary charge update](OnlineReachabilityPreservers/SteinerBinaryWeightedLoadWork.lean#L44)
   maintains the remainder, doubling factor, and exact weighted numerator
   for one paid edge, with a bound in the input word widths. The [binary weighted capacity](OnlineReachabilityPreservers/SteinerBinaryWeightedCapacityWork.lean#L129)
@@ -9128,5 +9129,24 @@ original finite tape at fixed height.
 · [Sampling exhaustion](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseFailure.lean#L58)
 · [Decoder exhaustion](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseFailure.lean#L69)
 · [Polynomial execution on all finite tapes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateWorkersFinite.lean#L111).
+
+One native machine takes the original graph, finite seed and revealed
+prefix. The early replay supplies the remaining distinct nonself requests
+to all three late workers, which use the same graph and seed. The output
+tape returns the original directed graph when an accepted seed misses a
+thick request. On an accepted seed with no thick miss, the graph word
+contains the final early graph and the directed late purchases. Either
+seed shortage uses the early fallback, which gives the empty graph before
+any nonself request and the original graph thereafter.
+For feasible requests, the output word represents the exact Section 5
+graph with the finite-seed fallback. At fixed height, the transition
+bound is polynomial in the encoded input length and covers every finite
+seed.
+
+[Exact preserved original fields](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixPhasesMachine.lean#L374)
+· [Selection from live phase fields](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraphSelection.lean#L398)
+· [Native execution bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L270)
+· [Exact designated output](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L304)
+· [Correspondence for every finite seed](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOutput.lean#L268).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

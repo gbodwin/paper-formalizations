@@ -193,4 +193,15 @@ noncomputable def steinerUnaryOriginalLateWorkersFiniteMachine_run {n : ℕ} (he
       rw [answer]
       exact ⟨run.toEvalsTo,run.steps_le_m.trans acceptedBound⟩
 
+/-- The finite seed status affects the output, while both original input words stay on their own tapes. -/
+theorem steinerUnaryOriginalLateWorkersFiniteAnswer_inputs {n : ℕ} (height : ℕ) (graph revealed : FiniteLateRows n)
+    (tape : List Bool) :
+    let out := steinerUnaryOriginalLateWorkersFiniteAnswer height graph revealed tape
+    out.stk 0=(encodeSteinerUnaryGraphSeedStart graph tape).map Sum.inr ∧
+      out.stk 1=(encodeSteinerUnaryCutRowStream revealed).map Sum.inr := by
+  simp only [steinerUnaryOriginalLateWorkersFiniteAnswer]
+  split
+  · exact steinerUnaryOriginalLateWorkersAnswerWithThin_inputs height graph revealed tape _
+  · split <;> exact steinerUnaryOriginalLateWorkersAnswerWithThin_inputs height graph revealed tape _
+
 end OnlineReachabilityPreservers

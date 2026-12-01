@@ -680,4 +680,52 @@ theorem steinerUnaryOriginalLateWorkersAnswer_graph {n : ℕ} (height : ℕ) (gr
   · rw [words.1,List.isEmpty_map]
     exact sameGraph
 
+private theorem lateWorkersSlots_awayFromInputs {size : ℕ} (base : ℕ) (below : 10≤base)
+    (fits : base+size≤1158) (rawPort queuePort : Fin size) (different : rawPort≠queuePort)
+    (rawCopy queueCopy : Fin 10) (separate : rawCopy≠queueCopy)
+    (rawLater : 2≤rawCopy.val) (queueLater : 2≤queueCopy.val) (p : LateWorkersPorts)
+    (input : p.val<2) (i : Fin size) :
+    lateWorkersSlots base below fits rawPort queuePort different rawCopy queueCopy separate i≠p := by
+  intro same
+  have values := congrArg (Fin.val : LateWorkersPorts → ℕ) same
+  change (if i=rawPort then rawCopy.val else if i=queuePort then queueCopy.val else base+i.val)=p.val at values
+  split at values
+  · omega
+  · split at values <;> omega
+
+private theorem lateWorkersHalted_input (height : ℕ) (raw queue : List LateWorkersRaw)
+    (thick : (LateWorkersThick height).Cfg) (hub : (LateWorkersHub height).Cfg)
+    (thin : (LateWorkersThin height).Cfg) (p : LateWorkersPorts) (input : p.val<2) :
+    (steinerUnaryOriginalLateWorkersHalted height raw queue thick hub thin).stk p=lateWorkersAfterCopies raw queue p := by
+  have miss (i : Fin 74) : lateWorkersThickSlots i≠p :=
+    lateWorkersSlots_awayFromInputs 10 (by decide) (by decide) 72 67 (by decide) 2 3 (by decide)
+      (by decide) (by decide) p input i
+  have route (i : Fin 825) : lateWorkersHubSlots i≠p :=
+    lateWorkersSlots_awayFromInputs 84 (by decide) (by decide) 823 462 (by decide) 4 5 (by decide)
+      (by decide) (by decide) p input i
+  have round (i : Fin 249) : lateWorkersThinSlots i≠p :=
+    lateWorkersSlots_awayFromInputs 909 (by decide) (by decide) 82 78 (by decide) 6 7 (by decide)
+      (by decide) (by decide) p input i
+  change StackIndexEmbedding.tapesAt lateWorkersThinSlots thin.stk (lateWorkersAfterHub height raw queue thick hub) p=_
+  rw [StackIndexEmbedding.tapesAt_extra _ _ _ round,lateWorkersAfterHub,
+    StackIndexEmbedding.tapesAt_extra _ _ _ route,lateWorkersAfterThick,StackIndexEmbedding.tapesAt_extra _ _ _ miss]
+
+/-- Each worker consumes a copy, leaving both of the original input tapes available to its caller. -/
+theorem steinerUnaryOriginalLateWorkersHalted_inputs (height : ℕ) (raw queue : List LateWorkersRaw)
+    (thick : (LateWorkersThick height).Cfg) (hub : (LateWorkersHub height).Cfg)
+    (thin : (LateWorkersThin height).Cfg) :
+    let out := steinerUnaryOriginalLateWorkersHalted height raw queue thick hub thin
+    out.stk 0=raw.map Sum.inr ∧ out.stk 1=queue.map Sum.inr := by
+  constructor
+  · exact (lateWorkersHalted_input height raw queue thick hub thin 0 (by decide)).trans rfl
+  · exact (lateWorkersHalted_input height raw queue thick hub thin 1 (by decide)).trans rfl
+
+/-- The complete late response leaves the two original words untouched for its caller. -/
+theorem steinerUnaryOriginalLateWorkersAnswerWithThin_inputs {n : ℕ} (height : ℕ)
+    (graph revealed : List (Fin n × Fin n)) (tape : List Bool) (thin : (LateWorkersThin height).Cfg) :
+    let out := steinerUnaryOriginalLateWorkersAnswerWithThin height graph revealed tape thin
+    out.stk 0=(encodeSteinerUnaryGraphSeedStart graph tape).map Sum.inr ∧
+      out.stk 1=(encodeSteinerUnaryCutRowStream revealed).map Sum.inr :=
+  steinerUnaryOriginalLateWorkersHalted_inputs height _ _ _ _ thin
+
 end OnlineReachabilityPreservers
