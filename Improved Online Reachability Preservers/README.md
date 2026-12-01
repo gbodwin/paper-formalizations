@@ -8185,4 +8185,16 @@ inputs for the inward and outward connector computations.
 · [Time for both normalizations and reversal](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L281)
 · [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L285).
 
+The native connector framer reads one component table row and builds the
+shortest-path query with the root first, followed by the source and graph.
+It retains the shared graph and leaves the table continuation untouched.
+The transition bound is linear in the graph word and the two fields.
+
+[Native connector framer](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L97)
+· [Shared graph word](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L126)
+· [Graph and component row inputs](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L130)
+· [Retained graph and continuation](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L134)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L236)
+· [Exact native route packet](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L239).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
