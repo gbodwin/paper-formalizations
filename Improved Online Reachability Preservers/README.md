@@ -7762,4 +7762,16 @@ transition bound depends only on the graph and vertex words.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L478)
 · [Exact size, label, and archives](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L491).
 
+The native label-row worker takes one original graph and vertex. It runs
+the representative query and emits the vertex and its canonical component
+label as a single row in the native graph table format. The original graph,
+vertex and following input are retained on their separate tapes. The
+polynomial bound includes preparing the row and depends only on the
+original graph and vertex words.
+
+[Exact label row](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L18)
+· [Native construction](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L79)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L182)
+· [Exact run and archived fields](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L186).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
