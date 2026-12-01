@@ -8687,4 +8687,17 @@ the Section 5 hub preserver.
 · [Exact purchased rows](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L518)
 · [Exact native chronological purchase execution](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L532).
 
+The native thin candidate gate reads the supplied late reply and
+reversed original request. It emits the original directed row when
+the two endpoints differ and the reply reports either no-hit mode,
+including a missed thick interval. It retains the reply and request
+archive. Its transition bound is linear in the encoded request length.
+For the route computed by the phase rule after the early quota, the
+candidate is appended only when absent from the preceding thin history.
+
+[Native thin candidate gate](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L131)
+· [Source phase correspondence with the history test](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L28)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L327)
+· [Exact native candidate execution](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L330).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
