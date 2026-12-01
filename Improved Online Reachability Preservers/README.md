@@ -7630,4 +7630,16 @@ Its polynomial bound excludes the preserved opaque suffix.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L375)
 · [Exact late routing reply](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L385).
 
+The native candidate encoder doubles each supplied unary rank into the two
+fields of its diagonal probe, retaining the supplied order and any repeated
+ranks. The all-vertex machine starts with the original dimension in unary
+and returns exactly the candidates in increasing vertex order. The first
+machine takes linear time in the rank stream length. The second takes
+quadratic time in the dimension.
+[Exact diagonal encoding](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L27)
+· [Rank-stream encoder](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L129)
+· [Exact linear native run](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L295)
+· [All-vertex encoder](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L115)
+· [Exact quadratic native run](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L369).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
