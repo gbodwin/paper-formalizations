@@ -8843,4 +8843,16 @@ still contributes four to the factor.
 · [Exact supplied-field interface](OnlineReachabilityPreservers/SteinerUnaryThinFactorMachine.lean#L92)
 · [Framed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinFactorMachine.lean#L190).
 
+The dense initial table takes the two unary graph counts. It squares
+the vertex count with the native product worker and feeds the live
+result to the zero-cell writer. The output has one cell for each of
+the \(n^2\) ordered pairs, each holding \(m+1\) zero bits before its
+delimiter. The transition bound is cubic in a common size bound for
+the two counts.
+
+[Dense zero-load machine](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L109)
+· [Exact table output](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L221)
+· [Polynomial clock from both counts](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L260)
+· [Exact native square-to-table execution](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L268).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
