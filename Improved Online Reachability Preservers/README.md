@@ -8233,4 +8233,15 @@ reversal routine read the arc stream and is removed at the end.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccSwapRowsMachine.lean#L150)
 · [Exact reversed endpoint stream](OnlineReachabilityPreservers/SteinerUnarySccSwapRowsMachine.lean#L153).
 
+The native two-direction pass uses the exact component table and the two
+canonical graph orientations. It emits the inward and outward connector
+blocks in original directions and retains both graph words and the
+following table word. Each block follows vertex order, including any edge
+shared by both blocks.
+
+[Native two-direction program](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L145)
+· [Exact retained words and output](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L180)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L397)
+· [Exact native two-direction execution](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L401).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
