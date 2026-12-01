@@ -49,6 +49,8 @@ The [heap ownership and framed original-input proofs](verification/CACHED_HEAP_O
 
 The [copied original inputs with machine row comparisons](verification/COPIED_ORIGINAL_MACHINE_ROWS_20261201.md) join that fractional entry to the addressed sample and cover row machines. One computation of the original-source controls supplies both rounding modes and final price selection. Lean proves equality of the complete optional output and unread tape, and a recorded-work polynomial in source length plus numerical confidence.
 
+The [closed-form binary charge proofs](verification/EXACT_RECORD_CHARGES_20261201.md) compute the same values and fees for scalar copies, cell and frame records, and comparisons. The copied dispatcher and layout preparation use these compiler rewrites. Their logical transitions and recorded charges agree on the complete run.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

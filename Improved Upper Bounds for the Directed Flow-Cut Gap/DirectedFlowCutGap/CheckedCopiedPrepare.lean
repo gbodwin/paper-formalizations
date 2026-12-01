@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.FastCopiedRecordCharges
 import DirectedFlowCutGap.CheckedValidatedPrepare
 
 /-! At a collection boundary, the collector and validator both use the

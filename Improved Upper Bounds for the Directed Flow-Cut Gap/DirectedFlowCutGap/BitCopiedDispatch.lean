@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.FastCopiedRecordCharges
 import DirectedFlowCutGap.CachedHeapRecords
 import DirectedFlowCutGap.BitRecordSequences
 import DirectedFlowCutGap.CheckedDispatchWidths

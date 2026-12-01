@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.FastCopiedRecordCharges
 import DirectedFlowCutGap.IndexedReadCharge
 import DirectedFlowCutGap.CopiedMemoryDispatch
 
