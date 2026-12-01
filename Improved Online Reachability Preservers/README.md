@@ -8833,4 +8833,14 @@ at fixed height.
 · [Exact sampling shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L228)
 · [Exact decoding shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L243).
 
+Given the unary thickness threshold and the original dimension's
+low-first binary word, the native rounding worker computes the exact
+factor used by the formal Section 5 algorithm. Its clock is linear in
+the unary threshold and dimension bit length. The zero dimension
+still contributes four to the factor.
+
+[Native rounding factor](OnlineReachabilityPreservers/SteinerUnaryThinFactorMachine.lean#L59)
+· [Exact supplied-field interface](OnlineReachabilityPreservers/SteinerUnaryThinFactorMachine.lean#L92)
+· [Framed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinFactorMachine.lean#L190).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
