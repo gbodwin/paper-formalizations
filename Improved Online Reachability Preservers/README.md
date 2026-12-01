@@ -8616,4 +8616,14 @@ two append operations after the early quota in Section 5.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L190)
 · [Exact native admission execution](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L193).
 
+The one-request hub program converts the original request archive
+into the query for the previous hub purchases. It passes that exact
+coverage flag to the admission gate, returns the two new leg lists,
+and preserves the previous purchases and original router data.
+
+[Native single-request hub step](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L87)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L417)
+· [Exact added leg lists](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L438)
+· [Exact execution with prior coverage](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L455).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
