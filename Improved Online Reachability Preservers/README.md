@@ -7862,4 +7862,17 @@ stays in place, and the clock is linear in the record length.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L336)
 · [Exact run and unread suffix](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L341).
 
+The crossing loop scans the projected records with the native row test.
+It returns all crossing records in their original order with duplicates
+and complete original arc fields. For the records from an original
+graph, the set of retained projected pairs is exactly its condensation.
+The linear transition bound covers the record word. Its boundary and
+following data remain in place.
+
+[Framed records](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L21)
+· [Crossing records and condensation](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L31)
+· [Native crossing loop](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L138)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L335)
+· [Exact crossing stream](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L339).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
