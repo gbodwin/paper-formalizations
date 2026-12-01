@@ -43,6 +43,8 @@ The [binary record-copy dispatcher](verification/COPIED_DISPATCH_RECORDS_2026120
 
 The [copied terminal reader](verification/COPIED_TERMINAL_PLAN_20261201.md) charges the concrete heap reads for tags, linked words and fractional rows on the actual returned plan. Its polynomial bounds follow from the reached heap and root widths at the positive collection threshold. Both copied original entries include the new readback charge and preserve the complete output and unread tape.
 
+The [cached dispatcher and plan reader](verification/CACHED_DISPATCH_RECORDS_20261201.md) reuse installed instruction records and retain the exact snapshot charge across heap updates. Their complete results and fees agree with the original binary scans, including padded or invalid addresses. Both copied original-input entries now use these equivalent implementations.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

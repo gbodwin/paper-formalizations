@@ -43,11 +43,11 @@ theorem cell_work {heap : Array Cell} {address space : Nat} (fits : Fits heap sp
     BitRecordSequences.lookup_work BitRecordCopies.cell heap BitRecordCopies.cell_value words index fits.extent
   exact copied.trans (recordBudget_width space)
 
-def list {A : Type} (heap : Array Cell) (read : Nat → Option A × Nat) :
+def listUsing {A : Type} (lookup : Nat → Option Cell × Nat) (read : Nat → Option A × Nat) :
     Nat → Nat → Option (List A) × Nat
   | 0,_ => (none,1)
   | fuel+1,address =>
-    let scanned := cell heap address
+    let scanned := lookup address
     let remaining := match scanned.1 with
       | some .nil => (some [],1)
       | some (.pair head tail) =>
@@ -55,10 +55,14 @@ def list {A : Type} (heap : Array Cell) (read : Nat → Option A × Nat) :
         match item.1 with
         | none => (none,item.2+1)
         | some value =>
-          let rest := list heap read fuel tail
+          let rest := listUsing lookup read fuel tail
           (rest.1.map (List.cons value), item.2+rest.2+2)
       | _ => (none,1)
     (remaining.1,scanned.2+remaining.2)
+
+def list {A : Type} (heap : Array Cell) (read : Nat → Option A × Nat) :
+    Nat → Nat → Option (List A) × Nat :=
+  listUsing (cell heap) read
 
 theorem list_value {A : Type} (heap : Array Cell) (read : Nat → Option A × Nat)
     (fuel address : Nat) :
@@ -68,14 +72,17 @@ theorem list_value {A : Type} (heap : Array Cell) (read : Nat → Option A × Na
   | zero => rfl
   | succ fuel ih =>
     cases accessed : heap[address]? with
-    | none => simp only [list,cell_value,accessed,RelocatedReadList.readList]
+    | none => simp only [list,listUsing,cell_value,accessed,RelocatedReadList.readList]
     | some contents =>
       cases contents with
-      | nil | flag => simp only [list,cell_value,accessed,RelocatedReadList.readList]
+      | nil | flag => simp only [list,listUsing,cell_value,accessed,RelocatedReadList.readList]
       | pair head tail =>
         cases next : (read head).1 with
-        | none => simp only [list,cell_value,accessed,RelocatedReadList.readList,next]
-        | some value => simp only [list,cell_value,accessed,RelocatedReadList.readList,next,ih]
+        | none => simp only [list,listUsing,cell_value,accessed,RelocatedReadList.readList,next]
+        | some value =>
+          have observed := ih tail
+          change (listUsing (cell heap) read fuel tail).1 = _ at observed
+          simp only [list,listUsing,cell_value,accessed,RelocatedReadList.readList,next,observed]
 
 def listWork {R : Type*} [Semiring R] (space item fuel : R) : R :=
   fuel*(recordBudget space space+item+2)+1
@@ -90,36 +97,43 @@ theorem list_work {A : Type} {heap : Array Cell} {space item : Nat}
     {address : Nat} (index : address ≤ space) :
     (list heap read fuel address).2 ≤ listWork space item fuel := by
   induction fuel generalizing address with
-  | zero => simp only [list,listWork,Nat.zero_mul,Nat.zero_add,Nat.le_refl]
+  | zero => simp only [list,listUsing,listWork,Nat.zero_mul,Nat.zero_add,Nat.le_refl]
   | succ fuel ih =>
     have scan := cell_work fits index
     cases accessed : heap[address]? with
     | none =>
-      simp only [list,cell_value,accessed,listWork,Nat.succ_mul]
+      simp only [list,listUsing,cell_value,accessed,listWork,Nat.succ_mul]
       omega
     | some contents =>
       cases contents with
       | nil | flag =>
-        simp only [list,cell_value,accessed,listWork,Nat.succ_mul]
+        simp only [list,listUsing,cell_value,accessed,listWork,Nat.succ_mul]
         omega
       | pair head tail =>
         obtain ⟨a,b⟩ := fits.fields accessed
         have first := paid head (Nat.le_of_lt_succ a)
         have last := ih (Nat.le_of_lt_succ b)
+        change (listUsing (cell heap) read fuel tail).2 ≤ listWork space item fuel at last
         unfold listWork at last
         cases next : (read head).1 <;>
-          simp only [list,cell_value,accessed,next,listWork,Nat.succ_mul] <;> omega
+          simp only [list,listUsing,cell_value,accessed,next,listWork,Nat.succ_mul] <;> omega
 
-private def flag (heap : Array Cell) (address : Nat) : Option Bool × Nat :=
-  let scanned := cell heap address
+private def flagUsing (lookup : Nat → Option Cell × Nat) (address : Nat) : Option Bool × Nat :=
+  let scanned := lookup address
   let answer := match scanned.1 with
     | some (.flag value) => some value
     | _ => none
   (answer,scanned.2+1)
 
+private def flag (heap : Array Cell) (address : Nat) : Option Bool × Nat :=
+  flagUsing (cell heap) address
+
+def wordUsing (lookup : Nat → Option Cell × Nat) (fuel address : Nat) : Option (List Bool) × Nat :=
+  listUsing lookup (flagUsing lookup) fuel address
+
 private theorem flag_value (heap : Array Cell) (address : Nat) :
     (flag heap address).1 = RelocatedReadList.readFlag heap address := by
-  simp only [flag,cell_value,RelocatedReadList.readFlag]
+  simp only [flag,flagUsing,cell_value,RelocatedReadList.readFlag]
   cases observed : heap[address]? with
   | none => rfl
   | some item => cases item <;> rfl

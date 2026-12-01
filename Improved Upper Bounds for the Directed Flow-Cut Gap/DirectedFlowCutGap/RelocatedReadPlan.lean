@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.CachedHeapRecords
 import DirectedFlowCutGap.RelocatedRecordRead
 import DirectedFlowCutGap.MeasuredBinaryValue
 import DirectedFlowCutGap.RelocatedListWork
@@ -882,5 +883,66 @@ theorem copiedReadWork_mono {n m space capacity fuel larger : Nat}
     RelocatedRecordRead.listWork RelocatedRecordRead.recordBudget
   dsimp only
   gcongr
+
+private def copiedPairUsing {A : Type} (lookup : Nat → Option Cell × Nat) (root : Nat)
+    (use : Nat → Nat → Read A) : Read A :=
+  let target := lookup root
+  let answer := match target.1 with
+    | some (.pair a b) => use a b
+    | _ => Read.failure
+  (answer.1,target.2+answer.2+1)
+
+private def copiedFractionUsing (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read BinaryRational.Fraction :=
+  copiedPairUsing lookup root fun a b => do
+    let num ← RelocatedRecordRead.wordUsing lookup fuel a
+    let den ← RelocatedRecordRead.wordUsing lookup fuel b
+    BinaryRational.fromBits num den
+
+private def copiedBestUsing (n : Nat) (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read (RawRow n) :=
+  copiedPairUsing lookup root fun _ next =>
+    copiedPairUsing lookup next fun best _ =>
+      RelocatedRecordRead.listUsing lookup (copiedFractionUsing lookup fuel) fuel best >>= measuredRow n
+
+private def copiedInfeasibleUsing (n : Nat) (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read (Plan n) :=
+  copiedPairUsing lookup root fun a b => do
+    let first ← RelocatedRecordRead.wordUsing lookup fuel a
+    let second ← RelocatedRecordRead.wordUsing lookup fuel b
+    let demand ← measuredPorts n first second
+    pure (.infeasible demand)
+
+private def copiedZeroUsing (n : Nat) (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read (Plan n) := do
+  let raw ← RelocatedRecordRead.wordUsing lookup fuel root
+  (zeroMask n raw,2*raw.length+1)
+
+private def copiedCoversUsing (n : Nat) (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read (Plan n) :=
+  let found := RelocatedRecordRead.listUsing lookup (copiedBestUsing n lookup fuel) fuel root
+  (found.1.map Plan.covers,found.2)
+
+private def readUsing (n : Nat) (lookup : Nat → Option Cell × Nat) (fuel root : Nat) : Read (Plan n) :=
+  let entry := lookup root
+  let answer : Read (Plan n) := match entry.1 with
+    | some .nil => pure .invalid
+    | some (.pair tag body) =>
+      let selected := lookup tag
+      let plan := match selected.1 with
+        | some (.flag false) => copiedInfeasibleUsing n lookup fuel body
+        | some (.flag true) => copiedZeroUsing n lookup fuel body
+        | some .nil => copiedCoversUsing n lookup fuel body
+        | _ => Read.failure
+      (plan.1,selected.2+plan.2+1)
+    | _ => Read.failure
+  (answer.1,entry.2+answer.2+1)
+
+def readCached (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  let cache := CachedHeapRecords.load heap
+  readUsing n (CachedHeapRecords.lookup cache) fuel root
+
+theorem readCached_eq (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    readCached n heap fuel root = readCopied n heap fuel root := by
+  change readUsing n (CachedHeapRecords.lookup (CachedHeapRecords.load heap)) fuel root = _
+  have lookup : CachedHeapRecords.lookup (CachedHeapRecords.load heap) = RelocatedRecordRead.cell heap :=
+    funext (CachedHeapRecords.lookup_eq (CachedHeapRecords.load heap))
+  rw [lookup]
+  rfl
 
 end DirectedFlowCutGap.RelocatedReadPlan

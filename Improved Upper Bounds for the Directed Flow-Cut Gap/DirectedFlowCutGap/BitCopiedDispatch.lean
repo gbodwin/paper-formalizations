@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.CachedHeapRecords
 import DirectedFlowCutGap.BitRecordSequences
 import DirectedFlowCutGap.CheckedDispatchWidths
 
@@ -340,5 +341,74 @@ theorem instructionWorkBound_eval (space width : Polynomial Nat) (n : Nat) :
     (instructionWorkBound space width).eval n =
       instructionWorkBound (space.eval n) (width.eval n) := by
   simp [instructionWorkBound]
+
+private def allocateCached {slots : Nat} (state : State slots) (bank : CachedHeapRecords.Cache state.heap)
+    (destination : Register) (cell : Cell)
+    (target : Fin slots) (effect : Option Event) : Step slots × Nat :=
+  let stored := CachedHeapRecords.append bank cell
+  let wrote := writeRegisters {state with heap := stored.1}
+    (state.registers.set destination state.heap.size) target effect
+  (wrote.1,stored.2+wrote.2+1)
+
+private theorem allocateCached_eq {slots : Nat} (state : State slots)
+    (bank : CachedHeapRecords.Cache state.heap) (destination : Register) (cell : Cell)
+    (target : Fin slots) (effect : Option Event) :
+    allocateCached state bank destination cell target effect = allocateCell state destination cell target effect := by
+  simp only [allocateCached,allocateCell,CachedHeapRecords.append_eq]
+
+def executeCached {slots : Nat} (s : State slots) (bank : CachedHeapRecords.Cache s.heap) : Instruction slots → Step slots × Nat
+  | .halt => (.finished .halt s,1)
+  | .move destination source target =>
+    writeRegisters s (s.registers.set destination (s.registers.get source)) target none
+  | .make destination recipe target =>
+    allocateCached s bank destination (recipe.cell s.registers) target none
+  | .branch source nilCase falseCase trueCase pairCase =>
+    let loaded := CachedHeapRecords.lookup bank (s.registers.get source)
+    let result := match loaded.1 with
+      | none => (.finished .invalid s,1)
+      | some value =>
+        let target := match value with
+          | .nil => nilCase
+          | .flag false => falseCase
+          | .flag true => trueCase
+          | .pair _ _ => pairCase
+        jump s target none
+    chargeStep result loaded.2
+  | .field destination source right target =>
+    let loaded := CachedHeapRecords.lookup bank (s.registers.get source)
+    let result := match loaded.1 with
+      | some (.pair left b) =>
+        let selected := if right then b else left
+        writeRegisters s (s.registers.set destination selected) target none
+      | _ => (.finished .invalid s,1)
+    chargeStep result loaded.2
+  | .call entry continuation destination =>
+    let saved := BitRecordCopies.frame ⟨continuation,destination,s.registers⟩
+    chargeStep (jump {s with stack := saved.1::s.stack} entry none) (saved.2+1)
+  | .ret source =>
+    match s.stack with
+    | [] => (.finished .invalid s,1)
+    | frame::rest =>
+      let restored := BitRecordCopies.frame frame
+      let registers := restored.1.saved.set restored.1.destination (s.registers.get source)
+      chargeStep (writeRegisters {s with stack := rest} registers restored.1.continuation none)
+        (restored.2+1)
+  | .request destination target =>
+    let bit := s.source.headD false
+    chargeStep (allocateCached {s with source := s.source.tail} bank destination (.flag bit) target
+      (some (.request bit))) 1
+  | .emit source target =>
+    let loaded := CachedHeapRecords.lookup bank (s.registers.get source)
+    let result := match loaded.1 with
+      | some (.flag bit) => jump s target (some (.emit bit))
+      | _ => (.finished .invalid s,1)
+    chargeStep result loaded.2
+
+theorem executeCached_eq {slots : Nat} (state : State slots) (bank : CachedHeapRecords.Cache state.heap)
+    (opcode : Instruction slots) : executeCached state bank opcode = execute state opcode := by
+  cases opcode with
+  | halt | move | call | ret => rfl
+  | make | request => simp only [executeCached,execute,allocateCached_eq]
+  | branch | field | emit => simp only [executeCached,execute,CachedHeapRecords.lookup_eq,heapLoad]
 
 end DirectedFlowCutGap.BitCopiedDispatch

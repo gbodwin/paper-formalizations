@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.CachedCopiedDispatch
 import DirectedFlowCutGap.CheckedValidatedDispatch
 import DirectedFlowCutGap.CheckedFuelRun
 import DirectedFlowCutGap.CopiedMemoryDispatch
@@ -145,13 +146,13 @@ theorem fromSource_polynomial {threshold : Nat} (positive : 0 < threshold) :
     (fromFuel_work positive)
 
 private def copiedRun (threshold fuel : Nat) (source : Bits) : Run 13384 × Nat :=
-  CopiedMemoryDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) source
+  CachedCopiedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) source
 
 private theorem copiedRun_value (threshold fuel : Nat) (source : Bits) :
     (copiedRun threshold fuel source).1 = (run threshold fuel source).1 := by
   rw [run_value]
   unfold copiedRun
-  rw [CopiedMemoryDispatch.run_value]
+  rw [CachedCopiedDispatch.run_eq,CopiedMemoryDispatch.run_value]
   rw [show table.get = PhysicalCanonicalChecked.program from PhysicalCanonicalChecked.checkedInstructions_value]
 
 private theorem copiedRun_fits {threshold : Nat} (positive : 0 < threshold) (fuel : Nat) (source : Bits) :
@@ -170,7 +171,7 @@ private theorem copiedRun_fits {threshold : Nat} (positive : 0 < threshold) (fue
 
 private def decodeCopied (n fuel : Nat) (out : Run 13384 × Nat) : Read (Plan n) :=
   if out.1.reason = .halt then
-    let finished := RelocatedReadPlan.readCopied n out.1.state.heap fuel out.1.state.registers.d
+    let finished := RelocatedReadPlan.readCached n out.1.state.heap fuel out.1.state.registers.d
     (finished.1,out.2+finished.2+1)
   else (none,out.2+1)
 
@@ -181,7 +182,8 @@ private theorem decodeCopied_value (n fuel : Nat) (out : Run 13384 × Nat) :
       else none := by
   unfold decodeCopied
   split
-  · exact RelocatedReadPlan.readCopied_value _ _ _ _
+  · rw [RelocatedReadPlan.readCached_eq]
+    exact RelocatedReadPlan.readCopied_value _ _ _ _
   · rfl
 
 private theorem decodeCopied_work (n fuel : Nat) (out : Run 13384 × Nat)
@@ -189,7 +191,9 @@ private theorem decodeCopied_work (n fuel : Nat) (out : Run 13384 × Nat)
     (decodeCopied n fuel out).2 ≤ out.2+RelocatedReadPlan.copiedReadWork n fuel fuel+1 := by
   unfold decodeCopied
   split
-  · exact Nat.add_le_add_right (Nat.add_le_add_left (RelocatedReadPlan.readCopied_work n fits fuel address) out.2) 1
+  · have cost := RelocatedReadPlan.readCopied_work n fits fuel address
+    rw [← RelocatedReadPlan.readCached_eq] at cost
+    exact Nat.add_le_add_right (Nat.add_le_add_left cost out.2) 1
   · exact Nat.add_le_add_right (Nat.le_add_right _ _) 1
 
 private def fromCopiedFuel (n threshold fuel : Nat) (source : Bits) : Read (Plan n) :=
@@ -206,8 +210,12 @@ private theorem fromCopiedFuel_work {threshold : Nat} (positive : 0 < threshold)
   refine ⟨p,?_⟩
   intro n fuel source
   obtain ⟨fits,address⟩ := copiedRun_fits positive fuel source
+  have cached : (copiedRun threshold fuel source).2 ≤ p.eval fuel := by
+    unfold copiedRun
+    rw [CachedCopiedDispatch.run_eq]
+    exact work fuel (PhysicalSourceDispatch.parseLabel 48) source
   exact (decodeCopied_work n fuel (copiedRun threshold fuel source) fits address).trans
-    (Nat.add_le_add_right (Nat.add_le_add_right (work fuel (PhysicalSourceDispatch.parseLabel 48) source) _) 1)
+    (Nat.add_le_add_right (Nat.add_le_add_right cached _) 1)
 
 def fromCopiedSource (n threshold : Nat) (source : Bits) : Read (Plan n) :=
   withAllowance fromCopiedFuel n threshold source
