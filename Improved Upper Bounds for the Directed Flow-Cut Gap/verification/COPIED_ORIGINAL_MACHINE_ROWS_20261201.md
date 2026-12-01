@@ -5,7 +5,8 @@ operations for both original-input solvers. The accepted packet carries
 the same parsed data and full fractional plan as the reference entry.
 Both reached rounding modes and the final price comparison use the
 same field width computed from the original source string. The edge
-path also uses the corresponding source-derived line dimension.
+comparison uses the row-count cap `s² + 2s`, where `s` is the source
+length in bits.
 
 Lean proves equality of the complete optional result on every literal
 input and tape. The exact charge equation substitutes the new entry
