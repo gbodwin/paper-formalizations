@@ -8519,4 +8519,17 @@ the crossing, label, and projection archives.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L320)
 · [Native preparation from the original input](OnlineReachabilityPreservers/SteinerUnarySccDemandReadyMachine.lean#L326).
 
+The native quotient replay starts with the original graph and original
+requests. After computing the shared quotient and projecting the demand
+stream, it runs either priority algorithm in order. The returned set is
+exactly `forwardRun` or `backwardRun` on the projected demands. It
+preserves every projected reachability demand in the quotient and keeps
+the graph and request archives for lifting and connectors.
+
+[Native replay on the computed quotient](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L185)
+· [Exact forward and backward edge sets](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L27)
+· [Preservation in the quotient](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L48)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L442)
+· [Exact native quotient replay](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L449).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
