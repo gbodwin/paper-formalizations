@@ -8001,4 +8001,16 @@ and the following word remain available after comparison.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L192)
 · [Exact row comparison](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L196).
 
+The native archive copy restores the chronological crossing stream,
+with a terminal divider, while preserving the full reversed archive.
+Its clock is linear in the archive length. The chronological fold of
+the same representative rule has the same result as the reverse fold.
+
+[Exact chronological fold](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L16)
+· [Reverse archive input](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L29)
+· [Native archive copy](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L69)
+· [Preserved archive and chronological stream](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L88)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L101)
+· [Exact archive preparation](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L105).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
