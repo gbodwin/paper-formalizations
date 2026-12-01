@@ -7800,4 +7800,17 @@ rank and table.
 · [Exact lookup by rank](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L304)
 · [Canonical original vertex lookup](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L366).
 
+The native pair projection looks up both original endpoints in the
+same canonical SCC table. The returned directed pair equals the
+corresponding projected row of the source lift. The table and following
+input remain in place, and each original endpoint word is retained
+byte-reversed on its own tape. The transition bound is linear in
+the framed pair and table.
+
+[Exact pair input](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L18)
+· [Correspondence to the source lift](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L28)
+· [Native pair projection](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L164)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L373)
+· [Exact result and retained fields](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L377).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
