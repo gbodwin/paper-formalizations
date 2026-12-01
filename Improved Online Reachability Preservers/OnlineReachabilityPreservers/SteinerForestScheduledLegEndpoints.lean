@@ -205,4 +205,102 @@ theorem steinerForestScheduledLegCanonicalExpansion {n h : ℕ} (G : Arcs (Fin n
   rw [steinerShortestPathFromHopColumn_canonical]
   simp [expandHeightForest,expandLabelledLinks]
 
+/-- Select the first canonical shortest-path arc toward the source's component root. -/
+def steinerSccInTreeArc {n : ℕ} (G : Arcs (Fin n)) (source : Fin n) : Option (Fin n × Fin n) :=
+  (routePath G source (componentLabel G source)).bind List.head?
+
+/-- The first canonical path arc agrees with the formal connector rule's tie-breaking. -/
+theorem steinerSccInTreeArc_exact {n : ℕ} (G : Arcs (Fin n)) (source : Fin n) :
+    (steinerSccInTreeArc G source).toList.toFinset = towardRoot G source := by
+  let root := componentLabel G source
+  have reachable : Reach G source root := (componentLabel_same source).1
+  obtain ⟨path,found⟩ := routePath_succeeds.mpr reachable
+  unfold steinerSccInTreeArc
+  change ((routePath G source root).bind List.head?).toList.toFinset = _
+  rw [found]
+  unfold towardRoot
+  change _ = if source = root then ∅ else _
+  by_cases ownRoot : source = root
+  · have length := routePath_length_eq_hops found
+    have empty : path = [] := List.length_eq_zero_iff.mp (by simpa only [ownRoot,hops_self] using length)
+    rw [empty,ite_eq_left ownRoot]
+    rfl
+  · rw [ite_eq_right ownRoot]
+    have positive : 0 < hops G source root := by
+      apply Nat.pos_of_ne_zero
+      intro zero
+      have layer := (hops_spec reachable).2
+      rw [zero,reachIn,Finset.mem_singleton] at layer
+      exact ownRoot layer
+    let depth := hops G source root-1
+    have firstLayer : hops G source root = depth+1 := by omega
+    have bounded : depth+1 ≤ Fintype.card (Fin n) := firstLayer ▸ (hops_spec reachable).1
+    have below : depth ≤ Fintype.card (Fin n) := (Nat.le_succ _).trans bounded
+    let H := scheduledDecreasingGraph G root
+    let right := (reachIn G root depth).filter (Edge G source)
+    have sameLayer : (reaches H root).filter (Edge H source) = right := by
+      ext v
+      rw [scheduledDecreasingCandidates G source root depth firstLayer bounded]
+      change _ ↔ v ∈ (reachIn G root depth).filter (Edge G source)
+      rw [Finset.mem_filter,← steinerHops_le_iff_reachIn G v root below]
+      refine ⟨fun ⟨edge,exactHops⟩ => ⟨exactHops.le,edge⟩,?_⟩
+      rintro ⟨shorter,edge⟩
+      have back := (hops_le_vertices_iff G v root).mp (shorter.trans below)
+      have oneStep := hops_le_edge edge back
+      exact ⟨edge,by omega⟩
+    have noOld : (reaches H root).filter (Edge (∅ : Arcs (Fin n)) source) = ∅ := by
+      ext v
+      simp [Edge]
+    have sameNext : nextVertex H ∅ (reaches H root) source = least? right := by
+      rw [nextVertex,noOld,least?_eq_none.mpr rfl,Option.none_or,sameLayer]
+    have countPositive : 0 < Fintype.card (Fin n) := Fintype.card_pos_iff.mpr ⟨source⟩
+    obtain ⟨fuel,count⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt countPositive)
+    change growFrom H ∅ (reaches H root) root (Fintype.card (Fin n)) source = some path at found
+    rw [count,growFrom,ite_eq_right ownRoot,sameNext] at found
+    cases choose : least? ((reachIn G (componentLabel G source)
+        (hops G source (componentLabel G source)-1)).filter (Edge G source)) with
+    | none =>
+      have absent : least? right = none := choose
+      simp [absent] at found
+    | some v =>
+      have picked : least? right = some v := choose
+      cases rest : growFrom H ∅ (reaches H root) root fuel v with
+      | none => simp [picked,rest] at found
+      | some tail =>
+        rw [picked] at found
+        change (growFrom H ∅ (reaches H root) root fuel v).bind
+          (fun body => some ((source,v)::body)) = some path at found
+        rw [rest] at found
+        have pathShape : (source,v)::tail = path := Option.some.inj found
+        rw [← pathShape]
+        rfl
+
+/-- List inward edges first, then the reversed outward edges, in vertex order. -/
+def steinerSccConnectorRows {n : ℕ} (G : Arcs (Fin n)) : List (Fin n × Fin n) :=
+  let vertices := List.finRange n
+  vertices.filterMap (steinerSccInTreeArc G) ++
+    (vertices.filterMap (steinerSccInTreeArc (reverseArcs G))).map Prod.swap
+
+/-- The list has precisely the connector edge set, with at most one row per vertex and direction. -/
+theorem steinerSccConnectorRows_exact {n : ℕ} (G : Arcs (Fin n)) :
+    (steinerSccConnectorRows G).toFinset = connectors G ∧ (steinerSccConnectorRows G).length ≤ 2*n := by
+  have orientation (A : Arcs (Fin n)) :
+      ((List.finRange n).filterMap (steinerSccInTreeArc A)).toFinset = inTrees A := by
+    ext edge
+    rw [List.mem_toFinset,List.mem_filterMap,inTrees,Finset.mem_biUnion]
+    constructor
+    · rintro ⟨v,_,row⟩
+      use v, Finset.mem_univ v
+      rw [← steinerSccInTreeArc_exact A v,row]
+      exact List.mem_toFinset.mpr (by simp)
+    · rintro ⟨v,_,member⟩
+      rw [← steinerSccInTreeArc_exact A v,List.mem_toFinset] at member
+      exact ⟨v,List.mem_finRange v,by simpa using member⟩
+  refine ⟨?_,?_⟩
+  · simp only [steinerSccConnectorRows,List.toFinset_append,reverseArcList_toFinset,orientation,connectors]
+  · have inward := List.length_filterMap_le (steinerSccInTreeArc G) (List.finRange n)
+    have outward := List.length_filterMap_le (steinerSccInTreeArc (reverseArcs G)) (List.finRange n)
+    simp only [steinerSccConnectorRows,List.length_append,List.length_map,List.length_finRange] at *
+    omega
+
 end OnlineReachabilityPreservers

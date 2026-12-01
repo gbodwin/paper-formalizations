@@ -8141,4 +8141,15 @@ clock charges the graph frame and the selected rows.
 · [Composed polynomial bound](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L233)
 · [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L239).
 
+For a nonroot vertex, the first canonical shortest-path arc toward its
+component root is exactly the edge chosen by the formal connector rule.
+At the root the answer is empty. Listing these arcs in vertex order,
+then reversing the arcs from the same computation on the reversed graph,
+gives the full connector edge set with at most twice as many rows as vertices.
+
+[First arc toward a component root](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L209)
+· [Exact source connector choice](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L213)
+· [Both directed connector lists](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L279)
+· [Connector edge set and count](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L285).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
