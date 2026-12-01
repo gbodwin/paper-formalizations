@@ -19,25 +19,32 @@ private def matrixWork (n : ℕ) : ℕ := 20*n*n+12*n+8
 private def drawTyped {n : ℕ} (cuts : List (Finset (Edge n))) (trials : ℕ) (tape : Bits) : Draw n :=
   EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape
 
-def draw (source : Bits) (trials : ℕ) (tape : Bits) : Option (Σ n, Draw n) × ℕ :=
+/-- Prepare the ordered family and retain the original parsing and preparation fee. -/
+def prepare (source : Bits) : Option (Σ n, List (Finset (Edge n))) × ℕ :=
   let parsed := ChargedSourceAssembly.edge source
   match parsed.1 with
   | none => (none,parsed.2+4)
   | some ⟨n,D⟩ =>
     if D.demands.isEmpty then
       let ready := MeasuredUnitBudgetPreparation.prepare D.adjacency (weights D)
-      (ready.1.map (fun cuts => ⟨n,drawTyped cuts trials tape⟩),parsed.2+ready.2+matrixWork n)
+      (ready.1.map (fun cuts => ⟨n,cuts⟩),parsed.2+ready.2+matrixWork n)
     else (none,parsed.2+6)
+
+def draw (source : Bits) (trials : ℕ) (tape : Bits) : Option (Σ n, Draw n) × ℕ :=
+  let ready := prepare source
+  (ready.1.map (fun ⟨n,cuts⟩ => ⟨n,drawTyped cuts trials tape⟩),ready.2)
 
 def budget (n width : ℕ) : ℕ :=
   ChargedSourceAssembly.parseBudget width+MeasuredUnitBudgetPreparation.budget n (width+1)+matrixWork n+6
 
-theorem draw_spec (source : Bits) (trials : ℕ) (tape : Bits) :
-    (draw source trials tape).1=RationalUnitBudgetEdgeWire.draw source trials tape ∧
-      (draw source trials tape).2 ≤ budget
+theorem prepare_spec (source : Bits) :
+    (prepare source).1 = ((MeasuredRescaleWire.unpack source).bind fun ⟨n,A,w⟩ =>
+      if 0<n ∧ RationalEdgeDecomposition.originalTotal A w=1 then
+        some ⟨n,RationalUnitBudgetEdgeFamily.cuts A w⟩ else none) ∧
+      (prepare source).2 ≤ budget
         (((ChargedSourceAssembly.edge source).1.map Sigma.fst).getD 0) source.length := by
   have parsePaid := ChargedSourceAssembly.edge_paid source
-  unfold draw RationalUnitBudgetEdgeWire.draw MeasuredRescaleWire.unpack MeasuredRescaleWire.parse
+  unfold prepare MeasuredRescaleWire.unpack MeasuredRescaleWire.parse
   rw [← ChargedSourceAssembly.edge_value]
   dsimp only
   cases parse : (ChargedSourceAssembly.edge source).1 with
@@ -65,9 +72,9 @@ theorem draw_spec (source : Bits) (trials : ℕ) (tape : Bits) :
       · rw [ready.1]
         change (if 0<n ∧ RationalEdgeDecomposition.originalTotal D.adjacency (weights D)=1 then
             some (RationalUnitBudgetEdgeFamily.cuts D.adjacency (weights D)) else none).map
-              (fun cuts => (⟨n,drawTyped cuts trials tape⟩ : Σ k, Draw k)) =
+              (fun cuts => (⟨n,cuts⟩ : Σ k, List (Finset (Edge k)))) =
           if 0<n ∧ RationalEdgeDecomposition.originalTotal D.adjacency (weights D)=1 then
-            some ⟨n,drawTyped (RationalUnitBudgetEdgeFamily.cuts D.adjacency (weights D)) trials tape⟩
+            some ⟨n,RationalUnitBudgetEdgeFamily.cuts D.adjacency (weights D)⟩
           else none
         split <;> rfl
       · unfold budget
@@ -79,13 +86,29 @@ theorem draw_spec (source : Bits) (trials : ℕ) (tape : Bits) :
       unfold budget
       omega
 
+theorem draw_spec (source : Bits) (trials : ℕ) (tape : Bits) :
+    (draw source trials tape).1=RationalUnitBudgetEdgeWire.draw source trials tape ∧
+      (draw source trials tape).2 ≤ budget
+        (((ChargedSourceAssembly.edge source).1.map Sigma.fst).getD 0) source.length := by
+  have measured := prepare_spec source
+  refine ⟨?_,measured.2⟩
+  unfold draw RationalUnitBudgetEdgeWire.draw
+  dsimp only
+  rw [measured.1]
+  cases MeasuredRescaleWire.unpack source with
+  | none => rfl
+  | some found =>
+    obtain ⟨n,A,w⟩ := found
+    simp only [Option.bind_some]
+    split <;> rfl
+
 theorem denied_paid {source : Bits} (rejected : MeasuredRescaleWire.parse source=none)
     (trials : ℕ) (tape : Bits) :
     (draw source trials tape).1=none ∧ (draw source trials tape).2 ≤ ChargedSourceAssembly.parseBudget source.length+6 := by
   have fee := ChargedSourceAssembly.edge_paid source
   unfold MeasuredRescaleWire.parse at rejected
   rw [← ChargedSourceAssembly.edge_value] at rejected
-  unfold draw
+  unfold draw prepare
   dsimp only
   cases raw : (ChargedSourceAssembly.edge source).1 with
   | none =>
