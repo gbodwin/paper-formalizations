@@ -7723,4 +7723,17 @@ polynomial transition bound depends on the graph, hub field and request.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L549)
 · [Exact decision and retained fields](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L555).
 
+From the original graph and supplied random tape, the native seed reader
+distinguishes a short tape, exhaustion while decoding the saved budget,
+and a successful decode. On success it retains the exact unary hub and
+arc fields and both unread suffixes, with the encoded early-choice word
+reversed on a separate tape. On decoder exhaustion the external unread bits are kept.
+The original-input run is polynomial at fixed height.
+
+[Exact outcome](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L50)
+· [Exact scan of a successful packet](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L173)
+· [Original-input native machine](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L285)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L376)
+· [Exact run on the original tape](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L382).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
