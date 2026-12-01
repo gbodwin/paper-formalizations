@@ -7913,4 +7913,16 @@ the two framed fields.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L407)
 · [Exact adjacency update and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L411).
 
+The complete adjacency loop consumes the projected directed pair stream.
+It uses the native insertion worker on each pair and prepends exactly its
+first occurrence. Its final list is the source algorithm's exact ordered
+adjacency. The boundary and following data stay on the input tape. The
+quadratic transition bound pays for the entire loop and its membership scans.
+
+[Projected adjacency input](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L19)
+· [Source insertion order](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L24)
+· [Native deduplication loop](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L111)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L445)
+· [Exact ordered adjacency and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L450).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
