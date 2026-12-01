@@ -7850,4 +7850,16 @@ polynomial in the length of the graph and its boundary.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L357)
 · [Exact arc records and retained data](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L364).
 
+The crossing test reads one complete original/projected arc record.
+It compares the two projected labels. If they differ, it returns the
+entire record so the original arc is available for lifting. A record
+from one component contributes an empty result. The unread suffix
+stays in place, and the clock is linear in the record length.
+
+[Framed record](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L17)
+· [Exact crossing output](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L22)
+· [Native row test](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L117)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L336)
+· [Exact run and unread suffix](OnlineReachabilityPreservers/SteinerUnarySccCrossingRowMachine.lean#L341).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
