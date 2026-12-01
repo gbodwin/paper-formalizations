@@ -39,21 +39,22 @@ theorem smallEdgeMass_le_arc_count (G : Digraph V) (w : V × V → ℝ≥0) (cut
 def smallMassHorizon (n k : ℕ) (W : ℝ≥0) (α : ℝ) : ℕ :=
   ⌈2*(k : ℝ)*Real.log (4*α*(k : ℝ)*(W : ℝ)+(n : ℝ)^2)⌉₊+1
 
-theorem edge_family_of_small_mass (G : Digraph V) (w : V × V → ℝ≥0) (α : ℝ) (k : ℕ)
+theorem edge_family_of_small_mass_atMost (G : Digraph V) (w : V × V → ℝ≥0) (α : ℝ) (k : ℕ)
+    (weightCap : ℝ≥0) (total_le : totalEdgeWeight G w ≤ weightCap)
     {n : ℕ} (cardV : Fintype.card V=n) (hn : 0 < n) (hk : 0 < k) (hα : 0 < α)
     (oracle : HasEdgeRoundingFactor G w α)
     (small : α * smallEdgeMass G w (4*α*(k : ℝ))⁻¹ ≤ 1/4) :
-    ∃ X : Fin (smallMassHorizon n k (totalEdgeWeight G w) α) → Finset (V × V),
+    ∃ X : Fin (smallMassHorizon n k weightCap α) → Finset (V × V),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) /
-          (smallMassHorizon n k (totalEdgeWeight G w) α : ℝ) ≤ 8*α*(w e : ℝ) := by
+          (smallMassHorizon n k weightCap α : ℝ) ≤ 8*α*(w e : ℝ) := by
   classical
   let N : ℝ := n
   let K : ℝ := k
   let δ := (4*α*K)⁻¹
   let scale := (2*K)⁻¹
-  let W : ℝ := totalEdgeWeight G w
-  let T := smallMassHorizon n k (totalEdgeWeight G w) α
+  let W : ℝ := weightCap
+  let T := smallMassHorizon n k weightCap α
   let weight (e : V × V) : ℝ := actualEdgeWeight G w e
   let tiny := Finset.univ.filter fun e => weight e ≤ δ
   let kept (e : V × V) := if e ∈ tiny then 0 else weight e
@@ -96,9 +97,11 @@ theorem edge_family_of_small_mass (G : Digraph V) (w : V × V → ℝ≥0) (α :
     calc
       _ ≤ ∑ e, (weight e+δ) := Finset.sum_le_sum fun e _ =>
         max_le (by linarith [weight_nonneg e]) ((kept_le e).trans (by linarith))
-      _ = _ := by
+      _ = (∑ e, weight e)+N^2*δ := by
         rw [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,card]
-        rw [show (∑ e, weight e)=W from sum_actualEdgeWeight G w]
+      _ ≤ _ := by
+        rw [show (∑ e, weight e)=(totalEdgeWeight G w : ℝ) from sum_actualEdgeWeight G w]
+        exact add_le_add (NNReal.coe_le_coe.mpr total_le) le_rfl
   let U := 4*α*K*W+N^2
   have ratio : (∑ e, max δ (kept e))/δ ≤ U := (div_le_iff₀ δpos).mpr (by
     have budget : U*δ=W+N^2*δ := by
@@ -133,6 +136,16 @@ theorem edge_family_of_small_mass (G : Digraph V) (w : V × V → ℝ≥0) (α :
   calc
     _ = 8*α*kept e := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ((kept_le e).trans original) (by positivity)
+
+theorem edge_family_of_small_mass (G : Digraph V) (w : V × V → ℝ≥0) (α : ℝ) (k : ℕ)
+    {n : ℕ} (cardV : Fintype.card V=n) (hn : 0 < n) (hk : 0 < k) (hα : 0 < α)
+    (oracle : HasEdgeRoundingFactor G w α)
+    (small : α * smallEdgeMass G w (4*α*(k : ℝ))⁻¹ ≤ 1/4) :
+    ∃ X : Fin (smallMassHorizon n k (totalEdgeWeight G w) α) → Finset (V × V),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) /
+          (smallMassHorizon n k (totalEdgeWeight G w) α : ℝ) ≤ 8*α*(w e : ℝ) :=
+  edge_family_of_small_mass_atMost G w α k _ le_rfl cardV hn hk hα oracle small
 
 omit [DecidableEq V] in
 theorem smallEdgeMass_le_of_card (G : Digraph V) (w : V × V → ℝ≥0) (cutoff : ℝ) (k : ℕ)
