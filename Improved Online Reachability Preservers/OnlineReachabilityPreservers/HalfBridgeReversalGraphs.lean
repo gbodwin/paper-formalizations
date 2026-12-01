@@ -1,0 +1,286 @@
+import Mathlib.Data.Finset.Sort
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import OnlineReachabilityPreservers.HalfBridgePairGroups
+import OnlineReachabilityPreservers.CyclicIntersections
+
+/-! Arbitrary row reversal graphs under all-size half-bridge exclusion. -/
+
+namespace OnlineReachabilityPreservers
+
+variable {I : Type*} [LinearOrder I] [Fintype I]
+
+/-- One group for each edge, recorded by its smaller and larger rows. -/
+abbrev RowReversalGroup (G : SimpleGraph I) :=
+  {pair : I ×ₗ I // (ofLex pair).1<(ofLex pair).2 ∧ G.Adj (ofLex pair).1 (ofLex pair).2}
+
+/-- The original vertices consist of a fixed number of copies per group. -/
+abbrev RowReversalVertex (G : SimpleGraph I) (copies : ℕ) := RowReversalGroup G ×ₗ Fin copies
+
+private def rowReversalGroupOf {G : SimpleGraph I} {copies : ℕ} (v : RowReversalVertex G copies) : I × I :=
+  ofLex (ofLex v).1.val
+
+private def rowReversalIncludes {G : SimpleGraph I} {copies : ℕ}
+    (row : I) (v : RowReversalVertex G copies) : Prop :=
+  row=(rowReversalGroupOf v).1 ∨ row=(rowReversalGroupOf v).2
+
+private def rowReversalRank {G : SimpleGraph I} {copies : ℕ}
+    (row : I) (v : RowReversalVertex G copies) : RowReversalVertex G copies :=
+  toLex ((ofLex v).1,if row=(rowReversalGroupOf v).1 then (ofLex v).2 else (ofLex v).2.rev)
+
+omit [Fintype I] in
+private theorem rowReversalRank_group {G : SimpleGraph I} {copies : ℕ}
+    (row : I) (v : RowReversalVertex G copies) : rowReversalGroupOf (rowReversalRank row v)=rowReversalGroupOf v := rfl
+
+omit [Fintype I] in
+private theorem rowReversalRank_involutive {G : SimpleGraph I} {copies : ℕ} (row : I) :
+    Function.Involutive (@rowReversalRank I _ G copies row) := by
+  intro v
+  apply (ofLex : RowReversalVertex G copies ≃ RowReversalGroup G × Fin copies).injective
+  apply Prod.ext
+  · rfl
+  · change (if row=(rowReversalGroupOf (rowReversalRank row v)).1 then (ofLex (rowReversalRank row v)).2
+      else (ofLex (rowReversalRank row v)).2.rev)=(ofLex v).2
+    rw [rowReversalRank_group]
+    by_cases lower : row=(rowReversalGroupOf v).1
+    · rw [ite_eq_left lower]
+      change (if row=(rowReversalGroupOf v).1 then (ofLex v).2 else (ofLex v).2.rev)=(ofLex v).2
+      rw [ite_eq_left lower]
+    · rw [ite_eq_right lower]
+      change (if row=(rowReversalGroupOf v).1 then (ofLex v).2 else (ofLex v).2.rev).rev=(ofLex v).2
+      rw [ite_eq_right lower,Fin.rev_rev]
+
+private noncomputable def rowReversalItems (G : SimpleGraph I) (copies : ℕ) (row : I) :
+    Finset (RowReversalVertex G copies) := by
+  classical
+  exact Finset.univ.filter (rowReversalIncludes row)
+
+/-- The two endpoint rows list the same block in opposite orders, sorting the blocks by endpoint pair. -/
+noncomputable def rowReversalPaths (G : SimpleGraph I) (copies : ℕ) (row : I) : List (RowReversalVertex G copies) :=
+  (rowReversalItems G copies row).sort |>.map (rowReversalRank row)
+
+private theorem mem_rowReversalItems {G : SimpleGraph I} {copies : ℕ} {row : I} {v : RowReversalVertex G copies} :
+    v∈rowReversalItems G copies row ↔ rowReversalIncludes row v := by
+  classical
+  simp [rowReversalItems]
+
+private theorem mem_rowReversalPaths {G : SimpleGraph I} {copies : ℕ} {row : I} {v : RowReversalVertex G copies} :
+    v∈rowReversalPaths G copies row ↔ rowReversalIncludes row v := by
+  unfold rowReversalPaths
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨rank,h,rfl⟩
+    have on := mem_rowReversalItems.mp ((Finset.mem_sort _).mp h)
+    simpa only [rowReversalIncludes,rowReversalRank_group] using on
+  · intro on
+    refine ⟨rowReversalRank row v,(Finset.mem_sort _).mpr (mem_rowReversalItems.mpr ?_),
+      rowReversalRank_involutive row v⟩
+    simpa only [rowReversalIncludes,rowReversalRank_group] using on
+
+private theorem rowReversalPaths_ascending (G : SimpleGraph I) (copies : ℕ) (row : I) :
+    (rowReversalPaths G copies row).Pairwise (fun a b => rowReversalRank row a<rowReversalRank row b) := by
+  unfold rowReversalPaths
+  rw [List.pairwise_map]
+  exact (Finset.sortedLT_sort (rowReversalItems G copies row)).pairwise.imp (fun {a b} smaller => by
+    rw [rowReversalRank_involutive row a,rowReversalRank_involutive row b]
+    exact smaller)
+
+private theorem rowReversalBefore_rank {G : SimpleGraph I} {copies : ℕ} {row : I} {a b : RowReversalVertex G copies}
+    (step : SourceAudit.BeforeIn (rowReversalPaths G copies) row a b) :
+    rowReversalRank row a<rowReversalRank row b := by
+  let _ : BEq (RowReversalVertex G copies) := instBEqOfDecidableEq
+  let rows := rowReversalPaths G copies row
+  have atA : rows.idxOf a<rows.length := List.idxOf_lt_length_of_mem step.1
+  have atB : rows.idxOf b<rows.length := List.idxOf_lt_length_of_mem step.2.1
+  have less := List.pairwise_iff_getElem.mp (rowReversalPaths_ascending G copies row)
+    (rows.idxOf a) (rows.idxOf b) atA atB step.2.2
+  rwa [List.getElem_idxOf atA,List.getElem_idxOf atB] at less
+
+private theorem rowReversalBefore_of_rank {G : SimpleGraph I} {copies : ℕ} {row : I}
+    {a b : RowReversalVertex G copies} (onA : rowReversalIncludes row a) (onB : rowReversalIncludes row b)
+    (earlier : rowReversalRank row a<rowReversalRank row b) :
+    SourceAudit.BeforeIn (rowReversalPaths G copies) row a b := by
+  have apart : a≠b := fun equal => earlier.ne (congrArg (rowReversalRank row) equal)
+  rcases listBefore_total (mem_rowReversalPaths.mpr onA) (mem_rowReversalPaths.mpr onB) apart with ab | ba
+  · exact ab
+  · exact (earlier.not_gt (rowReversalBefore_rank ba)).elim
+
+private theorem rowReversalBefore_sameGroup {G : SimpleGraph I} {copies : ℕ}
+    {row : I} {a b : RowReversalVertex G copies} (same : rowReversalGroupOf a=rowReversalGroupOf b)
+    (step : SourceAudit.BeforeIn (rowReversalPaths G copies) row a b) :
+    if row=(rowReversalGroupOf a).1 then (ofLex a).2<(ofLex b).2 else (ofLex b).2<(ofLex a).2 := by
+  have groupEq : (ofLex a).1=(ofLex b).1 := Subtype.ext (congrArg toLex same)
+  have order := rowReversalBefore_rank step
+  unfold rowReversalRank at order
+  rw [← same] at order
+  rcases Prod.Lex.toLex_lt_toLex.mp order with diff | ⟨_,inner⟩
+  · exact (diff.ne groupEq).elim
+  · by_cases lower : row=(rowReversalGroupOf a).1
+    · simpa only [lower,ite_true] using inner
+    · simpa only [ite_eq_right lower,Fin.rev_lt_rev] using inner
+
+/-- Each row is a simple path order. -/
+theorem rowReversalPaths_simple (G : SimpleGraph I) (copies : ℕ) (row : I) :
+    (rowReversalPaths G copies row).Nodup :=
+  (Finset.sort_nodup _ _).map (rowReversalRank_involutive row).injective
+
+/-- The construction excludes half-bridges at every cutoff. -/
+theorem rowReversalPaths_halfFree (G : SimpleGraph I) (copies cutoff : ℕ) :
+    HalfBridgeFree (SourceAudit.BeforeIn (rowReversalPaths G copies)) cutoff := by
+  apply halfBridgeFree_of_pair_group_order rowReversalGroupOf (fun v => (ofLex v).1.property.1) _ _ _ cutoff
+  · intro row a b h
+    exact ⟨mem_rowReversalPaths.mp h.1,mem_rowReversalPaths.mp h.2.1⟩
+  · intro row a b h
+    have before := rowReversalBefore_rank h
+    unfold rowReversalRank at before
+    rcases Prod.Lex.toLex_lt_toLex.mp before with less | ⟨same,_⟩
+    · exact less.le
+    · exact (congrArg Subtype.val same).le
+  · intro a b x y distinct equal left right
+    have aOwner := mem_rowReversalPaths.mp left.1
+    have bOwner := mem_rowReversalPaths.mp right.1
+    have first := rowReversalBefore_sameGroup equal left
+    have second := rowReversalBefore_sameGroup equal right
+    rcases aOwner with lower | upper <;> rcases bOwner with earlier | later
+    · exact distinct (lower.trans earlier.symm)
+    · have bNotLower : b≠(rowReversalGroupOf x).1 := fun h => distinct (lower.trans h.symm)
+      rw [ite_eq_left lower] at first
+      rw [ite_eq_right bNotLower] at second
+      exact first.not_gt second
+    · have aNotLower : a≠(rowReversalGroupOf x).1 := fun h => distinct (h.trans earlier.symm)
+      rw [ite_eq_right aNotLower] at first
+      rw [ite_eq_left earlier] at second
+      exact first.not_gt second
+    · exact distinct (upper.trans later.symm)
+
+private theorem rowReversal_of_ordered_edge {G : SimpleGraph I} {copies : ℕ} (enough : 2≤copies)
+    {a b : I} (ordered : a<b) (edge : G.Adj a b) :
+    ∃ x y,SourceAudit.BeforeIn (rowReversalPaths G copies) a x y ∧
+      SourceAudit.BeforeIn (rowReversalPaths G copies) b y x := by
+  let group : RowReversalGroup G := ⟨toLex (a,b),ordered,edge⟩
+  let zero : Fin copies := ⟨0,by omega⟩
+  let one : Fin copies := ⟨1,by omega⟩
+  let x : RowReversalVertex G copies := toLex (group,zero)
+  let y : RowReversalVertex G copies := toLex (group,one)
+  have positions : zero<one := by change 0<1; decide
+  have aOrder : rowReversalRank a x<rowReversalRank a y := by
+    unfold rowReversalRank
+    change toLex (group,if a=a then zero else zero.rev)<toLex (group,if a=a then one else one.rev)
+    simp only [ite_true]
+    exact Prod.Lex.toLex_lt_toLex.mpr (Or.inr ⟨rfl,positions⟩)
+  have bOrder : rowReversalRank b y<rowReversalRank b x := by
+    unfold rowReversalRank
+    change toLex (group,if b=a then one else one.rev)<toLex (group,if b=a then zero else zero.rev)
+    simp only [ite_eq_right ordered.ne']
+    exact Prod.Lex.toLex_lt_toLex.mpr (Or.inr ⟨rfl,Fin.rev_lt_rev.mpr positions⟩)
+  exact ⟨x,y,rowReversalBefore_of_rank (row := a) (a := x) (b := y) (Or.inl rfl) (Or.inl rfl) aOrder,
+    rowReversalBefore_of_rank (row := b) (a := y) (b := x) (Or.inr rfl) (Or.inr rfl) bOrder⟩
+
+private theorem rowReversalOwners_adj {G : SimpleGraph I} {copies : ℕ} {a b : I}
+    {v : RowReversalVertex G copies} (distinct : a≠b)
+    (onA : v∈rowReversalPaths G copies a) (onB : v∈rowReversalPaths G copies b) : G.Adj a b := by
+  have edge := (ofLex v).1.property.2
+  rcases mem_rowReversalPaths.mp onA with low | high <;> rcases mem_rowReversalPaths.mp onB with low' | high'
+  · exact (distinct (low.trans low'.symm)).elim
+  · exact low.symm ▸ high'.symm ▸ edge
+  · exact high.symm ▸ low'.symm ▸ edge.symm
+  · exact (distinct (high.trans high'.symm)).elim
+
+/-- The rows share a reversed comparison exactly on the edges of the given graph. -/
+theorem rowReversalPaths_reverse_iff (G : SimpleGraph I) {copies : ℕ} (enough : 2≤copies) (a b : I) :
+    (∃ x y,SourceAudit.BeforeIn (rowReversalPaths G copies) a x y ∧
+      SourceAudit.BeforeIn (rowReversalPaths G copies) b y x) ↔ G.Adj a b := by
+  constructor
+  · rintro ⟨x,y,ab,ba⟩
+    have distinct : a≠b := by
+      intro same
+      subst b
+      exact (rowReversalBefore_rank ab).not_gt (rowReversalBefore_rank ba)
+    exact rowReversalOwners_adj distinct ab.1 ba.2.1
+  · intro edge
+    rcases lt_or_gt_of_ne edge.ne with before | after
+    · exact rowReversal_of_ordered_edge enough before edge
+    · obtain ⟨x,y,ab,ba⟩ := rowReversal_of_ordered_edge enough after edge.symm
+      exact ⟨y,x,ba,ab⟩
+
+
+/-- A full bridge with at least three rows gives a simple cycle in the graph of row pairs. -/
+theorem rowReversalPaths_bridge_gives_cycle {G : SimpleGraph I} {copies k : ℕ}
+    (bridge : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) (k+1)) :
+    ∃ rows : Fin (k+3) → I, Function.Injective rows ∧
+      (∀ i : Fin (k+2), G.Adj (rows i.castSucc) (rows i.succ)) ∧
+      G.Adj (rows (Fin.last (k+2))) (rows 0) := by
+  let rows : Fin (k+3) → I := Fin.cons bridge.river bridge.arc
+  refine ⟨rows, Fin.cons_injective_of_injective ?_ bridge.distinctArcs, ?_, ?_⟩
+  · rintro ⟨i,equal⟩
+    exact bridge.river_ne_arc i equal.symm
+  · intro i
+    cases i using Fin.cases with
+    | zero =>
+      change G.Adj (rows 0) (rows (0 : Fin (k+2)).succ)
+      simpa only [rows,Fin.cons_zero,Fin.cons_succ] using
+        rowReversalOwners_adj (bridge.river_ne_arc 0) bridge.riverStep.1 (bridge.arcStep 0).1
+    | succ i =>
+      rw [Fin.castSucc_succ]
+      simp only [rows,Fin.cons_succ]
+      exact rowReversalOwners_adj (fun same => Fin.castSucc_lt_succ.ne (bridge.distinctArcs same))
+        (bridge.arcStep i.castSucc).2.1 (bridge.arcStep i.succ).1
+  · rw [← Fin.succ_last]
+    simpa only [rows,Fin.cons_succ,Fin.cons_zero] using
+      rowReversalOwners_adj (bridge.river_ne_arc (Fin.last (k+1))).symm
+        (bridge.arcStep (Fin.last (k+1))).2.1 bridge.riverStep.2.1
+
+private theorem rowReversalPaths_no_two (G : SimpleGraph I) (copies : ℕ) :
+    IsEmpty (Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) 0) := by
+  refine ⟨fun bridge => ?_⟩
+  have last : (Fin.last 0 : Fin 1)=0 := rfl
+  have apart := bridge.river_ne_arc 0
+  rcases lt_or_gt_of_ne apart with earlier | later
+  · let swapped : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) 0 := {
+      vertex := bridge.vertex
+      arc := fun _ => bridge.river
+      river := bridge.arc 0
+      distinctVertices := bridge.distinctVertices
+      distinctArcs := fun i j _ => (Fin.eq_zero i).trans (Fin.eq_zero j).symm
+      river_ne_arc := fun _ => apart.symm
+      riverStep := bridge.arcStep 0
+      arcStep := fun i => by
+        have first : i=0 := Fin.eq_zero i
+        subst i
+        exact bridge.riverStep
+    }
+    exact rowReversalPaths_halfFree G copies 2 le_rfl swapped earlier
+  · exact rowReversalPaths_halfFree G copies 2 le_rfl bridge (last.symm ▸ later)
+
+/-- Short-cycle exclusion in the row graph gives full bridge exclusion at the same cutoff. -/
+theorem rowReversalPaths_bridgeFree_of_row_cycles (G : SimpleGraph I) (copies cutoff : ℕ)
+    (noCycle : ∀ k : ℕ, k+3≤cutoff → ∀ rows : Fin (k+3) → I, Function.Injective rows →
+      (∀ i : Fin (k+2), G.Adj (rows i.castSucc) (rows i.succ)) →
+      ¬ G.Adj (rows (Fin.last (k+2))) (rows 0)) :
+    BridgeFree (SourceAudit.BeforeIn (rowReversalPaths G copies)) cutoff := by
+  intro k fits
+  cases k with
+  | zero => exact rowReversalPaths_no_two G copies
+  | succ k =>
+    refine ⟨fun bridge => ?_⟩
+    obtain ⟨rows,distinct,chain,close⟩ := rowReversalPaths_bridge_gives_cycle bridge
+    exact noCycle k fits rows distinct chain close
+
+/-- A row with a neighbor is nonempty when the edge blocks have at least two copies. -/
+theorem rowReversalPaths_ne_nil {G : SimpleGraph I} {copies : ℕ} (enough : 2≤copies)
+    {a b : I} (edge : G.Adj a b) : rowReversalPaths G copies a≠[] := by
+  obtain ⟨_,_,first,_⟩ := (rowReversalPaths_reverse_iff G enough a b).mpr edge
+  exact List.ne_nil_of_mem first.1
+
+/-- Different nonempty rows are different as vertex lists. -/
+theorem rowReversalPaths_injOn_nonempty (G : SimpleGraph I) {copies : ℕ} (enough : 2≤copies) :
+    Set.InjOn (rowReversalPaths G copies) {a | rowReversalPaths G copies a≠[]} := by
+  intro a onA b _ equal
+  by_contra apart
+  obtain ⟨v,present⟩ := List.exists_mem_of_ne_nil _ onA
+  have edge := rowReversalOwners_adj apart present (equal ▸ present)
+  obtain ⟨x,y,forward,backward⟩ := (rowReversalPaths_reverse_iff G enough a b).mpr edge
+  have sameRow : SourceAudit.BeforeIn (rowReversalPaths G copies) a y x := by
+    simpa only [SourceAudit.BeforeIn, equal] using backward
+  exact (rowReversalBefore_rank forward).not_gt (rowReversalBefore_rank sameRow)
+
+end OnlineReachabilityPreservers

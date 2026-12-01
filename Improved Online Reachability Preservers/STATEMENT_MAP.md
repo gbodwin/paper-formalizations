@@ -4753,6 +4753,26 @@ without any repair. A forest on these row labels is a sufficient case.
 · [Row reversal graph](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L44)
 · [Bipartite sufficient condition](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L53).
 
+The preceding criterion tests the graph on rows. For any finite simple
+graph on those rows, take a block of at least two vertices for each edge.
+Both endpoint rows contain the block, in opposite orders. Every row
+lists its blocks in lexicographic order of the ordered endpoint pairs.
+These simple rows exclude half-bridges at every size and realize exactly
+the given graph of row reversals. Each original vertex belongs to two
+rows, and isolated row labels have empty rows. A full bridge with at
+least three rows gives a simple cycle of the same length on row labels.
+Taking the five-cycle gives five distinct nonempty rows that also
+exclude full bridges through size four. Every assignment of two classes
+leaves a reversed comparison inside one class. Deleting one incidence
+from one reversed pair in this example makes the graph a path. The
+existential cleaning statement at higher cutoffs remains open.
+[Ordered blocks](OnlineReachabilityPreservers/HalfBridgePairGroups.lean#L49)
+· [Exact reversal adjacency](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L189)
+· [Cycle from a full bridge](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L207)
+· [Full-four exclusion](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L24)
+· [Same-class reversal](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L37)
+· [Literal row conditions](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L47).
+
 If an eligible family has \(s\) nonempty paths, opposite-intersection
 pruning keeps at least \((M+s)/2\) incidences. It meets the \(13M/24\)
 threshold whenever \(M\le12s\). For the unrestricted extremum at positive
