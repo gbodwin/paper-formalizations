@@ -8380,4 +8380,15 @@ candidate and reachability words remain available.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L308)
 · [Exact native priority execution](OnlineReachabilityPreservers/SteinerUnaryPreparedPriorityMachine.lean#L312).
 
+The target preparation program takes the original directed graph, a
+target key, and the ascending vertex ranks. It builds the
+candidate-to-target queries in vertex order and computes one
+reachability flag per candidate, including the reflexive case at the
+target. The graph and target key are preserved.
+
+[Native target reachability preparation](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L101)
+· [Returned flags and saved graph](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L134)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L295)
+· [Exact native target reachability](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L301).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
