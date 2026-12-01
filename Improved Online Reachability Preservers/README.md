@@ -7888,4 +7888,16 @@ The polynomial transition bound depends on the framed graph length.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L333)
 · [Exact original-graph crossing run](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L339).
 
+The native adjacency pass reads the crossing records in occurrence order.
+It returns each projected pair and archives the complete record word in
+reverse, preserving the original arcs for the later lift. The original
+boundary and following data stay on the input tape, and the clock is
+linear in the record word length.
+
+[Exact projected word](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L19)
+· [Native adjacency pass](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L117)
+· [Exact archived and live tapes](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L141)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L353)
+· [Exact run preserving occurrence order](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L357).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
