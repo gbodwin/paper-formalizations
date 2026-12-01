@@ -8152,4 +8152,15 @@ gives the full connector edge set with at most twice as many rows as vertices.
 · [Both directed connector lists](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L279)
 · [Connector edge set and count](OnlineReachabilityPreservers/SteinerForestScheduledLegEndpoints.lean#L285).
 
+The native path reader extracts the first complete arc from a shortest-path
+answer and leaves every later row on the input tape. Both a failed path and
+a successful zero-hop path produce an empty arc answer. The linear bound
+covers the entire encoded word, and the reader scans only the first arc.
+
+[Native first-arc reader](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L60)
+· [First arc and retained path tail](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L81)
+· [Unary row encoding](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L85)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L202)
+· [Exact extraction](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L205).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
