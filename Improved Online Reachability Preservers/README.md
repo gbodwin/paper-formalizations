@@ -8391,4 +8391,14 @@ target. The graph and target key are preserved.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L295)
 · [Exact native target reachability](OnlineReachabilityPreservers/SteinerUnaryTargetReachFlagsMachine.lean#L301).
 
+Before a path step, the native gate compares the current vertex with
+its target. It marks success immediately on equality, including at
+zero fuel. Otherwise it allows one advance if a fuel token is present
+and consumes that token. The source and target keys are preserved.
+
+[Native path gate](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L108)
+· [Exact result and remaining fuel](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L142)
+· [Linear bound in endpoint-key bytes](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L275)
+· [Exact native gate execution](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L279).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
