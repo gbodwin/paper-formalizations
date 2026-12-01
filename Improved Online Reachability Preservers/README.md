@@ -8307,4 +8307,14 @@ original graph and the rest of the queue stay available for later checks.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L193)
 · [Exact native row execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L197).
 
+The native reachability batch reuses one saved graph for a whole list of
+queries. It returns one flag per query in the original order, including
+repeated queries and reachable zero-edge demands. The saved graph and the
+word following the query delimiter are retained.
+
+[Native reachability batch](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L87)
+· [Ordered flag word](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L28)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L316)
+· [Exact native batch execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L321).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
