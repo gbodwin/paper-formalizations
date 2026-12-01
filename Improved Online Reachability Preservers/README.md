@@ -8755,4 +8755,13 @@ supplied history lengths at fixed height.
 · [Exact native chronological execution](OnlineReachabilityPreservers/SteinerUnaryLateThinReplayMachine.lean#L544)
 · [Section 5 correspondence after decoding and the early quota](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L92).
 
+A native row-order reversal turns the saved newest-first thin history
+into the chronological stream for the fractional worker. It keeps both
+endpoints of each directed request in place and leaves a supplied
+continuation intact. The bound is linear in the encoded history length.
+
+[Native row reversal](OnlineReachabilityPreservers/SteinerUnaryReverseCutRowsMachine.lean#L62)
+· [Exact framed execution and linear bound](OnlineReachabilityPreservers/SteinerUnaryReverseCutRowsMachine.lean#L202)
+· [Exact chronological output on a bare input](OnlineReachabilityPreservers/SteinerUnaryReverseCutRowsMachine.lean#L211).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
