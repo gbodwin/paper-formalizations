@@ -8210,4 +8210,18 @@ table rows remain available for the next query.
 · [Exact execution for a directed graph query](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L293)
 · [Exact native component connector](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L322).
 
+The native inward-tree pass visits each supplied component label row using
+the canonical graph. It emits the selected edges in table order, leaves
+the shared graph and following word intact, and returns an empty answer
+for an empty table. A polynomial charges one connector call per row and
+the final output transfer.
+
+[Ordered component table input](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L23)
+· [Native inward connector pass](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L84)
+· [Shared table and graph input](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L105)
+· [Exact output and retained words](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L109)
+· [Size of the chosen rows](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L343)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L348)
+· [Exact native inward execution](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L352).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
