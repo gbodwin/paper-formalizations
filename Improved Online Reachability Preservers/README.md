@@ -8163,4 +8163,16 @@ covers the entire encoded word, and the reader scans only the first arc.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L202)
 · [Exact extraction](OnlineReachabilityPreservers/SteinerUnaryPathHeadMachine.lean#L205).
 
+The native route and first-arc reader run together on the original graph
+and the directed request. They return the first row of the shortest path
+chosen using the supplied edge order, with the remaining route on a
+separate tape. For a query toward a component root on canonical graph
+rows, the first row is exactly the chosen connector.
+
+[Native route and first-arc composition](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L70)
+· [First row and retained rest](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L91)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L190)
+· [Exact ordered original-graph execution](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L224)
+· [Exact canonical connector toward the component root](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L235).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
