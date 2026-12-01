@@ -8774,4 +8774,15 @@ any unread external bits and returns the distinct shortage tag.
 · [Exact decoded layout](OnlineReachabilityPreservers/SteinerUnaryThinCacheFieldsMachine.lean#L238)
 · [Exact finite-tape shortage layouts](OnlineReachabilityPreservers/SteinerUnaryThinCacheFieldsMachine.lean#L269).
 
+The native thin-sample converter reads each paired row from the live
+cache. It writes the original endpoints and the threshold's low-first
+binary digits in the exact rounding encoding. A separate archive
+retains the canonical original arc keys. Both archives are byte-reversed
+and the trailing cache word is preserved.
+
+[Native thin-sample converter](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L108)
+· [Exact execution with a supplied suffix](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L386)
+· [Canonical rounding samples](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L411)
+· [Canonical bare arc keys](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L435).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
