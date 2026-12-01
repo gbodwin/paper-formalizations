@@ -8116,4 +8116,17 @@ intact. The quadratic bound depends only on the archive and this query.
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L405)
 · [Exact lift and output accumulation](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L409).
 
+The native batch lifts the complete selected quotient stream against one
+retained archive. It emits the exact original rows in query order,
+including repeated matches, then returns the unread suffix after the query
+stream divider. The transition bound is cubic in the encoded selected rows
+and archive length.
+
+[Framed selected stream](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L17)
+· [Native batch](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L82)
+· [Shared archive and selected queries](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L105)
+· [Exact output and preserved words](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L109)
+· [Cubic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L304)
+· [Exact batch execution](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L308).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
