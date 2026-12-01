@@ -8401,4 +8401,14 @@ and consumes that token. The source and target keys are preserved.
 · [Linear bound in endpoint-key bytes](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L275)
 · [Exact native gate execution](OnlineReachabilityPreservers/SteinerUnaryPriorityPathGateMachine.lean#L279).
 
+After choosing the next vertex, the native advance updates the current
+key and prepends the reversed edge encoding to the reversed path. Its
+transition count depends on the two endpoint keys. The earlier path
+bytes remain in place throughout the advance.
+
+[Native path advance](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L69)
+· [Returned current key and path](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L95)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L121)
+· [Exact native advance on vertices](OnlineReachabilityPreservers/SteinerUnaryPriorityPathAdvanceMachine.lean#L169).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
