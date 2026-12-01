@@ -410,8 +410,12 @@ import DirectedFlowCutGap.BinaryWalkCostCongruence
 import DirectedFlowCutGap.BinaryWeakDecomposition
 import DirectedFlowCutGap.BinaryWeightedChoice
 import DirectedFlowCutGap.BinaryZeroProgram
+import DirectedFlowCutGap.BitCopiedDispatch
 import DirectedFlowCutGap.BitIndexedRecords
+import DirectedFlowCutGap.BitProgramTable
 import DirectedFlowCutGap.BitRecordAllocation
+import DirectedFlowCutGap.BitRecordCopies
+import DirectedFlowCutGap.BitRecordSequences
 import DirectedFlowCutGap.BitSamplerCoupling
 import DirectedFlowCutGap.BooleanTableRead
 import DirectedFlowCutGap.BoundedBitRejection
@@ -532,6 +536,7 @@ import DirectedFlowCutGap.CheckedCollectorReached
 import DirectedFlowCutGap.CheckedCompactDispatch
 import DirectedFlowCutGap.CheckedCompactFootprint
 import DirectedFlowCutGap.CheckedCompactionLayout
+import DirectedFlowCutGap.CheckedCopiedPrepare
 import DirectedFlowCutGap.CheckedDispatchWidths
 import DirectedFlowCutGap.CheckedDispatchWork
 import DirectedFlowCutGap.CheckedEdgeOracle
@@ -586,6 +591,7 @@ import DirectedFlowCutGap.ConstructedPrefixMaterialization
 import DirectedFlowCutGap.ControllerEpochParameters
 import DirectedFlowCutGap.ControllerTapeModel
 import DirectedFlowCutGap.ControllerWordWidth
+import DirectedFlowCutGap.CopiedMemoryDispatch
 import DirectedFlowCutGap.CostedCandidateBounds
 import DirectedFlowCutGap.CostedCandidateMaterialization
 import DirectedFlowCutGap.CostedCandidateSelection
@@ -904,6 +910,7 @@ import DirectedFlowCutGap.InputWidthCalls
 import DirectedFlowCutGap.InputWidthExecution
 import DirectedFlowCutGap.InputWidthProgram
 import DirectedFlowCutGap.InputWidthTrace
+import DirectedFlowCutGap.InstalledCopiedDispatch
 import DirectedFlowCutGap.IntegerAdaptiveExecution
 import DirectedFlowCutGap.IntegerCellTestProgram
 import DirectedFlowCutGap.IntegerClosureAsymptotic
@@ -1027,6 +1034,7 @@ import DirectedFlowCutGap.MeasuredGraphBudgetGrid
 import DirectedFlowCutGap.MeasuredGraphPlanTotals
 import DirectedFlowCutGap.MeasuredHarmonicChoice
 import DirectedFlowCutGap.MeasuredHeavyResidual
+import DirectedFlowCutGap.MeasuredMemoryDriver
 import DirectedFlowCutGap.MeasuredMultiplicityCover
 import DirectedFlowCutGap.MeasuredMultiplicityCoverBounds
 import DirectedFlowCutGap.MeasuredMultiplicityForms

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.BitRecordSequences
 import DirectedFlowCutGap.BitIndexedRecords
 import DirectedFlowCutGap.BinaryNaturalView
 import DirectedFlowCutGap.DispatchRelocation
@@ -896,5 +897,414 @@ theorem validationBudget_eval (space frames width : Polynomial Nat) (n : Nat) :
     (validationBudget space frames width).eval n =
       validationBudget (space.eval n) (frames.eval n) (width.eval n) := by
   simp [validationBudget]
+
+/-! Copy the encoded records used by each actual owner and heap read.
+The comparison, cell order and short-circuit guards are shared with the
+binary validator. -/
+
+private def copiedOwnerRead (records : Array Nat) (index : Nat) : Option Nat × Nat :=
+  BitRecordSequences.lookup BitRecordCopies.natural records index
+
+private theorem copiedOwnerRead_value (records : Array Nat) (index : Nat) :
+    (copiedOwnerRead records index).1 = records[index]? :=
+  BitRecordSequences.lookup_value _ _ _ BitRecordCopies.natural_value
+
+private def copiedCellRead (records : Array Cell) (index : Nat) : Option Cell × Nat :=
+  BitRecordSequences.lookup BitRecordCopies.cell records index
+
+private theorem copiedCellRead_value (records : Array Cell) (index : Nat) :
+    (copiedCellRead records index).1 = records[index]? :=
+  BitRecordSequences.lookup_value _ _ _ BitRecordCopies.cell_value
+
+private def copiedOwnerAt {slots : Nat} (proposal : Payload slots) (i : Nat) : Nat × Nat :=
+  let selected := copiedOwnerRead proposal.owners i
+  (selected.1.getD 0,selected.2+1)
+
+private theorem copiedOwnerAt_value {slots : Nat} (proposal : Payload slots) (i : Nat) :
+    (copiedOwnerAt proposal i).1 = proposal.address i := by
+  simp only [copiedOwnerAt,copiedOwnerRead_value,Payload.address]
+
+private def copiedMapRoots {slots : Nat} (proposal : Payload slots) (r : Registers) : Registers × Nat :=
+  let a := copiedOwnerAt proposal r.a
+  let b := copiedOwnerAt proposal r.b
+  let c := copiedOwnerAt proposal r.c
+  let d := copiedOwnerAt proposal r.d
+  (⟨a.1,b.1,c.1,d.1⟩,a.2+b.2+c.2+d.2+4)
+
+private theorem copiedMapRoots_value {slots : Nat} (proposal : Payload slots) (r : Registers) :
+    (copiedMapRoots proposal r).1 = mapRegisters proposal.address r := by
+  simp only [copiedMapRoots,copiedOwnerAt_value,mapRegisters]
+
+private def copiedMatchRoots {slots : Nat} (proposal : Payload slots) (r original : Registers) : Bool × Nat :=
+  let translated := copiedMapRoots proposal r
+  addCharge translated.2 (sameRoots translated.1 original)
+
+private theorem copiedMatchRoots_value {slots : Nat} (proposal : Payload slots) (r original : Registers) :
+    (copiedMatchRoots proposal r original).1 = decide (mapRegisters proposal.address r = original) := by
+  simp only [copiedMatchRoots,addCharge,sameRoots_value,copiedMapRoots_value]
+
+private def copiedMatchFrame {slots : Nat} (proposal : Payload slots)
+    (r original : Frame slots) : Bool × Nat :=
+  thenCheck (equalNatural r.continuation.val original.continuation.val) fun _ =>
+  thenCheck (decide (r.destination = original.destination),1) fun _ =>
+    copiedMatchRoots proposal r.saved original.saved
+
+private theorem copiedMatchFrame_value {slots : Nat} (proposal : Payload slots) (r original : Frame slots) :
+    (copiedMatchFrame proposal r original).1 = decide (mapFrame proposal.address r = original) := by
+  cases r
+  cases original
+  simp only [copiedMatchFrame,thenCheck_value,equalNatural_value,copiedMatchRoots_value,mapFrame,
+    Frame.mk.injEq,Fin.val_inj,Bool.decide_and]
+
+private def scanCopiedFrames {slots : Nat} (proposal : Payload slots) :
+    List (Frame slots) → List (Frame slots) → Bool × Nat
+  | [], [] => (true,1)
+  | frame::rest, previous::remaining =>
+    let current := BitRecordCopies.frame frame
+    let old := BitRecordCopies.frame previous
+    addCharge (current.2+old.2) <|
+      thenCheck (copiedMatchFrame proposal current.1 old.1) fun _ =>
+      thenCheck (reserveRoots proposal.heap.size current.1.saved) fun _ =>
+        scanCopiedFrames proposal rest remaining
+  | _, _ => (false,1)
+
+private theorem scanCopiedFrames_value {slots : Nat} (proposal : Payload slots)
+    (current old : List (Frame slots)) :
+    (scanCopiedFrames proposal current old).1 = checkFrames proposal.heap.size proposal.address current old := by
+  induction current generalizing old with
+  | nil => cases old <;> rfl
+  | cons frame rest ih =>
+    cases old with
+    | nil => rfl
+    | cons previous remaining =>
+      simp only [scanCopiedFrames,checkFrames,addCharge,BitRecordCopies.frame_value,thenCheck_value,
+        copiedMatchFrame_value,reserveRoots_value,ih]
+
+private def copiedPairFields {slots : Nat} (proposal : Payload slots) : Cell → Cell × Nat
+  | .pair a b =>
+    let left := copiedOwnerAt proposal a
+    let right := copiedOwnerAt proposal b
+    (.pair left.1 right.1,left.2+right.2+1)
+  | cell => (cell,1)
+
+private theorem copiedPairFields_value {slots : Nat} (proposal : Payload slots) (cell : Cell) :
+    (copiedPairFields proposal cell).1 = mapCell proposal.address cell := by
+  cases cell with
+  | nil | flag => rfl
+  | pair a b => simp only [copiedPairFields,mapCell,copiedOwnerAt_value]
+
+private def copiedLocateCell {slots : Nat} (proposal : Payload slots) (old : State slots)
+    (index : Nat) (cell : Cell) : Bool × Nat :=
+  let owner := copiedOwnerAt proposal index
+  let previous := copiedCellRead old.heap owner.1
+  addCharge (owner.2+previous.2+1) <|
+    match previous.1 with
+    | none => (false,0)
+    | some actual =>
+      let restored := copiedPairFields proposal cell
+      addCharge restored.2 (sameCell actual restored.1)
+
+private theorem copiedLocateCell_value {slots : Nat} (proposal : Payload slots) (old : State slots)
+    (index : Nat) (cell : Cell) :
+    (copiedLocateCell proposal old index cell).1 =
+      decide (old.heap[proposal.address index]? = some (mapCell proposal.address cell)) := by
+  cases didRead : old.heap[proposal.address index]? with
+  | none => simp only [copiedLocateCell,addCharge,copiedCellRead_value,copiedOwnerAt_value,didRead,reduceCtorEq,decide_false]
+  | some previous =>
+    simp only [copiedLocateCell,addCharge,copiedCellRead_value,copiedOwnerAt_value,didRead,copiedPairFields_value,
+      sameCell_value,Option.some.injEq]
+
+private def copiedCheckCell {slots : Nat} (proposal : Payload slots) (old : State slots)
+    (index : Nat) : Bool × Nat :=
+  let current := copiedCellRead proposal.heap index
+  addCharge (current.2+1) <|
+    match current.1 with
+    | none => (false,0)
+    | some cell => thenCheck (cellFits proposal.heap.size cell) fun _ =>
+      copiedLocateCell proposal old index cell
+
+private theorem copiedCheckCell_value {slots : Nat} (proposal : Payload slots) (old : State slots) (index : Nat) :
+    (copiedCheckCell proposal old index).1 = checkCell proposal old index := by
+  cases found : proposal.heap[index]? with
+  | none => simp only [copiedCheckCell,addCharge,copiedCellRead_value,found,checkCell]
+  | some cell => simp only [copiedCheckCell,addCharge,copiedCellRead_value,found,checkCell,thenCheck_value,
+      cellFits_value,copiedLocateCell_value]
+
+def Payload.checkCopied {slots : Nat} (proposal : Payload slots) (old : State slots) : Bool × Nat :=
+  let reached := BitRecordCopies.registers proposal.registers
+  addCharge reached.2 <|
+    thenCheck (reserveRoots proposal.heap.size reached.1) fun _ =>
+    let original := BitRecordCopies.registers old.registers
+    addCharge original.2 <|
+      thenCheck (copiedMatchRoots proposal reached.1 original.1) fun _ =>
+      thenCheck (scanCopiedFrames proposal proposal.stack old.stack) fun _ =>
+        checkedCells (copiedCheckCell proposal old) proposal.heap.size
+
+theorem Payload.checkCopied_value {slots : Nat} (proposal : Payload slots) (old : State slots) :
+    (proposal.checkCopied old).1 = proposal.check old := by
+  simp only [Payload.checkCopied,Payload.check,addCharge,BitRecordCopies.registers_value,thenCheck_value,
+    reserveRoots_value,copiedMatchRoots_value,scanCopiedFrames_value,checkedCells_value,copiedCheckCell_value]
+
+private def copiedOwnerReadWork (space : Nat) : Nat :=
+  BitRecordSequences.snapshotBudget space (BitRecordCopies.naturalBudget space.size)+
+    BitRecordSequences.indexBudget space
+
+private def copiedCellReadWork (space : Nat) : Nat :=
+  BitRecordSequences.snapshotBudget space (BitRecordCopies.cellBudget space.size)+
+    BitRecordSequences.indexBudget space
+
+private def copiedRootMatchWork (space : Nat) : Nat :=
+  4*(copiedOwnerReadWork space+1)+4+rootTestWork space
+
+private def copiedFrameTestWork (space : Nat) : Nat :=
+  2*BitRecordCopies.frameBudget space.size+
+    (comparisonWork space.size+copiedRootMatchWork space+rootTestWork space+4)
+
+private theorem copiedOwnerAt_work {slots space : Nat} (proposal : Payload slots) {i : Nat}
+    (range : i ≤ space) (table : proposal.owners.size ≤ space) (owners : OwnerRange space proposal) :
+    (copiedOwnerAt proposal i).2 ≤ copiedOwnerReadWork space+1 := by
+  have each : ∀ item ∈ proposal.owners.toList,
+      (BitRecordCopies.natural item).2 ≤ BitRecordCopies.naturalBudget space.size := by
+    intro item member
+    obtain ⟨_,read⟩ := Array.mem_iff_getElem?.mp (Array.mem_toList_iff.mp member)
+    exact BitRecordCopies.natural_work (Nat.size_le_size (owners read))
+  exact Nat.add_le_add_right
+    (BitRecordSequences.lookup_work BitRecordCopies.natural proposal.owners
+      BitRecordCopies.natural_value each range table) 1
+
+private theorem copiedCellRead_work (records : Array Cell) {i space : Nat}
+    (range : i ≤ space) (extent : records.size ≤ space)
+    (fields : ∀ {index : Nat} {cell : Cell}, records[index]? = some cell → CellRange (space+1) cell) :
+    (copiedCellRead records i).2 ≤ copiedCellReadWork space := by
+  have each : ∀ item ∈ records.toList,
+      (BitRecordCopies.cell item).2 ≤ BitRecordCopies.cellBudget space.size := by
+    intro item member
+    obtain ⟨_,read⟩ := Array.mem_iff_getElem?.mp (Array.mem_toList_iff.mp member)
+    exact BitRecordCopies.cell_work (fields read)
+  exact BitRecordSequences.lookup_work BitRecordCopies.cell records
+    BitRecordCopies.cell_value each range extent
+
+private theorem copiedOwnerAt_bound {slots space : Nat} {proposal : Payload slots}
+    (owners : OwnerRange space proposal) (i : Nat) : (copiedOwnerAt proposal i).1 ≤ space := by
+  unfold copiedOwnerAt
+  simp only [copiedOwnerRead_value]
+  cases found : proposal.owners[i]? with
+  | none => exact Nat.zero_le _
+  | some result => exact owners found
+
+private theorem copiedMapRoots_work {slots space : Nat} (proposal : Payload slots) {r : Registers}
+    (table : proposal.owners.size ≤ space) (owners : OwnerRange space proposal) (fit : RegisterRange (space+1) r) :
+    (copiedMapRoots proposal r).2 ≤ 4*(copiedOwnerReadWork space+1)+4 := by
+  have a := copiedOwnerAt_work proposal (Nat.le_of_lt_succ (fit .r0)) table owners
+  have b := copiedOwnerAt_work proposal (Nat.le_of_lt_succ (fit .r1)) table owners
+  have c := copiedOwnerAt_work proposal (Nat.le_of_lt_succ (fit .r2)) table owners
+  have d := copiedOwnerAt_work proposal (Nat.le_of_lt_succ (fit .r3)) table owners
+  simp only [Registers.get] at a b c d
+  unfold copiedMapRoots
+  dsimp only
+  omega
+
+private theorem copiedMapRoots_bound {slots space : Nat} {proposal : Payload slots}
+    (owners : OwnerRange space proposal) (r : Registers) :
+    RegisterRange (space+1) (copiedMapRoots proposal r).1 := by
+  intro key
+  cases key with
+  | r0 => exact Nat.lt_succ_of_le (copiedOwnerAt_bound owners r.a)
+  | r1 => exact Nat.lt_succ_of_le (copiedOwnerAt_bound owners r.b)
+  | r2 => exact Nat.lt_succ_of_le (copiedOwnerAt_bound owners r.c)
+  | r3 => exact Nat.lt_succ_of_le (copiedOwnerAt_bound owners r.d)
+
+private theorem copiedMatchRoots_work {slots space : Nat} (proposal : Payload slots)
+    {r original : Registers} (table : proposal.owners.size ≤ space)
+    (owners : OwnerRange space proposal)
+    (reached : RegisterRange (space+1) r) (old : RegisterRange (space+1) original) :
+    (copiedMatchRoots proposal r original).2 ≤ copiedRootMatchWork space :=
+  Nat.add_le_add (copiedMapRoots_work proposal table owners reached) (sameRoots_work (copiedMapRoots_bound owners r) old)
+
+private theorem copiedMatchFrame_work {slots space : Nat} (proposal : Payload slots) {r old : Frame slots}
+    (slotFit : slots ≤ space) (table : proposal.owners.size ≤ space) (owners : OwnerRange space proposal)
+    (reached : RegisterRange (space+1) r.saved)
+    (original : RegisterRange (space+1) old.saved) :
+    (copiedMatchFrame proposal r old).2 ≤ comparisonWork space.size+copiedRootMatchWork space+3 := by
+  have control := limitCompare (r.continuation.isLt.le.trans slotFit) (old.continuation.isLt.le.trans slotFit)
+  have registers := copiedMatchRoots_work proposal table owners reached original
+  unfold copiedMatchFrame
+  exact (thenCheck_work _ _ control (thenCheck_work _ _ (Nat.le_refl 1) registers)).trans (by omega)
+
+private theorem scanCopiedFrames_work {slots space : Nat} (proposal : Payload slots)
+    (current old : List (Frame slots)) (slotFit : slots ≤ space)
+    (table : proposal.owners.size ≤ space) (owners : OwnerRange space proposal)
+    (heap : proposal.heap.size ≤ space)
+    (newFit : ∀ f ∈ current, RegisterRange (space+1) f.saved)
+    (oldFit : ∀ f ∈ old, RegisterRange (space+1) f.saved) :
+    (scanCopiedFrames proposal current old).2 ≤ current.length*(copiedFrameTestWork space+1)+1 := by
+  induction current generalizing old with
+  | nil =>
+    cases old <;> simp only [scanCopiedFrames,List.length_nil,Nat.zero_mul,Nat.zero_add,Nat.le_refl]
+  | cons frame rest ih =>
+    cases old with
+    | nil =>
+      change 1 ≤ (rest.length+1)*(copiedFrameTestWork space+1)+1
+      omega
+    | cons previous remaining =>
+      have currentFit := newFit frame List.mem_cons_self
+      have priorFit := oldFit previous List.mem_cons_self
+      have headCopy := BitRecordCopies.frame_work frame slotFit currentFit
+      have oldCopy := BitRecordCopies.frame_work previous slotFit priorFit
+      have tail := ih remaining
+        (fun f m => newFit f (List.mem_cons_of_mem _ m))
+        (fun f m => oldFit f (List.mem_cons_of_mem _ m))
+      have localTest := reserveRoots_work heap currentFit
+      have matched := copiedMatchFrame_work proposal slotFit table owners currentFit priorFit
+      have paid := thenCheck_work _
+        (fun _ => thenCheck (reserveRoots proposal.heap.size frame.saved)
+          (fun _ => scanCopiedFrames proposal rest remaining)) matched
+        (thenCheck_work _ (fun _ => scanCopiedFrames proposal rest remaining) localTest tail)
+      simp only [scanCopiedFrames,BitRecordCopies.frame_value,addCharge,List.length_cons,Nat.succ_mul]
+      unfold copiedFrameTestWork at paid ⊢
+      omega
+
+private def copiedPairMapWork (space : Nat) : Nat := 2*(copiedOwnerReadWork space+1)+1
+
+private def copiedLocationWork (space : Nat) : Nat :=
+  (copiedOwnerReadWork space+1)+copiedCellReadWork space+1+(copiedPairMapWork space+checkPairWork space)
+
+private def copiedCellTestWork (space : Nat) : Nat :=
+  copiedCellReadWork space+1+(checkPairWork space+copiedLocationWork space+1)
+
+private theorem copiedPairFields_work {slots space : Nat} (proposal : Payload slots)
+    (table : proposal.owners.size ≤ space) (owners : OwnerRange space proposal) {cell : Cell} (fit : CellRange (space+1) cell) :
+    (copiedPairFields proposal cell).2 ≤ copiedPairMapWork space := by
+  cases cell with
+  | nil | flag => exact Nat.le_add_left _ _
+  | pair a b =>
+    have left := copiedOwnerAt_work proposal (Nat.le_of_lt_succ fit.1) table owners
+    have right := copiedOwnerAt_work proposal (Nat.le_of_lt_succ fit.2) table owners
+    simp only [copiedPairFields,copiedPairMapWork]
+    omega
+
+private theorem copiedPairFields_bound {slots space : Nat} {proposal : Payload slots}
+    (owners : OwnerRange space proposal) (cell : Cell) :
+    CellRange (space+1) (copiedPairFields proposal cell).1 := by
+  cases cell with
+  | nil | flag => trivial
+  | pair a b => exact ⟨Nat.lt_succ_of_le (copiedOwnerAt_bound owners a),
+      Nat.lt_succ_of_le (copiedOwnerAt_bound owners b)⟩
+
+private theorem copiedLocateCell_work {slots space : Nat} (proposal : Payload slots) (old : State slots)
+    {i : Nat} {cell : Cell} (range : i ≤ space) (table : proposal.owners.size ≤ space)
+    (owners : OwnerRange space proposal) (heap : old.heap.size ≤ space)
+    (oldFields : CellFields space old) (newCell : CellRange (space+1) cell) :
+    (copiedLocateCell proposal old i cell).2 ≤ copiedLocationWork space := by
+  have addressed := copiedOwnerAt_bound owners i
+  have ownerPaid := copiedOwnerAt_work proposal range table owners
+  have readPaid := copiedCellRead_work old.heap addressed heap oldFields
+  cases found : (copiedCellRead old.heap (copiedOwnerAt proposal i).1).1 with
+  | none =>
+    simp only [copiedLocateCell,found,addCharge,Nat.add_zero,copiedLocationWork]
+    omega
+  | some actual =>
+    have fit : CellRange (space+1) actual := oldFields ((copiedCellRead_value old.heap (copiedOwnerAt proposal i).1) ▸ found)
+    have mapped := copiedPairFields_work proposal table owners newCell
+    have compare := sameCell_work fit (copiedPairFields_bound owners cell)
+    simp only [copiedLocateCell,found,addCharge,copiedLocationWork]
+    omega
+
+private theorem copiedCheckCell_work {slots space : Nat} (proposal : Payload slots) (old : State slots)
+    {i : Nat} (range : i ≤ space) (table : proposal.owners.size ≤ space)
+    (owners : OwnerRange space proposal) (before : old.heap.size ≤ space)
+    (after : proposal.heap.size ≤ space) (oldFields : CellFields space old)
+    (newFields : CellFields space (proposal.state old)) :
+    (copiedCheckCell proposal old i).2 ≤ copiedCellTestWork space := by
+  have searched := copiedCellRead_work proposal.heap range after newFields
+  cases found : (copiedCellRead proposal.heap i).1 with
+  | none =>
+    simp only [copiedCheckCell,found,addCharge,Nat.add_zero,copiedCellTestWork]
+    omega
+  | some cell =>
+    have present := (copiedCellRead_value proposal.heap i) ▸ found
+    have fits : CellRange (space+1) cell := newFields present
+    have assessed := cellFits_work after fits
+    have linked := copiedLocateCell_work proposal old range table owners before oldFields fits
+    have checked := thenCheck_work (cellFits proposal.heap.size cell)
+      (fun _ => copiedLocateCell proposal old i cell) assessed linked
+    simp only [copiedCheckCell,found,addCharge,copiedCellTestWork]
+    omega
+
+def payloadCheckCopiedWork (space frames : Nat) : Nat :=
+  2*BitRecordCopies.registersBudget space.size+
+    (rootTestWork space+copiedRootMatchWork space+(frames*(copiedFrameTestWork space+1)+1)+
+      (space*(previousIndexWork space+copiedCellTestWork space+1)+1)+3)
+
+theorem Payload.checkCopied_work {slots space : Nat} {proposal : Payload slots}
+    {old : State slots} (inputs : BitValidationFits space proposal old) :
+    (proposal.checkCopied old).2 ≤ payloadCheckCopiedWork space proposal.stack.length := by
+  have reached := BitRecordCopies.registers_work inputs.newRegisters
+  have previous := BitRecordCopies.registers_work inputs.oldRegisters
+  have keep := reserveRoots_work inputs.next inputs.newRegisters
+  have same := copiedMatchRoots_work proposal inputs.table inputs.ownerEntries
+    inputs.newRegisters inputs.oldRegisters
+  have frames := scanCopiedFrames_work proposal proposal.stack old.stack inputs.slotsFit inputs.table
+    inputs.ownerEntries inputs.next inputs.newFrames inputs.oldFrames
+  have budget (i : Nat) (range : i < proposal.heap.size) :
+      (copiedCheckCell proposal old i).2 ≤ copiedCellTestWork space :=
+    copiedCheckCell_work proposal old (range.le.trans inputs.next)
+      inputs.table inputs.ownerEntries inputs.prior inputs.next inputs.oldCells inputs.newCells
+  have cells := (checkedCells_work (copiedCheckCell proposal old) proposal.heap.size
+    (copiedCellTestWork space) space inputs.next budget).trans
+    (Nat.add_le_add_right (Nat.mul_le_mul_right _ inputs.next) 1)
+  let finish := fun (_ : Unit) => checkedCells (copiedCheckCell proposal old) proposal.heap.size
+  let scan := fun (_ : Unit) => thenCheck (scanCopiedFrames proposal proposal.stack old.stack) finish
+  have inspected := thenCheck_work (scanCopiedFrames proposal proposal.stack old.stack) finish frames cells
+  have tails := thenCheck_work (copiedMatchRoots proposal proposal.registers old.registers) scan same inspected
+  have translated : (addCharge (BitRecordCopies.registers old.registers).2 <|
+      thenCheck (copiedMatchRoots proposal proposal.registers old.registers) fun _ =>
+      thenCheck (scanCopiedFrames proposal proposal.stack old.stack) fun _ =>
+        checkedCells (copiedCheckCell proposal old) proposal.heap.size).2 ≤
+      BitRecordCopies.registersBudget space.size+
+        (copiedRootMatchWork space+((proposal.stack.length*(copiedFrameTestWork space+1)+1)+
+          (space*(previousIndexWork space+copiedCellTestWork space+1)+1)+1)+1) :=
+    Nat.add_le_add previous tails
+  simp only [Payload.checkCopied,BitRecordCopies.registers_value,addCharge]
+  let checked := fun (_ : Unit) => addCharge (BitRecordCopies.registers old.registers).2
+    (thenCheck (copiedMatchRoots proposal proposal.registers old.registers) scan)
+  have paid := thenCheck_work (reserveRoots proposal.heap.size proposal.registers) checked keep translated
+  simp only [checked,scan,finish,addCharge] at paid
+  unfold payloadCheckCopiedWork
+  omega
+
+def copiedValidationBudget {R : Type*} [Semiring R] (space frames width : R) : R :=
+  let words := 32*(width+1)^2
+  let cells := 2*words+3
+  let registers := 4*words+4
+  let saved := words+registers+2
+  let comparisons := words+16*(width+1)
+  let lookup := 16*(width+1)^2+(space+1)*(12*(width+1)+4)
+  let owners := space*(words+2)+1+lookup
+  let records := space*(cells+2)+1+lookup
+  let testRoots := 4*comparisons+3
+  let matchRoots := 4*(owners+1)+4+testRoots
+  let frame := 2*saved+(comparisons+matchRoots+testRoots+4)
+  let pairCheck := 2*comparisons+1
+  let pairMap := 2*(owners+1)+1
+  let locate := (owners+1)+records+1+(pairMap+pairCheck)
+  let testCell := records+1+(pairCheck+locate+1)
+  let descend := 32*(width+1)^2+8*(width+1)
+  2*registers+(testRoots+matchRoots+(frames*(frame+1)+1)+(space*(descend+testCell+1)+1)+3)
+
+theorem payloadCheckCopiedWork_eq (space frames : Nat) :
+    payloadCheckCopiedWork space frames = copiedValidationBudget space frames space.size := rfl
+
+theorem copiedValidationBudget_mono {a b frames other width wide : Nat}
+    (extent : a ≤ b) (stack : frames ≤ other) (bits : width ≤ wide) :
+    copiedValidationBudget a frames width ≤ copiedValidationBudget b other wide := by
+  unfold copiedValidationBudget
+  dsimp only
+  gcongr
+
+theorem copiedValidationBudget_eval (space frames width : Polynomial Nat) (n : Nat) :
+    (copiedValidationBudget space frames width).eval n =
+      copiedValidationBudget (space.eval n) (frames.eval n) (width.eval n) := by
+  simp [copiedValidationBudget]
 
 end DirectedFlowCutGap.CheckedCompactionLayout

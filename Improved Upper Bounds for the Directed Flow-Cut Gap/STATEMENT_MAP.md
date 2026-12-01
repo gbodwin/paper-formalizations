@@ -39,6 +39,8 @@ The [compact cache and fractional-cover proof](verification/ADDRESSED_COMPACT_CA
 
 The [combined binary validation for both original inputs](verification/VALIDATED_ORIGINAL_INPUTS_20261201.md) checks each reached relocation and preserves the entire optional cut or witness and unread tape. The work proof uses the exact instruction allowance and the stated record operations.
 
+The [binary record-copy dispatcher](verification/COPIED_DISPATCH_RECORDS_20261201.md) charges instruction installation and the payloads read and written by the actual opcodes, collector and validator. The corresponding original vertex and edge wrappers preserve the complete optional result and unread random tape, with polynomial recorded work. Serialization, plan readback, rounding and pricing use the existing charges, and complete addressed-machine bit time remains open.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.BitRecordSequences
 import DirectedFlowCutGap.BitIndexedRecords
 import DirectedFlowCutGap.MeasuredBinaryValue
 import DirectedFlowCutGap.BitRecordAllocation
@@ -1082,5 +1083,645 @@ theorem collect_payload_widths {slots : Nat} {s : State slots} {payload : Payloa
     Option.some.inj finished
   subst payload
   exact ⟨rootWidth,stackWidth,last.2.2.1,last.2.2.2⟩
+
+/-! Copy all traversed data records through their charged binary representation. -/
+
+private def scanCells (heap : Array Cell) (address : Nat) : Measured Cell :=
+  BitRecordSequences.lookup BitRecordCopies.cell heap address
+
+private def scanNumbers (table : Array Nat) (address : Nat) : Measured Nat :=
+  BitRecordSequences.lookup BitRecordCopies.natural table address
+
+private theorem scanCells_value (heap : Array Cell) (address : Nat) :
+    (scanCells heap address).1 = heap[address]? :=
+  BitRecordSequences.lookup_value _ _ _ BitRecordCopies.cell_value
+
+private theorem scanNumbers_value (table : Array Nat) (address : Nat) :
+    (scanNumbers table address).1 = table[address]? :=
+  BitRecordSequences.lookup_value _ _ _ BitRecordCopies.natural_value
+
+private def advanceNumber (number : Nat) : Nat × Nat :=
+  let encoded := BinaryNaturalView.encode number
+  let advanced := BinaryArithmetic.increment true encoded.1
+  let decoded := BinaryNaturalView.decode advanced.1
+  (decoded.1,encoded.2+advanced.2+decoded.2)
+
+private theorem advanceNumber_value (number : Nat) : (advanceNumber number).1 = number+1 := by
+  simp only [advanceNumber,BinaryNaturalView.decode_value,(BinaryArithmetic.increment_spec _ _).1,
+    BinaryNaturalView.encode_value,Bool.toNat_true]
+
+private def lowerNumber (word : BinaryArithmetic.Bits) : Nat × Nat :=
+  let reduced := BinaryArithmetic.predCore word
+  let decoded := BinaryNaturalView.decode reduced.1
+  (decoded.1,reduced.2+decoded.2)
+
+private theorem lowerNumber_value (word : BinaryArithmetic.Bits)
+    (nonzero : 0 < BinaryArithmetic.value word) :
+    (lowerNumber word).1 = BinaryArithmetic.value word-1 := by
+  have borrow := (BinaryArithmetic.predCore_spec word).1 nonzero
+  simp only [lowerNumber,BinaryNaturalView.decode_value]
+  omega
+
+private def storeCopied (old : Nat) (copy : Copy) (cell : Cell) : Measured (Nat × Copy) :=
+  let next := copy.relocated.size
+  let entry := advanceNumber next
+  let forwarding := BitRecordSequences.replace BitRecordCopies.natural copy.forwarding old entry.1
+  let cells := BitRecordSequences.append BitRecordCopies.cell copy.relocated cell
+  let owners := BitRecordSequences.append BitRecordCopies.natural copy.owners old
+  (some (next,⟨forwarding.1,cells.1,owners.1⟩),entry.2+forwarding.2+cells.2+owners.2)
+
+private theorem storeCopied_value (old : Nat) (copy : Copy) (cell : Cell) :
+    (storeCopied old copy cell).1 = some
+      (copy.relocated.size,⟨copy.forwarding.setIfInBounds old (copy.relocated.size+1),
+        copy.relocated.push cell,copy.owners.push old⟩) := by
+  simp only [storeCopied,advanceNumber_value,
+    BitRecordSequences.replace_value _ _ _ _ BitRecordCopies.natural_value,
+    BitRecordSequences.append_value _ _ _ BitRecordCopies.cell_value,
+    BitRecordSequences.append_value _ _ _ BitRecordCopies.natural_value]
+
+private def useCopied (old : Nat) (copy : Copy) (cell : Cell) (entry : Nat) : Measured (Nat × Copy) :=
+  let ready := BinaryNaturalView.encode entry
+  let free := BinaryArithmetic.isZero ready.1
+  charge (ready.2+free.2+1) <|
+    if free.1 then storeCopied old copy cell else
+      let previous := lowerNumber ready.1
+      (some (previous.1,copy),previous.2)
+
+private theorem useCopied_value (old : Nat) (copy : Copy) (cell : Cell) (entry : Nat) :
+    (useCopied old copy cell entry).1 =
+      if entry = 0 then
+        some (copy.relocated.size,⟨copy.forwarding.setIfInBounds old (copy.relocated.size+1),
+          copy.relocated.push cell,copy.owners.push old⟩)
+      else some (entry-1,copy) := by
+  have test : (BinaryArithmetic.isZero (BinaryNaturalView.encode entry).1).1 = true ↔ entry=0 := by
+    simpa only [BinaryNaturalView.encode_value] using
+      (BinaryArithmetic.isZero_spec (BinaryNaturalView.encode entry).1).1
+  by_cases zero : entry = 0
+  · rw [useCopied,charge_value,ite_eq_left (test.mpr zero),ite_eq_left zero]
+    exact storeCopied_value old copy cell
+  · have nonzero : 0 < BinaryArithmetic.value (BinaryNaturalView.encode entry).1 := by
+      rw [BinaryNaturalView.encode_value]
+      exact Nat.pos_of_ne_zero zero
+    rw [useCopied,charge_value,ite_eq_right (fun yes => zero (test.mp yes)),ite_eq_right zero]
+    simp only [lowerNumber_value _ nonzero,BinaryNaturalView.encode_value]
+
+private def copyAddressCopied (heap : Array Cell) (old : Nat) (copy : Copy) :
+    Measured (Nat × Copy) :=
+  follow (scanCells heap old) fun cell =>
+  follow (scanNumbers copy.forwarding old) fun entry =>
+    useCopied old copy cell entry
+
+private theorem copyAddressCopied_value (heap : Array Cell) (old : Nat) (copy : Copy) :
+    (copyAddressCopied heap old copy).1 = copyAddress heap old copy := by
+  simp only [copyAddressCopied,follow_value,scanCells_value,scanNumbers_value,useCopied_value,copyAddress]
+  rfl
+
+private def numberCopyBound (space : Nat) : Nat := BitRecordCopies.naturalBudget (space+1).size
+
+private def cellCopyBound (space : Nat) : Nat := BitRecordCopies.cellBudget space.size
+
+private theorem numberBank_fits (numbers : Array Nat) {space : Nat}
+    (fits : ∀ {index item : Nat}, numbers[index]? = some item → item ≤ space+1) :
+    ∀ item ∈ numbers.toList, (BitRecordCopies.natural item).2 ≤ numberCopyBound space := by
+  intro item inList
+  have member := Array.mem_toList_iff.mp inList
+  obtain ⟨_,found⟩ := Array.mem_iff_getElem?.mp member
+  exact BitRecordCopies.natural_work (Nat.size_le_size (fits found))
+
+private theorem cellBank_fits (cells : Array Cell) {space : Nat} (fits : CellsFit space cells) :
+    ∀ item ∈ cells.toList, (BitRecordCopies.cell item).2 ≤ cellCopyBound space := by
+  intro item inList
+  have member := Array.mem_toList_iff.mp inList
+  obtain ⟨_,found⟩ := Array.mem_iff_getElem?.mp member
+  exact BitRecordCopies.cell_work (fits found)
+
+private def advanceWork (space : Nat) : Nat :=
+  16*(space.size+1)^2+8*(space.size+1)+16*(space.size+1+1)^2
+
+private theorem advanceNumber_work {number space : Nat} (fits : number ≤ space) :
+    (advanceNumber number).2 ≤ advanceWork space := by
+  let word := (BinaryNaturalView.encode number).1
+  have width : word.length ≤ space.size := by
+    simpa only [word,BinaryNaturalView.encode_bits,Nat.size_eq_bits_len] using
+      Nat.size_le_size fits
+  have born := (BinaryNaturalView.encode_paid number).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.size_le_size fits) 1) 2))
+  have step := (BinaryArithmetic.increment_spec true word).2.2.trans
+    (Nat.mul_le_mul_left _ (Nat.add_le_add_right width 1))
+  have newWidth := (BinaryArithmetic.increment_spec true word).2.1.trans
+    (Nat.add_le_add_right width 1)
+  have decoded := (BinaryNaturalView.decode_paid (BinaryArithmetic.increment true word).1).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right newWidth 1) 2))
+  change (BinaryNaturalView.encode number).2+(BinaryArithmetic.increment true word).2+
+      (BinaryNaturalView.decode (BinaryArithmetic.increment true word).1).2 ≤ _
+  unfold advanceWork
+  omega
+
+private def lowerWork (width : Nat) : Nat := 8*(width+1)+16*(width+1)^2
+
+private theorem lowerNumber_work (word : BinaryArithmetic.Bits) {width : Nat} (fit : word.length ≤ width) :
+    (lowerNumber word).2 ≤ lowerWork width := by
+  have borrowed := (BinaryArithmetic.predCore_spec word).2.2.trans
+    (Nat.mul_le_mul_left _ (Nat.add_le_add_right fit 1))
+  have shorter := (BinaryArithmetic.predCore_spec word).2.1.trans fit
+  have decoded := (BinaryNaturalView.decode_paid (BinaryArithmetic.predCore word).1).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right shorter 1) 2))
+  exact Nat.add_le_add borrowed decoded
+
+private def storeCopiedBudget (space : Nat) : Nat :=
+  advanceWork space +
+    (BitRecordSequences.snapshotBudget space (numberCopyBound space)+
+      BitRecordSequences.indexBudget space+numberCopyBound space)+
+    (BitRecordSequences.snapshotBudget space (cellCopyBound space)+cellCopyBound space+(space+1))+
+    (BitRecordSequences.snapshotBudget space (numberCopyBound space)+numberCopyBound space+(space+1))
+
+private theorem storeCopied_work {old space : Nat} (copy : Copy) {cell : Cell}
+    (index : old ≤ space) (fit : copy.Bounded space) (cellFit : DispatchRelocation.CellRange (space+1) cell) :
+    (storeCopied old copy cell).2 ≤ storeCopiedBudget space := by
+  have reserve := fit.1.1
+  have used : copy.relocated.size ≤ space := by omega
+  have entryFit : (advanceNumber copy.relocated.size).1 ≤ space+1 := by
+    rw [advanceNumber_value]
+    omega
+  have storage := numberBank_fits copy.forwarding
+    (fun {i value} found => (fit.2.1 i value found).trans (Nat.le_succ space))
+  have moved := cellBank_fits copy.relocated fit.2.2.1
+  have kept := numberBank_fits copy.owners
+    (fun found => (fit.2.2.2 found).le.trans (Nat.le_succ space))
+  have forward := BitRecordSequences.replace_work BitRecordCopies.natural copy.forwarding
+    (advanceNumber copy.relocated.size).1 BitRecordCopies.natural_value storage
+    (BitRecordCopies.natural_work (Nat.size_le_size entryFit)) index fit.1.2.2.le
+  have relocate := BitRecordSequences.append_work BitRecordCopies.cell copy.relocated cell
+    BitRecordCopies.cell_value moved (BitRecordCopies.cell_work cellFit) used
+  have owners := BitRecordSequences.append_work BitRecordCopies.natural copy.owners old
+    BitRecordCopies.natural_value kept
+    (BitRecordCopies.natural_work (Nat.size_le_size (index.trans (Nat.le_succ space))))
+    (fit.1.2.1.le.trans used)
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (advanceNumber_work used) forward) relocate) owners
+
+private def useCopiedBudget (space : Nat) : Nat :=
+  storeCopiedBudget space+lowerWork space.size+16*(space.size+1)^2+4*(space.size+1)+1
+
+private theorem useCopied_work {old space entry : Nat} (copy : Copy) {cell : Cell}
+    (index : old ≤ space) (fit : copy.Bounded space)
+    (cellFit : DispatchRelocation.CellRange (space+1) cell) (entryFit : entry ≤ space) :
+    (useCopied old copy cell entry).2 ≤ useCopiedBudget space := by
+  let word := (BinaryNaturalView.encode entry).1
+  have width : word.length ≤ space.size := by
+    simpa only [word,BinaryNaturalView.encode_bits,Nat.size_eq_bits_len] using
+      Nat.size_le_size entryFit
+  have encoding := (BinaryNaturalView.encode_paid entry).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.size_le_size entryFit) 1) 2))
+  have zero := (BinaryArithmetic.isZero_spec word).2.trans (Nat.mul_le_mul_left _ (Nat.add_le_add_right width 1))
+  have lower := lowerNumber_work word width
+  have fresh := storeCopied_work copy index fit cellFit
+  change (charge ((BinaryNaturalView.encode entry).2+(BinaryArithmetic.isZero word).2+1)
+    (if (BinaryArithmetic.isZero word).1 then storeCopied old copy cell else
+      (some ((lowerNumber word).1,copy),(lowerNumber word).2))).2 ≤ _
+  simp only [charge_work]
+  split
+  · unfold useCopiedBudget
+    omega
+  · unfold useCopiedBudget
+    omega
+
+private def scanCellBudget (space : Nat) : Nat :=
+  BitRecordSequences.snapshotBudget space (cellCopyBound space)+BitRecordSequences.indexBudget space
+
+private def scanNumberBudget (space : Nat) : Nat :=
+  BitRecordSequences.snapshotBudget space (numberCopyBound space)+BitRecordSequences.indexBudget space
+
+private def copiedAddressBudget (space : Nat) : Nat :=
+  scanCellBudget space+(scanNumberBudget space+useCopiedBudget space)
+
+private theorem copyAddressCopied_work {heap : Array Cell} {old space : Nat} {copy : Copy}
+    (index : old ≤ space) (heapSize : heap.size ≤ space)
+    (heapFit : CellsFit space heap) (fit : copy.Bounded space) :
+    (copyAddressCopied heap old copy).2 ≤ copiedAddressBudget space := by
+  unfold copyAddressCopied copiedAddressBudget
+  have cellWork : (scanCells heap old).2 ≤ scanCellBudget space :=
+    BitRecordSequences.lookup_work BitRecordCopies.cell heap BitRecordCopies.cell_value
+      (cellBank_fits heap heapFit) index heapSize
+  have numberWork : (scanNumbers copy.forwarding old).2 ≤ scanNumberBudget space :=
+    BitRecordSequences.lookup_work BitRecordCopies.natural copy.forwarding BitRecordCopies.natural_value
+      (numberBank_fits copy.forwarding (fun {i item} found =>
+        (fit.2.1 i item found).trans (Nat.le_succ space))) index fit.1.2.2.le
+  apply follow_work cellWork
+  intro cell loaded
+  apply follow_work numberWork
+  intro entry resolved
+  rw [scanCells_value] at loaded
+  rw [scanNumbers_value] at resolved
+  exact useCopied_work copy index fit (heapFit loaded) (fit.2.1 old entry resolved)
+
+private def registerCopied (heap : Array Cell) (roots : Registers) (copy : Copy) :
+    Measured (Registers × Copy) :=
+  follow (copyAddressCopied heap roots.a copy) fun (a,first) =>
+  follow (copyAddressCopied heap roots.b first) fun (b,second) =>
+  follow (copyAddressCopied heap roots.c second) fun (c,third) =>
+  follow (copyAddressCopied heap roots.d third) fun (d,last) =>
+    (some (⟨a,b,c,d⟩,last),0)
+
+private theorem registerCopied_value (heap : Array Cell) (roots : Registers) (copy : Copy) :
+    (registerCopied heap roots copy).1 = copyRegisters heap roots copy := by
+  simp only [registerCopied, follow_value, copyAddressCopied_value, copyRegisters]
+  rfl
+
+private theorem registerCopied_work {heap : Array Cell} {roots : Registers} {copy : Copy} {space : Nat}
+    (heapSize : heap.size ≤ space) (heapFields : CellsFit space heap)
+    (rootFit : DispatchRelocation.RegisterRange (space+1) roots) (copyFit : copy.Bounded space) :
+    (registerCopied heap roots copy).2 ≤ 4*copiedAddressBudget space := by
+  have aFit : roots.a ≤ space := Nat.le_of_lt_succ (rootFit .r0)
+  have bFit : roots.b ≤ space := Nat.le_of_lt_succ (rootFit .r1)
+  have cFit : roots.c ≤ space := Nat.le_of_lt_succ (rootFit .r2)
+  have dFit : roots.d ≤ space := Nat.le_of_lt_succ (rootFit .r3)
+  have pay (current : Copy) (fit : current.Bounded space) {old : Nat} (valid : old ≤ space) :=
+    copyAddressCopied_work valid heapSize heapFields fit
+  have keep {input output : Copy} {old new : Nat} (fit : input.Bounded space)
+      (ok : (copyAddressCopied heap old input).1 = some (new,output)) :
+      output.Bounded space :=
+    (address_bounds heapSize heapFields fit ((copyAddressCopied_value heap old input) ▸ ok)).2
+  rw [show 4*copiedAddressBudget space = copiedAddressBudget space+
+    (copiedAddressBudget space+(copiedAddressBudget space+(copiedAddressBudget space+0))) by omega]
+  unfold registerCopied
+  apply follow_work (pay copy copyFit aFit)
+  rintro ⟨a,first⟩ didA
+  have firstFit := keep copyFit didA
+  apply follow_work (pay first firstFit bFit)
+  rintro ⟨b,second⟩ didB
+  have secondFit := keep firstFit didB
+  apply follow_work (pay second secondFit cFit)
+  rintro ⟨c,third⟩ didC
+  have thirdFit := keep secondFit didC
+  apply follow_work (pay third thirdFit dFit)
+  rintro ⟨d,last⟩ _
+  exact Nat.le_refl 0
+
+private def stackCopied {slots : Nat} (heap : Array Cell) :
+    List (Frame slots) → List (Frame slots) → Copy → Measured (List (Frame slots) × Copy)
+  | [], done, copy =>
+    let reversed := BitRecordCopies.snapshot BitRecordCopies.frame done.reverse
+    (some (reversed.1,copy),reversed.2+done.length)
+  | frame::rest, done, copy => charge 1 <|
+    follow (registerCopied heap frame.saved copy) fun updated =>
+      let saved := BitRecordCopies.frame {frame with saved := updated.1}
+      charge (saved.2+1) (stackCopied heap rest (saved.1::done) updated.2)
+
+private theorem stackCopied_value {slots : Nat} (heap : Array Cell)
+    (todo done : List (Frame slots)) (copy : Copy) :
+    (stackCopied heap todo done copy).1 = copyStack heap todo done copy := by
+  induction todo generalizing done copy with
+  | nil =>
+    simp only [stackCopied,copyStack,BitRecordCopies.snapshot_value _ _ BitRecordCopies.frame_value]
+  | cons current rest ih =>
+    simp only [stackCopied,charge_value,follow_value,registerCopied_value,copyStack,
+      BitRecordCopies.frame_value]
+    apply congrArg (Option.bind (copyRegisters heap current.saved copy))
+    funext callback
+    exact ih _ _
+
+private def savedFrameBudget (space slots : Nat) : Nat :=
+  BitRecordCopies.frameBudget (space+slots).size
+
+private theorem savedFrame_work {slots space : Nat} (frame : Frame slots)
+    (fits : DispatchRelocation.RegisterRange (space+1) frame.saved) :
+    (BitRecordCopies.frame frame).2 ≤ savedFrameBudget space slots := by
+  have wider : DispatchRelocation.RegisterRange (space+slots+1) frame.saved := by
+    intro key
+    exact (fits key).trans_le (by omega)
+  exact BitRecordCopies.frame_work frame (Nat.le_add_left slots space) wider
+
+private def savedStepBudget (space slots : Nat) : Nat :=
+  4*copiedAddressBudget space+2*savedFrameBudget space slots+6
+
+private theorem stackCopied_work {slots space : Nat} {heap : Array Cell}
+    (heapSize : heap.size ≤ space) (heapFields : CellsFit space heap)
+    (todo done : List (Frame slots)) (copy : Copy)
+    (pending : ∀ f ∈ todo, DispatchRelocation.RegisterRange (space+1) f.saved)
+    (copied : ∀ f ∈ done, DispatchRelocation.RegisterRange (space+1) f.saved)
+    (copyFit : copy.Bounded space) :
+    (stackCopied heap todo done copy).2 ≤
+      savedStepBudget space slots*todo.length + (savedFrameBudget space slots+3)*done.length+1 := by
+  induction todo generalizing done copy with
+  | nil =>
+    have charged := BitRecordCopies.snapshot_work (BitRecordCopies.frame (slots := slots)) done.reverse
+      (fun frame member => savedFrame_work frame (copied frame (List.mem_reverse.mp member)))
+    simp only [stackCopied,List.length_nil,Nat.mul_zero,Nat.zero_add]
+    simp only [List.length_reverse] at charged
+    rw [Nat.mul_comm done.length (savedFrameBudget space slots+2)] at charged
+    simp only [Nat.add_mul] at charged ⊢
+    omega
+  | cons frame rest ih =>
+    have current := pending frame List.mem_cons_self
+    have remainder : ∀ f ∈ rest, DispatchRelocation.RegisterRange (space+1) f.saved :=
+      fun f member => pending f (List.mem_cons_of_mem _ member)
+    let remaining := savedStepBudget space slots*rest.length+
+      (savedFrameBudget space slots+3)*(done.length+1)+1
+    have followed : (follow (registerCopied heap frame.saved copy) fun updated =>
+        let stored := BitRecordCopies.frame {frame with saved := updated.1}
+        charge (stored.2+1) (stackCopied heap rest (stored.1::done) updated.2)).2 ≤
+        4*copiedAddressBudget space+(remaining+savedFrameBudget space slots+1) := by
+      apply follow_work (registerCopied_work heapSize heapFields current copyFit)
+      rintro ⟨roots,next⟩ reached
+      rw [registerCopied_value] at reached
+      obtain ⟨fit,newState⟩ := registers_bounds heapSize heapFields copyFit reached
+      let updated : Frame slots := {frame with saved := roots}
+      have fee := savedFrame_work updated fit
+      have members : ∀ f ∈ updated::done, DispatchRelocation.RegisterRange (space+1) f.saved := by
+        intro f present
+        rcases List.mem_cons.mp present with same | other
+        · subst f
+          exact fit
+        · exact copied f other
+      have tail : (stackCopied heap rest (updated::done) next).2 ≤ remaining :=
+        ih (updated::done) next remainder members newState
+      simp only [charge_work,BitRecordCopies.frame_value]
+      change (stackCopied heap rest (updated::done) next).2+((BitRecordCopies.frame updated).2+1) ≤ _
+      omega
+    simp only [stackCopied,charge_work,List.length_cons]
+    dsimp only [remaining] at followed
+    rw [Nat.mul_add,Nat.mul_one] at followed ⊢
+    unfold savedStepBudget at followed ⊢
+    omega
+
+private def closing (cursor count : Nat) : Bool × Nat :=
+  let left := BinaryNaturalView.encode cursor
+  let right := BinaryNaturalView.encode count
+  let compared := BinaryArithmetic.compare left.1 right.1
+  (compared.equal,left.2+right.2+compared.steps+1)
+
+private theorem closing_value (cursor count : Nat) :
+    (closing cursor count).1 = decide (cursor = count) := by
+  apply Bool.eq_iff_iff.mpr
+  simpa only [closing,BinaryNaturalView.encode_value,decide_eq_true_eq] using
+    (BinaryArithmetic.compare_spec (BinaryNaturalView.encode cursor).1 (BinaryNaturalView.encode count).1).2.1
+
+private def closingWork (space : Nat) : Nat := 32*(space.size+1)^2+16*(space.size+1)+1
+
+private theorem closing_work {cursor count space : Nat} (left : cursor ≤ space) (right : count ≤ space) :
+    (closing cursor count).2 ≤ closingWork space := by
+  have one := (BinaryNaturalView.encode_paid cursor).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.size_le_size left) 1) 2))
+  have two := (BinaryNaturalView.encode_paid count).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.size_le_size right) 1) 2))
+  have wordWidth :
+      max (BinaryNaturalView.encode cursor).1.length (BinaryNaturalView.encode count).1.length ≤ space.size := by
+    simp only [BinaryNaturalView.encode_bits,Nat.size_eq_bits_len]
+    exact max_le (Nat.size_le_size left) (Nat.size_le_size right)
+  have compared := (BinaryArithmetic.compare_spec
+    (BinaryNaturalView.encode cursor).1 (BinaryNaturalView.encode count).1).2.2.trans
+      (Nat.mul_le_mul_left _ (Nat.add_le_add_right wordWidth 1))
+  unfold closing closingWork
+  dsimp only
+  omega
+
+private def closePair (cursor a b : Nat) (copy : Copy) : Copy × Nat :=
+  let written := BitRecordSequences.replace BitRecordCopies.cell copy.relocated cursor (.pair a b)
+  ({copy with relocated := written.1},written.2)
+
+private theorem closePair_value (cursor a b : Nat) (copy : Copy) :
+    (closePair cursor a b copy).1 = writePair cursor a b copy := by
+  simp only [closePair,writePair,BitRecordSequences.replace_value _ _ _ _ BitRecordCopies.cell_value]
+
+private def closePairWork (space : Nat) : Nat := scanCellBudget space+cellCopyBound space
+
+private theorem closePair_work {cursor a b space : Nat} (copy : Copy)
+    (fits : copy.Bounded space) (index : cursor ≤ space) (left : a ≤ space) (right : b ≤ space) :
+    (closePair cursor a b copy).2 ≤ closePairWork space := by
+  have remaining := fits.1.1
+  have extent : copy.relocated.size ≤ space := by omega
+  have fieldFit : DispatchRelocation.CellRange (space+1) (.pair a b) :=
+    ⟨Nat.lt_succ_of_le left,Nat.lt_succ_of_le right⟩
+  exact BitRecordSequences.replace_work BitRecordCopies.cell copy.relocated (.pair a b)
+    BitRecordCopies.cell_value (cellBank_fits copy.relocated fits.2.2.1) (BitRecordCopies.cell_work fieldFit)
+    index extent
+
+private def completeCopied (heap : Array Cell) : Nat → Nat → Copy → Measured Copy
+  | 0, cursor, copy =>
+    let checked := closing cursor copy.relocated.size
+    (if checked.1 then some copy else none,checked.2)
+  | fuel+1, cursor, copy =>
+    let current := scanCells copy.relocated cursor
+    charge (current.2+1) <|
+      match current.1 with
+      | none => (some copy,0)
+      | some (.pair a b) =>
+        follow (copyAddressCopied heap a copy) fun left =>
+        follow (copyAddressCopied heap b left.2) fun right =>
+          let written := closePair cursor left.1 right.1 right.2
+          let next := advanceNumber cursor
+          charge (written.2+next.2) (completeCopied heap fuel next.1 written.1)
+      | some .nil | some (.flag _) =>
+        let next := advanceNumber cursor
+        charge next.2 (completeCopied heap fuel next.1 copy)
+
+private theorem completeCopied_value (heap : Array Cell) (fuel cursor : Nat) (copy : Copy) :
+    (completeCopied heap fuel cursor copy).1 = complete heap fuel cursor copy := by
+  induction fuel generalizing cursor copy with
+  | zero => simp only [completeCopied,complete,closing_value,decide_eq_true_eq]
+  | succ fuel ih =>
+    cases found : copy.relocated[cursor]? with
+    | none => simp only [completeCopied,charge_value,scanCells_value,complete,found]; rfl
+    | some item =>
+      cases item with
+      | nil | flag =>
+        simp only [completeCopied,charge_value,scanCells_value,complete,found,advanceNumber_value,ih]
+      | pair a b =>
+        simp only [completeCopied,charge_value,scanCells_value,complete,found,
+          follow_value,copyAddressCopied_value,advanceNumber_value,closePair_value]
+        apply congrArg (Option.bind (copyAddress heap a copy))
+        funext ⟨left,first⟩
+        apply congrArg (Option.bind (copyAddress heap b first))
+        funext ⟨right,second⟩
+        exact ih _ _
+
+private def copyCellStepWork (space : Nat) : Nat :=
+  scanCellBudget space+1+(copiedAddressBudget space+(copiedAddressBudget space+
+    (closePairWork space+advanceWork space)))
+
+private theorem completeCopied_work {heap : Array Cell} {space : Nat}
+    (heapSize : heap.size ≤ space) (heapFields : CellsFit space heap)
+    (fuel cursor : Nat) (copy : Copy) (room : cursor+fuel ≤ space) (fits : copy.Bounded space) :
+    (completeCopied heap fuel cursor copy).2 ≤ fuel*copyCellStepWork space+closingWork space := by
+  have size (candidate : Copy) (bounds : candidate.Bounded space) : candidate.relocated.size ≤ space := by
+    have reserve := bounds.1.1
+    omega
+  induction fuel generalizing cursor copy with
+  | zero =>
+    simp only [completeCopied,Nat.zero_mul,Nat.zero_add]
+    exact closing_work (by omega : cursor ≤ space) (size copy fits)
+  | succ fuel ih =>
+    let later := fuel*copyCellStepWork space+closingWork space
+    have index : cursor ≤ space := by omega
+    have next : cursor+1+fuel ≤ space := by omega
+    have read : (scanCells copy.relocated cursor).2 ≤ scanCellBudget space :=
+      BitRecordSequences.lookup_work BitRecordCopies.cell copy.relocated BitRecordCopies.cell_value
+        (cellBank_fits copy.relocated fits.2.2.1) index (size copy fits)
+    have advanced := advanceNumber_work index
+    have tail (rest : Copy) (valid : rest.Bounded space) :
+        (completeCopied heap fuel (cursor+1) rest).2 ≤ later :=
+      ih (cursor+1) rest next valid
+    have keep {before after : Copy} {old new : Nat} (limits : before.Bounded space)
+        (ok : (copyAddressCopied heap old before).1 = some (new,after)) :=
+      address_bounds heapSize heapFields limits ((copyAddressCopied_value heap old before) ▸ ok)
+    rw [Nat.succ_mul]
+    cases found : copy.relocated[cursor]? with
+    | none =>
+      simp only [completeCopied,charge_work,scanCells_value,found,Nat.zero_add]
+      unfold copyCellStepWork
+      omega
+    | some item =>
+      cases item with
+      | nil | flag =>
+        have rest := tail copy fits
+        simp only [completeCopied,charge_work,scanCells_value,found,advanceNumber_value]
+        dsimp only [later] at rest
+        unfold copyCellStepWork at rest ⊢
+        omega
+      | pair a b =>
+        obtain ⟨leftBound,rightBound⟩ := fits.2.2.1 found
+        have nested : (follow (copyAddressCopied heap a copy) fun left =>
+          follow (copyAddressCopied heap b left.2) fun right =>
+            let written := closePair cursor left.1 right.1 right.2
+            let next := advanceNumber cursor
+            charge (written.2+next.2) (completeCopied heap fuel next.1 written.1)).2 ≤
+              copiedAddressBudget space+(copiedAddressBudget space+
+                (closePairWork space+advanceWork space+later)) := by
+          apply follow_work (copyAddressCopied_work (Nat.le_of_lt_succ leftBound) heapSize heapFields fits)
+          rintro ⟨left,first⟩ foundA
+          obtain ⟨leftFit,firstFit⟩ := keep fits foundA
+          apply follow_work (copyAddressCopied_work (Nat.le_of_lt_succ rightBound) heapSize heapFields firstFit)
+          rintro ⟨right,second⟩ foundB
+          obtain ⟨rightFit,secondFit⟩ := keep firstFit foundB
+          have written := closePair_work second secondFit index leftFit rightFit
+          have paid := tail (writePair cursor left right second) (writePair_bounds secondFit leftFit rightFit)
+          simp only [charge_work,advanceNumber_value,closePair_value]
+          change (completeCopied heap fuel (cursor+1) (writePair cursor left right second)).2 +
+            ((closePair cursor left right second).2+(advanceNumber cursor).2) ≤ _
+          omega
+        simp only [completeCopied,charge_work,scanCells_value,found]
+        dsimp only [later] at nested
+        unfold copyCellStepWork at nested ⊢
+        omega
+
+private def allocateCopied (capacity : Nat) : Measured Copy :=
+  let count := BinaryNaturalView.encode capacity
+  let initialized := BitRecordAllocation.fill (0 : Nat) capacity count.1
+  (initialized.1.map (fun entries => ⟨entries.toArray,#[],#[]⟩),count.2+initialized.2)
+
+private theorem allocateCopied_value (capacity : Nat) :
+    (allocateCopied capacity).1 = some (startedCopy capacity) := by
+  simp only [allocateCopied,BinaryNaturalView.encode_bits,
+    (BitRecordAllocation.array_initialize (0 : Nat) capacity).1,Option.map_some,
+    Array.toArray_toList,startedCopy]
+
+private def initializationWork (space : Nat) : Nat :=
+  16*(space.size+1)^2+BitIndexedRecords.scanBound space space.size
+
+private theorem allocateCopied_work (capacity : Nat) :
+    (allocateCopied capacity).2 ≤ initializationWork capacity := by
+  simpa only [allocateCopied,initializationWork,BinaryNaturalView.encode_bits] using
+    Nat.add_le_add (BinaryNaturalView.encode_paid capacity) (BitRecordAllocation.array_initialize (0 : Nat) capacity).2
+
+def collectCopied {slots : Nat} (state : State slots) : Option (Payload slots) × Nat :=
+  follow (allocateCopied state.heap.size) fun initial =>
+  follow (registerCopied state.heap state.registers initial) fun (roots,first) =>
+  follow (stackCopied state.heap state.stack [] first) fun (frames,second) =>
+  follow (completeCopied state.heap state.heap.size 0 second) fun last =>
+    (some ⟨last.relocated,roots,frames,last.owners⟩,1)
+
+theorem collectCopied_value {slots : Nat} (state : State slots) :
+    (collectCopied state).1 = collect state := by
+  simp only [collectCopied,follow_value,allocateCopied_value,registerCopied_value,stackCopied_value,
+    completeCopied_value,collect,startedCopy,Option.bind_some]
+  rfl
+
+def collectCopiedBudget (space frames slots : Nat) : Nat :=
+  initializationWork space+(4*copiedAddressBudget space+
+    (savedStepBudget space slots*frames+1+(space*copyCellStepWork space+closingWork space+1)))
+
+theorem collectCopied_work {slots : Nat} (state : State slots)
+    (roots : DispatchRelocation.RegisterRange (state.heap.size+1) state.registers)
+    (stack : ∀ frame ∈ state.stack, DispatchRelocation.RegisterRange (state.heap.size+1) frame.saved)
+    (fields : ∀ {index : Nat} {cell : Cell}, state.heap[index]? = some cell →
+      DispatchRelocation.CellRange (state.heap.size+1) cell) :
+    (collectCopied state).2 ≤ collectCopiedBudget state.heap.size state.stack.length slots := by
+  unfold collectCopied collectCopiedBudget
+  apply follow_work (allocateCopied_work state.heap.size)
+  intro initial seen
+  rw [allocateCopied_value] at seen
+  have initialEq := Option.some.inj seen
+  subst initial
+  have startFit := startedCopy_bounded state.heap.size
+  have heapFit : CellsFit state.heap.size state.heap := fields
+  apply follow_work (registerCopied_work le_rfl heapFit roots startFit)
+  rintro ⟨registers,first⟩ didRoots
+  rw [registerCopied_value] at didRoots
+  have firstFit := (registers_bounds le_rfl heapFit startFit didRoots).2
+  have noFrames : ∀ frame ∈ ([] : List (Frame slots)),
+      DispatchRelocation.RegisterRange (state.heap.size+1) frame.saved :=
+    fun _ member => False.elim (List.not_mem_nil member)
+  have stackFee : (stackCopied state.heap state.stack [] first).2 ≤
+      savedStepBudget state.heap.size slots*state.stack.length+1 := by
+    simpa only [List.length_nil,Nat.mul_zero,Nat.add_zero] using
+      stackCopied_work le_rfl heapFit state.stack [] first stack noFrames firstFit
+  apply follow_work stackFee
+  rintro ⟨frames,second⟩ didStack
+  rw [stackCopied_value] at didStack
+  have secondFit := (stack_bounds le_rfl heapFit firstFit noFrames didStack).2
+  apply follow_work (completeCopied_work le_rfl heapFit state.heap.size 0 second (Nat.zero_add _).le secondFit)
+  intro last _
+  exact Nat.le_refl 1
+
+
+/-- Polynomial bookkeeping for copied collector records, including the forwarding
+entry's successor and the saved frame's control word. -/
+def copiedCollectorBudget {R : Type*} [Semiring R] (space frames width forwardingWidth savedWidth : R) : R :=
+  let natural := fun w : R => 32*(w+1)^2
+  let snapshots := fun fee : R => space*(fee+2)+1
+  let cell := 2*natural width+3
+  let entry := natural forwardingWidth
+  let frame := natural savedWidth+(4*natural savedWidth+4)+2
+  let scan := (space+1)*(12*(width+1)+4)
+  let indexed := 16*(width+1)^2+scan
+  let cellRead := snapshots cell+indexed
+  let entryRead := snapshots entry+indexed
+  let forward := 16*(width+1)^2+8*(width+1)+16*(width+1+1)^2
+  let stored := forward+(snapshots entry+indexed+entry)+
+    (snapshots cell+cell+(space+1))+(snapshots entry+entry+(space+1))
+  let pred := 8*(width+1)+16*(width+1)^2
+  let address := cellRead+(entryRead+(stored+pred+16*(width+1)^2+4*(width+1)+1))
+  let closing := 32*(width+1)^2+16*(width+1)+1
+  let step := cellRead+1+(address+(address+((cellRead+cell)+forward)))
+  let initialization := 16*(width+1)^2+scan
+  initialization+(4*address+((4*address+2*frame+6)*frames+1+(space*step+closing+1)))
+
+theorem collectCopiedBudget_eq (space frames slots : Nat) :
+    collectCopiedBudget space frames slots =
+      copiedCollectorBudget space frames space.size (space+1).size (space+slots).size := rfl
+
+theorem copiedCollectorBudget_mono {space frames width forward saved large deep bits next control : Nat}
+    (extent : space ≤ large) (stack : frames ≤ deep) (ordinary : width ≤ bits)
+    (successor : forward ≤ next) (continuation : saved ≤ control) :
+    copiedCollectorBudget space frames width forward saved ≤
+      copiedCollectorBudget large deep bits next control := by
+  unfold copiedCollectorBudget
+  dsimp only
+  gcongr
+
+theorem copiedCollectorBudget_eval (space frames width forward saved : Polynomial Nat) (n : Nat) :
+    (copiedCollectorBudget space frames width forward saved).eval n =
+      copiedCollectorBudget (space.eval n) (frames.eval n) (width.eval n) (forward.eval n) (saved.eval n) := by
+  simp [copiedCollectorBudget]
+
+theorem collectCopiedBudget_le {space frames slots heap stack : Nat}
+    (extent : space ≤ heap) (depth : frames ≤ stack) :
+    collectCopiedBudget space frames slots ≤
+      copiedCollectorBudget heap stack heap (heap+1) (heap+slots) := by
+  have word (n : Nat) : n.size ≤ n := Nat.size_le.mpr n.lt_two_pow_self
+  rw [collectCopiedBudget_eq]
+  exact copiedCollectorBudget_mono extent depth ((word space).trans extent)
+    ((word (space+1)).trans (Nat.add_le_add_right extent 1))
+    ((word (space+slots)).trans (Nat.add_le_add_right extent slots))
 
 end DirectedFlowCutGap.CheckedCompactDispatch
