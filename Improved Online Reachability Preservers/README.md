@@ -8432,4 +8432,15 @@ the exact ordered path. On failure it discards the incomplete path.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L515)
 · [Exact native path search](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L521).
 
+The graph path worker computes the reaching flags once for the fixed
+target and passes them directly to the native priority loop. This
+entry uses the supplied ascending ranks and fuel, and the full graph
+in both header-bearing and bare form. It preserves those graph words
+and the returned target flags and emits the exact bounded path.
+
+[Native graph path program](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L110)
+· [Returned path and archives](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L150)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L309)
+· [Exact native graph path execution](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L315).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
