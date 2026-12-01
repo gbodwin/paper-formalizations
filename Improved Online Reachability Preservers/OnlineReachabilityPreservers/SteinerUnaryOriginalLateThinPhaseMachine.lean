@@ -283,4 +283,122 @@ noncomputable def steinerUnaryOriginalLateThinPhaseMachine_run (height : ℕ) {n
   rw [← padded]
   exact Nat.add_le_add_right (Nat.add_le_add_left charge spent) 1
 
+
+/-- Read the actual solver's readiness status through the late phase mount. -/
+theorem steinerUnaryOriginalLateThinPhaseHalted_status (height : ℕ) (selected : (LateThinPhaseSelect height).Cfg)
+    (solved : (LateThinPhaseSolve height).Cfg) (saved : LateThinPhaseWord) :
+    (steinerUnaryOriginalLateThinPhaseHalted height selected solved saved).stk 90=solved.stk 4 := by
+  change StackIndexEmbedding.tapesAt steinerUnaryOriginalLateThinPhaseSolveSlots solved.stk
+    (lateThinPhaseTapes selected.stk saved) (steinerUnaryOriginalLateThinPhaseSolveSlots 4)=_
+  exact StackIndexEmbedding.tapesAt_image _ _ _ 4
+
+/-- Charge selection, startup and the two finite-seed failure returns. -/
+noncomputable def steinerUnaryOriginalLateThinPhaseRejectedClock (height : ℕ) : Polynomial ℕ :=
+  (steinerUnaryLateThinPrefixClock height).comp (Polynomial.X+Polynomial.C 1)+
+    steinerUnaryThinOriginalStartupClock height+Polynomial.C 2
+
+private noncomputable def lateThinPhaseRejectedResult (height : ℕ) {n : ℕ} (graph : List (Fin n × Fin n))
+    (tape : List Bool) (requests : List (Fin n × Fin n)) (status : SteinerLateSeedStatus) (unread : LateThinPhaseRaw)
+    (saved : LateThinPhaseWord) : (LateThinPhaseSolve height).Cfg :=
+  let admitted := steinerUnaryLateThinReplayRows height graph tape [] requests
+  let packet := steinerUnaryThinCachePacketHalted status unread (steinerUnaryThinCacheGraph graph).reverse
+    (steinerUnaryThinCacheKeys graph).reverse [] [] []
+  let cache := steinerUnaryThinCacheDimensionsFailed height (steinerUnaryThinCacheOriginHalted height packet)
+  let param := steinerUnaryThinOriginalParametersFailed height cache
+  let startup := steinerUnaryThinOriginalStartupFailed height param
+  steinerUnaryThinOriginalReplayFailed height startup (encodeSteinerUnaryThinQueue admitted) saved
+
+/-- Keep the exact returned seed status and preserved archives after a failed late startup. -/
+noncomputable def steinerUnaryOriginalLateThinPhaseRejected (height : ℕ) {n : ℕ} (graph : List (Fin n × Fin n))
+    (tape : List Bool) (requests : List (Fin n × Fin n)) (status : SteinerLateSeedStatus) (unread : LateThinPhaseRaw)
+    (saved : LateThinPhaseWord) : (LateThinPhaseHost height).Cfg :=
+  let input := encodeSteinerUnaryGraphSeedStart graph tape
+  let admitted := steinerUnaryLateThinReplayRows height graph tape [] requests
+  let selected := steinerUnaryLateThinPrefixHalted height input (steinerUnaryLateHubSeedPrefix graph tape)
+    (encodeSteinerUnaryCutRowStream admitted)
+  steinerUnaryOriginalLateThinPhaseHalted height selected (lateThinPhaseRejectedResult height graph tape requests status unread saved) saved
+
+/-- The actual failed late replay leaves its exact status on the native purchase gate tape. -/
+theorem steinerUnaryOriginalLateThinPhaseRejected_fields (height : ℕ) {n : ℕ} (graph : List (Fin n × Fin n))
+    (tape : List Bool) (requests : List (Fin n × Fin n)) (status : SteinerLateSeedStatus) (unread : LateThinPhaseRaw)
+    (saved : LateThinPhaseWord) :
+    let out := steinerUnaryOriginalLateThinPhaseRejected height graph tape requests status unread saved
+    out.l=none ∧ out.var=(LateThinPhaseHost height).initialState ∧ out.stk 90=[Sum.inr (steinerLateSeedStatusTag status)] := by
+  intro out
+  refine ⟨rfl,rfl,?_⟩
+  change (steinerUnaryOriginalLateThinPhaseRejected height graph tape requests status unread saved).stk 90=_
+  rw [steinerUnaryOriginalLateThinPhaseRejected,steinerUnaryOriginalLateThinPhaseHalted_status]
+  rfl
+
+set_option maxRecDepth 1600 in
+private noncomputable def lateThinPhaseRejectRun (height : ℕ) {n : ℕ} (graph : List (Fin n × Fin n))
+    (tape : List Bool) (requests : List (Fin n × Fin n)) (status : SteinerLateSeedStatus) (unread : LateThinPhaseRaw)
+    (saved : LateThinPhaseWord)
+    (underlying :
+      let input := encodeSteinerUnaryGraphSeedStart graph tape
+      let admitted := steinerUnaryLateThinReplayRows height graph tape [] requests
+      EvalsToInTime (LateThinPhaseSolve height).step
+        (steinerUnaryThinOriginalReplayStart height input (encodeSteinerUnaryThinQueue admitted) saved)
+        (some (lateThinPhaseRejectedResult height graph tape requests status unread saved))
+        ((steinerUnaryThinOriginalStartupClock height).eval input.length+1)) :
+    let input := encodeSteinerUnaryGraphSeedStart graph tape
+    let queue := encodeSteinerUnaryCutRowStream requests
+    LateThinPhaseRun (steinerUnaryOriginalLateThinPhaseStart height input queue saved)
+      (steinerUnaryOriginalLateThinPhaseRejected height graph tape requests status unread saved)
+      ((steinerUnaryOriginalLateThinPhaseRejectedClock height).eval (input.length+queue.length)) := by
+  intro input queue
+  let seed := steinerUnaryLateHubSeedPrefix graph tape
+  let selectedRows := encodeSteinerUnaryCutRowStream (steinerUnaryLateThinReplayRows height graph tape [] requests)
+  let selected := steinerUnaryLateThinPrefixHalted height input seed selectedRows
+  let result := lateThinPhaseRejectedResult height graph tape requests status unread saved
+  have select := steinerUnaryLateThinPrefixMachine_run height graph tape requests
+  have fields := steinerUnaryLateThinPrefixHalted_words height input seed selectedRows
+  have run := lateThinPhaseCombine height input queue selectedRows saved selected rfl rfl fields.1 fields.2.2
+    result rfl select underlying
+  have prefixLength : seed.length+queue.length=input.length+queue.length+1 := by
+    simp only [seed,steinerUnaryLateHubSeedPrefix,List.length_append,List.length_singleton,List.length_reverse]
+    change input.length+1+queue.length=_
+    omega
+  let setup := steinerUnaryThinOriginalStartupClock height
+  have cost : setup.eval input.length≤setup.eval (input.length+queue.length) :=
+    lateThinPhaseEvalMono setup (Nat.le_add_right input.length queue.length)
+  refine ⟨run.toEvalsTo,run.steps_le_m.trans ?_⟩
+  simp only [steinerUnaryOriginalLateThinPhaseRejectedClock,Polynomial.eval_add,Polynomial.eval_comp,Polynomial.eval_C,
+    Polynomial.eval_X]
+  change (steinerUnaryLateThinPrefixClock height).eval (seed.length+queue.length)+(setup.eval input.length+1)+1≤
+    (steinerUnaryLateThinPrefixClock height).eval (input.length+queue.length+1)+setup.eval (input.length+queue.length)+2
+  rw [prefixLength]
+  omega
+
+/-- The original sample-short branch returns the actual late phase with its sample-short status. -/
+noncomputable def steinerUnaryOriginalLateThinPhaseMachine_sampleShort (height : ℕ) {n : ℕ}
+    (graph : List (Fin n × Fin n)) (tape : List Bool) (short : tape.length<steinerBitBudget graph.toFinset height)
+    (requests : List (Fin n × Fin n)) (saved : LateThinPhaseWord) :
+    let input := encodeSteinerUnaryGraphSeedStart graph tape
+    let queue := encodeSteinerUnaryCutRowStream requests
+    LateThinPhaseRun (steinerUnaryOriginalLateThinPhaseStart height input queue saved)
+      (steinerUnaryOriginalLateThinPhaseRejected height graph tape requests .sampleShort [] saved)
+      ((steinerUnaryOriginalLateThinPhaseRejectedClock height).eval (input.length+queue.length)) :=
+  lateThinPhaseRejectRun height graph tape requests .sampleShort [] saved
+    (steinerUnaryThinOriginalReplayMachine_sampleShort height graph tape short
+      (encodeSteinerUnaryThinQueue (steinerUnaryLateThinReplayRows height graph tape [] requests)) saved)
+
+/-- The exact-budget decoder-short branch preserves its unread external tape. -/
+noncomputable def steinerUnaryOriginalLateThinPhaseMachine_decoderShort (height : ℕ) {n : ℕ}
+    (graph : List (Fin n × Fin n)) (bits : Fin (steinerBitBudget graph.toFinset height) → Bool) (external : List Bool)
+    (failed : decodeCompleteSteinerSeed graph.toFinset height (steinerEarlyCoordinateIndex graph.toFinset height)
+      (steinerVertexIndex (Fin n)) (steinerArcIndex graph.toFinset) (List.ofFn bits)=none)
+    (requests : List (Fin n × Fin n)) (saved : LateThinPhaseWord) :
+    let tape := List.ofFn bits++external
+    let input := encodeSteinerUnaryGraphSeedStart graph tape
+    let queue := encodeSteinerUnaryCutRowStream requests
+    let unread := Sum.inl ()::external.map (steinerGraphSeedWordSymbol ∘ some)
+    LateThinPhaseRun (steinerUnaryOriginalLateThinPhaseStart height input queue saved)
+      (steinerUnaryOriginalLateThinPhaseRejected height graph tape requests .decoderShort unread saved)
+      ((steinerUnaryOriginalLateThinPhaseRejectedClock height).eval (input.length+queue.length)) :=
+  lateThinPhaseRejectRun height graph (List.ofFn bits++external) requests .decoderShort
+    (Sum.inl ()::external.map (steinerGraphSeedWordSymbol ∘ some)) saved
+    (steinerUnaryThinOriginalReplayMachine_decoderShort height graph bits external failed
+      (encodeSteinerUnaryThinQueue (steinerUnaryLateThinReplayRows height graph (List.ofFn bits++external) [] requests)) saved)
+
 end OnlineReachabilityPreservers

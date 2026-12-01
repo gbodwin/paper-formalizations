@@ -9112,4 +9112,21 @@ arrives. A prefix with only self requests purchases the empty graph.
 · [Seed-exhaustion graph](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraph.lean#L80)
 · [Complete graph correspondence for an accepted seed](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraph.lean#L108).
 
+The combined native late program sends the same original graph,
+finite tape and chronological reveal queue to all three workers.
+It retains the missed-thick marker, the directed hub rows, the
+seed status and the thin purchase rows. For a feasible late prefix
+on an accepted seed, the returned words describe the exact
+Section 5 late graph at cutoff zero. Both seed exhaustion paths
+preserve their distinct status and produce an empty thin purchase
+word. One polynomial bounds the combined program for every
+original finite tape at fixed height.
+
+[Exact ordered input copies](OnlineReachabilityPreservers/SteinerUnaryLateInputCopies.lean#L222)
+· [Native late execution](OnlineReachabilityPreservers/SteinerUnaryOriginalLateWorkers.lean#L601)
+· [Sampled late graph correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalLateWorkers.lean#L649)
+· [Sampling exhaustion](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseFailure.lean#L58)
+· [Decoder exhaustion](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseFailure.lean#L69)
+· [Polynomial execution on all finite tapes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateWorkersFinite.lean#L111).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
