@@ -8422,4 +8422,14 @@ the reversed path while preserving the two graph adjacencies.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L420)
 · [Exact native step execution](OnlineReachabilityPreservers/SteinerUnaryPriorityPathStepMachine.lean#L426).
 
+With the prepared reaching flags, the native loop repeats the guarded
+step until the target is reached or the search stops. It holds the
+purchased adjacency fixed for the whole search. On success it returns
+the exact ordered path. On failure it discards the incomplete path.
+
+[Native bounded priority search](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L106)
+· [Exact returned path word](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L24)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L515)
+· [Exact native path search](OnlineReachabilityPreservers/SteinerUnaryPriorityPathLoopMachine.lean#L521).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
