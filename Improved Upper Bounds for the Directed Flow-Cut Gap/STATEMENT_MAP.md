@@ -41,6 +41,8 @@ The [combined binary validation for both original inputs](verification/VALIDATED
 
 The [binary record-copy dispatcher](verification/COPIED_DISPATCH_RECORDS_20261201.md) charges instruction installation and the payloads read and written by the actual opcodes, collector and validator. The corresponding original vertex and edge wrappers preserve the complete optional result and unread random tape, with polynomial recorded work. Serialization, plan readback, rounding and pricing use the existing charges, and complete addressed-machine bit time remains open.
 
+The [copied terminal reader](verification/COPIED_TERMINAL_PLAN_20261201.md) charges the concrete heap reads for tags, linked words and fractional rows on the actual returned plan. Its polynomial bounds follow from the reached heap and root widths at the positive collection threshold. Both copied original entries include the new readback charge and preserve the complete output and unread tape.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

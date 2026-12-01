@@ -100,24 +100,21 @@ theorem fromSource_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input 
         fromFuel_value n threshold fuel source
     _ = _ := CheckedLargerFuel.compute_value D positive enough
 
-private theorem sourceBudget_eval (p cap : Polynomial Nat) (size : Nat) :
-    (CheckedFuelNatural.budget+(p.comp cap+RelocatedReadPlan.readWork Polynomial.X cap+1)).eval size =
-      CheckedFuelNatural.budget.eval size+
-        (p.eval (cap.eval size)+RelocatedReadPlan.readWork size (cap.eval size)+1) := by
-  simp only [Polynomial.eval_add,Polynomial.eval_one,Polynomial.eval_comp,
-    RelocatedReadPlan.readWork_eval,Polynomial.eval_X]
-
 attribute [local irreducible] CheckedFuelNatural.make PhysicalSourceDispatch.input in
 private theorem withAllowance_polynomial {threshold : Nat}
     (readPlan : (n threshold fuel : Nat) → Bits → Read (Plan n))
+    (readCost : Nat → Nat → Nat)
+    (costPolynomial : Polynomial Nat → Polynomial Nat → Polynomial Nat)
+    (cost_eval : ∀ n fuel size, (costPolynomial n fuel).eval size = readCost (n.eval size) (fuel.eval size))
+    (cost_mono : ∀ {n m} fuel, n ≤ m → readCost n fuel ≤ readCost m fuel)
     (work : ∃ p : Polynomial Nat, ∀ n fuel source,
-      (readPlan n threshold fuel source).2 ≤ p.eval fuel+RelocatedReadPlan.readWork n fuel+1) :
+      (readPlan n threshold fuel source).2 ≤ p.eval fuel+readCost n fuel+1) :
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
       (withAllowance readPlan n threshold (PhysicalSourceDispatch.input D)).2 ≤
         p.eval (PhysicalSourceDispatch.input D).length := by
   let cap := PhysicalSourceDispatch.instructionPolynomial+1
   obtain ⟨p,paid⟩ := work
-  refine ⟨CheckedFuelNatural.budget+(p.comp cap+RelocatedReadPlan.readWork Polynomial.X cap+1),?_⟩
+  refine ⟨CheckedFuelNatural.budget+(p.comp cap+costPolynomial Polynomial.X cap+1),?_⟩
   intro n D
   let source := PhysicalSourceDispatch.input D
   let fuel := (CheckedFuelNatural.make source).1
@@ -126,24 +123,26 @@ private theorem withAllowance_polynomial {threshold : Nat}
     simpa only [width,source,PhysicalSourceDispatch.input,SourcePacking.encode] using
       (SourcePacking.input_metrics D.costs D.adjacency D.demands).1
   have normalized : fuel = cap.eval width := CheckedFuelNatural.make_value source
-  have decode : RelocatedReadPlan.readWork n (cap.eval width) ≤
-      RelocatedReadPlan.readWork width (cap.eval width) :=
-    RelocatedReadPlan.readWork_mono sizes le_rfl
+  have decode : readCost n (cap.eval width) ≤
+      readCost width (cap.eval width) :=
+    cost_mono _ sizes
   have dispatch : (readPlan n threshold fuel source).2 ≤
-      p.eval (cap.eval width)+RelocatedReadPlan.readWork width (cap.eval width)+1 := by
+      p.eval (cap.eval width)+readCost width (cap.eval width)+1 := by
     calc
-      _ ≤ p.eval fuel+RelocatedReadPlan.readWork n fuel+1 := paid n fuel source
-      _ = p.eval (cap.eval width)+RelocatedReadPlan.readWork n (cap.eval width)+1 := by rw [normalized]
+      _ ≤ p.eval fuel+readCost n fuel+1 := paid n fuel source
+      _ = p.eval (cap.eval width)+readCost n (cap.eval width)+1 := by rw [normalized]
       _ ≤ _ := Nat.add_le_add_right (Nat.add_le_add_left decode _) 1
   change (CheckedFuelNatural.make source).2+(readPlan n threshold fuel source).2 ≤ _
-  rw [sourceBudget_eval]
+  simp only [Polynomial.eval_add,Polynomial.eval_one,Polynomial.eval_comp,cost_eval,Polynomial.eval_X]
   exact Nat.add_le_add (CheckedFuelNatural.make_work source) dispatch
 
 theorem fromSource_polynomial {threshold : Nat} (positive : 0 < threshold) :
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
       (fromSource n threshold (PhysicalSourceDispatch.input D)).2 ≤
         p.eval (PhysicalSourceDispatch.input D).length :=
-  withAllowance_polynomial fromFuel (fromFuel_work positive)
+  withAllowance_polynomial fromFuel RelocatedReadPlan.readWork RelocatedReadPlan.readWork
+    RelocatedReadPlan.readWork_eval (fun _ fit => RelocatedReadPlan.readWork_mono fit le_rfl)
+    (fromFuel_work positive)
 
 private def copiedRun (threshold fuel : Nat) (source : Bits) : Run 13384 × Nat :=
   CopiedMemoryDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) source
@@ -155,20 +154,59 @@ private theorem copiedRun_value (threshold fuel : Nat) (source : Bits) :
   rw [CopiedMemoryDispatch.run_value]
   rw [show table.get = PhysicalCanonicalChecked.program from PhysicalCanonicalChecked.checkedInstructions_value]
 
+private theorem copiedRun_fits {threshold : Nat} (positive : 0 < threshold) (fuel : Nat) (source : Bits) :
+    let reached := (copiedRun threshold fuel source).1.state
+    RelocatedRecordRead.Fits reached.heap fuel ∧ reached.registers.d ≤ fuel := by
+  simp only [copiedRun_value,run_value]
+  let pc := PhysicalSourceDispatch.parseLabel 48
+  let done := CheckedCompactDispatch.run PhysicalCanonicalChecked.program threshold fuel (initial pc source)
+  have capacity := (CheckedCompactFootprint.initial_run_space PhysicalCanonicalChecked.program
+    threshold fuel pc source).1
+  have safe := CheckedDispatchWidths.drive_safe PhysicalCanonicalChecked.program positive fuel
+    (Or.inl (CheckedEmptyHeapStart.initial_cold pc source)) [] 0
+  change CheckedDispatchWidths.Safe done.state at safe
+  obtain ⟨roots,_,fields⟩ := CheckedDispatchWidths.fitted safe capacity
+  exact ⟨⟨capacity,fields⟩,Nat.le_of_lt_succ (roots .r3)⟩
+
+private def decodeCopied (n fuel : Nat) (out : Run 13384 × Nat) : Read (Plan n) :=
+  if out.1.reason = .halt then
+    let finished := RelocatedReadPlan.readCopied n out.1.state.heap fuel out.1.state.registers.d
+    (finished.1,out.2+finished.2+1)
+  else (none,out.2+1)
+
+private theorem decodeCopied_value (n fuel : Nat) (out : Run 13384 × Nat) :
+    (decodeCopied n fuel out).1 =
+      if out.1.reason = .halt then
+        RelocatedReadPlan.read n out.1.state.heap fuel out.1.state.registers.d
+      else none := by
+  unfold decodeCopied
+  split
+  · exact RelocatedReadPlan.readCopied_value _ _ _ _
+  · rfl
+
+private theorem decodeCopied_work (n fuel : Nat) (out : Run 13384 × Nat)
+    (fits : RelocatedRecordRead.Fits out.1.state.heap fuel) (address : out.1.state.registers.d ≤ fuel) :
+    (decodeCopied n fuel out).2 ≤ out.2+RelocatedReadPlan.copiedReadWork n fuel fuel+1 := by
+  unfold decodeCopied
+  split
+  · exact Nat.add_le_add_right (Nat.add_le_add_left (RelocatedReadPlan.readCopied_work n fits fuel address) out.2) 1
+  · exact Nat.add_le_add_right (Nat.le_add_right _ _) 1
+
 private def fromCopiedFuel (n threshold fuel : Nat) (source : Bits) : Read (Plan n) :=
-  decode n fuel (copiedRun threshold fuel source)
+  decodeCopied n fuel (copiedRun threshold fuel source)
 
 private theorem fromCopiedFuel_value (n threshold fuel : Nat) (source : Bits) :
     (fromCopiedFuel n threshold fuel source).1 = (fromFuel n threshold fuel source).1 := by
-  simp only [fromCopiedFuel,fromFuel,decode_value,copiedRun_value]
+  simp only [fromCopiedFuel,fromFuel,decodeCopied_value,decode_value,copiedRun_value]
 
 private theorem fromCopiedFuel_work {threshold : Nat} (positive : 0 < threshold) :
     ∃ p : Polynomial Nat, ∀ n fuel source,
-      (fromCopiedFuel n threshold fuel source).2 ≤ p.eval fuel+RelocatedReadPlan.readWork n fuel+1 := by
+      (fromCopiedFuel n threshold fuel source).2 ≤ p.eval fuel+RelocatedReadPlan.copiedReadWork n fuel fuel+1 := by
   obtain ⟨p,work⟩ := CopiedMemoryDispatch.run_polynomial table positive
   refine ⟨p,?_⟩
   intro n fuel source
-  exact (decode_work n fuel (copiedRun threshold fuel source)).trans
+  obtain ⟨fits,address⟩ := copiedRun_fits positive fuel source
+  exact (decodeCopied_work n fuel (copiedRun threshold fuel source) fits address).trans
     (Nat.add_le_add_right (Nat.add_le_add_right (work fuel (PhysicalSourceDispatch.parseLabel 48) source) _) 1)
 
 def fromCopiedSource (n threshold : Nat) (source : Bits) : Read (Plan n) :=
@@ -186,6 +224,11 @@ theorem fromCopiedSource_polynomial {threshold : Nat} (positive : 0 < threshold)
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
       (fromCopiedSource n threshold (PhysicalSourceDispatch.input D)).2 ≤
         p.eval (PhysicalSourceDispatch.input D).length :=
-  withAllowance_polynomial fromCopiedFuel (fromCopiedFuel_work positive)
+  withAllowance_polynomial fromCopiedFuel
+    (fun n fuel => RelocatedReadPlan.copiedReadWork n fuel fuel)
+    (fun n fuel => RelocatedReadPlan.copiedReadWork n fuel fuel)
+    (fun n fuel => RelocatedReadPlan.copiedReadWork_eval n fuel fuel)
+    (fun _ fit => RelocatedReadPlan.copiedReadWork_mono fit le_rfl le_rfl)
+    (fromCopiedFuel_work positive)
 
 end DirectedFlowCutGap.CheckedCanonicalValidated

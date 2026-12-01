@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.RelocatedRecordRead
 import DirectedFlowCutGap.MeasuredBinaryValue
 import DirectedFlowCutGap.RelocatedListWork
 import DirectedFlowCutGap.PhysicalCoverAccess
@@ -616,5 +617,270 @@ theorem readWork_mono {n m fuel larger : Nat} (dimensions : n ≤ m) (steps : fu
 theorem readWork_eval (n fuel : Polynomial Nat) (atSize : Nat) :
     (readWork n fuel).eval atSize = readWork (n.eval atSize) (fuel.eval atSize) := by
   simp [readWork, infeasibleWork, zeroWork, coversWork, portsWork, bestWork, rowWork, valueWork, MeasuredBinaryValue.budget]
+
+/-! Terminal plan lookup with the same charged reads as the copied dispatcher. -/
+
+private def copiedPair {A : Type} (heap : Array Cell) (root : Nat)
+    (use : Nat → Nat → Read A) : Read A :=
+  let target := RelocatedRecordRead.cell heap root
+  let answer := match target.1 with
+    | some (.pair a b) => use a b
+    | _ => Read.failure
+  (answer.1,target.2+answer.2+1)
+
+private theorem copiedPair_value {A : Type} (heap : Array Cell) (root : Nat)
+    (use : Nat → Nat → Read A) :
+    (copiedPair heap root use).1 = withPair heap root (fun a b => (use a b).1) := by
+  simp only [copiedPair,RelocatedRecordRead.cell_value,withPair]
+  cases heap[root]? with
+  | none => rfl
+  | some cell => cases cell <;> rfl
+
+private def pairFee {R : Type*} [Semiring R] (space : R) : R :=
+  RelocatedRecordRead.recordBudget space space+1
+
+private theorem copiedPair_work {A : Type} {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (rootFit : root ≤ space)
+    (use : Nat → Nat → Read A) {bound : Nat}
+    (paid : ∀ a b, a ≤ space → b ≤ space → (use a b).2 ≤ bound) :
+    (copiedPair heap root use).2 ≤ bound+pairFee space := by
+  have scanned := RelocatedRecordRead.cell_work fits rootFit
+  cases loaded : heap[root]? with
+  | none =>
+    simp only [copiedPair,RelocatedRecordRead.cell_value,loaded,Read.failure_charge,pairFee]
+    omega
+  | some cell =>
+    cases cell with
+    | nil | flag =>
+      simp only [copiedPair,RelocatedRecordRead.cell_value,loaded,Read.failure_charge,pairFee]
+      omega
+    | pair a b =>
+      obtain ⟨left,right⟩ := fits.fields loaded
+      have nested := paid a b (Nat.le_of_lt_succ left) (Nat.le_of_lt_succ right)
+      simp only [copiedPair,RelocatedRecordRead.cell_value,loaded,pairFee]
+      omega
+
+private def copiedFraction (heap : Array Cell) (fuel root : Nat) : Read BinaryRational.Fraction :=
+  copiedPair heap root fun a b => do
+    let num ← RelocatedRecordRead.word heap fuel a
+    let den ← RelocatedRecordRead.word heap fuel b
+    BinaryRational.fromBits num den
+
+private theorem copiedFraction_value (heap : Array Cell) (fuel root : Nat) :
+    (copiedFraction heap fuel root).1 = fractionAt heap fuel root := by
+  simp only [copiedFraction,fractionAt,copiedPair_value,Read.bind_value,RelocatedRecordRead.word_value]
+
+private def copiedFractionWork {R : Type*} [Semiring R] (space fuel : R) : R :=
+  (RelocatedRecordRead.wordWork space fuel+
+    (RelocatedRecordRead.wordWork space fuel+12*(fuel+1)))+pairFee space
+
+private theorem copiedFraction_work {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (copiedFraction heap fuel root).2 ≤ copiedFractionWork space fuel := by
+  unfold copiedFraction copiedFractionWork
+  apply copiedPair_work fits address
+  intro a b left right
+  apply Read.bind_bound (RelocatedRecordRead.word_work fits fuel left)
+  intro num _
+  apply Read.bind_bound (RelocatedRecordRead.word_work fits fuel right)
+  intro den observed
+  exact (BinaryRational.fromBits_charge num den).trans
+    (Nat.mul_le_mul_left _ (Nat.add_le_add_right (RelocatedRecordRead.word_length observed) 1))
+
+private theorem copiedFraction_width {heap : Array Cell} {fuel root : Nat} {q : BinaryRational.Fraction}
+    (found : (copiedFraction heap fuel root).1 = some q) : q.num.length ≤ fuel ∧ q.den.length ≤ fuel := by
+  apply fraction_width (heap := heap) (root := root)
+  rw [measuredFraction_value]
+  rwa [copiedFraction_value] at found
+
+private def copiedBest (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (RawRow n) :=
+  copiedPair heap root fun _ next =>
+    copiedPair heap next fun best _ =>
+      RelocatedRecordRead.list heap (copiedFraction heap fuel) fuel best >>= measuredRow n
+
+private theorem copiedBest_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (copiedBest n heap fuel root).1 = bestAt n heap fuel root := by
+  simp only [copiedBest,bestAt,copiedPair_value,Read.bind_value,RelocatedRecordRead.list_value,
+    copiedFraction_value,measuredRow]
+
+private def copiedBestWork {R : Type*} [Semiring R] (space fuel : R) : R :=
+  RelocatedRecordRead.listWork space (copiedFractionWork space fuel) fuel+rowWork fuel+
+    pairFee space+pairFee space
+
+private theorem copiedBest_work (n : Nat) {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (copiedBest n heap fuel root).2 ≤ copiedBestWork space fuel := by
+  unfold copiedBest copiedBestWork
+  apply copiedPair_work fits address
+  intro _ next _ tail
+  apply copiedPair_work fits tail
+  intro best _ bestFit _
+  apply Read.bind_bound (RelocatedRecordRead.list_work fits (copiedFraction heap fuel)
+    (fun _ bound => copiedFraction_work fits fuel bound) fuel bestFit)
+  intro words found
+  rw [RelocatedRecordRead.list_value] at found
+  exact measuredRow_work n (RelocatedListWork.readList_length found)
+    (RelocatedListWork.readList_forall (fun _ _ entry => copiedFraction_width entry) found)
+
+private def copiedInfeasible (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  copiedPair heap root fun a b => do
+    let first ← RelocatedRecordRead.word heap fuel a
+    let second ← RelocatedRecordRead.word heap fuel b
+    let demand ← measuredPorts n first second
+    pure (.infeasible demand)
+
+private theorem copiedInfeasible_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (copiedInfeasible n heap fuel root).1 =
+      withPair heap root (fun a b => (readWord heap fuel a).bind fun first =>
+        (readWord heap fuel b).bind fun second => (ports n first second).bind fun d => some (.infeasible d)) := by
+  simp only [copiedInfeasible,copiedPair_value,Read.bind_value,RelocatedRecordRead.word_value,
+    measuredPorts_value,Read.pure_value]
+
+private def copiedInfeasibleWork {R : Type*} [Semiring R] (n space fuel : R) : R :=
+  (RelocatedRecordRead.wordWork space fuel+(RelocatedRecordRead.wordWork space fuel+portsWork n fuel))+
+    pairFee space
+
+private theorem copiedInfeasible_work (n : Nat) {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (copiedInfeasible n heap fuel root).2 ≤ copiedInfeasibleWork n space fuel := by
+  unfold copiedInfeasible copiedInfeasibleWork
+  apply copiedPair_work fits address
+  intro a b left right
+  apply Read.bind_bound (RelocatedRecordRead.word_work fits fuel left)
+  intro first valueA
+  apply Read.bind_bound (RelocatedRecordRead.word_work fits fuel right)
+  intro second valueB
+  exact Read.bind_bound (first := portsWork n fuel) (later := 0)
+    (measuredPorts_work n (RelocatedRecordRead.word_length valueA)
+      (RelocatedRecordRead.word_length valueB)) (fun _ _ => Nat.le_refl 0)
+
+private def copiedZero (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) := do
+  let raw ← RelocatedRecordRead.word heap fuel root
+  (zeroMask n raw,2*raw.length+1)
+
+private theorem copiedZero_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (copiedZero n heap fuel root).1 = (readWord heap fuel root).bind (zeroMask n) := by
+  simp only [copiedZero,Read.bind_value,RelocatedRecordRead.word_value]
+
+private def copiedZeroWork {R : Type*} [Semiring R] (space fuel : R) : R :=
+  RelocatedRecordRead.wordWork space fuel+(2*fuel+1)
+
+private theorem copiedZero_work (n : Nat) {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (copiedZero n heap fuel root).2 ≤ copiedZeroWork space fuel := by
+  unfold copiedZero copiedZeroWork
+  apply Read.bind_bound (RelocatedRecordRead.word_work fits fuel address)
+  intro raw found
+  have size := RelocatedRecordRead.word_length found
+  change 2*raw.length+1 ≤ 2*fuel+1
+  omega
+
+private def copiedCovers (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  let found := RelocatedRecordRead.list heap (copiedBest n heap fuel) fuel root
+  (found.1.map Plan.covers,found.2)
+
+private theorem copiedCovers_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (copiedCovers n heap fuel root).1 =
+      (RelocatedReadList.readList heap (bestAt n heap fuel) fuel root).map Plan.covers := by
+  simp only [copiedCovers,RelocatedRecordRead.list_value,copiedBest_value]
+
+private def copiedCoversWork {R : Type*} [Semiring R] (space fuel : R) : R :=
+  RelocatedRecordRead.listWork space (copiedBestWork space fuel) fuel
+
+private theorem copiedCovers_work (n : Nat) {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (copiedCovers n heap fuel root).2 ≤ copiedCoversWork space fuel :=
+  RelocatedRecordRead.list_work fits (copiedBest n heap fuel)
+    (fun _ index => copiedBest_work n fits fuel index) fuel address
+
+def readCopied (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  let entry := RelocatedRecordRead.cell heap root
+  let answer : Read (Plan n) := match entry.1 with
+    | some .nil => pure .invalid
+    | some (.pair tag body) =>
+      let selected := RelocatedRecordRead.cell heap tag
+      let plan := match selected.1 with
+        | some (.flag false) => copiedInfeasible n heap fuel body
+        | some (.flag true) => copiedZero n heap fuel body
+        | some .nil => copiedCovers n heap fuel body
+        | _ => Read.failure
+      (plan.1,selected.2+plan.2+1)
+    | _ => Read.failure
+  (answer.1,entry.2+answer.2+1)
+
+theorem readCopied_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (readCopied n heap fuel root).1 = read n heap fuel root := by
+  cases rootCell : heap[root]? with
+  | none => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,Read.failure_value]
+  | some initial =>
+    cases initial with
+    | nil => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,Read.pure_value]
+    | flag => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,Read.failure_value]
+    | pair tag body =>
+      cases tagCell : heap[tag]? with
+      | none => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,tagCell,Read.failure_value]
+      | some label =>
+        cases label with
+        | nil => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,tagCell,copiedCovers_value]
+        | pair => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,tagCell,Read.failure_value]
+        | flag mode =>
+          cases mode with
+          | false =>
+            simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,tagCell,copiedInfeasible_value]
+          | true => simp only [readCopied,RelocatedRecordRead.cell_value,read,rootCell,tagCell,copiedZero_value]
+
+def copiedReadWork {R : Type*} [Semiring R] (n space fuel : R) : R :=
+  copiedInfeasibleWork n space fuel+copiedZeroWork space fuel+copiedCoversWork space fuel+2*pairFee space
+
+theorem readCopied_work (n : Nat) {heap : Array Cell} {space root : Nat}
+    (fits : RelocatedRecordRead.Fits heap space) (fuel : Nat) (address : root ≤ space) :
+    (readCopied n heap fuel root).2 ≤ copiedReadWork n space fuel := by
+  have first := RelocatedRecordRead.cell_work fits address
+  cases rootCell : heap[root]? with
+  | none =>
+    simp only [readCopied,RelocatedRecordRead.cell_value,rootCell,Read.failure_charge,copiedReadWork,pairFee]
+    omega
+  | some initial =>
+    cases initial with
+    | nil | flag =>
+      simp only [readCopied,RelocatedRecordRead.cell_value,rootCell,Read.failure_charge,Read.pure_charge,
+        copiedReadWork,pairFee]
+      omega
+    | pair tag body =>
+      obtain ⟨tagWidth,bodyWidth⟩ := fits.fields rootCell
+      have tagged := RelocatedRecordRead.cell_work fits (Nat.le_of_lt_succ tagWidth)
+      have bodyFit : body ≤ space := Nat.le_of_lt_succ bodyWidth
+      have covers := copiedCovers_work n fits fuel bodyFit
+      have infeasible := copiedInfeasible_work n fits fuel bodyFit
+      have zero := copiedZero_work n fits fuel bodyFit
+      cases tagCell : heap[tag]? with
+      | none =>
+        simp only [readCopied,RelocatedRecordRead.cell_value,rootCell,tagCell,Read.failure_charge,
+          copiedReadWork,pairFee]
+        omega
+      | some label =>
+        cases label with
+        | nil | pair =>
+          simp only [readCopied,RelocatedRecordRead.cell_value,rootCell,tagCell,Read.failure_charge,
+            copiedReadWork,pairFee]
+          omega
+        | flag mode =>
+          cases mode <;> simp only [readCopied,RelocatedRecordRead.cell_value,rootCell,tagCell,
+            copiedReadWork,pairFee] <;> omega
+
+theorem copiedReadWork_eval (n space fuel : Polynomial Nat) (size : Nat) :
+    (copiedReadWork n space fuel).eval size = copiedReadWork (n.eval size) (space.eval size) (fuel.eval size) := by
+  simp [copiedReadWork,copiedInfeasibleWork,copiedZeroWork,copiedCoversWork,copiedBestWork,copiedFractionWork,
+    pairFee,portsWork,rowWork,valueWork,MeasuredBinaryValue.budget,RelocatedRecordRead.wordWork_eval,
+    RelocatedRecordRead.listWork_eval,RelocatedRecordRead.recordBudget_eval]
+
+theorem copiedReadWork_mono {n m space capacity fuel larger : Nat}
+    (dimensions : n ≤ m) (extent : space ≤ capacity) (steps : fuel ≤ larger) :
+    copiedReadWork n space fuel ≤ copiedReadWork m capacity larger := by
+  unfold copiedReadWork copiedInfeasibleWork copiedZeroWork copiedCoversWork copiedBestWork copiedFractionWork
+    pairFee portsWork rowWork valueWork MeasuredBinaryValue.budget RelocatedRecordRead.wordWork
+    RelocatedRecordRead.listWork RelocatedRecordRead.recordBudget
+  dsimp only
+  gcongr
 
 end DirectedFlowCutGap.RelocatedReadPlan
