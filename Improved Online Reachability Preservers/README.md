@@ -7673,4 +7673,14 @@ the encoded dimension and hub prefix.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L391)
 · [Exact ordered sample and preserved trailer](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L397).
 
+The native late interval decision now reads one original graph and one
+request, together with both prepared probe lists and the unary thickness
+threshold. It assembles and runs the two searches, returns the exact
+routing choice, and keeps the reversed graph and request words on separate
+tapes for later service. Its polynomial clock excludes the preserved trailer.
+[One-graph input](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L27)
+· [Native framing and query](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L147)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L385)
+· [Exact reply and retained words](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L396).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
