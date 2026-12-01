@@ -2101,4 +2101,61 @@ theorem continueWithPlanWithMachinePriceSums_work_le (rounding : VertexRunner) {
   unfold PaidVertexAmplification.scoredRestorationBudget
   omega
 
+def continueWithPlanWithMachineSampleOrder (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n)) (width : ℕ)
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithMachinePricesAndComparisons line width
+    (roundUsingWithControl rounding D mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1,projected.1.2+chosen.2+projected.2)
+
+set_option maxHeartbeats 1500000 in
+theorem continueWithPlanWithMachineSampleOrder_refines (rounding : VertexRunner) {n width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let before := continueWithPlanWithMachinePriceSums rounding κ D mode line width plan tape
+    let after := continueWithPlanWithMachineSampleOrder rounding κ D mode line width plan tape
+    after.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      before.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    after.2 ≤ before.2+PaidVertexAmplification.machineSampleComparisonBudget (lineSize n) width
+      (BinarySolverOuterControls.edge n κ).extra before.2 := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let before := PaidVertexAmplification.runWithMachinePriceSums line width round controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachinePricesAndComparisons line width round controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  let project := finishWithControl D controls.paid controls.paid
+  have same : after.1.1.map PhysicalAmplifiedVertexSolver.Result.observe =
+      before.1.1.map PhysicalAmplifiedVertexSolver.Result.observe :=
+    PaidVertexAmplification.runWithMachinePricesAndComparisons_observe line round controls.draws
+      controls.extra controls.confidence plan 0 0 tape positive fields
+  obtain ⟨fee,work⟩ := PaidVertexAmplification.runWithMachinePricesAndComparisons_paid line round controls.draws
+    controls.extra controls.confidence plan 0 0 tape positive fields
+  change after.1.2 ≤ before.1.2 at fee
+  change after.2 ≤ before.2+PaidVertexAmplification.machineSampleComparisonBudget (lineSize n) width
+    controls.extra before.1.2 at work
+  let prior := (project before.1).1.2+before.2+(project before.1).2
+  have included : before.1.2 ≤ prior := by
+    have coversFee : before.1.2 ≤ (project before.1).1.2 :=
+      finishWithControl_fee_le D controls.paid controls.paid before.1
+    exact coversFee.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
+  have allowance := PaidVertexAmplification.machineSampleComparisonBudget_mono
+    (le_rfl : lineSize n ≤ lineSize n) (le_rfl : width ≤ width) (le_rfl : controls.extra ≤ controls.extra) included
+  have projected : (project after.1).1.2+(project after.1).2 ≤ (project before.1).1.2+(project before.1).2 := by
+    simp only [project,finishWithControl_work,same]
+    omega
+  change ((project after.1).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+    (project before.1).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe) ∧
+      (project after.1).1.2+after.2+(project after.1).2 ≤
+        prior+PaidVertexAmplification.machineSampleComparisonBudget (lineSize n) width controls.extra prior
+  refine ⟨?_,?_⟩
+  · simp only [project,finishWithControl_observed]
+    exact congrArg (Option.map _) same
+  · dsimp only [prior] at allowance ⊢
+    omega
+
 end DirectedFlowCutGap.PaidDirectEdgeWire

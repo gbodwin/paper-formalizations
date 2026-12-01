@@ -8,7 +8,7 @@ namespace DirectedFlowCutGap.AddressedSavedFrameStream
 open BinaryArithmetic ImmutableReferenceSimulation
 open PhysicalCoverAccess (Read)
 open AddressedLiveSampleStore (Arena)
-open AddressedSampleFrameCodec (Frame writePayload readPayloadStream readPayloadStream_spec payloadStreamBudget)
+open AddressedSampleFrameCodec (Frame writePayload readPayloadStream readPayloadStream_spec readPayloadStream_count payloadStreamBudget)
 open AddressedReversePayloadProgram (afterExecution prepare executeBudget)
 open PackedWordPairTable (Extends)
 
@@ -46,6 +46,24 @@ def readFrames (n : ℕ) (arena : Arena) (cursor source : Bits) : Read (List (Fr
         if suffix.isEmpty then some (frames,afterExecution arena result.state) else none
       (observed,paid+decoded.2)
     else (none,paid)
+
+theorem readFrames_count {n : ℕ} {arena next : Arena} {cursor source : Bits} {frames : List (Frame n)}
+    (found : (readFrames n arena cursor source).1 = some (frames,next)) : frames.length = value cursor := by
+  cases ran : AddressedExecutionReadback.execute AddressedReversePayloadProgram.program
+      (1+value cursor*AddressedReversePayloadProgram.stepBound cursor.length arena.payloadTotal)
+      (prepare arena cursor source).1 with
+  | none => simp only [readFrames,ran,reduceCtorEq] at found
+  | some result =>
+    by_cases stopped : result.state.pc = 86
+    · simp only [readFrames,ran,stopped,ite_true,Option.bind_eq_some_iff] at found
+      obtain ⟨⟨earlier,suffix⟩,decoded,arrived⟩ := found
+      split at arrived
+      · have same := congrArg Prod.fst (Option.some.inj arrived)
+        change earlier = frames at same
+        rw [← same]
+        exact readPayloadStream_count decoded
+      · contradiction
+    · simp only [readFrames,ran,stopped,ite_false,reduceCtorEq] at found
 
 def readFramesBudget (n width heap count payload fieldWidth : ℕ) : ℕ :=
   executeBudget heap width count payload+4*(count*payload)+8+payloadStreamBudget n count fieldWidth

@@ -246,6 +246,65 @@ def readPayloadStream (n count : ℕ) (source : Bits) : Read (List (Frame n) × 
   let (words,suffix) ← readWords n (3*count) source
   ((restore words).map (fun frames => (frames,suffix)),transportFee n count)
 
+private theorem readWords_count {n count : ℕ} {source : Bits} {words : List (Word n)} {suffix : Bits}
+    (found : (readWords n count source).1 = some (words,suffix)) : words.length = count := by
+  induction count generalizing source words suffix with
+  | zero =>
+    simp only [readWords,Option.some.injEq,Prod.mk.injEq] at found
+    rw [← found.1]
+    rfl
+  | succ count ih =>
+    simp only [readWords,Bind.bind,Read.bind] at found
+    cases head : (BinaryRowFrameCodec.readPrefix n source).1 with
+    | none => simp only [head,reduceCtorEq] at found
+    | some pair =>
+      obtain ⟨first,rest⟩ := pair
+      simp only [head] at found
+      cases tail : (readWords n count rest).1 with
+      | none => simp only [tail,reduceCtorEq] at found
+      | some pair =>
+        obtain ⟨earlier,out⟩ := pair
+        simp only [tail,Option.some.injEq,Prod.mk.injEq] at found
+        rw [← found.1,List.length_cons,ih tail]
+
+private theorem restore_count {n : ℕ} : ∀ (words : List (Word n)) (frames : List (Frame n)),
+    restore words = some frames → words.length = 3*frames.length
+  | [],_,found => by
+    simp only [restore,Option.some.injEq] at found
+    subst_vars
+    rfl
+  | [_],_,found => by simp only [restore,reduceCtorEq] at found
+  | [_,_],_,found => by simp only [restore,reduceCtorEq] at found
+  | first::fees::endpoints::tail,frames,found => by
+    cases head : restoreOutput first endpoints with
+    | none => simp [restore,head] at found
+    | some output =>
+      cases rest : restore tail with
+      | none => simp [restore,head,rest] at found
+      | some earlier =>
+        simp [restore,head,rest] at found
+        rw [← found]
+        simp only [List.length_cons]
+        have count := restore_count tail earlier rest
+        omega
+
+theorem readPayloadStream_count {n count : ℕ} {source suffix : Bits} {frames : List (Frame n)}
+    (found : (readPayloadStream n count source).1 = some (frames,suffix)) : frames.length = count := by
+  simp only [readPayloadStream,Bind.bind,Read.bind] at found
+  cases read : (readWords n (3*count) source).1 with
+  | none => simp only [read,reduceCtorEq] at found
+  | some pair =>
+    obtain ⟨words,tail⟩ := pair
+    simp only [read] at found
+    cases decoded : restore words with
+    | none => simp only [decoded,Option.map_none,reduceCtorEq] at found
+    | some earlier =>
+      simp only [decoded,Option.map_some,Option.some.injEq,Prod.mk.injEq] at found
+      have width := readWords_count read
+      have length := restore_count words earlier decoded
+      rw [← found.1]
+      omega
+
 def payloadStreamBudget {R : Type*} [Semiring R] (n count B : R) : R :=
   3*count*(BinaryRowFrameCodec.budget n (n+B+2)+4)+4+transportFee n count
 

@@ -727,4 +727,42 @@ theorem vertexWithMachinePriceSums_work_le (round : Runner) (accounted : Runner.
   have bounded := total.trans (Nat.add_le_add_left allowance _)
   simpa only [Nat.add_assoc] using Nat.add_le_add_left bounded controls.paid
 
+def vertexWithMachineSampleOrder (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (width : ℕ) (plan : PhysicalCoverReader.Plan n) (tape : Bits) :
+    Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithMachinePricesAndComparisons D width (round mode) controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  (r.1.1,controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithMachineSampleOrder_refines (round : Runner) {n width : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    let before := vertexWithMachinePriceSums round κ mode D width plan tape
+    let after := vertexWithMachineSampleOrder round κ mode D width plan tape
+    after.1.map Result.observe = before.1.map Result.observe ∧
+    after.2 ≤ before.2+PaidVertexAmplification.machineSampleComparisonBudget n width
+      (BinarySolverOuterControls.vertex n κ).extra before.2 := by
+  let controls := BinarySolverOuterControls.vertex n κ
+  let before := PaidVertexAmplification.runWithMachinePriceSums D width (round mode) controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachinePricesAndComparisons D width (round mode) controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  have same : after.1.1.map Result.observe = before.1.1.map Result.observe :=
+    PaidVertexAmplification.runWithMachinePricesAndComparisons_observe D (round mode) controls.draws
+      controls.extra controls.confidence plan 0 0 tape positive fields
+  obtain ⟨fee,work⟩ := PaidVertexAmplification.runWithMachinePricesAndComparisons_paid D (round mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  change after.1.2 ≤ before.1.2 at fee
+  change after.2 ≤ before.2+PaidVertexAmplification.machineSampleComparisonBudget n width controls.extra before.1.2 at work
+  let prior := controls.paid+(before.1.2+before.2)
+  have included : before.1.2 ≤ prior := by dsimp only [prior]; omega
+  have allowance := PaidVertexAmplification.machineSampleComparisonBudget_mono
+    (le_rfl : n ≤ n) (le_rfl : width ≤ width) (le_rfl : controls.extra ≤ controls.extra) included
+  change (after.1.1.map Result.observe = before.1.1.map Result.observe) ∧
+    controls.paid+(after.1.2+after.2) ≤ prior+PaidVertexAmplification.machineSampleComparisonBudget n width controls.extra prior
+  exact ⟨same,by dsimp only [prior] at allowance ⊢; omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

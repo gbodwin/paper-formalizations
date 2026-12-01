@@ -6,6 +6,7 @@ import DirectedFlowCutGap.AddressedSamplePayloadStore
 import DirectedFlowCutGap.AddressedLiveSampleLoad
 import DirectedFlowCutGap.AddressedMachineCutPrices
 import DirectedFlowCutGap.MachineSamplePriceFold
+import DirectedFlowCutGap.InputRationalComparisonOutput
 /-! Accumulate the work of every attempted sample on the literal tape. -/
 namespace DirectedFlowCutGap.PaidVertexAmplification
 
@@ -2208,15 +2209,20 @@ private def SampleRestoreContract {n : ℕ} (restore : SampleFrameRestore n)
       next.memory.heap.length ≤ arena.memory.heap.length+expected.length*readSpan ∧
       actual.2 ≤ paid+expected.length*readFee
 
-private def storeSharedSamplesBy {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
-    (score : Output n → (Fraction × ℕ) × ℕ) (k : ℕ)
+private def storeSharedSamplesUsing {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
+    (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n)) (k : ℕ)
     (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Option (StoredLiveSamples n) := do
   let done ← descendSharedSamples one k 0 arena tape 0
   let cursor := DirectNaturalView.encode done.next
-  let resumed := restore (fun summary frame => resumeSample score summary (wordSample frame))
+  let resumed := restore step
     done.next cursor.1 done.stored.arena done.stored.summary (done.stored.work+cursor.2)
   let (summary,returned) ← resumed.1
   pure ⟨summary,returned,resumed.2⟩
+
+private def storeSharedSamplesBy {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
+    (score : Output n → (Fraction × ℕ) × ℕ) (k : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) : Option (StoredLiveSamples n) :=
+  storeSharedSamplesUsing restore one (fun summary frame => resumeSample score summary (wordSample frame)) k arena tape
 
 set_option maxHeartbeats 3700000 in
 private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee base : ℕ}
@@ -2314,7 +2320,7 @@ private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee ba
     congrArg (fun k => restore step k cursor.1 done.stored.arena
       done.stored.summary (done.stored.work+cursor.2)) exactCount
   refine ⟨result,store,?_,?_,representedOut,extentEq,ext.trans readExtension,size.trans readRoom,?_,?_⟩
-  · simp only [storeSharedSamplesBy,descended,Bind.bind,Option.bind_some]
+  · simp only [storeSharedSamplesBy,storeSharedSamplesUsing,descended,Bind.bind,Option.bind_some]
     change (resumedBefore.1.bind (fun answer => some (⟨answer.1,answer.2,resumedBefore.2⟩ : StoredLiveSamples n))) =
       some result
     rw [resumed]
@@ -3360,7 +3366,7 @@ private theorem storeSharedSamplePrices_agree {n : ℕ} (one : ArenaSample n)
     (count : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
     savedPriceView (storeSharedSamplesBy restoreStreamedSampleFrames one next count arena tape) =
       savedPriceView (storeSharedSamplesBy restoreStreamedSampleFrames one old count arena tape) := by
-  unfold storeSharedSamplesBy
+  unfold storeSharedSamplesBy storeSharedSamplesUsing
   cases found : descendSharedSamples one count 0 arena tape 0 with
   | none => rfl
   | some reached =>
@@ -3698,5 +3704,613 @@ theorem scoredRestorationBudget_mono {n N rows R width W extra E prior P : ℕ}
   exact Nat.add_le_add (Nat.add_le_add (MachineSamplePriceFold.selectionFee_mono dimension fields samples)
     (streamedSampleRestorationBudget_mono dimension rowCount (Nat.add_le_add_right samples 1) paid))
     (machineSamplePriceBudget_mono dimension fields samples paid)
+
+private def compareStoredPrices {A : Type} (width : ℕ) (first later : A×Fraction) : (A×Fraction)×ℕ :=
+  let checked := InputRationalComparisonOutput.compare width first.2 later.2
+  ((if checked.1.getD false then first else later),checked.2)
+
+private def resumeOrderedSample {n : ℕ} (costs : Row n) (width : ℕ)
+    (later : StackedSummary (Output n)) (saved : PendingSample (Output n)) : StackedSummary (Output n) :=
+  let before := BinaryNaturalOperations.add saved.before later.1.2
+  let fee := BinaryNaturalOperations.add before.1 4
+  let updated := later.1.1.map fun (summary,tape) =>
+    let price := AddressedMachineCutPrices.scoreWithWork costs width saved.first.1
+    let first := (saved.first.1,price.1.1)
+    let current : SampleSummary (Output n) := match summary with
+      | none => ⟨(⟨first.1,first.2,0⟩,price.2+2),(saved.first.2,4)⟩
+      | some previous =>
+        let checked := compareStoredPrices (n*(width+1)+1) first (viewSummaryPrice previous)
+        let total := BinaryNaturalOperations.add saved.first.2 previous.fees.1
+        ⟨(⟨checked.1.1,checked.1.2,0⟩,price.2+previous.minimum.2+checked.2+8),
+          (total.1,previous.fees.2+total.2+4)⟩
+    (some current,tape)
+  ((updated,fee.1),later.2+before.2+fee.2+8+saved.measured)
+
+private def prependMachinePrice {A : Type} (width : ℕ) (score : A → Fraction) (first : A) :
+    Option (A×Fraction) → A×Fraction
+  | none => (first,score first)
+  | some previous => (compareStoredPrices width (first,score first) previous).1
+
+private theorem resumeOrdered_price_view {n : ℕ} (costs : Row n) (width : ℕ)
+    (prior : StackedSummary (Output n)) (saved : PendingSample (Output n)) :
+    viewStackedPrice (resumeOrderedSample costs width prior saved) =
+      (viewStackedPrice prior).map fun (selected,tape) =>
+        (some (prependMachinePrice (n*(width+1)+1)
+          (fun cut => (AddressedMachineCutPrices.scoreWithWork costs width cut).1.1) saved.first.1 selected),tape) := by
+  cases found : prior.1.1 with
+  | none => simp only [viewStackedPrice,resumeOrderedSample,found,Option.map_none]
+  | some row =>
+    obtain ⟨selected,tape⟩ := row
+    cases selected <;>
+      simp only [viewStackedPrice,resumeOrderedSample,found,Option.map_some,Option.map_none,
+        viewSummaryPrice,prependMachinePrice]
+
+private def SamplePricesFit {n : ℕ} (width : ℕ) (view : SamplePriceView (Output n)) : Prop :=
+  ∀ winner suffix, view = some (some winner,suffix) → StoredBounded winner.2 width
+
+private theorem oneSamplePrice_fits {n width : ℕ} (winner : Output n×Fraction) (suffix : Bits)
+    (fits : StoredBounded winner.2 width) : SamplePricesFit width (some (some winner,suffix)) := by
+  intro selected tape equal
+  have same := Option.some.inj (congrArg Prod.fst (Option.some.inj equal))
+  rwa [← same]
+
+private theorem addressedScore_fits {n width : ℕ} (costs : Row n) (cut : Output n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) :
+    StoredBounded (AddressedMachineCutPrices.scoreWithWork costs width cut).1.1 (n*(width+1)+1) := by
+  rw [(AddressedMachineCutPrices.scoreWithWork_spec costs cut positive stored).1,
+    BinaryCutPriceSelection.cutScore_control_value]
+  exact (BinaryCutPriceSelection.cutScore_charge costs cut positive stored).1
+
+private theorem orderedStep_agrees {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (next old : StackedSummary (Output n))
+    (equal : viewStackedPrice next = viewStackedPrice old)
+    (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice old)) (saved : PendingSample (Output n)) :
+    viewStackedPrice (resumeOrderedSample costs width next saved) =
+        viewStackedPrice (resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) old saved) ∧
+      SamplePricesFit (n*(width+1)+1)
+        (viewStackedPrice (resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) old saved)) := by
+  let score := AddressedMachineCutPrices.scoreWithWork costs width
+  let first := (saved.first.1,(score saved.first.1).1.1)
+  have firstFits : StoredBounded first.2 (n*(width+1)+1) := addressedScore_fits costs saved.first.1 positive stored
+  simp only [resumeOrdered_price_view,resumeSample_price_view,equal]
+  cases oldView : viewStackedPrice old with
+  | none =>
+    simp only [Option.map_none,true_and,SamplePricesFit]
+    intro winner suffix impossible
+    contradiction
+  | some oldResult =>
+    obtain ⟨prior,suffix⟩ := oldResult
+    cases prior with
+    | none =>
+      simp only [Option.map_some,prependMachinePrice,prependPrice,true_and]
+      exact oneSamplePrice_fits first suffix firstFits
+    | some prior =>
+      have priorFits := fits prior suffix oldView
+      have decision := (InputRationalComparisonOutput.compare_spec firstFits priorFits).1
+      change (InputRationalComparisonOutput.compare (n*(width+1)+1) first.2 prior.2).1 =
+        some (BinaryRational.le first.2 prior.2).1 at decision
+      change some (some (compareStoredPrices (n*(width+1)+1) first prior).1,suffix) =
+          some (some (if (BinaryRational.le first.2 prior.2).1 then first else prior),suffix) ∧
+        SamplePricesFit (n*(width+1)+1)
+          (some (some (if (BinaryRational.le first.2 prior.2).1 then first else prior),suffix))
+      simp only [compareStoredPrices,decision,Option.getD_some,true_and]
+      apply oneSamplePrice_fits
+      split
+      · exact firstFits
+      · exact priorFits
+
+private theorem orderedFold_agrees {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (frames : List (AddressedSampleFrameCodec.Frame n))
+    (next old : StackedSummary (Output n)) (equal : viewStackedPrice next = viewStackedPrice old)
+    (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice old)) :
+    viewStackedPrice (frames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) next) =
+      viewStackedPrice (frames.foldl (fun summary frame =>
+        resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) summary (wordSample frame)) old) := by
+  induction frames generalizing next old with
+  | nil => exact equal
+  | cons frame frames ih =>
+    obtain ⟨same,paid⟩ := orderedStep_agrees costs positive stored next old equal fits (wordSample frame)
+    exact ih _ _ same paid
+
+private theorem descendSeed_shape {n : ℕ} (one : ArenaSample n) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ) (done : SharedDescent n)
+    (seen : descendSharedSamples one k index arena tape paid = some done) :
+    ∃ suffix : Option Bits, done.stored.summary.1.1 = suffix.map (fun rest => (none,rest)) := by
+  induction k generalizing index arena tape paid with
+  | zero =>
+    simp only [descendSharedSamples,Option.some.injEq] at seen
+    subst done
+    exact ⟨some tape,rfl⟩
+  | succ k ih =>
+    simp only [descendSharedSamples,Bind.bind] at seen
+    cases called : one arena tape with
+    | none => simp [called] at seen
+    | some reached =>
+      simp only [called,Option.bind_some] at seen
+      cases response : reached.result.1.1 with
+      | none =>
+        simp only [response,Option.some.injEq] at seen
+        subst done
+        exact ⟨none,rfl⟩
+      | some answer =>
+        obtain ⟨first,rest⟩ := answer
+        simp only [response] at seen
+        let key := DirectNaturalView.encode index
+        let frame := sampleWord ⟨first,reached.result.1.2,reached.result.2⟩
+        let written := AddressedLiveSampleStore.save reached.arena key.1 frame rest
+        change written.1.bind _ = some done at seen
+        cases saved : written.1 with
+        | none => simp [saved] at seen
+        | some next =>
+          rw [saved,Option.bind_some] at seen
+          exact ih (index+1) next rest _ seen
+
+private theorem descendPrices_fit {n : ℕ} (one : ArenaSample n) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ) (done : SharedDescent n)
+    (seen : descendSharedSamples one k index arena tape paid = some done) (width : ℕ) :
+    SamplePricesFit width (viewStackedPrice done.stored.summary) := by
+  obtain ⟨suffix,shape⟩ := descendSeed_shape one k index arena tape paid done seen
+  cases suffix <;> simp [SamplePricesFit,viewStackedPrice,shape]
+
+private theorem restoreOrder_agrees {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (count : ℕ) (cursor : Bits)
+    (arena : AddressedLiveSampleStore.Arena) (seed : StackedSummary (Output n)) (paid : ℕ)
+    (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice seed)) :
+    restoredPriceView (restoreStreamedSampleFrames (fun summary frame =>
+        resumeOrderedSample costs width summary (wordSample frame)) count cursor arena seed paid) =
+      restoredPriceView (restoreStreamedSampleFrames (fun summary frame =>
+        resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) summary (wordSample frame))
+        count cursor arena seed paid) := by
+  by_cases has : count=0
+  · simp only [restoredPriceView,restoreStreamedSampleFrames,has,ite_true]
+  · simp only [restoredPriceView,restoreStreamedSampleFrames,has,ite_false]
+    cases found : (AddressedSavedFrameStream.readFrames n arena cursor []).1 with
+    | none => simp only [Option.map_none]
+    | some pair =>
+      obtain ⟨frames,arena'⟩ := pair
+      simp only [Option.map_some,Option.some.injEq]
+      exact orderedFold_agrees costs positive stored frames seed seed rfl fits
+
+private theorem savedPrices_from_restore {n : ℕ}
+    (value : Read (StackedSummary (Output n)×AddressedLiveSampleStore.Arena)) :
+    savedPriceView (value.1.bind fun (summary,arena) => some ⟨summary,arena,value.2⟩) = restoredPriceView value := by
+  cases found : value.1 with
+  | none => simp only [savedPriceView,restoredPriceView,found,Option.bind_none,Option.map_none]
+  | some pair =>
+    obtain ⟨summary,arena⟩ := pair
+    simp only [savedPriceView,restoredPriceView,found,Option.bind_some,Option.map_some]
+
+private theorem storeSharedSamples_priceView {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
+    (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n))
+    (count : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
+    savedPriceView (storeSharedSamplesUsing restore one step count arena tape) =
+      (descendSharedSamples one count 0 arena tape 0).bind fun reached =>
+        let cursor := DirectNaturalView.encode reached.next
+        restoredPriceView (restore step reached.next cursor.1 reached.stored.arena reached.stored.summary
+          (reached.stored.work+cursor.2)) := by
+  unfold storeSharedSamplesUsing
+  cases found : descendSharedSamples one count 0 arena tape 0 with
+  | none => rfl
+  | some reached =>
+    simp only [Bind.bind,Option.bind_some]
+    exact savedPrices_from_restore _
+
+private theorem storeOrder_agrees {n width : ℕ} (one : ArenaSample n) (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (count : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
+    savedPriceView (storeSharedSamplesUsing restoreStreamedSampleFrames one
+      (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) count arena tape) =
+    savedPriceView (storeSharedSamplesBy restoreStreamedSampleFrames one
+      (AddressedMachineCutPrices.scoreWithWork costs width) count arena tape) := by
+  simp only [storeSharedSamplesBy,storeSharedSamples_priceView]
+  apply Option.bind_congr
+  intro reached found
+  let cursor := DirectNaturalView.encode reached.next
+  have fits := descendPrices_fit one count 0 arena tape 0 reached found (n*(width+1)+1)
+  exact restoreOrder_agrees costs positive stored reached.next cursor.1 reached.stored.arena
+    reached.stored.summary (reached.stored.work+cursor.2) fits
+
+/-- Use the framed sum and the emitted comparison for each reached sample. -/
+def runWithMachinePricesAndComparisons {n : ℕ} (D : BinaryFractionalGuesses.Input n) (width : ℕ)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) : Read (Result n) × ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  finishSharedStorage setup extra dispatch readback prepared.work
+    (storeSharedSamplesUsing restoreStreamedSampleFrames one
+      (fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)) prepared.samples prepared.arena tape)
+
+theorem runWithMachinePricesAndComparisons_observe {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get D.costs i) width) :
+    (runWithMachinePricesAndComparisons D width round draw extra confidence plan dispatch readback tape).1.1.map Result.observe =
+      (runWithMachinePriceSums D width round draw extra confidence plan dispatch readback tape).1.1.map Result.observe := by
+  simp only [runWithMachinePricesAndComparisons,runWithMachinePriceSums,runWithRestoredSamplesUsing,
+    finishSharedStorage_price_view,storeOrder_agrees _ D.costs positive stored]
+
+private def sampleSummaryWork {A : Type} (state : StackedSummary A) : ℕ :=
+  (state.1.1.bind fun (selected,_) => selected.map fun summary => summary.minimum.2).getD 0
+
+private def sampleComparisonBudget {R : Type*} [Semiring R] (n width : R) : R :=
+  AddressedMachineCutPrices.budget n width+InputRationalComparisonOutput.budget (n*(width+1)+1)+8
+
+private theorem orderedSampleWork_le {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (prior : StackedSummary (Output n))
+    (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice prior)) (saved : PendingSample (Output n)) :
+    sampleSummaryWork (resumeOrderedSample costs width prior saved) ≤
+      sampleSummaryWork prior+sampleComparisonBudget n width := by
+  let head := AddressedMachineCutPrices.scoreWithWork costs width saved.first.1
+  have headWork : head.2 ≤ AddressedMachineCutPrices.budget n width :=
+    (AddressedMachineCutPrices.scoreWithWork_spec costs saved.first.1 positive stored).2.2
+  cases reached : prior.1.1 with
+  | none =>
+    simp only [sampleSummaryWork,resumeOrderedSample,reached,Option.map_none,Option.bind_none,Option.getD_none,
+      Nat.zero_add,Nat.zero_le]
+  | some entry =>
+    obtain ⟨selected,suffix⟩ := entry
+    cases selected with
+    | none =>
+      simp only [sampleSummaryWork,resumeOrderedSample,reached,Option.map_some,Option.map_none,
+        Option.bind_some,Option.getD_none,Option.getD_some,Nat.zero_add]
+      change head.2+2 ≤ sampleComparisonBudget n width
+      unfold sampleComparisonBudget
+      omega
+    | some previous =>
+      have tailPrice : StoredBounded (viewSummaryPrice previous).2 (n*(width+1)+1) :=
+        fits (viewSummaryPrice previous) suffix (by simp only [viewStackedPrice,reached,Option.map_some])
+      have headPrice : StoredBounded head.1.1 (n*(width+1)+1) :=
+        addressedScore_fits costs saved.first.1 positive stored
+      have comparison := (InputRationalComparisonOutput.compare_spec headPrice tailPrice).2
+      simp only [sampleSummaryWork,resumeOrderedSample,reached,Option.map_some,Option.bind_some,Option.getD_some]
+      change head.2+previous.minimum.2+
+          (InputRationalComparisonOutput.compare (n*(width+1)+1) head.1.1 (viewSummaryPrice previous).2).2+8 ≤
+        previous.minimum.2+sampleComparisonBudget n width
+      unfold sampleComparisonBudget
+      omega
+
+private theorem orderedFoldWork_le {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (frames : List (AddressedSampleFrameCodec.Frame n))
+    (prior : StackedSummary (Output n)) (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice prior)) :
+    sampleSummaryWork (frames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) prior) ≤
+      sampleSummaryWork prior+frames.length*sampleComparisonBudget n width := by
+  induction frames generalizing prior with
+  | nil => simp only [List.foldl_nil,List.length_nil,Nat.zero_mul,Nat.add_zero,le_rfl]
+  | cons frame tail ih =>
+    let next := resumeOrderedSample costs width prior (wordSample frame)
+    obtain ⟨same,fields⟩ := orderedStep_agrees costs positive stored prior prior rfl fits (wordSample frame)
+    have fitsNext : SamplePricesFit (n*(width+1)+1) (viewStackedPrice next) := by
+      change SamplePricesFit (n*(width+1)+1)
+        (viewStackedPrice (resumeOrderedSample costs width prior (wordSample frame)))
+      rwa [same]
+    have head : sampleSummaryWork next ≤ sampleSummaryWork prior+sampleComparisonBudget n width :=
+      orderedSampleWork_le costs positive stored prior fits (wordSample frame)
+    have later := ih next fitsNext
+    simp only [List.foldl_cons,List.length_cons,Nat.add_mul,Nat.one_mul]
+    change _ ≤ sampleSummaryWork prior+((tail.length*sampleComparisonBudget n width)+sampleComparisonBudget n width)
+    exact later.trans (by change sampleSummaryWork next+_ ≤ _; omega)
+
+private structure SampleRoundMeter where
+  collected : ℕ
+  measured : ℕ
+  fees : Option (Option (ℕ×ℕ)×Bits)
+
+private def roundMeter {A : Type} (state : StackedSummary A) : SampleRoundMeter :=
+  ⟨state.1.2,state.2,state.1.1.map fun (summary,suffix) => (summary.map SampleSummary.fees,suffix)⟩
+
+private def advanceRoundMeter {A : Type} (meter : SampleRoundMeter) (saved : PendingSample A) : SampleRoundMeter :=
+  let before := BinaryNaturalOperations.add saved.before meter.collected
+  let fee := BinaryNaturalOperations.add before.1 4
+  let updated := meter.fees.map fun (prior,suffix) =>
+    let fees : ℕ×ℕ := match prior with
+      | none => (saved.first.2,4)
+      | some previous =>
+        let total := BinaryNaturalOperations.add saved.first.2 previous.1
+        (total.1,previous.2+total.2+4)
+    (some fees,suffix)
+  ⟨fee.1,meter.measured+before.2+fee.2+8+saved.measured,updated⟩
+
+private theorem resumeSample_roundMeter {A : Type} (score : A → (Fraction×ℕ)×ℕ)
+    (prior : StackedSummary A) (saved : PendingSample A) :
+    roundMeter (resumeSample score prior saved) = advanceRoundMeter (roundMeter prior) saved := by
+  cases reached : prior.1.1 with
+  | none => simp only [roundMeter,resumeSample,advanceRoundMeter,reached,Option.map_none]
+  | some item =>
+    obtain ⟨selected,suffix⟩ := item
+    cases selected <;> simp only [roundMeter,resumeSample,advanceRoundMeter,pushSummary,reached,
+      Option.map_none,Option.map_some]
+
+private theorem resumeOrdered_roundMeter {n : ℕ} (costs : Row n) (width : ℕ)
+    (prior : StackedSummary (Output n)) (saved : PendingSample (Output n)) :
+    roundMeter (resumeOrderedSample costs width prior saved) = advanceRoundMeter (roundMeter prior) saved := by
+  cases reached : prior.1.1 with
+  | none => simp only [roundMeter,resumeOrderedSample,advanceRoundMeter,reached,Option.map_none]
+  | some item =>
+    obtain ⟨selected,suffix⟩ := item
+    cases selected <;> simp only [roundMeter,resumeOrderedSample,advanceRoundMeter,reached,
+      Option.map_none,Option.map_some]
+
+private theorem orderedFold_roundMeter {n : ℕ} (costs : Row n) (width : ℕ)
+    (frames : List (AddressedSampleFrameCodec.Frame n)) (next old : StackedSummary (Output n))
+    (same : roundMeter next = roundMeter old) :
+    roundMeter (frames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) next) =
+      roundMeter (frames.foldl (fun summary frame =>
+        resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) summary (wordSample frame)) old) := by
+  induction frames generalizing next old with
+  | nil => exact same
+  | cons frame tail ih =>
+    simp only [List.foldl_cons]
+    apply ih
+    rw [resumeOrdered_roundMeter,resumeSample_roundMeter,same]
+
+private def sampleSelectionFee {A : Type} (state : StackedSummary A) : ℕ :=
+  (state.1.1.bind fun (selected,_) => selected.map fun summary => summary.minimum.1.charge).getD 0
+
+private theorem resumeOrdered_fee {n : ℕ} (costs : Row n) (width : ℕ)
+    (prior : StackedSummary (Output n)) (saved : PendingSample (Output n)) :
+    sampleSelectionFee (resumeOrderedSample costs width prior saved) = 0 := by
+  cases reached : prior.1.1 with
+  | none => simp only [sampleSelectionFee,resumeOrderedSample,reached,Option.map_none,Option.bind_none,Option.getD_none]
+  | some item =>
+    obtain ⟨selected,suffix⟩ := item
+    cases selected <;> simp only [sampleSelectionFee,resumeOrderedSample,reached,
+      Option.map_some,Option.bind_some,Option.getD_some]
+
+private def extraClosingWork {R : Type*} [Semiring R] (prior : R) : R :=
+  2*(BinaryRawRational.budget prior+4)+8
+
+private theorem normalizeClosingWork (next prior budget charge : ℕ)
+    (paid : next ≤ prior+budget+2*(BinaryRawRational.budget (charge+0)+4)+8) :
+    next ≤ prior+budget+extraClosingWork charge := by
+  rw [Nat.add_zero,Nat.add_assoc (prior+budget)] at paid
+  exact paid
+
+private theorem closeSummaries_le {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback priceBudget : ℕ)
+    (next old : Read (SampleSummary (Output n)×Bits)×ℕ)
+    (collected : next.1.2 = old.1.2) (restored : next.2 = old.2)
+    (fees : next.1.1.map (fun (summary,suffix) => (summary.fees.2,suffix)) =
+      old.1.1.map (fun (summary,suffix) => (summary.fees.2,suffix)))
+    (selection : (next.1.1.map fun value => value.1.minimum.1.charge).getD 0 = 0)
+    (price : (next.1.1.map fun value => value.1.minimum.2).getD 0 ≤ priceBudget) :
+    let before := streamResult setup extra dispatch readback old
+    let after := streamResult setup extra dispatch readback next
+    after.1.2 ≤ before.1.2 ∧ after.2 ≤ before.2+priceBudget+extraClosingWork before.1.2 := by
+  obtain ⟨⟨nextFound,nextCollected⟩,nextWork⟩ := next
+  obtain ⟨⟨oldFound,oldCollected⟩,oldWork⟩ := old
+  change nextCollected = oldCollected at collected
+  change nextWork = oldWork at restored
+  subst nextCollected
+  subst nextWork
+  cases nextFound with
+  | none =>
+    cases oldFound with
+    | none =>
+      exact ⟨le_rfl,(Nat.le_add_right _ _).trans (Nat.le_add_right _ _)⟩
+    | some prior => simp only [Option.map_none,Option.map_some,reduceCtorEq] at fees
+  | some state =>
+    obtain ⟨nextSummary,nextTail⟩ := state
+    cases oldFound with
+    | none => simp only [Option.map_none,Option.map_some,reduceCtorEq] at fees
+    | some previous =>
+      obtain ⟨oldSummary,oldTail⟩ := previous
+      simp only [Option.map_some,Option.some.injEq,Prod.mk.injEq] at fees
+      obtain ⟨feeEq,tailEq⟩ := fees
+      subst nextTail
+      simp only [Option.map_some,Option.getD_some] at selection price
+      have work := replaceSummary_paid setup extra dispatch readback oldCollected oldWork 0 priceBudget
+        oldTail nextSummary oldSummary feeEq selection.le price
+      let before := streamResult setup extra dispatch readback ((some (oldSummary,oldTail),oldCollected),oldWork)
+      let after := streamResult setup extra dispatch readback ((some (nextSummary,oldTail),oldCollected),oldWork)
+      change after.1.2 ≤ before.1.2 ∧ after.2 ≤ before.2+priceBudget+extraClosingWork before.1.2
+      exact ⟨work.1,normalizeClosingWork after.2 before.2 priceBudget before.1.2 work.2⟩
+
+private theorem closedFields_eq {A : Type} (next old : StackedSummary A)
+    (same : roundMeter next = roundMeter old) :
+    (closeSummaries next).1.1.map (fun (summary,suffix) => (summary.fees.2,suffix)) =
+      (closeSummaries old).1.1.map (fun (summary,suffix) => (summary.fees.2,suffix)) := by
+  have view := congrArg SampleRoundMeter.fees same
+  have projection (state : StackedSummary A) :
+      (closeSummaries state).1.1.map (fun (summary,suffix) => (summary.fees.2,suffix)) =
+        (roundMeter state).fees.bind fun (selected,suffix) => selected.map fun fees => (fees.2,suffix) := by
+    cases reached : state.1.1 with
+    | none => simp only [closeSummaries,roundMeter,reached,Option.bind_none,Option.map_none]
+    | some item =>
+      obtain ⟨selected,suffix⟩ := item
+      cases selected <;> simp only [closeSummaries,roundMeter,reached,Option.bind_some,Option.map_none,Option.map_some]
+  rw [projection,projection,view]
+
+private theorem closeSummaries_map {A C : Type} (state : StackedSummary A) (field : SampleSummary A → C) :
+    (closeSummaries state).1.1.map (fun pair => field pair.1) =
+      state.1.1.bind fun (selected,_) => selected.map field := by
+  cases reached : state.1.1 with
+  | none => simp only [closeSummaries,reached,Option.bind_none,Option.map_none]
+  | some item =>
+    obtain ⟨selected,suffix⟩ := item
+    cases selected <;> simp only [closeSummaries,reached,Option.bind_some,Option.map_none,Option.map_some]
+
+private theorem finishComparedSamples_paid {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback preparation priceBudget : ℕ) (next old : StoredLiveSamples n)
+    (same : roundMeter next.summary = roundMeter old.summary) (restored : next.work = old.work)
+    (selection : sampleSelectionFee next.summary = 0) (price : sampleSummaryWork next.summary ≤ priceBudget) :
+    let before := finishSharedStorage setup extra dispatch readback preparation (some old)
+    let after := finishSharedStorage setup extra dispatch readback preparation (some next)
+    after.1.2 ≤ before.1.2 ∧ after.2 ≤ before.2+priceBudget+extraClosingWork before.1.2 := by
+  have summary := closeSummaries_le setup extra dispatch readback priceBudget
+    (closeSummaries next.summary) (closeSummaries old.summary)
+    (congrArg SampleRoundMeter.collected same) (congrArg SampleRoundMeter.measured same)
+    (closedFields_eq _ _ same)
+    (by rw [closeSummaries_map next.summary (fun value => value.minimum.1.charge)]; exact selection)
+    (by rw [closeSummaries_map next.summary (fun value => value.minimum.2)]; exact price)
+  simp only [finishSharedStorage,restored]
+  exact ⟨summary.1,by dsimp only at summary; omega⟩
+
+private def RestoredWorkLE {n : ℕ} (cap : ℕ) : Option (StoredLiveSamples n) → Option (StoredLiveSamples n) → Prop
+  | none,none => True
+  | some next,some old =>
+    roundMeter next.summary = roundMeter old.summary ∧ next.work = old.work ∧
+      sampleSelectionFee next.summary = 0 ∧ sampleSummaryWork next.summary ≤ cap
+  | _,_ => False
+
+private theorem restoredWork_mono {n small large : ℕ} {next old : Option (StoredLiveSamples n)}
+    (paid : RestoredWorkLE small next old) (allowance : small ≤ large) : RestoredWorkLE large next old := by
+  cases next <;> cases old <;> try exact paid
+  exact ⟨paid.1,paid.2.1,paid.2.2.1,paid.2.2.2.trans allowance⟩
+
+private theorem restoredWork_bind {n cap : ℕ} {A : Type}
+    (found : Option A) (next old : A → Option (StoredLiveSamples n))
+    (each : ∀ item, found = some item → RestoredWorkLE cap (next item) (old item)) :
+    RestoredWorkLE cap (found.bind next) (found.bind old) := by
+  cases found with
+  | none => trivial
+  | some item => exact each item rfl
+
+private def restoredSamples {n : ℕ} (restored : Read (StackedSummary (Output n)×AddressedLiveSampleStore.Arena)) :
+    Option (StoredLiveSamples n) :=
+  restored.1.bind fun (summary,arena) => some ⟨summary,arena,restored.2⟩
+
+private theorem storeSharedSamplesUsing_eq {n : ℕ} (restore : SampleFrameRestore n) (one : ArenaSample n)
+    (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n))
+    (count : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
+    storeSharedSamplesUsing restore one step count arena tape =
+      (descendSharedSamples one count 0 arena tape 0).bind fun done =>
+        let cursor := DirectNaturalView.encode done.next
+        restoredSamples (restore step done.next cursor.1 done.stored.arena done.stored.summary
+          (done.stored.work+cursor.2)) := rfl
+
+private theorem orderedFold_fee {n : ℕ} (costs : Row n) (width : ℕ)
+    (frames : List (AddressedSampleFrameCodec.Frame n)) (seed : StackedSummary (Output n))
+    (fee : sampleSelectionFee seed = 0) :
+    sampleSelectionFee (frames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) seed) = 0 := by
+  induction frames generalizing seed with
+  | nil => exact fee
+  | cons item rest ih => exact ih _ (resumeOrdered_fee costs width seed (wordSample item))
+
+private theorem restoreComparedSampleWork {n width : ℕ} (costs : Row n) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get costs i) width) (count : ℕ) (cursor : Bits)
+    (arena : AddressedLiveSampleStore.Arena) (seed : StackedSummary (Output n)) (paid : ℕ)
+    (fits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice seed)) (cursorCount : value cursor = count)
+    (selection : sampleSelectionFee seed = 0) (price : sampleSummaryWork seed = 0) :
+    RestoredWorkLE (count*sampleComparisonBudget n width)
+      (restoredSamples (restoreStreamedSampleFrames (fun summary frame =>
+        resumeOrderedSample costs width summary (wordSample frame)) count cursor arena seed paid))
+      (restoredSamples (restoreStreamedSampleFrames (fun summary frame =>
+        resumeSample (AddressedMachineCutPrices.scoreWithWork costs width) summary (wordSample frame))
+        count cursor arena seed paid)) := by
+  by_cases empty : count=0
+  · simp only [restoreStreamedSampleFrames,empty,ite_true,restoredSamples,Option.bind_some,RestoredWorkLE,Nat.zero_mul]
+    exact ⟨trivial,trivial,selection,price.le⟩
+  · simp only [restoreStreamedSampleFrames,empty,ite_false,restoredSamples]
+    cases found : (AddressedSavedFrameStream.readFrames n arena cursor []).1 with
+    | none => simp only [Option.map_none,Option.bind_none,RestoredWorkLE]
+    | some pair =>
+      obtain ⟨frames,arena'⟩ := pair
+      simp only [Option.map_some,Option.bind_some,RestoredWorkLE]
+      have steps := (AddressedSavedFrameStream.readFrames_count found).trans cursorCount
+      refine ⟨orderedFold_roundMeter costs width frames seed seed rfl,trivial,
+        orderedFold_fee costs width frames seed selection,?_⟩
+      simpa only [price,Nat.zero_add,steps] using orderedFoldWork_le costs positive stored frames seed fits
+
+private theorem finishComparedStorage_paid {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback preparation priceBudget : ℕ) (next old : Option (StoredLiveSamples n))
+    (paid : RestoredWorkLE priceBudget next old) :
+    let before := finishSharedStorage setup extra dispatch readback preparation old
+    let after := finishSharedStorage setup extra dispatch readback preparation next
+    after.1.2 ≤ before.1.2 ∧ after.2 ≤ before.2+priceBudget+extraClosingWork before.1.2 := by
+  cases next <;> cases old
+  · simp only [finishSharedStorage,le_refl,true_and]
+    unfold extraClosingWork
+    omega
+  · contradiction
+  · contradiction
+  · exact finishComparedSamples_paid setup extra dispatch readback preparation priceBudget _ _
+      paid.1 paid.2.1 paid.2.2.1 paid.2.2.2
+
+private theorem descendSeed_work {n : ℕ} (one : ArenaSample n) (k index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (paid : ℕ) (done : SharedDescent n)
+    (seen : descendSharedSamples one k index arena tape paid = some done) :
+    sampleSelectionFee done.stored.summary = 0 ∧ sampleSummaryWork done.stored.summary = 0 := by
+  obtain ⟨tail,shape⟩ := descendSeed_shape one k index arena tape paid done seen
+  cases tail <;> simp [sampleSelectionFee,sampleSummaryWork,shape]
+
+private theorem storeComparedSamples_paid {n width : ℕ} (one : ArenaSample n) (costs : Row n)
+    (positive : 1 ≤ width) (stored : ∀ i, StoredBounded (get costs i) width)
+    (count : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
+    RestoredWorkLE (count*sampleComparisonBudget n width)
+      (storeSharedSamplesUsing restoreStreamedSampleFrames one
+        (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) count arena tape)
+      (storeSharedSamplesBy restoreStreamedSampleFrames one
+        (AddressedMachineCutPrices.scoreWithWork costs width) count arena tape) := by
+  simp only [storeSharedSamplesBy,storeSharedSamplesUsing_eq]
+  apply restoredWork_bind
+  intro done seen
+  let cursor := DirectNaturalView.encode done.next
+  have cursorCount : value cursor.1 = done.next := by
+    simp only [cursor,DirectNaturalView.encode_eq,BinaryNaturalView.encode_value]
+  have samples : done.next ≤ count := by
+    simpa only [Nat.zero_add] using (descendSharedSamples_range one count 0 arena tape 0 done seen).2
+  have counted := descendPrices_fit one count 0 arena tape 0 done seen (n*(width+1)+1)
+  obtain ⟨selection,work⟩ := descendSeed_work one count 0 arena tape 0 done seen
+  have restored := restoreComparedSampleWork costs positive stored done.next cursor.1 done.stored.arena
+    done.stored.summary (done.stored.work+cursor.2) counted cursorCount selection work
+  exact restoredWork_mono restored (Nat.mul_le_mul_right _ samples)
+
+def machineSampleComparisonBudget {R : Type*} [Semiring R] (n width extra previous : R) : R :=
+  (extra+1)*sampleComparisonBudget n width+extraClosingWork previous
+
+open Polynomial in
+theorem machineSampleComparisonBudget_eval (n width extra previous : Polynomial ℕ) (size : ℕ) :
+    (machineSampleComparisonBudget n width extra previous).eval size =
+      machineSampleComparisonBudget (n.eval size) (width.eval size) (extra.eval size) (previous.eval size) := by
+  simp only [machineSampleComparisonBudget,sampleComparisonBudget,extraClosingWork,
+    AddressedMachineCutPrices.budget_eval,InputRationalComparisonOutput.budget_eval,
+    BinaryRawRational.budget,eval_add,eval_mul,eval_pow,eval_ofNat,eval_one]
+
+theorem runWithMachinePricesAndComparisons_paid {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) (positive : 1 ≤ width)
+    (stored : ∀ i, StoredBounded (get D.costs i) width) :
+    let before := runWithMachinePriceSums D width round draw extra confidence plan dispatch readback tape
+    let after := runWithMachinePricesAndComparisons D width round draw extra confidence plan dispatch readback tape
+    after.1.2 ≤ before.1.2 ∧ after.2 ≤ before.2+machineSampleComparisonBudget n width extra before.1.2 := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let prepared := prepareSharedStorage plan extra
+  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
+  let before := storeSharedSamplesBy restoreStreamedSampleFrames one (AddressedMachineCutPrices.scoreWithWork D.costs width)
+    prepared.samples prepared.arena tape
+  let after := storeSharedSamplesUsing restoreStreamedSampleFrames one
+    (fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)) prepared.samples prepared.arena tape
+  have actual := storeComparedSamples_paid one D.costs positive stored prepared.samples prepared.arena tape
+  obtain ⟨_,count,_⟩ := prepareSharedStorage_spec plan extra
+  have steps : prepared.samples = extra+1 := count
+  have paid : RestoredWorkLE ((extra+1)*sampleComparisonBudget n width) after before := by
+    change RestoredWorkLE (prepared.samples*sampleComparisonBudget n width) after before at actual
+    simpa only [steps] using actual
+  simpa only [runWithMachinePricesAndComparisons,runWithMachinePriceSums,runWithRestoredSamplesUsing,
+    machineSampleComparisonBudget,Nat.add_assoc] using finishComparedStorage_paid setup extra dispatch readback prepared.work
+      ((extra+1)*sampleComparisonBudget n width) after before paid
+
+private theorem sampleComparisonBudget_mono {n N width W : ℕ} (rows : n ≤ N) (fields : width ≤ W) :
+    sampleComparisonBudget n width ≤ sampleComparisonBudget N W := by
+  have widths : n*(width+1)+1 ≤ N*(W+1)+1 := by gcongr
+  have comparison : InputRationalComparisonOutput.budget (n*(width+1)+1) ≤
+      InputRationalComparisonOutput.budget (N*(W+1)+1) := by
+    unfold InputRationalComparisonOutput.budget InputRationalComparisonOutput.fuelBudget
+      InputRationalRowComparison.preparationBudget
+    dsimp only
+    gcongr
+  unfold sampleComparisonBudget
+  exact Nat.add_le_add_right (Nat.add_le_add (AddressedMachineCutPrices.budget_mono rows fields) comparison) 8
+
+theorem machineSampleComparisonBudget_mono {n N width W extra E old prior : ℕ}
+    (rows : n ≤ N) (fields : width ≤ W) (samples : extra ≤ E) (fees : old ≤ prior) :
+    machineSampleComparisonBudget n width extra old ≤ machineSampleComparisonBudget N W E prior := by
+  have closing : extraClosingWork old ≤ extraClosingWork prior := by
+    unfold extraClosingWork BinaryRawRational.budget
+    gcongr
+  unfold machineSampleComparisonBudget
+  exact Nat.add_le_add (Nat.mul_le_mul (Nat.add_le_add_right samples 1)
+    (sampleComparisonBudget_mono rows fields)) closing
 
 end DirectedFlowCutGap.PaidVertexAmplification

@@ -98,26 +98,51 @@ theorem run_values {A : Type} (read : Reader A) (count width : ℕ)
     simp only [secondValue]
     cases (priorSecond rest).1 <;> rfl
 
-theorem run_work_le {A : Type} (read : Reader A) (count width : ℕ)
-    (first second priorFirst priorSecond : Solver A) (tape : Bits) {p q : ℕ}
-    (firstRefines : ∀ bits, (first bits).1 = (priorFirst bits).1 ∧ (first bits).2 ≤ (priorFirst bits).2+p)
-    (secondRefines : ∀ bits, (second bits).1 = (priorSecond bits).1 ∧ (second bits).2 ≤ (priorSecond bits).2+q) :
-    (run read count width first second tape).2 ≤ (run read count width priorFirst priorSecond tape).2+p+q := by
+/-- A reached mode may spend an allowance depending on its previous measured work.
+The previous paired run dominates every mode that is actually reached. -/
+theorem run_work_le_with_allowance {A : Type} (read : Reader A) (count width : ℕ)
+    (first second priorFirst priorSecond : Solver A) (tape : Bits) {p q : ℕ → ℕ}
+    (firstAllowance : Monotone p) (secondAllowance : Monotone q)
+    (firstRefines : ∀ bits, (first bits).1 = (priorFirst bits).1 ∧
+      (first bits).2 ≤ (priorFirst bits).2+p (priorFirst bits).2)
+    (secondRefines : ∀ bits, (second bits).1 = (priorSecond bits).1 ∧
+      (second bits).2 ≤ (priorSecond bits).2+q (priorSecond bits).2) :
+    let prior := (run read count width priorFirst priorSecond tape).2
+    (run read count width first second tape).2 ≤ prior+p prior+q prior := by
   obtain ⟨firstValue,firstWork⟩ := firstRefines tape
   cases seen : (priorFirst tape).1 with
   | none =>
     simp only [run,firstValue,seen]
+    have firstFee := firstAllowance (Nat.le_add_right (priorFirst tape).2 4)
     omega
   | some step =>
     obtain ⟨cut,rest⟩ := step
     obtain ⟨secondValue,secondWork⟩ := secondRefines rest
+    have both (closing : ℕ) :
+        (first tape).2+(second rest).2+closing ≤
+          ((priorFirst tape).2+(priorSecond rest).2+closing) +
+            p ((priorFirst tape).2+(priorSecond rest).2+closing) +
+            q ((priorFirst tape).2+(priorSecond rest).2+closing) := by
+      have firstCap : (priorFirst tape).2 ≤ (priorFirst tape).2+(priorSecond rest).2+closing := by omega
+      have secondCap : (priorSecond rest).2 ≤ (priorFirst tape).2+(priorSecond rest).2+closing := by omega
+      have firstFee := firstAllowance firstCap
+      have secondFee := secondAllowance secondCap
+      omega
     cases compared : (priorSecond rest).1 with
     | none =>
       simp only [run,firstValue,seen,secondValue,compared]
-      omega
+      exact both 8
     | some step =>
       obtain ⟨cut',suffix⟩ := step
       simp only [run,firstValue,seen,secondValue,compared]
-      omega
+      simpa only [Nat.add_assoc] using both ((select read count width cut cut').2+8)
+
+theorem run_work_le {A : Type} (read : Reader A) (count width : ℕ)
+    (first second priorFirst priorSecond : Solver A) (tape : Bits) {p q : ℕ}
+    (firstRefines : ∀ bits, (first bits).1 = (priorFirst bits).1 ∧ (first bits).2 ≤ (priorFirst bits).2+p)
+    (secondRefines : ∀ bits, (second bits).1 = (priorSecond bits).1 ∧ (second bits).2 ≤ (priorSecond bits).2+q) :
+    (run read count width first second tape).2 ≤ (run read count width priorFirst priorSecond tape).2+p+q :=
+  run_work_le_with_allowance read count width first second priorFirst priorSecond tape
+    (p:=fun _ => p) (q:=fun _ => q) (fun _ _ _ => le_rfl) (fun _ _ _ => le_rfl) firstRefines secondRefines
 
 end DirectedFlowCutGap.MachinePairedRowSearch

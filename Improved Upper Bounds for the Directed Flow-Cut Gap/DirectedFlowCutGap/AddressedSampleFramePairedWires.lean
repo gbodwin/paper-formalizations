@@ -1107,16 +1107,18 @@ theorem edgeWithMachineRowScoring_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdge
   simpa only [(edgeWithMachineRowScoring_refines κ source _).1]
     using edgeWithStreamedSampleRestoration_fairTape κ D source parsed
 
-private theorem pairedWithRows_modes_refine {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
-    (rows : Rows Data Out) (next old : ModeRun Data Out) (count : ℕ → ℕ) (source tape : Bits) (fee : ℕ)
+private theorem pairedWithRows_modes_refine_with_allowance {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (next old : ModeRun Data Out) (count : ℕ → ℕ) (source tape : Bits)
+    (fee : ℕ → ℕ) (monotone : Monotone fee)
     (each : ∀ (packet : Σ n, Data n), entry.1 = some packet → ∀ mode bits,
       (next mode packet.2 bits).1 = (old mode packet.2 bits).1 ∧
-      (next mode packet.2 bits).2 ≤ (old mode packet.2 bits).2+fee) :
-    (pairedWithRows entry rows next count source tape).1 = (pairedWithRows entry rows old count source tape).1 ∧
-    (pairedWithRows entry rows next count source tape).2 ≤ (pairedWithRows entry rows old count source tape).2+fee+fee := by
+      (next mode packet.2 bits).2 ≤ (old mode packet.2 bits).2+fee (old mode packet.2 bits).2) :
+    let prior := pairedWithRows entry rows old count source tape
+    let after := pairedWithRows entry rows next count source tape
+    after.1 = prior.1 ∧ after.2 ≤ prior.2+fee prior.2+fee prior.2 := by
   unfold pairedWithRows
   change (Read.bind entry _).1 = (Read.bind entry _).1 ∧
-    (Read.bind entry _).2 ≤ (Read.bind entry _).2+fee+fee
+    (Read.bind entry _).2 ≤ (Read.bind entry _).2+fee (Read.bind entry _).2+fee (Read.bind entry _).2
   cases found : entry.1 with
   | none =>
     simp only [Read.bind,found,true_and]
@@ -1126,11 +1128,24 @@ private theorem pairedWithRows_modes_refine {Data Out : ℕ → Type} (entry : R
     have identical := MachinePairedRowSearch.run_values (rows data) (count source.length) (source.length+1)
       (next .mass data) (next .size data) (old .mass data) (old .size data) tape
       (fun bits => (each ⟨n,data⟩ found .mass bits).1) (fun bits => (each ⟨n,data⟩ found .size bits).1)
-    have paid := MachinePairedRowSearch.run_work_le (rows data) (count source.length) (source.length+1)
+    have paid := MachinePairedRowSearch.run_work_le_with_allowance (rows data) (count source.length) (source.length+1)
       (next .mass data) (next .size data) (old .mass data) (old .size data) tape
-      (each ⟨n,data⟩ found .mass) (each ⟨n,data⟩ found .size)
+      monotone monotone (each ⟨n,data⟩ found .mass) (each ⟨n,data⟩ found .size)
+    let prior := (MachinePairedRowSearch.run (rows data) (count source.length) (source.length+1)
+      (old .mass data) (old .size data) tape).2
+    have bound : prior ≤ entry.2+(prior+6+controls source.length) := by omega
+    have allowance := monotone bound
     simp only [Read.bind,found]
-    exact ⟨congrArg (Option.map _) identical,by omega⟩
+    exact ⟨congrArg (Option.map _) identical,by dsimp only [prior] at paid allowance; omega⟩
+
+private theorem pairedWithRows_modes_refine {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (next old : ModeRun Data Out) (count : ℕ → ℕ) (source tape : Bits) (fee : ℕ)
+    (each : ∀ (packet : Σ n, Data n), entry.1 = some packet → ∀ mode bits,
+      (next mode packet.2 bits).1 = (old mode packet.2 bits).1 ∧
+      (next mode packet.2 bits).2 ≤ (old mode packet.2 bits).2+fee) :
+    (pairedWithRows entry rows next count source tape).1 = (pairedWithRows entry rows old count source tape).1 ∧
+    (pairedWithRows entry rows next count source tape).2 ≤ (pairedWithRows entry rows old count source tape).2+fee+fee :=
+  pairedWithRows_modes_refine_with_allowance entry rows next old count source tape (fun _ => fee) (fun _ _ _ => le_rfl) each
 
 private def vertexSampleMode (κ width : ℕ) : ModeRun VertexData EncodedVertexSolver.Output :=
   vertexMode (fun _ mode D plan => AddressedPlanAmplification.vertexWithMachinePriceSums
@@ -1272,5 +1287,121 @@ theorem edgeWithMachineSampleScoring_fairTape {n : ℕ} (κ : ℕ) (D : EncodedE
       (fun tape => ((edgeWithMachineSampleScoring κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
         (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
   simpa only [edgeWithMachineSampleScoring_value] using edgeWithMachineRowScoring_fairTape κ D source parsed
+
+open PaidVertexAmplification (machineSampleComparisonBudget machineSampleComparisonBudget_eval machineSampleComparisonBudget_mono)
+
+def vertexWithMachineSampleComparisons (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithRows (vertexEntry source) (fun data => AddressedPairedPriceRows.vertex data.1.costs)
+    (vertexMode (fun _ mode D plan => AddressedPlanAmplification.vertexWithMachineSampleOrder
+      run κ mode D (source.length+1) plan) κ) id source tape
+
+def edgeWithMachineSampleComparisons (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithRows (edgeEntry source) (fun data => AddressedPairedPriceRows.edge data.2.1.costs)
+    (edgeMode (fun _ D mode line plan => PaidDirectEdgeWire.continueWithPlanWithMachineSampleOrder
+      run κ D mode line (source.length+1) plan) κ) lineCount source tape
+
+private theorem sampleExponent_le {n κ size : ℕ} (dimension : n ≤ size) (confidence : κ ≤ size) :
+    EncodedVertexAmplification.confidenceExponent n κ ≤ (size+2)*size :=
+  (PhysicalSolverCostEnvelope.exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right dimension 2) confidence)
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithMachineSampleComparisons_refines (κ : ℕ) (source tape : Bits) :
+    let before := vertexWithMachineSampleScoring κ source tape
+    let after := vertexWithMachineSampleComparisons κ source tape
+    let size := source.length+κ
+    let budget := machineSampleComparisonBudget size (size+1) ((size+2)*size) before.2
+    after.1 = before.1 ∧ after.2 ≤ before.2+budget+budget := by
+  let size := source.length+κ
+  apply pairedWithRows_modes_refine_with_allowance
+    (fee := machineSampleComparisonBudget size (size+1) ((size+2)*size))
+  · intro a b h
+    exact machineSampleComparisonBudget_mono le_rfl le_rfl le_rfl h
+  · intro ⟨n,data⟩ accepted mode bits
+    obtain ⟨dimension,fields⟩ := vertexFields data source accepted
+    have fits i : StoredBounded (BinaryFractionalRows.get data.1.costs i) (source.length+1) :=
+      ⟨(fields i).1.trans (Nat.le_succ _),(fields i).2.trans (Nat.le_succ _)⟩
+    have refined := AddressedPlanAmplification.vertexWithMachineSampleOrder_refines run κ mode
+      data.1 data.2 bits (Nat.succ_pos _) fits
+    have sizeBound : source.length ≤ size := Nat.le_add_right _ _
+    have dimensionBound := dimension.trans sizeBound
+    have extra : (BinarySolverOuterControls.vertex n κ).extra ≤ (size+2)*size := by
+      rw [BinarySolverOuterControls.vertex_extra]
+      exact sampleExponent_le dimensionBound (Nat.le_add_left κ source.length)
+    let prior := (AddressedPlanAmplification.vertexWithMachinePriceSums run κ mode
+      data.1 (source.length+1) data.2 bits).2
+    have allowance := machineSampleComparisonBudget_mono dimensionBound (Nat.add_le_add_right sizeBound 1) extra
+      (le_rfl : prior ≤ prior)
+    exact ⟨refined.1,refined.2.trans (Nat.add_le_add_left allowance _)⟩
+
+set_option maxHeartbeats 1400000 in
+theorem edgeWithMachineSampleComparisons_refines (κ : ℕ) (source tape : Bits) :
+    let before := edgeWithMachineSampleScoring κ source tape
+    let after := edgeWithMachineSampleComparisons κ source tape
+    let size := source.length+κ
+    let budget := machineSampleComparisonBudget (lineCount size) (size+1) ((size+2)*size) before.2
+    after.1 = before.1 ∧ after.2 ≤ before.2+budget+budget := by
+  let size := source.length+κ
+  apply pairedWithRows_modes_refine_with_allowance
+    (fee := machineSampleComparisonBudget (lineCount size) (size+1) ((size+2)*size))
+  · intro a b h
+    exact machineSampleComparisonBudget_mono le_rfl le_rfl le_rfl h
+  · intro ⟨n,data⟩ accepted mode bits
+    obtain ⟨dimension,fields⟩ := edgeFields data source accepted
+    have refined := PaidDirectEdgeWire.continueWithPlanWithMachineSampleOrder_refines run κ data.1 mode
+      data.2.1 data.2.2 bits (Nat.succ_pos _) fields
+    have sizeBound : source.length ≤ size := Nat.le_add_right _ _
+    have dimensionBound := dimension.trans sizeBound
+    have lineBound : lineSize n ≤ lineCount size :=
+      Nat.add_le_add (Nat.mul_le_mul_right 2 dimensionBound) (Nat.mul_le_mul dimensionBound dimensionBound)
+    have extra : (BinarySolverOuterControls.edge n κ).extra ≤ (size+2)*size := by
+      rw [BinarySolverOuterControls.edge_extra]
+      exact sampleExponent_le dimensionBound (Nat.le_add_left κ source.length)
+    let prior := (PaidDirectEdgeWire.continueWithPlanWithMachinePriceSums run κ data.1 mode
+      data.2.1 (source.length+1) data.2.2 bits).2
+    have allowance := machineSampleComparisonBudget_mono lineBound (Nat.add_le_add_right sizeBound 1) extra
+      (le_rfl : prior ≤ prior)
+    exact ⟨refined.1,refined.2.trans (Nat.add_le_add_left allowance _)⟩
+
+theorem vertexWithMachineSampleComparisons_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithMachineSampleComparisons κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,old⟩ := vertexWithMachineSampleScoring_polynomial
+  let q := machineSampleComparisonBudget X (X+1) ((X+2)*X) p
+  refine ⟨p+q+q,fun κ source tape => ?_⟩
+  let size := source.length+κ
+  have before := old κ source tape
+  have after := (vertexWithMachineSampleComparisons_refines κ source tape).2
+  have enlarged := machineSampleComparisonBudget_mono (le_rfl : size ≤ size)
+    (le_rfl : size+1 ≤ size+1) (le_rfl : (size+2)*size ≤ (size+2)*size) before
+  simp only [eval_add,q,machineSampleComparisonBudget_eval,eval_X,eval_one,eval_mul,eval_ofNat]
+  exact after.trans (Nat.add_le_add (Nat.add_le_add before enlarged) enlarged)
+
+theorem edgeWithMachineSampleComparisons_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithMachineSampleComparisons κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,old⟩ := edgeWithMachineSampleScoring_polynomial
+  let q := machineSampleComparisonBudget (lineCount X) (X+1) ((X+2)*X) p
+  refine ⟨p+q+q,fun κ source tape => ?_⟩
+  let size := source.length+κ
+  have before := old κ source tape
+  have after := (edgeWithMachineSampleComparisons_refines κ source tape).2
+  have enlarged := machineSampleComparisonBudget_mono (le_rfl : lineCount size ≤ lineCount size)
+    (le_rfl : size+1 ≤ size+1) (le_rfl : (size+2)*size ≤ (size+2)*size) before
+  simp only [eval_add,q,machineSampleComparisonBudget_eval,eval_X,eval_one,eval_mul,eval_ofNat,lineCount]
+  exact after.trans (Nat.add_le_add (Nat.add_le_add before enlarged) enlarged)
+
+theorem vertexWithMachineSampleComparisons_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithMachineSampleComparisons κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  have same (tape : Bits) := (vertexWithMachineSampleComparisons_refines κ source tape).1
+  simpa only [same] using vertexWithMachineSampleScoring_fairTape κ D source parsed
+
+theorem edgeWithMachineSampleComparisons_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source : Bits)
+    (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithMachineSampleComparisons κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  have same (tape : Bits) := (edgeWithMachineSampleComparisons_refines κ source tape).1
+  simpa only [same] using edgeWithMachineSampleScoring_fairTape κ D source parsed
 
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

@@ -1,0 +1,7 @@
+# Machine comparison of restored sample prices
+
+Both original-input solvers already compute sample prices using a fixed rational row program. The restored-sample minimum now compares the stored prices with a fixed 222-slot addressed program. Stored numerator and denominator bounds give a polynomial fuel bound. The program emits the exact non-strict comparison, preserving the earlier sample on a tie.
+
+`AddressedSavedFrameStream.readFrames_count` proves that any successful streamed decoder returns exactly the number of frames encoded by its cursor. `PaidVertexAmplification.runWithMachinePricesAndComparisons_paid` bounds the incremental recorded work by that count times the pricing and comparison allowance, plus the closing binary additions. The round fields and literal stream are unchanged. A failed sample run skips pricing, and the paired entry stops at the first failed mode. The projection of a successful edge mode uses the same observed line cut or witness.
+
+The two `AddressedSampleFramePairedWires` entries derive the field widths from the original parsers, preserve the complete optional output and literal suffix, retain the finite fair-tape laws after a valid parse, and bound recorded work by a polynomial in the source length plus numerical confidence. The executable checks cover distinct and tied sample prices, first and later exhaustion, full original-input masks and suffixes, and parser-only rejection. The structural bit-time proof still requires the remaining inner row, round, and gadget callbacks.
