@@ -7703,4 +7703,13 @@ clock is measured in the encoded prefix, excluding the following fields.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L580)
 · [Exact route and retained fields](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L587).
 
+The native threshold frame computes the graph's cutoff using the existing
+integer fifth-root calculation. It replaces the unary dimension with the
+exact threshold and its two markers, leaving the following fields intact.
+The transition bound is polynomial in the original dimension.
+[Exact threshold field](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L22)
+· [Native threshold framing](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L84)
+· [Output length bound](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L204)
+· [Exact native run](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L212).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
