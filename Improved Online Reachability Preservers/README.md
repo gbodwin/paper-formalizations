@@ -7749,4 +7749,17 @@ polynomial clock excludes the opaque input following the revealed request.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L667)
 · [Exact run and retained data](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L737).
 
+A reflexive interval query gives the strongly connected component of a
+vertex. The native representative query reads one original graph and
+vertex, enumerates the vertex probes from the graph's dimension, and
+returns the component's size and least vertex. It preserves the reversed
+graph and vertex words and the opaque following input. Its polynomial
+transition bound depends only on the graph and vertex words.
+
+[Diagonal interval and component](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L23)
+· [Original input](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L30)
+· [Native representative query](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L196)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L478)
+· [Exact size, label, and archives](OnlineReachabilityPreservers/SteinerUnarySccRepresentativeMachine.lean#L491).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
