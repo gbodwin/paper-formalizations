@@ -8244,4 +8244,14 @@ shared by both blocks.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L397)
 · [Exact native two-direction execution](OnlineReachabilityPreservers/SteinerUnarySccConnectorTreesMachine.lean#L401).
 
+The connector graph program forms both canonical orientations from the
+same original graph and feeds them to the two-direction pass. It takes
+an exact component label table for that original graph and returns the
+connector rows, the two oriented graph words, and the table continuation.
+
+[Native connector graph program](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L72)
+· [Original graph and supplied table](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L100)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L193)
+· [Exact native original graph execution](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L198).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
