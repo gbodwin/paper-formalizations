@@ -9014,4 +9014,18 @@ fixed height.
 · [Section 5 late trace correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinOnline.lean#L48)
 · [Polynomial sum across revealed prefixes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinOnline.lean#L27).
 
+Each native thin service record contains the current miss bit, its
+rounded directed arcs, and the cut count. The exact record alignment
+keeps the direction and position of every request. For feasible thin
+requests the miss bits detect precisely the Section 5 fallback event.
+For a nonempty successful trace, fixed thresholds make the union of
+all rounded batches equal to the final rounded graph. An empty
+trace purchases the empty graph.
+
+[Exact native record format](OnlineReachabilityPreservers/SteinerUnaryThinServiceRecordMachine.lean#L31)
+· [Native one-record reader](OnlineReachabilityPreservers/SteinerUnaryThinServiceRecordMachine.lean#L157)
+· [Chronological record alignment](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplies.lean#L38)
+· [Exact miss event](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L117)
+· [Exact purchase graph](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L180).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
