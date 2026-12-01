@@ -7964,4 +7964,18 @@ and the transition bound is linear in the four framed ranks.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L251)
 · [Exact comparison run](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L255).
 
+For a selected quotient crossing, the lift chooses the least original
+arc in lexicographic order among records with that projected pair.
+Folding the decoded records in reverse input order returns the same choice.
+For a quotient crossing in the original graph, the candidate set is
+exactly the set used by the source-level lift.
+
+[Candidate set](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L11)
+· [Representative choice](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L16)
+· [Single-record update](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L21)
+· [Update correctness](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L59)
+· [Original-graph candidates](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L79)
+· [Exact source representative](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L95)
+· [Reversed-archive fold](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L104).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
