@@ -8867,4 +8867,13 @@ arc count. The following tape field is preserved.
 · [Exact vertex and arc counts](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L261)
 · [Use the actual canonical cache keys](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L303).
 
+Each thin demand packet consists of two fragments drawn from one set of
+graph, key, binary parameter, and rounding-sample fields. Lean proves
+that the layout gives the exact encoded fragments for a single request
+and the exact sequence of fragments for a chronological trace.
+
+[Shared field layout](OnlineReachabilityPreservers/SteinerUnaryThinTraceLayout.lean#L20)
+· [Exact request fragments](OnlineReachabilityPreservers/SteinerUnaryThinTraceLayout.lean#L103)
+· [Exact chronological framing](OnlineReachabilityPreservers/SteinerUnaryThinTraceLayout.lean#L130).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
