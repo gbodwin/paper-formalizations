@@ -8896,4 +8896,14 @@ the unrelated continuation field.
 · [Exact output words](OnlineReachabilityPreservers/SteinerUnaryThinNumericFieldsMachine.lean#L159)
 · [Composed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinNumericFieldsMachine.lean#L300).
 
+The native solver handles one framed thin request using the live load
+table left by the preceding request. It writes back the updated table
+in reverse byte order and prepends the byte-reversed service record to
+the saved archive. The polynomial clock depends on the framed current
+request and load table.
+
+[Native live solver](OnlineReachabilityPreservers/SteinerUnaryThinLiveSolveMachine.lean#L90)
+· [Exact result and preservation of prior records](OnlineReachabilityPreservers/SteinerUnaryThinLiveSolveMachine.lean#L244)
+· [Current-input polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLiveSolveMachine.lean#L233).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
