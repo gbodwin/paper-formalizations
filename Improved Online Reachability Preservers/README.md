@@ -7587,4 +7587,14 @@ formalization. The paper permits any eligible sampled hub.
 · [Interval cardinality](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L1031)
 · [Exact first sampled hub](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L1042).
 
+The native summary reads the diagonal row word returned by the interval
+loop. It gives the exact occurrence count and the first vertex when the
+word is nonempty. It also handles an empty word. The transition bound is
+linear in the row word length.
+[Exact summary encoding](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L19)
+· [Input from the interval loop](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L25)
+· [Native summary](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L95)
+· [Exact size of one vertex row](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L280)
+· [Exact native summary and linear bound](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L336).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
