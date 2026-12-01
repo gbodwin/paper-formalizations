@@ -7642,4 +7642,14 @@ quadratic time in the dimension.
 · [All-vertex encoder](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L115)
 · [Exact quadratic native run](OnlineReachabilityPreservers/SteinerUnaryVertexCandidateRowsMachine.lean#L369).
 
+The seed hub worker reads the decoder's unary hub field. It returns the
+accepted ranks in draw order, including repeats, and skips the rejection
+counts. A second native machine feeds those ranks to the diagonal encoder.
+Both leave the following fields on the input tape byte for byte, with a
+linear transition bound in the hub field length alone.
+[Native decoder input field](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L20)
+· [Exact accepted-rank run](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L222)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L299)
+· [Exact diagonal rows for the accepted draws](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L392).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
