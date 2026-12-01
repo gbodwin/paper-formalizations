@@ -7,6 +7,7 @@ its literal instruction source to the fully decoded plan. -/
 namespace DirectedFlowCutGap.CheckedCanonicalResources
 
 open DispatchCore
+open BinaryArithmetic (Bits)
 open PhysicalCoverAccess (Read)
 open PhysicalCoverReader (Plan)
 open Polynomial
@@ -89,5 +90,35 @@ theorem measured_polynomial (threshold : Nat) :
   change (measured threshold D).2 ≤ (workBound Polynomial.X bound).eval size
   rw [workBound_eval, Polynomial.eval_X]
   exact (measured_work threshold D).trans (workBound_mono nodes dispatch)
+
+private def dispatchFromBits (threshold fuel : Nat) (source : Bits) : Run 13384 × Nat :=
+  CheckedDispatchWork.driveMeasured PhysicalCanonicalChecked.program threshold fuel
+    (initial (PhysicalSourceDispatch.parseLabel 48) source) [] 0
+
+private theorem dispatchFromBits_value (threshold fuel : Nat) (source : Bits) :
+    (dispatchFromBits threshold fuel source).1 =
+      CheckedCompactDispatch.run PhysicalCanonicalChecked.program threshold fuel
+        (initial (PhysicalSourceDispatch.parseLabel 48) source) :=
+  (CheckedDispatchWork.initial_work PhysicalCanonicalChecked.program threshold fuel
+    (PhysicalSourceDispatch.parseLabel 48) source).1
+
+/-- Use a supplied instruction allowance and literal instruction source. -/
+def measuredFromFuel (n threshold fuel : Nat) (source : Bits) : Read (Plan n) :=
+  finish n fuel (dispatchFromBits threshold fuel source)
+
+theorem measuredFromFuel_value (n threshold fuel : Nat) (source : Bits) :
+    let run := CheckedCompactDispatch.run PhysicalCanonicalChecked.program threshold fuel
+      (initial (PhysicalSourceDispatch.parseLabel 48) source)
+    (measuredFromFuel n threshold fuel source).1 = (if run.reason = .halt then
+      RelocatedReadPlan.read n run.state.heap fuel run.state.registers.d else none) := by
+  rw [measuredFromFuel, finish_value, dispatchFromBits_value]
+
+theorem measuredFromFuel_work (n threshold fuel : Nat) (source : Bits) :
+    (measuredFromFuel n threshold fuel source).2 ≤ workBound n fuel := by
+  have paid : (dispatchFromBits threshold fuel source).2 ≤ fuel*(13*fuel+14) :=
+    (CheckedDispatchWork.initial_work PhysicalCanonicalChecked.program threshold fuel
+      (PhysicalSourceDispatch.parseLabel 48) source).2
+  exact (finish_work n fuel _).trans
+    (Nat.add_le_add_right (Nat.add_le_add_right paid (RelocatedReadPlan.readWork n fuel)) 1)
 
 end DirectedFlowCutGap.CheckedCanonicalResources

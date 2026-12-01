@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.CheckedCanonicalResources
+import DirectedFlowCutGap.CheckedSetupComposition
 import DirectedFlowCutGap.CheckedOriginalWires
 
 /-! Use the recorded fractional-work model on both literal graph entries.
@@ -15,27 +15,26 @@ open AddressedFractionalWires (VertexOutput EdgeOutput)
 private structure PlanRunner where
   run : Runner
   exactRun : ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
-    run D = CheckedCanonicalResources.measured CheckedOriginalWires.threshold D
+    run D = CheckedSetupComposition.measured CheckedOriginalWires.threshold D
 
 -- Keep kernel conversion at the reader boundary. Both projections of the
 -- concrete runner are certified by exactRun.
-private opaque runner : PlanRunner := ⟨fun D => CheckedCanonicalResources.measured CheckedOriginalWires.threshold D,
+private opaque runner : PlanRunner := ⟨fun D => CheckedSetupComposition.measured CheckedOriginalWires.threshold D,
   fun _ => rfl⟩
 
-attribute [local irreducible] CheckedCanonicalResources.measured CheckedCanonicalPlan.compute
+attribute [local irreducible] CheckedSetupComposition.measured
   BinaryFractionalGuesses.solveInput
 
 private theorem runner_value {n : Nat} (D : BinaryFractionalGuesses.Input n) :
     (runner.run D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
   rw [runner.exactRun]
   have positive : 0 < CheckedOriginalWires.threshold := by decide
-  exact (CheckedCanonicalResources.measured_value CheckedOriginalWires.threshold D).trans
-    (CheckedCanonicalPlan.compute_eq D positive)
+  exact CheckedSetupComposition.measured_value D positive
 
 private theorem runner_polynomial :
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
       (runner.run D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
-  obtain ⟨p,paid⟩ := CheckedCanonicalResources.measured_polynomial CheckedOriginalWires.threshold
+  obtain ⟨p,paid⟩ := CheckedSetupComposition.measured_polynomial CheckedOriginalWires.threshold
   refine ⟨p,?_⟩
   intro n D
   rw [runner.exactRun]

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredBinaryValue
 import DirectedFlowCutGap.RelocatedListWork
 import DirectedFlowCutGap.PhysicalCoverAccess
 import DirectedFlowCutGap.RelocatedReadList
@@ -368,38 +369,16 @@ private theorem fraction_width {heap : Array Cell} {fuel root : Nat} {fraction :
       rw [numEq,denEq]
       exact ⟨RelocatedListWork.readList_length actual,RelocatedListWork.readList_length saved⟩
 
-/-- Width-sensitive charge for reading a literal word as a natural number.
-Multiplication by two is a shift and addition of an input bit can inspect
-every bit of the accumulated suffix. -/
-private def valueMeasured : Bits → Nat × Nat
-  | [] => (0,1)
-  | bit::rest =>
-    let value := valueMeasured rest
-    (bit.toNat+2*value.1,value.2+2*(rest.length+1)+4)
+private abbrev valueMeasured := MeasuredBinaryValue.read
 
-private theorem valueMeasured_value (word : Bits) : (valueMeasured word).1 = value word := by
-  induction word with
-  | nil => rfl
-  | cons bit rest ih => simp only [valueMeasured, value, ih]
+private theorem valueMeasured_value (word : Bits) : (valueMeasured word).1 = value word :=
+  MeasuredBinaryValue.read_value word
 
-private theorem valueMeasured_work (word : Bits) :
-    (valueMeasured word).2 ≤ (word.length+1)*(2*word.length+6) := by
-  induction word with
-  | nil => decide
-  | cons bit rest ih =>
-    have previous := ih.trans (Nat.mul_le_mul_left (rest.length+1)
-      (show 2*rest.length+6 ≤ 2*(rest.length+1)+6 by omega))
-    have one : 2*(rest.length+1)+4 ≤ 2*(rest.length+1)+6 := by omega
-    change (valueMeasured rest).2+2*(rest.length+1)+4 ≤
-      (rest.length+1+1)*(2*(rest.length+1)+6)
-    rw [Nat.add_mul, Nat.one_mul]
-    omega
-
-private def valueWork {R : Type*} [Semiring R] (fuel : R) : R := (fuel+1)*(2*fuel+6)
+private def valueWork {R : Type*} [Semiring R] (fuel : R) : R := MeasuredBinaryValue.budget fuel
 
 private theorem valueMeasured_work_le {word : Bits} {fuel : Nat} (fits : word.length ≤ fuel) :
     (valueMeasured word).2 ≤ valueWork fuel :=
-  (valueMeasured_work word).trans (Nat.mul_le_mul (Nat.add_le_add_right fits 1) (by omega))
+  (MeasuredBinaryValue.read_work word).trans (MeasuredBinaryValue.budget_mono fits)
 
 private def measuredPorts (n : Nat) (first second : Bits) : Read (Fin n × Fin n) :=
   let a := valueMeasured first
@@ -631,11 +610,11 @@ theorem readMeasured_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
 
 theorem readWork_mono {n m fuel larger : Nat} (dimensions : n ≤ m) (steps : fuel ≤ larger) :
     readWork n fuel ≤ readWork m larger := by
-  unfold readWork infeasibleWork zeroWork coversWork portsWork bestWork rowWork valueWork
+  unfold readWork infeasibleWork zeroWork coversWork portsWork bestWork rowWork valueWork MeasuredBinaryValue.budget
   gcongr
 
 theorem readWork_eval (n fuel : Polynomial Nat) (atSize : Nat) :
     (readWork n fuel).eval atSize = readWork (n.eval atSize) (fuel.eval atSize) := by
-  simp [readWork, infeasibleWork, zeroWork, coversWork, portsWork, bestWork, rowWork, valueWork]
+  simp [readWork, infeasibleWork, zeroWork, coversWork, portsWork, bestWork, rowWork, valueWork, MeasuredBinaryValue.budget]
 
 end DirectedFlowCutGap.RelocatedReadPlan
