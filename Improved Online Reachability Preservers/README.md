@@ -7712,4 +7712,15 @@ The transition bound is polynomial in the original dimension.
 · [Output length bound](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L204)
 · [Exact native run](OnlineReachabilityPreservers/SteinerUnaryLateThresholdFrameMachine.lean#L212).
 
+The native late decision computes the paper's integer cutoff from the
+original graph, builds its probes from the decoder's unary hub field, and
+classifies the original request. Its output still includes the reversed
+graph and request for service and preserves the following fields. The
+polynomial transition bound depends on the graph, hub field and request.
+
+[Original input](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L19)
+· [Native machine](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L149)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L549)
+· [Exact decision and retained fields](OnlineReachabilityPreservers/SteinerUnaryLateIntervalPaperCutoffMachine.lean#L555).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
