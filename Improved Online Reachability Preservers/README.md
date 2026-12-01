@@ -7940,4 +7940,16 @@ polynomial transition bound depends on the framed graph length.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L497)
 · [Exact original-graph quotient run](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L505).
 
+The native rank comparison reads two unary vertex ranks. It supplies their
+tally words to the bit comparison and returns strict numerical order and
+exact equality. Both flags agree with the natural-number comparisons.
+The following word stays intact, and the transition bound is linear in
+the two framed rank fields.
+
+[Two unary rank fields](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L18)
+· [Exact order and equality flags](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L23)
+· [Native rank comparison](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L118)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L281)
+· [Exact run and following data](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L285).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
