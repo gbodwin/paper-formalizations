@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.AddressedRowFramePairedWires
 import DirectedFlowCutGap.AddressedPairedScore
+import DirectedFlowCutGap.AddressedPairedPriceRows
 
 /-! The original paired entries can use addressed storage for the samples
 as well as for their cover rows. -/
@@ -978,5 +979,132 @@ theorem edgeWithStreamedSampleRestoration_fairTape {n : ℕ} (κ : ℕ) (D : Enc
   obtain ⟨_, compared⟩ := edgeWithStreamedSampleRestoration_refines
   have equal (bits : Bits) := (compared κ source bits).1
   simpa only [equal] using edgeWithChargedSampleReadback_fairTape κ D source parsed
+
+private abbrev Rows (Data Out : ℕ → Type) :=
+  ∀ {n : ℕ}, Data n → MachinePairedRowSearch.Reader (Out n)
+
+private def controls {R : Type*} [Semiring R] (length : R) : R :=
+  32*(length+1)^3
+
+private def rowComparisonFee {R : Type*} [Semiring R] (count length : R) : R :=
+  4+4+MachinePairedRowSearch.budget count (length+1)+controls length
+
+private def pairedWithRows {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (mode : ModeRun Data Out) (count : ℕ → ℕ) (source tape : Bits) :
+    Read (Σ n, Out n × Bits) :=
+  entry >>= fun ⟨n,data⟩ =>
+    let length := source.length
+    let result := MachinePairedRowSearch.run (rows data) (count length) (length+1)
+      (mode .mass data) (mode .size data) tape
+    (result.1.map (fun out => ⟨n,out⟩),result.2+6+controls length)
+
+private theorem pairedWithRows_refines {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (prior : Price Data Out) (rows : Rows Data Out) (mode : ModeRun Data Out)
+    (count : ℕ → ℕ) (source tape : Bits)
+    (fits : ∀ (packet : Σ n, Data n), entry.1 = some packet →
+      MachinePairedRowSearch.Fits (rows packet.2) (prior packet.2) (count source.length) (source.length+1) 4) :
+    (pairedWithRows entry rows mode count source tape).1 = (paired entry prior mode tape).1 ∧
+      (pairedWithRows entry rows mode count source tape).2 ≤
+        (paired entry prior mode tape).2+rowComparisonFee (count source.length) source.length := by
+  unfold pairedWithRows paired
+  change (Read.bind entry _).1 = (Read.bind entry _).1 ∧
+    (Read.bind entry _).2 ≤ (Read.bind entry _).2+_
+  cases found : entry.1 with
+  | none =>
+    simp only [Read.bind,found,true_and]
+    exact Nat.le_add_right _ _
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    have refined := MachinePairedRowSearch.run_refines (rows data) (prior data) (fits ⟨n,data⟩ found)
+      (mode .mass data) (mode .size data) tape
+    simp only [Read.bind,found]
+    refine ⟨congrArg (Option.map _) refined.1,?_⟩
+    unfold rowComparisonFee
+    omega
+
+private theorem extendCount {A : Type} {read : MachinePairedRowSearch.Reader A}
+    {prior : A → Fraction × ℕ} {n m width fee : ℕ}
+    (fits : MachinePairedRowSearch.Fits read prior n width fee) (less : n ≤ m) :
+    MachinePairedRowSearch.Fits read prior m width fee := by
+  intro out
+  obtain ⟨fields,found,exactScore,paid,size,widths⟩ := fits out
+  exact ⟨fields,found,exactScore,paid,size.trans less,widths⟩
+
+private abbrev lineCount {R : Type*} [Semiring R] (length : R) : R :=
+  length*2+length*length
+
+def vertexWithMachineRowScoring (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithRows (vertexEntry source) (fun data => AddressedPairedPriceRows.vertex data.1.costs)
+    (vertexMode (AddressedPlanAmplification.vertexWithStreamedSampleRestoration run) κ) id source tape
+
+def edgeWithMachineRowScoring (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithRows (edgeEntry source) (fun data => AddressedPairedPriceRows.edge data.2.1.costs)
+    (edgeMode (AddressedEdgeAmplification.edgeWithStreamedSampleRestoration run) κ) lineCount source tape
+
+theorem vertexWithMachineRowScoring_refines (κ : ℕ) (source tape : Bits) :
+    (vertexWithMachineRowScoring κ source tape).1 = (vertexWithStreamedSampleRestoration κ source tape).1 ∧
+    (vertexWithMachineRowScoring κ source tape).2 ≤ (vertexWithStreamedSampleRestoration κ source tape).2+
+      rowComparisonFee source.length source.length := by
+  apply pairedWithRows_refines
+  intro ⟨n,data⟩ found
+  obtain ⟨size,fields⟩ := vertexFields data source found
+  have fits i : StoredBounded (BinaryFractionalRows.get data.1.costs i) (source.length+1) :=
+    ⟨(fields i).1.trans (Nat.le_succ _),(fields i).2.trans (Nat.le_succ _)⟩
+  exact extendCount (AddressedPairedPriceRows.vertex_fits data.1.costs (Nat.succ_pos _) fits) size
+
+theorem edgeWithMachineRowScoring_refines (κ : ℕ) (source tape : Bits) :
+    (edgeWithMachineRowScoring κ source tape).1 = (edgeWithStreamedSampleRestoration κ source tape).1 ∧
+    (edgeWithMachineRowScoring κ source tape).2 ≤ (edgeWithStreamedSampleRestoration κ source tape).2+
+      rowComparisonFee (lineCount source.length) source.length := by
+  apply pairedWithRows_refines
+  intro ⟨n,data⟩ found
+  obtain ⟨size,fields⟩ := edgeFields data source found
+  have bound : lineSize n ≤ lineCount source.length :=
+    Nat.add_le_add (Nat.mul_le_mul_right 2 size) (Nat.mul_le_mul size size)
+  exact extendCount (AddressedPairedPriceRows.edge_fits data.2.1.costs (Nat.succ_pos _) fields) bound
+
+private theorem rowComparisonFee_eval (count length : Polynomial ℕ) (x : ℕ) :
+    (rowComparisonFee count length).eval x = rowComparisonFee (count.eval x) (length.eval x) := by
+  simp only [rowComparisonFee,controls,MachinePairedRowSearch.budget_eval,eval_add,eval_mul,
+    eval_pow,eval_ofNat,eval_one]
+
+private theorem scoringWork {new previous : ℕ → Bits → Bits → ℕ} (cap : Polynomial ℕ)
+    (fee : ∀ κ source tape, new κ source tape ≤ previous κ source tape+cap.eval source.length)
+    (old : ∃ p : Polynomial ℕ, ∀ κ source tape, previous κ source tape ≤ p.eval (source.length+κ)) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape, new κ source tape ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,paid⟩ := old
+  exact ⟨p+cap, fun κ source tape => by
+    rw [eval_add]
+    exact (fee κ source tape).trans
+      (Nat.add_le_add (paid κ source tape) (eval_mono cap (Nat.le_add_right source.length κ)))⟩
+
+theorem vertexWithMachineRowScoring_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithMachineRowScoring κ source tape).2 ≤ p.eval (source.length+κ) := by
+  apply scoringWork (rowComparisonFee X X) _ vertexWithStreamedSampleRestoration_polynomial
+  intro κ source tape
+  simpa only [rowComparisonFee_eval,eval_X] using (vertexWithMachineRowScoring_refines κ source tape).2
+
+theorem edgeWithMachineRowScoring_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithMachineRowScoring κ source tape).2 ≤ p.eval (source.length+κ) := by
+  apply scoringWork (rowComparisonFee (lineCount X) X) _ edgeWithStreamedSampleRestoration_polynomial
+  intro κ source tape
+  simpa only [rowComparisonFee_eval,lineCount,eval_add,eval_X,eval_mul,eval_ofNat]
+    using (edgeWithMachineRowScoring_refines κ source tape).2
+
+theorem vertexWithMachineRowScoring_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithMachineRowScoring κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [(vertexWithMachineRowScoring_refines κ source _).1]
+    using vertexWithStreamedSampleRestoration_fairTape κ D source parsed
+
+theorem edgeWithMachineRowScoring_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n) (source : Bits)
+    (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithMachineRowScoring κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [(edgeWithMachineRowScoring_refines κ source _).1]
+    using edgeWithStreamedSampleRestoration_fairTape κ D source parsed
 
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

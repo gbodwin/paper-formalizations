@@ -1,0 +1,7 @@
+# Fixed-machine scoring for the original paired cuts
+
+Both original edge and vertex entries read the flags and price fields for each of the two returned cuts. A fixed addressed program reads the two framed price rows, sums each using the canonical rational representation, compares the sums by cross-products, and emits the winning bit. The program uses a single heap and keeps the first cut on a tie. Fuel depends on the row count and the maximum stored field width, which the original parsers bound in terms of the input length.
+
+Theorems `vertexWithMachineRowScoring_refines` and `edgeWithMachineRowScoring_refines` preserve the complete optional result and literal unread tape of the entries with streamed sample restoration. The paired refinement covers both incomplete draws. The final price comparison runs only when both draws return a result, and a parser failure retains the parser-only charge. The same finite fair-tape laws hold after a valid parse. The theorems with suffix `_polynomial` bound the recorded work by a polynomial in source length plus numerical confidence.
+
+The checked input to the scorer consists of typed rational fields. Its prefix guard also checks that every requested bit was physically present without scanning the unread suffix. The native fixtures exercise padded equal prices, strict preference, empty rows, missing terminators, and both original full cut masks. Earlier scoring inside the round and amplification callbacks still uses the separate implementations. Complete addressed-machine bit time for the full solver remains open.

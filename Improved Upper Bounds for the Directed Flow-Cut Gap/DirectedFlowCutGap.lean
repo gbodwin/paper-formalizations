@@ -199,6 +199,7 @@ import DirectedFlowCutGap.AddressedPackedRounding
 import DirectedFlowCutGap.AddressedPackedStateImport
 import DirectedFlowCutGap.AddressedPackedVertexWire
 import DirectedFlowCutGap.AddressedPairedEdge
+import DirectedFlowCutGap.AddressedPairedPriceRows
 import DirectedFlowCutGap.AddressedPairedScore
 import DirectedFlowCutGap.AddressedPairedVertex
 import DirectedFlowCutGap.AddressedPayloadObservation
@@ -845,6 +846,7 @@ import DirectedFlowCutGap.InputAdditionProgram
 import DirectedFlowCutGap.InputExpressionProgram
 import DirectedFlowCutGap.InputMultiplicationProgram
 import DirectedFlowCutGap.InputRationalComparisonProgram
+import DirectedFlowCutGap.InputRationalRowComparison
 import DirectedFlowCutGap.InputWidthBound
 import DirectedFlowCutGap.InputWidthCallLift
 import DirectedFlowCutGap.InputWidthCalls
@@ -927,6 +929,7 @@ import DirectedFlowCutGap.LevelCutProbability
 import DirectedFlowCutGap.LinkedSlotReplaceProgram
 import DirectedFlowCutGap.LiteralRoundSchedule
 import DirectedFlowCutGap.LiteralTapeComposition
+import DirectedFlowCutGap.MachinePairedRowSearch
 import DirectedFlowCutGap.MaskBoundaryAssembly
 import DirectedFlowCutGap.MaskedRationalRowBounds
 import DirectedFlowCutGap.MaskedRationalRowHead
