@@ -8129,4 +8129,16 @@ and archive length.
 · [Cubic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L304)
 · [Exact batch execution](OnlineReachabilityPreservers/SteinerUnarySccLiftBatchMachine.lean#L308).
 
+The combined machine constructs the condensation from the original graph
+and lifts the supplied selected quotient rows, in order, against the
+archive it just computed. The output keeps the quotient, archive,
+component table, original graph and both following words. The polynomial
+clock charges the graph frame and the selected rows.
+
+[Native graph and lift composition](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L71)
+· [Graph and selected row inputs](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L101)
+· [Lifted rows and retained data](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L105)
+· [Composed polynomial bound](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L233)
+· [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnarySccLiftGraphMachine.lean#L239).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
