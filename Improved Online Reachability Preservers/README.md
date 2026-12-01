@@ -8466,4 +8466,14 @@ resulting edge set is exactly `forwardStep`.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L429)
 · [Exact native forward step](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardStepMachine.lean#L435).
 
+The native forward replay consumes requests in arrival order and carries
+its purchased adjacency into the next search. It preserves the original
+graph and the data following the request divider. A duplicate-free
+initial list yields an exact `forwardStep` fold on edge sets.
+
+[Native chronological forward program](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L97)
+· [Exact ordered edge-set replay](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L149)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L504)
+· [Exact native chronological run](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L510).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
