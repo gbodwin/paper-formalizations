@@ -411,6 +411,7 @@ import DirectedFlowCutGap.BinaryWeakDecomposition
 import DirectedFlowCutGap.BinaryWeightedChoice
 import DirectedFlowCutGap.BinaryZeroProgram
 import DirectedFlowCutGap.BitIndexedRecords
+import DirectedFlowCutGap.BitRecordAllocation
 import DirectedFlowCutGap.BitSamplerCoupling
 import DirectedFlowCutGap.BooleanTableRead
 import DirectedFlowCutGap.BoundedBitRejection
@@ -523,8 +524,10 @@ import DirectedFlowCutGap.ChargedUniformRounding
 import DirectedFlowCutGap.ChargedVertexModes
 import DirectedFlowCutGap.ChargedWeightedRounding
 import DirectedFlowCutGap.CheckedBitAddresses
+import DirectedFlowCutGap.CheckedBitInstructions
 import DirectedFlowCutGap.CheckedCanonicalPlan
 import DirectedFlowCutGap.CheckedCanonicalResources
+import DirectedFlowCutGap.CheckedCollectorReached
 import DirectedFlowCutGap.CheckedCompactDispatch
 import DirectedFlowCutGap.CheckedCompactFootprint
 import DirectedFlowCutGap.CheckedCompactionLayout
