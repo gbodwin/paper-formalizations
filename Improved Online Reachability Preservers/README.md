@@ -7952,4 +7952,16 @@ the two framed rank fields.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L281)
 · [Exact run and following data](OnlineReachabilityPreservers/SteinerUnarySccRankComparisonMachine.lean#L285).
 
+The native directed arc comparison applies the rank comparison to the
+two sources and then the two targets. It returns strict lexicographic
+order and exact directed equality. These are the comparisons used to
+select original edges for the SCC lift. The following word stays intact,
+and the transition bound is linear in the four framed ranks.
+
+[Interleaved endpoint ranks](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L16)
+· [Exact order and equality flags](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L22)
+· [Native directed arc comparison](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L116)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L251)
+· [Exact comparison run](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonMachine.lean#L255).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
