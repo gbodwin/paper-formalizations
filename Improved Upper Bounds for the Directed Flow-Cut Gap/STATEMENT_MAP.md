@@ -307,3 +307,9 @@ The [bounded default and common-arc quota proofs](verification/ORIGINAL_EDGE_DEF
 The [measured common-arc quota wire](verification/MEASURED_COMMON_ARC_QUOTA_20261201.md) checks the original total and measures each reached singleton threshold test, the masked mass, binary normalization, ordered quota preparation, and the attempted draw. It returns the exact earlier quota order on the guarded branch, including when positive stored fields occur on absent arcs. The raw graph parser requires an empty explicit-demand field. The full optional output agrees on every source and literal tape. With enough fair bits, the rejection probability is the bounded draw's rejection law, and deletion marginals are at most four times the original exact factor times the original arc length. The work bound uses the decoded dimension, source length and numerical trial count.
 
 The [disjoint arc block theorem](verification/DISJOINT_ARC_BLOCK_FAMILIES_20261201.md) gives the original-factor edge family when each original threshold simple path is contained in one of the disjoint blocks. The uniform index uses the original total and factor and a single common horizon. It suffices that each block has at most a chosen number of positive arcs, with the vertex-count horizon when that number is at most the number of vertices. The theorem includes a separate corollary for labels constant along actual arcs, so the bound can depend on the largest weak component's positive arc count.
+
+The [checked compact fractional dispatcher](verification/CHECKED_COMPACT_FRACTIONAL_DISPATCH_20261201.md)
+uses verified address relocation and reads the complete terminal plan. The
+original vertex and edge entries preserve the full optional result, unread
+tape, and fair-tape law. The fractional ledger bounds the canonical
+instruction count. Complete addressed-machine bit time remains open.
