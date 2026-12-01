@@ -8025,4 +8025,15 @@ intact. The reader takes one transition per symbol in that record.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L146)
 · [Exact record run](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L149).
 
+Comparing two stored reversed rows keeps both archives available for
+the lift. The native copies give the directed row comparator its input,
+and the cleanup removes the temporary endpoint fields. The flags give
+exact lexicographic order and directed equality within a linear bound.
+
+[Native comparison from stored rows](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L107)
+· [Two reversed row archives](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L131)
+· [Exact reply with both archives retained](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L136)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L353)
+· [Exact comparison and scratch cleanup](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L357).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
