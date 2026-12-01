@@ -7736,4 +7736,17 @@ The original-input run is polynomial at fixed height.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L376)
 · [Exact run on the original tape](OnlineReachabilityPreservers/SteinerUnaryLateSeedStatusMachine.lean#L382).
 
+The original-input late decision reads one graph, finite tape and
+revealed request. On a successful decode it builds the actual hub probes
+and computes the cutoff, then returns the exact thin, hub or thick-miss
+decision. Both tape failures retain their separate status. Every outcome
+retains the reversed graph and request and the available seed data. The
+polynomial clock excludes the opaque input following the revealed request.
+
+[Original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L22)
+· [Exact decision](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L50)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L205)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L667)
+· [Exact run and retained data](OnlineReachabilityPreservers/SteinerUnaryOriginalLateDecisionMachine.lean#L737).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
