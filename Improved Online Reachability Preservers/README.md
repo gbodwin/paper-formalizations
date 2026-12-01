@@ -8327,4 +8327,14 @@ flag tapes within a linear transition bound.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L204)
 · [Exact native scan execution](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L208).
 
+The outgoing-edge query for each candidate aligns with that candidate’s
+reachability flag. The first position where both flags are true encodes
+the least feasible successor in the supplied adjacency. The native
+selection takes at most twice the vertex count plus four transitions
+once both flag words have been computed.
+
+[First qualifying rank](OnlineReachabilityPreservers/SteinerUnaryPriorityAlignment.lean#L25)
+· [Exact correspondence of the two flag words](OnlineReachabilityPreservers/SteinerUnaryPriorityAlignment.lean#L46)
+· [Exact native selection from those words](OnlineReachabilityPreservers/SteinerUnaryPriorityAlignment.lean#L65).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
