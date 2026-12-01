@@ -186,6 +186,7 @@ import DirectedFlowCutGap.AddressedHeapReplicaPreparation
 import DirectedFlowCutGap.AddressedIntegerCutoff
 import DirectedFlowCutGap.AddressedLiveSampleLoad
 import DirectedFlowCutGap.AddressedLiveSampleStore
+import DirectedFlowCutGap.AddressedMachineCutPrices
 import DirectedFlowCutGap.AddressedMeasuredReplicaRounding
 import DirectedFlowCutGap.AddressedOriginalFeasibility
 import DirectedFlowCutGap.AddressedOriginalWireCost
@@ -829,6 +830,7 @@ import DirectedFlowCutGap.GuardedMaskReadbackPolynomial
 import DirectedFlowCutGap.GuardedPackedArrayPlan
 import DirectedFlowCutGap.GuardedReferenceExecution
 import DirectedFlowCutGap.GuardedReferencePrefix
+import DirectedFlowCutGap.HeapFramedWordEmit
 import DirectedFlowCutGap.HeapPairEmit
 import DirectedFlowCutGap.HeapWordEmit
 import DirectedFlowCutGap.HeapWordReverse
@@ -849,6 +851,7 @@ import DirectedFlowCutGap.InputExpressionProgram
 import DirectedFlowCutGap.InputMultiplicationProgram
 import DirectedFlowCutGap.InputRationalComparisonProgram
 import DirectedFlowCutGap.InputRationalRowComparison
+import DirectedFlowCutGap.InputRationalRowSum
 import DirectedFlowCutGap.InputWidthBound
 import DirectedFlowCutGap.InputWidthCallLift
 import DirectedFlowCutGap.InputWidthCalls
@@ -932,6 +935,7 @@ import DirectedFlowCutGap.LinkedSlotReplaceProgram
 import DirectedFlowCutGap.LiteralRoundSchedule
 import DirectedFlowCutGap.LiteralTapeComposition
 import DirectedFlowCutGap.MachinePairedRowSearch
+import DirectedFlowCutGap.MachineSamplePriceFold
 import DirectedFlowCutGap.MaskBoundaryAssembly
 import DirectedFlowCutGap.MaskedRationalRowBounds
 import DirectedFlowCutGap.MaskedRationalRowHead

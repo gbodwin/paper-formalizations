@@ -645,4 +645,86 @@ theorem vertexWithStreamedSampleRestoration_refines (round : Runner) (accounted 
   rw [equal]
   exact ⟨rfl, by omega⟩
 
+/-- Use the framed machine to price each sample restored by the existing
+addressed selection run. -/
+def vertexWithMachinePriceSums (round : Runner) {n : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (width : ℕ) (plan : PhysicalCoverReader.Plan n) (tape : Bits) :
+    Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let r := PaidVertexAmplification.runWithMachinePriceSums D width (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  (r.1.1,controls.paid+(r.1.2+r.2))
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithMachinePriceSums_observe (round : Runner) {n width : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    (vertexWithMachinePriceSums round κ mode D width plan tape).1.map PhysicalAmplifiedVertexSolver.Result.observe =
+      (vertexWithStreamedSampleRestoration round κ mode D plan tape).1.map PhysicalAmplifiedVertexSolver.Result.observe := by
+  let controls := BinarySolverOuterControls.vertex n κ
+  simpa only [vertexWithMachinePriceSums, vertexWithStreamedSampleRestoration] using
+    PaidVertexAmplification.runWithMachinePriceSums_observe D (round mode) controls.draws
+      controls.extra controls.confidence plan 0 0 tape positive fields
+
+set_option maxHeartbeats 1800000 in
+theorem vertexWithMachinePriceSums_work_le (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ r : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n) (width : ℕ) (tape : Bits),
+    1 ≤ width → (∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) →
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    (vertexWithMachinePriceSums round κ mode D width plan tape).2 ≤
+      (vertexWithStreamedSampleRestoration round κ mode D plan tape).2+r.eval (vertexSize D κ+width) := by
+  obtain ⟨p,originalPaid⟩ := vertexWithRounding_paid round accounted bounded
+  obtain ⟨q,rowPaid⟩ := vertexWithAddressedFrames_refines round accounted bounded
+  let amount := p+q
+  refine ⟨PaidVertexAmplification.scoredRestorationBudget X (4*X+3) X ((X+2)*X) amount,?_⟩
+  intro n κ mode D width tape positive fields
+  let y := vertexSize D κ+width
+  let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+  let controls := BinarySolverOuterControls.vertex n κ
+  let stack := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let before := PaidVertexAmplification.runWithStreamedSampleRestoration D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachinePriceSums D width (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  have priorPaid (bits : Bits) : (stack bits).1.2+(stack bits).2 ≤ amount.eval y := by
+    have total := (rowPaid κ mode D bits).2.trans
+      (Nat.add_le_add_right (originalPaid κ mode D bits) (q.eval (vertexSize D κ)))
+    change controls.paid+((stack bits).1.2+(stack bits).2) ≤ p.eval (vertexSize D κ)+q.eval (vertexSize D κ) at total
+    apply (Nat.le_trans _ (eval_mono amount (Nat.le_add_right (vertexSize D κ) width)))
+    change (stack bits).1.2+(stack bits).2 ≤ (p+q).eval (vertexSize D κ)
+    rw [eval_add]
+    omega
+  obtain ⟨fees,work⟩ := PaidVertexAmplification.runWithMachinePriceSums_paid_of_paid
+    D (round mode) controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun T input bits _ seen => accounted mode T input bits seen) priorPaid positive fields
+  have hn : n ≤ y := by dsimp only [y,vertexSize]; omega
+  have hκ : κ ≤ y := by dsimp only [y,vertexSize]; omega
+  have hw : ChargedVertexModes.priceWidth D ≤ y := by dsimp only [y,vertexSize]; omega
+  have rows : ChargedPhysicalVertexSolver.rowsCount plan ≤ 4*y+3 := by
+    apply (ChargedPhysicalVertexSolver.rowsCount_le D).trans
+    apply (PhysicalSolverCostEnvelope.rowLimit_le D (ChargedVertexModes.priceWidth_bounds D)).trans
+    unfold PhysicalSolverCostEnvelope.rowEnvelope
+    omega
+  have extra : controls.extra ≤ (y+2)*y := by
+    simp only [controls,BinarySolverOuterControls.vertex_extra]
+    exact (exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hκ)
+  have width_le : width ≤ y := Nat.le_add_left width (vertexSize D κ)
+  have allowance := PaidVertexAmplification.scoredRestorationBudget_mono hn rows width_le extra
+    (le_rfl : amount.eval y ≤ amount.eval y)
+  change after.1.2 ≤ before.1.2+_ at fees
+  change after.2 ≤ before.2+_+_ at work
+  have total : after.1.2+after.2 ≤ before.1.2+before.2+
+      PaidVertexAmplification.scoredRestorationBudget n (ChargedPhysicalVertexSolver.rowsCount plan)
+        width controls.extra (amount.eval y) := by
+    unfold PaidVertexAmplification.scoredRestorationBudget
+    omega
+  simp only [PaidVertexAmplification.scoredRestorationBudget_eval,eval_X,eval_mul,eval_add,eval_ofNat]
+  change controls.paid+(after.1.2+after.2) ≤ controls.paid+(before.1.2+before.2)+
+    PaidVertexAmplification.scoredRestorationBudget y (4*y+3) y ((y+2)*y) (amount.eval y)
+  have bounded := total.trans (Nat.add_le_add_left allowance _)
+  simpa only [Nat.add_assoc] using Nat.add_le_add_left bounded controls.paid
+
 end DirectedFlowCutGap.AddressedPlanAmplification

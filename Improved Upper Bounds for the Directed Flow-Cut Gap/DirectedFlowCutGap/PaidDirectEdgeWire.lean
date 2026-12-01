@@ -2009,4 +2009,96 @@ theorem continueWithPlanWithStreamedSampleRestoration_refines (rounding : Vertex
   rw [equal]
   exact ⟨rfl, by omega⟩
 
+private theorem finishWithControl_observed {n : ℕ} (D : Input n) (setup sunk : ℕ)
+    (previous : Read (PhysicalAmplifiedVertexSolver.Result (lineSize n))) :
+    (finishWithControl D setup sunk previous).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      (previous.1.map PhysicalAmplifiedVertexSolver.Result.observe).map
+        (fun (output,tail) => ((BinaryEdgeProjection.outputWithControl D output).1.1,tail)) := by
+  unfold finishWithControl
+  cases previous.1 <;> rfl
+
+def continueWithPlanWithMachinePriceSums (rounding : VertexRunner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n)) (width : ℕ)
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithMachinePriceSums line width (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1, projected.1.2+chosen.2+projected.2)
+
+theorem continueWithPlanWithMachinePriceSums_observe (rounding : VertexRunner) {n width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    (continueWithPlanWithMachinePriceSums rounding κ D mode line width plan tape).1.map
+        PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      (continueWithPlanWithStreamedSampleRestoration rounding κ D mode line plan tape).1.map
+        PhysicalAmplifiedEdgeSolver.EdgeResult.observe := by
+  let controls := BinarySolverOuterControls.edge n κ
+  have same := PaidVertexAmplification.runWithMachinePriceSums_observe line (roundUsingWithControl rounding D mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  simp only [continueWithPlanWithMachinePriceSums,continueWithPlanWithStreamedSampleRestoration,
+    finishWithControl_observed]
+  exact congrArg (Option.map _) same
+
+private theorem finishWithControl_work {n : ℕ} (D : Input n) (setup sunk : ℕ)
+    (r : Read (PhysicalAmplifiedVertexSolver.Result (lineSize n))) :
+    (finishWithControl D setup sunk r).1.2+(finishWithControl D setup sunk r).2 =
+      sunk+r.2+((r.1.map PhysicalAmplifiedVertexSolver.Result.observe).map fun (output,_) =>
+        let decoded := BinaryEdgeProjection.outputWithControl D output
+        decoded.1.2+decoded.2).getD 0 := by
+  cases found : r.1 <;> simp only [finishWithControl,found,Option.map_none,Option.map_some,Option.getD,
+    PhysicalAmplifiedVertexSolver.Result.observe,Nat.add_zero,Nat.add_assoc]
+
+set_option maxHeartbeats 1500000 in
+theorem continueWithPlanWithMachinePriceSums_work_le (rounding : VertexRunner) {n B width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (accounted : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1 = some cut → cut.paid ≤ (rounding mode T input bits).2)
+    (paid : ∀ bits, (continueWithPlanWithAddressedFrames rounding κ D mode line plan bits).2 ≤ B)
+    (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let controls := BinarySolverOuterControls.edge n κ
+    (continueWithPlanWithMachinePriceSums rounding κ D mode line width plan tape).2 ≤
+      (continueWithPlanWithStreamedSampleRestoration rounding κ D mode line plan tape).2+
+        PaidVertexAmplification.scoredRestorationBudget (lineSize n) (ChargedPhysicalVertexSolver.rowsCount plan)
+          width controls.extra B := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let stack := PaidVertexAmplification.runWithPlanAddressedStackWork line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let before := PaidVertexAmplification.runWithStreamedSampleRestoration line round controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachinePriceSums line width round controls.draws controls.extra
+    controls.confidence plan 0 0 tape
+  let project := finishWithControl D controls.paid controls.paid
+  have amplifierPaid (bits : Bits) : (stack bits).1.2+(stack bits).2 ≤ B := by
+    have included : (stack bits).1.2 ≤ (project (stack bits).1).1.2 :=
+      finishWithControl_fee_le D controls.paid controls.paid (stack bits).1
+    have total := paid bits
+    change (project (stack bits).1).1.2+(stack bits).2+(project (stack bits).1).2 ≤ B at total
+    omega
+  obtain ⟨fees,work⟩ := PaidVertexAmplification.runWithMachinePriceSums_paid_of_paid
+    line round controls.draws controls.extra controls.confidence plan 0 0 tape
+    (fun T input bits _ seen => roundUsingWithControl_result_paid rounding accounted D mode T input bits seen)
+    amplifierPaid positive fields
+  have same : after.1.1.map PhysicalAmplifiedVertexSolver.Result.observe =
+      before.1.1.map PhysicalAmplifiedVertexSolver.Result.observe :=
+    PaidVertexAmplification.runWithMachinePriceSums_observe line round controls.draws controls.extra
+      controls.confidence plan 0 0 tape positive fields
+  change after.1.2 ≤ before.1.2+_ at fees
+  change after.2 ≤ before.2+_+_ at work
+  have projected : (project after.1).1.2+(project after.1).2 ≤
+      (project before.1).1.2+(project before.1).2+MachineSamplePriceFold.selectionFee (lineSize n) width controls.extra := by
+    simp only [project,finishWithControl_work,same]
+    omega
+  change (project after.1).1.2+after.2+(project after.1).2 ≤
+    (project before.1).1.2+before.2+(project before.1).2+
+      PaidVertexAmplification.scoredRestorationBudget (lineSize n) (ChargedPhysicalVertexSolver.rowsCount plan)
+        width controls.extra B
+  unfold PaidVertexAmplification.scoredRestorationBudget
+  omega
+
 end DirectedFlowCutGap.PaidDirectEdgeWire

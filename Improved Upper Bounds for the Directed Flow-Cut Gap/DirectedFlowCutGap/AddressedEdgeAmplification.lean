@@ -638,4 +638,77 @@ theorem edgeWithStreamedSampleRestoration_refines (round : Runner) (accounted : 
     eval_mul, eval_add, eval_X, eval_one, eval_ofNat]
   exact ⟨compared.1, compared.2.trans (Nat.add_le_add_left small _)⟩
 
+def edgeWithMachinePriceSums (round : Runner) {n : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n)) (width : ℕ)
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) : Read (EdgeResult n) :=
+  PaidDirectEdgeWire.continueWithPlanWithMachinePriceSums round κ D mode line width plan tape
+
+theorem edgeWithMachinePriceSums_observe (round : Runner) {n width : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    (edgeWithMachinePriceSums round κ D mode line width plan tape).1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      (edgeWithStreamedSampleRestoration round κ D mode line plan tape).1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe :=
+  PaidDirectEdgeWire.continueWithPlanWithMachinePriceSums_observe round κ D mode line plan tape positive fields
+
+set_option maxHeartbeats 2000000 in
+theorem edgeWithMachinePriceSums_work_le (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ r : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (tape : Bits), 1 ≤ B →
+    (∀ u v : Fin n, D.costs[u.val][v.val].num.size ≤ B ∧ D.costs[u.val][v.val].den.size ≤ B) →
+    let line := (lineWithCost D).1
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    (∀ i, StoredBounded (BinaryFractionalRows.get line.costs i) B) →
+    (edgeWithMachinePriceSums round κ D mode line B plan tape).2 ≤
+      (edgeWithStreamedSampleRestoration round κ D mode line plan tape).2+r.eval (n+D.demands.length+B+κ) := by
+  obtain ⟨p,basePaid⟩ := edgeWithRounding_paid round accounted bounded
+  obtain ⟨q,rowPaid⟩ := edgeWithAddressedFrames_refines round accounted bounded
+  let linePoly : Polynomial ℕ := X*2+X^2
+  let costPoly := linePoly+X+linePoly*(2*X)+1
+  let rowPoly := 2*(costPoly+1)+2*linePoly+3
+  let amount := p+q
+  refine ⟨PaidVertexAmplification.scoredRestorationBudget linePoly rowPoly X ((X+2)*X) amount,?_⟩
+  intro n B κ D mode tape positive fields line plan stored
+  let y := n+D.demands.length+B+κ
+  let controls := BinarySolverOuterControls.edge n κ
+  have prior (bits : Bits) :
+      (PaidDirectEdgeWire.continueWithPlanWithAddressedFrames round κ D mode line plan bits).2 ≤ amount.eval y := by
+    have rows := (rowPaid κ D mode bits positive fields).2
+    have total := rows.trans (Nat.add_le_add_right (basePaid κ D mode bits positive fields) (q.eval y))
+    change (PaidDirectEdgeWire.continueWithPlanWithAddressedFrames round κ D mode line plan bits).2 ≤ (p+q).eval y
+    rwa [eval_add]
+  have compared := PaidDirectEdgeWire.continueWithPlanWithMachinePriceSums_work_le
+    round κ D mode line plan tape (fun m T input bits _ seen => accounted m T input bits seen) prior positive stored
+  have hn : n ≤ y := by dsimp only [y]; omega
+  have hd : D.demands.length ≤ y := by dsimp only [y]; omega
+  have hb : B ≤ y := by dsimp only [y]; omega
+  have hk : κ ≤ y := by dsimp only [y]; omega
+  have dimension : lineSize n ≤ linePoly.eval y := by
+    simp only [linePoly,eval_add,eval_mul,eval_X,eval_ofNat,lineSize,pow_two]
+    gcongr
+  have store := PhysicalEdgeSolver.line_size_le D positive fields
+  rw [← line_value D] at store
+  change OriginalStoreInitial.inputSize line.costs line.demands ≤ _ at store
+  have cost : PhysicalEdgeSolver.lineInputSizeBound n D.demands.length B ≤ costPoly.eval y := by
+    simp only [costPoly,eval_add,eval_mul,eval_ofNat,eval_X,eval_one,PhysicalEdgeSolver.lineInputSizeBound]
+    gcongr
+  have fieldWidth : ChargedVertexModes.priceWidth line ≤ costPoly.eval y+1 := by
+    have bound := store.trans cost
+    unfold OriginalStoreInitial.inputSize at bound
+    unfold ChargedVertexModes.priceWidth
+    omega
+  have count : ChargedPhysicalVertexSolver.rowsCount plan ≤ rowPoly.eval y := by
+    apply (ChargedPhysicalVertexSolver.rowsCount_le line).trans
+    apply (rowLimit_le line (ChargedVertexModes.priceWidth_bounds line)).trans
+    simp only [rowEnvelope,rowPoly,eval_add,eval_mul,eval_ofNat,eval_one]
+    gcongr
+  have extra : controls.extra ≤ (y+2)*y := by
+    simp only [controls,BinarySolverOuterControls.edge_extra]
+    exact (exponent_le n κ).trans (Nat.mul_le_mul (Nat.add_le_add_right hn 2) hk)
+  have allowance := PaidVertexAmplification.scoredRestorationBudget_mono dimension count hb extra
+    (le_rfl : amount.eval y ≤ amount.eval y)
+  simp only [edgeWithMachinePriceSums,edgeWithStreamedSampleRestoration,
+    PaidVertexAmplification.scoredRestorationBudget_eval,eval_mul,eval_add,eval_X,eval_ofNat]
+  exact compared.trans (Nat.add_le_add_left allowance _)
+
 end DirectedFlowCutGap.AddressedEdgeAmplification

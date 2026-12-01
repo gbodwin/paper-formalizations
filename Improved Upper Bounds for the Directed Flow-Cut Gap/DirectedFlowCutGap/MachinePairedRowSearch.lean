@@ -85,4 +85,39 @@ theorem run_refines {A : Type} (read : Reader A) (score : A → Fraction × ℕ)
       simp only [run,MeasuredPairedCutSearch.run,first,second,same,Option.map_some,true_and]
       omega
 
+theorem run_values {A : Type} (read : Reader A) (count width : ℕ)
+    (first second priorFirst priorSecond : Solver A) (tape : Bits)
+    (firstValue : ∀ bits, (first bits).1=(priorFirst bits).1)
+    (secondValue : ∀ bits, (second bits).1=(priorSecond bits).1) :
+    (run read count width first second tape).1 = (run read count width priorFirst priorSecond tape).1 := by
+  simp only [run,firstValue]
+  cases seen : (priorFirst tape).1 with
+  | none => rfl
+  | some step =>
+    obtain ⟨cut,rest⟩ := step
+    simp only [secondValue]
+    cases (priorSecond rest).1 <;> rfl
+
+theorem run_work_le {A : Type} (read : Reader A) (count width : ℕ)
+    (first second priorFirst priorSecond : Solver A) (tape : Bits) {p q : ℕ}
+    (firstRefines : ∀ bits, (first bits).1 = (priorFirst bits).1 ∧ (first bits).2 ≤ (priorFirst bits).2+p)
+    (secondRefines : ∀ bits, (second bits).1 = (priorSecond bits).1 ∧ (second bits).2 ≤ (priorSecond bits).2+q) :
+    (run read count width first second tape).2 ≤ (run read count width priorFirst priorSecond tape).2+p+q := by
+  obtain ⟨firstValue,firstWork⟩ := firstRefines tape
+  cases seen : (priorFirst tape).1 with
+  | none =>
+    simp only [run,firstValue,seen]
+    omega
+  | some step =>
+    obtain ⟨cut,rest⟩ := step
+    obtain ⟨secondValue,secondWork⟩ := secondRefines rest
+    cases compared : (priorSecond rest).1 with
+    | none =>
+      simp only [run,firstValue,seen,secondValue,compared]
+      omega
+    | some step =>
+      obtain ⟨cut',suffix⟩ := step
+      simp only [run,firstValue,seen,secondValue,compared]
+      omega
+
 end DirectedFlowCutGap.MachinePairedRowSearch
