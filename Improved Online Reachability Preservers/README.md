@@ -8036,4 +8036,16 @@ exact lexicographic order and directed equality within a linear bound.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L353)
 · [Exact comparison and scratch cleanup](OnlineReachabilityPreservers/SteinerUnarySccArcArchiveComparisonMachine.lean#L357).
 
+The native match reads one crossing record and compares its projected
+arc to a stored query. Its directed equality flag is exact, and the
+original candidate, both compared archives, and the unread record stream
+remain available for the lift. The clock is linear in the record and
+query lengths.
+
+[Native match composition](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L84)
+· [Stored query and input stream](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L111)
+· [Retained archives and exact flags](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L115)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L230)
+· [Exact directed match](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L233).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
