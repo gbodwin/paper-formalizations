@@ -8916,4 +8916,13 @@ tapes can be cleared independently before the next request.
 · [Endpoint tape handoff](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L329)
 · [Shared tape layout](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L348).
 
+From the same unary vertex and distinct-arc counts, the native dense
+input worker writes the zero-load table and its keys in increasing
+source-then-target order. It preserves both counts. The transition
+bound is polynomial in the two supplied dimensions.
+
+[Native dense input machine](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L109)
+· [Composed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L222)
+· [Exact paired table and keys](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L251).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
