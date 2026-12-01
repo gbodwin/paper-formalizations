@@ -8101,4 +8101,19 @@ reversed word maintains the reversed encoding of the accumulated list.
 · [Reversed output accumulation](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L41)
 · [Representative length bound](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L50).
 
+One native query step reads a selected quotient row and looks up its
+exact original representative in the shared archive. It prepends the
+reversed chosen row to the reversed output, with no new row when the
+query has no representative. The archive and unopened queries remain
+intact. The quadratic bound depends only on the archive and this query.
+
+[Native selected-row step](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L115)
+· [Archives, queue, and prior output](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L146)
+· [Exact preserved data and output](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L151)
+· [One framed quotient row](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L156)
+· [Record start differs from the divider](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L166)
+· [Two complete field boundaries](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L173)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L405)
+· [Exact lift and output accumulation](OnlineReachabilityPreservers/SteinerUnarySccLiftQueryStepMachine.lean#L409).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
