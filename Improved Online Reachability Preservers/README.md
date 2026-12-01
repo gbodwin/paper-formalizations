@@ -8076,4 +8076,17 @@ an update, which gives a quadratic transition bound.
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L267)
 · [Exact scan result](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L271).
 
+The native archive query copies the reversed records into chronological
+order and scans them from an empty saved row. It preserves the original
+archive and query, so the same archive can serve multiple directed
+queries. For a crossing, the returned row is the exact least original
+arc used by the source lift. Its transition bound is quadratic.
+
+[Native archive query](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L72)
+· [Reversed archive and query input](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L97)
+· [Exact optional original row and retained inputs](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L102)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L215)
+· [Exact native query](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L219)
+· [Exact source lift for a quotient crossing](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L244).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
