@@ -8089,4 +8089,16 @@ arc used by the source lift. Its transition bound is quadratic.
 · [Exact native query](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L219)
 · [Exact source lift for a quotient crossing](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveQueryMachine.lean#L244).
 
+Lifting a list of selected quotient arcs returns the original
+representatives in the given query order. Repeated matches are kept,
+and absent representatives are omitted. Its edge set agrees with the
+source lift for quotient crossings.
+Each chosen row is no longer than the archive, and prepending its
+reversed word maintains the reversed encoding of the accumulated list.
+
+[Ordered representative list](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L11)
+· [Exact source edge set](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L16)
+· [Reversed output accumulation](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L41)
+· [Representative length bound](OnlineReachabilityPreservers/SteinerUnarySccLiftChoices.lean#L50).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
