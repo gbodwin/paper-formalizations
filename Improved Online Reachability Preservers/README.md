@@ -8855,4 +8855,16 @@ the two counts.
 · [Polynomial clock from both counts](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L260)
 · [Exact native square-to-table execution](OnlineReachabilityPreservers/SteinerUnaryThinDenseZeroMachine.lean#L268).
 
+From the two byte-reversed cache fields, the native graph reader
+restores the original graph and the canonical arc order. It reads the
+vertex count from the original header and adds one tally for each pair
+of endpoint delimiters among the canonical keys. Repeated original
+rows stay in the graph word and contribute only once to the distinct
+arc count. The following tape field is preserved.
+
+[Native graph field reader](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L64)
+· [Exact linear clock](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L258)
+· [Exact vertex and arc counts](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L261)
+· [Use the actual canonical cache keys](OnlineReachabilityPreservers/SteinerUnaryThinGraphFieldsMachine.lean#L303).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
