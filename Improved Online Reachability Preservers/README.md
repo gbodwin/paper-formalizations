@@ -7683,4 +7683,13 @@ tapes for later service. Its polynomial clock excludes the preserved trailer.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L385)
 · [Exact reply and retained words](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L396).
 
+The native graph reader extracts the unary vertex count from the same
+original graph word. It keeps two copies of that count for probe preparation,
+archives the complete graph in reverse order, and leaves the following
+fields untouched. It takes one transition per graph symbol and one to
+consume the boundary.
+[Exact original graph fields](OnlineReachabilityPreservers/SteinerUnaryLateGraphDimensionMachine.lean#L20)
+· [Native reader](OnlineReachabilityPreservers/SteinerUnaryLateGraphDimensionMachine.lean#L73)
+· [Exact run and retained tapes](OnlineReachabilityPreservers/SteinerUnaryLateGraphDimensionMachine.lean#L177).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
