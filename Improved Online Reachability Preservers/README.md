@@ -8175,4 +8175,14 @@ rows, the first row is exactly the chosen connector.
 · [Exact ordered original-graph execution](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L224)
 · [Exact canonical connector toward the component root](OnlineReachabilityPreservers/SteinerUnaryGraphFirstArcMachine.lean#L235).
 
+The native orientation program builds canonical adjacencies for the
+original graph and its transpose from one graph word. Both preserve the
+original vertex count, including isolated vertices. These are the graph
+inputs for the inward and outward connector computations.
+
+[Native graph orientations](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L111)
+· [Both canonical graph words](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L136)
+· [Time for both normalizations and reversal](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L281)
+· [Exact execution from the original graph](OnlineReachabilityPreservers/SteinerUnarySccOrientationMachine.lean#L285).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
