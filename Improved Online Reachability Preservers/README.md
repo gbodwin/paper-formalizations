@@ -9000,4 +9000,18 @@ and record archive.
 · [Short sample tape](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayShortage.lean#L30)
 · [Decoder failure](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayShortage.lean#L50).
 
+From the original input and an already revealed late prefix, the
+native selector supplies the exact chronological thin requests to
+the solver. The selector’s correspondence theorem starts after the
+early quota, with an empty thin history and the hub sample from the
+accepted tape. Replaying each prefix when it is revealed uses the
+same original seed and has a polynomial total transition bound at
+fixed height.
+
+[Native late selector](OnlineReachabilityPreservers/SteinerUnaryLateThinPrefixMachine.lean#L248)
+· [Exact retained input and directed rows](OnlineReachabilityPreservers/SteinerUnaryLateThinPrefixMachine.lean#L318)
+· [Native selector-to-solver handoff](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPhaseMachine.lean#L238)
+· [Section 5 late trace correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinOnline.lean#L48)
+· [Polynomial sum across revealed prefixes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinOnline.lean#L27).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
