@@ -45,6 +45,8 @@ The [copied terminal reader](verification/COPIED_TERMINAL_PLAN_20261201.md) char
 
 The [cached dispatcher and plan reader](verification/CACHED_DISPATCH_RECORDS_20261201.md) reuse installed instruction records and retain the exact snapshot charge across heap updates. Their complete results and fees agree with the original binary scans, including padded or invalid addresses. Both copied original-input entries now use these equivalent implementations.
 
+The [heap ownership and framed original-input proofs](verification/CACHED_HEAP_OWNERSHIP_AND_FRAMES_20261201.md) preserve the complete cached run and fee while releasing the old heap before append. The framed entries run the shared fractional plan through the addressed shortcut and row-frame operations in both rounding modes. Their complete outputs, including unread tape, agree with the checked original solvers. The bound counts recorded work in source length plus numerical confidence.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

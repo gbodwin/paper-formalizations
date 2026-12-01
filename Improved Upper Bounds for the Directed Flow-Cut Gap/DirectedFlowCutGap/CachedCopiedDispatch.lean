@@ -30,16 +30,26 @@ theorem fetch_eq {slots : Nat} {table : Vector (Instruction slots) slots}
     BitProgramTable.install,BitRecordCopies.snapshot_value BitProgramTable.instruction
       table.toArray.toList BitProgramTable.instruction_value]
 
-private def prepareCache {slots : Nat} (threshold : Nat) (state ready : State slots)
-    (before : CachedHeapRecords.Cache state.heap)
-    (fromPreparation : ready = (CheckedCopiedPrepare.prepareCopied threshold state).1) :
-    CachedHeapRecords.Cache ready.heap :=
-  if below : state.heap.size < threshold then
-    have kept : ready = state := by
-      simp only [fromPreparation,CheckedCopiedPrepare.prepareCopied,CheckedCompactionLayout.lessNatural_value,
-        decide_eq_true_eq,below,ite_true]
-    (congrArg State.heap kept).symm ▸ before
-  else CachedHeapRecords.load ready.heap
+private structure Prepared (slots : Nat) where
+  state : State slots
+  charge : Nat
+  cache : CachedHeapRecords.Cache state.heap
+
+private def prepare {slots : Nat} (threshold : Nat) (state : State slots)
+    (before : CachedHeapRecords.Cache state.heap) : Prepared slots :=
+  let gate := CheckedCompactionLayout.lessNatural state.heap.size threshold
+  if gate.1 then ⟨state,gate.2+1,before⟩
+  else
+    let ready := CheckedCopiedPrepare.prepareCopied threshold state
+    ⟨ready.1,ready.2,CachedHeapRecords.load ready.1.heap⟩
+
+private theorem prepare_eq {slots : Nat} (threshold : Nat) (state : State slots)
+    (before : CachedHeapRecords.Cache state.heap) :
+    let ready := prepare threshold state before
+    (ready.state,ready.charge) = CheckedCopiedPrepare.prepareCopied threshold state := by
+  by_cases below : (CheckedCompactionLayout.lessNatural state.heap.size threshold).1 = true
+  · simp [prepare, CheckedCopiedPrepare.prepareCopied, below]
+  · simp [prepare, below]
 
 private def addEvent (item : Option Event) (seen : List Event) : List Event :=
   match item with | none => seen | some event => event::seen
@@ -49,20 +59,18 @@ def drive {slots : Nat} {table : Vector (Instruction slots) slots}
     Nat → (state : State slots) → CachedHeapRecords.Cache state.heap → List Event → Nat → Nat → Run slots × Nat
   | 0,state,_,seen,steps,paid => (⟨state,.fuel,seen,steps⟩,paid)
   | fuel+1,state,heap,seen,steps,paid =>
-    let prepared := CheckedCopiedPrepare.prepareCopied threshold state
-    let cached := prepareCache threshold state prepared.1 heap rfl
-    let size := prepared.1.heap.size
-    let selected := fetch program prepared.1.pc
-    let moved := BitCopiedDispatch.executeCached prepared.1 cached selected.1
-    let due := paid+prepared.2+(moved.2+selected.2)+1
+    let ⟨ready,prepFee,cached⟩ := prepare threshold state heap
+    let selected := fetch program ready.pc
+    let moved := BitCopiedDispatch.executeCached ready cached selected.1
+    let due := paid+prepFee+(moved.2+selected.2)+1
     match action : moved.1 with
     | .finished reason final => (⟨final,reason,seen,steps⟩,due)
     | .advanced next event =>
-      have advanced : DispatchCore.step (fun _ => selected.1) prepared.1 = .advanced next event := by
-        rw [← BitCopiedDispatch.execute_value, ← BitCopiedDispatch.executeCached_eq prepared.1 cached]
+      have advanced : DispatchCore.step (fun _ => selected.1) ready = .advanced next event := by
+        rw [← BitCopiedDispatch.execute_value, ← BitCopiedDispatch.executeCached_eq ready cached]
         exact action
-      let updated := CachedHeapRecords.afterStep cached size next.heap rfl
-        (CachedHeapRecords.advanced_heap prepared.1 selected.1 advanced)
+      let updated := CachedHeapRecords.afterInstruction cached selected.1 next.heap
+        (CachedHeapRecords.advanced_effect ready selected.1 advanced)
       drive program threshold fuel next updated (addEvent event seen) (steps+1) due
 
 theorem drive_eq {slots : Nat} {table : Vector (Instruction slots) slots}
@@ -74,24 +82,34 @@ theorem drive_eq {slots : Nat} {table : Vector (Instruction slots) slots}
   | zero => rfl
   | succ fuel ih =>
     let ready := CheckedCopiedPrepare.prepareCopied threshold state
-    simp only [drive,MeasuredMemoryDriver.drive,CopiedMemoryDispatch.phases,InstalledCopiedDispatch.step,
-      BitCopiedDispatch.executeCached_eq,fetch_eq]
-    split
-    · rename_i reason final action
-      have observed : (BitCopiedDispatch.execute ready.1 (BitProgramTable.fetch table ready.1.pc).1).1 =
-          .finished reason final := by
-        simpa only [ready,BitCopiedDispatch.executeCached_eq,fetch_eq] using action
-      dsimp only [ready] at observed
-      rw [observed]
-    · rename_i next item action
-      have observed : (BitCopiedDispatch.execute ready.1 (BitProgramTable.fetch table ready.1.pc).1).1 =
-          .advanced next item := by
-        simpa only [ready,BitCopiedDispatch.executeCached_eq,fetch_eq] using action
-      dsimp only [ready] at observed
-      rw [observed]
-      cases item with
-      | none => exact ih next _ seen (steps+1) _
-      | some event => exact ih next _ (event::seen) (steps+1) _
+    have paired := prepare_eq threshold state heap
+    cases didPrepare : prepare threshold state heap with
+    | mk observed fee cached =>
+      rw [didPrepare] at paired
+      have sameState : observed = ready.1 := congrArg Prod.fst paired
+      have sameCharge : fee = ready.2 := congrArg Prod.snd paired
+      subst observed
+      subst fee
+      have readyState : (prepare threshold state heap).state = ready.1 :=
+        congrArg Prod.fst (prepare_eq threshold state heap)
+      simp only [drive,didPrepare,MeasuredMemoryDriver.drive,CopiedMemoryDispatch.phases,InstalledCopiedDispatch.step,
+        BitCopiedDispatch.executeCached_eq,fetch_eq]
+      split
+      · rename_i reason final action
+        have observed : (BitCopiedDispatch.execute ready.1 (BitProgramTable.fetch table ready.1.pc).1).1 =
+            .finished reason final := by
+          simpa only [BitCopiedDispatch.executeCached_eq,fetch_eq,readyState] using action
+        dsimp only [ready] at observed
+        rw [observed]
+      · rename_i next item action
+        have observed : (BitCopiedDispatch.execute ready.1 (BitProgramTable.fetch table ready.1.pc).1).1 =
+            .advanced next item := by
+          simpa only [BitCopiedDispatch.executeCached_eq,fetch_eq,readyState] using action
+        dsimp only [ready] at observed
+        rw [observed]
+        cases item with
+        | none => exact ih next _ seen (steps+1) _
+        | some event => exact ih next _ (event::seen) (steps+1) _
 
 def run {slots : Nat} (table : Vector (Instruction slots) slots)
     (threshold fuel : Nat) (pc : Fin slots) (source : List Bool) : Run slots × Nat :=

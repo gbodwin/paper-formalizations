@@ -345,16 +345,21 @@ theorem instructionWorkBound_eval (space width : Polynomial Nat) (n : Nat) :
 private def allocateCached {slots : Nat} (state : State slots) (bank : CachedHeapRecords.Cache state.heap)
     (destination : Register) (cell : Cell)
     (target : Fin slots) (effect : Option Event) : Step slots × Nat :=
-  let stored := CachedHeapRecords.append bank cell
-  let wrote := writeRegisters {state with heap := stored.1}
-    (state.registers.set destination state.heap.size) target effect
-  (wrote.1,stored.2+wrote.2+1)
+  match state with
+  | ⟨_heap,registers,stack,pc,source⟩ =>
+    let stored := CachedHeapRecords.appendWithAddress bank cell
+    let wrote := writeRegisters ⟨stored.1.1,registers,stack,pc,source⟩
+      (registers.set destination stored.1.2) target effect
+    (wrote.1,stored.2+wrote.2+1)
 
 private theorem allocateCached_eq {slots : Nat} (state : State slots)
     (bank : CachedHeapRecords.Cache state.heap) (destination : Register) (cell : Cell)
     (target : Fin slots) (effect : Option Event) :
     allocateCached state bank destination cell target effect = allocateCell state destination cell target effect := by
-  simp only [allocateCached,allocateCell,CachedHeapRecords.append_eq]
+  cases state with
+  | mk heap registers stack pc source =>
+    simp only [allocateCached,allocateCell,← CachedHeapRecords.append_eq bank cell,
+      CachedHeapRecords.append,CachedHeapRecords.appended_address]
 
 def executeCached {slots : Nat} (s : State slots) (bank : CachedHeapRecords.Cache s.heap) : Instruction slots → Step slots × Nat
   | .halt => (.finished .halt s,1)

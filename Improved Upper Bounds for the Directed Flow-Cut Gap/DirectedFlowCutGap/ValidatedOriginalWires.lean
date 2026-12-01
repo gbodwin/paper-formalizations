@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedRowClosurePairedWires
 import DirectedFlowCutGap.CheckedSetupComposition
 import DirectedFlowCutGap.CheckedOriginalWires
 
@@ -187,5 +188,79 @@ theorem vertexCopied_polynomial : ∃ p : Polynomial Nat, ∀ confidence source 
 theorem edgeCopied_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
     (edgeCopied confidence source tape).2 ≤ p.eval (source.length+confidence) :=
   copiedRunner.edge_polynomial
+
+open AddressedRowClosurePairedWires (run run_observe run_accounted run_polynomial)
+
+def vertexFramed (confidence : Nat) (source tape : Bits) : Read VertexOutput :=
+  AddressedSharedPairedWires.vertexUsingAddressedFrames run copiedRunner.vertexEntry confidence source tape
+
+def edgeFramed (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSharedPairedWires.edgeUsingAddressedFrames run copiedRunner.edgeEntry confidence source tape
+
+private theorem vertexFramed_refines :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (vertexFramed confidence source tape).1 = (vertexCopied confidence source tape).1 ∧
+      (vertexFramed confidence source tape).2 ≤
+        (vertexCopied confidence source tape).2+p.eval (source.length+confidence) := by
+  let entry := copiedRunner.vertexEntry
+  have sound := copiedRunner.vertex_entry_value
+  obtain ⟨frames, frameFit⟩ := AddressedSharedPairedWires.vertexUsingAddressedFrames_refines
+    run run_accounted run_polynomial entry sound
+  obtain ⟨rounds, roundFit⟩ := AddressedPackedVertexWire.vertexUsing_polynomial
+    run run_accounted run_polynomial entry sound copiedRunner.vertex_entry_polynomial
+  refine ⟨frames+frames+rounds+rounds, fun confidence source tape => ?_⟩
+  have layout := frameFit confidence source tape
+  have selected := AddressedSharedPairedWires.vertexUsingRounding_refines
+    run run_observe entry sound rounds roundFit confidence source tape
+  simp only [vertexFramed,vertexCopied,PlanRunner.vertex,Polynomial.eval_add]
+  change _ = (AddressedSharedPairedWires.vertexUsing entry confidence source tape).1 ∧ _ ≤ _
+  dsimp only [entry] at layout selected ⊢
+  exact ⟨layout.1.trans selected.1,by omega⟩
+
+private theorem edgeFramed_refines :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (edgeFramed confidence source tape).1 = (edgeCopied confidence source tape).1 ∧
+      (edgeFramed confidence source tape).2 ≤
+        (edgeCopied confidence source tape).2+p.eval (source.length+confidence) := by
+  let entry := copiedRunner.edgeEntry
+  have sound := copiedRunner.edge_entry_value
+  obtain ⟨frames, frameFit⟩ := AddressedSharedPairedWires.edgeUsingAddressedFrames_refines
+    run run_accounted run_polynomial entry sound
+  obtain ⟨rounds, roundFit⟩ := AddressedPackedEdgeWire.edgeUsing_polynomial
+    run run_accounted run_polynomial entry sound copiedRunner.edge_entry_polynomial
+  refine ⟨frames+frames+rounds+rounds, fun confidence source tape => ?_⟩
+  have layout := frameFit confidence source tape
+  have selected := AddressedSharedPairedWires.edgeUsingRounding_refines
+    run run_observe entry sound rounds roundFit confidence source tape
+  simp only [edgeFramed,edgeCopied,PlanRunner.edge,Polynomial.eval_add]
+  change _ = (AddressedSharedPairedWires.edgeUsing entry confidence source tape).1 ∧ _ ≤ _
+  dsimp only [entry] at layout selected ⊢
+  exact ⟨layout.1.trans selected.1,by omega⟩
+
+theorem vertexFramed_value (confidence : Nat) (source tape : Bits) :
+    (vertexFramed confidence source tape).1 = (CheckedOriginalWires.vertex confidence source tape).1 := by
+  obtain ⟨_, refines⟩ := vertexFramed_refines
+  exact (refines confidence source tape).1.trans (vertexCopied_value confidence source tape)
+
+theorem edgeFramed_value (confidence : Nat) (source tape : Bits) :
+    (edgeFramed confidence source tape).1 = (CheckedOriginalWires.edge confidence source tape).1 := by
+  obtain ⟨_, refines⟩ := edgeFramed_refines
+  exact (refines confidence source tape).1.trans (edgeCopied_value confidence source tape)
+
+theorem vertexFramed_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (vertexFramed confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨base,paid⟩ := vertexCopied_polynomial
+  obtain ⟨added,refines⟩ := vertexFramed_refines
+  refine ⟨base+added,fun confidence source tape => ?_⟩
+  rw [Polynomial.eval_add]
+  exact (refines confidence source tape).2.trans (Nat.add_le_add_right (paid confidence source tape) _)
+
+theorem edgeFramed_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeFramed confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨base,paid⟩ := edgeCopied_polynomial
+  obtain ⟨added,refines⟩ := edgeFramed_refines
+  refine ⟨base+added,fun confidence source tape => ?_⟩
+  rw [Polynomial.eval_add]
+  exact (refines confidence source tape).2.trans (Nat.add_le_add_right (paid confidence source tape) _)
 
 end DirectedFlowCutGap.ValidatedOriginalWires
