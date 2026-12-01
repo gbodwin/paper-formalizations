@@ -8062,4 +8062,18 @@ and previously saved row lengths.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L545)
 · [Exact one-record update rule](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L549).
 
+Starting with a chronological crossing stream, a stored query, and an
+empty saved row, the native scan runs the exact update once per record.
+It preserves the
+query and the word after the terminal divider and returns the least
+original representative, or an empty result when no record matches.
+The remaining stream and saved row use no more active symbols after
+an update, which gives a quadratic transition bound.
+
+[Native representative scan](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L51)
+· [Chronological stream input](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L72)
+· [Exact representative, query, and following word](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L76)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L267)
+· [Exact scan result](OnlineReachabilityPreservers/SteinerUnarySccLiftScanMachine.lean#L271).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
