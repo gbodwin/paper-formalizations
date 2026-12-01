@@ -8715,4 +8715,16 @@ the Section 5 thin trace at every revealed prefix.
 · [Exact update for one request](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L66)
 · [Section 5 chronology correspondence](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L92).
 
+The original-input thin candidate machine starts with the graph,
+finite seed tape and one original request. Its live routing reply
+and original request archive feed the native candidate gate. It
+returns the exact bare directed row or the empty word on tape 64
+and preserves the original decision archives. The composed clock
+is polynomial in the framed original input length at fixed height.
+
+[Native original-input thin candidate program](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L80)
+· [Exact returned row](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L290)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L302)
+· [Exact native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L306).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
