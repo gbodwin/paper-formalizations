@@ -8785,4 +8785,17 @@ and the trailing cache word is preserved.
 · [Canonical rounding samples](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L411)
 · [Canonical bare arc keys](OnlineReachabilityPreservers/SteinerUnaryThinCacheSamplesMachine.lean#L435).
 
+The canonical prepared thin trace uses one zero cell per ordered vertex
+pair and a separate list of original directed supply arcs. Its final
+fractional loads agree with the formal Section 5 thin cover on feasible
+chronological requests. For any encoded load table, the canonical
+decoded samples give the exact rounded arc set and reachability miss
+flag used by the mathematical algorithm.
+
+[Initial zero-table representation](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L14)
+· [Exact prepared trace for the canonical graph](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L32)
+· [Fractional load correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L39)
+· [Rounded arc-set correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L73)
+· [Exact miss flag](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L103).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
