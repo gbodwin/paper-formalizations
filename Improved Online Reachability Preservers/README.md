@@ -8983,4 +8983,21 @@ from the original graph and accepted finite tape.
 · [Exact shared fields and table](OnlineReachabilityPreservers/SteinerUnaryThinOriginalStartupFields.lean#L53)
 · [Accepted finite-tape execution](OnlineReachabilityPreservers/SteinerUnaryThinOriginalStartupFields.lean#L103).
 
+The original graph and finite seed now feed the chronological thin
+worker. Given a sequence of already selected thin requests, one native
+run returns the exact service records and final load table, in
+polynomial time in the graph, seed, and request encoding lengths
+at fixed height. For feasible requests the table represents the fractional loads of
+the Section 5 controller and satisfies its load cap. In either
+seed-shortage case, the worker preserves the supplied request queue
+and record archive.
+
+[Native request replay](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayMachine.lean#L105)
+· [Exact successful mounting](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayCorrect.lean#L148)
+· [Polynomial source clock](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayClock.lean#L183)
+· [Exact service archive and load table](OnlineReachabilityPreservers/SteinerUnaryThinOriginalPhase.lean#L62)
+· [Correspondence to Section 5 loads](OnlineReachabilityPreservers/SteinerUnaryThinOriginalPhase.lean#L83)
+· [Short sample tape](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayShortage.lean#L30)
+· [Decoder failure](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayShortage.lean#L50).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
