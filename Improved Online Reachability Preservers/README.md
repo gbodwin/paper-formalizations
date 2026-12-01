@@ -9085,4 +9085,31 @@ feasible late trace and shared sample.
 · [Native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThickMissReplay.lean#L185)
 · [Exact late graph from all three outputs](OnlineReachabilityPreservers/SteinerUnaryOriginalLateGraph.lean#L34).
 
+From the original graph, finite seed and revealed arrivals, the
+native early replay leaves a purchase trace and separate context
+and late archives. The context reader decodes the original graph
+and every supplied bit. It separates the late requests from the
+saved history and converts their endpoint fields in reveal order.
+The trace reader returns the last early purchase frame, or an
+empty word when the trace has no entries. The combined native
+configuration supplies all three fields with a polynomial transition
+bound at fixed height.
+
+[Exact early archive layout](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixFields.lean#L49)
+· [Original graph and seed correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixFields.lean#L90)
+· [Chronological late queue correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixFields.lean#L128)
+· [Last early purchase frame](OnlineReachabilityPreservers/SteinerUnaryForestOriginalEarlyTraceLastMachine.lean#L181)
+· [Combined native execution](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixReadyMachine.lean#L185)
+· [Exact returned tape fields](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixReadyMachine.lean#L295).
+
+For an accepted seed and feasible revealed requests, the early
+graph and the three late outputs identify the exact complete
+Section 5 graph for that prefix. After either kind of seed exhaustion,
+the early trace gives the full original graph once a non-self request
+arrives. A prefix with only self requests purchases the empty graph.
+
+[Accepted early graph](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraph.lean#L41)
+· [Seed-exhaustion graph](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraph.lean#L80)
+· [Complete graph correspondence for an accepted seed](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixGraph.lean#L108).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
