@@ -943,4 +943,128 @@ noncomputable def steinerUnaryIntervalRowsMachine_polytime :
       Polynomial.eval_C,Polynomial.eval_X,steinerUnaryIntervalRowsTime,intervalRowsStepTime] using
       steinerUnaryIntervalRowsMachine_run input.2.1 input.2.2
 
+/-- Test a separate candidate list against one unchanged original graph. -/
+def encodeSteinerUnaryIntervalCandidates {n : ℕ} (graph candidates : List (Fin n × Fin n)) (demand : Fin n × Fin n) :
+    List IntervalRowsSymbol :=
+  intervalRowsKey demand.1.val++(intervalRowsKey demand.2.val++
+    (encodeSteinerUnaryCutRowStream candidates++intervalRowsMark::intervalRowsGraph graph))
+
+/-- Give the passing candidates in their supplied order. -/
+def steinerUnaryIntervalCandidatesAnswer {n : ℕ} (graph candidates : List (Fin n × Fin n)) (demand : Fin n × Fin n) :
+    List IntervalRowsSymbol :=
+  encodeSteinerUnaryCutRowStream (candidates.filter (steinerIntervalArcDecision graph demand))
+
+/-- The same native interval loop handles independent candidate and graph fields. -/
+noncomputable def steinerUnaryIntervalRowsMachine_run_candidates {n : ℕ} (graph candidates : List (Fin n × Fin n))
+    (demand : Fin n × Fin n) :
+    let input := encodeSteinerUnaryIntervalCandidates graph candidates demand
+    TM2OutputsInTime steinerUnaryIntervalRowsMachine input (some (steinerUnaryIntervalCandidatesAnswer graph candidates demand))
+      (steinerUnaryIntervalRowsTime input.length) := by
+  intro input
+  let size := input.length
+  let source := intervalRowsKey demand.1.val
+  let target := intervalRowsKey demand.2.val
+  let pending := encodeSteinerUnaryCutRowStream candidates
+  let rows := intervalRowsGraph graph
+  have inputSize : size = source.length+target.length+pending.length+rows.length+1 := by
+    change (source++(target++(pending++intervalRowsMark::rows))).length = _
+    simp only [List.length_append,List.length_cons]
+    omega
+  have frame : source.length+target.length+rows.length+([] : List IntervalRowsSymbol).length+pending.length+1 ≤ size := by
+    simp only [List.length_nil]
+    omega
+  have count : candidates.length ≤ pending.length := intervalRowsCount candidates
+  have fits : candidates.length ≤ size := by omega
+  have prepare := intervalRowsPrepare demand.1.val demand.2.val pending rows (intervalRowsNoMark candidates)
+  have loop := intervalRowsLoop graph demand candidates [] size frame
+  simp only [List.nil_append] at loop
+  change TM2OutputsInTime steinerUnaryIntervalRowsMachine input (some (steinerUnaryIntervalCandidatesAnswer graph candidates demand))
+    (steinerUnaryIntervalRowsTime size)
+  apply intervalRowsWithin (intervalRowsThen prepare loop)
+  have steps := Nat.mul_le_mul_right (intervalRowsStepTime size) fits
+  change 2*size+2+(candidates.length*intervalRowsStepTime size+size+5) ≤ size*intervalRowsStepTime size+3*size+7
+  omega
+
+/-- The candidate version uses the same polynomial as the original interval restriction. -/
+noncomputable def steinerUnaryIntervalRowsMachine_candidates_polytime :
+    TM2ComputableInPolyTime
+      (fun input : Σ n : ℕ, List (Fin n × Fin n) × List (Fin n × Fin n) × (Fin n × Fin n) =>
+        encodeSteinerUnaryIntervalCandidates input.2.1 input.2.2.1 input.2.2.2)
+      id (fun input => steinerUnaryIntervalCandidatesAnswer input.2.1 input.2.2.1 input.2.2.2) where
+  tm := steinerUnaryIntervalRowsMachine
+  inputAlphabet := Equiv.refl _
+  outputAlphabet := Equiv.refl _
+  time := steinerUnaryIntervalRowsMachine_polytime.time
+  outputsFun input := by
+    simpa only [Equiv.refl,List.map_id_fun,id_eq,steinerUnaryIntervalRowsMachine_polytime,Polynomial.eval_comp,
+      Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,steinerUnaryIntervalRowsTime,intervalRowsStepTime] using
+      steinerUnaryIntervalRowsMachine_run_candidates input.2.1 input.2.2.1 input.2.2.2
+
+/-- Keep exactly the supplied vertices in the original demand's reachability interval. -/
+def steinerIntervalVertices {n : ℕ} (graph : List (Fin n × Fin n)) (demand : Fin n × Fin n) (candidates : List (Fin n)) :
+    List (Fin n) :=
+  candidates.filter (fun v => decide (v ∈ reachInterval graph.toFinset demand))
+
+/-- Supply vertices as diagonal candidates to the exact native interval loop. -/
+def encodeSteinerUnaryIntervalVertices {n : ℕ} (graph : List (Fin n × Fin n)) (demand : Fin n × Fin n) (candidates : List (Fin n)) :
+    List IntervalRowsSymbol :=
+  encodeSteinerUnaryIntervalCandidates graph (candidates.map (fun v => (v,v))) demand
+
+/-- The returned diagonal rows encode the exact ordered interval vertices. -/
+noncomputable def steinerUnaryIntervalRowsMachine_run_vertices {n : ℕ} (graph : List (Fin n × Fin n)) (demand : Fin n × Fin n)
+    (candidates : List (Fin n)) :
+    let input := encodeSteinerUnaryIntervalVertices graph demand candidates
+    let output := encodeSteinerUnaryCutRowStream ((steinerIntervalVertices graph demand candidates).map (fun v => (v,v)))
+    TM2OutputsInTime steinerUnaryIntervalRowsMachine input (some output) (steinerUnaryIntervalRowsTime input.length) := by
+  intro input output
+  have filtered : (candidates.map (fun v => (v,v))).filter (steinerIntervalArcDecision graph demand) =
+      (steinerIntervalVertices graph demand candidates).map (fun v => (v,v)) := by
+    rw [List.filter_map]
+    simp only [steinerIntervalVertices,Function.comp_def,steinerIntervalArcDecision_diagonal]
+  have runs := steinerUnaryIntervalRowsMachine_run_candidates graph (candidates.map (fun v => (v,v))) demand
+  change TM2OutputsInTime steinerUnaryIntervalRowsMachine input
+    (some (encodeSteinerUnaryCutRowStream ((candidates.map (fun v => (v,v))).filter (steinerIntervalArcDecision graph demand))))
+    (steinerUnaryIntervalRowsTime input.length) at runs
+  simpa only [filtered] using runs
+
+/-- Testing all original vertices gives exactly the interval cardinality used in the thickness threshold. -/
+theorem steinerIntervalVertices_finRange_length {n : ℕ} (graph : List (Fin n × Fin n)) (demand : Fin n × Fin n) :
+    (steinerIntervalVertices graph demand (List.finRange n)).length = (reachInterval graph.toFinset demand).card := by
+  let passing := steinerIntervalVertices graph demand (List.finRange n)
+  have distinct : passing.Nodup := List.filter_sublist.nodup (List.nodup_finRange n)
+  have same : passing.toFinset = reachInterval graph.toFinset demand := by
+    ext v
+    simp [passing,steinerIntervalVertices]
+  change passing.length = _
+  rw [← List.toFinset_card_of_nodup distinct,same]
+
+/-- From nondecreasing sampled vertices, the first passing one is the formalization's least eligible hub. -/
+theorem steinerIntervalVertices_head?_eq_hitHub {n : ℕ} (graph : List (Fin n × Fin n)) (demand : Fin n × Fin n)
+    (samples : List (Fin n)) (ordered : samples.Pairwise (· ≤ ·)) :
+    (steinerIntervalVertices graph demand samples).head? = hitHub graph.toFinset samples.toFinset demand := by
+  let allowed := samples.toFinset ∩ reachInterval graph.toFinset demand
+  let meets := steinerIntervalVertices graph demand samples
+  have mem (v : Fin n) : v ∈ meets ↔ v ∈ allowed := by
+    simp only [meets,steinerIntervalVertices,List.mem_filter,decide_eq_true_eq,allowed,Finset.mem_inter,List.mem_toFinset]
+  have sorted : meets.Pairwise (· ≤ ·) := ordered.sublist List.filter_sublist
+  change meets.head? = least? allowed
+  cases shape : meets with
+  | nil =>
+    have empty : allowed = ∅ := by
+      ext v
+      rw [← mem,shape]
+      simp
+    exact (least?_eq_none.mpr empty).symm
+  | cons first later =>
+    have present : first ∈ allowed := (mem first).mp (shape.symm ▸ List.mem_cons_self)
+    obtain ⟨minimum,lookup⟩ := least?_some ⟨first,present⟩
+    have minimumIn : minimum ∈ first::later := shape ▸ (mem minimum).mpr (least?_mem lookup)
+    have lower : minimum ≤ first := least?_le lookup present
+    have upper : first ≤ minimum := by
+      rw [shape,List.pairwise_cons] at sorted
+      rcases List.mem_cons.mp minimumIn with same | inLater
+      · simp only [same,le_refl]
+      · exact sorted.1 minimum inLater
+    simp only [lookup,List.head?_cons,le_antisymm lower upper]
+
 end OnlineReachabilityPreservers

@@ -681,4 +681,25 @@ noncomputable def steinerUnaryIntervalArcMachine_polytime :
     simpa only [Equiv.refl,List.map_id_fun,id_eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C,Polynomial.eval_X,
       steinerUnaryIntervalArcTime] using steinerUnaryIntervalArcMachine_run input.2.1 input.2.2.1 input.2.2.2
 
+/-- The two graph searches have this meaning for every supplied pair, including pairs absent from the graph. -/
+theorem steinerIntervalArcDecision_endpoints {n : ℕ} (rows : List (Fin n × Fin n)) (demand ends : Fin n × Fin n) :
+    steinerIntervalArcDecision rows demand ends = true ↔
+      Reach rows.toFinset demand.1 ends.1 ∧ Reach rows.toFinset ends.2 demand.2 := by
+  rw [steinerIntervalArcDecision,Bool.and_eq_true,intervalArcReached,intervalArcReached]
+
+/-- A diagonal candidate tests interval membership for its vertex, without requiring a self arc. -/
+theorem steinerIntervalArcDecision_diagonal {n : ℕ} (rows : List (Fin n × Fin n)) (demand : Fin n × Fin n) (v : Fin n) :
+    steinerIntervalArcDecision rows demand (v,v) = decide (v ∈ reachInterval rows.toFinset demand) := by
+  have checked : steinerIntervalArcDecision rows demand (v,v) = true ↔ v ∈ reachInterval rows.toFinset demand :=
+    (steinerIntervalArcDecision_endpoints rows demand (v,v)).trans mem_reachInterval.symm
+  cases tested : steinerIntervalArcDecision rows demand (v,v) with
+  | false =>
+    symm
+    apply decide_eq_false
+    intro inside
+    have yes := checked.mpr inside
+    rw [tested] at yes
+    contradiction
+  | true => exact (decide_eq_true (checked.mp tested)).symm
+
 end OnlineReachabilityPreservers

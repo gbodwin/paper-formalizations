@@ -7560,8 +7560,9 @@ three transitions per input symbol.
 · [Exact run on the original routing reply](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyPrepareMachine.lean#L338).
 
 The composed machine starts with the original graph, finite tape and full
-arrival list. It computes the cutoff and the two phases and runs the early
-algorithm on exactly the accepted early requests. Its live tape contains
+arrival list. It computes the cutoff and classifies the requests into early
+and late phases. It runs the early algorithm on exactly the accepted early
+requests. Its live tape contains
 the purchase graph after each such request, including the fallback on
 either kind of shortage. The original context, phase flags, and late data
 remain available on separate tapes. The combined clock is polynomial in
@@ -7571,5 +7572,19 @@ the original input length at fixed height.
 · [Exact live trace and archives](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L117)
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L239)
 · [Exact run on the full original input](OnlineReachabilityPreservers/SteinerUnaryForestOriginalRoutedEarlyReplayMachine.lean#L250).
+
+The native interval loop accepts a separate ordered list of candidate
+pairs and keeps the pairs that pass both reachability searches in the
+original graph. A diagonal candidate tests its vertex even if the graph
+has no self arc there. Testing all vertices returns a list whose length is
+the exact interval size. With a nondecreasing list of sampled vertices,
+the first passing vertex is the least eligible hub used by the
+formalization. The paper permits any eligible sampled hub.
+[Diagonal test](OnlineReachabilityPreservers/SteinerUnaryIntervalArcMachine.lean#L691)
+· [Native candidate loop](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L958)
+· [Polynomial bound](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L989)
+· [Exact native interval vertices](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L1014)
+· [Interval cardinality](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L1031)
+· [Exact first sampled hub](OnlineReachabilityPreservers/SteinerUnaryIntervalRowsMachine.lean#L1042).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
