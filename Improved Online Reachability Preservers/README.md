@@ -7900,4 +7900,17 @@ linear in the record word length.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L353)
 · [Exact run preserving occurrence order](OnlineReachabilityPreservers/SteinerUnarySccProjectedArcsMachine.lean#L357).
 
+The native adjacency update compares one directed candidate with the
+current adjacency list. It keeps the list intact if the edge already
+occurs and prepends the candidate otherwise. The updated list agrees
+exactly with one insertion in the source condensation pass. The opaque
+suffix stays on the input tape, and the transition bound is linear in
+the two framed fields.
+
+[Framed candidate and adjacency history](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L16)
+· [Exact source insertion](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L27)
+· [Native membership and update](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L141)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L407)
+· [Exact adjacency update and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyInsertMachine.lean#L411).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
