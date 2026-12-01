@@ -8700,4 +8700,19 @@ candidate is appended only when absent from the preceding thin history.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L327)
 · [Exact native candidate execution](OnlineReachabilityPreservers/SteinerUnaryLateThinCandidateMachine.lean#L330).
 
+The thin history replay uses the same finite tape to obtain each
+late candidate. The replay specification follows the existing native
+worker’s membership and insertion order on a newest-first history,
+with each original directed row intact.
+The chronological projection appends each eligible request that
+is new to the history. The candidate stream uses at most as many
+bytes as the supplied request stream. After the early quota and
+successful seed decoding, the chronological result agrees with
+the Section 5 thin trace at every revealed prefix.
+
+[Duplicate-aware thin history replay](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L17)
+· [Candidate stream length bound](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L26)
+· [Exact update for one request](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L66)
+· [Section 5 chronology correspondence](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L92).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
