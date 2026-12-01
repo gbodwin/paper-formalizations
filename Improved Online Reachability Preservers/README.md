@@ -8197,4 +8197,17 @@ The transition bound is linear in the graph word and the two fields.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L236)
 · [Exact native route packet](OnlineReachabilityPreservers/SteinerUnarySccConnectorFrameMachine.lean#L239).
 
+The native connector step turns one component table row into a route,
+returns its first edge when present, and discards the rest of the route.
+On canonical graph rows and an exact component label row, the optional
+edge agrees with the formal connector rule. The graph and following
+table rows remain available for the next query.
+
+[Native connector row computation](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L74)
+· [Component row and graph inputs](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L102)
+· [First edge and retained inputs](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L106)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L289)
+· [Exact execution for a directed graph query](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L293)
+· [Exact native component connector](OnlineReachabilityPreservers/SteinerUnarySccConnectorRowMachine.lean#L322).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
