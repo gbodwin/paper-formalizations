@@ -7618,4 +7618,16 @@ suffix and the transition bound depends only on the preceding fields.
 · [Native routing test](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L122)
 · [Exact native run and linear bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L295).
 
+The late query machine supplies both interval replies to the routing test.
+It takes the original graph and demand in each of two prepared query fields,
+with all vertices in one field and a nondecreasing sample in the other. It
+also takes the unary thickness threshold. The reply uses the exact interval
+cardinality and selected hub from that graph.
+Its polynomial bound excludes the preserved opaque suffix.
+[Interval reply length bound](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L254)
+· [Prepared input](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L20)
+· [Native late query](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L121)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L375)
+· [Exact late routing reply](OnlineReachabilityPreservers/SteinerUnaryLateIntervalQueryMachine.lean#L385).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

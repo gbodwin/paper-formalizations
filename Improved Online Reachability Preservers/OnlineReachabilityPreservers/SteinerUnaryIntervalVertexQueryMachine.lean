@@ -225,4 +225,48 @@ noncomputable def steinerUnaryIntervalVertexQueryMachine_run_sampled {n : ℕ} (
   simpa only [steinerUnaryIntervalVertexQueryAnswer,steinerIntervalVertices_head?_eq_hitHub graph demand samples ordered,output] using
     steinerUnaryIntervalVertexQueryMachine_run graph demand samples
 
+private theorem intervalVertexQueryCountFits {n : ℕ} (rows : List (Fin n)) :
+    rows.length ≤ (encodeSteinerUnaryIntervalVertexSummary rows).length := by
+  induction rows with
+  | nil => exact Nat.zero_le _
+  | cons first rest smaller =>
+    rw [encodeSteinerUnaryIntervalVertexSummary_cons_length]
+    simp only [List.length_cons]
+    omega
+
+private theorem intervalVertexQueryReplyFits {n : ℕ} (rows : List (Fin n)) :
+    (steinerUnaryIntervalVertexSummaryReply rows.length rows.head?).length ≤
+      (encodeSteinerUnaryIntervalVertexSummary rows).length + 2 := by
+  cases rows with
+  | nil => exact Nat.le_refl 2
+  | cons first rest =>
+    let tally := steinerGraphSeedWordSymbol (some true)
+    let ending := steinerGraphSeedWordSymbol none
+    let present : IntervalVertexQuerySymbol := .inr (.inl true)
+    change ((List.replicate (rest.length + 1) tally ++ [ending]) ++
+      present :: (List.replicate first.val tally ++ [ending])).length ≤ _
+    have remaining := intervalVertexQueryCountFits rest
+    rw [encodeSteinerUnaryIntervalVertexSummary_cons_length]
+    simp only [List.length_cons,List.length_append,List.length_replicate,List.length_nil]
+    omega
+
+/-- The native reply fits in the original query's encoded length. -/
+theorem steinerUnaryIntervalVertexQueryAnswer_length_le {n : ℕ} (graph : List (Fin n × Fin n))
+    (demand : Fin n × Fin n) (candidates : List (Fin n)) :
+    (steinerUnaryIntervalVertexQueryAnswer graph demand candidates).length ≤
+      (encodeSteinerUnaryIntervalVertices graph demand candidates).length := by
+  let passing := steinerIntervalVertices graph demand candidates
+  have filtered := intervalVertexQueryFilterLength (fun v => decide (v ∈ reachInterval graph.toFinset demand)) candidates
+  refine (intervalVertexQueryReplyFits passing).trans ((Nat.add_le_add_right filtered 2).trans ?_)
+  let tally := steinerGraphSeedWordSymbol (some true)
+  let ending := steinerGraphSeedWordSymbol none
+  let boundary : IntervalVertexQuerySymbol := .inl ()
+  change (encodeSteinerUnaryIntervalVertexSummary candidates).length + 2 ≤
+    ((List.replicate demand.1.val tally ++ [ending]) ++
+      ((List.replicate demand.2.val tally ++ [ending]) ++
+        (encodeSteinerUnaryIntervalVertexSummary candidates ++ boundary ::
+          ((encodeSteinerUnaryGraphHopCodes graph).map (Sum.inr ∘ Sum.inr))))).length
+  simp only [List.length_append,List.length_cons,List.length_map,List.length_replicate,List.length_nil]
+  omega
+
 end OnlineReachabilityPreservers
