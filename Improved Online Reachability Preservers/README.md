@@ -8254,4 +8254,15 @@ connector rows, the two oriented graph words, and the table continuation.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L193)
 · [Exact native original graph execution](OnlineReachabilityPreservers/SteinerUnarySccConnectorGraphMachine.lean#L198).
 
+The original-graph connector program computes the component labels, normalizes
+both graph orientations, and returns both connector blocks. It retains the
+exact label table, the original graph archive, both oriented graph words,
+and the untouched continuation. A second entry point resumes from the exact
+table and matching reversed original graph archive.
+
+[Original-graph connector program](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L106)
+· [Resume from the exact label table](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L304)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L359)
+· [Exact native run from the original graph](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L365).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
