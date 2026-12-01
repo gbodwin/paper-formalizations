@@ -191,4 +191,102 @@ theorem drive_matches {slots : Nat} (program : Fin slots → Instruction slots)
         subst emitted'
         exact ih result _ _
 
+/-! Count the register tests, saved-frame visits and cell visits in the
+validator. Both scans stop at their first failing test. -/
+
+private def measuredFrames {slots : Nat} (limit : Nat) (address : Nat → Nat) :
+    List (Frame slots) → List (Frame slots) → Bool × Nat
+  | [], [] => (true,1)
+  | frame::rest, old::remaining =>
+    if decide (mapFrame address frame = old) && checkRegisters limit frame.saved then
+      let tail := measuredFrames limit address rest remaining
+      (tail.1,tail.2+1)
+    else (false,1)
+  | _, _ => (false,1)
+
+private theorem measuredFrames_value {slots : Nat} (limit : Nat) (address : Nat → Nat)
+    (reached old : List (Frame slots)) :
+    (measuredFrames limit address reached old).1 = checkFrames limit address reached old := by
+  induction reached generalizing old with
+  | nil => cases old <;> rfl
+  | cons frame rest ih =>
+    cases old with
+    | nil => rfl
+    | cons prior remaining =>
+      cases saved : decide (mapFrame address frame = prior) <;>
+        cases roots : checkRegisters limit frame.saved <;>
+        simp [measuredFrames, checkFrames, saved, roots, ih]
+
+private theorem measuredFrames_work {slots : Nat} (limit : Nat) (address : Nat → Nat)
+    (reached old : List (Frame slots)) :
+    (measuredFrames limit address reached old).2 ≤ reached.length+1 := by
+  induction reached generalizing old with
+  | nil => cases old <;> exact Nat.le_refl 1
+  | cons frame rest ih =>
+    cases old with
+    | nil => exact Nat.le_add_left 1 _
+    | cons prior remaining =>
+      unfold measuredFrames
+      split
+      · exact Nat.succ_le_succ (ih remaining)
+      · exact Nat.le_add_left 1 _
+
+private def measuredBelow (accept : Nat → Bool) : Nat → Bool × Nat
+  | 0 => (true,1)
+  | next+1 =>
+    if accept next then
+      let tail := measuredBelow accept next
+      (tail.1,tail.2+1)
+    else (false,1)
+
+private theorem measuredBelow_value (accept : Nat → Bool) (count : Nat) :
+    (measuredBelow accept count).1 = checkBelow accept count := by
+  induction count with
+  | zero => rfl
+  | succ count ih =>
+    cases accepted : accept count <;> simp [measuredBelow, checkBelow, accepted, ih]
+
+private theorem measuredBelow_work (accept : Nat → Bool) (count : Nat) :
+    (measuredBelow accept count).2 ≤ count+1 := by
+  induction count with
+  | zero => exact Nat.le_refl 1
+  | succ count ih =>
+    unfold measuredBelow
+    split
+    · exact Nat.succ_le_succ ih
+    · exact Nat.le_add_left 1 _
+
+def Payload.measuredCheck {slots : Nat} (proposal : Payload slots) (old : State slots) :
+    Bool × Nat :=
+  if checkRegisters proposal.heap.size proposal.registers &&
+      decide (mapRegisters proposal.address proposal.registers = old.registers) then
+    let frames := measuredFrames proposal.heap.size proposal.address proposal.stack old.stack
+    if frames.1 then
+      let cells := measuredBelow (checkCell proposal old) proposal.heap.size
+      (cells.1,2+frames.2+cells.2)
+    else (false,2+frames.2)
+  else (false,2)
+
+theorem Payload.measuredCheck_value {slots : Nat} (proposal : Payload slots) (old : State slots) :
+    (proposal.measuredCheck old).1 = proposal.check old := by
+  have frames := measuredFrames_value proposal.heap.size proposal.address proposal.stack old.stack
+  have cells := measuredBelow_value (checkCell proposal old) proposal.heap.size
+  cases roots : checkRegisters proposal.heap.size proposal.registers <;>
+    cases aligned : decide (mapRegisters proposal.address proposal.registers = old.registers) <;>
+    simp only [Payload.measuredCheck, Payload.check, roots, aligned, Bool.true_and, Bool.false_and,
+      Bool.false_eq_true, ite_false, ite_true, Bool.and_false]
+  rw [frames]
+  cases checked : checkFrames proposal.heap.size proposal.address proposal.stack old.stack <;>
+    simp [cells]
+
+theorem Payload.measuredCheck_work {slots : Nat} (proposal : Payload slots) (old : State slots) :
+    (proposal.measuredCheck old).2 ≤ proposal.heap.size+proposal.stack.length+4 := by
+  have frames := measuredFrames_work proposal.heap.size proposal.address proposal.stack old.stack
+  have cells := measuredBelow_work (checkCell proposal old) proposal.heap.size
+  unfold Payload.measuredCheck
+  split
+  · dsimp only
+    split <;> dsimp only <;> omega
+  · omega
+
 end DirectedFlowCutGap.CheckedCompactionLayout

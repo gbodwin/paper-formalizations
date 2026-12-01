@@ -1,3 +1,5 @@
+import DirectedFlowCutGap.RelocatedListWork
+import DirectedFlowCutGap.PhysicalCoverAccess
 import DirectedFlowCutGap.RelocatedReadList
 import DirectedFlowCutGap.NaturalDispatchRefinement
 import DirectedFlowCutGap.PhysicalCoverReader
@@ -295,5 +297,345 @@ theorem reference_read {slots : Nat} (s : State slots) (n root : Nat) :
                 rfl
           · simp only [Option.map_some, observedCell, word_view]
             rfl
+
+open DirectedFlowCutGap.PhysicalCoverAccess (Read)
+
+private def measuredPair {A : Type} (heap : Array Cell) (root : Nat) (use : Nat → Nat → Read A) :
+    Read A :=
+  match heap[root]? with
+  | some (.pair a b) =>
+    let answer := use a b
+    (answer.1,answer.2+1)
+  | _ => (none,1)
+
+private theorem measuredPair_value {A : Type} (heap : Array Cell) (root : Nat) (use : Nat → Nat → Read A) :
+    (measuredPair heap root use).1 = withPair heap root (fun a b => (use a b).1) := by
+  unfold measuredPair withPair
+  cases heap[root]? with
+  | none => rfl
+  | some cell => cases cell <;> rfl
+
+private theorem measuredPair_work {A : Type} (heap : Array Cell) (root : Nat) (use : Nat → Nat → Read A)
+    {bound : Nat} (paid : ∀ a b, (use a b).2 ≤ bound) :
+    (measuredPair heap root use).2 ≤ bound+1 := by
+  unfold measuredPair
+  cases heap[root]? with
+  | none => exact Nat.le_add_left 1 _
+  | some cell =>
+    cases cell with
+    | nil | flag => exact Nat.le_add_left 1 _
+    | pair a b => exact Nat.succ_le_succ (paid a b)
+
+private def measuredFraction (heap : Array Cell) (fuel root : Nat) : Read BinaryRational.Fraction :=
+  measuredPair heap root fun a b => do
+    let num ← RelocatedListWork.word heap fuel a
+    let den ← RelocatedListWork.word heap fuel b
+    BinaryRational.fromBits num den
+
+private theorem measuredFraction_value (heap : Array Cell) (fuel root : Nat) :
+    (measuredFraction heap fuel root).1 = fractionAt heap fuel root := by
+  simp only [measuredFraction, fractionAt, measuredPair_value, Read.bind_value, RelocatedListWork.word_value]
+
+private theorem measuredFraction_work (heap : Array Cell) (fuel root : Nat) :
+    (measuredFraction heap fuel root).2 ≤ 18*fuel+15 := by
+  have bounded : (measuredFraction heap fuel root).2 ≤ ((3*fuel+1)+((3*fuel+1)+12*(fuel+1)))+1 := by
+    unfold measuredFraction
+    apply measuredPair_work
+    intro a b
+    apply Read.bind_bound (RelocatedListWork.word_work heap fuel a)
+    intro num _
+    apply Read.bind_bound (RelocatedListWork.word_work heap fuel b)
+    intro den denFound
+    exact (BinaryRational.fromBits_charge num den).trans
+      (Nat.mul_le_mul_left _ (Nat.add_le_add_right (RelocatedListWork.word_length denFound) 1))
+  omega
+
+private theorem fraction_width {heap : Array Cell} {fuel root : Nat} {fraction : BinaryRational.Fraction}
+    (found : (measuredFraction heap fuel root).1 = some fraction) :
+    fraction.num.length ≤ fuel ∧ fraction.den.length ≤ fuel := by
+  rw [measuredFraction_value] at found
+  unfold fractionAt withPair at found
+  cases reached : heap[root]? with
+  | none => simp only [reached, reduceCtorEq] at found
+  | some cell =>
+    cases cell with
+    | nil | flag => simp only [reached, reduceCtorEq] at found
+    | pair a b =>
+      simp only [reached] at found
+      obtain ⟨num,actual,body⟩ := Option.bind_eq_some_iff.mp found
+      obtain ⟨den,saved,returned⟩ := Option.bind_eq_some_iff.mp body
+      obtain ⟨numEq,denEq⟩ := BinaryRational.fromBits_fields num den returned
+      rw [numEq,denEq]
+      exact ⟨RelocatedListWork.readList_length actual,RelocatedListWork.readList_length saved⟩
+
+/-- Width-sensitive charge for reading a literal word as a natural number.
+Multiplication by two is a shift and addition of an input bit can inspect
+every bit of the accumulated suffix. -/
+private def valueMeasured : Bits → Nat × Nat
+  | [] => (0,1)
+  | bit::rest =>
+    let value := valueMeasured rest
+    (bit.toNat+2*value.1,value.2+2*(rest.length+1)+4)
+
+private theorem valueMeasured_value (word : Bits) : (valueMeasured word).1 = value word := by
+  induction word with
+  | nil => rfl
+  | cons bit rest ih => simp only [valueMeasured, value, ih]
+
+private theorem valueMeasured_work (word : Bits) :
+    (valueMeasured word).2 ≤ (word.length+1)*(2*word.length+6) := by
+  induction word with
+  | nil => decide
+  | cons bit rest ih =>
+    have previous := ih.trans (Nat.mul_le_mul_left (rest.length+1)
+      (show 2*rest.length+6 ≤ 2*(rest.length+1)+6 by omega))
+    have one : 2*(rest.length+1)+4 ≤ 2*(rest.length+1)+6 := by omega
+    change (valueMeasured rest).2+2*(rest.length+1)+4 ≤
+      (rest.length+1+1)*(2*(rest.length+1)+6)
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+
+private def valueWork {R : Type*} [Semiring R] (fuel : R) : R := (fuel+1)*(2*fuel+6)
+
+private theorem valueMeasured_work_le {word : Bits} {fuel : Nat} (fits : word.length ≤ fuel) :
+    (valueMeasured word).2 ≤ valueWork fuel :=
+  (valueMeasured_work word).trans (Nat.mul_le_mul (Nat.add_le_add_right fits 1) (by omega))
+
+private def measuredPorts (n : Nat) (first second : Bits) : Read (Fin n × Fin n) :=
+  let a := valueMeasured first
+  let b := valueMeasured second
+  let answer := if h : a.1 < n ∧ b.1 < n then some (⟨a.1,h.1⟩,⟨b.1,h.2⟩) else none
+  (answer,a.2+b.2+2*(n+first.length+second.length+1))
+
+private theorem measuredPorts_value (n : Nat) (first second : Bits) :
+    (measuredPorts n first second).1 = ports n first second := by
+  simp only [measuredPorts, ports, valueMeasured_value]
+
+private def portsWork {R : Type*} [Semiring R] (n fuel : R) : R := 2*valueWork fuel+2*(n+2*fuel+1)
+
+private theorem measuredPorts_work (n : Nat) {first second : Bits} {fuel : Nat}
+    (a : first.length ≤ fuel) (b : second.length ≤ fuel) :
+    (measuredPorts n first second).2 ≤ portsWork n fuel := by
+  have aWork := valueMeasured_work_le a
+  have bWork := valueMeasured_work_le b
+  change (valueMeasured first).2+(valueMeasured second).2+2*(n+first.length+second.length+1) ≤
+    2*valueWork fuel+2*(n+2*fuel+1)
+  omega
+
+private def rowFieldWork (q : BinaryRational.Fraction) : Nat :=
+  (valueMeasured q.num).2+(valueMeasured q.den).2+2
+
+private def rowFieldsWork : List BinaryRational.Fraction → Nat
+  | [] => 0
+  | q::rest => rowFieldWork q + rowFieldsWork rest
+
+private theorem rowFieldsWork_bound (words : List BinaryRational.Fraction) {fuel : Nat}
+    (width : ∀ q ∈ words, q.num.length ≤ fuel ∧ q.den.length ≤ fuel) :
+    rowFieldsWork words ≤ words.length*(2*valueWork fuel+2) := by
+  induction words with
+  | nil => simp only [rowFieldsWork, List.length_nil, Nat.zero_mul, Nat.le_refl]
+  | cons q rest ih =>
+    obtain ⟨num,den⟩ := width q List.mem_cons_self
+    have here : rowFieldWork q ≤ 2*valueWork fuel+2 := by
+      have numCost := valueMeasured_work_le num
+      have denCost := valueMeasured_work_le den
+      unfold rowFieldWork
+      omega
+    have remaining := ih (fun b atRest => width b (List.mem_cons_of_mem _ atRest))
+    change rowFieldWork q+rowFieldsWork rest ≤ (rest.length+1)*(2*valueWork fuel+2)
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+
+private def measuredRow (n : Nat) (words : List BinaryRational.Fraction) : Read (RawRow n) :=
+  (sizedRow n words,words.length+1+
+    if words.length=n then 2*words.length+rowFieldsWork words else 0)
+
+private def rowWork {R : Type*} [Semiring R] (fuel : R) : R := fuel*(2*valueWork fuel+5)+1
+
+private theorem measuredRow_work (n : Nat) {words : List BinaryRational.Fraction} {fuel : Nat}
+    (count : words.length ≤ fuel) (width : ∀ q ∈ words, q.num.length ≤ fuel ∧ q.den.length ≤ fuel) :
+    (measuredRow n words).2 ≤ rowWork fuel := by
+  have fields := rowFieldsWork_bound words width
+  have growing := Nat.mul_le_mul_right (2*valueWork fuel+5) count
+  have sum : words.length*(2*valueWork fuel+5) =
+      words.length*(2*valueWork fuel+2)+3*words.length := by
+    rw [show 2*valueWork fuel+5 = (2*valueWork fuel+2)+3 by omega, Nat.mul_add, Nat.mul_comm 3]
+  unfold measuredRow rowWork
+  dsimp only
+  split <;> omega
+
+private def measuredBest (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (RawRow n) :=
+  measuredPair heap root fun _ next =>
+    measuredPair heap next fun best _ =>
+      RelocatedListWork.readCounted heap (measuredFraction heap fuel) fuel best >>= measuredRow n
+
+private theorem measuredBest_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredBest n heap fuel root).1 = bestAt n heap fuel root := by
+  simp only [measuredBest, bestAt, measuredPair_value, Read.bind_value, RelocatedListWork.readCounted_value,
+    measuredFraction_value, measuredRow]
+
+private def bestWork {R : Type*} [Semiring R] (fuel : R) : R := fuel*(18*fuel+17)+1+rowWork fuel+2
+
+private theorem measuredBest_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredBest n heap fuel root).2 ≤ bestWork fuel := by
+  have bound : (measuredBest n heap fuel root).2 ≤ (fuel*(18*fuel+15+2)+1+rowWork fuel)+1+1 := by
+    unfold measuredBest
+    apply measuredPair_work
+    intro _ next
+    apply measuredPair_work
+    intro best _
+    apply Read.bind_bound (RelocatedListWork.readCounted_work heap (measuredFraction heap fuel)
+      (measuredFraction_work heap fuel) fuel best)
+    intro words found
+    rw [RelocatedListWork.readCounted_value] at found
+    exact measuredRow_work n (RelocatedListWork.readList_length found)
+      (RelocatedListWork.readList_forall (fun _ _ item => fraction_width item) found)
+  simpa [bestWork, Nat.add_assoc] using bound
+
+private def measuredInfeasible (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  measuredPair heap root fun a b => do
+    let first ← RelocatedListWork.word heap fuel a
+    let second ← RelocatedListWork.word heap fuel b
+    let demand ← measuredPorts n first second
+    pure (.infeasible demand)
+
+private theorem measuredInfeasible_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredInfeasible n heap fuel root).1 =
+      withPair heap root (fun a b => (readWord heap fuel a).bind fun first =>
+        (readWord heap fuel b).bind fun second => (ports n first second).bind fun d => some (.infeasible d)) := by
+  simp only [measuredInfeasible, measuredPair_value, Read.bind_value, RelocatedListWork.word_value,
+    measuredPorts_value, Read.pure_value]
+
+private def infeasibleWork {R : Type*} [Semiring R] (n fuel : R) : R :=
+  (3*fuel+1)+((3*fuel+1)+portsWork n fuel)+1
+
+private theorem measuredInfeasible_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredInfeasible n heap fuel root).2 ≤ infeasibleWork n fuel := by
+  unfold measuredInfeasible infeasibleWork
+  apply measuredPair_work
+  intro a b
+  apply Read.bind_bound (RelocatedListWork.word_work heap fuel a)
+  intro first firstFound
+  apply Read.bind_bound (RelocatedListWork.word_work heap fuel b)
+  intro second secondFound
+  exact Read.bind_bound (first := portsWork n fuel) (later := 0)
+    (measuredPorts_work n (RelocatedListWork.word_length firstFound)
+    (RelocatedListWork.word_length secondFound)) (fun _ _ => Nat.le_refl 0)
+
+private def measuredZero (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) := do
+  let raw ← RelocatedListWork.word heap fuel root
+  (zeroMask n raw,2*raw.length+1)
+
+private theorem measuredZero_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredZero n heap fuel root).1 = (readWord heap fuel root).bind (zeroMask n) := by
+  simp only [measuredZero, Read.bind_value, RelocatedListWork.word_value]
+
+private def zeroWork {R : Type*} [Semiring R] (fuel : R) : R := (3*fuel+1)+(2*fuel+1)
+
+private theorem measuredZero_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredZero n heap fuel root).2 ≤ zeroWork fuel := by
+  unfold measuredZero zeroWork
+  apply Read.bind_bound (RelocatedListWork.word_work heap fuel root)
+  intro raw found
+  have bits := RelocatedListWork.word_length found
+  change 2*raw.length+1 ≤ 2*fuel+1
+  omega
+
+private def measuredCovers (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  let found := RelocatedListWork.readCounted heap (measuredBest n heap fuel) fuel root
+  (found.1.map Plan.covers,found.2)
+
+private theorem measuredCovers_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredCovers n heap fuel root).1 =
+      (RelocatedReadList.readList heap (bestAt n heap fuel) fuel root).map Plan.covers := by
+  simp only [measuredCovers, RelocatedListWork.readCounted_value, measuredBest_value]
+
+private def coversWork {R : Type*} [Semiring R] (fuel : R) : R := fuel*(bestWork fuel+2)+1
+
+private theorem measuredCovers_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (measuredCovers n heap fuel root).2 ≤ coversWork fuel :=
+  RelocatedListWork.readCounted_work heap (measuredBest n heap fuel)
+    (measuredBest_work n heap fuel) fuel root
+
+private def measuredBody (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  match heap[root]? with
+  | some .nil => pure .invalid
+  | some (.pair tag body) =>
+    match heap[tag]? with
+    | some (.flag false) => measuredInfeasible n heap fuel body
+    | some (.flag true) => measuredZero n heap fuel body
+    | some .nil => measuredCovers n heap fuel body
+    | _ => Read.failure
+  | _ => Read.failure
+
+def readMeasured (n : Nat) (heap : Array Cell) (fuel root : Nat) : Read (Plan n) :=
+  let body := measuredBody n heap fuel root
+  (body.1,body.2+2)
+
+theorem readMeasured_value (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (readMeasured n heap fuel root).1 = read n heap fuel root := by
+  change (measuredBody n heap fuel root).1 = _
+  cases reached : heap[root]? with
+  | none => simp only [measuredBody, read, reached, Read.failure_value]
+  | some entry =>
+    cases entry with
+    | nil => simp only [measuredBody, read, reached, Read.pure_value]
+    | flag => simp only [measuredBody, read, reached, Read.failure_value]
+    | pair tag body =>
+      cases tagged : heap[tag]? with
+      | none => simp only [measuredBody, read, reached, tagged, Read.failure_value]
+      | some label =>
+        cases label with
+        | nil => simp only [measuredBody, read, reached, tagged, measuredCovers_value]
+        | pair => simp only [measuredBody, read, reached, tagged, Read.failure_value]
+        | flag mode =>
+          cases mode with
+          | false => simp only [measuredBody, read, reached, tagged, measuredInfeasible_value]
+          | true => simp only [measuredBody, read, reached, tagged, measuredZero_value]
+
+def readWork {R : Type*} [Semiring R] (n fuel : R) : R :=
+  infeasibleWork n fuel+zeroWork fuel+coversWork fuel+2
+
+/-- Charge all conducted record scans, bit-field conversion and result assembly.
+Array lookup and result-cell writes are units in this account. -/
+theorem readMeasured_work (n : Nat) (heap : Array Cell) (fuel root : Nat) :
+    (readMeasured n heap fuel root).2 ≤ readWork n fuel := by
+  have body : (measuredBody n heap fuel root).2 ≤ infeasibleWork n fuel+zeroWork fuel+coversWork fuel := by
+    cases reached : heap[root]? with
+    | none => simp only [measuredBody, reached, Read.failure_charge, Nat.zero_le]
+    | some entry =>
+      cases entry with
+      | nil => simp only [measuredBody, reached, Read.pure_charge, Nat.zero_le]
+      | flag => simp only [measuredBody, reached, Read.failure_charge, Nat.zero_le]
+      | pair tag data =>
+        cases tagged : heap[tag]? with
+        | none => simp only [measuredBody, reached, tagged, Read.failure_charge, Nat.zero_le]
+        | some label =>
+          cases label with
+          | nil =>
+            simp only [measuredBody, reached, tagged]
+            have paid := measuredCovers_work n heap fuel data
+            omega
+          | pair => simp only [measuredBody, reached, tagged, Read.failure_charge, Nat.zero_le]
+          | flag mode =>
+            cases mode with
+            | false =>
+              simp only [measuredBody, reached, tagged]
+              have paid := measuredInfeasible_work n heap fuel data
+              omega
+            | true =>
+              simp only [measuredBody, reached, tagged]
+              have paid := measuredZero_work n heap fuel data
+              omega
+  exact Nat.add_le_add_right body 2
+
+theorem readWork_mono {n m fuel larger : Nat} (dimensions : n ≤ m) (steps : fuel ≤ larger) :
+    readWork n fuel ≤ readWork m larger := by
+  unfold readWork infeasibleWork zeroWork coversWork portsWork bestWork rowWork valueWork
+  gcongr
+
+theorem readWork_eval (n fuel : Polynomial Nat) (atSize : Nat) :
+    (readWork n fuel).eval atSize = readWork (n.eval atSize) (fuel.eval atSize) := by
+  simp [readWork, infeasibleWork, zeroWork, coversWork, portsWork, bestWork, rowWork, valueWork]
 
 end DirectedFlowCutGap.RelocatedReadPlan
