@@ -8265,4 +8265,17 @@ table and matching reversed original graph archive.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L359)
 · [Exact native run from the original graph](OnlineReachabilityPreservers/SteinerUnarySccOriginalConnectorMachine.lean#L365).
 
+The combined SCC program builds the condensation, lifts a supplied list
+of selected quotient edges, and uses the same canonical label table to
+compute both connector blocks. It returns both original-edge streams
+along with the condensation archive and both input continuations. If
+all selected pairs have distinct endpoints, the union is the exact
+edge set of the SCC lifting rule.
+
+[Combined native SCC program](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L99)
+· [Exact return configuration](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L138)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L335)
+· [Exact native lifting and connectors](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L341)
+· [Edge set correspondence](OnlineReachabilityPreservers/SteinerUnarySccLiftConnectorsMachine.lean#L392).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
