@@ -8818,4 +8818,19 @@ status and preserve the existing archives.
 · [Exact ready transition](OnlineReachabilityPreservers/SteinerUnaryThinCachePacketMachine.lean#L246)
 · [Exact shortage transitions](OnlineReachabilityPreservers/SteinerUnaryThinCachePacketMachine.lean#L283).
 
+The native origin worker starts with the original graph and finite bit
+tape. It runs the graph-to-cache initializer and feeds its actual
+output to the thin-cache stage. Its accepted branch keeps the original
+graph, early samples, and hub archives alongside the unread tape fields.
+The low-first rounding samples and canonical arc keys are stored in
+separate byte-reversed archives. The sampler and decoder shortage
+branches return their respective exact layouts. The clock is polynomial
+at fixed height.
+
+[Native cache from the original input](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L60)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L150)
+· [Exact decoded cache](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L200)
+· [Exact sampling shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L228)
+· [Exact decoding shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheOriginMachine.lean#L243).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
