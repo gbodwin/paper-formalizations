@@ -8476,4 +8476,15 @@ initial list yields an exact `forwardStep` fold on edge sets.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L504)
 · [Exact native chronological run](OnlineReachabilityPreservers/SteinerUnaryPriorityForwardReplayMachine.lean#L510).
 
+The native backward replay reverses the graph, the saved adjacency, and
+each request, then calls the forward replay. It swaps the final purchased
+rows back to their original directions and restores the graph word and
+request suffix. The returned set is the ordered fold of `backwardPath`
+edge additions when the saved list is duplicate-free.
+
+[Native chronological backward program](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L206)
+· [Exact backward edge replay](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L65)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L535)
+· [Exact native backward run](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L540).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
