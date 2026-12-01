@@ -8947,4 +8947,16 @@ vertex count plus the length of the fully framed trace encoding.
 · [Exact chronological execution](OnlineReachabilityPreservers/SteinerUnaryThinQueueTraceMachine.lean#L130)
 · [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinQueueTraceMachine.lean#L58).
 
+From the original graph and finite tape, the native initializer supplies
+the graph, canonical arc keys, and rounding samples for the thin solver.
+It also returns the exact vertex and distinct-arc counts on separate
+tapes. The two seed-shortage cases preserve their corresponding cache
+replies.
+
+[Accepted original-input execution](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L265)
+· [Exact original counts](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L355)
+· [Exact graph, sample, and key fields](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L371)
+· [Sample shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L304)
+· [Decoder shortage](OnlineReachabilityPreservers/SteinerUnaryThinCacheDimensionsMachine.lean#L319).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
