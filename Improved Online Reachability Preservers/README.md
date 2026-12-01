@@ -8298,4 +8298,13 @@ the target.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L161)
 · [Exact native reachability execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachFlagMachine.lean#L207).
 
+The reusable reachability program reads one directed query from a queue,
+frames that query with the saved graph, and returns one truth bit. The
+original graph and the rest of the queue stay available for later checks.
+
+[Reusable native reachability query](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L75)
+· [Return state with the exact retained words](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L100)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L193)
+· [Exact native row execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachRowMachine.lean#L197).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
