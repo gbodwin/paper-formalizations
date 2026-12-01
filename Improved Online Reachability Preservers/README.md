@@ -8672,4 +8672,19 @@ is polynomial in the input frame length at fixed height.
 · [Exact native replay](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L743)
 · [Section 5 correspondence](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L770).
 
+Starting with a saved original graph and finite tape, the native
+purchase worker runs the entire late hub replay on the revealed
+suffix and its two supplied prior leg histories. It uses the live
+updated histories and the original graph for both orientations of
+the purchase algorithm. It concatenates both orientations’ original
+edge rows in polynomial time at fixed height. After the early quota
+and successful seed decoding, the set of returned edges agrees with
+the Section 5 hub preserver.
+
+[Native hub replay and purchase program](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L140)
+· [Section 5 hub-preserver correspondence](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L178)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L501)
+· [Exact purchased rows](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L518)
+· [Exact native chronological purchase execution](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayPurchaseMachine.lean#L532).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
