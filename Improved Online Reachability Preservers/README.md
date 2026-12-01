@@ -8443,4 +8443,15 @@ and the returned target flags and emits the exact bounded path.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L309)
 · [Exact native graph path execution](OnlineReachabilityPreservers/SteinerUnaryPriorityGraphPathMachine.lean#L315).
 
+From a single full graph word, the native search derives its own bare
+adjacency, ascending vertex list, and dimension-length fuel. With the
+purchased adjacency and the two endpoint keys, it returns the exact
+forward path of the checked least-rank implementation of Algorithm 1.
+It also retains the full graph and the target preparation.
+
+[Native single-graph path program](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L116)
+· [Returned path and graph data](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L156)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L373)
+· [Exact native forward path](OnlineReachabilityPreservers/SteinerUnaryPriorityRawGraphPathMachine.lean#L378).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
