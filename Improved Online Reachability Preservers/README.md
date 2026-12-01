@@ -8048,4 +8048,18 @@ query lengths.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L230)
 · [Exact directed match](OnlineReachabilityPreservers/SteinerUnarySccLiftMatchMachine.lean#L233).
 
+The native update retains the current representative when a crossing
+record has a different projected arc. On a match it keeps the least
+original arc in lexicographic order, including when the saved choice
+is absent. The query and continuation stay intact, and the temporary
+tapes are empty at the end. The clock is linear in the record, query,
+and previously saved row lengths.
+
+[Native representative update](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L160)
+· [Optional saved row](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L177)
+· [Stream and saved input](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L198)
+· [Exact output and clean scratch](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L202)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L545)
+· [Exact one-record update rule](OnlineReachabilityPreservers/SteinerUnarySccLiftUpdateMachine.lean#L549).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
