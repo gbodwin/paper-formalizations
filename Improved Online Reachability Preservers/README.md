@@ -8626,4 +8626,13 @@ and preserves the previous purchases and original router data.
 · [Exact added leg lists](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L438)
 · [Exact execution with prior coverage](OnlineReachabilityPreservers/SteinerUnaryLateHubStepMachine.lean#L455).
 
+Two chronological leg lists suffice to replay subsequent hub admissions.
+For each request, compute coverage from the preservers on those lists
+and append the newly admitted incoming and outgoing legs. After the
+early quota, replaying any revealed suffix gives the same projected
+history as running the Section 5 phase rule on that suffix.
+
+[Exact one-request history update](OnlineReachabilityPreservers/SteinerLateHubLegReplay.lean#L37)
+· [Exact replay over a revealed suffix](OnlineReachabilityPreservers/SteinerLateHubLegReplay.lean#L55).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
