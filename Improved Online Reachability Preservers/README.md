@@ -8559,4 +8559,16 @@ including crossing-edge choices and connectors, agrees with the
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L407)
 · [Exact native source-restricted execution](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L413).
 
+For a late decision that hits a sampled hub, the leg formatter reads
+that hub and the original request, retaining both inputs. It emits the
+source-to-hub and hub-to-target requests on separate tapes in their
+original directions. A thin, missed-thick, or absent decision emits no
+hub legs. The emitted requests agree with the Section 5 definition for
+one hit.
+
+[Native hub leg formatter](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L98)
+· [Section 5 correspondence](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L28)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L237)
+· [Exact native hub leg execution](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L297).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
