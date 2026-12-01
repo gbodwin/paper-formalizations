@@ -7692,4 +7692,15 @@ consume the boundary.
 · [Native reader](OnlineReachabilityPreservers/SteinerUnaryLateGraphDimensionMachine.lean#L73)
 · [Exact run and retained tapes](OnlineReachabilityPreservers/SteinerUnaryLateGraphDimensionMachine.lean#L177).
 
+The native late decision builds both probe lists from one original graph
+and the decoder's unary hub field. Given the request and unary thickness
+threshold, it returns the exact routing choice for the set of accepted
+draws, even if the draws contain repeats in arbitrary order. The graph,
+request, and following fields remain available for service. The polynomial
+clock is measured in the encoded prefix, excluding the following fields.
+[Original graph and decoded hub input](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L21)
+· [Native probe preparation and routing](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L163)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L580)
+· [Exact route and retained fields](OnlineReachabilityPreservers/SteinerUnaryLateIntervalDecodedMachine.lean#L587).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
