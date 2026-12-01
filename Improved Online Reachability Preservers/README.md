@@ -4396,7 +4396,7 @@ One constant bounds the number of pushes in every branch of every
 program label. This lets native graph and seed stages charge the
 copies of their actual output frames.
 [Push bound over the finite program](OnlineReachabilityPreservers/SteinerStackOutputSize.lean#L59)
-· [Output-size theorem for a verified run](OnlineReachabilityPreservers/SteinerStackOutputSize.lean#L106).
+· [Output-size theorem for a verified run](OnlineReachabilityPreservers/SteinerStackOutputSize.lean#L113).
 
 The joint native initializer retains the complete original graph frame,
 including its vertex count and repeated input rows. It also returns
@@ -8657,5 +8657,19 @@ current request sizes.
 · [Exact saved seed format](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L28)
 · [Empty-queue execution](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L157)
 · [Exact next-request execution and linear bound](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L208).
+
+The native hub replay uses the original graph and finite tape to
+frame each request in turn. It updates both admitted-leg histories
+using the live admission step, including its prior coverage test,
+and retains the shared graph-and-seed frame. With a successfully
+decoded tape and the early quota already reached, both histories
+agree with the Section 5 phase rule at every prefix. The clock
+is polynomial in the input frame length at fixed height.
+
+[Native chronological hub replay](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L141)
+· [History length bound](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L661)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L738)
+· [Exact native replay](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L743)
+· [Section 5 correspondence](OnlineReachabilityPreservers/SteinerUnaryLateHubReplayMachine.lean#L770).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

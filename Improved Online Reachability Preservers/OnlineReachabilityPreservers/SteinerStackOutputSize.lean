@@ -101,6 +101,13 @@ private theorem steinerFinTM2Steps_length_le (tm : FinTM2) (slot : tm.K) (ticks 
       rw [Nat.mul_succ]
       omega
 
+/-- Every tape in a returned configuration grows by at most the machine's push bound per transition. -/
+theorem steinerFinTM2FrameLength_le (tm : FinTM2) {before after : tm.Cfg} {time : ℕ}
+    (run : EvalsToInTime tm.step before (some after) time) (slot : tm.K) :
+    (after.stk slot).length ≤ (before.stk slot).length+steinerFinTM2PushBound tm*time := by
+  exact (steinerFinTM2Steps_length_le tm slot run.steps run.evals_in_steps).trans
+    (Nat.add_le_add_left (Nat.mul_le_mul_left _ run.steps_le_m) _)
+
 /-- In a certified terminating run, the output length is at most the
 complete input length plus a machine constant times the transition bound. -/
 theorem steinerFinTM2OutputLength_le (tm : FinTM2) {input : List (tm.Γ tm.k₀)} {output : List (tm.Γ tm.k₁)}
