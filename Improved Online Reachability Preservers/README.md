@@ -8886,4 +8886,14 @@ bound is linear in the written packet length.
 · [Framed native execution](OnlineReachabilityPreservers/SteinerUnaryThinPacketWriterMachine.lean#L241)
 · [Exact solver-ready packet](OnlineReachabilityPreservers/SteinerUnaryThinPacketWriterMachine.lean#L256).
 
+Given the two unary graph counts, the native numeric worker computes
+the thickness threshold and low-first binary vertex count. It uses those
+results to write the exact rounding factor and converts the distinct-arc
+count into the binary capacity ceiling. It keeps both original counts and
+the unrelated continuation field.
+
+[Native numeric worker](OnlineReachabilityPreservers/SteinerUnaryThinNumericFieldsMachine.lean#L135)
+· [Exact output words](OnlineReachabilityPreservers/SteinerUnaryThinNumericFieldsMachine.lean#L159)
+· [Composed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinNumericFieldsMachine.lean#L300).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
