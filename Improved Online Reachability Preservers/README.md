@@ -8487,4 +8487,14 @@ edge additions when the saved list is duplicate-free.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L535)
 · [Exact native backward run](OnlineReachabilityPreservers/SteinerUnaryPriorityBackwardReplayMachine.lean#L540).
 
+The quotient framer reads the dimension from the reversed original graph
+archive and combines it with the bare quotient adjacency. It retains both
+input tapes and returns both the header-bearing quotient and the bare
+original adjacency needed by later workers.
+
+[Native quotient framer](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L65)
+· [Returned graph words](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L97)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L177)
+· [Exact native framing](OnlineReachabilityPreservers/SteinerUnarySccQuotientFrameMachine.lean#L180).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
