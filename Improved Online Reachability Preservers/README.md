@@ -7991,4 +7991,14 @@ of the two rows.
 · [Exact framing run](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L209)
 · [Interleaving preserves length](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L268).
 
+The direct row comparison composes the native framing pass and arc
+comparator. Two ordinary adjacency rows suffice to obtain the exact
+lexicographic order and directed equality. Both arcs' reversed fields
+and the following word remain available after comparison.
+
+[Native comparison on ordinary rows](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L68)
+· [Flags, saved fields, and following data](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L113)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L192)
+· [Exact row comparison](OnlineReachabilityPreservers/SteinerUnarySccArcRowsComparisonMachine.lean#L196).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
