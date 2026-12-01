@@ -7826,4 +7826,16 @@ and the framed run has a quadratic transition bound.
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L592)
 · [Exact ordered projected records](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L599).
 
+The composed native worker starts from one original graph and the
+supplied original pairs. It builds the canonical SCC table and then
+returns the original and projected pairs in order. The table, opaque
+following input, and reversed graph remain available for the lift.
+The polynomial transition bound includes constructing and using the
+actual table.
+
+[Original graph and pair input](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L16)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L121)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L404)
+· [Exact run and preserved data](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L412).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
