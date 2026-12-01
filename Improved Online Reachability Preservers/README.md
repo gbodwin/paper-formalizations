@@ -8808,4 +8808,14 @@ output suffix is preserved.
 · [Exact initial table encoding](OnlineReachabilityPreservers/SteinerUnaryThinZeroTableMachine.lean#L171)
 · [Framed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinZeroTableMachine.lean#L185).
 
+The native thin-cache stage passes the parser's live keyed rows directly
+to the sample converter on a decoded reply. It returns the original
+graph, early and hub archives, both new sample and key archives, and
+the following tape. The two shortage branches return their precise
+status and preserve the existing archives.
+
+[Native parser-to-converter stage](OnlineReachabilityPreservers/SteinerUnaryThinCachePacketMachine.lean#L85)
+· [Exact ready transition](OnlineReachabilityPreservers/SteinerUnaryThinCachePacketMachine.lean#L246)
+· [Exact shortage transitions](OnlineReachabilityPreservers/SteinerUnaryThinCachePacketMachine.lean#L283).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
