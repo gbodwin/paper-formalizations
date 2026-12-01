@@ -7978,4 +7978,17 @@ exactly the set used by the source-level lift.
 · [Exact source representative](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L95)
 · [Reversed-archive fold](OnlineReachabilityPreservers/SteinerUnarySccLiftChoice.lean#L104).
 
+Two ordinary adjacency rows use source and target order within each row.
+The native framing pass presents both sources and then both targets to
+the arc comparator. It saves all four complete fields in reverse and
+preserves the following word. The linear bound depends on the length
+of the two rows.
+
+[Two ordinary adjacency rows](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L17)
+· [Native field framing](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L104)
+· [Comparison frame and saved fields](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L133)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L205)
+· [Exact framing run](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L209)
+· [Interleaving preserves length](OnlineReachabilityPreservers/SteinerUnarySccArcComparisonFrameMachine.lean#L268).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
