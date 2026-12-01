@@ -8347,4 +8347,14 @@ word for future searches.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L212)
 · [Exact native membership execution](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L217).
 
+The native query generator pairs a fixed endpoint with each vertex in a
+supplied rank stream. It puts the fixed endpoint first for the outgoing
+arc queries or second for the reaching-candidate queries. The returned
+rows keep input order and repeats, and the fixed key remains available.
+
+[Native ordered query generator](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L92)
+· [Exact row size](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L253)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L274)
+· [Exact native query execution](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L278).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
