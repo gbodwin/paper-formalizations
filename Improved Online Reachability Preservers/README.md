@@ -8925,4 +8925,14 @@ bound is polynomial in the two supplied dimensions.
 · [Composed execution and transition bound](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L222)
 · [Exact paired table and keys](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L251).
 
+The native queue reader consumes just the first directed request. It
+stores the source and target on separate reversed tapes in the packet
+writer's exact encoding. The later queue and any independently saved
+word stay in place. An empty queue tape returns in one transition.
+
+[Native one-request queue reader](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L50)
+· [Exact empty-queue execution](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L123)
+· [Exact first-row execution](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L151)
+· [Endpoint correspondence to the packet writer](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L168).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
