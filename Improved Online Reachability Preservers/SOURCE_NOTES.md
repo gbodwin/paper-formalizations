@@ -1027,6 +1027,18 @@ complementary detour uses at most one spanning-row comparison and
 compressing repeated labels keeps its final arc.
 [Spanning-row reduction](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L161) · [Five-cycle exclusion](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L566) · [All cycle lengths](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L575).
 
+The bound is sharp even for a family excluding half-bridges of every size.
+Take the rows `(2,1)`, `(0,1)`, `(2,3)`, `(4,3)`, `(5,4)`, `(5,0)`,
+then `(1,3,2,0,4,5)`. For the spanning river, every available arc decreases
+in its vertex order. For a short river whose endpoint has an earlier
+incoming arc, the detour would need the spanning row both to leave its
+source and to enter vertex two. A single spanning step cannot do both.
+The opposite links form the cycle through vertices zero to five in order.
+The detour `2 → 0 → 1` also gives a full three-bridge with river `(2,1)`.
+[All-size half exclusion](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L57)
+· [Six-cycle witness](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L113)
+· [Full three-bridge](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L121).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

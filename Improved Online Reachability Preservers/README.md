@@ -1102,6 +1102,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   complementary detour uses at most one spanning-row comparison and
   compressing repeated labels keeps its final arc.
   [Spanning-row reduction](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L161) · [Five-cycle exclusion](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L566) · [All cycle lengths](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L575).
+  The six-cycle bound is sharp under half-bridge exclusion at every size.
+  Six two-vertex rows and a final spanning row give the six links.
+  [Checked sharp example](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L113).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
