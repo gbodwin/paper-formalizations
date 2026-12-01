@@ -8224,4 +8224,13 @@ the final output transfer.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L348)
 · [Exact native inward execution](OnlineReachabilityPreservers/SteinerUnarySccInTreeMachine.lean#L352).
 
+The native row swap restores the original direction of arcs selected in
+the transposed graph. It swaps each pair of endpoint fields and keeps
+row order and repeats. A temporary header lets the existing graph
+reversal routine read the arc stream and is removed at the end.
+
+[Native connector row swap](OnlineReachabilityPreservers/SteinerUnarySccSwapRowsMachine.lean#L46)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccSwapRowsMachine.lean#L150)
+· [Exact reversed endpoint stream](OnlineReachabilityPreservers/SteinerUnarySccSwapRowsMachine.lean#L153).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
