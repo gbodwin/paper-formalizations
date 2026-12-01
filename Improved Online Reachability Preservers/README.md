@@ -8013,4 +8013,16 @@ the same representative rule has the same result as the reverse fold.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L101)
 · [Exact archive preparation](OnlineReachabilityPreservers/SteinerUnarySccLiftArchiveMachine.lean#L105).
 
+The native record reader advances by one chronological crossing record.
+It keeps the original graph arc and its directed quotient arc on
+separate tapes as complete reversed rows. The rest of the stream stays
+intact. The reader takes one transition per symbol in that record.
+
+[One crossing record](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L19)
+· [Prefix of the chronological stream](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L23)
+· [Native record reader](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L78)
+· [Separate archived arcs and continuation](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L100)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L146)
+· [Exact record run](OnlineReachabilityPreservers/SteinerUnarySccLiftRecordMachine.lean#L149).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
