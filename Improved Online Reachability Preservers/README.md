@@ -8548,4 +8548,15 @@ set.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L646)
 · [Exact native original-graph execution](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L716).
 
+The native source-restricted replay transposes the original graph and
+requests before running the sink-restricted algorithm. It reverses the
+returned edges into the original directions. The entire computation,
+including crossing-edge choices and connectors, agrees with the
+`sourcePreserver` used to purchase hub-to-target paths in Section 5.
+
+[Native source-restricted algorithm](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L146)
+· [Exact source-preserver edge set](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L22)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L407)
+· [Exact native source-restricted execution](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L413).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
