@@ -8357,4 +8357,16 @@ rows keep input order and repeats, and the fixed key remains available.
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L274)
 · [Exact native query execution](OnlineReachabilityPreservers/SteinerUnaryPriorityQueryRowsMachine.lean#L278).
 
+The prepared successor program returns the least vertex that both has an
+incoming arc from the saved source in the supplied adjacency and can
+reach the fixed target in the full graph. It generates the outgoing
+queries and aligns their computed membership flags with the supplied
+exact reachability flags. It keeps the adjacency and source available
+for the next search.
+
+[Native prepared successor program](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L98)
+· [Input and saved output](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L127)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L306)
+· [Exact native successor execution](OnlineReachabilityPreservers/SteinerUnaryPreparedSuccessorMachine.lean#L312).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
