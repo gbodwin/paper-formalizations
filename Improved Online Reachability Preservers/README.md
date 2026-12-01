@@ -7838,4 +7838,16 @@ actual table.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L404)
 · [Exact run and preserved data](OnlineReachabilityPreservers/SteinerUnarySccOriginalProjectionMachine.lean#L412).
 
+The graph projection machine reads a single original graph. It copies
+its arc field and projects every occurrence through the canonical SCC
+table, preserving duplicates, loops, and the input order. The result
+keeps each original arc beside its projected pair and retains the table,
+reversed graph, and opaque following input. Its transition bound is
+polynomial in the length of the graph and its boundary.
+
+[Single graph input](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L17)
+· [Native graph projection](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L121)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L357)
+· [Exact arc records and retained data](OnlineReachabilityPreservers/SteinerUnarySccGraphProjectionMachine.lean#L364).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
