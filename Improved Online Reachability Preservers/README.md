@@ -7925,4 +7925,19 @@ quadratic transition bound pays for the entire loop and its membership scans.
 · [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L445)
 · [Exact ordered adjacency and suffix](OnlineReachabilityPreservers/SteinerUnarySccAdjacencyRowsMachine.lean#L450).
 
+The composed native condensation starts from one original graph. It returns
+the exact directed quotient adjacency in the source insertion order. The
+complete reversed crossing archive, canonical SCC table and following
+word, and reversed original graph remain available for the lift. The
+polynomial transition bound depends on the framed graph length.
+
+[Source condensation correspondence](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L25)
+· [Exact simple quotient edge set](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L42)
+· [Original graph input](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L51)
+· [Native condensation composition](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L178)
+· [Quotient and archives](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L214)
+· [Crossing record length bound](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L375)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L497)
+· [Exact original-graph quotient run](OnlineReachabilityPreservers/SteinerUnarySccCondensationMachine.lean#L505).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).

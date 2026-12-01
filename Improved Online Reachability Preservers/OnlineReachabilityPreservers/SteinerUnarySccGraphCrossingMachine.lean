@@ -371,4 +371,25 @@ noncomputable def steinerUnarySccGraphCrossingMachine_run {n : ℕ} (graph : Lis
     Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_C,Polynomial.eval_X]
   omega
 
+/-- The crossing record word is bounded in the original graph frame length. -/
+theorem steinerUnarySccGraphCrossingAnswer_length_le {n : ℕ} (graph : List (Fin n × Fin n)) :
+    let size := (encodeSteinerUnarySccGraphCrossing graph []).length
+    (steinerUnarySccGraphCrossingAnswer graph).length ≤ size+2*size^2 := by
+  intro size
+  let rows := steinerUnarySccProjectionRecords graph graph
+  have frameLength : size = n+(encodeSteinerUnaryCutRowStream graph).length+2 := sccGraphCrossingGraphLength graph
+  have dimension : n ≤ size := by omega
+  have arcWord : (encodeSteinerUnaryCutRowStream graph).length ≤ size := by omega
+  have arcs := (sccGraphCrossingArcCount graph).trans arcWord
+  have product : (2*n)*graph.length ≤ 2*size^2 := by
+    rw [pow_two,← Nat.mul_assoc]
+    exact Nat.mul_le_mul (Nat.mul_le_mul_left 2 dimension) arcs
+  have raw : (encodeSteinerUnarySccProjectionRecords rows).length ≤ size+2*size^2 :=
+    (sccGraphCrossingRecordLength graph graph).trans (Nat.add_le_add arcWord product)
+  have kept : List.Sublist (steinerUnarySccCrossingRecords rows) rows := List.filter_sublist
+  have word : List.Sublist (encodeSteinerUnarySccProjectionRecords (steinerUnarySccCrossingRecords rows))
+      (encodeSteinerUnarySccProjectionRecords rows) :=
+    kept.flatMap (fun (arc,projected) => encodeSteinerUnaryCutRowStream [arc]++encodeSteinerUnaryCutRowStream [projected])
+  exact word.length_le.trans raw
+
 end OnlineReachabilityPreservers
