@@ -129,4 +129,43 @@ theorem initial_work {slots : Nat} (program : Fin slots → Instruction slots) (
   exact ⟨driveMeasured_value program threshold fuel (initial pc source) [] 0,
     coefficients ▸ bounded⟩
 
+/-! The compiled measured driver carries its accumulated charge in a tail
+call. The proof retains the exact returned run and the complete charge. -/
+
+private def driveAcc {slots : Nat} (program : Fin slots → Instruction slots) (threshold : Nat) :
+    Nat → State slots → List Event → Nat → Nat → Run slots × Nat
+  | 0,state,seen,elapsed,paid => (⟨state,.fuel,seen,elapsed⟩,paid)
+  | fuel+1,state,seen,elapsed,paid =>
+    let ready := prepareMeasured threshold state
+    let cost := paid+ready.2+1
+    match step program ready.1 with
+    | .finished reason final => (⟨final,reason,seen,elapsed⟩,cost)
+    | .advanced next event =>
+      driveAcc program threshold fuel next (extendEvents event seen) (elapsed+1) cost
+
+private theorem driveAcc_eq {slots : Nat} (program : Fin slots → Instruction slots) (threshold fuel : Nat)
+    (state : State slots) (seen : List Event) (elapsed paid : Nat) :
+    driveAcc program threshold fuel state seen elapsed paid =
+      let result := driveMeasured program threshold fuel state seen elapsed
+      (result.1,result.2+paid) := by
+  induction fuel generalizing state seen elapsed paid with
+  | zero => simp only [driveAcc,driveMeasured,Nat.zero_add]
+  | succ fuel ih =>
+    cases actual : step program (prepareMeasured threshold state).1 with
+    | finished reason final =>
+      simp only [driveAcc,driveMeasured,actual,Prod.mk.injEq,true_and]
+      omega
+    | advanced next event =>
+      simp only [driveAcc,driveMeasured,actual,ih,Prod.mk.injEq,true_and]
+      omega
+
+def driveTail {slots : Nat} (program : Fin slots → Instruction slots) (threshold fuel : Nat)
+    (state : State slots) (seen : List Event) (elapsed : Nat) : Run slots × Nat :=
+  driveAcc program threshold fuel state seen elapsed 0
+
+@[csimp] theorem driveMeasured_compiler_eq : @driveMeasured = @driveTail := by
+  funext slots program threshold fuel state seen elapsed
+  rw [driveTail,driveAcc_eq]
+  simp only [Nat.add_zero]
+
 end DirectedFlowCutGap.CheckedDispatchWork
