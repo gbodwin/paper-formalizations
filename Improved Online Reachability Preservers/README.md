@@ -8532,4 +8532,20 @@ the graph and request archives for lifting and connectors.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L442)
 · [Exact native quotient replay](OnlineReachabilityPreservers/SteinerUnarySccDemandReplayMachine.lean#L449).
 
+The native preserver returns purchased edges of the original graph. It
+lifts the selected quotient edges to the least representatives in the
+original directions and adds both connector families from the same
+component table. The empty request list purchases no edges. Both
+priority choices preserve reachability on every original request, with
+at most two additional edges per original vertex beyond the quotient
+edge count. Extending a revealed prefix only adds to the returned edge
+set.
+
+[Native original-graph preserver](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L286)
+· [Exact lifted edge set](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L40)
+· [Online prefix guarantee](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L52)
+· [Original reachability and connector budget](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L61)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L646)
+· [Exact native original-graph execution](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L716).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
