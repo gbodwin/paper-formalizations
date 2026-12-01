@@ -587,6 +587,8 @@ import DirectedFlowCutGap.EdgeFactorOrderedGeneration
 import DirectedFlowCutGap.EdgeFactorOrientation
 import DirectedFlowCutGap.EdgeFactorReversal
 import DirectedFlowCutGap.EdgeFactorSearchDomain
+import DirectedFlowCutGap.EdgeFactorWeakConnectivity
+import DirectedFlowCutGap.EdgeFactorWeakConnectivityCheck
 import DirectedFlowCutGap.EdgeFlow
 import DirectedFlowCutGap.EdgeGadgetArrayStorage
 import DirectedFlowCutGap.EdgeLineReduction
@@ -935,6 +937,7 @@ import DirectedFlowCutGap.LevelCutProbability
 import DirectedFlowCutGap.LinkedSlotReplaceProgram
 import DirectedFlowCutGap.LiteralRoundSchedule
 import DirectedFlowCutGap.LiteralTapeComposition
+import DirectedFlowCutGap.MachineCoverRowChoice
 import DirectedFlowCutGap.MachinePairedRowSearch
 import DirectedFlowCutGap.MachineSamplePriceFold
 import DirectedFlowCutGap.MaskBoundaryAssembly

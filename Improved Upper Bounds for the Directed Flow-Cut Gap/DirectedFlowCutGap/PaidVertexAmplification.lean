@@ -2225,11 +2225,11 @@ private def storeSharedSamplesBy {n : ℕ} (restore : SampleFrameRestore n) (one
   storeSharedSamplesUsing restore one (fun summary frame => resumeSample score summary (wordSample frame)) k arena tape
 
 set_option maxHeartbeats 3700000 in
-private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee base : ℕ}
+private theorem storeSharedSamplesUsing_spec {n B D H W rowCells rowWords rowFee base : ℕ}
     (restore : SampleFrameRestore n) (readSpan readFee : ℕ)
     (valid : SampleRestoreContract restore D H W B readSpan readFee)
     (one : ArenaSample n) (reference : Bits → Read ((Output n × ℕ) × Bits) × ℕ)
-    (score : Output n → (Fraction × ℕ) × ℕ) (extent : Bits)
+    (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n)) (extent : Bits)
     (fits : ∀ tape item, (reference tape).1.1 = some item →
       item.1.2.size ≤ B ∧ (reference tape).1.2.size ≤ B ∧ (reference tape).2.size ≤ B)
     (ready : ∀ (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits),
@@ -2247,9 +2247,10 @@ private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee ba
     (represented : arena.Represents logical) (reserved : logical.next = extent) (range : k ≤ base)
     (heapRoom : arena.memory.heap.length+k*(rowCells+liveSampleSpan n D B+readSpan) ≤ H)
     (wordRoom : arena.payloadTotal+k*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W) :
+    let pending := descendSamples reference k tape []
     ∃ (result : StoredLiveSamples n) (returned : BinaryPayloadTrie.Store),
-      storeSharedSamplesBy restore one score k arena tape = some result ∧
-      result.summary = observeSummaries k (collectSummariesWithWork score reference k tape) ∧
+      storeSharedSamplesUsing restore one step k arena tape = some result ∧
+      result.summary = (pending.2.map sampleWord).foldl step pending.1 ∧
       result.arena.Represents returned ∧ returned.next = extent ∧
       Extends arena.memory.heap result.arena.memory.heap ∧ result.arena.memory.heap.length ≤ H ∧
       result.arena.payloadTotal ≤ W ∧
@@ -2306,7 +2307,6 @@ private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee ba
     intro frame member
     obtain ⟨raw,listMember,rfl⟩ := List.mem_map.mp member
     exact descend_sample_width reference k fits tape [] (by simp) raw listMember
-  let step := fun summary frame => resumeSample score summary (wordSample frame)
   let folded := restore step frames.length cursor.1
     done.stored.arena done.stored.summary (done.stored.work+cursor.2)
   obtain ⟨out,readResult,representedOut,readExtension,sameWords,size,readPaid⟩ :=
@@ -2320,17 +2320,15 @@ private theorem storeSharedSamplesBy_spec {n B D H W rowCells rowWords rowFee ba
     congrArg (fun k => restore step k cursor.1 done.stored.arena
       done.stored.summary (done.stored.work+cursor.2)) exactCount
   refine ⟨result,store,?_,?_,representedOut,extentEq,ext.trans readExtension,size.trans readRoom,?_,?_⟩
-  · simp only [storeSharedSamplesBy,storeSharedSamplesUsing,descended,Bind.bind,Option.bind_some]
+  · simp only [storeSharedSamplesUsing,descended,Bind.bind,Option.bind_some]
     change (resumedBefore.1.bind (fun answer => some (⟨answer.1,answer.2,resumedBefore.2⟩ : StoredLiveSamples n))) =
       some result
     rw [resumed]
     have loaded : folded.1 = some (frames.foldl step done.stored.summary,out) := readResult
     simp only [loaded,Option.bind_some,result]
-  · change frames.foldl step done.stored.summary = _
+  · change frames.foldl step done.stored.summary = frames.foldl step pending.1
     change done.stored.summary = pending.1 at initialSummary
     rw [initialSummary]
-    simpa only [frames,step,List.foldl_map,Function.comp_def,wordSample_sampleWord,pending,List.foldl_nil] using
-      descend_samples_reference score reference k tape ([] : List (PendingSample (Output n)))
   · change out.payloadTotal ≤ W
     rwa [sameWords]
   · change folded.2 ≤ _
@@ -2956,6 +2954,87 @@ theorem streamedSampleRestorationBudget_eval (n rows samples fees : Polynomial �
     AddressedSampleFrameCodec.payloadBudget,AddressedSampleFrameCodec.payloadStreamBudget_eval,
     BinaryRawRational.budget,BinaryRowFrameCodec.budget]
 
+private def RowsInArena {n : ℕ} (rows B : ℕ) (one : ℕ → ArenaSample n)
+    (reference : Bits → Read ((Output n×ℕ)×Bits)×ℕ) : Prop :=
+  ∀ {D H W : ℕ} (index : ℕ) (arena : AddressedLiveSampleStore.Arena)
+    (logical : BinaryPayloadTrie.Store) (tape : Bits),
+    arena.Represents logical → logical.next.length ≤ D →
+    index+rows ≤ value logical.next → index+rows ≤ D →
+    arena.memory.heap.length+rows*PaidVertexSampling.liveRowSpan n D B ≤ H →
+    arena.payloadTotal+rows*AddressedRowFrameWords.width n B ≤ W →
+    ∃ (out : PaidVertexSampling.ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+      one index arena tape = some out ∧ out.result = reference tape ∧ out.arena.Represents returned ∧
+      returned.next = logical.next ∧ Extends arena.memory.heap out.arena.memory.heap ∧
+      out.arena.memory.heap.length ≤ arena.memory.heap.length+rows*PaidVertexSampling.liveRowSpan n D B ∧
+      out.arena.payloadTotal ≤ arena.payloadTotal+rows*AddressedRowFrameWords.width n B ∧
+      out.transport ≤ rows*PaidVertexSampling.liveRowBudget n D B H W ∧
+      ∀ query, value query < index ∨ index+rows ≤ value query →
+        (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1
+
+private theorem preparedSharedSamples_spec {n B : ℕ}
+    (restore : SampleFrameRestore n) (growth : ℕ → ℕ) (readFee : ℕ → ℕ → ℕ → ℕ → ℕ)
+    (valid : ∀ D H W B, SampleRestoreContract restore D H W B (growth D) (readFee D H W B))
+    (plan : PhysicalCoverReader.Plan n) (extra : ℕ) (one : ℕ → ArenaSample n)
+    (reference : Bits → Read ((Output n×ℕ)×Bits)×ℕ)
+    (readyRows : RowsInArena (ChargedPhysicalVertexSolver.rowsCount plan) B one reference)
+    (fits : ∀ bits item, (reference bits).1.1 = some item →
+      item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B)
+    (step : StackedSummary (Output n) → AddressedSampleFrameCodec.Frame n → StackedSummary (Output n))
+    (tape : Bits) :
+    let prepared := prepareSharedStorage plan extra
+    let pending := descendSamples reference (extra+1) tape []
+    ∃ saved : StoredLiveSamples n,
+      storeSharedSamplesUsing restore (one prepared.samples) step prepared.samples prepared.arena tape = some saved ∧
+      saved.summary = (pending.2.map sampleWord).foldl step pending.1 ∧
+      saved.work+prepared.work ≤
+        sampleRestoreBudget n (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B growth readFee := by
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  let count := extra+1
+  let slots := count+rows
+  let prepared := prepareSharedStorage plan extra
+  let rowCells := rows*PaidVertexSampling.liveRowSpan n slots B
+  let rowWords := rows*AddressedRowFrameWords.width n B
+  let H := 2*slots+2+count*(rowCells+liveSampleSpan n slots B+growth slots)
+  let W := count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B)
+  let rowFee := rows*PaidVertexSampling.liveRowBudget n slots B H W
+  obtain ⟨extent,sampleCount,extentValue,extentWidth,represented,heapSize,payloadSize,initPaid⟩ :=
+    prepareSharedStorage_spec plan extra
+  have countFits : count ≤ slots := Nat.le_add_right _ _
+  let logical : BinaryPayloadTrie.Store := ⟨extent,.empty⟩
+  have heapRoom : prepared.arena.memory.heap.length+count*(rowCells+liveSampleSpan n slots B+growth slots) ≤ H :=
+    Nat.add_le_add_right heapSize _
+  have wordRoom : prepared.arena.payloadTotal+count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W := by
+    change prepared.arena.payloadTotal+W ≤ W
+    rw [show prepared.arena.payloadTotal = 0 from payloadSize,Nat.zero_add]
+  have ready (arena : AddressedLiveSampleStore.Arena) (stored : BinaryPayloadTrie.Store) (bits : Bits)
+      (tracks : arena.Represents stored) (reserved : stored.next = extent)
+      (room : arena.memory.heap.length+rowCells ≤ H) (words : arena.payloadTotal+rowWords ≤ W) :
+      ∃ (out : PaidVertexSampling.ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+        one prepared.samples arena bits = some out ∧ out.result = reference bits ∧ out.arena.Represents returned ∧
+        returned.next = extent ∧ Extends arena.memory.heap out.arena.memory.heap ∧
+        out.arena.memory.heap.length ≤ arena.memory.heap.length+rowCells ∧
+        out.arena.payloadTotal ≤ arena.payloadTotal+rowWords ∧ out.transport ≤ rowFee ∧
+        ∀ query, value query < count →
+          (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read stored query).1 := by
+    have rowRange : prepared.samples+rows ≤ value stored.next := by rw [sampleCount,reserved,extentValue]
+    have indices : prepared.samples+rows ≤ slots := by rw [sampleCount]
+    obtain ⟨out,returned,reached,exactResult,tracked,next,extension,cells,payload,work,untouched⟩ :=
+      readyRows prepared.samples arena stored bits tracks (by simpa only [reserved] using extentWidth)
+        rowRange indices room words
+    refine ⟨out,returned,reached,exactResult,tracked,next.trans reserved,extension,cells,payload,work,?_⟩
+    intro query earlier
+    have beforeRows : value query < prepared.samples := by
+      rw [sampleCount]
+      exact earlier
+    exact untouched query (Or.inl beforeRows)
+  obtain ⟨saved,_,stored,folded,_,_,_,_,_,storedPaid⟩ :=
+    storeSharedSamplesUsing_spec restore _ _ (valid slots H W B) (one prepared.samples) reference step extent fits ready
+      (by simpa only [extentValue] using countFits) countFits extentWidth count prepared.arena logical tape
+      represented rfl le_rfl heapRoom wordRoom
+  have sameCount := congrArg (fun k => storeSharedSamplesUsing restore (one prepared.samples) step k prepared.arena tape)
+    (show prepared.samples = count from sampleCount)
+  exact ⟨saved,sameCount.trans stored,folded,Nat.add_le_add storedPaid initPaid⟩
+
 set_option maxHeartbeats 2500000 in
 private theorem runWithRestoredSamplesUsing_refines {n B : ℕ}
     (restore : SampleFrameRestore n) (growth : ℕ → ℕ) (readFee : ℕ → ℕ → ℕ → ℕ → ℕ)
@@ -2979,59 +3058,31 @@ private theorem runWithRestoredSamplesUsing_refines {n B : ℕ}
         (prior.1,prior.2+work) := by
   let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
   let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
-  let rows := ChargedPhysicalVertexSolver.rowsCount plan
   let count := extra+1
-  let slots := count+rows
   let prepared := prepareSharedStorage plan extra
-  let one := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan prepared.samples
-  let rowCells := rows*PaidVertexSampling.liveRowSpan n slots B
-  let rowWords := rows*AddressedRowFrameWords.width n B
-  let H := 2*slots+2+count*(rowCells+liveSampleSpan n slots B+growth slots)
-  let W := count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B)
-  let rowFee := rows*PaidVertexSampling.liveRowBudget n slots B H W
-  obtain ⟨extent,sampleValue,extentValue,extentWidth,represented,heapSize,payloadSize,initPaid⟩ :=
-    prepareSharedStorage_spec plan extra
-  have sampleCount : prepared.samples = count := sampleValue
-  have countFits : count ≤ slots := Nat.le_add_right _ _
-  let logical : BinaryPayloadTrie.Store := ⟨extent,.empty⟩
-  have heapRoom : prepared.arena.memory.heap.length+count*(rowCells+liveSampleSpan n slots B+growth slots) ≤ H :=
-    Nat.add_le_add_right heapSize _
-  have wordRoom : prepared.arena.payloadTotal+count*(rowWords+AddressedSampleFrameCodec.payloadWidth n B) ≤ W := by
-    change prepared.arena.payloadTotal+W ≤ W
-    rw [show prepared.arena.payloadTotal = 0 from payloadSize,Nat.zero_add]
-  have ready (arena : AddressedLiveSampleStore.Arena) (stored : BinaryPayloadTrie.Store) (bits : Bits)
-      (tracks : arena.Represents stored) (reserved : stored.next = extent)
-      (room : arena.memory.heap.length+rowCells ≤ H) (words : arena.payloadTotal+rowWords ≤ W) :
-      ∃ (out : PaidVertexSampling.ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
-        one arena bits = some out ∧ out.result = reference bits ∧ out.arena.Represents returned ∧
-        returned.next = extent ∧ Extends arena.memory.heap out.arena.memory.heap ∧
-        out.arena.memory.heap.length ≤ arena.memory.heap.length+rowCells ∧
-        out.arena.payloadTotal ≤ arena.payloadTotal+rowWords ∧ out.transport ≤ rowFee ∧
-        ∀ query, value query < count →
-          (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read stored query).1 := by
-    have rowRange : prepared.samples+rows ≤ value stored.next := by rw [sampleCount,reserved,extentValue]
-    have indices : prepared.samples+rows ≤ slots := by rw [sampleCount]
-    obtain ⟨out,returned,reached,exactResult,tracked,next,extension,cells,payload,work,untouched⟩ :=
-      PaidVertexSampling.fromPlanInArena_spec D setup.costs round setup.trials plan prepared.samples arena stored bits
-        (fun _ _ _ _ _ _ found => accounted _ _ _ _ found) (width bits) tracks
-        (by simpa only [reserved] using extentWidth) rowRange indices room words
-    refine ⟨out,returned,reached,exactResult,tracked,next.trans reserved,extension,cells,payload,work,?_⟩
-    intro query earlier
-    exact untouched query (Or.inl (by simpa only [sampleCount] using earlier))
+  let one : ℕ → ArenaSample n := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan
+  have readyRows : RowsInArena (ChargedPhysicalVertexSolver.rowsCount plan) B one reference := by
+    intro W H P index arena logical bits represented extent range indices heap words
+    exact PaidVertexSampling.fromPlanInArena_spec D setup.costs round setup.trials plan index arena logical bits
+      (fun _ _ _ _ _ _ reached => accounted _ _ _ _ reached) (width bits) represented extent range indices heap words
   have sampleFields (bits : Bits) (item : (Output n × ℕ) × Bits) (seen : (reference bits).1.1 = some item) :
       item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B :=
     ⟨(fields bits item seen).1,width bits,(fields bits item seen).2⟩
-  obtain ⟨saved,_,found,summary,_,_,_,_,_,storedPaid⟩ :=
-    storeSharedSamplesBy_spec restore _ _ (valid slots H W B) one reference score extent sampleFields ready
-      (by simpa only [extentValue] using countFits) countFits extentWidth count prepared.arena logical tape
-      represented rfl le_rfl heapRoom wordRoom
-  refine ⟨saved.work+prepared.work,Nat.add_le_add storedPaid initPaid,?_⟩
-  change (match storeSharedSamplesBy restore one score prepared.samples prepared.arena tape with
+  let step := fun summary frame => resumeSample score summary (wordSample frame)
+  obtain ⟨saved,kept,folded,storedPaid⟩ :=
+    preparedSharedSamples_spec restore growth readFee valid plan extra one reference readyRows sampleFields step tape
+  have found : storeSharedSamplesBy restore (one prepared.samples) score prepared.samples prepared.arena tape = some saved :=
+    kept
+  have summary : saved.summary = observeSummaries count (collectSummariesWithWork score reference count tape) := by
+    rw [folded]
+    simpa only [step,List.foldl_map,Function.comp_def,wordSample_sampleWord,List.foldl_nil] using
+      descend_samples_reference score reference count tape ([] : List (PendingSample (Output n)))
+  refine ⟨saved.work+prepared.work,storedPaid,?_⟩
+  change (match storeSharedSamplesBy restore (one prepared.samples) score prepared.samples prepared.arena tape with
     | none => ((none,0),prepared.work)
     | some saved =>
       let result := streamResult setup extra dispatch readback (closeSummaries saved.summary)
       (result.1,result.2+saved.work+prepared.work)) = _
-  rw [← sampleCount] at found
   rw [found]
   let actual := streamResult setup extra dispatch readback (closeSummaries saved.summary)
   change (actual.1,actual.2+saved.work+prepared.work) = _
@@ -4312,5 +4363,683 @@ theorem machineSampleComparisonBudget_mono {n N width W extra E old prior : ℕ}
   unfold machineSampleComparisonBudget
   exact Nat.add_le_add (Nat.mul_le_mul (Nat.add_le_add_right samples 1)
     (sampleComparisonBudget_mono rows fields)) closing
+
+/-- Use the framed rational programs both for covered rows and for restored samples. -/
+def runWithMachineCoverRowsAndComparisons {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (get D.costs i) width) : Read (Result n)×ℕ :=
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let prepared := prepareSharedStorage plan extra
+  let one : ArenaSample n := fun arena bits =>
+    PaidVertexSampling.fromPlanWithMachineRowsInArena D setup.costs round setup.trials plan prepared.samples
+      arena bits positive fields
+  finishSharedStorage setup extra dispatch readback prepared.work
+    (storeSharedSamplesUsing restoreStreamedSampleFrames one
+      (fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)) prepared.samples prepared.arena tape)
+
+private def sampleDescentView {A : Type} (state : StackedSummary A×List (PendingSample A)) :
+    SamplePriceView A×List A :=
+  (viewStackedPrice state.1,state.2.map fun sample => sample.first.1)
+
+private theorem descendSamples_view {n : ℕ} (next old : Bits → Read ((Output n×ℕ)×Bits)×ℕ)
+    (same : ∀ bits, PaidVertexSampling.planView (next bits) = PaidVertexSampling.planView (old bits))
+    (count : ℕ) (tape : Bits) (newStack oldStack : List (PendingSample (Output n)))
+    (stack : newStack.map (fun sample => sample.first.1) = oldStack.map (fun sample => sample.first.1)) :
+    sampleDescentView (descendSamples next count tape newStack) =
+      sampleDescentView (descendSamples old count tape oldStack) := by
+  induction count generalizing tape newStack oldStack with
+  | zero => exact congrArg (fun pending => (some (none,tape),pending)) stack
+  | succ k ih =>
+    have found := same tape
+    cases reached : (next tape).1.1 with
+    | none =>
+      cases previous : (old tape).1.1 with
+      | none =>
+        simp only [descendSamples,reached,previous,sampleDescentView,viewStackedPrice,Option.map_none,stack]
+      | some value =>
+        simp only [PaidVertexSampling.planView,reached,previous,Option.map_none,Option.map_some,reduceCtorEq] at found
+    | some answer =>
+      cases previous : (old tape).1.1 with
+      | none =>
+        simp only [PaidVertexSampling.planView,reached,previous,Option.map_none,Option.map_some,reduceCtorEq] at found
+      | some reply =>
+        obtain ⟨⟨output,fee⟩,suffix⟩ := answer
+        obtain ⟨⟨before,oldFee⟩,rest⟩ := reply
+        simp only [PaidVertexSampling.planView,reached,previous,Option.map_some,Option.some.injEq,Prod.mk.injEq] at found
+        obtain ⟨outputEq,tapeEq⟩ := found
+        subst before
+        subst rest
+        simp only [descendSamples,reached,previous]
+        apply ih
+        simp only [List.map_cons,stack]
+
+private theorem orderedFold_view {n : ℕ} (costs : Row n) (width : ℕ)
+    (newFrames oldFrames : List (AddressedSampleFrameCodec.Frame n))
+    (masks : newFrames.map (·.output) = oldFrames.map (·.output))
+    (newSeed oldSeed : StackedSummary (Output n)) (same : viewStackedPrice newSeed = viewStackedPrice oldSeed) :
+    viewStackedPrice (newFrames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) newSeed) =
+      viewStackedPrice (oldFrames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) oldSeed) := by
+  induction newFrames generalizing oldFrames newSeed oldSeed with
+  | nil =>
+    cases oldFrames with
+    | nil => exact same
+    | cons frame rest => simp only [List.map_nil,List.map_cons,reduceCtorEq] at masks
+  | cons head tail ih =>
+    cases oldFrames with
+    | nil => simp only [List.map_cons,List.map_nil,List.cons_ne_nil] at masks
+    | cons other rest =>
+      simp only [List.map_cons,List.cons.injEq] at masks
+      simp only [List.foldl_cons]
+      apply ih rest masks.2
+      simp only [resumeOrdered_price_view,same,wordSample,masks.1]
+
+private theorem compareSampleSummaries_view {n : ℕ} (costs : Row n) (width count : ℕ)
+    (next old : Bits → Read ((Output n×ℕ)×Bits)×ℕ) (tape : Bits)
+    (same : ∀ bits, PaidVertexSampling.planView (next bits) = PaidVertexSampling.planView (old bits)) :
+    let close := fun summary frame => resumeOrderedSample costs width summary (wordSample frame)
+    let after := descendSamples next count tape []
+    let before := descendSamples old count tape []
+    viewStackedPrice ((after.2.map sampleWord).foldl close after.1) =
+      viewStackedPrice ((before.2.map sampleWord).foldl close before.1) := by
+  have view := descendSamples_view next old same count tape [] [] rfl
+  have frames := congrArg Prod.snd view
+  apply orderedFold_view costs width
+  · simpa only [sampleDescentView,List.map_map,Function.comp_def,sampleWord] using frames
+  · exact congrArg Prod.fst view
+
+theorem runWithMachineCoverRowsAndComparisons_observe {n width B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (frameWidth : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      ∀ bits, (PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan bits).1.2.size ≤ B)
+    (beforeFields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+      ∀ bits item, (reference bits).1.1 = some item →
+        item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B)
+    (afterFields : let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+      let reference bits := PaidVertexSampling.fromPlanWithMachineRows D setup.costs round setup.trials plan bits positive fields
+      ∀ bits item, (reference bits).1.1 = some item →
+        item.1.2.size ≤ B ∧ (reference bits).1.2.size ≤ B ∧ (reference bits).2.size ≤ B) :
+    (runWithMachineCoverRowsAndComparisons D round draw extra confidence plan dispatch readback tape positive fields).1.1.map
+        Result.observe =
+      (runWithMachinePricesAndComparisons D width round draw extra confidence plan dispatch readback tape).1.1.map Result.observe := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let prepared := prepareSharedStorage plan extra
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  let old := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let next bits := PaidVertexSampling.fromPlanWithMachineRows D setup.costs round setup.trials plan bits positive fields
+  let oldAt : ℕ → ArenaSample n := PaidVertexSampling.fromPlanInArena D setup.costs round setup.trials plan
+  let nextAt : ℕ → ArenaSample n := fun index arena bits =>
+    PaidVertexSampling.fromPlanWithMachineRowsInArena D setup.costs round setup.trials plan index arena bits positive fields
+  have oldReady : RowsInArena rows B oldAt old := by
+    intro C H W index arena logical bits represented extent range indices heap words
+    exact PaidVertexSampling.fromPlanInArena_spec D setup.costs round setup.trials plan index arena logical bits
+      (fun _ _ _ _ _ _ reached => accounted _ _ _ _ reached) (frameWidth bits) represented extent range indices heap words
+  have newReady : RowsInArena rows B nextAt next := by
+    intro C H W index arena logical bits represented extent range indices heap words
+    exact PaidVertexSampling.fromPlanWithMachineRowsInArena_spec D setup.costs round setup.trials plan index arena logical bits
+      positive fields (fun _ _ _ _ _ _ reached => accounted _ _ _ _ reached) (frameWidth bits)
+      represented extent range indices heap words
+  let step := fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)
+  let growth := fun slots : ℕ => 5*slots+5
+  have valid : ∀ C H W F, SampleRestoreContract (n:=n) restoreStreamedSampleFrames C H W F
+      (growth C) (streamedSampleReadBudget n C H W F) := fun _ _ _ _ => restoreStreamedSampleFrames_spec
+  obtain ⟨before,beforeRun,beforeFold,_⟩ := preparedSharedSamples_spec restoreStreamedSampleFrames growth
+    (streamedSampleReadBudget n) valid plan extra oldAt old oldReady beforeFields step tape
+  obtain ⟨after,afterRun,afterFold,_⟩ := preparedSharedSamples_spec restoreStreamedSampleFrames growth
+    (streamedSampleReadBudget n) valid plan extra nextAt next newReady afterFields step tape
+  have compared : viewStackedPrice after.summary = viewStackedPrice before.summary := by
+    rw [afterFold,beforeFold]
+    exact compareSampleSummaries_view D.costs width (extra+1) next old tape fun bits =>
+      (PaidVertexSampling.fromPlanWithMachineRows_refines D setup.costs round setup.trials plan bits positive fields
+        (fun _ _ _ _ _ _ reached => accounted _ _ _ _ reached)).1
+  change ((finishSharedStorage setup extra dispatch readback prepared.work
+      (storeSharedSamplesUsing restoreStreamedSampleFrames (nextAt prepared.samples) step prepared.samples prepared.arena tape)).1.1.map
+        Result.observe) =
+    ((finishSharedStorage setup extra dispatch readback prepared.work
+      (storeSharedSamplesUsing restoreStreamedSampleFrames (oldAt prepared.samples) step prepared.samples prepared.arena tape)).1.1.map
+        Result.observe)
+  rw [beforeRun,afterRun]
+  simp only [finishSharedStorage_price_view,savedPriceView,Option.map_some,compared]
+
+private theorem firstPlanFees_of_addressed_paid {n B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let run := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      run.1.2+run.2 ≤ B) :
+    let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+    let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+    ∀ bits, (reference bits).1.2 ≤ B ∧ PaidVertexSampling.planSelectionFee (reference bits) ≤ B ∧ (reference bits).2 ≤ B := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let reference := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let addressed := PaidVertexSampling.fromPlanWithAddressedStack D setup.costs round setup.trials plan
+  dsimp only
+  intro bits
+  change (reference bits).1.2 ≤ B ∧ PaidVertexSampling.planSelectionFee (reference bits) ≤ B ∧ (reference bits).2 ≤ B
+  obtain ⟨work,_,compared⟩ := PaidVertexSampling.fromPlanWithAddressedStack_refines
+    D setup.costs round setup.trials plan bits (fun _ _ _ _ _ _ seen => accounted _ _ _ _ seen)
+  have recorded : addressed bits = ((reference bits).1,(reference bits).2+work) := compared
+  have same : (addressed bits).1 = (reference bits).1 := by rw [recorded]
+  have measure : (reference bits).2 ≤ (addressed bits).2 := by
+    rw [recorded]
+    exact Nat.le_add_right _ _
+  let total := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+  obtain ⟨fees,earlier⟩ := firstAddressedSample_paid D round draw extra confidence plan dispatch readback bits
+  change (addressed bits).1.2 ≤ total.1.2 at fees
+  change (addressed bits).2 ≤ total.2 at earlier
+  have totalPaid : total.1.2+total.2 ≤ B := paid bits
+  have feeCap : (reference bits).1.2 ≤ B := by
+    rw [← same]
+    exact fees.trans ((Nat.le_add_right _ _).trans totalPaid)
+  have measuredCap : (reference bits).2 ≤ B :=
+    measure.trans (earlier.trans ((Nat.le_add_left _ _).trans totalPaid))
+  refine ⟨feeCap,?_,measuredCap⟩
+  cases found : (reference bits).1.1 with
+  | none => simp only [PaidVertexSampling.planSelectionFee,found,Option.map_none,Option.getD_none,Nat.zero_le]
+  | some item =>
+    have original : (reference bits).1 = PaidVertexSampling.fromPlanWith D setup.costs round setup.trials plan bits := by
+      simp only [reference,PaidVertexSampling.fromPlanWithFrameStack_reference,PaidVertexSampling.fromPlanWithSelectionWork_reference]
+    have seen : (PaidVertexSampling.fromPlanWith D setup.costs round setup.trials plan bits).1 = some item :=
+      (congrArg Prod.fst original).symm.trans found
+    have selected := PaidVertexSampling.fromPlan_result_paid D setup.costs round setup.trials
+      (accounted setup.trials) plan bits seen
+    rw [← original] at selected
+    simp only [PaidVertexSampling.planSelectionFee,found,Option.map_some,Option.getD_some]
+    exact selected.trans feeCap
+
+private theorem widthFromPlanFees {n B : ℕ} {reference : Read ((Output n×ℕ)×Bits)×ℕ}
+    (fees : reference.1.2 ≤ B ∧ PaidVertexSampling.planSelectionFee reference ≤ B ∧ reference.2 ≤ B) :
+    ∀ item, reference.1.1 = some item → item.1.2.size ≤ B ∧ reference.1.2.size ≤ B ∧ reference.2.size ≤ B := by
+  intro item seen
+  have selected := fees.2.1
+  simp only [PaidVertexSampling.planSelectionFee,seen,Option.map_some,Option.getD_some] at selected
+  exact ⟨(BinaryNaturalOperations.size_le_self _).trans selected,
+    (BinaryNaturalOperations.size_le_self _).trans fees.1,(BinaryNaturalOperations.size_le_self _).trans fees.2.2⟩
+
+def coverRowFieldsBudget {R : Type*} [Semiring R] (n width rows previous : R) : R :=
+  previous+PaidVertexSampling.machineRowPlanBudget n width rows (previous+previous)
+
+private theorem machineRowSampleFees_of_paid {n width B : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (dispatch readback : ℕ) (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let run := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      run.1.2+run.2 ≤ B) :
+    let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+    let reference bits := PaidVertexSampling.fromPlanWithMachineRows D setup.costs round setup.trials plan bits positive fields
+    let cap := coverRowFieldsBudget n width (ChargedPhysicalVertexSolver.rowsCount plan) B
+    ∀ bits, (reference bits).1.2 ≤ B ∧ PaidVertexSampling.planSelectionFee (reference bits) ≤ B ∧ (reference bits).2 ≤ cap := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let before := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let after bits := PaidVertexSampling.fromPlanWithMachineRows D setup.costs round setup.trials plan bits positive fields
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  dsimp only
+  intro bits
+  obtain ⟨oldFee,oldSelected,oldWork⟩ := firstPlanFees_of_addressed_paid D round draw extra confidence plan
+    dispatch readback accounted paid bits
+  obtain ⟨_,fee,selected,work⟩ := PaidVertexSampling.fromPlanWithMachineRows_refines
+    D setup.costs round setup.trials plan bits positive fields (fun _ _ _ _ _ _ seen => accounted _ _ _ _ seen)
+  change (before bits).1.2 ≤ B at oldFee
+  change PaidVertexSampling.planSelectionFee (before bits) ≤ B at oldSelected
+  have size := Nat.add_le_add oldFee oldSelected
+  have overhead := PaidVertexSampling.machineRowPlanBudget_mono
+    (le_rfl : n ≤ n) (le_rfl : width ≤ width) (le_rfl : rows ≤ rows) size
+  exact ⟨fee.trans oldFee,selected.trans oldSelected,work.trans (Nat.add_le_add oldWork overhead)⟩
+
+theorem runWithMachineCoverRowsAndComparisons_observe_of_paid {n width B : ℕ}
+    (D : BinaryFractionalGuesses.Input n) (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ)
+    (plan : PhysicalCoverReader.Plan n) (dispatch readback : ℕ) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let run := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      run.1.2+run.2 ≤ B) :
+    (runWithMachineCoverRowsAndComparisons D round draw extra confidence plan dispatch readback tape positive fields).1.1.map
+        Result.observe =
+      (runWithMachinePricesAndComparisons D width round draw extra confidence plan dispatch readback tape).1.1.map Result.observe := by
+  let cap := coverRowFieldsBudget n width (ChargedPhysicalVertexSolver.rowsCount plan) B
+  have larger : B ≤ cap := Nat.le_add_right _ _
+  have before := firstPlanFees_of_addressed_paid D round draw extra confidence plan dispatch readback accounted paid
+  have after := machineRowSampleFees_of_paid D round draw extra confidence plan dispatch readback
+    positive fields accounted paid
+  apply runWithMachineCoverRowsAndComparisons_observe (B:=cap) D round draw extra confidence plan dispatch readback tape
+    positive fields accounted
+  · dsimp only
+    intro bits
+    exact (BinaryNaturalOperations.size_le_self _).trans ((before bits).1.trans larger)
+  · dsimp only
+    intro bits
+    exact widthFromPlanFees ⟨(before bits).1.trans larger,(before bits).2.1.trans larger,(before bits).2.2.trans larger⟩
+  · dsimp only
+    intro bits
+    exact widthFromPlanFees ⟨(after bits).1.trans larger,(after bits).2.1.trans larger,(after bits).2.2⟩
+
+private def storedRoundFees (meter : SampleRoundMeter) : ℕ×ℕ :=
+  (meter.fees.bind Prod.fst).getD (0,0)
+
+private def storedRoundWork (meter : SampleRoundMeter) : ℕ :=
+  meter.measured+(storedRoundFees meter).2
+
+private def PendingFeesFit {A : Type} (cap : ℕ) (saved : PendingSample A) : Prop :=
+  saved.before ≤ cap ∧ saved.first.2 ≤ cap ∧ saved.measured ≤ cap
+
+private def sampleRoundAllowance {R : Type*} [Semiring R] (cap limit : R) : R :=
+  cap+3*(BinaryRawRational.budget limit+4)+12
+
+private theorem advanceRoundMeter_fits {A : Type} {cap running limit : ℕ}
+    (meter : SampleRoundMeter) (saved : PendingSample A) (frameFit : PendingFeesFit cap saved)
+    (collected : meter.collected ≤ running) (selected : (storedRoundFees meter).1 ≤ running)
+    (room : running+cap+4 ≤ limit) :
+    let after := advanceRoundMeter meter saved
+    after.collected ≤ running+cap+4 ∧ (storedRoundFees after).1 ≤ running+cap+4 ∧
+      storedRoundWork after ≤ storedRoundWork meter+sampleRoundAllowance cap limit := by
+  obtain ⟨beforeFit,feeFit,measuredFit⟩ := frameFit
+  unfold advanceRoundMeter
+  dsimp only
+  generalize accumEq : BinaryNaturalOperations.add saved.before meter.collected = accumulated
+  generalize feeEq : BinaryNaturalOperations.add accumulated.1 4 = charged
+  have accumulation : accumulated.1 = saved.before+meter.collected := by
+    rw [← accumEq,BinaryNaturalOperations.add_value]
+  have chargeValue : charged.1 = accumulated.1+4 := by
+    rw [← feeEq,BinaryNaturalOperations.add_value]
+  have feeBound : charged.1 ≤ running+cap+4 := by
+    rw [chargeValue,accumulation]
+    omega
+  have aWidth : saved.before.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have bWidth : meter.collected.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have cWidth : accumulated.1.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by rw [accumulation]; omega)
+  have dWidth : (4 : ℕ).size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have first : accumulated.2 ≤ BinaryRawRational.budget limit+4 := by
+    rw [← accumEq]
+    exact BinaryNaturalOperations.add_paid aWidth bWidth
+  have next : charged.2 ≤ BinaryRawRational.budget limit+4 := by
+    rw [← feeEq]
+    exact BinaryNaturalOperations.add_paid cWidth dWidth
+  refine ⟨feeBound,?_⟩
+  cases found : meter.fees with
+  | none =>
+    simp only [storedRoundFees,storedRoundWork,found,Option.map_none,Option.bind_none,Option.getD_none,Nat.add_zero]
+    unfold sampleRoundAllowance
+    exact ⟨Nat.zero_le _,by omega⟩
+  | some packet =>
+    obtain ⟨prior,suffix⟩ := packet
+    cases prior with
+    | none =>
+      simp only [storedRoundFees,storedRoundWork,found,Option.map_some,Option.bind_some,Option.getD_some,
+        Option.getD_none,Nat.add_zero]
+      unfold sampleRoundAllowance
+      exact ⟨by omega,by omega⟩
+    | some previous =>
+      have capPrior : previous.1 ≤ running := by
+        simpa only [storedRoundFees,found,Option.bind_some,Option.getD_some] using selected
+      have feeWidth : saved.first.2.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+      have priorWidth : previous.1.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+      simp only [storedRoundFees,storedRoundWork,found,Option.map_some,Option.bind_some,Option.getD_some]
+      generalize aggregateEq : BinaryNaturalOperations.add saved.first.2 previous.1 = added
+      have addition : added.1 = saved.first.2+previous.1 := by
+        rw [← aggregateEq,BinaryNaturalOperations.add_value]
+      have work : added.2 ≤ BinaryRawRational.budget limit+4 := by
+        rw [← aggregateEq]
+        exact BinaryNaturalOperations.add_paid feeWidth priorWidth
+      rw [addition]
+      unfold sampleRoundAllowance
+      exact ⟨by omega,by omega⟩
+
+private theorem orderedFoldRoundMeter_fits {n cap initial limit : ℕ} (costs : Row n) (width : ℕ)
+    (frames : List (AddressedSampleFrameCodec.Frame n)) (state : StackedSummary (Output n))
+    (fields : ∀ frame ∈ frames, PendingFeesFit cap (wordSample frame))
+    (fees : (roundMeter state).collected ≤ initial) (selection : (storedRoundFees (roundMeter state)).1 ≤ initial)
+    (room : initial+frames.length*(cap+4) ≤ limit) :
+    let after := frames.foldl (fun summary frame => resumeOrderedSample costs width summary (wordSample frame)) state
+    (roundMeter after).collected ≤ initial+frames.length*(cap+4) ∧
+      (storedRoundFees (roundMeter after)).1 ≤ initial+frames.length*(cap+4) ∧
+      storedRoundWork (roundMeter after) ≤
+        storedRoundWork (roundMeter state)+frames.length*sampleRoundAllowance cap limit := by
+  induction frames generalizing state initial with
+  | nil =>
+    simpa only [List.foldl_nil,List.length_nil,Nat.zero_mul,Nat.add_zero] using
+      (show (roundMeter state).collected ≤ initial ∧ (storedRoundFees (roundMeter state)).1 ≤ initial ∧
+        storedRoundWork (roundMeter state) ≤ storedRoundWork (roundMeter state) from ⟨fees,selection,le_rfl⟩)
+  | cons frame rest ih =>
+    let next := resumeOrderedSample costs width state (wordSample frame)
+    let updated := initial+cap+4
+    have full : updated+rest.length*(cap+4) ≤ limit := by
+      simp only [List.length_cons,Nat.add_mul,Nat.one_mul] at room
+      dsimp only [updated]
+      omega
+    have oneFit : updated ≤ limit := (Nat.le_add_right _ _).trans full
+    have one := advanceRoundMeter_fits (roundMeter state) (wordSample frame) (fields frame (List.mem_cons_self))
+      fees selection oneFit
+    have nextSame := resumeOrdered_roundMeter costs width state (wordSample frame)
+    have oneBound : (roundMeter next).collected ≤ updated ∧ (storedRoundFees (roundMeter next)).1 ≤ updated ∧
+        storedRoundWork (roundMeter next) ≤ storedRoundWork (roundMeter state)+sampleRoundAllowance cap limit := by
+      rw [show roundMeter next = _ from nextSame]
+      exact one
+    have tail := ih next (initial:=updated) (fun member inside => fields member (List.mem_cons_of_mem _ inside))
+      oneBound.1 oneBound.2.1 full
+    simp only [List.foldl_cons,List.length_cons,Nat.add_mul,Nat.one_mul]
+    change (roundMeter (rest.foldl _ next)).collected ≤ _ ∧
+      (storedRoundFees (roundMeter (rest.foldl _ next))).1 ≤ _ ∧ storedRoundWork (roundMeter (rest.foldl _ next)) ≤ _
+    obtain ⟨tailFees,tailSelection,tailWork⟩ := tail
+    obtain ⟨_,_,headWork⟩ := oneBound
+    dsimp only [updated] at tailFees tailSelection
+    exact ⟨by omega,by omega,by omega⟩
+
+private def sampleSeedWork {R : Type*} [Semiring R] (cap : R) : R :=
+  cap+BinaryRawRational.budget (cap+4)+9
+
+private theorem descendSampleFee_bounds {n cap : ℕ} (one : Bits → Read ((Output n×ℕ)×Bits)×ℕ)
+    (funds : ∀ bits, (one bits).1.2 ≤ cap ∧ PaidVertexSampling.planSelectionFee (one bits) ≤ cap ∧ (one bits).2 ≤ cap)
+    (count : ℕ) (tape : Bits) (stack : List (PendingSample (Output n)))
+    (fits : ∀ sample ∈ stack, PendingFeesFit cap sample) :
+    let done := descendSamples one count tape stack
+    (∃ suffix : Option Bits, done.1.1.1 = suffix.map (fun tail => (none,tail))) ∧
+      done.1.1.2 ≤ cap+5 ∧ done.1.2 ≤ sampleSeedWork cap ∧
+      ∀ sample ∈ done.2, PendingFeesFit cap sample := by
+  induction count generalizing tape stack with
+  | zero =>
+    refine ⟨⟨some tape,rfl⟩,?_,?_,fits⟩
+    · change 1 ≤ cap+5
+      omega
+    · change 1 ≤ sampleSeedWork cap
+      unfold sampleSeedWork
+      omega
+  | succ k ih =>
+    obtain ⟨collection,fee,measured⟩ := funds tape
+    cases reached : (one tape).1.1 with
+    | none =>
+      simp only [descendSamples,reached]
+      refine ⟨⟨none,rfl⟩,?_,?_,fits⟩
+      · rw [BinaryNaturalOperations.add_value]
+        omega
+      · have part : (one tape).1.2.size ≤ cap+4 :=
+          (BinaryNaturalOperations.size_le_self _).trans (collection.trans (Nat.le_add_right _ _))
+        have more : (4 : ℕ).size ≤ cap+4 :=
+          (BinaryNaturalOperations.size_le_self _).trans (Nat.le_add_left _ _)
+        have added := BinaryNaturalOperations.add_paid part more
+        unfold sampleSeedWork
+        omega
+    | some item =>
+      obtain ⟨first,rest⟩ := item
+      simp only [PaidVertexSampling.planSelectionFee,reached,Option.map_some,Option.getD_some] at fee
+      simp only [descendSamples,reached]
+      apply ih
+      intro saved present
+      rcases List.mem_cons.mp present with equal | later
+      · subst saved
+        exact ⟨collection,fee,measured⟩
+      · exact fits saved later
+
+private theorem finalSampleAdditions_bound (setup collected chosen limit : ℕ)
+    (within : setup+collected+chosen ≤ limit) :
+    let result := BinaryNaturalOperations.add collected chosen
+    let total := BinaryNaturalOperations.add setup result.1
+    total.1 ≤ limit ∧ result.2+total.2 ≤ 2*(BinaryRawRational.budget limit+4) := by
+  let one := BinaryNaturalOperations.add collected chosen
+  let two := BinaryNaturalOperations.add setup one.1
+  have subtotal : one.1 = collected+chosen := BinaryNaturalOperations.add_value ..
+  have total : two.1 = setup+one.1 := BinaryNaturalOperations.add_value ..
+  have a : collected.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have b : chosen.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have c : setup.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by omega)
+  have d : one.1.size ≤ limit := (BinaryNaturalOperations.size_le_self _).trans (by rw [subtotal]; omega)
+  have first : one.2 ≤ BinaryRawRational.budget limit+4 := BinaryNaturalOperations.add_paid a b
+  have next : two.2 ≤ BinaryRawRational.budget limit+4 := BinaryNaturalOperations.add_paid c d
+  change two.1 ≤ limit ∧ one.2+two.2 ≤ _
+  exact ⟨by rw [total,subtotal]; omega,by omega⟩
+
+private def meteredSummaryChoice {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback : ℕ) (summary : Option (SampleSummary (Output n)×Bits)) : Read (Result n)×ℕ :=
+  match summary with
+  | none => (Read.failure,0)
+  | some (entry,rest) =>
+    (finishCalculated extra setup.paid dispatch readback entry.fees.1 rest entry.minimum.1,
+      entry.minimum.2+entry.fees.2)
+
+private theorem streamResult_counters {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback : ℕ) (all : Read (SampleSummary (Output n)×Bits)×ℕ) :
+    let choice := meteredSummaryChoice setup extra dispatch readback all.1.1
+    let one := BinaryNaturalOperations.add all.1.2 choice.1.2
+    let two := BinaryNaturalOperations.add setup.paid one.1
+    (streamResult setup extra dispatch readback all).1.2 = two.1 ∧
+      (streamResult setup extra dispatch readback all).2 = all.2+one.2+two.2+8+choice.2 := by
+  cases reached : all.1.1 with
+  | none => simp only [streamResult,meteredSummaryChoice,reached,true_and]
+  | some packet =>
+    obtain ⟨entry,rest⟩ := packet
+    simp only [streamResult,meteredSummaryChoice,reached,true_and]
+
+private theorem meteredSummaryChoice_bound {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback : ℕ) (state : StackedSummary (Output n))
+    (noSelectionFee : sampleSelectionFee state = 0) :
+    let choice := meteredSummaryChoice setup extra dispatch readback (closeSummaries state).1.1
+    choice.1.2 ≤ 20*(extra+1)^2+5 ∧ choice.2 ≤ (storedRoundFees (roundMeter state)).2+sampleSummaryWork state := by
+  cases reached : state.1.1 with
+  | none =>
+    simp only [meteredSummaryChoice,closeSummaries,roundMeter,storedRoundFees,sampleSummaryWork,reached,Read.failure,
+      Option.map_none,Option.bind_none,Option.getD_none,Nat.zero_le]
+    exact ⟨trivial,trivial⟩
+  | some packet =>
+    obtain ⟨selected,rest⟩ := packet
+    cases selected with
+    | none =>
+      simp only [meteredSummaryChoice,closeSummaries,roundMeter,storedRoundFees,sampleSummaryWork,reached,Read.failure,
+        Option.map_none,Option.map_some,Option.bind_some,Option.getD_none,Nat.zero_le]
+      exact ⟨trivial,trivial⟩
+    | some summary =>
+      have free : summary.minimum.1.charge = 0 := by
+        simpa only [sampleSelectionFee,reached,Option.map_some,Option.bind_some,Option.getD_some] using noSelectionFee
+      simp only [meteredSummaryChoice,closeSummaries,roundMeter,storedRoundFees,sampleSummaryWork,reached,
+        Option.map_some,Option.bind_some,Option.getD_some,finishCalculated,free,Nat.zero_add,le_refl,true_and]
+      omega
+
+private theorem streamOrderedSummary_bound {n : ℕ} (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback cap paidCap : ℕ) (state : StackedSummary (Output n))
+    (setupFee : setup.paid ≤ paidCap) (collectionFee : (roundMeter state).collected ≤ cap)
+    (noSelectionFee : sampleSelectionFee state = 0) :
+    let limit := paidCap+cap+(20*(extra+1)^2+5)
+    let result := streamResult setup extra dispatch readback (closeSummaries state)
+    result.1.2 ≤ limit ∧ result.2 ≤ storedRoundWork (roundMeter state)+sampleSummaryWork state+
+      2*(BinaryRawRational.budget limit+4)+8 := by
+  let limit := paidCap+cap+(20*(extra+1)^2+5)
+  let closed := closeSummaries state
+  let choice := meteredSummaryChoice setup extra dispatch readback closed.1.1
+  obtain ⟨fee,work⟩ := meteredSummaryChoice_bound setup extra dispatch readback state noSelectionFee
+  have amount : closed.1.2 ≤ cap := by
+    simp only [closed,closeSummaries]
+    simpa only [roundMeter] using collectionFee
+  have capFit : setup.paid+closed.1.2+choice.1.2 ≤ limit := Nat.add_le_add (Nat.add_le_add setupFee amount) fee
+  let one := BinaryNaturalOperations.add closed.1.2 choice.1.2
+  let two := BinaryNaturalOperations.add setup.paid one.1
+  obtain ⟨value,addition⟩ := finalSampleAdditions_bound setup.paid closed.1.2 choice.1.2 limit capFit
+  obtain ⟨resultFee,resultWork⟩ := streamResult_counters setup extra dispatch readback closed
+  change (streamResult setup extra dispatch readback closed).1.2 ≤ limit ∧
+    (streamResult setup extra dispatch readback closed).2 ≤
+      storedRoundWork (roundMeter state)+sampleSummaryWork state+2*(BinaryRawRational.budget limit+4)+8
+  rw [resultFee,resultWork]
+  refine ⟨value,?_⟩
+  change one.2+two.2 ≤ _ at addition
+  change choice.2 ≤ _ at work
+  change closed.2+one.2+two.2+8+choice.2 ≤ _
+  have initialWork : closed.2 = (roundMeter state).measured := by simp only [closed,closeSummaries,roundMeter]
+  rw [initialWork]
+  unfold storedRoundWork
+  omega
+
+private def sampleFeeBudget {R : Type*} [Semiring R] (samples cap : R) : R :=
+  cap+5+samples*(cap+4)
+
+private def sampleClosureBudget {R : Type*} [Semiring R] (samples cap preparation : R) : R :=
+  preparation+sampleFeeBudget samples cap+(20*samples^2+5)
+
+private def rawOrderedSampleWork {R : Type*} [Semiring R] (n width samples cap preparation : R) : R :=
+  sampleSeedWork cap+samples*sampleRoundAllowance cap (sampleFeeBudget samples cap)+
+    samples*sampleComparisonBudget n width+2*(BinaryRawRational.budget (sampleClosureBudget samples cap preparation)+4)+8
+
+private theorem orderedSampleReference_paid {n width cap preparation : ℕ}
+    (D : BinaryFractionalGuesses.Input n) (setup : BinaryAmplificationPreparation.Prepared n)
+    (extra dispatch readback : ℕ) (reference : Bits → Read ((Output n×ℕ)×Bits)×ℕ) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (setupFee : setup.paid ≤ preparation)
+    (fees : ∀ bits, (reference bits).1.2 ≤ cap ∧ PaidVertexSampling.planSelectionFee (reference bits) ≤ cap ∧
+      (reference bits).2 ≤ cap) :
+    let pending := descendSamples reference (extra+1) tape []
+    let step := fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)
+    let state := (pending.2.map sampleWord).foldl step pending.1
+    let result := streamResult setup extra dispatch readback (closeSummaries state)
+    result.1.2 ≤ sampleClosureBudget (extra+1) cap preparation ∧
+      result.2 ≤ rawOrderedSampleWork n width (extra+1) cap preparation := by
+  let pending := descendSamples reference (extra+1) tape []
+  let frames := pending.2.map sampleWord
+  let step := fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)
+  let state := frames.foldl step pending.1
+  let samples := extra+1
+  let limit := sampleFeeBudget samples cap
+  obtain ⟨⟨suffix,shape⟩,collected,measured,fitted⟩ :=
+    descendSampleFee_bounds reference fees samples tape [] (by simp)
+  change pending.1.1.1 = suffix.map (fun tail => (none,tail)) at shape
+  change pending.1.1.2 ≤ cap+5 at collected
+  change pending.1.2 ≤ sampleSeedWork cap at measured
+  have count : frames.length ≤ samples := by
+    simpa only [frames,pending,List.length_map,List.length_nil,Nat.zero_add] using
+      descend_sample_count reference samples tape ([] : List (PendingSample (Output n)))
+  have numeric (frame : AddressedSampleFrameCodec.Frame n) (seen : frame ∈ frames) :
+      PendingFeesFit cap (wordSample frame) := by
+    obtain ⟨saved,inside,rfl⟩ := List.mem_map.mp seen
+    rw [wordSample_sampleWord]
+    exact fitted saved inside
+  have room : cap+5+frames.length*(cap+4) ≤ limit :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right (cap+4) count) _
+  have chosen : (storedRoundFees (roundMeter pending.1)).1 ≤ cap+5 := by
+    cases suffix <;>
+      simp only [roundMeter,storedRoundFees,shape,Option.map_none,Option.map_some,Option.bind_none,
+        Option.bind_some,Option.getD_none,Nat.zero_le]
+  have charged : storedRoundWork (roundMeter pending.1) ≤ sampleSeedWork cap := by
+    cases suffix <;>
+      simpa only [storedRoundWork,roundMeter,storedRoundFees,shape,Option.map_none,Option.map_some,
+        Option.bind_none,Option.bind_some,Option.getD_none,Nat.add_zero] using measured
+  have seedFits : SamplePricesFit (n*(width+1)+1) (viewStackedPrice pending.1) := by
+    intro value rest seen
+    cases suffix <;>
+      simp only [viewStackedPrice,shape,Option.map_none,Option.map_some,Option.some.injEq,Prod.mk.injEq,
+        reduceCtorEq,false_and] at seen
+  have seedSelection : sampleSelectionFee pending.1 = 0 := by
+    cases suffix <;> simp only [sampleSelectionFee,shape,Option.map_none,Option.map_some,Option.bind_none,
+      Option.bind_some,Option.getD_none]
+  have seedPrice : sampleSummaryWork pending.1 = 0 := by
+    cases suffix <;> simp only [sampleSummaryWork,shape,Option.map_none,Option.map_some,Option.bind_none,
+      Option.bind_some,Option.getD_none]
+  obtain ⟨feesBound,_,roundWork⟩ := orderedFoldRoundMeter_fits D.costs width frames pending.1 numeric
+    collected chosen room
+  have collection : (roundMeter state).collected ≤ limit := feesBound.trans room
+  have aggregateWork : storedRoundWork (roundMeter state) ≤
+      sampleSeedWork cap+samples*sampleRoundAllowance cap limit :=
+    roundWork.trans (Nat.add_le_add charged (Nat.mul_le_mul_right _ count))
+  have allPrices := orderedFoldWork_le D.costs positive fields frames pending.1 seedFits
+  have priceWork : sampleSummaryWork state ≤ samples*sampleComparisonBudget n width := by
+    rw [seedPrice,Nat.zero_add] at allPrices
+    exact allPrices.trans (Nat.mul_le_mul_right _ count)
+  have noFee : sampleSelectionFee state = 0 := orderedFold_fee D.costs width frames pending.1 seedSelection
+  obtain ⟨maximum,closing⟩ := streamOrderedSummary_bound setup extra dispatch readback limit preparation state
+    setupFee collection noFee
+  refine ⟨maximum,?_⟩
+  change (streamResult setup extra dispatch readback (closeSummaries state)).2 ≤
+    rawOrderedSampleWork n width samples cap preparation
+  unfold rawOrderedSampleWork
+  change _ ≤ sampleSeedWork cap+samples*sampleRoundAllowance cap limit+
+    samples*sampleComparisonBudget n width+2*(BinaryRawRational.budget (sampleClosureBudget samples cap preparation)+4)+8
+  exact closing.trans (Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add aggregateWork priceWork) _) _)
+
+/-- Bound the recorded outer work after the row and sample comparisons use
+framed machines. Both use the accepted source price widths and the
+earlier addressed run's bound on its numerical phase charges. -/
+def machineCoverRowsAndComparisonsBudget {R : Type*} [Semiring R] (n width rows samples earlier : R) : R :=
+  let cap := coverRowFieldsBudget n width rows earlier
+  sampleClosureBudget samples cap earlier+rawOrderedSampleWork n width samples cap earlier+
+    streamedSampleRestorationBudget n rows samples cap
+
+open Polynomial in
+theorem machineCoverRowsAndComparisonsBudget_eval (n width rows samples earlier : Polynomial ℕ) (x : ℕ) :
+    (machineCoverRowsAndComparisonsBudget n width rows samples earlier).eval x =
+      machineCoverRowsAndComparisonsBudget (n.eval x) (width.eval x) (rows.eval x) (samples.eval x) (earlier.eval x) := by
+  simp only [machineCoverRowsAndComparisonsBudget,coverRowFieldsBudget,
+    PaidVertexSampling.machineRowPlanBudget_eval,sampleClosureBudget,rawOrderedSampleWork,
+    streamedSampleRestorationBudget_eval,sampleRoundAllowance,sampleSeedWork,sampleFeeBudget,sampleComparisonBudget,
+    AddressedMachineCutPrices.budget_eval,InputRationalComparisonOutput.budget_eval,BinaryRawRational.budget,
+    eval_add,eval_mul,eval_pow,eval_ofNat,eval_one]
+
+attribute [local gcongr] PaidVertexSampling.machineRowPlanBudget_mono streamedSampleRestorationBudget_mono
+  sampleComparisonBudget_mono in
+theorem machineCoverRowsAndComparisonsBudget_mono {n N width W rows R samples S earlier E : ℕ}
+    (dimension : n ≤ N) (fields : width ≤ W) (rowCount : rows ≤ R) (sampleCount : samples ≤ S)
+    (prior : earlier ≤ E) :
+    machineCoverRowsAndComparisonsBudget n width rows samples earlier ≤
+      machineCoverRowsAndComparisonsBudget N W R S E := by
+  simp only [machineCoverRowsAndComparisonsBudget,coverRowFieldsBudget,rawOrderedSampleWork,sampleClosureBudget,
+    sampleFeeBudget,sampleSeedWork,sampleRoundAllowance,BinaryRawRational.budget]
+  gcongr
+
+theorem runWithMachineCoverRowsAndComparisons_paid {n width B : ℕ}
+    (D : BinaryFractionalGuesses.Input n) (round : PaidVertexSampling.Runner n) (draw extra confidence : ℕ)
+    (plan : PhysicalCoverReader.Plan n) (dispatch readback : ℕ) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (accounted : ∀ T input bits out, (round T input bits).1 = some out → out.paid ≤ (round T input bits).2)
+    (paid : ∀ bits, let run := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback bits
+      run.1.2+run.2 ≤ B) :
+    let result := runWithMachineCoverRowsAndComparisons D round draw extra confidence plan dispatch readback tape positive fields
+    result.1.2+result.2 ≤ machineCoverRowsAndComparisonsBudget n width (ChargedPhysicalVertexSolver.rowsCount plan) (extra+1) B := by
+  let setup := BinaryAmplificationPreparation.prepare D.costs draw extra confidence
+  let prepared := prepareSharedStorage plan extra
+  let rows := ChargedPhysicalVertexSolver.rowsCount plan
+  let cap := coverRowFieldsBudget n width rows B
+  let old := PaidVertexSampling.fromPlanWithFrameStack D setup.costs round setup.trials plan
+  let reference bits := PaidVertexSampling.fromPlanWithMachineRows D setup.costs round setup.trials plan bits positive fields
+  let one : ℕ → ArenaSample n := fun index arena bits =>
+    PaidVertexSampling.fromPlanWithMachineRowsInArena D setup.costs round setup.trials plan index arena bits positive fields
+  have larger : B ≤ cap := Nat.le_add_right _ _
+  have oldFees := firstPlanFees_of_addressed_paid D round draw extra confidence plan dispatch readback accounted paid
+  have newFees := machineRowSampleFees_of_paid D round draw extra confidence plan dispatch readback positive fields accounted paid
+  have frameWidth (bits : Bits) : (old bits).1.2.size ≤ cap :=
+    (BinaryNaturalOperations.size_le_self _).trans ((oldFees bits).1.trans larger)
+  have fits (bits : Bits) : (reference bits).1.2 ≤ cap ∧
+      PaidVertexSampling.planSelectionFee (reference bits) ≤ cap ∧ (reference bits).2 ≤ cap := by
+    obtain ⟨first,selected,work⟩ := newFees bits
+    exact ⟨first.trans larger,selected.trans larger,work⟩
+  have ready : RowsInArena rows cap one reference := by
+    intro A H W index arena logical bits represented extent range indices heap words
+    exact PaidVertexSampling.fromPlanWithMachineRowsInArena_spec D setup.costs round setup.trials plan index arena logical bits
+      positive fields (fun _ _ _ _ _ _ reached => accounted _ _ _ _ reached) (frameWidth bits)
+      represented extent range indices heap words
+  have setupCost : setup.paid ≤ B := by
+    let prior := runWithPlanAddressedStackWork D round draw extra confidence plan dispatch readback []
+    have base : setup.paid ≤ prior.1.2 := by
+      simp only [prior,runWithPlanAddressedStackWork,streamResult,BinaryNaturalOperations.add_value,setup]
+      exact Nat.le_add_right _ _
+    exact base.trans ((Nat.le_add_right _ _).trans (paid []))
+  let step := fun summary frame => resumeOrderedSample D.costs width summary (wordSample frame)
+  let growth := fun slots : ℕ => 5*slots+5
+  have valid : ∀ A H W F, SampleRestoreContract (n:=n) restoreStreamedSampleFrames A H W F
+      (growth A) (streamedSampleReadBudget n A H W F) := fun _ _ _ _ => restoreStreamedSampleFrames_spec
+  obtain ⟨saved,found,summary,savedWork⟩ := preparedSharedSamples_spec restoreStreamedSampleFrames growth
+    (streamedSampleReadBudget n) valid plan extra one reference ready (fun bits => widthFromPlanFees (fits bits)) step tape
+  let matchWork := streamResult setup extra dispatch readback (closeSummaries saved.summary)
+  have final : matchWork.1.2 ≤ sampleClosureBudget (extra+1) cap B ∧
+      matchWork.2 ≤ rawOrderedSampleWork n width (extra+1) cap B := by
+    dsimp only [matchWork]
+    rw [summary]
+    exact orderedSampleReference_paid D setup extra dispatch readback reference tape positive fields setupCost fits
+  change (finishSharedStorage setup extra dispatch readback prepared.work
+      (storeSharedSamplesUsing restoreStreamedSampleFrames (one prepared.samples) step prepared.samples prepared.arena tape)).1.2+
+    (finishSharedStorage setup extra dispatch readback prepared.work
+      (storeSharedSamplesUsing restoreStreamedSampleFrames (one prepared.samples) step prepared.samples prepared.arena tape)).2 ≤ _
+  rw [found]
+  change matchWork.1.2+(matchWork.2+saved.work+prepared.work) ≤ _
+  change saved.work+prepared.work ≤ streamedSampleRestorationBudget n rows (extra+1) cap at savedWork
+  change _ ≤ sampleClosureBudget (extra+1) cap B+rawOrderedSampleWork n width (extra+1) cap B+
+    streamedSampleRestorationBudget n rows (extra+1) cap
+  simpa only [Nat.add_assoc] using Nat.add_le_add (Nat.add_le_add final.1 final.2) savedWork
 
 end DirectedFlowCutGap.PaidVertexAmplification

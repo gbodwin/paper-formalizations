@@ -765,4 +765,61 @@ theorem vertexWithMachineSampleOrder_refines (round : Runner) {n width : ℕ} (�
     controls.paid+(after.1.2+after.2) ≤ prior+PaidVertexAmplification.machineSampleComparisonBudget n width controls.extra prior
   exact ⟨same,by dsimp only [prior] at allowance ⊢; omega⟩
 
+/-- Use the framed comparison both within a cover and across the samples. -/
+def vertexWithMachineCoverRows (round : Runner) {n width : ℕ} (κ : ℕ) (mode : ChargedVertexModes.Mode)
+    (D : BinaryFractionalGuesses.Input n) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    Read (Result n) :=
+  let controls := BinarySolverOuterControls.vertex n κ
+  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons D (round mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  (chosen.1.1,controls.paid+(chosen.1.2+chosen.2))
+
+theorem vertexWithAddressedFrames_polynomial (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ p : Polynomial ℕ, ∀ {n : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n) (tape : Bits),
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    (vertexWithAddressedFrames round κ mode D plan tape).2 ≤ p.eval (vertexSize D κ) := by
+  obtain ⟨p,base⟩ := vertexWithRounding_paid round accounted bounded
+  obtain ⟨q,addressed⟩ := vertexWithAddressedFrames_refines round accounted bounded
+  exact ⟨p+q,fun κ mode D tape => by
+    rw [eval_add]
+    exact (addressed κ mode D tape).2.trans (Nat.add_le_add_right (base κ mode D tape) _)⟩
+
+set_option maxHeartbeats 1400000 in
+theorem vertexWithMachineCoverRows_refines (round : Runner) {n width B : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width)
+    (accounted : Runner.Accounted round)
+    (paid : ∀ bits, (vertexWithAddressedFrames round κ mode D plan bits).2 ≤ B) :
+    let before := vertexWithMachineSampleOrder round κ mode D width plan tape
+    let after := vertexWithMachineCoverRows round κ mode D plan tape positive fields
+    after.1.map Result.observe = before.1.map Result.observe ∧
+    after.2 ≤ before.2+PaidVertexAmplification.machineCoverRowsAndComparisonsBudget n width
+      (ChargedPhysicalVertexSolver.rowsCount plan) ((BinarySolverOuterControls.vertex n κ).extra+1) B := by
+  let controls := BinarySolverOuterControls.vertex n κ
+  let stack := PaidVertexAmplification.runWithPlanAddressedStackWork D (round mode) controls.draws controls.extra
+    controls.confidence plan 0 0
+  let before := PaidVertexAmplification.runWithMachinePricesAndComparisons D width (round mode) controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons D (round mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  have earlier (bits : Bits) : (stack bits).1.2+(stack bits).2 ≤ B := by
+    have bound := paid bits
+    change controls.paid+((stack bits).1.2+(stack bits).2) ≤ B at bound
+    exact (Nat.le_add_left _ _).trans bound
+  have equal : after.1.1.map Result.observe = before.1.1.map Result.observe :=
+    PaidVertexAmplification.runWithMachineCoverRowsAndComparisons_observe_of_paid D (round mode)
+      controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+      (fun T input bits _ seen => accounted mode T input bits seen) earlier
+  have work := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons_paid D (round mode)
+    controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+    (fun T input bits _ seen => accounted mode T input bits seen) earlier
+  change after.1.2+after.2 ≤ _ at work
+  change (_ = _) ∧ controls.paid+(after.1.2+after.2) ≤ controls.paid+(before.1.2+before.2)+
+    PaidVertexAmplification.machineCoverRowsAndComparisonsBudget n width
+      (ChargedPhysicalVertexSolver.rowsCount plan) (controls.extra+1) B
+  exact ⟨equal,by omega⟩
+
 end DirectedFlowCutGap.AddressedPlanAmplification

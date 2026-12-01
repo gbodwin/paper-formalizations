@@ -711,4 +711,18 @@ theorem edgeWithMachinePriceSums_work_le (round : Runner) (accounted : Runner.Ac
     PaidVertexAmplification.scoredRestorationBudget_eval,eval_mul,eval_add,eval_X,eval_ofNat]
   exact compared.trans (Nat.add_le_add_left allowance _)
 
+theorem edgeWithAddressedFrames_polynomial (round : Runner) (accounted : Runner.Accounted round)
+    (bounded : Runner.PolynomialWork round) : ∃ p : Polynomial ℕ, ∀ {n B : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (tape : Bits), 1 ≤ B →
+    (∀ u v : Fin n, D.costs[u.val][v.val].num.size ≤ B ∧ D.costs[u.val][v.val].den.size ≤ B) →
+      let line := (lineWithCost D).1
+      let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+      (edgeWithAddressedFrames round κ D mode line plan tape).2 ≤ p.eval (n+D.demands.length+B+κ) := by
+  obtain ⟨p,base⟩ := edgeWithRounding_paid round accounted bounded
+  obtain ⟨q,addressed⟩ := edgeWithAddressedFrames_refines round accounted bounded
+  exact ⟨p+q,fun κ D mode tape positive fields => by
+    rw [eval_add]
+    exact (addressed κ D mode tape positive fields).2.trans
+      (Nat.add_le_add_right (base κ D mode tape positive fields) _)⟩
+
 end DirectedFlowCutGap.AddressedEdgeAmplification

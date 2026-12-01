@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.EdgeFactorWeakConnectivityCheck
 import DirectedFlowCutGap.RationalEdgeFactorRegions
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.ExactEdgeFactorBoundaries
@@ -170,8 +171,21 @@ private def distinctPairs (n : ℕ) : List (Edge n) :=
 private def looplessGraphs (n : ℕ) : List (Adjacency n) :=
   (distinctPairs n).sublists.map adjacencyOf
 
+private def eligible {n : ℕ} (A : Adjacency n) : Bool :=
+  preferred A && EdgeFactorWeakConnectivity.check A
+
 private def orderedGraphs (n : ℕ) : List (Adjacency n) :=
-  ((EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf).filter preferred
+  ((EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf).filter eligible
+
+private theorem component_map {V U : Type*} {G : Digraph V} {H : Digraph U} (f : V → U)
+    (each : ∀ u v, G.Adj u v → EdgeFactorWeakConnectivity.SameComponent H (f u) (f v))
+    {s t : V} (linked : EdgeFactorWeakConnectivity.SameComponent G s t) :
+    EdgeFactorWeakConnectivity.SameComponent H (f s) (f t) := by
+  induction linked with
+  | rel u v edge => exact each u v edge
+  | refl => exact .refl _
+  | symm _ _ _ prior => exact .symm _ _ prior
+  | trans _ _ _ _ _ before after => exact .trans _ _ _ before after
 
 private theorem loopless_complete {n : ℕ} (G : Digraph (Fin n)) (loopless : ∀ v, ¬G.Adj v v) :
     ∃ A ∈ looplessGraphs n, graph A = G := by
@@ -200,7 +214,8 @@ private theorem demanded_path_reachable {n : ℕ} (A : Adjacency n) (w : Edge n 
   exact (EdgeFactorSearchDomain.mem_reachablePairs A p).mpr ⟨different,path⟩
 
 private theorem active_factor_on_preferred {n : ℕ} (W : ℚ≥0) (A : Adjacency n)
-    (loopless : ∀ v, ¬(graph A).Adj v v) (retained : preferred A = true) (w : Edge n → ℝ≥0)
+    (loopless : ∀ v, ¬(graph A).Adj v v) (retained : preferred A = true)
+    (connected : EdgeFactorWeakConnectivity.WeaklyConnected (graph A)) (w : Edge n → ℝ≥0)
     (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0)) :
     HasEdgeRoundingFactor (graph A) w
       (candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
@@ -215,9 +230,19 @@ private theorem active_factor_on_preferred {n : ℕ} (W : ℚ≥0) (A : Adjacenc
   have sameGraph : graph (adjacencyOf edges) = graph B := by
     ext s t
     exact (adjacencyOf_iff edges s t).trans (represents s t)
+  have sameComponent : EdgeFactorWeakConnectivity.WeaklyConnected (graph B) := by
+    intro s t
+    have each (u v : Fin n) (adjacent : (graph A).Adj u v) :
+        EdgeFactorWeakConnectivity.SameComponent (graph B) (e.symm u) (e.symm v) := by
+      apply Relation.EqvGen.rel
+      apply (EdgeFactorDegreeOrder.relabel_adj e A (e.symm u) (e.symm v)).mpr
+      simpa only [Equiv.apply_symm_apply] using adjacent
+    simpa only [Equiv.symm_apply_apply] using component_map e.symm each (connected (e s) (e t))
   have admitted : B ∈ orderedGraphs n := by
     refine List.mem_filter.mpr ⟨List.mem_map.mpr ⟨edges,listed,EdgeFactorDegreeOrder.graph_injective sameGraph⟩,?_⟩
-    simpa only [B,preferred_relabel] using retained
+    have admitsOrientation : preferred B = true := by simpa only [B,preferred_relabel] using retained
+    rw [eligible,admitsOrientation,(EdgeFactorWeakConnectivity.check_iff B).mpr sameComponent]
+    rfl
   let weight : Edge n → ℝ≥0 := fun p => w ((Equiv.prodCongr e e) p)
   have relabeled : totalEdgeWeight (graph B) weight ≤ (W : ℝ≥0) := by
     rw [EdgeFactorDegreeOrder.relabel_total e A w]
@@ -234,26 +259,43 @@ private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
   apply efg_le
   intro G w total
   apply EdgeFactorSearchDomain.transfer_factor G w
-  obtain ⟨A,_,same⟩ := loopless_complete (EdgeFactorSearchDomain.withoutLoops G)
-    (EdgeFactorSearchDomain.no_self_edge G)
-  have budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0) := by
+  let reduced := EdgeFactorSearchDomain.withoutLoops G
+  let center : Fin n := ⟨0,hn⟩
+  let H := EdgeFactorWeakConnectivity.bridged reduced center
+  let weight := actualEdgeWeight reduced w
+  apply EdgeFactorWeakConnectivity.transfer_factor reduced center w
+  have noLoops : ∀ v, ¬H.Adj v v :=
+    EdgeFactorWeakConnectivity.bridged_loopless reduced center (EdgeFactorSearchDomain.no_self_edge G)
+  obtain ⟨A,_,same⟩ := loopless_complete H noLoops
+  have budget : totalEdgeWeight (graph A) weight ≤ (W : ℝ≥0) := by
     rw [same]
+    change totalEdgeWeight (EdgeFactorWeakConnectivity.bridged reduced center) (actualEdgeWeight reduced w) ≤ _
+    rw [EdgeFactorWeakConnectivity.total_same]
     exact (EdgeFactorSearchDomain.total_le G w).trans_eq total
-  have loopless (v : Fin n) : ¬(graph A).Adj v v := by
+  have loopless (v : Fin n) : ¬(graph A).Adj v v := by rw [same]; exact noLoops v
+  have connected : EdgeFactorWeakConnectivity.WeaklyConnected (graph A) := by
     rw [same]
-    exact EdgeFactorSearchDomain.no_self_edge G v
+    exact EdgeFactorWeakConnectivity.bridged_connected reduced center
+  change HasEdgeRoundingFactor H weight _
   rw [← same]
   rcases preferred_or_transpose A with forward | backward
-  · exact active_factor_on_preferred W A loopless forward w budget
-  · apply EdgeFactorReversal.transfer_factor (graph A) w
+  · exact active_factor_on_preferred W A loopless forward connected weight budget
+  · apply EdgeFactorReversal.transfer_factor (graph A) weight
     rw [← graph_transpose A]
     have reversedLoopless (v : Fin n) : ¬(graph (transpose A)).Adj v v := by
       rw [graph_transpose]
       exact loopless v
-    have reversedBudget : totalEdgeWeight (graph (transpose A)) (fun e => w e.swap) ≤ (W : ℝ≥0) := by
+    have reversedConnected : EdgeFactorWeakConnectivity.WeaklyConnected (graph (transpose A)) := by
+      rw [graph_transpose]
+      intro s t
+      have each (u v : Fin n) (edge : (graph A).Adj u v) :
+          EdgeFactorWeakConnectivity.SameComponent (EdgeFactorReversal.reverseGraph (graph A)) u v :=
+        .symm _ _ (.rel _ _ edge)
+      exact component_map id each (connected s t)
+    have reversedBudget : totalEdgeWeight (graph (transpose A)) (fun e => weight e.swap) ≤ (W : ℝ≥0) := by
       rw [graph_transpose,EdgeFactorReversal.total_reverse]
       exact budget
-    exact active_factor_on_preferred W (transpose A) reversedLoopless backward (fun e => w e.swap) reversedBudget
+    exact active_factor_on_preferred W (transpose A) reversedLoopless backward reversedConnected (fun e => weight e.swap) reversedBudget
 
 /-- Stop after the running maximum reaches a valid universal bound. -/
 def maxUntil {A : Type*} (limit : ℕ) (measure : A → ℕ) : List A → ℕ → ℕ
@@ -441,7 +483,7 @@ private def streamedCandidateMax {n : ℕ} (limit : ℕ) (demandPairs : Adjacenc
   EdgeFactorOrderedGeneration.foldUntil (fun best : ℕ => decide (limit ≤ best))
     (fun best support =>
       let A := adjacencyOf support
-      if preferred A then max best (streamedGraphCandidate limit demandPairs enumerate W A) else best) 0
+      if eligible A then max best (streamedGraphCandidate limit demandPairs enumerate W A) else best) 0
 
 private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
     (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
@@ -562,7 +604,7 @@ private def streamedActiveFactor (n limit : ℕ) (W : ℚ≥0) : ℕ :=
   EdgeFactorOrderedGeneration.foldUntil (n := n) (fun best : ℕ => decide (limit ≤ best))
     (fun best support =>
       let A := adjacencyOf support
-      if preferred A then
+      if eligible A then
         max best (streamedMaximum limit (streamedActiveRegionMax limit A W) (EdgeFactorSearchDomain.reachablePairs A))
       else best) 0
 

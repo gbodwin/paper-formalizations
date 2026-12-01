@@ -2,6 +2,7 @@ import DirectedFlowCutGap.EncodedFrameStack
 import DirectedFlowCutGap.PhysicalAmplifiedVertexSolver
 import DirectedFlowCutGap.BinaryRowFrameCodec
 import DirectedFlowCutGap.AddressedLiveSampleLoad
+import DirectedFlowCutGap.MachineCoverRowChoice
 
 /-! The work of earlier rows remains available when a later row runs out of tape. -/
 namespace DirectedFlowCutGap.PaidVertexSampling
@@ -858,7 +859,42 @@ private structure StoredLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n)
   arena : AddressedLiveSampleStore.Arena
   work : ℕ
 
-private def storeLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+private abbrev CloseRow {n : ℕ} (D : BinaryFractionalGuesses.Input n) :=
+  (Read (RowResult D) × ℕ) → AddressedRowFrameWords.Frame n → Read (RowResult D) × ℕ
+
+private def chooseRowsUsing {n : ℕ} (D : BinaryFractionalGuesses.Input n) (close : CloseRow D)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) :
+    List (FractionalCoverRawCore.RawRow n) → Bits → Read (RowResult D)×ℕ
+  | [],tape => ((some ((none,1),tape),1),1)
+  | row::rows,tape =>
+    let first := round T ⟨D.adjacency,row,costs⟩ tape
+    match first.1 with
+    | none =>
+      let fee := BinaryNaturalOperations.add first.2 4
+      ((none,fee.1),fee.2+4)
+    | some answer =>
+      close (chooseRowsUsing D close costs round T rows answer.suffix) (frameWord (answer,first.2))
+
+private theorem chooseRowsUsing_reference {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits) :
+    chooseRowsUsing D resumeFrame costs round T rows tape = chooseRowsWithSelectionWork D costs round T rows tape := by
+  induction rows generalizing tape with
+  | nil => rfl
+  | cons row rows ih =>
+    cases reached : (round T ⟨D.adjacency,row,costs⟩ tape).1 with
+    | none => simp only [chooseRowsUsing,chooseRowsWithSelectionWork,reached]
+    | some answer => simp only [chooseRowsUsing,chooseRowsWithSelectionWork,reached,ih,resumeFrame_exact,resumeRow]
+
+private def readStoredRow {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (close : CloseRow D) (key suffix : Bits) (spent : ℕ) (later : StoredLiveRows D) : Option (StoredLiveRows D) :=
+  let loaded := AddressedLiveSampleLoad.loadWord later.arena key suffix
+  loaded.1.bind fun (bytes,returned) =>
+    let decoded := BinaryRowFrameCodec.read n bytes
+    decoded.1.map fun frame =>
+      ⟨close later.choice frame,returned,spent+later.work+loaded.2+decoded.2+8⟩
+
+private def storeLiveRowsUsing {n : ℕ} (D : BinaryFractionalGuesses.Input n) (close : CloseRow D)
     (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) :
     List (FractionalCoverRawCore.RawRow n) → ℕ → AddressedLiveSampleStore.Arena → Bits → Option (StoredLiveRows D)
   | [],_,arena,tape => some ⟨((some ((none,1),tape),1),1),arena,0⟩
@@ -873,12 +909,13 @@ private def storeLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n)
       let payload := BinaryRowFrameCodec.write (frameWord (answer,first.2))
       let saved := AddressedLiveSampleStore.saveWord arena key.1 payload answer.suffix
       saved.1.bind fun next =>
-        (storeLiveRows D costs round T rows (index+1) next answer.suffix).bind fun later =>
-          let loaded := AddressedLiveSampleLoad.loadWord later.arena key.1 answer.suffix
-          loaded.1.bind fun (bytes,returned) =>
-            let decoded := BinaryRowFrameCodec.read n bytes
-            decoded.1.map fun frame =>
-              ⟨resumeFrame later.choice frame,returned,key.2+saved.2+later.work+loaded.2+decoded.2+8⟩
+        (storeLiveRowsUsing D close costs round T rows (index+1) next answer.suffix).bind
+          (readStoredRow close key.1 answer.suffix (key.2+saved.2))
+
+private def storeLiveRows {n : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) :
+    List (FractionalCoverRawCore.RawRow n) → ℕ → AddressedLiveSampleStore.Arena → Bits → Option (StoredLiveRows D) :=
+  storeLiveRowsUsing D resumeFrame costs round T
 
 def liveRowSpan {R : Type*} [Semiring R] (n D B : R) : R :=
   10*D+2*AddressedRowFrameWords.width n B+10
@@ -903,7 +940,8 @@ def liveRowBudget {R : Type*} [Semiring R] (n D B H W : R) : R :=
   16*(D+1)^2+rowWriteBudget n D B H W+rowReadBudget n D B H+8
 
 set_option maxHeartbeats 2800000 in
-private theorem storeLiveRows_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.Input n)
+private theorem storeLiveRowsUsing_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (close : CloseRow input)
     (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
     (rows : List (FractionalCoverRawCore.RawRow n)) (index : ℕ)
     (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
@@ -914,8 +952,8 @@ private theorem storeLiveRows_spec {n B D H W : ℕ} (input : BinaryFractionalGu
     (heapRoom : arena.memory.heap.length+rows.length*liveRowSpan n D B ≤ H)
     (wordRoom : arena.payloadTotal+rows.length*AddressedRowFrameWords.width n B ≤ W) :
     ∃ (result : StoredLiveRows input) (returned : BinaryPayloadTrie.Store),
-      storeLiveRows input costs round T rows index arena tape = some result ∧
-      result.choice = chooseRowsWithSelectionWork input costs round T rows tape ∧
+      storeLiveRowsUsing input close costs round T rows index arena tape = some result ∧
+      result.choice = chooseRowsUsing input close costs round T rows tape ∧
       result.arena.Represents returned ∧ returned.next = logical.next ∧
       Extends arena.memory.heap result.arena.memory.heap ∧
       result.arena.memory.heap.length ≤ arena.memory.heap.length+rows.length*liveRowSpan n D B ∧
@@ -932,9 +970,9 @@ private theorem storeLiveRows_spec {n B D H W : ℕ} (input : BinaryFractionalGu
       let fee := BinaryNaturalOperations.add first.2 4
       refine ⟨⟨((none,fee.1),fee.2+4),arena,0⟩,logical,?_,?_,represented,rfl,Extends.refl _,
         Nat.le_add_right _ _,Nat.le_add_right _ _,Nat.zero_le _,fun _ _ => rfl⟩
-      · simp only [storeLiveRows,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,fee]
+      · simp only [storeLiveRowsUsing,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,fee]
         rfl
-      · simp only [chooseRowsWithSelectionWork,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,
+      · simp only [chooseRowsUsing,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = none from reached,
           fee]
         rfl
     | some answer =>
@@ -1017,16 +1055,16 @@ private theorem storeLiveRows_spec {n B D H W : ℕ} (input : BinaryFractionalGu
         gcongr)
       let work := key.2+(AddressedLiveSampleStore.saveWord arena key.1 encoded answer.suffix).2+later.work+
         (AddressedLiveSampleLoad.loadWord later.arena key.1 answer.suffix).2+(BinaryRowFrameCodec.read n encoded.1).2+8
-      refine ⟨⟨resumeRow later.choice pending,final,work⟩,after,?_,?_,representedFinal,retained,
+      refine ⟨⟨close later.choice frame,final,work⟩,after,?_,?_,representedFinal,retained,
         writeExtension.trans (laterExtension.trans readExtension),?_,?_,?_,?_⟩
-      · simp only [storeLiveRows,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached]
+      · simp only [storeLiveRowsUsing,
+          show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached]
         change (AddressedLiveSampleStore.saveWord arena key.1 encoded answer.suffix).1.bind _ = _
-        rw [stored,Option.bind_some,descended,Option.bind_some,loaded,Option.bind_some,decode.1,Option.map_some]
-        exact congrArg (fun selected => some (⟨selected,final,work⟩ : StoredLiveRows input))
-          (resumeFrame_exact later.choice pending)
-      · rw [show later.choice = _ from choice]
-        simp only [chooseRowsWithSelectionWork,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached,
-          resumeRow,pending]
+        rw [stored,Option.bind_some,descended,Option.bind_some,readStoredRow,loaded,Option.bind_some]
+        dsimp only
+        rw [decode.1,Option.map_some]
+      · simp only [chooseRowsUsing,show (round T ⟨input.adjacency,row,costs⟩ tape).1 = some answer from reached,
+          ← choice,frame,pending]
         rfl
       · change final.memory.heap.length ≤ arena.memory.heap.length+(rows.length+1)*span
         rw [Nat.succ_mul]
@@ -1114,6 +1152,23 @@ def fromPlanInArena {n : ℕ} (input : BinaryFractionalGuesses.Input n) (costs :
       ⟨finishFrameRows saved.choice,saved.arena,saved.work⟩
   | _ => some ⟨fromPlanWithFrameStack input costs round T plan tape,arena,0⟩
 
+private theorem liveRowFrames_fit {n B : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (tape : Bits)
+    (accounted : ∀ y ∈ rows, ∀ bits out,
+      (round T ⟨input.adjacency,y,costs⟩ bits).1 = some out → out.paid ≤ (round T ⟨input.adjacency,y,costs⟩ bits).2)
+    (width : (fromPlanWithFrameStack input costs round T (.covers rows) tape).1.2.size ≤ B) :
+    ∀ frame ∈ (descendRows input costs round T rows tape []).2, frame.1.paid.size ≤ B ∧ frame.2.size ≤ B := by
+  let reached := descendRows input costs round T rows tape []
+  let reference := chooseRowsWithFrameStack input costs round T rows tape
+  have fees := (saved_fee_le reached.1 reached.2).2
+  have owned := reached_paid input costs round T rows tape [] (by simp) accounted
+  have billed := finishFrameRows_fee reference
+  intro frame member
+  have paid : frame.2 ≤ reference.1.2 := fees frame member
+  exact ⟨(Nat.size_le_size ((owned frame member).trans (paid.trans billed))).trans width,
+    (Nat.size_le_size (paid.trans billed)).trans width⟩
+
 theorem fromPlanInArena_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.Input n)
     (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
     (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
@@ -1140,24 +1195,671 @@ theorem fromPlanInArena_spec {n B D H W : ℕ} (input : BinaryFractionalGuesses.
   | invalid | infeasible _ | zero _ =>
     exact ⟨_,logical,rfl,rfl,represented,rfl,Extends.refl _,Nat.le_add_right _ _,Nat.le_add_right _ _,Nat.zero_le _,fun _ _ => rfl⟩
   | covers rows =>
-    let reached := descendRows input costs round T rows tape []
     let reference := chooseRowsWithFrameStack input costs round T rows tape
-    have fees := (saved_fee_le reached.1 reached.2).2
-    have owned := reached_paid input costs round T rows tape [] (by simp) (accounted rows rfl)
-    have billed := finishFrameRows_fee reference
-    have fits : ∀ frame ∈ reached.2, frame.1.paid.size ≤ B ∧ frame.2.size ≤ B := by
-      intro frame member
-      have paid : frame.2 ≤ reference.1.2 := fees frame member
-      exact ⟨(Nat.size_le_size ((owned frame member).trans (paid.trans billed))).trans width,
-        (Nat.size_le_size (paid.trans billed)).trans width⟩
+    have fits := liveRowFrames_fit input costs round T rows tape (accounted rows rfl) width
     obtain ⟨saved,returned,found,choice,tracks,retained,extension,cells,words,paid,untouched⟩ :=
-      storeLiveRows_spec input costs round T rows index arena logical tape fits represented range indices extent heapRoom wordRoom
+      storeLiveRowsUsing_spec input resumeFrame costs round T rows index arena logical tape
+        fits represented range indices extent heapRoom wordRoom
     have observed : saved.choice = reference :=
-      choice.trans (chooseRowsWithFrameStack_reference input costs round T rows tape).symm
+      choice.trans ((chooseRowsUsing_reference input costs round T rows tape).trans
+        (chooseRowsWithFrameStack_reference input costs round T rows tape).symm)
     refine ⟨⟨finishFrameRows saved.choice,saved.arena,saved.work⟩,returned,?_,?_,tracks,retained,
       extension,cells,words,paid,untouched⟩
-    · simp only [fromPlanInArena,found,Option.map_some]
+    · simp only [fromPlanInArena,storeLiveRows,found,Option.map_some]
     · change finishFrameRows saved.choice = finishFrameRows reference
       rw [observed]
+
+private def rowChoiceView {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (chosen : Read (RowResult D)×ℕ) : Option (Option (Flags n)×Bits) :=
+  chosen.1.1.map fun tail => (tail.1.1.map ChargedCutSelection.Scored.value,tail.2)
+
+private def addRowChoice {n : ℕ} (D : BinaryFractionalGuesses.Input n) (mask : Flags n)
+    (prior : Option (Flags n)×Bits) : Option (Flags n)×Bits :=
+  (some (prior.1.elim mask (EncodedCutSelection.cheaper (decodeRow D.costs) mask)),prior.2)
+
+private theorem resumeFrame_view {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (later : Read (RowResult D)×ℕ) (frame : AddressedRowFrameWords.Frame n) :
+    rowChoiceView (resumeFrame later frame) = (rowChoiceView later).map (addRowChoice D frame.mask) := by
+  cases seen : later.1.1 with
+  | none => simp only [resumeFrame,resumeRow,rowChoiceView,seen,Read.failure,Option.map_none]
+  | some tail =>
+    simp only [resumeFrame,resumeRow,selectResultWithControl,rowChoiceView,seen,Option.map_some,
+      ChargedCutSelection.selectWithControl_value,ChargedCutSelection.select_value,addRowChoice]
+
+private def RowPricesFit {n : ℕ} {D : BinaryFractionalGuesses.Input n} (width : ℕ)
+    (chosen : Read (RowResult D)×ℕ) : Prop :=
+  ∀ scored, (chosen.1.1.bind fun tail => tail.1.1) = some scored → StoredBounded scored.price width
+
+/-- Use the machine row selector during readback. The logical round fees
+are retained, and the framed price work is recorded with the closing work. -/
+private def resumeMachineFrame {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width) : CloseRow D :=
+  fun later frame =>
+    let chosen : Read (RowResult D)×ℕ := match later.1.1 with
+      | none => (Read.failure,0)
+      | some tail =>
+        let picked := MachineCoverRowChoice.choose D.costs frame.mask tail.1.1 positive fields
+        let paid := BinaryNaturalOperations.add frame.paid tail.1.2
+        ((some ((some picked.1,paid.1),tail.2),0),picked.2+paid.2+4)
+    let fee := CachedScalarRead.sumMeasured [frame.fee,later.1.2,chosen.1.2,4]
+    ((chosen.1.1,fee.1),later.2+chosen.2+fee.2+8)
+
+private theorem resumeMachineFrame_refines {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (later : Read (RowResult D)×ℕ) (frame : AddressedRowFrameWords.Frame n)
+    (fit : RowPricesFit (MachineCoverRowChoice.priceWidth n width) later) :
+    let next := resumeMachineFrame D positive fields later frame
+    rowChoiceView next = (rowChoiceView later).map (addRowChoice D frame.mask) ∧
+      RowPricesFit (MachineCoverRowChoice.priceWidth n width) next := by
+  cases found : later.1.1 with
+  | none =>
+    constructor
+    · simp only [resumeMachineFrame,rowChoiceView,found,Read.failure,Option.map_none]
+    · intro result reached
+      simp only [resumeMachineFrame,found,Read.failure,Option.bind_none,reduceCtorEq] at reached
+  | some tail =>
+    have previous : ∀ stored, tail.1.1 = some stored →
+        StoredBounded stored.price (MachineCoverRowChoice.priceWidth n width) := by
+      intro stored reached
+      apply fit stored
+      simpa only [found,Option.bind_some] using reached
+    let pick := MachineCoverRowChoice.choose D.costs frame.mask tail.1.1 positive fields
+    obtain ⟨value,stored,_⟩ := MachineCoverRowChoice.choose_spec D.costs frame.mask tail.1.1 positive fields previous
+    simp only [resumeMachineFrame,rowChoiceView,found,Option.map_some,addRowChoice,RowPricesFit,Option.bind_some]
+    refine ⟨congrArg (fun mask => some (mask,tail.2)) ?_,?_⟩
+    · rw [show some pick.1.value = _ from value,ChargedCutSelection.select_value]
+    · intro result equal
+      rw [← Option.some.inj equal]
+      exact stored
+
+private def storedRowsView {n : ℕ} {D : BinaryFractionalGuesses.Input n} (saved : StoredLiveRows D) :
+    Option (Option (Flags n)×Bits)×AddressedLiveSampleStore.Arena×ℕ :=
+  (rowChoiceView saved.choice,saved.arena,saved.work)
+
+private def StoredRowsRefine {n : ℕ} {D : BinaryFractionalGuesses.Input n} (width : ℕ)
+    (next old : Option (StoredLiveRows D)) : Prop :=
+  next.map storedRowsView = old.map storedRowsView ∧
+    ∀ saved, next = some saved → RowPricesFit width saved.choice
+
+private theorem storedRows_none {n width : ℕ} {D : BinaryFractionalGuesses.Input n} :
+    StoredRowsRefine (D:=D) width none none :=
+  ⟨rfl,by intro _ impossible; cases impossible⟩
+
+private theorem readStoredRow_agrees {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (key tape : Bits) (paid : ℕ) (next old : StoredLiveRows D)
+    (same : storedRowsView next = storedRowsView old)
+    (fit : RowPricesFit (MachineCoverRowChoice.priceWidth n width) next.choice) :
+    StoredRowsRefine (MachineCoverRowChoice.priceWidth n width)
+      (readStoredRow (resumeMachineFrame D positive fields) key tape paid next)
+      (readStoredRow resumeFrame key tape paid old) := by
+  have arena : next.arena = old.arena := congrArg (fun view => view.2.1) same
+  have work : next.work = old.work := congrArg (fun view => view.2.2) same
+  have choice : rowChoiceView next.choice = rowChoiceView old.choice := congrArg Prod.fst same
+  simp only [readStoredRow,arena]
+  cases found : (AddressedLiveSampleLoad.loadWord old.arena key tape).1 with
+  | none =>
+    simp only [Option.bind_none]
+    exact storedRows_none
+  | some pair =>
+    obtain ⟨bytes,returned⟩ := pair
+    simp only [Option.bind_some]
+    cases decoded : (BinaryRowFrameCodec.read n bytes).1 with
+    | none =>
+      simp only [Option.map_none]
+      exact storedRows_none
+    | some frame =>
+      obtain ⟨observed,priced⟩ := resumeMachineFrame_refines D positive fields next.choice frame fit
+      have sameChoice : rowChoiceView (resumeMachineFrame D positive fields next.choice frame) =
+          rowChoiceView (resumeFrame old.choice frame) := by
+        rw [observed,choice,resumeFrame_view]
+      simp only [Option.map_some,StoredRowsRefine,storedRowsView,sameChoice,work]
+      refine ⟨trivial,?_⟩
+      intro saved eq
+      cases Option.some.inj eq
+      exact priced
+
+private theorem readAfterStoredRows_agrees {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (key tape : Bits) (paid : ℕ) (next old : Option (StoredLiveRows D))
+    (same : StoredRowsRefine (MachineCoverRowChoice.priceWidth n width) next old) :
+    StoredRowsRefine (MachineCoverRowChoice.priceWidth n width)
+      (next.bind (readStoredRow (resumeMachineFrame D positive fields) key tape paid))
+      (old.bind (readStoredRow resumeFrame key tape paid)) := by
+  rcases same with ⟨view,price⟩
+  cases next <;> cases old
+  · exact storedRows_none
+  · simp only [Option.map_none,Option.map_some,reduceCtorEq] at view
+  · simp only [Option.map_none,Option.map_some,reduceCtorEq] at view
+  · exact readStoredRow_agrees D positive fields key tape paid _ _ (Option.some.inj view) (price _ rfl)
+
+private theorem storeLiveRowsMachine_agrees {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) :
+    StoredRowsRefine (MachineCoverRowChoice.priceWidth n width)
+      (storeLiveRowsUsing D (resumeMachineFrame D positive fields) costs round T rows index arena tape)
+      (storeLiveRows D costs round T rows index arena tape) := by
+  induction rows generalizing index arena tape with
+  | nil =>
+    refine ⟨rfl,?_⟩
+    intro saved seen
+    cases Option.some.inj seen
+    intro winner detected
+    simp only [Option.bind_some,reduceCtorEq] at detected
+  | cons row rows ih =>
+    let first := round T ⟨D.adjacency,row,costs⟩ tape
+    cases reached : first.1 with
+    | none =>
+      simp only [storeLiveRows,storeLiveRowsUsing,show (round T ⟨D.adjacency,row,costs⟩ tape).1 = none from reached]
+      refine ⟨rfl,?_⟩
+      intro saved seen
+      cases Option.some.inj seen
+      intro winner detected
+      simp only [Option.bind_none,reduceCtorEq] at detected
+    | some answer =>
+      let key := DirectNaturalView.encode index
+      let payload := BinaryRowFrameCodec.write (frameWord (answer,first.2))
+      let saved := AddressedLiveSampleStore.saveWord arena key.1 payload answer.suffix
+      simp only [storeLiveRows,storeLiveRowsUsing,show (round T ⟨D.adjacency,row,costs⟩ tape).1 = some answer from reached]
+      change StoredRowsRefine _ (saved.1.bind _) (saved.1.bind _)
+      cases written : saved.1 with
+      | none => exact storedRows_none
+      | some next =>
+        exact readAfterStoredRows_agrees D positive fields key.1 answer.suffix (key.2+saved.2) _ _
+          (ih (index+1) next answer.suffix)
+
+def planView {n : ℕ} (result : Read ((Output n×ℕ)×Bits)×ℕ) : Option (Output n×Bits) :=
+  result.1.1.map fun (chosen,suffix) => (chosen.1,suffix)
+
+private theorem finishFrameRows_view {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D)×ℕ) :
+    planView (finishFrameRows choice) = (rowChoiceView choice).map fun (mask,suffix) =>
+      (mask.elim .invalid .cut,suffix) := by
+  cases found : choice.1.1 <;>
+    simp only [planView,finishFrameRows,rowChoiceView,found,Option.map_none,Option.map_some,ChargedCutSelection.result]
+
+/-- Read covered rows through the shared arena and close the reached prefix
+with the fixed rational price and comparison programs. -/
+def fromPlanWithMachineRowsInArena {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width) : Option (ArenaPlanResult n) :=
+  match plan with
+  | .covers rows => (storeLiveRowsUsing D (resumeMachineFrame D positive fields) costs round T rows index arena tape).map
+      fun saved => ⟨finishFrameRows saved.choice,saved.arena,saved.work⟩
+  | _ => some ⟨fromPlanWithFrameStack D costs round T plan tape,arena,0⟩
+
+private def arenaPlanView {n : ℕ} (value : ArenaPlanResult n) :
+    Option (Output n×Bits)×AddressedLiveSampleStore.Arena×ℕ :=
+  (planView value.result,value.arena,value.transport)
+
+theorem fromPlanWithMachineRowsInArena_observe {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width) :
+    (fromPlanWithMachineRowsInArena D costs round T plan index arena tape positive fields).map arenaPlanView =
+      (fromPlanInArena D costs round T plan index arena tape).map arenaPlanView := by
+  cases plan with
+  | invalid | infeasible _ | zero _ => rfl
+  | covers rows =>
+    have agrees := (storeLiveRowsMachine_agrees D costs round T positive fields rows index arena tape).1
+    have key := congrArg (Option.map fun view =>
+      (view.1.map fun (mask,suffix) => (mask.elim Output.invalid Output.cut,suffix),view.2.1,view.2.2)) agrees
+    simpa only [fromPlanInArena,fromPlanWithMachineRowsInArena,Option.map_map,Function.comp_def,
+      arenaPlanView,storedRowsView,finishFrameRows_view] using key
+
+private def selectedRowFee {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D)×ℕ) : ℕ :=
+  (choice.1.1.map fun result => result.1.2).getD 0
+
+private def closingRowBudget {R : Type*} [Semiring R] (n width cap : R) : R :=
+  MachineCoverRowChoice.budget n width+(BinaryRawRational.budget cap+4)+4*(96*(cap+2)^2+4)+13
+
+private theorem sumFourRowFees_paid {a b c d cap : ℕ} (capFit : a+b+c+d ≤ cap) :
+    (CachedScalarRead.sumMeasured [a,b,c,d]).2 ≤ 4*(96*(cap+2)^2+4)+1 := by
+  let fees := [a,b,c,d]
+  have total : fees.sum ≤ cap := by
+    simp only [fees,List.sum_cons,List.sum_nil,Nat.add_zero]
+    simpa only [Nat.add_assoc] using capFit
+  have fits := (BinaryNaturalOperations.size_le_self fees.sum).trans total
+  simpa only [fees,List.length_cons,List.length_nil] using CachedScalarRead.sum_paid fees fits
+
+private theorem resumeFrame_previous_fees_le {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D)×ℕ) (frame : AddressedRowFrameWords.Frame n) :
+    choice.1.2+selectedRowFee choice ≤
+      (resumeFrame choice frame).1.2+selectedRowFee (resumeFrame choice frame) := by
+  cases found : choice.1.1 with
+  | none =>
+    simp only [resumeFrame,resumeRow,selectedRowFee,found,Read.failure,Option.map_none,Option.getD_none,
+      CachedScalarRead.sum_value,List.sum_cons,List.sum_nil,Nat.add_zero]
+    omega
+  | some result =>
+    simp only [resumeFrame,resumeRow,selectedRowFee,found,selectResultWithControl,Option.map_some,Option.getD_some,
+      CachedScalarRead.sum_value,List.sum_cons,List.sum_nil,Nat.add_zero]
+    omega
+
+private theorem resumeFrame_previous_work_le {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (choice : Read (RowResult D)×ℕ) (frame : AddressedRowFrameWords.Frame n) :
+    choice.2 ≤ (resumeFrame choice frame).2 := by
+  cases found : choice.1.1 <;> simp only [resumeFrame,resumeRow,found] <;> omega
+
+private theorem resumeMachineFrame_paid {n width : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (next old : Read (RowResult D)×ℕ) (frame : AddressedRowFrameWords.Frame n)
+    (matched : rowChoiceView next = rowChoiceView old)
+    (roundFee : next.1.2 ≤ old.1.2) (selectedFee : selectedRowFee next ≤ selectedRowFee old)
+    (fit : RowPricesFit (MachineCoverRowChoice.priceWidth n width) next) :
+    let after := resumeMachineFrame D positive fields next frame
+    let before := resumeFrame old frame
+    after.1.2 ≤ before.1.2 ∧ selectedRowFee after ≤ selectedRowFee before ∧
+      after.2 ≤ next.2+closingRowBudget n width (before.1.2+selectedRowFee before) := by
+  let after := resumeMachineFrame D positive fields next frame
+  let before := resumeFrame old frame
+  let cap := before.1.2+selectedRowFee before
+  change after.1.2 ≤ before.1.2 ∧ selectedRowFee after ≤ selectedRowFee before ∧
+    after.2 ≤ next.2+closingRowBudget n width cap
+  have afterFees : after.1.2 = frame.fee+next.1.2+4 := by
+    cases found : next.1.1 <;>
+      simp only [after,resumeMachineFrame,found,Read.failure,CachedScalarRead.sum_value,
+        List.sum_cons,List.sum_nil,Nat.add_zero,Nat.zero_add,Nat.add_assoc]
+  have oldFees : frame.fee+old.1.2+4 ≤ before.1.2 := by
+    cases found : old.1.1 with
+    | none =>
+      simp only [before,resumeFrame,resumeRow,found,Read.failure,CachedScalarRead.sum_value,
+        List.sum_cons,List.sum_nil,Nat.add_zero,Nat.zero_add,Nat.add_assoc,le_refl]
+    | some tail =>
+      simp only [before,resumeFrame,resumeRow,found,selectResultWithControl,CachedScalarRead.sum_value,
+        List.sum_cons,List.sum_nil,Nat.add_zero]
+      omega
+  have afterFee : after.1.2 ≤ before.1.2 := by omega
+  have addFits : frame.fee+next.1.2+0+4 ≤ cap := by dsimp only [cap]; omega
+  have addition := sumFourRowFees_paid addFits
+  refine ⟨afterFee,?_⟩
+  cases reached : next.1.1 with
+  | none =>
+    cases previous : old.1.1 with
+    | none =>
+      have out : selectedRowFee after = 0 := by
+        simp only [after,resumeMachineFrame,reached,Read.failure,selectedRowFee,Option.map_none,Option.getD_none]
+      have work : after.2 = next.2+(CachedScalarRead.sumMeasured [frame.fee,next.1.2,0,4]).2+8 := by
+        simp only [after,resumeMachineFrame,reached,Read.failure,Nat.add_zero]
+      rw [out,work]
+      unfold closingRowBudget
+      omega
+    | some prior =>
+      simp only [rowChoiceView,reached,previous,Option.map_none,Option.map_some,reduceCtorEq] at matched
+  | some current =>
+    cases previous : old.1.1 with
+    | none =>
+      simp only [rowChoiceView,reached,previous,Option.map_none,Option.map_some,reduceCtorEq] at matched
+    | some prior =>
+      let picked := MachineCoverRowChoice.choose D.costs frame.mask current.1.1 positive fields
+      let paid := BinaryNaturalOperations.add frame.paid current.1.2
+      let hostFee := (ChargedCutSelection.selectWithControl (frame.mask,0) (prior.1.1,0)).1.2
+      have smaller : current.1.2 ≤ prior.1.2 := by
+        simpa only [selectedRowFee,reached,previous,Option.map_some,Option.getD_some] using selectedFee
+      have afterSelected : selectedRowFee after = frame.paid+current.1.2 := by
+        simp only [selectedRowFee,after,resumeMachineFrame,reached,Option.map_some,Option.getD_some,
+          BinaryNaturalOperations.add_value]
+      have beforeSelected : selectedRowFee before = frame.paid+prior.1.2+hostFee := by
+        simp only [selectedRowFee,before,resumeFrame,resumeRow,previous,selectResultWithControl,
+          Option.map_some,Option.getD_some,CachedScalarRead.sum_value,List.sum_cons,List.sum_nil,
+          Nat.add_zero,Nat.add_assoc,hostFee]
+      have bill : selectedRowFee after ≤ selectedRowFee before := by
+        rw [afterSelected,beforeSelected]
+        omega
+      have headFit : frame.paid.size ≤ cap := (BinaryNaturalOperations.size_le_self _).trans (by
+        dsimp only [cap]; rw [beforeSelected]; omega)
+      have tailFit : current.1.2.size ≤ cap := (BinaryNaturalOperations.size_le_self _).trans (by
+        dsimp only [cap]; rw [beforeSelected]; omega)
+      have paidAdd : paid.2 ≤ BinaryRawRational.budget cap+4 := BinaryNaturalOperations.add_paid headFit tailFit
+      have priorPrice : ∀ price, current.1.1 = some price →
+          StoredBounded price.price (MachineCoverRowChoice.priceWidth n width) := by
+        intro price present
+        apply fit price
+        simpa only [reached,Option.bind_some] using present
+      have paidPick : picked.2 ≤ MachineCoverRowChoice.budget n width :=
+        (MachineCoverRowChoice.choose_spec D.costs frame.mask current.1.1 positive fields priorPrice).2.2
+      have work : after.2 = next.2+(picked.2+paid.2+4)+
+          (CachedScalarRead.sumMeasured [frame.fee,next.1.2,0,4]).2+8 := by
+        simp only [after,resumeMachineFrame,reached,paid,picked]
+      refine ⟨bill,?_⟩
+      rw [work]
+      unfold closingRowBudget
+      omega
+
+private theorem closingRowBudget_mono {n width small large : ℕ} (le : small ≤ large) :
+    closingRowBudget n width small ≤ closingRowBudget n width large := by
+  unfold closingRowBudget BinaryRawRational.budget
+  gcongr
+
+private structure RowMeterLE {n : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (width count : ℕ) (next old : StoredLiveRows D) : Prop where
+  roundFee : next.choice.1.2 ≤ old.choice.1.2
+  winnerFee : selectedRowFee next.choice ≤ selectedRowFee old.choice
+  work : next.choice.2 ≤ old.choice.2+count*closingRowBudget n width (old.choice.1.2+selectedRowFee old.choice)
+
+private theorem readStoredRow_paid {n width count : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (key bits : Bits) (spent : ℕ) (next old after before : StoredLiveRows D)
+    (same : storedRowsView next = storedRowsView old)
+    (fit : RowPricesFit (MachineCoverRowChoice.priceWidth n width) next.choice)
+    (prior : RowMeterLE width count next old)
+    (wroteAfter : readStoredRow (resumeMachineFrame D positive fields) key bits spent next = some after)
+    (wroteBefore : readStoredRow resumeFrame key bits spent old = some before) :
+    RowMeterLE width (count+1) after before := by
+  have arena : next.arena = old.arena := congrArg (fun view => view.2.1) same
+  have choice : rowChoiceView next.choice = rowChoiceView old.choice := congrArg Prod.fst same
+  simp only [readStoredRow,arena] at wroteAfter
+  simp only [readStoredRow] at wroteBefore
+  cases found : (AddressedLiveSampleLoad.loadWord old.arena key bits).1 with
+  | none =>
+    simp only [found,Option.bind_none,reduceCtorEq] at wroteAfter
+  | some stored =>
+    obtain ⟨bytes,returned⟩ := stored
+    simp only [found,Option.bind_some] at wroteAfter wroteBefore
+    cases decoded : (BinaryRowFrameCodec.read n bytes).1 with
+    | none =>
+      simp only [decoded,Option.map_none,reduceCtorEq] at wroteAfter
+    | some frame =>
+      simp only [decoded,Option.map_some,Option.some.injEq] at wroteAfter wroteBefore
+      subst after
+      subst before
+      obtain ⟨fee,selected,measured⟩ := resumeMachineFrame_paid positive fields
+        next.choice old.choice frame choice prior.roundFee prior.winnerFee fit
+      have amount := closingRowBudget_mono (n:=n) (width:=width)
+        (resumeFrame_previous_fees_le old.choice frame)
+      have measuredBefore := resumeFrame_previous_work_le old.choice frame
+      have continued := prior.work.trans (Nat.add_le_add_left (Nat.mul_le_mul_left count amount) _)
+      refine ⟨fee,selected,?_⟩
+      change (resumeMachineFrame D positive fields next.choice frame).2 ≤
+        (resumeFrame old.choice frame).2+(count+1)*closingRowBudget n width
+          ((resumeFrame old.choice frame).1.2+selectedRowFee (resumeFrame old.choice frame))
+      rw [Nat.add_mul,Nat.one_mul]
+      omega
+
+private theorem storeLiveRowsMachine_paid {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (rows : List (FractionalCoverRawCore.RawRow n)) (index : ℕ)
+    (arena : AddressedLiveSampleStore.Arena) (tape : Bits) (after before : StoredLiveRows D)
+    (wroteAfter : storeLiveRowsUsing D (resumeMachineFrame D positive fields) costs round T rows index arena tape = some after)
+    (wroteBefore : storeLiveRows D costs round T rows index arena tape = some before) :
+    RowMeterLE width rows.length after before := by
+  induction rows generalizing index arena tape after before with
+  | nil =>
+    have eq : after = before := Option.some.inj (wroteAfter.symm.trans wroteBefore)
+    subst after
+    exact ⟨le_rfl,le_rfl,Nat.le_add_right _ _⟩
+  | cons row rows ih =>
+    let first := round T ⟨D.adjacency,row,costs⟩ tape
+    cases reached : first.1 with
+    | none =>
+      simp only [storeLiveRows,storeLiveRowsUsing,
+        show (round T ⟨D.adjacency,row,costs⟩ tape).1 = none from reached] at wroteAfter wroteBefore
+      have eq : after = before := Option.some.inj (wroteAfter.symm.trans wroteBefore)
+      subst after
+      exact ⟨le_rfl,le_rfl,Nat.le_add_right _ _⟩
+    | some answer =>
+      let key := DirectNaturalView.encode index
+      let payload := BinaryRowFrameCodec.write (frameWord (answer,first.2))
+      let saved := AddressedLiveSampleStore.saveWord arena key.1 payload answer.suffix
+      simp only [storeLiveRows,storeLiveRowsUsing,
+        show (round T ⟨D.adjacency,row,costs⟩ tape).1 = some answer from reached] at wroteAfter wroteBefore
+      change saved.1.bind _ = some after at wroteAfter
+      change saved.1.bind _ = some before at wroteBefore
+      cases written : saved.1 with
+      | none => simp only [written,Option.bind_none,reduceCtorEq] at wroteAfter
+      | some prepared =>
+        rw [written,Option.bind_some] at wroteAfter wroteBefore
+        let next := storeLiveRowsUsing D (resumeMachineFrame D positive fields) costs round T rows
+          (index+1) prepared answer.suffix
+        let old := storeLiveRows D costs round T rows (index+1) prepared answer.suffix
+        change next.bind _ = some after at wroteAfter
+        change old.bind _ = some before at wroteBefore
+        cases nextFound : next with
+        | none => simp only [nextFound,Option.bind_none,reduceCtorEq] at wroteAfter
+        | some newRows =>
+          cases oldFound : old with
+          | none => simp only [oldFound,Option.bind_none,reduceCtorEq] at wroteBefore
+          | some oldRows =>
+            simp only [nextFound,oldFound,Option.bind_some] at wroteAfter wroteBefore
+            obtain ⟨view,fits⟩ := storeLiveRowsMachine_agrees D costs round T positive fields rows
+              (index+1) prepared answer.suffix
+            change next.map storedRowsView = old.map storedRowsView at view
+            simp only [nextFound,oldFound,Option.map_some,Option.some.injEq] at view
+            have prior := ih (index+1) prepared answer.suffix newRows oldRows nextFound oldFound
+            exact readStoredRow_paid D positive fields key.1 answer.suffix (key.2+saved.2) newRows oldRows after before
+              view (fits newRows nextFound) prior wroteAfter wroteBefore
+
+def planSelectionFee {n : ℕ}
+    (result : Read ((Output n×ℕ)×Bits)×ℕ) : ℕ :=
+  (result.1.1.map fun chosen => chosen.1.2).getD 0
+
+/-- Bound the additional recorded work when readback uses the machine row selector. -/
+def machineRowPlanBudget {R : Type*} [Semiring R] (n width count previous : R) : R :=
+  count*closingRowBudget n width previous+3*(96*(previous+2)^2+4)+BinaryRawRational.budget previous+13
+
+open Polynomial in
+theorem machineRowPlanBudget_eval (n width count previous : Polynomial ℕ) (x : ℕ) :
+    (machineRowPlanBudget n width count previous).eval x =
+      machineRowPlanBudget (n.eval x) (width.eval x) (count.eval x) (previous.eval x) := by
+  simp only [machineRowPlanBudget,closingRowBudget,MachineCoverRowChoice.budget_eval,BinaryRawRational.budget,
+    eval_mul,eval_add,eval_pow,eval_ofNat]
+
+theorem machineRowPlanBudget_mono {n N width W count C small large : ℕ}
+    (dimension : n ≤ N) (fields : width ≤ W) (rows : count ≤ C) (prior : small ≤ large) :
+    machineRowPlanBudget n width count small ≤ machineRowPlanBudget N W C large := by
+  have comparison := MachineCoverRowChoice.budget_mono dimension fields
+  have closing : closingRowBudget n width small ≤ closingRowBudget N W large := by
+    unfold closingRowBudget BinaryRawRational.budget
+    gcongr
+  unfold machineRowPlanBudget BinaryRawRational.budget
+  gcongr
+
+private theorem finishFrameRows_paid {n width count : ℕ} {D : BinaryFractionalGuesses.Input n}
+    (next old : StoredLiveRows D) (same : rowChoiceView next.choice = rowChoiceView old.choice)
+    (prior : RowMeterLE width count next old) :
+    let after := finishFrameRows next.choice
+    let before := finishFrameRows old.choice
+    after.1.2 ≤ before.1.2 ∧ planSelectionFee after ≤ planSelectionFee before ∧
+      after.2 ≤ before.2+machineRowPlanBudget n width count (before.1.2+planSelectionFee before) := by
+  let after := finishFrameRows next.choice
+  let before := finishFrameRows old.choice
+  let cap := before.1.2+planSelectionFee before
+  let amounts := [next.choice.1.2,4*n,10]
+  let billed := CachedScalarRead.sumMeasured amounts
+  have afterFee : after.1.2 = next.choice.1.2+4*n+10 := by
+    cases reached : next.choice.1.1 <;>
+      simp only [after,finishFrameRows,reached,CachedScalarRead.sum_value,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
+  have beforeFee : before.1.2 = old.choice.1.2+4*n+10 := by
+    cases reached : old.choice.1.1 <;>
+      simp only [before,finishFrameRows,reached,CachedScalarRead.sum_value,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
+  have amountFits : amounts.sum ≤ cap := by
+    simp only [cap,amounts,beforeFee,List.sum_cons,List.sum_nil,Nat.add_zero]
+    have fee := prior.roundFee
+    omega
+  have billedWork : billed.2 ≤ 3*(96*(cap+2)^2+4)+1 := by
+    have widths := (BinaryNaturalOperations.size_le_self amounts.sum).trans amountFits
+    simpa only [billed,amounts,List.length_cons,List.length_nil] using CachedScalarRead.sum_paid amounts widths
+  have recorded : old.choice.2 ≤ before.2 := by
+    cases reached : old.choice.1.1 <;> simp only [before,finishFrameRows,reached] <;> omega
+  change after.1.2 ≤ before.1.2 ∧ planSelectionFee after ≤ planSelectionFee before ∧
+    after.2 ≤ before.2+machineRowPlanBudget n width count cap
+  have covered : after.1.2 ≤ before.1.2 := by
+    rw [afterFee,beforeFee]
+    exact Nat.add_le_add_right (Nat.add_le_add_right prior.roundFee _) _
+  refine ⟨covered,?_⟩
+  cases reached : next.choice.1.1 with
+  | none =>
+    cases seen : old.choice.1.1 with
+    | none =>
+      have extra : closingRowBudget n width (old.choice.1.2+selectedRowFee old.choice) ≤ closingRowBudget n width cap := by
+        apply closingRowBudget_mono
+        simp only [cap,selectedRowFee,seen,Option.map_none,Option.getD_none,Nat.add_zero]
+        rw [beforeFee]
+        omega
+      have measured := prior.work.trans (Nat.add_le_add_left (Nat.mul_le_mul_left count extra) _)
+      have selected : planSelectionFee after = 0 := by
+        simp only [after,finishFrameRows,reached,planSelectionFee,Option.map_none,Option.getD_none]
+      have total : after.2 = next.choice.2+billed.2+4 := by simp only [after,finishFrameRows,reached,billed,amounts]
+      rw [selected,total]
+      unfold machineRowPlanBudget
+      omega
+    | some earlier =>
+      simp only [rowChoiceView,reached,seen,Option.map_none,Option.map_some,reduceCtorEq] at same
+  | some newest =>
+    cases seen : old.choice.1.1 with
+    | none =>
+      simp only [rowChoiceView,reached,seen,Option.map_none,Option.map_some,reduceCtorEq] at same
+    | some earlier =>
+      let overhead := 4*n+10
+      let amount := BinaryNaturalOperations.add newest.1.2 overhead
+      have nextFee : planSelectionFee after = newest.1.2+overhead := by
+        simp only [after,finishFrameRows,reached,planSelectionFee,Option.map_some,Option.getD_some,
+          BinaryNaturalOperations.add_value,overhead]
+      have oldFee : planSelectionFee before = earlier.1.2+overhead := by
+        simp only [before,finishFrameRows,seen,planSelectionFee,Option.map_some,Option.getD_some,
+          BinaryNaturalOperations.add_value,overhead]
+      have selection : newest.1.2 ≤ earlier.1.2 := by
+        simpa only [selectedRowFee,reached,seen,Option.map_some,Option.getD_some] using prior.winnerFee
+      have extra : closingRowBudget n width (old.choice.1.2+selectedRowFee old.choice) ≤ closingRowBudget n width cap := by
+        apply closingRowBudget_mono
+        simp only [cap,selectedRowFee,seen,Option.map_some,Option.getD_some,oldFee,beforeFee,overhead]
+        omega
+      have measured := prior.work.trans (Nat.add_le_add_left (Nat.mul_le_mul_left count extra) _)
+      have previousFits : newest.1.2.size ≤ cap :=
+        (BinaryNaturalOperations.size_le_self _).trans (by dsimp only [cap]; rw [oldFee]; omega)
+      have overheadFits : overhead.size ≤ cap :=
+        (BinaryNaturalOperations.size_le_self _).trans (by dsimp only [cap]; rw [oldFee]; omega)
+      have selectedWork : amount.2 ≤ BinaryRawRational.budget cap+4 :=
+        BinaryNaturalOperations.add_paid previousFits overheadFits
+      have total : after.2 = next.choice.2+billed.2+amount.2+8 := by
+        simp only [after,finishFrameRows,reached,billed,amounts,amount,overhead]
+      rw [nextFee,oldFee,total]
+      unfold machineRowPlanBudget
+      exact ⟨Nat.add_le_add_right selection _,by omega⟩
+
+theorem fromPlanWithMachineRowsInArena_paid {n width : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get D.costs i) width)
+    (after before : ArenaPlanResult n)
+    (arrived : fromPlanWithMachineRowsInArena D costs round T plan index arena tape positive fields = some after)
+    (past : fromPlanInArena D costs round T plan index arena tape = some before) :
+    after.result.1.2 ≤ before.result.1.2 ∧ planSelectionFee after.result ≤ planSelectionFee before.result ∧
+      after.result.2 ≤ before.result.2+machineRowPlanBudget n width (ChargedPhysicalVertexSolver.rowsCount plan)
+        (before.result.1.2+planSelectionFee before.result) := by
+  cases plan with
+  | invalid | infeasible _ | zero _ =>
+    have equal : after = before := Option.some.inj (arrived.symm.trans past)
+    subst after
+    exact ⟨le_rfl,le_rfl,Nat.le_add_right _ _⟩
+  | covers rows =>
+    let next := storeLiveRowsUsing D (resumeMachineFrame D positive fields) costs round T rows index arena tape
+    let old := storeLiveRows D costs round T rows index arena tape
+    change next.map _ = some after at arrived
+    change old.map _ = some before at past
+    cases collected : next with
+    | none => simp only [collected,Option.map_none,reduceCtorEq] at arrived
+    | some newRows =>
+      cases previous : old with
+      | none => simp only [previous,Option.map_none,reduceCtorEq] at past
+      | some oldRows =>
+        simp only [collected,previous,Option.map_some,Option.some.injEq] at arrived past
+        subst after
+        subst before
+        have agreement := (storeLiveRowsMachine_agrees D costs round T positive fields rows index arena tape).1
+        change next.map storedRowsView = old.map storedRowsView at agreement
+        simp only [collected,previous,Option.map_some,Option.some.injEq] at agreement
+        have same : rowChoiceView newRows.choice = rowChoiceView oldRows.choice := congrArg Prod.fst agreement
+        have paid := storeLiveRowsMachine_paid D costs round T positive fields rows index arena tape newRows oldRows
+          collected previous
+        exact finishFrameRows_paid newRows oldRows same paid
+
+/-- The same row recursion before it is installed in an addressed arena. -/
+def fromPlanWithMachineRows {n width : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get input.costs i) width) : Read ((Output n×ℕ)×Bits)×ℕ :=
+  match plan with
+  | .covers rows => finishFrameRows (chooseRowsUsing input (resumeMachineFrame input positive fields) costs round T rows tape)
+  | _ => fromPlanWithFrameStack input costs round T plan tape
+
+theorem fromPlanWithMachineRowsInArena_spec {n B D H W width : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (index : ℕ) (arena : AddressedLiveSampleStore.Arena) (logical : BinaryPayloadTrie.Store) (tape : Bits)
+    (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get input.costs i) width)
+    (accounted : ∀ rows, plan = .covers rows → ∀ y ∈ rows, ∀ bits out,
+      (round T ⟨input.adjacency,y,costs⟩ bits).1 = some out → out.paid ≤ (round T ⟨input.adjacency,y,costs⟩ bits).2)
+    (frameWidth : (fromPlanWithFrameStack input costs round T plan tape).1.2.size ≤ B)
+    (represented : arena.Represents logical) (extent : logical.next.length ≤ D)
+    (range : index+ChargedPhysicalVertexSolver.rowsCount plan ≤ value logical.next)
+    (indices : index+ChargedPhysicalVertexSolver.rowsCount plan ≤ D)
+    (heapRoom : arena.memory.heap.length+ChargedPhysicalVertexSolver.rowsCount plan*liveRowSpan n D B ≤ H)
+    (wordRoom : arena.payloadTotal+ChargedPhysicalVertexSolver.rowsCount plan*AddressedRowFrameWords.width n B ≤ W) :
+    let count := ChargedPhysicalVertexSolver.rowsCount plan
+    ∃ (out : ArenaPlanResult n) (returned : BinaryPayloadTrie.Store),
+      fromPlanWithMachineRowsInArena input costs round T plan index arena tape positive fields = some out ∧
+      out.result = fromPlanWithMachineRows input costs round T plan tape positive fields ∧
+      out.arena.Represents returned ∧ returned.next = logical.next ∧
+      Extends arena.memory.heap out.arena.memory.heap ∧
+      out.arena.memory.heap.length ≤ arena.memory.heap.length+count*liveRowSpan n D B ∧
+      out.arena.payloadTotal ≤ arena.payloadTotal+count*AddressedRowFrameWords.width n B ∧
+      out.transport ≤ count*liveRowBudget n D B H W ∧
+      ∀ query, value query < index ∨ index+count ≤ value query →
+        (BinaryPayloadTrie.read returned query).1 = (BinaryPayloadTrie.read logical query).1 := by
+  cases plan with
+  | invalid | infeasible _ | zero _ =>
+    exact ⟨_,logical,rfl,rfl,represented,rfl,Extends.refl _,Nat.le_add_right _ _,Nat.le_add_right _ _,Nat.zero_le _,fun _ _ => rfl⟩
+  | covers rows =>
+    have fits := liveRowFrames_fit input costs round T rows tape (accounted rows rfl) frameWidth
+    obtain ⟨saved,returned,found,choice,tracks,retained,extension,cells,words,paid,untouched⟩ :=
+      storeLiveRowsUsing_spec input (resumeMachineFrame input positive fields) costs round T rows index arena logical tape
+        fits represented range indices extent heapRoom wordRoom
+    refine ⟨⟨finishFrameRows saved.choice,saved.arena,saved.work⟩,returned,?_,?_,tracks,retained,
+      extension,cells,words,paid,untouched⟩
+    · simp only [fromPlanWithMachineRowsInArena,found,Option.map_some]
+    · simp only [fromPlanWithMachineRows,choice]
+
+/-- The row recursion keeps the exact cut or failure and literal unread tape.
+The two old fees dominate the binary closure widths used by the new run. -/
+theorem fromPlanWithMachineRows_refines {n width : ℕ} (input : BinaryFractionalGuesses.Input n)
+    (costs : FractionalCoverRawCore.RawRow n) (round : Runner n) (T : ℕ) (plan : PhysicalCoverReader.Plan n)
+    (tape : Bits) (positive : 1 ≤ width) (fields : ∀ i, StoredBounded (get input.costs i) width)
+    (accounted : ∀ rows, plan = .covers rows → ∀ y ∈ rows, ∀ bits out,
+      (round T ⟨input.adjacency,y,costs⟩ bits).1 = some out → out.paid ≤ (round T ⟨input.adjacency,y,costs⟩ bits).2) :
+    let before := fromPlanWithFrameStack input costs round T plan tape
+    let after := fromPlanWithMachineRows input costs round T plan tape positive fields
+    planView after = planView before ∧ after.1.2 ≤ before.1.2 ∧ planSelectionFee after ≤ planSelectionFee before ∧
+      after.2 ≤ before.2+machineRowPlanBudget n width (ChargedPhysicalVertexSolver.rowsCount plan)
+        (before.1.2+planSelectionFee before) := by
+  let before := fromPlanWithFrameStack input costs round T plan tape
+  let count := ChargedPhysicalVertexSolver.rowsCount plan
+  let extent := count.bits
+  let initial := (AddressedLiveSampleStore.start extent).1
+  let logical : BinaryPayloadTrie.Store := ⟨extent,.empty⟩
+  let capacity := extent.length+count
+  let B := before.1.2.size
+  let H := initial.memory.heap.length+count*liveRowSpan n capacity B
+  let W := initial.payloadTotal+count*AddressedRowFrameWords.width n B
+  have represented : initial.Represents logical := (AddressedLiveSampleStore.start_spec extent).1
+  have frameFit : before.1.2.size ≤ B := le_rfl
+  have length : logical.next.length ≤ capacity := Nat.le_add_right _ _
+  have indexRange : 0+count ≤ value logical.next := by
+    simp only [logical,extent,value_bits,Nat.zero_add,le_rfl]
+  have indexFits : 0+count ≤ capacity := (Nat.zero_add count).le.trans (Nat.le_add_left _ _)
+  obtain ⟨old,_,oldRun,oldResult,_⟩ := fromPlanInArena_spec (B:=B) (D:=capacity) (H:=H) (W:=W)
+    input costs round T plan 0 initial logical tape accounted frameFit represented length indexRange indexFits le_rfl le_rfl
+  obtain ⟨next,_,nextRun,nextResult,_⟩ := fromPlanWithMachineRowsInArena_spec (B:=B) (D:=capacity) (H:=H) (W:=W)
+    input costs round T plan 0 initial logical tape positive fields accounted frameFit represented length indexRange indexFits le_rfl le_rfl
+  have matched := fromPlanWithMachineRowsInArena_observe input costs round T plan 0 initial tape positive fields
+  simp only [oldRun,nextRun,Option.map_some,Option.some.injEq] at matched
+  have choice : planView next.result = planView old.result := congrArg Prod.fst matched
+  have work := fromPlanWithMachineRowsInArena_paid input costs round T plan 0 initial tape positive fields
+    next old nextRun oldRun
+  rw [nextResult,oldResult] at choice work
+  exact ⟨choice,work⟩
 
 end DirectedFlowCutGap.PaidVertexSampling

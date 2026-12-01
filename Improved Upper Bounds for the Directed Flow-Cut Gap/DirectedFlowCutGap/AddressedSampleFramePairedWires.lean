@@ -1404,4 +1404,243 @@ theorem edgeWithMachineSampleComparisons_fairTape {n : ℕ} (κ : ℕ) (D : Enco
   have same (tape : Bits) := (edgeWithMachineSampleComparisons_refines κ source tape).1
   simpa only [same] using edgeWithMachineSampleScoring_fairTape κ D source parsed
 
+private abbrev AcceptedPacket {Data : ℕ → Type} (entry : Read (Σ n, Data n)) (n : ℕ) :=
+  {data : Data n // entry.1 = some (⟨n,data⟩ : Σ m, Data m)}
+
+private def certifyEntry {Data : ℕ → Type} (entry : Read (Σ n, Data n)) :
+    Read (Σ n, AcceptedPacket entry n) :=
+  let result : Option (Σ n, AcceptedPacket entry n) := match found : entry.1 with
+    | none => none
+    | some ⟨n,data⟩ => some ⟨n,⟨data,found⟩⟩
+  (result,entry.2)
+
+private theorem pairedWithRows_certify {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (mode : ModeRun Data Out) (count : ℕ → ℕ) (source tape : Bits) :
+    pairedWithRows (certifyEntry entry) (fun data => rows data.1)
+      (fun selected data bits => mode selected data.1 bits) count source tape =
+      pairedWithRows entry rows mode count source tape := by
+  obtain ⟨parsed,work⟩ := entry
+  cases parsed with
+  | none => rfl
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    rfl
+
+private theorem vertexRowPrices (source : Bits) {n : ℕ} (data : VertexData n)
+    (accepted : (vertexEntry source).1 = some ⟨n,data⟩) :
+    ∀ i, StoredBounded (BinaryFractionalRows.get data.1.costs i) (source.length+1) := by
+  have fields := (vertexFields data source accepted).2
+  intro i
+  exact ⟨(fields i).1.trans (Nat.le_succ _),(fields i).2.trans (Nat.le_succ _)⟩
+
+private def vertexMachineRowsMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := AddressedPlanAmplification.vertexWithMachineCoverRows run κ mode data.1 data.2 tape
+      (Nat.succ_pos source.length) (vertexRowPrices source data packet.2)
+    (chosen.1.map PhysicalAmplifiedVertexSolver.Result.observe,chosen.2)
+
+private def edgeMachineRowsMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := PaidDirectEdgeWire.continueWithPlanWithMachineCoverRows run κ data.1 mode data.2.1 data.2.2 tape
+      (Nat.succ_pos source.length) (edgeFields data source packet.2).2
+    (chosen.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,chosen.2)
+
+/-- Original vertex input, retaining the accepted widths for framed cover-row comparisons. -/
+def vertexWithMachineCoverRows (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithRows (certifyEntry (vertexEntry source)) (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexMachineRowsMode κ source) id source tape
+
+/-- Original edge input, comparing the rows of its retained line cover with the same framed machine. -/
+def edgeWithMachineCoverRows (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithRows (certifyEntry (edgeEntry source)) (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeMachineRowsMode κ source) lineCount source tape
+
+open PaidVertexAmplification (machineCoverRowsAndComparisonsBudget machineCoverRowsAndComparisonsBudget_eval
+  machineCoverRowsAndComparisonsBudget_mono)
+open PhysicalSolverCostEnvelope (rowEnvelope rowLimit_le)
+
+private theorem coverRowCount_le {n width N W : ℕ} (D : BinaryFractionalGuesses.Input n)
+    (dimension : n ≤ N) (bitWidth : width ≤ W)
+    (fits : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    ChargedPhysicalVertexSolver.rowsCount (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) ≤
+      2*W+2*N+3 := by
+  apply (ChargedPhysicalVertexSolver.rowsCount_le D).trans
+  apply (rowLimit_le D fits).trans
+  unfold rowEnvelope
+  gcongr
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2100000 in
+theorem vertexWithMachineCoverRows_refines : ∃ q : Polynomial ℕ, ∀ κ source tape,
+    let before := vertexWithMachineSampleComparisons κ source tape
+    let after := vertexWithMachineCoverRows κ source tape
+    after.1 = before.1 ∧ after.2 ≤ before.2+q.eval (source.length+κ)+q.eval (source.length+κ) := by
+  obtain ⟨p,prior⟩ := AddressedPlanAmplification.vertexWithAddressedFrames_polynomial run run_accounted run_polynomial
+  let q := machineCoverRowsAndComparisonsBudget X (X+1) (2*(X+1)+2*X+3) ((X+2)*X+1)
+    (p.comp PaidFramedVertexWire.vertexMeasureBound)
+  refine ⟨q,?_⟩
+  intro κ source tape
+  let size := source.length+κ
+  let rows : Rows VertexData EncodedVertexSolver.Output := fun data => AddressedPairedPriceRows.vertex data.1.costs
+  let old : ModeRun VertexData EncodedVertexSolver.Output :=
+    vertexMode (fun _ mode D plan => AddressedPlanAmplification.vertexWithMachineSampleOrder
+      run κ mode D (source.length+1) plan) κ
+  change (pairedWithRows (certifyEntry (vertexEntry source)) (fun data => rows data.1)
+        (vertexMachineRowsMode κ source) id source tape).1 = (pairedWithRows (vertexEntry source) rows old id source tape).1 ∧
+    (pairedWithRows (certifyEntry (vertexEntry source)) (fun data => rows data.1)
+        (vertexMachineRowsMode κ source) id source tape).2 ≤
+      (pairedWithRows (vertexEntry source) rows old id source tape).2+q.eval size+q.eval size
+  rw [← pairedWithRows_certify (vertexEntry source) rows old id source tape]
+  apply pairedWithRows_modes_refine
+  intro ⟨n,data,accepted⟩ _ mode bits
+  have stated := accepted
+  rw [vertexEntry_value] at stated
+  cases parsed : EncodedVertexInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at stated
+  | some packet =>
+    obtain ⟨m,input⟩ := packet
+    rw [parsed,Option.map_some] at stated
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput input).1
+    have matched := Option.some.inj stated
+    change (⟨m,input,plan⟩ : Σ a, VertexData a) = ⟨n,data⟩ at matched
+    cases matched
+    let cap := p.eval (PaidFramedVertexWire.vertexMeasureBound.eval size)
+    have fields := vertexRowPrices source (input,plan) accepted
+    have priorPaid (tape : Bits) : (AddressedPlanAmplification.vertexWithAddressedFrames run κ mode input plan tape).2 ≤ cap :=
+      (prior κ mode input tape).trans (eval_mono p (PaidFramedVertexWire.vertexMeasure_le parsed κ))
+    have result := AddressedPlanAmplification.vertexWithMachineCoverRows_refines run κ mode input plan bits
+      (Nat.succ_pos source.length) fields run_accounted priorPaid
+    have dimension := (vertexFields (input,plan) source accepted).1.trans (Nat.le_add_right source.length κ)
+    have width := Nat.add_le_add_right (Nat.le_add_right source.length κ) 1
+    have count := coverRowCount_le input dimension width fields
+    have samples : (BinarySolverOuterControls.vertex n κ).extra+1 ≤ (size+2)*size+1 := by
+      rw [BinarySolverOuterControls.vertex_extra]
+      exact Nat.add_le_add_right (sampleExponent_le dimension (Nat.le_add_left κ source.length)) _
+    have allowance : machineCoverRowsAndComparisonsBudget n (source.length+1)
+        (ChargedPhysicalVertexSolver.rowsCount plan) ((BinarySolverOuterControls.vertex n κ).extra+1) cap ≤ q.eval size := by
+      simp only [q,machineCoverRowsAndComparisonsBudget_eval,eval_X,eval_mul,eval_add,eval_ofNat,eval_one,eval_comp]
+      exact machineCoverRowsAndComparisonsBudget_mono dimension width count samples le_rfl
+    let before := AddressedPlanAmplification.vertexWithMachineSampleOrder run κ mode input (source.length+1) plan bits
+    let after := AddressedPlanAmplification.vertexWithMachineCoverRows run κ mode input plan bits (Nat.succ_pos source.length) fields
+    change after.1.map PhysicalAmplifiedVertexSolver.Result.observe =
+      before.1.map PhysicalAmplifiedVertexSolver.Result.observe ∧ after.2 ≤ before.2+q.eval size
+    exact ⟨result.1,result.2.trans (Nat.add_le_add_left allowance before.2)⟩
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2300000 in
+theorem edgeWithMachineCoverRows_refines : ∃ q : Polynomial ℕ, ∀ κ source tape,
+    let before := edgeWithMachineSampleComparisons κ source tape
+    let after := edgeWithMachineCoverRows κ source tape
+    after.1 = before.1 ∧ after.2 ≤ before.2+q.eval (source.length+κ)+q.eval (source.length+κ) := by
+  obtain ⟨p,prior⟩ := AddressedEdgeAmplification.edgeWithAddressedFrames_polynomial run run_accounted run_polynomial
+  let pad : Polynomial ℕ := 3*X+1
+  let q := machineCoverRowsAndComparisonsBudget (lineCount X) (X+1)
+    (2*(X+1)+2*lineCount X+3) ((X+2)*X+1) (p.comp pad)
+  refine ⟨q,?_⟩
+  intro κ source tape
+  let size := source.length+κ
+  let rows : Rows EdgeData EncodedEdgeSolver.Output := fun data => AddressedPairedPriceRows.edge data.2.1.costs
+  let old : ModeRun EdgeData EncodedEdgeSolver.Output :=
+    edgeMode (fun _ D mode line plan => PaidDirectEdgeWire.continueWithPlanWithMachineSampleOrder
+      run κ D mode line (source.length+1) plan) κ
+  change (pairedWithRows (certifyEntry (edgeEntry source)) (fun data => rows data.1)
+        (edgeMachineRowsMode κ source) lineCount source tape).1 =
+      (pairedWithRows (edgeEntry source) rows old lineCount source tape).1 ∧
+    (pairedWithRows (certifyEntry (edgeEntry source)) (fun data => rows data.1)
+        (edgeMachineRowsMode κ source) lineCount source tape).2 ≤
+      (pairedWithRows (edgeEntry source) rows old lineCount source tape).2+q.eval size+q.eval size
+  rw [← pairedWithRows_certify (edgeEntry source) rows old lineCount source tape]
+  apply pairedWithRows_modes_refine
+  intro ⟨n,data,accepted⟩ _ mode bits
+  have stated := accepted
+  rw [edgeEntry_value] at stated
+  cases parsed : EncodedEdgeInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at stated
+  | some packet =>
+    obtain ⟨m,input⟩ := packet
+    rw [parsed,Option.map_some] at stated
+    let raw := EncodedEdgeInput.decodeInput input
+    let line := PhysicalEdgeSolver.binaryLineInput raw
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    have matched := Option.some.inj stated
+    change (⟨m,raw,line,plan⟩ : Σ a, EdgeData a) = ⟨n,data⟩ at matched
+    cases matched
+    let cap := p.eval (pad.eval size)
+    have read : (ChargedSourceAssembly.edge source).1 = some ⟨n,input⟩ := by
+      rwa [ChargedSourceAssembly.edge_value]
+    obtain ⟨dimension,demands,encodedFields⟩ := ChargedSourceAssembly.edge_dimensions read
+    have fits (u v : Fin n) : raw.costs[u.val][v.val].num.size ≤ source.length+1 ∧
+        raw.costs[u.val][v.val].den.size ≤ source.length+1 := by
+      simpa only [raw,PhysicalBinaryEdgeWire.decode_value] using PaidDirectEdgeWire.decoded_price_widths input encodedFields u v
+    have earlierSize : n+raw.demands.length+(source.length+1)+κ ≤ pad.eval size := by
+      change n+input.demands.length+(source.length+1)+κ ≤ _
+      simp only [pad,size,eval_add,eval_ofNat,eval_mul,eval_X,eval_one]
+      omega
+    have priorPaid (tape : Bits) :
+        (PaidDirectEdgeWire.continueWithPlanWithAddressedFrames run κ raw mode line plan tape).2 ≤ cap := by
+      have measured := prior κ raw mode tape (Nat.succ_pos source.length) fits
+      dsimp only at measured
+      rw [PhysicalAmplifiedBinaryEdge.line_value] at measured
+      exact measured.trans (eval_mono p earlierSize)
+    have fields := (edgeFields (raw,line,plan) source accepted).2
+    have result := PaidDirectEdgeWire.continueWithPlanWithMachineCoverRows_refines run κ raw mode line plan bits
+      (Nat.succ_pos source.length) fields (fun selected T roundInput tape _ seen => run_accounted selected T roundInput tape seen)
+      priorPaid
+    have dimensionBound := dimension.trans (Nat.le_add_right source.length κ)
+    have lineBound : lineSize n ≤ lineCount size :=
+      Nat.add_le_add (Nat.mul_le_mul_right 2 dimensionBound) (Nat.mul_le_mul dimensionBound dimensionBound)
+    have width := Nat.add_le_add_right (Nat.le_add_right source.length κ) 1
+    have count := coverRowCount_le line lineBound width fields
+    have samples : (BinarySolverOuterControls.edge n κ).extra+1 ≤ (size+2)*size+1 := by
+      rw [BinarySolverOuterControls.edge_extra]
+      exact Nat.add_le_add_right (sampleExponent_le dimensionBound (Nat.le_add_left κ source.length)) _
+    have allowance : machineCoverRowsAndComparisonsBudget (lineSize n) (source.length+1)
+        (ChargedPhysicalVertexSolver.rowsCount plan) ((BinarySolverOuterControls.edge n κ).extra+1) cap ≤ q.eval size := by
+      simp only [q,machineCoverRowsAndComparisonsBudget_eval,eval_X,eval_mul,eval_add,eval_ofNat,eval_one,eval_comp,lineCount]
+      exact machineCoverRowsAndComparisonsBudget_mono lineBound width count samples le_rfl
+    let before := PaidDirectEdgeWire.continueWithPlanWithMachineSampleOrder run κ raw mode line (source.length+1) plan bits
+    let after := PaidDirectEdgeWire.continueWithPlanWithMachineCoverRows run κ raw mode line plan bits
+      (Nat.succ_pos source.length) fields
+    change after.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      before.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧ after.2 ≤ before.2+q.eval size
+    exact ⟨result.1,result.2.trans (Nat.add_le_add_left allowance before.2)⟩
+
+theorem vertexWithMachineCoverRows_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithMachineCoverRows κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,earlier⟩ := vertexWithMachineSampleComparisons_polynomial
+  obtain ⟨q,refines⟩ := vertexWithMachineCoverRows_refines
+  refine ⟨p+q+q,?_⟩
+  intro κ source tape
+  simp only [eval_add]
+  exact (refines κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (earlier κ source tape) _) _)
+
+theorem edgeWithMachineCoverRows_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithMachineCoverRows κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,earlier⟩ := edgeWithMachineSampleComparisons_polynomial
+  obtain ⟨q,refines⟩ := edgeWithMachineCoverRows_refines
+  refine ⟨p+q+q,?_⟩
+  intro κ source tape
+  simp only [eval_add]
+  exact (refines κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (earlier κ source tape) _) _)
+
+theorem vertexWithMachineCoverRows_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithMachineCoverRows κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  obtain ⟨_,refines⟩ := vertexWithMachineCoverRows_refines
+  simpa only [(refines κ source _).1] using vertexWithMachineSampleComparisons_fairTape κ D source parsed
+
+theorem edgeWithMachineCoverRows_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
+    (source : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithMachineCoverRows κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  obtain ⟨_,refines⟩ := edgeWithMachineCoverRows_refines
+  simpa only [(refines κ source _).1] using edgeWithMachineSampleComparisons_fairTape κ D source parsed
+
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

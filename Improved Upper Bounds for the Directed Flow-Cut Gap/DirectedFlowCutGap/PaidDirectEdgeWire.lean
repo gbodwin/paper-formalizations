@@ -2158,4 +2158,74 @@ theorem continueWithPlanWithMachineSampleOrder_refines (rounding : VertexRunner)
   · dsimp only [prior] at allowance ⊢
     omega
 
+/-- Compare priced rows on the shared machine arena before projecting the selected line cut. -/
+def continueWithPlanWithMachineCoverRows (rounding : VertexRunner) {n width : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    Read (EdgeResult n) :=
+  let controls := BinarySolverOuterControls.edge n κ
+  let chosen := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons line
+    (roundUsingWithControl rounding D mode) controls.draws controls.extra controls.confidence plan 0 0 tape positive fields
+  let projected := finishWithControl D controls.paid controls.paid chosen.1
+  (projected.1.1,projected.1.2+chosen.2+projected.2)
+
+set_option maxHeartbeats 1800000 in
+theorem continueWithPlanWithMachineCoverRows_refines (rounding : VertexRunner) {n width B : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits)
+    (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width)
+    (accounted : ∀ {m : ℕ} (mode : ChargedVertexModes.Mode) T (input : EncodedUnitCostReplication.Input m) bits
+      (cut : Result m), (rounding mode T input bits).1 = some cut → cut.paid ≤ (rounding mode T input bits).2)
+    (paid : ∀ bits, (continueWithPlanWithAddressedFrames rounding κ D mode line plan bits).2 ≤ B) :
+    let before := continueWithPlanWithMachineSampleOrder rounding κ D mode line width plan tape
+    let after := continueWithPlanWithMachineCoverRows rounding κ D mode line plan tape positive fields
+    after.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      before.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧
+    after.2 ≤ before.2+PaidVertexAmplification.machineCoverRowsAndComparisonsBudget (lineSize n) width
+      (ChargedPhysicalVertexSolver.rowsCount plan) ((BinarySolverOuterControls.edge n κ).extra+1) B := by
+  let controls := BinarySolverOuterControls.edge n κ
+  let round := roundUsingWithControl rounding D mode
+  let stack := PaidVertexAmplification.runWithPlanAddressedStackWork line round controls.draws controls.extra
+    controls.confidence plan 0 0
+  let before := PaidVertexAmplification.runWithMachinePricesAndComparisons line width round controls.draws
+    controls.extra controls.confidence plan 0 0 tape
+  let after := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons line round controls.draws
+    controls.extra controls.confidence plan 0 0 tape positive fields
+  let project := finishWithControl D controls.paid controls.paid
+  have earlier (bits : Bits) : (stack bits).1.2+(stack bits).2 ≤ B := by
+    have included : (stack bits).1.2 ≤ (project (stack bits).1).1.2 :=
+      finishWithControl_fee_le D controls.paid controls.paid (stack bits).1
+    have bound := paid bits
+    change (project (stack bits).1).1.2+(stack bits).2+(project (stack bits).1).2 ≤ B at bound
+    omega
+  have accountedRound (T : ℕ) (input : EncodedVertexSolver.RoundingInput (lineSize n)) (bits : Bits)
+      (cut : Result (lineSize n)) (seen : (round T input bits).1 = some cut) :
+      cut.paid ≤ (round T input bits).2 :=
+    roundUsingWithControl_result_paid rounding accounted D mode T input bits seen
+  have equal : after.1.1.map PhysicalAmplifiedVertexSolver.Result.observe =
+      before.1.1.map PhysicalAmplifiedVertexSolver.Result.observe :=
+    PaidVertexAmplification.runWithMachineCoverRowsAndComparisons_observe_of_paid line round
+      controls.draws controls.extra controls.confidence plan 0 0 tape positive fields accountedRound earlier
+  have work := PaidVertexAmplification.runWithMachineCoverRowsAndComparisons_paid line round controls.draws controls.extra
+    controls.confidence plan 0 0 tape positive fields accountedRound earlier
+  change after.1.2+after.2 ≤ _ at work
+  have projected : (project after.1).1.2+(project after.1).2+before.1.2 =
+      (project before.1).1.2+(project before.1).2+after.1.2 := by
+    simp only [project,finishWithControl_work,equal]
+    omega
+  change ((project after.1).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+    (project before.1).1.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe) ∧
+    (project after.1).1.2+after.2+(project after.1).2 ≤
+      (project before.1).1.2+before.2+(project before.1).2+
+        PaidVertexAmplification.machineCoverRowsAndComparisonsBudget (lineSize n) width
+          (ChargedPhysicalVertexSolver.rowsCount plan) (controls.extra+1) B
+  refine ⟨?_,?_⟩
+  · simp only [project,finishWithControl_observed]
+    exact congrArg (Option.map _) equal
+  · omega
+
 end DirectedFlowCutGap.PaidDirectEdgeWire
