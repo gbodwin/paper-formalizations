@@ -8337,4 +8337,14 @@ once both flag words have been computed.
 · [Exact correspondence of the two flag words](OnlineReachabilityPreservers/SteinerUnaryPriorityAlignment.lean#L46)
 · [Exact native selection from those words](OnlineReachabilityPreservers/SteinerUnaryPriorityAlignment.lean#L65).
 
+The saved adjacency program turns a list of directed queries into one
+membership flag per query, in order. It uses a framed copy of the saved
+adjacency for the native membership calculation and retains the original
+word for future searches.
+
+[Native saved adjacency program](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L91)
+· [Returned adjacency and flags](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L116)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L212)
+· [Exact native membership execution](OnlineReachabilityPreservers/SteinerUnarySavedArcTableMachine.lean#L217).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
