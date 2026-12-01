@@ -8584,4 +8584,15 @@ tapes for reachability checks.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L462)
 · [Exact native hub purchases](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L468).
 
+The hub coverage program checks directed queries against the purchased
+rows at the original graph's dimension. It preserves the reversed graph
+archive and the purchases and returns one flag per query in arrival
+order. With the two admitted-hit projections as input to the purchase
+program, the flag agrees with the coverage test in Section 5.
+
+[Native hub coverage program](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L83)
+· [Exact Section 5 coverage flag](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L18)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L210)
+· [Exact native coverage execution](OnlineReachabilityPreservers/SteinerUnaryLateHubCoverageMachine.lean#L214).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
