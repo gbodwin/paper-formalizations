@@ -7774,4 +7774,17 @@ original graph and vertex words.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L182)
 · [Exact run and archived fields](OnlineReachabilityPreservers/SteinerUnarySccLabelRowMachine.lean#L186).
 
+The native label-table machine reads the original graph, enumerates its
+vertices in order, and runs the native label-row query for each vertex.
+The resulting table has the exact rows used by the list-backed SCC lift.
+The machine preserves the reversed original graph and the opaque
+following input. Its polynomial bound includes enumeration, the
+individual queries, and building the table in vertex order.
+
+[Original graph input](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L21)
+· [Correspondence to the SCC lift](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L29)
+· [Native table construction](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L192)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L666)
+· [Exact table and preserved input](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L673).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
