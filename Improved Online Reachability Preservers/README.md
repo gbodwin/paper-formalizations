@@ -8317,4 +8317,14 @@ word following the query delimiter are retained.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L316)
 · [Exact native batch execution](OnlineReachabilityPreservers/SteinerUnaryGraphReachBatchMachine.lean#L321).
 
+The aligned-flag scan consumes two equal-length flag words and returns
+the first position where both flags are true. Its unary code distinguishes
+a selected zero rank from an absent selection. The machine clears both
+flag tapes within a linear transition bound.
+
+[Native aligned-flag scan](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L69)
+· [Exact first position](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L28)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L204)
+· [Exact native scan execution](OnlineReachabilityPreservers/SteinerUnaryFirstAlignedFlagMachine.lean#L208).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
