@@ -7608,4 +7608,14 @@ selected hub. The native query has a polynomial transition bound.
 · [Interval cardinality from the original graph](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L208)
 · [Selected sampled hub from the original graph](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L218).
 
+Given the unary threshold and the two interval replies, the native routing
+test returns the sampled hub when one is present. With an empty sampled
+reply it distinguishes a thin request from a thick request without a hub,
+including equality with the threshold as thin. The test preserves its framed
+suffix and the transition bound depends only on the preceding fields.
+[Late route and threshold rule](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L22)
+· [Input and reply encodings](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L34)
+· [Native routing test](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L122)
+· [Exact native run and linear bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalRouteMachine.lean#L295).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
