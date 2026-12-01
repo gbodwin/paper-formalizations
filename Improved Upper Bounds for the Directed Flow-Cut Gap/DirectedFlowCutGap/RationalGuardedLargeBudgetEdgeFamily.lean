@@ -122,4 +122,16 @@ theorem draw_law {n : ℕ} (hn : 0<n) (A : Adjacency n) (w : Weights n) (trials 
     rw [chosen]
     exact RationalDerivedEdgeFamily.draw_law hn A w trials
 
+def certifiedLower {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
+  factorLowerBound n (originalTotal A w)
+
+theorem certifiedLower_le {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    certifiedLower A w ≤ efg n (totalEdgeWeight (graph A) (weights w)) := by
+  rw [← total_value A w]
+  exact factorLowerBound_valid n (originalTotal A w)
+
+theorem originalTotal_cast {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (originalTotal A w : ℝ≥0) = totalEdgeWeight (graph A) (weights w) :=
+  total_value A w
+
 end DirectedFlowCutGap.RationalGuardedLargeBudgetEdgeFamily

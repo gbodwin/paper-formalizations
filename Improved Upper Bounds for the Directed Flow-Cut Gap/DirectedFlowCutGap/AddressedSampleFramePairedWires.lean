@@ -1,6 +1,11 @@
 import DirectedFlowCutGap.AddressedRowFramePairedWires
 import DirectedFlowCutGap.AddressedPairedScore
 import DirectedFlowCutGap.AddressedPairedPriceRows
+import DirectedFlowCutGap.AddressedCompactFramedWires
+import DirectedFlowCutGap.AddressedArithmeticRoundObservation
+import DirectedFlowCutGap.AddressedArithmeticRecordedWork
+import DirectedFlowCutGap.AddressedShortcutProjectionRounding
+import DirectedFlowCutGap.AddressedSourceComparisonControls
 
 /-! The original paired entries can use addressed storage for the samples
 as well as for their cover rows. -/
@@ -1869,5 +1874,403 @@ theorem edgeWithMachineCoverArithmetic_fairTape {n : ℕ} (κ : ℕ) (D : Encode
       (fun tape => ((edgeWithMachineCoverArithmetic κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
         (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
   simpa only [(edgeWithMachineCoverArithmetic_refines κ source _).1] using edgeWithMachineCoverDraws_fairTape κ D source parsed
+
+private def certifyFrom {Data : ℕ → Type} (current model : Read (Σ n, Data n))
+    (equal : current.1 = model.1) : Read (Σ n, AcceptedPacket model n) :=
+  let result : Option (Σ n, AcceptedPacket model n) := match parsed : current.1 with
+    | none => none
+    | some ⟨n,data⟩ => some ⟨n,⟨data,equal.symm.trans parsed⟩⟩
+  (result,current.2)
+
+private theorem certifyFrom_value {Data : ℕ → Type} (current model : Read (Σ n, Data n))
+    (equal : current.1 = model.1) : (certifyFrom current model equal).1 = (certifyEntry model).1 := by
+  obtain ⟨found,currentPaid⟩ := current
+  obtain ⟨prior,modelPaid⟩ := model
+  change found = prior at equal
+  subst prior
+  cases found with
+  | none => rfl
+  | some packet => cases packet; rfl
+
+private theorem pairedWithRows_replace_entry {Data Out : ℕ → Type} (current model : Read (Σ n, Data n))
+    (equal : current.1 = model.1) (rows : Rows (AcceptedPacket model) Out) (mode : ModeRun (AcceptedPacket model) Out)
+    (count : ℕ → ℕ) (source tape : Bits) :
+    let before := pairedWithRows (certifyEntry model) rows mode count source tape
+    let after := pairedWithRows (certifyFrom current model equal) rows mode count source tape
+    after.1 = before.1 ∧ after.2+model.2 = before.2+current.2 := by
+  have newPaid : (certifyFrom current model equal).2 = current.2 := rfl
+  have oldPaid : (certifyEntry model).2 = model.2 := rfl
+  unfold pairedWithRows
+  change (Read.bind (certifyFrom current model equal) _).1 = (Read.bind (certifyEntry model) _).1 ∧
+    (Read.bind (certifyFrom current model equal) _).2+model.2 =
+      (Read.bind (certifyEntry model) _).2+current.2
+  simp only [Read.bind,certifyFrom_value current model equal,newPaid,oldPaid]
+  cases (certifyEntry model).1 <;> simp only [true_and]
+  all_goals omega
+
+private theorem compactVertexEntry_same (source : Bits) :
+    (AddressedCompactFramedWires.vertexEntry source).1 = (vertexEntry source).1 :=
+  (AddressedCompactFramedWires.vertexEntry_value source).trans (vertexEntry_value source).symm
+
+private theorem compactEdgeEntry_same (source : Bits) :
+    (AddressedCompactFramedWires.edgeEntry source).1 = (edgeEntry source).1 :=
+  (AddressedCompactFramedWires.edgeEntry_value source).trans (edgeEntry_value source).symm
+
+def vertexWithCompactMachineCoverArithmetic (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  let entry := certifyFrom (AddressedCompactFramedWires.vertexEntry source) (vertexEntry source) (compactVertexEntry_same source)
+  pairedWithRows entry (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexMachineArithmeticMode κ source) id source tape
+
+def edgeWithCompactMachineCoverArithmetic (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  let entry := certifyFrom (AddressedCompactFramedWires.edgeEntry source) (edgeEntry source) (compactEdgeEntry_same source)
+  pairedWithRows entry (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeMachineArithmeticMode κ source) lineCount source tape
+
+theorem vertexWithCompactMachineCoverArithmetic_refines (κ : ℕ) (source tape : Bits) :
+    let prior := vertexWithMachineCoverArithmetic κ source tape
+    let actual := vertexWithCompactMachineCoverArithmetic κ source tape
+    actual.1 = prior.1 ∧ actual.2+(vertexEntry source).2 =
+      prior.2+(AddressedCompactFramedWires.vertexEntry source).2 :=
+  pairedWithRows_replace_entry (AddressedCompactFramedWires.vertexEntry source) (vertexEntry source)
+    (compactVertexEntry_same source) (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexMachineArithmeticMode κ source) id source tape
+
+theorem edgeWithCompactMachineCoverArithmetic_refines (κ : ℕ) (source tape : Bits) :
+    let prior := edgeWithMachineCoverArithmetic κ source tape
+    let actual := edgeWithCompactMachineCoverArithmetic κ source tape
+    actual.1 = prior.1 ∧ actual.2+(edgeEntry source).2 =
+      prior.2+(AddressedCompactFramedWires.edgeEntry source).2 :=
+  pairedWithRows_replace_entry (AddressedCompactFramedWires.edgeEntry source) (edgeEntry source)
+    (compactEdgeEntry_same source) (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeMachineArithmeticMode κ source) lineCount source tape
+
+private theorem compactVertexEntry_polynomial :
+    ∃ p : Polynomial ℕ, ∀ source, (AddressedCompactFramedWires.vertexEntry source).2 ≤ p.eval source.length := by
+  open AddressedCompactSourceInput (validationPolynomial validationPolynomial_eval) in
+  exact AddressedFractionalEntry.vertexWithReader_polynomial AddressedCompactSourceInput.vertex
+    AddressedCompactSourceInput.vertex_value validationPolynomial
+    (fun source => (AddressedCompactSourceInput.vertex_paid source).trans_eq (validationPolynomial_eval source.length).symm)
+    AddressedCompactFractional.run AddressedCompactFractional.run_polynomial
+
+private theorem compactEdgeEntry_polynomial :
+    ∃ p : Polynomial ℕ, ∀ source, (AddressedCompactFramedWires.edgeEntry source).2 ≤ p.eval source.length := by
+  open AddressedCompactSourceInput (validationPolynomial validationPolynomial_eval) in
+  exact AddressedFractionalEntry.edgeWithReader_polynomial AddressedCompactSourceInput.edge
+    AddressedCompactSourceInput.edge_value validationPolynomial
+    (fun source => (AddressedCompactSourceInput.edge_paid source).trans_eq (validationPolynomial_eval source.length).symm)
+    AddressedCompactFractional.run AddressedCompactFractional.run_polynomial
+
+theorem vertexWithCompactMachineCoverArithmetic_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithCompactMachineCoverArithmetic κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,cap⟩ := compactVertexEntry_polynomial
+  refine scoringWork q (fun κ source tape => ?_) vertexWithMachineCoverArithmetic_polynomial
+  have replace := (vertexWithCompactMachineCoverArithmetic_refines κ source tape).2
+  have entry := cap source
+  omega
+
+theorem edgeWithCompactMachineCoverArithmetic_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithCompactMachineCoverArithmetic κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,cap⟩ := compactEdgeEntry_polynomial
+  refine scoringWork q (fun κ source tape => ?_) edgeWithMachineCoverArithmetic_polynomial
+  have replace := (edgeWithCompactMachineCoverArithmetic_refines κ source tape).2
+  have entry := cap source
+  omega
+
+theorem vertexWithCompactMachineCoverArithmetic_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithCompactMachineCoverArithmetic κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [(vertexWithCompactMachineCoverArithmetic_refines κ source _).1] using
+    vertexWithMachineCoverArithmetic_fairTape κ D source parsed
+
+theorem edgeWithCompactMachineCoverArithmetic_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
+    (source : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithCompactMachineCoverArithmetic κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [(edgeWithCompactMachineCoverArithmetic_refines κ source _).1] using
+    edgeWithMachineCoverArithmetic_fairTape κ D source parsed
+
+private def vertexProjectionArithmeticMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := AddressedPlanAmplification.vertexWithMachineCoverArithmetic
+      AddressedShortcutProjectionRounding.run κ mode data.1 data.2 tape (Nat.succ_pos source.length)
+      (vertexRowPrices source data packet.2)
+    (chosen.1.map PhysicalAmplifiedVertexSolver.Result.observe,chosen.2)
+
+private def edgeProjectionArithmeticMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := PaidDirectEdgeWire.continueWithPlanWithMachineCoverArithmetic
+      AddressedShortcutProjectionRounding.run κ data.1 mode data.2.1 data.2.2 tape (Nat.succ_pos source.length)
+      (edgeFields data source packet.2).2
+    (chosen.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,chosen.2)
+
+def vertexWithCompactProjectionArithmetic (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  let entry := certifyFrom (AddressedCompactFramedWires.vertexEntry source) (vertexEntry source) (compactVertexEntry_same source)
+  pairedWithRows entry (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexProjectionArithmeticMode κ source) id source tape
+
+def edgeWithCompactProjectionArithmetic (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  let entry := certifyFrom (AddressedCompactFramedWires.edgeEntry source) (edgeEntry source) (compactEdgeEntry_same source)
+  pairedWithRows entry (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeProjectionArithmeticMode κ source) lineCount source tape
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2800000 in
+theorem vertexWithCompactProjectionArithmetic_refines : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    let actual := vertexWithCompactProjectionArithmetic κ source tape
+    let prior := vertexWithCompactMachineCoverArithmetic κ source tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q,work⟩ := AddressedArithmeticRecordedWork.vertex AddressedShortcutProjectionRounding.run
+    AddressedShortcutProjectionRounding.run_accounted AddressedShortcutProjectionRounding.run_polynomial
+  let pad : Polynomial ℕ := PaidFramedVertexWire.vertexMeasureBound+X+1
+  refine ⟨q.comp pad,?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  unfold vertexWithCompactProjectionArithmetic vertexWithCompactMachineCoverArithmetic
+  apply pairedWithRows_modes_refine
+  intro ⟨n,data,accepted⟩ _ mode bits
+  have stated := accepted
+  rw [vertexEntry_value] at stated
+  cases parsed : EncodedVertexInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at stated
+  | some packet =>
+    obtain ⟨m,D⟩ := packet
+    rw [parsed,Option.map_some] at stated
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1
+    have matched := Option.some.inj stated
+    change (⟨m,D,plan⟩ : Σ j, VertexData j) = ⟨n,data⟩ at matched
+    cases matched
+    have fields := vertexRowPrices source (D,plan) accepted
+    have next := AddressedArithmeticRoundObservation.vertex AddressedShortcutProjectionRounding.run
+      AddressedShortcutProjectionRounding.run_observe AddressedShortcutProjectionRounding.run_accounted
+      AddressedShortcutProjectionRounding.run_polynomial κ mode D bits (Nat.succ_pos source.length) fields
+    have before := AddressedArithmeticRoundObservation.vertex run AddressedRowClosurePairedWires.run_observe
+      run_accounted run_polynomial κ mode D bits (Nat.succ_pos source.length) fields
+    have measured := PaidFramedVertexWire.vertexMeasure_le parsed κ
+    have measure : PhysicalSolverCostEnvelope.vertexSize D κ+(source.length+1) ≤ pad.eval (source.length+κ) := by
+      simp only [pad,eval_add,eval_X,eval_one]
+      omega
+    have paid := (work κ mode D bits (Nat.succ_pos source.length) fields).trans (eval_mono q measure)
+    exact ⟨next.trans before.symm,paid.trans (Nat.le_add_left _ _)⟩
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem edgeWithCompactProjectionArithmetic_refines : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    let actual := edgeWithCompactProjectionArithmetic κ source tape
+    let prior := edgeWithCompactMachineCoverArithmetic κ source tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+p.eval (source.length+κ)+p.eval (source.length+κ) := by
+  obtain ⟨q,work⟩ := AddressedArithmeticRecordedWork.edge AddressedShortcutProjectionRounding.run
+    AddressedShortcutProjectionRounding.run_accounted AddressedShortcutProjectionRounding.run_polynomial
+  let pad : Polynomial ℕ := 3*X+1
+  refine ⟨q.comp pad,?_⟩
+  intro κ source tape
+  simp only [eval_comp]
+  unfold edgeWithCompactProjectionArithmetic edgeWithCompactMachineCoverArithmetic
+  apply pairedWithRows_modes_refine
+  intro ⟨n,data,accepted⟩ _ mode bits
+  have stated := accepted
+  rw [edgeEntry_value] at stated
+  cases parsed : EncodedEdgeInput.parse source with
+  | none => simp only [parsed,Option.map_none,reduceCtorEq] at stated
+  | some packet =>
+    obtain ⟨m,input⟩ := packet
+    rw [parsed,Option.map_some] at stated
+    let raw := EncodedEdgeInput.decodeInput input
+    let line := PhysicalEdgeSolver.binaryLineInput raw
+    let plan := PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput line).1
+    have matched := Option.some.inj stated
+    change (⟨m,raw,line,plan⟩ : Σ j, EdgeData j) = ⟨n,data⟩ at matched
+    cases matched
+    have reader : (ChargedSourceAssembly.edge source).1 = some ⟨n,input⟩ := by
+      rwa [ChargedSourceAssembly.edge_value]
+    obtain ⟨dimension,demands,encoded⟩ := ChargedSourceAssembly.edge_dimensions reader
+    have prices (u v : Fin n) : raw.costs[u.val][v.val].num.size ≤ source.length+1 ∧
+        raw.costs[u.val][v.val].den.size ≤ source.length+1 := by
+      simpa only [raw,PhysicalBinaryEdgeWire.decode_value] using PaidDirectEdgeWire.decoded_price_widths input encoded u v
+    have fields := (edgeFields (raw,line,plan) source accepted).2
+    have lineFields : ∀ i, StoredBounded
+        (BinaryFractionalRows.get (PhysicalAmplifiedBinaryEdge.lineWithCost raw).1.costs i) (source.length+1) := by
+      simpa only [PhysicalAmplifiedBinaryEdge.line_value] using fields
+    have next := AddressedArithmeticRoundObservation.edge AddressedShortcutProjectionRounding.run
+      AddressedShortcutProjectionRounding.run_observe AddressedShortcutProjectionRounding.run_accounted
+      AddressedShortcutProjectionRounding.run_polynomial κ raw mode bits (Nat.succ_pos source.length) prices lineFields
+    have before := AddressedArithmeticRoundObservation.edge run AddressedRowClosurePairedWires.run_observe
+      run_accounted run_polynomial κ raw mode bits (Nat.succ_pos source.length) prices lineFields
+    have measure : n+raw.demands.length+(source.length+1)+κ ≤ pad.eval (source.length+κ) := by
+      change n+input.demands.length+(source.length+1)+κ ≤ _
+      simp only [pad,eval_add,eval_ofNat,eval_mul,eval_X,eval_one]
+      omega
+    have paid := (work κ raw mode bits (Nat.succ_pos source.length) prices lineFields).trans (eval_mono q measure)
+    refine ⟨?_,?_⟩
+    · simpa only [PhysicalAmplifiedBinaryEdge.line_value, edgeProjectionArithmeticMode, edgeMachineArithmeticMode,
+        line, plan] using next.trans before.symm
+    · have actual : (edgeProjectionArithmeticMode κ source mode ⟨(raw,line,plan),accepted⟩ bits).2 ≤
+          q.eval (pad.eval (source.length+κ)) := by
+        simpa only [PhysicalAmplifiedBinaryEdge.line_value,edgeProjectionArithmeticMode,line,plan] using paid
+      exact actual.trans (Nat.le_add_left _ _)
+
+theorem vertexWithCompactProjectionArithmetic_value (κ : ℕ) (source tape : Bits) :
+    (vertexWithCompactProjectionArithmetic κ source tape).1 = (vertexWithCompactMachineCoverArithmetic κ source tape).1 := by
+  obtain ⟨_,refines⟩ := vertexWithCompactProjectionArithmetic_refines
+  exact (refines κ source tape).1
+
+theorem edgeWithCompactProjectionArithmetic_value (κ : ℕ) (source tape : Bits) :
+    (edgeWithCompactProjectionArithmetic κ source tape).1 = (edgeWithCompactMachineCoverArithmetic κ source tape).1 := by
+  obtain ⟨_,refines⟩ := edgeWithCompactProjectionArithmetic_refines
+  exact (refines κ source tape).1
+
+theorem vertexWithCompactProjectionArithmetic_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithCompactProjectionArithmetic κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,extra⟩ := vertexWithCompactProjectionArithmetic_refines
+  obtain ⟨p,prior⟩ := vertexWithCompactMachineCoverArithmetic_polynomial
+  refine ⟨p+q+q,fun κ source tape => ?_⟩
+  simp only [eval_add]
+  exact (extra κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (prior κ source tape) _) _)
+
+theorem edgeWithCompactProjectionArithmetic_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithCompactProjectionArithmetic κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,extra⟩ := edgeWithCompactProjectionArithmetic_refines
+  obtain ⟨p,prior⟩ := edgeWithCompactMachineCoverArithmetic_polynomial
+  refine ⟨p+q+q,fun κ source tape => ?_⟩
+  simp only [eval_add]
+  exact (extra κ source tape).2.trans (Nat.add_le_add_right (Nat.add_le_add_right (prior κ source tape) _) _)
+
+theorem vertexWithCompactProjectionArithmetic_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithCompactProjectionArithmetic κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [vertexWithCompactProjectionArithmetic_value] using
+    vertexWithCompactMachineCoverArithmetic_fairTape κ D source parsed
+
+theorem edgeWithCompactProjectionArithmetic_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
+    (source : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithCompactProjectionArithmetic κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [edgeWithCompactProjectionArithmetic_value] using
+    edgeWithCompactMachineCoverArithmetic_fairTape κ D source parsed
+
+private def comparisonCount (line : Bool) (length : ℕ) : ℕ :=
+  if line then lineCount length else length
+
+private def pairedWithSourceControls {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (mode : ModeRun Data Out) (line : Bool) (source tape : Bits) : Read (Σ n, Out n × Bits) :=
+  entry >>= fun ⟨n,data⟩ =>
+    let shape := AddressedSourceComparisonControls.prepare line source
+    let result := MachinePairedRowSearch.run (rows data) shape.rowCount shape.fieldWidth
+      (mode .mass data) (mode .size data) tape
+    (result.1.map (fun out => ⟨n,out⟩),result.2+6+shape.paid)
+
+private theorem pairedWithSourceControls_refines {Data Out : ℕ → Type} (entry : Read (Σ n, Data n))
+    (rows : Rows Data Out) (mode : ModeRun Data Out) (line : Bool) (source tape : Bits) :
+    let prior := pairedWithRows entry rows mode (comparisonCount line) source tape
+    let actual := pairedWithSourceControls entry rows mode line source tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+AddressedSourceComparisonControls.budget source.length := by
+  let shape := AddressedSourceComparisonControls.prepare line source
+  obtain ⟨count,width,work⟩ := AddressedSourceComparisonControls.prepare_spec line source
+  change (AddressedSourceComparisonControls.prepare line source).rowCount = comparisonCount line source.length at count
+  change (AddressedSourceComparisonControls.prepare line source).fieldWidth = source.length+1 at width
+  change shape.paid ≤ AddressedSourceComparisonControls.budget source.length at work
+  unfold pairedWithSourceControls pairedWithRows
+  change (Read.bind entry _).1 = (Read.bind entry _).1 ∧ (Read.bind entry _).2 ≤ (Read.bind entry _).2+_
+  cases found : entry.1 with
+  | none => simp only [Read.bind,found,true_and,Nat.le_add_right]
+  | some packet =>
+    obtain ⟨n,data⟩ := packet
+    let reached := MachinePairedRowSearch.run (rows data) (comparisonCount line source.length) (source.length+1)
+      (mode .mass data) (mode .size data) tape
+    simp only [Read.bind,found,count,width,true_and]
+    change entry.2+(reached.2+6+shape.paid) ≤
+      entry.2+(reached.2+6+controls source.length)+AddressedSourceComparisonControls.budget source.length
+    omega
+
+def vertexWithProjectionSourceControls (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithSourceControls (certifyEntry (vertexEntry source)) (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexProjectionArithmeticMode κ source) false source tape
+
+def edgeWithProjectionSourceControls (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithSourceControls (certifyEntry (edgeEntry source)) (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeProjectionArithmeticMode κ source) true source tape
+
+theorem vertexWithProjectionSourceControls_refines (κ : ℕ) (source tape : Bits) :
+    let prior := vertexWithCompactProjectionArithmetic κ source tape
+    let actual := vertexWithProjectionSourceControls κ source tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+(vertexEntry source).2+AddressedSourceComparisonControls.budget source.length := by
+  let rows : Rows (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+    fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs
+  let mode : ModeRun (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+    @vertexProjectionArithmeticMode κ source
+  let plain := pairedWithRows (certifyEntry (vertexEntry source)) rows mode id source tape
+  have shape := pairedWithSourceControls_refines (certifyEntry (vertexEntry source)) rows mode false source tape
+  have entry := pairedWithRows_replace_entry (AddressedCompactFramedWires.vertexEntry source) (vertexEntry source)
+    (compactVertexEntry_same source) rows mode id source tape
+  change (vertexWithProjectionSourceControls κ source tape).1 = plain.1 ∧
+    (vertexWithProjectionSourceControls κ source tape).2 ≤ plain.2+AddressedSourceComparisonControls.budget source.length at shape
+  change (vertexWithCompactProjectionArithmetic κ source tape).1 = plain.1 ∧
+    (vertexWithCompactProjectionArithmetic κ source tape).2+(vertexEntry source).2 =
+      plain.2+(AddressedCompactFramedWires.vertexEntry source).2 at entry
+  exact ⟨shape.1.trans entry.1.symm, by have bound := shape.2; have work := entry.2; omega⟩
+
+theorem edgeWithProjectionSourceControls_refines (κ : ℕ) (source tape : Bits) :
+    let prior := edgeWithCompactProjectionArithmetic κ source tape
+    let actual := edgeWithProjectionSourceControls κ source tape
+    actual.1 = prior.1 ∧ actual.2 ≤ prior.2+(edgeEntry source).2+AddressedSourceComparisonControls.budget source.length := by
+  let rows : Rows (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+    fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs
+  let mode : ModeRun (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+    @edgeProjectionArithmeticMode κ source
+  let plain := pairedWithRows (certifyEntry (edgeEntry source)) rows mode lineCount source tape
+  have shape := pairedWithSourceControls_refines (certifyEntry (edgeEntry source)) rows mode true source tape
+  have entry := pairedWithRows_replace_entry (AddressedCompactFramedWires.edgeEntry source) (edgeEntry source)
+    (compactEdgeEntry_same source) rows mode lineCount source tape
+  change (edgeWithProjectionSourceControls κ source tape).1 = plain.1 ∧
+    (edgeWithProjectionSourceControls κ source tape).2 ≤ plain.2+AddressedSourceComparisonControls.budget source.length at shape
+  change (edgeWithCompactProjectionArithmetic κ source tape).1 = plain.1 ∧
+    (edgeWithCompactProjectionArithmetic κ source tape).2+(edgeEntry source).2 =
+      plain.2+(AddressedCompactFramedWires.edgeEntry source).2 at entry
+  exact ⟨shape.1.trans entry.1.symm, by have bound := shape.2; have work := entry.2; omega⟩
+
+theorem vertexWithProjectionSourceControls_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithProjectionSourceControls κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,paid⟩ := AddressedBinaryPlanWires.vertexEntry_polynomial
+  refine scoringWork (q+AddressedSourceComparisonControls.budget X) (fun κ source tape => ?_)
+    vertexWithCompactProjectionArithmetic_polynomial
+  have bounds := (vertexWithProjectionSourceControls_refines κ source tape).2
+  have entry := paid source
+  simp only [eval_add,AddressedSourceComparisonControls.budget_eval,eval_X]
+  omega
+
+theorem edgeWithProjectionSourceControls_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithProjectionSourceControls κ source tape).2 ≤ p.eval (source.length+κ) := by
+  obtain ⟨q,paid⟩ := AddressedBinaryPlanWires.edgeEntry_polynomial
+  refine scoringWork (q+AddressedSourceComparisonControls.budget X) (fun κ source tape => ?_)
+    edgeWithCompactProjectionArithmetic_polynomial
+  have bounds := (edgeWithProjectionSourceControls_refines κ source tape).2
+  have entry := paid source
+  simp only [eval_add,AddressedSourceComparisonControls.budget_eval,eval_X]
+  omega
+
+theorem vertexWithProjectionSourceControls_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithProjectionSourceControls κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [(vertexWithProjectionSourceControls_refines κ source _).1] using
+    vertexWithCompactProjectionArithmetic_fairTape κ D source parsed
+
+theorem edgeWithProjectionSourceControls_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
+    (source : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithProjectionSourceControls κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [(edgeWithProjectionSourceControls_refines κ source _).1] using
+    edgeWithCompactProjectionArithmetic_fairTape κ D source parsed
 
 end DirectedFlowCutGap.AddressedSampleFramePairedWires
