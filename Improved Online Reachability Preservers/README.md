@@ -7813,4 +7813,17 @@ the framed pair and table.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L373)
 · [Exact result and retained fields](OnlineReachabilityPreservers/SteinerUnarySccPairProjectionMachine.lean#L377).
 
+The native projection loop reads the original pair stream and a shared
+canonical component table. In input order, it emits each original
+directed pair beside its projected pair, including repeated pairs and
+diagonals. The result agrees with the source lift's projected list
+paired with the original rows. The table and following input are retained,
+and the framed run has a quadratic transition bound.
+
+[Exact stream input](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L18)
+· [Source record correspondence](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L29)
+· [Native projection loop](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L127)
+· [Quadratic transition bound](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L592)
+· [Exact ordered projected records](OnlineReachabilityPreservers/SteinerUnarySccProjectionStreamMachine.lean#L599).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
