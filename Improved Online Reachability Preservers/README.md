@@ -8935,4 +8935,16 @@ word stay in place. An empty queue tape returns in one transition.
 · [Exact first-row execution](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L151)
 · [Endpoint correspondence to the packet writer](OnlineReachabilityPreservers/SteinerUnaryThinQueueFrameMachine.lean#L168).
 
+The native queue program serves one revealed request and returns to a
+boundary with the new load table and service archive. It clears the two
+endpoint tapes before that boundary. The remaining queue is preserved
+through the current request. Repetition gives the exact chronological
+fractional fold and service records. The uniform polynomial uses the
+vertex count plus the length of the fully framed trace encoding.
+
+[Native queue program](OnlineReachabilityPreservers/SteinerUnaryThinQueueStepMachine.lean#L77)
+· [Exact one-reveal transition](OnlineReachabilityPreservers/SteinerUnaryThinQueueStepMachine.lean#L333)
+· [Exact chronological execution](OnlineReachabilityPreservers/SteinerUnaryThinQueueTraceMachine.lean#L130)
+· [Uniform transition polynomial](OnlineReachabilityPreservers/SteinerUnaryThinQueueTraceMachine.lean#L58).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
