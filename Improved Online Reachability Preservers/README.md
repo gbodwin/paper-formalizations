@@ -8727,4 +8727,18 @@ is polynomial in the framed original input length at fixed height.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L302)
 · [Exact native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinCandidateMachine.lean#L306).
 
+The native thin history update feeds the live candidate from one
+original request into the membership and insertion worker. A new
+candidate extends the supplied newest-first history by one directed
+row. A candidate already present and an empty candidate leave the
+history unchanged. The proof bounds both the byte growth and the
+polynomial transition count for the original input and history at fixed height.
+
+[Native original-input thin history update](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L101)
+· [Exact insertion specification](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L133)
+· [History byte growth bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L401)
+· [Exact returned history](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L420)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L437)
+· [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L441).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
