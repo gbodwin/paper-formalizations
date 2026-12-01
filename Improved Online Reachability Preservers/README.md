@@ -7787,4 +7787,17 @@ individual queries, and building the table in vertex order.
 · [Polynomial clock](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L666)
 · [Exact table and preserved input](OnlineReachabilityPreservers/SteinerUnarySccLabelTableMachine.lean#L673).
 
+The native label lookup reads a row by its unary rank and returns its
+representative field on a separate tape. It restores the visited prefix
+of the table and leaves the later rows and following data on the input
+tape. For the canonical table, querying an original vertex returns its
+exact component label. The transition bound is linear in the framed
+rank and table.
+
+[Exact lookup input](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L21)
+· [Native lookup and restoration](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L111)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L300)
+· [Exact lookup by rank](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L304)
+· [Canonical original vertex lookup](OnlineReachabilityPreservers/SteinerUnarySccLabelLookupMachine.lean#L366).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
