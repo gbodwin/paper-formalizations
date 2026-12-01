@@ -8606,4 +8606,14 @@ query is checked against exactly the current hub preserver.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L355)
 · [Exact native coverage after purchases](OnlineReachabilityPreservers/SteinerUnaryLateHubPriorMachine.lean#L368).
 
+A true coverage flag suppresses both hub-leg additions. When the flag
+is false, the same formatter emits the two legs of a hit and no legs
+for the other modes. The phase correspondence identifies exactly the
+two append operations after the early quota in Section 5.
+
+[Native coverage-gated hub admission](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L101)
+· [Exact phase append rule](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L20)
+· [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L190)
+· [Exact native admission execution](OnlineReachabilityPreservers/SteinerUnaryLateHubAdmissionMachine.lean#L193).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
