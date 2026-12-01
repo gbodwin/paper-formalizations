@@ -8741,4 +8741,18 @@ polynomial transition count for the original input and history at fixed height.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L437)
 · [Exact native execution](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinInsertionMachine.lean#L441).
 
+The native thin replay reads the chronological request queue one row
+at a time. It keeps the shared original graph and finite seed, feeds
+each request to the live history update, and clears the decision
+tapes before the next reveal. The returned rows follow the proven
+thin history in newest-first order, with each original directed row
+intact. The polynomial clock measures the saved frame, queue and
+supplied history lengths at fixed height.
+
+[Native chronological thin history replay](OnlineReachabilityPreservers/SteinerUnaryLateThinReplayMachine.lean#L100)
+· [Returned seed and history frame](OnlineReachabilityPreservers/SteinerUnaryLateThinReplayMachine.lean#L130)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateThinReplayMachine.lean#L540)
+· [Exact native chronological execution](OnlineReachabilityPreservers/SteinerUnaryLateThinReplayMachine.lean#L544)
+· [Section 5 correspondence after decoding and the early quota](OnlineReachabilityPreservers/SteinerLateThinReplay.lean#L92).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
