@@ -382,4 +382,14 @@ theorem completeSteinerReplayWithCachedBitBudget_spec (G : Arcs V) (height : ℕ
       completeSteinerPrefixSearchReplayWithWeightWork_polynomial
         G height seed.1.1 seed.1.2.1 seed.1.2.2 D feasible
 
+/-- Evaluate the bounded-bit graph using the exact decoder and conservative fallback. -/
+theorem completeSteinerRunWithBitBudget_decode (G : Arcs V) (height : ℕ)
+    (bits : Fin (steinerBitBudget G height) → Bool) (D : List (V × V)) :
+    completeSteinerRunWithBitBudget G height bits D =
+      match decodeCompleteSteinerSeed G height (steinerEarlyCoordinateIndex G height)
+        (steinerVertexIndex V) (steinerArcIndex G) (List.ofFn bits) with
+      | none => if distinctNonselfTrace D = [] then ∅ else G
+      | some seed => completeSteinerDrawRun G height seed.1.1 seed.1.2.1 seed.1.2.2 D := by
+  simp only [completeSteinerRunWithBitBudget,decodeBudgetSeed,steinerBudgetFallback]
+
 end OnlineReachabilityPreservers

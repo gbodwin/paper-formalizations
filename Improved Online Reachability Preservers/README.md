@@ -9149,4 +9149,19 @@ seed.
 · [Exact designated output](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L304)
 · [Correspondence for every finite seed](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOutput.lean#L268).
 
+For the original vertex set, each native output on a feasible prefix
+denotes one directed edge set. Replaying revealed prefixes with one
+fixed seed keeps earlier purchases and serves all revealed requests.
+The sum counts a native call at the empty prefix and after each reveal.
+At fixed height it is polynomial in the vertex, original arc row, bit
+and reveal counts.
+For a uniformly chosen budget word and a fixed feasible input trace,
+the interpreted native graph has the competitive expectation in
+Theorem 21.
+
+[Unique output graph](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOutputUnique.lean#L160)
+· [Per-prefix inclusion and reachability](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOnline.lean#L106)
+· [Total native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L65)
+· [Theorem 21 for the native output](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOnline.lean#L193).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
