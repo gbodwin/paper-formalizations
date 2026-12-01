@@ -260,7 +260,7 @@ private def candidateRowsCollect (ranks : List ℕ) (reverse : CandidateRowsWord
       omega
     simpa only [List.reverse_append,List.append_assoc,clock] using run
 
-private theorem candidateRowsLength (ranks : List ℕ) :
+theorem steinerUnaryVertexRankCandidates_length (ranks : List ℕ) :
     (steinerUnaryVertexRankCandidates ranks).length = 2*(encodeSteinerUnaryVertexRanks ranks).length := by
   induction ranks with
   | nil => rfl
@@ -287,7 +287,7 @@ private def candidateRowsEmit (ranks : List ℕ) :
   have joined := candidateRowsThen raw emit
   have clock : 2*(encodeSteinerUnaryVertexRanks ranks).length+1+(output.length+1) =
       4*(encodeSteinerUnaryVertexRanks ranks).length+2 := by
-    rw [show output.length = 2*(encodeSteinerUnaryVertexRanks ranks).length from candidateRowsLength ranks]
+    rw [show output.length = 2*(encodeSteinerUnaryVertexRanks ranks).length from steinerUnaryVertexRankCandidates_length ranks]
     omega
   simpa only [clock] using joined
 
@@ -353,7 +353,7 @@ private noncomputable def candidateRowsEnumerate (count : ℕ) :
     (some ⟨some .scan,candidateRowsInitial,Function.update blank 1 (output.map steinerGraphSeedWordSymbol)⟩) _ at run
   simpa only [startShape,stopShape,candidateRowsCfg] using run
 
-private theorem candidateRowsRangeSize (count : ℕ) : (encodeSteinerUnaryVertexRanks (List.range count)).length ≤ count^2 := by
+theorem encodeSteinerUnaryVertexRanks_range_length_le (count : ℕ) : (encodeSteinerUnaryVertexRanks (List.range count)).length ≤ count^2 := by
   induction count with
   | zero => exact Nat.zero_le _
   | succ count smaller =>
@@ -384,7 +384,7 @@ noncomputable def steinerUnaryAllVertexCandidatesMachine_run (count : ℕ) :
   change CandidateRowsRun (candidateRowsCfg (some (.ordinals CandidateRowsOrdinal.main)) input [] [])
     (candidateRowsCfg none [] output []) _ at run
   rw [begin,finish] at run
-  have bound := candidateRowsRangeSize count
+  have bound := encodeSteinerUnaryVertexRanks_range_length_le count
   refine ⟨run.toEvalsTo,run.steps_le_m.trans ?_⟩
   omega
 

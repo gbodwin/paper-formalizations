@@ -7663,4 +7663,14 @@ row per sampled vertex, in quadratic time in that input length.
 · [Native ordering composition](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L140)
 · [Exact native output and bound](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L361).
 
+From the unary vertex count and the decoder's unary hub field, the native
+preparation machine builds the all-vertex and accepted-draw rows, assembles
+the membership query, and returns the exact ordered sample. The following
+fields stay on the input tape byte for byte, and the clock is polynomial in
+the encoded dimension and hub prefix.
+[Exact input](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L21)
+· [Native preparation](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L148)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L391)
+· [Exact ordered sample and preserved trailer](OnlineReachabilityPreservers/SteinerUnarySeedHubPreparationMachine.lean#L397).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
