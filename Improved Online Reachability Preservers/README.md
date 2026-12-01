@@ -7652,4 +7652,15 @@ linear transition bound in the hub field length alone.
 · [Native composition](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L299)
 · [Exact diagonal rows for the accepted draws](OnlineReachabilityPreservers/SteinerUnarySeedHubRanksMachine.lean#L392).
 
+The native ordering worker tests each vertex against the diagonal draw
+rows, then retains the corresponding probes in increasing vertex order.
+The input supplies the prepared membership query and a copy of the ordered
+probe rows. The output represents exactly the accepted draw set, with one
+row per sampled vertex, in quadratic time in that input length.
+[Increasing vertex order](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L23)
+· [Exact sampled set](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L27)
+· [Prepared input](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L36)
+· [Native ordering composition](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L140)
+· [Exact native output and bound](OnlineReachabilityPreservers/SteinerUnarySeedHubOrderMachine.lean#L361).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
