@@ -583,6 +583,8 @@ import DirectedFlowCutGap.DyadicEdgeWeights
 import DirectedFlowCutGap.EarlyStopRetainedFlow
 import DirectedFlowCutGap.EdgeFactorDegreeOrder
 import DirectedFlowCutGap.EdgeFactorOrderedGeneration
+import DirectedFlowCutGap.EdgeFactorOrientation
+import DirectedFlowCutGap.EdgeFactorReversal
 import DirectedFlowCutGap.EdgeFactorSearchDomain
 import DirectedFlowCutGap.EdgeFlow
 import DirectedFlowCutGap.EdgeGadgetArrayStorage

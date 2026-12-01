@@ -31,7 +31,7 @@ theorem graph_injective {n : ℕ} : Function.Injective (graph (n:=n)) := by
 def outDegree {n : ℕ} (A : Adjacency n) (a : Fin n) : ℕ :=
   (Finset.univ.filter fun b : Fin n => A[a.val][b.val]).card
 
-private theorem degree_relabel {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n) (a : Fin n) :
+theorem degree_relabel {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n) (a : Fin n) :
     outDegree (relabel e A) a = outDegree A (e a) := by
   unfold outDegree
   apply Finset.card_bij (fun b _ => e b)

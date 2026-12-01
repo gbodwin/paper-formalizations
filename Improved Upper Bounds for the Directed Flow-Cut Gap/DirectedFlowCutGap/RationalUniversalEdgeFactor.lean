@@ -4,6 +4,7 @@ import DirectedFlowCutGap.ExactEdgeFactorBoundaries
 import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.EdgeFactorOrderedGeneration
+import DirectedFlowCutGap.EdgeFactorOrientation
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -15,6 +16,7 @@ open BinaryFractionalWalkOracle (Adjacency graph)
 open ExactFlowCutGap (EdgeBound efg efg_le efg_round_atMost)
 open RationalEdgeFactorRegions (Edge pairs mem_pairs rows rows_iff encode encode_value)
 open RationalFacetCandidates (candidates candidates_sound)
+open EdgeFactorOrientation (preferred preferred_relabel preferred_or_transpose transpose graph_transpose)
 
 private def adjacencyOf {n : ℕ} (edges : List (Edge n)) : Adjacency n :=
   Vector.ofFn fun u => Vector.ofFn fun v => decide ((u,v) ∈ edges)
@@ -169,7 +171,7 @@ private def looplessGraphs (n : ℕ) : List (Adjacency n) :=
   (distinctPairs n).sublists.map adjacencyOf
 
 private def orderedGraphs (n : ℕ) : List (Adjacency n) :=
-  (EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf
+  ((EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf).filter preferred
 
 private theorem loopless_complete {n : ℕ} (G : Digraph (Fin n)) (loopless : ∀ v, ¬G.Adj v v) :
     ∃ A ∈ looplessGraphs n, graph A = G := by
@@ -197,6 +199,33 @@ private theorem demanded_path_reachable {n : ℕ} (A : Adjacency n) (w : Edge n 
     exact (not_le_of_gt zero_lt_one) bad
   exact (EdgeFactorSearchDomain.mem_reachablePairs A p).mpr ⟨different,path⟩
 
+private theorem active_factor_on_preferred {n : ℕ} (W : ℚ≥0) (A : Adjacency n)
+    (loopless : ∀ v, ¬(graph A).Adj v v) (retained : preferred A = true) (w : Edge n → ℝ≥0)
+    (budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0)) :
+    HasEdgeRoundingFactor (graph A) w
+      (candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
+        RationalEdgeFactorRegions.boundedActiveCandidates W : ℝ) := by
+  obtain ⟨e,ordered⟩ := EdgeFactorDegreeOrder.exists_degree_ordered_relabel A
+  let B := EdgeFactorDegreeOrder.relabel e A
+  have noLoops (v : Fin n) : ¬ (graph B).Adj v v := by
+    intro adjacent
+    exact loopless (e v) ((EdgeFactorDegreeOrder.relabel_adj e A v v).mp adjacent)
+  obtain ⟨edges,listed,represents⟩ := EdgeFactorOrderedGeneration.edgeLists_complete B noLoops
+    ((EdgeFactorDegreeOrder.degreeOrdered_iff B).mp ordered)
+  have sameGraph : graph (adjacencyOf edges) = graph B := by
+    ext s t
+    exact (adjacencyOf_iff edges s t).trans (represents s t)
+  have admitted : B ∈ orderedGraphs n := by
+    refine List.mem_filter.mpr ⟨List.mem_map.mpr ⟨edges,listed,EdgeFactorDegreeOrder.graph_injective sameGraph⟩,?_⟩
+    simpa only [B,preferred_relabel] using retained
+  let weight : Edge n → ℝ≥0 := fun p => w ((Equiv.prodCongr e e) p)
+  have relabeled : totalEdgeWeight (graph B) weight ≤ (W : ℝ≥0) := by
+    rw [EdgeFactorDegreeOrder.relabel_total e A w]
+    exact budget
+  apply EdgeFactorDegreeOrder.transfer_factor e A w
+  exact max_factor_on W (fun A w c P => RationalEdgeFactorRegions.bounded_active_region_minimize A W w c P)
+    demanded_path_reachable B admitted weight relabeled
+
 private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
     candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
       RationalEdgeFactorRegions.boundedActiveCandidates W = efg n (W : ℝ≥0) := by
@@ -207,31 +236,24 @@ private theorem activeMax_exact {n : ℕ} (hn : 0<n) (W : ℚ≥0) :
   apply EdgeFactorSearchDomain.transfer_factor G w
   obtain ⟨A,_,same⟩ := loopless_complete (EdgeFactorSearchDomain.withoutLoops G)
     (EdgeFactorSearchDomain.no_self_edge G)
-  obtain ⟨e,ordered⟩ := EdgeFactorDegreeOrder.exists_degree_ordered_relabel A
-  let B := EdgeFactorDegreeOrder.relabel e A
-  have loopless (v : Fin n) : ¬ (graph B).Adj v v := by
-    intro adjacent
-    have old := (EdgeFactorDegreeOrder.relabel_adj e A v v).mp adjacent
-    rw [same] at old
-    exact EdgeFactorSearchDomain.no_self_edge G (e v) old
-  obtain ⟨edges,listed,represents⟩ := EdgeFactorOrderedGeneration.edgeLists_complete B loopless
-    ((EdgeFactorDegreeOrder.degreeOrdered_iff B).mp ordered)
-  have sameGraph : graph (adjacencyOf edges) = graph B := by
-    ext s t
-    exact (adjacencyOf_iff edges s t).trans (represents s t)
-  have admitted : B ∈ orderedGraphs n := by
-    exact List.mem_map.mpr ⟨edges,listed,EdgeFactorDegreeOrder.graph_injective sameGraph⟩
   have budget : totalEdgeWeight (graph A) w ≤ (W : ℝ≥0) := by
     rw [same]
     exact (EdgeFactorSearchDomain.total_le G w).trans_eq total
-  let weight : Edge n → ℝ≥0 := fun p => w ((Equiv.prodCongr e e) p)
-  have relabeled : totalEdgeWeight (graph B) weight ≤ (W : ℝ≥0) := by
-    rw [EdgeFactorDegreeOrder.relabel_total e A w]
-    exact budget
+  have loopless (v : Fin n) : ¬(graph A).Adj v v := by
+    rw [same]
+    exact EdgeFactorSearchDomain.no_self_edge G v
   rw [← same]
-  apply EdgeFactorDegreeOrder.transfer_factor e A w
-  exact max_factor_on W (fun A w c P => RationalEdgeFactorRegions.bounded_active_region_minimize A W w c P)
-    demanded_path_reachable B admitted weight relabeled
+  rcases preferred_or_transpose A with forward | backward
+  · exact active_factor_on_preferred W A loopless forward w budget
+  · apply EdgeFactorReversal.transfer_factor (graph A) w
+    rw [← graph_transpose A]
+    have reversedLoopless (v : Fin n) : ¬(graph (transpose A)).Adj v v := by
+      rw [graph_transpose]
+      exact loopless v
+    have reversedBudget : totalEdgeWeight (graph (transpose A)) (fun e => w e.swap) ≤ (W : ℝ≥0) := by
+      rw [graph_transpose,EdgeFactorReversal.total_reverse]
+      exact budget
+    exact active_factor_on_preferred W (transpose A) reversedLoopless backward (fun e => w e.swap) reversedBudget
 
 /-- Stop after the running maximum reaches a valid universal bound. -/
 def maxUntil {A : Type*} (limit : ℕ) (measure : A → ℕ) : List A → ℕ → ℕ
@@ -417,7 +439,9 @@ private theorem streamedGraphCandidate_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ�
 private def streamedCandidateMax {n : ℕ} (limit : ℕ) (demandPairs : Adjacency n → List (Edge n))
     (enumerate : RegionCandidates n) (W : ℚ≥0) : ℕ :=
   EdgeFactorOrderedGeneration.foldUntil (fun best : ℕ => decide (limit ≤ best))
-    (fun best support => max best (streamedGraphCandidate limit demandPairs enumerate W (adjacencyOf support))) 0
+    (fun best support =>
+      let A := adjacencyOf support
+      if preferred A then max best (streamedGraphCandidate limit demandPairs enumerate W A) else best) 0
 
 private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥0)
     (demandPairs : Adjacency n → List (Edge n)) (enumerate : RegionCandidates n)
@@ -430,7 +454,10 @@ private theorem streamedCandidateMax_eq {n limit : ℕ} (hn : 0 < n) (W : ℚ≥
   have same : streamedCandidateMax limit demandPairs enumerate W =
       (orderedGraphs n).foldl (fun best A => if limit ≤ best then best else max best (measure A)) 0 := by
     simp only [streamedCandidateMax,EdgeFactorOrderedGeneration.foldUntil_eq_foldl,decide_eq_true_eq,
-      orderedGraphs,List.foldl_map,measure,streamedGraphCandidate_eq hn W demandPairs enumerate sound ceiling]
+      orderedGraphs,List.foldl_filter,List.foldl_map,measure,streamedGraphCandidate_eq hn W demandPairs enumerate sound ceiling]
+    apply congrArg (fun step => (EdgeFactorOrderedGeneration.edgeLists n).foldl step 0)
+    funext best support
+    by_cases reached : limit ≤ best <;> simp [reached]
   exact same.trans (loop.trans (candidateMaxUntil_eq hn W (orderedGraphs n) demandPairs enumerate sound ceiling))
 
 /-- Skip infeasible active regions. In feasible regions, reuse the first
@@ -535,7 +562,9 @@ private def streamedActiveFactor (n limit : ℕ) (W : ℚ≥0) : ℕ :=
   EdgeFactorOrderedGeneration.foldUntil (n := n) (fun best : ℕ => decide (limit ≤ best))
     (fun best support =>
       let A := adjacencyOf support
-      max best (streamedMaximum limit (streamedActiveRegionMax limit A W) (EdgeFactorSearchDomain.reachablePairs A))) 0
+      if preferred A then
+        max best (streamedMaximum limit (streamedActiveRegionMax limit A W) (EdgeFactorSearchDomain.reachablePairs A))
+      else best) 0
 
 private theorem streamedActiveFactor_eq {n limit : ℕ} (hn : 0<n) (W : ℚ≥0)
     (ceiling : efg n (W : ℝ≥0) ≤ limit) :
