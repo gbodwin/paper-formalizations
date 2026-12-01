@@ -7597,4 +7597,15 @@ linear in the row word length.
 · [Exact size of one vertex row](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L280)
 · [Exact native summary and linear bound](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexSummaryMachine.lean#L336).
 
+The combined native query runs the exact interval search on the original
+graph and passes its output directly to the summary. With all vertices as
+candidates, the returned tally is the interval cardinality. With a
+nondecreasing sampled list, the returned optional vertex is the exact
+selected hub. The native query has a polynomial transition bound.
+[Native composition](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L76)
+· [Polynomial clock](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L154)
+· [Exact native query](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L173)
+· [Interval cardinality from the original graph](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L208)
+· [Selected sampled hub from the original graph](OnlineReachabilityPreservers/SteinerUnaryIntervalVertexQueryMachine.lean#L218).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
