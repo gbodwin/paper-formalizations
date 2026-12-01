@@ -7,6 +7,7 @@ import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.EdgeFactorOrderedGeneration
 import DirectedFlowCutGap.EdgeFactorOrientation
+import DirectedFlowCutGap.RationalNearUnitEdgeFactor
 
 /-! Compute the paper's least integer edge factor for a rational total
 weight. This enumerates all labelled graphs and demand sets, then a
@@ -652,6 +653,7 @@ private def computeAtBoundaries (n : ℕ) (W : ℚ≥0) : ℕ :=
   else if n = 2 ∨ W = 1 then 1
   else if n = 3 then if W < 3/2 then 1 else 2
   else if n = 4 then 2
+  else if RationalNearUnitEdgeFactor.SmallSurplus n W then 2
   else streamedActiveFactor n (n-2) (halfCappedBudget n W)
 
 /-- Use the closed formulas before running finite enumeration. These exact
@@ -699,12 +701,15 @@ boundary cases leave the universal definition and theorem unchanged. -/
               (fun equal => notBoundary (Or.inr equal.symm))
             have aboveReal : (1 : ℝ≥0) < (W : ℝ≥0) := by exact_mod_cast above
             exact (ExactFlowCutGap.efg_four_eq_two aboveReal).symm
-          · have cap := ExactFlowCutGap.efg_le_sub_two (show 4 ≤ n by omega) (halfCappedBudget n W : ℝ≥0)
-            have same := streamedCandidateMax_eq (n := n) (show 0<n by omega) (halfCappedBudget n W)
-              EdgeFactorSearchDomain.reachablePairs RationalEdgeFactorRegions.boundedActiveCandidates
-              (fun A P _ h => RationalEdgeFactorRegions.boundedActiveCandidates_sound A _ P h) cap
-            exact (streamedActiveFactor_eq (show 0<n by omega) (halfCappedBudget n W) cap).trans
-              (same.trans ((activeMax_exact (show 0<n by omega) (halfCappedBudget n W)).trans
-              (halfCappedBudget_preserves_factor (by omega) W).symm))
+          · split
+            · rename_i near
+              exact (RationalNearUnitEdgeFactor.exact_of_smallSurplus near).symm
+            · have cap := ExactFlowCutGap.efg_le_sub_two (show 4 ≤ n by omega) (halfCappedBudget n W : ℝ≥0)
+              have same := streamedCandidateMax_eq (n := n) (show 0<n by omega) (halfCappedBudget n W)
+                EdgeFactorSearchDomain.reachablePairs RationalEdgeFactorRegions.boundedActiveCandidates
+                (fun A P _ h => RationalEdgeFactorRegions.boundedActiveCandidates_sound A _ P h) cap
+              exact (streamedActiveFactor_eq (show 0<n by omega) (halfCappedBudget n W) cap).trans
+                (same.trans ((activeMax_exact (show 0<n by omega) (halfCappedBudget n W)).trans
+                (halfCappedBudget_preserves_factor (by omega) W).symm))
 
 end DirectedFlowCutGap.RationalUniversalEdgeFactor
