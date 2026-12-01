@@ -7875,4 +7875,17 @@ following data remain in place.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L335)
 · [Exact crossing stream](OnlineReachabilityPreservers/SteinerUnarySccCrossingStreamMachine.lean#L339).
 
+The composed crossing machine starts from one original graph. It computes
+its canonical labels, projects the original arcs, and runs the native
+crossing loop. The result contains every crossing occurrence with its
+original arc and projected pair. The component table and opaque following
+word remain on one tape, with the reversed original graph on another.
+The polynomial transition bound depends on the framed graph length.
+
+[Original input](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L17)
+· [Exact retained records](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L22)
+· [Native composition](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L104)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L333)
+· [Exact original-graph crossing run](OnlineReachabilityPreservers/SteinerUnarySccGraphCrossingMachine.lean#L339).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
