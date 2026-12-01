@@ -9040,4 +9040,19 @@ copies the supplied original graph when a miss was recorded.
 · [Exact marker test](OnlineReachabilityPreservers/SteinerUnaryThinReplyFoldReplay.lean#L87)
 · [Native graph choice](OnlineReachabilityPreservers/SteinerUnaryThinReplyChooseGraphMachine.lean#L129).
 
+The original graph, accepted finite seed and revealed late prefix
+now feed the native thin purchase worker. It copies the real service
+archive into the record fold and reads the canonical original arc archive for
+the fallback decision. Every retained thin request comes from the
+input. For feasible incoming requests, the output tape represents
+the exact graph of the formal thin controller. Running the worker on
+each revealed prefix with the same seed has polynomial total cost at
+fixed height.
+
+[Actual archive and graph fields](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseFields.lean#L74)
+· [Native accepted composition](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchasesMachine.lean#L397)
+· [Original-input polynomial execution](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchases.lean#L81)
+· [Exact purchase graph on feasible input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseOnline.lean#L46)
+· [Polynomial bound over all revealed prefixes](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThinPurchaseOnline.lean#L77).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
