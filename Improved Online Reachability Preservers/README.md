@@ -8647,4 +8647,15 @@ original decision archives are returned.
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L428)
 · [Exact native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubStepMachine.lean#L460).
 
+The native late-request framer opens one row of the chronological
+request queue and copies the saved reversed graph-and-seed frame into
+the exact original-decision input. It retains the remaining queue and
+the saved frame. The transition count is linear in the graph, seed and
+current request sizes.
+
+[Native late-request framer](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L96)
+· [Exact saved seed format](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L28)
+· [Empty-queue execution](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L157)
+· [Exact next-request execution and linear bound](OnlineReachabilityPreservers/SteinerUnaryLateHubFrameMachine.lean#L208).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
