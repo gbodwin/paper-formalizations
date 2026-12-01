@@ -9069,4 +9069,20 @@ fixed height.
 · [Exact returned tape contents](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L272)
 · [Section 5 hub graph correspondence](OnlineReachabilityPreservers/SteinerUnaryOriginalLateHubPurchases.lean#L287).
 
+The native late watcher starts with the original graph and finite
+seed. It inspects each revealed request in order and records every
+unhit thick request with distinct endpoints. Each reveal clears the
+temporary routing tapes and leaves the saved seed unchanged. With
+an accepted seed and an initially empty marker stream, the output detects
+the Section 5 full-graph fallback. With no marker, the directed hub and thin
+purchase rows give the exact graph at cutoff zero on the supplied
+feasible late trace and shared sample.
+
+[Native one-request flag](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThickMissMachine.lean#L199)
+· [Exact fallback event](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThickMissTrace.lean#L80)
+· [Chronological reveal step](OnlineReachabilityPreservers/SteinerUnaryLateThickMissReplayMachine.lean#L376)
+· [Polynomial replay bound](OnlineReachabilityPreservers/SteinerUnaryLateThickMissReplay.lean#L154)
+· [Native execution from the original input](OnlineReachabilityPreservers/SteinerUnaryOriginalLateThickMissReplay.lean#L185)
+· [Exact late graph from all three outputs](OnlineReachabilityPreservers/SteinerUnaryOriginalLateGraph.lean#L34).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
