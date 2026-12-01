@@ -8906,4 +8906,14 @@ request and load table.
 · [Exact result and preservation of prior records](OnlineReachabilityPreservers/SteinerUnaryThinLiveSolveMachine.lean#L244)
 · [Current-input polynomial](OnlineReachabilityPreservers/SteinerUnaryThinLiveSolveMachine.lean#L233).
 
+The native one-request composition passes the packet from the field
+writer directly to the solver. Its result gives the updated load table,
+the new service record, and the restored shared fields. The endpoint
+tapes can be cleared independently before the next request.
+
+[Native writer-to-solver program](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L68)
+· [Exact one-request execution](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L232)
+· [Endpoint tape handoff](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L329)
+· [Shared tape layout](OnlineReachabilityPreservers/SteinerUnaryThinPacketServeMachine.lean#L348).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
