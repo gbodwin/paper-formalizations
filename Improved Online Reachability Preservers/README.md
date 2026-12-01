@@ -8571,4 +8571,17 @@ one hit.
 · [Linear transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L237)
 · [Exact native hub leg execution](OnlineReachabilityPreservers/SteinerUnaryLateHubLegsMachine.lean#L297).
 
+The hub purchase program runs both endpoint-restricted preservers on
+the original graph and the two supplied chronological leg lists. Its
+joined edge list represents exactly `hubPreserver` when the inputs
+are the incoming and outgoing projections of the admitted hits.
+The graph archive and the joined purchases are returned on separate
+tapes for reachability checks.
+
+[Native hub purchase program](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L131)
+· [Exact Section 5 hub edge set](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L24)
+· [Joined output and graph archive](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L419)
+· [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L462)
+· [Exact native hub purchases](OnlineReachabilityPreservers/SteinerUnaryLateHubPurchaseMachine.lean#L468).
+
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
