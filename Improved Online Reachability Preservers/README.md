@@ -1425,6 +1425,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   steps uses one degree from each side.
   [Alternating walk bound](OnlineReachabilityPreservers/HighGirthAlternatingWalks.lean#L67)
   · [Original caps with separate degree limits](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
+- Prime moment rows give a separate original-average cleaning
+  condition. For positive budgets and \(M\ge8\max(n,p)\), take
+  \(d=\lceil M/(4n)\rceil\), \(w=\lceil M/(4p)\rceil\) and
+  \(B=(2\max(d,w))^{\min(k,w)-1}\). If \(wB\le n\) and \(dB\le p\)
+  at cutoff \(k\ge2\), disjoint copies give distinct nonempty
+  full-bridge-free rows with both budgets, all four starting caps
+  and mass from \(M/8\) to \(M\). The base block has row length \(w\)
+  and vertex degree \(d\), which disjoint copies preserve.
+  For \(k\ge w\), one witness works at every cutoff, since a bridge needs
+  strictly increasing distinct layers.
+  [Prime moment rows with separate widths](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L310)
+  · [Original caps for a specified prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L38)
+  · [Explicit condition independent of the prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L71)
+  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L92).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+

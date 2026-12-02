@@ -303,4 +303,158 @@ theorem prime_moment_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k) 
   exact ⟨rows,injective,fun i => ⟨List.length_pos_iff.mp (by rw [lengths]; exact prime.pos),simple i,lengths i⟩,
     free,by simp [lengths,pow_succ],degrees,caps⟩
 
+/-- The layers and the slopes of the prime moment family can have
+different widths. All intercepts remain available, so each vertex has
+exactly one incident row per included slope. A bridge would need a
+strictly increasing sequence of distinct layers. -/
+theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k)
+    {layers slopes : ℕ} (long : 2 ≤ layers) (layersFit : layers ≤ q) (slopesFit : slopes ≤ q) :
+    let n := layers*q^(k-1)
+    let p := slopes*q^(k-1)
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
+      (∀ cutoff, min cutoff layers ≤ k → BridgeFree (Before rows) cutoff) ∧
+      (∑ i, (rows i).length) = layers*p ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
+  classical
+  have prime : Nat.Prime q := Fact.out
+  let : NeZero q := ⟨prime.ne_zero⟩
+  let C := Fin (k-1) → ZMod q
+  let X := Fin layers × C
+  let I := Fin slopes × C
+  let n := layers*q^(k-1)
+  let p := slopes*q^(k-1)
+  let slope (s : Fin slopes) : ZMod q := s.val
+  have slopeInjective : Function.Injective slope := by
+    intro i j same
+    have values := congrArg ZMod.val same
+    simp only [slope,ZMod.val_natCast,Nat.mod_eq_of_lt (i.isLt.trans_le slopesFit),
+      Nat.mod_eq_of_lt (j.isLt.trans_le slopesFit)] at values
+    exact Fin.ext values
+  let liftRow (i : I) : MomentLine q k := (slope i.1,i.2)
+  let liftVertex (x : X) : MomentVertex q k := (Fin.castLE layersFit x.1,x.2)
+  have rowInjective : Function.Injective liftRow := fun _ _ same =>
+    Prod.ext (slopeInjective (congrArg (fun line : MomentLine q k => line.1) same))
+      (congrArg (fun line : MomentLine q k => line.2) same)
+  have vertexInjective : Function.Injective liftVertex := fun _ _ same =>
+    Prod.ext (Fin.castLE_injective layersFit (congrArg (fun v : MomentVertex q k => v.1) same))
+      (congrArg (fun v : MomentVertex q k => v.2) same)
+  let point (i : I) (j : Fin layers) : X :=
+    (j,(primeMomentPoint (liftRow i) (Fin.castLE layersFit j)).2)
+  let raw (i : I) := List.ofFn (point i)
+  have rawSimple (i : I) : (raw i).Nodup := List.nodup_ofFn.mpr fun _ _ eq => congrArg Prod.fst eq
+  have liftedPoint (i : I) (j : Fin layers) :
+      liftVertex (point i j) = primeMomentPoint (liftRow i) (Fin.castLE layersFit j) := rfl
+  have onRaw (i : I) (v : X) : v ∈ raw i ↔ point i v.1 = v := by
+    rw [show raw i = List.ofFn (point i) from rfl,List.mem_ofFn]
+    constructor
+    · rintro ⟨j,rfl⟩
+      rfl
+    · intro same
+      exact ⟨v.1,same⟩
+  have onOriginal (i : I) (v : X) : v ∈ raw i ↔ liftVertex v ∈ primeMomentRow (liftRow i) := by
+    rw [onRaw,on_primeMomentRow,← liftedPoint]
+    exact vertexInjective.eq_iff.symm
+  have step {i : I} {u v : X} (along : Before raw i u v) :
+      Before primeMomentRow (liftRow i) (liftVertex u) (liftVertex v) := by
+    have onU := (onOriginal i u).mp along.1
+    have onV := (onOriginal i v).mp along.2.1
+    refine ⟨onU,onV,?_⟩
+    have idxU := idxOf_ofFn_at (rawSimple i) u.1 ((onRaw i u).mp along.1)
+    have idxV := idxOf_ofFn_at (rawSimple i) v.1 ((onRaw i v).mp along.2.1)
+    have oldU := idxOf_ofFn_at (primeMomentRow_simple (liftRow i)) (liftVertex u).1
+      (on_primeMomentRow.mp onU)
+    have oldV := idxOf_ofFn_at (primeMomentRow_simple (liftRow i)) (liftVertex v).1
+      (on_primeMomentRow.mp onV)
+    have increasing := along.2.2
+    rw [idxU,idxV] at increasing
+    exact oldU.symm ▸ oldV.symm ▸ increasing
+  have rawDistinct : Function.Injective raw := by
+    intro a b equal
+    let first : Fin layers := ⟨0,by omega⟩
+    let next : Fin layers := ⟨1,by omega⟩
+    let u := point a first
+    let v := point a next
+    let slot : Fin (k-1) := ⟨0,by omega⟩
+    have uOn : u ∈ raw a := List.mem_ofFn.mpr ⟨first,rfl⟩
+    have vOn : v ∈ raw a := List.mem_ofFn.mpr ⟨next,rfl⟩
+    have slopeOf {i : I} (onU : u ∈ raw i) (onV : v ∈ raw i) :
+        (liftVertex v).2 slot-(liftVertex u).2 slot = (liftRow i).1 := by
+      have difference := primeMomentRow_difference ((onOriginal i u).mp onU) ((onOriginal i v).mp onV) slot
+      change (liftVertex v).2 slot-(liftVertex u).2 slot =
+        (((1:ℕ):ZMod q)-((0:ℕ):ZMod q))*(liftRow i).1^1 at difference
+      simpa only [Nat.cast_one,Nat.cast_zero,sub_zero,pow_one,one_mul] using difference
+    have otherU : u ∈ raw b := equal ▸ uOn
+    have otherV : v ∈ raw b := equal ▸ vOn
+    exact rowInjective (primeMomentRow_at_slope ((onOriginal a u).mp uOn)
+      ((onOriginal b u).mp otherU) ((slopeOf uOn vOn).symm.trans (slopeOf otherU otherV)))
+  have rawDegrees (v : X) : (occurrences (fun i => (raw i).toFinset) v).card = slopes := by
+    let through (j : Fin slopes) : I := (j,(primeMomentLineThrough (liftVertex v) (slope j)).2)
+    have throughRow (j : Fin slopes) :
+        liftRow (through j) = primeMomentLineThrough (liftVertex v) (slope j) := rfl
+    have unique : Function.Injective through := fun _ _ same => congrArg Prod.fst same
+    have all : occurrences (fun i => (raw i).toFinset) v = univ.image through := by
+      ext i
+      rw [mem_occurrences,List.mem_toFinset,onOriginal,mem_image]
+      constructor
+      · intro on
+        refine ⟨i.1,mem_univ _,rowInjective ?_⟩
+        rw [throughRow]
+        exact primeMomentRow_at_slope (primeMomentLineThrough_on _ _) on rfl
+      · rintro ⟨j,_,rfl⟩
+        rw [throughRow]
+        exact primeMomentLineThrough_on _ _
+    rw [all,card_image_of_injective _ unique,card_univ,Fintype.card_fin]
+  have counts : Fintype.card C = q^(k-1) := by simp [C]
+  have vertexCard : Fintype.card X = n := by simp [X,n,counts]
+  have lineCard : Fintype.card I = p := by simp [I,p,counts]
+  let vertex := Fintype.equivFinOfCardEq vertexCard
+  let line := Fintype.equivFinOfCardEq lineCard
+  let rows (i : Fin p) := (raw (line.symm i)).map vertex
+  have decode (i : Fin p) : (rows i).map vertex.symm = raw (line.symm i) := by simp [rows,List.map_map]
+  have simple (i : Fin p) : (rows i).Nodup := (rawSimple _).map vertex.injective
+  have lengths (i : Fin p) : (rows i).length = layers := by simp [rows,raw]
+  have injective : Function.Injective rows :=
+    (List.map_injective_iff.mpr vertex.injective).comp (rawDistinct.comp line.symm.injective)
+  have free (cutoff : ℕ) (enough : min cutoff layers ≤ k) : BridgeFree (Before rows) cutoff := by
+    intro d size
+    refine ⟨fun bridge => ?_⟩
+    let moved : Bridge (Before (raw ∘ line.symm)) d :=
+      bridge.mapVertices vertex.symm vertex.symm.injective (fun i _ _ along => by
+        simpa only [SourceAudit.BeforeIn,decode,Function.comp_apply] using listBefore_map vertex.symm
+          ((decode i).symm ▸ rawSimple (line.symm i)) along)
+    have increasing : StrictMono (fun i => (moved.vertex i).1) :=
+      Fin.strictMono_iff_lt_succ.mpr fun i => primeMomentRow_increases (step (moved.arcStep i))
+    have layerBound : d+2 ≤ layers := by
+      simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ increasing.injective
+    have sizeBound : d+2 ≤ k := (le_min size layerBound).trans enough
+    let lifted : Bridge (Before (fun i => primeMomentRow (liftRow (line.symm i)))) d :=
+      moved.mapVertices liftVertex vertexInjective (fun _ _ _ along => step along)
+    exact (primeMomentRows_full (cutoff := d+2) ((min_le_left _ _).trans sizeBound) le_rfl).false
+      (lifted.mapPaths (liftRow ∘ line.symm) (rowInjective.comp line.symm.injective) (fun _ _ _ along => along))
+  have degrees (v : Fin n) : (occurrences (fun i => (rows i).toFinset) v).card = slopes := by
+    have mapped : occurrences (fun i => (rows i).toFinset) v =
+        (occurrences (fun j => (raw j).toFinset) (vertex.symm v)).map line.toEmbedding := by
+      ext i
+      simp only [mem_map_equiv,mem_occurrences,List.mem_toFinset]
+      change v ∈ (raw (line.symm i)).map vertex ↔ vertex.symm v ∈ raw (line.symm i)
+      constructor
+      · intro present
+        obtain ⟨x,on,same⟩ := List.mem_map.mp present
+        have back : x = vertex.symm v := by rw [← same,Equiv.symm_apply_apply]
+        exact back ▸ on
+      · intro present
+        exact List.mem_map.mpr ⟨vertex.symm v,present,vertex.apply_symm_apply v⟩
+    rw [mapped,card_map,rawDegrees]
+  have caps : listOutputAverageCaps rows := by
+    apply listOutputAverageCaps_of_widths rows simple slopes layers
+    · intro v
+      rw [degrees]
+      exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
+    · intro i
+      rw [lengths]
+      exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
+  exact ⟨rows,injective,fun i => ⟨List.length_pos_iff.mp (by rw [lengths]; omega),simple i,lengths i⟩,
+    free,by simp [lengths,Nat.mul_comm],degrees,caps⟩
+
 end OnlineReachabilityPreservers

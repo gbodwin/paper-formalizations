@@ -4488,6 +4488,26 @@ condition above fails.
 [Degree-capped construction with separate limits](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L248)
 · [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
 
+The prime moment construction also gives both original budgets and
+all four starting caps without the walk-ball condition. Let
+\(d=\lceil M/(4n)\rceil\), \(w=\lceil M/(4p)\rceil\) and
+\(r=\min(k,w)\). For positive budgets, \(k\ge2\), and
+\(M\ge8\max(n,p)\), suppose
+\(w(2\max(d,w))^{r-1}\le n\) and
+\(d(2\max(d,w))^{r-1}\le p\). Choose a prime \(q\) between the larger
+integer lower width and twice that width. Restrict the moment rows
+to the first \(w\) layers and \(d\) slopes, keeping every intercept.
+The regular block uses \(wq^{r-1}\) vertices and \(dq^{r-1}\) rows
+with degree \(d\) and length \(w\). Disjoint copies satisfy the
+caps and retain mass from \(M/8\) to \(M\). If \(k\ge w\) then
+every bridge is excluded. For instance \(n=p=2^{11}\),
+\(M=2^{15}\), and \(k=7\) satisfy the moment bound, with the two
+budget inequalities at equality. The alternating walk-ball
+condition does not apply at these counts.
+[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L310)
+· [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L71)
+· [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L92).
+
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
 positive budgets and for the unrestricted indexed maximum at every pair

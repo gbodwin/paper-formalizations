@@ -688,6 +688,19 @@ both budgets and all four original-average caps persist.
 [Odd walk count](OnlineReachabilityPreservers/HighGirthAlternatingWalks.lean#L67)
 · [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
 
+There is a second construction when the budgets fit a prime moment
+block. Restrict the first coordinate to \(w\) layers and the slopes
+to \(d\) values, preserving the \(r-1\) coordinates with arbitrary
+intercepts. A vertex lies on one row of each slope. The first two
+layers determine a row's slope and intercepts. Comparisons keep their
+order under the embedding into the whole moment family. Because a
+bridge uses distinct increasing layers, only \(r=\min(k,w)\) slope
+moments including the constant are needed for cutoff \(k\).
+At the two rounded-up one-quarter widths, a fitting block and its
+disjoint copies meet the original caps and retain at least \(M/8\).
+[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L310)
+· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L71).
+
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
 unrestricted maximizing family of indexed simple paths. If the quarter
