@@ -300,6 +300,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Clock at the fair-bit width](OnlineReachabilityPreservers/SteinerUnaryThinSeedBlockResidue.lean#L208)
   · [Exact return tapes](OnlineReachabilityPreservers/SteinerUnaryThinSeedBlockResidue.lean#L245).
 
+  A native loop decodes every marked block and appends its residue to a
+  reverse archive. It restores the divisor, clears the quotient and bit
+  tapes after every block, and retains the separator and unread suffix.
+  The full fair array produces the exact chronological rank encoding in
+  reverse tape order in a cubic number of transitions in the arc count.
+  [Native loop](OnlineReachabilityPreservers/SteinerUnaryThinSeedResidues.lean#L374)
+  · [Archived rank encoding](OnlineReachabilityPreservers/SteinerUnaryThinSeedResidues.lean#L156)
+  · [Complete fair array](OnlineReachabilityPreservers/SteinerUnaryThinSeedResidues.lean#L396).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
