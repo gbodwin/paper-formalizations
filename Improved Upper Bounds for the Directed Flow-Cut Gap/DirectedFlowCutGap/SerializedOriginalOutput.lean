@@ -89,19 +89,29 @@ private theorem edge_dimension (confidence : Nat) (source tape : Bits) {result :
   rw [← congrArg Sigma.fst same]
   exact shape
 
-theorem vertex_paid :
-    ∃ p : Polynomial Nat, ∀ confidence source tape, (vertex confidence source tape).2 ≤ p.eval (source.length+confidence) := by
-  obtain ⟨p, work⟩ := ValidatedOriginalWires.vertexWithWrittenInstructionRom_polynomial
+private theorem vertex_serialized_paid (entry : Nat → Bits → Bits → Read VertexOutput)
+    (agrees : ∀ confidence source tape, (entry confidence source tape).1 =
+      (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).1)
+    (bounded : ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (entry confidence source tape).2 ≤ p.eval (source.length + confidence)) :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (serialize MeasuredPairedOutputCodec.vertex (entry confidence source tape)).2 ≤
+        p.eval (source.length + confidence) := by
+  obtain ⟨p, work⟩ := bounded
   refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
-  have emit : (vertex confidence source tape).2 ≤
-      (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).2 +
+  have emit : (serialize MeasuredPairedOutputCodec.vertex (entry confidence source tape)).2 ≤
+      (entry confidence source tape).2 +
         MeasuredPairedOutputCodec.budget source.length + 4 :=
     serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.vertex_paid result).trans
-      (MeasuredPairedOutputCodec.budget_mono (vertex_dimension confidence source tape seen))
+      (MeasuredPairedOutputCodec.budget_mono (vertex_dimension confidence source tape ((agrees confidence source tape).symm.trans seen)))
   have paid := work confidence source tape
   have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
   simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
   omega
+
+theorem vertex_paid :
+    ∃ p : Polynomial Nat, ∀ confidence source tape, (vertex confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  vertex_serialized_paid _ (fun _ _ _ => rfl) ValidatedOriginalWires.vertexWithWrittenInstructionRom_polynomial
 
 private theorem edge_serialized_paid (entry : Nat → Bits → Bits → Read EdgeOutput)
     (agrees : ∀ confidence source tape, (entry confidence source tape).1 =
@@ -163,19 +173,9 @@ theorem edgeStreamed_value (confidence : Nat) (source tape : Bits) :
 
 theorem vertexStreamed_paid :
     ∃ p : Polynomial Nat, ∀ confidence source tape,
-      (vertexStreamed confidence source tape).2 ≤ p.eval (source.length+confidence) := by
-  obtain ⟨p, work⟩ := ValidatedOriginalWires.vertexWithStreamedInstructionRom_polynomial
-  refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
-  have emit : (vertexStreamed confidence source tape).2 ≤
-      (ValidatedOriginalWires.vertexWithStreamedInstructionRom confidence source tape).2 +
-        MeasuredPairedOutputCodec.budget source.length + 4 :=
-    serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.vertex_paid result).trans
-      (MeasuredPairedOutputCodec.budget_mono (vertex_dimension confidence source tape
-        ((ValidatedOriginalWires.vertexWithStreamedInstructionRom_value confidence source tape).symm.trans seen)))
-  have paid := work confidence source tape
-  have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
-  simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
-  omega
+      (vertexStreamed confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  vertex_serialized_paid _ ValidatedOriginalWires.vertexWithStreamedInstructionRom_value
+    ValidatedOriginalWires.vertexWithStreamedInstructionRom_polynomial
 
 theorem edgeStreamed_paid :
     ∃ p : Polynomial Nat, ∀ confidence source tape,
@@ -215,5 +215,41 @@ theorem edgeBinaryPlan_paid :
   edge_serialized_paid _ edgeFromBinaryPlan_value
     (AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial AddressedBinaryPlanWires.edgeEntry
       (fun _ => rfl) AddressedBinaryPlanWires.edgeEntry_polynomial)
+
+def vertexWithVerifiedRom (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.vertex
+    (ValidatedOriginalWires.vertexWithVerifiedRom driver fee agrees confidence source tape)
+
+def edgeWithVerifiedRom (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.edge
+    (ValidatedOriginalWires.edgeWithVerifiedRom driver fee agrees confidence source tape)
+
+theorem vertexWithVerifiedRom_bits (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (confidence : Nat) (source tape : Bits) :
+    (vertexWithVerifiedRom driver fee agrees confidence source tape).1 = (vertex confidence source tape).1 :=
+  serialize_bits_eq _ (ValidatedOriginalWires.vertexWithVerifiedRom_value driver fee agrees confidence source tape)
+
+theorem edgeWithVerifiedRom_bits (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (confidence : Nat) (source tape : Bits) :
+    (edgeWithVerifiedRom driver fee agrees confidence source tape).1 = (edge confidence source tape).1 :=
+  serialize_bits_eq _ (ValidatedOriginalWires.edgeWithVerifiedRom_value driver fee agrees confidence source tape)
+
+theorem vertexWithVerifiedRom_paid (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (vertexWithVerifiedRom driver fee agrees confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  vertex_serialized_paid _ (ValidatedOriginalWires.vertexWithVerifiedRom_value driver fee agrees)
+    (ValidatedOriginalWires.vertexWithVerifiedRom_polynomial driver fee agrees)
+
+theorem edgeWithVerifiedRom_paid (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (edgeWithVerifiedRom driver fee agrees confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  edge_serialized_paid _ (ValidatedOriginalWires.edgeWithVerifiedRom_value driver fee agrees)
+    (ValidatedOriginalWires.edgeWithVerifiedRom_polynomial driver fee agrees)
 
 end DirectedFlowCutGap.SerializedOriginalOutput

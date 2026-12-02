@@ -470,4 +470,70 @@ theorem edgeWithStreamedInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ 
   AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial streamedRomRunner.edgeEntry
     streamedRomEdgeAccepted streamedRomRunner.edge_entry_polynomial
 
+private def verifiedRomRunner (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) : PlanRunner :=
+  ⟨fun D => CheckedSetupComposition.withVerifiedRom driver fee agrees CheckedOriginalWires.threshold D,
+    fun D => CheckedSetupComposition.withVerifiedRom_value driver fee agrees D (by decide),
+    CheckedSetupComposition.withVerifiedRom_polynomial driver fee agrees CheckedOriginalWires.threshold⟩
+
+private theorem verifiedRomVertexAccepted (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (source : Bits) :
+    ((verifiedRomRunner driver fee agrees).vertexEntry source).1 =
+      (AddressedBinaryPlanWires.vertexEntry source).1 :=
+  ((verifiedRomRunner driver fee agrees).vertex_entry_value source).trans
+    (AddressedBinaryPlanWires.vertexEntry_value source).symm
+
+private theorem verifiedRomEdgeAccepted (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (source : Bits) :
+    ((verifiedRomRunner driver fee agrees).edgeEntry source).1 =
+      (AddressedBinaryPlanWires.edgeEntry source).1 :=
+  ((verifiedRomRunner driver fee agrees).edge_entry_value source).trans
+    (AddressedBinaryPlanWires.edgeEntry_value source).symm
+
+def vertexWithVerifiedRom (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    (confidence : Nat) (source tape : Bits) : Read VertexOutput :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection (verifiedRomRunner driver fee agrees).vertexEntry
+    (verifiedRomVertexAccepted driver fee agrees) confidence source tape
+
+def edgeWithVerifiedRom (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection (verifiedRomRunner driver fee agrees).edgeEntry
+    (verifiedRomEdgeAccepted driver fee agrees) confidence source tape
+
+theorem vertexWithVerifiedRom_value (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (confidence : Nat) (source tape : Bits) :
+    (vertexWithVerifiedRom driver fee agrees confidence source tape).1 =
+      (vertexWithWrittenInstructionRom confidence source tape).1 :=
+  (AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines
+    (verifiedRomRunner driver fee agrees).vertexEntry (verifiedRomVertexAccepted driver fee agrees)
+    confidence source tape).1.trans
+      (AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines writtenRomRunner.vertexEntry
+        writtenRomVertexAccepted confidence source tape).1.symm
+
+theorem edgeWithVerifiedRom_value (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (confidence : Nat) (source tape : Bits) :
+    (edgeWithVerifiedRom driver fee agrees confidence source tape).1 =
+      (edgeWithWrittenInstructionRom confidence source tape).1 :=
+  (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines
+    (verifiedRomRunner driver fee agrees).edgeEntry (verifiedRomEdgeAccepted driver fee agrees)
+    confidence source tape).1.trans
+      (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines writtenRomRunner.edgeEntry
+        writtenRomEdgeAccepted confidence source tape).1.symm
+
+theorem vertexWithVerifiedRom_polynomial (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (vertexWithVerifiedRom driver fee agrees confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection_polynomial (verifiedRomRunner driver fee agrees).vertexEntry
+    (verifiedRomVertexAccepted driver fee agrees) (verifiedRomRunner driver fee agrees).vertex_entry_polynomial
+
+theorem edgeWithVerifiedRom_polynomial (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (edgeWithVerifiedRom driver fee agrees confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial (verifiedRomRunner driver fee agrees).edgeEntry
+    (verifiedRomEdgeAccepted driver fee agrees) (verifiedRomRunner driver fee agrees).edge_entry_polynomial
+
 end DirectedFlowCutGap.ValidatedOriginalWires

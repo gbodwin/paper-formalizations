@@ -182,4 +182,28 @@ theorem withStreamedInstructionRom_polynomial (threshold : Nat) :
       (withStreamedInstructionRom threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
   compose_work serializer streamedRomCore threshold
 
+private def verifiedRomCore (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) : Core :=
+  usePositiveCore (CheckedCanonicalValidated.fromVerifiedRomSource driver)
+    (fun D positive => CheckedCanonicalValidated.fromVerifiedRomSource_value driver fee agrees D positive)
+    (fun positive => CheckedCanonicalValidated.fromVerifiedRomSource_polynomial driver fee agrees positive)
+
+def withVerifiedRom {n : Nat} (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    (threshold : Nat) (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
+  compose serializer (verifiedRomCore driver fee agrees) threshold D
+
+theorem withVerifiedRom_value (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee)
+    {n threshold : Nat} (D : BinaryFractionalGuesses.Input n) (positive : 0 < threshold) :
+    (withVerifiedRom driver fee agrees threshold D).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  compose_value serializer (verifiedRomCore driver fee agrees) D positive
+
+theorem withVerifiedRom_polynomial (driver : CheckedCanonicalValidated.RomDriver) (fee : Nat)
+    (agrees : CheckedCanonicalValidated.RomDriverSpec driver fee) (threshold : Nat) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (withVerifiedRom driver fee agrees threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
+  compose_work serializer (verifiedRomCore driver fee agrees) threshold
+
 end DirectedFlowCutGap.CheckedSetupComposition

@@ -402,4 +402,60 @@ theorem fromStreamedRomSource_polynomial {threshold : Nat} (positive : 0 < thres
   rw [fromStreamedRomSource_eq, Polynomial.eval_add, Polynomial.eval_C]
   exact Nat.add_le_add StreamedCanonicalInstructionRom.source_paid (bound D)
 
+/-- A loader and checked dispatcher for a fixed canonical ROM. -/
+abbrev RomDriver := Nat → Nat → Bits → Read (Run 13384)
+
+def RomDriverSpec (driver : RomDriver) (fee : Nat) : Prop :=
+  ∀ threshold fuel source,
+    let prior := CanonicalInstructionRom.run threshold fuel source
+    driver threshold fuel source = (prior.1, fee + prior.2)
+
+private def fromVerifiedRomFuel (driver : RomDriver) (n threshold fuel : Nat) (source : Bits) :
+    Read (Plan n) :=
+  decodeRom n fuel (driver threshold fuel source)
+
+private theorem fromVerifiedRomFuel_eq (driver : RomDriver) (fee : Nat) (agrees : RomDriverSpec driver fee)
+    (n threshold fuel : Nat) (source : Bits) :
+    let prior := fromRomFuel n threshold fuel source
+    fromVerifiedRomFuel driver n threshold fuel source = (prior.1, fee + prior.2) := by
+  unfold fromVerifiedRomFuel fromRomFuel
+  rw [agrees threshold fuel source]
+  cases CanonicalInstructionRom.run threshold fuel source with
+  | mk result charge =>
+    cases result with
+    | none => rfl
+    | some state => exact decodeRom_add_charge n fuel fee (state, charge)
+
+def fromVerifiedRomSource (driver : RomDriver) (n threshold : Nat) (source : Bits) : Read (Plan n) :=
+  withAllowance (fromVerifiedRomFuel driver) n threshold source
+
+theorem fromVerifiedRomSource_eq (driver : RomDriver) (fee : Nat) (agrees : RomDriverSpec driver fee)
+    (n threshold : Nat) (source : Bits) :
+    let prior := fromRomSource n threshold source
+    fromVerifiedRomSource driver n threshold source = (prior.1, fee + prior.2) :=
+  withAllowance_add_charge fee fromRomFuel (fromVerifiedRomFuel driver)
+    (fromVerifiedRomFuel_eq driver fee agrees) n threshold source
+
+attribute [local irreducible] CheckedFuelNatural.make BinaryFractionalGuesses.solveInput
+  fromRomSource fromVerifiedRomSource in
+theorem fromVerifiedRomSource_value (driver : RomDriver) (fee : Nat) (agrees : RomDriverSpec driver fee)
+    {n threshold : Nat} (D : BinaryFractionalGuesses.Input n) (positive : 0 < threshold) :
+    (fromVerifiedRomSource driver n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  let source := PhysicalSourceDispatch.input D
+  have equal := first_of_added_fee (fromRomSource n threshold source)
+    (fromVerifiedRomSource driver n threshold source) fee
+    (fromVerifiedRomSource_eq driver fee agrees n threshold source)
+  exact equal.trans (fromRomSource_value (threshold := threshold) D positive)
+
+theorem fromVerifiedRomSource_polynomial (driver : RomDriver) (fee : Nat) (agrees : RomDriverSpec driver fee)
+    {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (fromVerifiedRomSource driver n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length := by
+  obtain ⟨p, bound⟩ := fromRomSource_polynomial positive
+  refine ⟨Polynomial.C fee + p, fun D => ?_⟩
+  rw [fromVerifiedRomSource_eq driver fee agrees, Polynomial.eval_add, Polynomial.eval_C]
+  exact Nat.add_le_add_left (bound D) fee
+
 end DirectedFlowCutGap.CheckedCanonicalValidated
