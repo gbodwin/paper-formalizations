@@ -203,14 +203,14 @@ theorem rowReversalPaths_reverse_iff (G : SimpleGraph I) {copies : ℕ} (enough 
       exact ⟨y,x,ba,ab⟩
 
 
-/-- A full bridge with at least three rows gives a simple cycle in the graph of row pairs. -/
-theorem rowReversalPaths_bridge_gives_cycle {G : SimpleGraph I} {copies k : ℕ}
+private theorem rowReversalPaths_bridge_rows {G : SimpleGraph I} {copies k : ℕ}
     (bridge : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) (k+1)) :
-    ∃ rows : Fin (k+3) → I, Function.Injective rows ∧
+    let rows : Fin (k+3) → I := Fin.cons bridge.river bridge.arc
+    Function.Injective rows ∧
       (∀ i : Fin (k+2), G.Adj (rows i.castSucc) (rows i.succ)) ∧
       G.Adj (rows (Fin.last (k+2))) (rows 0) := by
-  let rows : Fin (k+3) → I := Fin.cons bridge.river bridge.arc
-  refine ⟨rows, Fin.cons_injective_of_injective ?_ bridge.distinctArcs, ?_, ?_⟩
+  intro rows
+  refine ⟨Fin.cons_injective_of_injective ?_ bridge.distinctArcs, ?_, ?_⟩
   · rintro ⟨i,equal⟩
     exact bridge.river_ne_arc i equal.symm
   · intro i
@@ -228,6 +228,14 @@ theorem rowReversalPaths_bridge_gives_cycle {G : SimpleGraph I} {copies k : ℕ}
     simpa only [rows,Fin.cons_succ,Fin.cons_zero] using
       rowReversalOwners_adj (bridge.river_ne_arc (Fin.last (k+1))).symm
         (bridge.arcStep (Fin.last (k+1))).2.1 bridge.riverStep.2.1
+
+/-- A full bridge with at least three rows gives a simple cycle in the graph of row pairs. -/
+theorem rowReversalPaths_bridge_gives_cycle {G : SimpleGraph I} {copies k : ℕ}
+    (bridge : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) (k+1)) :
+    ∃ rows : Fin (k+3) → I, Function.Injective rows ∧
+      (∀ i : Fin (k+2), G.Adj (rows i.castSucc) (rows i.succ)) ∧
+      G.Adj (rows (Fin.last (k+2))) (rows 0) := by
+  exact ⟨Fin.cons bridge.river bridge.arc,rowReversalPaths_bridge_rows bridge⟩
 
 private theorem rowReversalPaths_no_two (G : SimpleGraph I) (copies : ℕ) :
     IsEmpty (Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) 0) := by
@@ -282,5 +290,63 @@ theorem rowReversalPaths_injOn_nonempty (G : SimpleGraph I) {copies : ℕ} (enou
   have sameRow : SourceAudit.BeforeIn (rowReversalPaths G copies) a y x := by
     simpa only [SourceAudit.BeforeIn, equal] using backward
   exact (rowReversalBefore_rank forward).not_gt (rowReversalBefore_rank sameRow)
+
+private theorem rowReversalGroupOf_shared {G : SimpleGraph I} {copies : ℕ} {a b : I}
+    {v : RowReversalVertex G copies} (apart : a≠b)
+    (onA : v∈rowReversalPaths G copies a) (onB : v∈rowReversalPaths G copies b) :
+    rowReversalGroupOf v=(min a b,max a b) := by
+  have order : (rowReversalGroupOf v).1<(rowReversalGroupOf v).2 := (ofLex v).1.property.1
+  rcases mem_rowReversalPaths.mp onA with low | high <;> rcases mem_rowReversalPaths.mp onB with low' | high'
+  · exact (apart (low.trans low'.symm)).elim
+  · rw [low,high',min_eq_left order.le,max_eq_right order.le]
+  · rw [high,low',min_eq_right order.le,max_eq_left order.le]
+  · exact (apart (high.trans high'.symm)).elim
+
+/-- List the sorted endpoint pairs around a cycle, with the closing edge last. -/
+def rowReversalCycleEdgePairs {steps : ℕ} (rows : Fin (steps+1) → I) :
+    Fin (steps+1) → I ×ₗ I :=
+  let pair (a b : I) := toLex (min a b,max a b)
+  Fin.lastCases (pair (rows (Fin.last steps)) (rows 0)) (fun i => pair (rows i.castSucc) (rows i.succ))
+
+private theorem rowReversalPaths_bridge_pair_groups {G : SimpleGraph I} {copies k : ℕ}
+    (bridge : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) (k+1)) (i : Fin (k+3)) :
+    rowReversalCycleEdgePairs (Fin.cons bridge.river bridge.arc) i=toLex (rowReversalGroupOf (bridge.vertex i)) := by
+  unfold rowReversalCycleEdgePairs
+  cases i using Fin.lastCases with
+  | last =>
+    rw [Fin.lastCases_last,← Fin.succ_last,Fin.cons_succ,Fin.cons_zero]
+    exact congrArg toLex (rowReversalGroupOf_shared (bridge.river_ne_arc (Fin.last (k+1))).symm
+      (bridge.arcStep (Fin.last (k+1))).2.1 bridge.riverStep.2.1).symm
+  | cast j =>
+    rw [Fin.lastCases_castSucc]
+    cases j using Fin.cases with
+    | zero =>
+      change toLex (min bridge.river (bridge.arc 0),max bridge.river (bridge.arc 0)) = _
+      exact congrArg toLex (rowReversalGroupOf_shared (bridge.river_ne_arc 0)
+        bridge.riverStep.1 (bridge.arcStep 0).1).symm
+    | succ j =>
+      simp only [Fin.castSucc_succ,Fin.cons_succ]
+      exact congrArg toLex (rowReversalGroupOf_shared
+        (fun same => Fin.castSucc_lt_succ.ne (bridge.distinctArcs same))
+        (bridge.arcStep j.castSucc).2.1 (bridge.arcStep j.succ).1).symm
+
+/-- The edge pairs on the row cycle of a bridge occur in nondecreasing lexicographic order. -/
+theorem rowReversalPaths_bridge_gives_ordered_cycle {G : SimpleGraph I} {copies k : ℕ}
+    (bridge : Bridge (SourceAudit.BeforeIn (rowReversalPaths G copies)) (k+1)) :
+    ∃ rows : Fin (k+3) → I, Function.Injective rows ∧
+      (∀ i : Fin (k+2), G.Adj (rows i.castSucc) (rows i.succ)) ∧
+      G.Adj (rows (Fin.last (k+2))) (rows 0) ∧ Monotone (rowReversalCycleEdgePairs rows) := by
+  let rows : Fin (k+3) → I := Fin.cons bridge.river bridge.arc
+  obtain ⟨distinct,chain,close⟩ := rowReversalPaths_bridge_rows bridge
+  refine ⟨rows,distinct,chain,close,?_⟩
+  intro i j order
+  rw [rowReversalPaths_bridge_pair_groups bridge i,rowReversalPaths_bridge_pair_groups bridge j]
+  have increasing : Monotone (fun i => toLex (rowReversalGroupOf (bridge.vertex i))) :=
+    Fin.monotone_iff_le_succ.mpr fun p => by
+      have before := rowReversalBefore_rank (bridge.arcStep p)
+      rcases Prod.Lex.toLex_lt_toLex.mp before with smaller | ⟨equal,_⟩
+      · exact smaller.le
+      · exact (congrArg Subtype.val equal).le
+  exact increasing order
 
 end OnlineReachabilityPreservers

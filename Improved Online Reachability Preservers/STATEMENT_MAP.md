@@ -4761,15 +4761,21 @@ These simple rows exclude half-bridges at every size and realize exactly
 the given graph of row reversals. Each original vertex belongs to two
 rows, and isolated row labels have empty rows. A full bridge with at
 least three rows gives a simple cycle of the same length on row labels.
-Taking the five-cycle gives five distinct nonempty rows that also
-exclude full bridges through size four. Every assignment of two classes
-leaves a reversed comparison inside one class. Deleting one incidence
-from one reversed pair in this example makes the graph a path. The
-existential cleaning statement at higher cutoffs remains open.
+The sorted endpoint pairs occur in nondecreasing lexicographic order
+along the arc chain, ending at the closing pair. The five-cycle gives
+five distinct nonempty rows that exclude full bridges at every size.
+Size-two bridges are excluded separately. Bridges on three or four rows
+would give shorter row cycles. A five-row bridge
+would have to visit all five pairs in sorted order, with two disjoint
+pairs consecutive. Every assignment of two classes leaves a reversed
+comparison inside one class. Deleting one incidence from one reversed
+pair in this example makes the graph a path. The existential cleaning
+statement at higher cutoffs remains open.
 [Ordered blocks](OnlineReachabilityPreservers/HalfBridgePairGroups.lean#L49)
 · [Exact reversal adjacency](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L189)
-· [Cycle from a full bridge](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L207)
-· [Full-four exclusion](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L24)
+· [Cycle from a full bridge](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L233)
+· [Pair order on the row cycle](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L334)
+· [All-size full exclusion](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L68)
 · [Same-class reversal](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L37)
 · [Literal row conditions](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L47).
 

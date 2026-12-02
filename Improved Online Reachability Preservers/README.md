@@ -1256,11 +1256,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Literal two-class witness](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L14)
   · [Bipartite reversal graph](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L53).
   The graph of row reversals can be arbitrary under all-size half-bridge exclusion.
-  Five distinct nonempty rows give a pentagon in this graph, while the rows
-  also exclude every full bridge through size four. Every assignment of two
-  classes has a reversed comparison in one class.
+  Five distinct nonempty rows give a pentagon in this graph while excluding
+  full bridges at every size. Every assignment of two classes has a reversed
+  comparison in one class.
   [Row graph construction](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L189)
-  · [Pentagon with no short full bridge](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L24)
+  · [Pentagon with no full bridge](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L68)
   · [Same-class reversal](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L37).
 - At half cutoff four and full cutoffs four and six, the
   [large path-budget theorem](OnlineReachabilityPreservers/FrozenManyRows.lean#L39)

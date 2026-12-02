@@ -1,7 +1,7 @@
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import OnlineReachabilityPreservers.HalfBridgeReversalGraphs
 
-/-! A nonbipartite graph of row reversals despite short full-bridge exclusion. -/
+/-! A nonbipartite graph of row reversals with all-size full-bridge exclusion. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -53,5 +53,34 @@ theorem rowReversalPentagonPaths_valid :
   exact ⟨fun {a b} equal =>
     rowReversalPaths_injOn_nonempty (SimpleGraph.cycleGraph 5) (by decide : 2≤2) (nonempty a) (nonempty b) equal,
       fun row => ⟨nonempty row,rowReversalPaths_simple (SimpleGraph.cycleGraph 5) 2 row⟩⟩
+
+private def rowPentagonPair (a b : Fin 5) : Fin 5 ×ₗ Fin 5 :=
+  toLex (min a b,max a b)
+
+private theorem rowPentagon_no_ordered_five : ∀ a b c d e : Fin 5,
+    (SimpleGraph.cycleGraph 5).Adj a b → (SimpleGraph.cycleGraph 5).Adj b c →
+    (SimpleGraph.cycleGraph 5).Adj c d → (SimpleGraph.cycleGraph 5).Adj d e →
+    (SimpleGraph.cycleGraph 5).Adj e a →
+    ¬ (rowPentagonPair a b≤rowPentagonPair b c ∧ rowPentagonPair b c≤rowPentagonPair c d ∧
+      rowPentagonPair c d≤rowPentagonPair d e ∧ rowPentagonPair d e≤rowPentagonPair e a) := by decide
+
+/-- The five distinct rows actually exclude full bridges at every cutoff. -/
+theorem rowReversalPentagonPaths_fullFree_all (cutoff : ℕ) :
+    BridgeFree (SourceAudit.BeforeIn rowReversalPentagonPaths) cutoff := by
+  intro k _
+  refine ⟨fun bridge => ?_⟩
+  by_cases small : k+2≤4
+  · exact (rowReversalPentagonPaths_fullFree small).false bridge
+  cases k with
+  | zero => exact small (by decide)
+  | succ k =>
+    obtain ⟨rows,distinct,chain,close,order⟩ := rowReversalPaths_bridge_gives_ordered_cycle bridge
+    have count : k+3≤5 := by simpa only [Fintype.card_fin] using Fintype.card_le_of_injective rows distinct
+    have size : k=2 := by omega
+    subst k
+    exact rowPentagon_no_ordered_five (rows 0) (rows 1) (rows 2) (rows 3) (rows 4)
+      (chain 0) (chain 1) (chain 2) (chain 3) close
+      ⟨order (by decide : (0 : Fin 5)≤1), order (by decide : (1 : Fin 5)≤2),
+        order (by decide : (2 : Fin 5)≤3), order (by decide : (3 : Fin 5)≤4)⟩
 
 end OnlineReachabilityPreservers
