@@ -391,6 +391,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Factor at the dimension cutoff](OnlineReachabilityPreservers/SteinerUnaryThinFactorTallies.lean#L213)
   · [Both factors and exact admission word](OnlineReachabilityPreservers/SteinerUnaryThinRoundingFactorPair.lean#L247).
 
+  The marked-rank worker processes one threshold and keeps the unread packet
+  suffix intact. A loop restores the chronological order of a supplied reverse
+  archive, preserves every pair of directed endpoints, and places the re-encoded
+  packets in reverse tape order. Its transition bound uses the serialized input
+  length, endpoint and rank widths, and the supplied rank and factor bounds.
+  [One marked rank](OnlineReachabilityPreservers/SteinerUnaryThinScaledRankRecord.lean#L252)
+  · [One-rank clock](OnlineReachabilityPreservers/SteinerUnaryThinScaledRankRecord.lean#L269)
+  · [Complete packet archive](OnlineReachabilityPreservers/SteinerUnaryThinScaledSamplePackets.lean#L304).
+
   The native selector can serve a trace under the simple-route promise with
   one supplied threshold per distinct arc. Admission uses the vertex count
   and keeps each first non-self request. The re-encoded thresholds preserve
