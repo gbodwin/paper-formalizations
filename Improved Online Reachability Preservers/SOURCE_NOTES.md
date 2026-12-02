@@ -1470,6 +1470,24 @@ caps. A uniform retained fraction remains open.
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L258)
 · [Five-row cover gap](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L421).
 
+The exact rounded-width test gives original-average caps as well.
+Let \(D=\lfloor4M/n\rfloor\), \(L=\lfloor4M/p\rfloor\), and let
+\(W=K-C\) be the mass after pruning and the interval cover erasure.
+The losses from trimming degree and path blocks are separately at
+most \(\lfloor W^2/(4Dn)\rfloor\) and
+\(\lfloor W^2/(4Lp)\rfloor\). If \(W\) pays those two charges,
+\(M/2\) for original lower-cap peeling and \(M/r\) for retention,
+the cleaned witness keeps both original budgets and all four frozen
+caps. The literal transfer uses \(r\ge8\). The dense family above has
+\(D=312,L=78\) and \(W=42n\) at empty deletion. Its new test pays
+\(r=512\) while every erasure fails the three prior fixed tests.
+The separate half-mass witness for that family remains available.
+This charge condition is a sufficient test for the original caps.
+[Exact trim charge](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L468)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L24)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L61)
+· [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L99).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

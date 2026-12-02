@@ -4704,6 +4704,17 @@ may be empty and the arrival-sensitive cover must have positive charge.
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L258)
 · [Strict example](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L421).
 
+A half-six interval cover may also satisfy the original-average caps.
+The kept mass pays the sum of the two integral quadratic trim bounds
+at the actual factor-four widths, the frozen lower-cap peeling budget,
+and the requested retention. Both original supports remain within
+budget. The same dense obstruction to the three older tests passes
+the rounded-width test at empty deletion and retention \(M/512\).
+[Width charge](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L14)
+· [Indexed original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L24)
+· [Literal original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L61)
+· [Dense instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L99).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

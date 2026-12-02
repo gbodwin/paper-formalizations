@@ -458,4 +458,37 @@ theorem listRegularizedPaths_exists_dense_original_budget_rectangle {n p : ℕ}
     paths simple hn hp (by omega) (by omega) (capacity hn dense) (capacity hp long)
   exact ⟨A,vertices,B,rows,by omega⟩
 
+/-- The two independent quadratic loss bounds rounded down to the
+integer incidence counts at the actual split widths. -/
+def quadraticWidthTrimCharge (n p M K : ℕ) : ℕ :=
+  K^2/(4*((4*M/n)*n)) + K^2/(4*((4*M/p)*p))
+
+/-- If the surviving mass pays both rounded trim bounds and the two
+original lower caps, it also pays the requested retention. -/
+theorem regularization_list_frozen_after_quadratic_width_trim_of_charge {V I : Type*}
+    [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] {half : Bool} {k n p M retention : ℕ}
+    (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k (listRegularizedPaths paths (4*M/n) (4*M/p)))
+    (hn : 0<n) (hp : 0<p) (dense : n≤M) (long : p≤M)
+    (vertices : Fintype.card V≤n) (rows : Fintype.card I≤p) (upper : ∑ i, (paths i).length≤M)
+    (enough : let K := ∑ i, (paths i).length
+      (retention+2)*M+2*retention*quadraticWidthTrimCharge n p M K≤2*retention*K) :
+    ∃ n'≤n, ∃ p'≤p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M≤retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_after_quadratic_width_trim_of_loss paths simple allowed hn hp dense long
+    vertices rows upper
+  intro K R lostV lostI kept chargedV chargedI
+  have chargePositive {q : ℕ} (positive : 0<q) (fit : q≤M) : 0<4*((4*M/q)*q) :=
+    Nat.mul_pos (by decide) (Nat.mul_pos (four_average_width positive fit).1 positive)
+  have floorV : lostV≤K^2/(4*((4*M/n)*n)) :=
+    (Nat.le_div_iff_mul_le (chargePositive hn dense)).2 (by simpa only [Nat.mul_comm lostV] using chargedV)
+  have floorI : lostI≤K^2/(4*((4*M/p)*p)) :=
+    (Nat.le_div_iff_mul_le (chargePositive hp long)).2 (by simpa only [Nat.mul_comm lostI] using chargedI)
+  have charged : K≤R+quadraticWidthTrimCharge n p M K :=
+    kept.trans (Nat.add_le_add_left (Nat.add_le_add floorV floorI) R)
+  have scaled := Nat.mul_le_mul_left (2*retention) charged
+  rw [Nat.mul_add] at scaled
+  exact Nat.le_of_add_le_add_right (enough.trans scaled)
+
 end OnlineReachabilityPreservers
