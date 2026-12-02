@@ -270,6 +270,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Residue decoder and work](OnlineReachabilityPreservers/SteinerThinFairBitDecoderWork.lean#L39)
   · [Theorem 19 with fair bits](OnlineReachabilityPreservers/SteinerThinSimpleFairBits.lean#L53).
 
+  The native block decoder reads a supplied big-endian word, computes its
+  residue modulo the unary arc count and writes that residue in low-first
+  binary. It preserves the arc count and retains the quotient separately.
+  At the prescribed fair-bit width its transition bound is polynomial in
+  the positive arc count.
+  [Native residue output](OnlineReachabilityPreservers/SteinerUnaryThinModuloBlock.lean#L356)
+  · [Polynomial clock at the fair-bit width](OnlineReachabilityPreservers/SteinerUnaryThinModuloBlock.lean#L375).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
