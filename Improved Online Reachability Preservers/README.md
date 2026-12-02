@@ -1557,6 +1557,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cutoff. The examples concern the factor-four width construction.
   [Vertex copying](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L148)
   · [Path cutting](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205).
+  Half-six cleaning at the output averages allows both full three-bridges
+  and directed three-cycles on distinct rows. Each full three-bridge
+  must have its terminal and supporting rows outside every such directed
+  cycle. For simple half-six-free input with positive budgets and mass
+  \(M\) at least both, the cleaner retains \(M/392\) within both budgets.
+  Distinct nonempty input with \(M\ge n\) gives a distinct nonempty
+  witness retaining \(M/7056\).
+  [Indexed output-average cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

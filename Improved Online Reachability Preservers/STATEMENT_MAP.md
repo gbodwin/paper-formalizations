@@ -4505,6 +4505,31 @@ split preservation. The unrestricted existential statement is open.
 · [Path-cut obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205)
 · [No vertex copy](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L236).
 
+When two-step returns cannot switch copies, a half-six bridge from
+vertex splitting a half-six-free input projects to a directed
+three-cycle at the terminal of a full three-bridge. Two inequalities on
+copy ranks at the terminal suffice to exclude the collision. For
+contiguous row pieces in inherited arrival order, assume endpoints on a
+parent stay together whenever their reverse comparison survives on another
+parent. It then
+suffices to exclude crossed two-step returns on parents belonging to a full
+three-bridge. When every original full three-bridge has its terminal
+and rows outside every directed triangle on three distinct rows, the
+two width splits preserve half-six exclusion after opposite pruning
+and restriction. For simple half-six-free input with positive budgets
+and \(M\ge\max(n,p)\), an indexed output-average witness retains
+\(M/392\) within both budgets and all four caps. With distinct nonempty
+simple input, \(M\ge n\) suffices and the distinct nonempty witness
+retains \(M/7056\). Unrestricted half-six output-average cleaning
+remains open.
+[Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
+· [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
+· [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
+· [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L54)
+· [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L79)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1128,7 +1128,7 @@ and nonempty. The condition permits an original full three-bridge,
 whose two-step detour and river form a transitive triangle.
 [Four incidences per link](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L37)
 · [Vertex projection](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L96)
-· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1050)
+· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1163)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
 
@@ -1157,6 +1157,41 @@ The unrestricted cleaning existence statement remains open.
 · [Path-cut obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205)
 · [First split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L239)
 · [Second split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L245).
+
+Under unique intersections, a new half-six bridge after vertex copying
+projects to a three-bridge and a directed three-cycle at the same
+terminal. All six supporting rows are distinct. The last row of the
+projected three-bridge arrives after its river, and the last row of the
+cycle arrives before that river. Two weak inequalities on copy ranks at
+the terminal make both visits use the same copy. In standard arrival
+blocks, it suffices that the first row of the cycle arrives no later than
+its last row for every such terminal pattern.
+
+Keep disjoint contiguous path pieces in parent arrival order. Whenever
+a reverse comparison survives in a piece of another parent, keep its two
+endpoints together within one piece of the first parent. Unique
+intersections suffice for this condition. It is then enough to rule out
+crossed two-step returns whose common parent also supports an original
+full three-bridge. This
+comes from a second comparison triangle in each backward opposite-slot
+case. The three comparisons around the return give a directed triangle
+on three distinct rows.
+
+If the terminal and supporting rows of every full three-bridge avoid
+every directed triangle on three distinct rows, both observations
+apply. The condition permits shared nonterminal corners. It survives
+opposite pruning and restrictions, so a simple half-six-free family of
+mass \(M\) with positive budgets and \(M\ge\max(n,p)\) has a cleaned
+witness at its own averages. The witness retains \(M/392\) within both
+budgets and all four output-average caps. The distinct nonempty variant
+assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
+[Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
+· [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L102)
+· [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
+· [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
+· [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L48)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

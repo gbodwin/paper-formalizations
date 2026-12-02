@@ -1044,10 +1044,25 @@ theorem fullBridgeFree_of_short_parent_returns [LinearOrder I]
 
 end Longer
 
+/-- A bridge uses a row as its river or as one of its arcs. -/
+def Bridge.UsesRow {before : I → V → V → Prop} {k : ℕ} (b : Bridge before k) (r : I) : Prop :=
+  b.river=r ∨ ∃ i, b.arc i=r
+
+/-- Exclude crossed two-step returns when the common parent belongs to
+a three-bridge in the original rows. -/
+def NoCrossedTwoStepReturnWithThree (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) : Prop :=
+  ∀ ⦃i j a c : J⦄ ⦃x y z : V⦄, i ≠ j → parent i = parent j →
+    parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+    x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x →
+    ListBefore pieces a x z → ListBefore pieces c z y →
+    (∃ b : Bridge (ListBefore paths) 1, b.UsesRow (parent i)) → False
+
 /-- For half exclusion through six, a forward repeat of opposite slots
 can be shortened while retaining the river and final row. A backward
-repeat requires a crossed two-step return. -/
-theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder I] [LinearOrder J]
+repeat requires a crossed two-step return on a parent that also
+occurs in an original full three-bridge. -/
+theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [LinearOrder I] [LinearOrder J]
     {paths : I → List V} {pieces : J → List V} (free : HalfBridgeFree (ListBefore paths) 6)
     (parent : J → I) (monotone : Monotone parent)
     (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
@@ -1057,7 +1072,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder 
     (separated : ∀ {i j}, i ≠ j → parent i = parent j →
       (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
       (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x))
-    (noTwo : NoCrossedTwoStepReturn paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
+    (noTwo : NoCrossedTwoStepReturnWithThree paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
   intro k small b earlier
   have noParallel {a c : I} {x y : V} (different : a ≠ c)
       (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
@@ -1088,6 +1103,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder 
       (river : ListBefore paths r x z) (early : c < r) : False :=
     free (by decide) (threeListBridge ac ra rc first last river) early
   have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
+  have e1 : ListBefore paths (p 1) (v 1) (v 2) := steps (b.arcStep 1)
   have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
   have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
   have river : ListBefore paths (p 5) (v 0) (v 5) := steps b.riverStep
@@ -1097,27 +1113,36 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder 
     rcases separated apart same with forward | backward
     · exact forbid (near 0 4 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
         (near 5 4 (by decide) (by decide)) (forward (meet 0).1 (meet 3).2) e4 river early
-    · exact noTwo apart same (near 0 1 (by decide) (by decide)) (near 0 2 (by decide) (by decide))
+    · let old := threeListBridge (near 0 5 (by decide) (by decide))
+        (near 4 0 (by decide) (by decide)) (near 4 5 (by decide) (by decide))
+        (backward (meet 0).1 (meet 3).2) river e4
+      exact noTwo apart same (near 0 1 (by decide) (by decide)) (near 0 2 (by decide) (by decide))
         (near 1 2 (by decide) (by decide)) (meet 0).2 (meet 3).1 (backward (meet 0).2 (meet 3).1)
-        (b.arcStep 1) (b.arcStep 2)
+        (b.arcStep 1) (b.arcStep 2) ⟨old,Or.inr ⟨0,rfl⟩⟩
   have opposite1 : p 1 ≠ p 4 := by
     intro same
     have apart := piecesApart (by decide : (1 : Fin 6) ≠ 4)
     rcases separated apart same with forward | backward
     · exact forbid (near 0 1 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
         (near 5 1 (by decide) (by decide)) e0 (forward (meet 1).1 (meet 4).2) river (by rwa [same])
-    · exact noTwo apart same (near 1 2 (by decide) (by decide)) (near 1 3 (by decide) (by decide))
+    · let old := threeListBridge (near 5 1 (by decide) (by decide))
+        (near 0 5 (by decide) (by decide)) (near 0 1 (by decide) (by decide))
+        river (backward (meet 1).1 (meet 4).2) e0
+      exact noTwo apart same (near 1 2 (by decide) (by decide)) (near 1 3 (by decide) (by decide))
         (near 2 3 (by decide) (by decide)) (meet 1).2 (meet 4).1 (backward (meet 1).2 (meet 4).1)
-        (b.arcStep 2) (b.arcStep 3)
+        (b.arcStep 2) (b.arcStep 3) ⟨old,Or.inr ⟨1,rfl⟩⟩
   have opposite2 : p 2 ≠ p 5 := by
     intro same
     have apart := piecesApart (by decide : (2 : Fin 6) ≠ 5)
     rcases separated apart same with forward | backward
     · exact forbid (near 3 4 (by decide) (by decide)) (near 2 3 (by decide) (by decide))
         (near 2 4 (by decide) (by decide)) e3 e4 (forward (meet 2).2 (meet 5).1) (by rwa [same])
-    · exact noTwo apart same (near 2 3 (by decide) (by decide)) (near 2 4 (by decide) (by decide))
+    · let old := threeListBridge (near 0 1 (by decide) (by decide))
+        (near 2 0 (by decide) (by decide)) (near 2 1 (by decide) (by decide))
+        e0 e1 (backward (meet 2).1 (meet 5).2)
+      exact noTwo apart same (near 2 3 (by decide) (by decide)) (near 2 4 (by decide) (by decide))
         (near 3 4 (by decide) (by decide)) (meet 2).2 (meet 5).1 (backward (meet 2).2 (meet 5).1)
-        (b.arcStep 3) (b.arcStep 4)
+        (b.arcStep 3) (b.arcStep 4) ⟨old,Or.inl rfl⟩
   have injective : Function.Injective p := by
     intro i j same
     by_contra apart
@@ -1133,5 +1158,23 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder 
     · exact near i j apart opposite same
   let old := liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b injective
   exact free small old early
+
+/-- Checking every crossed two-step return suffices for half-six exclusion. -/
+theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (free : HalfBridgeFree (ListBefore paths) 6)
+    (parent : J → I) (monotone : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (separated : ∀ {i j}, i ≠ j → parent i = parent j →
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x))
+    (noTwo : NoCrossedTwoStepReturn paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
+  apply free.split_list_paths_six_of_no_crossed_two_step_with_three parent monotone
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together)
+    (fun {_ _} => separated)
+  intro i j a c x y z apart same otherA otherC distinct left right reverse first last _
+  exact noTwo apart same otherA otherC distinct left right reverse first last
 
 end OnlineReachabilityPreservers
