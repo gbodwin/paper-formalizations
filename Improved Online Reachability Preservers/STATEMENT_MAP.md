@@ -3825,7 +3825,7 @@ In particular, the test on the actual pieces after the degree and path
 width splits gives an indexed frozen \(M/16\) witness through full cutoff
 seven for simple input of mass \(M\) at least both positive budgets.
 It keeps both budgets and all four original-average caps.
-[Lift with interleaving](OnlineReachabilityPreservers/CyclicSplits.lean#L659) · [Full preservation](OnlineReachabilityPreservers/CyclicSplits.lean#L694) · [Graph certificate](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L11) · [Width-cut application](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L39) · [Frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
+[Lift with interleaving](OnlineReachabilityPreservers/CyclicSplits.lean#L698) · [Full preservation](OnlineReachabilityPreservers/CyclicSplits.lean#L724) · [Graph certificate](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L11) · [Width-cut application](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L39) · [Frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
 
 The full cutoff eight extension adds a three-step condition. After
 the previous tests exclude repeated parents at cyclic distances one,
@@ -3835,7 +3835,7 @@ from each other and from the repeated parent. A matching comparison
 in that parent gives a full four-bridge. An opposite comparison gives
 a three-step return across the pieces. Ruling out these returns gives
 full preservation at the same cutoff for any full cutoff through eight.
-[Three-step return condition](OnlineReachabilityPreservers/CyclicSplits.lean#L720) · [Size-eight parent lift](OnlineReachabilityPreservers/CyclicSplits.lean#L751) · [Preservation through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L818).
+[Three-step return condition](OnlineReachabilityPreservers/CyclicSplits.lean#L750) · [Size-eight parent lift](OnlineReachabilityPreservers/CyclicSplits.lean#L781) · [Preservation through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L848).
 
 An eight-vertex audit shows a disjoint order-preserving split
 that passes the radius-two test and creates a full eight-bridge. The seven
@@ -3861,7 +3861,7 @@ actual standard degree and path pieces gives an indexed or feasible
 literal witness of at least \(M/16\) with both original budgets and
 all four frozen caps. The input rows are simple and exclude full
 bridges through \(k\), and the mass reaches both positive budgets.
-[Crossed return predicate](OnlineReachabilityPreservers/CyclicSplits.lean#L876) · [Projection at the original cutoff](OnlineReachabilityPreservers/CyclicSplits.lean#L1003) · [Standard width test](OnlineReachabilityPreservers/FullReturnRadius.lean#L40) · [Indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
+[Crossed return predicate](OnlineReachabilityPreservers/CyclicSplits.lean#L906) · [Projection at the original cutoff](OnlineReachabilityPreservers/CyclicSplits.lean#L1033) · [Standard width test](OnlineReachabilityPreservers/FullReturnRadius.lean#L40) · [Indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
 
 For a fixed split into simple pieces, a set of labeled incidences covers
 all short crossed returns by meeting each return's start or end incidence
@@ -4355,8 +4355,8 @@ and all four original-average caps. The indexed input has \(M\ge\max(n,p)\).
 The distinct nonempty input has \(M\ge n\) and gives a distinct nonempty
 witness. The theorem takes the cover as input.
 [Cover condition](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
-· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L108)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L141).
 
 The synchronized cover can be supplied by assigning each actual cut
 its own nonnegative integer margin. Mark up to that many packed ranks
@@ -4379,6 +4379,20 @@ and keep the \(M/5\) window charge. Both conventions yield the full
 cuts and margins always exist remains open.
 [Indexed window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
 · [Distinct nonempty window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
+
+At full cutoff seven it suffices to test the retained opposite
+comparisons and two types of crossed two-step returns. In a
+bridge created by the split, two detour arcs with the same
+parent have their other endpoints strictly inside the original
+return interval. If an arc and the river project to the same
+parent, the river's comparison lies strictly inside the arc in
+the original order and a return crosses at one end.
+Separated pieces pass the two-step tests when every crossed
+two-step return has span at most two in the original order. With
+the same positive budgets, cut count and width bounds, an erasure
+of at most \(M/5\) actual incidences passing all three tests gives
+the \(M/104\) witnesses with all four original-average caps.
+[Projection through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L1505) · [Original-span criterion](OnlineReachabilityPreservers/CyclicSplits.lean#L1306) · [Erasure test](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L13) · [Indexed witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L51) · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L79).
 
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no
@@ -4664,7 +4678,7 @@ retains \(M/7056\). Unrestricted half-six output-average cleaning
 remains open.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
-· [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1192)
+· [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1222)
 · [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L94)
 · [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L280)
 · [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)

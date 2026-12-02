@@ -1248,7 +1248,7 @@ and nonempty. The condition permits an original full three-bridge,
 whose two-step detour and river form a transitive triangle.
 [Four incidences per link](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L37)
 · [Vertex projection](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L96)
-· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1211)
+· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1241)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
 
@@ -1308,7 +1308,7 @@ assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L102)
 · [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
-· [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1192)
+· [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1222)
 · [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L49)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L374).
@@ -1434,8 +1434,8 @@ original budgets. The five-row example shares a supporting row with
 the bridge and the cycle occurring at separate intervals. It excludes
 half-bridges at every size and both splits preserve cutoff six at every
 width. The unrestricted cutoff-six result remains open.
-[Interval definition](OnlineReachabilityPreservers/CyclicSplits.lean#L1063)
-· [Opposite-slot proof](OnlineReachabilityPreservers/CyclicSplits.lean#L1089)
+[Interval definition](OnlineReachabilityPreservers/CyclicSplits.lean#L1093)
+· [Opposite-slot proof](OnlineReachabilityPreservers/CyclicSplits.lean#L1119)
 · [Hereditary condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L128)
 · [Both width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L232)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L291)
@@ -1861,7 +1861,7 @@ direction. Consequently, a radius-two return test in the graph of
 actual standard pieces suffices at full cutoff seven. With simple
 input, positive budgets and original mass \(M\) at least both, the
 resulting frozen witness retains at least \(M/16\).
-[Interleaved lifting](OnlineReachabilityPreservers/CyclicSplits.lean#L659) · [Preservation through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L694) · [Graph radius-two certificate](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L11) · [Frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
+[Interleaved lifting](OnlineReachabilityPreservers/CyclicSplits.lean#L698) · [Preservation through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L724) · [Graph radius-two certificate](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L11) · [Frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
 
 At full cutoff eight, the first two return tests rule out repeated
 parent labels at cyclic distances one through three. If opposite
@@ -1871,7 +1871,7 @@ parents. The common parent's order on the gap corners gives either
 an original full four-bridge or a crossed three-step return. Thus
 checking these extra returns preserves full exclusion through eight
 for disjoint order-preserving pieces, including interleaved pieces.
-[Three-step return condition](OnlineReachabilityPreservers/CyclicSplits.lean#L720) · [Lift at size eight](OnlineReachabilityPreservers/CyclicSplits.lean#L751) · [Full exclusion through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L818).
+[Three-step return condition](OnlineReachabilityPreservers/CyclicSplits.lean#L750) · [Lift at size eight](OnlineReachabilityPreservers/CyclicSplits.lean#L781) · [Full exclusion through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L848).
 
 A simple eight-vertex family excludes full bridges at every
 size and has unique intersections. Its seven rows have mass
@@ -1897,7 +1897,7 @@ at least both positive budgets, a passing test on the standard
 degree and path pieces gives a frozen \(M/16\) witness with both
 budgets and all four caps. Feasible literal input gives the same
 retention with distinct nonempty paths.
-[Minimum-gap lift](OnlineReachabilityPreservers/CyclicSplits.lean#L889) · [Preservation at general cutoff](OnlineReachabilityPreservers/CyclicSplits.lean#L1003) · [Graph test](OnlineReachabilityPreservers/FullReturnRadius.lean#L28) · [Frozen indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
+[Minimum-gap lift](OnlineReachabilityPreservers/CyclicSplits.lean#L919) · [Preservation at general cutoff](OnlineReachabilityPreservers/CyclicSplits.lean#L1033) · [Graph test](OnlineReachabilityPreservers/FullReturnRadius.lean#L28) · [Frozen indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
 
 Use radius \(k-5\) to form groups on the whole standard degree
 copies. Keeping each group in one piece certifies the required
@@ -2126,8 +2126,8 @@ only incidences actually present. Both conventions use both original
 budgets and all four original-average caps.
 [Actual cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
 · [Degree split after row selection](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L66)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L108)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L141).
 
 A cut at packed rank \(c\) can mark the last \(m_c\) ranks up to
 and including \(c\), restricted to ranks on that row. For each
@@ -2159,9 +2159,35 @@ both budgets and all four original-average caps. The low-mass
 construction supplies the sparse branch. Windows give one way to
 supply the cover. Existence of cuts and a cover meeting these
 bounds for arbitrary full-free input remains open.
-[Chosen packed split](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
+[Chosen packed split](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L80)
 · [Indexed window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
 · [Distinct nonempty window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
+
+At full cutoff seven the two-step return test can include the
+comparisons around the return. Suppose two detour arcs project to
+the same parent. A forward comparison on that parent between the
+start of the first arc and the end of the second would give a
+forbidden smaller bridge. Their order is therefore reversed, with
+both vertices strictly inside the original return interval. The
+endpoint pieces must retain the arc comparisons to those vertices.
+If the river and an arc project to the same parent, the smaller
+bridge tests force both river endpoints strictly inside that arc
+in the original order. A two-step return then crosses the pieces
+at one end. Opposite comparisons still have to stay together.
+[Two extending arcs](OnlineReachabilityPreservers/CyclicSplits.lean#L1260) · [Nested river](OnlineReachabilityPreservers/CyclicSplits.lean#L1269) · [Projection through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L1505).
+
+
+Pieces separated in the original row order rule out nesting.
+The extending-arc case needs two vertices strictly between the
+return endpoints. Thus an original position difference of at
+most two for every crossed two-step return suffices for the
+two-step tests on separated pieces. The erasure test also
+allows interleaved pieces and checks their retained comparisons.
+With the same bounds on cut count and width and deletion of at
+most \(M/5\) actual incidences, both witnesses retain at least
+\(M/104\), with both budgets and all four original-average caps.
+Existence of suitable cuts and erasures remains open.
+[Original-span criterion](OnlineReachabilityPreservers/CyclicSplits.lean#L1306) · [Erasure test](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L13) · [Indexed witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L51) · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L79).
 
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled

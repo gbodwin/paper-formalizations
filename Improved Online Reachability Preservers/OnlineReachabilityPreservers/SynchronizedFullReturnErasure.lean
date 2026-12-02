@@ -19,18 +19,17 @@ def HasSynchronizedCrossedReturnCover {n p : ℕ} (paths : Fin p → List (Fin n
       CrossedParentReturnIncidenceCover paths pieces (fun i => i.fst) (cutoff-5) deleted ∧
       (pieceIncidences pieces univ ∩ deleted).card≤limit
 
-/-- A packed split can choose the cut positions. Its pieces need the
-original width cap and the stated bound on the total number of cuts.
-A cover of the actual crossed returns then pays for full cleaning. -/
-theorem regularization_list_frozen_full_of_packed_return_erasure {n p cutoff : ℕ}
-    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) cutoff)
-    (large : 7≤cutoff) (hn : 0<n) (hp : 0<p)
+/-- Trim the heaviest pieces of an admissible erasure, then trim the
+degree copies at the original width. The cap and cover charges give
+the original-average witness. -/
+theorem regularization_list_frozen_full_of_repaired_packed_pieces {n p cutoff : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (hn : 0<n) (hp : 0<p)
     (vertexDense : 8*n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (indexes : PackedPathRanks paths) (cuts : Finset (PackedBoundary paths))
     (cutCount : 31*cuts.card≤16*p)
     (width : ∀ j : PackedBlockIndex cuts, (packedPathPiece indexes cuts j).length≤4*(∑ i, (paths i).length)/p)
     (deleted : Finset (PackedBlockIndex cuts × Fin n))
-    (cover : CrossedParentReturnIncidenceCover paths (packedPathPiece indexes cuts) (fun i => i.fst) (cutoff-5) deleted)
+    (keptFree : BridgeFree (Before (erasePieceIncidences (packedPathPiece indexes cuts) deleted)) cutoff)
     (budget : (pieceIncidences (packedPathPiece indexes cuts) univ ∩ deleted).card≤(∑ i, (paths i).length)/5) :
     let M := ∑ i, (paths i).length
     ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
@@ -40,14 +39,6 @@ theorem regularization_list_frozen_full_of_packed_return_erasure {n p cutoff : �
   let pieces := packedPathPiece indexes cuts
   let kept := erasePieceIncidences pieces deleted
   have pieceSimple := packedPathPiece_simple simple indexes cuts
-  have step {i x y} (comparison : Before pieces i x y) : Before paths i.fst x y :=
-    listBefore_of_sublist (paths := fun j : PackedBlockIndex cuts => paths j.fst)
-      (simple i.fst) List.filter_sublist comparison
-  have keptFree : BridgeFree (Before kept) cutoff :=
-    fullBridgeFree_after_crossed_parent_return_erasure (fun i : PackedBlockIndex cuts => i.fst) pieceSimple
-      (fun {_ _ _} => step)
-      (fun {_ _ _} apart same left right => apart (packedPathPiece_disjoint indexes cuts same left right))
-      free large deleted cover
   let K := ∑ i, (kept i).length
   have piecesMass : (∑ i, (pieces i).length)=M := packedPathPiece_sum simple indexes cuts
   let loss := (pieceIncidences pieces univ ∩ deleted).card
@@ -82,6 +73,34 @@ theorem regularization_list_frozen_full_of_packed_return_erasure {n p cutoff : �
   exact regularization_list_frozen_full_of_width_capped_rows (retention := 104)
     rows rowSimple rowFree hn hp vertexDense long (by decide) (by simpa only [Fintype.card_coe] using rowFit)
     length trimmedUpper weight (by norm_num)
+
+/-- A packed split can choose the cut positions. Its pieces need the
+original width cap and the stated bound on the total number of cuts.
+A cover of the actual crossed returns then pays for full cleaning. -/
+theorem regularization_list_frozen_full_of_packed_return_erasure {n p cutoff : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) cutoff)
+    (large : 7≤cutoff) (hn : 0<n) (hp : 0<p)
+    (vertexDense : 8*n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (indexes : PackedPathRanks paths) (cuts : Finset (PackedBoundary paths))
+    (cutCount : 31*cuts.card≤16*p)
+    (width : ∀ j : PackedBlockIndex cuts, (packedPathPiece indexes cuts j).length≤4*(∑ i, (paths i).length)/p)
+    (deleted : Finset (PackedBlockIndex cuts × Fin n))
+    (cover : CrossedParentReturnIncidenceCover paths (packedPathPiece indexes cuts) (fun i => i.fst) (cutoff-5) deleted)
+    (budget : (pieceIncidences (packedPathPiece indexes cuts) univ ∩ deleted).card≤(∑ i, (paths i).length)/5) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let pieces := packedPathPiece indexes cuts
+  have steps {i x y} (comparison : Before pieces i x y) : Before paths i.fst x y :=
+    listBefore_of_sublist (paths := fun j : PackedBlockIndex cuts => paths j.fst)
+      (simple i.fst) List.filter_sublist comparison
+  have keptFree := fullBridgeFree_after_crossed_parent_return_erasure (fun i : PackedBlockIndex cuts => i.fst)
+      (packedPathPiece_simple simple indexes cuts) (fun {_ _ _} => steps)
+      (fun {_ _ _} apart same left right => apart (packedPathPiece_disjoint indexes cuts same left right))
+      free large deleted cover
+  exact regularization_list_frozen_full_of_repaired_packed_pieces paths simple hn hp vertexDense long
+    indexes cuts cutCount width deleted keptFree budget
 
 /-- A cover of the actual crossed returns costing at most one fifth
 of the original mass gives the original-budget full witness. Other

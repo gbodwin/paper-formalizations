@@ -600,6 +600,48 @@ private theorem short_cycle_pair_near {k : ℕ} (lower : 4 ≤ k) (upper : k ≤
   revert i j
   interval_cases k <;> decide
 
+private theorem bridgeSlots_return_of_repeated_parent
+    {paths : I → List V} {pieces : J → List V} {k : ℕ} (parent : J → I)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (free : BridgeFree (ListBefore paths) 3) (lower : 4 ≤ k)
+    (b : Bridge (ListBefore pieces) k)
+    (adjacent : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b (i+1)))
+    (atTwo : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b ((i+1)+1)))
+    (i : Fin (k+2))
+    (same : parent (bridgeSlots b i) = parent (bridgeSlots b (((i+1)+1)+1))) :
+    let j := i+1
+    let l := j+1
+    let m := l+1
+    ListBefore paths (parent (bridgeSlots b i)) (b.vertex m) (b.vertex j) ∧
+      ListBefore pieces (bridgeSlots b j) (b.vertex j) (b.vertex l) ∧
+      ListBefore pieces (bridgeSlots b l) (b.vertex l) (b.vertex m) := by
+  let s := bridgeSlots b
+  let p := parent ∘ s
+  let v := b.vertex
+  let j := i+1
+  let l := j+1
+  let m := l+1
+  change p i = p m at same
+  have oldMeet := bridgeSlots_corners b parent (fun {_ _ _} => steps)
+  have cornerApart : v j ≠ v m :=
+    fun eq => (short_cycle_self_apart lower j).1 (b.distinctVertices eq)
+  have toCommon : v m ∈ paths (p i) := same.symm ▸ (oldMeet m).1
+  have ij : p i ≠ p j := adjacent i
+  have il : p i ≠ p l := atTwo i
+  have jl : p j ≠ p l := adjacent j
+  have noThree (old : Bridge (ListBefore paths) 1) : False := (free (by decide)).false old
+  rcases listBefore_total (oldMeet i).2 toCommon cornerApart with agrees | backwards <;>
+    rcases bridgeSlots_forward_or_river b j with first | ⟨firstRiver, first⟩ <;>
+    rcases bridgeSlots_forward_or_river b l with second | ⟨secondRiver, second⟩
+  · exact (noThree (threeListBridge jl ij il (steps first) (steps second) agrees)).elim
+  · exact (noThree (threeListBridge il ij.symm jl agrees (steps second) (steps first))).elim
+  · exact (noThree (threeListBridge ij.symm jl.symm il.symm (steps first) agrees (steps second))).elim
+  · exact (cycleNext_ne j (firstRiver.trans secondRiver.symm)).elim
+  · exact ⟨backwards,first,second⟩
+  · exact (noThree (threeListBridge ij il.symm jl.symm backwards (steps first) (steps second))).elim
+  · exact (noThree (threeListBridge il.symm jl ij.symm (steps second) backwards (steps first))).elim
+  · exact (cycleNext_ne j (firstRiver.trans secondRiver.symm)).elim
+
 private theorem bridgeSlots_parent_distinct_through_three
     {paths : I → List V} {pieces : J → List V}
     {k : ℕ} [LinearOrder I] (parent : J → I)
@@ -621,38 +663,35 @@ private theorem bridgeSlots_parent_distinct_through_three
   let p (i : Fin (k+2)) := parent (s i)
   let v := b.vertex
   have meet := bridgeSlots_corners b (paths := pieces) id (fun {_ _ _} h => h)
-  have oldMeet := bridgeSlots_corners b parent (fun {_ _ _} => steps)
   have near := bridgeSlots_parent_near parent (fun {_ _ _} => steps) (fun {_ _ _} => disjoint)
     (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
   have spacing := short_cycle_self_apart lower
   have atTwo (i : Fin (k+2)) : p i ≠ p ((i+1)+1) :=
     near.2 (by omega) i (spacing i).1
-  have noThree (old : Bridge (ListBefore paths) 1) : False := (free (by decide)).false old
   have atThree (i : Fin (k+2)) : p i ≠ p (((i+1)+1)+1) := by
-    let j := i+1
-    let l := j+1
-    let m := l+1
     intro same
+    let m := ((i+1)+1)+1
     have separate : s i ≠ s m :=
       fun eq => (spacing i).2 (bridgeSlots_injective b eq)
-    have cornerApart : v j ≠ v m :=
-      fun eq => (spacing j).1 (b.distinctVertices eq)
-    have toCommon : v m ∈ paths (p i) := same.symm ▸ (oldMeet m).1
-    have ij : p i ≠ p j := near.1 i
-    have il : p i ≠ p l := atTwo i
-    have jl : p j ≠ p l := near.1 j
-    rcases listBefore_total (oldMeet i).2 toCommon cornerApart with agrees | backwards <;>
-      rcases bridgeSlots_forward_or_river b j with first | ⟨firstRiver, first⟩ <;>
-      rcases bridgeSlots_forward_or_river b l with second | ⟨secondRiver, second⟩
-    · exact noThree (threeListBridge jl ij il (steps first) (steps second) agrees)
-    · exact noThree (threeListBridge il ij.symm jl agrees (steps second) (steps first))
-    · exact noThree (threeListBridge ij.symm jl.symm il.symm (steps first) agrees (steps second))
-    · exact cycleNext_ne j (firstRiver.trans secondRiver.symm)
-    · exact noTwo separate same ij il jl (meet i).2 (meet m).1 backwards first second
-    · exact noThree (threeListBridge ij il.symm jl.symm backwards (steps first) (steps second))
-    · exact noThree (threeListBridge il.symm jl ij.symm (steps second) backwards (steps first))
-    · exact cycleNext_ne j (firstRiver.trans secondRiver.symm)
+    obtain ⟨backwards,first,second⟩ :=
+      bridgeSlots_return_of_repeated_parent parent (fun {_ _ _} => steps) free lower b near.1 atTwo i same
+    exact noTwo separate same (near.1 i) (atTwo i) (near.1 (i+1))
+      (meet i).2 (meet m).1 backwards first second
   exact ⟨near.1, atTwo, atThree⟩
+
+private theorem cyclic_parent_injective_through_seven {k : ℕ} {p : Fin (k+2) → I}
+    (lower : 4 ≤ k) (upper : k ≤ 5) (one : ∀ i, p i ≠ p (i+1))
+    (two : ∀ i, p i ≠ p ((i+1)+1)) (three : ∀ i, p i ≠ p (((i+1)+1)+1)) :
+    Function.Injective p := by
+  intro i j equal
+  by_contra apart
+  rcases short_cycle_pair_near lower upper i j apart with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact one i equal
+  · exact one j equal.symm
+  · exact two i equal
+  · exact two j equal.symm
+  · exact three i equal
+  · exact three j equal.symm
 
 /-- One-step and two-step crossed returns control every repeated parent
 in a bridge through size seven, including when the pieces interleave. -/
@@ -677,16 +716,7 @@ def listBridge_after_opposite_and_two_step_safe_split {paths : I → List V} {pi
   obtain ⟨atOne, atTwo, atThree⟩ :=
     bridgeSlots_parent_distinct_through_three parent (fun {_ _ _} => steps)
       (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) noTwo free lower b
-  have parentInjective : Function.Injective p := by
-    intro i j same
-    by_contra different
-    rcases short_cycle_pair_near lower short i j different with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact atOne i same
-    · exact atOne j same.symm
-    · exact atTwo i same
-    · exact atTwo j same.symm
-    · exact atThree i same
-    · exact atThree j same.symm
+  have parentInjective := cyclic_parent_injective_through_seven lower short atOne atTwo atThree
   exact liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b parentInjective
 
 /-- Full exclusion through seven survives a disjoint order-preserving
@@ -1224,5 +1254,283 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder 
     (fun {_ _} => separated)
   intro i j a c x y z apart same otherA otherC distinct left right reverse first last _
   exact noTwo apart same otherA otherC distinct left right reverse first last
+
+/-- The crossed two-step return can extend along both endpoint pieces.
+The two inner corners occur in reverse order on the repeated parent. -/
+def NoExtendedCrossedTwoStepReturn (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) : Prop :=
+  ∀ ⦃i j a c : J⦄ ⦃u x z y w : V⦄, i ≠ j → parent i = parent j →
+    parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+    ListBefore pieces i u x → ListBefore pieces a x z → ListBefore pieces c z y →
+    ListBefore pieces j y w → ListBefore paths (parent i) w u → False
+
+/-- A river comparison lies strictly inside an arc comparison on the
+same parent, with a return across the pieces at one end. -/
+def NoNestedCrossedTwoStepReturn (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) : Prop :=
+  ∀ ⦃i j a c : J⦄ ⦃u s t v z : V⦄, i ≠ j → parent i = parent j →
+    parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+    ListBefore pieces i u v → ListBefore pieces j s t →
+    ListBefore paths (parent i) u s → ListBefore paths (parent i) t v →
+    ((ListBefore pieces a s z ∧ ListBefore pieces c z u) ∨
+      (ListBefore pieces a v z ∧ ListBefore pieces c z t)) → False
+
+theorem NoCrossedTwoStepReturn.noExtendedOrNested {paths : I → List V} {pieces : J → List V}
+    {parent : J → I} (none : NoCrossedTwoStepReturn paths pieces parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y) :
+    NoExtendedCrossedTwoStepReturn paths pieces parent ∧
+      NoNestedCrossedTwoStepReturn paths pieces parent := by
+  constructor
+  · intro i j a c u x z y w apart same otherA otherC different left first last right closes
+    have before : ListBefore paths (parent i) u x := steps left
+    have after : ListBefore paths (parent i) y w := same.symm ▸ steps right
+    exact none apart same otherA otherC different left.2.1 right.1
+      ⟨after.1, before.2.1, after.2.2.trans (closes.2.2.trans before.2.2)⟩ first last
+  · intro i j a c u s t v z apart same otherA otherC different arc river starts stops short
+    rcases short with ⟨first, last⟩ | ⟨first, last⟩
+    · exact none apart.symm same.symm (same ▸ otherA) (same ▸ otherC) different
+        river.1 arc.1 (same ▸ starts) first last
+    · exact none apart same otherA otherC different arc.2.1 river.2.1 stops first last
+
+/-- Measure each crossed two-step return in its parent's original order. -/
+def CrossedTwoStepReturnOriginalSpanLE (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) (span : ℕ) : Prop :=
+  ∀ ⦃i j a c : J⦄ ⦃x y z : V⦄, i ≠ j → parent i = parent j →
+    parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+    x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x →
+    ListBefore pieces a x z → ListBefore pieces c z y →
+    (paths (parent i)).idxOf x - (paths (parent i)).idxOf y ≤ span
+
+/-- With separated pieces, a backward span of two suffices.
+Extending both arcs would require two intervening vertices. -/
+theorem CrossedTwoStepReturnOriginalSpanLE.noExtendedOrNested {paths : I → List V} {pieces : J → List V}
+    {parent : J → I} (short : CrossedTwoStepReturnOriginalSpanLE paths pieces parent 2)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (separated : ∀ {i j}, i ≠ j → parent i = parent j →
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x)) :
+    NoExtendedCrossedTwoStepReturn paths pieces parent ∧
+      NoNestedCrossedTwoStepReturn paths pieces parent := by
+  constructor
+  · intro i j a c u x z y w apart same otherA otherC different left first last right closes
+    have before : ListBefore paths (parent i) u x := steps left
+    have after : ListBefore paths (parent i) y w := same.symm ▸ steps right
+    have reverse : ListBefore paths (parent i) y x :=
+      ⟨after.1, before.2.1, after.2.2.trans (closes.2.2.trans before.2.2)⟩
+    have span := short apart same otherA otherC different left.2.1 right.1 reverse first last
+    have low := after.2.2
+    have middle := closes.2.2
+    have high := before.2.2
+    omega
+  · intro i j a c u s t v z apart same _ _ _ arc river starts stops _
+    rcases separated apart same with first | second
+    · exact lt_asymm (first arc.2.1 river.2.1).2.2 stops.2.2
+    · exact lt_asymm (second arc.1 river.1).2.2 starts.2.2
+
+private theorem cyclic_parent_distinct_near {k : ℕ} {p : Fin (k+2) → I}
+    (one : ∀ i, p i ≠ p (i+1)) (two : ∀ i, p i ≠ p ((i+1)+1))
+    (i j : Fin (k+2)) (distance : j = i+1 ∨ i = j+1 ∨ j = (i+1)+1 ∨ i = (j+1)+1) :
+    p i ≠ p j := by
+  rcases distance with rfl | rfl | rfl | rfl
+  · exact one i
+  · exact (one j).symm
+  · exact two i
+  · exact (two j).symm
+
+private theorem bridgeSlots_full_six_of_extended_returns [LinearOrder I]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (free : BridgeFree (ListBefore paths) 3)
+    (extended : NoExtendedCrossedTwoStepReturn paths pieces parent)
+    (nested : NoNestedCrossedTwoStepReturn paths pieces parent)
+    (b : Bridge (ListBefore pieces) 4)
+    (one : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b (i+1)))
+    (two : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b ((i+1)+1))) :
+    Function.Injective (parent ∘ bridgeSlots b) := by
+  let s := bridgeSlots b
+  let p := parent ∘ s
+  let v := b.vertex
+  have near := cyclic_parent_distinct_near one two
+  have apart (i j : Fin 6) (different : i ≠ j) : s i ≠ s j :=
+    fun same => different (bridgeSlots_injective b same)
+  have back := bridgeSlots_return_of_repeated_parent parent (fun {_ _ _} => steps) free (by decide) b one two
+  have noThree (old : Bridge (ListBefore paths) 1) : False := (free (by decide)).false old
+  have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
+  have e1 : ListBefore paths (p 1) (v 1) (v 2) := steps (b.arcStep 1)
+  have e2 : ListBefore paths (p 2) (v 2) (v 3) := steps (b.arcStep 2)
+  have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
+  have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
+  have river : ListBefore paths (p 5) (v 0) (v 5) := steps b.riverStep
+  -- The shorter bridge would use the common parent in the forward direction.
+  have no03 : p 0 ≠ p 3 := by
+    intro same
+    have v4 : v 4 ∈ paths (p 0) := same.symm ▸ e3.2.1
+    have closes := (listBefore_total e0.1 v4 (fun h => (by decide : (0 : Fin 6) ≠ 4) (b.distinctVertices h))).resolve_left
+      (fun forward => noThree (threeListBridge (near 0 4 (by decide))
+        (near 5 0 (by decide)) (near 5 4 (by decide)) forward e4 river))
+    exact extended (apart 0 3 (by decide)) same (near 0 1 (by decide)) (near 0 2 (by decide))
+      (near 1 2 (by decide)) (b.arcStep 0) (b.arcStep 1) (b.arcStep 2) (b.arcStep 3) closes
+  have no14 : p 1 ≠ p 4 := by
+    intro same
+    have v5 : v 5 ∈ paths (p 1) := same.symm ▸ e4.2.1
+    have closes := (listBefore_total e1.1 v5 (fun h => (by decide : (1 : Fin 6) ≠ 5) (b.distinctVertices h))).resolve_left
+      (fun forward => noThree (threeListBridge (near 0 1 (by decide))
+        (near 5 0 (by decide)) (near 5 1 (by decide)) e0 forward river))
+    exact extended (apart 1 4 (by decide)) same (near 1 2 (by decide)) (near 1 3 (by decide))
+      (near 2 3 (by decide)) (b.arcStep 1) (b.arcStep 2) (b.arcStep 3) (b.arcStep 4) closes
+  have no25 : p 2 ≠ p 5 := by
+    intro same
+    have v0 : v 0 ∈ paths (p 2) := same.symm ▸ river.1
+    have start := (listBefore_total v0 e2.1 (fun h => (by decide : (0 : Fin 6) ≠ 2) (b.distinctVertices h))).resolve_left
+      (fun forward => noThree (threeListBridge (near 0 1 (by decide))
+        (near 2 0 (by decide)) (near 2 1 (by decide)) e0 e1 forward))
+    have stop : ListBefore paths (p 2) (v 5) (v 3) := (back 2 same).1
+    exact nested (apart 2 5 (by decide)) same (near 2 3 (by decide)) (near 2 4 (by decide))
+      (near 3 4 (by decide)) (b.arcStep 2) b.riverStep start stop
+      (Or.inr ⟨b.arcStep 3,b.arcStep 4⟩)
+  have three (i : Fin 6) : p i ≠ p (((i+1)+1)+1) := by
+    fin_cases i
+    exacts [no03, no14, no25, no03.symm, no14.symm, no25.symm]
+  exact cyclic_parent_injective_through_seven (by decide) (by decide) one two three
+
+private theorem bridgeSlots_full_seven_of_extended_returns [LinearOrder I]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (free : BridgeFree (ListBefore paths) 4)
+    (extended : NoExtendedCrossedTwoStepReturn paths pieces parent)
+    (nested : NoNestedCrossedTwoStepReturn paths pieces parent)
+    (b : Bridge (ListBefore pieces) 5)
+    (one : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b (i+1)))
+    (two : ∀ i, parent (bridgeSlots b i) ≠ parent (bridgeSlots b ((i+1)+1))) :
+    Function.Injective (parent ∘ bridgeSlots b) := by
+  let s := bridgeSlots b
+  let p := parent ∘ s
+  let v := b.vertex
+  have near := cyclic_parent_distinct_near one two
+  have apart (i j : Fin 7) (different : i ≠ j) : s i ≠ s j :=
+    fun same => different (bridgeSlots_injective b same)
+  have freeThree : BridgeFree (ListBefore paths) 3 := fun _ size => free (size.trans (by decide))
+  have back := bridgeSlots_return_of_repeated_parent parent (fun {_ _ _} => steps) freeThree (by decide) b one two
+  have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
+  have e1 : ListBefore paths (p 1) (v 1) (v 2) := steps (b.arcStep 1)
+  have e2 : ListBefore paths (p 2) (v 2) (v 3) := steps (b.arcStep 2)
+  have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
+  have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
+  have e5 : ListBefore paths (p 5) (v 5) (v 6) := steps (b.arcStep 5)
+  have river : ListBefore paths (p 6) (v 0) (v 6) := steps b.riverStep
+  have differentVertices {i j : Fin 7} (different : i ≠ j) : v i ≠ v j :=
+    fun equal => different (b.distinctVertices equal)
+  have no03 : p 0 ≠ p 3 := by
+    intro same
+    have v4 : v 4 ∈ paths (p 0) := same.symm ▸ e3.2.1
+    have closes := (listBefore_total e0.1 v4 (differentVertices (by decide))).resolve_left (fun forward =>
+      forbid_four_steps free (v ∘ ![0,4,5,6]) ![p 0,p 4,p 5,p 6]
+        (b.distinctVertices.comp (injective_four_tuple (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide)))
+        (injective_four_tuple (same.trans_ne (near 3 4 (by decide))) (near 0 5 (by decide))
+          (near 0 6 (by decide)) (near 4 5 (by decide)) (near 4 6 (by decide)) (near 5 6 (by decide)))
+        forward e4 e5 river)
+    exact extended (apart 0 3 (by decide)) same (near 0 1 (by decide)) (near 0 2 (by decide))
+      (near 1 2 (by decide)) (b.arcStep 0) (b.arcStep 1) (b.arcStep 2) (b.arcStep 3) closes
+  have no14 : p 1 ≠ p 4 := by
+    intro same
+    have v5 : v 5 ∈ paths (p 1) := same.symm ▸ e4.2.1
+    have closes := (listBefore_total e1.1 v5 (differentVertices (by decide))).resolve_left (fun forward =>
+      forbid_four_steps free (v ∘ ![0,1,5,6]) ![p 0,p 1,p 5,p 6]
+        (b.distinctVertices.comp (injective_four_tuple (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide)))
+        (injective_four_tuple (near 0 1 (by decide)) (near 0 5 (by decide)) (near 0 6 (by decide))
+          (same.trans_ne (near 4 5 (by decide))) (near 1 6 (by decide)) (near 5 6 (by decide)))
+        e0 forward e5 river)
+    exact extended (apart 1 4 (by decide)) same (near 1 2 (by decide)) (near 1 3 (by decide))
+      (near 2 3 (by decide)) (b.arcStep 1) (b.arcStep 2) (b.arcStep 3) (b.arcStep 4) closes
+  have no25 : p 2 ≠ p 5 := by
+    intro same
+    have v6 : v 6 ∈ paths (p 2) := same.symm ▸ e5.2.1
+    have closes := (listBefore_total e2.1 v6 (differentVertices (by decide))).resolve_left (fun forward =>
+      forbid_four_steps free (v ∘ ![0,1,2,6]) ![p 0,p 1,p 2,p 6]
+        (b.distinctVertices.comp (injective_four_tuple (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide)))
+        (injective_four_tuple (near 0 1 (by decide)) (near 0 2 (by decide)) (near 0 6 (by decide))
+          (near 1 2 (by decide)) (near 1 6 (by decide)) (same.trans_ne (near 5 6 (by decide))))
+        e0 e1 forward river)
+    exact extended (apart 2 5 (by decide)) same (near 2 3 (by decide)) (near 2 4 (by decide))
+      (near 3 4 (by decide)) (b.arcStep 2) (b.arcStep 3) (b.arcStep 4) (b.arcStep 5) closes
+  -- When the parent owns the river, its other comparison has to surround it.
+  have no36 : p 3 ≠ p 6 := by
+    intro same
+    have v0 : v 0 ∈ paths (p 3) := same.symm ▸ river.1
+    have start := (listBefore_total v0 e3.1 (differentVertices (by decide))).resolve_left (fun forward =>
+      forbid_four_steps free (v ∘ ![0,1,2,3]) ![p 0,p 1,p 2,p 3]
+        (b.distinctVertices.comp (injective_four_tuple (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide)))
+        (injective_four_tuple (near 0 1 (by decide)) (near 0 2 (by decide))
+          ((near 0 6 (by decide)).trans_eq same.symm) (near 1 2 (by decide)) (near 1 3 (by decide))
+          (near 2 3 (by decide))) e0 e1 e2 forward)
+    have stop : ListBefore paths (p 3) (v 6) (v 4) := (back 3 same).1
+    exact nested (apart 3 6 (by decide)) same (near 3 4 (by decide)) (near 3 5 (by decide))
+      (near 4 5 (by decide)) (b.arcStep 3) b.riverStep start stop
+      (Or.inr ⟨b.arcStep 4,b.arcStep 5⟩)
+  have no62 : p 6 ≠ p 2 := by
+    intro same
+    have v6 : v 6 ∈ paths (p 2) := same ▸ river.2.1
+    have stop := (listBefore_total e2.2.1 v6 (differentVertices (by decide))).resolve_left (fun forward =>
+      forbid_four_steps free (v ∘ ![3,4,5,6]) ![p 3,p 4,p 5,p 2]
+        (b.distinctVertices.comp (injective_four_tuple (by decide) (by decide) (by decide)
+          (by decide) (by decide) (by decide)))
+        (injective_four_tuple (near 3 4 (by decide)) (near 3 5 (by decide)) (near 3 2 (by decide))
+          (near 4 5 (by decide)) (near 4 2 (by decide)) ((near 5 6 (by decide)).trans_eq same))
+        e3 e4 e5 forward)
+    have startOld : ListBefore paths (p 6) (v 2) (v 0) := (back 6 same).1
+    have start : ListBefore paths (p 2) (v 2) (v 0) := same ▸ startOld
+    exact nested (apart 2 6 (by decide)) same.symm (near 2 0 (by decide)) (near 2 1 (by decide))
+      (near 0 1 (by decide)) (b.arcStep 2) b.riverStep start stop
+      (Or.inl ⟨b.arcStep 0,b.arcStep 1⟩)
+  have no40 : p 4 ≠ p 0 := by
+    intro same
+    have reversed : ListBefore pieces (s 6) (v 6) (v 0) := (back 4 same).2.2
+    exact lt_asymm reversed.2.2 b.riverStep.2.2
+  have no51 : p 5 ≠ p 1 := by
+    intro same
+    have reversed : ListBefore pieces (s 6) (v 6) (v 0) := (back 5 same).2.1
+    exact lt_asymm reversed.2.2 b.riverStep.2.2
+  have three (i : Fin 7) : p i ≠ p (((i+1)+1)+1) := by
+    fin_cases i
+    exacts [no03, no14, no25, no36, no40, no51, no62]
+  exact cyclic_parent_injective_through_seven (by decide) (by decide) one two three
+
+/-- At cutoff seven, a crossed two-step return can create a bridge
+only by extending both arcs or by nesting the river inside an arc
+on the same parent. Opposite steps still have to stay together. -/
+theorem fullBridgeFree_of_extended_crossed_return_test [LinearOrder I]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (extended : NoExtendedCrossedTwoStepReturn paths pieces parent)
+    (nested : NoNestedCrossedTwoStepReturn paths pieces parent)
+    (free : BridgeFree (ListBefore paths) 7) : BridgeFree (ListBefore pieces) 7 := by
+  have noParallel {a c : I} {x y : V} (different : a ≠ c)
+      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
+    no_parallel_list_steps free.halfFree (by decide) different first second
+  intro d bound
+  refine ⟨fun b => (free bound).false ?_⟩
+  by_cases small : d ≤ 3
+  · exact listBridge_after_opposite_safe_split_through_five parent (fun {_ _ _} => steps)
+      (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel)
+      (fun _ {_ _ _ _ _} => together) small b
+  have lower : 4 ≤ d := by omega
+  have near := bridgeSlots_parent_near parent (fun {_ _ _} => steps) (fun {_ _ _} => disjoint)
+    (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
+  have atTwo (i : Fin (d+2)) : parent (bridgeSlots b i) ≠ parent (bridgeSlots b ((i+1)+1)) :=
+    near.2 (by omega) i (short_cycle_self_apart lower i).1
+  have remaining : d = 4 ∨ d = 5 := by omega
+  refine liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b ?_
+  rcases remaining with rfl | rfl
+  · exact bridgeSlots_full_six_of_extended_returns parent (fun {_ _ _} => steps)
+      (fun _ size => free (size.trans (by decide))) extended nested b near.1 atTwo
+  · exact bridgeSlots_full_seven_of_extended_returns parent (fun {_ _ _} => steps)
+      (fun _ size => free (size.trans (by decide))) extended nested b near.1 atTwo
 
 end OnlineReachabilityPreservers

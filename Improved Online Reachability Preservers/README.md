@@ -1941,12 +1941,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   most two edges on the actual pieces after the standard degree and
   path splits. If the test passes, the frozen witness retains at least
   \(M/16\) with both original budgets and all four caps.
-  [Lift allowing interleaved pieces](OnlineReachabilityPreservers/CyclicSplits.lean#L659) · [Two-step width test](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L39) · [Full-seven frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
+  [Lift allowing interleaved pieces](OnlineReachabilityPreservers/CyclicSplits.lean#L698) · [Two-step width test](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L39) · [Full-seven frozen witness](OnlineReachabilityPreservers/FullSevenWidthCleaning.lean#L66).
 - The same split preserves full exclusion through eight when it also
   forbids crossed three-step returns on three distinct other parents.
   For opposite cyclic slots, at least one of the two gaps avoids the
   river slot and therefore has three forward comparisons.
-  [Three-step condition](OnlineReachabilityPreservers/CyclicSplits.lean#L720) · [Size-eight lift](OnlineReachabilityPreservers/CyclicSplits.lean#L751) · [Preservation through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L818).
+  [Three-step condition](OnlineReachabilityPreservers/CyclicSplits.lean#L750) · [Size-eight lift](OnlineReachabilityPreservers/CyclicSplits.lean#L781) · [Preservation through eight](OnlineReachabilityPreservers/CyclicSplits.lean#L848).
 - An eight-vertex family with unique intersections excludes full
   bridges at every size. Splitting the four-vertex row at its
   midpoint passes the radius-two test on the resulting pieces and
@@ -1961,7 +1961,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and path pieces gives a frozen \(M/16\) witness with both budgets
   and all four caps. The literal version also keeps the rows distinct
   and nonempty.
-  [The minimum-gap proof](OnlineReachabilityPreservers/CyclicSplits.lean#L889) · [The graph certificate](OnlineReachabilityPreservers/FullReturnRadius.lean#L28) · [Indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
+  [The minimum-gap proof](OnlineReachabilityPreservers/CyclicSplits.lean#L919) · [The graph certificate](OnlineReachabilityPreservers/FullReturnRadius.lean#L28) · [Indexed witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L67) · [Literal witness](OnlineReachabilityPreservers/FullReturnRadius.lean#L89).
 - At the same radius \(k-5\), group the endpoints of each comparison
   with a backward return. Assume simple input excluding full
   bridges through \(k\ge7\), with mass \(M\) at least both positive
@@ -2257,8 +2257,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   full-free witness of mass at least \(M/104\) with all four original
   caps in either convention.
   [Actual crossed-return cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
-  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
+  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L108)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L141).
 - A cut can cover an endpoint of a crossed return by erasing a
   window of incidences immediately before that cut in packed rank
   order. If the windows meet all crossed returns through radius
@@ -2273,6 +2273,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   fits the original width. Both witnesses keep the same \(M/104\).
   [Indexed choice of cuts](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
   · [Distinct nonempty choice](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
+
+- At full cutoff seven, a crossed two-step return can account for
+  a new bridge only with extensions on both endpoint pieces or a
+  river nested inside an arc of the same parent. The erasure can target these
+  two configurations and crossed opposite comparisons. With the
+  same cut, width and erasure budgets, both witnesses retain at
+  least \(M/104\).
+  [Preservation through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L1505) · [Indexed witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L51) · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L79).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
