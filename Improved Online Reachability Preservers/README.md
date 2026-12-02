@@ -294,8 +294,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   for the admission test. It keeps both replies, the clipped cutoff
   and the supplied unary vertex count. Its clock also charges the
   cutoff bit width and frame construction. The graph query fields
-  and admitted history frame are supplied. Multi-arrival admission
-  and service-frame preparation remain separate.
+  and admitted history frame are supplied. A native history framer
+  forms the same novelty input from the encoded next request and
+  chronological history, with both source words and the output suffix
+  preserved. Its clock is linear in the two source lengths.
+  Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -307,6 +310,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Admission transition bound](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L405)
   · [Exact next chronological request](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L434)
   · [Binary cutoff through native admission](OnlineReachabilityPreservers/SteinerUnaryThinBinaryAdmissionMachine.lean#L242)
+  · [Native novelty-frame clock](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L145)
+  · [Exact history query](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L171)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
