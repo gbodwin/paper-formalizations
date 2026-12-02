@@ -248,7 +248,7 @@ noncomputable def steinerUnaryThinServicePreparationMachine_run {n : ℕ}
       (steinerUnaryThinServicePreparationHalted raw bits n history output factor arcs m) 1 := ⟨⟨1,rfl⟩,le_rfl⟩
   exact thinServicePrepThen (thinServicePrepThen denseExact wordsExact) halt
 
-private theorem thinServicePrepZeroLength (count width : ℕ) :
+theorem steinerUnaryThinZeroTableAnswer_length (count width : ℕ) :
     (steinerUnaryThinZeroTableAnswer count width).length = count*(width+1) := by
   induction count with
   | zero => simp [steinerUnaryThinZeroTableAnswer,encodeSteinerUnaryBitCells]
@@ -296,7 +296,7 @@ theorem steinerUnaryThinServicePreparationTime_le {n : ℕ} (graph requests : Li
       _ = 2*size^3 := by ring
   have tableBound : table.length≤size^4+2*size^2 := by
     change (steinerUnaryThinZeroTableAnswer (n*n) (m+1)).length≤_
-    rw [thinServicePrepZeroLength]
+    rw [steinerUnaryThinZeroTableAnswer_length]
     calc
       n*n*(m+1+1) ≤ size*size*(size^2+1+1) := by gcongr
       _ = _ := by ring
