@@ -1251,6 +1251,26 @@ theorem Bridge.owners_eq_river_of_egirth {pieces : J → List V} {paths : I → 
   have equal := (same i.castSucc).trans (same (Fin.last (d+1))).symm
   simpa only [slots,Function.comp_apply,incidenceSlots,Fin.snoc_castSucc,Fin.snoc_last] using equal
 
+omit [DecidableEq V] in
+/-- An incidence graph with girth above four has pairwise support
+intersections of size at most one. -/
+theorem pathIncidenceGraph_unique_intersections_of_egirth {paths : I → List V}
+    (girth : (4:ℕ∞)<(pathIncidenceGraph paths).egirth)
+    {i j : I} {x y : V} (different : i≠j)
+    (xi : x∈paths i) (xj : x∈paths j) (yi : y∈paths i) (yj : y∈paths j) : x=y := by
+  by_contra apart
+  let corners : Fin 2 → V := ![x,y]
+  let slots : Fin 2 → I := ![i,j]
+  have distinct : Function.Injective corners := by
+    intro a b equal
+    fin_cases a <;> fin_cases b <;> simp_all [corners]
+  have on (a : Fin 2) : corners a∈paths (slots a) ∧ corners (a+1)∈paths (slots a) := by
+    fin_cases a
+    · exact ⟨xi,yi⟩
+    · exact ⟨yj,xj⟩
+  have same := incidence_slots_constant_of_egirth corners slots distinct on (by decide : 0+2≤2) girth 1
+  exact different (show j=i from same).symm
+
 end SupportProjection
 
 end OnlineReachabilityPreservers

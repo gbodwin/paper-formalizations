@@ -4629,6 +4629,15 @@ cleaning gives an original-average witness within both budgets.
 · [Exact budget obstruction](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
 · [Empty cover and cleaner](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
 
+A fixed simple ordered template can be relabeled into every support
+of an incidence graph. Girth above \(2k\) lifts its full bridge
+exclusion through \(k\). Girth above four makes the global opposite
+pruning exactly equal to assembling the relabeled local pruned rows.
+[Relabeled rows](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L14)
+· [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1257)
+· [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
+· [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

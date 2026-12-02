@@ -1340,6 +1340,19 @@ supplies an original-average witness of mass at least \(78/8\).
 · [Three failed budget tests](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
 · [Empty cover and alternate witness](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
 
+The incidence graph also controls repeated copies of a row template.
+Give each support a relabeled template by an injective vertex map,
+keeping the template's row order consecutively. With girth above
+\(2k\), every bridge of size at most \(k\) stays within the support of
+its river, so a simple full-\(k\)-free template gives full exclusion
+through \(k\). With girth above four, two supports have at most one
+common vertex. An opposite comparison therefore comes from the same
+support. Induction on the global arrival index shows that the actual
+opposite pruning equals pruning the template first and then relabeling.
+[Support intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1257)
+· [Full exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
+· [Pruning equivalence](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

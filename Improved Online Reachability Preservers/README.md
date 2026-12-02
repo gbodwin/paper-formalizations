@@ -1609,6 +1609,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness with the original-average caps.
   [Cover budget obstruction](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
   · [Empty cover and cleaned witness](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
+  Putting one relabeled copy of a simple row template in each support
+  preserves full bridge exclusion through cutoff \(k\) when the
+  incidence graph has girth above \(2k\). Girth above four lets
+  opposite pruning operate inside each support independently.
+  [Template exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
+  · [Exact local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
