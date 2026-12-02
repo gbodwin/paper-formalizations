@@ -335,8 +335,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A native queue reader extracts exactly one original row and preserves
   the unread queue. The history reset clears the other tapes and preserves
   the newest-first history without scanning it. Its clock adds two
-  transitions to the number of cleared symbols. The repeated admission
-  and service driver is still in progress.
+  transitions to the number of cleared symbols. A native loader restores
+  the cached graph, cutoff bits and vertex count in their original order.
+  Its output tapes match the typed input tapes for the next reveal, with
+  the request and previous history intact. The repeated admission and
+  service driver is still in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -361,6 +364,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Empty queue](OnlineReachabilityPreservers/SteinerUnaryThinNextArrivalMachine.lean#L192)
   · [Reset preserving admitted history](OnlineReachabilityPreservers/SteinerUnaryThinHistoryResetMachine.lean#L118)
   · [Reset bound after a reveal](OnlineReachabilityPreservers/SteinerUnaryThinHistoryResetMachine.lean#L169)
+  · [Reload the three cached fields](OnlineReachabilityPreservers/SteinerUnaryThinReloadFrameMachine.lean#L167)
+  · [Exact native input tapes](OnlineReachabilityPreservers/SteinerUnaryThinProbeInputTapes.lean#L28)
+  · [Reloaded input ready for admission](OnlineReachabilityPreservers/SteinerUnaryThinArchivedInput.lean#L73)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
