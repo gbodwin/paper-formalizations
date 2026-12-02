@@ -270,6 +270,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Residue decoder and work](OnlineReachabilityPreservers/SteinerThinFairBitDecoderWork.lean#L39)
   · [Theorem 19 with fair bits](OnlineReachabilityPreservers/SteinerThinSimpleFairBits.lean#L53).
 
+  Changing between any two positive rounding factors has an exact threshold encoding.
+  Multiplying a threshold by the factor ratio and taking the integer floor
+  preserves the strict comparison at every load. The serialized reply
+  records, rounded arc order, miss flags and final load table agree.
+  [Exact threshold comparison](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L10)
+  · [Full record and table equivalence](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L73).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
