@@ -4488,6 +4488,23 @@ nonempty.
 · [Indexed cleaning](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
 · [Literal cleaning](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
 
+In the original-width construction, unique intersections can coexist
+with failure of either individual split at half cutoff six. Distinct
+nonempty simple indexed rows exclude half-bridges at every cutoff before
+the splits. One example with \(M=16,n=16,p=8\) creates a new bridge using
+only vertex copying at width four. The other, with \(M=25,n=p=12\),
+creates one using only a contiguous row cut at width eight. Both
+outputs still exclude half-bridges through five. These examples concern
+split preservation. The unrestricted existential statement is open.
+[First example's unique intersections](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L129)
+· [First exact widths](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L134)
+· [Vertex-copy obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L148)
+· [No path cut](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L233)
+· [Second example's unique intersections](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L185)
+· [Second exact widths](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L190)
+· [Path-cut obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205)
+· [No vertex copy](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L236).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1132,6 +1132,32 @@ whose two-step detour and river form a transitive triangle.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
 
+Two examples locate a half-six obstruction in each standard factor-four
+split. Their original rows are distinct, nonempty and simple, and any
+two share at most one vertex. They exclude half-bridges at every cutoff.
+With a vertex budget of 16 and eight paths of length two, the original
+widths are four and eight. The comparison triangle \(0\to1\to2\) has river \(0\to2\)
+and a later final arc. The directed cycle \(2\to3\to4\to2\) shares its
+terminal. Copying vertex 2 joins the later copy to the earlier one along
+that cycle and gives an earlier-final detour to the river's terminal.
+The path width cuts no row.
+
+The second example uses 12 vertices and 12 paths with mass 25, so both
+widths equal eight. The sole overlong path is
+\([3,4,6,7,8,9,10,11,0,1]\). Cutting off its final two vertices lets
+the different pieces supply \(0\to1\) and \(3\to4\) on the detour
+\(0\to1\to2\to3\to4\to5\) for the river \(0\to5\).
+The last arc arrives before the river, and the vertex width copies
+no vertex. Both split families still exclude half-bridges through five.
+These low-mass examples identify failures of the width operations.
+The unrestricted cleaning existence statement remains open.
+[Original exclusion before vertex copying](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L126)
+· [Vertex-copy obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L148)
+· [Original exclusion before path cutting](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L182)
+· [Path-cut obstruction](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205)
+· [First split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L239)
+· [Second split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L245).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

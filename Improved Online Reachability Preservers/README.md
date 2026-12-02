@@ -1550,6 +1550,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   with \(M\ge n\).
   [Indexed cleaner](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
+  Unique pairwise intersections alone permit two failures at the exact
+  original factor-four widths. Vertex copying can create a half-six bridge
+  while every row stays whole, and cutting a row can create one while
+  every vertex stays whole. Both inputs exclude half-bridges at every
+  cutoff. The examples concern the factor-four width construction.
+  [Vertex copying](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L148)
+  · [Path cutting](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
