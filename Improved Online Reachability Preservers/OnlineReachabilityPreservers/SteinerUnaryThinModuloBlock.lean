@@ -390,4 +390,34 @@ noncomputable def steinerUnaryThinModuloBlockMachine_fair (word : List Bool) (m 
   rw [width]
   omega
 
+/-- Preparing a block changes only its bit-input tape. -/
+theorem steinerUnaryThinModuloBlockStart_tapes (word : List Bool) (m : ℕ) :
+    (steinerUnaryThinModuloBlockStart word m).stk =
+      Function.update (steinerUnaryThinModuloBlockStart [] m).stk 12 (word.map some) := by
+  funext slot
+  by_cases input : slot=12
+  · subst slot
+    rw [Function.update_self]
+    rfl
+  · rw [Function.update_of_ne input]
+    simp only [steinerUnaryThinModuloBlockStart,thinModCfg,thinModChart,input,ite_false]
+
+/-- The returned frame differs from a fresh frame only on the two result tapes. -/
+theorem steinerUnaryThinModuloBlockHalted_tapes (value m : ℕ) :
+    (steinerUnaryThinModuloBlockHalted value m).stk =
+      Function.update (Function.update (steinerUnaryThinModuloBlockStart [] m).stk 13
+        (List.replicate (value/m) (some true))) 15 ((value%m).bits.map some) := by
+  funext slot
+  by_cases quotient : slot=13
+  · subst slot
+    rw [Function.update_of_ne (by decide : (13 : Fin 16)≠15),Function.update_self]
+    rfl
+  by_cases bits : slot=15
+  · subst slot
+    rw [Function.update_self]
+    rfl
+  rw [Function.update_of_ne bits,Function.update_of_ne quotient]
+  simp only [steinerUnaryThinModuloBlockStart,steinerUnaryThinModuloBlockHalted,thinModCfg,
+    thinModChart,quotient,bits,ite_false]
+
 end OnlineReachabilityPreservers

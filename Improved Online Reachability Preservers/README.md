@@ -290,6 +290,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Joined native seed reader](OnlineReachabilityPreservers/SteinerUnaryThinSeedWordFrame.lean#L329)
   · [Exact blocks and suffix](OnlineReachabilityPreservers/SteinerUnaryThinSeedWordFrame.lean#L354).
 
+  The next-block worker moves one marked word onto the live modulo input.
+  The joined worker reads it in big-endian order and returns the remainder
+  in low-first binary, with the quotient and divisor on separate tapes.
+  It leaves the unread queue intact and takes polynomial time at the
+  prescribed width.
+  [Exact next-block transfer](OnlineReachabilityPreservers/SteinerUnaryThinSeedNextBlock.lean#L91)
+  · [Joined block and residue](OnlineReachabilityPreservers/SteinerUnaryThinSeedBlockResidue.lean#L200)
+  · [Clock at the fair-bit width](OnlineReachabilityPreservers/SteinerUnaryThinSeedBlockResidue.lean#L208)
+  · [Exact return tapes](OnlineReachabilityPreservers/SteinerUnaryThinSeedBlockResidue.lean#L245).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
