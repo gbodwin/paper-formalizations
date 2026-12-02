@@ -23,8 +23,14 @@ unconditional inclusion probability of an arc by `8 * efg(n,W) * w(e)`,
 where `W` is the original actual weight. Invalid label certificates, literal
 exhaustion, and bounded rejection give distinct outcomes.
 
+The executable samples an index first and constructs only the selected union.
+The local index is the selected slot modulo the local list length. Lean proves
+that this lookup exactly matches the earlier repeat-and-truncate list, and
+that the index sampler agrees with drawing from the fully enumerated family.
+The result, sampler fee and tape suffix agree for every literal tape.
+
 The executable fixture exercises two dense components at original weight
-`12/5`, a selected cut, both refusal modes, and exhaustion. The theorem assumes
+`12/5`, a selected cut, both refusal modes, exhaustion, and the empty family. The theorem assumes
 an accepted labeling and sufficient fair bits for its probability conclusion.
 Complete addressed-machine bit time and a vertex-near-linear family at the
 original factor for unrestricted dense inputs remain open.

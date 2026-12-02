@@ -46,3 +46,12 @@ def main : IO Unit := do
       (LabelledSurplusDraw.draw A w inconsistent 1 accepted).isNone do
     throw (IO.userError "exhaustion and bad labeling lost their distinct optional outcomes")
   IO.println "PASS bounded rejection, literal exhaustion and inconsistent labels have distinct outcomes"
+  let A₀ : Adjacency 0 := ⟨#[], rfl⟩
+  let w₀ : RationalEdgeThresholds.Weights 0 := ⟨#[], rfl⟩
+  let noLabels : Fin 0 → Fin 0 := id
+  match LabelledSurplusDraw.draw A₀ w₀ noLabels 2 unread with
+  | some (some ((none, fee), (rest, used))) =>
+    unless fee == BinaryFamilySampler.listCharge 0 && rest == unread && used == 0 do
+      throw (IO.userError "empty family changed the fee or tape")
+  | _ => throw (IO.userError "empty family lost the established bounded rejection")
+  IO.println "PASS selected-slot draw preserves empty-family rejection, fee and zero tape consumption"

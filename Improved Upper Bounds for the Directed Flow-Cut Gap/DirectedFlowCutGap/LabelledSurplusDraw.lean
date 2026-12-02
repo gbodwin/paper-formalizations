@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.RefinedSurplusBlocks
 import DirectedFlowCutGap.RationalGuardedLargeBudgetEdgeWire
+import DirectedFlowCutGap.BinaryFamilyMap
 
 /-! Check a supplied vertex labeling against adjacency and a
 local budget check. Consistency certifies path coverage and disjoint
@@ -92,8 +93,17 @@ private def choices {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n
 def draw {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
     (trials : Nat) (tape : Bits) : Option (Draw n) :=
   if check A w label then
-    some (EncodedSolverBits.run (BinaryFamilySampler.choose (choices A w label) trials) tape)
+    some (EncodedSolverBits.run (BinaryFamilySampler.chooseAt (build A w label) trials) tape)
   else none
+
+theorem draw_eq_choose {n k : Nat} (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k) (trials : Nat) (tape : Bits) :
+    draw A w label trials tape =
+      if check A w label then
+        some (EncodedSolverBits.run (BinaryFamilySampler.choose (List.ofFn (build A w label)) trials) tape)
+      else none := by
+  unfold draw
+  rw [BinaryFamilySampler.chooseAt_eq]
 
 theorem draw_used {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
     (verified : check A w label = true) (trials : Nat) (tape : Bits)
@@ -103,7 +113,9 @@ theorem draw_used {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n �
   have length : (choices A w label).length = 2*n := by simp [choices]
   obtain ⟨cut,fee,used,result,limit⟩ := BinaryFamilySampler.choose_used (choices A w label) trials tape
     (by rwa [length])
-  exact ⟨cut,fee,used,by simp [draw,verified,result],by rwa [length] at limit⟩
+  refine ⟨cut,fee,used,?_,by rwa [length] at limit⟩
+  rw [draw_eq_choose, ite_eq_left verified]
+  exact congrArg some result
 
 theorem draw_valid {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
     (label : Fin n → Fin k) (verified : check A w label = true)
@@ -113,7 +125,7 @@ theorem draw_valid {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights
       IsIntegralEdgeCut (graph A) cut (edgeThresholdDemands (graph A) (weights w)) := by
   let L := choices A w label
   have run : EncodedSolverBits.run (BinaryFamilySampler.choose L trials) tape =
-      some ((some cut,fee),(rest,used)) := by simpa [draw,verified,L] using found
+      some ((some cut,fee),(rest,used)) := by simpa [draw_eq_choose, verified, L, choices] using found
   have reached := EncodedSolverBits.run_support (BinaryFamilySampler.choose_binary L trials) run
   have inList := (BinaryFamilySampler.choose_supported L trials reached).1 cut (by simp)
   obtain ⟨slot, identity⟩ := List.mem_ofFn.mp inList
@@ -160,7 +172,7 @@ theorem draw_law {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n
     (EncodedSolverBits.run_fairTape within (BinaryFamilySampler.choose_binary L trials))
   have lawEq : law = (FiniteDrawTrees.ideal (BinaryFamilySampler.choose L trials)).map Prod.fst := by
     simpa [law, PMF.map_comp, Function.comp_def, Option.map_map, Option.map_some, Option.join_some,
-      draw, verified, observedCut, L] using drawn
+      draw_eq_choose, verified, observedCut, L, choices] using drawn
   change law none = _ ∧ ∀ e, FiniteAmplification.probability law (fun o => ∃ X ∈ o, e ∈ X) ≤ _
   rw [lawEq]
   refine ⟨?_, ?_⟩

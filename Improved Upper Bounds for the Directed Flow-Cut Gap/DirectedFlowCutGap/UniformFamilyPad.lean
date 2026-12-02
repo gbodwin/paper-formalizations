@@ -28,6 +28,38 @@ theorem repeatTo_length {A : Type*} (xs : List A) (length : Nat) (existsMember :
       Nat.add_le_add_left (Nat.mod_lt length existsMember).le _
     _ = (length / xs.length + 1) * xs.length := by ring
 
+private theorem repeated_get {A : Type*} (xs : List A) (copies i : Nat)
+    (inside : i < ((List.replicate copies xs).flatten).length) :
+    ((List.replicate copies xs).flatten)[i]? = xs[i % xs.length]? := by
+  induction copies generalizing i with
+  | zero => simp at inside
+  | succ copies ih =>
+    simp only [List.replicate_succ, List.flatten_cons] at inside ⊢
+    by_cases first : i < xs.length
+    · rw [List.getElem?_append_left first, Nat.mod_eq_of_lt first]
+    · have past := Nat.le_of_not_gt first
+      rw [List.getElem?_append_right past]
+      have rest : i - xs.length < ((List.replicate copies xs).flatten).length := by
+        rw [List.length_append] at inside
+        omega
+      rw [ih _ rest, ← Nat.add_mod_right (i - xs.length) xs.length, Nat.sub_add_cancel past]
+
+theorem repeatTo_lookup {A : Type*} (xs : List A) {T : Nat} (i : Fin T)
+    (present : 0 < xs.length) :
+    (repeatTo xs T)[i.val]? = xs[i.val % xs.length]? := by
+  have length := repeatTo_length xs T present
+  have inside : i.val < ((List.replicate (T / xs.length + 1) xs).flatten).length := by
+    unfold repeatTo at length
+    rw [List.length_take] at length
+    have enoughCopies : T ≤ ((List.replicate (T / xs.length + 1) xs).flatten).length := by
+      calc
+        T = min T ((List.replicate (T / xs.length + 1) xs).flatten).length := length.symm
+        _ ≤ _ := min_le_right _ _
+    exact i.isLt.trans_le enoughCopies
+  unfold repeatTo
+  rw [List.getElem?_take, ite_eq_left i.isLt]
+  exact repeated_get xs _ _ inside
+
 theorem repeatTo_frequency {A : Type*} (xs : List A) (length : Nat) (p : A → Bool)
     (existsMember : 0 < xs.length) (fits : xs.length ≤ length) :
     ((repeatTo xs length).countP p : ℝ) / (length : ℝ) ≤ 2 * ((xs.countP p : ℝ) / (xs.length : ℝ)) := by

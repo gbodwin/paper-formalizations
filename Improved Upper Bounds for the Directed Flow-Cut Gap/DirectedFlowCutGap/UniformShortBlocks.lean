@@ -132,7 +132,16 @@ theorem alignedFamily_spec {n T overlap : Nat} (ht : 0 < T)
 
 def atPadded {T : Nat} {A : Type*} [DecidableEq A]
     (family : List (Finset A)) (t : Fin T) : Finset A :=
-  (UniformFamilyPad.repeatTo family T)[t.val]?.getD ∅
+  family[t.val % family.length]?.getD ∅
+
+theorem atPadded_eq {T : Nat} {A : Type*} [DecidableEq A]
+    (family : List (Finset A)) (t : Fin T) :
+    atPadded family t = (UniformFamilyPad.repeatTo family T)[t.val]?.getD ∅ := by
+  cases family with
+  | nil => simp [atPadded, UniformFamilyPad.repeatTo]
+  | cons item tail =>
+    unfold atPadded
+    rw [UniformFamilyPad.repeatTo_lookup _ t (by simp)]
 
 theorem atPadded_get {T : Nat} {A : Type*} [DecidableEq A]
     (family : List (Finset A)) (t : Fin T) (present : 0 < family.length) :
@@ -142,8 +151,7 @@ theorem atPadded_get {T : Nat} {A : Type*} [DecidableEq A]
   have within : t.val < (UniformFamilyPad.repeatTo family T).length := by
     rw [UniformFamilyPad.repeatTo_length family T present]
     exact t.isLt
-  unfold atPadded
-  rw [List.getElem?_eq_getElem within]
+  rw [atPadded_eq, List.getElem?_eq_getElem within]
   rfl
 
 def shortFamily {T : Nat} {ι A : Type*} [Fintype ι] [DecidableEq A]
