@@ -382,6 +382,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact return tapes](OnlineReachabilityPreservers/SteinerUnaryThinScaledRank.lean#L449)
   · [Bounded-rank clock](OnlineReachabilityPreservers/SteinerUnaryThinScaledRank.lean#L457).
 
+  The native factor worker computes the clipped-cutoff factor in unary.
+  The paired worker also converts the vertex count to its binary
+  admission cutoff and computes the factor at that cutoff. The original
+  cutoff and unary count stay available, and both factors occupy
+  separate tapes.
+  [Unary factor](OnlineReachabilityPreservers/SteinerUnaryThinFactorTallies.lean#L195)
+  · [Factor at the dimension cutoff](OnlineReachabilityPreservers/SteinerUnaryThinFactorTallies.lean#L213)
+  · [Both factors and exact admission word](OnlineReachabilityPreservers/SteinerUnaryThinRoundingFactorPair.lean#L247).
+
   The native selector can serve a trace under the simple-route promise with
   one supplied threshold per distinct arc. Admission uses the vertex count
   and keeps each first non-self request. The re-encoded thresholds preserve
