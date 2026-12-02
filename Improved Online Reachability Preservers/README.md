@@ -278,6 +278,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Native residue output](OnlineReachabilityPreservers/SteinerUnaryThinModuloBlock.lean#L356)
   · [Polynomial clock at the fair-bit width](OnlineReachabilityPreservers/SteinerUnaryThinModuloBlock.lean#L375).
 
+  A native width worker keeps the unary arc count and produces two tallies
+  for each binary digit of its truncated predecessor. It returns the exact
+  fixed block width in a linear number of transitions.
+  [Native block-width computation](OnlineReachabilityPreservers/SteinerUnaryThinModuloWidth.lean#L228).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
