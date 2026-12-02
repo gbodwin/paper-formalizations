@@ -297,8 +297,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and admitted history frame are supplied. A native history framer
   forms the same novelty input from the encoded next request and
   chronological history, with both source words and the output suffix
-  preserved. Its clock is linear in the two source lengths.
-  Multi-arrival admission and service-frame preparation remain separate.
+  preserved. Its clock is linear in the two source lengths. The
+  combined program runs this framer directly on the novelty-query
+  tape and then tests the request. It reads the candidate and history
+  on separate tapes and retains both words. The polynomial clock
+  includes history framing, binary cutoff decoding and both tests.
+  The encoded graph query fields are supplied. Multi-arrival admission
+  and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -312,6 +317,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Binary cutoff through native admission](OnlineReachabilityPreservers/SteinerUnaryThinBinaryAdmissionMachine.lean#L242)
   · [Native novelty-frame clock](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L145)
   · [Exact history query](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L171)
+  · [One admission from both raw input words](OnlineReachabilityPreservers/SteinerUnaryThinBinaryHistoryAdmissionMachine.lean#L195)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
