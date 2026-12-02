@@ -353,8 +353,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   binary cutoff at the vertex count, then forms the service factor from
   the clipped tally and the converted count. Both source words are
   preserved, and the clock is polynomial in the vertex count and the
-  supplied cutoff bit width. Preparation of the full service frame is
-  in progress.
+  supplied cutoff bit width. One native run emits both the chronological
+  service rows and the factor, preserving the input archive and the
+  carried suffix. Clipping gives the same admitted trace as the original
+  cutoff. Preparation of the remaining service fields is in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -389,6 +391,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Combined raw admission and service row output](OnlineReachabilityPreservers/SteinerUnaryThinOrderedArrivals.lean#L149)
   · [Combined polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedArrivals.lean#L203)
   · [Rounding factor from the original cutoff and tally](OnlineReachabilityPreservers/SteinerUnaryThinRawFactor.lean#L293)
+  · [Joint preparation of service rows and rounding factor](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L148)
+  · [Exact admission under clipping](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L214)
+  · [Joint polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L232)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
