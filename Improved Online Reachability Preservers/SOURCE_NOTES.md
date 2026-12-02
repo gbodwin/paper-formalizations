@@ -1075,6 +1075,18 @@ The detour `2 → 0 → 1` also gives a full three-bridge with river `(2,1)`.
 · [Six-cycle witness](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L113)
 · [Full three-bridge](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L121).
 
+The full three-bridge is necessary for any opposite six-cycle in a
+half-six-free family. If full three-bridges are excluded, two cycle
+edges three positions apart cannot have the same owner. In either direction, centers of
+three consecutive edges with the same owner must be at least three
+positions apart. Among three consecutive vertices, one admits both
+complementary detours without separated repeated owners. Compressing
+repeated consecutive owners preserves the final row in each detour.
+Half-six exclusion then demands opposite arrival orders of the two rows
+entering that vertex.
+[Six-cycle exclusion with the two hypotheses](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L305)
+· [Necessary full three-bridge](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

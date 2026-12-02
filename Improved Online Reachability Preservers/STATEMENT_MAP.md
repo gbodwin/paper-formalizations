@@ -4457,6 +4457,12 @@ complementary detour uses at most one spanning-row comparison and
 compressing repeated labels keeps its final arc.
 [Spanning-row reduction](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L161) · [Five-cycle exclusion](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L566) · [All cycle lengths](OnlineReachabilityPreservers/HalfFiveOppositeCycles.lean#L575).
 
+With full-three exclusion and half-six exclusion, opposite links have no
+cycle of length at most six. In a half-six-free family, an opposite
+six-cycle is enough to infer a full three-bridge.
+[Cycle length](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L336)
+· [Full three-bridge](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1521,6 +1521,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The six-cycle bound is sharp under half-bridge exclusion at every size.
   Six two-vertex rows and a final spanning row give the six links.
   [Checked sharp example](OnlineReachabilityPreservers/HalfSixOppositeCycle.lean#L113).
+  With full-three exclusion as well as half-six exclusion, opposite-link
+  cycles have length at least seven. A surviving six-cycle under half-six
+  exclusion therefore supplies a full three-bridge.
+  [Cycle length bound](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L336)
+  · [Full three-bridge from a six-cycle](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
