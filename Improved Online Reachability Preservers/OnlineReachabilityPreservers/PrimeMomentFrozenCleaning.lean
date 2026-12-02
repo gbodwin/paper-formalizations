@@ -302,4 +302,78 @@ theorem exists_frozen_full_all_of_coprime_moment_room {n p M : ℕ}
   exact exists_frozen_full_all_of_moment_modulus hn hp denseV denseP within coprime
     ⟨(Nat.mul_le_mul_left width scale).trans room.1, (Nat.mul_le_mul_left degree scale).trans room.2⟩
 
+private theorem frozen_full_of_prime_power_moment_at_rank {n p M cutoff b extension rank : ℕ}
+    [Fact (Nat.Prime b)] (positive : 0<extension)
+    (hn : 0<n) (hp : 0<p) (two : 2≤rank) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (rankEnough : min (min cutoff (frozenLowerWidth M p)) (frozenLowerWidth M n)≤rank)
+    (layerRoom : frozenLowerWidth M p≤extension*(b-1)+1)
+    (slopeRoom : frozenLowerWidth M n≤b^extension)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := (b^extension)^(rank-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  obtain ⟨dTwo,lowerV,upperV⟩ := frozenLowerWidth_bounds hn denseV
+  obtain ⟨wTwo,lowerI,upperI⟩ := frozenLowerWidth_bounds hp denseP
+  have dPos : 0<degree := by change 2≤degree at dTwo; omega
+  have wPos : 0<width := by change 2≤width at wTwo; omega
+  have qPos : 0<b^extension := dPos.trans_le slopeRoom
+  obtain ⟨rows,distinct,valid,free,_,degreeExact,_⟩ :=
+    moment_rectangular_full_rows_of_prime_power b extension rank positive two wTwo layerRoom slopeRoom
+  have massFit : width*(degree*(b^extension)^(rank-1))≤M :=
+    (Nat.mul_le_mul_left width room.2).trans upperI
+  exact frozen_of_compatible_regular_path_block rows distinct (fun i => ⟨(valid i).1,(valid i).2.1⟩)
+    (free cutoff rankEnough) (fun i => (valid i).2.2) degreeExact
+    (by positivity) (by positivity) wPos room.1 room.2 massFit lowerV lowerI
+    (upperV.trans (by omega)) (upperI.trans (by omega))
+
+/-- Use prime-power moment rows when the lower length cap fits the
+basis layer encoding and the degree cap fits the number of slopes. -/
+theorem exists_frozen_full_of_prime_power_moment {n p M cutoff b extension : ℕ}
+    [Fact (Nat.Prime b)] (positive : 0<extension)
+    (hn : 0<n) (hp : 0<p) (two : 2≤cutoff) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (layerRoom : frozenLowerWidth M p≤extension*(b-1)+1)
+    (slopeRoom : frozenLowerWidth M n≤b^extension)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let rank := min (min cutoff width) degree
+            let scale := (b^extension)^(rank-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  frozen_full_of_prime_power_moment_at_rank positive
+    hn hp (le_min (le_min two (frozenLowerWidth_bounds hp denseP).1) (frozenLowerWidth_bounds hn denseV).1)
+    denseV denseP le_rfl layerRoom slopeRoom room
+
+/-- The same construction excludes full bridges at every size when the
+cutoff-independent rank fits. -/
+theorem exists_frozen_full_all_of_prime_power_moment {n p M b extension : ℕ}
+    [Fact (Nat.Prime b)] (positive : 0<extension)
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (layerRoom : frozenLowerWidth M p≤extension*(b-1)+1)
+    (slopeRoom : frozenLowerWidth M n≤b^extension)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := (b^extension)^(min width degree-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let width := frozenLowerWidth M p
+  let degree := frozenLowerWidth M n
+  have two : 2≤min width degree :=
+    le_min (frozenLowerWidth_bounds hp denseP).1 (frozenLowerWidth_bounds hn denseV).1
+  have enough : min (min (min n p) width) degree≤min width degree :=
+    min_le_min (min_le_right _ _) le_rfl
+  obtain ⟨v,vFit,t,tFit,clean,distinct,valid,free,kept,upper,caps⟩ :=
+    frozen_full_of_prime_power_moment_at_rank positive hn hp two denseV denseP enough layerRoom slopeRoom room
+  exact ⟨v,vFit,t,tFit,clean,distinct,valid,bridgeFree_all_of_cutoff_ge_min free (min_le_min vFit tFit),
+    kept,upper,caps⟩
+
 end OnlineReachabilityPreservers

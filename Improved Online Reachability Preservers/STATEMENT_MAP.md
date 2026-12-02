@@ -4512,7 +4512,7 @@ every bridge is excluded. For instance \(n=p=2^{11}\),
 \(M=2^{15}\), and \(k=7\) satisfy the moment bound, with the two
 budget inequalities at equality. The alternating walk-ball
 condition does not apply at these counts.
-[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L523)
+[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L454)
 · [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118)
 · [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L132).
 
@@ -4525,7 +4525,7 @@ witness for every cutoff. For \(n=128\), \(p=32\), \(M=1024\)
 and \(k=7\), the rounded lower widths are \(d=2\) and \(w=8\).
 The new two budget tests hold at equality, and the previous
 layer-only rank seven does not give a fitting block.
-[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
+[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L438)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
 · [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
 
@@ -4538,10 +4538,31 @@ conditions are the same as for prime moduli. At \(n=729\), \(p=243\),
 \(M=8748\), the lower widths are \(d=3,w=9\) and \(Q=9\).
 Both budget tests hold at equality for \(r=3\). Every prime large
 enough for the nine layers is at least eleven and fails that fit test.
-[Rectangular rows over a residue ring](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L330)
+[Rectangular rows over a residue ring](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L404)
 · [Bound a compatible modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L270)
 · [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
+
+Over a field of order \(q=b^e\), with \(b\) prime and \(e\ge1\),
+encode the layers in a basis over the prime subfield. Each coordinate
+increases from zero to \(b-1\) before the next starts. For a selected
+set of forward increments containing the first step, the coordinate
+where that step begins grows by a positive amount at most \(b-1\).
+The selected sum therefore survives even in small characteristic.
+For rounded original lower widths \(d=\lceil M/(4n)\rceil\) and
+\(w=\lceil M/(4p)\rceil\), the same moment block fits when
+\(d\le b^e\), \(w\le e(b-1)+1\), \(wq^{r-1}\le n\) and
+\(dq^{r-1}\le p\). Its rank is \(r=\min(k,w,d)\) for exclusion through
+\(k\ge2\), or \(r=\min(w,d)\) for exclusion at every size. With positive
+budgets and \(M\ge8\max(n,p)\), it gives at least \(M/8\) and all four
+original caps. At \((n,p,M)=(48,64,768)\), the four-element field fits
+both budgets exactly, with mass \(192\). The coprime residue method
+needs a modulus of at least five for these four slopes, which needs
+at least 75 vertices and 100 paths at rank three.
+[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L521)
+· [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
+· [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
+
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
@@ -7002,7 +7023,7 @@ and all degrees and lengths equal \(q\). The exact statement
 excludes every cutoff \(c\) with \(\min(c,q)\le k\), including
 all cutoffs when \(q\le k\). This supplies regular full witnesses
 and a lower bound on the full extremum at those budgets.
-[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L260).
+[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L472).
 
 The literal witness-average comparison in Lemma 39 has a sharper
 quantitative bound for equal positive budgets. For every fixed \(k\ge4\),
