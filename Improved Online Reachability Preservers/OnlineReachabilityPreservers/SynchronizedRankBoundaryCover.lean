@@ -242,4 +242,52 @@ theorem hasSynchronizedCrossedReturnCover_of_rankSpan {n p cutoff margin : ℕ}
   change (∑ cut ∈ cuts, margin) ≤ M/5
   simpa only [sum_const, smul_eq_mul] using (Nat.le_div_iff_mul_le (by decide : 0 < 5)).mpr charged
 
+/-- Cut positions can be chosen to fit the return windows. Control the
+number of cuts and the original width of the resulting pieces. -/
+theorem regularization_list_frozen_full_of_packed_rank_windows {n p cutoff : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) cutoff)
+    (large : 7≤cutoff) (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length)
+    (long : p≤∑ i, (paths i).length)
+    (indexes : PackedPathRanks paths) (cuts : Finset (PackedBoundary paths))
+    (cutCount : 31*cuts.card≤16*p)
+    (width : ∀ j : PackedBlockIndex cuts, (packedPathPiece indexes cuts j).length≤4*(∑ i, (paths i).length)/p)
+    (margin : PackedBoundary paths → ℕ)
+    (reaches : CrossedReturnsReachRankWindows indexes cuts margin (cutoff-5))
+    (budget : (∑ cut ∈ cuts, margin cut)≤(∑ i, (paths i).length)/5) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  by_cases low : M≤8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,legal,cleanFree,keep,upper,caps⟩ :=
+      regularization_list_frozen_low_mass paths simple free.halfFree (by omega) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,legal,cleanFree,by omega,upper,caps⟩
+  have vertexDense : 8*n≤M := (Nat.mul_le_mul_left 8 (le_max_left _ _)).trans (Nat.lt_of_not_ge low).le
+  let deleted := packedRankWindowIncidences indexes cuts margin
+  exact regularization_list_frozen_full_of_packed_return_erasure paths simple free large hn hp vertexDense long
+    indexes cuts cutCount width deleted (packedRankWindowIncidences_cover indexes cuts margin reaches)
+    ((card_le_card inter_subset_right).trans ((packedRankWindowIncidences_card indexes cuts margin).trans budget))
+
+/-- The adaptive packed split also works in the distinct nonempty
+convention, with the same incidence charge and starting averages. -/
+theorem regularization_literal_frozen_full_of_packed_rank_windows {n p cutoff : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) cutoff)
+    (large : 7≤cutoff) (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length)
+    (indexes : PackedPathRanks paths) (cuts : Finset (PackedBoundary paths))
+    (cutCount : 31*cuts.card≤16*p)
+    (width : ∀ j : PackedBlockIndex cuts, (packedPathPiece indexes cuts j).length≤4*(∑ i, (paths i).length)/p)
+    (margin : PackedBoundary paths → ℕ)
+    (reaches : CrossedReturnsReachRankWindows indexes cuts margin (cutoff-5))
+    (budget : (∑ cut ∈ cuts, margin cut)≤(∑ i, (paths i).length)/5) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[]) ∧ (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := cutoff) (retention := 104)
+    paths distinct nonempty simple free (by omega) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_of_packed_rank_windows paths simple free large hn hp dense long
+        indexes cuts cutCount width margin reaches budget
+
 end OnlineReachabilityPreservers

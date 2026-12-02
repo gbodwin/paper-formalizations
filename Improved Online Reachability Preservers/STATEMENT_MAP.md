@@ -4355,8 +4355,8 @@ and all four original-average caps. The indexed input has \(M\ge\max(n,p)\).
 The distinct nonempty input has \(M\ge n\) and gives a distinct nonempty
 witness. The theorem takes the cover as input.
 [Cover condition](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
-· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
 
 The synchronized cover can be supplied by assigning each actual cut
 its own nonnegative integer margin. Mark up to that many packed ranks
@@ -4370,6 +4370,15 @@ actual crossed return at that radius is at most \(m\).
 [Endpoint test](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L85)
 · [Individual margins](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
 · [Common margin](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
+
+The same window certificate works for any selection of cuts in the
+packed ranks, with \(31|C|\le16p\) and every resulting piece bounded
+by \(\lfloor4M/p\rfloor\). Test the crossed returns on those pieces
+and keep the \(M/5\) window charge. Both conventions yield the full
+\(M/104\) witnesses at the same original averages. Whether suitable
+cuts and margins always exist remains open.
+[Indexed window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
+· [Distinct nonempty window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
 
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no

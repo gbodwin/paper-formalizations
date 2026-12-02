@@ -2126,8 +2126,8 @@ only incidences actually present. Both conventions use both original
 budgets and all four original-average caps.
 [Actual cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
 · [Degree split after row selection](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L66)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
 
 A cut at packed rank \(c\) can mark the last \(m_c\) ranks up to
 and including \(c\), restricted to ranks on that row. For each
@@ -2147,6 +2147,21 @@ input row order. These are sufficient conditions for the
 [Window cost](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L49)
 · [Variable margins](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
 · [Uniform rank-span condition](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
+
+The cut positions can be chosen separately for each row in packed
+rank order. For a cut set \(C\), the label count is \(p+|C|\).
+Assume \(31|C|\le16p\), each piece has length at most
+\(\lfloor4M/p\rfloor\), and deleting at most \(M/5\) incidences
+hits the actual crossed returns through radius \(k-5\). In the
+dense branch the path-budget trim keeps at least \(124M/235\)
+before the degree split. The resulting \(M/104\) witnesses fit
+both budgets and all four original-average caps. The low-mass
+construction supplies the sparse branch. Windows give one way to
+supply the cover. Existence of cuts and a cover meeting these
+bounds for arbitrary full-free input remains open.
+[Chosen packed split](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
+· [Indexed window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
+· [Distinct nonempty window witness](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
 
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled

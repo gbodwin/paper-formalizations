@@ -2257,8 +2257,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   full-free witness of mass at least \(M/104\) with all four original
   caps in either convention.
   [Actual crossed-return cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
-  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
+  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L89)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L122).
 - A cut can cover an endpoint of a crossed return by erasing a
   window of incidences immediately before that cut in packed rank
   order. If the windows meet all crossed returns through radius
@@ -2268,6 +2268,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   These criteria supply the cover for the same \(M/104\) witnesses.
   [Individual widths](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
   · [Common width](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
+  The cuts may also be selected to suit those windows. It suffices
+  that \(31\) times the cut count is at most \(16p\) and each piece
+  fits the original width. Both witnesses keep the same \(M/104\).
+  [Indexed choice of cuts](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L247)
+  · [Distinct nonempty choice](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L274).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
