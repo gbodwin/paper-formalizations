@@ -31,10 +31,11 @@ private theorem frozenLowerWidth_bounds {M budget : ℕ} (positive : 0<budget) (
   rw [show 4*w*budget=(4*budget)*w by ring]
   omega
 
-private theorem frozen_full_of_prime_moment_block_at_rank {n p M cutoff q rank : ℕ} [Fact (Nat.Prime q)]
+private theorem frozen_full_of_moment_modulus_at_rank {n p M cutoff q rank : ℕ}
     (hn : 0<n) (hp : 0<p) (two : 2≤rank) (denseV : 8*n≤M) (denseP : 8*p≤M)
     (rankEnough : min (min cutoff (frozenLowerWidth M p)) (frozenLowerWidth M n)≤rank)
-    (fieldRoom : max (frozenLowerWidth M n) (frozenLowerWidth M p)≤q)
+    (modulusRoom : max (frozenLowerWidth M n) (frozenLowerWidth M p)≤q)
+    (coprime : ∀ gap : ℕ, 0<gap → gap<frozenLowerWidth M n → Nat.Coprime gap q)
     (room : let degree := frozenLowerWidth M n
             let width := frozenLowerWidth M p
             let scale := q^(rank-1)
@@ -46,19 +47,34 @@ private theorem frozen_full_of_prime_moment_block_at_rank {n p M cutoff q rank :
   let width := frozenLowerWidth M p
   obtain ⟨dTwo,lowerV,upperV⟩ := frozenLowerWidth_bounds hn denseV
   obtain ⟨wTwo,lowerI,upperI⟩ := frozenLowerWidth_bounds hp denseP
-  have prime : Nat.Prime q := Fact.out
   have dPos : 0<degree := by change 2≤degree at dTwo; omega
   have wPos : 0<width := by change 2≤width at wTwo; omega
-  have qPos := prime.pos
+  have qPos : 0<q := wPos.trans_le ((le_max_right _ _).trans modulusRoom)
   obtain ⟨rows,distinct,valid,free,_,degreeExact,_⟩ :=
-    prime_moment_rectangular_full_rows_with_slope_bound q rank two wTwo
-      ((le_max_right degree width).trans fieldRoom) ((le_max_left degree width).trans fieldRoom)
+    moment_rectangular_full_rows_of_coprime_differences q rank two wTwo
+      ((le_max_right degree width).trans modulusRoom) ((le_max_left degree width).trans modulusRoom) coprime
   have massFit : width*(degree*q^(rank-1))≤M :=
     (Nat.mul_le_mul_left width room.2).trans upperI
   exact frozen_of_compatible_regular_path_block rows distinct (fun i => ⟨(valid i).1,(valid i).2.1⟩)
     (free cutoff rankEnough) (fun i => (valid i).2.2) degreeExact
     (by positivity) (by positivity) wPos room.1 room.2 massFit lowerV lowerI
     (upperV.trans (by omega)) (upperI.trans (by omega))
+
+private theorem frozen_full_of_prime_moment_block_at_rank {n p M cutoff q rank : ℕ} [Fact (Nat.Prime q)]
+    (hn : 0<n) (hp : 0<p) (two : 2≤rank) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (rankEnough : min (min cutoff (frozenLowerWidth M p)) (frozenLowerWidth M n)≤rank)
+    (fieldRoom : max (frozenLowerWidth M n) (frozenLowerWidth M p)≤q)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := q^(rank-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  refine frozen_full_of_moment_modulus_at_rank hn hp two denseV denseP rankEnough fieldRoom ?_ room
+  intro gap positive small
+  have prime : Nat.Prime q := Fact.out
+  exact (Nat.coprime_of_lt_prime positive.ne' (small.trans_le ((le_max_left _ _).trans fieldRoom)) prime).symm
 
 /-- Use a prime field to obtain a full-free witness with the original
 degree and length caps. The chosen field must contain the two integer
@@ -171,5 +187,119 @@ theorem exists_frozen_full_all_of_prime_moment_room_with_slope_bound {n p M : �
       (by simpa only [min_eq_right (show frozenLowerWidth M p ≤ cutoff from widthLe)] using room)
   have all := bridgeFree_all_of_cutoff_ge_min free ((min_le_min vFit tFit).trans (le_max_right _ _))
   exact ⟨v,vFit,t,tFit,clean,distinct,valid,all,kept,upper,caps⟩
+
+/-- A specified modulus with coprime slope differences suffices for
+the same original-average guarantees as a prime field. -/
+theorem exists_frozen_full_of_moment_modulus {n p M cutoff q : ℕ}
+    (hn : 0<n) (hp : 0<p) (two : 2≤cutoff) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (modulusRoom : max (frozenLowerWidth M n) (frozenLowerWidth M p)≤q)
+    (coprime : ∀ gap : ℕ, 0<gap → gap<frozenLowerWidth M n → Nat.Coprime gap q)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let rank := min (min cutoff width) degree
+            let scale := q^(rank-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  frozen_full_of_moment_modulus_at_rank
+    hn hp (le_min (le_min two (frozenLowerWidth_bounds hp denseP).1) (frozenLowerWidth_bounds hn denseV).1)
+    denseV denseP le_rfl modulusRoom coprime room
+
+/-- One full-free witness excludes every bridge size when the block
+at the smaller of the two lower widths fits both budgets. -/
+theorem exists_frozen_full_all_of_moment_modulus {n p M q : ℕ}
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (modulusRoom : max (frozenLowerWidth M n) (frozenLowerWidth M p)≤q)
+    (coprime : ∀ gap : ℕ, 0<gap → gap<frozenLowerWidth M n → Nat.Coprime gap q)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := q^(min width degree-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let width := frozenLowerWidth M p
+  let degree := frozenLowerWidth M n
+  have two : 2≤min width degree :=
+    le_min (frozenLowerWidth_bounds hp denseP).1 (frozenLowerWidth_bounds hn denseV).1
+  have enough : min (min (min n p) width) degree≤min width degree :=
+    min_le_min (min_le_right _ _) le_rfl
+  obtain ⟨v,vFit,t,tFit,clean,distinct,valid,free,kept,upper,caps⟩ :=
+    frozen_full_of_moment_modulus_at_rank hn hp two denseV denseP enough modulusRoom coprime room
+  exact ⟨v,vFit,t,tFit,clean,distinct,valid,bridgeFree_all_of_cutoff_ge_min free (min_le_min vFit tFit),
+    kept,upper,caps⟩
+
+/-- For degree at least two, bound the modulus by Bertrand's estimate or by the first
+integer at least the larger width congruent to one modulo the factorial. -/
+def momentModulusBound (degree width : ℕ) : ℕ :=
+  let D := max degree width
+  let f := (degree-1).factorial
+  min (2*D) (f*((D-2)/f+1)+1)
+
+/-- A suitable modulus can be chosen either prime or congruent to one
+modulo the factorial of the largest positive slope difference. -/
+theorem exists_moment_modulus (degree width : ℕ) (two : 2≤degree) :
+    let D := max degree width
+    ∃ q, D≤q ∧ q≤momentModulusBound degree width ∧
+      ∀ gap : ℕ, 0<gap → gap<degree → Nat.Coprime gap q := by
+  let D := max degree width
+  let f := (degree-1).factorial
+  let t := (D-2)/f
+  let candidate := f*(t+1)+1
+  have twoD : 2≤D := two.trans (le_max_left _ _)
+  change ∃ q, D≤q ∧ q≤min (2*D) candidate ∧
+    ∀ gap : ℕ, 0<gap → gap<degree → Nat.Coprime gap q
+  by_cases primeBound : 2*D≤candidate
+  · obtain ⟨q,prime,above,fits⟩ := Nat.exists_prime_lt_and_le_two_mul D (by omega)
+    refine ⟨q,above.le,by rwa [min_eq_left primeBound],?_⟩
+    intro gap positive small
+    exact (Nat.coprime_of_lt_prime positive.ne' ((small.trans_le (le_max_left _ _)).trans above) prime).symm
+  · have fPos : 0<f := Nat.factorial_pos _
+    have lower : D-2 < f*(t+1) := Nat.lt_mul_div_succ _ fPos
+    refine ⟨candidate,by dsimp only [candidate]; omega,by rw [min_eq_right (le_of_not_ge primeBound)],?_⟩
+    intro gap positive small
+    have divides : gap ∣ f := Nat.dvd_factorial positive (by omega)
+    have whole : Nat.Coprime (f*(t+1)) candidate :=
+      Nat.coprime_self_add_right.mpr (Nat.coprime_one_right _)
+    exact Nat.Coprime.coprime_dvd_left (dvd_mul_of_dvd_left divides _) whole
+
+/-- Choose a modulus within the prime or factorial bound and fit its
+block at the rank for the specified cutoff. -/
+theorem exists_frozen_full_of_coprime_moment_room {n p M cutoff : ℕ}
+    (hn : 0<n) (hp : 0<p) (two : 2≤cutoff) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := (momentModulusBound degree width)^(min (min cutoff width) degree-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  obtain ⟨q,within,bound,coprime⟩ := exists_moment_modulus degree width (frozenLowerWidth_bounds hn denseV).1
+  have scale := Nat.pow_le_pow_left bound (min (min cutoff width) degree-1)
+  exact exists_frozen_full_of_moment_modulus hn hp two denseV denseP within coprime
+    ⟨(Nat.mul_le_mul_left width scale).trans room.1, (Nat.mul_le_mul_left degree scale).trans room.2⟩
+
+/-- Use the tighter of the prime and factorial modulus bounds to
+obtain one full-free witness at every bridge size. -/
+theorem exists_frozen_full_all_of_coprime_moment_room {n p M : ℕ}
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := (momentModulusBound degree width)^(min width degree-1)
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  obtain ⟨q,within,bound,coprime⟩ := exists_moment_modulus degree width (frozenLowerWidth_bounds hn denseV).1
+  have scale := Nat.pow_le_pow_left bound (min width degree-1)
+  exact exists_frozen_full_all_of_moment_modulus hn hp denseV denseP within coprime
+    ⟨(Nat.mul_le_mul_left width scale).trans room.1, (Nat.mul_le_mul_left degree scale).trans room.2⟩
 
 end OnlineReachabilityPreservers

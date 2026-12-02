@@ -1435,19 +1435,31 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and vertex degree \(d\), which disjoint copies preserve.
   For \(k\ge w\), one witness works at every cutoff, since a bridge needs
   strictly increasing distinct layers.
-  [Prime moment rows with separate widths](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L481)
-  · [Original caps for a specified prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L66)
-  · [Explicit condition independent of the prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L102)
-  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L116).
+  [Prime moment rows with separate widths](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L523)
+  · [Original caps for a specified prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L82)
+  · [Explicit condition independent of the prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118)
+  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L132).
 - The same condition needs only \(B=(2\max(d,w))^{\min(k,w,d)-1}\)
   when the number of slopes is counted as well. Grouping the moment
   equations by slope gives at most \(d\) coefficients. The finite-cutoff
   theorem retains the \(M/8\) guarantee, both budgets and all four
   starting caps. Taking the exponent \(\min(w,d)-1\) gives one witness
   that excludes every full bridge.
-  [Bound the number of slopes](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L318)
-  · [Finite-cutoff witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L139)
-  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155).
+  [Bound the number of slopes](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
+  · [Finite-cutoff witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
+  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
+- Composite moduli also work if each positive slope difference is
+  coprime to the modulus. For \(D=\max(d,w)\) and \(f=(d-1)!\),
+  the two budget tests can use
+  \(Q=\min(2D,1+f\lceil(D-1)/f\rceil)\) in place of \(2D\).
+  This retains the same density hypotheses, original caps and
+  \(M/8\) guarantee. For \(n=729\), \(p=243\), and \(M=8748\),
+  the modulus nine fits both budgets exactly and gives a witness
+  excluding every full bridge.
+  [Residue-ring construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L330)
+  · [Choose the modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
+  · [Finite-cutoff witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L270)
+  · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
@@ -3569,7 +3581,7 @@ For prime \(q\) and any \(k\ge2\), a moment-curve construction gives
 \(q^k\) distinct simple rows on \(q^k\) vertices. Each row has length \(q\),
 and each vertex has degree \(q\). The mass is \(q^{k+1}\), and the rows exclude full
 bridges through \(k\). If \(q\le k\), they exclude every full bridge.
-[Regular rows at a prescribed cutoff](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L247).
+[Regular rows at a prescribed cutoff](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L260).
 
 At equal positive budgets \(n=p\) and any fixed cutoff \(k\ge4\), a
 distinct nonempty full witness keeps at least the literal half maximum

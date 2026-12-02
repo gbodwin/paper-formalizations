@@ -4504,9 +4504,9 @@ every bridge is excluded. For instance \(n=p=2^{11}\),
 \(M=2^{15}\), and \(k=7\) satisfy the moment bound, with the two
 budget inequalities at equality. The alternating walk-ball
 condition does not apply at these counts.
-[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L481)
-· [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L102)
-· [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L116).
+[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L523)
+· [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118)
+· [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L132).
 
 Counting distinct slopes further lowers the moment rank to
 \(r=\min(k,w,d)\) under the same density and budget conditions.
@@ -4517,9 +4517,23 @@ witness for every cutoff. For \(n=128\), \(p=32\), \(M=1024\)
 and \(k=7\), the rounded lower widths are \(d=2\) and \(w=8\).
 The new two budget tests hold at equality, and the previous
 layer-only rank seven does not give a fitting block.
-[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L318)
-· [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L139)
-· [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155).
+[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
+· [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
+· [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
+
+Let \(D=\max(d,w)\) and \(f=(d-1)!\). The determinant argument
+allows the bound \(Q=\min(2D,1+f\lceil(D-1)/f\rceil)\) on the
+residue modulus. Use \(wQ^{r-1}\le n\) and \(dQ^{r-1}\le p\)
+with \(r=\min(k,w,d)\), or \(r=\min(w,d)\) for an all-size witness.
+The density, mass, simplicity, distinctness, budget and frozen-cap
+conditions are the same as for prime moduli. At \(n=729\), \(p=243\),
+\(M=8748\), the lower widths are \(d=3,w=9\) and \(Q=9\).
+Both budget tests hold at equality for \(r=3\). Every prime large
+enough for the nine layers is at least eleven and fails that fit test.
+[Rectangular rows over a residue ring](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L330)
+· [Bound a compatible modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
+· [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L270)
+· [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
@@ -6980,7 +6994,7 @@ and all degrees and lengths equal \(q\). The exact statement
 excludes every cutoff \(c\) with \(\min(c,q)\le k\), including
 all cutoffs when \(q\le k\). This supplies regular full witnesses
 and a lower bound on the full extremum at those budgets.
-[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L247).
+[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L260).
 
 The literal witness-average comparison in Lemma 39 has a sharper
 quantitative bound for equal positive budgets. For every fixed \(k\ge4\),

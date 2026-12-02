@@ -698,8 +698,8 @@ bridge uses distinct increasing layers, only \(r=\min(k,w)\) slope
 moments including the constant are needed for cutoff \(k\).
 At the two rounded-up one-quarter widths, a fitting block and its
 disjoint copies meet the original caps and retain at least \(M/8\).
-[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L481)
-· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L102).
+[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L523)
+· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118).
 
 The Vandermonde equations use one unknown per participating slope.
 There are at most \(d\) such slopes even for a bridge with more than
@@ -709,9 +709,26 @@ contains a positive sum of natural layer increments, smaller than
 the prime. This contradicts vanishing of the coefficient in the
 field. Hence \(r=\min(k,w,d)\) moments suffice without changing the
 copy construction or the original-average guarantees.
-[Grouped moment equations](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L318)
-· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L139)
-· [Witness excluding all full bridges](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155).
+[Grouped moment equations](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
+· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
+· [Witness excluding all full bridges](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
+
+The Vandermonde determinant is a unit in a residue ring when each
+pair of selected slopes has unit difference. The remaining
+contradiction uses the natural layer increment sum strictly between
+zero and the modulus. With consecutive slopes \(0,\ldots,d-1\),
+it suffices that \(q\ge\max(d,w)\) and every integer in
+\([1,d-1]\) is coprime to \(q\). The coprimality condition holds for
+a prime from Bertrand's interval and for any \(q\) congruent to one
+modulo \((d-1)!\).
+Choosing the option with the smaller upper bound widens the
+budget conditions while preserving both budgets, the four caps and
+the \(M/8\) guarantee. The fixed-modulus theorems also allow a
+separately chosen \(q\) with the same coprimality.
+[Coprime differences](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L330)
+· [Specified modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L193)
+· [Choose a modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
+· [All-size witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
 
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
@@ -4288,7 +4305,7 @@ local-order upper bound and recurrence of Theorem 43.
   an arc chain uses distinct first-coordinate layers, so a bridge
   has size at most \(q\) and the full exclusion holds at all sizes
   when \(q\le k\).
-  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L247).
+  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L260).
 
   Below cutoff two, both exclusions are vacuous. On \(n\) vertices the
   count of simple lists, including the empty list, is less than \(3n!\).
