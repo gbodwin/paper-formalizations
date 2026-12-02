@@ -1514,6 +1514,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Sharp width](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L211)
   · [Frozen caps](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L275).
 
+
+- For simple paths already excluding the chosen half or full bridges through
+  any cutoff, refining the two incidence projections gives an indexed
+  output-average witness with both original budgets
+  and factor-256 degree and length bounds. It keeps at least
+  \(M/[8(1+\lfloor\log_2 M\rfloor)^2]\) for positive mass \(M\).
+  The distinct nonempty version gives the same four bounds with a
+  denominator of \(9216(1+\lfloor\log_2 M\rfloor)^2\) when the cutoff
+  is at least two, the budgets are positive and \(M\ge n\).
+  [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
+  · [Distinct witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
+
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+

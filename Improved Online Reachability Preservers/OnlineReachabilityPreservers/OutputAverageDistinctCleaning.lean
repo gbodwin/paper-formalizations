@@ -41,8 +41,8 @@ private theorem outputAverageCaps_of_uniform {V I : Type*} [DecidableEq V] [Fint
     change ((M:ℝ)/Fintype.card I)/4 ≤ _ ∧ _ ≤ 4*((M:ℝ)/Fintype.card I)
     rw [avg,length]
     constructor <;> linarith [Nat.cast_nonneg (α := ℝ) l]
-
-private theorem outputAverage_distinct_sparse {n p M k retention : ℕ}
+/-- A sparse mass bound gives a distinct uniform witness within both budgets. -/
+theorem outputAverage_distinct_sparse {n p M k retention : ℕ}
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
     (enoughPairs : p ≤ n*n) (sparse : M ≤ (4*retention)*p) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),

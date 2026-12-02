@@ -4725,6 +4725,36 @@ maxima of distinct nonempty paths from cutoff two. The retention factors
 are \(M/392\) and \(M/7056\), respectively. Both models meet both
 budgets and all four caps relative to the output averages.
 
+
+The [weak uniformization argument](https://eccc.weizmann.ac.il/report/2005/095/)
+of Alon, Newman, Shen, Tardos and Vereshchagin gives a
+subsequence-based indexed output-average guarantee at arbitrary
+cutoffs. Start with simple paths already excluding the chosen
+half or full bridges through the cutoff, with positive incidence
+mass \(M\). Refine a set of
+incidences along its two projections. Each step thresholds fiber
+sizes and retains at least half of the surviving incidences.
+A pair of steps bounds the next exponent by
+\(\lfloor a/2\rfloor+3\) when the current bound is \(a\). The extracted set keeps at least
+\(M/[4(1+\lfloor\log_2 M\rfloor)^2]\), with each maximum fiber
+size at most 64 times the mean over occupied fibers.
+
+Peeling at one 256th of the two resulting width bounds costs at
+most half of the extracted mass. The witness fits both original
+budgets, preserves the given bridge exclusion at its cutoff, and
+satisfies all four output-average bounds with factor 256. It keeps
+at least \(M/[8(1+\lfloor\log_2 M\rfloor)^2]\) in the indexed
+convention. For distinct nonempty input, cutoff at least two,
+positive budgets and \(M\ge n\), the distinct witness keeps at
+least \(M/[9216(1+\lfloor\log_2 M\rfloor)^2]\). A short surviving
+row bounds the total mass in terms of the path budget and permits
+a uniform full-free replacement. The general constant-retention
+factor-four conclusion stays open in the remaining cases.
+[Projection refinement](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L164)
+· [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
+
+
 [Output-average full component cleaning](OnlineReachabilityPreservers/IncreasingFullAverageCleaning.lean)
 retains at least \(M/523\) with both original budgets and all four caps
 relative to the output averages. At a cutoff of at least three, it applies
