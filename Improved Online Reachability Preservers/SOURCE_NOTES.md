@@ -204,6 +204,21 @@ cutoff-four cleaning theorem applicable.
 · [Midpoint split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L132)
 · [Forbidden bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
 
+There is also an exact full maximizer for which the split can fail when
+the two subpaths may be arbitrary disjoint subsequences. On four vertices,
+the rows `[(0,1,2,3),(3,2,1,0),(1)]` attain the full maximum nine with
+three distinct nonempty paths. No initial deletion applies. Assign the
+singleton to a new copy of vertex 1, retaining full exclusion. Split the
+first row into `(0,1)` and `(2,3)`, and the reverse row into its two
+disjoint subsequences `(3,0)` and `(2,1)`. The same chain and river form
+a full four-bridge. Section 2 of [8] permits a subpath to be a
+noncontiguous subsequence. Its Appendix B proof additionally requires
+the two pieces to concatenate to the original row.
+[Exact full maximum](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L169)
+· [Degree copies preserve full exclusion](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L216)
+· [Disjoint subsequences](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L232)
+· [Full four-bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L247).
+
 For Lemma 23 at cutoff four, let \(M\) be the mass of the simple indexed
 input, \(L=\lfloor4M/p\rfloor\), \(S\) the incidence mass on paths longer
 than \(L\), and \(T\) the sum of length excesses above \(L\). Low mass,

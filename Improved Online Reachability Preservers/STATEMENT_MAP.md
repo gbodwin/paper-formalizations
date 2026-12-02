@@ -5064,6 +5064,12 @@ keeps half-four exclusion, then the [printed midpoint split](OnlineReachabilityP
 creates a [half-four bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
 The cutoff-four replacement proves the cleaning existence claim.
 
+The same budgets have [full maximum nine](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L169).
+If subpaths are disjoint subsequences, a balanced split on that full
+maximizer creates a [full four-bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L247).
+The reverse row's two pieces interleave. The cited Appendix B requires
+the pieces to concatenate to the original row.
+
 For Lemmas 23 and 39, the [component-cut theorems](OnlineReachabilityPreservers/ComponentSplitCleaning.lean)
 cover possibly cyclic simple paths whose visits to each strongly connected
 component of the precedence graph have length at most \(\lfloor M/p\rfloor\).

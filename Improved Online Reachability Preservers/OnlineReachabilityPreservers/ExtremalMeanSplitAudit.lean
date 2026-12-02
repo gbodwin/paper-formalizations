@@ -161,4 +161,98 @@ theorem extremalMeanSplitPieces_new_half_four :
   change (0 : Fin 4)<2
   decide +kernel
 
+
+/-- Two opposite spanning rows and a singleton also attain the full benchmark. -/
+def extremalSubsequenceRows : Fin 3 → List (Fin 4) := ![[0,1,2,3],[3,2,1,0],[1]]
+
+/-- The full input is a maximizer, with distinct nonempty simple rows. -/
+theorem extremalSubsequenceRows_maximal {cutoff : ℕ} (two : 2≤cutoff) :
+    Function.Injective extremalSubsequenceRows ∧
+      (∀ i, (extremalSubsequenceRows i).Nodup ∧ extremalSubsequenceRows i≠[]) ∧
+      BridgeFree (BeforeIn extremalSubsequenceRows) cutoff ∧
+      (∑ i, (extremalSubsequenceRows i).length)=9 ∧
+      ∀ paths : Fin 3 → List (Fin 4), (∀ i, (paths i).Nodup) → BridgeFree (BeforeIn paths) cutoff →
+        (∑ i, (paths i).length) ≤ 9 := by
+  have different : ∀ i j, extremalSubsequenceRows i = extremalSubsequenceRows j → i = j := by decide +kernel
+  refine ⟨fun {_ _} eq => different _ _ eq,by decide +kernel,?_,by decide +kernel,?_⟩
+  · intro k _
+    refine ⟨fun bridge => ?_⟩
+    have short := bridge_path_count_le bridge
+    simp only [Fintype.card_fin] at short
+    have limit : k≤1 := by omega
+    have active : ∀ (i : Fin 3) (x y : Fin 4), BeforeIn extremalSubsequenceRows i x y → i≠2 := by
+      unfold BeforeIn
+      decide +kernel
+    interval_cases k
+    · have noPair : ∀ (x y : Fin 4) (a r : Fin 3), r≠a →
+          BeforeIn extremalSubsequenceRows a x y → BeforeIn extremalSubsequenceRows r x y → False := by
+        unfold BeforeIn
+        decide +kernel
+      exact noPair (bridge.vertex 0) (bridge.vertex 1) (bridge.arc 0) bridge.river
+        (bridge.river_ne_arc 0) (bridge.arcStep 0) bridge.riverStep
+    · have noTriple : ∀ (a b r : Fin 3), a≠b → r≠a → r≠b → a≠2 → b≠2 → r≠2 → False := by decide +kernel
+      exact noTriple (bridge.arc 0) (bridge.arc 1) bridge.river
+        (fun eq => (by decide : (0 : Fin 2)≠1) (bridge.distinctArcs eq))
+        (bridge.river_ne_arc 0) (bridge.river_ne_arc 1)
+        (active _ _ _ (bridge.arcStep 0)) (active _ _ _ (bridge.arcStep 1)) (active _ _ _ bridge.riverStep)
+  · intro paths simple free
+    exact three_half_two_rows_mass_le paths simple (fun _ bound => free.halfFree (bound.trans two))
+
+/-- In the same frozen budgets, the degree split can put the singleton on a new copy. -/
+def extremalSubsequenceCopies : Fin 3 → List (Fin 5) := ![[0,1,2,3],[3,2,1,0],[4]]
+
+/-- The degree split and the frozen lower tests permit this intermediate family. -/
+theorem extremalSubsequenceCopies_parameters :
+    (∀ i, (extremalSubsequenceCopies i).map extremalMeanSplitProject = extremalSubsequenceRows i) ∧
+    (∀ i, 9 ≤ 12*(extremalSubsequenceRows i).length) ∧
+    (∀ v, 9 ≤ 16*(occurrences (fun i => (extremalSubsequenceRows i).toFinset) v).card) ∧
+    (∀ v, 9 < 4*(occurrences (fun i => (extremalSubsequenceRows i).toFinset) v).card ↔ v=1) ∧
+    (occurrences (fun i => (extremalSubsequenceCopies i).toFinset) 1).card=2 ∧
+    (occurrences (fun i => (extremalSubsequenceCopies i).toFinset) 4).card=1 ∧
+    (∀ v, 4*(occurrences (fun i => (extremalSubsequenceCopies i).toFinset) v).card ≤ 9) := by
+  decide +kernel
+
+/-- At each cutoff the permitted degree split keeps full-bridge exclusion. -/
+theorem extremalSubsequenceCopies_fullFree (cutoff : ℕ) :
+    BridgeFree (BeforeIn extremalSubsequenceCopies) cutoff := by
+  have large : 2≤max cutoff 2 := le_max_right _ _
+  have original := (extremalSubsequenceRows_maximal large).2.2.1
+  have step : ∀ (i : Fin 3) (x y : Fin 5), BeforeIn extremalSubsequenceCopies i x y →
+      BeforeIn extremalSubsequenceRows i (extremalMeanSplitProject x) (extremalMeanSplitProject y) := by
+    unfold BeforeIn
+    decide +kernel
+  have copied := original.split_list_vertices_any extremalMeanSplitProject (fun {_ _ _} found => step _ _ _ found)
+  exact fun _ within => copied (within.trans (le_max_left _ _))
+
+/-- This version uses disjoint subsequences on the reverse row. -/
+def extremalSubsequencePieces : Fin 5 → List (Fin 5) := ![[0,1],[2,3],[3,0],[2,1],[4]]
+
+/-- Both path splits are balanced, disjoint, and cover the original rows.
+The reverse row's two pieces need the subsequence interpretation of subpath. -/
+theorem extremalSubsequencePieces_parameters :
+    (∀ i, 3 < (extremalSubsequenceCopies i).length ↔ i≠2) ∧
+    extremalSubsequencePieces 0 = (extremalSubsequenceCopies 0).take 2 ∧
+    extremalSubsequencePieces 1 = (extremalSubsequenceCopies 0).drop 2 ∧
+    (extremalSubsequencePieces 2).Sublist (extremalSubsequenceCopies 1) ∧
+    (extremalSubsequencePieces 3).Sublist (extremalSubsequenceCopies 1) ∧
+    Disjoint (extremalSubsequencePieces 2).toFinset (extremalSubsequencePieces 3).toFinset ∧
+    (extremalSubsequencePieces 2).toFinset ∪ (extremalSubsequencePieces 3).toFinset =
+      (extremalSubsequenceCopies 1).toFinset ∧
+    (∀ i : Fin 4, (extremalSubsequencePieces i.castSucc).length=2) ∧
+    extremalSubsequencePieces 4=extremalSubsequenceCopies 2 := by
+  decide +kernel
+
+/-- With disjoint subsequences, the printed path split also fails on a
+full-bridge-free maximizer. The copied output contains the earlier four-row example. -/
+theorem extremalSubsequencePieces_new_full_four : Nonempty (Bridge (BeforeIn extremalSubsequencePieces) 2) := by
+  let lift : Fin 4 ↪ Fin 5 := Fin.castLEEmb (by decide)
+  have same : ∀ i x y, BeforeIn splitExampleAfter i x y →
+      BeforeIn extremalSubsequencePieces (lift i) (lift x) (lift y) := by
+    unfold BeforeIn
+    decide +kernel
+  obtain ⟨bridge,_⟩ := splitExample_creates_half_four
+  let tagged := bridge.mapVertices (after := fun i x y => BeforeIn extremalSubsequencePieces (lift i) x y)
+    lift lift.injective same
+  exact ⟨tagged.mapPaths lift lift.injective (fun _ _ _ h => h)⟩
+
 end OnlineReachabilityPreservers.SourceAudit

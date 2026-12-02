@@ -2465,6 +2465,11 @@ mean-width midpoint split creates a forbidden half-four bridge on that
 maximizer. The replacement cleaning proof still applies at cutoff four.
 [Exact maximum](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L86)
 · [Forbidden bridge after the printed split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
+At the same budgets the full maximum is nine. With the interpretation of
+subpaths as disjoint subsequences, the two opposite spanning rows of a
+full maximizer can split into a full four-bridge.
+[Exact full maximum](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L169)
+· [Bridge after disjoint subsequence splits](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L247).
 For four vertices and five paths at any cutoff of at least three, the full
 extremum equals eleven and the half extremum equals twelve. Both witnesses
 have distinct nonempty rows. Both upper bounds also apply with fewer vertices
