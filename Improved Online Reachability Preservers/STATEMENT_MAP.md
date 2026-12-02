@@ -4463,6 +4463,17 @@ six-cycle is enough to infer a full three-bridge.
 [Cycle length](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L336)
 · [Full three-bridge](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
 
+For such half-six families with full-three exclusion, the opposite-link
+bound \(E\le wn\) holds at any integer \(w\) with \(n<(w+1)w^2\).
+If the input rows are simple, both budgets are positive,
+\(M\ge\max(n,p)\), and \(24wn\le11M\), a cleaned witness retains at
+least \(M/288\) with both budgets and all four starting-average caps.
+For distinct nonempty input rows, \(M\ge p\) follows from nonemptiness
+and the witness is distinct and nonempty.
+[Opposite-link count](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L53)
+· [Indexed cleaning](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
+· [Literal cleaning](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

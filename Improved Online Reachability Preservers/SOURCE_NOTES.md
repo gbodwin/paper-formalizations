@@ -1087,6 +1087,23 @@ entering that vertex.
 [Six-cycle exclusion with the two hypotheses](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L305)
 · [Necessary full three-bridge](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
 
+The absence of cycles through six makes the endpoints of three-step
+paths from a fixed vertex distinct among paths with no immediate reversal.
+With minimum degree \(d\), there are at least \(d(d-1)^2\) such endpoints.
+If \(n<(w+1)w^2\), successively remove a vertex of degree at most \(w\)
+from each induced graph. This bounds the original opposite-link count
+by \(wn\). For simple half-six input with full-three exclusion and mass
+\(M\), \(24wn\le11M\) then yields at least \(13M/24\) after opposite
+pruning. With positive budgets and \(M\ge\max(n,p)\), the cleaning
+witness retains at least \(M/288\) and satisfies both original budgets
+and all four starting-average caps. Distinct nonempty rows ensure
+\(M\ge p\) and give a distinct nonempty witness under the other
+hypotheses.
+[Minimum degree on opposite links](OnlineReachabilityPreservers/OppositeLinkDepthThree.lean#L93)
+· [Edge count by deletion](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L15)
+· [Indexed witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

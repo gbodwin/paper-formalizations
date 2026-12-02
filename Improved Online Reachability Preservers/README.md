@@ -1526,6 +1526,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   exclusion therefore supplies a full three-bridge.
   [Cycle length bound](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L336)
   · [Full three-bridge from a six-cycle](OnlineReachabilityPreservers/HalfSixFullThreeOppositeLinks.lean#L368).
+  With the same exclusions, three-step paths with no immediate reversal
+  from one vertex have distinct endpoints. If \(n<(w+1)w^2\), deleting
+  vertices of degree at most \(w\) bounds the number of opposite links
+  by \(wn\). For simple input rows, if additionally \(24wn\le11M\),
+  opposite pruning leaves at least \(13M/24\). With positive budgets
+  and \(M\ge\max(n,p)\), the half-six cleaning witness retains
+  \(M/288\) with both original budgets and all four starting-average
+  caps. Distinct nonempty input rows ensure \(M\ge p\) and give a
+  distinct nonempty witness.
+  [Three-step count](OnlineReachabilityPreservers/OppositeLinkDepthThree.lean#L24)
+  · [Opposite-link count](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L53)
+  · [Indexed witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
