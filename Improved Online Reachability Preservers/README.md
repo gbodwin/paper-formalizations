@@ -303,6 +303,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Re-encoded sample length](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleClock.lean#L8)
   · [Native execution bound in the original lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleClock.lean#L84).
 
+  The native selected graph satisfies the same fair-bit bounds when the
+  supplied bit array determines the re-encoded threshold rows. One
+  array governs every prefix, with at most \(2|E|^2\) bits.
+  [Native output under the finite fair-bit law](OnlineReachabilityPreservers/SteinerThinNativeSimpleFairBits.lean#L19).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
