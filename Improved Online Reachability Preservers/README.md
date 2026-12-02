@@ -2217,6 +2217,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   is \(M/4\) for indexed input and \(M/8\) for feasible distinct
   nonempty input, both at full cutoff seven.
   [Projection of the groups](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L73) · [Original width test](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L101) · [Literal witness](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L125).
+- Excluding directed triangles of row comparisons makes each
+  protected group have at most two vertices, even when the triangle
+  test allows repeated row labels. The simple input excludes full
+  bridges through seven and has positive budgets and \(M\ge n\).
+  Require \(M\ge p\) for indexed input. Distinct nonempty input has
+  this inequality automatically. The witnesses retain \(M/4\) indexed
+  and \(M/8\) distinct nonempty, with both budgets and all four caps.
+  Deleting incidences to remove all such triangles also works. A
+  deletion of at most one third of the original incidence mass
+  gives a witness of mass at least \(M/14\) under either convention.
+  [Protected pairs](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L26)
+  · [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
+  · [Literal erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
@@ -2394,7 +2407,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   individual losses are at most \(M/12\) and \(M/8\). After frozen peeling,
   the indexed witness has mass at least \(M/4\), both budgets, all four
   caps and the original full or half cutoff.
-  [Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L410).
+  [Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L447).
 - The two support trims also apply when the degree groups have varying
   sizes. Assume simple admissible copies of mass \(M\) at least both
   positive budgets, with all degrees within the original width. At most

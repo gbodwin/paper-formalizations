@@ -4298,6 +4298,23 @@ witness at full cutoff seven with both original budgets and all
 four original-average caps.
 [Linked comparison projection](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L57) · [Component size comparison](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L73) · [Original component test](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L101) · [Literal witness](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L125).
 
+If the union of row comparisons excludes directed triangles, including
+triangles with repeated row labels, the protected links form a matching
+on every row. This gives the indexed
+\(M/4\) and distinct nonempty \(M/8\) full-seven witnesses, within both
+budgets and all four original-average caps. If a set of deleted
+incidences removes every directed comparison triangle and has actual
+charge at most \(M/3\), the original widths and the quadratic trimming
+bound give an \(M/14\) witness under either convention. The original
+simple input excludes full bridges through seven. The original budgets
+are positive and \(M\ge n\). In the indexed case require \(M\ge p\), which
+follows from nonempty input in the literal case.
+[Matching bound](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L26)
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L59)
+· [Literal witness](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L75)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
+· [Literal erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
+
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no
 full bridges at any size. The path width is four. The protected
@@ -5622,7 +5639,7 @@ width give quadratic loss bounds for the two support trims. Their
 individual losses are at most \(M/12\) and \(M/8\). After frozen peeling,
 the indexed witness has mass at least \(M/4\), both budgets, all four
 caps and the original full or half cutoff.
-[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L410).
+[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L447).
 
 The two support trims also apply when the degree groups have varying
 sizes. Assume simple admissible copies of mass \(M\) at least both

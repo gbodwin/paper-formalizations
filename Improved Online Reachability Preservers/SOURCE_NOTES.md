@@ -1932,7 +1932,7 @@ packing preserve full exclusion through seven and yield a frozen
 \(M/4\) witness with both original budgets and all four caps. The
 same test on the original rows suffices by projection. It gives a frozen \(M/8\)
 distinct nonempty witness for feasible literal input.
-[Packing at a certified radius](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L253) · [Frozen cleaning with certified groups](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L391) · [Original component test](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
+[Packing at a certified radius](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L253) · [Frozen cleaning with certified groups](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L428) · [Original component test](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
 
 For simple full-seven-free input of mass \(M\) at least both
 positive budgets, first restrict each row to a sublist. Add the
@@ -2015,7 +2015,7 @@ both support trims gives a frozen \(M/4\) witness at full cutoff
 seven if the groups keeping direct reversals and distinct-parent
 two-step returns fit. The simple original rows must exclude full
 bridges through seven and have mass \(M\) at least both positive budgets.
-[General packing](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L231) · [Support trimming](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L310) · [Full-seven frozen witness](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L33).
+[General packing](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L231) · [Support trimming](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L399) · [Full-seven frozen witness](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L33).
 
 Under exact projection to simple original rows, each protected
 comparison on a copied row projects to a protected comparison
@@ -2028,6 +2028,33 @@ The indexed frozen \(M/4\) witness and the feasible literal \(M/8\)
 witness both retain full exclusion through seven, the two original
 budgets and all four caps.
 [General component projection](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L48) · [Protected comparisons under projection](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L57) · [Original component test](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L101) · [Literal witness](OnlineReachabilityPreservers/FullSevenLinkedCleaning.lean#L125).
+
+Exclude directed triangles in the union of row comparisons, allowing
+repeated row labels in the triangle test. A protected comparison can
+then only come from a direct reverse. If a vertex on one
+row had two different protected neighbors there, their comparison
+on that row and the two reverse links through the common vertex
+would give a directed triangle. The protected graph on each row is
+therefore a matching. The width bound follows from the mass being
+at least the original row budget. This gives the original-budget
+full-seven witnesses with mass at least \(M/4\) indexed and \(M/8\)
+for distinct nonempty input.
+
+One can also erase incidences before packing, keeping the widths
+computed from the original mass \(M\). For remaining mass \(K\), the
+two support trims cost at most \(K^2/(12M)+K^2/(8M)\). The original
+lower caps charge at most another \(M/2\). If the erasure removes all
+directed comparison triangles and costs at most \(M/3\), the resulting
+full-seven witness keeps at least \(M/14\) under either convention.
+The charge counts only erased incidences actually present. Both
+budgets and all four caps refer to the original instance.
+[Matching components](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L26)
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L59)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L75)
+· [Quadratic charge at original widths](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L311)
+· [Triangle-free retained mass](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L22)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
+· [Distinct nonempty erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
 
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled
@@ -2459,7 +2486,7 @@ width give quadratic loss bounds for the two support trims. Their
 individual losses are at most \(M/12\) and \(M/8\). After frozen peeling,
 the indexed witness has mass at least \(M/4\), both budgets, all four
 caps and the original full or half cutoff.
-[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L410).
+[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L447).
 
 The two support trims also apply when the degree groups have varying
 sizes. Assume simple admissible copies of mass \(M\) at least both
