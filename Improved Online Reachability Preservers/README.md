@@ -268,8 +268,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and the novelty check on two encoded frames. It returns whether the
   request extends the admitted history, with both worker replies intact.
   The transition bound is polynomial in the dimension, supplied arc-row
-  count and admitted history length. The end-to-end native raw threshold entry
-  still requires chronological admission and trace frame preparation.
+  count and admitted history length. A single native program reads the
+  binary cutoff, forms the exact classifier input and uses that tape
+  for the admission test. It keeps both replies, the clipped cutoff
+  and the supplied unary vertex count. Its clock also charges the
+  cutoff bit width and frame construction. The graph query fields
+  and admitted history frame are supplied. Multi-arrival admission
+  and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -280,6 +285,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Joined admission worker](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L339)
   · [Admission transition bound](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L405)
   · [Exact next chronological request](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L434)
+  · [Binary cutoff through native admission](OnlineReachabilityPreservers/SteinerUnaryThinBinaryAdmissionMachine.lean#L242)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
