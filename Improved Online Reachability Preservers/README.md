@@ -309,6 +309,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Archived rank encoding](OnlineReachabilityPreservers/SteinerUnaryThinSeedResidues.lean#L156)
   · [Complete fair array](OnlineReachabilityPreservers/SteinerUnaryThinSeedResidues.lean#L396).
 
+  The joined native machine measures the width from the unary arc count,
+  reads the raw bits and computes the rank archive on the same tapes.
+  It preserves the unread suffix after a complete array and keeps the
+  prior archive when the supplied bit stream is short.
+  [Raw bits to exact ranks](OnlineReachabilityPreservers/SteinerUnaryThinSeedRanks.lean#L205)
+  · [Short input](OnlineReachabilityPreservers/SteinerUnaryThinSeedRanks.lean#L225)
+  · [Return tape layout](OnlineReachabilityPreservers/SteinerUnaryThinSeedRanks.lean#L110).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
