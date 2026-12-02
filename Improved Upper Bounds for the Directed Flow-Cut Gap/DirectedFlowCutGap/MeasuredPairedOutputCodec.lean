@@ -126,10 +126,45 @@ private theorem mask_roundtrip {n : Nat} (mask : PairFlags n) (rest : Bits) :
   rw [Vector.length_toList] at seen
   simp [readMask, seen, Vector.toArray_toList]
 
+private def wordStep (bit : Bool) (tail : Bits × Nat) : Bits × Nat :=
+  (true :: bit :: tail.1, tail.2 + 4)
+
+private theorem foldr_word_eq (rest bits : Bits) :
+    bits.foldr wordStep (false :: rest, 2) = writeWord rest bits := by
+  induction bits with
+  | nil => rfl
+  | cons bit more ih => simp only [List.foldr_cons, ih, wordStep, writeWord]
+
+private def writeVectorWord {n : Nat} (rest : Bits) (bits : Flags n) : Bits × Nat :=
+  bits.toArray.foldr wordStep (false :: rest, 2)
+
+private theorem writeVectorWord_eq {n : Nat} (rest : Bits) (bits : Flags n) :
+    writeVectorWord rest bits = writeWord rest bits.toList := by
+  rw [writeVectorWord, ← Array.foldr_toList]
+  exact foldr_word_eq rest bits.toList
+
+private def rowStep {n : Nat} (row : Flags n) (tail : Bits × Nat) : Bits × Nat :=
+  let encoded := writeVectorWord tail.1 row
+  (encoded.1, tail.2 + encoded.2 + 4)
+
+private theorem foldr_rows_eq {n : Nat} (rest : Bits) (rows : List (Flags n)) :
+    rows.foldr rowStep (rest, 2) = writeRows rest rows := by
+  induction rows with
+  | nil => rfl
+  | cons row more ih => simp only [List.foldr_cons, ih, rowStep, writeVectorWord_eq, writeRows]
+
+private def writeVectorRows {n : Nat} (rest : Bits) (rows : PairFlags n) : Bits × Nat :=
+  rows.toArray.foldr rowStep (rest, 2)
+
+private theorem writeVectorRows_eq {n : Nat} (rest : Bits) (rows : PairFlags n) :
+    writeVectorRows rest rows = writeRows rest rows.toList := by
+  rw [writeVectorRows, ← Array.foldr_toList]
+  exact foldr_rows_eq rest rows.toList
+
 private def vertexBody {n : Nat} (out : EncodedVertexSolver.Output n) (rest : Bits) : Bits × Nat :=
   match out with
   | .cut flags =>
-    let write := writeWord rest flags.toList
+    let write := writeVectorWord rest flags
     (false :: false :: write.1, write.2 + 4)
   | .infeasible pair =>
     let write := writePair pair rest
@@ -144,12 +179,12 @@ private def readVertexBody (n : Nat) : Bits → Option (EncodedVertexSolver.Outp
 
 private theorem vertex_roundtrip {n : Nat} (out : EncodedVertexSolver.Output n) (rest : Bits) :
     readVertexBody n (vertexBody out rest).1 = some (out,rest) := by
-  cases out <;> simp only [vertexBody, readVertexBody, flags_roundtrip, pair_roundtrip, Option.map_some]
+  cases out <;> simp only [vertexBody, readVertexBody, writeVectorWord_eq, flags_roundtrip, pair_roundtrip, Option.map_some]
 
 private def edgeBody {n : Nat} (out : EncodedEdgeSolver.Output n) (rest : Bits) : Bits × Nat :=
   match out with
   | .cut flags =>
-    let write := writeRows rest flags.toList
+    let write := writeVectorRows rest flags
     (false :: false :: write.1, write.2 + 4)
   | .infeasible (some pair) =>
     let write := writePair pair rest
@@ -167,7 +202,7 @@ private def readEdgeBody (n : Nat) : Bits → Option (EncodedEdgeSolver.Output n
 private theorem edge_roundtrip {n : Nat} (out : EncodedEdgeSolver.Output n) (rest : Bits) :
     readEdgeBody n (edgeBody out rest).1 = some (out,rest) := by
   cases out with
-  | cut flags => simp only [edgeBody, readEdgeBody, mask_roundtrip, Option.map_some]
+  | cut flags => simp only [edgeBody, readEdgeBody, writeVectorRows_eq, mask_roundtrip, Option.map_some]
   | infeasible witness =>
     cases witness <;> simp only [edgeBody, readEdgeBody, pair_roundtrip, Option.map_some]
   | invalid => rfl
@@ -215,7 +250,7 @@ theorem vertex_paid (result : VertexOutput) : (vertex result).2 ≤ budget resul
   change (writeNat n (vertexBody out tail).1).2 + (vertexBody out tail).2 + 4 ≤ budget n
   cases out with
   | cut flags =>
-    simp only [vertexBody, word_paid, Vector.length_toList] at head ⊢
+    simp only [vertexBody, writeVectorWord_eq, word_paid, Vector.length_toList] at head ⊢
     unfold budget
     omega
   | infeasible pair =>
@@ -234,7 +269,7 @@ theorem edge_paid (result : EdgeOutput) : (edge result).2 ≤ budget result.1 :=
   change (writeNat n (edgeBody out tail).1).2 + (edgeBody out tail).2 + 4 ≤ budget n
   cases out with
   | cut mask =>
-    simp only [edgeBody, rows_paid, Vector.length_toList] at head ⊢
+    simp only [edgeBody, writeVectorRows_eq, rows_paid, Vector.length_toList] at head ⊢
     unfold budget
     omega
   | infeasible witness =>

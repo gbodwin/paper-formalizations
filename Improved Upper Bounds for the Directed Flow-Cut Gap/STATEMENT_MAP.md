@@ -25,6 +25,8 @@ For four or more vertices, the exact universal edge factor already stabilizes by
 
 The [guarded rational edge sampler](verification/GUARDED_LARGE_BUDGET_EDGE_FAMILY_20261201.md) uses the original graph bits and a literal fair tape. The budget guard gives a vertex-count uniform horizon with marginal at most eight times the original factor times each arc weight. The fallback keeps the same marginal and validity bounds with its own horizon. The frame requires an empty explicit-demand list, and exact factor and cut search remain exhaustive.
 
+The [direct mask and tape proofs](verification/DIRECT_MASKS_AND_TAPE_20261202.md) write the same output bits and recorded fees by traversing the mask arrays, and bound the numerical precision on the tuned branch and the number of bits consumed by the original threshold sampler.
+
 The [streamed instruction entries for both original solvers](verification/STREAMED_ORIGINAL_OUTPUT_20261202.md) use the tail-recursive instruction writer and the same checked loader. The new complete optional bit frames match the earlier frames on every original source and tape. Recorded work remains polynomial, with full structural bit time separate.
 
 The [literal horizon and streamed instruction proofs](verification/LITERAL_HORIZON_AND_STREAMED_ROM_20261202.md) bound the original threshold wire's family size by a polynomial in literal source length, independently of numerical precision. The fixed checked dispatcher also has a tail-recursive slot writer that produces the same instruction bits and preserves the complete dispatch result with measured writing and loading fees. General exact-factor preprocessing, priced-cut search and the surrounding structural bit-time obligations remain separate.
