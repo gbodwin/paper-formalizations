@@ -120,15 +120,16 @@ Bodwin–Le's online and offline reachability preserver bounds, the lower
 bound for a growing input graph, and the two models for preassigned paths.
 It also checks the expected competitive ratio of the randomized online
 unit-cost directed Steiner forest algorithm on every fixed feasible demand
-trace and a polynomial bound on recorded executable work at each fixed
-forest height.
+trace. On original unary inputs, a native graph-to-budget computation
+selects the length of one fair tape. The combined verification bounds
+startup, fair draws, input framing and all prefix replays by a polynomial
+in the original graph and arrival counts at fixed forest height.
 
 The [statement map](<Improved Online Reachability Preservers/STATEMENT_MAP.md>)
 links the results, their assumptions, and the open cases. The [source
 notes](<Improved Online Reachability Preservers/SOURCE_NOTES.md>) explain the
 bridge-creating splits in the printed argument and the scope of the replacement
-proofs. Unrestricted higher-cutoff frozen-average cleaning and native Steiner execution
-time bound remain open.
+proofs. Unrestricted higher-cutoff frozen-average cleaning remains open.
 
 ## Verification
 

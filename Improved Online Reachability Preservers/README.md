@@ -64,7 +64,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   uses a seed-independent cutoff on distinct non-self requests and
   proves \(O(n^{3/5+\varepsilon})\) expected competitiveness on every
   fixed feasible demand sequence, against any offline solution.
-  Every realization serves all prefixes. Formal end-to-end runtime remains open.
+  Every realization serves all prefixes. On original unary inputs, the
+  [combined native guarantee](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L173) includes the graph-to-budget run, one shared
+  fair tape, input framing, and all native prefix replays. Its
+  [original-input work bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L111) is polynomial in the original
+  vertex, arc-row and arrival counts at the chosen fixed height.
 - [The late-phase exponent bound](OnlineReachabilityPreservers/SteinerRate.lean)
   uses integer thresholds for \(n^{6/5}\) and \(n^{3/5}\). It absorbs both
   logarithmic losses and the bad-hub cost into \(O(n^{3/5+\varepsilon})\)
@@ -657,7 +661,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and evaluation count, and its fixed-height feasible-prefix bound includes
   the new union. Remaining thin service, container, and bit operations
   lie outside this particular tally. The original unary entry has a
-  [native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L65).
+  [native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L66).
   [Replay with the outer union charged](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1525).
   The weighted network evaluator now has a separate implementation that
   takes a complete list of ordered pairs and stores accepted cuts in a
@@ -3060,9 +3064,10 @@ iterate at most `n` times over finite vertex and edge sets, with a deterministic
 minimum choice. SCC labels, internal trees, and crossing representatives depend
 only on the input graph and can be precomputed. The [Steiner replay](OnlineReachabilityPreservers/SteinerDistanceReplay.lean)
 also bounds weighted capacity-table construction and reuse, graph searches, and
-original weight reads by a polynomial at fixed height. Finite container operations,
-arithmetic bit costs, and construction and use of the finite index enumerations
-still need end-to-end time bounds.
+original weight reads by a polynomial at fixed height. A separate native
+implementation replays each Section 5 prefix on the original unary
+graph and the same fair tape. Its work bound charges the native
+transition counts, the bit requests and each written input symbol.
 
 ## Source and verification
 
@@ -9882,7 +9887,7 @@ Theorem 21.
 
 [Unique output graph](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOutputUnique.lean#L160)
 · [Per-prefix inclusion and reachability](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOnline.lean#L106)
-· [Total native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L65)
+· [Total native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L66)
 · [Theorem 21 for the native output](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOnline.lean#L193).
 
 [Companion PaperLab](https://paperlab-online-reachability-preservers.greg-bodwin.chatgpt.site).
