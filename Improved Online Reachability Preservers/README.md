@@ -325,6 +325,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   converter produces the directed graph-query row from the same bytes
   used by novelty. It preserves the input and also converts a list of
   rows in its existing order in time linear in the encoded length.
+  The combined native reveal writes this row directly to the reachability
+  query tape and returns the exact admission flag and updated history.
+  Its input includes the encoded graph and vertex probes. The transition
+  bound includes the row conversion.
   Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
@@ -344,6 +348,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [One reveal with the exact history update](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionHistoryStepMachine.lean#L181)
   · [One row in the graph-query encoding](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L178)
   · [Exact conversion of an arrival list](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L142)
+  · [One native reveal from the original word](OnlineReachabilityPreservers/SteinerUnaryThinRawArrivalStepMachine.lean#L288)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
