@@ -4668,6 +4668,38 @@ cutoff seven over the field of order 4096, there can be at most
 · [Subset-sum injection](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean#L94)
 · [Packing bound](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean#L132).
 
+For positive even \(e\), the field of order \(2^e\) has exact
+layer capacity \(e+2\) through cutoff \(e+1\). The encoding uses
+zero, the \(e\) basis vectors over the two-element field, and their
+sum. A zero sum that includes the last vector must include every
+basis vector. An even nonempty zero sum therefore uses all
+\(e+2\) layers. For the upper bound, take \(e+3\) layers and add a
+parity coordinate to the linear map on their binary subset vectors.
+The kernel has dimension at least two. Each nonzero kernel vector
+would have even support larger than \(e+1\), so it omits exactly one
+coordinate. Adding two distinct such vectors gives a forbidden
+nonzero vector of support at most two. With at least two distinct
+slopes and sufficient rank, this also gives the exact width of
+complete indexed moment blocks at cutoff \(e+1\).
+[Exact layer capacity](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L211)
+· [Exact block width](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L233).
+
+For \(2\le k\le e+1\), use at most \(e+2\) layers and \(2^e\)
+slopes. The regular construction needs rank at least two and at
+least \(\min(k,w,d)\). The frozen witness takes \(w,d\) from the
+original lower caps, so \(w,d\ge2\) under the density hypothesis
+and \(\min(k,w,d)\) is a valid rank. When the two dimensions fit
+the positive budgets and \(M\ge8\max(n,p)\), the witness keeps
+all four original caps and incidence mass between \(M/8\) and \(M\).
+For \(e=6\), eight layers and 64 slopes at rank seven fit
+\(n=2^{39}\), \(p=2^{42}\), and \(M=2^{47}\). Both dimensions
+fit at equality, and the witness has mass \(2^{45}=M/4\).
+Complete indexed blocks over this field with at least two
+distinct slopes admit at most seven layers for all-size
+exclusion, with equality at sufficient rank.
+[Regular block](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L248)
+· [Original-average witness](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L275).
+
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both

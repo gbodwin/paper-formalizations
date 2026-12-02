@@ -1503,6 +1503,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Finite equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L866)
   · [Even sets and packing](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean).
 
+- For positive even \(e\), the field of order \(2^e\) supports exactly
+  \(e+2\) layers through cutoff \(e+1\), using zero, a basis over the
+  two-element field and its sum. This is the sharp width for complete
+  indexed blocks with at least two distinct slopes and sufficient rank.
+  At cutoff seven, the 64-element field supports eight layers.
+  With positive budgets, \(M\ge8\max(n,p)\), and both rounded
+  lower widths and block dimensions fitting, the frozen witness
+  meets the original caps and retains at least \(M/8\).
+  [Sharp width](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L211)
+  · [Frozen caps](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L275).
+
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
