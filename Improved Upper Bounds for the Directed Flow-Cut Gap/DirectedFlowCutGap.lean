@@ -976,6 +976,7 @@ import DirectedFlowCutGap.KeptVertexExecution
 import DirectedFlowCutGap.KeptVertexFinish
 import DirectedFlowCutGap.KeptVertexProgram
 import DirectedFlowCutGap.LabelledHeavyResidual
+import DirectedFlowCutGap.LabelledLocalSpan
 import DirectedFlowCutGap.LabelledSurplusDraw
 import DirectedFlowCutGap.LabelledSurplusWire
 import DirectedFlowCutGap.LambdaCoreBound
@@ -1008,6 +1009,7 @@ import DirectedFlowCutGap.LevelCutProbability
 import DirectedFlowCutGap.LinkedSlotReplaceProgram
 import DirectedFlowCutGap.LiteralRoundSchedule
 import DirectedFlowCutGap.LiteralTapeComposition
+import DirectedFlowCutGap.LocalSpanDraw
 import DirectedFlowCutGap.MachineCoverRowChoice
 import DirectedFlowCutGap.MachineNaturalProduct
 import DirectedFlowCutGap.MachineNaturalSize

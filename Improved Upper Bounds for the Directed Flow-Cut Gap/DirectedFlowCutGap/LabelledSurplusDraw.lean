@@ -48,8 +48,12 @@ def build {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k
     Fin (2*n) → Finset (Edge n) :=
   RefinedSurplusBlocks.build A w (block A label)
 
-theorem build_spec {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
-    (label : Fin n → Fin k) (verified : check A w label = true) :
+theorem build_spec_of_quotas {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k)
+    (sameLabel : ∀ ⦃s t⦄, (graph A).Adj s t → label s = label t)
+    (certified : ∀ i : Fin k,
+      let B := restrict A (block A label i)
+      originalTotal B w < 1 ∨ RefinedSurplusBlocks.QuotaSpec B w) :
     let α : ℝ := ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))
     let law := familyLaw (by omega : 0 < 2*n) (build A w label)
     (∀ Y ∈ law.support, Y ⊆ graphEdges (graph A) ∧
@@ -74,14 +78,26 @@ theorem build_spec {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights
     have stays (i : Fin (path.edgeLength+1)) : label (path.vertex i) = label s := by
       induction i using Fin.induction with
       | zero => rw [path.source_eq]
-      | succ i earlier => exact ((compatible A w label verified) (path.adjacent i)).symm.trans earlier
+      | succ i earlier => exact (sameLabel (path.adjacent i)).symm.trans earlier
     intro e inPath
     obtain ⟨i,rfl⟩ := (path.mem_edges e).mp inPath
     exact Finset.mem_filter.mpr ⟨(arcSet_value A).symm ▸ (mem_graphEdges (graph A) _).mpr (path.adjacent i),
       stays i.castSucc⟩
   simpa only [Nat.cast_one, mul_one, build, S] using
-    RefinedSurplusBlocks.build_spec positive A w S uniqueOwner covers (budget_spec A w label verified)
+    RefinedSurplusBlocks.build_spec_of_quotas positive A w S uniqueOwner covers certified
 
+theorem build_spec {n k : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k) (verified : check A w label = true) :
+    let α : ℝ := ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))
+    let law := familyLaw (by omega : 0 < 2*n) (build A w label)
+    (∀ Y ∈ law.support, Y ⊆ graphEdges (graph A) ∧
+      IsIntegralEdgeCut (graph A) Y (edgeThresholdDemands (graph A) (weights w))) ∧
+    ∀ e, (law.toOuterMeasure {Y | e ∈ Y}).toReal ≤ 8*α*(weights w e : ℝ) := by
+  apply build_spec_of_quotas positive A w label (compatible A w label verified)
+  intro i
+  rcases budget_spec A w label verified i with small | accepted
+  · exact Or.inl small
+  · exact Or.inr (SurplusExcessWire.family_spec _ w accepted)
 
 open BinaryArithmetic (Bits)
 open RationalGuardedLargeBudgetEdgeWire (Draw)

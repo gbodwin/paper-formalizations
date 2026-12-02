@@ -8,7 +8,7 @@ namespace DirectedFlowCutGap.RefinedSurplusBlocks
 open scoped NNReal ENNReal NNRat BigOperators
 open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights demands_iff)
-open RationalEdgeDecomposition (originalTotal originalWeight originalWeight_eq)
+open RationalEdgeDecomposition (originalTotal originalWeight originalWeight_eq Good)
 open RationalExactEdgeOracle (Edge)
 open ExactFlowCutGap (efg)
 open WeakDecomposition (familyLaw)
@@ -42,7 +42,13 @@ def build {n : Nat} {ι : Type*} [Fintype ι] (A : Adjacency n) (w : Weights n)
     (blocks : ι → Finset (Edge n)) (slot : Fin (2*n)) : Finset (Edge n) :=
   UniformShortBlocks.shortFamily (fun i => localCuts A w (blocks i)) slot
 
-theorem build_spec {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
+def QuotaSpec {n : Nat} (B : Adjacency n) (w : Weights n) : Prop :=
+  let L := NormalizedSurplusQuota.cuts B w
+  0 < L.length ∧ L.length ≤ 2*n ∧ (∀ X ∈ L, Good B w X) ∧
+    ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+      4 * (originalWeight B w e : ℝ) * (efg n (totalEdgeWeight (graph B) (weights w)) : ℝ)
+
+theorem build_spec_of_quotas {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
     {ι : Type*} [Fintype ι] (blocks : ι → Finset (Edge n))
     (bounded : ∀ e ∈ graphEdges (graph A), 0 < weights w e →
       ((Finset.univ : Finset ι).filter fun i =>
@@ -51,7 +57,7 @@ theorem build_spec {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : W
       ∀ p : SimplePath (graph A) s t, ∃ i, p.edges ⊆ blocks i)
     (guarded : ∀ i,
       let B := restrict A (blocks i)
-      originalTotal B w < 1 ∨ SurplusExcessWire.Accepted B w) :
+      originalTotal B w < 1 ∨ QuotaSpec B w) :
     let α : ℝ := efg n (totalEdgeWeight (graph A) (weights w))
     let law := familyLaw (by omega : 0 < 2*n) (build A w blocks)
     (∀ Y ∈ law.support, Y ⊆ graphEdges (graph A) ∧
@@ -93,12 +99,12 @@ theorem build_spec {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : W
         simp
         unfold α
         positivity
-    · have inside : SurplusExcessWire.Accepted B w := (guarded i).resolve_left small
+    · have inside : QuotaSpec B w := (guarded i).resolve_left small
       have family : localCuts A w (blocks i) = NormalizedSurplusQuota.cuts B w := by
         unfold localCuts
         exact ite_eq_right small
       rw [family]
-      obtain ⟨existsCut, short, good, marginal⟩ := SurplusExcessWire.family_spec B w inside
+      obtain ⟨existsCut, short, good, marginal⟩ := inside
       have kept : graphEdges (graph B) ⊆ graphEdges G := by
         rw [correspondence]
         intro e found
@@ -126,6 +132,27 @@ theorem build_spec {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : W
   obtain ⟨good, marginal⟩ := joined groups
   refine ⟨good, fun e => (marginal e).trans_eq ?_⟩
   ring
+
+theorem build_spec {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
+    {ι : Type*} [Fintype ι] (blocks : ι → Finset (Edge n))
+    (bounded : ∀ e ∈ graphEdges (graph A), 0 < weights w e →
+      ((Finset.univ : Finset ι).filter fun i =>
+        e ∈ graphEdges (restrictEdges (graph A) (blocks i))).card ≤ overlap)
+    (covers : ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+      ∀ p : SimplePath (graph A) s t, ∃ i, p.edges ⊆ blocks i)
+    (guarded : ∀ i,
+      let B := restrict A (blocks i)
+      originalTotal B w < 1 ∨ SurplusExcessWire.Accepted B w) :
+    let α : ℝ := efg n (totalEdgeWeight (graph A) (weights w))
+    let law := familyLaw (by omega : 0 < 2*n) (build A w blocks)
+    (∀ Y ∈ law.support, Y ⊆ graphEdges (graph A) ∧
+      IsIntegralEdgeCut (graph A) Y (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e, (law.toOuterMeasure {Y | e ∈ Y}).toReal ≤ 8*(overlap : ℝ)*α*(weights w e : ℝ) := by
+  apply build_spec_of_quotas positive A w blocks bounded covers
+  intro i
+  rcases guarded i with small | accepted
+  · exact Or.inl small
+  · exact Or.inr (SurplusExcessWire.family_spec _ w accepted)
 
 theorem uniform {n overlap : Nat} (positive : 0 < n) (A : Adjacency n) (w : Weights n)
     {ι : Type*} [Fintype ι] (blocks : ι → Finset (Edge n))
