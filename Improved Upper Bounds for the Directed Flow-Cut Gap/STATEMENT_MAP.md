@@ -347,3 +347,10 @@ uses verified address relocation and reads the complete terminal plan. The
 original vertex and edge entries preserve the full optional result, unread
 tape, and fair-tape law. The fractional ledger bounds the canonical
 instruction count. Complete addressed-machine bit time remains open.
+
+The [charged exact budget query](verification/MEASURED_EDGE_BUDGET_LOOKUP_20261202.md)
+scans the precomputed endpoint records once and returns the exact edge factor
+for a nonnegative rational budget. Its comparison ledger is linear in the
+number of records and quadratic in a shared bound on the widths of their
+numerators and denominators and those of the input. Building the table still
+uses exhaustive search.

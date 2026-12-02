@@ -1,0 +1,24 @@
+name: Set up pinned Lean for flow verification
+description: Install a checked Elan release and build the requested Lake target.
+inputs:
+  target:
+    description: Lake module target to build along with Cli.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Elan and activate the repository Lean toolchain
+      shell: bash
+      run: bash scripts/InstallFlowCiElan.sh
+    - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+      with:
+        path: .lake
+        key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.sha }}
+        restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}
+    - name: Fetch Mathlib cache and build the requested target
+      shell: bash
+      env:
+        FLOW_LAKE_TARGET: ${{ inputs.target }}
+      run: |
+        lake exe cache get
+        lake build "+$FLOW_LAKE_TARGET" Cli
