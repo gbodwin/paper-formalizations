@@ -277,6 +277,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Exact threshold comparison](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L10)
   · [Full record and table equivalence](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L73).
 
+  The native selector can serve a trace under the simple-route promise with
+  one supplied threshold per distinct arc. Admission uses the vertex count
+  and keeps each first non-self request. The re-encoded thresholds preserve
+  rounding at the clipped user cutoff on that admitted list. When a
+  comparison subgraph serves the fixed simple-route-thin trace, the exact
+  output preserves every prefix with irrevocable purchases. The expected-size
+  and high-probability bounds use independent uniform original thresholds
+  before re-encoding.
+  [Native run with re-encoded thresholds](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleGraphs.lean#L31)
+  · [Simple-route guarantee for the native output](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleGraphs.lean#L74).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
