@@ -375,8 +375,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   initial table for the service tapes. It restores the original source
   words. One combined run now prepares the chronological service rows
   and all deterministic fields of the service frame from the raw graph,
-  cutoff and arrival queue. The connection to the service run with sampled
-  thresholds is in progress.
+  cutoff and arrival queue. The native replay passes these fields and the
+  supplied typed threshold rows directly to the service worker. It consumes
+  the admitted queue and returns the reversed service records and final
+  load table. The original-input polynomial, graph selection and generation
+  of threshold rows from fair bits remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -424,6 +427,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Native ceiling and reversed service words](OnlineReachabilityPreservers/SteinerUnaryThinServiceWords.lean#L210)
   · [Combined deterministic service preparation](OnlineReachabilityPreservers/SteinerUnaryThinServicePreparation.lean#L187)
   · [Combined service preparation polynomial](OnlineReachabilityPreservers/SteinerUnaryThinServicePreparation.lean#L266)
+  · [Native service replay from the original input with supplied threshold rows](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplay.lean#L325)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
