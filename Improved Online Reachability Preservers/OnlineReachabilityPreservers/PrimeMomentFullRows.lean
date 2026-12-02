@@ -78,7 +78,7 @@ private theorem fin_sum_consecutive_sub {E : Type*} [AddCommGroup E] {d : ℕ}
       _ = _ := add_comm _ _)
 
 private theorem primeMomentVandermonde_coefficients {q k d : ℕ} [Fact (Nat.Prime q)]
-    (fits : d+2 ≤ k) (labels shifts : Fin (d+2) → ZMod q)
+    (labels shifts : Fin (d+2) → ZMod q) (fits : (univ.image labels).card ≤ k)
     (moment : ∀ j < k, (∑ i, shifts i*(labels i)^j) = 0) (value : ZMod q)
     (present : value ∈ Finset.univ.image labels) :
     (∑ i, if labels i = value then shifts i else 0) = 0 := by
@@ -103,7 +103,7 @@ private theorem primeMomentVandermonde_coefficients {q k d : ℕ} [Fact (Nat.Pri
   have injective : Function.Injective slopes := Subtype.val_injective.comp enumeration.injective
   have few : Fintype.card S ≤ k := by
     rw [Fintype.card_coe]
-    exact (card_image_le.trans (by simp)).trans fits
+    exact fits
   have all (j : Fin (Fintype.card S)) : (∑ i, coefficient (slopes i)*(slopes i)^(j:ℕ)) = 0 := calc
     _ = ∑ v : S, coefficient v.val*v.val^(j:ℕ) :=
       Equiv.sum_comp enumeration (fun v => coefficient v.val*v.val^(j:ℕ))
@@ -114,26 +114,24 @@ private theorem primeMomentVandermonde_coefficients {q k d : ℕ} [Fact (Nat.Pri
   change coefficient (slopes ((Fintype.equivFin S) ⟨value,present⟩)) = 0 at selected
   simpa only [slopes,enumeration,Equiv.symm_apply_apply,coefficient] using selected
 
-private theorem primeMomentRows_full {q k cutoff : ℕ} [Fact (Nat.Prime q)] (enough : min cutoff q ≤ k) :
-    BridgeFree (Before (primeMomentRow (q := q) (k := k))) cutoff := by
+private def primeMomentBridgeLabels {q k d : ℕ}
+    (bridge : Bridge (Before (primeMomentRow (q := q) (k := k))) d) : Fin (d+2) → ZMod q :=
+  Fin.cases bridge.river.1 (fun i => (bridge.arc i).1)
+
+private theorem primeMomentBridge_impossible_of_few_slopes {q k d : ℕ} [Fact (Nat.Prime q)]
+    (bridge : Bridge (Before (primeMomentRow (q := q) (k := k))) d)
+    (fits : (univ.image (primeMomentBridgeLabels bridge)).card ≤ k) : False := by
   classical
-  intro d size
-  refine ⟨fun bridge => ?_⟩
   let x (j : Fin (d+2)) : ℕ := (bridge.vertex j).1.val
   let xField (j : Fin (d+2)) : ZMod q := x j
-  let labels : Fin (d+2) → ZMod q := Fin.cases bridge.river.1 (fun i => (bridge.arc i).1)
+  let labels := primeMomentBridgeLabels bridge
   let shifts : Fin (d+2) → ZMod q :=
     Fin.cases (xField 0-xField (Fin.last (d+1))) (fun i => xField i.succ-xField i.castSucc)
   have ordered (i : Fin (d+1)) : x i.castSucc < x i.succ := primeMomentRow_increases (bridge.arcStep i)
-  have strictly : StrictMono (fun j => (bridge.vertex j).1) :=
-    Fin.strictMono_iff_lt_succ.mpr ordered
-  have layerBound : d+2 ≤ q := by
-    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ strictly.injective
-  have sizeBound : d+2 ≤ k := (le_min size layerBound).trans enough
   have ends : x 0 ≤ x (Fin.last (d+1)) := (primeMomentRow_increases bridge.riverStep).le
   have moments (j : ℕ) (jFit : j < k) : (∑ i, shifts i*(labels i)^j) = 0 := by
     rw [Fin.sum_univ_succ]
-    simp only [labels,shifts,Fin.cases_zero,Fin.cases_succ]
+    simp only [labels,primeMomentBridgeLabels,shifts,Fin.cases_zero,Fin.cases_succ]
     by_cases zero : j = 0
     · subst j
       simp only [pow_zero,mul_one]
@@ -164,7 +162,7 @@ private theorem primeMomentRows_full {q k cutoff : ℕ} [Fact (Nat.Prime q)] (en
   have occurs : slope ∈ univ.image labels := by
     refine mem_image.mpr ⟨(0:Fin (d+1)).succ,mem_univ _,?_⟩
     exact Fin.cases_succ _
-  have forced := primeMomentVandermonde_coefficients sizeBound labels shifts moments slope occurs
+  have forced := primeMomentVandermonde_coefficients labels shifts fits moments slope occurs
   have riverOut : ¬ labels 0 = slope := by
     change Fin.cases bridge.river.1 (fun i => (bridge.arc i).1) 0 ≠ slope
     rwa [Fin.cases_zero]
@@ -203,6 +201,17 @@ private theorem primeMomentRows_full {q k cutoff : ℕ} [Fact (Nat.Prime q)] (en
     · have absent : labels i.succ ≠ slope := fun h => same ((labelOfArc i).symm.trans h)
       rw [ite_eq_right same,ite_eq_right absent,Nat.cast_zero]
   exact (not_le_of_gt smaller) (Nat.le_of_dvd positive ((ZMod.natCast_eq_zero_iff count q).mp castZero))
+
+private theorem primeMomentRows_full {q k cutoff : ℕ} [Fact (Nat.Prime q)] (enough : min cutoff q ≤ k) :
+    BridgeFree (Before (primeMomentRow (q := q) (k := k))) cutoff := by
+  intro d size
+  refine ⟨fun bridge => primeMomentBridge_impossible_of_few_slopes bridge ?_⟩
+  have strictly : StrictMono (fun j => (bridge.vertex j).1) :=
+    Fin.strictMono_iff_lt_succ.mpr fun i => primeMomentRow_increases (bridge.arcStep i)
+  have layerBound : d+2 ≤ q := by
+    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ strictly.injective
+  have sizeBound : d+2 ≤ k := (le_min size layerBound).trans enough
+  exact (card_image_le.trans (by simp)).trans sizeBound
 
 private theorem primeMomentRow_injective {q k : ℕ} [Fact (Nat.Prime q)] (two : 2 ≤ k) :
     Function.Injective (primeMomentRow (q := q) (k := k)) := by
@@ -303,17 +312,16 @@ theorem prime_moment_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k) 
   exact ⟨rows,injective,fun i => ⟨List.length_pos_iff.mp (by rw [lengths]; exact prime.pos),simple i,lengths i⟩,
     free,by simp [lengths,pow_succ],degrees,caps⟩
 
-/-- The layers and the slopes of the prime moment family can have
-different widths. All intercepts remain available, so each vertex has
-exactly one incident row per included slope. A bridge would need a
-strictly increasing sequence of distinct layers. -/
-theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k)
+/-- The layers and slopes of the prime moment family can have different
+widths. A bridge uses distinct increasing layers, and its grouped
+moment equations use only the slopes of its participating rows. -/
+theorem prime_moment_rectangular_full_rows_with_slope_bound (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k)
     {layers slopes : ℕ} (long : 2 ≤ layers) (layersFit : layers ≤ q) (slopesFit : slopes ≤ q) :
     let n := layers*q^(k-1)
     let p := slopes*q^(k-1)
     ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
       (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
-      (∀ cutoff, min cutoff layers ≤ k → BridgeFree (Before rows) cutoff) ∧
+      (∀ cutoff, min (min cutoff layers) slopes ≤ k → BridgeFree (Before rows) cutoff) ∧
       (∑ i, (rows i).length) = layers*p ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
   classical
@@ -416,7 +424,7 @@ theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two
   have lengths (i : Fin p) : (rows i).length = layers := by simp [rows,raw]
   have injective : Function.Injective rows :=
     (List.map_injective_iff.mpr vertex.injective).comp (rawDistinct.comp line.symm.injective)
-  have free (cutoff : ℕ) (enough : min cutoff layers ≤ k) : BridgeFree (Before rows) cutoff := by
+  have free (cutoff : ℕ) (enough : min (min cutoff layers) slopes ≤ k) : BridgeFree (Before rows) cutoff := by
     intro d size
     refine ⟨fun bridge => ?_⟩
     let moved : Bridge (Before (raw ∘ line.symm)) d :=
@@ -427,11 +435,22 @@ theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two
       Fin.strictMono_iff_lt_succ.mpr fun i => primeMomentRow_increases (step (moved.arcStep i))
     have layerBound : d+2 ≤ layers := by
       simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ increasing.injective
-    have sizeBound : d+2 ≤ k := (le_min size layerBound).trans enough
     let lifted : Bridge (Before (fun i => primeMomentRow (liftRow (line.symm i)))) d :=
       moved.mapVertices liftVertex vertexInjective (fun _ _ _ along => step along)
-    exact (primeMomentRows_full (cutoff := d+2) ((min_le_left _ _).trans sizeBound) le_rfl).false
-      (lifted.mapPaths (liftRow ∘ line.symm) (rowInjective.comp line.symm.injective) (fun _ _ _ along => along))
+    let old : Bridge (Before (primeMomentRow (q := q) (k := k))) d :=
+      lifted.mapPaths (liftRow ∘ line.symm) (rowInjective.comp line.symm.injective) (fun _ _ _ along => along)
+    have imageFit : univ.image (primeMomentBridgeLabels old) ⊆ univ.image slope := by
+      intro a found
+      obtain ⟨j,_,rfl⟩ := mem_image.mp found
+      refine Fin.cases (motive := fun j => primeMomentBridgeLabels old j ∈ univ.image slope) ?_ ?_ j
+      · exact mem_image.mpr ⟨(line.symm lifted.river).1,mem_univ _,rfl⟩
+      · intro i
+        exact mem_image.mpr ⟨(line.symm (lifted.arc i)).1,mem_univ _,rfl⟩
+    have slopeCount : (univ.image (primeMomentBridgeLabels old)).card ≤ slopes :=
+      (card_le_card imageFit).trans (card_image_le.trans (by simp))
+    have vertexCount : (univ.image (primeMomentBridgeLabels old)).card ≤ d+2 := card_image_le.trans (by simp)
+    exact primeMomentBridge_impossible_of_few_slopes old
+      ((le_min (vertexCount.trans (le_min size layerBound)) slopeCount).trans enough)
   have degrees (v : Fin n) : (occurrences (fun i => (rows i).toFinset) v).card = slopes := by
     have mapped : occurrences (fun i => (rows i).toFinset) v =
         (occurrences (fun j => (raw j).toFinset) (vertex.symm v)).map line.toEmbedding := by
@@ -456,5 +475,20 @@ theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two
       exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
   exact ⟨rows,injective,fun i => ⟨List.length_pos_iff.mp (by rw [lengths]; omega),simple i,lengths i⟩,
     free,by simp [lengths,Nat.mul_comm],degrees,caps⟩
+
+/-- Rectangular prime moment rows exclude bridges through the moment
+rank, and every vertex has one row per included slope. -/
+theorem prime_moment_rectangular_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k)
+    {layers slopes : ℕ} (long : 2 ≤ layers) (layersFit : layers ≤ q) (slopesFit : slopes ≤ q) :
+    let n := layers*q^(k-1)
+    let p := slopes*q^(k-1)
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
+      (∀ cutoff, min cutoff layers ≤ k → BridgeFree (Before rows) cutoff) ∧
+      (∑ i, (rows i).length) = layers*p ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
+  obtain ⟨rows,injective,valid,free,mass,degrees,caps⟩ :=
+    prime_moment_rectangular_full_rows_with_slope_bound q k two long layersFit slopesFit
+  exact ⟨rows,injective,valid,fun cutoff enough => free cutoff ((min_le_left _ _).trans enough),mass,degrees,caps⟩
 
 end OnlineReachabilityPreservers

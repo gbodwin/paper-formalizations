@@ -698,8 +698,20 @@ bridge uses distinct increasing layers, only \(r=\min(k,w)\) slope
 moments including the constant are needed for cutoff \(k\).
 At the two rounded-up one-quarter widths, a fitting block and its
 disjoint copies meet the original caps and retain at least \(M/8\).
-[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L310)
-· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L71).
+[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L481)
+· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L102).
+
+The Vandermonde equations use one unknown per participating slope.
+There are at most \(d\) such slopes even for a bridge with more than
+\(d\) rows. The first arc and the river use distinct rows sharing
+the first vertex, so their slopes differ. The first arc's slope coefficient
+contains a positive sum of natural layer increments, smaller than
+the prime. This contradicts vanishing of the coefficient in the
+field. Hence \(r=\min(k,w,d)\) moments suffice without changing the
+copy construction or the original-average guarantees.
+[Grouped moment equations](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L318)
+· [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L139)
+· [Witness excluding all full bridges](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155).
 
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
@@ -4276,7 +4288,7 @@ local-order upper bound and recurrence of Theorem 43.
   an arc chain uses distinct first-coordinate layers, so a bridge
   has size at most \(q\) and the full exclusion holds at all sizes
   when \(q\le k\).
-  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L238).
+  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L247).
 
   Below cutoff two, both exclusions are vacuous. On \(n\) vertices the
   count of simple lists, including the empty list, is less than \(3n!\).

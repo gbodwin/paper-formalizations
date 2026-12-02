@@ -4504,9 +4504,22 @@ every bridge is excluded. For instance \(n=p=2^{11}\),
 \(M=2^{15}\), and \(k=7\) satisfy the moment bound, with the two
 budget inequalities at equality. The alternating walk-ball
 condition does not apply at these counts.
-[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L310)
-· [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L71)
-· [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L92).
+[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L481)
+· [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L102)
+· [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L116).
+
+Counting distinct slopes further lowers the moment rank to
+\(r=\min(k,w,d)\) under the same density and budget conditions.
+The same guarantees follow from
+\(w(2\max(d,w))^{r-1}\le n\) and
+\(d(2\max(d,w))^{r-1}\le p\). Using \(r=\min(w,d)\) gives one
+witness for every cutoff. For \(n=128\), \(p=32\), \(M=1024\)
+and \(k=7\), the rounded lower widths are \(d=2\) and \(w=8\).
+The new two budget tests hold at equality, and the previous
+layer-only rank seven does not give a fitting block.
+[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L318)
+· [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L139)
+· [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155).
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
@@ -6967,7 +6980,7 @@ and all degrees and lengths equal \(q\). The exact statement
 excludes every cutoff \(c\) with \(\min(c,q)\le k\), including
 all cutoffs when \(q\le k\). This supplies regular full witnesses
 and a lower bound on the full extremum at those budgets.
-[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L238).
+[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L247).
 
 The literal witness-average comparison in Lemma 39 has a sharper
 quantitative bound for equal positive budgets. For every fixed \(k\ge4\),
