@@ -462,4 +462,76 @@ theorem exists_frozen_full_all_of_packed_quadratic_room {n p M : ℕ}
   exact ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,
     bridgeFree_all_of_cutoff_ge_min cleanFree (min_le_min vFit tFit),retained,upper,caps⟩
 
+private theorem frozenLowerWidth_mul_eight_le_three {M b : ℕ} (dense : 8*b ≤ M) :
+    (8*b)*frozenLowerWidth M b ≤ 3*M := by
+  unfold frozenLowerWidth
+  have floor := Nat.div_mul_le_self (M-1) (4*b)
+  calc
+    _ = 2*(((M-1)/(4*b))*(4*b))+8*b := by ring
+    _ ≤ 3*M := by omega
+
+private theorem packedQuadraticModulus_le_twice_main {w d : ℕ} (wide : 2 ≤ w) (degree : 2 ≤ d) :
+    w*(d+(w*d+1)*d^2)+1 ≤ 2*w^2*d^3 := by
+  have a : 4 ≤ w*d := Nat.mul_le_mul wide degree
+  have b : 8 ≤ w*d^2 := Nat.mul_le_mul wide (Nat.pow_le_pow_left degree 2)
+  have c : 32 ≤ w^2*d^3 :=
+    Nat.mul_le_mul (Nat.pow_le_pow_left wide 2) (Nat.pow_le_pow_left degree 3)
+  have layerSq : 4*(w*d^2) ≤ w^2*d^3 :=
+    (Nat.mul_le_mul_right (w*d^2) a).trans_eq (by ring)
+  have layer : 8*(w*d) ≤ w^2*d^3 :=
+    (Nat.mul_le_mul_right (w*d) b).trans_eq (by ring)
+  have expand : w*(d+(w*d+1)*d^2)+1 = w^2*d^3+w*d^2+w*d+1 := by ring
+  rw [expand,Nat.mul_assoc 2]
+  omega
+
+/-- The one-coordinate test applies when the starting mass is
+at most a fixed constant times the `n^(2/3) p^(1/2)` scale. -/
+theorem exists_frozen_full_all_of_packed_density {n p M : ℕ}
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (density : M^6 ≤ 128*n^4*p^3) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let w := frozenLowerWidth M p
+  let d := frozenLowerWidth M n
+  let q := w*(d+(w*d+1)*d^2)+1
+  have upper : q ≤ 2*w^2*d^3 :=
+    packedQuadraticModulus_le_twice_main (frozenLowerWidth_bounds hp denseP).1
+      (frozenLowerWidth_bounds hn denseV).1
+  have capW : (8*p)*w ≤ 3*M := frozenLowerWidth_mul_eight_le_three denseP
+  have capD : (8*n)*d ≤ 3*M := frozenLowerWidth_mul_eight_le_three denseV
+  have cap (a b : ℕ) (combined : a+b=6) :
+      (w^a*d^b)*((8*p)^a*(8*n)^b) ≤ 3^6*M^6 := by
+    calc
+      _ = ((8*p)*w)^a*((8*n)*d)^b := by simp only [mul_pow]; ring
+      _ ≤ (3*M)^a*(3*M)^b :=
+        Nat.mul_le_mul (Nat.pow_le_pow_left capW _) (Nat.pow_le_pow_left capD _)
+      _ = _ := by rw [← pow_add,combined,mul_pow]
+  have budget : 2*(3^6*M^6) ≤ 8^6*(n^4*p^3) := calc
+    _ = (2*3^6)*M^6 := by ring
+    _ ≤ (2*3^6)*(128*n^4*p^3) := Nat.mul_le_mul_left _ density
+    _ ≤ _ := by
+      rw [show (2*3^6)*(128*n^4*p^3) = (2*3^6*128)*(n^4*p^3) by ring]
+      exact Nat.mul_le_mul_right _ (by decide)
+  apply exists_frozen_full_all_of_packed_quadratic_room hn hp denseV denseP
+  change w*q ≤ n ∧ d*q ≤ p
+  constructor
+  · apply Nat.le_of_mul_le_mul_right _ (by positivity : 0<(8*p)^3*(8*n)^3)
+    calc
+      _ ≤ (w*(2*w^2*d^3))*((8*p)^3*(8*n)^3) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ upper)
+      _ = 2*((w^3*d^3)*((8*p)^3*(8*n)^3)) := by ring
+      _ ≤ 2*(3^6*M^6) := Nat.mul_le_mul_left _ (cap 3 3 rfl)
+      _ ≤ 8^6*(n^4*p^3) := budget
+      _ = _ := by ring
+  · apply Nat.le_of_mul_le_mul_right _ (by positivity : 0<(8*p)^2*(8*n)^4)
+    calc
+      _ ≤ (d*(2*w^2*d^3))*((8*p)^2*(8*n)^4) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ upper)
+      _ = 2*((w^2*d^4)*((8*p)^2*(8*n)^4)) := by ring
+      _ ≤ 2*(3^6*M^6) := Nat.mul_le_mul_left _ (cap 2 4 rfl)
+      _ ≤ 8^6*(n^4*p^3) := budget
+      _ = _ := by ring
+
 end OnlineReachabilityPreservers

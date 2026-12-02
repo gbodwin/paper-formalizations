@@ -4753,6 +4753,16 @@ specified-prime test at these widths needs scale greater than \(4096^2\).
 [One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
 · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
 
+For positive budgets and \(M\ge8\max(n,p)\), the single inequality
+\(M^6\le128n^4p^3\) implies both one-coordinate fit tests. Indeed
+\(8pw\le3M\) and \(8nd\le3M\) for the two rounded lower widths,
+and the explicit modulus is at most \(2w^2d^3\) since \(w,d\ge2\).
+Thus the stated density condition supplies both budgets, all four
+original caps and an all-size full witness of mass at least \(M/8\).
+This gives a sufficient starting-mass scale \(n^{2/3}p^{1/2}\).
+[Explicit density condition](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L489).
+
+
 
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
@@ -7294,6 +7304,25 @@ with the exact half maximum. The witness uses just the regular prime
 moment rows. Below the large-budget threshold, the one-vertex
 singleton witness works with a constant depending on \(A,k\).
 [Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L165).
+
+A second comparison uses the packed block at a sixth-root width.
+For a fixed positive ratio bound \(A\) between the positive budgets,
+let \(M=H(n,p,k)\) in the literal last-arc half convention with
+feasible exact counts and \(k\ge4\). There is a distinct nonempty
+full witness excluding every bridge size, fitting both original
+budgets and meeting the four caps at its own averages. Its mass
+\(T\) satisfies \(T\le M\le C_A\max(n,p)^{2/15}T\). The constant
+depends on the budget ratio alone. In the large case choose a width
+\(w=\lfloor(\min(n,p)/4)^{1/6}\rfloor\), so a packed block of mass
+at least \(w^7\) fits within half of either budget. The spare vertices
+allow the same exact-count padding comparison. A singleton handles
+the bounded cases. Combining the \(7/6\) lower power with the
+\(13/10\) half-four upper power gives \(2/15\), improving the earlier
+loss exponent at each \(k\ge7\). The unrestricted
+constant-factor half-to-full comparison remains open.
+[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L278)
+· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L328).
+
 
 The literal exact-count domains differ. At four vertices and eleven rows,
 the half family consists of four singletons and seven directed comparisons.

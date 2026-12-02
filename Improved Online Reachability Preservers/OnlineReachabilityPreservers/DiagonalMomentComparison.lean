@@ -274,4 +274,158 @@ theorem localOrderDistinctExtremal_full_comparable_moment_comparison
     exact massReal.trans ((by linarith only [Dlarge] : E≤D+E).trans
       (le_mul_of_one_le_right (by linarith only [Dlarge,Epos]) factor))
 
+/-- A balanced regular full-free block with a sixth-root width. -/
+theorem packed_diagonal_regular_witness {b : ℕ} (large : 256 ≤ b) :
+    ∃ w m, 2 ≤ w ∧ 2*m ≤ b ∧ b ≤ (4*w)^6 ∧
+      ∃ rows : Fin m → List (Fin m), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧
+        (∀ d, IsEmpty (Bridge (Before rows) d)) ∧
+        listOutputAverageCaps rows ∧ w^7 ≤ ∑ i, (rows i).length := by
+  let w := Nat.nthRoot 6 (b/4)
+  have quad : 2^6 ≤ b/4 := (Nat.le_div_iff_mul_le (by decide)).mpr large
+  have wide : 2 ≤ w := (Nat.le_nthRoot_iff (by decide)).mpr quad
+  have fits : w^6 ≤ b/4 := (Nat.le_nthRoot_iff (by decide)).mp le_rfl
+  have near : b/4 < (w+1)^6 := Nat.lt_pow_nthRoot_add_one (by decide) (b/4)
+  let q := w*(w+(w*w+1)*w^2)+1
+  have eq : q = w^5+w^3+w^2+1 := by dsimp [q]; ring
+  have lower : w^5 ≤ q := by rw [eq]; omega
+  have upper : q ≤ 2*w^5 := by
+    have first : w^2+1 ≤ w^3 := calc
+      _ ≤ 2*w^2 := by
+        have one : 1 ≤ w^2 := Nat.pow_pos (by omega)
+        omega
+      _ ≤ w*w^2 := Nat.mul_le_mul_right _ wide
+      _ = _ := by ring
+    have twice : 2*w^3 ≤ w^5 := calc
+      _ ≤ w^2*w^3 := Nat.mul_le_mul_right _ (by
+        have four := Nat.pow_le_pow_left wide 2
+        omega)
+      _ = _ := by ring
+    rw [eq]
+    omega
+  have nFit : 2*(w*q) ≤ b := calc
+    _ ≤ 2*(w*(2*w^5)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ upper)
+    _ = w^6*4 := by ring
+    _ ≤ b := (Nat.le_div_iff_mul_le (by decide)).mp fits
+  have bCover : b ≤ (4*w)^6 := calc
+    _ ≤ 4*(w+1)^6 := by omega
+    _ ≤ 4*(2*w)^6 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+    _ = (4*2^6)*w^6 := by ring
+    _ ≤ 4^6*w^6 := Nat.mul_le_mul_right _ (by decide)
+    _ = _ := by ring
+  obtain ⟨rows,distinct,valid,free,mass,_,caps⟩ :=
+    packed_quadratic_rows_all_free q (layers := w) (slopes := w) wide (Nat.lt_succ_self _)
+  refine ⟨w,w*q,wide,nFit,bCover,rows,distinct,fun i => ⟨(valid i).1,(valid i).2.1⟩,free,caps,?_⟩
+  rw [mass]
+  calc
+    _ = w*(w*w^5) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ lower)
+
+/-- For any half cutoff of at least four and any fixed budget ratio,
+a simple literal full witness excluding every bridge size is within
+a factor (C\max(n,p)^{2/15}) of the attained half maximum. The
+constant depends only on the budget ratio. -/
+theorem localOrderDistinctExtremal_full_comparable_packed_comparison
+    (A : ℕ) (positiveRatio : 0 < A) :
+    ∃ C ≥ (1:ℝ), ∀ {n p k : ℕ}, 4 ≤ k → 0 < n → 0 < p → max n p ≤ A*min n p →
+      (∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ HalfBridgeFree (Before rows) k) →
+      ∃ half : Fin p → List (Fin n), Function.Injective half ∧
+        (∀ i, half i ≠ [] ∧ (half i).Nodup) ∧ HalfBridgeFree (Before half) k ∧
+        (∀ other : Fin p → List (Fin n), Function.Injective other →
+          (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) k →
+          (∑ i, (other i).length) ≤ ∑ i, (half i).length) ∧
+        ∃ m ≤ min n p, ∃ full : Fin m → List (Fin m), Function.Injective full ∧
+          (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ (∀ d, IsEmpty (Bridge (Before full) d)) ∧
+          listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
+          (∑ i, ((half i).length:ℝ)) ≤
+            C*((max n p : ℕ):ℝ)^(2/15:ℝ)*(∑ i, ((full i).length:ℝ)) := by
+  obtain ⟨K,Kone,upper⟩ := theorem38_list_diagonal_upper
+  let N := max 256 (16*A)
+  let D : ℝ := K*(4*(A:ℝ))^7
+  let E : ℝ := ((A*N:ℕ):ℝ)^2
+  have Dlarge : 1 ≤ D := Kone.trans
+    (le_mul_of_one_le_right (zero_le_one.trans Kone)
+      (one_le_pow₀ (by exact_mod_cast (show 1 ≤ 4*A by omega))))
+  have Epos : 0 ≤ E := sq_nonneg _
+  refine ⟨D+E,by linarith only [Dlarge,Epos],?_⟩
+  intro n p k four hn hp ratio eligible
+  let a := max n p
+  let b := min n p
+  have aPos : 0 < a := hn.trans_le (le_max_left _ _)
+  have bPos : 0 < b := lt_min hn hp
+  have nBound : n ≤ A*b := (le_max_left _ _).trans ratio
+  have pBound : p ≤ A*b := (le_max_right _ _).trans ratio
+  obtain ⟨half,distinct,valid,halfFree,best,dense,_⟩ :=
+    localOrderDistinctExtremal_isDense (k := k) true hp eligible
+  refine ⟨half,distinct,valid,halfFree,best,?_⟩
+  by_cases enough : N ≤ b
+  · have size : 256 ≤ b := (le_max_left _ _).trans enough
+    obtain ⟨w,m,_,twice,bCover,full,unique,present,allFree,caps,mass⟩ :=
+      packed_diagonal_regular_witness size
+    have small : m ≤ b := by omega
+    have smallV : m ≤ n := small.trans (min_le_left _ _)
+    have smallP : m ≤ p := small.trans (min_le_right _ _)
+    let u := n-m
+    have enoughV : 16*A ≤ n := ((le_max_right _ _).trans enough).trans (min_le_left _ _)
+    have halfV : n ≤ 2*u := by have atMost := twice.trans (min_le_left n p); dsimp [u]; omega
+    have largeU : 8*A ≤ u := by omega
+    have square : 4*p ≤ u^2 := calc
+      _ ≤ 4*(A*b) := Nat.mul_le_mul_left _ pBound
+      _ = (4*A)*b := by ring
+      _ ≤ (4*A)*n := Nat.mul_le_mul_left _ (min_le_left _ _)
+      _ ≤ (4*A)*(2*u) := Nat.mul_le_mul_left _ halfV
+      _ = (8*A)*u := by ring
+      _ ≤ _ := by rw [pow_two]; exact Nat.mul_le_mul_right _ largeU
+    have reserve : p ≤ u^2/4 :=
+      (Nat.le_div_iff_mul_le (by decide)).mpr (by simpa only [Nat.mul_comm] using square)
+    obtain ⟨padded,paddedDistinct,paddedValid,paddedFree,paddedMass⟩ :=
+      literal_full_extend_with_reserve full unique present (k := k) (fun d _ => allFree d)
+        smallV smallP reserve
+    refine ⟨m,small,full,unique,present,allFree,caps,
+      paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree),?_⟩
+    have aPower : a ≤ (4*A*w)^6 := calc
+      _ ≤ A*b := ratio
+      _ ≤ A*(4*w)^6 := Nat.mul_le_mul_left _ bCover
+      _ ≤ A^6*(4*w)^6 := Nat.mul_le_mul_right _ (Nat.le_self_pow (by decide) _)
+      _ = _ := by rw [← mul_pow]; congr 1; ring
+    have scaled : (a:ℝ)^(1+1/(6:ℝ)) ≤ (4*(A:ℝ))^7*(w:ℝ)^7 := by
+      simpa only [Nat.cast_mul,Nat.cast_ofNat,mul_pow] using
+        diagonal_scale_rpow (k := 6) (by decide) aPower
+    have bound := upper (m := a) aPos (le_max_left _ _) (le_max_right _ _) half (fun i => (valid i).2)
+      (fun d h => halfFree (h.trans four))
+    have split : (a:ℝ)^(13/10:ℝ) = (a:ℝ)^(2/15:ℝ)*(a:ℝ)^(1+1/(6:ℝ)) := by
+      rw [← Real.rpow_add (Nat.cast_pos.mpr aPos)]
+      congr 1
+      norm_num
+    rw [split] at bound
+    have realMass : (w:ℝ)^7 ≤ ∑ i, ((full i).length:ℝ) := by exact_mod_cast mass
+    calc
+      _ ≤ K*((a:ℝ)^(2/15:ℝ)*(a:ℝ)^(1+1/(6:ℝ))) := bound
+      _ ≤ K*((a:ℝ)^(2/15:ℝ)*((4*(A:ℝ))^7*(w:ℝ)^7)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left scaled (by positivity)) (zero_le_one.trans Kone)
+      _ = D*(a:ℝ)^(2/15:ℝ)*(w:ℝ)^7 := by dsimp only [D]; ring
+      _ ≤ _ := by
+        apply mul_le_mul _ realMass (by positivity) (by positivity)
+        exact mul_le_mul_of_nonneg_right (by linarith only [Epos]) (by positivity)
+  · obtain ⟨singletonDistinct,singletonValid,_,singletonMass⟩ := diagonal_singletons 1 k
+    have singletonAll (d : ℕ) : IsEmpty (Bridge (Before (fun i : Fin 1 => [i])) d) :=
+      (diagonal_singletons 1 (d+2)).2.2.1 le_rfl
+    have atMost : A*b ≤ A*N := Nat.mul_le_mul_left _ (le_of_not_ge enough)
+    have len (i) : (half i).length ≤ n := by
+      simpa only [Fintype.card_fin,List.toFinset_card_of_nodup (valid i).2] using
+        Finset.card_le_univ (half i).toFinset
+    have mass : (∑ i, (half i).length) ≤ (A*N)^2 := calc
+      _ ≤ ∑ _ : Fin p, n := sum_le_sum (fun i _ => len i)
+      _ = p*n := by simp
+      _ ≤ _ := by rw [pow_two]; exact Nat.mul_le_mul (pBound.trans atMost) (nBound.trans atMost)
+    have massReal : (∑ i, ((half i).length:ℝ)) ≤ E := by dsimp only [E]; exact_mod_cast mass
+    have factor : 1 ≤ (a:ℝ)^(2/15:ℝ) := Real.one_le_rpow (by exact_mod_cast aPos) (by norm_num)
+    refine ⟨1,bPos,(fun i => [i]),singletonDistinct,singletonValid,singletonAll,
+      diagonal_singletons_caps (by decide),singletonMass.trans_le (hn.trans_le dense),?_⟩
+    have realMass : (∑ i : Fin 1, (([i] : List (Fin 1)).length:ℝ)) = 1 := by simp
+    rw [realMass,mul_one]
+    exact massReal.trans ((by linarith only [Dlarge] : E≤D+E).trans
+      (le_mul_of_one_le_right (by linarith only [Dlarge,Epos]) factor))
+
 end OnlineReachabilityPreservers

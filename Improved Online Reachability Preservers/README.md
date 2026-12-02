@@ -1530,6 +1530,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at mass at least \(M/8\).
   [One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
   · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
+  With positive budgets and \(M\ge8\max(n,p)\), the condition
+  \(M^6\le128n^4p^3\) implies both fit tests.
+  [Explicit density condition](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L489).
 
 
 - For simple paths already excluding the chosen half or full bridges through
@@ -3690,6 +3693,25 @@ witness reserves at least half the vertex budget. A disjoint family on
 those spare vertices supplies the extra rows for the comparison with
 the exact half maximum. The returned witness is regular at its own averages.
 [Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L165).
+
+A second comparison uses the packed block at a sixth-root width.
+For a fixed positive ratio bound \(A\) between the positive budgets,
+let \(M=H(n,p,k)\) in the literal last-arc half convention with
+feasible exact counts and \(k\ge4\). There is a distinct nonempty
+full witness excluding every bridge size, fitting both original
+budgets and meeting the four caps at its own averages. Its mass
+\(T\) satisfies \(T\le M\le C_A\max(n,p)^{2/15}T\). The constant
+depends on the budget ratio alone. In the large case choose a width
+\(w=\lfloor(\min(n,p)/4)^{1/6}\rfloor\), so a packed block of mass
+at least \(w^7\) fits within half of either budget. The spare vertices
+allow the same exact-count padding comparison. A singleton handles
+the bounded cases. Combining the \(7/6\) lower power with the
+\(13/10\) half-four upper power gives \(2/15\), improving the earlier
+loss exponent at each \(k\ge7\). The unrestricted
+constant-factor half-to-full comparison remains open.
+[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L278)
+· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L328).
+
 
 At either cutoff below two and feasible positive literal budgets, use
 \(\min(p,n!)\) distinct spanning permutations. They give at least a
