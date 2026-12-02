@@ -429,4 +429,37 @@ theorem exists_frozen_full_all_of_quadratic_moment_room {n p M : ℕ}
   exact exists_frozen_full_all_of_prime_quadratic_moment hn hp denseV denseP lt
     ⟨(Nat.mul_le_mul_left width scale).trans room.1,(Nat.mul_le_mul_left degree scale).trans room.2⟩
 
+/-- One packed moment coordinate gives all-size full exclusion at the
+original caps. The dimension fit uses the explicit integer modulus
+`1 + w*(d+(w*d+1)*d^2)` with no primality condition. -/
+theorem exists_frozen_full_all_of_packed_quadratic_room {n p M : ℕ}
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (room : let d := frozenLowerWidth M n
+            let w := frozenLowerWidth M p
+            let q := w*(d+(w*d+1)*d^2)+1
+            w*q≤n ∧ d*q≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  let q := width*(degree+(width*degree+1)*degree^2)+1
+  obtain ⟨dTwo,lowerV,upperV⟩ := frozenLowerWidth_bounds hn denseV
+  obtain ⟨wTwo,lowerI,upperI⟩ := frozenLowerWidth_bounds hp denseP
+  have dPos : 0<degree := zero_lt_two.trans_le dTwo
+  have wPos : 0<width := zero_lt_two.trans_le wTwo
+  have qPos : 0<q := Nat.succ_pos _
+  obtain ⟨rows,distinct,valid,allFree,_,degreeExact,_⟩ :=
+    packed_quadratic_rows_all_free q (slopes := degree) wTwo (Nat.lt_succ_self _)
+  have massFit : width*(degree*q)≤M := (Nat.mul_le_mul_left width room.2).trans upperI
+  have free : BridgeFree (Before rows) (min n p) := fun d _ => allFree d
+  obtain ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,cleanFree,retained,upper,caps⟩ :=
+    frozen_of_compatible_regular_path_block rows distinct
+      (fun i => ⟨(valid i).1,(valid i).2.1⟩) free (fun i => (valid i).2.2) degreeExact
+      (by positivity) (by positivity) wPos room.1 room.2 massFit lowerV lowerI
+      (upperV.trans (by omega)) (upperI.trans (by omega))
+  exact ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,
+    bridgeFree_all_of_cutoff_ge_min cleanFree (min_le_min vFit tFit),retained,upper,caps⟩
+
 end OnlineReachabilityPreservers

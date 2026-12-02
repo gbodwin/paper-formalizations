@@ -1435,7 +1435,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and vertex degree \(d\), which disjoint copies preserve.
   For \(k\ge w\), one witness works at every cutoff, since a bridge needs
   strictly increasing distinct layers.
-  [Prime moment rows with separate widths](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L540)
+  [Prime moment rows with separate widths](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L557)
   · [Original caps for a specified prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L82)
   · [Explicit condition independent of the prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118)
   · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L132).
@@ -1445,7 +1445,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   theorem retains the \(M/8\) guarantee, both budgets and all four
   starting caps. Taking the exponent \(\min(w,d)-1\) gives one witness
   that excludes every full bridge.
-  [Bound the number of slopes](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L524)
+  [Bound the number of slopes](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L541)
   · [Finite-cutoff witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
   · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
 - Composite moduli also work if each positive slope difference is
@@ -1456,7 +1456,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M/8\) guarantee. For \(n=729\), \(p=243\), and \(M=8748\),
   the modulus nine fits both budgets exactly and gives a witness
   excluding every full bridge.
-  [Residue-ring construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L490)
+  [Residue-ring construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
   · [Choose the modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
   · [Finite-cutoff witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L270)
   · [Witness for every cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
@@ -1468,7 +1468,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Use rank \(r=\min(k,w,d)\) through cutoff \(k\), or \(r=\min(w,d)\)
   for all sizes. The four-element field fits both budgets exactly at
   \((n,p,M)=(48,64,768)\), with mass \(192\).
-  [Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L608)
+  [Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L625)
   · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
   · [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
   The bound \(e(b-1)+1\) is sharp for the layer-separation condition.
@@ -1500,7 +1500,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   In characteristic two it excludes zero sums on nonempty even
   sets of layer indices of size at most \(k\). When \(2s\le k\),
   the sums of the \(s\)-subsets are distinct, so \(\binom{w}{s}\le q\).
-  [Finite equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L866)
+  [Finite equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L883)
   · [Even sets and packing](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean).
 
 - For positive even \(e\), the field of order \(2^e\) supports exactly
@@ -1521,8 +1521,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and \(M\ge8\max(n,p)\), take \(w,d\) to be the original
   rounded lower widths. The tests \(wq^2\le n\) and \(dq^2\le p\)
   give all four starting caps and mass at least \(M/8\).
-  [Regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L999)
+  [Regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1026)
   · [Polynomial fit test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L410).
+  One residue coordinate suffices using the encoding \(s+(wd+1)s^2\)
+  and the explicit modulus \(q=1+w(d+(wd+1)d^2)\). With the same
+  mass and rounded-width assumptions, \(wq\le n\) and \(dq\le p\)
+  suffice for the four caps, both budgets, and all-size exclusion
+  at mass at least \(M/8\).
+  [One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
+  · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
 
 
 - For simple paths already excluding the chosen half or full bridges through
@@ -3663,7 +3670,7 @@ For prime \(q\) and any \(k\ge2\), a moment-curve construction gives
 \(q^k\) distinct simple rows on \(q^k\) vertices. Each row has length \(q\),
 and each vertex has degree \(q\). The mass is \(q^{k+1}\), and the rows exclude full
 bridges through \(k\). If \(q\le k\), they exclude every full bridge.
-[Regular rows at a prescribed cutoff](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L558).
+[Regular rows at a prescribed cutoff](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L575).
 
 At equal positive budgets \(n=p\) and any fixed cutoff \(k\ge4\), a
 distinct nonempty full witness keeps at least the literal half maximum

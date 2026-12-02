@@ -4512,7 +4512,7 @@ every bridge is excluded. For instance \(n=p=2^{11}\),
 \(M=2^{15}\), and \(k=7\) satisfy the moment bound, with the two
 budget inequalities at equality. The alternating walk-ball
 condition does not apply at these counts.
-[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L540)
+[Rectangular moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L557)
 · [Frozen caps with an explicit budget test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118)
 · [Full exclusion at every size](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L132).
 
@@ -4525,7 +4525,7 @@ witness for every cutoff. For \(n=128\), \(p=32\), \(M=1024\)
 and \(k=7\), the rounded lower widths are \(d=2\) and \(w=8\).
 The new two budget tests hold at equality, and the previous
 layer-only rank seven does not give a fitting block.
-[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L524)
+[Slope support in a bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L541)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
 · [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
 
@@ -4538,7 +4538,7 @@ conditions are the same as for prime moduli. At \(n=729\), \(p=243\),
 \(M=8748\), the lower widths are \(d=3,w=9\) and \(Q=9\).
 Both budget tests hold at equality for \(r=3\). Every prime large
 enough for the nine layers is at least eleven and fails that fit test.
-[Rectangular rows over a residue ring](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L490)
+[Rectangular rows over a residue ring](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L507)
 · [Bound a compatible modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L270)
 · [All cutoffs](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
@@ -4559,7 +4559,7 @@ original caps. At \((n,p,M)=(48,64,768)\), the four-element field fits
 both budgets exactly, with mass \(192\). The coprime residue method
 needs a modulus of at least five for these four slopes, which needs
 at least 75 vertices and 100 paths at rank three.
-[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L608)
+[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L625)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
 · [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
 
@@ -4587,7 +4587,7 @@ whenever there are at least two distinct slopes and rank at least
 two. With rank at least \(\min(w,d)\), where \(w\) is the width and
 \(d\ge2\) is the slope count, the field bound is the exact all-size
 threshold for complete moment blocks.
-[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L817)
+[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L834)
 · [Field obstruction](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L132)
 · [Exact threshold for moment blocks](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L151).
 
@@ -4614,7 +4614,7 @@ of mass \(134{,}217{,}728\) that fits both budgets exactly at
 The complete indexed moment blocks over this field allow at most
 seven layers for all-size exclusion. An eligible residue modulus for
 the same widths and rank needs a larger block.
-[Bounded layer test](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L427)
+[Bounded layer test](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L444)
 · [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L12)
 · [Original-average witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L28).
 
@@ -4649,8 +4649,8 @@ unit slope differences, failure of the finite layer test produces a
 bridge within the same cutoff. The moment rank need only be at least
 two for this direction. At rank at least \(\min(k,w,d)\), the test
 characterizes full exclusion through cutoff \(k\).
-[Bounded bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L833)
-· [Equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L866).
+[Bounded bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L850)
+· [Equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L883).
 
 In characteristic two the finite test excludes zero sums on every
 nonempty even set of at most \(k\) layer indices. Pairing consecutive
@@ -4727,9 +4727,32 @@ An earlier field construction at the same width and degree
 using rank 16 requires scale at least \(17^{15}\) over a prime
 field. The new fit condition gives a separate sufficient regime
 for all-size cleaning.
-[All-size regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L999)
+[All-size regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1026)
 · [Frozen caps with a given prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L381)
 · [Polynomial fit test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L410).
+
+The two integer sums can use a single residue coordinate. Set
+\(B=wd+1\) and encode slope \(s\) as \(s+Bs^2\). For layer count
+\(w\ge2\), if \(q>w(d+Bd^2)\), neither the arc sum nor the river sum
+wraps modulo \(q\). Each first-moment sum is below \(B\).
+Reducing the integer equality modulo \(B\) recovers the first
+moments, and subtracting them recovers the second moments.
+The same variance calculation then excludes every full bridge.
+Adjacent layers differ by one, so distinct slopes distinguish rows
+also over composite moduli. The block uses \(wq\) vertices and \(dq\)
+distinct nonempty simple rows of length \(w\), with degree \(d\).
+
+For positive budgets and \(M\ge8\max(n,p)\), use the rounded
+original lower widths and the explicit modulus \(q=1+w(d+Bd^2)\).
+If \(wq\le n\) and \(dq\le p\), the resulting all-size witness
+meets all four original-average caps and keeps mass in \([M/8,M]\).
+At \(w=d=16\), the composite modulus is \(q=1{,}052{,}929=17\cdot61{,}937\).
+The budgets \(n=p=16q\) fit at equality for \(M=1024q\), and the
+regular block itself has mass \(M/4\). The two-coordinate
+specified-prime test at these widths needs scale greater than \(4096^2\).
+[One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
+· [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
+
 
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
@@ -7246,7 +7269,7 @@ and all degrees and lengths equal \(q\). The exact statement
 excludes every cutoff \(c\) with \(\min(c,q)\le k\), including
 all cutoffs when \(q\le k\). This supplies regular full witnesses
 and a lower bound on the full extremum at those budgets.
-[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L558).
+[Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L575).
 
 The literal witness-average comparison in Lemma 39 has a sharper
 quantitative bound for equal positive budgets. For every fixed \(k\ge4\),
