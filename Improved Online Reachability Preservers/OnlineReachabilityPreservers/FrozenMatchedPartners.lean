@@ -920,4 +920,32 @@ theorem regularization_list_frozen_half_five_of_same_class_reverse_ends {n p : �
   exact regularization_list_frozen_half_five_of_two_class_mass paths kept simple free sub classes
     (fun {_ _ _ _} => removeSameClassReverseEnds_separates paths simple classes) hn hp dense long (by omega)
 
+/-- At the original dense widths, either thirteen twenty-fourths of the
+mass or five twelfths of the mass on at most half the row budget suffices
+for trimming and the original-average lower caps. -/
+theorem regularization_list_frozen_after_dense_width_trims {V I : Type*}
+    [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] {half : Bool} {k n p M : ℕ}
+    (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k (listRegularizedPaths paths (4*M/n) (4*M/p)))
+    (hn : 0<n) (hp : 0<p) (dense : 8*n≤M) (long : 8*p≤M)
+    (vertices : Fintype.card V≤n) (rows : Fintype.card I≤p)
+    (upper : (∑ i, (paths i).length)≤M)
+    (large : let K := ∑ i, (paths i).length
+      13*M≤24*K ∨ (2*Fintype.card I≤p ∧ 5*M≤12*K)) :
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M≤288*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  have mPos : 0<M := by omega
+  have vRoom := dense_width_capacity hn dense
+  have iRoom := dense_width_capacity hp long
+  rcases large with substantial | ⟨few,substantial⟩
+  · apply regularization_list_frozen_after_quadratic_width_trim_of_loss paths simple allowed hn hp
+      (by omega) (by omega) vertices rows upper
+    dsimp only
+    intro R lostV lostI retained vLoss iLoss
+    exact dense_two_support_crop mPos upper substantial retained vRoom iRoom vLoss iLoss
+  · apply frozen_after_half_path_splits_of_charge paths simple allowed hn hp
+      (by omega) (by omega) vertices (Or.inl few) upper (by decide)
+    exact dense_half_support_mass mPos hp upper substantial few vRoom iRoom
+
 end OnlineReachabilityPreservers

@@ -4549,6 +4549,27 @@ input, \(M\ge n\) suffices and the witness is distinct and nonempty.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
 · [Literal witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
 
+With the same original input, retaining \(13M/24\) in a supplied
+sublist repair with the triangle condition and unique intersections
+suffices. Retaining \(5M/12\) suffices if the repair uses at most half
+the original row budget. Both cases give \(M/288\) and all four
+original-average caps within both original budgets. For the canonical
+charge, \(13M+24C\le24K\) is sufficient, or \(5M+12C\le12K\) with
+the smaller support. Its deletion steps preserve the nonempty row
+labels, so the smaller-support clause applies on indexed input
+with enough empty rows. The literal theorem can use either mass test
+with a supplied repair. When the pruned rows already satisfy the
+triangle condition, a mean length of at most twelve among nonempty
+original rows guarantees \(13M/24\) after pruning. The unrestricted
+case remains open.
+[Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
+· [Indexed charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L85)
+· [Literal charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L119)
+· [Row-count preservation](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L239)
+· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L272)
+· [Indexed mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180)
+· [Distinct nonempty mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

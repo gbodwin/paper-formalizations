@@ -1576,6 +1576,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Distinct nonempty input gives a distinct nonempty witness with \(M\ge n\).
   [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
+  With the same simple half-six-free inputs and budget hypotheses, a
+  unique-intersection repair satisfying the triangle condition gives an
+  original-average witness of mass at least \(M/288\) if it retains
+  \(13M/24\), or \(5M/12\) on at most half the original row budget.
+  If the pruned rows already satisfy the triangle condition, mean length
+  at most twelve over the nonempty original rows pays for the first test.
+  [Repair with both mass tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
+  · [Mean-length bound](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1219,6 +1219,43 @@ at least \(9M/16\).
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
 
+It suffices for a supplied repair to retain \(13M/24\) of the original mass. If
+its nonempty rows use at most \(p/2\) labels, \(5M/12\) suffices.
+For \(M>8\max(n,p)\), each rounded width times its budget is at least
+\(31M/8\). When the repaired row count is at most \(p/2\), all width
+pieces fit the original row budget without cropping. Peeling charges
+the actual piece count. The cleaner retains at least \(M/288\) with
+both budgets and all four starting-average caps. The low-mass
+construction covers \(M\le8\max(n,p)\).
+
+For the canonical filter, the two tests are \(13M+24C\le24K\), or
+\(5M+12C\le12K\) with at most half the original row budget occupied.
+Both deletion steps preserve each nonempty row label. The second
+canonical charge test therefore applies when the indexed input already
+uses at most half its row budget. A supplied sublist repair can meet its
+second mass test after dropping entire rows. For canonical repair on
+nonempty input with a positive row budget, the first test is equivalent
+to the combined predicate.
+
+If \(q\) original rows are nonempty, opposite pruning keeps at least
+\((M+q)/2\). It therefore suffices that \(M+24C\le12q\), or that
+\(12C\le M+6q\) with the same smaller row support. If the pruned
+rows already satisfy the triangle condition, \(C=0\). Mean length
+at most twelve on the nonempty original rows then suffices. As in
+the preceding theorem, the indexed input has simple half-six-free
+rows, positive budgets and \(M\ge\max(n,p)\). The literal input is
+distinct and nonempty, so \(M\ge n\) suffices under the same bridge
+and repair hypotheses.
+[Two trimming bounds](OnlineReachabilityPreservers/FrozenMatchedPartners.lean#L926)
+· [Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
+· [Canonical charge tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L75)
+· [Nonempty labels survive](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L239)
+· [Test on nonempty input](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L259)
+· [Credit for surviving rows](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L137)
+· [Indexed mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180)
+· [Literal mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197)
+· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L272).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
