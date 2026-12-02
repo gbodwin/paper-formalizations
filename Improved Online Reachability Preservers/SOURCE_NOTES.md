@@ -589,6 +589,31 @@ starting-average caps.
 · [Short-link groups](OnlineReachabilityPreservers/ShortIncidenceRowAudit.lean#L61)
 · [Frozen witness](OnlineReachabilityPreservers/ShortIncidenceRowAudit.lean#L88).
 
+At every fixed finite full cutoff, a regular finite path family can
+have any common degree and row length \(w\ge2\). Use the involutions in
+the reduced-word construction as the incidences of a high-girth graph.
+The incidence symmetry gives degree \(w\) and row length \(w\). The
+supports have unique intersections and give distinct simple nonempty
+rows. A bridge at the prescribed cutoff would have to lie in a single
+support, which has one row. Disjoint copies preserve all of these
+properties. With room for one copy within both original budgets and
+the original mass, use the compatible width inequalities
+\(M\le4w\min(n,p)\) and \(w\max(n,p)\le4M\), choose the number of
+copies within both budgets and the original mass. Rounding down the
+number of copies still gives mass at least \(M/8\).
+
+The width \(w=32\) applies in the dense case when both original
+averages are at most 128 and both budgets are sufficiently large
+depending on the finite cutoff. The low-mass construction covers
+\(M\le8\max(n,p)\). For any such distinct nonempty simple input that
+excludes half-bridges through two and has \(M\ge n\), the output
+excludes full bridges through the prescribed cutoff, fits both original
+budgets and all four original-average caps, and keeps at least \(M/8\).
+[Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
+· [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
+· [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L109)
+· [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
 unrestricted maximizing family of indexed simple paths. If the quarter

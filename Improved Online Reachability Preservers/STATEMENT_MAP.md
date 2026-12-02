@@ -4341,6 +4341,19 @@ through twenty satisfies the test and gives a distinct nonempty witness.
 [Indexed original-average witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 
+A regular path family with any common integer degree and row
+length at least two can exclude full bridges at every prescribed
+finite cutoff. Disjoint copies preserve the exact regularity. When
+both original averages are at most 128 and both budgets are
+sufficiently large for the cutoff, this gives an original-average
+witness with both original budgets and at least \(M/8\) incidences.
+The original rows are distinct, nonempty, simple, half-two-free and
+have mass \(M\ge n\). The witness excludes full bridges through the
+prescribed finite cutoff and has distinct nonempty simple rows.
+[Exact regularity](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
+· [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
+· [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
 positive budgets and for the unrestricted indexed maximum at every pair

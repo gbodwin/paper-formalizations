@@ -1383,6 +1383,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   all four original caps and retention \(M/288\).
   [Indexed charge test](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
+- For each fixed finite cutoff, sufficiently large original budgets
+  and both original averages at most 128 give a full-bridge-free
+  witness through that cutoff. The distinct nonempty simple input
+  excludes half-bridges through two and has mass \(M\ge n\). The witness
+  has distinct nonempty simple rows, both original budgets, all four
+  original-average caps and at least \(M/8\) incidences.
+  [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
+  · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
