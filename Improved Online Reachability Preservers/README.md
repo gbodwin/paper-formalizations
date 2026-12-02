@@ -221,7 +221,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   also charges each service test using the arc list retained by rounding.
   It returns the same graph and ordinary inspection count for every
   trace, and the [feasible-trace bound](OnlineReachabilityPreservers/SteinerThinReplay.lean#L1097)
-  includes the additional list work. The late replay uses the arc list for
+  includes the additional list work. For every thin threshold τ, the
+  standalone evaluator takes the same indexed sample on each revealed
+  prefix. It supplies the expected edge bound, irrevocable feasibility
+  and a polynomial bound on recorded word work at each prefix. Its input
+  includes duplicate-free arc rows and the corresponding finite arc index.
+  [Exact standalone evaluator](OnlineReachabilityPreservers/SteinerThinStandaloneWork.lean#L21)
+  · [Theorem 19 rate and prefix work](OnlineReachabilityPreservers/SteinerThinStandaloneWork.lean#L61).
+  The late replay uses the arc list for
   arrival classification, both ordered hub-leg lists, and the test for
   a thick miss. Its fixed-height bound charges these scans and trace-list
   operations on feasible traces. The older graph and search records and
