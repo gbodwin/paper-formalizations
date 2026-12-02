@@ -1,0 +1,115 @@
+import DirectedFlowCutGap.ValidatedOriginalWires
+import DirectedFlowCutGap.MeasuredPairedOutputCodec
+
+/-! Add the paid final binary output frame to both original solvers.
+Decoding recovers the complete typed result and the untouched random tail. -/
+namespace DirectedFlowCutGap.SerializedOriginalOutput
+
+open BinaryArithmetic (Bits)
+open AddressedFractionalWires (VertexOutput EdgeOutput)
+open PhysicalCoverAccess (Read)
+open Polynomial
+
+private def serialize {A : Type} (emit : A → Bits × Nat) (prior : Read A) : Read Bits :=
+  match prior.1 with
+  | none => (none, prior.2 + 4)
+  | some result =>
+    let body := emit result
+    (some body.1, prior.2 + body.2 + 4)
+
+private theorem serialize_value {A : Type} (emit : A → Bits × Nat) (read : Bits → Option A)
+    (recovered : ∀ x, read (emit x).1 = some x) (prior : Read A) :
+    (serialize emit prior).1.bind read = prior.1 := by
+  cases h : prior.1 with
+  | none => simp only [serialize, h, Option.bind_none]
+  | some result => simp only [serialize, h, Option.bind_some, recovered]
+
+private theorem serialize_paid {A : Type} (emit : A → Bits × Nat) (prior : Read A) (cap : Nat)
+    (work : ∀ x, prior.1 = some x → (emit x).2 ≤ cap) :
+    (serialize emit prior).2 ≤ prior.2 + cap + 4 := by
+  cases h : prior.1 with
+  | none => simp only [serialize, h]; omega
+  | some result =>
+    have fee := work result h
+    simp only [serialize, h]
+    omega
+
+def vertex (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.vertex
+    (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape)
+
+def edge (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.edge
+    (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape)
+
+theorem vertex_value (confidence : Nat) (source tape : Bits) :
+    (vertex confidence source tape).1.bind MeasuredPairedOutputCodec.readVertex =
+      (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).1 :=
+  serialize_value _ _ MeasuredPairedOutputCodec.vertex_spec _
+
+theorem edge_value (confidence : Nat) (source tape : Bits) :
+    (edge confidence source tape).1.bind MeasuredPairedOutputCodec.readEdge =
+      (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape).1 :=
+  serialize_value _ _ MeasuredPairedOutputCodec.edge_spec _
+
+private theorem vertex_dimension (confidence : Nat) (source tape : Bits) {result : VertexOutput}
+    (observed : (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).1 = some result) :
+    result.1 ≤ source.length := by
+  have picked := (((ValidatedOriginalWires.vertexWithWrittenInstructionRom_refines confidence source tape).1.trans
+      (ValidatedOriginalWires.vertexWithInstructionRom_refines confidence source tape).1).trans
+      (ValidatedOriginalWires.vertexWithMachineRows_value confidence source tape)).trans
+      ((CheckedOriginalWires.vertex_value confidence source tape).trans
+        (AddressedSharedPairedWires.vertex_refines confidence source tape).1)
+  have whole : (AddressedPairedVertex.run confidence source tape).1 = some result := picked.symm.trans observed
+  rw [AddressedPairedVertex.run, Read.bind_value, AddressedCompactSourceInput.vertex_value] at whole
+  obtain ⟨⟨n,D⟩, parsed, agrees⟩ := Option.bind_eq_some_iff.mp whole
+  obtain ⟨_, _, same⟩ := Option.map_eq_some_iff.mp agrees
+  have shape := (ChargedSourceAssembly.vertex_dimensions ((ChargedSourceAssembly.vertex_value source).trans parsed)).1
+  rw [← congrArg Sigma.fst same]
+  exact shape
+
+private theorem edge_dimension (confidence : Nat) (source tape : Bits) {result : EdgeOutput}
+    (observed : (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape).1 = some result) :
+    result.1 ≤ source.length := by
+  have picked := (((ValidatedOriginalWires.edgeWithWrittenInstructionRom_refines confidence source tape).1.trans
+      (ValidatedOriginalWires.edgeWithInstructionRom_refines confidence source tape).1).trans
+      (ValidatedOriginalWires.edgeWithMachineRows_value confidence source tape)).trans
+      ((CheckedOriginalWires.edge_value confidence source tape).trans
+        (AddressedSharedPairedWires.edge_refines confidence source tape).1)
+  have whole : (AddressedPairedEdge.run confidence source tape).1 = some result := picked.symm.trans observed
+  rw [AddressedPairedEdge.run, Read.bind_value, AddressedCompactSourceInput.edge_value] at whole
+  obtain ⟨⟨n,D⟩, parsed, agrees⟩ := Option.bind_eq_some_iff.mp whole
+  obtain ⟨_, _, same⟩ := Option.map_eq_some_iff.mp agrees
+  have shape := (ChargedSourceAssembly.edge_dimensions ((ChargedSourceAssembly.edge_value source).trans parsed)).1
+  rw [← congrArg Sigma.fst same]
+  exact shape
+
+theorem vertex_paid :
+    ∃ p : Polynomial Nat, ∀ confidence source tape, (vertex confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨p, work⟩ := ValidatedOriginalWires.vertexWithWrittenInstructionRom_polynomial
+  refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
+  have emit : (vertex confidence source tape).2 ≤
+      (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).2 +
+        MeasuredPairedOutputCodec.budget source.length + 4 :=
+    serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.vertex_paid result).trans
+      (MeasuredPairedOutputCodec.budget_mono (vertex_dimension confidence source tape seen))
+  have paid := work confidence source tape
+  have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
+  simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
+  omega
+
+theorem edge_paid :
+    ∃ p : Polynomial Nat, ∀ confidence source tape, (edge confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨p, work⟩ := ValidatedOriginalWires.edgeWithWrittenInstructionRom_polynomial
+  refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
+  have emit : (edge confidence source tape).2 ≤
+      (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape).2 +
+        MeasuredPairedOutputCodec.budget source.length + 4 :=
+    serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.edge_paid result).trans
+      (MeasuredPairedOutputCodec.budget_mono (edge_dimension confidence source tape seen))
+  have paid := work confidence source tape
+  have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
+  simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
+  omega
+
+end DirectedFlowCutGap.SerializedOriginalOutput
