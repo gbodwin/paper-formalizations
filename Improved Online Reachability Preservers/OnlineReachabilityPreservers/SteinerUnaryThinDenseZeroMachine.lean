@@ -279,4 +279,26 @@ noncomputable def steinerUnaryThinDenseZeroMachine_run (n m : ℕ) :
   have stop : ThinDenseRun (thinDenseMounted n ending) (steinerUnaryThinDenseZeroHalted n m) 1 := ⟨⟨1,rfl⟩,le_rfl⟩
   exact thinDenseThen (thinDenseThen (thinDenseThen made squared) written) stop
 
+/-- The table builder returns the reusable reversed zero cell and the saved dimension on separate tapes. -/
+theorem steinerUnaryThinDenseZeroHalted_tapes (n m : ℕ) :
+    let zeroCell := List.replicate (m+1) (steinerGraphSeedWordSymbol (some false))++[steinerGraphSeedWordSymbol none]
+    let count := List.replicate n (steinerGraphSeedWordSymbol (some true))
+    (steinerUnaryThinDenseZeroHalted n m).stk =
+      ![[],zeroCell.reverse,[],steinerUnaryThinZeroTableAnswer (n*n) (m+1),[],[],count,[]] := by
+  intro zeroCell count
+  let table := steinerUnaryThinZeroTableHalted (m+1) (steinerUnaryThinZeroTableAnswer (n*n) (m+1))
+  let extra := thinDenseTapes [] [] [] (thinDenseCount n)
+  change StackIndexEmbedding.tapesAt thinDenseTableSlots (fun i => (table.stk i).map id) extra = _
+  simp only [List.map_id]
+  funext port
+  by_cases mounted : ∃ i, thinDenseTableSlots i=port
+  · obtain ⟨i,rfl⟩ := mounted
+    rw [StackIndexEmbedding.tapesAt_image]
+    fin_cases i <;> rfl
+  · have off (i : Fin 5) : thinDenseTableSlots i≠port := fun eq => mounted ⟨i,eq⟩
+    rw [StackIndexEmbedding.tapesAt_extra _ _ _ off]
+    fin_cases port <;> try rfl
+    · exact (off 1 rfl).elim
+    · exact (off 3 rfl).elim
+
 end OnlineReachabilityPreservers

@@ -261,4 +261,30 @@ theorem steinerUnaryThinDenseInputsHalted_output (n m : ℕ) :
       (encodeSteinerUnaryCutRowStream (steinerAllArcQueries n)) 8 = _
     rw [Function.update_self]
 
+/-- Record every live field after initialization, including the original counts and the reusable zero cell. -/
+theorem steinerUnaryThinDenseInputsHalted_tapes (n m : ℕ) :
+    let zeroCell := List.replicate (m+1) (steinerGraphSeedWordSymbol (some false))++[steinerGraphSeedWordSymbol none]
+    let nWord := List.replicate n (steinerGraphSeedWordSymbol (some true))
+    let mWord := List.replicate m (steinerGraphSeedWordSymbol (some true))
+    let cells := steinerUnaryThinZeroTableAnswer (n*n) (m+1)
+    let keys := encodeSteinerUnaryCutRowStream (steinerAllArcQueries n)
+    (steinerUnaryThinDenseInputsHalted n m).stk =
+      ![[],zeroCell.reverse,[],cells,[],[],nWord,[],keys,[],[],[],[],nWord,mWord,[]] := by
+  intro zeroCell nWord mWord cells keys
+  change Function.update (denseInputsTapes n m (steinerUnaryThinDenseZeroHalted n m).stk) 8 keys = _
+  rw [steinerUnaryThinDenseZeroHalted_tapes]
+  funext port
+  refine Fin.addCases (m := 8) (n := 8) ?_ ?_ port
+  · intro i
+    have different : Fin.castAdd 8 i ≠ (8 : DenseInputsPorts) := by
+      intro eq
+      have pos := congrArg Fin.val eq
+      change i.val=8 at pos
+      omega
+    rw [Function.update_of_ne different]
+    simp only [denseInputsTapes,Fin.addCases_left]
+    fin_cases i <;> rfl
+  · intro i
+    fin_cases i <;> rfl
+
 end OnlineReachabilityPreservers

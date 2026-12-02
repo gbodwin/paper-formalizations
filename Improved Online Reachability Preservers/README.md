@@ -365,8 +365,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   calculation, graph canonicalization and arc counting. It returns the
   ordered admitted requests, the canonical arc word and its byte reversal,
   and the distinct-arc count. Its clock is polynomial in the original
-  input lengths. Preparation of the remaining service fields is in
-  progress.
+  input lengths. The joined dense initializer uses the original unary
+  vertex count and the computed distinct-arc count. It builds all ordered
+  vertex-pair keys and exactly one separately delimited zero cell of
+  width one more than the arc count for each ordered pair. The earlier
+  output words and both original counts are retained. The remaining
+  service fields are in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -408,6 +412,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Arc row count and reversed word](OnlineReachabilityPreservers/SteinerUnaryThinArcRowCount.lean#L187)
   · [Native preparation of service rows, factor, and graph](OnlineReachabilityPreservers/SteinerUnaryThinGraphPreparation.lean#L192)
   · [Graph preparation polynomial](OnlineReachabilityPreservers/SteinerUnaryThinGraphPreparation.lean#L274)
+  · [Dense service fields from the computed counts](OnlineReachabilityPreservers/SteinerUnaryThinDensePreparation.lean#L175)
+  · [Dense preparation polynomial](OnlineReachabilityPreservers/SteinerUnaryThinDensePreparation.lean#L244)
+  · [Exact table worker output tapes](OnlineReachabilityPreservers/SteinerUnaryThinDenseInputsMachine.lean#L265)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
