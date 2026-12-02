@@ -313,6 +313,7 @@ import DirectedFlowCutGap.BinaryEdgeGadget
 import DirectedFlowCutGap.BinaryEdgeProjection
 import DirectedFlowCutGap.BinaryEpochParameters
 import DirectedFlowCutGap.BinaryEuclidean
+import DirectedFlowCutGap.BinaryFamilyMap
 import DirectedFlowCutGap.BinaryFamilySampler
 import DirectedFlowCutGap.BinaryFilter
 import DirectedFlowCutGap.BinaryFractionalCanonical
@@ -1053,6 +1054,7 @@ import DirectedFlowCutGap.MeasuredFreeResources
 import DirectedFlowCutGap.MeasuredGraphBudgetGrid
 import DirectedFlowCutGap.MeasuredGraphPlanTotals
 import DirectedFlowCutGap.MeasuredHarmonicChoice
+import DirectedFlowCutGap.MeasuredHeavyMask
 import DirectedFlowCutGap.MeasuredHeavyResidual
 import DirectedFlowCutGap.MeasuredIndexedInstructionRom
 import DirectedFlowCutGap.MeasuredInstructionRomWriter
@@ -1079,6 +1081,10 @@ import DirectedFlowCutGap.MeasuredPrecisionGap
 import DirectedFlowCutGap.MeasuredPreparedSparsestRound
 import DirectedFlowCutGap.MeasuredProgramLabels
 import DirectedFlowCutGap.MeasuredRescaleWire
+import DirectedFlowCutGap.MeasuredResidualLift
+import DirectedFlowCutGap.MeasuredResidualPreparation
+import DirectedFlowCutGap.MeasuredResidualSelection
+import DirectedFlowCutGap.MeasuredResidualWire
 import DirectedFlowCutGap.MeasuredScaledInputWidths
 import DirectedFlowCutGap.MeasuredSparsestDistances
 import DirectedFlowCutGap.MeasuredSparsestTape
