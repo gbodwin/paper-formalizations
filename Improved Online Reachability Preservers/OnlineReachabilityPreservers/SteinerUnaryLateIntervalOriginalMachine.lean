@@ -457,4 +457,84 @@ noncomputable def steinerUnaryLateIntervalOriginalMachine_run {n : ℕ} (graph :
     Polynomial.eval_C,Polynomial.eval_X]
   omega
 
+
+/-- Every input endpoint and its delimiter occupy at most one dimension's worth of unary symbols. -/
+theorem encodeSteinerUnaryCutRowStream_length_le {n : ℕ} (rows : List (Fin n × Fin n)) :
+    (encodeSteinerUnaryCutRowStream rows).length ≤ 2*n*rows.length := by
+  induction rows with
+  | nil => rfl
+  | cons row rest ih =>
+    simp only [encodeSteinerUnaryCutRowStream,List.length_map] at ih ⊢
+    rw [List.map_cons,show steinerUnaryArcValues row = (row.1.val,row.2.val) from rfl,
+      encodeSteinerUnaryArcRows_cons]
+    simp only [List.length_append,List.length_cons,List.length_replicate,Nat.mul_succ]
+    have source := row.1.isLt
+    have target := row.2.isLt
+    omega
+
+/-- The clipped cutoff has precisely the same thin pairs as the supplied cutoff. -/
+theorem thinInterval_clipped_iff {n : ℕ} (G : Arcs (Fin n)) (demand : Fin n × Fin n) (threshold : ℕ) :
+    (reachInterval G demand).card ≤ min threshold n ↔ (reachInterval G demand).card ≤ threshold := by
+  have size : (reachInterval G demand).card ≤ n := by
+    simpa only [Fintype.card_fin] using (Finset.card_le_univ (reachInterval G demand))
+  exact ⟨fun h => h.trans (min_le_left _ _),fun h => le_min h size⟩
+
+/-- Native binary classification from the original graph, with no sampled hubs. The
+cutoff is clipped at the dimension before constructing the unary field. -/
+noncomputable def steinerUnaryStandaloneThinClassifier_run {n : ℕ} (graph : List (Fin n × Fin n))
+    (demand : Fin n × Fin n) (threshold : ℕ) (suffix : OriginalLateWord) :
+    let input := encodeSteinerUnaryLateIntervalOriginal graph demand [] (min threshold n) suffix
+    let prefixWord := encodeSteinerUnaryLateIntervalOriginal graph demand [] (min threshold n) []
+    let allowed := (reachInterval graph.toFinset demand).card ≤ threshold
+    let mode : SteinerLateIntervalRoute n := if allowed then .thin else .missedThick
+    let output := steinerUnaryLateIntervalRouteReply mode suffix
+    EvalsToInTime OriginalLateHost.step (initList OriginalLateHost input)
+      (some ⟨none,originalLateInitial,originalLateTapes output (steinerUnaryOriginalLateGraph graph).reverse
+        (steinerUnaryOriginalLateDemand demand).reverse [] []⟩)
+      (steinerUnaryLateIntervalOriginalClock.eval prefixWord.length) := by
+  intro input prefixWord allowed mode output
+  let G := graph.toFinset
+  have noHub : hitHub G (([] : List (Fin n)).toFinset) demand = none := by
+    simp [hitHub,least?_eq_none]
+  have route : steinerLateIntervalRoute (min threshold n) (reachInterval G demand).card
+      (hitHub G (([] : List (Fin n)).toFinset) demand) = mode := by
+    rw [noHub]
+    change (if min threshold n < (reachInterval G demand).card then .missedThick else .thin) = mode
+    by_cases fits : (reachInterval G demand).card ≤ threshold
+    · rw [ite_eq_right (not_lt_of_ge ((thinInterval_clipped_iff G demand threshold).mpr fits))]
+      exact (ite_eq_left fits).symm
+    · rw [ite_eq_left (lt_of_not_ge (fun h => fits ((thinInterval_clipped_iff G demand threshold).mp h)))]
+      exact (ite_eq_right fits).symm
+  have run := steinerUnaryLateIntervalOriginalMachine_run graph demand [] List.Pairwise.nil (min threshold n) suffix
+  change EvalsToInTime OriginalLateHost.step (initList OriginalLateHost input)
+    (some ⟨none,originalLateInitial,originalLateTapes
+      (steinerUnaryLateIntervalRouteReply (steinerLateIntervalRoute (min threshold n)
+        (reachInterval G demand).card (hitHub G (([] : List (Fin n)).toFinset) demand)) suffix)
+      (steinerUnaryOriginalLateGraph graph).reverse (steinerUnaryOriginalLateDemand demand).reverse [] []⟩)
+    (steinerUnaryLateIntervalOriginalClock.eval prefixWord.length) at run
+  rw [route] at run
+  exact run
+
+/-- The encoded classifier prefix is polynomial in the original dimension and arc count,
+even when the supplied cutoff is larger than the dimension. -/
+theorem steinerUnaryStandaloneThinClassifier_prefix_length {n : ℕ} (graph : List (Fin n × Fin n))
+    (demand : Fin n × Fin n) (threshold : ℕ) :
+    (encodeSteinerUnaryLateIntervalOriginal graph demand [] (min threshold n) []).length ≤
+      2*n*(graph.length+n)+4*n+8 := by
+  have rows := encodeSteinerUnaryCutRowStream_length_le graph
+  have raw : (steinerUnaryOriginalLateGraph graph).length ≤ n+1+2*n*graph.length := by
+    simp only [steinerUnaryOriginalLateGraph,encodeSteinerUnaryGraphHopCodes,List.length_map,
+      encodeSteinerUnaryGraphQueryFrame_length]
+    simpa only [encodeSteinerUnaryCutRowStream,List.length_map] using Nat.add_le_add_left rows (n+1)
+  have queries := encodeSteinerUnaryCutRowStream_length_le ((List.finRange n).map (fun v => (v,v)))
+  have probe : (encodeSteinerUnaryIntervalVertexSummary (List.finRange n)).length ≤ 2*n*n := by
+    simpa only [encodeSteinerUnaryIntervalVertexSummary,List.length_map,List.length_finRange] using queries
+  have source := demand.1.isLt
+  have target := demand.2.isLt
+  have clipped : min threshold n ≤ n := min_le_right _ _
+  simp only [encodeSteinerUnaryLateIntervalOriginal,steinerUnaryOriginalLateDemand,originalLateField,
+    List.length_append,List.length_cons,List.length_replicate,List.length_nil,
+    show encodeSteinerUnaryIntervalVertexSummary ([] : List (Fin n)) = [] from rfl,Nat.mul_add]
+  omega
+
 end OnlineReachabilityPreservers

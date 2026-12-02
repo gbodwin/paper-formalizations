@@ -894,4 +894,18 @@ noncomputable def steinerUnaryThinTraceMachine_polytime :
       steinerUnaryThinTraceTime,thinTraceArrivalTime,thinTraceReturnLimit] using
       steinerUnaryThinTraceMachine_run arcs keys cells ceiling factor samples demands supply
 
+
+/-- The stated execution allowance is exactly the native polynomial evaluated at the frame length. -/
+theorem steinerUnaryThinTraceTime_eval (size : ℕ) :
+    steinerUnaryThinTraceMachine_polytime.time.eval size = steinerUnaryThinTraceTime size := by
+  simp only [steinerUnaryThinTraceMachine_polytime,Polynomial.eval_add,Polynomial.eval_mul,
+    Polynomial.eval_C,Polynomial.eval_X,steinerUnaryThinTraceTime,thinTraceArrivalTime,thinTraceReturnLimit]
+
+/-- The same clock also applies when a larger bound for the frame length is used. -/
+theorem steinerUnaryThinTraceTime_mono : Monotone steinerUnaryThinTraceTime := by
+  intro first last order
+  rw [← steinerUnaryThinTraceTime_eval,← steinerUnaryThinTraceTime_eval,
+    Polynomial.eval_eq_sum_range,Polynomial.eval_eq_sum_range]
+  exact Finset.sum_le_sum (fun _ _ => Nat.mul_le_mul_left _ (Nat.pow_le_pow_left order _))
+
 end OnlineReachabilityPreservers

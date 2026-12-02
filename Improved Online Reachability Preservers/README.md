@@ -237,6 +237,27 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Exact admission](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L62)
   · [Admission and service work](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L146)
   · [Theorem 19 on arbitrary arrivals](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L175).
+
+  The native classifier tests one arrival from the encoded graph and
+  request, the all-vertex probe list and an empty sample. Clipping the
+  supplied cutoff at the number of vertices preserves the decision and
+  bounds the unary header.
+  The prepared native worker uses the supplied factor, initial zero
+  table and sampled ranks. It returns the exact chronological archive
+  in polynomial transitions in the vertex, arc, admitted request and
+  factor bit counts. The record collector and selector give the exact
+  rounded union or the whole-graph fallback. After typed admission and
+  with the prescribed factor, the graph has the same prefix feasibility,
+  irrevocability and expected rate as the word evaluator on arbitrary
+  raw arrivals.
+  The end-to-end native raw threshold entry and its clock remain open.
+  [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
+  · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
+  · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
+  · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
+  · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
+  · [Prepared outputs on arbitrary arrivals](OnlineReachabilityPreservers/SteinerUnaryThinPreparedArrivals.lean#L36).
+
   The late replay uses the arc list for
   arrival classification, both ordered hub-leg lists, and the test for
   a thick miss. Its fixed-height bound charges these scans and trace-list
@@ -8851,9 +8872,9 @@ flag used by the mathematical algorithm.
 
 [Initial zero-table representation](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L14)
 · [Exact prepared trace for the canonical graph](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L32)
-· [Fractional load correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L39)
-· [Rounded arc-set correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L73)
-· [Exact miss flag](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L103).
+· [Fractional load correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L73)
+· [Rounded arc-set correspondence](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L113)
+· [Exact miss flag](OnlineReachabilityPreservers/SteinerUnaryCanonicalThinTrace.lean#L134).
 
 Given the unary cell count and bit width, the native table writer makes
 one zero cell template and copies it for each cell. The output contains
@@ -9051,7 +9072,7 @@ and record archive.
 
 [Native request replay](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayMachine.lean#L105)
 · [Exact successful mounting](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayCorrect.lean#L148)
-· [Polynomial source clock](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayClock.lean#L183)
+· [Polynomial source clock](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayClock.lean#L187)
 · [Exact service archive and load table](OnlineReachabilityPreservers/SteinerUnaryThinOriginalPhase.lean#L62)
 · [Correspondence to Section 5 loads](OnlineReachabilityPreservers/SteinerUnaryThinOriginalPhase.lean#L83)
 · [Short sample tape](OnlineReachabilityPreservers/SteinerUnaryThinOriginalReplayShortage.lean#L30)
@@ -9082,8 +9103,8 @@ trace purchases the empty graph.
 [Exact native record format](OnlineReachabilityPreservers/SteinerUnaryThinServiceRecordMachine.lean#L31)
 · [Native one-record reader](OnlineReachabilityPreservers/SteinerUnaryThinServiceRecordMachine.lean#L157)
 · [Chronological record alignment](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplies.lean#L38)
-· [Exact miss event](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L117)
-· [Exact purchase graph](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L180).
+· [Exact miss event](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L160)
+· [Exact purchase graph](OnlineReachabilityPreservers/SteinerUnaryThinReplyRound.lean#L241).
 
 The native record fold accumulates each service reply’s rounded
 directed arcs and leaves a marker for every miss. Its transition bound

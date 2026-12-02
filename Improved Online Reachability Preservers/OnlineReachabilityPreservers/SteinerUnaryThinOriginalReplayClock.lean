@@ -63,17 +63,16 @@ private theorem thinOriginalReplayFragment_length
     rw [List.length_append,Nat.succ_mul]
     omega
 
-private theorem thinOriginalReplayPackets_length {n : ℕ} (G : Arcs (Fin n))
-    (records : Fin G.card → Fin G.card × ℕ) (requests : List (Fin n × Fin n)) (limit : ℕ)
-    (positive : 1≤limit)
+/-- Each native trace packet has a fixed number of bounded fields, plus the shared table. -/
+theorem encodeSteinerUnaryThinTrace_length_le {n : ℕ} (arcs keys : List (Fin n × Fin n))
+    (cells : List (List Bool)) (ceiling factor : List Bool) (samples : List (BinaryThinThresholdRow n))
+    (requests : List (Fin n × Fin n)) (supply limit : ℕ) (positive : 1≤limit)
     (fits : ∀ demand ∈ requests, ∀ field,
-      (steinerThinTraceFieldWords (steinerPresentArcQueries G) (steinerAllArcQueries n) G.card.bits
-        (thinRoundingFactor n (steinerThinThreshold n)).bits (steinerUnaryThinCacheCanonicalSamples G records) demand G.card field).length≤limit) :
-    (encodeSteinerUnaryCanonicalThinTrace G records requests).length≤
-      (steinerUnaryThinLiveTable (steinerUnaryCanonicalThinCells n G.card)).length+1+
-        requests.length*(thinOriginalReplayPacketWidth*limit) := by
-  let fields demand := steinerThinTraceFieldWords (steinerPresentArcQueries G) (steinerAllArcQueries n) G.card.bits
-    (thinRoundingFactor n (steinerThinThreshold n)).bits (steinerUnaryThinCacheCanonicalSamples G records) demand G.card
+      (steinerThinTraceFieldWords arcs keys ceiling factor samples demand supply field).length≤limit) :
+    (encodeSteinerUnaryThinTrace arcs keys cells ceiling factor samples requests supply).length≤
+      (steinerUnaryThinLiveTable cells).length+1+requests.length*
+        ((steinerThinTracePrefixLayout.length+steinerThinTraceSuffixLayout.length+2)*limit) := by
+  let fields demand := steinerThinTraceFieldWords arcs keys ceiling factor samples demand supply
   let packet demand : List SteinerThinTraceSymbol :=
     (assembleSteinerThinTraceFragment (fields demand) steinerThinTracePrefixLayout).map Sum.inr++Sum.inl ()::
       ((assembleSteinerThinTraceFragment (fields demand) steinerThinTraceSuffixLayout).map Sum.inr++[Sum.inl ()])
@@ -93,10 +92,10 @@ private theorem thinOriginalReplayPackets_length {n : ℕ} (G : Arcs (Fin n))
       have tail := ih (fun d mem => bound d (List.mem_cons_of_mem demand mem))
       simp only [List.flatMap_cons,List.length_append,List.length_cons,Nat.succ_mul]
       omega
-  unfold encodeSteinerUnaryCanonicalThinTrace
   rw [steinerThinTraceLayouts_trace]
-  change (steinerUnaryThinLiveTable (steinerUnaryCanonicalThinCells n G.card)++Sum.inl ()::requests.flatMap packet).length≤_
+  change (steinerUnaryThinLiveTable cells++Sum.inl ()::requests.flatMap packet).length≤_
   have summed := all requests each
+  simp only [thinOriginalReplayPacketWidth] at summed
   simp only [List.length_append,List.length_cons]
   omega
 
@@ -170,7 +169,12 @@ theorem steinerUnaryThinOriginalReplayFrameBound_covers (height : ℕ) {n : ℕ}
     | ceiling => exact reversed 65 (shared .ceiling) rfl ceiling
     | factor => exact reversed 66 (shared .factor) rfl factor
     | samples => exact reversed 9 (shared .samples) rfl samples
-  have length := thinOriginalReplayPackets_length G records requests limit positive fit
+  have length := encodeSteinerUnaryThinTrace_length_le (steinerPresentArcQueries G) (steinerAllArcQueries n)
+    (steinerUnaryCanonicalThinCells n G.card) G.card.bits (thinRoundingFactor n (steinerThinThreshold n)).bits
+    (steinerUnaryThinCacheCanonicalSamples G records) requests G.card limit positive fit
+  change (encodeSteinerUnaryCanonicalThinTrace G records requests).length≤
+      (steinerUnaryThinLiveTable (steinerUnaryCanonicalThinCells n G.card)).length+1+
+        requests.length*(thinOriginalReplayPacketWidth*limit) at length
   have paid := Nat.mul_le_mul_right (thinOriginalReplayPacketWidth*limit) requestCount
   simp only [steinerUnaryThinOriginalReplayFrameBound,Polynomial.eval_mul,Polynomial.eval_add,Polynomial.eval_X,Polynomial.eval_C]
   change n+(encodeSteinerUnaryCanonicalThinTrace G records requests).length≤(thinOriginalReplayPacketWidth*size+3)*limit

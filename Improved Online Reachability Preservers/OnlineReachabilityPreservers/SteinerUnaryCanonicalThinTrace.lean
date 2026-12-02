@@ -36,11 +36,11 @@ noncomputable def encodeSteinerUnaryCanonicalThinTrace {n : ℕ} (G : Arcs (Fin 
     (steinerUnaryThinCacheCanonicalSamples G records) demands G.card
 
 /-- The final load table of the exact prepared trace is the Section 5 fractional state. -/
-theorem steinerUnaryCanonicalThinTrace_loads {n : ℕ} (G : Arcs (Fin n))
-    (records : Fin G.card → Fin G.card × ℕ) (demands : List (Fin n × Fin n))
+theorem steinerUnaryCanonicalThinTrace_loads_factorBits {n : ℕ} (G : Arcs (Fin n))
+    (records : Fin G.card → Fin G.card × ℕ) (factorBits : List Bool) (demands : List (Fin n × Fin n))
     (feasible : ∀ demand ∈ demands, Reach G demand.1 demand.2) :
     let final := steinerThinNativeTraceFrom (steinerPresentArcQueries G) (steinerAllArcQueries n)
-      G.card.bits (steinerUnaryCanonicalThinFactor n) (steinerUnaryThinCacheCanonicalSamples G records)
+      G.card.bits factorBits (steinerUnaryThinCacheCanonicalSamples G records)
       G.card demands (steinerUnaryCanonicalThinCells n G.card)
     ∃ ending : FinThinLoadTable n, EncodesThinLoadTable ending final.2 (G.card+1) ∧
       ending.read = thinCoverRun G demands ∧ ∀ e ∈ G, ending.read e≤G.card.log2+1 := by
@@ -62,24 +62,34 @@ theorem steinerUnaryCanonicalThinTrace_loads {n : ℕ} (G : Arcs (Fin n))
     exact (Nat.succ_le_succ (Nat.log2_le_self _)).trans_lt Nat.lt_two_pow_self
   have refines := steinerThinNativeTraceFrom_refines arcs keys demands
     (steinerPresentArcQueries_nodup G) all (by simpa only [graph] using feasible)
-    code (fun v => steinerUnaryBinaryWord_value v.val) size n.bits G.card.bits (steinerUnaryCanonicalThinFactor n)
+    code (fun v => steinerUnaryBinaryWord_value v.val) size n.bits G.card.bits factorBits
     (steinerUnaryBinaryWord_value n) (by rw [graph,steinerUnaryBinaryWord_value]) width
     (steinerUnaryThinCacheCanonicalSamples G records) (emptyFinThinLoads n) cells
     (steinerUnaryCanonicalThinCells_encodes n G.card) (fun e _ => by rw [emptyFinThinLoads_read]; exact Nat.zero_le _)
   have initial : (emptyFinThinLoads n).read = fun _ => 0 := funext emptyFinThinLoads_read
   simpa only [graph,initial,thinCoverRun] using refines
 
+/-- Specialize the load table to the rounding factor of the Section 5 controller. -/
+theorem steinerUnaryCanonicalThinTrace_loads {n : ℕ} (G : Arcs (Fin n))
+    (records : Fin G.card → Fin G.card × ℕ) (demands : List (Fin n × Fin n))
+    (feasible : ∀ demand ∈ demands, Reach G demand.1 demand.2) :
+    let final := steinerThinNativeTraceFrom (steinerPresentArcQueries G) (steinerAllArcQueries n)
+      G.card.bits (steinerUnaryCanonicalThinFactor n) (steinerUnaryThinCacheCanonicalSamples G records)
+      G.card demands (steinerUnaryCanonicalThinCells n G.card)
+    ∃ ending : FinThinLoadTable n, EncodesThinLoadTable ending final.2 (G.card+1) ∧
+      ending.read = thinCoverRun G demands ∧ ∀ e ∈ G, ending.read e≤G.card.log2+1 :=
+  steinerUnaryCanonicalThinTrace_loads_factorBits G records (steinerUnaryCanonicalThinFactor n) demands feasible
+
 /-- The native rounding keys and bits select exactly the edges from the decoded thin seed. -/
-theorem steinerUnaryCanonicalThinRounded_edges {n width : ℕ} (G : Arcs (Fin n))
-    (sample : ThinSample G) (rejections : G → ℕ) (table : FinThinLoadTable n) (cells : List (List Bool))
+theorem steinerUnaryCanonicalThinRounded_edges_factor {n width : ℕ} (G : Arcs (Fin n))
+    (factor : ℕ) (sample : ThinSample G) (rejections : G → ℕ) (table : FinThinLoadTable n) (cells : List (List Bool))
     (encoded : EncodesThinLoadTable table cells width) :
     let records := fun i => (sample ((steinerArcIndex G).symm i),rejections ((steinerArcIndex G).symm i))
     (steinerThinRoundedSampleArcs (steinerUnaryThinCacheCanonicalSamples G records)
-      (steinerUnaryCanonicalThinFactor n) cells).toFinset =
-      roundedThinArcs G (thinRoundingFactor n (steinerThinThreshold n)) table.read sample := by
+      factor.bits cells).toFinset =
+      roundedThinArcs G factor table.read sample := by
   intro records
   let samples := steinerUnaryThinCacheCanonicalSamples G records
-  let factor := thinRoundingFactor n (steinerThinThreshold n)
   have keys : (samples.map BinaryThinThresholdRow.reference).toFinset =
       (prepareThinThresholdRowsWithSeedReads G G.card sample).1 := by
     dsimp only [samples]
@@ -99,15 +109,35 @@ theorem steinerUnaryCanonicalThinRounded_edges {n width : ℕ} (G : Arcs (Fin n)
   · rintro ⟨_,⟨⟨row,present,rfl⟩,fits⟩,same⟩
     exact ⟨row,⟨present,fits⟩,same⟩
 
+/-- Specialize the rounded arcs to the factor used in Section 5. -/
+theorem steinerUnaryCanonicalThinRounded_edges {n width : ℕ} (G : Arcs (Fin n))
+    (sample : ThinSample G) (rejections : G → ℕ) (table : FinThinLoadTable n) (cells : List (List Bool))
+    (encoded : EncodesThinLoadTable table cells width) :
+    let records := fun i => (sample ((steinerArcIndex G).symm i),rejections ((steinerArcIndex G).symm i))
+    (steinerThinRoundedSampleArcs (steinerUnaryThinCacheCanonicalSamples G records)
+      (steinerUnaryCanonicalThinFactor n) cells).toFinset =
+      roundedThinArcs G (thinRoundingFactor n (steinerThinThreshold n)) table.read sample :=
+  steinerUnaryCanonicalThinRounded_edges_factor G (thinRoundingFactor n (steinerThinThreshold n)) sample rejections table cells encoded
+
 /-- The returned miss flag has the same meaning as reachability in the exact rounded graph. -/
+theorem steinerUnaryCanonicalThinRounded_miss_factor {n width : ℕ} (G : Arcs (Fin n))
+    (factor : ℕ) (sample : ThinSample G) (rejections : G → ℕ) (table : FinThinLoadTable n) (cells : List (List Bool))
+    (encoded : EncodesThinLoadTable table cells width) (source target : Fin n) :
+    let records := fun i => (sample ((steinerArcIndex G).symm i),rejections ((steinerArcIndex G).symm i))
+    steinerThinRoundedServiceFlag (steinerUnaryThinCacheCanonicalSamples G records)
+      factor.bits cells source target =
+      decide (source ∉ reaches (roundedThinArcs G factor table.read sample) target) := by
+  intro records
+  rw [steinerThinRoundedServiceFlag_value,steinerUnaryCanonicalThinRounded_edges_factor G factor sample rejections table cells encoded]
+
+/-- Specialize the meaning of the miss bit to the factor used in Section 5. -/
 theorem steinerUnaryCanonicalThinRounded_miss {n width : ℕ} (G : Arcs (Fin n))
     (sample : ThinSample G) (rejections : G → ℕ) (table : FinThinLoadTable n) (cells : List (List Bool))
     (encoded : EncodesThinLoadTable table cells width) (source target : Fin n) :
     let records := fun i => (sample ((steinerArcIndex G).symm i),rejections ((steinerArcIndex G).symm i))
     steinerThinRoundedServiceFlag (steinerUnaryThinCacheCanonicalSamples G records)
       (steinerUnaryCanonicalThinFactor n) cells source target =
-      decide (source ∉ reaches (roundedThinArcs G (thinRoundingFactor n (steinerThinThreshold n)) table.read sample) target) := by
-  intro records
-  rw [steinerThinRoundedServiceFlag_value,steinerUnaryCanonicalThinRounded_edges G sample rejections table cells encoded]
+      decide (source ∉ reaches (roundedThinArcs G (thinRoundingFactor n (steinerThinThreshold n)) table.read sample) target) :=
+  steinerUnaryCanonicalThinRounded_miss_factor G (thinRoundingFactor n (steinerThinThreshold n)) sample rejections table cells encoded source target
 
 end OnlineReachabilityPreservers
