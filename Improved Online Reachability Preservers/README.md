@@ -434,6 +434,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   array governs every prefix, with at most \(2|E|^2\) bits.
   [Native output under the finite fair-bit law](OnlineReachabilityPreservers/SteinerThinNativeSimpleFairBits.lean#L19).
 
+  The [original-input simple-route run](OnlineReachabilityPreservers/SteinerUnaryThinFairSimpleSelection.lean#L362)
+  begins with the raw graph, unary vertex count, binary cutoff, chronological
+  request queue and one array of fair bits. It generates the thresholds and
+  admits each first non-self request at the vertex-count cutoff. The exact
+  rank scaling preserves the rounding comparison at the clipped user cutoff.
+  [Theorem 19 for the complete native run](OnlineReachabilityPreservers/SteinerThinNativeRawFairSimple.lean#L72)
+  gives the bit budget, exact output, irrevocability, expected size and
+  exceedance probability on a fixed simple-route-thin trace. The comparison
+  subgraph \(Z\) must serve every request in the trace.
+  It allows cyclic graphs, repeated requests and self-pairs. The
+  [native prefix output and clock](OnlineReachabilityPreservers/SteinerThinNativeRawFairSimple.lean#L52)
+  use only original input lengths. The
+  [expected bound in the paper's rate](OnlineReachabilityPreservers/SteinerThinNativeRawFairSimple.lean#L109)
+  is at most \(16e\tau(\lfloor\log_2\max(1,n)\rfloor+1)^2|Z|\), including zero
+  edge cost at cutoff zero. A [short seed](OnlineReachabilityPreservers/SteinerUnaryThinFairSimpleSelection.lean#L435)
+  stops before service and retains the graph and pending queue.
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
