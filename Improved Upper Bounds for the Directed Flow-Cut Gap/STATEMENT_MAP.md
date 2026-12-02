@@ -63,6 +63,8 @@ The [narrow critical budget windows](verification/CRITICAL_BUDGET_WINDOWS_202612
 
 The [precomputed exact budget profile](verification/EXACT_RATIONAL_BUDGET_PROFILE_20261202.md) computes rational cutovers and endpoint flags for the universal edge factor at a fixed vertex count. Given the table, a rational query returns the exact factor using at most one threshold test per possible failing integer. For reachable powers of two, the computed cutovers agree with the infima in the critical-window proof. Constructing the table still uses exhaustive enumeration.
 
+The [adaptive precision proof](verification/ADAPTIVE_EDGE_PRECISION_20261202.md) constructs a safe positive precision from the exact precomputed profile at every rational budget. The original-frame entry accepts every valid positive-dimension frame with that profile and retains the exact finite fair-tape law at the original factor. The family horizon still depends on the numerical precision.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.

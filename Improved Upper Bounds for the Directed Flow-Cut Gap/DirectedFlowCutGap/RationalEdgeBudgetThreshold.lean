@@ -411,4 +411,41 @@ theorem thresholdBound_le_two_pow (n : Nat) : thresholdBound n ≤ 2 ^ threshold
       Nat.mul_le_mul (maximum d) (Nat.mul_le_mul (factorial d) (Nat.pow_le_pow_left rowsBounded _))
     _ = _ := by rw [← pow_mul, Nat.mul_comm rowBits]; simp only [thresholdBits, pow_add, mul_assoc, d, m, rowBits, priceBits]
 
+/-- At a cutover's boundary, the closed price witness is already strict
+for every smaller integer factor. -/
+theorem entry_below_rejects_smaller {n a k : Nat} (smaller : a < k)
+    (A : Adjacency n) (demands : List (Edge n)) {W : ℝ≥0} {t : Threshold}
+    (listed : t ∈ entries A demands k) (atMost : (t.value : ℝ) ≤ (W : ℝ)) :
+    ∃ w : Edge n → ℝ≥0, totalEdgeWeight (graph A) w ≤ W ∧
+      (∀ p ∈ demands, p ∈ edgeThresholdDemands (graph A) w) ∧
+      ∃ c : Edge n → ℝ≥0, ∀ X : Finset (Edge n), X ⊆ graphEdges (graph A) →
+        IsIntegralEdgeCut (graph A) X {p | p ∈ demands} →
+        (a : ℝ) * (weightedEdgeCost (graph A) c w : ℝ) < (edgeCutCost (graph A) c X : ℝ) := by
+  let C := activeCoordinates A demands
+  let cuts := cutIndices A demands
+  let rows := rows A (cap n) demands
+  obtain ⟨q, member, computed⟩ := List.mem_filterMap.mp listed
+  have normalized (i : Fin (n * n)) := ((RationalCutPrices.candidates_valid member).1 i).1
+  obtain ⟨z, valid, massAt, priceAt⟩ := RationalStrictBudget.threshold_closed_witness
+    (project C rows) (restrict C (massCoeff A)) (restrict C (priceCoeff A k q)) 1 computed
+  let x := expand C z
+  have good := (rows_iff A (cap n) demands x).mp ((project_satisfies C rows z).mp valid)
+  rw [projectedObjective, massCost A x good.nonneg] at massAt
+  rw [projectedObjective, priceCost A k q x good.nonneg normalized, Rat.cast_one] at priceAt
+  refine ⟨weight x, NNReal.coe_le_coe.mp (massAt.le.trans atMost),
+    fun _ included => RationalEdgeFactorRegions.weight_threshold good included, ?_⟩
+  apply (bad_iff A demands a (weight x)).mp
+  apply (RationalCutPrices.fixed_price_counterexample cuts (flatWeight A (weight x))
+    (fun _ => NNReal.coe_nonneg _) (Nat.cast_nonneg a)).mpr
+  refine ⟨q, member, ?_⟩
+  let value := RationalCutPrices.total (flatWeight A (weight x)) (fun i => (q i : ℝ))
+  change (a : ℝ) * value < 1
+  by_contra! notStrict
+  have positive : 0 < value := by
+    by_contra! nonpositive
+    have lower := mul_nonpos_of_nonneg_of_nonpos (show (0 : ℝ) ≤ a from Nat.cast_nonneg a) nonpositive
+    linarith
+  have strict : (a : ℝ) * value < (k : ℝ) * value := mul_lt_mul_of_pos_right (by exact_mod_cast smaller) positive
+  exact (not_le_of_gt (lt_of_le_of_lt notStrict strict)) priceAt
+
 end DirectedFlowCutGap.RationalEdgeBudgetThreshold

@@ -218,4 +218,13 @@ theorem threshold_width {n B C : Nat} (rows : List (Row n)) (mass : Fin n → �
     · exact bounds r there
   · exact threshold_boundary rows (fun i => (mass i : ℚ)) price limit found
 
+/-- A computed cutover has a witness at its boundary for the nonstrict
+price constraint, even when the strict endpoint is open. -/
+theorem threshold_closed_witness {n : Nat} (rows : List (Row n)) (mass price : Fin n → ℚ) (limit : ℚ)
+    {t : Threshold} (found : threshold rows mass price limit = some t) :
+    ∃ z : Fin n → ℝ, Satisfies rows z ∧ objective mass z = (t.value : ℝ) ∧ objective price z ≤ (limit : ℝ) := by
+  obtain ⟨z, valid, massAt⟩ := minimize_attained (threshold_boundary rows mass price limit found)
+  obtain ⟨priceAt, rowsAt⟩ := (enforce_iff price limit rows z).mp valid
+  exact ⟨z, rowsAt, massAt, priceAt⟩
+
 end DirectedFlowCutGap.RationalStrictBudget
