@@ -1027,6 +1027,7 @@ import DirectedFlowCutGap.MeasuredBudgetedSparsestRound
 import DirectedFlowCutGap.MeasuredCanonicalCover
 import DirectedFlowCutGap.MeasuredCanonicalPathInputs
 import DirectedFlowCutGap.MeasuredCanonicalRomWriter
+import DirectedFlowCutGap.MeasuredCanonicalSlot
 import DirectedFlowCutGap.MeasuredColumnBudgetCandidate
 import DirectedFlowCutGap.MeasuredColumnBudgetSelection
 import DirectedFlowCutGap.MeasuredColumnCover
@@ -1069,6 +1070,7 @@ import DirectedFlowCutGap.MeasuredPathColumn
 import DirectedFlowCutGap.MeasuredPathMembership
 import DirectedFlowCutGap.MeasuredPrecisionGap
 import DirectedFlowCutGap.MeasuredPreparedSparsestRound
+import DirectedFlowCutGap.MeasuredProgramLabels
 import DirectedFlowCutGap.MeasuredRescaleWire
 import DirectedFlowCutGap.MeasuredScaledInputWidths
 import DirectedFlowCutGap.MeasuredSparsestDistances
@@ -1282,6 +1284,7 @@ import DirectedFlowCutGap.PackingZeroMaskTrace
 import DirectedFlowCutGap.PackingZeroRowConstruction
 import DirectedFlowCutGap.PackingZeroRowProgram
 import DirectedFlowCutGap.PaidCacheTrace
+import DirectedFlowCutGap.PaidCanonicalSlotsRom
 import DirectedFlowCutGap.PaidDirectEdgeCost
 import DirectedFlowCutGap.PaidDirectEdgeWire
 import DirectedFlowCutGap.PaidEdgeRoundCost
