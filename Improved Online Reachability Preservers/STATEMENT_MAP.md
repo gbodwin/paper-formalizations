@@ -6937,6 +6937,19 @@ all cutoffs when \(q\le k\). This supplies regular full witnesses
 and a lower bound on the full extremum at those budgets.
 [Regular full witnesses at prescribed cutoffs](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L238).
 
+The literal witness-average comparison in Lemma 39 has a sharper
+quantitative bound for equal positive budgets. For every fixed \(k\ge4\),
+let \(M=H(n,n,k)\) in the distinct nonempty simple-row convention.
+There is a full-bridge-free witness of mass \(T\le M\) on at most \(n\)
+vertices and \(n\) rows, satisfying its own four average caps, with
+\(M\le C_k n^{3/10-1/k}T\). The prime moment rows exclude full bridges
+through size \(k\). A prime selected by Bertrand's postulate fits the
+equal budgets and gives \(T\ge n^{1+1/k}/2^{k+1}\). At \(n<2^k\), use
+singletons. Padding with disjoint singletons proves the comparison
+\(T\le M\) at the exact budgets. The half-four diagonal rate \(n^{13/10}\)
+then gives the stated loss, in particular \(n^{1/20}\) for \(k=4\).
+[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L69).
+
 The literal exact-count domains differ. At four vertices and eleven rows,
 the half family consists of four singletons and seven directed comparisons.
 Three comparisons leave vertex zero early in the arrival order. The other

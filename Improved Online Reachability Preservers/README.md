@@ -3539,6 +3539,16 @@ and each vertex has degree \(q\). The mass is \(q^{k+1}\), and the rows exclude 
 bridges through \(k\). If \(q\le k\), they exclude every full bridge.
 [Regular rows at a prescribed cutoff](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L238).
 
+At equal positive budgets \(n=p\) and any fixed cutoff \(k\ge4\), a
+distinct nonempty full witness keeps at least the literal half maximum
+divided by \(C_k n^{3/10-1/k}\). Its mass is at most the half maximum,
+and it meets all four caps at its own averages. At cutoff four this
+gives a loss factor \(O(n^{1/20})\). Bertrand's postulate chooses a prime
+whose \(k\)-th power fits both budgets. Disjoint singleton rows extend
+the construction to the exact budgets for comparison with the half
+maximum. The witness uses the regular rows themselves.
+[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L69).
+
 At either cutoff below two and feasible positive literal budgets, use
 \(\min(p,n!)\) distinct spanning permutations. They give at least a
 third of the unrestricted maximum and satisfy the four caps at both
