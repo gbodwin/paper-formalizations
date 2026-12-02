@@ -82,14 +82,14 @@ theorem regularization_literal_output_average_half_six_of_triangle_arrival_repai
   rw [← Nat.mul_assoc] at lower
   exact ⟨v,vFit,q,qFit,rows,oneToOne,fun i => ⟨nonempty i,simple i⟩,allowed,lower,upper,caps⟩
 
-/-- A cover of mixed triangle pairs gives output-average cleaning when
-its exact remaining mass is at least the starting mass divided by `r`. -/
-theorem regularization_list_output_average_half_six_of_triangle_incidence_cover {n p r : ℕ}
+/-- A safe erasure after opposite pruning gives output-average cleaning
+with the exact remaining mass needed by the repair rule. -/
+theorem regularization_list_output_average_half_six_of_safe_pruned_erasure {n p r : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (deleted : Finset (Fin p×Fin n))
-    (cover : FullThreeTriangleIncidenceCover (removeOppositeIntersections paths) deleted)
+    (safe : HalfSixArrivalTrianglesSafe (erasePieceIncidences (removeOppositeIntersections paths) deleted))
     (charge : let M := ∑ i, (paths i).length
       let pruned := removeOppositeIntersections paths
       let K := ∑ i, (pruned i).length
@@ -112,7 +112,6 @@ theorem regularization_list_output_average_half_six_of_triangle_incidence_cover 
   have unique {a b x y} (different : a≠b) (xa : x∈kept a) (xb : x∈kept b) (ya : y∈kept a) (yb : y∈kept b) : x=y :=
     removeOppositeIntersections_unique simple free (by decide) different
       ((toPruned a).subset xa) ((toPruned b).subset xb) ((toPruned a).subset ya) ((toPruned b).subset yb)
-  have safe := ((fullThreeTriangleIncidenceCover_iff_erase pruned prunedSimple deleted).mp cover).arrivalTrianglesSafe
   refine regularization_list_output_average_half_six_of_triangle_arrival_repair paths kept simple free sub
     (fun {_ _ _ _} => unique) safe hn hp dense long ?_
   change M+r*C≤r*K at charge
@@ -120,6 +119,29 @@ theorem regularization_list_output_average_half_six_of_triangle_incidence_cover 
   simp only [Nat.mul_add] at scaled
   change M≤r*(∑ i, (kept i).length)
   omega
+
+/-- A cover of mixed triangle pairs gives output-average cleaning when
+its exact remaining mass is at least the starting mass divided by `r`. -/
+theorem regularization_list_output_average_half_six_of_triangle_incidence_cover {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (deleted : Finset (Fin p×Fin n))
+    (cover : FullThreeTriangleIncidenceCover (removeOppositeIntersections paths) deleted)
+    (charge : let M := ∑ i, (paths i).length
+      let pruned := removeOppositeIntersections paths
+      let K := ∑ i, (pruned i).length
+      let C := (pieceIncidences pruned univ ∩ deleted).card
+      M+r*C≤r*K) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  let pruned := removeOppositeIntersections paths
+  have prunedSimple (i : Fin p) : (pruned i).Nodup :=
+    (removeOppositeIntersections_sublist paths i).nodup (simple i)
+  have safe := ((fullThreeTriangleIncidenceCover_iff_erase pruned prunedSimple deleted).mp cover).arrivalTrianglesSafe
+  exact regularization_list_output_average_half_six_of_safe_pruned_erasure paths simple free hn hp dense long deleted safe charge
 
 /-- With distinct nonempty simple input, the same cover test preserves
 these two constraints on the witness and keeps output-average caps. -/

@@ -1393,8 +1393,35 @@ occupied support. A uniform repair fraction for every half-six input
 remains a separate step toward unrestricted output-average cleaning.
 [Rectangle rule](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L12)
 · [Arrival and row conditions](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
-· [Indexed cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L87)
-· [Distinct nonempty cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L126).
+· [Indexed cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L125)
+· [Distinct nonempty cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L148).
+
+The weaker cover tests a shared terminal only on a compatible
+six-row pattern whose first cycle row arrives after the last. It
+still tests every supporting row overlap. A cover may delete any
+comparison endpoint in either part of a tested pattern. On simple
+rows this cover is equivalent to the terminal arrival and row
+conditions after erasure. Its minimum charge is at most the
+canonical source charge. In the six-row example, the two triangles
+share terminal two and the cycle leaves on the first row and returns
+on the third. The original family excludes all half-bridges. The
+empty set passes the arrival-sensitive test, while the mixed-pair
+cover requires an erasure.
+
+For an arrival-sensitive cover on the opposite-pruned family, the
+same exact \(M+rC\le rK\) inequality gives retention \(M/(392r)\) for
+indexed rows or \(M/(7056r)\) for distinct nonempty rows at output
+averages, with both original budgets. The indexed original row
+hypotheses remain simplicity, half-six exclusion, positive budgets
+and \(M\ge\max(n,p)\). For distinct nonempty original rows, \(M\ge n\)
+suffices.
+[Arrival-sensitive cover](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L12)
+· [Minimum charge](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L88)
+· [All-size example](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L234)
+· [Comparison of the empty covers](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L268)
+· [Exact erasure accounting](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L87)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L107)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L130).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

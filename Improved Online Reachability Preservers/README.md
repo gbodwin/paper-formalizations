@@ -1621,12 +1621,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness with half the mass and all four original-average caps.
   [Dense family and cleaned witness](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
   A supplied sublist repair with unique intersections and the arrival
-  and row conditions suffices whenever it retains \(M/r\) of the
+  and row conditions suffices whenever it retains at least \(M/r\) of the
   original mass. The witness keeps at least \(M/(392r)\) within both
   budgets and all four output-average caps, or \(M/(7056r)\) for
   distinct nonempty input and output.
   [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
   · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L65).
+  An arrival-sensitive cover only needs to hit compatible terminal
+  patterns whose first cycle row arrives after its last, along with
+  all supporting row overlaps. A six-row half-bridge-free example
+  has a shared terminal and admits the empty arrival-sensitive cover.
+  [Exact arrival-sensitive test](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L32)
+  · [Empty-cover separation](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L268).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

@@ -4658,8 +4658,20 @@ and half-six-free, with positive budgets and \(M\ge\max(n,p)\) for
 indexed or \(M\ge n\) for distinct nonempty input.
 [Indexed supplied repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
 · [Distinct nonempty supplied repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L65)
-· [Indexed cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L87)
-· [Distinct nonempty cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L126).
+· [Indexed cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L125)
+· [Distinct nonempty cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L148).
+
+The cover can test only the backward compatible terminal patterns
+while retaining the supporting row tests. Any cover of all mixed
+pairs satisfies this arrival-sensitive test. A six-row half-free
+example with a shared terminal passes the new test with the empty
+set. As before, an arrival-sensitive cover on the pruned rows gives
+the same output-average witnesses from \(M+rC\le rK\).
+[Implication from the stronger cover](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L22)
+· [Exact erasure condition](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L32)
+· [Strict six-row example](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L268)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L107)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L130).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
