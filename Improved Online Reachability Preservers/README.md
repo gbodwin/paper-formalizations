@@ -302,8 +302,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   tape and then tests the request. It reads the candidate and history
   on separate tapes and retains both words. The polynomial clock
   includes history framing, binary cutoff decoding and both tests.
-  The encoded graph query fields are supplied. Multi-arrival admission
-  and service-frame preparation remain separate.
+  The encoded graph query fields are supplied. A separate native update
+  reads the admission flag and prepends an admitted request to the
+  newest-first history. A rejected request returns the saved history
+  in two transitions. The exact update takes at most six times the
+  vertex count plus five transitions for each typed request.
+  Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -318,6 +322,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Native novelty-frame clock](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L145)
   · [Exact history query](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L171)
   · [One admission from both raw input words](OnlineReachabilityPreservers/SteinerUnaryThinBinaryHistoryAdmissionMachine.lean#L195)
+  · [Native admitted-history update](OnlineReachabilityPreservers/SteinerUnaryThinHistoryUpdateMachine.lean#L146)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
