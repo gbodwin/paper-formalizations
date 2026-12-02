@@ -15,13 +15,27 @@ open RationalGuardedLargeBudgetEdgeWire (Draw cutOutput)
 open RationalOriginalEdgeFamily (horizon)
 open RationalPositiveArcEdgeFamily (count)
 open RationalWeakFamily (History edgeRounds)
-open RationalAdaptiveHorizonChoice (chooseUsing)
+open RationalAdaptiveHorizonChoice (chooseUsing chooseFastUsing chooseFastUsing_value)
 open UniversalEdgeBudgetProfile (build choosePrecision)
 open ExactFlowCutGap (efg)
 
 def prepare (source : Bits) : Option (Σ n, History (Edge n)) :=
   (MeasuredRescaleWire.unpack source).bind fun ⟨n, A, w⟩ =>
-    if 0 < n then (chooseUsing (fun _ => BudgetProfileShortcuts.build n) A w).map (fun H => ⟨n, H⟩) else none
+    if 0 < n then
+      (chooseFastUsing (fun _ => BudgetProfileShortcuts.build n) A w).map (fun H => ⟨n, H⟩)
+    else none
+
+theorem prepare_value (source : Bits) :
+    prepare source = (MeasuredRescaleWire.unpack source).bind fun ⟨n, A, w⟩ =>
+      if 0 < n then
+        (chooseUsing (fun _ => BudgetProfileShortcuts.build n) A w).map (fun H => ⟨n, H⟩)
+      else none := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none => simp only [prepare, decoded, Option.bind_none]
+  | some frame =>
+    rcases frame with ⟨n, A, w⟩
+    simp only [prepare, decoded, Option.bind_some]
+    rw [chooseFastUsing_value _ (BudgetProfileShortcuts.build_eq n)]
 
 def draw (source : Bits) (trials : Nat) (tape : Bits) : Option (Σ n, Draw n) :=
   (prepare source).map fun ⟨n, H⟩ =>
@@ -44,7 +58,7 @@ theorem prepare_spec {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
         16 * (originalWeight A w e : ℝ) * (α : ℝ) := by
   obtain ⟨H, selected, properties⟩ := RationalAdaptiveHorizonChoice.choose_spec vertices A w
   refine ⟨H, ?_, properties⟩
-  simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, BudgetProfileShortcuts.build_eq,
+  simp only [prepare_value, decoded, Option.bind_some, ite_eq_left vertices, BudgetProfileShortcuts.build_eq,
     selected, Option.map_some]
 
 theorem draw_used {source : Bits} {n : Nat} {H : History (Edge n)}

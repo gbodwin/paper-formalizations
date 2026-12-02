@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.ExactNearUnitEdgeFactor
 import DirectedFlowCutGap.RationalAdaptiveEdgeWire
 import DirectedFlowCutGap.RationalPositiveArcEdgeFamily
 
@@ -132,5 +133,89 @@ theorem choose_spec {n : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights 
         obtain ⟨positive, length, valid, marginal⟩ :=
           (RationalTunableEdgeFamily.guardedFamily_spec (k := k) vertices A w).2 H (by simp [found])
         exact ⟨H, rfl, positive, length, valid, marginal⟩
+
+private def knownFactor (n : Nat) (W : ℚ≥0) : Option Nat :=
+  if 2 ≤ n ∧ W = 1 then some 1
+  else if 4 ≤ n ∧ 1 < W ∧ ((n-1 : Nat) : ℚ≥0) * (W-1) ≤ 1/2 then some 2 else none
+
+private theorem knownFactor_spec {n factor : Nat} {W : ℚ≥0} (found : knownFactor n W = some factor) :
+    2 ≤ n ∧ 1 ≤ W ∧ efg n (W : ℝ≥0) = factor := by
+  unfold knownFactor at found
+  split at found
+  · rename_i unit
+    injection found with factorExact
+    subst factor
+    refine ⟨unit.1, by simp [unit.2], ?_⟩
+    rw [unit.2, NNRat.cast_one]
+    exact ExactFlowCutGap.efg_one_budget_eq_one unit.1
+  · split at found
+    · rename_i near
+      injection found with factorExact
+      subst factor
+      have above : (1 : ℝ≥0) < (W : ℝ≥0) := by exact_mod_cast near.2.1
+      have castDifference : ((W - 1 : ℚ≥0) : ℝ≥0) = (W : ℝ≥0) - 1 := by
+        symm
+        apply (tsub_eq_iff_eq_add_of_le above.le).mpr
+        have same := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) (tsub_add_cancel_of_le near.2.1.le)
+        simpa only [NNRat.cast_add, NNRat.cast_one] using same.symm
+      have fits : ((n-1 : Nat) : ℝ≥0) * ((W : ℝ≥0)-1) ≤ 1/2 := by
+        have casted := (NNRat.cast_le (K := ℝ≥0)).mpr near.2.2
+        simpa only [NNRat.cast_mul, NNRat.cast_natCast, castDifference, NNRat.cast_div,
+          NNRat.cast_one, NNRat.cast_ofNat] using casted
+      exact ⟨by omega, near.2.1.le, ExactFlowCutGap.efg_eq_two_of_small_surplus near.1 above fits⟩
+    · nomatch found
+
+private theorem rounds_mono {a b : Nat} (ordered : a ≤ b) (W : ℚ≥0) :
+    edgeRounds a W ≤ edgeRounds b W := by
+  have magnitudes : RationalWeakFamily.edgeMagnitude a W ≤ RationalWeakFamily.edgeMagnitude b W := by
+    have cast : (a : ℚ≥0) ≤ (b : ℚ≥0) := Nat.cast_le.mpr ordered
+    unfold RationalWeakFamily.edgeMagnitude
+    gcongr
+  have widths := Nat.size_le_size (Nat.ceil_mono magnitudes)
+  unfold edgeRounds
+  gcongr
+
+/-- Skip the catalogue when a direct cutoff and the smallest possible
+tuned horizon already certify the arc-count choice. -/
+def chooseFastUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  let W := originalTotal A w
+  match knownFactor n W with
+  | none => chooseUsing table A w
+  | some factor =>
+    if horizon A w (factor : ℚ≥0) (count A w) ≤ edgeRounds n W then some (arcFamily A w (factor : ℚ≥0))
+    else chooseUsing table A w
+
+theorem chooseFastUsing_value {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (exactTable : table () = build n) (A : Adjacency n) (w : Weights n) :
+    chooseFastUsing table A w = chooseUsing table A w := by
+  let W := originalTotal A w
+  unfold chooseFastUsing
+  change (match knownFactor n W with
+    | none => chooseUsing table A w
+    | some factor =>
+      if horizon A w (factor : ℚ≥0) (count A w) ≤ edgeRounds n W then some (arcFamily A w (factor : ℚ≥0))
+      else chooseUsing table A w) = _
+  cases found : knownFactor n W with
+  | none => rfl
+  | some factor =>
+    change (if horizon A w (factor : ℚ≥0) (count A w) ≤ edgeRounds n W then
+      some (arcFamily A w (factor : ℚ≥0)) else chooseUsing table A w) = _
+    by_cases fewer : horizon A w (factor : ℚ≥0) (count A w) ≤ edgeRounds n W
+    · have details := knownFactor_spec found
+      have exact : lookup (build n) W = factor := (UniversalEdgeBudgetProfile.lookup_build n W).trans details.2.2
+      have positive := (UniversalEdgeBudgetProfile.choosePrecision_accepted details.1 W).1
+      let k := choosePrecision (build n) W
+      have times : n ≤ n * k := by
+        simpa only [Nat.mul_one] using Nat.mul_le_mul_left n positive
+      have selected := fewer.trans (rounds_mono times W)
+      rw [ite_eq_left fewer]
+      change some (arcFamily A w (factor : ℚ≥0)) =
+        (if W < 1 then some (family 1 A w 0)
+        else if horizon A w (lookup (table ()) W : ℚ≥0) (count A w) ≤ edgeRounds
+          (n * choosePrecision (table ()) W) W then some (arcFamily A w (lookup (table ()) W : ℚ≥0))
+        else guardedFamily (table ()) (choosePrecision (table ()) W) A w)
+      rw [ite_eq_right (not_lt_of_ge details.2.1), exactTable, exact, ite_eq_left selected]
+    · rw [ite_eq_right fewer]
 
 end DirectedFlowCutGap.RationalAdaptiveHorizonChoice
