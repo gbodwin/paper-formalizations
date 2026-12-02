@@ -35,18 +35,20 @@ private theorem mappedTemplate_before_iff {t : ℕ} {U V : Type*} [DecidableEq U
     simpa only [SourceAudit.BeforeIn,lists,inverse] using ordered
   · exact listBefore_map f (simple.map f.injective)
 
-/-- Girth confines a short bridge to a single support, where the
-original template's full bridge exclusion applies. -/
-theorem supportTemplateRows_fullFree {n t cutoff : ℕ} {U V : Type*}
+private theorem templateRowIndex_lt_iff {n t : ℕ} (g : Fin n) (a b : Fin t) :
+    templateRowIndex n t (g,a) < templateRowIndex n t (g,b) ↔ a < b := by
+  change a.val+t*g.val < b.val+t*g.val ↔ a.val < b.val
+  omega
+
+private theorem supportTemplateRows_reduce_bridge {n t cutoff d : ℕ} {U V : Type*}
     [DecidableEq U] [DecidableEq V] [Nonempty U]
     (template : Fin t → List U) (embed : Fin n → U ↪ V) (supports : Fin n → List V)
-    (simple : ∀ i, (template i).Nodup) (free : BridgeFree (Before template) cutoff)
-    (covered : ∀ g x, embed g x∈supports g)
-    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) :
-    BridgeFree (Before (supportTemplateRows template embed)) cutoff := by
+    (simple : ∀ i, (template i).Nodup) (covered : ∀ g x, embed g x∈supports g)
+    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) (short : d+2 ≤ cutoff)
+    (bridge : Bridge (Before (supportTemplateRows template embed)) d) :
+    ∃ localBridge : Bridge (Before template) d,
+      bridge.arc (Fin.last d) < bridge.river → localBridge.arc (Fin.last d) < localBridge.river := by
   classical
-  intro d short
-  refine ⟨fun bridge => ?_⟩
   let label := (templateRowIndex n t).symm
   let owner (i : Fin (n*t)) := (label i).1
   let slot (i : Fin (n*t)) := (label i).2
@@ -89,12 +91,43 @@ theorem supportTemplateRows_fullFree {n t cutoff : ℕ} {U V : Type*}
       river_ne_arc := fun i equal => bridge.river_ne_arc i (sameRow rfl (fixed i) equal)
       riverStep := step rfl bridge.riverStep
       arcStep := fun i => step (fixed i) (bridge.arcStep i) }
-  exact (free short).false reduced
+  refine ⟨reduced,fun earlier => ?_⟩
+  have encode {i : Fin (n*t)} (owned : owner i=g) : templateRowIndex n t (g,slot i)=i := by
+    apply label.injective
+    rw [Equiv.symm_apply_apply]
+    exact Prod.ext owned.symm rfl
+  change slot (bridge.arc (Fin.last d)) < slot bridge.river
+  exact (templateRowIndex_lt_iff g _ _).mp (by
+    simpa only [encode (fixed (Fin.last d)),encode rfl] using earlier)
 
-private theorem templateRowIndex_lt_iff {n t : ℕ} (g : Fin n) (a b : Fin t) :
-    templateRowIndex n t (g,a) < templateRowIndex n t (g,b) ↔ a < b := by
-  change a.val+t*g.val < b.val+t*g.val ↔ a.val < b.val
-  omega
+/-- Girth confines a short bridge to a single support, where the
+original template's full bridge exclusion applies. -/
+theorem supportTemplateRows_fullFree {n t cutoff : ℕ} {U V : Type*}
+    [DecidableEq U] [DecidableEq V] [Nonempty U]
+    (template : Fin t → List U) (embed : Fin n → U ↪ V) (supports : Fin n → List V)
+    (simple : ∀ i, (template i).Nodup) (free : BridgeFree (Before template) cutoff)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    BridgeFree (Before (supportTemplateRows template embed)) cutoff := by
+  intro d short
+  refine ⟨fun bridge => ?_⟩
+  obtain ⟨localBridge,_⟩ := supportTemplateRows_reduce_bridge template embed supports simple
+    covered girth short bridge
+  exact (free short).false localBridge
+
+/-- The same restriction preserves the order between the river and last
+arc, so a locally half-free template also glues along high-girth supports. -/
+theorem supportTemplateRows_halfFree {n t cutoff : ℕ} {U V : Type*}
+    [DecidableEq U] [DecidableEq V] [Nonempty U]
+    (template : Fin t → List U) (embed : Fin n → U ↪ V) (supports : Fin n → List V)
+    (simple : ∀ i, (template i).Nodup) (free : HalfBridgeFree (Before template) cutoff)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    HalfBridgeFree (Before (supportTemplateRows template embed)) cutoff := by
+  intro d short bridge earlier
+  obtain ⟨localBridge,order⟩ := supportTemplateRows_reduce_bridge template embed supports simple
+    covered girth short bridge
+  exact free short localBridge (order earlier)
 
 /-- Across distinct supports at most one vertex is shared. Opposite
 pruning therefore agrees with the local pruning on each template,
@@ -177,5 +210,58 @@ theorem removeOppositeIntersections_supportTemplateRows {n t : ℕ} {U V : Type*
         exact backwardGlobal
   funext i
   exact equality i.val i rfl
+
+private theorem supportTemplate_sum {n t : ℕ} (f : Fin (n*t) → ℕ) :
+    (∑ i, f i) = ∑ g : Fin n, ∑ i : Fin t, f (templateRowIndex n t (g,i)) := by
+  calc
+    _ = ∑ p : Fin n × Fin t, f (templateRowIndex n t p) :=
+      Fintype.sum_equiv (templateRowIndex n t).symm _ _
+        (fun i => (congrArg f ((templateRowIndex n t).apply_symm_apply i)).symm)
+    _ = _ := Fintype.sum_prod_type _
+
+/-- Relabeling a template on every support multiplies its incidence mass
+by the number of supports. -/
+theorem supportTemplateRows_total_length {n t : ℕ} {U V : Type*}
+    (template : Fin t → List U) (embed : Fin n → U ↪ V) :
+    (∑ i, (supportTemplateRows template embed i).length) = n*(∑ j, (template j).length) := by
+  rw [supportTemplate_sum]
+  simp [supportTemplateRows]
+
+/-- An incidence deletion lower bound for every two-class repair of
+one template adds over its relabeled copies. -/
+theorem supportTemplateRows_two_class_loss {n t : ℕ} {U V : Type*}
+    [DecidableEq U] [DecidableEq V]
+    (template : Fin t → List U) (embed : Fin n → U ↪ V) (loss : ℕ)
+    (simple : ∀ i, (template i).Nodup)
+    (localBound : ∀ (localRows : Fin t → List U) (classes : Fin t → Bool),
+      (∀ i, (localRows i).Sublist (template i)) →
+      (∀ {i j x y}, i ≠ j → Before localRows i x y → Before localRows j y x → classes i ≠ classes j) →
+      (∑ i, (localRows i).length)+loss ≤ (∑ i, (template i).length))
+    (kept : Fin (n*t) → List V) (classes : Fin (n*t) → Bool)
+    (sub : ∀ i, (kept i).Sublist (supportTemplateRows template embed i))
+    (separated : ∀ {i j x y}, i ≠ j → Before kept i x y → Before kept j y x → classes i ≠ classes j) :
+    (∑ i, (kept i).length)+n*loss ≤ (∑ i, (supportTemplateRows template embed i).length) := by
+  have perSupport (g : Fin n) :
+      (∑ i : Fin t, (kept (templateRowIndex n t (g,i))).length)+loss ≤ ∑ i, (template i).length := by
+    let mark (i : Fin t) := templateRowIndex n t (g,i)
+    have pulling (i : Fin t) : ∃ l : List U, l.Sublist (template i) ∧ kept (mark i) = l.map (embed g) := by
+      apply List.sublist_map_iff.mp
+      simpa only [mark,supportTemplateRows,(templateRowIndex n t).symm_apply_apply] using sub (mark i)
+    choose localRows localSub localMap using pulling
+    have localSimple (i : Fin t) := (localSub i).nodup (simple i)
+    have lift {i x y} (step : Before localRows i x y) : Before kept (mark i) (embed g x) (embed g y) := by
+      simpa only [SourceAudit.BeforeIn,localMap i] using listBefore_map (embed g)
+        ((localSimple i).map (embed g).injective) step
+    have bound := localBound localRows (classes ∘ mark) localSub (fun {_ _ _ _} apart stepI stepJ =>
+      separated (fun equal => apart (congrArg Prod.snd ((templateRowIndex n t).injective equal)))
+        (lift stepI) (lift stepJ))
+    have sizes (i : Fin t) : (kept (mark i)).length = (localRows i).length := by
+      rw [localMap i,List.length_map]
+    simpa only [sizes,mark] using bound
+  have copies (a : ℕ) : (∑ _ : Fin n, a) = n*a := by simp
+  rw [supportTemplate_sum,supportTemplateRows_total_length,← copies loss,← sum_add_distrib]
+  calc
+    _ ≤ ∑ _ : Fin n, ∑ i, (template i).length := sum_le_sum fun g _ => perSupport g
+    _ = _ := copies _
 
 end OnlineReachabilityPreservers

@@ -1807,8 +1807,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   preserves full bridge exclusion through cutoff \(k\) when the
   incidence graph has girth above \(2k\). Girth above four lets
   opposite pruning operate inside each support independently.
-  [Template exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
-  · [Exact local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+  [Template exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
+  · [Exact local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
   This limitation also occurs in dense families at any prescribed
   cutoff. In the constructed system, all three tests fail after
   opposite pruning. Keeping only the forward blocks gives a separate
@@ -2013,6 +2013,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The general existence of a cleaned witness at half cutoff five
   remains open.
   [Dense repair obstruction](OnlineReachabilityPreservers/HalfBridgeDenseRepairObstruction.lean#L50).
+
+  With complete row graphs in place of triangles, the repair can
+  retain at most \((3m+1)M/(4m)\) for every integer \(m\ge2\),
+  at any finite half cutoff and any prescribed starting density.
+  [Retention near three quarters](OnlineReachabilityPreservers/HalfBridgeCompleteGluing.lean#L243).
+
 - At half cutoff four and full cutoffs four and six, the
   [large path-budget theorem](OnlineReachabilityPreservers/FrozenManyRows.lean#L39)
   starts from the unrestricted maximum when \(n(n-1)\le66p\).

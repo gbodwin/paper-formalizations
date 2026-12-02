@@ -442,4 +442,152 @@ theorem rowReversalPaths_same_class_loss {G : SimpleGraph I} {copies : ℕ} {a b
   change deletedB.card+(kept b).length=(rowReversalPaths G copies b).length at lossB
   omega
 
+
+local notation "Before" => SourceAudit.BeforeIn
+
+private theorem kept_reversal_order {I V : Type*} [DecidableEq V] {rows kept : I → List V}
+    {i : I} (simple : (rows i).Nodup) (sub : (kept i).Sublist (rows i))
+    {x y : V} (hx : x ∈ kept i) (hy : y ∈ kept i) (before : Before rows i x y) :
+    Before kept i x y := by
+  rcases listBefore_total hx hy (listBefore_ne before) with xy | yx
+  · exact xy
+  · exact (lt_asymm before.2.2 (listBefore_of_sublist simple sub yx).2.2).elim
+
+private theorem rowReversal_same_class_overlap {I : Type*} [LinearOrder I] [Fintype I]
+    {G : SimpleGraph I} {w : ℕ} {kept : I → List (RowReversalVertex G w)}
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i)) (classes : I → Bool)
+    (separated : ∀ {i j x y}, i ≠ j → Before kept i x y → Before kept j y x → classes i ≠ classes j)
+    (e : RowReversalGroup G) (same : classes (ofLex e.val).1 = classes (ofLex e.val).2) :
+    ((univ : Finset (Fin w)).filter (fun j =>
+       (toLex (e,j)) ∈ kept (ofLex e.val).1 ∧ (toLex (e,j)) ∈ kept (ofLex e.val).2)).card ≤ 1 := by
+  let i := (ofLex e.val).1
+  let j := (ofLex e.val).2
+  have ij : i < j := e.property.1
+  apply card_le_one.mpr
+  have rule {a b : Fin w} (ab : a < b) (ia : (toLex (e,a)) ∈ kept i) (ib : (toLex (e,b)) ∈ kept i)
+      (ja : (toLex (e,a)) ∈ kept j) (jb : (toLex (e,b)) ∈ kept j) : False := by
+    have oldI : Before (rowReversalPaths G w) i (toLex (e,a)) (toLex (e,b)) := by
+      refine rowReversalBefore_of_rank (row := i) (a := toLex (e,a)) (b := toLex (e,b))
+        (Or.inl rfl) (Or.inl rfl) ?_
+      apply Prod.Lex.toLex_lt_toLex.mpr
+      exact Or.inr ⟨rfl, by simpa [rowReversalRank,rowReversalGroupOf,i] using ab⟩
+    have oldJ : Before (rowReversalPaths G w) j (toLex (e,b)) (toLex (e,a)) := by
+      refine rowReversalBefore_of_rank (row := j) (a := toLex (e,b)) (b := toLex (e,a))
+        (Or.inr rfl) (Or.inr rfl) ?_
+      apply Prod.Lex.toLex_lt_toLex.mpr
+      exact Or.inr ⟨rfl, by
+        simpa [rowReversalRank,rowReversalGroupOf,j,show (ofLex e.val).2 ≠ (ofLex e.val).1 from ij.ne']
+          using ab⟩
+    exact separated ij.ne (kept_reversal_order (rowReversalPaths_simple G w i) (sub i) ia ib oldI)
+      (kept_reversal_order (rowReversalPaths_simple G w j) (sub j) jb ja oldJ) same
+  intro a ha b hb
+  obtain ⟨ia,ja⟩ := (mem_filter.mp ha).2
+  obtain ⟨ib,jb⟩ := (mem_filter.mp hb).2
+  rcases lt_trichotomy a b with ab | sameSlot | ba
+  · exact (rule ab ia ib ja jb).elim
+  · exact sameSlot
+  · exact (rule ba ib ia jb ja).elim
+
+private theorem rowReversal_retained_degree {I : Type*} [LinearOrder I] [Fintype I]
+    {G : SimpleGraph I} {w : ℕ} {kept : I → List (RowReversalVertex G w)}
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i)) (e : RowReversalGroup G) (b : Fin w) :
+    (occurrences (fun r => (kept r).toFinset) (toLex (e,b))).card =
+      (if (toLex (e,b)) ∈ kept (ofLex e.val).1 then 1 else 0) +
+      (if (toLex (e,b)) ∈ kept (ofLex e.val).2 then 1 else 0) := by
+  classical
+  let i := (ofLex e.val).1
+  let j := (ofLex e.val).2
+  have different : i ≠ j := e.property.1.ne
+  let degree := occurrences (fun r => (kept r).toFinset) (toLex (e,b))
+  have support : degree = ({i,j} : Finset I).filter (fun r => (toLex (e,b)) ∈ kept r) := by
+    ext r
+    rw [mem_filter,mem_insert,mem_singleton,mem_occurrences,List.mem_toFinset]
+    exact ⟨fun on => ⟨mem_rowReversalPaths.mp ((sub r).subset on),on⟩, And.right⟩
+  change degree.card = _
+  rw [support,show ({i,j} : Finset I) = {i} ∪ {j} from by simp]
+  rw [filter_union,card_union_of_disjoint]
+  · by_cases hi : (toLex (e,b)) ∈ kept i <;> by_cases hj : (toLex (e,b)) ∈ kept j <;> simp [filter_singleton,hi,hj,i,j]
+  · exact (disjoint_singleton.mpr (by simpa using different)).mono
+      (filter_subset _ _) (filter_subset _ _)
+
+private theorem rowReversal_repair_block_bound {I : Type*} [LinearOrder I] [Fintype I]
+    {G : SimpleGraph I} {w : ℕ} (wide : 1 ≤ w) {kept : I → List (RowReversalVertex G w)}
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i)) (classes : I → Bool)
+    (separated : ∀ {i j x y}, i ≠ j → Before kept i x y → Before kept j y x → classes i ≠ classes j)
+    (e : RowReversalGroup G) :
+    (∑ b : Fin w, (occurrences (fun r => (kept r).toFinset) (toLex (e,b))).card) +
+      (if classes (ofLex e.val).1 = classes (ofLex e.val).2 then w-1 else 0) ≤ 2*w := by
+  classical
+  by_cases monochrome : classes (ofLex e.val).1 = classes (ofLex e.val).2
+  · let used := (univ : Finset (Fin w)).filter (fun b =>
+      (toLex (e,b)) ∈ kept (ofLex e.val).1 ∧ (toLex (e,b)) ∈ kept (ofLex e.val).2)
+    have small : used.card ≤ 1 := rowReversal_same_class_overlap sub classes
+      (fun {_ _ _ _} => separated) e monochrome
+    have counted : (∑ b ∈ used, (1:ℕ)) = used.card := by simp
+    have cap : (∑ b : Fin w, (occurrences (fun r => (kept r).toFinset) (toLex (e,b))).card) ≤ w+used.card :=
+      calc
+        _ ≤ ∑ b : Fin w, (1+(if b ∈ used then 1 else 0)) := by
+          apply sum_le_sum
+          intro b _
+          rw [rowReversal_retained_degree sub]
+          by_cases hi : (toLex (e,b)) ∈ kept (ofLex e.val).1 <;>
+            by_cases hj : (toLex (e,b)) ∈ kept (ofLex e.val).2 <;> simp [used,hi,hj]
+        _ = _ := by
+          rw [sum_add_distrib, ← sum_filter (p := (· ∈ used))]
+          simp
+    simp only [monochrome,ite_true]
+    omega
+  · simp only [monochrome,ite_false,add_zero]
+    calc
+      _ ≤ ∑ _b : Fin w, (2:ℕ) := sum_le_sum fun b _ => by
+        rw [rowReversal_retained_degree sub]
+        split <;> split <;> decide
+      _ = _ := by simp [Nat.mul_comm]
+
+open scoped Classical in
+private theorem rowReversal_mass_by_edges {I : Type*} [LinearOrder I] [Fintype I]
+    {G : SimpleGraph I} [Fintype (RowReversalGroup G)] {w : ℕ}
+    (kept : I → List (RowReversalVertex G w)) (simple : ∀ i, (kept i).Nodup) :
+    (∑ i, (kept i).length) =
+      ∑ e : RowReversalGroup G, ∑ b : Fin w, (occurrences (fun r => (kept r).toFinset) (toLex (e,b))).card := by
+  have size (i : I) : (kept i).toFinset.card = (kept i).length :=
+    List.toFinset_card_of_nodup (simple i)
+  have count := sum_occurrences (fun i => (kept i).toFinset)
+  simp only [size] at count
+  rw [← count]
+  let f (v : RowReversalVertex G w) := (occurrences (fun r => (kept r).toFinset) v).card
+  calc
+    _ = ∑ v : RowReversalGroup G × Fin w, f (toLex v) :=
+      Fintype.sum_equiv ofLex _ _ (fun _ => rfl)
+    _ = _ := Fintype.sum_prod_type _
+
+open scoped Classical in
+private theorem rowReversal_mass_count {I : Type*} [LinearOrder I] [Fintype I]
+    (G : SimpleGraph I) [Fintype (RowReversalGroup G)] (w : ℕ) :
+    (∑ i, (rowReversalPaths G w i).length) = Fintype.card (RowReversalGroup G)*(2*w) := by
+  rw [rowReversal_mass_by_edges _ (rowReversalPaths_simple G w)]
+  have full (e : RowReversalGroup G) (b : Fin w) :
+      (occurrences (fun r => (rowReversalPaths G w r).toFinset) (toLex (e,b))).card = 2 := by
+    rw [rowReversal_retained_degree (fun i => List.Sublist.refl (rowReversalPaths G w i))]
+    simp [mem_rowReversalPaths,rowReversalIncludes,rowReversalGroupOf]
+  simp [full,Nat.mul_comm]
+
+open scoped Classical in
+/-- Add the losses on distinct monochromatic reversal blocks. Every
+block has its own vertices, so its necessary deletions count separately. -/
+theorem rowReversalPaths_two_class_sum_loss {I : Type*} [LinearOrder I] [Fintype I]
+    {G : SimpleGraph I} [Fintype (RowReversalGroup G)] {w : ℕ} (wide : 1 ≤ w)
+    {kept : I → List (RowReversalVertex G w)}
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i)) (classes : I → Bool)
+    (separated : ∀ {i j x y}, i ≠ j → Before kept i x y → Before kept j y x → classes i ≠ classes j) :
+    (∑ i, (kept i).length) +
+        (∑ e : RowReversalGroup G, if classes (ofLex e.val).1 = classes (ofLex e.val).2 then w-1 else 0)
+      ≤ ∑ i, (rowReversalPaths G w i).length := by
+  rw [rowReversal_mass_count G, rowReversal_mass_by_edges kept (fun i =>
+    (sub i).nodup (rowReversalPaths_simple G w i)), ← sum_add_distrib]
+  calc
+    _ ≤ ∑ _e : RowReversalGroup G, 2*w := sum_le_sum fun e _ =>
+      rowReversal_repair_block_bound wide sub classes (fun {_ _ _ _} => separated) e
+    _ = _ := by simp
+
 end OnlineReachabilityPreservers

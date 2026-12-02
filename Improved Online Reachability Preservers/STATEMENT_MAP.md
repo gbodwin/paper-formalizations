@@ -5149,8 +5149,8 @@ exclusion through \(k\). Girth above four makes the global opposite
 pruning exactly equal to assembling the relabeled local pruned rows.
 [Relabeled rows](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L14)
 · [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1257)
-· [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
-· [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+· [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
+· [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
 
 For every prescribed cutoff, high-girth supports give a dense
 full-bridge-free family through the larger of that cutoff and six,
@@ -5564,6 +5564,26 @@ repair. The existential cleaning statement remains open.
 · [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L151)
 · [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1242)
 · [Mass lost in triangle supports](OnlineReachabilityPreservers/HalfBridgeTriangleGluing.lean#L156).
+
+Complete row graphs strengthen this obstruction at any prescribed finite
+half cutoff and any prescribed density in both budgets. A gadget with
+\(2m\) rows has \(m(2m-1)\) pair blocks of \(w\) vertices. A two-coloring
+has at most \(m^2\) cross-class pairs, so at least \(m(m-1)\) blocks
+are monochromatic. Each such block can keep at most one of its \(w\)
+vertices on both rows. The blocks have disjoint incidence positions,
+so each monochromatic block forces at least \(w-1\) deletions.
+Girth confines short bridges to one relabeled gadget and keeps the
+local arrival order. The necessary deletion counts add across the
+gadgets. Taking \(w\ge2m\) permits at most \((3m+1)M/(4m)\) retained
+incidences for every choice of sublists and classes that separates
+all surviving reversals, even at arbitrarily high starting density. This constrains the two-class
+deletion method. The unrestricted frozen cleaning existence claim
+remains open.
+[Sum over same-class blocks](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L578)
+· [Half-bridge exclusion under gluing](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L120)
+· [Dense complete-block obstruction](OnlineReachabilityPreservers/HalfBridgeCompleteGluing.lean#L131)
+· [Retention near three quarters](OnlineReachabilityPreservers/HalfBridgeCompleteGluing.lean#L243).
+
 
 If an eligible family has \(s\) nonempty paths, opposite-intersection
 pruning keeps at least \((M+s)/2\) incidences. It meets the \(13M/24\)

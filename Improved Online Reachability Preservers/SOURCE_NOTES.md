@@ -1843,8 +1843,8 @@ common vertex. An opposite comparison therefore comes from the same
 support. Induction on the global arrival index shows that the actual
 opposite pruning equals pruning the template first and then relabeling.
 [Support intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1257)
-· [Full exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
-· [Pruning equivalence](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+· [Full exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
+· [Pruning equivalence](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
 
 The four-row chain also limits the cover budget tests in the dense
 regime. Use the finite reduced-word supports of size 39 with girth
@@ -2088,6 +2088,26 @@ while retaining every incidence. An acyclic graph on these row labels
 has such a coloring.
 [Literal half-five case](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L14)
 · [No-deletion case](OnlineReachabilityPreservers/LiteralFrozenHalfFive.lean#L53).
+
+Complete row graphs strengthen this obstruction at any prescribed finite
+half cutoff and any prescribed density in both budgets. A gadget with
+\(2m\) rows has \(m(2m-1)\) pair blocks of \(w\) vertices. A two-coloring
+has at most \(m^2\) cross-class pairs, so at least \(m(m-1)\) blocks
+are monochromatic. Each such block can keep at most one of its \(w\)
+vertices on both rows. The blocks have disjoint incidence positions,
+so each monochromatic block forces at least \(w-1\) deletions.
+Girth confines short bridges to one relabeled gadget and keeps the
+local arrival order. The necessary deletion counts add across the
+gadgets. Taking \(w\ge2m\) permits at most \((3m+1)M/(4m)\) retained
+incidences for every choice of sublists and classes that separates
+all surviving reversals, even at arbitrarily high starting density. This constrains the two-class
+deletion method. The unrestricted frozen cleaning existence claim
+remains open.
+[Sum over same-class blocks](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L578)
+· [Half-bridge exclusion under gluing](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L120)
+· [Dense complete-block obstruction](OnlineReachabilityPreservers/HalfBridgeCompleteGluing.lean#L131)
+· [Retention near three quarters](OnlineReachabilityPreservers/HalfBridgeCompleteGluing.lean#L243).
+
 
 Clipping uses a separate count of ordered comparisons and preserves
 the original row labels. In the indexed simple-path convention, half exclusion
