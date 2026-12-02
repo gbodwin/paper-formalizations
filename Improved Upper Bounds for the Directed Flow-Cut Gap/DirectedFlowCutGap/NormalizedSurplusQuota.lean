@@ -90,17 +90,19 @@ def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
     RationalUnitBudgetEdgeFamily.quotaCuts A (normalize A w support)
   else [∅]
 
-theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n)
-    (band : Band n (originalTotal A w) (mandatory A w).card) :
+theorem cuts_spec_of_mass {n : Nat} (A : Adjacency n) (w : Weights n)
+    (nodes : 4 ≤ n) (aboveOne : 1 < originalTotal A w)
+    (forcedMass : ∀ {s t : Fin n} (_path : SimplePath (graph A) s t),
+      (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+      (1/4 : ℚ≥0) ≤ mass A w (mandatory A w)) :
     let L := cuts A w
     0 < L.length ∧ L.length ≤ 2 * n ∧ (∀ X ∈ L, Good A w X) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
         4 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
-  have nodes : 4 ≤ n := band.1
   have hn : 0 < n := by omega
   have above : (1 : ℝ≥0) < totalEdgeWeight (graph A) (weights w) := by
     rw [← RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast A w]
-    exact_mod_cast band.2.1
+    exact_mod_cast aboveOne
   have factor := two_le_efg_of_four_le_of_one_lt nodes above
   dsimp only
   by_cases enough : (1/4 : ℚ≥0) ≤ mass A w (mandatory A w) ∧ (mandatory A w).card ≤ n
@@ -116,7 +118,7 @@ theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n)
       obtain ⟨e, present, rfl⟩ := single X member
       have arc := ((positiveArcs_mem A q e).mp present).1
       refine ⟨Finset.singleton_subset_iff.mpr arc, fun s t demand path => ?_⟩
-      have within := mandatory_on_path A w band.2.1.le path ((demands_iff A w (s,t)).mp demand)
+      have within := mandatory_on_path A w aboveOne.le path ((demands_iff A w (s,t)).mp demand)
       exact ⟨e, within (supported present), Finset.mem_singleton_self _⟩
     · have cap : (originalWeight A q e : ℝ) ≤ 4 * (originalWeight A w e : ℝ) := by
         exact_mod_cast normalized_cap A w enough.1 e
@@ -130,15 +132,23 @@ theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n)
     · subst X
       refine ⟨Finset.empty_subset _, fun s t demand path => ?_⟩
       have far := (demands_iff A w (s,t)).mp demand
-      have within := mandatory_on_path A w band.2.1.le path far
+      have within := mandatory_on_path A w aboveOne.le path far
       have count := Finset.card_le_card within
       rw [SimplePath.card_edges] at count
       have small : (mandatory A w).card ≤ n := by
         have edgeCount := path.edgeLength_lt_card
         simp only [Fintype.card_fin] at edgeCount
         omega
-      exact (enough ⟨mandatory_mass A w band path far, small⟩).elim
+      exact (enough ⟨forcedMass path far, small⟩).elim
     · simp
       positivity
+
+theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n)
+    (band : Band n (originalTotal A w) (mandatory A w).card) :
+    let L := cuts A w
+    0 < L.length ∧ L.length ≤ 2 * n ∧ (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        4 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) :=
+  cuts_spec_of_mass A w band.1 band.2.1 (mandatory_mass A w band)
 
 end DirectedFlowCutGap.NormalizedSurplusQuota

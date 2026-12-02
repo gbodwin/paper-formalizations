@@ -1678,6 +1678,8 @@ import DirectedFlowCutGap.SupportSearchLowerMachine
 import DirectedFlowCutGap.SupportVertexVisit
 import DirectedFlowCutGap.SupportVisitAllocation
 import DirectedFlowCutGap.SupportVisitDecision
+import DirectedFlowCutGap.SurplusExcess
+import DirectedFlowCutGap.SurplusExcessWire
 import DirectedFlowCutGap.TabulatedIntegralFlow
 import DirectedFlowCutGap.TerminalArrayAssembly
 import DirectedFlowCutGap.TerminalPorts
