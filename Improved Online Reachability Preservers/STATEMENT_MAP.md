@@ -4785,6 +4785,31 @@ factor-four conclusion stays open in the remaining cases.
 · [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
 
+The logarithmic-square loss of the factor-256 indexed witness has the
+correct order for fixed-factor subsequence deletion on full-bridge-free
+systems. For a positive number
+\(t\) of levels, take a disjoint union of regular profiles indexed by
+\(0\le i,j<t\). Profile \((i,j)\) has row length \(2^{i+1}\) and
+vertex degree \(2^j\). Copies of the two-moment construction make every
+profile have equal mass \(P=2^{2t}q^2\), with a common prime
+\(2^{3t}<q\le2^{3t+1}\). A nonzero surviving profile forces the two
+common scales to be at most \(c\) times its respective original widths.
+The original row and vertex counts separately bound its surviving mass
+using the two upper caps. The smallest surviving index in each coordinate
+then gives two geometric upper bounds whose minimum sums to at most
+\(16Pc^2\). The input has mass \(M=t^2P\) and
+\(1+\lfloor\log_2 M\rfloor\le13t\). The theorem gives distinct nonempty
+simple rows, full exclusion at every size, and both input budgets at
+most \(M\). Every subsequence selection with factor-\(c\) caps has mass
+at most \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\). The scales may
+be the output means, the input means, or any other common scales.
+The deletion keeps the original row and vertex identities, up to relabeling.
+Vertex splitting, row splitting and replacement can create additional
+witnesses. The general constant-retention existence claims remain open.
+[Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L71)
+· [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L416).
+
+
 
 [Output-average full component cleaning](OnlineReachabilityPreservers/IncreasingFullAverageCleaning.lean)
 retains at least \(M/523\) with both original budgets and all four caps
