@@ -655,6 +655,29 @@ every fixed \(C\) and finite cutoff, with both budgets and mass from
 · [Compatible block](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
 · [Bounded original averages](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
+A maximal incidence graph gives an explicit budget condition for
+growing averages. Add an edge across the two sides when both endpoints
+have room and no existing walk between them has length at most
+\(2k-1\). A new cycle of size at most twice the cutoff would use the added
+edge and leave a forbidden short walk. At a maximum, whenever one side
+has a deficient label, the deficient labels on the opposite side
+lie in the walk ball around that label. With degree limits
+\(d=\lfloor M/n\rfloor\) and \(w=\lfloor M/p\rfloor\), each such ball
+has at most \((\max(d,w)+1)^{2k-1}\) labels. If eight times this
+bound fits the larger original budget, either the other side is
+full or all but at most one eighth of this side's labels are full.
+
+When \(M\ge8\max(n,p)\), rounding and the missing labels still leave
+at least \(3M/4\) incidences. The incidence girth excludes full bridges
+through \(k\). Peeling at the two original one-quarter averages keeps
+at least \(M/4\) incidences, fits both budgets, and meets all four caps.
+The output rows are distinct, nonempty and simple. The size condition
+is explicit and can allow both input averages to grow.
+[Single-edge extension](OnlineReachabilityPreservers/HighGirthEdgeExtension.lean#L53)
+· [Walk ball bound](OnlineReachabilityPreservers/HighGirthEdgeExtension.lean#L129)
+· [Maximal capped graph](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
+· [Frozen witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
+
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
 unrestricted maximizing family of indexed simple paths. If the quarter

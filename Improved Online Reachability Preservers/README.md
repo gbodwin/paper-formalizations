@@ -1404,6 +1404,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retains at least \(M/8\).
   [Block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
   · [Arbitrary fixed average bound](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
+- The two original averages can also grow with the budgets. For
+  positive budgets \(n,p\), target mass \(M\) and cutoff \(k\ge2\), let
+  \(D=\max(\lfloor M/n\rfloor,\lfloor M/p\rfloor)\). When
+  \(M\ge8\max(n,p)\) and \(8(D+1)^{2k-1}\le\max(n,p)\), these
+  parameters alone give a full-free witness of mass at least \(M/4\)
+  within both budgets and all four original-average caps.
+  [Degree-capped construction](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
+  · [Original caps](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+

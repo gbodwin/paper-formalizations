@@ -4370,6 +4370,16 @@ the bound 128 above.
 [Rectangular block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
 · [Arbitrary bounded input means](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
+For any \(k\ge2\) and positive budgets, let
+\(D=\max(\lfloor M/n\rfloor,\lfloor M/p\rfloor)\). Under
+\(M\ge8\max(n,p)\) and \(8(D+1)^{2k-1}\le\max(n,p)\), there is a
+distinct nonempty simple full-free witness through \(k\) that fits both
+budgets and all four original-average caps. It has mass from \(M/4\) to
+\(M\). The two alternatives for each side of the maximal incidence
+graph allow the walk ball to be compared to the larger budget.
+[Both incidence mass bounds](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
+· [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
+
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
 positive budgets and for the unrestricted indexed maximum at every pair
