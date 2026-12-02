@@ -349,8 +349,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   their original source and target order, and keeps the original history
   and the carried output suffix. One native run sends the saved history
   directly from admission to the formatter, with a quadratic addition
-  to the admission clock. Preparation of the remaining service fields
-  is in progress.
+  to the admission clock. The rounding-factor worker clips the original
+  binary cutoff at the vertex count, then forms the service factor from
+  the clipped tally and the converted count. Both source words are
+  preserved, and the clock is polynomial in the vertex count and the
+  supplied cutoff bit width. Preparation of the full service frame is
+  in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -384,6 +388,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Chronological service rows from the original history](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalRows.lean#L124)
   · [Combined raw admission and service row output](OnlineReachabilityPreservers/SteinerUnaryThinOrderedArrivals.lean#L149)
   · [Combined polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedArrivals.lean#L203)
+  · [Rounding factor from the original cutoff and tally](OnlineReachabilityPreservers/SteinerUnaryThinRawFactor.lean#L293)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
