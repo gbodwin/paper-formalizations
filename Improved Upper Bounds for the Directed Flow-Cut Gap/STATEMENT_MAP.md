@@ -25,6 +25,8 @@ For four or more vertices, the exact universal edge factor already stabilizes by
 
 The [guarded rational edge sampler](verification/GUARDED_LARGE_BUDGET_EDGE_FAMILY_20261201.md) uses the original graph bits and a literal fair tape. The budget guard gives a vertex-count uniform horizon with marginal at most eight times the original factor times each arc weight. The fallback keeps the same marginal and validity bounds with its own horizon. The frame requires an empty explicit-demand list, and exact factor and cut search remain exhaustive.
 
+The [binary-plan output proof](verification/BINARY_PLAN_OUTPUT_20261202.md) gives an alternate original edge entry with the same optional bit frame on all sources and tapes and a polynomial recorded charge.
+
 The [direct mask and tape proofs](verification/DIRECT_MASKS_AND_TAPE_20261202.md) write the same output bits and recorded fees by traversing the mask arrays, and bound the numerical precision on the tuned branch and the number of bits consumed by the original threshold sampler.
 
 The [streamed instruction entries for both original solvers](verification/STREAMED_ORIGINAL_OUTPUT_20261202.md) use the tail-recursive instruction writer and the same checked loader. The new complete optional bit frames match the earlier frames on every original source and tape. Recorded work remains polynomial, with full structural bit time separate.
