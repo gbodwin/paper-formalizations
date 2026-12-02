@@ -4647,6 +4647,20 @@ blocks separately give a full-bridge-free distinct nonempty witness
 with \(3n\) rows, mass \(39n\) and all four original-average caps.
 [Dense limit of the tests](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
 
+A supplied sublist repair with unique intersections and the half-six
+terminal arrival and row conditions suffices when it retains at least
+\(M/r\) for a natural factor \(r\). This gives retention \(M/(392r)\)
+with indexed rows and \(M/(7056r)\) with distinct nonempty
+rows, using both original budgets and all four output-average caps.
+The same result follows from a cover after opposite pruning with
+\(M+rC\le rK\) for the actual charge. The starting rows are simple
+and half-six-free, with positive budgets and \(M\ge\max(n,p)\) for
+indexed or \(M\ge n\) for distinct nonempty input.
+[Indexed supplied repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
+· [Distinct nonempty supplied repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L65)
+· [Indexed cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L87)
+· [Distinct nonempty cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L126).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1374,6 +1374,28 @@ mass \(39n\), stays within the original budgets and meets the four
 original-average caps with full bridge exclusion at the same cutoff.
 [Dense obstruction and separate witness](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
 
+The output-average cleaner accepts any supplied half-six repair of
+mass at least \(M/r\) with unique intersections and the terminal
+arrival and row conditions. When its mass reaches both starting
+budgets, use that mass in the rectangle and width construction.
+Otherwise, use the low-mass construction at the larger starting
+budget. The indexed result retains \(M/(392r)\) and the distinct
+nonempty result retains \(M/(7056r)\), with both original budgets
+and all four output-average caps. The starting rows are simple and
+half-six-free, with positive budgets and \(M\ge\max(n,p)\) for indexed
+input or \(M\ge n\) for distinct nonempty input.
+
+For any mixed-triangle cover chosen after opposite pruning, use the
+pruned mass \(K\) and count the actual erased incidences \(C\).
+Then \(M+rC\le rK\) gives the needed retained mass. The output caps
+apply at this scale with no restriction on the size of either
+occupied support. A uniform repair fraction for every half-six input
+remains a separate step toward unrestricted output-average cleaning.
+[Rectangle rule](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L12)
+· [Arrival and row conditions](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
+· [Indexed cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L87)
+· [Distinct nonempty cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L126).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
