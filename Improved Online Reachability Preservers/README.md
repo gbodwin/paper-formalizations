@@ -335,6 +335,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Short seed](OnlineReachabilityPreservers/SteinerUnaryThinSeedPackets.lean#L321)
   · [Return tape layout](OnlineReachabilityPreservers/SteinerUnaryThinSeedPackets.lean#L155).
 
+  Starting from the original encoded graph, the native machine computes
+  the ordered list of distinct arcs and its count before reading the seed.
+  It returns exactly the canonical rounding sample archive. The original
+  graph and the reversed canonical arc word remain available on their
+  own tapes. The complete run has a polynomial clock in the size of the
+  original graph, and the seed uses one fixed-width block per distinct arc.
+  [Raw graph and seed](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L320)
+  · [Exact seed length](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L295)
+  · [Polynomial clock in graph length](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L372)
+  · [Short seed](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L349).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
