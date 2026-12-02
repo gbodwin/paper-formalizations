@@ -55,6 +55,8 @@ Fusing the instruction and record copies preserves the complete values and recor
 
 The [serialized checked instruction table](verification/LITERAL_INSTRUCTION_ROM_20261202.md) represents all nine opcodes in bits. Its decoder bounds work on every source, including malformed or truncated records. Both original-input variants decode the canonical program before dispatch and preserve the full optional output and unread tape. Their polynomial bounds cover recorded work with the fixed serialized program supplied.
 
+The [paid instruction writer](verification/PAID_CANONICAL_INSTRUCTION_WRITER_20261202.md) charges the serialization of the typed checked program before the loader and dispatcher. Both original-input solvers preserve their complete optional output and unread tape, with a polynomial bound on the combined recorded charge in the source bit length and confidence parameter.
+
 The [checked stable-band original wire](verification/STABLE_DYADIC_WIRE_20261202.md) uses the original total weight to certify the stable-band hypothesis before the draw. The computed catalogue has at most twice the binary logarithm of the maximum path length many exceptional bands. For positive vertex count, original weight below one and all nonexceptional bands have the near-linear original-factor family. The guard uses the existing exact evaluator, which remains exhaustive in general.
 
 The [narrow critical budget windows](verification/CRITICAL_BUDGET_WINDOWS_20261202.md) give the original-factor uniform edge family away from at most ⌊log₂(n−1)⌋ multiplicative intervals for n ≥ 2. A positive precision k shrinks each interval to endpoint ratio 1 + 1/k and uses the horizon at n*k. The endpoints are defined as factor thresholds by infima.

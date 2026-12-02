@@ -366,4 +366,61 @@ theorem edgeWithInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ confiden
   AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial romRunner.edgeEntry
     romEdgeAccepted romRunner.edge_entry_polynomial
 
+private opaque writtenRomRunner : PlanRunner :=
+  ⟨fun D => CheckedSetupComposition.withWrittenInstructionRom CheckedOriginalWires.threshold D,
+    fun D => CheckedSetupComposition.withWrittenInstructionRom_value D (by decide),
+    CheckedSetupComposition.withWrittenInstructionRom_polynomial CheckedOriginalWires.threshold⟩
+
+private theorem writtenRomVertexAccepted (source : Bits) :
+    (writtenRomRunner.vertexEntry source).1 = (AddressedBinaryPlanWires.vertexEntry source).1 :=
+  (writtenRomRunner.vertex_entry_value source).trans (AddressedBinaryPlanWires.vertexEntry_value source).symm
+
+private theorem writtenRomEdgeAccepted (source : Bits) :
+    (writtenRomRunner.edgeEntry source).1 = (AddressedBinaryPlanWires.edgeEntry source).1 :=
+  (writtenRomRunner.edge_entry_value source).trans (AddressedBinaryPlanWires.edgeEntry_value source).symm
+
+def vertexWithWrittenInstructionRom (confidence : Nat) (source tape : Bits) : Read VertexOutput :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection writtenRomRunner.vertexEntry writtenRomVertexAccepted
+    confidence source tape
+
+def edgeWithWrittenInstructionRom (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection writtenRomRunner.edgeEntry writtenRomEdgeAccepted
+    confidence source tape
+
+theorem vertexWithWrittenInstructionRom_refines (confidence : Nat) (source tape : Bits) :
+    let prior := vertexWithInstructionRom confidence source tape
+    let written := vertexWithWrittenInstructionRom confidence source tape
+    written.1 = prior.1 ∧ written.2 + (romRunner.vertexEntry source).2 =
+      prior.2 + (writtenRomRunner.vertexEntry source).2 := by
+  have prior := AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines romRunner.vertexEntry
+    romVertexAccepted confidence source tape
+  have after := AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines writtenRomRunner.vertexEntry
+    writtenRomVertexAccepted confidence source tape
+  dsimp only at prior after ⊢
+  unfold vertexWithInstructionRom vertexWithWrittenInstructionRom
+  exact ⟨after.1.trans prior.1.symm, by omega⟩
+
+theorem edgeWithWrittenInstructionRom_refines (confidence : Nat) (source tape : Bits) :
+    let prior := edgeWithInstructionRom confidence source tape
+    let written := edgeWithWrittenInstructionRom confidence source tape
+    written.1 = prior.1 ∧ written.2 + (romRunner.edgeEntry source).2 =
+      prior.2 + (writtenRomRunner.edgeEntry source).2 := by
+  have prior := AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines romRunner.edgeEntry
+    romEdgeAccepted confidence source tape
+  have after := AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines writtenRomRunner.edgeEntry
+    writtenRomEdgeAccepted confidence source tape
+  dsimp only at prior after ⊢
+  unfold edgeWithInstructionRom edgeWithWrittenInstructionRom
+  exact ⟨after.1.trans prior.1.symm, by omega⟩
+
+theorem vertexWithWrittenInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (vertexWithWrittenInstructionRom confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection_polynomial writtenRomRunner.vertexEntry
+    writtenRomVertexAccepted writtenRomRunner.vertex_entry_polynomial
+
+theorem edgeWithWrittenInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithWrittenInstructionRom confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial writtenRomRunner.edgeEntry
+    writtenRomEdgeAccepted writtenRomRunner.edge_entry_polynomial
+
 end DirectedFlowCutGap.ValidatedOriginalWires
