@@ -250,6 +250,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact word evaluator and bound](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L40)
   · [Theorem 19 for simple routes](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L75).
 
+  The same evaluator satisfies a size bound of the same asymptotic order
+  with failure probability at most two over the square of the positive
+  vertex count, for each fixed feasible trace under the simple-route
+  promise. The exponential moment counts independent rounded edges. The proof also charges the separate
+  event that the algorithm buys the full input graph.
+  [Independent rounded-edge bound](OnlineReachabilityPreservers/SteinerThinCostTail.lean#L20)
+  · [Actual output and fallback bound](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L409)
+  · [Theorem 19 size bound with high probability](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L130).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and

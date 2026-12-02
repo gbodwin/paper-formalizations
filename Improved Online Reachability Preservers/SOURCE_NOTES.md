@@ -2704,6 +2704,12 @@ uses online cut-cover updates and keeps the same independent threshold
 vector across all revealed prefixes.
 [Berman et al., Section 5](https://cs-people.bu.edu/sofya/pubs/BBMRY13.pdf).
 
+An exponential moment bound for the rounded edge count, combined
+with the first-reveal failure bound, gives a size guarantee with high
+probability for the same executable evaluator on each fixed feasible
+trace under the simple-route promise. Feasibility holds for every sample.
+[Independent rounded-edge bound](OnlineReachabilityPreservers/SteinerThinCostTail.lean#L20) · [Theorem 19 size bound with high probability](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L130).
+
 ## The source in Lemma 35 can follow a directed cycle
 
 Take the base path `(0,1)` and the paths `(1,2)` and `(2,0)`. With

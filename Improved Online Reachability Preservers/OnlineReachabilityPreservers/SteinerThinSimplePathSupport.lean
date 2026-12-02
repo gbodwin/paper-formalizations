@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.SteinerThinRound
+import OnlineReachabilityPreservers.SteinerThinCostTail
 import OnlineReachabilityPreservers.SimplePaths
 
 /-! A rounded cut only needs the vertices on vertex-simple routes in the original graph. -/
@@ -397,5 +397,170 @@ theorem simpleRouteVertices_cycle_example :
       simpa using mem
   refine ⟨eq ▸ (by decide : ({0,1,3} : Finset (Fin 4)).card=3),?_⟩
   decide
+
+/-- The finite threshold vectors whose actual output exceeds the given size. -/
+noncomputable def thinRoundAbove (G : Arcs V) (factor : ℕ) (D : List (V × V)) (B : ℝ) :
+    Finset (ThinSample G) := by
+  classical
+  exact univ.filter fun sample => B < (thinRoundRun G factor sample D).card
+
+/-- An oversized output requires a fallback or an oversized rounded graph.
+The bound uses the first reveal of each distinct request for the fallback. -/
+theorem thinRoundRun_cost_tail_simple (G Z : Arcs V) (sub : Z⊆G) (factor τ : ℕ)
+    (D : List (V × V)) (hm : 0<G.card) (thin : ∀ d∈D, (simpleRouteVertices G d).card≤τ)
+    (feasible : ∀ d∈D, Reach Z d.1 d.2) (B : ℝ) :
+    thinProbability G (thinRoundAbove G factor D B) ≤
+      D.toFinset.card*(2:ℝ)^τ*Real.exp (-(factor:ℝ))+
+        Real.exp ((Real.exp 1-1)*((factor:ℝ)*(1+Z.card*(G.card.log2+1)))-B) := by
+  classical
+  let load := thinCoverRun G D
+  let misses := thinSimpleTraceMisses G factor D
+  let rounded := roundedThinAbove G factor load B
+  let actual := thinRoundAbove G factor D B
+  have subset : actual⊆misses∪rounded := by
+    intro s hs
+    by_cases fail : ThinRoundFailure G factor s D
+    · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _,fail⟩)
+    · have above : B < (thinRoundRun G factor s D).card := (mem_filter.mp hs).2
+      apply mem_union_right _
+      refine mem_filter.mpr ⟨mem_univ _,?_⟩
+      cases D with
+      | nil =>
+        have neg : B<0 := by simpa [thinRoundRun] using above
+        exact neg.trans_le (by positivity)
+      | cons d ds => simpa [thinRoundRun,fail] using above
+  have union : thinProbability G actual ≤ thinProbability G misses+thinProbability G rounded := by
+    have count := (card_le_card subset).trans (card_union_le misses rounded)
+    unfold thinProbability
+    rw [← add_div]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast count) (by positivity)
+  have m0 : (0:ℝ)<G.card := Nat.cast_pos.mpr hm
+  have cost : (factor:ℝ)*(cutMass G load:ℝ)/(G.card:ℝ) ≤
+      (factor:ℝ)*(1+Z.card*(G.card.log2+1)) := by
+    apply (div_le_iff₀ m0).mpr
+    have cover : (cutMass G load:ℝ) ≤ (G.card:ℝ)*(1+Z.card*(G.card.log2+1)) := by
+      exact_mod_cast (thinCoverRun_bound G Z sub D feasible).2
+    calc
+      _ ≤ (factor:ℝ)*((G.card:ℝ)*(1+Z.card*(G.card.log2+1))) :=
+        mul_le_mul_of_nonneg_left cover (by positivity)
+      _ = _ := by ring
+  have scale : 0≤Real.exp 1-1 := by linarith only [Real.add_one_le_exp (1:ℝ)]
+  have high := (roundedThin_cost_tail G factor load B hm).trans <|
+    Real.exp_le_exp.mpr (sub_le_sub_right (mul_le_mul_of_nonneg_left cost scale) B)
+  have fails := thinSimpleTraceMisses_probability G factor τ D hm thin
+    (fun d present => reach_mono sub (feasible d present))
+  exact union.trans (add_le_add fails high)
+
+/-- The usual oversampling factor leaves at most n⁻² fallback probability.
+An extra size allowance a contributes at most exp(-a) to the cost tail. -/
+theorem thinRoundRun_cost_tail_simple_factor (G Z : Arcs V) (sub : Z⊆G) (τ : ℕ)
+    (D : List (V × V)) (hm : 0<G.card) (thin : ∀ d∈D, (simpleRouteVertices G d).card≤τ)
+    (feasible : ∀ d∈D, Reach Z d.1 d.2) (a : ℝ) :
+    let n := Fintype.card V
+    let factor := thinRoundingFactor n τ
+    let B := (Real.exp 1-1)*((factor:ℝ)*(1+Z.card*(G.card.log2+1)))+a
+    thinProbability G (thinRoundAbove G factor D B) ≤ 1/(n:ℝ)^2+Real.exp (-a) := by
+  intro n factor B
+  obtain ⟨edge,_⟩ := card_pos.mp hm
+  have npos : 0<n := Fintype.card_pos_iff.mpr ⟨edge.1⟩
+  have n0 : (0:ℝ)<n := Nat.cast_pos.mpr npos
+  have cap : (D.toFinset.card:ℝ)≤(n:ℝ)^2 := by
+    exact_mod_cast (show D.toFinset.card≤n^2 by
+      simpa [n,Fintype.card_prod,pow_two] using card_le_univ D.toFinset)
+  have fallback : D.toFinset.card*(2:ℝ)^τ*Real.exp (-(factor:ℝ))≤1/(n:ℝ)^2 := by
+    have bound := simpleRoundingFactor_failure (τ := τ) npos
+    calc
+      _ = D.toFinset.card*((2:ℝ)^τ*Real.exp (-(factor:ℝ))) := by ring
+      _ ≤ (n:ℝ)^2*(1/(n:ℝ)^4) :=
+        mul_le_mul cap bound (by positivity) (by positivity)
+      _ = _ := by field_simp
+  have excess : (Real.exp 1-1)*((factor:ℝ)*(1+Z.card*(G.card.log2+1)))-B = -a := by
+    dsimp only [B]
+    ring
+  apply (thinRoundRun_cost_tail_simple G Z sub factor τ D hm thin feasible B).trans
+  rw [excess]
+  exact add_le_add fallback le_rfl
+
+/-- A size within the same soft-O competitive rate holds with probability
+at least 1-2/n², on the fixed feasible trace and with the same sample. -/
+theorem thinRoundRun_high_probability_simple (G Z : Arcs V) (sub : Z⊆G) (τ : ℕ)
+    (D : List (V × V)) (thin : ∀ d∈D, (simpleRouteVertices G d).card≤τ)
+    (nonself : ∀ d∈D, d.1≠d.2) (feasible : ∀ d∈D, Reach Z d.1 d.2) :
+    let n := Fintype.card V
+    let factor := thinRoundingFactor n τ
+    let target := Real.exp 1*((factor:ℝ)*((G.card.log2:ℝ)+2)*Z.card)
+    thinProbability G (thinRoundAbove G factor D target) ≤ 2/(n:ℝ)^2 := by
+  intro n factor target
+  classical
+  cases D with
+  | nil =>
+    have nonnegative : 0≤target := by dsimp only [target]; positivity
+    have empty : thinRoundAbove G factor [] target=∅ := by
+      simp [thinRoundAbove,thinRoundRun,not_lt.mpr nonnegative]
+    rw [empty]
+    unfold thinProbability
+    simp
+    positivity
+  | cons d ds =>
+    let D := d::ds
+    have npos : 0<n := Fintype.card_pos_iff.mpr ⟨d.1⟩
+    have n0 : (0:ℝ)<n := Nat.cast_pos.mpr npos
+    have count := lemma20_opt_squared D.toFinset Z
+      (fun pair on => nonself pair (List.mem_toFinset.mp on))
+      (fun pair on => feasible pair (List.mem_toFinset.mp on))
+    have zpos : 0<Z.card := by
+      have present : d∈D.toFinset := List.mem_toFinset.mpr List.mem_cons_self
+      have positive : 0<D.toFinset.card := card_pos.mpr ⟨d,present⟩
+      by_contra! zero
+      have eq : Z.card=0 := by omega
+      have impossible : D.toFinset.card≤0 := by
+        simpa only [eq,zero_pow (by decide : 2≠0)] using count
+      exact (not_lt_of_ge impossible) positive
+    have mpos : 0<G.card := zpos.trans_le (card_le_card sub)
+    have z1 : (1:ℝ)≤Z.card := by exact_mod_cast zpos
+    let a := 2*Real.log (n:ℝ)
+    let B := (Real.exp 1-1)*((factor:ℝ)*(1+Z.card*(G.card.log2+1)))+a
+    let K := (factor:ℝ)*((G.card.log2:ℝ)+2)*Z.card
+    have scope : (1:ℝ)+Z.card*(G.card.log2+1)≤((G.card.log2:ℝ)+2)*Z.card := by
+      calc
+        _ ≤ (Z.card:ℝ)+Z.card*(G.card.log2+1) := add_le_add z1 le_rfl
+        _ = _ := by ring
+    have scale : 0≤Real.exp 1-1 := by linarith only [Real.add_one_le_exp (1:ℝ)]
+    have a_le_factor : a≤factor := by
+      have log := log_le_log2_succ npos
+      have l : (0:ℝ)≤n.log2 := by positivity
+      have t : (0:ℝ)≤τ := by positivity
+      dsimp only [a,factor,thinRoundingFactor]
+      push_cast
+      linarith only [log,l,t]
+    have a_le_K : a≤K := by
+      apply a_le_factor.trans
+      have base : (1:ℝ)≤(G.card.log2:ℝ)+2 := by
+        have nonnegative : (0:ℝ)≤G.card.log2 := by positivity
+        linarith only [nonnegative]
+      have mul := mul_le_mul base z1 (by positivity) (by positivity)
+      simpa only [one_mul,mul_one,mul_assoc,K] using mul_le_mul_of_nonneg_left mul (by positivity : (0:ℝ)≤factor)
+    have budget : B≤target := by
+      have core : (factor:ℝ)*(1+Z.card*(G.card.log2+1))≤K := by
+        simpa only [mul_assoc,K] using mul_le_mul_of_nonneg_left scope (by positivity : (0:ℝ)≤factor)
+      calc
+        _ ≤ (Real.exp 1-1)*K+K := add_le_add (mul_le_mul_of_nonneg_left core scale) a_le_K
+        _ = _ := by change _ = Real.exp 1*K; ring
+    have events : thinRoundAbove G factor D target ⊆ thinRoundAbove G factor D B :=
+      fun s hs => mem_filter.mpr ⟨mem_univ _,budget.trans_lt (mem_filter.mp hs).2⟩
+    have probability : thinProbability G (thinRoundAbove G factor D target) ≤
+        thinProbability G (thinRoundAbove G factor D B) := by
+      unfold thinProbability
+      exact div_le_div_of_nonneg_right (by exact_mod_cast card_le_card events) (by positivity)
+    have tail := thinRoundRun_cost_tail_simple_factor G Z sub τ D mpos thin feasible a
+    have expA : Real.exp (-a)=1/(n:ℝ)^2 := by
+      dsimp only [a]
+      rw [Real.exp_neg,show (2:ℝ)=((2:ℕ):ℝ) by norm_num,
+        Real.exp_nat_mul,Real.exp_log n0,one_div]
+    change thinProbability G (thinRoundAbove G factor D B)≤1/(n:ℝ)^2+Real.exp (-a) at tail
+    rw [expA] at tail
+    apply (probability.trans tail).trans
+    apply le_of_eq
+    ring
 
 end OnlineReachabilityPreservers

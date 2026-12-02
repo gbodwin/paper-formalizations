@@ -125,4 +125,33 @@ theorem theorem19_thin_preserver_simple_routes {n : ℕ} (graph : SimpleThinGrap
     simpa only [Fintype.card_fin] using
       thinRoundRun_competitive_simple G Z sub τ (kept requests) stillThin nonself comparison
 
+/-- The same executable evaluator also attains the thin competitive
+size bound outside a set of samples of probability at most 2/n². -/
+theorem theorem19_thin_preserver_simple_routes_high_probability {n : ℕ} (graph : SimpleThinGraph n)
+    (index : graph.val.toFinset ≃ Fin graph.val.toFinset.card)
+    (Z : Arcs (Fin n)) (sub : Z⊆graph.val.toFinset) (τ : ℕ) (requests : SimpleThinRows n)
+    (thin : ∀ d∈requests, d.1≠d.2 → (simpleRouteVertices graph.val.toFinset d).card≤τ)
+    (feasible : ∀ d∈requests, Reach Z d.1 d.2) :
+    let G := graph.val.toFinset
+    let target := Real.exp 1*((thinRoundingFactor n τ:ℝ)*((G.card.log2:ℝ)+2)*Z.card)
+    thinProbability G (Finset.univ.filter fun sample =>
+      target < (thinRoundSimpleTraceWithWordWork graph τ index sample requests).1.card) ≤ 2/(n:ℝ)^2 := by
+  intro G target
+  let kept := requests.filter (fun d => decide (d.1≠d.2))
+  have legal : ∀ d∈requests, Reach G d.1 d.2 :=
+    fun d present => reach_mono sub (feasible d present)
+  have exactGraph (sample : ThinSample G) :=
+    (thinRoundSimpleTraceWithWordWork_spec graph τ index sample requests legal).1
+  have onKept (d : Fin n × Fin n) (on : d∈kept) : d∈requests ∧ d.1≠d.2 :=
+    ⟨(List.mem_filter.mp on).1,of_decide_eq_true (List.mem_filter.mp on).2⟩
+  have event :
+      (Finset.univ.filter fun sample => target < (thinRoundSimpleTraceWithWordWork graph τ index sample requests).1.card) =
+        thinRoundAbove G (thinRoundingFactor n τ) kept target := by
+    ext sample
+    simp [thinRoundAbove,kept,G,exactGraph sample]
+  rw [event]
+  simpa only [Fintype.card_fin] using thinRoundRun_high_probability_simple G Z sub τ kept
+    (fun d on => thin d (onKept d on).1 (onKept d on).2) (fun d on => (onKept d on).2)
+    (fun d on => feasible d (onKept d on).1)
+
 end OnlineReachabilityPreservers
