@@ -446,6 +446,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   It allows cyclic graphs, repeated requests and self-pairs. The
   [native prefix output and clock](OnlineReachabilityPreservers/SteinerThinNativeRawFairSimple.lean#L52)
   use only original input lengths. The
+  [cumulative polynomial](OnlineReachabilityPreservers/SteinerThinNativeRawFairPrefixes.lean#L41)
+  covers one run for each revealed prefix with the same fair array. The
   [expected bound in the paper's rate](OnlineReachabilityPreservers/SteinerThinNativeRawFairSimple.lean#L109)
   is at most \(16e\tau(\lfloor\log_2\max(1,n)\rfloor+1)^2|Z|\), including zero
   edge cost at cutoff zero. A [short seed](OnlineReachabilityPreservers/SteinerUnaryThinFairSimpleSelection.lean#L435)
