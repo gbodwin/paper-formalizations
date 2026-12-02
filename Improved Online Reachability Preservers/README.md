@@ -245,8 +245,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The prepared native worker uses the supplied factor, initial zero
   table and sampled ranks. It returns the exact chronological archive
   in polynomial transitions in the vertex, arc, admitted request and
-  factor bit counts. The record collector and selector give the exact
-  rounded union or the whole-graph fallback. After typed admission and
+  factor bit counts. The prepared machine takes the trace frame, an
+  encoded copy of the original graph for fallback and an opaque carry.
+  It transfers the actual trace archive to the collector and passes
+  the rounded rows and markers to the graph selector. Its output ports
+  expose the selected graph, final table and unchanged carry. The clock
+  covers the archive transfers, collection and fallback. After typed admission and
   with the prescribed factor, the graph has the same prefix feasibility,
   irrevocability and expected rate as the word evaluator on arbitrary
   raw arrivals.
@@ -256,6 +260,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
+  · [Connected prepared execution](OnlineReachabilityPreservers/SteinerUnaryThinPreparedPipelineMachine.lean#L540)
+  · [Returned tape contents](OnlineReachabilityPreservers/SteinerUnaryThinPreparedPipelineMachine.lean#L523)
   · [Prepared outputs on arbitrary arrivals](OnlineReachabilityPreservers/SteinerUnaryThinPreparedArrivals.lean#L36).
 
   The late replay uses the arc list for
