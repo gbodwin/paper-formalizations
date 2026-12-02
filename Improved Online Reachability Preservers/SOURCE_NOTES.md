@@ -698,7 +698,7 @@ bridge uses distinct increasing layers, only \(r=\min(k,w)\) slope
 moments including the constant are needed for cutoff \(k\).
 At the two rounded-up one-quarter widths, a fitting block and its
 disjoint copies meet the original caps and retain at least \(M/8\).
-[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L471)
+[Rectangular moment construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L540)
 · [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L118).
 
 The Vandermonde equations use one unknown per participating slope.
@@ -709,7 +709,7 @@ contains a positive sum of natural layer increments, smaller than
 the prime. This contradicts vanishing of the coefficient in the
 field. Hence \(r=\min(k,w,d)\) moments suffice without changing the
 copy construction or the original-average guarantees.
-[Grouped moment equations](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L455)
+[Grouped moment equations](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L524)
 · [Starting-average witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L155)
 · [Witness excluding all full bridges](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L171).
 
@@ -725,7 +725,7 @@ Choosing the option with the smaller upper bound widens the
 budget conditions while preserving both budgets, the four caps and
 the \(M/8\) guarantee. The fixed-modulus theorems also allow a
 separately chosen \(q\) with the same coprimality.
-[Coprime differences](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L421)
+[Coprime differences](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L490)
 · [Specified modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L193)
 · [Choose a modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L243)
 · [All-size witness](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L288).
@@ -746,7 +746,7 @@ original caps. At \((n,p,M)=(48,64,768)\), the four-element field fits
 both budgets exactly, with mass \(192\). The coprime residue method
 needs a modulus of at least five for these four slopes, which needs
 at least 75 vertices and 100 paths at rank three.
-[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L539)
+[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L608)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
 · [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
 
@@ -774,9 +774,36 @@ whenever there are at least two distinct slopes and rank at least
 two. With rank at least \(\min(w,d)\), where \(w\) is the width and
 \(d\ge2\) is the slope count, the field bound is the exact all-size
 threshold for complete moment blocks.
-[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L569)
+[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L638)
 · [Field obstruction](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L132)
 · [Exact threshold for moment blocks](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L151).
+
+Through cutoff five, the first arc's slope can repeat on the third
+or fourth arc, with at most one repetition. Rows of the same slope
+sharing a vertex coincide, so consecutive arcs have different slopes.
+The layer condition then needs to separate one increment or the
+sum of the increments on two disjoint intervals. The cubic graph
+\(x\mapsto(x,x^3)\) in characteristic two separates both. For four
+distinct parameters, a zero first-coordinate sum forces the
+fourth to be the sum of the first three. The cubic sum then
+factors as the product of their three pairwise differences.
+A linear equivalence takes the pair of coordinates over the field
+of order \(2^e\) into the field of order \(q=2^{2e}\).
+This gives \(w\le2^e\) layers and \(d\le q\) slopes. For the
+rounded starting lower caps and \(2\le k\le5\), set
+\(r=\min(k,w,d)\). The tests \(wq^{r-1}\le n\) and \(dq^{r-1}\le p\)
+keep at least \(M/8\) when the budgets are positive and
+\(M\ge8\max(n,p)\), with all four original-average caps and
+full exclusion through \(k\).
+At \(q=64\), eight layers and 64 slopes give a rank-four block
+of mass \(134{,}217{,}728\) that fits both budgets exactly at
+\(n=2{,}097{,}152\), \(p=16{,}777{,}216\), and \(M=536{,}870{,}912\).
+The complete indexed moment blocks over this field allow at most
+seven layers for all-size exclusion. An eligible residue modulus for
+the same widths and rank needs a larger block.
+[Bounded layer test](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L427)
+· [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L105)
+· [Original-average witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L152).
 
 
 At full cutoff six, opposite-intersection pruning followed by restricting
@@ -4369,7 +4396,7 @@ local-order upper bound and recurrence of Theorem 43.
   an arc chain uses distinct first-coordinate layers, so a bridge
   has size at most \(q\) and the full exclusion holds at all sizes
   when \(q\le k\).
-  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L489).
+  [Prime-field moment rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L558).
 
   Below cutoff two, both exclusions are vacuous. On \(n\) vertices the
   count of simple lists, including the empty list, is less than \(3n!\).

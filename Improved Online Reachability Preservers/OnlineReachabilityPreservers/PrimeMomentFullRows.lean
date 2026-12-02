@@ -139,14 +139,28 @@ def MomentLayerSeparating {R : Type*} [AddCommGroup R] {layers : ℕ} (layer : F
     ∀ selected : Finset (Fin (d+1)), 0 ∈ selected →
       (∑ i ∈ selected, (layer (x i.succ)-layer (x i.castSucc))) ≠ 0
 
+/-- Through a fixed bridge cutoff, selected increments of the first
+arc's slope can be separated only on nonconsecutive arc slots. -/
+def MomentLayerSeparatingThrough {R : Type*} [AddCommGroup R] {layers : ℕ}
+    (layer : Fin layers → R) (cutoff : ℕ) : Prop :=
+  ∀ (d : ℕ), d+2≤cutoff → ∀ (x : Fin (d+2) → Fin layers), StrictMono x →
+    ∀ selected : Finset (Fin (d+1)), 0 ∈ selected →
+      (∀ i : Fin d, i.castSucc ∈ selected → i.succ ∉ selected) →
+      (∑ i ∈ selected, (layer (x i.succ)-layer (x i.castSucc))) ≠ 0
+
+private theorem MomentLayerSeparating.through {R : Type*} [AddCommGroup R] {layers : ℕ}
+    {layer : Fin layers → R} (separates : MomentLayerSeparating layer) (cutoff : ℕ) :
+    MomentLayerSeparatingThrough layer cutoff :=
+  fun d _ x ordered selected first _ => separates d x ordered selected first
+
 private def momentBridgeLabels {R : Type*} [CommRing R] [DecidableEq R] {layers k d : ℕ}
     {layer : Fin layers → R}
     (bridge : Bridge (Before (momentRow (k := k) layer)) d) : Fin (d+2) → R :=
   Fin.cases bridge.river.1 (fun i => (bridge.arc i).1)
 
 private theorem momentBridge_impossible_of_few_slopes {R : Type*} [CommRing R] [DecidableEq R]
-    {layers k d : ℕ} {layer : Fin layers → R}
-    (separates : MomentLayerSeparating layer)
+    {layers k d cutoff : ℕ} {layer : Fin layers → R}
+    (separates : MomentLayerSeparatingThrough layer cutoff) (size : d+2≤cutoff)
     (bridge : Bridge (Before (momentRow (k := k) layer)) d)
     (fits : (univ.image (momentBridgeLabels bridge)).card ≤ k)
     (differences : ∀ a ∈ univ.image (momentBridgeLabels bridge),
@@ -205,7 +219,16 @@ private theorem momentBridge_impossible_of_few_slopes {R : Type*} [CommRing R] [
   have sumZero : (∑ i ∈ selected, (layer (x i.succ)-layer (x i.castSucc))) = 0 := by
     rw [show selected = univ.filter (fun i => (bridge.arc i).1 = slope) from rfl, sum_filter]
     exact forced
-  exact separates d x increasing selected first sumZero
+  have nonconsecutive (i : Fin d) (on : i.castSucc ∈ selected) : i.succ ∉ selected := by
+    intro next
+    have firstSlope := (mem_filter.mp on).2
+    have nextSlope := (mem_filter.mp next).2
+    have crossed : i.castSucc.succ = i.succ.castSucc := Fin.ext rfl
+    have src := (bridge.arcStep i.castSucc).2.1
+    rw [crossed] at src
+    have same := momentRow_at_slope src (bridge.arcStep i.succ).1 (firstSlope.trans nextSlope.symm)
+    exact (Fin.castSucc_lt_succ : i.castSucc < i.succ).ne (bridge.distinctArcs same)
+  exact separates d size x increasing selected first nonconsecutive sumZero
 
 private def momentLineThrough {R : Type*} [CommRing R] {layers k : ℕ}
     (layer : Fin layers → R) (v : MomentVertex R layers k) (slope : R) : MomentLine R k :=
@@ -217,8 +240,9 @@ private theorem momentLineThrough_on {R : Type*} [CommRing R] {layers k : ℕ}
   apply on_momentRow.mpr
   exact Prod.ext rfl (funext fun j => sub_add_cancel _ _)
 
-private theorem moment_rows_full_of_layer_separating {R : Type*} [CommRing R] [DecidableEq R]
-    {layers slopes k cutoff : ℕ} {layer : Fin layers → R} (separates : MomentLayerSeparating layer)
+private theorem moment_rows_full_of_layer_test {R : Type*} [CommRing R] [DecidableEq R]
+    {layers slopes k cutoff : ℕ} {layer : Fin layers → R}
+    (separates : MomentLayerSeparatingThrough layer cutoff)
     (slope : Fin slopes → R) (slopeInjective : Function.Injective slope)
     (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i))
     (enough : min (min cutoff layers) slopes ≤ k) :
@@ -247,26 +271,27 @@ private theorem moment_rows_full_of_layer_separating {R : Type*} [CommRing R] [D
   have slopeCount : (univ.image (momentBridgeLabels old)).card ≤ slopes :=
     (card_le_card imageFit).trans (card_image_le.trans (by simp))
   have vertexCount : (univ.image (momentBridgeLabels old)).card ≤ d+2 := card_image_le.trans (by simp)
-  refine momentBridge_impossible_of_few_slopes separates old
+  refine momentBridge_impossible_of_few_slopes separates size old
     ((le_min (vertexCount.trans (le_min size layerBound)) slopeCount).trans enough) ?_
   intro a left b right different
   obtain ⟨i,_,rfl⟩ := mem_image.mp (imageFit left)
   obtain ⟨j,_,rfl⟩ := mem_image.mp (imageFit right)
   exact slopeDifference i j (fun same => different (congrArg slope same))
 
-/-- Rectangular moment rows over a finite ring. A separating layer
-encoding and unit slope differences suffice for full bridge exclusion. -/
-theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+private theorem moment_rectangular_rows_of_layer_test {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
     (q k : ℕ) (card : Fintype.card R = q) (two : 2 ≤ k)
     {layers slopes : ℕ} (long : 2 ≤ layers) (layer : Fin layers → R)
-    (separates : MomentLayerSeparating layer) (slope : Fin slopes → R)
+    (initial : MomentLayerSeparatingThrough layer 2) (slope : Fin slopes → R)
     (slopeInjective : Function.Injective slope)
-    (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i)) :
+    (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i))
+    (admissible : ℕ → Prop)
+    (safe : ∀ cutoff, admissible cutoff → BridgeFree (Before
+      (fun i : Fin slopes × (Fin (k-1) → R) => momentRow layer (slope i.1,i.2))) cutoff) :
     let n := layers*q^(k-1)
     let p := slopes*q^(k-1)
     ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
       (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
-      (∀ cutoff, min (min cutoff layers) slopes ≤ k → BridgeFree (Before rows) cutoff) ∧
+      (∀ cutoff, admissible cutoff → BridgeFree (Before rows) cutoff) ∧
       (∑ i, (rows i).length) = layers*p ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
   classical
@@ -294,7 +319,7 @@ theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [F
       omega
     have diffNonzero : layer next-layer first ≠ 0 := by
       simpa only [sum_singleton,pair,Fin.castSucc_zero,Fin.cases_zero,Fin.cases_succ] using
-        separates 0 pair increasing {0} (mem_singleton_self 0)
+        initial 0 le_rfl pair increasing {0} (mem_singleton_self 0) (fun i => i.elim0)
     let u := momentPoint layer (liftRow a) first
     let v := momentPoint layer (liftRow a) next
     let slot : Fin (k-1) := ⟨0,by omega⟩
@@ -343,14 +368,14 @@ theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [F
   have lengths (i : Fin p) : (rows i).length = layers := by simp [rows,raw,momentRow]
   have injective : Function.Injective rows :=
     (List.map_injective_iff.mpr vertex.injective).comp (rawDistinct.comp line.symm.injective)
-  have free (cutoff : ℕ) (enough : min (min cutoff layers) slopes ≤ k) : BridgeFree (Before rows) cutoff := by
+  have free (cutoff : ℕ) (enough : admissible cutoff) : BridgeFree (Before rows) cutoff := by
     intro d size
     refine ⟨fun bridge => ?_⟩
     let moved : Bridge (Before (raw ∘ line.symm)) d :=
       bridge.mapVertices vertex.symm vertex.symm.injective (fun i _ _ along => by
         simpa only [SourceAudit.BeforeIn,decode,Function.comp_apply] using listBefore_map vertex.symm
           ((decode i).symm ▸ rawSimple (line.symm i)) along)
-    exact (moment_rows_full_of_layer_separating separates slope slopeInjective slopeDifference enough size).false
+    exact (safe cutoff enough size).false
       (moved.mapPaths line.symm line.symm.injective (fun _ _ _ along => along))
   have degrees (v : Fin n) : (occurrences (fun i => (rows i).toFinset) v).card = slopes := by
     have mapped : occurrences (fun i => (rows i).toFinset) v =
@@ -376,6 +401,50 @@ theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [F
       exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
   exact ⟨rows,injective,fun i => ⟨List.length_pos_iff.mp (by rw [lengths]; omega),simple i,lengths i⟩,
     free,by simp [lengths,Nat.mul_comm],degrees,caps⟩
+
+/-- Rectangular moment rows over a finite ring. A separating layer
+encoding and unit slope differences suffice for full bridge exclusion. -/
+theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    (q k : ℕ) (card : Fintype.card R = q) (two : 2 ≤ k)
+    {layers slopes : ℕ} (long : 2 ≤ layers) (layer : Fin layers → R)
+    (separates : MomentLayerSeparating layer) (slope : Fin slopes → R)
+    (slopeInjective : Function.Injective slope)
+    (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i)) :
+    let n := layers*q^(k-1)
+    let p := slopes*q^(k-1)
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
+      (∀ cutoff, min (min cutoff layers) slopes ≤ k → BridgeFree (Before rows) cutoff) ∧
+      (∑ i, (rows i).length) = layers*p ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
+  exact moment_rectangular_rows_of_layer_test q k card two long layer (separates.through 2)
+    slope slopeInjective slopeDifference (fun cutoff => min (min cutoff layers) slopes ≤ k)
+    (fun cutoff enough => moment_rows_full_of_layer_test (separates.through cutoff)
+      slope slopeInjective slopeDifference enough)
+
+/-- A layer test through a single cutoff suffices for a rectangular
+block at that cutoff. The test only checks nonconsecutive selections. -/
+theorem moment_rectangular_full_rows_with_layer_test {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    (q k : ℕ) (card : Fintype.card R = q) (two : 2 ≤ k)
+    {layers slopes : ℕ} (long : 2 ≤ layers) (layer : Fin layers → R)
+    {cutoff : ℕ} (twoCutoff : 2 ≤ cutoff) (checked : MomentLayerSeparatingThrough layer cutoff)
+    (slope : Fin slopes → R) (slopeInjective : Function.Injective slope)
+    (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i))
+    (enough : min (min cutoff layers) slopes ≤ k) :
+    let n := layers*q^(k-1)
+    let p := slopes*q^(k-1)
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
+      BridgeFree (Before rows) cutoff ∧
+      (∑ i, (rows i).length) = layers*p ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
+  have initial : MomentLayerSeparatingThrough layer 2 :=
+    fun d size => checked d (size.trans twoCutoff)
+  obtain ⟨rows,distinct,valid,free,mass,degrees,caps⟩ :=
+    moment_rectangular_rows_of_layer_test q k card two long layer initial slope slopeInjective slopeDifference
+      (fun c => c = cutoff) (fun c equal => equal.symm ▸
+        moment_rows_full_of_layer_test checked slope slopeInjective slopeDifference enough)
+  exact ⟨rows,distinct,valid,free cutoff rfl,mass,degrees,caps⟩
 
 private theorem residue_increment_sum_ne_zero {q d : ℕ}
     (x : Fin (d+2) → ℕ) (ordered : Monotone x)
@@ -765,7 +834,7 @@ theorem moment_rows_all_free_iff_layer_separating {R : Type*} [CommRing R] [Deci
         (differences b a different.symm) fails
     exact (free j).false bridge
   · intro separates d
-    exact moment_rows_full_of_layer_separating separates slope injective differences
+    exact moment_rows_full_of_layer_test (separates.through (d+2)) slope injective differences
       ((min_le_min (min_le_right (d+2) layers) le_rfl).trans enough) le_rfl
 
 end OnlineReachabilityPreservers

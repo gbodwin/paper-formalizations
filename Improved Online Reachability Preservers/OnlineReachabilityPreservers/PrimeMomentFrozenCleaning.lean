@@ -12,8 +12,8 @@ local notation "Before" => SourceAudit.BeforeIn
 /-- For positive `M` and `budget`, the smallest integer meeting the
 original one-quarter lower cap. -/
 def frozenLowerWidth (M budget : ℕ) : ℕ := (M-1)/(4*budget)+1
-
-private theorem frozenLowerWidth_bounds {M budget : ℕ} (positive : 0<budget) (dense : 8*budget≤M) :
+/-- The rounded width meets the lower cap and fits the target mass. -/
+theorem frozenLowerWidth_bounds {M budget : ℕ} (positive : 0<budget) (dense : 8*budget≤M) :
     let w := frozenLowerWidth M budget
     2≤w ∧ M≤4*w*budget ∧ w*budget≤M := by
   let s := (M-1)/(4*budget)
