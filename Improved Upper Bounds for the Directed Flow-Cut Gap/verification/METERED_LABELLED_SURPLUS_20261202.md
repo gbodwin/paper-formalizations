@@ -7,8 +7,9 @@ cut. At most `n` local lists are prepared, even when the number of possible
 labels is larger than `n`.
 
 `MeteredLabelledDraw.draw_spec` gives the same full optional output, sampler
-fee, consumed prefix and unread tape for every literal input and tape under
-the stored-width hypothesis. The work bound covers reached adjacency and
+fee, consumed prefix and unread tape for a typed adjacency matrix, rational
+weight matrix and supplied vertex labels under the stated stored-width
+hypothesis. Its random input is a literal bit tape. The work bound covers reached adjacency and
 label checks, the below-unit and refined surplus row preparation, the binary
 bounded draw, and a bit-addressed modular lookup in every selected row. The
 bound includes stated allowances for typed layout, label deduplication and
