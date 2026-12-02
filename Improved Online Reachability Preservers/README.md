@@ -344,7 +344,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cutoff. The exact output is the newest-first admitted history. A single
   natural polynomial bounds the transitions in the vertex count, raw
   arc-row count, cutoff bit width, encoded graph length and arrival count.
-  The handoff from this admission loop to the service frame is in progress.
+  A native formatter recodes the saved original words onto the existing
+  row reverser's input tape. It returns chronological service rows with
+  their original source and target order, and keeps the original history
+  and the carried output suffix. The combined service-frame preparation
+  is in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -375,6 +379,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [One reveal with an unread suffix](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L366)
   · [Native admission over the complete trace](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L539)
   · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L565)
+  · [Chronological service rows from the original history](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalRows.lean#L124)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
