@@ -165,43 +165,91 @@ private theorem rawThinExtendHighUpdate {m n : ℕ} {A : Type*} (f : Fin m → A
         fun eq => same (Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq)))
       rw [Function.update_of_ne same,Function.update_of_ne distinct,Fin.addCases_right]
 
+private theorem rawThinGraphField (fields : Fin 4 → RawThinGraphWord) (field : Fin 3)
+    (word : RawThinGraphWord) (bits : List Bool)
+    (cap : ℕ) (carry : RawThinGraphWord) (candidate seen suffix : RawThinEndpointWord) :
+    let edited := Function.update fields (Fin.castAdd 1 field) word
+    let target := Fin.castAdd 2 (Fin.castAdd 4 (Fin.natAdd 62 (Fin.castAdd 7 field)))
+    (steinerUnaryThinAdmissionHistoryStepStart edited bits cap carry candidate seen suffix).stk =
+      Function.update (steinerUnaryThinAdmissionHistoryStepStart fields bits cap carry candidate seen suffix).stk
+        target (word.map Sum.inl) := by
+  intro edited target
+  let frame (query : Fin 4 → RawThinGraphWord) := steinerUnaryThinClassifierBinaryFrameStart query bits cap carry
+  let binary (query : Fin 4 → RawThinGraphWord) := steinerUnaryThinBinaryAdmissionStart query bits cap carry []
+  let history (query : Fin 4 → RawThinGraphWord) :=
+    steinerUnaryThinBinaryHistoryAdmissionStart query bits cap carry candidate seen suffix
+  let low : Fin 62 → RawThinWord := (steinerUnaryThinAdmissionStart ((frame fields).stk 6) []).stk
+  let high (query : Fin 4 → RawThinGraphWord) (i : Fin 10) : RawThinWord :=
+    ((frame query).stk (if i.val<6 then Fin.castAdd 1 i else i.succ)).map Sum.inl
+  have binaryLayout (query : Fin 4 → RawThinGraphWord) : (binary query).stk =
+      Fin.addCases (motive := fun _ => RawThinWord) low (high query) := rfl
+  have highMatch : high edited = Function.update (high fields) (Fin.castAdd 7 field) (word.map Sum.inl) := by
+    fin_cases field <;> funext i <;> fin_cases i <;> rfl
+  let binaryPort := Fin.natAdd 62 (Fin.castAdd 7 field)
+  have binaryMatch : (binary edited).stk = Function.update (binary fields).stk binaryPort (word.map Sum.inl) := by
+    rw [binaryLayout,binaryLayout,highMatch,rawThinExtendHighUpdate]
+  let archived := steinerUnaryThinHistoryFrameStart candidate seen suffix
+  let reply := (archived.stk 4).map (Sum.inr : SteinerForestScheduledLegEndpointSymbol → RawThinSymbol)
+  let saved (i : Fin 4) : RawThinWord := (archived.stk (Fin.castAdd 1 i)).map Sum.inr
+  have historyLayout (query : Fin 4 → RawThinGraphWord) : (history query).stk =
+      Fin.addCases (motive := fun _ => RawThinWord) (Function.update (binary query).stk 54 reply) saved := rfl
+  have apart : binaryPort ≠ (54 : Fin 72) := by
+    intro eq
+    have positions := congrArg Fin.val eq
+    change 62+field.val=54 at positions
+    omega
+  have historyMatch : (history edited).stk =
+      Function.update (history fields).stk (Fin.castAdd 4 binaryPort) (word.map Sum.inl) := by
+    rw [historyLayout,historyLayout,binaryMatch,Function.update_comm apart,
+      rawThinExtendLowUpdate]
+  change Fin.addCases (m := 76) (n := 2) (motive := fun _ => RawThinWord) (history edited).stk (fun _ => []) =
+    Function.update
+      (Fin.addCases (m := 76) (n := 2) (motive := fun _ => RawThinWord) (history fields).stk (fun _ => []))
+      target (word.map Sum.inl)
+  rw [historyMatch]
+  exact rawThinExtendLowUpdate (m := 76) (n := 2) (history fields).stk (fun _ => [])
+    (Fin.castAdd 4 binaryPort) (word.map Sum.inl)
+
 private theorem rawThinRequestField (graph query probes : RawThinGraphWord) (bits : List Bool)
     (cap : ℕ) (carry : RawThinGraphWord) (candidate seen suffix : RawThinEndpointWord) :
     (steinerUnaryThinAdmissionHistoryStepStart ![graph,query,probes,[]] bits cap carry candidate seen suffix).stk =
       Function.update
         (steinerUnaryThinAdmissionHistoryStepStart ![graph,[],probes,[]] bits cap carry candidate seen suffix).stk
         63 (query.map Sum.inl) := by
-  let fields (req : RawThinGraphWord) : Fin 4 → RawThinGraphWord := ![graph,req,probes,[]]
-  let frame (req : RawThinGraphWord) := steinerUnaryThinClassifierBinaryFrameStart (fields req) bits cap carry
-  let binary (req : RawThinGraphWord) := steinerUnaryThinBinaryAdmissionStart (fields req) bits cap carry []
-  let history (req : RawThinGraphWord) :=
-    steinerUnaryThinBinaryHistoryAdmissionStart (fields req) bits cap carry candidate seen suffix
-  let low : Fin 62 → RawThinWord := (steinerUnaryThinAdmissionStart ((frame []).stk 6) []).stk
-  let high (req : RawThinGraphWord) (i : Fin 10) : RawThinWord :=
-    ((frame req).stk (if i.val<6 then Fin.castAdd 1 i else i.succ)).map Sum.inl
-  have binaryLayout (req : RawThinGraphWord) : (binary req).stk =
-      Fin.addCases (motive := fun _ => RawThinWord) low (high req) := rfl
-  have highMatch : high query = Function.update (high []) 1 (query.map Sum.inl) := by
+  have update : Function.update (![graph,[],probes,[]] : Fin 4 → RawThinGraphWord) 1 query =
+      ![graph,query,probes,[]] := by
     funext i
     fin_cases i <;> rfl
-  have binaryMatch : (binary query).stk = Function.update (binary []).stk 63 (query.map Sum.inl) := by
-    rw [binaryLayout,binaryLayout,highMatch,rawThinExtendHighUpdate]
-    rfl
-  let archived := steinerUnaryThinHistoryFrameStart candidate seen suffix
-  let reply := (archived.stk 4).map (Sum.inr : SteinerForestScheduledLegEndpointSymbol → RawThinSymbol)
-  let saved (i : Fin 4) : RawThinWord := (archived.stk (Fin.castAdd 1 i)).map Sum.inr
-  have historyLayout (req : RawThinGraphWord) : (history req).stk =
-      Fin.addCases (motive := fun _ => RawThinWord) (Function.update (binary req).stk 54 reply) saved := rfl
-  have historyMatch : (history query).stk = Function.update (history []).stk 63 (query.map Sum.inl) := by
-    rw [historyLayout,historyLayout,binaryMatch,Function.update_comm (by decide : (63 : Fin 72) ≠ 54),
-      rawThinExtendLowUpdate]
-    rfl
-  change Fin.addCases (m := 76) (n := 2) (motive := fun _ => RawThinWord) (history query).stk (fun _ => []) =
-    Function.update
-      (Fin.addCases (m := 76) (n := 2) (motive := fun _ => RawThinWord) (history []).stk (fun _ => []))
-      63 (query.map Sum.inl)
-  rw [historyMatch]
-  exact rawThinExtendLowUpdate (m := 76) (n := 2) (history []).stk (fun _ => []) 63 (query.map Sum.inl)
+  have chart := rawThinGraphField ![graph,[],probes,[]] 1 query bits cap carry candidate seen suffix
+  change (steinerUnaryThinAdmissionHistoryStepStart
+      (Function.update (![graph,[],probes,[]] : Fin 4 → RawThinGraphWord) 1 query)
+      bits cap carry candidate seen suffix).stk = _ at chart
+  rw [update] at chart
+  exact chart
+
+/-- Supplying the vertex probes changes only their dedicated native tape. -/
+theorem steinerUnaryThinRawArrivalStepStart_setProbes (graph probes : RawThinGraphWord) (bits : List Bool)
+    (cap : ℕ) (carry : RawThinGraphWord) (candidate seen suffix : RawThinEndpointWord) :
+    (steinerUnaryThinRawArrivalStepStart graph probes bits cap carry candidate seen suffix).stk =
+      Function.update (steinerUnaryThinRawArrivalStepStart graph [] bits cap carry candidate seen suffix).stk
+        64 (probes.map Sum.inl) := by
+  have update : Function.update (![graph,[],[],[]] : Fin 4 → RawThinGraphWord) 2 probes =
+      ![graph,[],probes,[]] := by
+    funext i
+    fin_cases i <;> rfl
+  have chart := rawThinGraphField ![graph,[],[],[]] 2 probes bits cap carry candidate seen suffix
+  change (steinerUnaryThinAdmissionHistoryStepStart
+      (Function.update (![graph,[],[],[]] : Fin 4 → RawThinGraphWord) 2 probes)
+      bits cap carry candidate seen suffix).stk =
+        Function.update (steinerUnaryThinAdmissionHistoryStepStart ![graph,[],[],[]]
+          bits cap carry candidate seen suffix).stk 64 (probes.map Sum.inl) at chart
+  rw [update] at chart
+  change rawThinTapes (steinerUnaryThinAdmissionHistoryStepStart ![graph,[],probes,[]]
+    bits cap carry candidate seen suffix).stk = _
+  rw [chart]
+  exact rawThinExtendLowUpdate (m := 78) (n := 2)
+    (steinerUnaryThinAdmissionHistoryStepStart ![graph,[],[],[]] bits cap carry candidate seen suffix).stk
+    (fun _ => []) 64 (probes.map Sum.inl)
 
 private theorem rawThinEncodeMount (low : Fin 78 → RawThinWord) (query : RawThinWord) :
     StackIndexEmbedding.tapesAt rawThinEncodeSlots ![low 72,[],[],query] (rawThinTapes low) =

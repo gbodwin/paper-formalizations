@@ -328,7 +328,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The combined native reveal writes this row directly to the reachability
   query tape and returns the exact admission flag and updated history.
   Its input includes the encoded graph and vertex probes. The transition
-  bound includes the row conversion.
+  bound includes the row conversion. A further native composition
+  generates the exact diagonal probe rows from the supplied unary vertex
+  count. The reachability query uses the generated word in the same run.
+  The clock adds quadratic work in the vertex count and preserves the count.
   Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
@@ -348,7 +351,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [One reveal with the exact history update](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionHistoryStepMachine.lean#L181)
   · [One row in the graph-query encoding](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L178)
   · [Exact conversion of an arrival list](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L142)
-  · [One native reveal from the original word](OnlineReachabilityPreservers/SteinerUnaryThinRawArrivalStepMachine.lean#L288)
+  · [One native reveal from the original word](OnlineReachabilityPreservers/SteinerUnaryThinRawArrivalStepMachine.lean#L336)
+  · [One native reveal with generated probes](OnlineReachabilityPreservers/SteinerUnaryThinProbeArrivalMachine.lean#L245)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
