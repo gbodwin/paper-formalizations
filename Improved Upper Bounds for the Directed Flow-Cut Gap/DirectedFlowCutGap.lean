@@ -343,6 +343,7 @@ import DirectedFlowCutGap.BinaryIndexedPairRead
 import DirectedFlowCutGap.BinaryInputBudgets
 import DirectedFlowCutGap.BinaryIntegerCutoff
 import DirectedFlowCutGap.BinaryLabelRangeProgram
+import DirectedFlowCutGap.BinaryLabelRows
 import DirectedFlowCutGap.BinaryLengthProgram
 import DirectedFlowCutGap.BinaryLineLabels
 import DirectedFlowCutGap.BinaryMaskPrefix
@@ -976,6 +977,7 @@ import DirectedFlowCutGap.KeptVertexFinish
 import DirectedFlowCutGap.KeptVertexProgram
 import DirectedFlowCutGap.LabelledHeavyResidual
 import DirectedFlowCutGap.LabelledSurplusDraw
+import DirectedFlowCutGap.LabelledSurplusWire
 import DirectedFlowCutGap.LambdaCoreBound
 import DirectedFlowCutGap.LambdaCoreCallLift
 import DirectedFlowCutGap.LambdaCoreCalls
