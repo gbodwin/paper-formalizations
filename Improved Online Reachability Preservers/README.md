@@ -296,6 +296,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Native run with re-encoded thresholds](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleGraphs.lean#L31)
   · [Simple-route guarantee for the native output](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleGraphs.lean#L74).
 
+  The re-encoded sample stream and the complete selector input have a cubic
+  length bound in the original graph, cutoff and arrival words and unary
+  dimension. This composes with the native selector clock for execution on
+  the prepared rows.
+  [Re-encoded sample length](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleClock.lean#L8)
+  · [Native execution bound in the original lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceSimpleClock.lean#L84).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and

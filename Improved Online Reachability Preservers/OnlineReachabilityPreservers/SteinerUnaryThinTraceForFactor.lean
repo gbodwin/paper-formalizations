@@ -130,7 +130,7 @@ private theorem thinFactorBitsLength (x : ℕ) : x.bits.length ≤ x := by
   rw [Nat.size_eq_bits_len]
   exact Nat.size_le.mpr Nat.lt_two_pow_self
 
-private theorem thinFactorTraceSampleLengths {n : ℕ} (rows : List (BinaryThinThresholdRow n)) (m : ℕ)
+theorem encodeSteinerUnaryThinRoundingSampleStream_length_le {n : ℕ} (rows : List (BinaryThinThresholdRow n)) (m : ℕ)
     (fits : ∀ row ∈ rows, row.sample.length ≤ m) :
     (encodeSteinerUnaryThinRoundingSampleStream rows).length ≤ rows.length * (2*n+m+1) := by
   induction rows with
@@ -197,7 +197,7 @@ theorem steinerUnaryThinTraceForFactor_length {n : ℕ} (G : Arcs (Fin n)) (fact
     change (sample ((steinerArcIndex G).symm i)).val.bits.length ≤ m
     exact (thinFactorBitsLength _).trans (sample ((steinerArcIndex G).symm i)).isLt.le
   have samplesLength : (encodeSteinerUnaryThinRoundingSampleStream samples).length ≤ m*(2*n+m+1) := by
-    have bound := thinFactorTraceSampleLengths samples m digits
+    have bound := encodeSteinerUnaryThinRoundingSampleStream_length_le samples m digits
     rwa [show samples.length = m from List.length_ofFn] at bound
   have ceilingLength : m.bits.length ≤ m := thinFactorBitsLength m
   have one : 1 ≤ limit := by dsimp [limit,thinFactorTraceFieldBound]; omega

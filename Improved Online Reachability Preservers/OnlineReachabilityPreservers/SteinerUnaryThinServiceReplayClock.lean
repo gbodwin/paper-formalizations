@@ -30,7 +30,7 @@ noncomputable def steinerUnaryThinServiceReplayClock : Polynomial ℕ :=
   steinerUnaryThinServicePreparationClock+
     steinerUnaryThinQueueTraceClock.comp steinerUnaryThinServiceReplayFrameBound+1
 
-private theorem thinServiceReplayGraphCount {n : ℕ} (graph : List (Fin n × Fin n)) :
+theorem steinerUnaryThinServiceRawGraphCount_le {n : ℕ} (graph : List (Fin n × Fin n)) :
     graph.length≤(steinerUnaryOriginalLateGraph graph).length := by
   have count := steinerUnaryArcRows_count_le_frame (graph.map steinerUnaryArcValues)
   simp only [List.length_map] at count
@@ -185,7 +185,7 @@ theorem steinerUnaryThinServiceReplayTime_le {n : ℕ} (graph requests : List (F
   have countLe : requests.length≤size :=
     (thinServiceReplayQueueCount requests).trans (by dsimp only [size,steinerUnaryThinServiceReplayInputLength]; omega)
   have preparation := steinerUnaryThinServicePreparationTime_le graph requests bits size nLe
-    ((thinServiceReplayGraphCount graph).trans graphBytes) bitsLe graphBytes countLe
+    ((steinerUnaryThinServiceRawGraphCount_le graph).trans graphBytes) bitsLe graphBytes countLe
   have queue := thinServiceReplayEvalMono steinerUnaryThinQueueTraceClock
     (steinerUnaryThinServiceReplayFrameSize_le graph requests bits samples)
   simp only [steinerUnaryThinServiceReplayClock,Polynomial.eval_add,Polynomial.eval_comp,Polynomial.eval_one]
