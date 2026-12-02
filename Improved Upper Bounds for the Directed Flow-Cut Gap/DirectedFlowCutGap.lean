@@ -422,6 +422,7 @@ import DirectedFlowCutGap.BoundedBitRejection
 import DirectedFlowCutGap.BoundedDrawPrograms
 import DirectedFlowCutGap.BoundedSampling
 import DirectedFlowCutGap.BudgetOrderedPrefixProgram
+import DirectedFlowCutGap.BudgetProfileShortcuts
 import DirectedFlowCutGap.CacheAdvanceProgram
 import DirectedFlowCutGap.CacheGatesProgram
 import DirectedFlowCutGap.CacheInstallProgram
