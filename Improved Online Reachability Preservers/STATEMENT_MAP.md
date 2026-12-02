@@ -4328,9 +4328,18 @@ integer crop charge gives an indexed original-average witness at half
 cutoff five. It also gives the distinct nonempty witness from distinct
 nonempty input. Both retain \(M/288\), preserve the two budgets, and
 enforce all four original caps.
-[Charge inequality](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L12)
-· [Indexed original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
-· [Literal original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
+[Charge inequality](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L100)
+· [Indexed original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L151)
+· [Literal original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L164).
+
+An indexed witness may also start with some empty row labels.
+The pruning credit uses the count of nonempty rows, and the integer
+lower length charge uses the full row budget. The sufficient test
+keeps both budgets and all four original caps with mass at least
+\(M/288\). Distinct nonempty input at mean length from seventeen
+through twenty satisfies the test and gives a distinct nonempty witness.
+[Indexed original-average witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both

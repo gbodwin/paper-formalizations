@@ -620,10 +620,25 @@ original-average caps hold when the two starting budgets are positive
 and \(M\ge n\). The distinct nonempty result uses the same retention.
 The budget calculation works at any half cutoff of at least three
 whose opposite-pruned factor-four splits are admissible.
-[Charge bound](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L12)
-· [General admissible-split witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L67)
-· [Indexed half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
-· [Distinct nonempty half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
+[Charge bound](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L100)
+· [General admissible-split witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L128)
+· [Indexed half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L151)
+· [Distinct nonempty half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L164).
+
+The charge separates the actual number of nonempty starting rows
+\(s\) from the full original row budget \(p\). Let
+\(t=\lfloor(M-1)/(4p)\rfloor\). If \(M\le12s\), the pruning credit is
+sufficient. If \(12s\le M\), the charge is sufficient when
+\(12\max(0,2pt-s)\le5M\). The credit uses \(s\), and the original
+lower length cap uses \(p\). For simple indexed half-five input, positive
+budgets and \(M\) at least both, this gives both original budgets, all
+four original caps, and retention \(M/288\). When all rows are nonempty,
+the criterion holds for mean length at most sixteen and from seventeen
+through twenty. Distinct nonempty input and output use the same factor.
+[Integer charge](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L12)
+· [Credit proof](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L18)
+· [Indexed original-average witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
+· [Distinct witness at mean seventeen through twenty](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed

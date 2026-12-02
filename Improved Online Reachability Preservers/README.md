@@ -1374,8 +1374,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original budgets and all four original-average caps. The starting
   budgets are positive and \(M\ge n\). Distinct nonempty input gives a
   distinct nonempty witness.
-  [Indexed witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
+  [Indexed witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L151)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L164).
+- Counting nonempty rows separately from the full row budget gives
+  another original-average half-five criterion. It allows empty row
+  labels in indexed input. For distinct nonempty input, it covers mean
+  row lengths from seventeen through twenty, both original budgets,
+  all four original caps and retention \(M/288\).
+  [Indexed charge test](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
