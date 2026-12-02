@@ -385,7 +385,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The folded rounded word is returned when there are no misses. On a miss,
   the selector uses the preserved canonical input graph. A single transition
   polynomial in the original tape lengths covers the replay, archive copy,
-  collection and selector.
+  collection and selector. With one supplied threshold per original arc,
+  the exact native output agrees with the interval-thin controller.
+  Suppose a comparison subgraph serves every interval-thin request.
+  Reusing the same thresholds on all prefixes preserves those requests,
+  including repeats and self-pairs, with irrevocable purchases. The
+  expected final size bound uses independent uniform thresholds.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -438,6 +443,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Native replay polynomial in the original tape lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplayClock.lean#L195)
   · [Original-input replay with native graph selection](OnlineReachabilityPreservers/SteinerUnaryThinServiceSelection.lean#L356)
   · [Full selection run polynomial in the input tape lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceSelectionClock.lean#L60)
+  · [Exact native output tape](OnlineReachabilityPreservers/SteinerUnaryThinServiceOriginalGraphs.lean#L28)
+  · [Canonical-sample native original-input run](OnlineReachabilityPreservers/SteinerUnaryThinServiceOriginalGraphs.lean#L39)
+  · [Interval-thin original-input guarantees](OnlineReachabilityPreservers/SteinerUnaryThinServiceOriginalGraphs.lean#L68)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
