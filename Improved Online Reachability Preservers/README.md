@@ -359,7 +359,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cutoff. A separate graph worker copies the archived graph directly
   into the native canonicalizer and returns the distinct directed arc
   rows in canonical rank order. The original raw graph stays available.
-  Preparation of the remaining service fields is in progress.
+  The arc counter scans the serialized rows and restores them. It also
+  returns the reversed word used by the service frame and one unary
+  tally per directed arc row. Preparation of the remaining service
+  fields is in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -398,6 +401,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact admission under clipping](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L214)
   · [Joint polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L232)
   · [Canonical service arc rows from the raw graph](OnlineReachabilityPreservers/SteinerUnaryThinRawArcRows.lean#L179)
+  · [Arc row count and reversed word](OnlineReachabilityPreservers/SteinerUnaryThinArcRowCount.lean#L187)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
