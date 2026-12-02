@@ -2259,6 +2259,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Actual crossed-return cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
   · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
+- A cut can cover an endpoint of a crossed return by erasing a
+  window of incidences immediately before that cut in packed rank
+  order. If the windows meet all crossed returns through radius
+  \(k-5\), a total window width of at most \(M/5\) pays for the
+  erasure set. A common width \(m\) suffices if each return has
+  packed-rank span at most \(m\) and \(10m\le\lfloor4M/p\rfloor\).
+  These criteria supply the cover for the same \(M/104\) witnesses.
+  [Individual widths](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
+  · [Common width](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has

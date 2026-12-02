@@ -4358,6 +4358,19 @@ witness. The theorem takes the cover as input.
 · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
 · [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
 
+The synchronized cover can be supplied by assigning each actual cut
+its own nonnegative integer margin. Mark up to that many packed ranks
+ending at the cut's left-hand rank on the same row. The sum of
+all margins bounds the number of distinct erased incidences. If each
+actual crossed return through radius \(k-5\) has an endpoint in one
+window and the margin sum is at most \(M/5\), this gives the
+\(M/104\) witnesses above. A common margin \(m\) also suffices
+when \(10m\le\lfloor4M/p\rfloor\) and the packed-rank span of each
+actual crossed return at that radius is at most \(m\).
+[Endpoint test](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L85)
+· [Individual margins](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
+· [Common margin](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
+
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no
 full bridges at any size. The path width is four. The protected

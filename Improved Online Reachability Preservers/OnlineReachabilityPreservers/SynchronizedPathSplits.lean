@@ -205,7 +205,7 @@ def packedPathBlock {paths : I → List V} (indexes : PackedPathRanks paths)
     (cuts : Finset (PackedBoundary paths)) (i : I) (x : V) : ℕ :=
   if inside : x ∈ paths i then rankBlock (fun j => (paths j).length) cuts i (indexes.rank i ⟨x,inside⟩) else 0
 
-private theorem packedPathBlock_mem {paths : I → List V} (indexes : PackedPathRanks paths)
+theorem packedPathBlock_mem {paths : I → List V} (indexes : PackedPathRanks paths)
     (cuts : Finset (PackedBoundary paths)) {i : I} {x : V} (inside : x ∈ paths i) :
     packedPathBlock indexes cuts i x = rankBlock (fun j => (paths j).length) cuts i (indexes.rank i ⟨x,inside⟩) := by
   rw [packedPathBlock, dite_eq_left inside]
@@ -302,7 +302,7 @@ theorem packedPathPiece_simple {paths : I → List V} (simple : ∀ i, (paths i)
     (packedPathPiece indexes cuts j).Nodup := List.filter_sublist.nodup (simple j.fst)
 
 omit [Fintype I] in
-private theorem packedPathBlock_bound {paths : I → List V} (indexes : PackedPathRanks paths)
+theorem packedPathBlock_bound {paths : I → List V} (indexes : PackedPathRanks paths)
     (cuts : Finset (PackedBoundary paths)) {i : I} {x : V} (inside : x ∈ paths i) :
     packedPathBlock indexes cuts i x < (cuts.filter fun p => p.fst = i).card + 1 := by
   rw [packedPathBlock_mem indexes cuts inside]

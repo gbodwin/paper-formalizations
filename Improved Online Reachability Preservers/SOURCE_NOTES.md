@@ -2129,6 +2129,25 @@ budgets and all four original-average caps.
 · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
 
+A cut at packed rank \(c\) can mark the last \(m_c\) ranks up to
+and including \(c\), restricted to ranks on that row. For each
+crossed return through radius \(k-5\), it suffices that either
+endpoint lies in one such window on the repeated row. Overlapping
+windows charge each incidence once. The bound
+\(\sum_c m_c\le\lfloor M/5\rfloor\) then supplies the cover.
+With a common margin \(m\), endpoints in distinct pieces have an
+intervening cut. If their rank distance is at most \(m\), that cut's
+window reaches the endpoint with smaller rank. Base cuts and their
+mirrors total at most \(2M/L\), where \(L=\lfloor4M/p\rfloor\), so
+\(10m\le L\) pays the charge. The zero margin marks nothing and
+the rank-distance hypothesis then excludes all actual crossed
+returns. The original within-piece comparisons still use the
+input row order. These are sufficient conditions for the
+\(M/104\) result above. The general cover bound remains open.
+[Window cost](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L49)
+· [Variable margins](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L196)
+· [Uniform rank-span condition](OnlineReachabilityPreservers/SynchronizedRankBoundaryCover.lean#L216).
+
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled
 group based at vertex 0 in the first row has size two and every
