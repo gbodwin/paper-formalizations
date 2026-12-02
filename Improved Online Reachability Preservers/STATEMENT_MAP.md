@@ -4587,6 +4587,24 @@ literal case. The unrestricted cleaning claim remains open.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L71)
 · [Literal witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
 
+One may choose either comparison endpoint in either member of a mixed
+triangle pair. Such an incidence cover is equivalent to triangle
+separation after erasure on simple rows. A minimum cover on actual
+incidences has size at most the canonical source charge. Use a cover
+after opposite pruning. The charge is the number of selected incidences
+present in the pruned rows. The resulting half-six witness has the four
+original-average caps, original budgets and mass at least \(M/288\)
+under \(13M+24C\le24K\), or under \(5M+12C\le12K\) with either occupied
+support at most half its budget. The indexed theorem uses simple
+half-six-free input, positive budgets and \(M\ge\max(n,p)\). For
+such input with distinct nonempty rows, \(M\ge n\) suffices and the
+witness is distinct and nonempty.
+[Cover definition](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L25)
+· [Erasure equivalence](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L34)
+· [Smallest cover](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L107)
+· [Indexed original caps](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127)
+· [Literal original caps](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L172).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

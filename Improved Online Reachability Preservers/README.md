@@ -1589,6 +1589,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   rows, including in the distinct nonempty canonical case.
   [Vertex-support witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L14)
   · [Distinct nonempty charge test](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
+  A repair can hit each mixed triangle pair by deleting any comparison
+  endpoint on either triangle. A smallest such cover costs at most the
+  canonical source deletion. The same original-average tests apply to
+  the actual incidences removed and the remaining occupied supports.
+  [Cover equivalence](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L34)
+  · [Minimum deletion charge](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L107)
+  · [Cleaned indexed witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1277,6 +1277,29 @@ tests remain available.
 · [Indexed charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L71)
 · [Distinct nonempty charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
 
+A full three-bridge and a directed triangle form a mixed pair if they
+share the full bridge's terminal vertex or a supporting row. A set of
+deleted incidences can meet either endpoint of any comparison in
+either member of the pair. In simple rows a comparison survives exactly
+when both its endpoints remain on that row. Thus a deletion meets every
+mixed pair exactly when the retained rows satisfy triangle separation.
+The source deletion already gives a cover. Minimizing over all covers
+of actual incidences can only reduce its charge.
+
+Apply the cover on the rows after opposite pruning. If \(K\) is the
+pruned mass and \(C\) counts deleted incidences actually on those rows,
+the retained mass is \(K-C\). If \(13M+24C\le24K\), or if
+\(5M+12C\le12K\) and either remaining support uses at most half its
+original budget, there is an \(M/288\) witness at the four original
+caps within the original budgets. Each support bound uses the rows
+retained by the chosen cover. A cover exists for every finite family.
+The unrestricted original-average cleaning statement remains open.
+[Cover equivalence](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L34)
+· [Canonical cover cardinality](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L88)
+· [Minimum cover](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L107)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L172).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
