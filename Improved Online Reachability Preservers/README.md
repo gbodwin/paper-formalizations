@@ -338,8 +338,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   transitions to the number of cleared symbols. A native loader restores
   the cached graph, cutoff bits and vertex count in their original order.
   Its output tapes match the typed input tapes for the next reveal, with
-  the request and previous history intact. The repeated admission and
-  service driver is still in progress.
+  the request and previous history intact. The native admission loop
+  uses one frame on the entire chronological queue. It keeps the first
+  occurrence of each non-self pair whose reachability interval fits the
+  cutoff. The exact output is the newest-first admitted history. A single
+  natural polynomial bounds the transitions in the vertex count, raw
+  arc-row count, cutoff bit width, encoded graph length and arrival count.
+  The handoff from this admission loop to the service frame is in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -367,6 +372,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Reload the three cached fields](OnlineReachabilityPreservers/SteinerUnaryThinReloadFrameMachine.lean#L167)
   · [Exact native input tapes](OnlineReachabilityPreservers/SteinerUnaryThinProbeInputTapes.lean#L28)
   · [Reloaded input ready for admission](OnlineReachabilityPreservers/SteinerUnaryThinArchivedInput.lean#L73)
+  · [One reveal with an unread suffix](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L366)
+  · [Native admission over the complete trace](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L539)
+  · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnaryThinChronologicalAdmission.lean#L565)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
