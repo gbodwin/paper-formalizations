@@ -168,16 +168,25 @@ theorem family_spec {n k : Nat} (vertices : 0 < n) (precision : 0 < k) (A : Adja
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by norm_num)) (Nat.cast_nonneg _)
       _ = _ := by ring
 
-def guardedFamily {n : Nat} (table : Vector (Option RationalStrictBudget.Threshold) (n - 1))
+def guardedFamilyUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n - 1))
     (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
   let W := originalTotal A w
   if 0 < k then
     if W < 1 then some (family k A w 0)
     else
-      let before := UniversalEdgeBudgetProfile.lookup table W
-      let after := UniversalEdgeBudgetProfile.lookup table (scale k * W)
+      let profile := table ()
+      let before := UniversalEdgeBudgetProfile.lookup profile W
+      let after := UniversalEdgeBudgetProfile.lookup profile (scale k * W)
       if after ≤ 2 * before then some (family k A w after) else none
   else none
+
+def guardedFamily {n : Nat} (table : Vector (Option RationalStrictBudget.Threshold) (n - 1))
+    (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  guardedFamilyUsing (fun _ => table) k A w
+
+theorem guardedFamilyUsing_value {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n - 1))
+    (k : Nat) (A : Adjacency n) (w : Weights n) :
+    guardedFamilyUsing table k A w = guardedFamily (table ()) k A w := rfl
 
 theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
@@ -187,7 +196,7 @@ theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w :
       (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
         (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤
           16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
-  dsimp only [guardedFamily]
+  dsimp only [guardedFamily, guardedFamilyUsing]
   simp only [UniversalEdgeBudgetProfile.lookup_build, NNRat.cast_mul, cast_scale, originalTotal_value]
   set W := totalEdgeWeight (graph A) (weights w)
   set after := efg n (budgetScale k * W)

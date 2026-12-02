@@ -12,14 +12,14 @@ open RationalEdgeThresholds (Weights weights)
 open RationalEdgeDecomposition (Good originalWeight)
 open RationalExactEdgeOracle (Edge)
 open RationalGuardedLargeBudgetEdgeWire (Draw cutOutput)
-open RationalTunableEdgeFamily (guardedFamily)
+open RationalTunableEdgeFamily (guardedFamily guardedFamilyUsing guardedFamilyUsing_value)
 open ExactFlowCutGap (efg)
 
 abbrev Catalogue := (n : Nat) → Vector (Option RationalStrictBudget.Threshold) (n - 1)
 
 def prepare (catalogue : Catalogue) (k : Nat) (source : Bits) : Option (Σ n, RationalWeakFamily.History (Edge n)) :=
   (MeasuredRescaleWire.unpack source).bind fun ⟨n, A, w⟩ =>
-    if 0 < n then (guardedFamily (catalogue n) k A w).map (fun history => ⟨n, history⟩) else none
+    if 0 < n then (guardedFamilyUsing (fun _ => catalogue n) k A w).map (fun history => ⟨n, history⟩) else none
 
 def draw (catalogue : Catalogue) (k : Nat) (source : Bits) (trials : Nat) (tape : Bits) : Option (Σ n, Draw n) :=
   (prepare catalogue k source).map fun ⟨n, history⟩ =>
@@ -39,7 +39,8 @@ theorem prepare_guard {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights
     let W := totalEdgeWeight (graph A) (weights w)
     (prepare UniversalEdgeBudgetProfile.build k source).isSome = true ↔
       0 < k ∧ (W < 1 ∨ efg n (ExactFlowCutGap.budgetScale k * W) ≤ 2 * efg n W) := by
-  simpa only [prepare, decoded, Option.bind_some, ite_eq_left vertices, Option.isSome_map] using
+  simpa only [prepare, decoded, Option.bind_some, ite_eq_left vertices, Option.isSome_map,
+    guardedFamilyUsing_value] using
     (RationalTunableEdgeFamily.guardedFamily_spec (k := k) vertices A w).1
 
 theorem prepare_outside_windows {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
@@ -73,7 +74,8 @@ theorem draw_valid {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
     (output : draw UniversalEdgeBudgetProfile.build k source trials tape = some ⟨n, some ((some cut, paid), (rest, used))⟩) :
     Good A w cut := by
   have prepared : prepare UniversalEdgeBudgetProfile.build k source = some ⟨n, H⟩ := by
-    simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, selected, Option.map_some]
+    simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, guardedFamilyUsing_value,
+      selected, Option.map_some]
   rw [draw_prepared prepared] at output
   have observed : EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape =
       some ((some cut, paid), (rest, used)) := eq_of_heq (Sigma.mk.inj_iff.mp (Option.some.inj output)).2
@@ -94,7 +96,8 @@ theorem draw_law {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
       ∀ e, FiniteAmplification.probability p (fun o => ∃ X ∈ o, e ∈ X) ≤
         16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
   have prepared : prepare UniversalEdgeBudgetProfile.build k source = some ⟨n, H⟩ := by
-    simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, selected, Option.map_some]
+    simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, guardedFamilyUsing_value,
+      selected, Option.map_some]
   have spec := (RationalTunableEdgeFamily.guardedFamily_spec (k := k) vertices A w).2 H (by simp [selected])
   let q := trials * FairBitWords.width H.cuts.length
   let p := (EncodedSolverBits.fairTape q).map

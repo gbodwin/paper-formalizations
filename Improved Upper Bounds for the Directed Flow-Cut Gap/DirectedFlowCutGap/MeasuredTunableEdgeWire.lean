@@ -12,7 +12,7 @@ open RationalEdgeDecomposition (originalTotal)
 open RationalEdgeThresholds (Weights)
 open RationalExactEdgeOracle (Edge)
 open RationalGuardedLargeBudgetEdgeWire (Draw)
-open RationalTunableEdgeFamily (scale family guardedFamily)
+open RationalTunableEdgeFamily (scale family guardedFamily guardedFamilyUsing guardedFamilyUsing_value)
 open MeasuredEdgeBudgetLookup (Entry lookup pack selected)
 open RawNonnegativeRational (Code)
 
@@ -36,20 +36,27 @@ theorem factors_paid {n b : Nat} (table : Vector Entry (n - 1)) (k : Nat) (W : �
   exact Nat.add_le_add (MeasuredEdgeBudgetLookup.lookup_paid table _ before entries)
     (MeasuredEdgeBudgetLookup.lookup_paid table _ after entries)
 
-def guarded {n : Nat} (table : Vector Entry (n - 1)) (k : Nat) (A : Adjacency n) (w : Weights n) :
+def guardedUsing {n : Nat} (table : Unit → Vector Entry (n - 1)) (k : Nat) (A : Adjacency n) (w : Weights n) :
     Option (RationalWeakFamily.History (Edge n)) × Nat :=
   let W := originalTotal A w
   if 0 < k then
     if W < 1 then (some (family k A w 0), 0)
     else
-      let compared := factors (n := n) table k W
+      let compared := factors (n := n) (table ()) k W
       (if compared.1.2 ≤ 2 * compared.1.1 then some (family k A w compared.1.2) else none, compared.2)
   else (none, 0)
+
+def guarded {n : Nat} (table : Vector Entry (n - 1)) (k : Nat) (A : Adjacency n) (w : Weights n) :
+    Option (RationalWeakFamily.History (Edge n)) × Nat :=
+  guardedUsing (fun _ => table) k A w
+
+theorem guardedUsing_value {n : Nat} (table : Unit → Vector Entry (n - 1)) (k : Nat)
+    (A : Adjacency n) (w : Weights n) : guardedUsing table k A w = guarded (table ()) k A w := rfl
 
 theorem guarded_value {n : Nat} (table : Vector (Option RationalStrictBudget.Threshold) (n - 1))
     (k : Nat) (A : Adjacency n) (w : Weights n) :
     (guarded (pack table) k A w).1 = guardedFamily table k A w := by
-  simp only [guarded, guardedFamily, factors_value]
+  simp only [guarded, guardedUsing, guardedFamily, guardedFamilyUsing, factors_value]
   split
   · split <;> rfl
   · rfl
@@ -60,7 +67,7 @@ def draw (catalogue : Catalogue) (k : Nat) (source : Bits) (trials : Nat) (tape 
   | none => (none, 0)
   | some ⟨n, A, w⟩ =>
     if 0 < n then
-      let output := guarded (catalogue n) k A w
+      let output := guardedUsing (fun _ => catalogue n) k A w
       (output.1.map fun history => ⟨n, EncodedSolverBits.run (BinaryFamilySampler.choose history.cuts trials) tape⟩,
         output.2)
     else (none, 0)
@@ -74,7 +81,7 @@ theorem draw_value (catalogue : RationalTunableEdgeWire.Catalogue) (k : Nat) (so
     obtain ⟨n, A, w⟩ := data
     by_cases positive : 0 < n
     · simp [draw, RationalTunableEdgeWire.draw, RationalTunableEdgeWire.prepare, decoded, positive,
-        guarded_value, Option.map_map, Function.comp_def]
+        guardedUsing_value, guardedFamilyUsing_value, guarded_value, Option.map_map, Function.comp_def]
     · simp [draw, RationalTunableEdgeWire.draw, RationalTunableEdgeWire.prepare, decoded, positive]
 
 theorem draw_factor_queries_paid {source : Bits} {n k b : Nat} {A : Adjacency n} {w : Weights n}
@@ -83,7 +90,7 @@ theorem draw_factor_queries_paid {source : Bits} {n k b : Nat} {A : Adjacency n}
     (after : (Code.ofNNRat (scale k * originalTotal A w)).Bounded b)
     (entries : ∀ i, (selected (catalogue n) i).fits b) (trials : Nat) (tape : Bits) :
     (draw catalogue k source trials tape).2 ≤ 2 * (1 + (n - 1) * (BinaryRawRational.budget b + 3)) := by
-  simp only [draw, decoded, ite_eq_left positive, guarded]
+  simp only [draw, decoded, ite_eq_left positive, guardedUsing]
   split
   · split
     · exact Nat.zero_le _

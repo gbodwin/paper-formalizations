@@ -24,9 +24,12 @@ def main : IO Unit := do
     throw (IO.userError "the packed table ran a query for a malformed frame")
   let low := (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (3/4))).1
   let wlow : RationalEdgeThresholds.Weights 2 := #v[#v[zero, low], #v[zero, zero]]
-  let small := MeasuredTunableEdgeWire.draw catalogue 3 (MeasuredRescaleWire.encode A wlow) 1 tape
+  let inaccessible : MeasuredTunableEdgeWire.Catalogue := fun n =>
+    dbg_trace "unexpected packed tunable catalogue access"
+    catalogue n
+  let small := MeasuredTunableEdgeWire.draw inaccessible 3 (MeasuredRescaleWire.encode A wlow) 1 tape
   match small with
   | (some ⟨2, some ((some cut, _), _)⟩, 0) =>
     unless decide (cut = ∅) do throw (IO.userError "the below-unit entry returned a nonempty cut")
   | _ => throw (IO.userError "the below-unit entry failed or made a budget query")
-  IO.println "PASS two charged budget queries and unchanged unread tape, no queries below unit or on malformed input"
+  IO.println "PASS two charged queries and unread tape, skipped catalogue below unit, no queries on malformed input"

@@ -17,7 +17,10 @@ def main : IO Unit := do
     unless decide (cut = expected) && rest == suffix && used == width do
       throw (IO.userError "the tunable original-frame draw changed the cut or unread suffix")
   | _ => throw (IO.userError "the supplied stable table did not yield an original-frame cut")
-  unless (RationalTunableEdgeWire.draw catalogue 0 source 1 tape).isNone &&
+  let inaccessible : RationalTunableEdgeWire.Catalogue := fun n =>
+    dbg_trace "unexpected tunable catalogue access"
+    catalogue n
+  unless (RationalTunableEdgeWire.draw inaccessible 0 source 1 tape).isNone &&
       (RationalTunableEdgeWire.draw catalogue 3 [true] 1 tape).isNone do
     throw (IO.userError "the tunable original-frame draw accepted an invalid argument")
-  IO.println "PASS tunable original-frame draw and unchanged unread tape, zero precision and malformed input rejected"
+  IO.println "PASS original-frame draw and unread tape, zero precision skipped catalogue, malformed input rejected"

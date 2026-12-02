@@ -29,6 +29,9 @@ The two packed queries use a combined recorded comparison fee bounded by
 `2 · (1 + (n-1) · (8192 · (b+3)^2 + 3))` when both queried rational values
 and every finite record have numerator and denominator at most `2^b`.
 The fee is zero on malformed inputs, below-unit budgets, and zero precision.
+The original-frame entries defer calling the catalogue function until after
+validation, the precision check, and the below-unit shortcut. The fixtures
+use trace-on-access catalogues to check that the call is skipped.
 
 The profile still takes exhaustive preprocessing. The ledger here covers
 factor queries. Constructing the family, executing the general cut oracle,
