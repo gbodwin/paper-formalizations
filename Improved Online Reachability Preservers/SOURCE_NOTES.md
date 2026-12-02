@@ -675,8 +675,18 @@ The output rows are distinct, nonempty and simple. The size condition
 is explicit and can allow both input averages to grow.
 [Single-edge extension](OnlineReachabilityPreservers/HighGirthEdgeExtension.lean#L53)
 · [Walk ball bound](OnlineReachabilityPreservers/HighGirthEdgeExtension.lean#L129)
-· [Maximal capped graph](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
-· [Frozen witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
+· [Maximal capped graph](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L230)
+· [Frozen witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L74).
+
+The opposite endpoints require odd walks. Start with at most \(w\)
+neighbors from a row, or at most \(d\) from a vertex. A pair of additional
+steps uses at most \(dw\) choices and the shorter walk remains available.
+With \(B=(dw+1)^{k-1}\), the resulting two ball bounds are \(wB\) for
+vertices and \(dB\) for rows. Either \(8wB\le n\) or \(8dB\le p\) pays
+the missing-label charge in the same dense regime. The mass guarantee,
+both budgets and all four original-average caps persist.
+[Odd walk count](OnlineReachabilityPreservers/HighGirthAlternatingWalks.lean#L67)
+· [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
 
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an

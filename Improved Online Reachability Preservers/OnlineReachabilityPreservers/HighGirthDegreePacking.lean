@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.HighGirthEdgeExtension
+import OnlineReachabilityPreservers.HighGirthAlternatingWalks
 import OnlineReachabilityPreservers.IncidenceGirthCleaning
 
 namespace OnlineReachabilityPreservers
@@ -100,17 +100,19 @@ private theorem capped_sum_of_near_deficiency {A U : Type*} [Fintype A] [Decidab
       exact (le_antisymm (upper a) full).symm
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => Nat.zero_le _
 
-/-- In a maximal finite high-girth incidence board, if one side has a
-deficient label, all deficiencies on the other side lie in one walk ball.
-The degree and row-length upper caps hold throughout. -/
-theorem exists_girth_degree_capped_paths (n p degree width radius : ℕ) (positive : 1≤radius) :
+private theorem exists_girth_degree_capped_paths_with_both_bounds
+    (n p degree width radius : ℕ) (positive : 1≤radius) :
     ∃ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) ∧
       (∀ i, (paths i).length≤width) ∧
       (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤degree) ∧
       ((radius+2:ℕ):ℕ∞) ≤ (pathIncidenceGraph paths).egirth ∧
       (let K := ∑ i, (paths i).length
        let ball := (max degree width+1)^radius
-       (width*p≤K ∨ degree*(n-ball)≤K) ∧ (degree*n≤K ∨ width*(p-ball)≤K)) := by
+       let pairRounds := (radius-1)/2
+       let vertexBall := min ball (width*(degree*width+1)^pairRounds)
+       let rowBall := min ball (degree*(degree*width+1)^pairRounds)
+       (width*p≤K ∨ degree*(n-vertexBall)≤K) ∧
+         (degree*n≤K ∨ width*(p-rowBall)≤K)) := by
   classical
   let allowed (board : Fin p → Finset (Fin n)) : Prop :=
     (∀ i, (board i).card≤width) ∧ (∀ v, (occurrences board v).card≤degree) ∧
@@ -172,16 +174,41 @@ theorem exists_girth_degree_capped_paths (n p degree width radius : ℕ) (positi
     | inr v => exact (boardVertex_degree board v).le.trans ((vertexCap v).trans (le_max_left _ _))
   have ballSize (s : Fin p ⊕ Fin n) : (shortWalkBall G s radius).card≤(max degree width+1)^radius :=
     card_shortWalkBall_le G graphDegree s radius
+  let side : Fin p ⊕ Fin n → Bool := Sum.elim (fun _ => false) (fun _ => true)
+  let cap : Bool → ℕ := fun b => if b then degree else width
+  have opposite ⦃a b⦄ (adj : G.Adj a b) : side a ≠ side b := by
+    cases a <;> cases b <;> simp_all [G,pathIncidenceGraph,side]
+  have sideDegree (s : Fin p ⊕ Fin n) : G.degree s≤cap (side s) := by
+    cases s with
+    | inl i => exact (boardRow_degree board i).le.trans (rowCap i)
+    | inr v => exact (boardVertex_degree board v).le.trans (vertexCap v)
+  let depth := (radius-1)/2
+  let ball (s : Fin p ⊕ Fin n) := shortWalkBall G s radius ∩ shortOddWalkBall G s depth
+  have inBall {s t : Fin p ⊕ Fin n} (apart : side s ≠ side t) (near : t ∈ shortWalkBall G s radius) :
+      t ∈ ball s := by
+    obtain ⟨walk,short⟩ := (mem_shortWalkBall G).mp near
+    have odd := (walk_length_mod_two_of_bipartition G side opposite walk).trans (ite_eq_right apart)
+    refine mem_inter.mpr ⟨near,mem_shortOddWalkBall_of_walk G walk odd ?_⟩
+    dsimp only [depth]
+    have lengthPositive : 0<walk.length := by omega
+    omega
+  have smallBall (s : Fin p ⊕ Fin n) :
+      (ball s).card≤min ((max degree width+1)^radius) (cap (side s)*(degree*width+1)^depth) := by
+    refine le_min ((card_le_card inter_subset_left).trans (ballSize s)) ?_
+    apply (card_le_card inter_subset_right).trans
+    simpa only [cap, Bool.false_eq_true, ↓reduceIte, Nat.mul_comm width degree] using
+      card_shortOddWalkBall_le_of_bipartition G side cap opposite sideDegree s depth
   constructor
   · by_cases rowsFull : ∀ i, (board i).card=width
     · exact Or.inl (by simp [rowsFull,Nat.mul_comm])
     push Not at rowsFull
     obtain ⟨row,notFull⟩ := rowsFull
     have rowSlack : (board row).card<width := lt_of_le_of_ne (rowCap row) notFull
-    have mass := capped_sum_of_near_deficiency ⟨Sum.inr,Sum.inr_injective⟩ (shortWalkBall G (.inl row) radius)
-      (fun v => (occurrences board v).card) vertexCap fun v => deficiencyNear row v rowSlack
+    have mass := capped_sum_of_near_deficiency ⟨Sum.inr,Sum.inr_injective⟩ (ball (.inl row))
+      (fun v => (occurrences board v).card) vertexCap fun v slack =>
+        inBall (show false ≠ true by decide) (deficiencyNear row v rowSlack slack)
     rw [Fintype.card_fin,sum_occurrences] at mass
-    exact Or.inr ((Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (ballSize (.inl row)) _)).trans mass)
+    exact Or.inr ((Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (smallBall (.inl row)) _)).trans mass)
   · by_cases verticesFull : ∀ v, (occurrences board v).card=degree
     · exact Or.inl (by rw [← sum_occurrences board]; simp [verticesFull,Nat.mul_comm])
     push Not at verticesFull
@@ -191,9 +218,51 @@ theorem exists_girth_degree_capped_paths (n p degree width radius : ℕ) (positi
         Sum.inl row ∈ shortWalkBall G (.inr v) radius := by
       obtain ⟨walk,length⟩ := (mem_shortWalkBall G).mp (deficiencyNear row v rowSlack vertexSlack)
       exact (mem_shortWalkBall G).mpr ⟨walk.reverse,by simpa using length⟩
-    have mass := capped_sum_of_near_deficiency ⟨Sum.inl,Sum.inl_injective⟩ (shortWalkBall G (.inr v) radius)
-      (fun row => (board row).card) rowCap reverseNear
+    have mass := capped_sum_of_near_deficiency ⟨Sum.inl,Sum.inl_injective⟩ (ball (.inr v))
+      (fun row => (board row).card) rowCap fun row slack =>
+        inBall (show true ≠ false by decide) (reverseNear row slack)
     rw [Fintype.card_fin] at mass
-    exact Or.inr ((Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (ballSize (.inr v)) _)).trans mass)
+    exact Or.inr ((Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (smallBall (.inr v)) _)).trans mass)
+
+/-- In a maximal finite high-girth incidence board, if one side has a
+deficient label, all deficiencies on the other side lie in one walk ball.
+The degree and row-length upper caps hold throughout. -/
+theorem exists_girth_degree_capped_paths (n p degree width radius : ℕ) (positive : 1≤radius) :
+    ∃ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) ∧
+      (∀ i, (paths i).length≤width) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤degree) ∧
+      ((radius+2:ℕ):ℕ∞) ≤ (pathIncidenceGraph paths).egirth ∧
+      (let K := ∑ i, (paths i).length
+       let ball := (max degree width+1)^radius
+       (width*p≤K ∨ degree*(n-ball)≤K) ∧ (degree*n≤K ∨ width*(p-ball)≤K)) := by
+  obtain ⟨paths,simple,length,degrees,girth,kept⟩ :=
+    exists_girth_degree_capped_paths_with_both_bounds n p degree width radius positive
+  refine ⟨paths,simple,length,degrees,girth,?_⟩
+  exact ⟨kept.1.imp id (fun mass =>
+    (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (min_le_left _ _) _)).trans mass),
+    kept.2.imp id (fun mass =>
+      (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (min_le_left _ _) _)).trans mass)⟩
+
+/-- At odd radius `2*depth+1`, use the cap on the starting side
+for the initial step and the product of caps for every two-step round. -/
+theorem exists_girth_degree_capped_paths_alternating (n p degree width depth : ℕ) :
+    ∃ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) ∧
+      (∀ i, (paths i).length≤width) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤degree) ∧
+      ((2*depth+3:ℕ):ℕ∞) ≤ (pathIncidenceGraph paths).egirth ∧
+      (let K := ∑ i, (paths i).length
+       let vertexBall := width*(degree*width+1)^depth
+       let rowBall := degree*(degree*width+1)^depth
+       (width*p≤K ∨ degree*(n-vertexBall)≤K) ∧ (degree*n≤K ∨ width*(p-rowBall)≤K)) := by
+  obtain ⟨paths,simple,length,degrees,girth,kept⟩ :=
+    exists_girth_degree_capped_paths_with_both_bounds n p degree width (2*depth+1) (by omega)
+  have rounds : (2*depth+1-1)/2=depth := by omega
+  dsimp only at kept
+  rw [rounds] at kept
+  refine ⟨paths,simple,length,degrees,girth,?_⟩
+  exact ⟨kept.1.imp id (fun mass =>
+    (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (min_le_right _ _) _)).trans mass),
+    kept.2.imp id (fun mass =>
+      (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left (min_le_right _ _) _)).trans mass)⟩
 
 end OnlineReachabilityPreservers

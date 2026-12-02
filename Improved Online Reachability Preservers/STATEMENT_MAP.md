@@ -4473,8 +4473,20 @@ distinct nonempty simple full-free witness through \(k\) that fits both
 budgets and all four original-average caps. It has mass from \(M/4\) to
 \(M\). The two alternatives for each side of the maximal incidence
 graph allow the walk ball to be compared to the larger budget.
-[Both incidence mass bounds](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
-· [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
+[Both incidence mass bounds](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L230)
+· [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L74).
+
+Writing \(d=\lfloor M/n\rfloor\), \(w=\lfloor M/p\rfloor\) and
+\(B=(dw+1)^{k-1}\), the same witness exists under either
+\(8wB\le n\) or \(8dB\le p\), with the same density and cutoff conditions.
+The deficient endpoints lie on the opposite side, so the relevant
+walks are odd. After the initial step, the \(k-1\) rounds can either keep
+the endpoint or advance by two steps with at most \(dw\) choices.
+At \(k=7\), for example, \(n=2^{71}\), \(p=2^{67}\), and \(M=2^{74}\)
+satisfy the separate-cap criterion while the maximum-degree budget
+condition above fails.
+[Degree-capped construction with separate limits](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L248)
+· [Original-average witness](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both

@@ -1414,8 +1414,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M\ge8\max(n,p)\) and \(8(D+1)^{2k-1}\le\max(n,p)\), these
   parameters alone give a full-free witness of mass at least \(M/4\)
   within both budgets and all four original-average caps.
-  [Degree-capped construction](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L106)
-  · [Original caps](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L29).
+  [Degree-capped construction](OnlineReachabilityPreservers/HighGirthDegreePacking.lean#L230)
+  · [Original caps](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L74).
+- Counting the two degree limits separately widens this range. Set
+  \(d=\lfloor M/n\rfloor\), \(w=\lfloor M/p\rfloor\) and
+  \(B=(dw+1)^{k-1}\). With \(M\ge8\max(n,p)\), either
+  \(8wB\le n\) or \(8dB\le p\) suffices for the same \(M/4\)
+  guarantee and all four original-average caps. The initial step
+  uses the degree on its starting side. Each subsequent pair of
+  steps uses one degree from each side.
+  [Alternating walk bound](OnlineReachabilityPreservers/HighGirthAlternatingWalks.lean#L67)
+  · [Original caps with separate degree limits](OnlineReachabilityPreservers/HighGirthOriginalCaps.lean#L93).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
