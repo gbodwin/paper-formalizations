@@ -400,6 +400,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [One-rank clock](OnlineReachabilityPreservers/SteinerUnaryThinScaledRankRecord.lean#L269)
   · [Complete packet archive](OnlineReachabilityPreservers/SteinerUnaryThinScaledSamplePackets.lean#L304).
 
+  The [joined factor and archive preparation](OnlineReachabilityPreservers/SteinerUnaryThinScaledPacketPreparation.lean#L230)
+  derives both factors from the original cutoff and unary vertex count, then
+  rewrites the ranks.
+  The [original fair-threshold run](OnlineReachabilityPreservers/SteinerUnaryThinFairThresholds.lean#L263)
+  feeds it the canonical sample archive generated directly from the original
+  graph and fair seed. It leaves the unread seed suffix and graph available
+  and outputs the binary admission dimension and revised archive. The
+  [original-input polynomial](OnlineReachabilityPreservers/SteinerUnaryThinFairThresholds.lean#L347)
+  covers both parts. A [short seed](OnlineReachabilityPreservers/SteinerUnaryThinFairThresholds.lean#L321)
+  halts before the rescaling step and retains the prior archive.
+
   The native selector can serve a trace under the simple-route promise with
   one supplied threshold per distinct arc. Admission uses the vertex count
   and keeps each first non-self request. The re-encoded thresholds preserve
