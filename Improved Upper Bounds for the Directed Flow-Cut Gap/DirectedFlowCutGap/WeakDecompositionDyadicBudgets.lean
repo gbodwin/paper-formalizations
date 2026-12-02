@@ -85,6 +85,17 @@ theorem dyadic_exception_total_count {n : Nat} (enough : 2 ≤ n) (bands : Nat) 
     _ ≤ (jumps 0).card + (jumps 1).card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
     _ ≤ _ := by omega
 
+theorem efg_doubling_in_stable_dyadic_band {n : Nat} (positive : 0 < n) (W : ℝ≥0) (band : Nat)
+    (lower : (2 : ℝ≥0)^band ≤ W) (upper : W ≤ (2 : ℝ≥0)^(band + 1))
+    (stable : efg n ((2 : ℝ≥0)^(band + 2)) ≤ 2 * efg n ((2 : ℝ≥0)^band)) :
+    efg n (2 * W) ≤ 2 * efg n W := by
+  have doubled : 2 * W ≤ (2 : ℝ≥0)^(band + 2) := by
+    calc
+      _ ≤ 2 * (2 : ℝ≥0)^(band + 1) := mul_le_mul_of_nonneg_left upper (by norm_num)
+      _ = _ := by rw [pow_succ _ (band + 1), mul_comm]
+  exact (efg_mono_weight positive doubled).trans
+    (stable.trans (Nat.mul_le_mul_left 2 (efg_mono_weight positive lower)))
+
 /-- A stable dyadic band gives a vertex-count horizon at the exact factor
 of the input weight. The condition applies to every graph in the band. -/
 theorem edge_uniform_in_stable_dyadic_band {n : Nat} (positive : 0 < n)
@@ -97,12 +108,7 @@ theorem edge_uniform_in_stable_dyadic_band {n : Nat} (positive : 0 < n)
         (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
         ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
           16 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ) := by
-  have doubled : 2 * totalEdgeWeight G w ≤ (2 : ℝ≥0)^(band + 2) := by
-    calc
-      _ ≤ 2 * (2 : ℝ≥0)^(band + 1) := mul_le_mul_of_nonneg_left upper (by norm_num)
-      _ = _ := by rw [pow_succ _ (band + 1), mul_comm]
-  have factor : efg n (2 * totalEdgeWeight G w) ≤ 2 * efg n (totalEdgeWeight G w) :=
-    (efg_mono_weight positive doubled).trans (stable.trans (Nat.mul_le_mul_left 2 (efg_mono_weight positive lower)))
+  have factor := efg_doubling_in_stable_dyadic_band positive (totalEdgeWeight G w) band lower upper stable
   have realFactor : (efg n (2 * totalEdgeWeight G w) : ℝ) ≤ 2 * (efg n (totalEdgeWeight G w) : ℝ) := by
     exact_mod_cast factor
   simpa only [show (8 : ℝ) * 2 = 16 by norm_num] using

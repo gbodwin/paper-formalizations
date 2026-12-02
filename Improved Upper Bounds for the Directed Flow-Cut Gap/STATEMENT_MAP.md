@@ -140,6 +140,8 @@ The [binary vertex fractional source proof](verification/BINARY_VERTEX_SOURCE_DI
 
 The [dyadic weight-band proof](verification/DYADIC_ORIGINAL_FACTOR_BANDS_20261201.md) gives the vertex-count uniform horizon and edge marginal at most `16 · efg(n,W) · w(e)` throughout any band `[2ⁱ, 2ⁱ⁺¹]` with `efg(n,2ⁱ⁺²) ≤ 2 · efg(n,2ⁱ)`. For `n ≥ 2`, each finite prefix contains at most `2 ⌊log₂(n−1)⌋` bands that fail this comparison. The construction at the original factor in those bands remains open for unrestricted dense graphs.
 
+The [rational family and tape proof for stable bands](verification/RATIONAL_DYADIC_ORIGINAL_FACTOR_20261201.md) applies that comparison to the existing executable family builder. Lean proves the original demand cuts, vertex-count horizon, marginal bound and exact bounded-rejection probability for the prescribed literal fair tape.
+
 The [rational universal edge-factor computation](verification/UNIVERSAL_RATIONAL_EDGE_FACTOR_20261130.md) returns the exact universal integer factor at rational total weight by exhaustive enumeration. Its correctness covers real input assignments and real prices at that budget.
 The [exact small edge factors](verification/EXACT_SMALL_EDGE_FACTORS_20261130.md) give closed formulas through three vertices, a universal path-length bound, and saturation of the factor above total weight `n(n−1)`. The rational evaluator uses these formulas and caps the budget before running the general exhaustive search.
 The [active-coordinate evaluator and four-cycle bound](verification/ACTIVE_COORDINATE_EDGE_FACTORS_20261130.md) reduce each enumerated region to its actual arc lengths and selected demand potentials. Adding isolated vertices preserves the lower bound `efg(n,W) ≥ 2` when `n ≥ 4` and `W > 1`.
