@@ -373,6 +373,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Exact threshold comparison](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L10)
   · [Full record and table equivalence](OnlineReachabilityPreservers/SteinerThinRescaledThresholds.lean#L73).
 
+  The native scalar worker reads a low-first rank and two saved unary
+  factors. It computes the product, divides it by the original factor,
+  and returns the canonical binary quotient. A zero divisor returns
+  zero. Both factor tapes are restored. The transition bound is polynomial in the bit width and
+  the supplied bounds on the rank and factor magnitudes.
+  [Native rank re-encoding](OnlineReachabilityPreservers/SteinerUnaryThinScaledRank.lean#L431)
+  · [Exact return tapes](OnlineReachabilityPreservers/SteinerUnaryThinScaledRank.lean#L449)
+  · [Bounded-rank clock](OnlineReachabilityPreservers/SteinerUnaryThinScaledRank.lean#L457).
+
   The native selector can serve a trace under the simple-route promise with
   one supplied threshold per distinct arc. Admission uses the vertex count
   and keeps each first non-self request. The re-encoded thresholds preserve
