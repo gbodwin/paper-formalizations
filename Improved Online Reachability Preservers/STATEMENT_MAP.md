@@ -4315,6 +4315,22 @@ follows from nonempty input in the literal case.
 · [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
 · [Literal erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
 
+In the dense case, a separate full-seven construction synchronizes
+opposite cuts and trims the path pieces before splitting degrees.
+The existing all-size construction covers low mass. On simple full-seven
+input, only directed triangles supported by three distinct rows have
+to be excluded. The indexed and distinct nonempty witnesses both
+retain at least \(M/8\) with the two original budgets and all four caps.
+Erasing at most \(2M/7\) actual original incidences to eliminate the
+three-row triangles gives the same caps and \(M/232\) retention. The
+original budgets are positive and \(M\ge n\). Indexed input requires
+\(M\ge p\), which follows from nonempty literal rows.
+[Preservation with synchronized cuts](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L151)
+· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L186)
+· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
+
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no
 full bridges at any size. The path width is four. The protected

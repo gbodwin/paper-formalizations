@@ -2056,6 +2056,36 @@ budgets and all four caps refer to the original instance.
 · [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
 · [Distinct nonempty erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
 
+The full-seven split criterion excludes crossed two-step returns on two
+different rows, both different from the split parent. This gives a
+directed triangle on three distinct rows. When these triangles are
+absent, synchronized cuts handle the remaining direct reverse returns.
+Triangles with a repeated row label are allowed.
+
+When \(M>8\max(n,p)\), apply the path cuts first and keep the
+heaviest pieces within the original path budget. Full exclusion
+survives the subsequent degree split on this subfamily, so the exact
+full degree blocks are available for the vertex trim. Write \(K\) for
+the mass after any initial deletion and \(T\) for the
+mass after the row trim. The synchronized piece count and the original
+path width give \(31MK\le(31M+16K)T\). The vertex trim costs at most
+\(2T^2/(31M)\), and the original lower caps charge at most \(M/2\).
+The all-size construction covers \(M\le8\max(n,p)\). For \(K=M\),
+the witness retains at least \(M/8\). If erasing at most
+\(2M/7\) of the original incidences eliminates all directed triangles
+on three distinct rows, the witness retains at least \(M/232\). The
+indexed witness assumes both positive budgets and original mass at
+least both. Distinct nonempty input gives the original path mass
+assumption. Both versions check all four caps at the original averages.
+[Mirrored comparisons](OnlineReachabilityPreservers/SynchronizedPathSplits.lean#L339)
+· [Distinct-row triangle](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L18)
+· [Split preservation](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
+· [Row-first trimming](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L62)
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L151)
+· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L186)
+· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
+
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled
 group based at vertex 0 in the first row has size two and every

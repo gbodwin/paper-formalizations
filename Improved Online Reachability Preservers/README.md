@@ -2230,6 +2230,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Protected pairs](OnlineReachabilityPreservers/FullSevenTriangleFreeLinks.lean#L26)
   · [Indexed erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L52)
   · [Literal erasure](OnlineReachabilityPreservers/FullSevenTriangleErasure.lean#L76).
+- Synchronized reverse cuts also give a full-seven witness when
+  every directed triangle uses a repeated row label. In the dense
+  case the proof trims row pieces before splitting vertices. Under the
+  same positive budgets and original mass requirements, the indexed
+  and distinct nonempty witnesses keep at least \(M/8\) with all four
+  original caps. If erasing at most \(2M/7\) incidences removes all
+  triangles on three distinct rows, the retention is \(M/232\).
+  [Synchronized preservation](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
+  · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has

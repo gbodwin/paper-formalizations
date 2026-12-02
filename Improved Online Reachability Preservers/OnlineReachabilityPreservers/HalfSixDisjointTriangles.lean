@@ -15,7 +15,7 @@ structure DirectedRowTriangle {I V : Type*} [DecidableEq V] (paths : I → List 
   vertex : Fin 3 → V
   step : ∀ i, Before paths (row i) (vertex i) (vertex (i+1))
 
-private def DirectedRowTriangle.ofSteps {I V : Type*} [DecidableEq V]
+def DirectedRowTriangle.ofSteps {I V : Type*} [DecidableEq V]
     {paths : I → List V} {a b c : I} {x y z : V}
     (ab : a≠b) (ac : a≠c) (bc : b≠c)
     (xy : Before paths a x y) (yz : Before paths b y z) (zx : Before paths c z x) :
@@ -82,7 +82,7 @@ private theorem projectListThreeBridge_uses {I J V W : Type*} [DecidableEq V] [D
   · exact Or.inl (congrArg parent river)
   · exact Or.inr ⟨slot,(projectListThreeBridge_arc b parent injective project steps slot).trans (congrArg parent arc)⟩
 
-private def DirectedRowTriangle.project {I J V W : Type*} [DecidableEq V] [DecidableEq W]
+def DirectedRowTriangle.project {I J V W : Type*} [DecidableEq V] [DecidableEq W]
     {paths : I → List V} {copies : J → List W} (cycle : DirectedRowTriangle copies)
     (parent : J → I) (injective : Function.Injective parent) (project : W → V)
     (steps : ∀ {i x y}, Before copies i x y → Before paths (parent i) (project x) (project y)) :

@@ -321,7 +321,7 @@ theorem packedBlockIndex_card {paths : I → List V} (cuts : Finset (PackedBound
   rw [← fibers, add_comm]
 
 omit [Fintype I] in
-private theorem packedPathPiece_disjoint {paths : I → List V} (indexes : PackedPathRanks paths)
+theorem packedPathPiece_disjoint {paths : I → List V} (indexes : PackedPathRanks paths)
     (cuts : Finset (PackedBoundary paths)) {j k : PackedBlockIndex cuts} (same : j.fst = k.fst)
     {x : V} (hj : x ∈ packedPathPiece indexes cuts j) (hk : x ∈ packedPathPiece indexes cuts k) : j = k := by
   obtain ⟨a,r⟩ := j
@@ -332,6 +332,34 @@ private theorem packedPathPiece_disjoint {paths : I → List V} (indexes : Packe
   have equal' := (mem_packedPathPiece indexes cuts _ _).mp hk |>.2
   have same : r.val = s.val := equal.symm.trans equal'
   exact congrArg (Sigma.mk a) (Fin.ext same)
+
+omit [Fintype I] in
+/-- Synchronized cuts keep both ends of a retained opposite comparison
+in the same piece of its other parent. -/
+theorem packedPathPiece_opposite_safe {paths : I → List V} (simple : ∀ i, (paths i).Nodup)
+    (indexes : PackedPathRanks paths) (freeThree : BridgeFree (ListBefore paths) 3)
+    (selected : Finset (PackedBoundary paths)) :
+    let cuts := synchronizedCuts selected (oppositeCutPartner indexes)
+    ∀ {j j' q : PackedBlockIndex cuts} {x y : V}, j.fst=j'.fst → j.fst≠q.fst →
+      ListBefore paths j.fst x y → ListBefore (packedPathPiece indexes cuts) q y x →
+      x∈packedPathPiece indexes cuts j → y∈packedPathPiece indexes cuts j' → j=j' := by
+  let cuts := synchronizedCuts selected (oppositeCutPartner indexes)
+  dsimp only
+  intro j j' q x y same apart xy yx hx hy
+  let parent (piece : PackedBlockIndex cuts) := piece.fst
+  have step : ListBefore paths (parent q) y x :=
+    listBefore_of_sublist (paths := fun j : PackedBlockIndex cuts => paths (parent j))
+      (simple q.fst) List.filter_sublist yx
+  have bx := (mem_packedPathPiece indexes cuts j x).mp hx |>.2
+  have by' := (mem_packedPathPiece indexes cuts j' y).mp hy |>.2
+  have cy := (mem_packedPathPiece indexes cuts q y).mp yx.1 |>.2
+  have cx := (mem_packedPathPiece indexes cuts q x).mp yx.2.1 |>.2
+  have synced := (oppositePath_blocks_eq_iff indexes freeThree selected apart xy step).mpr (cy.trans cx.symm)
+  obtain ⟨i,s⟩ := j
+  obtain ⟨i',t⟩ := j'
+  change i = i' at same
+  subst i'
+  exact congrArg (Sigma.mk i) (Fin.ext (bx.symm.trans (synced.trans by')))
 
 omit [Fintype I] in
 private theorem packedPathPiece_lifts_bridge {paths : I → List V} (simple : ∀ i, (paths i).Nodup)
@@ -350,24 +378,12 @@ private theorem packedPathPiece_lifts_bridge {paths : I → List V} (simple : �
   change ∀ b : Bridge (ListBefore pieces) k,
     ∃ old : Bridge (ListBefore paths) k, old.river = parent b.river ∧ old.arc = parent ∘ b.arc
   intro b
-  have together : ∀ {j j' q x y}, parent j = parent j' → parent j ≠ parent q →
-      ListBefore paths (parent j) x y → ListBefore pieces q y x → x ∈ pieces j → y ∈ pieces j' → j = j' := by
-    intro j j' q x y same apart xy yx hx hy
-    have bx := (mem_packedPathPiece indexes cuts j x).mp hx |>.2
-    have by' := (mem_packedPathPiece indexes cuts j' y).mp hy |>.2
-    have cy := (mem_packedPathPiece indexes cuts q y).mp yx.1 |>.2
-    have cx := (mem_packedPathPiece indexes cuts q x).mp yx.2.1 |>.2
-    have synced := (oppositePath_blocks_eq_iff indexes freeThree selected apart xy (step yx)).mpr (cy.trans cx.symm)
-    obtain ⟨i,s⟩ := j
-    obtain ⟨i',t⟩ := j'
-    change i = i' at same
-    subst i'
-    exact congrArg (Sigma.mk i) (Fin.ext (bx.symm.trans (synced.trans by')))
   let old := listBridge_after_opposite_safe_split_through_five (paths := paths) (pieces := pieces) parent
     (fun {i _ _} h => step (j := i) h)
     (fun {_ _ _} different same x y => different (packedPathPiece_disjoint indexes cuts same x y))
     (fun _ {_ _ _ _} different x y => no_parallel_list_steps freeThree.halfFree (by decide) different x y)
-    (fun _ {_ _ _ _ _} => together) short b
+    (fun _ {_ _ _ _ _} same apart xy yx left right =>
+      packedPathPiece_opposite_safe simple indexes freeThree selected same apart xy yx left right) short b
   exact ⟨old,rfl,rfl⟩
 
 omit [Fintype I] in
