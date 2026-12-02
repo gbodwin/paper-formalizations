@@ -1584,6 +1584,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at most twelve over the nonempty original rows pays for the first test.
   [Repair with both mass tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
   · [Mean-length bound](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180).
+  The \(5M/12\) test also works when the repair occupies at most half
+  the original vertex budget. It can use more than half the original
+  rows, including in the distinct nonempty canonical case.
+  [Vertex-support witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L14)
+  · [Distinct nonempty charge test](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

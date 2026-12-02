@@ -948,4 +948,13 @@ theorem regularization_list_frozen_after_dense_width_trims {V I : Type*}
       (by omega) (by omega) vertices (Or.inl few) upper (by decide)
     exact dense_half_support_mass mPos hp upper substantial few vRoom iRoom
 
+/-- The small-support score also applies with the vertex and path
+budgets interchanged. Only the path support then needs trimming. -/
+theorem dense_frozen_crop_pays_small_vertex_support {M K n p v : ℕ}
+    (positive : 0<M) (hn : 0<n) (upper : K≤M) (lower : 5*M≤12*K) (small : 2*v≤n)
+    (roomV : 31*M≤8*((4*M/n)*n)) (roomP : 31*M≤8*((4*M/p)*p)) :
+    (M:ℝ)/288≤(K:ℝ)-(K:ℝ)^2/(4*((4*M/p*p : ℕ):ℝ))-(M:ℝ)/4-
+      ((M:ℝ)/(4*(n:ℝ)))*((v+K/(4*M/n):ℕ):ℝ) :=
+  dense_half_support_mass positive hn upper lower small roomP roomV
+
 end OnlineReachabilityPreservers

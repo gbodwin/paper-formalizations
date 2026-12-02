@@ -4570,6 +4570,23 @@ case remains open.
 · [Indexed mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180)
 · [Distinct nonempty mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197).
 
+For a supplied repair with unique intersections and the triangle
+separation condition, the \(5M/12\) test also works on at most \(n/2\)
+occupied vertices. The quadratic trim keeps all split vertex labels
+and crops row pieces. The final peeling can remove vertices and rows.
+The original budgets, \(M/288\) retention and all four original-average
+caps hold. For the canonical repair it suffices
+that \(5M+12C\le12K\) with this vertex bound, including for distinct
+nonempty input. The earlier total-mass and row-support tests are still
+available. The input is simple and half-six-free, with positive budgets
+and \(M\ge\max(n,p)\) in the indexed case or \(M\ge n\) in the
+literal case. The unrestricted cleaning claim remains open.
+[Dense vertex-support trim](OnlineReachabilityPreservers/FrozenVertexSupportTrimming.lean#L14)
+· [Supplied repair](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L14)
+· [Canonical threshold](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L60)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L71)
+· [Literal witness](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1256,6 +1256,27 @@ and repair hypotheses.
 · [Literal mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197)
 · [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L272).
 
+The same one-sided arithmetic applies to a repair on at most \(n/2\)
+actually occupied vertices. Remove unused labels and empty rows without
+losing incidences. For \(M>8\max(n,p)\) and repaired mass \(R\), the
+split uses at most \(v+\lfloor R/D\rfloor\le n\) vertex copies, where
+\(v\) is the occupied vertex count and \(D=\lfloor4M/n\rfloor\).
+At the trimming stage, keep all vertex labels, including empty
+block labels, and crop only the row pieces. If \(R\ge5M/12\), the
+quadratic trim and the original peeling costs leave \(M/288\) with the
+original budgets and all four caps. Peeling can remove vertices and
+rows.
+For the canonical repair, the additional test is \(5M+12C\le12K\)
+with the occupied vertex bound, where \(K\) is the pruned mass before
+the triangle deletion of charge \(C\). The vertex test can be
+used with distinct nonempty input. The ordinary mass and sparse-row
+tests remain available.
+[One-sided score](OnlineReachabilityPreservers/FrozenMatchedPartners.lean#L953)
+· [Keep all split vertices](OnlineReachabilityPreservers/FrozenVertexSupportTrimming.lean#L14)
+· [Canonical predicate](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L60)
+· [Indexed charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L71)
+· [Distinct nonempty charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
