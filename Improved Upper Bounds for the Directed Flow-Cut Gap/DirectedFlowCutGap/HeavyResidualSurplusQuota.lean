@@ -34,7 +34,7 @@ private theorem remove_weight {n : Nat} (A : Adjacency n) (w : Weights n)
   · simp [remove, originalWeight, inside]
   · simp [remove, originalWeight, inside]
 
-private theorem remove_total_le {n : Nat} (A : Adjacency n) (w : Weights n) (H : Finset (Edge n)) :
+theorem remove_total_le {n : Nat} (A : Adjacency n) (w : Weights n) (H : Finset (Edge n)) :
     totalEdgeWeight (graph (remove A H)) (weights w) ≤ totalEdgeWeight (graph A) (weights w) := by
   rw [← RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast,
     ← RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast]
@@ -46,7 +46,7 @@ private theorem remove_total_le {n : Nat} (A : Adjacency n) (w : Weights n) (H :
   · exact zero_le
   · exact le_rfl
 
-private theorem join_good {n : Nat} (A : Adjacency n) (w : Weights n) (H X : Finset (Edge n))
+theorem join_good {n : Nat} (A : Adjacency n) (w : Weights n) (H X : Finset (Edge n))
     (heavyActual : H ⊆ graphEdges (graph A)) (valid : Good (remove A H) w X) :
     Good A w (X ∪ H) := by
   have arcs : graphEdges (graph (remove A H)) = graphEdges (graph A) \ H := by

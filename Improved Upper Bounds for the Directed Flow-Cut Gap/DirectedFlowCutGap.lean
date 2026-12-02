@@ -974,6 +974,7 @@ import DirectedFlowCutGap.KeptVertexEndpoints
 import DirectedFlowCutGap.KeptVertexExecution
 import DirectedFlowCutGap.KeptVertexFinish
 import DirectedFlowCutGap.KeptVertexProgram
+import DirectedFlowCutGap.LabelledHeavyResidual
 import DirectedFlowCutGap.LabelledSurplusDraw
 import DirectedFlowCutGap.LambdaCoreBound
 import DirectedFlowCutGap.LambdaCoreCallLift
@@ -1115,6 +1116,11 @@ import DirectedFlowCutGap.MeasuredVertexPullbacks
 import DirectedFlowCutGap.MeasuredVertexReplicaPreparation
 import DirectedFlowCutGap.MeasuredVertexReplicaReduction
 import DirectedFlowCutGap.MedianShortcuts
+import DirectedFlowCutGap.MeteredLabelledBlocks
+import DirectedFlowCutGap.MeteredLabelledDraw
+import DirectedFlowCutGap.MeteredLabelledPreparation
+import DirectedFlowCutGap.MeteredLabels
+import DirectedFlowCutGap.MeteredSurplusSlots
 import DirectedFlowCutGap.MinimumClosureCut
 import DirectedFlowCutGap.MinimumClosureOptimizer
 import DirectedFlowCutGap.MinimumClosureProblem
@@ -1704,6 +1710,7 @@ import DirectedFlowCutGap.UniformShortBlocks
 import DirectedFlowCutGap.UniformWeightReduction
 import DirectedFlowCutGap.UnitCostReduction
 import DirectedFlowCutGap.UniversalEdgeBudgetProfile
+import DirectedFlowCutGap.UsedSurplusLabels
 import DirectedFlowCutGap.ValidatedFractionalRows
 import DirectedFlowCutGap.ValidatedOriginalWires
 import DirectedFlowCutGap.VertexFlow
