@@ -2678,6 +2678,32 @@ remain served. The expected rate and per-realization prefix
 guarantees are checked for this construction.
 [Complete construction](OnlineReachabilityPreservers/SteinerComplete.lean).
 
+## Thin requests and the vertices on simple routes
+
+Section 5.1 measures the vertices along source-to-target paths. The
+two reachability searches used by the classifier give the vertices on
+source-to-target walks. The two sets agree on DAGs. In a four-vertex
+example, the main route is `0 → 1 → 3` and the detour `1 → 2 → 1`
+adds a walk vertex while leaving exactly three simple-route vertices.
+[Support equality on DAGs](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L35) · [Four-vertex example](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L384).
+
+The rounding analysis can count cuts over just the simple-route
+vertices. Deleting one of those cuts disconnects the original demand,
+since any feasible subgraph contains a simple route inside the support.
+The original cut-cover capacities therefore cover the smaller cut.
+Using the same fixed sample, failure at a repeat forces failure at
+the pair's first reveal. This gives the same cost bound for any fixed
+feasible trace promised to be thin in the simple-route sense, including
+self-pairs and repeats. The separate mixed-arrival classifier uses the
+reachability interval test.
+[Coverage of simple-route cuts](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L82) · [Failure probability](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L118) · [Theorem 19 for simple routes](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L75).
+
+The cited thin-pair rounding argument appears in Section 5 of the
+offline weighted Steiner forest paper. The checked executable result
+uses online cut-cover updates and keeps the same independent threshold
+vector across all revealed prefixes.
+[Berman et al., Section 5](https://cs-people.bu.edu/sofya/pubs/BBMRY13.pdf).
+
 ## The source in Lemma 35 can follow a directed cycle
 
 Take the base path `(0,1)` and the paths `(1,2)` and `(2,0)`. With

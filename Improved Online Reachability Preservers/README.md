@@ -238,6 +238,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Admission and service work](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L146)
   · [Theorem 19 on arbitrary arrivals](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L175).
 
+  Theorem 19 also holds on a feasible trace where each non-self pair
+  has at most τ vertices on vertex-simple routes in the original graph.
+  The cut analysis uses this smaller support. The executable evaluator
+  discards self-pairs and uses the same interval-based covering and rounding.
+  Its fixed sample serves every prefix with polynomial recorded word work,
+  including repeated arrivals. The proof charges the rounding failure event
+  at each distinct pair's first arrival.
+  [Coverage of simple-route cuts](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L82)
+  · [Failure probability](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L118)
+  · [Exact word evaluator and bound](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L40)
+  · [Theorem 19 for simple routes](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L75).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
