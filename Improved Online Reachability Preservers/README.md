@@ -361,8 +361,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   rows in canonical rank order. The original raw graph stays available.
   The arc counter scans the serialized rows and restores them. It also
   returns the reversed word used by the service frame and one unary
-  tally per directed arc row. Preparation of the remaining service
-  fields is in progress.
+  tally per directed arc row. A single run now links admission, factor
+  calculation, graph canonicalization and arc counting. It returns the
+  ordered admitted requests, the canonical arc word and its byte reversal,
+  and the distinct-arc count. Its clock is polynomial in the original
+  input lengths. Preparation of the remaining service fields is in
+  progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -402,6 +406,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Joint polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L232)
   · [Canonical service arc rows from the raw graph](OnlineReachabilityPreservers/SteinerUnaryThinRawArcRows.lean#L179)
   · [Arc row count and reversed word](OnlineReachabilityPreservers/SteinerUnaryThinArcRowCount.lean#L187)
+  · [Native preparation of service rows, factor, and graph](OnlineReachabilityPreservers/SteinerUnaryThinGraphPreparation.lean#L192)
+  · [Graph preparation polynomial](OnlineReachabilityPreservers/SteinerUnaryThinGraphPreparation.lean#L274)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
