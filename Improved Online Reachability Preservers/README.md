@@ -356,6 +356,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact output tape](OnlineReachabilityPreservers/SteinerUnaryThinFairSelection.lean#L321)
   · [Short-seed run](OnlineReachabilityPreservers/SteinerUnaryThinFairSelection.lean#L333).
 
+  One polynomial in the original input lengths bounds the complete
+  native run, including the sample records it generates. On a fixed
+  mixed trace whose interval-thin requests are all served by a
+  comparison subgraph, one fair array of at most \(2|E|^2\) bits
+  preserves those requests on every prefix with irrevocable purchases.
+  The expected-size and exceedance bounds use that comparison subgraph.
+  [Original-length clock](OnlineReachabilityPreservers/SteinerThinNativeFairInterval.lean#L73)
+  · [Polynomial run and exact output](OnlineReachabilityPreservers/SteinerThinNativeFairInterval.lean#L96)
+  · [Fair-bit guarantee on mixed traces](OnlineReachabilityPreservers/SteinerThinNativeFairInterval.lean#L120).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
