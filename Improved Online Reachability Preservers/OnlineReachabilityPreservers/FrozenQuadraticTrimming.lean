@@ -491,4 +491,46 @@ theorem regularization_list_frozen_after_quadratic_width_trim_of_charge {V I : T
   rw [Nat.mul_add] at scaled
   exact Nat.le_of_add_le_add_right (enough.trans scaled)
 
+/-- The original-budget rectangle preserves all but the two integral
+trim charges at the supplied starting mass and rounded widths. -/
+theorem listRegularizedPaths_exists_rectangle_of_quadratic_width_charge {V I : Type*}
+    [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] {n p M : ℕ}
+    (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
+    (hn : 0<n) (hp : 0<p) (dense : n≤M) (long : p≤M)
+    (vertices : Fintype.card V≤n) (rows : Fintype.card I≤p) (upper : ∑ i, (paths i).length≤M) :
+    let K := ∑ i, (paths i).length
+    let D := 4*M/n
+    let L := 4*M/p
+    let pieces := listRegularizedPaths paths D L
+    ∃ A : Finset (ListVertexBlockIndex paths D), A.card≤n ∧
+      ∃ B : Finset (ListBlockIndex (splitListVertices paths D) L), B.card≤p ∧
+        K≤(∑ i ∈ B, ((pieces i).toFinset ∩ A).card)+quadraticWidthTrimCharge n p M K := by
+  let K := ∑ i, (paths i).length
+  let D := 4*M/n
+  let L := 4*M/p
+  let pieces := listRegularizedPaths paths D L
+  let marks := fun i => (pieces i).toFinset
+  have dPos : 0<D := (four_average_width hn dense).1
+  have lPos : 0<L := (four_average_width hp long).1
+  obtain ⟨mass,_,_⟩ := regularization_list_mass_caps paths simple D L dPos lPos
+  obtain ⟨fullV,fullI,filledV,restV,filledI,restI⟩ := listRegularizedPaths_full_block_profiles paths simple dPos lPos
+  have counts (i) : (marks i).card=(pieces i).length :=
+    List.toFinset_card_of_nodup (listRegularizedPaths_simple paths simple D L i)
+  have total : (∑ i, (marks i).card)=K := (sum_congr rfl fun i _ => counts i).trans mass
+  have roomV : (∑ i, (marks i).card)≤D*n :=
+    total.trans_le (upper.trans ((by omega : M≤3*M).trans (average_width_times_budget hn dense)))
+  have roomI : (∑ i, (marks i).card)≤L*p :=
+    total.trans_le (upper.trans ((by omega : M≤3*M).trans (average_width_times_budget hp long)))
+  obtain ⟨A,B,lostV,lostI,vFit,pFit,cropped,chargeV,chargeI⟩ := trim_width_supports
+    marks fullV fullI dPos lPos (fun v on => (filledV v on).ge) (restV.le.trans vertices)
+    (fun i on => (filledI i on).ge.trans_eq (counts i).symm) (restI.le.trans rows) roomV roomI
+  rw [total] at cropped chargeV chargeI
+  have floorV : lostV≤K^2/(4*(D*n)) :=
+    (Nat.le_div_iff_mul_le (Nat.mul_pos (by decide) (Nat.mul_pos dPos hn))).2
+      (by simpa only [Nat.mul_comm lostV] using chargeV)
+  have floorI : lostI≤K^2/(4*(L*p)) :=
+    (Nat.le_div_iff_mul_le (Nat.mul_pos (by decide) (Nat.mul_pos lPos hp))).2
+      (by simpa only [Nat.mul_comm lostI] using chargeI)
+  exact ⟨A,vFit,B,pFit,cropped.trans (Nat.add_le_add_left (Nat.add_le_add floorV floorI) _)⟩
+
 end OnlineReachabilityPreservers

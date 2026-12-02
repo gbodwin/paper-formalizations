@@ -4711,9 +4711,21 @@ and the requested retention. Both original supports remain within
 budget. The same dense obstruction to the three older tests passes
 the rounded-width test at empty deletion and retention \(M/512\).
 [Width charge](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L14)
-· [Indexed original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L24)
-· [Literal original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L61)
-· [Dense instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L99).
+· [Indexed original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L52)
+· [Literal original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L80)
+· [Dense instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L181).
+
+Peeling at the original lower caps can use the largest integer
+strictly below each cap as its per-label charge. The integer bound
+uses the actual two rectangle supports. Combined with the integral
+width loss and the interval cover, it preserves all four original
+caps and both budgets. The same dense family passes at empty deletion
+with mass at least \(M/19\).
+[Integer peeling](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L12)
+· [Generic rounded trim](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L135)
+· [Indexed original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L110)
+· [Literal original averages](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L138)
+· [Dense instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L234).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

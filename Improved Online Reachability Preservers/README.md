@@ -1658,9 +1658,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   support-trimming losses and charge the original lower caps separately.
   The dense example that fails all three fixed budget tests passes this
   test with empty deletion and retains at least \(M/512\).
-  [Indexed original-average witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L24)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L61)
-  · [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L99).
+  [Indexed original-average witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L52)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L80)
+  · [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L181).
+  The lower caps also have exact integer removal thresholds. Each
+  removed vertex costs at most \(\lfloor(M-1)/(4n)\rfloor\), and each
+  removed row costs at most \(\lfloor(M-1)/(4p)\rfloor\).
+  With both rounded charges, the same dense family passes with empty
+  deletion and keeps at least \(M/19\) at the original averages.
+  [Integer peeling](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L12)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L138)
+  · [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L234).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1484,9 +1484,29 @@ caps. The literal transfer uses \(r\ge8\). The dense family above has
 The separate half-mass witness for that family remains available.
 This charge condition is a sufficient test for the original caps.
 [Exact trim charge](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L468)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L24)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L61)
-· [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L99).
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L52)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L80)
+· [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L181).
+
+The lower-cap peeling charge can use integer removals. A vertex
+below its original lower cap has degree at most
+\(\lfloor(M-1)/(4n)\rfloor\), and a row below its cap has length at most
+\(\lfloor(M-1)/(4p)\rfloor\). The integer peeling bound multiplies
+these thresholds by the vertex and row counts of the chosen rectangle.
+The two original budgets then give an upper bound on that charge.
+This applies to any admissible factor-four width split and enforces
+all four original caps at the requested retention. After an
+interval erasure, the half-six result uses the exact retained mass.
+For the same dense family with no erasure, the two integer thresholds
+are 19 and 4. The peeling allowance is \(35n\), so the rounded-width
+construction now pays for retention \(M/19\) with both original
+budgets and all four original-average caps.
+[Integer peeling](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L12)
+· [Caps on the rectangle](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L61)
+· [Generic width trim and peel](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L135)
+· [Indexed half-six witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L110)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L138)
+· [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L234).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
