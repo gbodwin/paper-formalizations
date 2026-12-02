@@ -332,7 +332,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   generates the exact diagonal probe rows from the supplied unary vertex
   count. The reachability query uses the generated word in the same run.
   The clock adds quadratic work in the vertex count and preserves the count.
-  Multi-arrival admission and service-frame preparation remain separate.
+  A native queue reader extracts exactly one original row and preserves
+  the unread queue. The history reset clears the other tapes and preserves
+  the newest-first history without scanning it. Its clock adds two
+  transitions to the number of cleared symbols. The repeated admission
+  and service driver is still in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -353,6 +357,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact conversion of an arrival list](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L142)
   · [One native reveal from the original word](OnlineReachabilityPreservers/SteinerUnaryThinRawArrivalStepMachine.lean#L336)
   · [One native reveal with generated probes](OnlineReachabilityPreservers/SteinerUnaryThinProbeArrivalMachine.lean#L245)
+  · [Read the next original row](OnlineReachabilityPreservers/SteinerUnaryThinNextArrivalMachine.lean#L152)
+  · [Empty queue](OnlineReachabilityPreservers/SteinerUnaryThinNextArrivalMachine.lean#L192)
+  · [Reset preserving admitted history](OnlineReachabilityPreservers/SteinerUnaryThinHistoryResetMachine.lean#L118)
+  · [Reset bound after a reveal](OnlineReachabilityPreservers/SteinerUnaryThinHistoryResetMachine.lean#L169)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
