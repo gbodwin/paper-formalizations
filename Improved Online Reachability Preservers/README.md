@@ -228,6 +228,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   includes duplicate-free arc rows and the corresponding finite arc index.
   [Exact standalone evaluator](OnlineReachabilityPreservers/SteinerThinStandaloneWork.lean#L21)
   · [Theorem 19 rate and prefix work](OnlineReachabilityPreservers/SteinerThinStandaloneWork.lean#L61).
+  The arbitrary-arrival evaluator classifies each request by its interval
+  size and admits the first occurrence of each non-self thin request.
+  When a comparison subgraph serves every thin request in the trace,
+  the graph at each prefix preserves all its thin requests, including
+  repeats and self-pairs. The total word bound charges
+  classification and repeat scans using the original arrival count.
+  [Exact admission](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L62)
+  · [Admission and service work](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L146)
+  · [Theorem 19 on arbitrary arrivals](OnlineReachabilityPreservers/SteinerThinOriginalTraceWork.lean#L175).
   The late replay uses the arc list for
   arrival classification, both ordered hub-leg lists, and the test for
   a thick miss. Its fixed-height bound charges these scans and trace-list
