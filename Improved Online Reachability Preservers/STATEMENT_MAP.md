@@ -4530,6 +4530,25 @@ remains open.
 · [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
 · [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
 
+A simple half-six-free family with positive budgets and
+\(M\ge\max(n,p)\) meets the original-average caps after a supplied
+unique-intersection sublist repair carrying at least \(9M/16\), provided
+the repaired family's full three-bridge terminals and supporting rows
+avoid every directed triangle on three distinct rows. The indexed witness keeps \(M/104\)
+within both budgets. After opposite pruning, use the pruned family to
+test directed triangles on three distinct rows and full three-bridges.
+Delete the source incidence of each triangle step whose row supports a
+full three-bridge or whose source is a terminal of one.
+The number of distinct selected incidences is the exact additional
+loss. With \(9M+16C\le16K\), where \(K\) is the pruned mass and \(C\) the
+loss, the same caps and retention follow. For distinct nonempty simple
+input, \(M\ge n\) suffices and the witness is distinct and nonempty.
+[Exact overlap repair](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L64)
+· [Mass accounting](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L94)
+· [Supplied sublist repair](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L113)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
+· [Literal witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

@@ -1193,6 +1193,32 @@ assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
 
+The overlap test can be enforced by deleting only selected incidences.
+Find each strict comparison step \(v\to w\) on a directed triangle
+on three distinct rows. Omit \(v\) from the step's row if \(v\) is the
+terminal of a full three-bridge in the family being repaired or if
+that row supports such a bridge. A surviving overlap would still use
+one of those sources.
+For simple rows, the loss equals the number of distinct omitted
+incidences. Thus the same occurrence is charged once even if
+many triangles use it.
+
+Apply this filter after opposite pruning. Let \(M\) be the original
+mass, \(K\) the pruned mass and \(C\) the number of charged sources in
+the pruned family. With \(9M+16C\le16K\), the two width splits and
+quadratic trimming retain \(M/104\) with both original budgets and all
+four starting-average caps. The indexed input has simple half-six-free
+rows, positive budgets and \(M\ge\max(n,p)\). For distinct nonempty simple
+half-six-free input with positive budgets, \(M\ge n\) suffices for a distinct
+nonempty witness. The same \(M/104\) guarantee holds for any supplied
+unique-intersection sublist repair with the triangle condition and mass
+at least \(9M/16\).
+[Selected source incidences](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L30)
+· [Overlap elimination](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L64)
+· [Exact charge](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L94)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
