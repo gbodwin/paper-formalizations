@@ -283,6 +283,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   fixed block width in a linear number of transitions.
   [Native block-width computation](OnlineReachabilityPreservers/SteinerUnaryThinModuloWidth.lean#L228).
 
+  The native seed framer passes the computed width and arc count to the
+  fixed word reader. It decodes complete blocks from a supplied raw bit
+  stream and returns the unread suffix. A short stream gives the reader's
+  empty result.
+  [Joined native seed reader](OnlineReachabilityPreservers/SteinerUnaryThinSeedWordFrame.lean#L329)
+  · [Exact blocks and suffix](OnlineReachabilityPreservers/SteinerUnaryThinSeedWordFrame.lean#L354).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
