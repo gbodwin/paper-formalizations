@@ -1514,6 +1514,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Sharp width](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L211)
   · [Frozen caps](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L275).
 
+- For \(w\ge2\) layers, \(d\ge1\) slopes and prime \(q>wd^2\),
+  the first two slope coordinates give an all-size full-free
+  regular block on \(wq^2\) vertices and \(dq^2\) rows. Its slope
+  variance along a bridge would be zero. With positive budgets
+  and \(M\ge8\max(n,p)\), take \(w,d\) to be the original
+  rounded lower widths. The tests \(wq^2\le n\) and \(dq^2\le p\)
+  give all four starting caps and mass at least \(M/8\).
+  [Regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L999)
+  · [Polynomial fit test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L410).
+
 
 - For simple paths already excluding the chosen half or full bridges through
   any cutoff, refining the two incidence projections gives an indexed

@@ -4700,6 +4700,37 @@ exclusion, with equality at sufficient rank.
 [Regular block](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L248)
 · [Original-average witness](OnlineReachabilityPreservers/BinaryParityMomentRows.lean#L275).
 
+Another all-size construction uses just the first two slope
+coordinates. For layer count \(w\ge2\) and slope count \(d\ge1\),
+take a prime \(q>wd^2\) and slopes from zero through \(d-1\).
+Any bridge advances monotonically in the layer index. Its
+first and second slope-moment sums agree with the river sums
+modulo \(q\). All four sums are below \(q\), so the equalities
+hold over the integers. The weighted sum of squared differences
+from the river slope is zero. Each arc has a positive layer
+increment, so every arc uses the river slope. The first arc
+shares a vertex with the river, and its slope and intersection
+determine the same row. This contradicts the bridge definition.
+
+The block has constant length \(w\), constant degree \(d\),
+\(wq^2\) vertices and \(dq^2\) rows. For positive original budgets
+and \(M\ge8\max(n,p)\), take \(w,d\) to be the rounded original
+lower widths. The two fit tests give all four original-average
+caps, full exclusion at every size, and mass in \([M/8,M]\).
+Bertrand's postulate gives an explicit polynomial fit test
+using \((2wd^2)^2\) in place of \(q^2\).
+
+For the specified-prime test, take \(w=d=16\), \(q=4099\),
+\(n=p=16q^2\) and \(M=1024q^2\). Both budget fit inequalities
+hold at equality, and the block has mass \(M/4\).
+An earlier field construction at the same width and degree
+using rank 16 requires scale at least \(17^{15}\) over a prime
+field. The new fit condition gives a separate sufficient regime
+for all-size cleaning.
+[All-size regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L999)
+· [Frozen caps with a given prime](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L381)
+· [Polynomial fit test](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L410).
+
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both

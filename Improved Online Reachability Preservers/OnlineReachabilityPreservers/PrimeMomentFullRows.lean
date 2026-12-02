@@ -896,4 +896,139 @@ theorem moment_rows_all_free_iff_layer_separating {R : Type*} [CommRing R] [Deci
     exact moment_rows_full_of_layer_test (separates.through (d+2)) slope injective differences
       ((min_le_min (min_le_right (d+2) layers) le_rfl).trans enough) le_rfl
 
+private theorem modular_quadratic_rows_no_bridge {q layers slopes : ℕ} [Fact (Nat.Prime q)]
+    (positive : 0 < slopes) (room : layers*slopes^2 < q) (d : ℕ) :
+    IsEmpty (Bridge (Before (fun i : Fin slopes × (Fin (3-1) → ZMod q) =>
+      momentRow (fun t : Fin layers => (t.val : ZMod q)) ((i.1.val : ZMod q),i.2))) d) := by
+  classical
+  refine ⟨fun bridge => ?_⟩
+  let x (j : Fin (d+2)) := (bridge.vertex j).1.val
+  let shift (i : Fin (d+1)) := x i.succ-x i.castSucc
+  let total := x (Fin.last (d+1))-x 0
+  let arcSlope (i : Fin (d+1)) := (bridge.arc i).1.val
+  let riverSlope := bridge.river.1.val
+  have increasing : StrictMono x := by
+    apply Fin.strictMono_iff_lt_succ.mpr
+    intro i
+    exact momentRow_increases (bridge.arcStep i)
+  have shiftZ (i : Fin (d+1)) : ((shift i : ℕ):ℤ) = (x i.succ:ℤ)-x i.castSucc :=
+    Int.ofNat_sub (increasing.monotone (Fin.castSucc_le_succ i))
+  have ordered : x 0 ≤ x (Fin.last (d+1)) := increasing.monotone (Fin.zero_le _)
+  have totalZ : ((total : ℕ):ℤ) = (x (Fin.last (d+1)):ℤ)-x 0 := Int.ofNat_sub ordered
+  have shiftSumZ : (∑ i, (shift i:ℤ)) = (total:ℤ) := by
+    simp_rw [shiftZ,totalZ]
+    exact fin_sum_consecutive_sub fun j => (x j : ℤ)
+  have shiftSum : (∑ i, shift i) = total := by exact_mod_cast shiftSumZ
+  have totalLe : total ≤ layers := by
+    change x (Fin.last (d+1))-x 0 ≤ layers
+    exact (Nat.sub_le _ _).trans (bridge.vertex (Fin.last (d+1))).1.isLt.le
+  have slopeBound {v r : ℕ} (fits : v ≤ slopes) (one : r = 1 ∨ r = 2) : v^r ≤ slopes^2 := by
+    rcases one with rfl | rfl
+    · rw [pow_one,pow_two]
+      exact fits.trans (Nat.le_mul_of_pos_right _ positive)
+    · exact Nat.pow_le_pow_left fits 2
+  have momentEquality (r : ℕ) (one : r=1 ∨ r=2) :
+      (∑ i, shift i*(arcSlope i)^r) = total*riverSlope^r := by
+    let j : Fin (3-1) := ⟨r-1,by omega⟩
+    have exp : j.val+1=r := by dsimp [j]; omega
+    let coord (i : Fin (d+2)) := (bridge.vertex i).2 j
+    have arc (i : Fin (d+1)) : coord i.succ-coord i.castSucc =
+        (shift i : ZMod q)*(arcSlope i : ZMod q)^r := by
+      have step := momentRow_difference (bridge.arcStep i).1 (bridge.arcStep i).2.1 j
+      rw [exp] at step
+      rw [show (shift i : ZMod q) = (x i.succ : ZMod q) - (x i.castSucc : ZMod q) from
+        Nat.cast_sub (increasing.monotone (Fin.castSucc_le_succ i))]
+      exact step
+    have river : coord (Fin.last (d+1))-coord 0 = (total:ZMod q)*(riverSlope:ZMod q)^r := by
+      have step := momentRow_difference bridge.riverStep.1 bridge.riverStep.2.1 j
+      rw [exp] at step
+      rw [show (total : ZMod q) = (x (Fin.last (d+1)) : ZMod q) - (x 0 : ZMod q) from Nat.cast_sub ordered]
+      exact step
+    have casts : ((∑ i, shift i*(arcSlope i)^r : ℕ):ZMod q) = ((total*riverSlope^r : ℕ):ZMod q) := by
+      push_cast
+      simp_rw [← arc]
+      rw [fin_sum_consecutive_sub coord]
+      exact river
+    have leftFit : (∑ i, shift i*(arcSlope i)^r) < q := by
+      calc
+        _ ≤ ∑ i, shift i*slopes^2 := sum_le_sum fun i _ =>
+          Nat.mul_le_mul_left _ (slopeBound (bridge.arc i).1.isLt.le one)
+        _ = total*slopes^2 := by rw [← sum_mul,shiftSum]
+        _ ≤ layers*slopes^2 := Nat.mul_le_mul_right _ totalLe
+        _ < q := room
+    have rightFit : total*riverSlope^r < q :=
+      (Nat.mul_le_mul totalLe (slopeBound bridge.river.1.isLt.le one)).trans_lt room
+    simpa only [ZMod.val_natCast_of_lt leftFit,ZMod.val_natCast_of_lt rightFit] using congrArg ZMod.val casts
+  have mean : (∑ i, (shift i : ℤ)*(arcSlope i:ℤ)) = (total:ℤ)*(riverSlope:ℤ) := by
+    exact_mod_cast (by simpa only [pow_one] using momentEquality 1 (Or.inl rfl))
+  have square : (∑ i, (shift i : ℤ)*(arcSlope i:ℤ)^2) = (total:ℤ)*(riverSlope:ℤ)^2 := by
+    exact_mod_cast momentEquality 2 (Or.inr rfl)
+  let variance (i : Fin (d+1)) := (shift i:ℤ)*((arcSlope i:ℤ)-(riverSlope:ℤ))^2
+  have zero : (∑ i, variance i) = 0 := by
+    calc
+      _ = ∑ i, ((shift i:ℤ)*(arcSlope i:ℤ)^2
+          - (2*(riverSlope:ℤ))*((shift i:ℤ)*(arcSlope i:ℤ)) + (riverSlope:ℤ)^2*(shift i:ℤ)) := by
+        apply sum_congr rfl
+        intro i _
+        dsimp only [variance]
+        ring
+      _ = 0 := by
+        rw [sum_add_distrib,sum_sub_distrib,← mul_sum,← mul_sum,square,mean,shiftSumZ]
+        ring
+  have nonneg (i : Fin (d+1)) : 0 ≤ variance i := by dsimp [variance]; positivity
+  have firstVariance : variance 0 = 0 :=
+    (sum_eq_zero_iff_of_nonneg fun i _ => nonneg i).mp zero 0 (mem_univ _)
+  have firstPositive : 0 < shift 0 := Nat.sub_pos_of_lt (increasing Fin.castSucc_lt_succ)
+  have firstPower : ((arcSlope 0:ℤ)-(riverSlope:ℤ))^2 = 0 :=
+    (mul_eq_zero.mp firstVariance).resolve_left (Int.ofNat_ne_zero.mpr firstPositive.ne')
+  have firstSlope : (arcSlope 0:ℤ) = (riverSlope:ℤ) := by
+    rw [pow_two,mul_eq_zero] at firstPower
+    exact sub_eq_zero.mp (firstPower.elim id id)
+  have indexEq : (bridge.river).1 = (bridge.arc 0).1 := by
+    apply Fin.ext
+    exact_mod_cast firstSlope.symm
+  have onRiver := bridge.riverStep.1
+  have onArc := (bridge.arcStep 0).1
+  have rowsEq := momentRow_at_slope onRiver onArc (congrArg (fun i : Fin slopes => (i.val : ZMod q)) indexEq)
+  have intercepts := congrArg (fun r : ZMod q × (Fin (3-1) → ZMod q) => r.2) rowsEq
+  exact bridge.river_ne_arc 0 (Prod.ext indexEq intercepts)
+
+/-- Two unwrapped slope moments suffice for all-size full exclusion.
+Both the layer differences and the first two slope moments are
+ordinary nonnegative integers below the prime modulus. -/
+theorem prime_quadratic_moment_rows_all_free (q : ℕ) [Fact (Nat.Prime q)] {layers slopes : ℕ}
+    (long : 2 ≤ layers) (positive : 0 < slopes) (room : layers*slopes^2 < q) :
+    let n := layers*q^2
+    let p := slopes*q^2
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = layers) ∧
+      (∀ d, IsEmpty (Bridge (Before rows) d)) ∧
+      (∑ i, (rows i).length) = layers*p ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = slopes) ∧ listOutputAverageCaps rows := by
+  classical
+  have square : 1 ≤ slopes^2 := Nat.pow_pos positive
+  have layerRoom : layers ≤ q := calc
+    _ = layers*1 := (mul_one _).symm
+    _ ≤ layers*slopes^2 := Nat.mul_le_mul_left _ square
+    _ ≤ q := room.le
+  have slopeRoom : slopes ≤ q := by
+    calc
+      _ ≤ slopes^2 := by rw [pow_two]; exact Nat.le_mul_of_pos_right _ positive
+      _ ≤ layers*slopes^2 := by
+        simpa only [one_mul] using Nat.mul_le_mul_right (slopes^2) (by omega : 1≤layers)
+      _ ≤ q := room.le
+  let layer (t : Fin layers) : ZMod q := (t.val : ZMod q)
+  let slope (i : Fin slopes) : ZMod q := (i.val : ZMod q)
+  have distinctSlopes : Function.Injective slope := by
+    intro i j equal
+    apply Fin.ext
+    simpa only [slope,ZMod.val_natCast_of_lt (i.isLt.trans_le slopeRoom),
+      ZMod.val_natCast_of_lt (j.isLt.trans_le slopeRoom)] using congrArg ZMod.val equal
+  obtain ⟨rows,distinct,valid,free,mass,degrees,caps⟩ :=
+    moment_rectangular_rows_of_layer_test q 3 (ZMod.card q) (by decide) long layer
+      ((residue_layers_separate layerRoom).through 2) slope distinctSlopes
+      (fun i j different => isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (distinctSlopes.ne different.symm)))
+      (fun _ => True) (fun _ _ _ _ => modular_quadratic_rows_no_bridge positive room _)
+  exact ⟨rows,distinct,valid,fun d => free (d+2) trivial le_rfl,mass,degrees,caps⟩
+
 end OnlineReachabilityPreservers

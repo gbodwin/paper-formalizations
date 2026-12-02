@@ -376,4 +376,57 @@ theorem exists_frozen_full_all_of_prime_power_moment {n p M b extension : ℕ}
   exact ⟨v,vFit,t,tFit,clean,distinct,valid,bridgeFree_all_of_cutoff_ge_min free (min_le_min vFit tFit),
     kept,upper,caps⟩
 
+/-- With a prime modulus larger than width times squared degree, two
+slope coordinates suffice to give a frozen witness at every cutoff. -/
+theorem exists_frozen_full_all_of_prime_quadratic_moment {n p M q : ℕ} [Fact (Nat.Prime q)]
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (modulusRoom : frozenLowerWidth M p*(frozenLowerWidth M n)^2 < q)
+    (room : frozenLowerWidth M p*q^2≤n ∧ frozenLowerWidth M n*q^2≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  obtain ⟨dTwo,lowerV,upperV⟩ := frozenLowerWidth_bounds hn denseV
+  obtain ⟨wTwo,lowerI,upperI⟩ := frozenLowerWidth_bounds hp denseP
+  have dPos : 0<degree := zero_lt_two.trans_le dTwo
+  have wPos : 0<width := zero_lt_two.trans_le wTwo
+  have qPos : 0<q := (Fact.out : Nat.Prime q).pos
+  obtain ⟨rows,distinct,valid,allFree,_,degreeExact,_⟩ :=
+    prime_quadratic_moment_rows_all_free q wTwo dPos modulusRoom
+  have massFit : width*(degree*q^2)≤M := (Nat.mul_le_mul_left width room.2).trans upperI
+  have free : BridgeFree (Before rows) (min n p) := fun d _ => allFree d
+  obtain ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,cleanFree,retained,upper,caps⟩ :=
+    frozen_of_compatible_regular_path_block rows distinct
+      (fun i => ⟨(valid i).1,(valid i).2.1⟩) free (fun i => (valid i).2.2) degreeExact
+      (by positivity) (by positivity) wPos room.1 room.2 massFit lowerV lowerI
+      (upperV.trans (by omega)) (upperI.trans (by omega))
+  exact ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,
+    bridgeFree_all_of_cutoff_ge_min cleanFree (min_le_min vFit tFit),retained,upper,caps⟩
+
+/-- Bertrand's postulate gives polynomial budget tests for the
+fixed-rank construction with original-average caps at every cutoff. -/
+theorem exists_frozen_full_all_of_quadratic_moment_room {n p M : ℕ}
+    (hn : 0<n) (hp : 0<p) (denseV : 8*n≤M) (denseP : 8*p≤M)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let scale := (2*(width*degree^2))^2
+            width*scale≤n ∧ degree*scale≤p) :
+    ∃ v≤n, ∃ t≤p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  let bound := width*degree^2
+  have dPos : 0<degree := zero_lt_two.trans_le (frozenLowerWidth_bounds hn denseV).1
+  have wPos : 0<width := zero_lt_two.trans_le (frozenLowerWidth_bounds hp denseP).1
+  have boundPos : 0<bound := by dsimp [bound]; positivity
+  obtain ⟨q,prime,lt,upper⟩ := Nat.exists_prime_lt_and_le_two_mul bound boundPos.ne'
+  let : Fact (Nat.Prime q) := ⟨prime⟩
+  have scale := Nat.pow_le_pow_left upper 2
+  exact exists_frozen_full_all_of_prime_quadratic_moment hn hp denseV denseP lt
+    ⟨(Nat.mul_le_mul_left width scale).trans room.1,(Nat.mul_le_mul_left degree scale).trans room.2⟩
+
 end OnlineReachabilityPreservers
