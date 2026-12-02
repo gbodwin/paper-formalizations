@@ -801,6 +801,7 @@ import DirectedFlowCutGap.FramedVertexPackedLayout
 import DirectedFlowCutGap.FramedVertexStorage
 import DirectedFlowCutGap.FramedVertexTrials
 import DirectedFlowCutGap.FrozenEpochProbability
+import DirectedFlowCutGap.FusedRecordCopies
 import DirectedFlowCutGap.GraphAdjacencyProgram
 import DirectedFlowCutGap.GraphBoundedRounds
 import DirectedFlowCutGap.GraphDiscoveryBounds

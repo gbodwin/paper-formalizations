@@ -51,6 +51,8 @@ The [copied original inputs with machine row comparisons](verification/COPIED_OR
 
 The [closed-form binary charge proofs](verification/EXACT_RECORD_CHARGES_20261201.md) compute the same values and fees for scalar copies, cell and frame records, and comparisons. The copied dispatcher and layout preparation use these compiler rewrites. Their logical transitions and recorded charges agree on the complete run.
 
+Fusing the instruction and record copies preserves the complete values and recorded fees. The cached dispatcher installs its fixed instruction table through a direct array traversal. [Proof and fixture](verification/FUSED_PROGRAM_RECORDS_20261202.md)
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.
