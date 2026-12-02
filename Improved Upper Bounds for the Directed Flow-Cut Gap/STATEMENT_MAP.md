@@ -355,6 +355,13 @@ number of records and quadratic in a shared bound on the widths of their
 numerators and denominators and those of the input. Building the table still
 uses exhaustive search.
 
+The [budget table width proof](verification/BUDGET_PROFILE_WIDTHS_20261202.md)
+bounds the reduced numerator and denominator of every generated cutover by
+`2^b(n)` for an explicit polynomial `b` in the number of vertices. For a
+packed canonical table, the recorded comparison cost of an exact rational
+query is therefore polynomial in the dimension and the supplied input width.
+The construction of the table still uses exhaustive search.
+
 The [tunable rational edge sampler](verification/TUNABLE_RATIONAL_EDGE_WIRE_20261202.md)
 implements the critical-window result on original threshold-one encoded graphs.
 It uses a positive integer precision and the exact precomputed profile. The

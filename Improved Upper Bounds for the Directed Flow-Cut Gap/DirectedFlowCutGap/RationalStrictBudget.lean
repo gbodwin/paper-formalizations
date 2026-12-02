@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.RationalFacetCandidates
+import DirectedFlowCutGap.RationalTightSystemWidths
 
 /-! Find a rational budget threshold for one strict linear condition in a
 bounded rational polytope. The flag records whether equality is feasible. -/
@@ -182,5 +182,40 @@ theorem threshold_correct {n : Nat} (rows : List (Row n)) (mass price : Fin n �
         have same := Option.some.inj (first.symm.trans eq)
         subst observed
         exact (active (by exact_mod_cast lower.trans_lt paid)).elim
+
+private theorem threshold_boundary {n : Nat} (rows : List (Row n)) (mass price : Fin n → ℚ) (limit : ℚ)
+    {t : Threshold} (found : threshold rows mass price limit = some t) :
+    minimize (enforce price limit :: rows) mass = some t.value := by
+  cases scan : minimize rows price with
+  | none => simp [threshold, scan] at found
+  | some first =>
+    by_cases openPrice : first < limit
+    · cases boundary : minimize (enforce price limit :: rows) mass with
+      | none => simp [threshold, scan, boundary] at found
+      | some b =>
+        cases endpoint : minimize (enforce mass b :: enforce price limit :: rows) price with
+        | none => simp [threshold, scan, boundary, endpoint] at found
+        | some p =>
+          have same : { value := b, includesEndpoint := decide (p < limit) } = t := by
+            simpa [threshold, scan, openPrice, boundary, endpoint] using found
+          rw [← same]
+    · simp [threshold, scan, openPrice] at found
+
+theorem threshold_width {n B C : Nat} (rows : List (Row n)) (mass : Fin n → ℤ)
+    (price : Fin n → ℚ) (limit : ℚ) (U : ℝ)
+    (boxed : ∀ z : Fin n → ℝ, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
+    (bounds : ∀ r ∈ rows, RationalTightSystemWidths.RowBound B r)
+    (extra : RationalTightSystemWidths.RowBound B ⟨fun i => -(price i), limit⟩)
+    (massBound : ∀ i, (mass i).natAbs ≤ C)
+    {t : Threshold} (found : threshold rows (fun i => (mass i : ℚ)) price limit = some t) :
+    t.value.num.natAbs ≤ n * C * IntegralSystemWidths.determinantBound n B ∧
+      t.value.den ≤ IntegralSystemWidths.determinantBound n B := by
+  refine RationalTightSystemWidths.minimum_width (enforce price limit :: rows) mass U
+    (enforce_box price limit boxed) ?_ massBound ?_
+  · intro r listed
+    rcases List.mem_cons.mp listed with rfl | there
+    · exact extra
+    · exact bounds r there
+  · exact threshold_boundary rows (fun i => (mass i : ℚ)) price limit found
 
 end DirectedFlowCutGap.RationalStrictBudget

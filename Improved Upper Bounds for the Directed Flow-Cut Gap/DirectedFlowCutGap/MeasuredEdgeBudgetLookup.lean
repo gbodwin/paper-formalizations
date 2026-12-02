@@ -115,4 +115,38 @@ theorem lookup_exact (n : Nat) (budget : Code) :
     (lookup (pack (UniversalEdgeBudgetProfile.build n)) budget).1 = ExactFlowCutGap.efg n budget.value :=
   (lookup_value (UniversalEdgeBudgetProfile.build n) budget).trans (UniversalEdgeBudgetProfile.lookup_build n budget.value)
 
+private theorem Entry.fits_mono {entry : Entry} {a b : Nat} (fits : entry.fits a) (width : a ≤ b) :
+    entry.fits b := by
+  cases entry with
+  | never | always => trivial
+  | finite _ _ => exact Code.bounded_mono fits width
+
+theorem selected_profile_fits (n i : Nat) :
+    (selected (pack (UniversalEdgeBudgetProfile.build n)) i).fits (RationalEdgeBudgetThreshold.thresholdBits n) := by
+  rw [selected_pack]
+  by_cases range : i < n - 1
+  · have bound : i < (UniversalEdgeBudgetProfile.build n).toArray.size := by
+      simpa only [Vector.size_toArray] using range
+    rw [Array.getElem?_eq_getElem bound, Option.getD_some]
+    cases entry : (UniversalEdgeBudgetProfile.build n).toArray[i] with
+    | none => trivial
+    | some t =>
+      have found : (UniversalEdgeBudgetProfile.build n).get ⟨i, range⟩ = some t := entry
+      have width := UniversalEdgeBudgetProfile.table_entry_width ⟨i, range⟩ found
+      simp only [packEntry]
+      split
+      · exact width
+      · trivial
+  · have absent : (UniversalEdgeBudgetProfile.build n).toArray.size ≤ i := by
+      simpa only [Vector.size_toArray] using le_of_not_gt range
+    rw [Array.getElem?_eq_none_iff.mpr absent, Option.getD_none]
+    trivial
+
+theorem lookup_profile_paid (n : Nat) (budget : Code) {b : Nat} (fits : budget.Bounded b) :
+    let width := max b (RationalEdgeBudgetThreshold.thresholdBits n)
+    (lookup (pack (UniversalEdgeBudgetProfile.build n)) budget).2 ≤
+      1 + (n - 1) * (BinaryRawRational.budget width + 3) := by
+  exact lookup_paid _ _ (Code.bounded_mono fits (le_max_left ..))
+    (fun i => Entry.fits_mono (selected_profile_fits n i) (le_max_right ..))
+
 end DirectedFlowCutGap.MeasuredEdgeBudgetLookup

@@ -69,10 +69,76 @@ theorem dimensionEntry_spec {n : Nat} (positive : 0 < n) (k : Nat) (W : ℝ≥0)
     have known : P ∈ (pairs n).sublists := List.mem_sublists.mpr (List.filter_sublist ..)
     exact absent ⟨t, List.mem_flatMap.mpr ⟨A, listed, List.mem_flatMap.mpr ⟨P, known, here⟩⟩, admits⟩
 
+private def boundedDimensionEntry (n factor : Nat) : Option Threshold :=
+  RationalBudgetProfile.least (graphs n |>.flatMap fun A =>
+    (pairs n).sublists.flatMap fun P => RationalEdgeBudgetThreshold.boundedEntries A P factor)
+
+private theorem boundedDimensionEntry_spec {n : Nat} (positive : 0 < n) (k : Nat) (W : ℝ≥0) :
+    (∃ t, boundedDimensionEntry n k = some t ∧ t.admits (W : ℝ)) ↔ k < efg n W := by
+  rw [← dimensionEntry_spec positive k W]
+  simp only [boundedDimensionEntry, dimensionEntry, RationalBudgetProfile.least_admits]
+  have same (A : Adjacency n) (P : List (Edge n)) :=
+    (RationalEdgeBudgetThreshold.boundedEntries_counterprice A P k W).trans
+      (RationalEdgeBudgetThreshold.entries_counterprice A P k W).symm
+  constructor
+  · rintro ⟨t, listed, admits⟩
+    obtain ⟨A, a, there⟩ := List.mem_flatMap.mp listed
+    obtain ⟨P, p, entry⟩ := List.mem_flatMap.mp there
+    obtain ⟨result, smaller, tested⟩ := (same A P).mp ⟨t, entry, admits⟩
+    exact ⟨result, List.mem_flatMap.mpr ⟨A, a, List.mem_flatMap.mpr ⟨P, p, smaller⟩⟩, tested⟩
+  · rintro ⟨t, listed, admits⟩
+    obtain ⟨A, a, there⟩ := List.mem_flatMap.mp listed
+    obtain ⟨P, p, entry⟩ := List.mem_flatMap.mp there
+    obtain ⟨result, smaller, tested⟩ := (same A P).mpr ⟨t, entry, admits⟩
+    exact ⟨result, List.mem_flatMap.mpr ⟨A, a, List.mem_flatMap.mpr ⟨P, p, smaller⟩⟩, tested⟩
+
+private theorem nonnegative_threshold {n k : Nat} (option : Option Threshold)
+    (spec : ∀ W : ℝ≥0, (∃ t, option = some t ∧ t.admits (W : ℝ)) ↔ k < efg n W) :
+    ∀ t ∈ option, 0 ≤ t.value := by
+  intro t listed
+  by_contra! below
+  have admitted : t.admits ((0 : ℝ≥0) : ℝ) := Or.inl (by
+    rw [NNReal.coe_zero]
+    exact Rat.cast_lt_zero.mpr below)
+  have impossible := (spec 0).mp ⟨t, by simpa using listed, admitted⟩
+  rw [ExactFlowCutGap.efg_zero_of_small_budget (by norm_num : (0 : ℝ≥0) < 1)] at impossible
+  omega
+
+private theorem boundedDimensionEntry_eq {n : Nat} (positive : 0 < n) (k : Nat) :
+    boundedDimensionEntry n k = dimensionEntry n k := by
+  have left := boundedDimensionEntry_spec positive k
+  have right := dimensionEntry_spec positive k
+  apply RationalBudgetProfile.eq_of_admitsRational (nonnegative_threshold _ left) (nonnegative_threshold _ right)
+  intro W sign
+  let r : ℚ≥0 := ⟨W, sign⟩
+  have value : ((r : ℝ≥0) : ℝ) = (W : ℝ) := rfl
+  apply Bool.eq_iff_iff.mpr
+  rw [RationalBudgetProfile.admitsRational_spec, RationalBudgetProfile.admitsRational_spec, ← value]
+  exact (left (r : ℝ≥0)).trans (right (r : ℝ≥0)).symm
+
+theorem dimensionEntry_width {n k : Nat} (positive : 0 < n) (factor : k ≤ n) {t : Threshold}
+    (found : dimensionEntry n k = some t) :
+    RationalTightSystemWidths.Fits (2 ^ RationalEdgeBudgetThreshold.thresholdBits n) t.value := by
+  have small : boundedDimensionEntry n k = some t := (boundedDimensionEntry_eq positive k).trans found
+  obtain ⟨selected, member, value⟩ := RationalBudgetProfile.least_value_mem small
+  obtain ⟨A, _, there⟩ := List.mem_flatMap.mp member
+  obtain ⟨P, _, entry⟩ := List.mem_flatMap.mp there
+  have within := RationalEdgeBudgetThreshold.boundedEntry_width factor entry
+  rw [value] at within
+  have bound := RationalEdgeBudgetThreshold.thresholdBound_le_two_pow n
+  exact ⟨within.1.trans bound, within.2.trans bound⟩
+
 /-- Store one rational boundary and equality flag for each possibly failing
 integer factor, with an empty entry for a factor that never fails. -/
 def build (n : Nat) : Vector (Option Threshold) (n - 1) :=
   Vector.ofFn fun k => dimensionEntry n k.val
+
+theorem table_entry_width {n : Nat} (i : Fin (n - 1)) {t : Threshold} (found : (build n).get i = some t) :
+    RationalTightSystemWidths.Fits (2 ^ RationalEdgeBudgetThreshold.thresholdBits n) t.value := by
+  have inRange := i.isLt
+  have exactEntry : dimensionEntry n i.val = some t := by
+    simpa only [build, Vector.get_ofFn] using found
+  exact dimensionEntry_width (n := n) (k := i.val) (by omega) (by omega) exactEntry
 
 def lookup {n : Nat} (table : Vector (Option Threshold) (n - 1)) (W : ℚ≥0) : Nat :=
   ((Finset.range (n - 1)).filter fun k =>

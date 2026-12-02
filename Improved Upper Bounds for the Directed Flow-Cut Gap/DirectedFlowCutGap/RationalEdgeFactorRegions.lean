@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.NormalizedEdgeLP
-import DirectedFlowCutGap.RationalFacetCandidates
+import DirectedFlowCutGap.RationalTightSystemWidths
 import DirectedFlowCutGap.ExactEdgeWeightPadding
 import DirectedFlowCutGap.BinaryRawRational
 import DirectedFlowCutGap.RationalCoordinateProjection
@@ -506,5 +506,91 @@ theorem encode_value {n : ℕ} (x : Values n ℚ) (nonneg : ∀ i, 0 ≤ (x i : 
   have nonnegEntry : 0 ≤ length x (u,v) :=
     Rat.cast_nonneg.mp (nonneg (lengthIndex (u,v)))
   exact congrArg (fun q : ℚ => (q : ℝ)) (Rat.coe_toNNRat (length x (u,v)) nonnegEntry)
+
+open RationalTightSystemWidths (RowBound)
+
+theorem objective_intCast {n : Nat} (A : Adjacency n) (c : Edge n → ℤ) (i : Fin (Space n)) :
+    (objective (K := ℤ) A c i : ℚ) = objective A (fun e => (c e : ℚ)) i := by
+  unfold objective
+  split
+  · split <;> simp
+  · simp
+
+private theorem integer_row {m B : Nat} (coeff : Fin m → ℤ) (b : ℤ)
+    (small : ∀ i, (coeff i).natAbs ≤ B) (value : b.natAbs ≤ B) :
+    RowBound B ⟨fun i => (coeff i : ℚ), (b : ℚ)⟩ :=
+  ⟨1, coeff, -b, by norm_num, by simp, by simp, small, by simpa only [Int.natAbs_neg] using value⟩
+
+private theorem unit_sum (items : List ℤ) (unit : ∀ i ∈ items, i.natAbs ≤ 1) : items.sum.natAbs ≤ items.length := by
+  induction items with
+  | nil => simp
+  | cons value tail ih =>
+    rw [List.sum_cons, List.length_cons]
+    have head := unit value (List.mem_cons_self ..)
+    have rest := ih (fun i member => unit i (List.mem_cons_of_mem _ member))
+    exact (Int.natAbs_add_le _ _).trans (by omega)
+
+private theorem integral_terms {m B : Nat} (b : ℤ) (terms : List (Fin m × ℤ))
+    (rhs : b.natAbs ≤ B) (size : terms.length ≤ B) (unit : ∀ t ∈ terms, t.2.natAbs ≤ 1) :
+    RowBound B (row (b : ℚ) (terms.map fun t => (t.1, (t.2 : ℚ)))) := by
+  let term (i : Fin m) (t : Fin m × ℤ) : ℤ := if i = t.1 then t.2 else 0
+  let coeff (i : Fin m) := (terms.map (term i)).sum
+  have casted (i : Fin m) : (coeff i : ℚ) = (row (b : ℚ)
+      (terms.map fun t => (t.1, (t.2 : ℚ)))).coeff i := by
+    simp only [coeff, row, Int.cast_list_sum, List.map_map, Function.comp_def, term, apply_ite, Int.cast_zero]
+  have fits (i : Fin m) : (coeff i).natAbs ≤ B := by
+    have all (v : ℤ) (present : v ∈ terms.map (term i)) : v.natAbs ≤ 1 := by
+      obtain ⟨t, inTerms, equal⟩ := List.mem_map.mp present
+      rw [← equal]
+      unfold term
+      split
+      · exact unit t inTerms
+      · simp
+    exact (unit_sum _ all).trans (by simpa only [List.length_map] using size)
+  have shape : row (b : ℚ) (terms.map fun t => (t.1, (t.2 : ℚ))) =
+      ⟨fun i => (coeff i : ℚ), (b : ℚ)⟩ := by
+    unfold row
+    congr 1
+    funext i
+    exact (casted i).symm
+  rw [shape]
+  exact integer_row coeff b fits rhs
+
+theorem rows_integral {n : Nat} (A : Adjacency n) (budget : Nat) (P : List (Edge n)) :
+    ∀ r ∈ rows A (budget : ℚ≥0) P, RowBound (max 3 budget) r := by
+  intro r member
+  have margin : 3 ≤ max 3 budget := le_max_left ..
+  have budgetFits : budget ≤ max 3 budget := le_max_right ..
+  have oneFits : 1 ≤ max 3 budget := by omega
+  rw [rows, List.mem_append, List.mem_cons] at member
+  rcases member with (rfl | boxMember) | demandMember
+  · let coeff := objective A (fun _ => (-1 : ℤ))
+    have fit (i : Fin (Space n)) : (coeff i).natAbs ≤ max 3 budget := by
+      unfold coeff objective
+      split
+      · split <;> simp [oneFits]
+      · simp
+    have same : budgetRow A (budget : ℚ≥0) = ⟨fun i => (coeff i : ℚ), (budget : ℚ)⟩ := by
+      unfold budgetRow
+      congr 1
+      funext i
+      exact (by simpa [coeff] using (objective_intCast A (fun _ => (-1 : ℤ)) i).symm)
+    rw [same]
+    exact integer_row coeff budget fit (by simpa only [Int.natAbs_natCast] using budgetFits)
+  · obtain ⟨i, _, atBox⟩ := List.mem_flatMap.mp boxMember
+    rcases List.mem_cons.mp atBox with rfl | hi
+    · exact integral_terms 0 [(i, 1)] (by simp) oneFits (by simp)
+    · have same : r = row (upper (budget : ℚ≥0)) [(i,-1)] := List.mem_singleton.mp hi
+      rw [same, show upper (budget : ℚ≥0) = ((max 1 budget : Nat) : ℚ) by simp [upper, Nat.cast_max]]
+      exact integral_terms (max 1 budget : Nat) [(i, -1)]
+        (by simpa only [Int.natAbs_natCast] using (max_le oneFits budgetFits)) oneFits (by simp)
+  · obtain ⟨p, _, atDemand⟩ := List.mem_flatMap.mp demandMember
+    rcases List.mem_cons.mp atDemand with rfl | remaining
+    · exact integral_terms 0 [(potentialIndex p p.1, -1)] (by simp) oneFits (by simp)
+    · rcases List.mem_cons.mp remaining with rfl | atArc
+      · exact integral_terms (-1) [(potentialIndex p p.2, 1)] oneFits oneFits (by simp)
+      · obtain ⟨e, _, rfl⟩ := List.mem_map.mp atArc
+        exact integral_terms 0 [(lengthIndex e, 1), (potentialIndex p e.1, 1), (potentialIndex p e.2, -1)]
+          (by simp) margin (by simp)
 
 end DirectedFlowCutGap.RationalEdgeFactorRegions

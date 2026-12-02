@@ -68,4 +68,75 @@ theorem admitsRational_spec (record : Option Threshold) (W : ℚ) :
     simp only [admitsRational, Option.elim_some, decide_eq_true_eq, Option.some.injEq, exists_eq_left', Threshold.admits]
     exact_mod_cast Iff.rfl
 
+theorem least_value_mem {records : List Threshold} {t : Threshold} (found : least records = some t) :
+    ∃ s ∈ records, s.value = t.value := by
+  induction records generalizing t with
+  | nil => simp [least] at found
+  | cons head rest ih =>
+    cases reduced : least rest with
+    | none =>
+      have same : head = t := by simpa only [least, reduced, Option.elim_none, Option.some.injEq] using found
+      exact ⟨head, List.mem_cons_self, congrArg Threshold.value same⟩
+    | some tail =>
+      have same : join head tail = t := by simpa only [least, reduced, Option.elim_some, Option.some.injEq] using found
+      rw [← same]
+      unfold join
+      split
+      · exact ⟨head, List.mem_cons_self, rfl⟩
+      · split
+        · obtain ⟨s, listed, eq⟩ := ih reduced
+          exact ⟨s, List.mem_cons_of_mem _ listed, eq⟩
+        · exact ⟨head, List.mem_cons_self, rfl⟩
+
+private theorem value_le_of_subset {left right : Threshold} (lo : 0 ≤ left.value) (hi : 0 ≤ right.value)
+    (subset : ∀ W : ℚ, 0 ≤ W → admitsRational (some left) W = true → admitsRational (some right) W = true) :
+    right.value ≤ left.value := by
+  by_contra! reversed
+  let W := (left.value + right.value) / 2
+  have nonnegative : 0 ≤ W := by dsimp [W]; linarith only [lo, hi]
+  have after : left.value < W := by dsimp [W]; linarith
+  have before : W < right.value := by dsimp [W]; linarith
+  have yes : admitsRational (some left) W = true := by simp [admitsRational, after]
+  have no : admitsRational (some right) W = false := by
+    simp [admitsRational, not_lt_of_ge before.le, before.ne']
+  have accepted := subset W nonnegative yes
+  rw [no] at accepted
+  exact Bool.false_ne_true accepted
+
+theorem eq_of_admitsRational {left right : Option Threshold}
+    (leftNonnegative : ∀ t ∈ left, 0 ≤ t.value) (rightNonnegative : ∀ t ∈ right, 0 ≤ t.value)
+    (agree : ∀ W : ℚ, 0 ≤ W → admitsRational left W = admitsRational right W) : left = right := by
+  cases left with
+  | none =>
+    cases right with
+    | none => rfl
+    | some t =>
+      have sign := rightNonnegative t (by simp)
+      have same := agree (t.value + 1) (by positivity)
+      have after : t.value < t.value + 1 := by linarith
+      simp [admitsRational, after] at same
+  | some l =>
+    cases right with
+    | none =>
+      have sign := leftNonnegative l (by simp)
+      have same := agree (l.value + 1) (by positivity)
+      have after : l.value < l.value + 1 := by linarith
+      simp [admitsRational, after] at same
+    | some r =>
+      have lo := leftNonnegative l (by simp)
+      have hi := rightNonnegative r (by simp)
+      have value : r.value = l.value := le_antisymm
+        (value_le_of_subset lo hi fun W nonnegative test => (agree W nonnegative).symm.trans test)
+        (value_le_of_subset hi lo fun W nonnegative test => (agree W nonnegative).trans test)
+      have accepts := agree l.value lo
+      have flag : l.includesEndpoint = r.includesEndpoint := by
+        cases p : l.includesEndpoint <;> cases q : r.includesEndpoint <;>
+          simp [admitsRational, value, p, q] at accepts ⊢
+      congr 1
+      cases l
+      cases r
+      cases value
+      cases flag
+      rfl
+
 end DirectedFlowCutGap.RationalBudgetProfile

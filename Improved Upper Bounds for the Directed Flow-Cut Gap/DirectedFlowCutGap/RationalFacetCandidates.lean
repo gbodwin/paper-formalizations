@@ -274,10 +274,13 @@ private theorem rowNormal_eval_sub {n : ℕ} (r : Row n) (p q : Fin n → ℝ) :
 set_option maxHeartbeats 1700000 in
 /-- At an extreme minimizer at most one row per dimension suffices to
 preserve all tight equalities. -/
-theorem boundedCandidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
+theorem boundedCandidates_minimize_with_tight {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
     (boxed : ∀ z, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
     (valid : Satisfies rows x) :
-    ∃ q ∈ boundedCandidates rows, (∑ i, c i * (q i : ℝ)) ≤ ∑ i, c i * x i := by
+    ∃ q ∈ boundedCandidates rows, (∑ i, c i * (q i : ℝ)) ≤ (∑ i, c i * x i) ∧
+      ∃ selected : List (Row n), selected.Sublist rows ∧ selected.length ≤ n ∧
+        (∀ r ∈ selected, r.eval (fun i => (q i : ℝ)) = 0) ∧
+        ∀ y : Fin n → ℝ, (∀ r ∈ selected, r.eval y = 0) → y = fun i => (q i : ℝ) := by
   classical
   have compact : IsCompact (region rows) :=
     isCompact_Icc.of_isClosed_subset (region_closed rows) (fun z hz =>
@@ -298,6 +301,24 @@ theorem boundedCandidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n 
   obtain ⟨selected,selectedRows,small,spans⟩ := chooseSpanningRows tight
   let system := rows ++ selected.map negative
   have tightZero (r) (listed : r ∈ tight) : r.eval p=0 := of_decide_eq_true (List.mem_filter.mp listed).2
+  have unique (y : Fin n → ℝ) (zeroSelected : ∀ r ∈ selected, r.eval y = 0) : y = p := by
+    let shift := dotAt (y-p)
+    have annihilates : Submodule.span ℝ (rowNormals selected) ≤ LinearMap.ker shift := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨r,member,rfl⟩
+      apply LinearMap.mem_ker.mpr
+      change dot (rowNormal r) (y-p)=0
+      rw [rowNormal_eval_sub,zeroSelected r member,tightZero r (selectedRows.subset member),sub_self]
+    have fixed : ∀ r ∈ rows, r.eval p=0 → r.eval y=0 := by
+      intro r member zero
+      have listed : r ∈ tight := List.mem_filter.mpr ⟨member,decide_eq_true zero⟩
+      have within : rowNormal r ∈ Submodule.span ℝ (rowNormals tight) :=
+        Submodule.subset_span ⟨r,listed,rfl⟩
+      rw [← spans] at within
+      have diff : dot (rowNormal r) (y-p)=0 := LinearMap.mem_ker.mp (annihilates within)
+      rw [rowNormal_eval_sub,zero,sub_zero] at diff
+      exact diff
+    exact tight_unique rows c p y current_extreme minimum fixed
   have sat : Satisfies system p := by
     intro r member
     rcases List.mem_append.mp member with original | tight_member
@@ -311,35 +332,28 @@ theorem boundedCandidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n 
   | some q =>
     have cq := rational_to_real system q (solve_sound system q produced)
     let y : Fin n → ℝ := fun i => q i
-    let shift := dotAt (y-p)
     have zeroSelected (r) (member : r ∈ selected) : r.eval y=0 := by
       have original : r ∈ rows := (List.mem_filter.mp (selectedRows.subset member)).1
       have forward := cq r (List.mem_append_left _ original)
       have backward := cq (negative r) (List.mem_append_right _ (List.mem_map.mpr ⟨r,member,rfl⟩))
       rw [negative_eval] at backward
       exact le_antisymm (neg_nonneg.mp backward) forward
-    have annihilates : Submodule.span ℝ (rowNormals selected) ≤ LinearMap.ker shift := by
-      apply Submodule.span_le.mpr
-      rintro _ ⟨r,member,rfl⟩
-      apply LinearMap.mem_ker.mpr
-      change dot (rowNormal r) (y-p)=0
-      rw [rowNormal_eval_sub,zeroSelected r member,tightZero r (selectedRows.subset member),sub_self]
-    have fixed : ∀ r ∈ rows, r.eval p=0 → r.eval (fun i => (q i : ℝ))=0 := by
-      intro r member zero
-      have listed : r ∈ tight := List.mem_filter.mpr ⟨member,decide_eq_true zero⟩
-      have within : rowNormal r ∈ Submodule.span ℝ (rowNormals tight) :=
-        Submodule.subset_span ⟨r,listed,rfl⟩
-      rw [← spans] at within
-      have diff : dot (rowNormal r) (y-p)=0 := LinearMap.mem_ker.mp (annihilates within)
-      rw [rowNormal_eval_sub,zero,sub_zero] at diff
-      exact diff
-    have same := tight_unique rows c p (fun i => (q i : ℝ)) current_extreme minimum fixed
+    have same := unique y zeroSelected
+    have selectedIn : selected.Sublist rows := selectedRows.trans List.filter_sublist
     have chosen : selected ∈ smallTightSubsets rows :=
-      (mem_smallTightSubsets rows selected).mpr ⟨selectedRows.trans List.filter_sublist,small⟩
-    refine ⟨q,List.mem_filterMap.mpr ⟨selected,chosen,produced⟩,?_⟩
-    change dot c (fun i => (q i : ℝ)) ≤ dot c x
+      (mem_smallTightSubsets rows selected).mpr ⟨selectedIn,small⟩
+    refine ⟨q,List.mem_filterMap.mpr ⟨selected,chosen,produced⟩,?_,
+      selected,selectedIn,small,zeroSelected,fun z hz => (unique z hz).trans same.symm⟩
+    change dot c y ≤ dot c x
     rw [same]
     exact minimum x valid
+
+theorem boundedCandidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
+    (boxed : ∀ z, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
+    (valid : Satisfies rows x) :
+    ∃ q ∈ boundedCandidates rows, (∑ i, c i * (q i : ℝ)) ≤ ∑ i, c i * x i := by
+  obtain ⟨q, listed, lower, _⟩ := boundedCandidates_minimize_with_tight rows c x U boxed valid
+  exact ⟨q, listed, lower⟩
 
 theorem candidates_minimize {n : ℕ} (rows : List (Row n)) (c x : Fin n → ℝ) (U : ℝ)
     (boxed : ∀ z, Satisfies rows z → ∀ i, -U ≤ z i ∧ z i ≤ U)
