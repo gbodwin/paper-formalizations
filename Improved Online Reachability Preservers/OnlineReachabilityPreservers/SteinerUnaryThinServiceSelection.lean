@@ -426,4 +426,35 @@ noncomputable def steinerUnaryThinServiceSelectionMachine_run {n : ℕ}
   exact thinServiceSelectThen (thinServiceSelectThen (thinServiceSelectThen
     (thinServiceSelectThen replayRun copied) collected) chosen) halt
 
+
+/-- Inserting a sample archive changes only tape 100 of a ready selector. -/
+theorem steinerUnaryThinServiceSelectionStart_samples_tapes (graph : List SteinerGraphSeedStartSymbol)
+    (bits : List Bool) (n : ℕ) (queue : List SteinerThinAdmissionSymbol) (samples : List SteinerGraphSeedStartSymbol) :
+    (steinerUnaryThinServiceSelectionStart graph bits n queue samples).stk =
+      Function.update (steinerUnaryThinServiceSelectionStart graph bits n queue []).stk 100
+        (samples.reverse.map fun word => Sum.inr (Sum.inl word)) := by
+  unfold steinerUnaryThinServiceSelectionStart thinServiceSelectCfg
+  rw [steinerUnaryThinServiceReplayStart_samples_tapes]
+  funext port
+  by_cases sampleSlot : port=100
+  · subst port
+    rw [Function.update_self]
+    change Function.update (steinerUnaryThinServiceReplayStart graph bits n queue []).stk
+      (100 : Fin 180) (samples.reverse.map fun word => Sum.inr (Sum.inl word)) 100=_
+    rw [Function.update_self]
+  · rw [Function.update_of_ne sampleSlot]
+    refine Fin.addCases (m := 180) (n := 6) ?_ ?_ port sampleSlot
+    · intro i different
+      have differentLow : i≠100 := fun same => different (by subst i; rfl)
+      simp only [thinServiceSelectTapes,Fin.addCases_left,Function.update_of_ne differentLow]
+    · intro j _
+      simp only [thinServiceSelectTapes,Fin.addCases_right]
+
+/-- A ready selector has the exact original graph on its shared archive tape. -/
+theorem steinerUnaryThinServiceSelectionStart_graph_tape (graph : List SteinerGraphSeedStartSymbol)
+    (bits : List Bool) (n : ℕ) (queue : List SteinerThinAdmissionSymbol) (samples : List SteinerGraphSeedStartSymbol) :
+    (steinerUnaryThinServiceSelectionStart graph bits n queue samples).stk 82 =
+      graph.map (fun word => Sum.inr (Sum.inl word)) :=
+  steinerUnaryThinServiceReplayStart_graph_tape graph bits n queue samples
+
 end OnlineReachabilityPreservers

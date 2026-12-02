@@ -410,4 +410,35 @@ noncomputable def steinerUnaryThinServiceReplayMachine_run {n : ℕ} (graph requ
     sampleWord lastTable records) 1 := ⟨⟨1,rfl⟩,le_rfl⟩
   exact thinReplayThen (thinReplayThen startupExact servedExact) halt
 
+
+/-- At replay entry, the prepared sample archive occupies only its own tape. -/
+theorem steinerUnaryThinServiceReplayStart_samples_tapes (graph : ThinReplayGraph) (bits : List Bool) (n : ℕ)
+    (queue : ThinReplayAdmission) (samples : ThinReplayGraph) :
+    (steinerUnaryThinServiceReplayStart graph bits n queue samples).stk =
+      Function.update (steinerUnaryThinServiceReplayStart graph bits n queue []).stk 100
+        (samples.reverse.map fun word => Sum.inr (Sum.inl word)) := by
+  unfold steinerUnaryThinServiceReplayStart thinReplayCfg
+  funext port
+  by_cases sampleSlot : port=100
+  · subst port
+    rw [Function.update_self]
+    rfl
+  · rw [Function.update_of_ne sampleSlot]
+    refine Fin.addCases (m := 100) (n := 80) ?_ ?_ port sampleSlot
+    · intro i _
+      simp only [thinReplayTapes,Fin.addCases_left]
+    · intro j different
+      have nonzero : j≠0 := fun same => different (by subst j; rfl)
+      simp only [thinReplayTapes,Fin.addCases_right,thinReplayFresh,nonzero,ite_false]
+
+/-- At replay entry, port 82 contains the saved original graph. -/
+theorem steinerUnaryThinServiceReplayStart_graph_tape (graph : ThinReplayGraph) (bits : List Bool) (n : ℕ)
+    (queue : ThinReplayAdmission) (samples : ThinReplayGraph) :
+    (steinerUnaryThinServiceReplayStart graph bits n queue samples).stk 82 =
+      graph.map (fun word => Sum.inr (Sum.inl word)) := by
+  change ((graph.map (Sum.inl : SteinerGraphSeedStartSymbol → SteinerThinAdmissionSymbol)).map
+    (Sum.inr : SteinerThinAdmissionSymbol → ThinReplaySymbol)) = _
+  rw [List.map_map]
+  rfl
+
 end OnlineReachabilityPreservers

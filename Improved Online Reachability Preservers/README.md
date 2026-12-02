@@ -346,6 +346,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Polynomial clock in graph length](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L372)
   · [Short seed](OnlineReachabilityPreservers/SteinerUnaryThinCanonicalSeedPackets.lean#L349).
 
+  The original-input interval-thin selector takes the raw graph, unary
+  vertex count, cutoff, arrivals and raw seed on the same native
+  machine. The sample preparation and selector share
+  the original graph and the reversed sample archive on two tapes.
+  The exact run returns the selected graph and the service state.
+  A short seed stops before service and keeps the arrivals available.
+  [Joined native selector](OnlineReachabilityPreservers/SteinerUnaryThinFairSelection.lean#L269)
+  · [Exact output tape](OnlineReachabilityPreservers/SteinerUnaryThinFairSelection.lean#L321)
+  · [Short-seed run](OnlineReachabilityPreservers/SteinerUnaryThinFairSelection.lean#L333).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
