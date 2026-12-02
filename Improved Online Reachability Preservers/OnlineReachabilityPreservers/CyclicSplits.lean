@@ -1044,4 +1044,94 @@ theorem fullBridgeFree_of_short_parent_returns [LinearOrder I]
 
 end Longer
 
+/-- For half exclusion through six, a forward repeat of opposite slots
+can be shortened while retaining the river and final row. A backward
+repeat requires a crossed two-step return. -/
+theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (free : HalfBridgeFree (ListBefore paths) 6)
+    (parent : J → I) (monotone : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (separated : ∀ {i j}, i ≠ j → parent i = parent j →
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x))
+    (noTwo : NoCrossedTwoStepReturn paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
+  intro k small b earlier
+  have noParallel {a c : I} {x y : V} (different : a ≠ c)
+      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
+    no_parallel_list_steps free (by decide) different first second
+  by_cases short : k ≤ 3
+  · let old := listBridge_after_opposite_safe_split_through_five parent (fun {_ _ _} => steps)
+      (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) short b
+    exact free small old ((monotone earlier.le).lt_of_ne (old.river_ne_arc _).symm)
+  have size : k = 4 := by omega
+  subst k
+  let s := bridgeSlots b
+  let p (i : Fin 6) := parent (s i)
+  let v := b.vertex
+  have meet := bridgeSlots_corners b (paths := pieces) id (fun {_ _ _} h => h)
+  have piecesApart {i j : Fin 6} (apart : i ≠ j) : s i ≠ s j :=
+    fun eq => apart (bridgeSlots_injective b eq)
+  have nearby := bridgeSlots_parent_near parent (fun {_ _ _} => steps) (fun {_ _ _} => disjoint)
+    (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
+  have near (i j : Fin 6) (apart : i ≠ j) (nonopposite : j ≠ i+3) : p i ≠ p j := by
+    rcases cyclicNearSix i j apart nonopposite with rfl | rfl | rfl | rfl
+    · exact nearby.1 _
+    · exact (nearby.1 _).symm
+    · exact nearby.2 (by decide) _ apart
+    · exact (nearby.2 (by decide) _ apart.symm).symm
+  have early : p 4 < p 5 := (monotone earlier.le).lt_of_ne (near 4 5 (by decide) (by decide))
+  have forbid {a c r : I} {x y z : V} (ac : a ≠ c) (ra : r ≠ a) (rc : r ≠ c)
+      (first : ListBefore paths a x y) (last : ListBefore paths c y z)
+      (river : ListBefore paths r x z) (early : c < r) : False :=
+    free (by decide) (threeListBridge ac ra rc first last river) early
+  have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
+  have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
+  have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
+  have river : ListBefore paths (p 5) (v 0) (v 5) := steps b.riverStep
+  have opposite0 : p 0 ≠ p 3 := by
+    intro same
+    have apart := piecesApart (by decide : (0 : Fin 6) ≠ 3)
+    rcases separated apart same with forward | backward
+    · exact forbid (near 0 4 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
+        (near 5 4 (by decide) (by decide)) (forward (meet 0).1 (meet 3).2) e4 river early
+    · exact noTwo apart same (near 0 1 (by decide) (by decide)) (near 0 2 (by decide) (by decide))
+        (near 1 2 (by decide) (by decide)) (meet 0).2 (meet 3).1 (backward (meet 0).2 (meet 3).1)
+        (b.arcStep 1) (b.arcStep 2)
+  have opposite1 : p 1 ≠ p 4 := by
+    intro same
+    have apart := piecesApart (by decide : (1 : Fin 6) ≠ 4)
+    rcases separated apart same with forward | backward
+    · exact forbid (near 0 1 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
+        (near 5 1 (by decide) (by decide)) e0 (forward (meet 1).1 (meet 4).2) river (by rwa [same])
+    · exact noTwo apart same (near 1 2 (by decide) (by decide)) (near 1 3 (by decide) (by decide))
+        (near 2 3 (by decide) (by decide)) (meet 1).2 (meet 4).1 (backward (meet 1).2 (meet 4).1)
+        (b.arcStep 2) (b.arcStep 3)
+  have opposite2 : p 2 ≠ p 5 := by
+    intro same
+    have apart := piecesApart (by decide : (2 : Fin 6) ≠ 5)
+    rcases separated apart same with forward | backward
+    · exact forbid (near 3 4 (by decide) (by decide)) (near 2 3 (by decide) (by decide))
+        (near 2 4 (by decide) (by decide)) e3 e4 (forward (meet 2).2 (meet 5).1) (by rwa [same])
+    · exact noTwo apart same (near 2 3 (by decide) (by decide)) (near 2 4 (by decide) (by decide))
+        (near 3 4 (by decide) (by decide)) (meet 2).2 (meet 5).1 (backward (meet 2).2 (meet 5).1)
+        (b.arcStep 3) (b.arcStep 4)
+  have injective : Function.Injective p := by
+    intro i j same
+    by_contra apart
+    by_cases opposite : j = i+3
+    · subst j
+      fin_cases i
+      · exact opposite0 same
+      · exact opposite1 same
+      · exact opposite2 same
+      · exact opposite0 same.symm
+      · exact opposite1 same.symm
+      · exact opposite2 same.symm
+    · exact near i j apart opposite same
+  let old := liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b injective
+  exact free small old early
+
 end OnlineReachabilityPreservers

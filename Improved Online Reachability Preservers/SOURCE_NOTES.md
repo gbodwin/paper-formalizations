@@ -1104,6 +1104,34 @@ hypotheses.
 · [Indexed witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
 
+For half-six exclusion, the two width splits have a separate
+certificate. Suppose the union of all strict row comparisons has no
+directed triangle. The three supporting rows in that test may coincide.
+Two different opposite neighbors of a vertex cannot lie on one row.
+Their order on the row would close a triangle using two of the opposite
+comparisons. Each opposite link thus has four incidences disjoint from
+those of every other link. For simple half-six-free rows, pruning retains at least
+\(3M/4\) and gives unique intersections.
+
+When projecting a putative half-six bridge from vertex copies, a
+repeated terminal at distance two is ruled out by unique intersections.
+A terminal repeat at distance three traces a directed triangle. For
+the path split, any repeated parent must occupy opposite slots.
+Contiguous pieces in forward order shorten the chain to an original
+half-three bridge, with the same river row and final row. In backward order
+the gap forces a crossed two-step return, which is a directed triangle.
+With positive budgets and \(M\ge\max(n,p)\), the two splits, cropping,
+and peeling give a witness retaining \(M/8\) with all four
+starting-average caps and both original budgets. For distinct nonempty
+input rows, \(M\ge p\) follows and the cleaned witness is distinct
+and nonempty. The condition permits an original full three-bridge,
+whose two-step detour and river form a transitive triangle.
+[Four incidences per link](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L37)
+· [Vertex projection](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L96)
+· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1050)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

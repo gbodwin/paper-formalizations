@@ -1539,6 +1539,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Opposite-link count](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L53)
   · [Indexed witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
+  Half-six cleaning also holds when the union of all row
+  comparisons has no directed triangle, allowing full three-bridges.
+  On simple half-six-free rows, each opposite link uses four original
+  incidences that no other link uses, so at least three quarters of the
+  mass survives opposite pruning.
+  With positive budgets and \(M\ge\max(n,p)\), both
+  original budgets and all four starting-average caps hold with at least
+  \(M/8\) in the cleaned family. The distinct nonempty case also holds
+  with \(M\ge n\).
+  [Indexed cleaner](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

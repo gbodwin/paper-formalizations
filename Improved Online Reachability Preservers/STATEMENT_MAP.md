@@ -4474,6 +4474,20 @@ and the witness is distinct and nonempty.
 · [Indexed cleaning](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L78)
 · [Literal cleaning](OnlineReachabilityPreservers/OppositeLinkDensitySix.lean#L90).
 
+For simple half-six-free rows whose strict comparison graph has no directed
+triangle, opposite pruning retains at least \(3M/4\) of the original
+incidences. This condition allows full three-bridges and applies to the
+union of comparisons from all rows. The two width splits on the pruned
+input preserve half-six exclusion. With positive budgets
+and \(M\ge\max(n,p)\), the output retains at least \(M/8\) within the
+original budgets and all four original-average caps. With distinct
+nonempty input, \(M\ge n\) suffices and the output is distinct and
+nonempty.
+[Pruning mass](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L186)
+· [Both width splits](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L132)
+· [Indexed cleaning](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
+· [Literal cleaning](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
