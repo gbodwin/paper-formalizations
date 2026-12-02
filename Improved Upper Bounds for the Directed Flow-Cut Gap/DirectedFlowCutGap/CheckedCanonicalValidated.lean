@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.CanonicalInstructionRom
 import DirectedFlowCutGap.CachedCopiedDispatch
 import DirectedFlowCutGap.CheckedValidatedDispatch
 import DirectedFlowCutGap.CheckedFuelRun
@@ -238,5 +239,68 @@ theorem fromCopiedSource_polynomial {threshold : Nat} (positive : 0 < threshold)
     (fun n fuel => RelocatedReadPlan.copiedReadWork_eval n fuel fuel)
     (fun _ fit => RelocatedReadPlan.copiedReadWork_mono fit le_rfl le_rfl)
     (fromCopiedFuel_work positive)
+
+
+private def decodeRom (n fuel : Nat) (output : Read (Run 13384)) : Read (Plan n) :=
+  match output.1 with
+  | none => (none, output.2)
+  | some state => decodeCopied n fuel (state, output.2)
+
+private theorem decodeRom_add_charge (n fuel extra : Nat) (output : Run 13384 × Nat) :
+    let plan := decodeCopied n fuel output
+    decodeRom n fuel (some output.1, extra + output.2) = (plan.1, extra + plan.2) := by
+  obtain ⟨state, fee⟩ := output
+  unfold decodeRom decodeCopied
+  dsimp only
+  split <;> simp only [Nat.add_assoc]
+
+private def fromRomFuel (n threshold fuel : Nat) (source : Bits) : Read (Plan n) :=
+  decodeRom n fuel (CanonicalInstructionRom.run threshold fuel source)
+
+private theorem fromRomFuel_eq (n threshold fuel : Nat) (source : Bits) :
+    let original := fromCopiedFuel n threshold fuel source
+    fromRomFuel n threshold fuel source = (original.1, CanonicalInstructionRom.load.2 + original.2) :=
+  (congrArg (decodeRom n fuel) (CanonicalInstructionRom.run_spec threshold fuel source)).trans
+    (decodeRom_add_charge n fuel CanonicalInstructionRom.load.2 (copiedRun threshold fuel source))
+
+private theorem withAllowance_add_charge (extra : Nat)
+    (before after : (n threshold fuel : Nat) → Bits → Read (Plan n))
+    (same : ∀ n threshold fuel source,
+      let plan := before n threshold fuel source
+      after n threshold fuel source = (plan.1, extra + plan.2))
+    (n threshold : Nat) (source : Bits) :
+    let original := withAllowance before n threshold source
+    withAllowance after n threshold source = (original.1, extra + original.2) := by
+  simp only [withAllowance, same]
+  congr 1
+  ac_rfl
+
+/-- Use the serialized immutable program before the checked fractional
+dispatch and the existing addressed terminal-plan reader. -/
+def fromRomSource (n threshold : Nat) (source : Bits) : Read (Plan n) :=
+  withAllowance fromRomFuel n threshold source
+
+theorem fromRomSource_eq (n threshold : Nat) (source : Bits) :
+    let original := fromCopiedSource n threshold source
+    fromRomSource n threshold source = (original.1, CanonicalInstructionRom.load.2 + original.2) :=
+  withAllowance_add_charge CanonicalInstructionRom.load.2 fromCopiedFuel fromRomFuel fromRomFuel_eq
+    n threshold source
+
+attribute [local irreducible] CheckedFuelNatural.make BinaryFractionalGuesses.solveInput in
+theorem fromRomSource_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (fromRomSource n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  exact (congrArg Prod.fst (fromRomSource_eq n threshold (PhysicalSourceDispatch.input D))).trans
+    (fromCopiedSource_value D positive)
+
+theorem fromRomSource_polynomial {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (fromRomSource n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length := by
+  obtain ⟨p, bound⟩ := fromCopiedSource_polynomial positive
+  refine ⟨Polynomial.C (InstructionRom.readBudget 13384) + p, fun D => ?_⟩
+  rw [fromRomSource_eq, Polynomial.eval_add, Polynomial.eval_C]
+  exact Nat.add_le_add CanonicalInstructionRom.load_spec.2 (bound D)
 
 end DirectedFlowCutGap.CheckedCanonicalValidated

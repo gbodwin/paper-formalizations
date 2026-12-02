@@ -127,4 +127,23 @@ theorem copied_polynomial (threshold : Nat) :
       (copied threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
   compose_work serializer copiedCore threshold
 
+
+private opaque romCore : Core :=
+  usePositiveCore CheckedCanonicalValidated.fromRomSource
+    (fun D positive => CheckedCanonicalValidated.fromRomSource_value D positive)
+    (fun positive => CheckedCanonicalValidated.fromRomSource_polynomial positive)
+
+def withInstructionRom {n : Nat} (threshold : Nat) (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
+  compose serializer romCore threshold D
+
+theorem withInstructionRom_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (withInstructionRom threshold D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  compose_value serializer romCore D positive
+
+theorem withInstructionRom_polynomial (threshold : Nat) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (withInstructionRom threshold D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length :=
+  compose_work serializer romCore threshold
+
 end DirectedFlowCutGap.CheckedSetupComposition

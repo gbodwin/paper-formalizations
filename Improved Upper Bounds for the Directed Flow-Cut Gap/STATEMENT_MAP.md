@@ -53,6 +53,10 @@ The [closed-form binary charge proofs](verification/EXACT_RECORD_CHARGES_2026120
 
 Fusing the instruction and record copies preserves the complete values and recorded fees. The cached dispatcher installs its fixed instruction table through a direct array traversal. [Proof and fixture](verification/FUSED_PROGRAM_RECORDS_20261202.md)
 
+The [serialized checked instruction table](verification/LITERAL_INSTRUCTION_ROM_20261202.md) represents all nine opcodes in bits. Its decoder bounds work on every source, including malformed or truncated records. Both original-input variants decode the canonical program before dispatch and preserve the full optional output and unread tape. Their polynomial bounds cover recorded work with the fixed serialized program supplied.
+
+The [checked stable-band original wire](verification/STABLE_DYADIC_WIRE_20261202.md) uses the original total weight to certify the stable-band hypothesis before the draw. The computed catalogue has at most twice the binary logarithm of the maximum path length many exceptional bands. For positive vertex count, original weight below one and all nonexceptional bands have the near-linear original-factor family. The guard uses the existing exact evaluator, which remains exhaustive in general.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.
