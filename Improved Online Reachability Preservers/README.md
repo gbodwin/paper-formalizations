@@ -1528,11 +1528,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   mass and rounded-width assumptions, \(wq\le n\) and \(dq\le p\)
   suffice for the four caps, both budgets, and all-size exclusion
   at mass at least \(M/8\).
-  [One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
+  [One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1211)
   · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
   With positive budgets and \(M\ge8\max(n,p)\), the condition
   \(M^6\le128n^4p^3\) implies both fit tests.
   [Explicit density condition](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L489).
+  A second one-coordinate construction chooses slopes on a sphere in
+  an integer digit box. For \(w\ge2\) layers, \(d\) slopes, digit alphabet
+  size \(a\), and dimension \(h\), it uses
+  \(q=((w-1)(a-1)+1)^h\) when \(d(h(a-1)^2+1)\le a^h\).
+  For positive budgets and \(M\ge8\max(n,p)\), take the two rounded
+  original lower widths. The tests \(wq\le n\) and \(dq\le p\) give
+  an all-size full witness with the original caps and at least \(M/8\) mass.
+  [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
+  · [Original-average witness](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
 
 
 - For simple paths already excluding the chosen half or full bridges through

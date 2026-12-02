@@ -4750,7 +4750,7 @@ At \(w=d=16\), the composite modulus is \(q=1{,}052{,}929=17\cdot61{,}937\).
 The budgets \(n=p=16q\) fit at equality for \(M=1024q\), and the
 regular block itself has mass \(M/4\). The two-coordinate
 specified-prime test at these widths needs scale greater than \(4096^2\).
-[One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
+[One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1211)
 · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
 
 For positive budgets and \(M\ge8\max(n,p)\), the single inequality
@@ -4761,6 +4761,26 @@ Thus the stated density condition supplies both budgets, all four
 original caps and an all-size full witness of mass at least \(M/8\).
 This gives a sufficient starting-mass scale \(n^{2/3}p^{1/2}\).
 [Explicit density condition](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L489).
+
+A different one-coordinate regular block uses \(d\) slopes on a sphere
+in an integer box with \(h\) digits from \(0\) to \(a-1\). It is available
+when \(d(h(a-1)^2+1)\le a^h\). For \(w\ge2\) layers, a weighted sum
+along a bridge has total weight at most \(w-1\), so radix
+\(B=(w-1)(a-1)+1\) prevents carries.
+The modulus \(q=B^h\) also prevents wrapping. A bridge would make the
+river slope a weighted mean of vectors of the same squared norm, forcing
+each positively weighted slope to agree with the river's. The block has
+\(wq\) vertices, \(dq\) distinct simple rows of width \(w\), degree \(d\),
+and full exclusion at every size.
+
+For positive budgets and \(M\ge8\max(n,p)\), take \(w,d\) to be the
+rounded original lower widths. If \(wq\le n\) and \(dq\le p\),
+the all-size full witness has both budgets, all four original caps,
+and mass in \([M/8,M]\). This condition adds a range of feasible
+budgets. The unrestricted cleaning claim remains open.
+[Weighted-mean construction](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1170)
+· [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
+· [Witness at the original averages](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
 
 
 

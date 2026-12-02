@@ -937,7 +937,7 @@ At \(w=d=16\), the composite modulus is \(q=1{,}052{,}929=17\cdot61{,}937\).
 The budgets \(n=p=16q\) fit at equality for \(M=1024q\), and the
 regular block itself has mass \(M/4\). The two-coordinate
 specified-prime test at these widths needs scale greater than \(4096^2\).
-[One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1173)
+[One-coordinate regular block](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1211)
 · [Exact original caps at the packed modulus](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L435).
 
 For positive budgets and \(M\ge8\max(n,p)\), the single inequality
@@ -948,6 +948,31 @@ Thus the stated density condition supplies both budgets, all four
 original caps and an all-size full witness of mass at least \(M/8\).
 This gives a sufficient starting-mass scale \(n^{2/3}p^{1/2}\).
 [Explicit density condition](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L489).
+
+The same one-coordinate row construction accepts any injective integer
+slope encoding that separates weighted means of total weight at most
+\(w-1\), where \(w\ge2\) is the number of layers. The modulus satisfies
+\(q>(w-1)L\), with \(L\) an upper bound on the encoded slopes. Choose
+\(d\) slopes on one sphere in the digit box \(\{0,\ldots,a-1\}^h\). Pigeonholing by squared
+norm suffices when \(d(h(a-1)^2+1)\le a^h\). At radix
+\(B=(w-1)(a-1)+1\), each weighted digit sum is below \(B\), so equality
+of weighted integer encodings gives equality in every coordinate.
+Equal norms then make the sum of weighted squared distances to the
+river slope zero. Its first arc has positive weight, so its slope agrees
+with the river's, and their common vertex forces both rows to coincide.
+
+With positive budgets and \(M\ge8\max(n,p)\), use the two rounded
+original lower widths \(w,d\), and take \(q=B^h\). If \(wq\le n\)
+and \(dq\le p\), the resulting all-size full witness meets all four
+original caps with mass between \(M/8\) and \(M\). For \(w=8\) and
+\(d=2048\), the digit-sphere choice \(a=22\) and \(h=5\) uses
+\(q=71{,}008{,}211{,}968\). The packed quadratic fit uses \(q=549{,}789{,}384{,}705\).
+At \(n=wq\), \(p=dq\), and \(M=4wdq\) the digit-sphere block itself
+has mass \(M/4\). This adds a sufficient budget regime for the regular
+witness. General finite full cleaning remains open.
+[Weighted means and rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L1170)
+· [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
+· [Original-average witness](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
 
 A second comparison uses the packed block at a sixth-root width.
 For a fixed positive ratio bound \(A\) between the positive budgets,
