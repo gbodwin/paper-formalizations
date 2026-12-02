@@ -259,6 +259,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Actual output and fallback bound](OnlineReachabilityPreservers/SteinerThinSimplePathSupport.lean#L409)
   · [Theorem 19 size bound with high probability](OnlineReachabilityPreservers/SteinerThinSimpleTraceWork.lean#L130).
 
+  The same Theorem 19 guarantees follow from a fixed fair-bit array of at
+  most \(2|E|^2\) bits. Reading each edge's block as a residue modulo \(|E|\)
+  increases the mean and each event probability by at most a factor of \(e\)
+  relative to independent uniform thresholds. Under the same simple-route
+  promise, the evaluator records word work for the residue scans and service
+  on each supplied prefix. It caps the cutoff at the vertex count and handles
+  the edgeless case.
+  [Fair-bit law](OnlineReachabilityPreservers/SteinerThinModuloSampling.lean#L143)
+  · [Residue decoder and work](OnlineReachabilityPreservers/SteinerThinFairBitDecoderWork.lean#L39)
+  · [Theorem 19 with fair bits](OnlineReachabilityPreservers/SteinerThinSimpleFairBits.lean#L53).
+
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
