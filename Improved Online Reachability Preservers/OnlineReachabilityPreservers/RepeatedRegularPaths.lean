@@ -8,12 +8,109 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
+/-- Label a new row by its block and original row index, and every
+vertex on it by the same block and its original vertex index. -/
+def disjointRectangularPathCopies {n p : ℕ} (paths : Fin p → List (Fin n)) (count : ℕ)
+    (i : Fin (count*p)) : List (Fin (count*n)) :=
+  let label := (finProdFinEquiv.symm i : Fin count × Fin p)
+  (paths label.2).map (fun v => finProdFinEquiv (label.1,v))
+
+/-- Disjoint rectangular copies preserve full exclusion and the
+original common vertex degree and common row length. -/
+theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (paths : Fin p → List (Fin n))
+    (distinct : Function.Injective paths) (valid : ∀ i, paths i≠[] ∧ (paths i).Nodup)
+    (free : BridgeFree (Before paths) cutoff) (length : ∀ i, (paths i).length=width)
+    (degreeExact : ∀ v, (occurrences (fun i => (paths i).toFinset) v).card=degree) (count : ℕ) :
+    let copied := disjointRectangularPathCopies paths count
+    Function.Injective copied ∧ (∀ i, copied i≠[] ∧ (copied i).Nodup) ∧
+      BridgeFree (Before copied) cutoff ∧ (∀ i, (copied i).length=width) ∧
+      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card=degree := by
+  let code (size : ℕ) : Fin count × Fin size ≃ Fin (count*size) := finProdFinEquiv
+  let block (size : ℕ) (i : Fin (count*size)) := ((code size).symm i).1
+  let index (size : ℕ) (i : Fin (count*size)) := ((code size).symm i).2
+  let insert (size : ℕ) (q : Fin count) : Fin size ↪ Fin (count*size) :=
+    ⟨fun x => code size (q,x),fun _ _ same => congrArg Prod.snd ((code size).injective same)⟩
+  let copied := disjointRectangularPathCopies paths count
+  have row (i : Fin (count*p)) : copied i=(paths (index p i)).map (insert n (block p i)) := rfl
+  have blockInsert (size : ℕ) (q : Fin count) (x : Fin size) : block size (insert size q x)=q := by
+    change ((code size).symm (code size (q,x))).1=q
+    rw [Equiv.symm_apply_apply]
+  have indexInsert (size : ℕ) (q : Fin count) (x : Fin size) : index size (insert size q x)=x := by
+    change ((code size).symm (code size (q,x))).2=x
+    rw [Equiv.symm_apply_apply]
+  have recover {size : ℕ} {i j : Fin (count*size)} (hBlock : block size i=block size j)
+      (hIndex : index size i=index size j) : i=j :=
+    (code size).symm.injective (Prod.ext hBlock hIndex)
+  have mem (i : Fin (count*p)) (x : Fin (count*n)) :
+      x∈copied i ↔ block n x=block p i ∧ index n x∈paths (index p i) := by
+    rw [row,List.mem_map]
+    constructor
+    · rintro ⟨v,on,rfl⟩
+      exact ⟨blockInsert _ _ _,by rwa [indexInsert]⟩
+    · intro ⟨onBlock,onPath⟩
+      exact ⟨index n x,onPath,recover ((blockInsert _ _ _).trans onBlock.symm) (indexInsert _ _ _)⟩
+  have project (i : Fin (count*p)) : (copied i).map (index n)=paths (index p i) := by
+    rw [row,List.map_map,show index n ∘ insert n (block p i)=id from funext (indexInsert n (block p i)),List.map_id_fun]
+    rfl
+  have copiedValid (i : Fin (count*p)) : copied i≠[] ∧ (copied i).Nodup := by
+    rw [row]
+    exact ⟨by simpa using (valid (index p i)).1,(valid (index p i)).2.map (insert n (block p i)).injective⟩
+  have copiedDistinct : Function.Injective copied := by
+    intro i j same
+    obtain ⟨x,on⟩ := List.exists_mem_of_ne_nil (copied i) (copiedValid i).1
+    have left := ((mem i x).mp on).1
+    have right := ((mem j x).mp (same ▸ on)).1
+    have projected := congrArg (List.map (index n)) same
+    rw [project,project] at projected
+    exact recover (left.symm.trans right) (distinct projected)
+  have step {i : Fin (count*p)} {x y : Fin (count*n)} (before : Before copied i x y) :
+      Before paths (index p i) (index n x) (index n y) := by
+    have mapped := listBefore_map (index n)
+      (show ((copied i).map (index n)).Nodup by rw [project]; exact (valid (index p i)).2) before
+    change Before (fun j => (copied j).map (index n)) i (index n x) (index n y) at mapped
+    rw [show (fun j => (copied j).map (index n))=paths ∘ index p from funext project] at mapped
+    exact mapped
+  have copiedFree : BridgeFree (Before copied) cutoff := by
+    intro d short
+    refine ⟨fun b => ?_⟩
+    have vertexBlock (i : Fin (d+2)) : block n (b.vertex i)=block p b.river := by
+      induction i using Fin.induction with
+      | zero => exact ((mem _ _).mp b.riverStep.1).1
+      | succ i previous =>
+        have first := ((mem _ _).mp (b.arcStep i).1).1
+        have last := ((mem _ _).mp (b.arcStep i).2.1).1
+        exact last.trans (first.symm.trans previous)
+    have arcBlock (i : Fin (d+1)) : block p (b.arc i)=block p b.river :=
+      (((mem _ _).mp (b.arcStep i).1).1).symm.trans (vertexBlock i.castSucc)
+    let old : Bridge (Before paths) d :=
+      { vertex := index n ∘ b.vertex
+        arc := index p ∘ b.arc
+        river := index p b.river
+        distinctVertices := fun i j eq => b.distinctVertices (recover ((vertexBlock i).trans (vertexBlock j).symm) eq)
+        distinctArcs := fun i j eq => b.distinctArcs (recover ((arcBlock i).trans (arcBlock j).symm) eq)
+        river_ne_arc := fun i eq => b.river_ne_arc i (recover (arcBlock i).symm eq)
+        riverStep := step b.riverStep
+        arcStep := fun i => step (b.arcStep i) }
+    exact (free short).false old
+  have copiedDegree (x : Fin (count*n)) : (occurrences (fun i => (copied i).toFinset) x).card=degree := by
+    have exactSet : occurrences (fun i => (copied i).toFinset) x=
+        (occurrences (fun i => (paths i).toFinset) (index n x)).map (insert p (block n x)) := by
+      ext i
+      simp only [mem_occurrences,List.mem_toFinset,Finset.mem_map]
+      rw [mem]
+      constructor
+      · rintro ⟨same,on⟩
+        exact ⟨index p i,on,recover ((blockInsert _ _ _).trans same) (indexInsert _ _ _)⟩
+      · rintro ⟨j,on,rfl⟩
+        exact ⟨(blockInsert _ _ _).symm,by rwa [indexInsert]⟩
+    rw [exactSet,card_map,degreeExact]
+  have copiedLength (i : Fin (count*p)) : (copied i).length=width := by rw [row,List.length_map,length]
+  exact ⟨copiedDistinct,copiedValid,copiedFree,copiedLength,copiedDegree⟩
+
 /-- Number the rows and vertices by a block and their labels in the
 original family. Each copied row stays within its own vertex block. -/
 def disjointListPathCopies {n : ℕ} (paths : Fin n → List (Fin n)) (count : ℕ)
-    (i : Fin (count*n)) : List (Fin (count*n)) :=
-  let label := (finProdFinEquiv.symm i : Fin count × Fin n)
-  (paths label.2).map (fun v => finProdFinEquiv (label.1,v))
+    (i : Fin (count*n)) : List (Fin (count*n)) := disjointRectangularPathCopies paths count i
 
 /-- Disjoint copies preserve full bridge exclusion, simple distinct
 nonempty rows, and the common degree and length. -/
@@ -24,84 +121,78 @@ theorem disjointListPathCopies_regular {n width cutoff : ℕ} (paths : Fin n →
     let copied := disjointListPathCopies paths count
     Function.Injective copied ∧ (∀ i, copied i≠[] ∧ (copied i).Nodup) ∧
       BridgeFree (Before copied) cutoff ∧ (∀ i, (copied i).length=width) ∧
-      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card=width := by
-  let code : Fin count × Fin n ≃ Fin (count*n) := finProdFinEquiv
-  let block (i : Fin (count*n)) := (code.symm i).1
-  let index (i : Fin (count*n)) := (code.symm i).2
-  let insert (q : Fin count) : Fin n ↪ Fin (count*n) :=
-    ⟨fun x => code (q,x),fun _ _ same => congrArg Prod.snd (code.injective same)⟩
-  let copied := disjointListPathCopies paths count
-  have row (i : Fin (count*n)) : copied i=(paths (index i)).map (insert (block i)) := rfl
-  have blockInsert (q : Fin count) (x : Fin n) : block (insert q x)=q := by
-    change (code.symm (code (q,x))).1=q
-    rw [Equiv.symm_apply_apply]
-  have indexInsert (q : Fin count) (x : Fin n) : index (insert q x)=x := by
-    change (code.symm (code (q,x))).2=x
-    rw [Equiv.symm_apply_apply]
-  have recover {i j : Fin (count*n)} (hBlock : block i=block j) (hIndex : index i=index j) : i=j :=
-    code.symm.injective (Prod.ext hBlock hIndex)
-  have mem (i x : Fin (count*n)) : x∈copied i ↔ block x=block i ∧ index x∈paths (index i) := by
-    rw [row,List.mem_map]
-    constructor
-    · rintro ⟨v,on,rfl⟩
-      exact ⟨blockInsert _ _,by rwa [indexInsert]⟩
-    · intro ⟨onBlock,onPath⟩
-      exact ⟨index x,onPath,recover ((blockInsert _ _).trans onBlock.symm) (indexInsert _ _)⟩
-  have project (i : Fin (count*n)) : (copied i).map index=paths (index i) := by
-    rw [row,List.map_map,show index ∘ insert (block i)=id from funext (indexInsert (block i)),List.map_id_fun]
-    rfl
-  have copiedValid (i : Fin (count*n)) : copied i≠[] ∧ (copied i).Nodup := by
-    rw [row]
-    exact ⟨by simpa using (valid (index i)).1,(valid (index i)).2.map (insert (block i)).injective⟩
-  have copiedDistinct : Function.Injective copied := by
-    intro i j same
-    obtain ⟨x,on⟩ := List.exists_mem_of_ne_nil (copied i) (copiedValid i).1
-    have left := ((mem i x).mp on).1
-    have right := ((mem j x).mp (same ▸ on)).1
-    have projected := congrArg (List.map index) same
-    rw [project,project] at projected
-    exact recover (left.symm.trans right) (distinct projected)
-  have step {i x y : Fin (count*n)} (before : Before copied i x y) : Before paths (index i) (index x) (index y) := by
-    have mapped := listBefore_map index (show ((copied i).map index).Nodup by rw [project]; exact (valid (index i)).2) before
-    change Before (fun j => (copied j).map index) i (index x) (index y) at mapped
-    rw [show (fun j => (copied j).map index)=paths ∘ index from funext project] at mapped
-    exact mapped
-  have copiedFree : BridgeFree (Before copied) cutoff := by
-    intro d short
-    refine ⟨fun b => ?_⟩
-    have vertexBlock (i : Fin (d+2)) : block (b.vertex i)=block b.river := by
-      induction i using Fin.induction with
-      | zero => exact ((mem _ _).mp b.riverStep.1).1
-      | succ i previous =>
-        have first := ((mem _ _).mp (b.arcStep i).1).1
-        have last := ((mem _ _).mp (b.arcStep i).2.1).1
-        exact last.trans (first.symm.trans previous)
-    have arcBlock (i : Fin (d+1)) : block (b.arc i)=block b.river :=
-      (((mem _ _).mp (b.arcStep i).1).1).symm.trans (vertexBlock i.castSucc)
-    let old : Bridge (Before paths) d :=
-      { vertex := index ∘ b.vertex
-        arc := index ∘ b.arc
-        river := index b.river
-        distinctVertices := fun i j eq => b.distinctVertices (recover ((vertexBlock i).trans (vertexBlock j).symm) eq)
-        distinctArcs := fun i j eq => b.distinctArcs (recover ((arcBlock i).trans (arcBlock j).symm) eq)
-        river_ne_arc := fun i eq => b.river_ne_arc i (recover (arcBlock i).symm eq)
-        riverStep := step b.riverStep
-        arcStep := fun i => step (b.arcStep i) }
-    exact (free short).false old
-  have copiedDegree (x : Fin (count*n)) : (occurrences (fun i => (copied i).toFinset) x).card=width := by
-    have exactSet : occurrences (fun i => (copied i).toFinset) x=
-        (occurrences (fun i => (paths i).toFinset) (index x)).map (insert (block x)) := by
-      ext i
-      simp only [mem_occurrences,List.mem_toFinset,Finset.mem_map]
-      rw [mem]
-      constructor
-      · rintro ⟨same,on⟩
-        exact ⟨index i,on,recover ((blockInsert _ _).trans same) (indexInsert _ _)⟩
-      · rintro ⟨j,on,rfl⟩
-        exact ⟨(blockInsert _ _).symm,by rwa [indexInsert]⟩
-    rw [exactSet,card_map,degree]
-  have copiedLength (i : Fin (count*n)) : (copied i).length=width := by rw [row,List.length_map,length]
-  exact ⟨copiedDistinct,copiedValid,copiedFree,copiedLength,copiedDegree⟩
+      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card=width :=
+  disjointRectangularPathCopies_regular paths distinct valid free length degree count
+
+
+/-- Repeat a compatible regular block within both budgets and the
+original mass. If one block fits, rounding down the number of copies
+keeps at least one eighth of the original mass. -/
+theorem frozen_of_compatible_regular_path_block {n₀ p₀ n p M degree width cutoff : ℕ}
+    (base : Fin p₀ → List (Fin n₀)) (distinct : Function.Injective base)
+    (valid : ∀ i, base i≠[] ∧ (base i).Nodup) (free : BridgeFree (Before base) cutoff)
+    (length : ∀ i, (base i).length=width)
+    (degreeExact : ∀ v, (occurrences (fun i => (base i).toFinset) v).card=degree)
+    (nv : 0<n₀) (np : 0<p₀) (widthPos : 0<width)
+    (nFit : n₀≤n) (pFit : p₀≤p) (mFit : width*p₀≤M)
+    (lowerV : M≤4*degree*n) (lowerI : M≤4*width*p)
+    (upperV : degree*n≤4*M) (upperI : width*p≤4*M) :
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let blockMass := width*p₀
+  have massPos : 0<blockMass := Nat.mul_pos widthPos np
+  let count := min (n/n₀) (min (p/p₀) (M/blockMass))
+  let clean := disjointRectangularPathCopies base count
+  have byDegree : degree*n₀=blockMass := by
+    have sum : (∑ v, (occurrences (fun i => (base i).toFinset) v).card)=∑ i, (base i).length := by
+      rw [sum_occurrences]
+      exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (valid i).2
+    simpa [blockMass,degreeExact,length,Nat.mul_comm] using sum
+  have keepsHalf {limit block : ℕ} (positive : 0<block) (fits : block≤limit) : limit≤2*(limit/block*block) := by
+    have some : 0<limit/block := Nat.div_pos fits positive
+    calc
+      limit ≤ block*(limit/block+1) := (Nat.lt_mul_div_succ limit positive).le
+      _ ≤ block*(2*(limit/block)) := Nat.mul_le_mul_left _ (by omega)
+      _ = _ := by ring
+  have byVertices : M≤8*((n/n₀)*blockMass) := calc
+    M ≤ 4*degree*n := lowerV
+    _ ≤ (4*degree)*(2*((n/n₀)*n₀)) := Nat.mul_le_mul_left _ (keepsHalf nv nFit)
+    _ = 8*((n/n₀)*blockMass) := by rw [← byDegree]; ring
+  have byRows : M≤8*((p/p₀)*blockMass) := calc
+    M ≤ 4*width*p := lowerI
+    _ ≤ (4*width)*(2*((p/p₀)*p₀)) := Nat.mul_le_mul_left _ (keepsHalf np pFit)
+    _ = 8*((p/p₀)*blockMass) := by dsimp only [blockMass]; ring
+  have byMass : M≤8*((M/blockMass)*blockMass) :=
+    (keepsHalf massPos mFit).trans (Nat.mul_le_mul_right _ (by decide))
+  have enough : M≤8*(count*blockMass) := by
+    rcases le_total (n/n₀) (min (p/p₀) (M/blockMass)) with v | beyond
+    · simpa only [count,min_eq_left v] using byVertices
+    rcases le_total (p/p₀) (M/blockMass) with row | total
+    · simpa only [count,min_eq_right beyond,min_eq_left row] using byRows
+    · simpa only [count,min_eq_right beyond,min_eq_right total] using byMass
+  have vertices : count*n₀≤n :=
+    (Nat.mul_le_mul_right _ (min_le_left _ _)).trans (Nat.div_mul_le_self _ _)
+  have rows : count*p₀≤p :=
+    (Nat.mul_le_mul_right _ ((min_le_right _ _).trans (min_le_left _ _))).trans (Nat.div_mul_le_self _ _)
+  have mass : count*blockMass≤M :=
+    (Nat.mul_le_mul_right _ ((min_le_right _ _).trans (min_le_right _ _))).trans (Nat.div_mul_le_self _ _)
+  obtain ⟨cleanDistinct,cleanValid,cleanFree,cleanLength,cleanDegree⟩ :=
+    disjointRectangularPathCopies_regular base distinct valid free length degreeExact count
+  have counted : (∑ i, (clean i).length)=count*blockMass := by
+    simp [clean,cleanLength,blockMass,Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm]
+  have cap {q h : ℕ} (positive : 0<q) (lower : M≤4*h*q) (upper : h*q≤4*M) :
+      (M:ℝ)/(4*(q:ℝ))≤h ∧ (h:ℝ)≤4*(M:ℝ)/q := by
+    have fitting : M≤h*(4*q) := lower.trans_eq (by ring)
+    have real : (0:ℝ)<q := by exact_mod_cast positive
+    exact ⟨(div_le_iff₀ (by positivity)).mpr (by exact_mod_cast fitting),
+      (le_div_iff₀ real).mpr (by exact_mod_cast upper)⟩
+  have vertexCap := cap (nv.trans_le nFit) lowerV upperV
+  have rowCap := cap (np.trans_le pFit) lowerI upperI
+  exact ⟨count*n₀,vertices,count*p₀,rows,clean,cleanDistinct,cleanValid,cleanFree,
+    by rwa [counted],by rwa [counted],
+    fun v => by rw [show (occurrences (fun i => (clean i).toFinset) v).card=degree from cleanDegree v]; exact vertexCap,
+    fun i => by rw [show (clean i).length=width from cleanLength i]; exact rowCap⟩
 
 /-- A sufficiently large pair of original budgets can host a uniform
 bridge-free family of any compatible width. Integer copies of the
@@ -115,54 +206,12 @@ theorem exists_frozen_regular_paths_at_compatible_width (width cutoff : ℕ) (la
   obtain ⟨size,positive,base,distinct,valid,free,length,degree⟩ := exists_regular_fullFree_path_family width cutoff large
   refine ⟨size,positive,?_⟩
   intro n p M nFit pFit largeMass lower upper
-  let limit := min (min n p) (M/width)
-  let count := limit/size
-  let used := count*size
-  let clean := disjointListPathCopies base count
-  have widthPos : 0<width := by omega
-  have fits : size≤limit := le_min (le_min nFit pFit)
-    ((Nat.le_div_iff_mul_le widthPos).mpr (by simpa only [Nat.mul_comm size] using largeMass))
-  have countPos : 0<count := Nat.div_pos fits positive
-  have usedFit : used≤limit := Nat.div_mul_le_self _ _
-  have limitBound : limit≤2*used := calc
-    _ ≤ (count+1)*size := (Nat.lt_mul_div_succ limit positive).le.trans_eq (by ring)
-    _ ≤ (2*count)*size := Nat.mul_le_mul_right _ (by omega)
-    _ = _ := by dsimp only [used]; ring
-  have quotientPos : 0<M/width := positive.trans_le (fits.trans (min_le_right _ _))
-  have qSide : M≤4*width*(M/width) := calc
-    _ ≤ width*(M/width+1) := (Nat.lt_mul_div_succ M widthPos).le
-    _ ≤ width*(4*(M/width)) := Nat.mul_le_mul_left _ (by omega)
-    _ = _ := by ring
-  have paid : M≤4*width*limit := by
-    rcases le_total (min n p) (M/width) with first | second
-    · simpa only [limit,min_eq_left first] using lower
-    · simpa only [limit,min_eq_right second] using qSide
-  obtain ⟨cleanDistinct,cleanValid,cleanFree,cleanLen,cleanDegree⟩ :=
-    disjointListPathCopies_regular base distinct valid free length degree count
-  have cleanMass : (∑ i, (clean i).length)=width*used := by
-    simp [clean,cleanLen,used,Nat.mul_comm]
-  have mass : M≤8*(∑ i, (clean i).length) := by
-    rw [cleanMass]
-    exact (paid.trans (Nat.mul_le_mul_left (4*width) limitBound)).trans_eq (by ring)
-  have massUpper : (∑ i, (clean i).length)≤M := by
-    rw [cleanMass]
-    exact (Nat.mul_le_mul_left width (usedFit.trans (min_le_right _ _))).trans
-      (by simpa only [Nat.mul_comm width] using Nat.div_mul_le_self M width)
-  have cap (q : ℕ) (pos : 0<q) (small : min n p≤q) (big : q≤max n p) :
-      (M:ℝ)/(4*(q:ℝ))≤width ∧ (width:ℝ)≤4*(M:ℝ)/q := by
-    have natLower : M≤width*(4*q) :=
-      (lower.trans (Nat.mul_le_mul_left (4*width) small)).trans_eq (by ring)
-    have natUpper : width*q≤4*M := (Nat.mul_le_mul_left width big).trans upper
-    have qPos : (0:ℝ)<q := by exact_mod_cast pos
-    exact ⟨(div_le_iff₀ (by positivity)).mpr (by exact_mod_cast natLower),
-      (le_div_iff₀ qPos).mpr (by exact_mod_cast natUpper)⟩
-  have degreeCap := cap n (positive.trans_le nFit) (min_le_left _ _) (le_max_left _ _)
-  have lengthCap := cap p (positive.trans_le pFit) (min_le_right _ _) (le_max_right _ _)
-  exact ⟨used,usedFit.trans ((min_le_left _ _).trans (min_le_left _ _)),
-    used,usedFit.trans ((min_le_left _ _).trans (min_le_right _ _)),
-    clean,cleanDistinct,cleanValid,cleanFree,mass,massUpper,
-    fun v => by rw [show (occurrences (fun i => (clean i).toFinset) v).card=width from cleanDegree v]; exact degreeCap,
-    fun i => by rw [show (clean i).length=width from cleanLen i]; exact lengthCap⟩
+  exact frozen_of_compatible_regular_path_block base distinct valid free length degree
+    positive positive (by omega) nFit pFit largeMass
+    (lower.trans (Nat.mul_le_mul_left _ (min_le_left _ _)))
+    (lower.trans (Nat.mul_le_mul_left _ (min_le_right _ _)))
+    ((Nat.mul_le_mul_left _ (le_max_left _ _)).trans upper)
+    ((Nat.mul_le_mul_left _ (le_max_right _ _)).trans upper)
 
 /-- At any fixed finite full cutoff, sufficiently large original
 budgets allow both original averages to range up to 128. A simple

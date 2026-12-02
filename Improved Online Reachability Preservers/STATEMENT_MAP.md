@@ -4351,8 +4351,8 @@ The original rows are distinct, nonempty, simple, half-two-free and
 have mass \(M\ge n\). The witness excludes full bridges through the
 prescribed finite cutoff and has distinct nonempty simple rows.
 [Exact regularity](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
-· [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
-· [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+· [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
+· [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
 
 For any finite cutoff and common row length at least two, a finite
 family may have a prescribed common vertex degree. The two side
@@ -4360,6 +4360,15 @@ counts use the same positive multiplier. The rows are distinct,
 nonempty and simple and exclude all full bridges through the cutoff.
 [Incidence girth](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L107)
 · [Prescribed degree and row length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+
+The common upper bound on the two input means may be any fixed
+natural number. The threshold on both original budgets can depend on
+that bound and the finite cutoff. The output fits both budgets and
+all four original caps, has mass from \(M/8\) to \(M\), and is full-free
+through the selected cutoff. The input conditions are the same as for
+the bound 128 above.
+[Rectangular block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
+· [Arbitrary bounded input means](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both

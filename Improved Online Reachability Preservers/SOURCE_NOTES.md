@@ -610,9 +610,9 @@ excludes half-bridges through two and has \(M\ge n\), the output
 excludes full bridges through the prescribed cutoff, fits both original
 budgets and all four original-average caps, and keeps at least \(M/8\).
 [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
-· [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
-· [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L109)
-· [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+· [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
+· [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L200)
+· [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
 
 The same reduced-word argument applies to different row and vertex
 degrees. For a requested vertex degree \(d\) and row length \(w\), label
@@ -631,6 +631,29 @@ positive integer \(t\).
 [Girth from the edge action](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L127)
 · [Rectangular incidence girth](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L107)
 · [Exact row lengths and vertex degrees](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+
+The block need not have the same number of row and vertex labels.
+Write its mass as either the vertex count times the common degree
+or the row count times the common length. The largest integer number
+of copies that fits is the minimum of the two budget quotients and the
+mass quotient. When one block fits, multiplication back from each
+integer quotient keeps at least half of its original limit. Each
+support limit then gives an \(M/8\) mass guarantee, and the mass
+limit gives an \(M/2\) guarantee.
+
+Fix a bound \(C\) on both original averages. In the dense case the
+ceilings of \(M/(4n)\) and \(M/(4p)\) choose the two regular values
+and satisfy all four caps. Each value is at most \(C\). There are
+finitely many resulting pairs, so a single threshold on both budgets
+fits one block of every required shape, including its mass. The input
+has distinct nonempty simple rows, excludes half-bridges through two
+and has \(M\ge n\), as in the bound-128 case. The existing all-size
+construction covers low mass. This gives the original-average witness for
+every fixed \(C\) and finite cutoff, with both budgets and mass from
+\(M/8\) to \(M\).
+[Rectangular copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
+· [Compatible block](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
+· [Bounded original averages](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an

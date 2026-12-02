@@ -1390,12 +1390,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   has distinct nonempty simple rows, both original budgets, all four
   original-average caps and at least \(M/8\) incidences.
   [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
-  · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+  · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
 - At a prescribed finite cutoff, there is also a full-bridge-free
   family with any prescribed common vertex degree and any common row
   length at least two. The vertex and row counts are respectively
   the row length and the degree times one positive integer.
   [Prescribed degree and length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+- For any fixed bound on the two original averages, the same
+  original-budget conclusion holds once both budgets are sufficiently
+  large for the bound and the cutoff. In the dense case, choose the
+  common vertex degree and row length separately and repeat the
+  resulting block. The witness meets all four original caps and
+  retains at least \(M/8\).
+  [Block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
+  · [Arbitrary fixed average bound](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+
