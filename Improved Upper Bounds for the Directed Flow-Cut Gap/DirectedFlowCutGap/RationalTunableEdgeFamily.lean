@@ -1,0 +1,236 @@
+import DirectedFlowCutGap.RationalScaledEdgeHorizon
+import DirectedFlowCutGap.RationalExactEdgeOracle
+import DirectedFlowCutGap.UniversalEdgeBudgetProfile
+
+/-! Build the scaled rational edge family after a successful comparison
+of the two exact budget factors. -/
+namespace DirectedFlowCutGap.RationalTunableEdgeFamily
+
+open scoped BigOperators NNReal NNRat
+open BinaryFractionalWalkOracle (Adjacency graph decodeCost)
+open RationalEdgeThresholds (Weights weights cost demands_iff)
+open RationalEdgeDecomposition (Good weightQ originalWeight originalWeight_eq originalTotal)
+open RationalExactEdgeOracle (Edge)
+open RationalWeakFamily (History edgeRounds runEdge runEdge_length)
+open ExactFlowCutGap (budgetScale budgetReweight efg)
+
+def scale (k : Nat) : ℚ≥0 := ((k : ℚ≥0) + 1) / (k : ℚ≥0)
+
+def cutoff (n k : Nat) : ℚ≥0 := ((n : ℚ≥0) * ((k : ℚ≥0) + 1))⁻¹
+
+private theorem cast_scale (k : Nat) : (scale k : ℝ≥0) = budgetScale k := by
+  simp only [scale, budgetScale, NNRat.cast_div, NNRat.cast_add, NNRat.cast_natCast, NNRat.cast_one]
+
+private theorem scale_le_two {k : Nat} (positive : 0 < k) : scale k ≤ 2 := by
+  have one : (1 : ℚ≥0) ≤ (k : ℚ≥0) := by exact_mod_cast positive
+  rw [scale, div_le_iff₀ (by positivity : (0 : ℚ≥0) < (k : ℚ≥0)), two_mul]
+  exact add_le_add_right one _
+
+private theorem scale_mul_cutoff {n k : Nat} (vertices : 0 < n) (precision : 0 < k) :
+    scale k * cutoff n k = ((n * k : Nat) : ℚ≥0)⁻¹ := by
+  have n₀ : (n : ℚ≥0) ≠ 0 := by exact_mod_cast vertices.ne'
+  have k₀ : (k : ℚ≥0) ≠ 0 := by exact_mod_cast precision.ne'
+  rw [scale, cutoff, Nat.cast_mul]
+  field_simp
+
+def adjusted {n : Nat} (k : Nat) (q : ℚ≥0) : ℚ≥0 :=
+  if q ≤ cutoff n k then 0 else scale k * q
+
+def processed {n : Nat} (k : Nat) (w : Weights n) : Weights n :=
+  Vector.ofFn fun u => Vector.ofFn fun v =>
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (adjusted (n := n) k (weightQ w (u,v))))).1
+
+theorem processed_value {n : Nat} (k : Nat) (w : Weights n) :
+    weights (processed k w) = budgetReweight k (weights w) := by
+  funext e
+  rcases e with ⟨u, v⟩
+  have decoded : weights (processed k w) (u, v) = (adjusted (n := n) k (weightQ w (u, v)) : ℝ≥0) := by
+    simp [processed, weights, decodeCost, cost, BinaryRawRational.encode_eq]
+  have guard : weightQ w (u, v) ≤ cutoff n k ↔ weights w (u, v) ≤
+      ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹ := by
+    rw [← NNRat.cast_le (K := ℝ≥0)]
+    simp only [cutoff, NNRat.cast_inv, NNRat.cast_mul, NNRat.cast_add, NNRat.cast_natCast, NNRat.cast_one]
+    rfl
+  rw [decoded, adjusted, budgetReweight]
+  by_cases small : weightQ w (u, v) ≤ cutoff n k
+  · rw [ite_eq_left small, ite_eq_left (guard.mp small), NNRat.cast_zero]
+  · rw [ite_eq_right small, ite_eq_right (fun h => small (guard.mpr h)), NNRat.cast_mul, cast_scale]
+    rfl
+
+private theorem processed_originalWeight {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (e : Edge n) :
+    originalWeight A (processed k w) e = adjusted (n := n) k (originalWeight A w e) := by
+  rcases e with ⟨u, v⟩
+  by_cases arc : A[u.val][v.val] = true
+  · simp [processed, originalWeight, arc, weightQ, decodeCost, cost, BinaryRawRational.encode_eq]
+  · simp [originalWeight, adjusted, arc]
+
+private theorem good_original {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+    (A : Adjacency n) (w : Weights n) {X : Finset (Edge n)} (valid : Good A (processed k w) X) :
+    Good A w X := by
+  refine ⟨valid.1, fun s t demand => valid.2 s t ((demands_iff A (processed k w) (s, t)).mpr ?_)⟩
+  rw [processed_value]
+  exact ExactFlowCutGap.budgetReweight_demands vertices precision (graph A) (weights w)
+    ((demands_iff A w (s, t)).mp demand)
+
+private theorem adjusted_le {n k : Nat} (precision : 0 < k) (q : ℚ≥0) :
+    adjusted (n := n) k q ≤ 2 * q := by
+  unfold adjusted
+  split
+  · exact zero_le
+  · exact mul_le_mul_of_nonneg_right (scale_le_two precision) zero_le
+
+private theorem adjusted_floor {n k : Nat} (vertices : 0 < n) (precision : 0 < k) (q : ℚ≥0)
+    (positive : 0 < adjusted (n := n) k q) : ((n * k : Nat) : ℚ≥0)⁻¹ ≤ adjusted (n := n) k q := by
+  by_cases small : q ≤ cutoff n k
+  · simp [adjusted, small] at positive
+  · rw [adjusted, ite_eq_right small, ← scale_mul_cutoff vertices precision]
+    exact mul_le_mul_of_nonneg_left (le_of_not_ge small) zero_le
+
+theorem originalTotal_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (originalTotal A w : ℝ≥0) = totalEdgeWeight (graph A) (weights w) := by
+  rw [originalTotal, NNRat.cast_sum]
+  simp only [originalWeight_eq]
+  apply NNReal.coe_injective
+  rw [NNReal.coe_sum]
+  exact WeakDecomposition.sum_actualEdgeWeight (graph A) (weights w)
+
+def family {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) : History (Edge n) :=
+  if factor = 0 then ⟨fun _ => 1, [∅]⟩
+  else runEdge (n * k) (originalTotal A w) (factor : ℚ≥0) (originalWeight A (processed k w))
+    (RationalExactEdgeOracle.run A (processed k w))
+
+theorem family_length {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) :
+    let cuts := (family k A w factor).cuts
+    0 < cuts.length ∧ cuts.length ≤ edgeRounds (n * k) (originalTotal A w) := by
+  unfold family
+  split
+  · exact ⟨Nat.one_pos, RationalWeakFamily.edgeRounds_pos ..⟩
+  · simp only [runEdge_length, le_refl, and_true]
+    exact RationalWeakFamily.edgeRounds_pos ..
+
+theorem family_spec {n k : Nat} (vertices : 0 < n) (precision : 0 < k) (A : Adjacency n) (w : Weights n)
+    (factor : Nat) (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ)) :
+    let cuts := (family k A w factor).cuts
+    (∀ X ∈ cuts, Good A w X) ∧ ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+      8 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  let a := originalWeight A (processed k w)
+  let oracle := RationalExactEdgeOracle.run A (processed k w)
+  have hc : HasEdgeRoundingFactor (graph A) (weights (processed k w)) ((factor : ℚ≥0) : ℝ) := by
+    simpa only [NNRat.cast_natCast] using cert
+  have hOracle (c : Edge n → ℚ≥0) : Good A w (oracle c) ∧
+      (∑ e ∈ oracle c, c e) ≤ (factor : ℚ≥0) * ∑ e, c e * a e := by
+    have checked := RationalExactEdgeOracle.run_spec A (processed k w) c (factor : ℚ≥0) hc
+    exact ⟨good_original vertices precision A w checked.1, checked.2⟩
+  by_cases zero : factor = 0
+  · obtain ⟨valid, price⟩ := hOracle (fun _ => 1)
+    have count : ((oracle (fun _ => 1)).card : ℚ≥0) ≤ 0 := by simpa [zero, nsmul_eq_mul] using price
+    have empty : oracle (fun _ => 1) = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (by exact_mod_cast count))
+    rw [empty] at valid
+    simp [family, zero, valid]
+  · have one : (1 : ℚ≥0) ≤ (factor : ℚ≥0) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr zero
+    have nle : n ≤ n * k := by
+      calc
+        n = n * 1 := (Nat.mul_one n).symm
+        _ ≤ n * k := Nat.mul_le_mul_left n precision
+    have card : Fintype.card (Edge n) ≤ (n * k) * (n * k) := by
+      simpa using Nat.mul_le_mul nle nle
+    have le (e : Edge n) : a e ≤ 2 * originalWeight A w e := by
+      dsimp only [a]
+      rw [processed_originalWeight]
+      exact adjusted_le (n := n) precision _
+    have total : (∑ e, a e) ≤ 2 * originalTotal A w := by
+      unfold originalTotal
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun e _ => le e
+    have floor (e : Edge n) (positive : 0 < a e) : ((n * k : Nat) : ℚ≥0)⁻¹ ≤ a e := by
+      dsimp only [a] at positive ⊢
+      rw [processed_originalWeight] at positive ⊢
+      exact adjusted_floor vertices precision _ positive
+    have realOracle (c : Edge n → ℝ) (nonnegative : ∀ e, 0 ≤ c e) : ∃ X : Finset (Edge n),
+        Good A w X ∧ (∑ e ∈ X, c e) ≤ ((factor : ℚ≥0) : ℝ) * mwPotential (fun e => (a e : ℝ)) c := by
+      obtain ⟨X, ⟨arcs, cuts⟩, price⟩ := hc.real_cost_round c nonnegative
+      refine ⟨X, good_original vertices precision A w ⟨arcs, fun s t demand => cuts s t
+        ((demands_iff A (processed k w) (s, t)).mp demand)⟩, ?_⟩
+      have same (e : Edge n) : (a e : ℝ) =
+          (actualEdgeWeight (graph A) (weights (processed k w)) e : ℝ) :=
+        congrArg (fun x : ℝ≥0 => (x : ℝ)) (originalWeight_eq A (processed k w) e)
+      simpa only [same] using price
+    obtain ⟨valid, marginal⟩ := RationalWeakFamily.runEdge_of_card_le (Nat.mul_pos vertices precision)
+      card (originalTotal A w) (factor : ℚ≥0) a (Good A w) oracle one total floor hOracle realOracle
+    rw [family, ite_eq_right zero]
+    refine ⟨fun X mem => (valid X mem).1, fun e => ?_⟩
+    rw [runEdge_length]
+    refine (marginal e).trans ?_
+    have hle : (a e : ℝ) ≤ 2 * (originalWeight A w e : ℝ) := by exact_mod_cast le e
+    rw [NNRat.cast_natCast]
+    calc
+      _ ≤ 4 * (2 * (originalWeight A w e : ℝ)) * (factor : ℝ) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by norm_num)) (Nat.cast_nonneg _)
+      _ = _ := by ring
+
+def guardedFamily {n : Nat} (table : Vector (Option RationalStrictBudget.Threshold) (n - 1))
+    (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  let W := originalTotal A w
+  if 0 < k then
+    if W < 1 then some (family k A w 0)
+    else
+      let before := UniversalEdgeBudgetProfile.lookup table W
+      let after := UniversalEdgeBudgetProfile.lookup table (scale k * W)
+      if after ≤ 2 * before then some (family k A w after) else none
+  else none
+
+theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let result := guardedFamily (UniversalEdgeBudgetProfile.build n) k A w
+    (result.isSome = true ↔ 0 < k ∧ (W < 1 ∨ efg n (budgetScale k * W) ≤ 2 * efg n W)) ∧
+    ∀ H ∈ result, 0 < H.cuts.length ∧ H.cuts.length ≤ edgeRounds (n * k) (originalTotal A w) ∧
+      (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
+        (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤
+          16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
+  dsimp only [guardedFamily]
+  simp only [UniversalEdgeBudgetProfile.lookup_build, NNRat.cast_mul, cast_scale, originalTotal_value]
+  set W := totalEdgeWeight (graph A) (weights w)
+  set after := efg n (budgetScale k * W)
+  have small : originalTotal A w < 1 ↔ W < 1 := by
+    have casted := (NNRat.cast_lt (K := ℝ≥0) (p := originalTotal A w) (q := 1)).symm
+    simpa only [NNRat.cast_one, originalTotal_value] using casted
+  by_cases precision : 0 < k
+  · rw [ite_eq_left precision]
+    by_cases below : originalTotal A w < 1
+    · rw [ite_eq_left below]
+      refine ⟨by simp [precision, small.mp below], ?_⟩
+      intro H member
+      have same : family k A w 0 = H := by simpa using member
+      subst H
+      have len := family_length k A w 0
+      have good : Good A w ∅ := by
+        refine ⟨Finset.empty_subset _, fun s t demand => ?_⟩
+        exact TinyEdgePreprocessing.empty_cut_of_total_lt_one (graph A) (weights w) (small.mp below)
+          s t ((demands_iff A w (s, t)).mp demand)
+      refine ⟨len.1, len.2, by simp [family, good], fun e => ?_⟩
+      simp [family]
+      positivity
+    · rw [ite_eq_right below]
+      have enough : ¬ W < 1 := fun h => below (small.mpr h)
+      by_cases passes : after ≤ 2 * efg n W
+      · rw [ite_eq_left passes]
+        refine ⟨by simp [precision, passes], ?_⟩
+        intro H member
+        have same : family k A w after = H := by simpa using member
+        subst H
+        have cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (after : ℝ) := by
+          rw [processed_value]
+          exact ExactFlowCutGap.efg_round_atMost vertices (graph A) (budgetReweight k (weights w))
+            (ExactFlowCutGap.budgetReweight_total k (graph A) (weights w))
+        obtain ⟨valid, marginal⟩ := family_spec vertices precision A w after cert
+        have len := family_length k A w after
+        refine ⟨len.1, len.2, valid, fun e => (marginal e).trans ?_⟩
+        have bound : (after : ℝ) ≤ 2 * (efg n W : ℝ) := by exact_mod_cast passes
+        calc
+          _ ≤ (8 * (originalWeight A w e : ℝ)) * (2 * (efg n W : ℝ)) :=
+            mul_le_mul_of_nonneg_left bound (by positivity)
+          _ = _ := by ring
+      · simp [passes, precision, enough]
+  · simp [precision]
+
+end DirectedFlowCutGap.RationalTunableEdgeFamily

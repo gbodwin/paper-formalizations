@@ -354,3 +354,13 @@ for a nonnegative rational budget. Its comparison ledger is linear in the
 number of records and quadratic in a shared bound on the widths of their
 numerators and denominators and those of the input. Building the table still
 uses exhaustive search.
+
+The [tunable rational edge sampler](verification/TUNABLE_RATIONAL_EDGE_WIRE_20261202.md)
+implements the critical-window result on original threshold-one encoded graphs.
+It uses a positive integer precision and the exact precomputed profile. The
+short-family entry is guaranteed to accept outside the critical windows and
+below unit weight. Lean proves the original-demand cuts and their fair-tape
+marginals at the original factor. A width-dependent ledger covers the two
+factor queries in the packed version. The surrounding deterministic bit time
+and the short-family guarantee for unrestricted dense graphs inside the
+critical windows remain open.
