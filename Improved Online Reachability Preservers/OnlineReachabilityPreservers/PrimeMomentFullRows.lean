@@ -15,9 +15,9 @@ private abbrev MomentLine (R : Type*) (k : ℕ) := R × (Fin (k-1) → R)
 private def momentPoint {R : Type*} [CommRing R] {layers k : ℕ}
     (layer : Fin layers → R) (line : MomentLine R k) (x : Fin layers) : MomentVertex R layers k :=
   (x,fun slot => line.2 slot+line.1^(slot.val+1)*layer x)
-
-private def momentRow {R : Type*} [CommRing R] {layers k : ℕ}
-    (layer : Fin layers → R) (line : MomentLine R k) : List (MomentVertex R layers k) :=
+/-- The ordered moment row indexed by one slope and its intercept tuple. -/
+def momentRow {R : Type*} [CommRing R] {layers k : ℕ}
+    (layer : Fin layers → R) (line : R × (Fin (k-1) → R)) : List (Fin layers × (Fin (k-1) → R)) :=
   List.ofFn (momentPoint layer line)
 
 private theorem momentRow_simple {R : Type*} [CommRing R] {layers k : ℕ}
@@ -217,6 +217,43 @@ private theorem momentLineThrough_on {R : Type*} [CommRing R] {layers k : ℕ}
   apply on_momentRow.mpr
   exact Prod.ext rfl (funext fun j => sub_add_cancel _ _)
 
+private theorem moment_rows_full_of_layer_separating {R : Type*} [CommRing R] [DecidableEq R]
+    {layers slopes k cutoff : ℕ} {layer : Fin layers → R} (separates : MomentLayerSeparating layer)
+    (slope : Fin slopes → R) (slopeInjective : Function.Injective slope)
+    (slopeDifference : ∀ i j, i ≠ j → IsUnit (slope j-slope i))
+    (enough : min (min cutoff layers) slopes ≤ k) :
+    BridgeFree (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) cutoff := by
+  classical
+  intro d size
+  refine ⟨fun bridge => ?_⟩
+  let liftRow (i : Fin slopes × (Fin (k-1) → R)) : MomentLine R k := (slope i.1,i.2)
+  have rowInjective : Function.Injective liftRow := fun _ _ same =>
+    Prod.ext (slopeInjective (congrArg (fun line : MomentLine R k => line.1) same))
+      (congrArg (fun line : MomentLine R k => line.2) same)
+  have increasing : StrictMono (fun i => (bridge.vertex i).1) :=
+    Fin.strictMono_iff_lt_succ.mpr fun i => momentRow_increases (bridge.arcStep i)
+  have layerBound : d+2 ≤ layers := by
+    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ increasing.injective
+  let old : Bridge (Before (momentRow layer)) d :=
+    bridge.mapPaths liftRow rowInjective (fun _ _ _ along => along)
+  have imageFit : univ.image (momentBridgeLabels old) ⊆ univ.image slope := by
+    intro a found
+    obtain ⟨j,_,rfl⟩ := mem_image.mp found
+    refine Fin.cases (motive := fun j => momentBridgeLabels old j ∈ univ.image slope) ?_ ?_ j
+    · exact mem_image.mpr ⟨bridge.river.1,mem_univ _,rfl⟩
+    · intro i
+      exact mem_image.mpr ⟨(bridge.arc i).1,mem_univ _,rfl⟩
+  have slopeCount : (univ.image (momentBridgeLabels old)).card ≤ slopes :=
+    (card_le_card imageFit).trans (card_image_le.trans (by simp))
+  have vertexCount : (univ.image (momentBridgeLabels old)).card ≤ d+2 := card_image_le.trans (by simp)
+  refine momentBridge_impossible_of_few_slopes separates old
+    ((le_min (vertexCount.trans (le_min size layerBound)) slopeCount).trans enough) ?_
+  intro a left b right different
+  obtain ⟨i,_,rfl⟩ := mem_image.mp (imageFit left)
+  obtain ⟨j,_,rfl⟩ := mem_image.mp (imageFit right)
+  exact slopeDifference i j (fun same => different (congrArg slope same))
+
 /-- Rectangular moment rows over a finite ring. A separating layer
 encoding and unit slope differences suffice for full bridge exclusion. -/
 theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
@@ -313,28 +350,8 @@ theorem moment_rectangular_full_rows {R : Type*} [CommRing R] [DecidableEq R] [F
       bridge.mapVertices vertex.symm vertex.symm.injective (fun i _ _ along => by
         simpa only [SourceAudit.BeforeIn,decode,Function.comp_apply] using listBefore_map vertex.symm
           ((decode i).symm ▸ rawSimple (line.symm i)) along)
-    have increasing : StrictMono (fun i => (moved.vertex i).1) :=
-      Fin.strictMono_iff_lt_succ.mpr fun i => momentRow_increases (moved.arcStep i)
-    have layerBound : d+2 ≤ layers := by
-      simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ increasing.injective
-    let old : Bridge (Before (momentRow layer)) d :=
-      moved.mapPaths (liftRow ∘ line.symm) (rowInjective.comp line.symm.injective) (fun _ _ _ along => along)
-    have imageFit : univ.image (momentBridgeLabels old) ⊆ univ.image slope := by
-      intro a found
-      obtain ⟨j,_,rfl⟩ := mem_image.mp found
-      refine Fin.cases (motive := fun j => momentBridgeLabels old j ∈ univ.image slope) ?_ ?_ j
-      · exact mem_image.mpr ⟨(line.symm moved.river).1,mem_univ _,rfl⟩
-      · intro i
-        exact mem_image.mpr ⟨(line.symm (moved.arc i)).1,mem_univ _,rfl⟩
-    have slopeCount : (univ.image (momentBridgeLabels old)).card ≤ slopes :=
-      (card_le_card imageFit).trans (card_image_le.trans (by simp))
-    have vertexCount : (univ.image (momentBridgeLabels old)).card ≤ d+2 := card_image_le.trans (by simp)
-    refine momentBridge_impossible_of_few_slopes separates old
-      ((le_min (vertexCount.trans (le_min size layerBound)) slopeCount).trans enough) ?_
-    intro a left b right different
-    obtain ⟨i,_,rfl⟩ := mem_image.mp (imageFit left)
-    obtain ⟨j,_,rfl⟩ := mem_image.mp (imageFit right)
-    exact slopeDifference i j (fun same => different (congrArg slope same))
+    exact (moment_rows_full_of_layer_separating separates slope slopeInjective slopeDifference enough size).false
+      (moved.mapPaths line.symm line.symm.injective (fun _ _ _ along => along))
   have degrees (v : Fin n) : (occurrences (fun i => (rows i).toFinset) v).card = slopes := by
     have mapped : occurrences (fun i => (rows i).toFinset) v =
         (occurrences (fun j => (raw j).toFinset) (vertex.symm v)).map line.toEmbedding := by
@@ -545,5 +562,210 @@ theorem moment_rectangular_full_rows_of_prime_power (b extension k : ℕ) [Fact 
   exact moment_rectangular_full_rows _ k card two long layer (momentLayerSeparating_of_basis basis layerRoom)
     slope slopeInjective (fun i j different =>
       isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (slopeInjective.ne different.symm)))
+
+/-- In a complete moment block with two slopes separated by a unit,
+failure of layer separation creates a full bridge. The rank only
+needs the first nonconstant moment for this direction. -/
+theorem moment_rows_have_bridge_of_layer_not_separating {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    {layers slopes k : ℕ} (two : 2 ≤ k) (layer : Fin layers → R) (slope : Fin slopes → R)
+    {a b : Fin slopes} (different : a ≠ b) (unit : IsUnit (slope a-slope b))
+    (fails : ¬ MomentLayerSeparating layer) :
+    ∃ j, Nonempty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) j) := by
+  classical
+  unfold MomentLayerSeparating at fails
+  push Not at fails
+  obtain ⟨d,x,increases,initial,onInitial,vanishes⟩ := fails
+  let delta (i : Fin (d+1)) := layer (x i.succ)-layer (x i.castSucc)
+  let candidates := univ.filter (fun s : Finset (Fin (d+1)) => s.Nonempty ∧ (∑ i ∈ s, delta i)=0)
+  have candidate {s : Finset (Fin (d+1))} :
+      s ∈ candidates ↔ s.Nonempty ∧ (∑ i ∈ s, delta i)=0 := by simp [candidates]
+  obtain ⟨selected,belongs,minimal⟩ := exists_min_image candidates Finset.card
+    ⟨initial, candidate.mpr ⟨⟨0,onInitial⟩,vanishes⟩⟩
+  obtain ⟨nonempty,cancels⟩ := candidate.mp belongs
+  let lo := selected.min' nonempty
+  let hi := selected.max' nonempty
+  have loOn : lo ∈ selected := min'_mem _ _
+  have hiOn : hi ∈ selected := max'_mem _ _
+  have low {i} (on : i ∈ selected) : lo ≤ i := min'_le _ _ on
+  have high {i} (on : i ∈ selected) : i ≤ hi := le_max' _ _ on
+  let tally (j : ℕ) := ∑ i ∈ selected.filter (fun i => i.val < j), delta i
+  have tallyStart : tally lo.val = 0 := by
+    apply sum_eq_zero
+    intro i on
+    exact (Nat.not_lt_of_ge (low (mem_filter.mp on).1) (mem_filter.mp on).2).elim
+  have tallyEnd : tally (hi.val+1) = 0 := by
+    dsimp only [tally]
+    rw [filter_eq_self.mpr (fun j on => Nat.lt_succ_of_le (high on))]
+    exact cancels
+  have tallyLive {i : Fin (d+1)} (past : lo < i) (room : i ≤ hi) : tally i.val ≠ 0 := by
+    intro zero
+    let s := selected.filter (fun j => j.val < i.val)
+    have present : s.Nonempty := ⟨lo,mem_filter.mpr ⟨loOn,past⟩⟩
+    have outside : hi ∉ s := fun on => (Nat.not_lt_of_ge room) (mem_filter.mp on).2
+    have proper : s ⊂ selected := Finset.ssubset_iff_subset_ne.mpr
+      ⟨filter_subset _ _,fun equal => outside (equal.symm ▸ hiOn)⟩
+    exact (not_lt_of_ge (minimal s (candidate.mpr ⟨present,zero⟩))) (card_lt_card proper)
+  have tallyStep (i : Fin (d+1)) : tally (i.val+1) = tally i.val + (if i ∈ selected then delta i else 0) := by
+    have other {j : Fin (d+1)} (different : j ≠ i) : j.val < i.val+1 ↔ j.val < i.val := by
+      have diff : j.val ≠ i.val := fun equal => different (Fin.ext equal)
+      omega
+    by_cases chosen : i ∈ selected
+    · have next : selected.filter (fun j => j.val < i.val+1) =
+          insert i (selected.filter (fun j => j.val < i.val)) := by
+        ext j
+        by_cases same : j=i
+        · subst j
+          simp [chosen]
+        · simp only [mem_filter,mem_insert,same,false_or,other same]
+      have omitted : i ∉ selected.filter (fun j => j.val < i.val) := by simp
+      rw [ite_eq_left chosen]
+      dsimp only [tally]
+      rw [next,sum_insert omitted]
+      exact add_comm _ _
+    · have next : selected.filter (fun j => j.val < i.val+1) = selected.filter (fun j => j.val < i.val) := by
+        ext j
+        by_cases same : j=i
+        · subst j
+          simp [chosen]
+        · simp only [mem_filter,other same]
+      simp only [tally,next,ite_eq_right chosen,add_zero]
+  let I := Fin slopes × (Fin (k-1) → R)
+  let raw (i : I) := momentRow layer (slope i.1,i.2)
+  let river : I := (b,0)
+  let color (i : Fin (d+1)) := if i ∈ selected then a else b
+  let point (j : Fin (d+2)) : MomentVertex R layers k :=
+    (x j,fun s => (slope b)^(s.val+1)*layer (x j) +
+      tally j.val*((slope a)^(s.val+1)-(slope b)^(s.val+1)))
+  let arc (i : Fin (d+1)) : I :=
+    (color i,(momentLineThrough layer (point i.castSucc) (slope (color i))).2)
+  have riverOn {j} (zero : tally j.val=0) : point j ∈ raw river := by
+    apply on_momentRow.mpr
+    refine Prod.ext ?_ ?_
+    · rfl
+    funext s
+    simp [momentPoint,point,river,zero]
+  have arcStart (i : Fin (d+1)) : point i.castSucc ∈ raw (arc i) :=
+    momentLineThrough_on _ _ _
+  have pointDifference (i : Fin (d+1)) (s : Fin (k-1)) :
+      (point i.succ).2 s-(point i.castSucc).2 s =
+        (slope (color i))^(s.val+1)*delta i := by
+    change (slope b)^(s.val+1)*layer (x i.succ) + tally (i.val+1)*
+      ((slope a)^(s.val+1)-(slope b)^(s.val+1)) -
+      ((slope b)^(s.val+1)*layer (x i.castSucc) + tally i.val*
+        ((slope a)^(s.val+1)-(slope b)^(s.val+1))) = _
+    rw [tallyStep]
+    by_cases chosen : i ∈ selected <;> simp [color,chosen,delta] <;> ring
+  have arcFinish (i : Fin (d+1)) : point i.succ ∈ raw (arc i) := by
+    apply on_momentRow.mpr
+    refine Prod.ext ?_ ?_
+    · rfl
+    funext s
+    have travel := pointDifference i s
+    change (point i.castSucc).2 s-(slope (color i))^(s.val+1)*layer (x i.castSucc) +
+      (slope (color i))^(s.val+1)*layer (x i.succ) = (point i.succ).2 s
+    dsimp only [delta] at travel
+    linear_combination -travel
+  have arcFresh (i : Fin (d+1)) (lower : lo ≤ i) (upper : i ≤ hi) : river ≠ arc i := by
+    intro reused
+    by_cases chosen : i ∈ selected
+    · exact different (by simpa [river,arc,color,chosen] using (congrArg Prod.fst reused).symm)
+    · have past : lo < i := lower.lt_of_ne (fun same => chosen (same ▸ loOn))
+      let slot : Fin (k-1) := ⟨0,by omega⟩
+      have intercept := congrArg (fun j : I => j.2 slot) reused
+      change 0 = (slope b)^1*layer (x i.castSucc) + tally i.val*((slope a)^1-(slope b)^1) -
+        (slope (color i))^1*layer (x i.castSucc) at intercept
+      simp only [color,ite_eq_right chosen,pow_one] at intercept
+      have zero : tally i.val*(slope a-slope b)=0 := by linear_combination -intercept
+      exact tallyLive past upper (unit.mul_left_injective (zero.trans (zero_mul _).symm))
+  let C := Fin (k-1) → R
+  let vertexOrder : MomentVertex R layers k ≃ Lex (Fin layers × Fin (Fintype.card C)) :=
+    (Equiv.prodCongr (Equiv.refl _) (Fintype.equivFin C)).trans toLex
+  let indexOrder := Fintype.equivFin I
+  let paths (i : Fin (Fintype.card I)) :=
+    (raw (indexOrder.symm i)).toFinset.map vertexOrder.toEmbedding
+  have member {i v} : vertexOrder v ∈ paths (indexOrder i) ↔ v ∈ raw i := by
+    simp [paths]
+  have orderedStep {u v : MomentVertex R layers k} (earlier : u.1 < v.1) :
+      vertexOrder u < vertexOrder v := Prod.Lex.toLex_lt_toLex.mpr (Or.inl earlier)
+  let len := hi.val-lo.val
+  have orderedBounds : lo.val ≤ hi.val := high loOn
+  let lift (j : Fin (len+2)) : Fin (d+2) :=
+    ⟨lo.val+j.val,by have jFit := j.isLt; have hiFit := hi.isLt; omega⟩
+  let liftArc (j : Fin (len+1)) : Fin (d+1) :=
+    ⟨lo.val+j.val,by have jFit := j.isLt; have hiFit := hi.isLt; omega⟩
+  have liftLow : lift 0 = lo.castSucc := Fin.ext (by simp [lift])
+  have liftHigh : lift (Fin.last (len+1)) = hi.succ := by
+    apply Fin.ext
+    change lo.val+(len+1) = hi.val+1
+    omega
+  have starts (i : Fin (len+1)) : lift i.castSucc = (liftArc i).castSucc := rfl
+  have finishes (i : Fin (len+1)) : lift i.succ = (liftArc i).succ := Fin.ext (Nat.add_succ _ _)
+  let v (j : Fin (len+2)) := vertexOrder (point (lift j))
+  let index (i : Fin (len+1)) := indexOrder (arc (liftArc i))
+  have avoid (i : Fin (len+1)) : indexOrder river ≠ index i := by
+    apply indexOrder.injective.ne
+    apply arcFresh
+    · change lo.val ≤ lo.val+i.val
+      omega
+    · change lo.val+i.val ≤ hi.val
+      have fit := i.isLt
+      omega
+  have riverStep : PathBefore paths (indexOrder river) (v 0) (v (Fin.last (len+1))) := by
+    change PathBefore paths (indexOrder river) (vertexOrder (point (lift 0)))
+      (vertexOrder (point (lift (Fin.last (len+1)))))
+    rw [liftLow,liftHigh]
+    exact ⟨member.mpr (riverOn tallyStart),member.mpr (riverOn tallyEnd),orderedStep
+      (increases (show lo.castSucc < hi.succ from orderedBounds.trans_lt (Nat.lt_succ_self _)))⟩
+  have detour (i : Fin (len+1)) : PathBefore paths (index i) (v i.castSucc) (v i.succ) := by
+    change PathBefore paths (indexOrder (arc (liftArc i))) (vertexOrder (point (lift i.castSucc)))
+      (vertexOrder (point (lift i.succ)))
+    rw [starts,finishes]
+    exact ⟨member.mpr (arcStart _),member.mpr (arcFinish _),orderedStep (increases Fin.castSucc_lt_succ)⟩
+  obtain ⟨j,_,bridge,_,_⟩ := OrderedDetour.shorten_indexed v index (indexOrder river) avoid riverStep detour
+  have pullStep {i u v} (h : PathBefore paths i u v) :
+      Before raw (indexOrder.symm i) (vertexOrder.symm u) (vertexOrder.symm v) := by
+    have onU : vertexOrder.symm u ∈ raw (indexOrder.symm i) := by simpa [paths,mem_map_equiv] using h.1
+    have onV : vertexOrder.symm v ∈ raw (indexOrder.symm i) := by simpa [paths,mem_map_equiv] using h.2.1
+    refine ⟨onU,onV,?_⟩
+    let left := vertexOrder.symm u
+    let right := vertexOrder.symm v
+    have uPoint := on_momentRow.mp onU
+    have vPoint := on_momentRow.mp onV
+    have lex := h.2.2
+    rw [← vertexOrder.apply_symm_apply u,← vertexOrder.apply_symm_apply v] at lex
+    have increasing : left.1 < right.1 := by
+      have comparison := Prod.Lex.toLex_lt_toLex.mp lex
+      refine comparison.resolve_right fun ⟨same,_⟩ => ?_
+      have coincides := uPoint.symm.trans ((congrArg (momentPoint layer _) same).trans vPoint)
+      exact h.2.2.ne (vertexOrder.symm.injective coincides)
+    exact (idxOf_ofFn_at (momentRow_simple _ _) left.1 uPoint).symm ▸
+      (idxOf_ofFn_at (momentRow_simple _ _) right.1 vPoint).symm ▸ increasing
+  let moved := bridge.mapVertices vertexOrder.symm vertexOrder.symm.injective (fun _ _ _ h => pullStep h)
+  exact ⟨j,⟨moved.mapPaths indexOrder.symm indexOrder.symm.injective (fun _ _ _ h => h)⟩⟩
+
+/-- With at least two slopes and enough moments for every possible
+slope support, all-size full exclusion is equivalent to separation
+of the chosen layer encoding. -/
+theorem moment_rows_all_free_iff_layer_separating {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    {layers slopes k : ℕ} (two : 2 ≤ k) (twoSlopes : 2 ≤ slopes) (enough : min layers slopes ≤ k)
+    (layer : Fin layers → R) (slope : Fin slopes → R) (injective : Function.Injective slope)
+    (differences : ∀ i j, i ≠ j → IsUnit (slope j-slope i)) :
+    (∀ d, IsEmpty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) d)) ↔ MomentLayerSeparating layer := by
+  classical
+  constructor
+  · intro free
+    by_contra fails
+    let a : Fin slopes := ⟨0,by omega⟩
+    let b : Fin slopes := ⟨1,by omega⟩
+    have different : a ≠ b := fun same => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val same)
+    obtain ⟨j,⟨bridge⟩⟩ :=
+      moment_rows_have_bridge_of_layer_not_separating two layer slope different
+        (differences b a different.symm) fails
+    exact (free j).false bridge
+  · intro separates d
+    exact moment_rows_full_of_layer_separating separates slope injective differences
+      ((min_le_min (min_le_right (d+2) layers) le_rfl).trans enough) le_rfl
 
 end OnlineReachabilityPreservers

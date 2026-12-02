@@ -126,4 +126,40 @@ theorem exists_momentLayerSeparating_galoisField_iff (b e layers : ℕ) [Fact (N
   let basis := Module.finBasisOfFinrankEq (ZMod b) (GaloisField b e) (GaloisField.finrank b positive.ne')
   exact exists_momentLayerSeparating_iff_of_basis basis
 
+/-- Above the separating capacity, the complete moment rows with two
+distinct slopes of a finite field contain a full bridge at any rank
+with a first nonconstant moment. -/
+theorem galoisField_moment_rows_have_bridge_of_layer_excess
+    (b e layers slopes k : ℕ) [Fact (Nat.Prime b)] [DecidableEq (GaloisField b e)]
+    (positive : 0 < e) (two : 2 ≤ k) (twoSlopes : 2 ≤ slopes)
+    (layer : Fin layers → GaloisField b e) (slope : Fin slopes → GaloisField b e)
+    (injective : Function.Injective slope) (excess : e*(b-1)+1 < layers) :
+    ∃ j, Nonempty (Bridge (SourceAudit.BeforeIn
+      (fun i : Fin slopes × (Fin (k-1) → GaloisField b e) => momentRow layer (slope i.1,i.2))) j) := by
+  let : Fintype (GaloisField b e) := Fintype.ofFinite _
+  let first : Fin slopes := ⟨0,by omega⟩
+  let next : Fin slopes := ⟨1,by omega⟩
+  have distinct : first ≠ next := fun h => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val h)
+  have unit : IsUnit (slope first-slope next) := isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (injective.ne distinct))
+  have fails : ¬ MomentLayerSeparating layer := fun separates =>
+    (not_le_of_gt excess) ((exists_momentLayerSeparating_galoisField_iff b e layers positive).mp ⟨layer,separates⟩)
+  exact moment_rows_have_bridge_of_layer_not_separating two layer slope distinct unit fails
+
+/-- With enough moments for the possible slope supports, the same
+capacity is an exact all-size full-bridge threshold for complete
+moment blocks with at least two distinct slopes. -/
+theorem exists_all_free_moment_rows_galoisField_iff
+    (b e layers slopes k : ℕ) [Fact (Nat.Prime b)] [DecidableEq (GaloisField b e)]
+    (positive : 0 < e) (two : 2 ≤ k) (twoSlopes : 2 ≤ slopes) (enough : min layers slopes ≤ k)
+    (slope : Fin slopes → GaloisField b e) (injective : Function.Injective slope) :
+    (∃ layer : Fin layers → GaloisField b e, ∀ d, IsEmpty (Bridge (SourceAudit.BeforeIn
+      (fun i : Fin slopes × (Fin (k-1) → GaloisField b e) => momentRow layer (slope i.1,i.2))) d)) ↔
+        layers ≤ e*(b-1)+1 := by
+  let : Fintype (GaloisField b e) := Fintype.ofFinite _
+  refine Iff.trans ?_ (exists_momentLayerSeparating_galoisField_iff b e layers positive)
+  refine exists_congr fun layer => moment_rows_all_free_iff_layer_separating
+    two twoSlopes enough layer slope injective ?_
+  intro i j distinct
+  exact isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (injective.ne distinct.symm))
+
 end OnlineReachabilityPreservers
