@@ -4772,12 +4772,30 @@ comparison inside one class. Deleting one incidence from one reversed
 pair in this example makes the graph a path. The existential cleaning
 statement at higher cutoffs remains open.
 [Ordered blocks](OnlineReachabilityPreservers/HalfBridgePairGroups.lean#L49)
-· [Exact reversal adjacency](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L189)
-· [Cycle from a full bridge](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L233)
-· [Pair order on the row cycle](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L334)
+· [Exact reversal adjacency](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L190)
+· [Cycle from a full bridge](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L234)
+· [Pair order on the row cycle](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L335)
 · [All-size full exclusion](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L68)
 · [Same-class reversal](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L37)
 · [Literal row conditions](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L47).
+
+For every prescribed finite half cutoff and density, the
+[dense obstruction](OnlineReachabilityPreservers/HalfBridgeDenseRepairObstruction.lean#L50)
+gives distinct simple rows of length at least two on \(n>0\) vertices,
+with \(3n\) rows and both incidence averages above the prescribed
+density. It uses a finite permutation group with designated involutions
+acting on bounded reduced words. The resulting support incidence graph has girth
+greater than twice the chosen cutoff. Any short bridge in the assembled
+rows therefore stays within one triangle of rows. In each triangle
+of \(6c\) incidences, breaking all same-class reversals costs at least
+\(c-1\). For \(c\ge8\) the combined retained mass is strictly below
+\(6M/7\) for every choice of deletion-only repair and classes.
+This rules out a universal guarantee for the proposed two-class
+repair. The existential cleaning statement remains open.
+[Finite involutions](OnlineReachabilityPreservers/FiniteReducedWordPermutations.lean#L104)
+· [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L120)
+· [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1242)
+· [Mass lost in triangle supports](OnlineReachabilityPreservers/HalfBridgeTriangleGluing.lean#L156).
 
 If an eligible family has \(s\) nonempty paths, opposite-intersection
 pruning keeps at least \((M+s)/2\) incidences. It meets the \(13M/24\)

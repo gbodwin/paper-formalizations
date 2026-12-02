@@ -2,6 +2,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import OnlineReachabilityPreservers.HalfBridgePairGroups
 import OnlineReachabilityPreservers.CyclicIntersections
+import OnlineReachabilityPreservers.OppositeIntersectionPruning
 
 /-! Arbitrary row reversal graphs under all-size half-bridge exclusion. -/
 
@@ -348,5 +349,97 @@ theorem rowReversalPaths_bridge_gives_ordered_cycle {G : SimpleGraph I} {copies 
       · exact smaller.le
       · exact (congrArg Subtype.val equal).le
   exact increasing order
+
+open Finset
+
+open scoped Classical in
+/-- Each constructed vertex contributes exactly two incidences. -/
+theorem rowReversalPaths_total_length (G : SimpleGraph I) (copies : ℕ) :
+    (∑ i, (rowReversalPaths G copies i).length)=2*Nat.card (RowReversalVertex G copies) := by
+  classical
+  let marks (i : I) := (rowReversalPaths G copies i).toFinset
+  have owners (v : RowReversalVertex G copies) :
+      occurrences marks v={(rowReversalGroupOf v).1,(rowReversalGroupOf v).2} := by
+    ext i
+    simp only [mem_occurrences,marks,List.mem_toFinset,mem_rowReversalPaths,rowReversalIncludes,
+      mem_insert,mem_singleton]
+  have two (v : RowReversalVertex G copies) : (occurrences marks v).card=2 := by
+    have apart : (rowReversalGroupOf v).1≠(rowReversalGroupOf v).2 := (ofLex v).1.property.1.ne
+    rw [owners,card_pair apart]
+  calc
+    _ = ∑ i, (marks i).card := sum_congr rfl fun i _ =>
+      (List.toFinset_card_of_nodup (rowReversalPaths_simple G copies i)).symm
+    _ = ∑ v, (occurrences marks v).card := (sum_occurrences marks).symm
+    _ = 2*Nat.card (RowReversalVertex G copies) := by
+      simp [two,Nat.card_eq_fintype_card,Nat.mul_comm]
+
+/-- If the endpoints of a reversed block keep the same class, removing all
+reversals between them costs at least the block size minus one. -/
+theorem rowReversalPaths_same_class_loss {G : SimpleGraph I} {copies : ℕ} {a b : I}
+    (ordered : a<b) (edge : G.Adj a b) (kept : I → List (RowReversalVertex G copies))
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G copies i))
+    (classes : I → Bool) (sameClass : classes a=classes b)
+    (separate : ∀ {i j x y}, i≠j → SourceAudit.BeforeIn kept i x y → SourceAudit.BeforeIn kept j y x →
+      classes i≠classes j) :
+    (kept a).length+(kept b).length+copies≤
+      (rowReversalPaths G copies a).length+(rowReversalPaths G copies b).length+1 := by
+  classical
+  let pair : RowReversalGroup G := ⟨toLex (a,b),ordered,edge⟩
+  let point : Fin copies ↪ RowReversalVertex G copies :=
+    ⟨fun i => toLex (pair,i),fun _ _ equal => congrArg (fun v => (ofLex v).2) equal⟩
+  let block : Finset (RowReversalVertex G copies) := univ.map point
+  let common := block ∩ (kept a).toFinset ∩ (kept b).toFinset
+  let deletedA := (rowReversalPaths G copies a).toFinset \ (kept a).toFinset
+  let deletedB := (rowReversalPaths G copies b).toFinset \ (kept b).toFinset
+  have sameGroup {v} (on : v∈block) : rowReversalGroupOf v=(a,b) := by
+    obtain ⟨i,_,rfl⟩ := mem_map.mp on
+    rfl
+  have left {v} (on : v∈block) : v∈rowReversalPaths G copies a :=
+    mem_rowReversalPaths.mpr (Or.inl (congrArg Prod.fst (sameGroup on)).symm)
+  have right {v} (on : v∈block) : v∈rowReversalPaths G copies b :=
+    mem_rowReversalPaths.mpr (Or.inr (congrArg Prod.snd (sameGroup on)).symm)
+  have forbid {x y} (atX : x∈block) (atY : y∈block) (bx : x∈kept b) (by' : y∈kept b)
+      (forward : SourceAudit.BeforeIn kept a x y) : False := by
+    rcases listBefore_total bx by' (listBefore_ne forward) with parallel | reverse
+    · have same := (sameGroup atX).trans (sameGroup atY).symm
+      have aStep := listBefore_of_sublist (rowReversalPaths_simple G copies a) (sub a) forward
+      have bStep := listBefore_of_sublist (rowReversalPaths_simple G copies b) (sub b) parallel
+      have first := rowReversalBefore_sameGroup same aStep
+      have second := rowReversalBefore_sameGroup same bStep
+      rw [sameGroup atX,ite_eq_left rfl] at first
+      rw [sameGroup atX,ite_eq_right ordered.ne'] at second
+      exact first.not_gt second
+    · exact separate ordered.ne forward reverse sameClass
+  have overlap : common.card≤1 := card_le_one_iff.mpr fun {x y} onX onY => by
+    by_contra apart
+    simp only [common,mem_inter,List.mem_toFinset] at onX onY
+    rcases listBefore_total onX.1.2 onY.1.2 apart with xy | yx
+    · exact forbid onX.1.1 onY.1.1 onX.2 onY.2 xy
+    · exact forbid onY.1.1 onX.1.1 onY.2 onX.2 yx
+  have accounted : block⊆deletedA ∪ deletedB ∪ common := by
+    intro v on
+    by_cases inA : v∈kept a
+    · by_cases inB : v∈kept b
+      · exact mem_union_right _ (mem_inter.mpr ⟨mem_inter.mpr ⟨on,List.mem_toFinset.mpr inA⟩,List.mem_toFinset.mpr inB⟩)
+      · exact mem_union_left _ (mem_union_right _ (mem_sdiff.mpr ⟨List.mem_toFinset.mpr (right on),
+          fun yes => inB (List.mem_toFinset.mp yes)⟩))
+    · exact mem_union_left _ (mem_union_left _ (mem_sdiff.mpr ⟨List.mem_toFinset.mpr (left on),
+        fun yes => inA (List.mem_toFinset.mp yes)⟩))
+  have blockCard : block.card=copies := by simp [block]
+  have missing : copies≤deletedA.card+deletedB.card+1 := by
+    exact blockCard.symm.le.trans
+      ((card_le_card accounted).trans ((card_union_le _ _).trans (Nat.add_le_add (card_union_le _ _) overlap)))
+  have loss (i : I) :
+      ((rowReversalPaths G copies i).toFinset \ (kept i).toFinset).card+(kept i).length=
+        (rowReversalPaths G copies i).length := by
+    rw [← List.toFinset_card_of_nodup ((sub i).nodup (rowReversalPaths_simple G copies i)),
+      ← List.toFinset_card_of_nodup (rowReversalPaths_simple G copies i)]
+    exact card_sdiff_add_card_eq_card fun _ present =>
+      List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp present))
+  have lossA := loss a
+  have lossB := loss b
+  change deletedA.card+(kept a).length=(rowReversalPaths G copies a).length at lossA
+  change deletedB.card+(kept b).length=(rowReversalPaths G copies b).length at lossB
+  omega
 
 end OnlineReachabilityPreservers

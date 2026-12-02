@@ -256,8 +256,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and appends the disjoint remainder. The count includes each membership
   scan and the append. The replay keeps the same graph and search records
   and evaluation count, and its fixed-height feasible-prefix bound includes
-  the new union. The remaining thin service operations, container work,
-  bit costs, and native execution costs remain open.
+  the new union. Remaining thin service, container, and bit operations
+  lie outside this particular tally. The original unary entry has a
+  [native transition bound](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixInputSize.lean#L65).
   [Replay with the outer union charged](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1525).
   The weighted network evaluator now has a separate implementation that
   takes a complete list of ordered pairs and stores accepted cuts in a
@@ -1268,9 +1269,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Five distinct nonempty rows give a pentagon in this graph while excluding
   full bridges at every size. Every assignment of two classes has a reversed
   comparison in one class.
-  [Row graph construction](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L189)
+  [Row graph construction](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L190)
   · [Pentagon with no full bridge](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L68)
   · [Same-class reversal](OnlineReachabilityPreservers/HalfBridgeRowPentagon.lean#L37).
+
+  The six-sevenths repair can also fail at arbitrarily high density.
+  For any prescribed half cutoff, a large-girth incidence graph joins
+  triangle blocks while keeping every short bridge inside one block of
+  three rows. Each class assignment puts the endpoints of at least one
+  reversed block together in each triangle. Removing their reversals
+  costs at least \(c-1\) out of \(6c\) incidences there.
+  With \(c\ge 8\), every two-class sublist repair retains less than \(6M/7\).
+  The general existence of a cleaned witness at half cutoff five
+  remains open.
+  [Dense repair obstruction](OnlineReachabilityPreservers/HalfBridgeDenseRepairObstruction.lean#L50).
 - At half cutoff four and full cutoffs four and six, the
   [large path-budget theorem](OnlineReachabilityPreservers/FrozenManyRows.lean#L39)
   starts from the unrestricted maximum when \(n(n-1)\le66p\).
@@ -2917,7 +2929,7 @@ and a general constant-factor output-average bound are still open.
 At positive feasible literal half budgets and \(k\ge4\), a distinct nonempty full witness
 within both budgets controls the literal last-arc \(H\) within
 \(O(n^{7/50+o(1)})\). The general constant-factor comparison in Lemma 39
-and a native execution-time bound for Steiner remain open.
+remains open.
 [Original-average bound](OnlineReachabilityPreservers/FrozenFullSupportFraction.lean#L561)
 · [Cutoff and density conditions](OnlineReachabilityPreservers/FrozenFullSupportFraction.lean#L702)
 · [Output-average bound](OnlineReachabilityPreservers/FrozenFullNearCutoff.lean#L239)
@@ -3115,7 +3127,10 @@ contains the separator, even if the seed or suffix is empty. The same
 \(3B+3\)-transition bound holds on every finite bit tape in the supplied
 encoding. Lean checks both outcomes against the sequential sampler,
 and the chosen seed-budget bound holds at fixed height in both cases.
-The full solver's machine implementation remains open.
+The [later prefix machine](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L270)
+mounts the native sampler and both phases. On feasible revealed prefixes,
+it returns the [exact edge set](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixOutput.lean#L268)
+for every finite tape.
 [Short-tape transitions](OnlineReachabilityPreservers/SteinerSeedTapeMachine.lean#L350)
 · [Total stack-machine polynomial time](OnlineReachabilityPreservers/SteinerSeedTapeMachine.lean#L412)
 · [All-tape sampler agreement](OnlineReachabilityPreservers/SteinerSeedTapeMachine.lean#L431)
