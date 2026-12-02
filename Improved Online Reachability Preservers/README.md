@@ -8577,6 +8577,21 @@ including crossing-edge choices and connectors, agrees with the
 · [Polynomial transition bound](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L407)
 · [Exact native source-restricted execution](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L413).
 
+The output on tape seventy represents the returned graph in original
+directions. The native forward graph attains both rates in Theorem 1.
+The forward and transpose-based runs satisfy the sink- and source-restricted
+bounds in Theorem 2, respectively. The cumulative transition bound counts one run on the empty
+prefix and one after every arrival. It is polynomial in the original
+vertex count, arc-row count and request count.
+
+[Exact forward output](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L109)
+· [Exact source output](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L116)
+· [Theorem 1 sharp rate](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L124)
+· [Theorem 1 rounded rate](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L146)
+· [Theorem 2 sink rate](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L161)
+· [Theorem 2 source rate](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L171)
+· [Cumulative native work](OnlineReachabilityPreservers/SteinerUnarySccNativePrefixes.lean#L85).
+
 For a late decision that hits a sampled hub, the leg formatter reads
 that hub and the original request, retaining both inputs. It emits the
 source-to-hub and hub-to-target requests on separate tapes in their
