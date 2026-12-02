@@ -2046,6 +2046,21 @@ noninduced return is implied by one or two direct reversal links,
 so the two static width partition tests are equivalent.
 [No original reverse with coverage](OnlineReachabilityPreservers/FullSevenReverseComparison.lean#L99) · [Absent corners with coverage](OnlineReachabilityPreservers/FullSevenReverseComparison.lean#L191) · [Actual piece test](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L32) · [Static partition equivalence](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L101).
 
+On a nonempty distinguished row, the induced return links can be any
+set of forward pairs, even with at most one vertex shared by each
+pair of rows and full exclusion at every size. For each
+specified pair \(u<v\), add two rows giving \(v\to z\to u\) through a
+vertex private to that return. Each such vertex has just one
+entering step and one leaving step. Against the distinguished row
+as river, every detour strictly decreases rank by placing its
+private vertex between its two ends. On four distinguished vertices,
+the pairs \((0,2)\) and \((1,3)\) show that the return intervals can cross.
+With \(n\) distinguished vertices and \(m\) specified pairs, the mass
+is \(n+4m\) on \(n+m\) vertices and \(2m+1\) rows. These systems are
+in the low-mass regime. The result rules out nested intervals as a
+consequence of full exclusion and unique intersections alone.
+[Arbitrary return links](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L243) · [Full exclusion](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L86).
+
 For disjoint order-preserving pieces, protect each comparison
 with a direct reverse in the parent graph or a return through
 two distinct rows other than the comparison's parent. Keeping

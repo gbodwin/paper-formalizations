@@ -4265,6 +4265,14 @@ the noninduced returns are implied by one or two direct reversals,
 so the sets of feasible static width partitions are equal.
 [Induced return](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L14) · [Actual piece test](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L32) · [Endpoint condition](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L55) · [Decomposition of links](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L74) · [Equivalent static partitions](OnlineReachabilityPreservers/FullSevenInducedReturns.lean#L101).
 
+Every set of forward pairs on a nonempty ordered row can be the
+exact induced-return link set of a system that excludes all full
+bridges and has unique intersections. Each pair uses its own private vertex
+and two detour rows. The resulting mass is \(n+4m\) on \(n+m\)
+vertices and \(2m+1\) rows, so the construction lies in the low-mass
+regime. The links can cross in row order.
+[Prescribed links](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L243).
+
 The component test can use the row labels of the return steps.
 A comparison is protected if it has a direct reverse or a return
 through two distinct other rows. Put its endpoints in the same
