@@ -65,6 +65,8 @@ The [precomputed exact budget profile](verification/EXACT_RATIONAL_BUDGET_PROFIL
 
 The [adaptive precision proof](verification/ADAPTIVE_EDGE_PRECISION_20261202.md) constructs a safe positive precision from the exact precomputed profile at every rational budget. The original-frame entry accepts every valid positive-dimension frame with that profile and retains the exact finite fair-tape law at the original factor. The family horizon still depends on the numerical precision.
 
+The [charged adaptive edge control](verification/MEASURED_ADAPTIVE_EDGE_CONTROL_20261202.md) measures original-frame parsing, actual arc-weight summation, precision arithmetic, rescaling and the final factor comparison against a packed profile. The complete draw agrees with the adaptive reference for every source and tape. Lean derives a polynomial recorded control bound from the source length, decoded dimension and intrinsic profile width.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.
