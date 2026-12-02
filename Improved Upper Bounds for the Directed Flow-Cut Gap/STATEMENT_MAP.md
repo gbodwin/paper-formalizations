@@ -59,6 +59,8 @@ The [checked stable-band original wire](verification/STABLE_DYADIC_WIRE_20261202
 
 The [narrow critical budget windows](verification/CRITICAL_BUDGET_WINDOWS_20261202.md) give the original-factor uniform edge family away from at most ⌊log₂(n−1)⌋ multiplicative intervals for n ≥ 2. A positive precision k shrinks each interval to endpoint ratio 1 + 1/k and uses the horizon at n*k. The endpoints are defined as factor thresholds by infima.
 
+The [precomputed exact budget profile](verification/EXACT_RATIONAL_BUDGET_PROFILE_20261202.md) computes rational cutovers and endpoint flags for the universal edge factor at a fixed vertex count. Given the table, a rational query returns the exact factor using at most one threshold test per possible failing integer. For reachable powers of two, the computed cutovers agree with the infima in the critical-window proof. Constructing the table still uses exhaustive enumeration.
+
 The [binary-indexed collector and instruction scans](verification/CHECKED_BINARY_MEMORY_20261201.md) preserve the full optional proposal and machine step. The work bounds charge binary address operations and count record moves as units.
 
 The [tail-recursive compiler rewrite](verification/TAIL_MEASURED_DISPATCH_20261201.md) preserves the complete measured run and charge while carrying the charge in an accumulator. A two-million-step fixture checks fuel exhaustion, exact work and unread input.
