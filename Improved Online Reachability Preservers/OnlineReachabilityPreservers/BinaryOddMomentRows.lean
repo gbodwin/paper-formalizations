@@ -1,5 +1,5 @@
-import Mathlib.Algebra.CharP.Two
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import OnlineReachabilityPreservers.BinaryMomentLayerCapacity
 import OnlineReachabilityPreservers.PrimeMomentFrozenCleaning
 
 /-! Odd-power layer encodings for bounded full bridge exclusion. -/
@@ -55,72 +55,22 @@ theorem odd_power_layers_separate_through {F : Type*} [Field F] [CharP F 2] {lay
     (parameter : Fin layers → F) (injective : Function.Injective parameter) :
     MomentLayerSeparatingThrough (fun t (j : Fin r) => (parameter t)^(2*j.val+1)) (2*r+1) := by
   classical
-  intro d size x increasing selected first nonconsecutive zero
-  have cannot {i j : Fin (d+1)} (onI : i ∈ selected) (onJ : j ∈ selected)
-      (next : j.val = i.val+1) : False := by
-    let slot : Fin d := ⟨i.val,by have room := j.isLt; omega⟩
-    have start : slot.castSucc = i := Fin.ext rfl
-    have finish : slot.succ = j := Fin.ext next.symm
-    exact nonconsecutive slot (start.symm ▸ onI) (finish.symm ▸ onJ)
-  let pairSlot (i : selected) : Fin r := ⟨i.val.val/2,by
-    have room := i.val.isLt
-    omega⟩
-  have pairsDistinct : Function.Injective pairSlot := by
-    intro i j same
-    have halves : i.val.val/2 = j.val.val/2 := congrArg Fin.val same
-    apply Subtype.ext
-    apply Fin.ext
-    have ordered : i.val.val = j.val.val ∨ i.val.val+1 = j.val.val ∨ j.val.val+1 = i.val.val := by omega
-    rcases ordered with same | next | prev
-    · exact same
-    · exact (cannot i.property j.property next.symm).elim
-    · exact (cannot j.property i.property prev.symm).elim
-  have few : selected.card≤r := by
-    simpa only [Fintype.card_coe,Fintype.card_fin] using Fintype.card_le_of_injective _ pairsDistinct
-  let endpoint (i : selected × Bool) : Fin (d+2) :=
-    if i.2 then i.1.val.succ else i.1.val.castSucc
-  have different : Function.Injective endpoint := by
-    rintro ⟨i,a⟩ ⟨j,b⟩ equal
-    cases a <;> cases b
-    · have same : i.val.val = j.val.val := congrArg (fun z : Fin (d+2) => z.val) equal
-      exact Prod.ext (Subtype.ext (Fin.ext same)) rfl
-    · have next : i.val.val = j.val.val+1 := congrArg (fun z : Fin (d+2) => z.val) equal
-      exact (cannot j.property i.property next).elim
-    · have next : j.val.val = i.val.val+1 := (congrArg (fun z : Fin (d+2) => z.val) equal).symm
-      exact (cannot i.property j.property next).elim
-    · have same : i.val.val+1 = j.val.val+1 := congrArg (fun z : Fin (d+2) => z.val) equal
-      exact Prod.ext (Subtype.ext (Fin.ext (Nat.succ.inj same))) rfl
-  let values : selected × Bool ↪ F :=
-    ⟨parameter ∘ x ∘ endpoint, injective.comp (increasing.injective.comp different)⟩
-  let points := univ.map values
-  have cardinality : points.card = selected.card*2 := by
-    simp [points,Fintype.card_prod]
-  have nonempty : points.Nonempty := by
-    refine ⟨values (⟨0,first⟩,false),?_⟩
-    exact mem_map.mpr ⟨_,mem_univ _,rfl⟩
-  have even : Even points.card := by
+  apply (momentLayerSeparatingThrough_iff_even_sums (fun _ => funext fun _ => CharTwo.neg_eq _)).mpr
+  intro endpoints present even fits zero
+  let values : Fin layers ↪ F := ⟨parameter,injective⟩
+  let points := endpoints.map values
+  have cardinality : points.card = endpoints.card := card_map _
+  have pointsPresent : points.Nonempty := present.map
+  have pointsEven : Even points.card := cardinality.symm ▸ even
+  have pointsFit : points.card ≤ 2*r := by
     rw [cardinality]
-    exact ⟨selected.card,by omega⟩
-  apply false_of_vanishing_odd_power_sums (r := r) points nonempty even
-    (by rw [cardinality]; omega)
+    obtain ⟨m,hm⟩ := even
+    omega
+  apply false_of_vanishing_odd_power_sums points pointsPresent pointsEven pointsFit
   intro j jFit
-  let coordinate : Fin r := ⟨j,jFit⟩
-  have atCoordinate := congrArg (fun f : Fin r → F => f coordinate) zero
-  change (∑ i ∈ selected, ((fun j : Fin r => (parameter (x i.succ))^(2*j.val+1)) -
-    (fun j : Fin r => (parameter (x i.castSucc))^(2*j.val+1)))) coordinate = 0 at atCoordinate
+  have atCoordinate := congrFun zero (⟨j,jFit⟩ : Fin r)
   rw [Finset.sum_apply] at atCoordinate
-  have vanishes :
-      (∑ i ∈ selected, ((parameter (x i.succ))^(2*j+1) -
-        (parameter (x i.castSucc))^(2*j+1))) = 0 := by
-    simpa only [Pi.sub_apply,coordinate] using atCoordinate
-  dsimp only [points]
-  rw [sum_map,Fintype.sum_prod_type]
-  simp only [Fintype.sum_bool]
-  let f (i : Fin (d+1)) :=
-    (parameter (x i.succ))^(2*j+1)+(parameter (x i.castSucc))^(2*j+1)
-  change (∑ i : selected, f i.val) = 0
-  rw [Finset.sum_coe_sort selected f]
-  simpa only [f,sub_eq_add_neg,CharTwo.neg_eq] using vanishes
+  simpa only [points,sum_map,values,Function.Embedding.coeFn_mk,Pi.zero_apply] using atCoordinate
 
 local notation "Before" => SourceAudit.BeforeIn
 

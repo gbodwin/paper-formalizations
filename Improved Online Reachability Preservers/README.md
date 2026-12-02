@@ -1491,8 +1491,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   conclusion through any \(2\le k\le2s+1\), with \(2^e\) possible layers
   and \(2^{se}\) possible slopes. The two budget tests use the
   moment rank \(\min(k,w,d)\).
-  [Odd-power moment block](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L129)
-  · [Frozen caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L174).
+  [Odd-power moment block](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L79)
+  · [Frozen caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L124).
+
+  For complete blocks with at least two injectively indexed slopes,
+  unit differences for every pair and sufficient moment rank, this
+  finite layer test is an equivalence.
+  In characteristic two it excludes zero sums on nonempty even
+  sets of layer indices of size at most \(k\). When \(2s\le k\),
+  the sums of the \(s\)-subsets are distinct, so \(\binom{w}{s}\le q\).
+  [Finite equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L866)
+  · [Even sets and packing](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean).
 
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after

@@ -632,25 +632,22 @@ theorem moment_rectangular_full_rows_of_prime_power (b extension k : ℕ) [Fact 
     slope slopeInjective (fun i j different =>
       isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (slopeInjective.ne different.symm)))
 
-/-- In a complete moment block with two slopes separated by a unit,
-failure of layer separation creates a full bridge. The rank only
-needs the first nonconstant moment for this direction. -/
-theorem moment_rows_have_bridge_of_layer_not_separating {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+private theorem moment_rows_have_bridge_of_zero_increment_sum {R : Type*} [CommRing R] [DecidableEq R]
+    [Fintype R]
     {layers slopes k : ℕ} (two : 2 ≤ k) (layer : Fin layers → R) (slope : Fin slopes → R)
     {a b : Fin slopes} (different : a ≠ b) (unit : IsUnit (slope a-slope b))
-    (fails : ¬ MomentLayerSeparating layer) :
-    ∃ j, Nonempty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+    {d : ℕ} (x : Fin (d+2) → Fin layers) (increases : StrictMono x)
+    (initial : Finset (Fin (d+1))) (present : initial.Nonempty)
+    (vanishes : (∑ i ∈ initial, (layer (x i.succ)-layer (x i.castSucc))) = 0) :
+    ∃ j ≤ d, Nonempty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
       momentRow layer (slope i.1,i.2))) j) := by
   classical
-  unfold MomentLayerSeparating at fails
-  push Not at fails
-  obtain ⟨d,x,increases,initial,onInitial,vanishes⟩ := fails
   let delta (i : Fin (d+1)) := layer (x i.succ)-layer (x i.castSucc)
   let candidates := univ.filter (fun s : Finset (Fin (d+1)) => s.Nonempty ∧ (∑ i ∈ s, delta i)=0)
   have candidate {s : Finset (Fin (d+1))} :
       s ∈ candidates ↔ s.Nonempty ∧ (∑ i ∈ s, delta i)=0 := by simp [candidates]
   obtain ⟨selected,belongs,minimal⟩ := exists_min_image candidates Finset.card
-    ⟨initial, candidate.mpr ⟨⟨0,onInitial⟩,vanishes⟩⟩
+    ⟨initial, candidate.mpr ⟨present,vanishes⟩⟩
   obtain ⟨nonempty,cancels⟩ := candidate.mp belongs
   let lo := selected.min' nonempty
   let hi := selected.max' nonempty
@@ -791,7 +788,7 @@ theorem moment_rows_have_bridge_of_layer_not_separating {R : Type*} [CommRing R]
       (vertexOrder (point (lift i.succ)))
     rw [starts,finishes]
     exact ⟨member.mpr (arcStart _),member.mpr (arcFinish _),orderedStep (increases Fin.castSucc_lt_succ)⟩
-  obtain ⟨j,_,bridge,_,_⟩ := OrderedDetour.shorten_indexed v index (indexOrder river) avoid riverStep detour
+  obtain ⟨j,short,bridge,_,_⟩ := OrderedDetour.shorten_indexed v index (indexOrder river) avoid riverStep detour
   have pullStep {i u v} (h : PathBefore paths i u v) :
       Before raw (indexOrder.symm i) (vertexOrder.symm u) (vertexOrder.symm v) := by
     have onU : vertexOrder.symm u ∈ raw (indexOrder.symm i) := by simpa [paths,mem_map_equiv] using h.1
@@ -811,7 +808,69 @@ theorem moment_rows_have_bridge_of_layer_not_separating {R : Type*} [CommRing R]
     exact (idxOf_ofFn_at (momentRow_simple _ _) left.1 uPoint).symm ▸
       (idxOf_ofFn_at (momentRow_simple _ _) right.1 vPoint).symm ▸ increasing
   let moved := bridge.mapVertices vertexOrder.symm vertexOrder.symm.injective (fun _ _ _ h => pullStep h)
-  exact ⟨j,⟨moved.mapPaths indexOrder.symm indexOrder.symm.injective (fun _ _ _ h => h)⟩⟩
+  exact ⟨j,short.trans (by have fit := hi.isLt; omega),
+    ⟨moved.mapPaths indexOrder.symm indexOrder.symm.injective (fun _ _ _ h => h)⟩⟩
+
+/-- In a complete moment block with two slopes separated by a unit,
+failure of layer separation creates a full bridge. The rank only
+needs the first nonconstant moment for this direction. -/
+theorem moment_rows_have_bridge_of_layer_not_separating {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    {layers slopes k : ℕ} (two : 2 ≤ k) (layer : Fin layers → R) (slope : Fin slopes → R)
+    {a b : Fin slopes} (different : a ≠ b) (unit : IsUnit (slope a-slope b))
+    (fails : ¬ MomentLayerSeparating layer) :
+    ∃ j, Nonempty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) j) := by
+  classical
+  unfold MomentLayerSeparating at fails
+  push Not at fails
+  obtain ⟨d,x,increases,initial,onInitial,vanishes⟩ := fails
+  obtain ⟨j,_,bridge⟩ := moment_rows_have_bridge_of_zero_increment_sum two layer slope different unit
+    x increases initial ⟨0,onInitial⟩ vanishes
+  exact ⟨j,bridge⟩
+
+/-- A failed finite layer test creates a bridge at the tested cutoff
+in a complete moment block. Only two unit-separated slopes are needed. -/
+theorem moment_rows_have_bounded_bridge_of_layer_test_failure {R : Type*}
+    [CommRing R] [DecidableEq R] [Fintype R] {layers slopes k cutoff : ℕ} (two : 2 ≤ k)
+    (layer : Fin layers → R) (slope : Fin slopes → R)
+    {a b : Fin slopes} (different : a ≠ b) (unit : IsUnit (slope a-slope b))
+    (fails : ¬ MomentLayerSeparatingThrough layer cutoff) :
+    ∃ j, j+2 ≤ cutoff ∧ Nonempty (Bridge (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) j) := by
+  classical
+  unfold MomentLayerSeparatingThrough at fails
+  push Not at fails
+  obtain ⟨d,size,x,increases,initial,onInitial,_,vanishes⟩ := fails
+  obtain ⟨j,short,bridge⟩ := moment_rows_have_bridge_of_zero_increment_sum two layer slope different unit
+    x increases initial ⟨0,onInitial⟩ vanishes
+  exact ⟨j,by omega,bridge⟩
+
+/-- Full exclusion in a complete block with at least two slopes and
+unit slope differences implies the finite layer test. -/
+theorem moment_layer_test_of_rows_free_through {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    {layers slopes k cutoff : ℕ} (two : 2 ≤ k) (twoSlopes : 2 ≤ slopes)
+    (layer : Fin layers → R) (slope : Fin slopes → R)
+    (differences : ∀ i j, i ≠ j → IsUnit (slope j-slope i))
+    (free : BridgeFree (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) cutoff) : MomentLayerSeparatingThrough layer cutoff := by
+  by_contra fails
+  let a : Fin slopes := ⟨0,by omega⟩
+  let b : Fin slopes := ⟨1,by omega⟩
+  have different : a ≠ b := fun same => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val same)
+  obtain ⟨j,size,⟨bridge⟩⟩ := moment_rows_have_bounded_bridge_of_layer_test_failure two layer slope
+    different (differences b a different.symm) fails
+  exact (free size).false bridge
+
+/-- At a finite cutoff the layer test characterizes full bridge
+exclusion in a complete moment block with sufficient rank. -/
+theorem moment_rows_free_through_iff_layer_test {R : Type*} [CommRing R] [DecidableEq R] [Fintype R]
+    {layers slopes k cutoff : ℕ} (two : 2 ≤ k) (twoSlopes : 2 ≤ slopes)
+    (enough : min (min cutoff layers) slopes ≤ k) (layer : Fin layers → R) (slope : Fin slopes → R)
+    (injective : Function.Injective slope) (differences : ∀ i j, i ≠ j → IsUnit (slope j-slope i)) :
+    BridgeFree (Before (fun i : Fin slopes × (Fin (k-1) → R) =>
+      momentRow layer (slope i.1,i.2))) cutoff ↔ MomentLayerSeparatingThrough layer cutoff :=
+  ⟨moment_layer_test_of_rows_free_through two twoSlopes layer slope differences,
+    fun separates => moment_rows_full_of_layer_test separates slope injective differences enough⟩
 
 /-- With at least two slopes and enough moments for every possible
 slope support, all-size full exclusion is equivalent to separation

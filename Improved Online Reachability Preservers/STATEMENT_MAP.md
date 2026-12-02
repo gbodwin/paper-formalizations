@@ -4587,7 +4587,7 @@ whenever there are at least two distinct slopes and rank at least
 two. With rank at least \(\min(w,d)\), where \(w\) is the width and
 \(d\ge2\) is the slope count, the field bound is the exact all-size
 threshold for complete moment blocks.
-[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L638)
+[Actual bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L817)
 · [Field obstruction](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L132)
 · [Exact threshold for moment blocks](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L151).
 
@@ -4641,8 +4641,32 @@ distinct slopes allow at most 13 layers for all-size exclusion.
 A unit-gap residue modulus
 with the same widths and rank needs a larger block.
 [Odd-power separation](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L54)
-· [Regular construction](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L129)
-· [All original caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L174).
+· [Regular construction](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L79)
+· [All original caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L124).
+
+In a complete moment block with at least two distinct slopes and
+unit slope differences, failure of the finite layer test produces a
+bridge within the same cutoff. The moment rank need only be at least
+two for this direction. At rank at least \(\min(k,w,d)\), the test
+characterizes full exclusion through cutoff \(k\).
+[Bounded bridge](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L833)
+· [Equivalence](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L866).
+
+In characteristic two the finite test excludes zero sums on every
+nonempty even set of at most \(k\) layer indices. Pairing consecutive
+members of such a set in sorted order gives the selected arcs for
+one direction. For the other direction, the nonconsecutive selected
+arcs have disjoint endpoints. Through \(k\ge2s\), any two distinct
+\(s\)-subsets with the same sum would give a forbidden zero sum on
+their symmetric difference. Thus \(\binom{w}{s}\le q\) for every
+complete binary moment block over a field of order \(q\) with at
+least two distinct slopes, rank at least two and full exclusion
+through \(k\ge2s\). For example, at
+cutoff seven over the field of order 4096, there can be at most
+30 layers. This bound applies to complete moment blocks.
+[Even-set test](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean#L14)
+· [Subset-sum injection](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean#L94)
+· [Packing bound](OnlineReachabilityPreservers/BinaryMomentLayerCapacity.lean#L132).
 
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
