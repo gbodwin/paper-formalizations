@@ -310,7 +310,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   native reveal now sends the admission flag and candidate directly
   to that update. Its output gives the exact newest-first admitted
   prefix. Both test replies are available and the polynomial clock
-  includes the input framers, tests and history update.
+  includes the input framers, tests and history update. An arrival-word
+  converter produces the directed graph-query row from the same bytes
+  used by novelty. It preserves the input and also converts a list of
+  rows in its existing order in time linear in the encoded length.
   Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
@@ -328,6 +331,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [One admission from both raw input words](OnlineReachabilityPreservers/SteinerUnaryThinBinaryHistoryAdmissionMachine.lean#L195)
   · [Native admitted-history update](OnlineReachabilityPreservers/SteinerUnaryThinHistoryUpdateMachine.lean#L146)
   · [One reveal with the exact history update](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionHistoryStepMachine.lean#L181)
+  · [One row in the graph-query encoding](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L178)
+  · [Exact conversion of an arrival list](OnlineReachabilityPreservers/SteinerUnaryThinRequestEncodingMachine.lean#L142)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
