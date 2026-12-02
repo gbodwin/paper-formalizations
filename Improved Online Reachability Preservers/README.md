@@ -3547,7 +3547,16 @@ gives a loss factor \(O(n^{1/20})\). Bertrand's postulate chooses a prime
 whose \(k\)-th power fits both budgets. Disjoint singleton rows extend
 the construction to the exact budgets for comparison with the half
 maximum. The witness uses the regular rows themselves.
-[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L69).
+[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L70).
+
+For any fixed positive integer ratio bound \(A\), the same loss exponent
+holds when \(\max(n,p)\le A\min(n,p)\) and the literal half maximum is
+feasible. The loss factor uses \(\max(n,p)^{3/10-1/k}\), and its
+constant may depend on \(A,k\). At large budgets, the prime moment
+witness reserves at least half the vertex budget. A disjoint family on
+those spare vertices supplies the extra rows for the comparison with
+the exact half maximum. The returned witness is regular at its own averages.
+[Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L165).
 
 At either cutoff below two and feasible positive literal budgets, use
 \(\min(p,n!)\) distinct spanning permutations. They give at least a

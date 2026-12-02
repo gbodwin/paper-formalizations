@@ -1,11 +1,12 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 import Mathlib.NumberTheory.Bertrand
+import OnlineReachabilityPreservers.AllSizeLiteralFeasibility
 import OnlineReachabilityPreservers.DistinctPathBudgets
 import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.OrderedLatticeAsymptoticGap
 import OnlineReachabilityPreservers.PrimeMomentFullRows
 
-/-! Compare the literal half maximum and a regular full witness at equal budgets. -/
+/-! Compare the literal half maximum and a regular full witness at comparable budgets. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -133,5 +134,144 @@ theorem localOrderDistinctExtremal_full_diagonal_moment_comparison (k : ℕ) (fo
       exact mul_le_mul_of_nonneg_right (scale.trans (by
         simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) (show 1≤k+1 by omega))))
         (Nat.cast_nonneg n)
+
+private theorem literal_full_extend_with_reserve {m n p k : ℕ}
+    (rows : Fin m → List (Fin m)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i≠[] ∧ (rows i).Nodup) (free : BridgeFree (Before rows) k)
+    (fitsV : m≤n) (fitsP : m≤p) (reserve : p≤(n-m)^2/4) :
+    ∃ padded : Fin p → List (Fin n), Function.Injective padded ∧
+      (∀ i, padded i≠[] ∧ (padded i).Nodup) ∧ BridgeFree (Before padded) k ∧
+      (∑ i, (rows i).length)≤∑ i, (padded i).length := by
+  let v := n-m
+  let r := p-m
+  have capacity : r≤v+max (2*(v-1)) (v^2/4) :=
+    le_trans (Nat.sub_le _ _) (reserve.trans
+      ((le_max_right _ _).trans (Nat.le_add_left _ _)))
+  obtain ⟨spare,spareDistinct,spareValid,spareFree⟩ := literal_full_all_feasible_iff.mpr capacity
+  obtain ⟨padded,unique,well,allowed,total⟩ :=
+    exists_literal_full_disjoint_union rows spare distinct spareDistinct valid spareValid
+      free (fun d _ => spareFree d)
+  have witness : ∃ padded : Fin (m+r) → List (Fin (m+v)), Function.Injective padded ∧
+      (∀ i, padded i≠[] ∧ (padded i).Nodup) ∧ BridgeFree (Before padded) k ∧
+      (∑ i, (rows i).length)≤∑ i, (padded i).length :=
+    ⟨padded,unique,well,allowed,total ▸ Nat.le_add_right _ _⟩
+  have vertices : m+v=n := Nat.add_sub_of_le fitsV
+  have labels : m+r=p := Nat.add_sub_of_le fitsP
+  exact vertices ▸ labels ▸ witness
+
+/-- At a fixed budget ratio, the same exponent controls the literal
+half maximum by a regular finite-cutoff full witness. This exact-count
+comparison covers all positive feasible budgets in the ratio range. -/
+theorem localOrderDistinctExtremal_full_comparable_moment_comparison
+    (A k : ℕ) (positiveRatio : 0<A) (four : 4≤k) :
+    ∃ C≥(1:ℝ), ∀ {n p : ℕ}, 0<n → 0<p → max n p≤A*min n p →
+      (∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+        (∀ i, paths i≠[] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) k) →
+      ∃ half : Fin p → List (Fin n), Function.Injective half ∧
+        (∀ i, half i≠[] ∧ (half i).Nodup) ∧ HalfBridgeFree (Before half) k ∧
+        (∀ other : Fin p → List (Fin n), Function.Injective other →
+          (∀ i, other i≠[] ∧ (other i).Nodup) → HalfBridgeFree (Before other) k →
+          (∑ i, (other i).length)≤∑ i, (half i).length) ∧
+        ∃ m≤min n p, ∃ full : Fin m → List (Fin m), Function.Injective full ∧
+          (∀ i, full i≠[] ∧ (full i).Nodup) ∧ BridgeFree (Before full) k ∧
+          listOutputAverageCaps full ∧ (∑ i, (full i).length)≤∑ i, (half i).length ∧
+          (∑ i, ((half i).length:ℝ))≤
+            C*((max n p : ℕ):ℝ)^(3/10-1/(k:ℝ))*(∑ i, ((full i).length:ℝ)) := by
+  obtain ⟨K,Kone,upper⟩ := theorem38_list_diagonal_upper
+  let N := max (2^(k+1)) (16*A)
+  let D : ℝ := K*(6*(A:ℝ))^(k+1)
+  let E : ℝ := ((A*N : ℕ):ℝ)^2
+  have Dlarge : 1≤D := Kone.trans (le_mul_of_one_le_right (zero_le_one.trans Kone)
+    (one_le_pow₀ (by exact_mod_cast (show 1≤6*A by omega))))
+  have Epos : 0≤E := sq_nonneg _
+  refine ⟨D+E,by linarith only [Dlarge,Epos],?_⟩
+  intro n p hn hp ratio eligible
+  let a := max n p
+  let b := min n p
+  have aPos : 0<a := hn.trans_le (le_max_left _ _)
+  have bPos : 0<b := lt_min hn hp
+  have kPos : 0<k := by omega
+  have nBound : n≤A*b := (le_max_left _ _).trans ratio
+  have pBound : p≤A*b := (le_max_right _ _).trans ratio
+  obtain ⟨half,distinct,valid,halfFree,best,dense,_⟩ :=
+    localOrderDistinctExtremal_isDense (k := k) true hp eligible
+  refine ⟨half,distinct,valid,halfFree,best,?_⟩
+  let exponent := (3/10:ℝ)-1/(k:ℝ)
+  by_cases enough : N≤b
+  · have size : 2^(k+1)≤b := (le_max_left _ _).trans enough
+    have rootBudget : 2^k≤b/2 := (Nat.le_div_iff_mul_le (by decide)).mpr (by simpa only [pow_succ] using size)
+    obtain ⟨q,prime,fits,cover⟩ := diagonal_prime_between_powers kPos rootBudget
+    let : Fact (Nat.Prime q) := ⟨prime⟩
+    let m := q^k
+    have twice : 2*m≤b := by
+      have pay := (Nat.le_div_iff_mul_le (by decide : 0<2)).mp fits
+      simpa only [m,Nat.mul_comm] using pay
+    have smallV : m≤n := (le_trans (by omega : m≤b) (min_le_left _ _))
+    have smallP : m≤p := (le_trans (by omega : m≤b) (min_le_right _ _))
+    have small : m≤b := by omega
+    let u := n-m
+    have enoughV : 16*A≤n := ((le_max_right _ _).trans enough).trans (min_le_left _ _)
+    have halfV : n≤2*u := by have atMost := twice.trans (min_le_left n p); dsimp [u]; omega
+    have largeU : 8*A≤u := by omega
+    have square : 4*p≤u^2 := calc
+      _ ≤ 4*(A*b) := Nat.mul_le_mul_left _ pBound
+      _ = (4*A)*b := by ring
+      _ ≤ (4*A)*n := Nat.mul_le_mul_left _ (min_le_left _ _)
+      _ ≤ (4*A)*(2*u) := Nat.mul_le_mul_left _ halfV
+      _ = (8*A)*u := by ring
+      _ ≤ _ := by rw [pow_two]; exact Nat.mul_le_mul_right _ largeU
+    have reserve : p≤u^2/4 := (Nat.le_div_iff_mul_le (by decide)).mpr (by simpa only [Nat.mul_comm] using square)
+    obtain ⟨full,injective,lengths,admissible,mass,_,caps⟩ := prime_moment_full_rows q k (by omega)
+    have present (i : Fin m) : full i≠[] ∧ (full i).Nodup := ⟨(lengths i).1,(lengths i).2.1⟩
+    have fullFree := admissible k (min_le_left _ _)
+    obtain ⟨padded,paddedDistinct,paddedValid,paddedFree,paddedMass⟩ :=
+      literal_full_extend_with_reserve full injective present fullFree smallV smallP reserve
+    refine ⟨m,small,full,injective,present,fullFree,caps,
+      paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree),?_⟩
+    have nonzeroPower : 1≤(2*q)^k := Nat.one_le_pow _ _ (by have := prime.two_le; omega)
+    have bPower : b≤3*(2*q)^k := by omega
+    have aPower : a≤(6*A*q)^k := calc
+      _ ≤ A*b := ratio
+      _ ≤ A*(3*(2*q)^k) := Nat.mul_le_mul_left _ bPower
+      _ = (3*A)*(2*q)^k := by ring
+      _ ≤ (3*A)^k*(2*q)^k := Nat.mul_le_mul_right _ (Nat.le_self_pow kPos.ne' _)
+      _ = _ := by rw [← mul_pow]; congr 1; ring
+    have scaled : (a:ℝ)^(1+1/(k:ℝ))≤(6*(A:ℝ))^(k+1)*(q:ℝ)^(k+1) := by
+      simpa only [Nat.cast_mul,Nat.cast_ofNat,mul_pow] using diagonal_scale_rpow kPos aPower
+    have bound := upper (m := a) aPos (le_max_left _ _) (le_max_right _ _) half (fun i => (valid i).2)
+      (fun d h => halfFree (h.trans four))
+    rw [diagonal_rpow_split (k := k) aPos] at bound
+    have realMass : (∑ i, ((full i).length:ℝ))=(q:ℝ)^(k+1) := by exact_mod_cast mass
+    rw [realMass]
+    calc
+      _ ≤ K*((a:ℝ)^exponent*(a:ℝ)^(1+1/(k:ℝ))) := bound
+      _ ≤ K*((a:ℝ)^exponent*((6*(A:ℝ))^(k+1)*(q:ℝ)^(k+1))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left scaled (by positivity)) (zero_le_one.trans Kone)
+      _ = D*(a:ℝ)^exponent*(q:ℝ)^(k+1) := by dsimp only [D]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith only [Epos])
+        (by positivity)) (by positivity)
+  · obtain ⟨singletonDistinct,singletonValid,singletonFree,singletonMass⟩ := diagonal_singletons 1 k
+    have atMost : A*b≤A*N := Nat.mul_le_mul_left _ (le_of_not_ge enough)
+    have len (i) : (half i).length≤n := by
+      simpa only [Fintype.card_fin,List.toFinset_card_of_nodup (valid i).2] using
+        Finset.card_le_univ (half i).toFinset
+    have mass : (∑ i, (half i).length)≤(A*N)^2 := calc
+      _ ≤ ∑ _ : Fin p, n := sum_le_sum (fun i _ => len i)
+      _ = p*n := by simp
+      _ ≤ _ := by rw [pow_two]; exact Nat.mul_le_mul (pBound.trans atMost) (nBound.trans atMost)
+    have massReal : (∑ i, ((half i).length:ℝ))≤E := by dsimp only [E]; exact_mod_cast mass
+    have expPos : 0≤exponent := by
+      have kFour : (4:ℝ)≤k := by exact_mod_cast four
+      have kR : 0<(k:ℝ) := Nat.cast_pos.mpr kPos
+      have fraction : (1:ℝ)/(k:ℝ)≤1/4 := (div_le_iff₀ kR).mpr (by linarith only [kFour])
+      dsimp [exponent]
+      linarith only [fraction]
+    have factor : 1≤(a:ℝ)^exponent := Real.one_le_rpow (by exact_mod_cast aPos) expPos
+    refine ⟨1,bPos,(fun i => [i]),singletonDistinct,singletonValid,singletonFree,
+      diagonal_singletons_caps (by decide),singletonMass.trans_le (hn.trans_le dense),?_⟩
+    have realMass : (∑ i : Fin 1, (([i] : List (Fin 1)).length:ℝ))=1 := by simp
+    rw [realMass, mul_one]
+    exact massReal.trans ((by linarith only [Dlarge] : E≤D+E).trans
+      (le_mul_of_one_le_right (by linarith only [Dlarge,Epos]) factor))
 
 end OnlineReachabilityPreservers

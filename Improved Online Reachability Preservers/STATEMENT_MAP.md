@@ -6948,7 +6948,18 @@ equal budgets and gives \(T\ge n^{1+1/k}/2^{k+1}\). At \(n<2^k\), use
 singletons. Padding with disjoint singletons proves the comparison
 \(T\le M\) at the exact budgets. The half-four diagonal rate \(n^{13/10}\)
 then gives the stated loss, in particular \(n^{1/20}\) for \(k=4\).
-[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L69).
+[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L70).
+
+For any fixed positive integer \(A\), this polynomial-loss
+comparison extends to positive feasible budgets with
+\(\max(n,p)\le A\min(n,p)\). The loss is
+\(C_{A,k}\max(n,p)^{3/10-1/k}\). For large \(\min(n,p)\), apply Bertrand's
+postulate with at most half that budget. On the unused vertices the
+all-size full capacity bound allows enough additional rows to compare
+with the exact half maximum. The witness uses just the regular prime
+moment rows. Below the large-budget threshold, the one-vertex
+singleton witness works with a constant depending on \(A,k\).
+[Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L165).
 
 The literal exact-count domains differ. At four vertices and eleven rows,
 the half family consists of four singletons and seven directed comparisons.
