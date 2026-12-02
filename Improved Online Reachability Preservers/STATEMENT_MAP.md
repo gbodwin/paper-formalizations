@@ -4322,6 +4322,16 @@ The same construction preserves half exclusion through six for an input
 that also excludes full bridges through four and whose mass is at least
 both positive budgets.
 
+For simple nonempty input with positive starting budgets, mass
+at least the vertex budget and mean row length at most sixteen, the
+integer crop charge gives an indexed original-average witness at half
+cutoff five. It also gives the distinct nonempty witness from distinct
+nonempty input. Both retain \(M/288\), preserve the two budgets, and
+enforce all four original caps.
+[Charge inequality](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L12)
+· [Indexed original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
+· [Literal original averages](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
+
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
 positive budgets and for the unrestricted indexed maximum at every pair

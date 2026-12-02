@@ -609,6 +609,22 @@ original-average version remains open at unrestricted half cutoff five.
 [Half-five output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 · [Cited Bridge Girth cleaning statement](https://arxiv.org/pdf/2212.11944v4#page=15).
 
+The last-incidence credit gives the original-average caps at half
+cutoff five when the simple nonempty input has mean length at most
+sixteen. Opposite pruning retains \(K\ge(M+p)/2\). For \(M\le12p\),
+the earlier mass bound pays for peeling. For \(12p<M\le16p\), peeling
+a row below its original lower length cap costs at most three incidences.
+Together with the pruning credit and the two trimming bounds, that
+integer charge pays for retention \(M/288\). Both budgets and all four
+original-average caps hold when the two starting budgets are positive
+and \(M\ge n\). The distinct nonempty result uses the same retention.
+The budget calculation works at any half cutoff of at least three
+whose opposite-pruned factor-four splits are admissible.
+[Charge bound](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L12)
+· [General admissible-split witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L67)
+· [Indexed half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
+· [Distinct nonempty half-five witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
+
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed
 witness has length at least two, half-two exclusion already makes the rows

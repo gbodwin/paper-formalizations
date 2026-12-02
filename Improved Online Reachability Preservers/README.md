@@ -1369,6 +1369,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty eleven-tenths bound](OnlineReachabilityPreservers/HalfFiveOverlapCleaning.lean#L380)
   · [Indexed four-thirds bound](OnlineReachabilityPreservers/HalfFiveOverlapCleaning.lean#L315)
   · [Distinct nonempty four-thirds bound](OnlineReachabilityPreservers/HalfFiveOverlapCleaning.lean#L396).
+- At half cutoff five, simple nonempty input of mean row length at
+  most sixteen gives a witness of mass at least \(M/288\) with both
+  original budgets and all four original-average caps. The starting
+  budgets are positive and \(M\ge n\). Distinct nonempty input gives a
+  distinct nonempty witness.
+  [Indexed witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L94)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L107).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+

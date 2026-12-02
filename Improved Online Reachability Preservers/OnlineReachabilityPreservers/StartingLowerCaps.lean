@@ -34,7 +34,7 @@ private theorem half_pruned_crop_mass {M K R lostV lostI : ℕ} (positive : 0 < 
   rw [mul_sub,mul_comm (31*(M:ℝ)) (4*(K:ℝ)^2/(31*(M:ℝ))),div_mul_cancel₀ _ denominator.ne']
   linarith only [mixed]
 
-private theorem half_pruned_crop_score_ge {M K : ℕ} {u : ℝ} (positive : 0 < M)
+theorem half_pruned_crop_score_ge {M K : ℕ} {u : ℝ} (positive : 0 < M)
     (lo : u ≤ (K:ℝ)) (upper : K ≤ M) :
     u-4*u^2/(31*(M:ℝ)) ≤ halfPrunedCropScore M K := by
   have realPos : (0:ℝ) < M := by exact_mod_cast positive
