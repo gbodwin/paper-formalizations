@@ -356,7 +356,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   supplied cutoff bit width. One native run emits both the chronological
   service rows and the factor, preserving the input archive and the
   carried suffix. Clipping gives the same admitted trace as the original
-  cutoff. Preparation of the remaining service fields is in progress.
+  cutoff. A separate graph worker copies the archived graph directly
+  into the native canonicalizer and returns the distinct directed arc
+  rows in canonical rank order. The original raw graph stays available.
+  Preparation of the remaining service fields is in progress.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -394,6 +397,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Joint preparation of service rows and rounding factor](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L148)
   · [Exact admission under clipping](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L214)
   · [Joint polynomial clock](OnlineReachabilityPreservers/SteinerUnaryThinOrderedFactor.lean#L232)
+  · [Canonical service arc rows from the raw graph](OnlineReachabilityPreservers/SteinerUnaryThinRawArcRows.lean#L179)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
