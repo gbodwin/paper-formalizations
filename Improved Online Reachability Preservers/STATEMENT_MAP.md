@@ -4354,6 +4354,13 @@ prescribed finite cutoff and has distinct nonempty simple rows.
 · [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
 · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
 
+For any finite cutoff and common row length at least two, a finite
+family may have a prescribed common vertex degree. The two side
+counts use the same positive multiplier. The rows are distinct,
+nonempty and simple and exclude all full bridges through the cutoff.
+[Incidence girth](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L107)
+· [Prescribed degree and row length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 holds for arbitrary simple half-five-free input of mass at least both
 positive budgets and for the unrestricted indexed maximum at every pair
@@ -5095,7 +5102,7 @@ of \(6c\) incidences, breaking all same-class reversals costs at least
 This rules out a universal guarantee for the proposed two-class
 repair. The existential cleaning statement remains open.
 [Finite involutions](OnlineReachabilityPreservers/FiniteReducedWordPermutations.lean#L104)
-· [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L120)
+· [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L151)
 · [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1242)
 · [Mass lost in triangle supports](OnlineReachabilityPreservers/HalfBridgeTriangleGluing.lean#L156).
 

@@ -75,65 +75,82 @@ private theorem incidence_backtrack {size limit : ℕ} {a b c : IncidenceVertex 
   cases a <;> cases b <;> cases c <;>
     first | exact first.elim | exact second.elim | exact congrArg _ values
 
-private noncomputable def incidenceWalkColors {size limit : ℕ} {a b : IncidenceVertex size limit} :
-    incidence.Walk a b → List (Fin size)
-  | .nil => []
-  | .cons first rest => incidenceColor first :: incidenceWalkColors rest
+section ColoredWalk
 
-private theorem incidenceWalkColors_length {size limit : ℕ} {a b : IncidenceVertex size limit}
-    (w : incidence.Walk a b) : (incidenceWalkColors w).length = w.length := by
+variable {W : Type*} {G : SimpleGraph W} {size limit : ℕ}
+variable (position : W → ReducedWordGroup size limit)
+variable (color : ∀ {a b : W}, G.Adj a b → Fin size)
+
+private def reducedWordWalkColors {a b : W} : G.Walk a b → List (Fin size)
+  | .nil => []
+  | .cons first rest => color first :: reducedWordWalkColors rest
+
+private theorem reducedWordWalkColors_length {a b : W} (w : G.Walk a b) :
+    (reducedWordWalkColors color w).length=w.length := by
   induction w with
   | nil => rfl
-  | cons _ _ ih => simp only [incidenceWalkColors, List.length_cons, Walk.length_cons, ih]
+  | cons _ _ ih => simp only [reducedWordWalkColors,List.length_cons,Walk.length_cons,ih]
 
-private theorem incidenceWalkColors_action {size limit : ℕ} {a b : IncidenceVertex size limit}
-    (w : incidence.Walk a b) :
-    ((incidenceWalkColors w).map reducedWordPermutation).prod * based b = based a := by
+private theorem reducedWordWalkColors_action (effect : ∀ {a b} (step : G.Adj a b),
+    position a=reducedWordPermutation (color step)*position b) {a b : W} (w : G.Walk a b) :
+    ((reducedWordWalkColors color w).map reducedWordPermutation).prod*position b=position a := by
   induction w with
-  | nil => simp [incidenceWalkColors]
+  | nil => simp [reducedWordWalkColors]
   | cons first rest ih =>
-    simp only [incidenceWalkColors, List.map_cons, List.prod_cons, mul_assoc]
-    rw [ih, ← incidenceColor_effect first]
+    simp only [reducedWordWalkColors,List.map_cons,List.prod_cons,mul_assoc]
+    rw [ih,← effect first]
 
-private theorem incidenceWalkColors_chain {size limit : ℕ} {a b : IncidenceVertex size limit}
-    (w : incidence.Walk a b) (trail : w.edges.Nodup) :
-    (incidenceWalkColors w).IsChain (· ≠ ·) := by
+private theorem reducedWordWalkColors_chain (backtrack : ∀ {a b c} (first : G.Adj a b) (second : G.Adj b c),
+    color first=color second → a=c) {a b : W} (w : G.Walk a b) (trail : w.edges.Nodup) :
+    (reducedWordWalkColors color w).IsChain (·≠·) := by
   induction w with
   | nil => exact List.IsChain.nil
   | cons first rest ih =>
-    rw [Walk.edges_cons, List.nodup_cons] at trail
-    change (incidenceColor first :: incidenceWalkColors rest).IsChain (· ≠ ·)
-    refine List.isChain_cons.mpr ⟨?_, ih trail.2⟩
+    rw [Walk.edges_cons,List.nodup_cons] at trail
+    change (color first :: reducedWordWalkColors color rest).IsChain (·≠·)
+    refine List.isChain_cons.mpr ⟨?_,ih trail.2⟩
     cases rest with
-    | nil => simp [incidenceWalkColors]
+    | nil => simp [reducedWordWalkColors]
     | cons second tail =>
       intro i member same
-      have head : incidenceColor second = i := by simpa [incidenceWalkColors] using member
-      have returned := incidence_backtrack first second (same.trans head.symm)
+      have head : color second=i := by simpa [reducedWordWalkColors] using member
+      have returned := backtrack first second (same.trans head.symm)
       apply trail.1
       rw [Walk.edges_cons]
       refine List.mem_cons.mpr (Or.inl ?_)
       rw [returned]
       exact Sym2.eq_swap
 
-/-- The incidence graph has no cycles of length at most the radius of the word ball. -/
-theorem reducedWordSupport_egirth (size limit : ℕ) :
-    (limit : ℕ∞) < (pathIncidenceGraph (reducedWordSupport (size := size) (limit := limit))).egirth := by
-  apply lt_of_lt_of_le (b := ((limit + 1 : ℕ) : ℕ∞)) (by exact_mod_cast Nat.lt_succ_self limit)
+/-- When edge colors act by the reduced-word involutions and two
+consecutive edges of the same color must backtrack, short cycles are
+excluded independently of the vertex labels. -/
+theorem reducedWordColoredGraph_egirth
+    (effect : ∀ {a b} (step : G.Adj a b), position a=reducedWordPermutation (color step)*position b)
+    (backtrack : ∀ {a b c} (first : G.Adj a b) (second : G.Adj b c), color first=color second → a=c) :
+    (limit:ℕ∞)<G.egirth := by
+  apply lt_of_lt_of_le (b := ((limit+1:ℕ):ℕ∞)) (by exact_mod_cast Nat.lt_succ_self limit)
   apply SimpleGraph.le_egirth.mpr
   intro point w cycle
-  by_contra! below
-  have short : w.length ≤ limit := by exact Nat.le_of_lt_succ (ENat.natCast_lt_natCast.mp below)
-  have nonempty : incidenceWalkColors w ≠ [] := by
+  by_contra! short
+  have bounded : w.length≤limit := Nat.le_of_lt_succ (ENat.natCast_lt_natCast.mp short)
+  have length := reducedWordWalkColors_length color w
+  have nonempty : reducedWordWalkColors color w≠[] := by
     intro empty
-    have length := incidenceWalkColors_length w
-    rw [empty, List.length_nil] at length
+    rw [empty,List.length_nil] at length
     have positive := cycle.three_le_length
     omega
-  have action := incidenceWalkColors_action w
-  have identity : ((incidenceWalkColors w).map reducedWordPermutation).prod = (1 : ReducedWordGroup size limit) :=
-    mul_right_cancel (action.trans (one_mul (based point)).symm)
-  exact (reducedWordPermutation_prod_ne_one _ nonempty
-    ((incidenceWalkColors_length w).trans_le short) (incidenceWalkColors_chain w cycle.edges_nodup)) identity
+  have action := reducedWordWalkColors_action position color effect w
+  have identity : ((reducedWordWalkColors color w).map reducedWordPermutation).prod=1 :=
+    mul_right_cancel (action.trans (one_mul (position point)).symm)
+  exact (reducedWordPermutation_prod_ne_one _ nonempty (length.trans_le bounded)
+    (reducedWordWalkColors_chain color backtrack w cycle.edges_nodup)) identity
+
+end ColoredWalk
+
+/-- The incidence graph has no cycles of length at most the radius of the word ball. -/
+theorem reducedWordSupport_egirth (size limit : ℕ) :
+    (limit : ℕ∞) < (pathIncidenceGraph (reducedWordSupport (size := size) (limit := limit))).egirth :=
+  reducedWordColoredGraph_egirth (@based size limit) (fun {_ _} step => incidenceColor step)
+    (fun {_ _} step => incidenceColor_effect step) (fun {_ _ _} first second => incidence_backtrack first second)
 
 end OnlineReachabilityPreservers

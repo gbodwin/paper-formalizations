@@ -1391,6 +1391,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original-average caps and at least \(M/8\) incidences.
   [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
   · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
+- At a prescribed finite cutoff, there is also a full-bridge-free
+  family with any prescribed common vertex degree and any common row
+  length at least two. The vertex and row counts are respectively
+  the row length and the degree times one positive integer.
+  [Prescribed degree and length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
   opposite pruning. Write \(C=n\lfloor(M-1)/(4n)\rfloor+

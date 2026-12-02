@@ -614,6 +614,24 @@ budgets and all four original-average caps, and keeps at least \(M/8\).
 · [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L109)
 · [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L170).
 
+The same reduced-word argument applies to different row and vertex
+degrees. For a requested vertex degree \(d\) and row length \(w\), label
+the row side by \(d\) copies of the finite group and the vertex side by
+\(w\) copies. Use a different involution for each pair of copy labels.
+An incidence fixes the group coordinate on either side from the other
+one. Two consecutive edges with the same edge color must go back to
+the same vertex of the incidence graph. A short cycle would therefore
+give a nonempty reduced word that fixes a group coordinate under left
+multiplication. The girth bound excludes that cycle. Each vertex has
+one incident row from each row copy, and each row uses one vertex from
+each vertex copy. For \(w\ge2\) the rows are distinct, simple and
+nonempty. The construction gives full exclusion through the selected
+cutoff, with the exact two counts \(dt\) rows and \(wt\) vertices for a
+positive integer \(t\).
+[Girth from the edge action](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L127)
+· [Rectangular incidence girth](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L107)
+· [Exact row lengths and vertex degrees](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+
 At full cutoff six, opposite-intersection pruning followed by restricting
 to a quarter of each support permits the contiguous construction on an
 unrestricted maximizing family of indexed simple paths. If the quarter
