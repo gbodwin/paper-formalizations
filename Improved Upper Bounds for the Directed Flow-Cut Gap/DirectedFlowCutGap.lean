@@ -1130,6 +1130,8 @@ import DirectedFlowCutGap.NormalizedOptimalZero
 import DirectedFlowCutGap.NormalizedRowBounds
 import DirectedFlowCutGap.NormalizedRowExecution
 import DirectedFlowCutGap.NormalizedRowProgram
+import DirectedFlowCutGap.NormalizedSurplusQuota
+import DirectedFlowCutGap.NormalizedSurplusQuotaWire
 import DirectedFlowCutGap.NormalizedVertexLP
 import DirectedFlowCutGap.NormalizedVertexLPRound
 import DirectedFlowCutGap.NormalizedVertexLPZero

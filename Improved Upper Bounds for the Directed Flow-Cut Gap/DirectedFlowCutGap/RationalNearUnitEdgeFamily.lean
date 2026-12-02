@@ -40,7 +40,7 @@ private theorem mandatory_actual {n : ℕ} (A : Adjacency n) (w : Weights n)
     exact (not_lt_of_ge lower) less
   exact ((positiveArcs_mem A w e).mp (Finset.mem_filter.mpr ⟨Finset.mem_univ _,positive⟩)).1
 
-private theorem mandatory_on_path {n : ℕ} (A : Adjacency n) (w : Weights n)
+theorem mandatory_on_path {n : ℕ} (A : Adjacency n) (w : Weights n)
     (lower : 1 ≤ originalTotal A w) {s t : Fin n} (path : SimplePath (graph A) s t)
     (far : (s,t) ∈ edgeThresholdDemands (graph A) (weights w)) : mandatory A w ⊆ path.edges := by
   have distance := (coe_le_edgeDistance_iff (graph A) (weights w) s t 1).mp far path

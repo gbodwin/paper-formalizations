@@ -116,6 +116,35 @@ private theorem quota_length_bounds {n : ℕ} (A : Adjacency n) (w : Weights n)
   have lowerNat : 2*n ≤ Q+P.card := by exact_mod_cast lower
   exact ⟨by omega,upperNat⟩
 
+/-- The ordered quotas use only positively weighted singleton arcs.
+The length and marginal bounds depend on total weight and support size. -/
+theorem quotaCuts_spec {n : ℕ} (hn : 0 < n) (A : Adjacency n) (w : Weights n)
+    (unit : originalTotal A w = 1) (few : (positiveArcs A w).card ≤ n) :
+    let L := quotaCuts A w
+    0 < L.length ∧ L.length ≤ 2 * n ∧
+      (∀ X ∈ L, ∃ e ∈ positiveArcs A w, X = {e}) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        2 * (originalWeight A w e : ℝ) := by
+  have length := quota_length_bounds A w unit few
+  refine ⟨hn.trans_le length.1, length.2, ?_, ?_⟩
+  · intro X mem
+    obtain ⟨e, _, seen⟩ := List.mem_flatMap.mp mem
+    obtain ⟨copies, rfl⟩ := List.mem_replicate.mp seen
+    have positive : 0 < originalWeight A w e := by
+      by_contra! zero
+      have none : originalWeight A w e = 0 := le_antisymm zero zero_le
+      simp [quota, none] at copies
+    exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, positive⟩, rfl⟩
+  · intro e
+    rw [quotaCuts_count]
+    apply (div_le_iff₀ (Nat.cast_pos.mpr (hn.trans_le length.1))).2
+    have paid : (quota A w e : ℝ) ≤ 2 * (n : ℝ) * (originalWeight A w e : ℝ) := by
+      exact_mod_cast quotaCost A w e
+    calc
+      _ ≤ 2 * (n : ℝ) * (originalWeight A w e : ℝ) := paid
+      _ = (2 * (originalWeight A w e : ℝ)) * (n : ℝ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (Nat.cast_le.mpr length.1) (by positivity)
+
 theorem cuts_spec {n : ℕ} (hn : 0<n) (A : Adjacency n) (w : Weights n)
     (unit : originalTotal A w = 1) :
     let L := cuts A w
@@ -137,31 +166,15 @@ theorem cuts_spec {n : ℕ} (hn : 0<n) (A : Adjacency n) (w : Weights n)
       have card := Finset.card_le_card (positive_on_path A w unit witness far)
       rw [SimplePath.card_edges] at card
       simpa only [Fintype.card_fin] using card.trans (Nat.le_of_lt witness.edgeLength_lt_card)
-    have length := quota_length_bounds A w unit count
-    simp only [cuts,decision,Bool.false_eq_true,ite_false]
-    refine ⟨hn.trans_le length.1,length.2,?_⟩
-    constructor
-    · intro X mem
-      obtain ⟨e,_,seen⟩ := List.mem_flatMap.mp mem
-      obtain ⟨copies,rfl⟩ := List.mem_replicate.mp seen
-      have positive : 0 < originalWeight A w e := by
-        by_contra! zero
-        have none : originalWeight A w e = 0 := le_antisymm zero zero_le
-        simp [quota,none] at copies
-      have hasWeight : e ∈ positiveArcs A w := Finset.mem_filter.mpr ⟨Finset.mem_univ _,positive⟩
-      have arc := ((positiveArcs_mem A w e).mp hasWeight).1
-      refine ⟨Finset.singleton_subset_iff.mpr arc,fun u v demand path => ?_⟩
-      exact ⟨e,positive_on_path A w unit path ((demands_iff A w (u,v)).mp demand) hasWeight,
-        Finset.mem_singleton_self _⟩
-    · intro e
-      rw [quotaCuts_count]
-      apply (div_le_iff₀ (Nat.cast_pos.mpr (hn.trans_le length.1))).2
-      have paid : (quota A w e : ℝ) ≤ 2*(n : ℝ)*(originalWeight A w e : ℝ) := by
-        exact_mod_cast quotaCost A w e
-      calc
-        _ ≤ 2*(n : ℝ)*(originalWeight A w e : ℝ) := paid
-        _ = (2*(originalWeight A w e : ℝ))*(n : ℝ) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left (Nat.cast_le.mpr length.1) (by positivity)
+    obtain ⟨present, horizon, single, paid⟩ := quotaCuts_spec hn A w unit count
+    simp only [cuts, decision, Bool.false_eq_true, ite_false]
+    refine ⟨present, horizon, ?_, paid⟩
+    intro X mem
+    obtain ⟨e, hasWeight, rfl⟩ := single X mem
+    have arc := ((positiveArcs_mem A w e).mp hasWeight).1
+    refine ⟨Finset.singleton_subset_iff.mpr arc, fun u v demand path => ?_⟩
+    exact ⟨e, positive_on_path A w unit path ((demands_iff A w (u,v)).mp demand) hasWeight,
+      Finset.mem_singleton_self _⟩
 
 theorem cuts_original_factor {n : ℕ} (hn : 2 ≤ n) (A : Adjacency n) (w : Weights n)
     (unit : originalTotal A w = 1) :

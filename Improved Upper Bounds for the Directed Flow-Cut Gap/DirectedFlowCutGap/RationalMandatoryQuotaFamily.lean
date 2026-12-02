@@ -52,22 +52,27 @@ theorem normalize_total {n : ℕ} (A : Adjacency n) (w : Weights n)
     (fun e _ out => by rw [normalize_weight,ite_eq_right out])]
   exact supported_weight_one A w support positive
 
-theorem normalize_cap {n : ℕ} (A : Adjacency n) (w : Weights n) (support : Finset (Edge n))
-    (half : (1/2 : ℚ≥0) ≤ mass A w support) (e : Edge n) :
-    originalWeight A (normalize A w support) e ≤ 2*originalWeight A w e := by
-  have positive : 0 < mass A w support := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le half
+theorem normalize_cap_of {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (support : Finset (Edge n)) {factor : ℚ≥0}
+    (positive : 0 < mass A w support) (fits : 1 ≤ factor * mass A w support) (e : Edge n) :
+    originalWeight A (normalize A w support) e ≤ factor * originalWeight A w e := by
   rw [normalize_weight]
   split
   · apply (div_le_iff₀ positive).mpr
-    have twice : (1 : ℚ≥0) ≤ 2*mass A w support := by
-      calc
-        _ = 2*(1/2 : ℚ≥0) := by norm_num
-        _ ≤ _ := mul_le_mul_of_nonneg_left half zero_le
     calc
-      _ = 1*originalWeight A w e := (one_mul _).symm
-      _ ≤ (2*mass A w support)*originalWeight A w e := mul_le_mul_of_nonneg_right twice zero_le
+      _ = 1 * originalWeight A w e := (one_mul _).symm
+      _ ≤ (factor * mass A w support) * originalWeight A w e :=
+        mul_le_mul_of_nonneg_right fits zero_le
       _ = _ := by ring
   · positivity
+
+theorem normalize_cap {n : ℕ} (A : Adjacency n) (w : Weights n) (support : Finset (Edge n))
+    (half : (1/2 : ℚ≥0) ≤ mass A w support) (e : Edge n) :
+    originalWeight A (normalize A w support) e ≤ 2 * originalWeight A w e := by
+  apply normalize_cap_of A w support ((by norm_num : (0 : ℚ≥0) < 1/2).trans_le half) _ e
+  calc
+    _ = 2 * (1/2 : ℚ≥0) := by norm_num
+    _ ≤ _ := mul_le_mul_of_nonneg_left half zero_le
 
 def eligible {n : ℕ} (A : Adjacency n) (w : Weights n) (support : Finset (Edge n)) : Bool :=
   decide ((1/2 : ℚ≥0) ≤ mass A w support) && (ChargedThresholdPreservation.check A w (normalize A w support)).1
