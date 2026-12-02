@@ -4638,6 +4638,15 @@ pruning exactly equal to assembling the relabeled local pruned rows.
 · [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
 · [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
 
+For every prescribed cutoff, high-girth supports give a dense
+full-bridge-free family through the larger of that cutoff and six,
+with positive vertex budget \(n\), path budget \(4n\), mass \(78n\) and
+opposite-pruned mass \(42n\). Its pruned rows have an empty triangle
+cover. Every erasure fails all three cover budget tests. The forward
+blocks separately give a full-bridge-free distinct nonempty witness
+with \(3n\) rows, mass \(39n\) and all four original-average caps.
+[Dense limit of the tests](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

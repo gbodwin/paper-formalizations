@@ -1615,6 +1615,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   opposite pruning operate inside each support independently.
   [Template exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
   · [Exact local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
+  This limitation also occurs in dense families at any prescribed
+  cutoff. In the constructed system, all three tests fail after
+  opposite pruning. Keeping only the forward blocks gives a separate
+  witness with half the mass and all four original-average caps.
+  [Dense family and cleaned witness](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

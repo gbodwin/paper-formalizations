@@ -1353,6 +1353,27 @@ opposite pruning equals pruning the template first and then relabeling.
 · [Full exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L40)
 · [Pruning equivalence](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L102).
 
+The four-row chain also limits the cover budget tests in the dense
+regime. Use the finite reduced-word supports of size 39 with girth
+above twice the prescribed cutoff, taking a cutoff of at least six.
+The construction has \(n\) supports and \(n\) vertices, with each vertex
+in 39 supports. Put one chain in each support. There are \(4n\) original
+rows and mass \(78n\), which is greater than eight times either budget.
+The original rows are distinct, nonempty, simple and full-bridge-free
+through the chosen cutoff. Opposite pruning is local to the supports
+and leaves mass \(42n\). The pruned system still has an empty cover.
+
+After an arbitrary erasure, at most \(2n\) occupied rows carry at most
+\(28n\) incidences. At most \(n/2\) vertices carry at most
+\(39n/2+3n\). Each support contributes one incidence per vertex in its
+forward blocks and one more at each of the three block minima. Both
+support bounds are below \(5M/12\), and the total-mass test already
+fails at zero charge. Keeping every forward block gives \(3n\) distinct simple
+nonempty rows of length 13 and vertex degree 39. This witness has
+mass \(39n\), stays within the original budgets and meets the four
+original-average caps with full bridge exclusion at the same cutoff.
+[Dense obstruction and separate witness](OnlineReachabilityPreservers/HalfSixDenseCoverLimits.lean#L43).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
