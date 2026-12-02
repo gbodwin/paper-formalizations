@@ -2103,11 +2103,31 @@ under both the indexed and distinct nonempty conventions.
 [Closed comparison condition](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L11)
 · [Triangle equivalence](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L18)
 · [Full preservation](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
-· [Original-width trim](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L62)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L152)
-· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
-· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L189)
-· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
+· [Original-width trim](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L109)
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L170)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L190)
+· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L207)
+· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L239).
+
+One can also use a cover of the crossed returns on the actual
+synchronized pieces, with the parent comparisons fixed. A return
+with distinct other parents is covered by deleting an endpoint on
+one of the two pieces of the parent, or an incidence of one of its
+steps. The covered radius is \(k-5\), which preserves full exclusion
+through \(k\) after erasure. Other closed comparison chains can remain.
+
+In the dense case the number of synchronized pieces is at most
+\(47p/31\). An erasure costing at most \(M/5\) leaves at least \(4M/5\).
+Keeping the heaviest pieces within the original path budget leaves
+at least \(124M/235\). The original-width degree split on those rows
+and the original lower caps then retain at least \(M/104\). The
+all-size construction handles the low-mass case. The cover charges
+only incidences actually present. Both conventions use both original
+budgets and all four original-average caps.
+[Actual cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
+· [Degree split after row selection](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L66)
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
 
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled

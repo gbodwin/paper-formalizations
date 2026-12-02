@@ -2248,8 +2248,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A deletion of at most \(2M/7\) incidences that removes those chains
   gives the corresponding \(M/232\) witnesses.
   [General split](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
-  · [Distinct nonempty erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L190)
+  · [Distinct nonempty erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L239).
+- At a finite full cutoff \(k\ge7\), a supplied cover can remove
+  the crossed returns of length at most \(k-5\) on the actual
+  synchronized pieces. Under the same original budgets and mass
+  assumptions, a cover costing at most \(M/5\) incidences gives a
+  full-free witness of mass at least \(M/104\) with all four original
+  caps in either convention.
+  [Actual crossed-return cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
+  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has

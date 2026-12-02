@@ -4342,10 +4342,21 @@ chains gives retention \(M/232\). The original simple full-free input
 has positive budgets and \(M\ge n\), and the indexed input has \(M\ge p\).
 [General comparison condition](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L11)
 · [Preservation](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
-· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L152)
-· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
-· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L189)
-· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L170)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L190)
+· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L207)
+· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L239).
+
+For simple input excluding full bridges through \(k\ge7\), a cover
+of all crossed returns through radius \(k-5\) on synchronized width
+pieces suffices. Charge at most one fifth of the original incidence
+mass. The resulting \(M/104\) witness fits both positive original budgets
+and all four original-average caps. The indexed input has \(M\ge\max(n,p)\).
+The distinct nonempty input has \(M\ge n\) and gives a distinct nonempty
+witness. The theorem takes the cover as input.
+[Cover condition](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L25)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L98).
 
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no

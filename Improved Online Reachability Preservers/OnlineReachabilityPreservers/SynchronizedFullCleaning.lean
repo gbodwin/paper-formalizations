@@ -56,6 +56,53 @@ private theorem synchronized_degree_crop_score {M T C : ℕ} {share : ℝ} (posi
   rw [eq]
   exact incr.trans (sub_le_sub_left fee _)
 
+private theorem synchronized_floor_capacity {M q : ℕ} (positive : 0<q) (large : 8*q≤M) :
+    31*M≤8*((4*M/q)*q) := by
+  have rounded := four_average_width_product positive (M := M)
+  omega
+
+/-- Once the width-capped rows fit the original row budget, splitting
+vertices restores the full-degree profile at the original width. -/
+theorem regularization_list_frozen_full_of_width_capped_rows {I : Type*} [LinearOrder I] [Fintype I]
+    {n p M cutoff retention : ℕ} {share : ℝ}
+    (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : BridgeFree (Before rows) cutoff)
+    (hn : 0<n) (hp : 0<p) (dense : 8*n≤M) (long : p≤M) (keeps : 0<retention)
+    (rowFit : Fintype.card I≤p) (length : ∀ i, (rows i).length≤4*M/p)
+    (massUpper : (∑ i, (rows i).length)≤M) (rowPaid : share*(M:ℝ)≤((∑ i, (rows i).length : ℕ):ℝ))
+    (score : 1/(retention:ℝ)+1/2≤share-(2/31)*share^2) :
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
+      M≤retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let D := 4*M/n
+  let T := ∑ i, (rows i).length
+  have m : 0<M := by omega
+  have fitsN : n≤M := by omega
+  have positiveD : 0<D := (four_average_width hn fitsN).1
+  let copies := splitListVertices rows D
+  have copiedSimple (i : I) : (copies i).Nodup := splitListVertices_simple rows D i (simple i)
+  have copiedFree : localOrderAdmissible false cutoff copies :=
+    free.split_list_vertices_any (·.fst) (fun {i _ _} => splitListVertices_step (simple i))
+  have copiedMass : (∑ i, (copies i).length)=T := sum_congr rfl fun i _ => splitListVertices_length rows D i
+  obtain ⟨full,filled,remainder⟩ := splitListVertices_full_block_profile rows positiveD
+  have degree (v : ListVertexBlockIndex rows D) : (occurrences (fun i => (copies i).toFinset) v).card≤D := by
+    simpa only [copies,splitListVertices_toFinset] using
+      splitVertices_degree (fun i => (rows i).toFinset) positiveD v
+  refine regularization_list_frozen_trim_vertices_quadratic_of_width copies copiedSimple copiedFree hn hp fitsN long keeps
+    full filled (remainder.le.trans_eq (Fintype.card_fin n)) rowFit
+    (fun i => (splitListVertices_length rows D i).trans_le (length i)) degree (copiedMass.trans_le massUpper) ?_
+  dsimp only
+  rw [copiedMass]
+  have realP : (0:ℝ)<p := by exact_mod_cast hp
+  have realM : (0:ℝ)<M := by exact_mod_cast m
+  have rowLimit : (Fintype.card I:ℝ)≤p := Nat.cast_le.mpr rowFit
+  have chargeRows : (M:ℝ)/(4*(p:ℝ))*(Fintype.card I:ℝ)≤(M:ℝ)/4 := calc
+    _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) := mul_le_mul_of_nonneg_left rowLimit (by positivity)
+    _ = _ := by field_simp [realP.ne']
+  have paid := synchronized_degree_crop_score m massUpper (synchronized_floor_capacity hn dense) rowPaid
+  have target := mul_le_mul_of_nonneg_right score realM.le
+  rw [add_mul,div_mul_eq_mul_div,one_mul,div_mul_eq_mul_div,one_mul] at target
+  linarith only [paid,target,chargeRows]
+
 /-- Cut the rows together with their reverse partners, keep a heavy
 subfamily within the original row budget, and then split and trim the
 vertices. The premise pays the original lower caps from the retained mass. -/
@@ -71,16 +118,10 @@ theorem regularization_list_frozen_full_of_synchronized_kept_mass {n p M a b ret
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) cutoff ∧
       M≤retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
   let K := ∑ i, (paths i).length
-  let D := 4*M/n
   let L := 4*M/p
   have m : 0<M := by omega
-  have fitsN : n≤M := by omega
   have fitsP : p≤M := by omega
-  have positiveD : 0<D := (four_average_width hn fitsN).1
   have positiveL : 0<L := (four_average_width hp fitsP).1
-  have rounded (q : ℕ) (positive : 0<q) (large : 8*q≤M) : 31*M≤8*((4*M/q)*q) := by
-    have upperWidth := four_average_width_product positive (M := M)
-    omega
   obtain ⟨indexes⟩ := exists_packedPathRanks paths simple (fun _ short => free (short.trans (by omega)))
   let selected := baseRankCuts (fun i => (paths i).length) L
   let cuts := synchronizedCuts selected (oppositeCutPartner indexes)
@@ -94,7 +135,7 @@ theorem regularization_list_frozen_full_of_synchronized_kept_mass {n p M a b ret
   have mirrored : cuts.card≤2*(K/L) := (synchronizedCuts_card selected (oppositeCutPartner indexes)).trans
     (Nat.mul_le_mul_left _ base)
   have charge : 31*M*(K/L)≤8*p*K := calc
-    _ ≤ 8*(L*p)*(K/L) := Nat.mul_le_mul_right _ (rounded p hp long)
+    _ ≤ 8*(L*p)*(K/L) := Nat.mul_le_mul_right _ (synchronized_floor_capacity hp long)
     _ = (8*p)*((K/L)*L) := by ring
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
   have expansion : (31*M)*(univ : Finset (PackedBlockIndex cuts)).card≤(31*M+16*K)*p := by
@@ -120,32 +161,9 @@ theorem regularization_list_frozen_full_of_synchronized_kept_mass {n p M a b ret
     intro k size
     exact ⟨fun bridge => (piecesFree size).false
       (bridge.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ step => step))⟩
-  let copies := splitListVertices kept D
-  have copiedSimple (i : B) : (copies i).Nodup := splitListVertices_simple kept D i (keptSimple i)
-  have copiedFree : localOrderAdmissible false cutoff copies :=
-    keptFree.split_list_vertices_any (·.fst) (fun {i _ _} => splitListVertices_step (keptSimple i))
-  have copiedMass : (∑ i, (copies i).length)=T := sum_congr rfl fun i _ => splitListVertices_length kept D i
-  obtain ⟨full,filled,remainder⟩ := splitListVertices_full_block_profile kept positiveD
-  have degree (v : ListVertexBlockIndex kept D) : (occurrences (fun i => (copies i).toFinset) v).card≤D := by
-    simpa only [copies,splitListVertices_toFinset] using
-      splitVertices_degree (fun i => (kept i).toFinset) positiveD v
-  refine regularization_list_frozen_trim_vertices_quadratic_of_width copies copiedSimple copiedFree hn hp fitsN fitsP keeps
-    full filled (remainder.le.trans_eq (Fintype.card_fin n)) (by simpa only [Fintype.card_coe] using rowFit)
-    (fun i => (splitListVertices_length kept D i).trans_le (length i.val)) degree (copiedMass.trans_le massUpper) ?_
-  dsimp only
-  rw [copiedMass]
-  have realP : (0:ℝ)<p := by exact_mod_cast hp
-  have realM : (0:ℝ)<M := by exact_mod_cast m
-  have rowLimit : (Fintype.card B:ℝ)≤p := by
-    apply Nat.cast_le.mpr
-    simpa using rowFit
-  have chargeRows : (M:ℝ)/(4*(p:ℝ))*(Fintype.card B:ℝ)≤(M:ℝ)/4 := calc
-    _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) := mul_le_mul_of_nonneg_left rowLimit (by positivity)
-    _ = _ := by field_simp [realP.ne']
-  have paid := synchronized_degree_crop_score m massUpper (rounded n hn dense) Tpaid
-  have target := mul_le_mul_of_nonneg_right score realM.le
-  rw [add_mul,div_mul_eq_mul_div,one_mul,div_mul_eq_mul_div,one_mul] at target
-  linarith only [paid,target,chargeRows]
+  exact regularization_list_frozen_full_of_width_capped_rows kept keptSimple keptFree
+    hn hp dense fitsP keeps (by simpa only [Fintype.card_coe] using rowFit)
+    (fun i => length i.val) massUpper Tpaid score
 
 /-- The row-first construction keeps one eighth of the original mass
 when the short closed comparison chains on distinct rows are excluded. -/
