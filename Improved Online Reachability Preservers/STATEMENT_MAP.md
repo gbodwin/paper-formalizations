@@ -5057,6 +5057,13 @@ original averages.
 | Lemma 37 and Theorem 38 | [OnlineBound](OnlineReachabilityPreservers/OnlineBound.lean) compares the lower and upper \(Q\)-bounds with \(h\asymp p/(\ell d^2)\), including \(h>\ell\) and \(h>d\). [OnlineArithmetic](OnlineReachabilityPreservers/OnlineArithmetic.lean) absorbs the two lower-order terms. [LocalOnlineBound](OnlineReachabilityPreservers/LocalOnlineBound.lean) proves the corrected update with unique intersections and all finite iterates for arbitrary simple paths with the half-bridge exclusion through four. [LocalOnlineLimit](OnlineReachabilityPreservers/LocalOnlineLimit.lean) proves the unrestricted limiting bound with a single slack function tending to zero in \(n\) and one constant uniform in both \(n\) and \(p\). [OnlineSharp](OnlineReachabilityPreservers/OnlineSharp.lean) gives the unrounded graph rate. |
 | Lemmas 40–42 and Theorem 43 | [LocalOfflineCounting](OnlineReachabilityPreservers/LocalOfflineCounting.lean) proves Lemma 41's off-base branching uniqueness and injection into the sampled path pairs in local orders. [OfflineMoment](OnlineReachabilityPreservers/OfflineMoment.lean) checks the logarithmic moment from subfamily incidence bounds. [LocalOfflineMoment](OnlineReachabilityPreservers/LocalOfflineMoment.lean) applies it to the actual local-order samples. [OfflineArithmetic](OnlineReachabilityPreservers/OfflineArithmetic.lean) checks the three-term comparison with third term \(n^{1/(b+1)}p^{(2b+1)/(2b+2)}\). [LocalOfflineBound](OnlineReachabilityPreservers/LocalOfflineBound.lean) gives the unrestricted update and a constant uniform over all iterations. At the limit Theorem 43 holds for arbitrary simple paths with the exact exponent \(1/\sqrt2\) and zero exponent slack. |
 
+For Lemma 23, a [distinct three-row maximizer on four vertices](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L86)
+attains mass nine for every half cutoff of at least two. The initial
+deletion step removes nothing. An allowed [balanced degree split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L108)
+keeps half-four exclusion, then the [printed midpoint split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L132)
+creates a [half-four bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
+The cutoff-four replacement proves the cleaning existence claim.
+
 For Lemmas 23 and 39, the [component-cut theorems](OnlineReachabilityPreservers/ComponentSplitCleaning.lean)
 cover possibly cyclic simple paths whose visits to each strongly connected
 component of the precedence graph have length at most \(\lfloor M/p\rfloor\).

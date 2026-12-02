@@ -2454,6 +2454,12 @@ and corrected tail inequality for Lemma 25 and the recurrence discrepancy in The
 [SplitAudit](OnlineReachabilityPreservers/SplitAudit.lean) checks that the path
 split printed in Lemmas 23 and 39 can introduce a forbidden bridge in a general
 path system.
+An exact half-four maximizer on four vertices and three paths has nine
+incidences. An allowed balanced degree split followed by the printed
+mean-width midpoint split creates a forbidden half-four bridge on that
+maximizer. The replacement cleaning proof still applies at cutoff four.
+[Exact maximum](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L86)
+· [Forbidden bridge after the printed split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
 For four vertices and five paths at any cutoff of at least three, the full
 extremum equals eleven and the half extremum equals twelve. Both witnesses
 have distinct nonempty rows. Both upper bounds also apply with fewer vertices

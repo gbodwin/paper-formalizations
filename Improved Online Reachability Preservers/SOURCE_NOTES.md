@@ -183,6 +183,27 @@ has a replacement proof for indexed simple paths. Higher half cutoffs and
 the remaining finite full cutoffs are tracked in the statement map.
 [Checked average-width examples](OnlineReachabilityPreservers/AverageSplitAudit.lean).
 
+The printed Lemma 23 split can also fail on a maximizing input. On four
+vertices, take the three distinct rows `[(0,1,2,3),(2,1),(3,1,0)]` in
+that order. They exclude all last-arc half bridges and attain mass nine.
+Three half-two-free rows can have at most one vertex in all three, since
+two common vertices would have the same order in two of the rows. Thus
+nine is the exact half maximum at these budgets.
+
+The frozen means are degree \(9/4\) and length three, and the first
+deletion step removes nothing. The only overdegree vertex is 1. Keep its
+first two incidences on one copy and assign its incidence on the third
+row to a new copy 4. This legal balanced split preserves half-four
+exclusion. The only row longer than three then splits into the equal
+halves \((0,1)\), \((2,3)\) in place. The shortened system has the
+half-four bridge with chain \(2\to3\to0\to1\) and river \((2,1)\).
+Counterexamples to this preservation step leave the replacement
+cutoff-four cleaning theorem applicable.
+[Exact half maximum](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L86)
+· [Degree split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L108)
+· [Midpoint split](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L132)
+· [Forbidden bridge](OnlineReachabilityPreservers/ExtremalMeanSplitAudit.lean#L146).
+
 For Lemma 23 at cutoff four, let \(M\) be the mass of the simple indexed
 input, \(L=\lfloor4M/p\rfloor\), \(S\) the incidence mass on paths longer
 than \(L\), and \(T\) the sum of length excesses above \(L\). Low mass,
