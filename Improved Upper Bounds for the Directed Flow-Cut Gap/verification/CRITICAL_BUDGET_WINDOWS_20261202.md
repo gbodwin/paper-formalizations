@@ -11,10 +11,11 @@ a power of two. Its factor threshold `B` is the infimum of budgets
 at which the factor reaches that power. The original `W` lies in
 `[B/(1+1/k), B]`. At most `⌊log₂(n−1)⌋` such windows suffice,
 and the proof applies whether the threshold is attained or approached
-from above.
+from above. Only attained levels can witness an exceptional input. For
+those witnesses, `B ≥ W ≥ 1`, so the endpoint ratio is `1 + 1/k`.
 
 For `n ≥ 2`, every weight outside those windows has a uniform family
-within the horizon at `nk). Every member cuts the original demands.
+within the horizon at `nk`. Every member cuts the original demands.
 Each edge marginal is at most 16 times the original factor times its
 weight. If the original total is below one, the empty cut already
 suffices. Choosing logarithmic precision keeps the horizon near-linear
