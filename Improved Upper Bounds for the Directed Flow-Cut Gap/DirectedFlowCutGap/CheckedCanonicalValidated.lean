@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.StreamedCanonicalInstructionRom
 import DirectedFlowCutGap.MeasuredCanonicalRomWriter
 import DirectedFlowCutGap.CanonicalInstructionRom
 import DirectedFlowCutGap.CachedCopiedDispatch
@@ -355,5 +356,50 @@ theorem fromWrittenRomSource_polynomial {threshold : Nat} (positive : 0 < thresh
   refine ⟨Polynomial.C (MeasuredInstructionRomWriter.budget 13384) + p, fun D => ?_⟩
   rw [fromWrittenRomSource_eq, Polynomial.eval_add, Polynomial.eval_C]
   exact Nat.add_le_add (MeasuredInstructionRomWriter.write_paid _ _) (bound D)
+
+private def fromStreamedRomFuel (n threshold fuel : Nat) (source : Bits) : Read (Plan n) :=
+  decodeRom n fuel (StreamedCanonicalInstructionRom.run threshold fuel source)
+
+private theorem fromStreamedRomFuel_eq (n threshold fuel : Nat) (source : Bits) :
+    let prior := fromRomFuel n threshold fuel source
+    fromStreamedRomFuel n threshold fuel source =
+      (prior.1, StreamedCanonicalInstructionRom.source.2 + prior.2) := by
+  unfold fromStreamedRomFuel fromRomFuel
+  rw [StreamedCanonicalInstructionRom.run_eq]
+  cases CanonicalInstructionRom.run threshold fuel source with
+  | mk result fee =>
+    cases result with
+    | none => rfl
+    | some state => exact decodeRom_add_charge n fuel StreamedCanonicalInstructionRom.source.2 (state, fee)
+
+def fromStreamedRomSource (n threshold : Nat) (source : Bits) : Read (Plan n) :=
+  withAllowance fromStreamedRomFuel n threshold source
+
+theorem fromStreamedRomSource_eq (n threshold : Nat) (source : Bits) :
+    let prior := fromRomSource n threshold source
+    fromStreamedRomSource n threshold source = (prior.1, StreamedCanonicalInstructionRom.source.2 + prior.2) :=
+  withAllowance_add_charge StreamedCanonicalInstructionRom.source.2 fromRomFuel fromStreamedRomFuel
+    fromStreamedRomFuel_eq n threshold source
+
+attribute [local irreducible] CheckedFuelNatural.make BinaryFractionalGuesses.solveInput
+  fromRomSource fromStreamedRomSource StreamedCanonicalInstructionRom.source in
+theorem fromStreamedRomSource_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (fromStreamedRomSource n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  let encoded := PhysicalSourceDispatch.input D
+  have equal := first_of_added_fee (fromRomSource n threshold encoded)
+    (fromStreamedRomSource n threshold encoded) StreamedCanonicalInstructionRom.source.2
+    (fromStreamedRomSource_eq n threshold encoded)
+  exact equal.trans (fromRomSource_value (threshold := threshold) D positive)
+
+theorem fromStreamedRomSource_polynomial {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (fromStreamedRomSource n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length := by
+  obtain ⟨p, bound⟩ := fromRomSource_polynomial positive
+  refine ⟨Polynomial.C (MeasuredIndexedInstructionRom.budget 13384) + p, fun D => ?_⟩
+  rw [fromStreamedRomSource_eq, Polynomial.eval_add, Polynomial.eval_C]
+  exact Nat.add_le_add StreamedCanonicalInstructionRom.source_paid (bound D)
 
 end DirectedFlowCutGap.CheckedCanonicalValidated

@@ -423,4 +423,51 @@ theorem edgeWithWrittenInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ c
   AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial writtenRomRunner.edgeEntry
     writtenRomEdgeAccepted writtenRomRunner.edge_entry_polynomial
 
+private opaque streamedRomRunner : PlanRunner :=
+  ⟨fun D => CheckedSetupComposition.withStreamedInstructionRom CheckedOriginalWires.threshold D,
+    fun D => CheckedSetupComposition.withStreamedInstructionRom_value D (by decide),
+    CheckedSetupComposition.withStreamedInstructionRom_polynomial CheckedOriginalWires.threshold⟩
+
+private theorem streamedRomVertexAccepted (source : Bits) :
+    (streamedRomRunner.vertexEntry source).1 = (AddressedBinaryPlanWires.vertexEntry source).1 :=
+  (streamedRomRunner.vertex_entry_value source).trans (AddressedBinaryPlanWires.vertexEntry_value source).symm
+
+private theorem streamedRomEdgeAccepted (source : Bits) :
+    (streamedRomRunner.edgeEntry source).1 = (AddressedBinaryPlanWires.edgeEntry source).1 :=
+  (streamedRomRunner.edge_entry_value source).trans (AddressedBinaryPlanWires.edgeEntry_value source).symm
+
+def vertexWithStreamedInstructionRom (confidence : Nat) (source tape : Bits) : Read VertexOutput :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection streamedRomRunner.vertexEntry streamedRomVertexAccepted
+    confidence source tape
+
+def edgeWithStreamedInstructionRom (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection streamedRomRunner.edgeEntry streamedRomEdgeAccepted
+    confidence source tape
+
+theorem vertexWithStreamedInstructionRom_value (confidence : Nat) (source tape : Bits) :
+    (vertexWithStreamedInstructionRom confidence source tape).1 =
+      (vertexWithWrittenInstructionRom confidence source tape).1 :=
+  (AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines streamedRomRunner.vertexEntry
+    streamedRomVertexAccepted confidence source tape).1.trans
+      (AddressedSampleFramePairedWires.vertexUsingSharedProjection_refines writtenRomRunner.vertexEntry
+        writtenRomVertexAccepted confidence source tape).1.symm
+
+theorem edgeWithStreamedInstructionRom_value (confidence : Nat) (source tape : Bits) :
+    (edgeWithStreamedInstructionRom confidence source tape).1 =
+      (edgeWithWrittenInstructionRom confidence source tape).1 :=
+  (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines streamedRomRunner.edgeEntry
+    streamedRomEdgeAccepted confidence source tape).1.trans
+      (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines writtenRomRunner.edgeEntry
+        writtenRomEdgeAccepted confidence source tape).1.symm
+
+theorem vertexWithStreamedInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (vertexWithStreamedInstructionRom confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.vertexUsingSharedProjection_polynomial streamedRomRunner.vertexEntry
+    streamedRomVertexAccepted streamedRomRunner.vertex_entry_polynomial
+
+theorem edgeWithStreamedInstructionRom_polynomial : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithStreamedInstructionRom confidence source tape).2 ≤ p.eval (source.length + confidence) :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial streamedRomRunner.edgeEntry
+    streamedRomEdgeAccepted streamedRomRunner.edge_entry_polynomial
+
 end DirectedFlowCutGap.ValidatedOriginalWires

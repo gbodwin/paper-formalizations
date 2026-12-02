@@ -112,4 +112,70 @@ theorem edge_paid :
   simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
   omega
 
+def vertexStreamed (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.vertex
+    (ValidatedOriginalWires.vertexWithStreamedInstructionRom confidence source tape)
+
+def edgeStreamed (confidence : Nat) (source tape : Bits) : Read Bits :=
+  serialize MeasuredPairedOutputCodec.edge
+    (ValidatedOriginalWires.edgeWithStreamedInstructionRom confidence source tape)
+
+private theorem serialize_bits_eq {A : Type} (emit : A → Bits × Nat) {left right : Read A}
+    (same : left.1 = right.1) : (serialize emit left).1 = (serialize emit right).1 := by
+  unfold serialize
+  rw [same]
+  cases right.1 <;> rfl
+
+theorem vertexStreamed_bits (confidence : Nat) (source tape : Bits) :
+    (vertexStreamed confidence source tape).1 = (vertex confidence source tape).1 :=
+  serialize_bits_eq _ (ValidatedOriginalWires.vertexWithStreamedInstructionRom_value confidence source tape)
+
+theorem edgeStreamed_bits (confidence : Nat) (source tape : Bits) :
+    (edgeStreamed confidence source tape).1 = (edge confidence source tape).1 :=
+  serialize_bits_eq _ (ValidatedOriginalWires.edgeWithStreamedInstructionRom_value confidence source tape)
+
+theorem vertexStreamed_value (confidence : Nat) (source tape : Bits) :
+    (vertexStreamed confidence source tape).1.bind MeasuredPairedOutputCodec.readVertex =
+      (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).1 :=
+  (congrArg (fun bits => bits.bind MeasuredPairedOutputCodec.readVertex) (vertexStreamed_bits confidence source tape)).trans
+    (vertex_value confidence source tape)
+
+theorem edgeStreamed_value (confidence : Nat) (source tape : Bits) :
+    (edgeStreamed confidence source tape).1.bind MeasuredPairedOutputCodec.readEdge =
+      (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape).1 :=
+  (congrArg (fun bits => bits.bind MeasuredPairedOutputCodec.readEdge) (edgeStreamed_bits confidence source tape)).trans
+    (edge_value confidence source tape)
+
+theorem vertexStreamed_paid :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (vertexStreamed confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨p, work⟩ := ValidatedOriginalWires.vertexWithStreamedInstructionRom_polynomial
+  refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
+  have emit : (vertexStreamed confidence source tape).2 ≤
+      (ValidatedOriginalWires.vertexWithStreamedInstructionRom confidence source tape).2 +
+        MeasuredPairedOutputCodec.budget source.length + 4 :=
+    serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.vertex_paid result).trans
+      (MeasuredPairedOutputCodec.budget_mono (vertex_dimension confidence source tape
+        ((ValidatedOriginalWires.vertexWithStreamedInstructionRom_value confidence source tape).symm.trans seen)))
+  have paid := work confidence source tape
+  have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
+  simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
+  omega
+
+theorem edgeStreamed_paid :
+    ∃ p : Polynomial Nat, ∀ confidence source tape,
+      (edgeStreamed confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨p, work⟩ := ValidatedOriginalWires.edgeWithStreamedInstructionRom_polynomial
+  refine ⟨p + MeasuredPairedOutputCodec.budget X + C 4, fun confidence source tape => ?_⟩
+  have emit : (edgeStreamed confidence source tape).2 ≤
+      (ValidatedOriginalWires.edgeWithStreamedInstructionRom confidence source tape).2 +
+        MeasuredPairedOutputCodec.budget source.length + 4 :=
+    serialize_paid _ _ _ fun result seen => (MeasuredPairedOutputCodec.edge_paid result).trans
+      (MeasuredPairedOutputCodec.budget_mono (edge_dimension confidence source tape
+        ((ValidatedOriginalWires.edgeWithStreamedInstructionRom_value confidence source tape).symm.trans seen)))
+  have paid := work confidence source tape
+  have larger := MeasuredPairedOutputCodec.budget_mono (Nat.le_add_right source.length confidence)
+  simp only [eval_add, MeasuredPairedOutputCodec.budget_eval, eval_X, eval_C]
+  omega
+
 end DirectedFlowCutGap.SerializedOriginalOutput
