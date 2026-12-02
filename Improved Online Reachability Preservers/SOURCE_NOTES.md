@@ -1189,9 +1189,9 @@ assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 · [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L102)
 · [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
 · [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
-· [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L48)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
+· [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L49)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L231)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L263).
 
 The overlap test can be enforced by deleting only selected incidences.
 Find each strict comparison step \(v\to w\) on a directed triangle
@@ -1276,6 +1276,27 @@ tests remain available.
 · [Canonical predicate](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L60)
 · [Indexed charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L71)
 · [Distinct nonempty charge result](OnlineReachabilityPreservers/HalfSixTriangleVertexBudgets.lean#L103).
+
+Terminal disjointness can be replaced by an arrival test. The test
+checks a full three-bridge and an attached directed three-cycle with
+six distinct rows. Read the cycle starting at the shared terminal.
+The last cycle row lies before the river of the full bridge. For every
+such pattern, the first cycle row must arrive no later than the last
+cycle row. That order suffices for the standard
+vertex blocks. Supporting rows of full three-bridges still avoid all
+directed triangles on three distinct rows, so the path blocks avoid
+the crossed returns. The combined condition is inherited under an
+arrival-order embedding and strict comparison projection. It suffices
+to test the opposite-pruned family. The retained mass is at least
+\(M/392\) for indexed rows and \(M/7056\) for distinct nonempty rows,
+with both original budgets and all four output-average caps. The
+input is simple and half-six-free with positive budgets, and
+\(M\ge\max(n,p)\) for indexed or \(M\ge n\) for distinct nonempty input.
+[Combined condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L115)
+· [Hereditary condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L121)
+· [Both width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L159)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L207)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L245).
 
 A full three-bridge and a directed triangle form a mixed pair if they
 share the full bridge's terminal vertex or a supporting row. A set of

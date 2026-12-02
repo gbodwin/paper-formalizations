@@ -1564,8 +1564,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M\) at least both, the cleaner retains \(M/392\) within both budgets.
   Distinct nonempty input with \(M\ge n\) gives a distinct nonempty
   witness retaining \(M/7056\).
-  [Indexed output-average cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
+  [Indexed output-average cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L231)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L263).
   For the original-average caps, first prune opposite intersections.
   In the pruned family, omit the source incidence of a step on a
   directed triangle on three distinct rows when its row supports a full
@@ -1576,6 +1576,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Distinct nonempty input gives a distinct nonempty witness with \(M\ge n\).
   [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L137)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixTriangleRepair.lean#L165).
+  At the output's own averages, terminal sharing is allowed when
+  every compatible directed cycle starts no later than it ends in
+  arrival order, with the cycle read from the shared terminal.
+  Separating the supporting rows still suffices for
+  the row split. The condition can be checked on the opposite-pruned
+  rows.
+  [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L207)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L245).
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
   original-average witness of mass at least \(M/288\) if it retains

@@ -4525,10 +4525,24 @@ remains open.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
 · [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
-· [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L54)
-· [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L79)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L119)
-· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L145).
+· [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L87)
+· [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L196)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L231)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L263).
+
+For unique intersections, the standard vertex blocks can admit a
+shared terminal. In each six-row terminal pattern whose last cycle
+row precedes the river, the first cycle row must arrive no later
+than the last cycle row. Rows supporting full three-bridges must
+still avoid directed three-row triangles for the path split. This
+condition on the opposite-pruned rows gives the same indexed and
+literal output-average conclusions. The input still has simple
+half-six-free rows and the same budget and mass bounds. Unrestricted
+half-six cleaning remains open.
+[Arrival and row conditions](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L115)
+· [Standard width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L159)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L207)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L245).
 
 A simple half-six-free family with positive budgets and
 \(M\ge\max(n,p)\) meets the original-average caps after a supplied
