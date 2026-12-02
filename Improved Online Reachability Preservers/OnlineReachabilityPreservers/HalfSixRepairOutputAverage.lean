@@ -33,13 +33,13 @@ theorem regularization_list_output_average_of_retained_rectangle_splits {n p k M
      rowsUpper.trans (max_le dense long),caps⟩
 
 /-- A supplied sublist repair with unique intersections and the
-half-six arrival and row tests can retain an arbitrary fixed fraction.
+half-six arrival and return interval tests can retain an arbitrary fixed fraction.
 The resulting caps refer to the cleaned family's own averages. -/
-theorem regularization_list_output_average_half_six_of_triangle_arrival_repair {n p r : ℕ}
+theorem regularization_list_output_average_half_six_of_triangle_interval_repair {n p r : ℕ}
     (paths kept : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 6) (sub : ∀ i, (kept i).Sublist (paths i))
     (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
-    (safe : HalfSixArrivalTrianglesSafe kept)
+    (safe : HalfSixIntervalTrianglesSafe kept)
     (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (retained : (∑ i, (paths i).length)≤r*(∑ i, (kept i).length)) :
     let M := ∑ i, (paths i).length
@@ -53,21 +53,21 @@ theorem regularization_list_output_average_half_six_of_triangle_arrival_repair {
   intro A B D L
   let quarter := restrictListPaths kept A B
   have quarterSimple (i : B) : (quarter i).Nodup := restrictListPath_nodup (keptSimple i.val) A
-  have quarterSafe : HalfSixArrivalTrianglesSafe quarter :=
+  have quarterSafe : HalfSixIntervalTrianglesSafe quarter :=
     safe.of_projection (OrderEmbedding.subtype (fun i => i∈B)) Subtype.val
       (fun {i _ _} => restrictListPaths_step (keptSimple i.val))
-  exact listRegularizedPaths_halfFree_six_of_triangle_arrival quarterSimple
+  exact listRegularizedPaths_halfFree_six_of_triangle_intervals quarterSimple
     (restrictListPaths_halfFree keptSimple keptFree A B)
     (fun {_ _ _ _} => restrictListPaths_unique (fun {_ _ _ _} => unique) A B) quarterSafe D L
 
 /-- The supplied-repair result also applies to distinct nonempty rows.
 The repair itself may drop labels before the final witness is formed. -/
-theorem regularization_literal_output_average_half_six_of_triangle_arrival_repair {n p r : ℕ}
+theorem regularization_literal_output_average_half_six_of_triangle_interval_repair {n p r : ℕ}
     (paths kept : Fin p → List (Fin n)) (distinct : Function.Injective paths)
     (valid : ∀ i, paths i≠[] ∧ (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
     (sub : ∀ i, (kept i).Sublist (paths i))
     (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
-    (safe : HalfSixArrivalTrianglesSafe kept) (hn : 0<n) (hp : 0<p)
+    (safe : HalfSixIntervalTrianglesSafe kept) (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length)
     (retained : (∑ i, (paths i).length)≤r*(∑ i, (kept i).length)) :
     let M := ∑ i, (paths i).length
@@ -77,19 +77,19 @@ theorem regularization_literal_output_average_half_six_of_triangle_arrival_repai
   obtain ⟨v,vFit,q,qFit,rows,oneToOne,nonempty,simple,allowed,lower,upper,caps⟩ :=
     regularization_list_output_average_distinct_of_indexed_with_retention (half := true) (retention := 392*r)
       paths distinct (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense
-      (fun long => regularization_list_output_average_half_six_of_triangle_arrival_repair paths kept
+      (fun long => regularization_list_output_average_half_six_of_triangle_interval_repair paths kept
         (fun i => (valid i).2) free sub (fun {_ _ _ _} => unique) safe hn hp dense long retained)
   rw [← Nat.mul_assoc] at lower
   exact ⟨v,vFit,q,qFit,rows,oneToOne,fun i => ⟨nonempty i,simple i⟩,allowed,lower,upper,caps⟩
 
-/-- A safe erasure after opposite pruning gives output-average cleaning
+/-- An interval-safe erasure after opposite pruning gives output-average cleaning
 with the exact remaining mass needed by the repair rule. -/
-theorem regularization_list_output_average_half_six_of_safe_pruned_erasure {n p r : ℕ}
+theorem regularization_list_output_average_half_six_of_interval_safe_pruned_erasure {n p r : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (deleted : Finset (Fin p×Fin n))
-    (safe : HalfSixArrivalTrianglesSafe (erasePieceIncidences (removeOppositeIntersections paths) deleted))
+    (safe : HalfSixIntervalTrianglesSafe (erasePieceIncidences (removeOppositeIntersections paths) deleted))
     (charge : let M := ∑ i, (paths i).length
       let pruned := removeOppositeIntersections paths
       let K := ∑ i, (pruned i).length
@@ -112,13 +112,63 @@ theorem regularization_list_output_average_half_six_of_safe_pruned_erasure {n p 
   have unique {a b x y} (different : a≠b) (xa : x∈kept a) (xb : x∈kept b) (ya : y∈kept a) (yb : y∈kept b) : x=y :=
     removeOppositeIntersections_unique simple free (by decide) different
       ((toPruned a).subset xa) ((toPruned b).subset xb) ((toPruned a).subset ya) ((toPruned b).subset yb)
-  refine regularization_list_output_average_half_six_of_triangle_arrival_repair paths kept simple free sub
+  refine regularization_list_output_average_half_six_of_triangle_interval_repair paths kept simple free sub
     (fun {_ _ _ _} => unique) safe hn hp dense long ?_
   change M+r*C≤r*K at charge
   have scaled := congrArg (fun a : ℕ => r*a) mass
   simp only [Nat.mul_add] at scaled
   change M≤r*(∑ i, (kept i).length)
   omega
+
+/-- Row separation suffices for indexed output averages after a repair. -/
+theorem regularization_list_output_average_half_six_of_triangle_arrival_repair {n p r : ℕ}
+    (paths kept : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (sub : ∀ i, (kept i).Sublist (paths i))
+    (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
+    (safe : HalfSixArrivalTrianglesSafe kept)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (retained : (∑ i, (paths i).length)≤r*(∑ i, (kept i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  exact regularization_list_output_average_half_six_of_triangle_interval_repair paths kept simple free sub
+    (fun {_ _ _ _} => unique) safe.intervalTrianglesSafe hn hp dense long retained
+
+/-- Row separation also suffices for distinct nonempty output witnesses. -/
+theorem regularization_literal_output_average_half_six_of_triangle_arrival_repair {n p r : ℕ}
+    (paths kept : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i≠[] ∧ (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (sub : ∀ i, (kept i).Sublist (paths i))
+    (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
+    (safe : HalfSixArrivalTrianglesSafe kept) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length)
+    (retained : (∑ i, (paths i).length)≤r*(∑ i, (kept i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(7056*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  exact regularization_literal_output_average_half_six_of_triangle_interval_repair paths kept distinct valid free sub
+    (fun {_ _ _ _} => unique) safe.intervalTrianglesSafe hn hp dense retained
+
+/-- A row-separated erasure gives the exact retained mass bound after opposite pruning. -/
+theorem regularization_list_output_average_half_six_of_safe_pruned_erasure {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (deleted : Finset (Fin p×Fin n))
+    (safe : HalfSixArrivalTrianglesSafe (erasePieceIncidences (removeOppositeIntersections paths) deleted))
+    (charge : let M := ∑ i, (paths i).length
+      let pruned := removeOppositeIntersections paths
+      let K := ∑ i, (pruned i).length
+      let C := (pieceIncidences pruned univ ∩ deleted).card
+      M+r*C≤r*K) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  exact regularization_list_output_average_half_six_of_interval_safe_pruned_erasure paths simple free hn hp dense long
+    deleted safe.intervalTrianglesSafe charge
 
 /-- A cover of mixed triangle pairs gives output-average cleaning when
 its exact remaining mass is at least the starting mass divided by `r`. -/

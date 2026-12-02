@@ -1636,14 +1636,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original mass. The witness keeps at least \(M/(392r)\) within both
   budgets and all four output-average caps, or \(M/(7056r)\) for
   distinct nonempty input and output.
-  [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L38)
-  · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L65).
+  [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L124)
+  · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L139).
   An arrival-sensitive cover only needs to hit compatible terminal
   patterns whose first cycle row arrives after its last, along with
   all supporting row overlaps. A six-row half-bridge-free example
   has a shared terminal and admits the empty arrival-sensitive cover.
-  [Exact arrival-sensitive test](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L32)
-  · [Empty-cover separation](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L268).
+  [Exact arrival-sensitive test](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L129)
+  · [Empty-cover separation](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L396).
+  An interval-sensitive cover needs to hit a shared row only when its
+  comparisons satisfy the path-cut interval test. The five-row example
+  with a shared row admits the empty interval-sensitive cover. Every
+  arrival-sensitive cover that hits all shared rows has positive charge
+  there. The same retained-mass rule gives both output-average witnesses.
+  [Exact interval cover](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L137)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L235)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L258)
+  · [Five-row cover gap](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L421).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
