@@ -4619,6 +4619,16 @@ witness is distinct and nonempty.
 · [Indexed original caps](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127)
 · [Literal original caps](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L172).
 
+At \((n,p,M)=(39,4,78)\), the four-row chain excludes all full
+bridges and has pruned mass 42. The total-mass test fails with zero
+charge. At most two occupied rows have mass at most 28, and at most
+nineteen occupied vertices have mass at most 22. Thus no erasure meets
+either smaller-support test. The empty set is a cover and low-mass
+cleaning gives an original-average witness within both budgets.
+[Original hypotheses and mass](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L49)
+· [Exact budget obstruction](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
+· [Empty cover and cleaner](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

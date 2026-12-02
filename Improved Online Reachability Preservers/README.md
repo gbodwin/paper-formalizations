@@ -1604,6 +1604,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Cover equivalence](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L34)
   · [Minimum deletion charge](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L107)
   · [Cleaned indexed witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127).
+  A four-row family with no full bridge at any size fails all three
+  cover budget tests. It has an empty cover and a separate cleaned
+  witness with the original-average caps.
+  [Cover budget obstruction](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
+  · [Empty cover and cleaned witness](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

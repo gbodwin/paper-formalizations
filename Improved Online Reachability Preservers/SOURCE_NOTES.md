@@ -1321,6 +1321,25 @@ The unrestricted original-average cleaning statement remains open.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L127)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixTriangleCover.lean#L172).
 
+Three disjoint thirteen-vertex blocks are visited in succession in
+four rows. Each block appears once forward and once reversed. Each of
+the two middle rows joins a reversed block to the following forward
+block. For every choice of river, an integer height decreases strictly
+along the river comparisons and is nondecreasing on every other row.
+This rules out full bridges at every size. The original mass is 78.
+Opposite pruning keeps the forward blocks and the least vertex of each
+reversed block, giving mass 42. Any further erasure on at most two rows
+retains at most 28 incidences. Any further erasure on at most nineteen
+vertices retains at most 22, since only three vertices can have degree
+two after pruning. These bounds rule out all three cover budget tests.
+The empty set covers every mixed pair and the separate low-mass cleaner
+supplies an original-average witness of mass at least \(78/8\).
+[All-size exclusion](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L40)
+· [Exact pruning](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L85)
+· [Pruned counts](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L118)
+· [Three failed budget tests](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L127)
+· [Empty cover and alternate witness](OnlineReachabilityPreservers/HalfSixTriangleCoverLimits.lean#L196).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
