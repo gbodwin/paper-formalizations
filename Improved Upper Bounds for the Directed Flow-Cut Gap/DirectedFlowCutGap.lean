@@ -313,6 +313,7 @@ import DirectedFlowCutGap.BinaryEdgeGadget
 import DirectedFlowCutGap.BinaryEdgeProjection
 import DirectedFlowCutGap.BinaryEpochParameters
 import DirectedFlowCutGap.BinaryEuclidean
+import DirectedFlowCutGap.BinaryExcessGuard
 import DirectedFlowCutGap.BinaryFamilyMap
 import DirectedFlowCutGap.BinaryFamilySampler
 import DirectedFlowCutGap.BinaryFilter
@@ -401,6 +402,7 @@ import DirectedFlowCutGap.BinarySolverOuterControls
 import DirectedFlowCutGap.BinarySolverSetupWork
 import DirectedFlowCutGap.BinarySourceFuel
 import DirectedFlowCutGap.BinarySourceSerialization
+import DirectedFlowCutGap.BinarySurplusExcess
 import DirectedFlowCutGap.BinarySurplusGuard
 import DirectedFlowCutGap.BinaryTrimProgram
 import DirectedFlowCutGap.BinaryUniformArithmetic
@@ -1047,6 +1049,8 @@ import DirectedFlowCutGap.MeasuredCoverLengths
 import DirectedFlowCutGap.MeasuredCutSparsity
 import DirectedFlowCutGap.MeasuredDoublingBudgetGrid
 import DirectedFlowCutGap.MeasuredEdgeBudgetLookup
+import DirectedFlowCutGap.MeasuredExcessGuard
+import DirectedFlowCutGap.MeasuredExcessSum
 import DirectedFlowCutGap.MeasuredFamilySampler
 import DirectedFlowCutGap.MeasuredFinalPullbacks
 import DirectedFlowCutGap.MeasuredFirstResult
@@ -1092,6 +1096,9 @@ import DirectedFlowCutGap.MeasuredSparsestThreshold
 import DirectedFlowCutGap.MeasuredSparsityPlans
 import DirectedFlowCutGap.MeasuredSparsityScore
 import DirectedFlowCutGap.MeasuredSparsitySelection
+import DirectedFlowCutGap.MeasuredSurplusExcessPreparation
+import DirectedFlowCutGap.MeasuredSurplusExcessWire
+import DirectedFlowCutGap.MeasuredSurplusWithGuard
 import DirectedFlowCutGap.MeasuredSurvivorEnumeration
 import DirectedFlowCutGap.MeasuredSurvivorMatrix
 import DirectedFlowCutGap.MeasuredSurvivorPreparation
