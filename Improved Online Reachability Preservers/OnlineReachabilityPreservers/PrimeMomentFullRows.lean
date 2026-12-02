@@ -480,7 +480,8 @@ theorem prime_moment_full_rows (q k : ℕ) [Fact (Nat.Prime q)] (two : 2 ≤ k) 
   rw [pow_succ' q k,← volume]
   exact prime_moment_rectangular_full_rows q k two prime.two_le (le_refl q) (le_refl q)
 
-private theorem basis_layer_separation {b extension layers : ℕ} [Fact (Nat.Prime b)]
+/-- Encode successive layers by filling basis coordinates up to the characteristic minus one. -/
+theorem momentLayerSeparating_of_basis {b extension layers : ℕ} [Fact (Nat.Prime b)]
     {K : Type*} [AddCommGroup K] [Module (ZMod b) K]
     (basis : Module.Basis (Fin extension) (ZMod b) K)
     (room : layers ≤ extension*(b-1)+1) :
@@ -541,7 +542,7 @@ theorem moment_rectangular_full_rows_of_prime_power (b extension k : ℕ) [Fact 
   let slope (i : Fin slopes) : K := (Fintype.equivFinOfCardEq card).symm (Fin.castLE slopeRoom i)
   have slopeInjective : Function.Injective slope :=
     (Fintype.equivFinOfCardEq card).symm.injective.comp (Fin.castLE_injective slopeRoom)
-  exact moment_rectangular_full_rows _ k card two long layer (basis_layer_separation basis layerRoom)
+  exact moment_rectangular_full_rows _ k card two long layer (momentLayerSeparating_of_basis basis layerRoom)
     slope slopeInjective (fun i j different =>
       isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (slopeInjective.ne different.symm)))
 

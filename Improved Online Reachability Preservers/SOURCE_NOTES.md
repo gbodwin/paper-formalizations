@@ -746,9 +746,17 @@ original caps. At \((n,p,M)=(48,64,768)\), the four-element field fits
 both budgets exactly, with mass \(192\). The coprime residue method
 needs a modulus of at least five for these four slopes, which needs
 at least 75 vertices and 100 paths at rank three.
-[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L521)
+[Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L522)
 · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
 · [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
+
+The width bound \(e(b-1)+1\) is exact for the separating layer
+encoding used here. Chevalley–Warning gives a nonempty zero-sum
+subset of adjacent increments whenever their number exceeds
+\(e(b-1)\). Starting the layer sequence at the first chosen increment
+then violates the required separation test. The upper bound concerns
+this encoding condition and leaves other constructions open.
+[Exact layer capacity](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L123).
 
 
 At full cutoff six, opposite-intersection pruning followed by restricting

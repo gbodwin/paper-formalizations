@@ -1468,9 +1468,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Use rank \(r=\min(k,w,d)\) through cutoff \(k\), or \(r=\min(w,d)\)
   for all sizes. The four-element field fits both budgets exactly at
   \((n,p,M)=(48,64,768)\), with mass \(192\).
-  [Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L521)
+  [Prime-power field rows](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L522)
   · [Finite cutoff](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L336)
   · [All-size exclusion](OnlineReachabilityPreservers/PrimeMomentFrozenCleaning.lean#L355).
+  The bound \(e(b-1)+1\) is sharp for the layer-separation condition.
+  [Exact layer capacity](OnlineReachabilityPreservers/MomentLayerCapacity.lean#L123).
 
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
