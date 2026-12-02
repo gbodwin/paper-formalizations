@@ -306,7 +306,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   reads the admission flag and prepends an admitted request to the
   newest-first history. A rejected request returns the saved history
   in two transitions. The exact update takes at most six times the
-  vertex count plus five transitions for each typed request.
+  vertex count plus five transitions for each typed request. A single
+  native reveal now sends the admission flag and candidate directly
+  to that update. Its output gives the exact newest-first admitted
+  prefix. Both test replies are available and the polynomial clock
+  includes the input framers, tests and history update.
   Multi-arrival admission and service-frame preparation remain separate.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
@@ -323,6 +327,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact history query](OnlineReachabilityPreservers/SteinerUnaryThinHistoryFrameMachine.lean#L171)
   · [One admission from both raw input words](OnlineReachabilityPreservers/SteinerUnaryThinBinaryHistoryAdmissionMachine.lean#L195)
   · [Native admitted-history update](OnlineReachabilityPreservers/SteinerUnaryThinHistoryUpdateMachine.lean#L146)
+  · [One reveal with the exact history update](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionHistoryStepMachine.lean#L181)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
