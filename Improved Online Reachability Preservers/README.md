@@ -317,6 +317,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Short input](OnlineReachabilityPreservers/SteinerUnaryThinSeedRanks.lean#L225)
   · [Return tape layout](OnlineReachabilityPreservers/SteinerUnaryThinSeedRanks.lean#L110).
 
+  The native pairing worker reads the ordered arc word and the reverse
+  rank archive. It combines the two endpoints and the low-first rank for
+  each arc in the exact service format. The resulting reverse archive
+  precedes any existing archive, and the transition bound charges only
+  the supplied arc and rank words.
+  [Native sample records](OnlineReachabilityPreservers/SteinerUnaryThinSeedArcPairs.lean#L240)
+  · [Clock at bounded widths](OnlineReachabilityPreservers/SteinerUnaryThinSeedArcPairs.lean#L278).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
