@@ -241,7 +241,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The native classifier tests one arrival from the encoded graph and
   request, the all-vertex probe list and an empty sample. Clipping the
   supplied cutoff at the number of vertices preserves the decision and
-  bounds the unary header.
+  bounds the unary header. A native conversion accepts a low-first binary
+  cutoff and the unary vertex count on separate tapes. It returns
+  the clipped cutoff, restores the vertex count, and uses at most
+  \((2n+4)b+2\) transitions for a cutoff word of \(b\) bits.
   The prepared native worker uses the supplied factor, initial zero
   table and sampled ranks. It returns the exact chronological archive
   in polynomial transitions in the vertex, arc, admitted request and
@@ -262,6 +265,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   still requires chronological admission and trace frame preparation.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
+  · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
+  · [Cutoff input-size bound](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L298)
   · [Joined admission worker](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L339)
   · [Admission transition bound](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L405)
   · [Exact next chronological request](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L434)
