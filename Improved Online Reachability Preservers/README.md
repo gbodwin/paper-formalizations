@@ -325,6 +325,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Native sample records](OnlineReachabilityPreservers/SteinerUnaryThinSeedArcPairs.lean#L240)
   · [Clock at bounded widths](OnlineReachabilityPreservers/SteinerUnaryThinSeedArcPairs.lean#L278).
 
+  The joined native machine uses the supplied ordered arc word and raw bit
+  stream to create the exact service sample archive. Rank symbols pass
+  directly between the workers. The time allowance is cubic in the
+  supplied row count, with an additional term proportional to the
+  vertex count times the row count.
+  Insufficient bits leave both the arc queue and prior sample archive intact.
+  [Raw seed and ordered arcs](OnlineReachabilityPreservers/SteinerUnaryThinSeedPackets.lean#L270)
+  · [Short seed](OnlineReachabilityPreservers/SteinerUnaryThinSeedPackets.lean#L321)
+  · [Return tape layout](OnlineReachabilityPreservers/SteinerUnaryThinSeedPackets.lean#L155).
+
   Changing between any two positive rounding factors has an exact threshold encoding.
   Multiplying a threshold by the factor ratio and taking the integer floor
   preserves the strict comparison at every load. The serialized reply
