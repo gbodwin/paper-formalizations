@@ -1568,7 +1568,13 @@ jobs:
         run: |
           paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
           for fixture in RationalTunableEdgeFamilySmoke RationalTunableEdgeWireSmoke MeasuredTunableEdgeWireSmoke; do
-            timeout 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
+            status=0
+            output=$(timeout 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean" 2>&1) || status=$?
+            printf '%s\n' "$output"
+            if (( status != 0 )); then exit "$status"; fi
+            case "$output" in
+              *'unexpected tunable catalogue access'*|*'unexpected packed tunable catalogue access'*) exit 1 ;;
+            esac
           done
       - name: Recheck source identity
         run: |
