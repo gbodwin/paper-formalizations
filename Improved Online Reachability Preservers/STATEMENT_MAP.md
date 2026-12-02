@@ -4615,8 +4615,34 @@ The complete indexed moment blocks over this field allow at most
 seven layers for all-size exclusion. An eligible residue modulus for
 the same widths and rank needs a larger block.
 [Bounded layer test](OnlineReachabilityPreservers/PrimeMomentFullRows.lean#L427)
-· [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L105)
-· [Original-average witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L152).
+· [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L12)
+· [Original-average witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L28).
+
+For any \(s\ge1\), use the first \(s\) odd powers of each
+layer parameter over the field of order \(2^e\). In a bridge
+through \(2\le k\le2s+1\), the selected nonconsecutive arcs of the
+first slope have at most \(2s\) distinct endpoints, an even
+positive number. If the selected advances vanish, the odd
+power sums of the endpoints vanish. Repeated squaring gives
+the even power sums, and power zero vanishes by even
+cardinality. The Vandermonde matrix on the distinct endpoints
+would then force the vector of ones to vanish. Transporting
+these coordinates to the field of order \(q=2^{se}\) allows
+\(w\le 2^e\) layers and \(d\le q\) slopes. The block and the
+original-average witness use the same rank and fit conditions
+as the cubic case. The two-coordinate result remains the
+\(s=2\) specialization.
+
+For \(s=3\), \(e=4\) and \(k=7\), take \(w=16\), \(d=4096\),
+\(n=2^{76}\), \(p=2^{84}\) and \(M=2^{90}\). The rank-seven
+block fits both budgets at equality and has mass \(M/4\).
+Complete indexed blocks over this field with at least two
+distinct slopes allow at most 13 layers for all-size exclusion.
+A unit-gap residue modulus
+with the same widths and rank needs a larger block.
+[Odd-power separation](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L54)
+· [Regular construction](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L129)
+· [All original caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L174).
 
 
 At half cutoff five, [output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)

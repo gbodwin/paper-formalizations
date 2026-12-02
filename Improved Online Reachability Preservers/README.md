@@ -1484,8 +1484,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   characteristic two gives \(2^e\) layers over the field of order
   \(2^{2e}\). It gives both budgets, all four original caps and at
   least \(M/8\) when the two block dimensions fit.
-  [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L105)
-  · [Frozen-cap witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L152).
+  [Binary cubic moment block](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L12)
+  · [Frozen-cap witness](OnlineReachabilityPreservers/BinaryCubicMomentRows.lean#L28).
+
+- Using the first \(s\) odd powers gives the same original-cap
+  conclusion through any \(2\le k\le2s+1\), with \(2^e\) possible layers
+  and \(2^{se}\) possible slopes. The two budget tests use the
+  moment rank \(\min(k,w,d)\).
+  [Odd-power moment block](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L129)
+  · [Frozen caps](OnlineReachabilityPreservers/BinaryOddMomentRows.lean#L174).
 
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
