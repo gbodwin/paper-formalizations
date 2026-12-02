@@ -2080,11 +2080,34 @@ assumption. Both versions check all four caps at the original averages.
 [Mirrored comparisons](OnlineReachabilityPreservers/SynchronizedPathSplits.lean#L339)
 · [Distinct-row triangle](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L18)
 · [Split preservation](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
-· [Row-first trimming](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L62)
-· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L151)
-· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
-· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L186)
-· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
+· [Row-first trimming](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L11)
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L26)
+· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L54)
+· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
+
+At a finite full cutoff \(k\ge7\), the repeated-parent projection
+uses returns of length at most \(k-5\). The return of length zero
+contradicts the strict parent comparison. A reversed comparison of
+length one stays together by synchronization. A longer return,
+together with the parent comparison, closes a chain of length three
+through \(k-4\) whose comparisons have distinct row labels. The
+condition permits repeated corner vertices in the chains it tests.
+Excluding these chains proves preservation under the synchronized cuts. At
+\(k=7\) the condition is exactly the directed triple on distinct rows.
+The dense trimming and sparse constructions then give the same \(M/8\)
+retention at every such cutoff. If an erasure costing at most
+\(2M/7\) removes the relevant chains, the mass bound is \(M/232\).
+The witness fits both original budgets and all four original caps
+under both the indexed and distinct nonempty conventions.
+[Closed comparison condition](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L11)
+· [Triangle equivalence](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L18)
+· [Full preservation](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
+· [Original-width trim](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L62)
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L152)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
+· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L189)
+· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
 
 The indexed rows `[0,1,2,3,4]`, `[4,0]` and five empty rows exclude
 full bridges at every size. At original path width four, the labelled

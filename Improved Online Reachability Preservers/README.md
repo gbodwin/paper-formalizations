@@ -2238,8 +2238,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original caps. If erasing at most \(2M/7\) incidences removes all
   triangles on three distinct rows, the retention is \(M/232\).
   [Synchronized preservation](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
-  · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
+  · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
+- For simple input excluding full bridges through a finite \(k\ge7\),
+  take positive original budgets and \(M\ge\max(n,p)\). When no closed
+  comparison chain of length three through \(k-4\) uses distinct row
+  labels, the synchronized witnesses keep \(M/8\) with both original
+  budgets and all four original-average caps.
+  A deletion of at most \(2M/7\) incidences that removes those chains
+  gives the corresponding \(M/232\) witnesses.
+  [General split](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
+  · [Distinct nonempty erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has

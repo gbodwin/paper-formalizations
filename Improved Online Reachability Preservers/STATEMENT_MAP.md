@@ -4326,10 +4326,26 @@ three-row triangles gives the same caps and \(M/232\) retention. The
 original budgets are positive and \(M\ge n\). Indexed input requires
 \(M\ge p\), which follows from nonempty literal rows.
 [Preservation with synchronized cuts](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
-· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L151)
-· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L170)
-· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L186)
-· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L218).
+· [Indexed witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L26)
+· [Literal witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
+· [Indexed erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L54)
+· [Literal erasure](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
+
+For any finite cutoff \(k\ge7\), the same construction applies when
+all closed comparison chains of three to \(k-4\) steps with distinct
+row labels are excluded. This is the earlier three-row triangle
+condition at \(k=7\). Under both conventions the resulting family fits
+both original budgets, all four original caps and full exclusion
+through \(k\). With no initial deletion it retains \(M/8\). An initial
+erasure of actual incidence mass at most \(2M/7\) that removes the
+chains gives retention \(M/232\). The original simple full-free input
+has positive budgets and \(M\ge n\), and the indexed input has \(M\ge p\).
+[General comparison condition](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L11)
+· [Preservation](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
+· [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L152)
+· [Literal witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L172)
+· [Indexed erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L189)
+· [Literal erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L221).
 
 With five vertices and seven indexed rows, the first two rows
 `[0,1,2,3,4]` and `[4,0]` carry all seven incidences. There are no
