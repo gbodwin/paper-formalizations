@@ -254,9 +254,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   with the prescribed factor, the graph has the same prefix feasibility,
   irrevocability and expected rate as the word evaluator on arbitrary
   raw arrivals.
-  The end-to-end native raw threshold entry and its clock remain open.
+  For one arrival, the native admission worker runs the clipped classifier
+  and the novelty check on two encoded frames. It returns whether the
+  request extends the admitted history, with both worker replies intact.
+  The transition bound is polynomial in the dimension, supplied arc-row
+  count and admitted history length. The end-to-end native raw threshold entry
+  still requires chronological admission and trace frame preparation.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
+  · [Joined admission worker](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L339)
+  · [Admission transition bound](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L405)
+  · [Exact next chronological request](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L434)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
