@@ -383,8 +383,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The connected native selector copies the live record archive in
   chronological order and collects the rounded arcs and miss flags.
   The folded rounded word is returned when there are no misses. On a miss,
-  the selector uses the preserved canonical input graph. The clock charges
-  the archive copy, collection and selection after replay.
+  the selector uses the preserved canonical input graph. A single transition
+  polynomial in the original tape lengths covers the replay, archive copy,
+  collection and selector.
   [One original-input classification](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L484)
   · [Classifier input bound](OnlineReachabilityPreservers/SteinerUnaryLateIntervalOriginalMachine.lean#L520)
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
@@ -436,6 +437,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Quartic size of the service trace frame](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplayClock.lean#L74)
   · [Native replay polynomial in the original tape lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceReplayClock.lean#L195)
   · [Original-input replay with native graph selection](OnlineReachabilityPreservers/SteinerUnaryThinServiceSelection.lean#L356)
+  · [Full selection run polynomial in the input tape lengths](OnlineReachabilityPreservers/SteinerUnaryThinServiceSelectionClock.lean#L60)
   · [Native prepared service clock](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L253)
   · [Native collector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L86)
   · [Native selector](OnlineReachabilityPreservers/SteinerUnaryThinTraceForFactor.lean#L109)
