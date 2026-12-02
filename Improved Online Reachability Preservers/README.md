@@ -248,7 +248,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The native classifier framer prepends the supplied graph, request,
   probes and clipped tallies to the existing suffix. It inserts the
   empty sample and preserves all four fields. Its clock is linear
-  in the field lengths.
+  in the field lengths. The combined machine sends the native binary
+  decoder’s clipped tallies directly to the framer. It returns the
+  exact classifier input and keeps the supplied unary vertex count.
+  Graph, request and probes are supplied on their encoded field tapes.
   The prepared native worker uses the supplied factor, initial zero
   table and sampled ranks. It returns the exact chronological archive
   in polynomial transitions in the vertex, arc, admitted request and
@@ -272,6 +275,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Native binary cutoff conversion](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L282)
   · [Cutoff input-size bound](OnlineReachabilityPreservers/SteinerBinaryClippedThresholdMachine.lean#L298)
   · [Exact native classifier frame](OnlineReachabilityPreservers/SteinerUnaryThinClassifierFrameMachine.lean#L254)
+  · [Binary cutoff and frame in one run](OnlineReachabilityPreservers/SteinerUnaryThinClassifierBinaryFrameMachine.lean#L272)
+  · [Returned frame and cutoff tapes](OnlineReachabilityPreservers/SteinerUnaryThinClassifierBinaryFrameMachine.lean#L298)
   · [Joined admission worker](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L339)
   · [Admission transition bound](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L405)
   · [Exact next chronological request](OnlineReachabilityPreservers/SteinerUnaryThinAdmissionMachine.lean#L434)
