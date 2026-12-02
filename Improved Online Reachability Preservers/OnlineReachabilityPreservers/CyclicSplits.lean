@@ -1058,11 +1058,35 @@ def NoCrossedTwoStepReturnWithThree (paths : I → List V) (pieces : J → List 
     ListBefore pieces a x z → ListBefore pieces c z y →
     (∃ b : Bridge (ListBefore paths) 1, b.UsesRow (parent i)) → False
 
-/-- For half exclusion through six, a forward repeat of opposite slots
-can be shortened while retaining the river and final row. A backward
-repeat requires a crossed two-step return on a parent that also
-occurs in an original full three-bridge. -/
-theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [LinearOrder I] [LinearOrder J]
+/-- An arc lies strictly inside the return interval, or the river
+starts before that interval and ends strictly inside it. -/
+def Bridge.UsesReturnInterval {paths : I → List V} (b : Bridge (ListBefore paths) 1)
+    (row : I) (left right : V) : Prop :=
+  (∃ i : Fin 2, b.arc i=row ∧ ListBefore paths row left (b.vertex i.castSucc) ∧
+    ListBefore paths row (b.vertex i.succ) right) ∨
+  (b.river=row ∧ ListBefore paths row (b.vertex 0) left ∧
+    ListBefore paths row left (b.vertex 2) ∧ ListBefore paths row (b.vertex 2) right)
+
+theorem Bridge.UsesReturnInterval.usesRow {paths : I → List V} {b : Bridge (ListBefore paths) 1}
+    {row : I} {left right : V} (inside : b.UsesReturnInterval row left right) : b.UsesRow row := by
+  rcases inside with ⟨i,owned,_,_⟩ | ⟨owned,_,_,_⟩
+  · exact Or.inr ⟨i,owned⟩
+  · exact Or.inl owned
+
+/-- Exclude a crossed two-step return when its original comparison
+interval is positioned against an arc or river of a full three-bridge. -/
+def NoCrossedTwoStepReturnWithThreeInterval (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) : Prop :=
+  ∀ ⦃i j a c : J⦄ ⦃x y z : V⦄, i ≠ j → parent i = parent j →
+    parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+    x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x →
+    ListBefore pieces a x z → ListBefore pieces c z y →
+    (∃ b : Bridge (ListBefore paths) 1, b.UsesReturnInterval (parent i) y x) → False
+
+/-- A backward repeat of opposite slots at cutoff six forces either
+an arc contained in the two-step return interval or a river crossing
+its left endpoint and ending inside it. -/
+theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three_interval [LinearOrder I] [LinearOrder J]
     {paths : I → List V} {pieces : J → List V} (free : HalfBridgeFree (ListBefore paths) 6)
     (parent : J → I) (monotone : Monotone parent)
     (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
@@ -1072,7 +1096,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
     (separated : ∀ {i j}, i ≠ j → parent i = parent j →
       (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
       (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x))
-    (noTwo : NoCrossedTwoStepReturnWithThree paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
+    (noTwo : NoCrossedTwoStepReturnWithThreeInterval paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
   intro k small b earlier
   have noParallel {a c : I} {x y : V} (different : a ≠ c)
       (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
@@ -1104,6 +1128,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
     free (by decide) (threeListBridge ac ra rc first last river) early
   have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
   have e1 : ListBefore paths (p 1) (v 1) (v 2) := steps (b.arcStep 1)
+  have e2 : ListBefore paths (p 2) (v 2) (v 3) := steps (b.arcStep 2)
   have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
   have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
   have river : ListBefore paths (p 5) (v 0) (v 5) := steps b.riverStep
@@ -1118,7 +1143,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
         (backward (meet 0).1 (meet 3).2) river e4
       exact noTwo apart same (near 0 1 (by decide) (by decide)) (near 0 2 (by decide) (by decide))
         (near 1 2 (by decide) (by decide)) (meet 0).2 (meet 3).1 (backward (meet 0).2 (meet 3).1)
-        (b.arcStep 1) (b.arcStep 2) ⟨old,Or.inr ⟨0,rfl⟩⟩
+        (b.arcStep 1) (b.arcStep 2) ⟨old,Or.inl ⟨0,rfl,(show ListBefore paths (p 0) (v 3) (v 4) from same.symm ▸ e3),e0⟩⟩
   have opposite1 : p 1 ≠ p 4 := by
     intro same
     have apart := piecesApart (by decide : (1 : Fin 6) ≠ 4)
@@ -1130,7 +1155,7 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
         river (backward (meet 1).1 (meet 4).2) e0
       exact noTwo apart same (near 1 2 (by decide) (by decide)) (near 1 3 (by decide) (by decide))
         (near 2 3 (by decide) (by decide)) (meet 1).2 (meet 4).1 (backward (meet 1).2 (meet 4).1)
-        (b.arcStep 2) (b.arcStep 3) ⟨old,Or.inr ⟨1,rfl⟩⟩
+        (b.arcStep 2) (b.arcStep 3) ⟨old,Or.inl ⟨1,rfl,(show ListBefore paths (p 1) (v 4) (v 5) from same.symm ▸ e4),e1⟩⟩
   have opposite2 : p 2 ≠ p 5 := by
     intro same
     have apart := piecesApart (by decide : (2 : Fin 6) ≠ 5)
@@ -1142,7 +1167,8 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
         e0 e1 (backward (meet 2).1 (meet 5).2)
       exact noTwo apart same (near 2 3 (by decide) (by decide)) (near 2 4 (by decide) (by decide))
         (near 3 4 (by decide) (by decide)) (meet 2).2 (meet 5).1 (backward (meet 2).2 (meet 5).1)
-        (b.arcStep 3) (b.arcStep 4) ⟨old,Or.inl rfl⟩
+        (b.arcStep 3) (b.arcStep 4)
+        ⟨old,Or.inr ⟨rfl,(show ListBefore paths (p 2) (v 0) (v 5) from same.symm ▸ river),backward (meet 2).1 (meet 5).1,e2⟩⟩
   have injective : Function.Injective p := by
     intro i j same
     by_contra apart
@@ -1158,6 +1184,28 @@ theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [L
     · exact near i j apart opposite same
   let old := liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b injective
   exact free small old early
+
+/-- For half exclusion through six, a forward repeat of opposite slots
+can be shortened while retaining the river and final row. A backward
+repeat requires a crossed two-step return on a parent that also
+occurs in an original full three-bridge. -/
+theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step_with_three [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (free : HalfBridgeFree (ListBefore paths) 6)
+    (parent : J → I) (monotone : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (separated : ∀ {i j}, i ≠ j → parent i = parent j →
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) x y) ∨
+      (∀ {x y}, x ∈ pieces i → y ∈ pieces j → ListBefore paths (parent i) y x))
+    (noTwo : NoCrossedTwoStepReturnWithThree paths pieces parent) : HalfBridgeFree (ListBefore pieces) 6 := by
+  apply free.split_list_paths_six_of_no_crossed_two_step_with_three_interval parent monotone
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint)
+    (fun {_ _ _ _ _} => together) (fun {_ _} => separated)
+  intro i j a c x y z apart same otherA otherC distinct left right reverse first last
+  rintro ⟨b,h⟩
+  exact noTwo apart same otherA otherC distinct left right reverse first last ⟨b,h.usesRow⟩
 
 /-- Checking every crossed two-step return suffices for half-six exclusion. -/
 theorem HalfBridgeFree.split_list_paths_six_of_no_crossed_two_step [LinearOrder I] [LinearOrder J]

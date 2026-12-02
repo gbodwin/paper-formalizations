@@ -4524,11 +4524,11 @@ retains \(M/7056\). Unrestricted half-six output-average cleaning
 remains open.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
-· [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
-· [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L87)
-· [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L196)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L231)
-· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L263).
+· [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1192)
+· [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L94)
+· [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L280)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L374).
 
 For unique intersections, the standard vertex blocks can admit a
 shared terminal. In each six-row terminal pattern whose last cycle
@@ -4539,10 +4539,26 @@ condition on the opposite-pruned rows gives the same indexed and
 literal output-average conclusions. The input still has simple
 half-six-free rows and the same budget and mass bounds. Unrestricted
 half-six cleaning remains open.
-[Arrival and row conditions](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L115)
-· [Standard width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L159)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L207)
-· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L245).
+[Arrival and row conditions](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L157)
+· [Standard width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L269)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L315)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L360).
+
+The supporting-row test only needs the intervals forced by an
+opposite-slot repeat. On a directed three-row cycle, the step on the
+shared row must avoid strictly containing a full three-bridge arc.
+It must also avoid a full three-bridge river that starts before the
+step's left endpoint and ends strictly between its endpoints. With the
+same terminal arrival test on opposite-pruned rows the standard splits
+give the same two output-average witnesses at cutoff six. There is a
+five-row all-size half-bridge-free example for which this test passes
+even though the full three-bridge and the cycle share a row.
+[Intervals](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L121)
+· [Standard width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L232)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L291)
+· [Literal output averages](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L342)
+· [Passing example](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L472)
+· [All widths](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L515).
 
 A simple half-six-free family with positive budgets and
 \(M\ge\max(n,p)\) meets the original-average caps after a supplied

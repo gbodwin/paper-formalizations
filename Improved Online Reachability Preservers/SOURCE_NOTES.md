@@ -1128,7 +1128,7 @@ and nonempty. The condition permits an original full three-bridge,
 whose two-step detour and river form a transitive triangle.
 [Four incidences per link](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L37)
 · [Vertex projection](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L96)
-· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1163)
+· [Path splitting with the crossed-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1211)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L213)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixComparisonTriangles.lean#L244).
 
@@ -1188,10 +1188,10 @@ assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L102)
 · [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
-· [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1065)
+· [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1192)
 · [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L49)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L231)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L263).
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L374).
 
 The overlap test can be enforced by deleting only selected incidences.
 Find each strict comparison step \(v\to w\) on a directed triangle
@@ -1292,11 +1292,36 @@ to test the opposite-pruned family. The retained mass is at least
 with both original budgets and all four output-average caps. The
 input is simple and half-six-free with positive budgets, and
 \(M\ge\max(n,p)\) for indexed or \(M\ge n\) for distinct nonempty input.
-[Combined condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L115)
-· [Hereditary condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L121)
-· [Both width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L159)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L207)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L245).
+[Combined condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L157)
+· [Hereditary condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L190)
+· [Both width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L269)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L315)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L360).
+
+The path-cut proof further limits the row condition. When a
+half-six bridge would repeat an original row at opposite slots, the
+backward comparison on that row determines an interval. At the first
+two opposite-slot pairs, an arc of a full three-bridge lies strictly
+inside the interval. At the final pair, the river of a full
+three-bridge starts before its left endpoint and ends strictly inside.
+Both witnesses use the same row. The condition excludes only these
+configurations on directed three-row cycles. Restriction and vertex
+copying preserve the condition. The terminal arrival test continues
+to apply to six distinct rows. At the same input scope the new test on
+opposite-pruned rows gives output-average retention of \(M/392\) for
+indexed rows and \(M/7056\) for distinct nonempty rows, within both
+original budgets. The five-row example shares a supporting row with
+the bridge and the cycle occurring at separate intervals. It excludes
+half-bridges at every size and both splits preserve cutoff six at every
+width. The unrestricted cutoff-six result remains open.
+[Interval definition](OnlineReachabilityPreservers/CyclicSplits.lean#L1063)
+· [Opposite-slot proof](OnlineReachabilityPreservers/CyclicSplits.lean#L1089)
+· [Hereditary condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L128)
+· [Both width splits](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L232)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L291)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L342)
+· [Original half exclusion](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L416)
+· [Shared-row example](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L496).
 
 A full three-bridge and a directed triangle form a mixed pair if they
 share the full bridge's terminal vertex or a supporting row. A set of
