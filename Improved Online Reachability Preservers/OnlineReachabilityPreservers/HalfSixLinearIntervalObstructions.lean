@@ -60,34 +60,24 @@ private theorem large_independent_finset {V : Type*} [Fintype V]
   rw [distribute] at scaled
   omega
 
-/-- Choose one pair per forbidden set and keep a large independent set. -/
-theorem finite_hitting_set_of_linear_count {U : Type*} [DecidableEq U]
+/-- A small set of cell pairs covers forbidden sets by containing a pair in each. -/
+theorem finite_hitting_set_of_linear_pair_cover {U : Type*} [DecidableEq U]
     (ground : Finset U) (family : Finset (Finset U)) (K : ℕ)
-    (supported : ∀ s ∈ family, s ⊆ ground) (pairs : ∀ s ∈ family, 2 ≤ s.card)
-    (count : family.card ≤ K * ground.card) :
+    (edges : Finset (Sym2 ground))
+    (cover : ∀ s ∈ family, ∃ (a b : ground), a.val ∈ s ∧ b.val ∈ s ∧ a ≠ b ∧ s(a,b) ∈ edges)
+    (count : edges.card ≤ K * ground.card) :
     ∃ deleted ⊆ ground, (∀ s ∈ family, (s ∩ deleted).Nonempty) ∧
       ground.card ≤ (2 * K + 1) * (ground.card - deleted.card) := by
   classical
-  have existsPair (s : family) : ∃ (a b : ground), a.val ∈ s.val ∧ b.val ∈ s.val ∧ a ≠ b := by
-    obtain ⟨a, aMem, b, bMem, ne⟩ := one_lt_card.mp (pairs s.val s.property)
-    exact ⟨⟨a, supported s.val s.property aMem⟩, ⟨b, supported s.val s.property bMem⟩,
-      aMem, bMem, fun equal => ne (congrArg Subtype.val equal)⟩
-  choose a b pair using existsPair
-  let edge (s : family) : Sym2 ground := s(a s, b s)
-  let edges := (univ : Finset family).image edge
   let G := SimpleGraph.fromEdgeSet (edges : Set (Sym2 ground))
   let _ : Fintype G.edgeSet := G.fintypeEdgeSet
   have graphCount : G.edgeFinset.card ≤ K * ground.card := by
-    apply le_trans (card_le_card (t := edges) ?_)
-    · calc
-        edges.card ≤ (univ : Finset family).card := card_image_le
-        _ = family.card := by simp
-        _ ≤ _ := count
-    · intro e on
-      have h := SimpleGraph.mem_edgeFinset.mp on
-      rw [show G = SimpleGraph.fromEdgeSet (edges : Set (Sym2 ground)) from rfl,
-        SimpleGraph.edgeSet_fromEdgeSet] at h
-      exact h.1
+    apply (card_le_card (t := edges) ?_).trans count
+    intro e on
+    have h := SimpleGraph.mem_edgeFinset.mp on
+    rw [show G = SimpleGraph.fromEdgeSet (edges : Set (Sym2 ground)) from rfl,
+      SimpleGraph.edgeSet_fromEdgeSet] at h
+    exact h.1
   obtain ⟨I, indep, large⟩ := large_independent_finset G
   let keep := I.map ⟨Subtype.val, Subtype.val_injective⟩
   have keepSub : keep ⊆ ground := by
@@ -97,7 +87,7 @@ theorem finite_hitting_set_of_linear_count {U : Type*} [DecidableEq U]
   let deleted := ground \ keep
   refine ⟨deleted, sdiff_subset, ?_, ?_⟩
   · intro s on
-    let f : family := ⟨s, on⟩
+    obtain ⟨a, b, left, right, ne, paired⟩ := cover s on
     by_contra! missed
     have inside {x : ground} (mem : x.val ∈ s) : x ∈ I := by
       have kept : x.val ∈ keep := by
@@ -106,9 +96,8 @@ theorem finite_hitting_set_of_linear_count {U : Type*} [DecidableEq U]
         exact notMem_empty _ (missed ▸ hit)
       obtain ⟨y, yMem, same⟩ := mem_map.mp kept
       exact (Subtype.ext same : y = x) ▸ yMem
-    have adjacency : G.Adj (a f) (b f) := (SimpleGraph.fromEdgeSet_adj _).mpr
-      ⟨mem_image_of_mem edge (mem_univ f), (pair f).2.2⟩
-    exact indep (inside (pair f).1) (inside (pair f).2.1) (pair f).2.2 adjacency
+    have adjacency : G.Adj a b := (SimpleGraph.fromEdgeSet_adj _).mpr ⟨paired, ne⟩
+    exact indep (inside left) (inside right) ne adjacency
   · have deletionCount : deleted.card = ground.card - keep.card :=
       card_sdiff_of_subset keepSub
     have keptCount : keep.card = I.card := card_map _
@@ -128,6 +117,30 @@ theorem finite_hitting_set_of_linear_count {U : Type*} [DecidableEq U]
         simpa only [pow_two] using large
       _ ≤ I.card * (ground.card * (2 * K + 1)) := Nat.mul_le_mul_left _ scale
       _ = ground.card * ((2 * K + 1) * I.card) := by ring
+
+/-- Choose one pair per forbidden set and keep a large independent set. -/
+theorem finite_hitting_set_of_linear_count {U : Type*} [DecidableEq U]
+    (ground : Finset U) (family : Finset (Finset U)) (K : ℕ)
+    (supported : ∀ s ∈ family, s ⊆ ground) (pairs : ∀ s ∈ family, 2 ≤ s.card)
+    (count : family.card ≤ K * ground.card) :
+    ∃ deleted ⊆ ground, (∀ s ∈ family, (s ∩ deleted).Nonempty) ∧
+      ground.card ≤ (2 * K + 1) * (ground.card - deleted.card) := by
+  classical
+  have existsPair (s : family) : ∃ (a b : ground), a.val ∈ s.val ∧ b.val ∈ s.val ∧ a ≠ b := by
+    obtain ⟨a, aMem, b, bMem, ne⟩ := one_lt_card.mp (pairs s.val s.property)
+    exact ⟨⟨a, supported s.val s.property aMem⟩, ⟨b, supported s.val s.property bMem⟩,
+      aMem, bMem, fun equal => ne (congrArg Subtype.val equal)⟩
+  choose a b pair using existsPair
+  let edge (s : family) : Sym2 ground := s(a s, b s)
+  let edges := (univ : Finset family).image edge
+  refine finite_hitting_set_of_linear_pair_cover ground family K edges ?_ ?_
+  · intro s on
+    let f : family := ⟨s,on⟩
+    exact ⟨a f, b f, (pair f).1, (pair f).2.1, (pair f).2.2, mem_image_of_mem edge (mem_univ f)⟩
+  · calc
+      edges.card ≤ (univ : Finset family).card := card_image_le
+      _ = family.card := by simp
+      _ ≤ _ := count
 
 /-- A linear bound on the obstruction count or the maximum support-pair matching
 allows an erasure that keeps a constant fraction of all occupied incidences. -/
@@ -171,6 +184,26 @@ theorem exists_halfSixInterval_cover_of_linear_obstructions {n p K : ℕ}
     rcases cover pair occurs with inA | inB
     · exact (hits _ (mem_union_left _ inA)).mono (inter_subset_inter subset_union_left Subset.rfl)
     · exact (hits _ (mem_union_right _ inB)).mono (inter_subset_inter subset_union_right Subset.rfl)
+
+/-- A family of occupied-cell pairs covers the interval obstructions
+when every obstruction contains the two distinct cells of some pair. -/
+def HalfSixIntervalCellPairCover {n p : ℕ} (paths : Fin p → List (Fin n))
+    (edges : Finset (Sym2 (pieceIncidences paths univ))) : Prop :=
+  ∀ cells ∈ halfSixIntervalRepairPatterns paths,
+    ∃ (a b : pieceIncidences paths univ), a.val ∈ cells ∧ b.val ∈ cells ∧ a ≠ b ∧ s(a,b) ∈ edges
+
+/-- A linear cell-pair cover gives the same retained fraction even when
+the number of distinct obstructions or the support matching is large. -/
+theorem exists_halfSixInterval_cover_of_linear_cell_pairs {n p K : ℕ}
+    (paths : Fin p → List (Fin n)) (edges : Finset (Sym2 (pieceIncidences paths univ)))
+    (cover : HalfSixIntervalCellPairCover paths edges)
+    (count : edges.card ≤ K * (pieceIncidences paths univ).card) :
+    ∃ deleted ⊆ pieceIncidences paths univ, HalfSixIntervalTriangleIncidenceCover paths deleted ∧
+      (pieceIncidences paths univ).card ≤
+        (2 * K + 1) * ((pieceIncidences paths univ).card - deleted.card) := by
+  obtain ⟨deleted, supported, hits, kept⟩ := finite_hitting_set_of_linear_pair_cover
+    (pieceIncidences paths univ) (halfSixIntervalRepairPatterns paths) K edges cover count
+  exact ⟨deleted, supported, (hits_halfSixIntervalRepairPatterns_iff paths _).mp hits, kept⟩
 
 private theorem linear_interval_erasure_budget {n p K : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) {deleted : Finset (Fin p × Fin n)}
@@ -239,6 +272,46 @@ theorem regularization_literal_output_average_half_six_of_linear_interval_obstru
   have simple (i : Fin p) := (valid i).2
   obtain ⟨deleted, supported, cover, kept⟩ := exists_halfSixInterval_cover_of_linear_obstructions paths
     (by simpa only [pieceIncidences_card simple univ] using sparse)
+  exact regularization_literal_output_average_half_six_of_pre_pruning_interval_cover
+    paths distinct valid free deleted cover (linear_interval_erasure_budget paths simple supported kept) hn hp dense
+
+/-- A linear cell-pair cover yields the indexed output-average bound. -/
+theorem regularization_list_output_average_half_six_of_linear_cell_pairs
+    {n p K : ℕ} (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (edges : Finset (Sym2 (pieceIncidences paths univ)))
+    (pairCover : HalfSixIntervalCellPairCover paths edges)
+    (count : edges.card ≤ K * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    let r := 2 * (2 * K + 1)
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (392 * r) * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      listOutputAverageCaps clean := by
+  obtain ⟨deleted, supported, cover, kept⟩ := exists_halfSixInterval_cover_of_linear_cell_pairs
+    paths edges pairCover (by simpa only [pieceIncidences_card simple univ] using count)
+  exact regularization_list_output_average_half_six_of_pre_pruning_interval_cover
+    paths simple free deleted cover (linear_interval_erasure_budget paths simple supported kept) hn hp dense long
+
+/-- A linear cell-pair cover yields the distinct nonempty output-average bound. -/
+theorem regularization_literal_output_average_half_six_of_linear_cell_pairs
+    {n p K : ℕ} (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (edges : Finset (Sym2 (pieceIncidences paths univ)))
+    (pairCover : HalfSixIntervalCellPairCover paths edges)
+    (count : edges.card ≤ K * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    let r := 2 * (2 * K + 1)
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧ M ≤ (7056 * r) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  have simple (i : Fin p) := (valid i).2
+  obtain ⟨deleted, supported, cover, kept⟩ := exists_halfSixInterval_cover_of_linear_cell_pairs
+    paths edges pairCover (by simpa only [pieceIncidences_card simple univ] using count)
   exact regularization_literal_output_average_half_six_of_pre_pruning_interval_cover
     paths distinct valid free deleted cover (linear_interval_erasure_budget paths simple supported kept) hn hp dense
 

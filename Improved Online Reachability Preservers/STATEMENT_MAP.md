@@ -6497,10 +6497,21 @@ Deleting the other cells hits every interval obstruction. Under the
 same input conditions, the pre-pruning repair gives all four caps at
 the output averages and retains at least \(M/(392r)\) for indexed rows
 and \(M/(7056r)\) for distinct nonempty rows, where \(r=2(2K+1)\).
-[Finite hitting set](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L64)
-· [Interval erasure](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L134)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L205)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L225).
+[Finite hitting set](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L122)
+· [Interval erasure](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L147)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L238)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L258).
+
+A linear set of occupied cell pairs also suffices whenever every
+interval obstruction contains both cells of some pair from the set.
+The same pair can serve many distinct obstructions, so this condition
+can hold for a fixed \(K\) even when both earlier counts grow faster
+than \(KM\). The independent set in the graph of chosen pairs yields
+the same indexed and distinct nonempty output-average guarantees.
+[Cell-pair condition](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L190)
+· [Interval erasure](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L197)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L279)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L298).
 
 | Source | Mathematical obligation |
 | --- | --- |
