@@ -44,41 +44,41 @@ private def lists {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n �
     List (List (Finset (Edge n))) :=
   (ordered A label).map fun i => localCuts A w (block A label i)
 
-private def prep {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
-    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+private def prep {n k : Nat} (A : Adjacency n) (label : Fin n → Fin k)
+    (step : Fin k → Option (List (Finset (Edge n))) × Nat) :
     Option (List (List (Finset (Edge n)))) × Nat :=
   let consistent := MeteredLabels.run A label
   if consistent.1 then
-    let blockList := collect (fun i => MeteredSortedLabels.run A w label i positive fits) (ordered A label)
+    let blockList := collect step (ordered A label)
     (blockList.1, consistent.2+blockList.2+16*(n*n+1)^2+8)
   else (none,consistent.2+6)
 
-def prepBudget (n k width : Nat) : Nat :=
-  MeteredLabels.budget n k + k*(MeteredSortedLabels.budget n width+4)+16*(n*n+1)^2+11
+private def prepBudgetWith (n k blockBudget : Nat) : Nat :=
+  MeteredLabels.budget n k + k*(blockBudget+4)+16*(n*n+1)^2+11
 
-private theorem prep_spec {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
-    (positive : 1 ≤ width) (dimension : n.size ≤ width)
-    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (prep A w label positive fits).1 = (if LocalSpanDraw.checkSorted A w label then
+private theorem prep_spec {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
+    (step : Fin k → Option (List (Finset (Edge n))) × Nat) (blockBudget : Nat)
+    (proof : ∀ i, (step i).1 =
+      (if MeteredSortedLabels.accepts A w label i then some (localCuts A w (block A label i)) else none) ∧
+      (step i).2 ≤ blockBudget) :
+    (prep A label step).1 = (if LocalSpanDraw.checkSorted A w label then
       some (lists A w label) else none) ∧
-    (prep A w label positive fits).2 ≤ prepBudget n k width := by
+    (prep A label step).2 ≤ prepBudgetWith n k blockBudget := by
   let consistent := MeteredLabels.run A label
-  let step := fun i => MeteredSortedLabels.run A w label i positive fits
   let accepts := MeteredSortedLabels.accepts A w label
   have checked := MeteredLabels.run_spec A label
   have output := collect_spec step (fun i => localCuts A w (block A label i))
-    accepts (MeteredSortedLabels.budget n width)
-    (fun i => MeteredSortedLabels.run_spec A w label i positive dimension fits) (ordered A label)
+    accepts blockBudget proof (ordered A label)
   have card : (ordered A label).length ≤ k := ordered_length_labels A label
   have paid := output.2
   have limit := paid.trans (Nat.add_le_add_right (Nat.mul_le_mul_right
-    (MeteredSortedLabels.budget n width+4) card) 3)
+    (blockBudget+4) card) 3)
   have same : LocalSpanDraw.checkSorted A w label = (consistent.1 && (ordered A label).all accepts) := by
     rw [checked.1]
     change (_ && (List.finRange k).all accepts) = _
     rw [active_accepts]
   rw [same]
-  unfold prepBudget
+  unfold prepBudgetWith
   change (if consistent.1 then ((collect step (ordered A label)).1,
     consistent.2+(collect step (ordered A label)).2+16*(n*n+1)^2+8) else (none, consistent.2+6)).1 = _ ∧
     (if consistent.1 then ((collect step (ordered A label)).1,
@@ -88,21 +88,24 @@ private theorem prep_spec {n k width : Nat} (A : Adjacency n) (w : Weights n) (l
   | false => simp only [Bool.false_eq_true,ite_false,Bool.false_and,true_and]; omega
   | true => simp only [ite_true,Bool.true_and,output.1,lists,eq_self,true_and]; omega
 
-def run {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
-    (trials : Nat) (tape : Bits) (positive : 1 ≤ width)
-    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) : Option (Draw n) × Nat :=
-  MeteredPreparedDraw.run (prep A w label positive fits) trials tape
+private def runWith {n k : Nat} (A : Adjacency n) (label : Fin n → Fin k)
+    (trials : Nat) (tape : Bits) (step : Fin k → Option (List (Finset (Edge n))) × Nat) :
+    Option (Draw n) × Nat :=
+  MeteredPreparedDraw.run (prep A label step) trials tape
 
-def budget (n k width trials : Nat) : Nat :=
-  prepBudget n k width+MeteredPreparedDraw.budget n trials
+private def budgetWith (n k blockBudget trials : Nat) : Nat :=
+  prepBudgetWith n k blockBudget+MeteredPreparedDraw.budget n trials
 
-theorem run_spec {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
-    (trials : Nat) (tape : Bits) (limited : k ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
-    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (run A w label trials tape positive fits).1 = LocalSpanDraw.drawSorted A w label trials tape ∧
-      (run A w label trials tape positive fits).2 ≤ budget n k width trials := by
-  have initial := prep_spec A w label positive dimension fits
-  obtain ⟨drawn, paid⟩ := MeteredPreparedDraw.run_spec (prep A w label positive fits)
+private theorem run_spec_with {n k : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
+    (trials : Nat) (tape : Bits) (limited : k ≤ n)
+    (step : Fin k → Option (List (Finset (Edge n))) × Nat) (blockBudget : Nat)
+    (proof : ∀ i, (step i).1 =
+      (if MeteredSortedLabels.accepts A w label i then some (localCuts A w (block A label i)) else none) ∧
+      (step i).2 ≤ blockBudget) :
+    (runWith A label trials tape step).1 = LocalSpanDraw.drawSorted A w label trials tape ∧
+      (runWith A label trials tape step).2 ≤ budgetWith n k blockBudget trials := by
+  have initial := prep_spec A w label step blockBudget proof
+  obtain ⟨drawn, paid⟩ := MeteredPreparedDraw.run_spec (prep A label step)
     trials tape (LocalSpanDraw.checkSorted A w label) (lists A w label) (build A w label) initial.1 (by
       intro accepts
       have observed : (((RetainedTapeInput.allPairs n).all fun e =>
@@ -128,5 +131,41 @@ theorem run_spec {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fi
         · rintro ⟨row,⟨owner,reached,rfl⟩,inside⟩
           exact ⟨owner,(ordered_mem A label owner).mp reached,inside⟩)
   exact ⟨drawn, paid.trans (Nat.add_le_add_right initial.2 _)⟩
+
+def run {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
+    (trials : Nat) (tape : Bits) (positive : 1 ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) : Option (Draw n) × Nat :=
+  runWith A label trials tape (fun i => MeteredSortedLabels.run A w label i positive fits)
+
+def prepBudget (n k width : Nat) : Nat :=
+  prepBudgetWith n k (MeteredSortedLabels.budget n width)
+
+def budget (n k width trials : Nat) : Nat :=
+  budgetWith n k (MeteredSortedLabels.budget n width) trials
+
+theorem run_spec {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
+    (trials : Nat) (tape : Bits) (limited : k ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (run A w label trials tape positive fits).1 = LocalSpanDraw.drawSorted A w label trials tape ∧
+      (run A w label trials tape positive fits).2 ≤ budget n k width trials :=
+  run_spec_with A w label trials tape limited _ _
+    (fun i => MeteredSortedLabels.run_spec A w label i positive dimension fits)
+
+def runChecked {n k width : Nat} (A : Adjacency n) (w : Weights n) (label : Fin n → Fin k)
+    (trials : Nat) (tape : Bits)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) : Option (Draw n) × Nat :=
+  runWith A label trials tape (fun i => MeteredSortedLabels.runChecked A w label i fits)
+
+def budgetChecked (n k width trials : Nat) : Nat :=
+  budgetWith n k (MeteredSortedLabels.budgetChecked n width) trials
+
+theorem run_checked_spec {n k width : Nat} (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k) (trials : Nat) (tape : Bits) (limited : k ≤ n)
+    (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (runChecked A w label trials tape fits).1 = LocalSpanDraw.drawSorted A w label trials tape ∧
+      (runChecked A w label trials tape fits).2 ≤ budgetChecked n k width trials :=
+  run_spec_with A w label trials tape limited _ _
+    (fun i => MeteredSortedLabels.run_checked_spec A w label i positive dimension fits)
 
 end DirectedFlowCutGap.MeteredSortedLabelledDraw

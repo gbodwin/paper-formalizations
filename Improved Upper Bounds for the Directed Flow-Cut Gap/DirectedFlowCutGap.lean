@@ -559,6 +559,7 @@ import DirectedFlowCutGap.CheckedEmptyHeapStart
 import DirectedFlowCutGap.CheckedFuelNatural
 import DirectedFlowCutGap.CheckedFuelRun
 import DirectedFlowCutGap.CheckedFuelWords
+import DirectedFlowCutGap.CheckedHeavyCutoff
 import DirectedFlowCutGap.CheckedLargerFuel
 import DirectedFlowCutGap.CheckedMWHistory
 import DirectedFlowCutGap.CheckedOriginalResources

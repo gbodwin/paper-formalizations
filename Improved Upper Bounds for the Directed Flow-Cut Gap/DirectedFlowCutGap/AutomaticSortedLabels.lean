@@ -99,4 +99,22 @@ theorem draw_spec (source : Bits) (trials : Nat) (tape : Bits) :
       unfold budget
       omega
 
+def typedDrawChecked {n width : Nat} (A : Adjacency n) (w : Weights n) (trials : Nat) (tape : Bits)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) : Option (Draw n) × Nat :=
+  let grouping := AutomaticWeakLabels.derive A
+  let result := MeteredSortedLabelledDraw.runChecked A w (fun i => grouping.1[i.val]) trials tape fits
+  (result.1, grouping.2+result.2+4)
+
+def typedBudgetChecked (n width trials : Nat) : Nat :=
+  AutomaticWeakLabels.budget n+MeteredSortedLabelledDraw.budgetChecked n n width trials+4
+
+theorem typed_spec_checked {n width : Nat} (A : Adjacency n) (w : Weights n) (trials : Nat) (tape : Bits)
+    (positive : 1 ≤ width) (size : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (typedDrawChecked A w trials tape fits).1 = LocalSpanDraw.drawSorted A w (labels A) trials tape ∧
+      (typedDrawChecked A w trials tape fits).2 ≤ typedBudgetChecked n width trials := by
+  have proved := MeteredSortedLabelledDraw.run_checked_spec A w (labels A) trials tape
+    le_rfl positive size fits
+  exact ⟨proved.1, Nat.add_le_add_right (Nat.add_le_add (AutomaticWeakLabels.derive_paid A) proved.2) 4⟩
+
 end DirectedFlowCutGap.AutomaticSortedLabels
