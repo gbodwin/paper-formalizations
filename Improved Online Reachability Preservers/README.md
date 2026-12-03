@@ -3473,13 +3473,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   erases at most \(M/4\) incidences. On the earlier row of each pair, it
   keeps the larger class of ranks having the same sum of the two block
   indices. This bound allows any number of blocks.
-  Passing to sublists [cannot increase the grouped extension charge](OnlineReachabilityPreservers/FullSevenExtensionMonotonicity.lean#L68).
-  When the grouped charge at the original width is at most \(M/12\),
-  [indexed](OnlineReachabilityPreservers/FullSevenReverseRowCleaning.lean#L15)
-  and [distinct nonempty](OnlineReachabilityPreservers/FullSevenReverseRowCleaning.lean#L49)
-  full-seven-free witnesses retain \(M/104\) within the original budgets
-  and all four caps. The input is simple and full-seven-free, with
-  positive budgets at most its mass.
+  Passing to sublists of simple pieces with the same parents and groups
+  [cannot increase the grouped extension charge](OnlineReachabilityPreservers/FullSevenExtensionMonotonicity.lean#L68).
+  When that charge at width \(\lfloor4M/p\rfloor\) is at most \(M/12\),
+  an [indexed full-seven witness](OnlineReachabilityPreservers/FullSevenReverseRowCleaning.lean#L15)
+  retains at least \(M/104\) within the original budgets and all four caps.
+  The input is simple and full-seven-free, with positive budgets at most
+  its mass. Distinct nonempty input gives a
+  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReverseRowCleaning.lean#L49).
+- An extendible crossed return can be blocked by deleting
+  [any incidence of its four comparisons](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L31),
+  including those on the two detour rows. For simple full-seven-free input,
+  one mask at the original width can hit both the crossed opposite
+  comparisons and the extended returns. If the occupied charge is at most
+  \(M/3\), the [indexed](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L96)
+  and [literal](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L123)
+  guarantees give the same retention, budgets and caps. The literal form
+  requires distinct nonempty original rows.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
