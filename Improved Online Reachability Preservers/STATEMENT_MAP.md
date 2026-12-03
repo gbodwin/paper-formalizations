@@ -5558,12 +5558,30 @@ margin at \(L\) pays the integer charges.
 The same original budgets then suffice for retention at least \(M/8\).
 [Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L369)
 · [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L405)
-· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L88)
-· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L142)
-· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L194)
-· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L269)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L230)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L300).
+· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L99)
+· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L274)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L295)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L387)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L354)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L418).
+
+The projection loses exactly the incidences on the refined labels
+that were not selected. The number of unselected labels is the exact
+increase \(E\) in the ranked vertex budget, since the projection keeps
+one refined label per original vertex. Every refined degree is at
+most the degree of its image in the original input. With maximum
+original degree at most \(D\), the same representative selection
+therefore loses at most \(DE\) incidences from the post-mask refined
+mass \(K\). In particular, \(L+DE\le K\) gives a projected mass floor
+\(L\) usable in the original-average width-and-peeling test. Its
+strict positive margin yields retention at least \(M/8\), both
+original budgets and all four original caps, for indexed and for
+distinct nonempty witnesses. The half-six exclusion hypothesis
+again applies to the original glued family.
+[Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L149)
+· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L212)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L450)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L482).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
