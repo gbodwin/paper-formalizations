@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.HighGirthRankedCoverOptimization
+import OnlineReachabilityPreservers.HighGirthLayeredRepair
 
 namespace OnlineReachabilityPreservers.SourceAudit
 
@@ -334,5 +334,75 @@ theorem interleaved_terminal_optimal_mass_depends_on_order :
       rw [Finset.inter_comm, noHits] at restricted
       exact badInterleaved_empty_invalid restricted
     omega
+
+private def interleavedOwnerLayers (g : Fin 2) (v : Fin 9) : Fin 2 :=
+  if g = 1 ∨ v = 3 then 1 else 0
+
+private def interleavedOwnerLayerMass (select : Fin 2 → Fin 2) : ℕ :=
+  ∑ i, ((badInterleavedRows i).filter (fun v =>
+    decide (interleavedOwnerLayers (badInterleavedOwner i) v = select (badInterleavedOwner i)))).length
+
+private theorem interleavedOwnerLayerMass_eq (select : Fin 2 → Fin 2) :
+    (∑ i, (erasePieceIncidences badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ select) i).length) =
+        interleavedOwnerLayerMass select := by
+  simp only [ownerSupportLayerMask_filter]
+  simp [erasePieceIncidences, interleavedOwnerLayerMass]
+
+private theorem interleavedOwnerLayerCover (select : Fin 2 → Fin 2) :
+    HalfSixJointIncidenceCover badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ select) := by
+  have on : ∀ i v, v ∈ badInterleavedRows i → v ∈ crossTerminalSupports (badInterleavedOwner i) :=
+    by decide +kernel
+  have noErase : erasePieceIncidences badInterleavedRows ∅ = badInterleavedRows := by
+    funext i
+    simp [erasePieceIncidences]
+  apply joint_cover_of_selected_conflict_layers badInterleavedRows badInterleavedOwner
+    crossTerminalSupports interleavedOwnerLayers ∅ (by decide)
+    (fun {i v} => on i v) interleaved_girth ?_ ?_ select
+  · rw [noErase]
+    have few : ∀ i j : Fin 7, i ≠ j →
+        ((badInterleavedRows i).toFinset ∩ (badInterleavedRows j).toFinset).card ≤ 1 := by
+      decide +kernel
+    refine ⟨?_, badInterleaved_local⟩
+    intro i j x y _ ne xi xj yi yj
+    exact Finset.card_le_one_iff.mp (few i j ne)
+      (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr xi, List.mem_toFinset.mpr xj⟩)
+      (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr yi, List.mem_toFinset.mpr yj⟩)
+  · simp only [noErase]
+    rintro g h v ⟨different, cycle, bridge, _, _, root, terminal⟩
+    have shared : ∀ ⦃g h : Fin 2⦄ ⦃v : Fin 9⦄,
+        g ≠ h → v ∈ crossTerminalSupports g → v ∈ crossTerminalSupports h → v = 3 := by
+      decide +kernel
+    have rootMem := on _ _ (cycle.step 0).1
+    rw [(cycle.row 0).property, root] at rootMem
+    have terminalMem := on _ _ bridge.riverStep.2.1
+    change bridge.vertex 2 ∈ crossTerminalSupports (badInterleavedOwner bridge.river.val) at terminalMem
+    rw [bridge.river.property, terminal] at terminalMem
+    rw [shared different rootMem terminalMem]
+    have singleton : ∀ x : Fin 9, interleavedOwnerLayers 0 x = interleavedOwnerLayers 0 3 → x = 3 :=
+      by decide +kernel
+    fin_cases g <;> fin_cases h
+    · exact (different rfl).elim
+    · exact Or.inl (fun x _ => singleton x)
+    · exact Or.inr (fun x _ => singleton x)
+    · exact (different rfl).elim
+
+/-- In these fixed two layers, the best shared choice retains nine
+incidences, whereas independent choices can keep eleven. -/
+theorem interleaved_terminal_owner_layers_improve_mass :
+    (∀ c : Fin 2, (∑ i, (erasePieceIncidences badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ (fun _ => c)) i).length) ≤ 9) ∧
+    (∑ i, (erasePieceIncidences badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ (fun _ => 1)) i).length) = 9 ∧
+    (∀ select : Fin 2 → Fin 2, (∑ i, (erasePieceIncidences badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ select) i).length) ≤ 11) ∧
+    HalfSixJointIncidenceCover badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ id) ∧
+    (∑ i, (erasePieceIncidences badInterleavedRows
+      (ownerSupportLayerMask badInterleavedOwner interleavedOwnerLayers ∅ id) i).length) = 11 := by
+  simp only [interleavedOwnerLayerMass_eq]
+  exact ⟨by decide +kernel, by decide +kernel, by decide +kernel,
+    interleavedOwnerLayerCover id, by decide +kernel⟩
 
 end OnlineReachabilityPreservers.SourceAudit

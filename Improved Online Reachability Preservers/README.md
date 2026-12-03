@@ -2113,7 +2113,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   of mass $M$ and positive budgets at most $M$, locally retaining
   at least $M/r$ gives an indexed output-average witness of mass
   at least $M/(784r)$ inside both original budgets.
-  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L128) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L180) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L217)
+  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L155) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L207) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L244)
 
   The support incidence graph can also contain cycles. Suppose
   every set of owners $A$ uses at most $d|A|+|N(A)|$ incidences,
@@ -2137,7 +2137,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   supports still must have incidence girth greater than six.
   The same retention bound and indexed output-average guarantee
   follow with this smaller set of incidences.
-  [Ordered sublists inherit conflicts](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L707) · [Isolating actual conflicts](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L38) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L327)
+  [Ordered sublists inherit conflicts](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L707) · [Isolating actual conflicts](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L107) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L327)
+
+  Each owner can select its own layer. Every such selection gives
+  a joint cover under the same isolation condition, so choosing
+  each owner's heaviest layer maximizes total retained incidences
+  for the given layers. For the two specified layers in the
+  seven-row interleaved example, a shared choice keeps at most nine
+  incidences and an independent choice can keep eleven.
+  [Safety of independent choices](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L46) · [Maximum retained mass for fixed layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L323) · [Strict gain in the interleaved example](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L393)
+
+  For each conflict it is enough to choose its shared vertex on
+  one of its two owners. When at most $d$ vertices are chosen per
+  owner, isolating them in singleton layers gives the $1/(d+1)$
+  retention guarantee. Alternatively, deleting just the chosen
+  vertices on their owners loses exactly the sum of those incidences
+  in the locally repaired rows.
+  [Exact incidence cost of deleting conflict endpoints](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L274) · [Retention from bounded endpoint sets](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L373)
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
