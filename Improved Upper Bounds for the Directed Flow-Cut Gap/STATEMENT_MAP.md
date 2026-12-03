@@ -909,15 +909,15 @@ operations and the general addressed-machine time claim retain separate
 obligations.
 
 The [native addressed-walk loops](DirectedFlowCutGap/StoredWalkRead.lean)
-scan retained candidates and build each pass in tail position. The
-round controller also runs in tail position. Lean proves that each
-compiled replacement preserves the ordered table and recorded work
-exactly. A separate bound covers the visits to the fuel, vertex and
-retained-table lists, including the two reversal traversals, within
-the existing recorded work. The native checks include an ordered tie,
-50,000 rounds, and a pass retaining 50,000 rows. This scope leaves the
-per-entry word operations, physical host layout, and complete
-addressed-machine bound to their separate proofs.
+scan retained candidates, build each pass, and perform the rounds in tail
+position. The native run reverses the vertex order once and reverses the
+previous candidate list once per nonempty pass. Lean proves that sharing
+these lists preserves the ordered paths, tie choices and recorded work.
+The traversal bound includes the fuel, vertex and retained-candidate
+lists. Native checks cover a tied ordered diamond, target-only passes,
+50,000 rounds, and a pass retaining 50,000 rows. The visit bound covers
+list traversal. Complete structural bit time, including host allocation
+and layout, remains open.
 
 The [addressed compact sampler contract](DirectedFlowCutGap/StoredCompactSamplerContract.lean)
 states the decoded results for both stored-coordinate entries. A valid
