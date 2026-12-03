@@ -1575,14 +1575,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
   The path witnesses give factor-four bounds on both output averages
   through any cutoff in the indexed convention, with mass at least
-  \(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\) for positive \(M\).
-  For distinct nonempty paths and a cutoff of at least two, the
-  denominator gains a factor of 18. Both results keep the original
-  budgets. The corresponding feasible extrema have the same bounds.
-  [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L112)
-  · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
-  · [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
-  · [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+  \(M/[102400(1+\lfloor\log_2 M\rfloor)^2]\) for positive \(M\).
+  Weak refinement bounds every row and vertex fiber by 64 times its
+  corresponding mean. If both refined means reach 25,600, repeating
+  one extracted block gives the same bounds with coefficient 4,096.
+  For distinct nonempty paths and a cutoff of at least two, the general
+  coefficient is \(18\cdot102400\). Both results keep the original budgets
+  and apply when the input maximizes mass in its own exclusion mode.
+  [One weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L127)
+  · [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
+  · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L310).
   A factor-four block whose two means are at least \(1/C\) of the
   target means gives a witness retaining at least \(M/(2C)\) by
   disjoint copies, provided the block fits both budgets and has

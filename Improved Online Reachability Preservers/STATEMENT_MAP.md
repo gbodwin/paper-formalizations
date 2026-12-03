@@ -4878,23 +4878,24 @@ subset with both factor-four caps and mass at least
 · [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
 · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
 
-The factor-four incidence subset transfers to simple paths at its
-occupied row and vertex counts, with exact mass and the original
-cutoff and exclusion mode. Low-mean alternatives use one row or
-repeated singletons. The indexed cleaning theorem needs positive
-mass and retains \(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\)
-at factor four in both output means. The distinct theorem assumes
-positive budgets, distinct nonempty input and cutoff at least two.
-It pays one further factor of 18, with all the mass retained when
-\(M<n\). Both the unrestricted indexed and feasible exact-budget
-distinct extrema inherit the same conclusions in their own modes.
-The general constant-retention and half-to-full benchmark claims
-remain open.
-[Exact incidence transfer](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L12)
-· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L112)
-· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
-· [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
-· [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+The incidence transfer preserves exact mass, occupied support sizes,
+and the input mode and cutoff. Give a target mass \(M\) and a region
+of mass in \([M/C,M]\) whose means are at least 25,600. If every row
+and vertex fiber is at most 64 times its corresponding mean, copies of
+one extracted block give retention \(M/(1024C)\). When \(M\) is
+the input mass, weak refinement supplies \(C=4(1+\lfloor\log_2 M\rfloor)^2\).
+Repeated singletons or one spanning path handle the low-mean cases.
+For all positive input masses the indexed theorem retains at least
+\(M/[102400(1+\lfloor\log_2 M\rfloor)^2]\). The distinct theorem
+assumes positive budgets, distinct nonempty input and cutoff at least
+two. It pays a further factor of 18 and retains all mass when \(M<n\).
+The witness meets all four bounds at its own averages, including
+when the input maximizes mass for its own exclusion mode. The general
+constant-retention and half-to-full benchmark claims remain open.
+[Exact occupied supports](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L13)
+· [Copies from one weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L127)
+· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
+· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L310).
 
 For either exclusion mode and its given cutoff, repeating a factor-four
 block on disjoint labels preserves both output averages. A fitting

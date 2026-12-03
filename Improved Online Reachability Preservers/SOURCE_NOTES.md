@@ -1098,27 +1098,30 @@ one occupied input support.
 · [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
 · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
 
-The incidence witness preserves exact mass and both caps after
-erasure and restriction to its occupied supports. These operations
-preserve the original half or full bridge exclusion through its
-cutoff. In the two low-mean alternatives, repeated singletons or one
-row on distinct vertices give the indexed witness. Both budgets fit.
-At any cutoff and positive input mass \(M\), the factor-four
-output-average witness therefore retains at least
-\(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\). With distinct nonempty
-input and a cutoff of at least two, the literal transfer costs
-another factor of 18. When \(M<n\), a single row on \(M\) vertices
-fits the literal budgets and keeps all the mass. These results apply
-at the unrestricted indexed maximum and at the feasible exact-budget
-distinct maximum for their own exclusion mode. General constant-fraction
-retention at the starting averages remains open, as does general
-constant-fraction retention at the output averages. Lemma 39's printed
-comparison with the half-bridge maximum also remains open in general.
-[Exact incidence transfer](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L12)
-· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L112)
-· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
-· [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
-· [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+An incidence set with factor-four bounds transfers to its exact occupied
+path and vertex supports, with its mass and original cutoff preserved.
+For any target mass \(M\), suppose the incidence region has mass in
+\([M/C,M]\), both means are at least 25,600, and every row and vertex
+fiber is at most 64 times its corresponding mean. One extracted block
+has both means at least \(1/(512C)\) of the target averages \(M/p\)
+and \(M/n\) on the original budgets. Its factor-\(15/4\) bounds imply
+the factor-four bounds. Disjoint copies give a replacement of mass at
+least \(M/(1024C)\) within the original budgets and cutoff. When \(M\)
+is the input mass, two-projection refinement gives this dense case with
+\(C=4(1+\lfloor\log_2 M\rfloor)^2\). In the two low-mean cases,
+repeated singletons or one spanning path give an indexed witness with
+retention \(M/[102400(1+\lfloor\log_2 M\rfloor)^2]\). This is the
+guarantee for all positive input masses, at the witness's averages.
+For distinct nonempty input and cutoff at least two, the transfer
+costs a further factor of 18. A single path retains all mass when
+\(M<n\). The bounds apply to the indexed and feasible distinct
+maxima in their own exclusion modes. General constant-fraction retention
+at either set of averages and Lemma 39's printed comparison with the
+half-bridge maximum remain open.
+[Exact occupied supports](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L13)
+· [Copies from one weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L127)
+· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
+· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L310).
 
 Disjoint copies give a sufficient condition for constant-fraction
 retention at the output averages in either exclusion mode. If one

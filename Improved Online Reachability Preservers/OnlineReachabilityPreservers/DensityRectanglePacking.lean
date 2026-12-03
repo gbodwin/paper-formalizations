@@ -174,8 +174,8 @@ def RelativeCapPiece.Caps (p : RelativeCapPiece L R) : Prop :=
     (projectionFiberCard p.kept Prod.fst a:ℝ) ≤ (15/4:ℝ)*((p.kept.card:ℝ)/p.left.card)) ∧
   (∀ b ∈ p.right, (4/15:ℝ)*(p.kept.card:ℝ)/p.right.card ≤ projectionFiberCard p.kept Prod.snd b ∧
     (projectionFiberCard p.kept Prod.snd b:ℝ) ≤ (15/4:ℝ)*((p.kept.card:ℝ)/p.right.card))
-
-private theorem support_of_positive_fibers (S : Finset E) (f : E → U) (A : Finset U)
+/-- The positive fiber bounds force every supported coordinate to occur. -/
+theorem support_of_positive_fibers (S : Finset E) (f : E → U) (A : Finset U)
     (nonempty : S.Nonempty) (lower : ∀ a ∈ A, (4/15:ℝ)*(S.card:ℝ)/A.card ≤ projectionFiberCard S f a) :
     A ⊆ S.image f := by
   intro a on
@@ -497,8 +497,8 @@ theorem exists_factor_four_incidence_subset_of_weak_upper_caps (T : Finset (L ×
       (fun p on _ edge => (supported p (selectSub on) edge).2.2)
       (fun p on => rightPos p (selectSub on)) _ rightFits
       (fun p on => (properties p (selectSub on)).2.2.2.2.2.2.2)
-
-private theorem mass_le_of_small_restricted_mean {S T : Finset E} (f : E → U)
+/-- A small mean after refinement bounds the original mass by the original support size. -/
+theorem mass_le_of_small_restricted_mean {S T : Finset E} (f : E → U)
     (inside : T ⊆ S) (positive : T.Nonempty)
     (mass : S.card ≤ (4*(Nat.log 2 S.card+1)^2)*T.card)
     (small : (T.card:ℝ)/(T.image f).card < 25600) :
