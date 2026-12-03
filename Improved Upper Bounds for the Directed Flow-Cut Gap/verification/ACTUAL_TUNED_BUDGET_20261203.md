@@ -178,3 +178,14 @@ matching packed catalogue, without a catalogue width premise. With the
 exact catalogue it has the original acceptance condition and returns a
 valid cut with the factor-eight marginal allowance and the original
 unread tape. The storage width premise pertains to the work bound.
+
+Tail-specific thresholds give another original-budget certificate. A
+common positive floor on those thresholds retains the existing edge
+horizon. The sum of the largest dropped weight at each tail bounds the
+loss on every simple path, and the theorem requires that loss to be at
+most one quarter and the retained clipped mass to fit the rescaled
+original budget. The resulting short family meets the original factor
+with allowance sixteen. A five-vertex witness at total `9/8` and exact
+factor two passes the tail-specific budget certificate at the same
+horizon parameter for which the uniform-cutoff budget certificate fails.
+The prior theorem is the constant-threshold specialization.
