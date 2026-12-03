@@ -2305,6 +2305,31 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1284)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1301).
 
+  For arbitrary rectangles, mark each shared incidence where the
+  two rectangles have different path pairs and different vertex
+  pairs. Deleting the marked incidences leaves a closed-block
+  cover. If the original paths are simple and $C$ incidences are
+  marked, this costs exactly $C$ of the original mass $M$. The
+  subsequent block repair keeps at least $(M-C)/2$ and leaves
+  every pair of paths sharing at most one vertex. Its pointwise
+  half retention uses the lengths and degrees after the first
+  deletion. With $M$ at most $r(M-C)$, both input interval tests,
+  and input half-six exclusion, the output-average loss factors
+  are $784r$ for indexed simple input with positive budgets at
+  most $M$ and $14112r$ for distinct nonempty simple input with
+  positive budgets and $M$ at least the vertex budget. Both
+  conclusions preserve half-six exclusion and stay within both
+  original budgets. For the paths $(1,0,2)$, $(2,0,3)$, and $(3,0,1)$, there are
+  no full bridges at any cutoff. The first deletion removes all
+  three occurrences of vertex $0$, whereas deleting it from only
+  the first path already gives a closed-block cover.
+  [Closed blocks after deletion](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L54)
+  · [Exact first loss](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L70)
+  · [Retention after both steps](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L85)
+  · [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L140)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L159)
+  · [Full-bridge-free example](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L254).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
