@@ -3481,15 +3481,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The input is simple and full-seven-free, with positive budgets at most
   its mass. Distinct nonempty input gives a
   [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReverseRowCleaning.lean#L49).
-- An extendible crossed return can be blocked by deleting
-  [any incidence of its four comparisons](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L31),
-  including those on the two detour rows. For simple full-seven-free input,
-  one mask at the original width can hit both the crossed opposite
-  comparisons and the extended returns. If the occupied charge is at most
+- Each witness of an extended crossed return can be interrupted at
+  [any of its eight piece incidences](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L31).
+  The original closing comparison stays fixed. For simple full-seven-free
+  input with positive budgets at most its mass, one mask at the original
+  width can hit every crossed opposite comparison and every extended
+  witness. If the occupied charge is at most
   \(M/3\), the [indexed](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L96)
   and [literal](OnlineReachabilityPreservers/FullSevenExtendedIncidenceCover.lean#L123)
   guarantees give the same retention, budgets and caps. The literal form
   requires distinct nonempty original rows.
+- A [prescribed width-eight example](OnlineReachabilityPreservers/FullSevenDetourCoverAudit.lean#L50)
+  creates a size-five bridge. Its [original endpoint charge](OnlineReachabilityPreservers/FullSevenDetourCoverAudit.lean#L121)
+  is at least five. [Two supporting deletions](OnlineReachabilityPreservers/FullSevenDetourCoverAudit.lean#L135),
+  one on the opposite row and one on a detour row, restore full-seven
+  exclusion.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges

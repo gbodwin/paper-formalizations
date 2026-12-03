@@ -91,7 +91,7 @@ theorem fullSevenReturnErasureSafe_of_incidence_covers
 
 end
 
-/-- An occupied mask that hits both kinds of returns at the original
+/-- A mask that hits both kinds of returns at the original
 width gives a full-seven witness within the two original budgets and caps. -/
 theorem regularization_list_frozen_full_seven_of_contiguous_incidence_covers {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
