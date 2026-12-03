@@ -201,4 +201,25 @@ theorem family_single_group {A : Adjacency n} {w : Weights n}
   exact ⟨size.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right fit 1)),
     family_original_factor A w (by omega)⟩
 
+/-- The two automatic candidates give a certified integer upper bound for
+the ideal factor, independently of which one yields the shorter list. -/
+def bestAllowance (A : Adjacency n) (w : Weights n) : Nat :=
+  min (DistancePotentialCover.Grouped.allowance A w)
+    (DistancePotentialCover.Grouped.allowance (transpose A) (flip w))
+
+theorem least_le_bestAllowance (A : Adjacency n) (w : Weights n) :
+    RationalInstanceEdgeFactor.least A w ≤ bestAllowance A w := by
+  unfold bestAllowance
+  apply le_min (DistancePotentialCover.Grouped.least_le_allowance A w)
+  rw [← least_flip A w]
+  exact DistancePotentialCover.Grouped.least_le_allowance (transpose A) (flip w)
+
+/-- The old checker and the automatic least-allowance test accept exactly
+the same instances at a given integer threshold. -/
+theorem bestAllowance_iff (A : Adjacency n) (w : Weights n) (b : Nat) :
+    bestAllowance A w ≤ b ↔
+      DistancePotentialCover.Grouped.arcBudgetCheck A w b = true ∨
+        DistancePotentialCover.Grouped.arcBudgetCheck (transpose A) (flip w) b = true := by
+  simp only [bestAllowance,min_le_iff,DistancePotentialCover.Grouped.arcBudgetCheck_iff_allowance]
+
 end DirectedFlowCutGap.TwoSidedGroupedDistanceCover

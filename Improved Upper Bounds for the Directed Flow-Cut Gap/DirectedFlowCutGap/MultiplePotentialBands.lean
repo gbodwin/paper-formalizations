@@ -78,20 +78,20 @@ theorem edge_count (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
   exact (Finset.card_le_card subset).trans ((Finset.card_biUnion_le).trans
     (Finset.sum_le_sum (fun _ _ => bucket_count positive)))
 
-/-- Averaging over the ideal shifts certifies the all-cost factor one. -/
-theorem factor_one (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
-    (positive : 0 < period) (w : Fin n × Fin n → ℝ≥0)
+/-- The positive increment allowance bounds the ideal all-cost factor. -/
+theorem ideal_factor (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
+    (positive : 0 < period) (w : Fin n × Fin n → ℝ≥0) (loss : Nat)
     (cap : ∀ e ∈ graphEdges (graph A),
-      ((∑ j : Fin k, (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤ (period : ℝ≥0)*w e)
+      ((∑ j : Fin k, (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤ (period : ℝ≥0)*((loss : ℝ≥0)*w e))
     (separated : ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) w →
       Nonempty (SimplePath (graph A) s t) → ∃ j, P j s+period ≤ P j t) :
-    HasEdgeRoundingFactor (graph A) w 1 := by
+    HasEdgeRoundingFactor (graph A) w (loss : ℝ) := by
   classical
   let G := graph A
   let X := unionCut A P period
-  refine ⟨zero_le_one,fun price => ?_⟩
+  refine ⟨Nat.cast_nonneg _,fun price => ?_⟩
   have enough : ∑ shift ∈ Finset.range period, edgeCutCost G price (X shift) ≤
-      (period : ℝ≥0)*weightedEdgeCost G price w := calc
+      (period : ℝ≥0)*((loss : ℝ≥0)*weightedEdgeCost G price w) := calc
     _ = ∑ shift ∈ Finset.range period, ∑ e ∈ graphEdges G, if e ∈ X shift then price e else 0 := by
       apply Finset.sum_congr rfl
       intro shift _
@@ -103,7 +103,7 @@ theorem factor_one (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
       intro e _
       rw [← Finset.sum_filter]
       simp [nsmul_eq_mul]
-    _ ≤ ∑ e ∈ graphEdges G, ((period : ℝ≥0)*w e)*price e := by
+    _ ≤ ∑ e ∈ graphEdges G, ((period : ℝ≥0)*((loss : ℝ≥0)*w e))*price e := by
       apply Finset.sum_le_sum
       intro e actual
       have count : (((Finset.range period).filter fun shift => e ∈ X shift).card : ℝ≥0) ≤
@@ -112,11 +112,11 @@ theorem factor_one (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
       exact mul_le_mul_of_nonneg_right (count.trans (cap e actual)) bot_le
     _ = _ := by
       unfold weightedEdgeCost
-      rw [Finset.mul_sum]
+      rw [Finset.mul_sum,Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro e _
       ring
-  have selected : ∃ shift ∈ Finset.range period, edgeCutCost G price (X shift) ≤ weightedEdgeCost G price w := by
+  have selected : ∃ shift ∈ Finset.range period, edgeCutCost G price (X shift) ≤ (loss : ℝ≥0)*weightedEdgeCost G price w := by
     by_contra! expensive
     have nonempty : (Finset.range period).Nonempty := ⟨0,Finset.mem_range.mpr positive⟩
     have tooMuch := Finset.sum_lt_sum_of_nonempty nonempty expensive
@@ -124,8 +124,18 @@ theorem factor_one (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     exact (not_lt_of_ge enough) tooMuch
   obtain ⟨shift,_,priceBound⟩ := selected
   refine ⟨X shift,cut_edges A P period shift,cut_demands A P positive shift (edgeThresholdDemands G w) separated,?_⟩
-  rw [one_mul]
   exact_mod_cast priceBound
+
+/-- Averaging over the ideal shifts certifies the all-cost factor one. -/
+theorem factor_one (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
+    (positive : 0 < period) (w : Fin n × Fin n → ℝ≥0)
+    (cap : ∀ e ∈ graphEdges (graph A),
+      ((∑ j : Fin k, (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤ (period : ℝ≥0)*w e)
+    (separated : ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) w →
+      Nonempty (SimplePath (graph A) s t) → ∃ j, P j s+period ≤ P j t) :
+    HasEdgeRoundingFactor (graph A) w 1 := by
+  simpa only [Nat.cast_one] using ideal_factor A P positive w 1
+    (by simpa only [Nat.cast_one,one_mul] using cap) separated
 
 private theorem event_fiber (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     (positive : 0 < period) (e : Fin n × Fin n) :

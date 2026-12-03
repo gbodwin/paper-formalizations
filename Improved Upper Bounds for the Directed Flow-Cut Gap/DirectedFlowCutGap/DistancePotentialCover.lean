@@ -1,5 +1,7 @@
 import DirectedFlowCutGap.CachedDistanceTable
+import DirectedFlowCutGap.MeasuredDistanceCoordinates
 import DirectedFlowCutGap.MultiplePotentialBands
+import Mathlib.Algebra.Order.Floor.Div
 import DirectedFlowCutGap.RationalSparsestEdgeDistances
 import DirectedFlowCutGap.RationalComputedPotential
 import Mathlib.Data.NNRat.Floor
@@ -444,6 +446,53 @@ private theorem arcBudgetCheck_bound (A : Adjacency n) (w : Weights n) {allowanc
   rw [scaled_value] at cast
   exact cast.trans_eq (by ring)
 
+/-- The smallest integer allowance that bounds the combined increments of
+these actual potentials on every original arc. -/
+def allowance (A : Adjacency n) (w : Weights n) : Nat :=
+  let P := groupPotentials (table A w) (period w)
+  (Finset.univ : Finset (Fin n × Fin n)).sup fun e =>
+    if A[e.1.val][e.2.val] then (∑ j : Fin (groupCount A w), (P j e.2-P j e.1)) ⌈/⌉ scaled w e
+    else 0
+
+theorem arcBudgetCheck_iff_allowance (A : Adjacency n) (w : Weights n) (k : Nat) :
+    arcBudgetCheck A w k = true ↔ allowance A w ≤ k := by
+  rw [arcBudgetCheck_spec]
+  let P := groupPotentials (table A w) (period w)
+  let increments := fun e : Fin n × Fin n => ∑ j : Fin (groupCount A w), (P j e.2-P j e.1)
+  have localCap (e : Fin n × Fin n) (actual : e ∈ graphEdges (graph A)) :
+      increments e ⌈/⌉ scaled w e ≤ k ↔ increments e ≤ k*scaled w e := by
+    by_cases zero : scaled w e = 0
+    · have absent : increments e = 0 := by
+        have cap := group_increment_sum A w e actual
+        simpa only [zero,mul_zero,Nat.le_zero] using cap
+      simp [zero,absent]
+    · rw [ceilDiv_le_iff_le_mul (Nat.pos_of_ne_zero zero),mul_comm]
+  change (∀ e ∈ graphEdges (graph A), increments e ≤ k*scaled w e) ↔ _
+  unfold allowance
+  dsimp only
+  rw [Finset.sup_le_iff]
+  constructor
+  · intro cap e _
+    cases h : A[e.1.val][e.2.val] with
+    | false => simp
+    | true =>
+      have actual : e ∈ graphEdges (graph A) := (mem_graphEdges _ _).mpr h
+      simpa only [h,ite_true] using (localCap e actual).mpr (cap e actual)
+  · intro cap e actual
+    have h : A[e.1.val][e.2.val] = true := (mem_graphEdges _ _).mp actual
+    exact (localCap e actual).mp (by simpa only [h,ite_true] using cap e (Finset.mem_univ _))
+
+theorem allowance_checked (A : Adjacency n) (w : Weights n) :
+    arcBudgetCheck A w (allowance A w) = true :=
+  (arcBudgetCheck_iff_allowance A w _).mpr le_rfl
+
+theorem least_le_allowance (A : Adjacency n) (w : Weights n) :
+    RationalInstanceEdgeFactor.least A w ≤ allowance A w := by
+  let P := groupPotentials (table A w) (period w)
+  exact RationalInstanceEdgeFactor.least_le_of_factor A w _
+    (MultiplePotentialBands.ideal_factor A P (period_positive w) (weights w) (allowance A w)
+      (arcBudgetCheck_bound A w (allowance_checked A w)) (groups_cover A w))
+
 theorem arcBudgetCheck_count (A : Adjacency n) (w : Weights n) :
     arcBudgetCheck A w (groupCount A w) = true :=
   (arcBudgetCheck_spec A w _).mpr (group_increment_sum A w)
@@ -523,6 +572,83 @@ theorem family_single_group (A : Adjacency n) (w : Weights n) (vertices : 4 ≤ 
   have factor := ExactFlowCutGap.two_le_efg_of_four_le_of_one_lt vertices large
   exact ⟨short.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right fit 1)),
     family_original_factor A w (by omega)⟩
+
+private def familyFrom (A : Adjacency n) (period : Nat)
+    (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :
+    List (Finset (Fin n × Fin n)) :=
+  let vertices := List.finRange n
+  let signature := fun s => vertices.filter (flag s)
+  let grouped := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+  let locations := fun i : Fin grouped.length => vertices.filter fun s => signature s == grouped.get i
+  MultiplePotentialBands.family A (fun i v => nearest period coordinates v (locations i)) period
+
+private theorem family_eq_from (A : Adjacency n) (w : Weights n) :
+    family A w = familyFrom A (period w)
+      (fun s t => (((table A w).get s).get t).elim false (fun d => decide (1 ≤ d)))
+      (coordinate (table A w) (period w)) := rfl
+
+private theorem flags_eq (A : Adjacency n) (w : Weights n) (period : BinaryArithmetic.Bits) :
+    (fun s t : Fin n => (((MeasuredDistanceCoordinates.build A w period).1.get s).get t).1) =
+      (fun s t : Fin n => (((table A w).get s).get t).elim false (fun d => decide (1 ≤ d))) := by
+  funext s t
+  rw [MeasuredDistanceCoordinates.build_value]
+  change decide (∃ r ∈ distance A w (s,t), 1 ≤ r) =
+    ((table A w)[s.val][t.val]).elim false (fun d => decide (1 ≤ d))
+  rw [table_cell]
+  cases result : distance A w (s,t) with
+  | none => simp
+  | some q =>
+    apply Bool.eq_iff_iff.mpr
+    simp only [Option.mem_some_iff,Option.elim,decide_eq_true_eq]
+    exact ⟨by rintro ⟨_,rfl,far⟩; exact far, fun far => ⟨q,rfl,far⟩⟩
+
+private theorem coordinates_eq (A : Adjacency n) (w : Weights n) (period : BinaryArithmetic.Bits) :
+    (fun s t : Fin n => (((MeasuredDistanceCoordinates.build A w period).1.get s).get t).2) =
+      coordinate (table A w) (BinaryArithmetic.value period) := by
+  funext s t
+  rw [MeasuredDistanceCoordinates.build_value]
+  simp only [coordinate,table_cell,MeasuredClippedCoordinate.clipped,conditionalClip]
+
+/-- Use the stored reachability flags and integer coordinates for grouping.
+The charged preparation is the original directed graph's binary phase. -/
+def familyFromMeasured (A : Adjacency n) (w : Weights n) :
+    List (Finset (Fin n × Fin n)) :=
+  let period := MeasuredPotentialPeriod.evaluate w
+  let H := BinaryNaturalView.decode period.1
+  let entries := (MeasuredDistanceCoordinates.build A w period.1).1
+  familyFrom A H.1
+    (fun s t => ((entries.get s).get t).1) (fun s t => ((entries.get s).get t).2)
+
+theorem familyFromMeasured_eq (A : Adjacency n) (w : Weights n) :
+    familyFromMeasured A w = family A w := by
+  unfold familyFromMeasured
+  dsimp only
+  rw [flags_eq,coordinates_eq,BinaryNaturalView.decode_value,MeasuredPotentialPeriod.evaluate_value]
+  exact (family_eq_from A w).symm
+
+abbrev FamilyOutput (n : Nat) := List (Finset (Fin n × Fin n))
+
+/-- Build the original grouped family while retaining the measured
+parser-to-coordinates fee. The grouping and cut-list work is separate. -/
+def familyOnSource (source : BinaryArithmetic.Bits) : Option (Σ n, FamilyOutput n) × Nat :=
+  let reached := MeasuredDistanceCoordinates.prepare source
+  (reached.1.map (fun ⟨n,A,H,entries⟩ =>
+    ⟨n,familyFrom A H (fun s t => ((entries.get s).get t).1) (fun s t => ((entries.get s).get t).2)⟩),
+    reached.2)
+
+theorem familyOnSource_value (source : BinaryArithmetic.Bits) :
+    (familyOnSource source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ => ⟨n,family A w⟩ := by
+  unfold familyOnSource
+  dsimp only
+  rw [MeasuredDistanceCoordinates.prepare_reached,Option.map_map]
+  congr 1
+  funext parsed
+  obtain ⟨n,A,w⟩ := parsed
+  exact congrArg (Sigma.mk n) (familyFromMeasured_eq A w)
+
+theorem familyOnSource_preparation_paid (source : BinaryArithmetic.Bits) :
+    (familyOnSource source).2 ≤ MeasuredDistanceCoordinates.prepareBudget source.length :=
+  MeasuredDistanceCoordinates.prepare_paid source
 
 end Grouped
 end DirectedFlowCutGap.DistancePotentialCover

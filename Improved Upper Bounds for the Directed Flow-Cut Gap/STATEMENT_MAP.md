@@ -634,3 +634,17 @@ and bit decoding to produce the normalized rational fields directly. Its
 recorded preparation work is polynomial in the dimension and bound on input
 fraction width. The surrounding grouping, arc checks and uniform-cut
 construction have separate runtime obligations.
+
+The [measured grouped edge entry](DirectedFlowCutGap/DistancePotentialCover.lean)
+uses the original graph-only parser, a binary common period, and a distance
+cache to construct reachable threshold flags and clipped integer coordinates.
+Its complete optional ordered family agrees with the earlier grouped entry.
+It records polynomial work in source length through the coordinate table.
+Grouping and emitting the cut list are outside this recorded preparation fee.
+
+For fixed grouped potentials, the [computed increment allowance](DirectedFlowCutGap/TwoSidedGroupedDistanceCover.lean)
+takes the maximum integer ceiling of the summed positive increments divided
+by scaled arc length. Zero-length arcs have zero summed increment. The
+smaller result from the two orientations bounds the ideal least integer
+instance factor for the supplied graph and weights. A separate proof certifies
+equality when the exact zero-or-one check succeeds.
