@@ -2014,7 +2014,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   when the support girth exceeds six and the surviving terminal roles
   satisfy an exact arrival test. Two otherwise safe copies show why
   this test is needed even when the supports form a tree.
-  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L771).
+  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L913).
   The joint-mask test also applies to different row families on different
   supports. Each original row is simple and lies in its assigned support.
   At support incidence girth above six, validity reduces to local tests and
@@ -2113,7 +2113,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   of mass $M$ and positive budgets at most $M$, locally retaining
   at least $M/r$ gives an indexed output-average witness of mass
   at least $M/(784r)$ inside both original budgets.
-  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L155) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L207) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L244)
+  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L191) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L243) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L280)
 
   The support incidence graph can also contain cycles. Suppose
   every set of owners $A$ uses at most $d|A|+|N(A)|$ incidences,
@@ -2137,7 +2137,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   supports still must have incidence girth greater than six.
   The same retention bound and indexed output-average guarantee
   follow with this smaller set of incidences.
-  [Ordered sublists inherit conflicts](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L707) · [Isolating actual conflicts](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L107) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L327)
+  [Ordered sublists inherit conflicts](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L707) · [Isolating actual conflicts](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L171) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L327) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L347)
 
   Each owner can select its own layer. Every such selection gives
   a joint cover under the same isolation condition, so choosing
@@ -2145,7 +2145,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   for the given layers. For the two specified layers in the
   seven-row interleaved example, a shared choice keeps at most nine
   incidences and an independent choice can keep eleven.
-  [Safety of independent choices](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L46) · [Maximum retained mass for fixed layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L323) · [Strict gain in the interleaved example](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L393)
+  [Safety of independent choices](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L104) · [Maximum retained mass for fixed layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L359) · [Strict gain in the interleaved example](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L393)
 
   For each conflict it is enough to choose its shared vertex on
   one of its two owners. When at most $d$ vertices are chosen per
@@ -2153,7 +2153,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retention guarantee. Alternatively, deleting just the chosen
   vertices on their owners loses exactly the sum of those incidences
   in the locally repaired rows.
-  [Exact incidence cost of deleting conflict endpoints](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L274) · [Retention from bounded endpoint sets](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L373)
+  [Exact incidence cost of deleting conflict endpoints](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L310) · [Retention from bounded endpoint sets](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L409)
+
+  Support girth can be replaced by a condition on the locally
+  retained rows. Each pair of rows sharing two vertices, each full
+  three-bridge, and each directed row triangle must lie within one
+  owner. The finest partition with this property is given by the
+  connected components of the graph joining rows in any of these
+  configurations. The owner-local tests and isolation condition
+  still give a joint cover, with the same retention bound under the
+  conflict-density condition. The indexed output-average bound
+  also uses the same simple half-six-free input and local retention
+  assumptions. Adding one singleton row to the interleaved example
+  forces a four-cycle in every support graph with the given owners,
+  and the direct criterion certifies a repair that keeps twelve
+  incidences.
+  [Exact interval criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L759) · [Finest owner partition](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L820) · [Safe layer choices](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L46) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L372) · [Repair with a forced four-cycle](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L483)
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

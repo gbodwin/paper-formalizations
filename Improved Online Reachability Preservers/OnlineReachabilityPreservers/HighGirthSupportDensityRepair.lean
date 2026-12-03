@@ -299,6 +299,31 @@ theorem mem_ownerTerminalConflictSupports {I J V : Type*}
 
 /-- The incidence bound need only count vertices supporting actual conflicts
 after the local repairs. Vertices shared without a conflict cost no slots. -/
+theorem exists_joint_cover_of_sparse_conflicts_of_owned_motifs {J : Type*} [Fintype J] {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (d : ℕ) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (confined : HalfSixMotifsStayWithinOwners (erasePieceIncidences paths mask) owner)
+    (density : let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+      ∀ owners : Finset J, (pieceIncidences conflicts owners).card ≤
+        owners.card * d + (owners.biUnion (fun g => (conflicts g).toFinset)).card) :
+    ∃ repair, HalfSixJointIncidenceCover paths repair ∧
+      (∑ i, (erasePieceIncidences paths mask i).length) ≤
+        (d + 1) * (∑ i, (erasePieceIncidences paths repair i).length) := by
+  let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+  obtain ⟨layer, isolated⟩ := exists_isolating_layers_on_all_labels_of_support_density conflicts d density
+  apply exists_joint_cover_of_isolating_conflicts_of_owned_motifs paths owner supports layer (Nat.succ_pos d) mask simple
+    (fun {_ _} h => on h) localCover confined
+  intro g h v conflict
+  have onG : v ∈ conflicts g := mem_ownerTerminalConflictSupports.mpr ⟨h, Or.inl conflict⟩
+  have onH : v ∈ conflicts h := mem_ownerTerminalConflictSupports.mpr ⟨g, Or.inr conflict⟩
+  rcases isolated conflict.1 onG onH with first | second
+  · exact Or.inl (fun x _ => first x)
+  · exact Or.inr (fun x _ => second x)
+
+/-- The incidence bound need only count vertices supporting actual conflicts
+after the local repairs. Vertices shared without a conflict cost no slots. -/
 theorem exists_joint_cover_of_sparse_terminal_conflicts {J : Type*} [Fintype J] {n p : ℕ}
     (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
     (d : ℕ) (mask : Finset (Fin p × Fin n))
@@ -311,16 +336,11 @@ theorem exists_joint_cover_of_sparse_terminal_conflicts {J : Type*} [Fintype J] 
     ∃ repair, HalfSixJointIncidenceCover paths repair ∧
       (∑ i, (erasePieceIncidences paths mask i).length) ≤
         (d + 1) * (∑ i, (erasePieceIncidences paths repair i).length) := by
-  let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
-  obtain ⟨layer, isolated⟩ := exists_isolating_layers_on_all_labels_of_support_density conflicts d density
-  apply exists_joint_cover_of_isolating_conflicts paths owner supports layer (Nat.succ_pos d) mask simple
-    (fun {_ _} h => on h) girth localCover
-  intro g h v conflict
-  have onG : v ∈ conflicts g := mem_ownerTerminalConflictSupports.mpr ⟨h, Or.inl conflict⟩
-  have onH : v ∈ conflicts h := mem_ownerTerminalConflictSupports.mpr ⟨g, Or.inr conflict⟩
-  rcases isolated conflict.1 onG onH with first | second
-  · exact Or.inl (fun x _ => first x)
-  · exact Or.inr (fun x _ => second x)
+  have confined := HalfSixMotifsStayWithinOwners.of_egirth (paths := paths) owner supports
+    (fun {_ _} h => on h) girth
+  exact exists_joint_cover_of_sparse_conflicts_of_owned_motifs paths owner supports d mask simple
+    (fun {_ _} h => on h) localCover
+    (confined.of_sublist simple (erasePieceIncidences_sublist paths mask)) density
 
 /-- Counting only actual conflicts yields an output-average half-six
 witness with loss factor `392 * (d + 1) * r`. -/
@@ -344,6 +364,31 @@ theorem regularization_list_output_average_half_six_of_sparse_terminal_conflicts
       (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   obtain ⟨repair, cover, keep⟩ := exists_joint_cover_of_sparse_terminal_conflicts paths owner supports d mask
     simple (fun {_ _} h => on h) girth localCover density
+  exact regularization_list_output_average_half_six_of_layer_retention paths mask repair simple
+    free hn hp dense long localMass cover keep
+
+/-- Direct confinement of the locally retained motifs and their conflict
+density give an indexed output-average cleaner without support girth. -/
+theorem regularization_list_output_average_half_six_of_sparse_conflicts_of_owned_motifs
+    {J : Type*} [Fintype J] {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (d : ℕ) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (confined : HalfSixMotifsStayWithinOwners (erasePieceIncidences paths mask) owner)
+    (density : let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+      ∀ owners : Finset J, (pieceIncidences conflicts owners).card ≤
+        owners.card * d + (owners.biUnion (fun g => (conflicts g).toFinset)).card)
+    (free : HalfBridgeFree (SourceAudit.BeforeIn paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (localMass : (∑ i, (paths i).length) ≤ r * (∑ i, (erasePieceIncidences paths mask i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (SourceAudit.BeforeIn clean) 6 ∧
+      M ≤ (392 * (d + 1) * r) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨repair, cover, keep⟩ := exists_joint_cover_of_sparse_conflicts_of_owned_motifs paths owner supports d mask
+    simple (fun {_ _} h => on h) localCover confined density
   exact regularization_list_output_average_half_six_of_layer_retention paths mask repair simple
     free hn hp dense long localMass cover keep
 

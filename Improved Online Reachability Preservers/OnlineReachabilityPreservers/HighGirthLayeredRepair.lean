@@ -41,14 +41,14 @@ private theorem ownerSupportLayerMask_sublist {J : Type*} {n p l : ℕ}
   rw [ownerSupportLayerMask_filter]
   exact List.filter_sublist
 
-/-- Each owner may independently select a layer. All steps of a local
-terminal motif still compare vertices within a single layer of that owner. -/
-theorem joint_cover_of_selected_conflict_layers {J : Type*} {n p l : ℕ}
+/-- Local confinement of the surviving motifs suffices for independent
+owner layer choices without a girth assumption on the supports. -/
+theorem joint_cover_of_selected_layers_of_owned_motifs {J : Type*} {n p l : ℕ}
     (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
     (layer : J → Fin n → Fin l) (mask : Finset (Fin p × Fin n))
     (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
-    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
     (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (confined : HalfSixMotifsStayWithinOwners (erasePieceIncidences paths mask) owner)
     (isolate : ∀ ⦃g h v⦄, OwnerTerminalConflictAt (erasePieceIncidences paths mask) owner v g h →
       (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
       (∀ x ∈ supports h, layer h x = layer h v → x = v))
@@ -66,23 +66,20 @@ theorem joint_cover_of_selected_conflict_layers {J : Type*} {n p l : ℕ}
   have simplified (i : Fin p) : (kept i).Nodup :=
     (erasePieceIncidences_sublist paths mask i).nodup (simple i)
   apply (halfSixJointIncidenceCover_iff_erased_properties paths simple _).mpr
+  have stays := confined.of_sublist simplified sub
   constructor
-  · apply (rows_unique_intersections_iff_on_owners_of_egirth rows owner supports
-      (fun {_ _} h => (present h).1) ((show (4 : ℕ∞) < 6 by norm_num).trans girth)).mpr
-    intro g i j x y ne xi xj yi yj
-    exact localCover.1 (i.property.trans j.property.symm) (fun h => ne (Subtype.ext h))
-      ((sub i.val).subset xi) ((sub j.val).subset xj)
-      ((sub i.val).subset yi) ((sub j.val).subset yj)
-  · have onSupport {i v} (mem : v ∈ rows i) : v ∈ supports (owner i) := (present mem).1
-    have individual (g : J) :
-        HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i = g} => rows i.val) := by
+  · intro i j x y ne xi xj yi yj
+    by_contra distinct
+    have same := stays.intersections distinct xi xj yi yj
+    exact distinct (localCover.1 same ne ((sub i).subset xi) ((sub j).subset xj)
+      ((sub i).subset yi) ((sub j).subset yj))
+  · apply (halfSixIntervalTrianglesSafe_iff_of_owned_motifs rows owner
+      (fun i => (sub i).nodup (simplified i)) stays).mpr
+    constructor
+    · intro g
       apply (localCover.2 g).of_projection (OrderIso.refl _).toOrderEmbedding id
       intro i x y step
       exact listBefore_of_sublist (simplified i.val) (sub i.val) step
-    have safe := (ownerRelabeling_interval_safe_iff_terminalConflictsSeparated rows owner
-      supports (fun i => (sub i).nodup (simplified i)) (fun {_ _} h => onSupport h)
-      girth (fun _ v => v) id (fun _ _ => rfl) individual).mpr ?_
-    · simpa using safe
     · intro v g h conflict
       have before := OwnerTerminalConflictAt.of_sublist conflict simplified sub
       obtain ⟨_, cycle, bridge, _, _, start, terminal⟩ := conflict
@@ -102,14 +99,33 @@ theorem joint_cover_of_selected_conflict_layers {J : Type*} {n p l : ℕ}
       · exact (listBefore_ne outStep (atRoot _ next.1 (next.2.trans root.2.symm)).symm).elim
       · exact (listBefore_ne riverStep (atRiver _ first.1 (first.2.trans last.2.symm))).elim
 
-/-- Only owner pairs with a surviving local terminal conflict require
-isolation at a shared vertex. The heaviest layer retains its share of the local mass. -/
-theorem exists_joint_cover_of_isolating_conflicts {J : Type*} {n p l : ℕ}
+/-- Each owner may independently select a layer. All steps of a local
+terminal motif still compare vertices within a single layer of that owner. -/
+theorem joint_cover_of_selected_conflict_layers {J : Type*} {n p l : ℕ}
     (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
-    (layer : J → Fin n → Fin l) (layers : 0 < l) (mask : Finset (Fin p × Fin n))
+    (layer : J → Fin n → Fin l) (mask : Finset (Fin p × Fin n))
     (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
     (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
     (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (isolate : ∀ ⦃g h v⦄, OwnerTerminalConflictAt (erasePieceIncidences paths mask) owner v g h →
+      (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
+      (∀ x ∈ supports h, layer h x = layer h v → x = v))
+    (select : J → Fin l) :
+    HalfSixJointIncidenceCover paths (ownerSupportLayerMask owner layer mask select) := by
+  have confined := HalfSixMotifsStayWithinOwners.of_egirth (paths := paths) owner supports
+    (fun {_ _} h => on h) girth
+  exact joint_cover_of_selected_layers_of_owned_motifs paths owner supports layer mask simple
+    (fun {_ _} h => on h) localCover
+    (confined.of_sublist simple (erasePieceIncidences_sublist paths mask)) (fun {_ _ _} h => isolate h) select
+
+/-- Only owner pairs with a surviving local terminal conflict require
+isolation at a shared vertex. The heaviest layer retains its share of the local mass. -/
+theorem exists_joint_cover_of_isolating_conflicts_of_owned_motifs {J : Type*} {n p l : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (layer : J → Fin n → Fin l) (layers : 0 < l) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (confined : HalfSixMotifsStayWithinOwners (erasePieceIncidences paths mask) owner)
     (isolate : ∀ ⦃g h v⦄, OwnerTerminalConflictAt (erasePieceIncidences paths mask) owner v g h →
       (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
       (∀ x ∈ supports h, layer h x = layer h v → x = v)) :
@@ -142,13 +158,33 @@ theorem exists_joint_cover_of_isolating_conflicts {J : Type*} {n p l : ℕ}
   have nonempty : (univ : Finset (Fin l)).Nonempty := ⟨⟨0, layers⟩, mem_univ _⟩
   obtain ⟨c, _, maxMass⟩ := exists_max_image univ mass nonempty
   refine ⟨ownerSupportLayerMask owner layer mask (fun _ => c),
-    joint_cover_of_selected_conflict_layers paths owner supports layer mask simple
-      (fun {_ _} h => on h) girth localCover (fun {_ _ _} h => isolate h) (fun _ => c), ?_⟩
+    joint_cover_of_selected_layers_of_owned_motifs paths owner supports layer mask simple
+      (fun {_ _} h => on h) localCover confined (fun {_ _ _} h => isolate h) (fun _ => c), ?_⟩
   change (∑ i, (kept i).length) ≤ l * mass c
   rw [← sumMass]
   calc
     (∑ d, mass d) ≤ ∑ _d : Fin l, mass c := sum_le_sum maxMass
     _ = l * mass c := by simp
+
+/-- Only owner pairs with a surviving local terminal conflict require
+isolation at a shared vertex. The heaviest layer retains its share of the local mass. -/
+theorem exists_joint_cover_of_isolating_conflicts {J : Type*} {n p l : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (layer : J → Fin n → Fin l) (layers : 0 < l) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (isolate : ∀ ⦃g h v⦄, OwnerTerminalConflictAt (erasePieceIncidences paths mask) owner v g h →
+      (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
+      (∀ x ∈ supports h, layer h x = layer h v → x = v)) :
+    ∃ repair, HalfSixJointIncidenceCover paths repair ∧
+      (∑ i, (erasePieceIncidences paths mask i).length) ≤
+        l * (∑ i, (erasePieceIncidences paths repair i).length) := by
+  have confined := HalfSixMotifsStayWithinOwners.of_egirth (paths := paths) owner supports
+    (fun {_ _} h => on h) girth
+  exact exists_joint_cover_of_isolating_conflicts_of_owned_motifs paths owner supports layer layers mask simple
+    (fun {_ _} h => on h) localCover
+    (confined.of_sublist simple (erasePieceIncidences_sublist paths mask)) (fun {_ _ _} h => isolate h)
 
 /-- Layers which isolate each common vertex on at least one of its two supports
 suffice to glue local covers, with an averaging guarantee independent of arrival order. -/

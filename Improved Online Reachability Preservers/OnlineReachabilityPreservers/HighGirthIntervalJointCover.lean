@@ -718,6 +718,148 @@ theorem OwnerTerminalConflictAt.of_sublist {I J V : Type*} [LinearOrder I] [Deci
     (fun i _ _ edge => listBefore_of_sublist (simple i.val) (sub i.val) edge)
   exact ⟨different, c, b, reverse, earlier, root, terminal⟩
 
+/-- Every repeated intersection, three-bridge and directed triangle is
+contained in one owner, independently of cycles in the chosen supports. -/
+structure HalfSixMotifsStayWithinOwners {I J V : Type*} [DecidableEq V]
+    (paths : I → List V) (owner : I → J) : Prop where
+  intersections : ∀ ⦃i j x y⦄, x ≠ y →
+    x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → owner i = owner j
+  bridges : ∀ (bridge : Bridge (Before paths) 1) i, owner (bridge.arc i) = owner bridge.river
+  triangles : ∀ (cycle : DirectedRowTriangle paths) i, owner (cycle.row i) = owner (cycle.row 2)
+
+theorem HalfSixMotifsStayWithinOwners.of_sublist {I J V : Type*} [DecidableEq V]
+    {paths kept : I → List V} {owner : I → J}
+    (confined : HalfSixMotifsStayWithinOwners paths owner) (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (paths i)) : HalfSixMotifsStayWithinOwners kept owner where
+  intersections {_ _ _ _} distinct xi xj yi yj :=
+    confined.intersections distinct ((sub _).subset xi) ((sub _).subset xj)
+      ((sub _).subset yi) ((sub _).subset yj)
+  bridges b i :=
+    confined.bridges (b.mapPaths id Function.injective_id
+      (fun j _ _ edge => listBefore_of_sublist (simple j) (sub j) edge)) i
+  triangles c i :=
+    confined.triangles (c.project id Function.injective_id id
+      (fun {j _ _} edge => listBefore_of_sublist (simple j) (sub j) edge)) i
+
+theorem HalfSixMotifsStayWithinOwners.of_egirth {I J V : Type*} [DecidableEq V]
+    {paths : I → List V} (owner : I → J) (supports : J → List V)
+    (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth) :
+    HalfSixMotifsStayWithinOwners paths owner where
+  intersections {_ _ _ _} distinct xi xj yi yj := by
+    by_contra across
+    exact distinct (pathIncidenceGraph_unique_intersections_of_egirth
+      ((show (4 : ℕ∞) < 6 by norm_num).trans girth) across (on xi) (on xj) (on yi) (on yj))
+  bridges bridge := bridge.owners_eq_river_of_egirth owner (fun {_ _} h => on h)
+    (cutoff := 3) (by decide) girth
+  triangles cycle := cycle.owners_eq_of_egirth owner (fun {_ _} h => on h) girth
+
+/-- Once the motifs themselves stay within owners, local tests and the
+actual cross-owner terminal conflicts characterize interval safety. -/
+theorem halfSixIntervalTrianglesSafe_iff_of_owned_motifs
+    {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (simple : ∀ i, (paths i).Nodup)
+    (confined : HalfSixMotifsStayWithinOwners paths owner) :
+    HalfSixIntervalTrianglesSafe paths ↔
+      (∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i = g} => paths i.val)) ∧
+        (∀ ⦃v g h⦄, ¬ OwnerTerminalConflictAt paths owner v g h) := by
+  constructor
+  · intro safe
+    refine ⟨fun g => ?_, ?_⟩
+    · let includeOwner : {i : I // owner i = g} ↪o I :=
+        ⟨⟨Subtype.val, Subtype.val_injective⟩, Iff.rfl⟩
+      exact safe.of_projection includeOwner id (fun {_ _ _} step => step)
+    · have mapped : HalfSixIntervalTrianglesSafe (fun i => (paths i).map id) := by simpa using safe
+      intro v g h conflict
+      exact ownerTerminalConflictsSeparated_of_interval_safe paths owner (fun _ v => v)
+        simple (fun _ => Function.injective_id) mapped conflict rfl
+  · rintro ⟨localSafe, noCross⟩
+    constructor
+    · intro v pattern
+      let g := owner (pattern.cycle 2)
+      let h := owner pattern.triangle.river
+      let cycle := DirectedRowTriangle.ofTerminalPattern pattern
+      have arcs := confined.bridges pattern.triangle
+      have rows := confined.triangles cycle
+      by_cases same : g = h
+      · exact (localSafe h).1 v (terminalPatternOnOwner pattern arcs (fun i => (rows i).trans same))
+      · by_contra! reverse
+        exact @noCross v g h ⟨same, triangleOnOwner cycle rows, bridgeOnOwner pattern.triangle arcs,
+          reverse, pattern.earlier, rfl, pattern.terminal⟩
+    · intro bridge cycle j hit
+      let h := owner bridge.river
+      have arcs := confined.bridges bridge
+      have rows := confined.triangles cycle
+      have shared : owner (cycle.row j) = h := by
+        rcases hit.usesRow with river | ⟨i, arc⟩
+        · exact congrArg owner river.symm
+        · exact (congrArg owner arc.symm).trans (arcs i)
+      have oneOwner : ∀ i, owner (cycle.row i) = h := fun i => (rows i).trans ((rows j).symm.trans shared)
+      apply (localSafe h).2 (bridgeOnOwner bridge arcs) (triangleOnOwner cycle oneOwner) j
+      rcases hit with ⟨i, same, first, last⟩ | ⟨same, first, middle, last⟩
+      · exact Or.inl ⟨i, Subtype.ext same, first, last⟩
+      · exact Or.inr ⟨Subtype.ext same, first, middle, last⟩
+
+/-- Connect two distinct rows when they participate in the same repeated
+intersection, three-bridge or directed triangle. -/
+def halfSixMotifGraph {I V : Type*} [DecidableEq V] (paths : I → List V) : SimpleGraph I where
+  Adj i j := i ≠ j ∧
+    ((∃ x y, x ≠ y ∧ x ∈ paths i ∧ x ∈ paths j ∧ y ∈ paths i ∧ y ∈ paths j) ∨
+     (∃ b : Bridge (Before paths) 1, b.UsesRow i ∧ b.UsesRow j) ∨
+     (∃ (c : DirectedRowTriangle paths) (s t : Fin 3), c.row s = i ∧ c.row t = j))
+  symm := ⟨by
+    rintro i j ⟨different, ⟨x, y, distinct, xi, xj, yi, yj⟩ | ⟨b, left, right⟩ |
+      ⟨c, a, b, left, right⟩⟩
+    · exact ⟨different.symm, Or.inl ⟨x, y, distinct, xj, xi, yj, yi⟩⟩
+    · exact ⟨different.symm, Or.inr (Or.inl ⟨b, right, left⟩)⟩
+    · exact ⟨different.symm, Or.inr (Or.inr ⟨c, b, a, right, left⟩)⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+/-- This partition confines the motifs, and every other confining ownership
+is constant on its connected components. -/
+theorem halfSixMotifGraph_component_ownership {I V : Type*} [DecidableEq V]
+    (paths : I → List V) :
+    HalfSixMotifsStayWithinOwners paths (halfSixMotifGraph paths).connectedComponentMk ∧
+      ∀ {J : Type*} {owner : I → J}, HalfSixMotifsStayWithinOwners paths owner →
+        ∀ ⦃i j⦄, (halfSixMotifGraph paths).connectedComponentMk i =
+          (halfSixMotifGraph paths).connectedComponentMk j → owner i = owner j := by
+  classical
+  let G := halfSixMotifGraph paths
+  have same {i j} (rel : G.Adj i j) : G.connectedComponentMk i = G.connectedComponentMk j :=
+    SimpleGraph.ConnectedComponent.sound rel.reachable
+  constructor
+  · constructor
+    · intro i j x y xy xi xj yi yj
+      by_cases ij : i = j
+      · exact congrArg G.connectedComponentMk ij
+      · exact same ⟨ij, Or.inl ⟨x, y, xy, xi, xj, yi, yj⟩⟩
+    · intro triangle i
+      exact same ⟨(triangle.river_ne_arc i).symm, Or.inr (Or.inl
+        ⟨triangle, Or.inr ⟨i, rfl⟩, Or.inl rfl⟩)⟩
+    · intro cycle i
+      by_cases iLast : i = 2
+      · rw [iLast]
+      · exact same ⟨cycle.distinctRows.ne iLast, Or.inr (Or.inr ⟨cycle, i, 2, rfl, rfl⟩)⟩
+  · intro J owner confined i j component
+    have alongEdge {a b : I} (edge : G.Adj a b) : owner a = owner b := by
+      obtain ⟨_, ⟨x, y, different, xa, xb, ya, yb⟩ | ⟨bridge, left, right⟩ |
+        ⟨cycle, s, t, left, right⟩⟩ := edge
+      · exact confined.intersections different xa xb ya yb
+      · have atRiver {i} (used : bridge.UsesRow i) : owner i = owner bridge.river := by
+          rcases used with river | ⟨arc, atArc⟩
+          · exact congrArg owner river.symm
+          · exact (congrArg owner atArc.symm).trans (confined.bridges bridge arc)
+        exact (atRiver left).trans (atRiver right).symm
+      · exact (congrArg owner left.symm).trans <|
+          (confined.triangles cycle s).trans <|
+          (confined.triangles cycle t).symm.trans (congrArg owner right)
+    have reachable : G.Reachable i j := SimpleGraph.ConnectedComponent.exact component
+    obtain ⟨walk⟩ := reachable
+    clear component
+    induction walk with
+    | nil => rfl
+    | cons edge tail ih => exact (alongEdge edge).trans ih
+
 end OnlineReachabilityPreservers
 
 namespace OnlineReachabilityPreservers.SourceAudit

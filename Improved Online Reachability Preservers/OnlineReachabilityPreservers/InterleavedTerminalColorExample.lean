@@ -106,14 +106,14 @@ private def goodCoreRow : Fin 7 → Fin 6 := ![0, 3, 0, 1, 4, 2, 5]
 private def projectToCore (g : Fin 2) (v : Fin 9) : Fin 5 :=
   if g = 0 then Fin.ofNat 5 v.val else ![0, 0, 0, 2, 0, 0, 1, 3, 4] v
 
-private theorem local_interval_of_core {paths : Fin 7 → List (Fin 9)} {owner : Fin 7 → Fin 2}
-    (encode : Fin 7 → Fin 6)
+private theorem local_interval_of_core {p : ℕ} {paths : Fin p → List (Fin 9)} {owner : Fin p → Fin 2}
+    (encode : Fin p → Fin 6)
     (increasing : ∀ i j, owner i = owner j → i < j → encode i < encode j)
     (steps : ∀ i x y, Before paths i x y →
       Before benignHalfSixTriangleRows (encode i) (projectToCore (owner i) x) (projectToCore (owner i) y)) :
-    ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin 7 // owner i = g} => paths i.val) := by
+    ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i = g} => paths i.val) := by
   intro g
-  have strict : StrictMono (fun i : {i : Fin 7 // owner i = g} => encode i.val) :=
+  have strict : StrictMono (fun i : {i : Fin p // owner i = g} => encode i.val) :=
     fun i j earlier => increasing i.val j.val (i.property.trans j.property.symm) earlier
   have coreSafe := (halfSixJointIncidenceCover_erased_properties benignHalfSixTriangleRows (by decide) ∅
     benignHalfSixTriangleRows_cross_support_empty_cover_fails.2.1).2
@@ -404,5 +404,136 @@ theorem interleaved_terminal_owner_layers_improve_mass :
   simp only [interleavedOwnerLayerMass_eq]
   exact ⟨by decide +kernel, by decide +kernel, by decide +kernel,
     interleavedOwnerLayerCover id, by decide +kernel⟩
+
+private def paddedInterleavedOwner : Fin 8 → Fin 2 := ![0, 1, 0, 1, 0, 1, 1, 0]
+
+private def paddedInterleavedRows : Fin 8 → List (Fin 9) :=
+  ![[2, 3], [7], [3, 4], [5, 3], [4, 2], [5, 6], [6, 3], [7]]
+
+private def paddedInterleavedCoreRow : Fin 8 → Fin 6 := ![0, 0, 1, 3, 2, 4, 5, 3]
+
+private def paddedInterleavedOldRow (i : Fin 8) : Fin 7 := Fin.ofNat 7 i.val
+
+private theorem paddedInterleaved_steps : ∀ i x y, Before paddedInterleavedRows i x y →
+    i.val < 7 ∧ Before badInterleavedRows (paddedInterleavedOldRow i) x y := by
+  unfold BeforeIn
+  decide +kernel
+
+private theorem paddedInterleaved_old_injective {i j : Fin 8} (hi : i.val < 7) (hj : j.val < 7)
+    (equal : paddedInterleavedOldRow i = paddedInterleavedOldRow j) : i = j := by
+  apply Fin.ext
+  have values := congrArg Fin.val equal
+  simpa [paddedInterleavedOldRow, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using values
+
+private theorem paddedInterleaved_owner_agrees : ∀ i, i.val < 7 →
+    badInterleavedOwner (paddedInterleavedOldRow i) = paddedInterleavedOwner i := by
+  decide +kernel
+
+private theorem paddedInterleaved_unique : ∀ ⦃i j x y⦄, i ≠ j →
+    x ∈ paddedInterleavedRows i → x ∈ paddedInterleavedRows j →
+    y ∈ paddedInterleavedRows i → y ∈ paddedInterleavedRows j → x = y := by
+  have few : ∀ i j : Fin 8, i ≠ j →
+      ((paddedInterleavedRows i).toFinset ∩ (paddedInterleavedRows j).toFinset).card ≤ 1 := by
+    decide +kernel
+  intro i j x y different xi xj yi yj
+  exact Finset.card_le_one_iff.mp (few i j different)
+    (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr xi, List.mem_toFinset.mpr xj⟩)
+    (Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr yi, List.mem_toFinset.mpr yj⟩)
+
+private theorem paddedInterleaved_confined :
+    HalfSixMotifsStayWithinOwners paddedInterleavedRows paddedInterleavedOwner := by
+  have on : ∀ i v, v ∈ badInterleavedRows i → v ∈ crossTerminalSupports (badInterleavedOwner i) :=
+    by decide +kernel
+  have original := HalfSixMotifsStayWithinOwners.of_egirth (paths := badInterleavedRows)
+    badInterleavedOwner crossTerminalSupports (fun {i v} => on i v) interleaved_girth
+  constructor
+  · intro i j x y distinct xi xj yi yj
+    by_cases same : i = j
+    · exact congrArg paddedInterleavedOwner same
+    · exact (distinct (paddedInterleaved_unique same xi xj yi yj)).elim
+  · intro b k
+    have river := paddedInterleaved_steps _ _ _ b.riverStep
+    have arcs (i : Fin 2) := paddedInterleaved_steps _ _ _ (b.arcStep i)
+    let projected : Bridge (Before badInterleavedRows) 1 :=
+      { vertex := b.vertex
+        arc := paddedInterleavedOldRow ∘ b.arc
+        river := paddedInterleavedOldRow b.river
+        distinctVertices := b.distinctVertices
+        distinctArcs := fun i j eq =>
+          b.distinctArcs (paddedInterleaved_old_injective (arcs i).1 (arcs j).1 eq)
+        river_ne_arc := fun i eq => b.river_ne_arc i
+          (paddedInterleaved_old_injective river.1 (arcs i).1 eq)
+        riverStep := river.2
+        arcStep := fun i => (arcs i).2 }
+    exact (paddedInterleaved_owner_agrees _ (arcs k).1).symm.trans
+      ((original.bridges projected k).trans (paddedInterleaved_owner_agrees _ river.1))
+  · intro c k
+    have steps (i : Fin 3) := paddedInterleaved_steps _ _ _ (c.step i)
+    let projected : DirectedRowTriangle badInterleavedRows :=
+      { row := paddedInterleavedOldRow ∘ c.row
+        distinctRows := fun i j eq =>
+          c.distinctRows (paddedInterleaved_old_injective (steps i).1 (steps j).1 eq)
+        vertex := c.vertex
+        step := fun i => (steps i).2 }
+    exact (paddedInterleaved_owner_agrees _ (steps k).1).symm.trans
+      ((original.triangles projected k).trans (paddedInterleaved_owner_agrees _ (steps 2).1))
+
+/-- Adjoining a singleton row makes girth above four impossible for these
+owners. The actual motifs still permit a joint-cover erasure of mass twelve. -/
+theorem interleaved_terminal_repair_with_unavoidable_short_support_cycle :
+    (∀ supports : Fin 2 → List (Fin 9),
+      (∀ i v, v ∈ paddedInterleavedRows i → v ∈ supports (paddedInterleavedOwner i)) →
+        (pathIncidenceGraph supports).egirth ≤ 4) ∧
+      ∃ mask, HalfSixJointIncidenceCover paddedInterleavedRows mask ∧
+        (∑ i, (erasePieceIncidences paddedInterleavedRows mask i).length) = 12 := by
+  constructor
+  · intro supports covered
+    apply le_of_not_gt
+    intro girth
+    have atZero3 : (3 : Fin 9) ∈ supports 0 := covered 0 3 (by decide)
+    have atOne3 : (3 : Fin 9) ∈ supports 1 := covered 3 3 (by decide)
+    have atZero7 : (7 : Fin 9) ∈ supports 0 := covered 7 7 (by decide)
+    have atOne7 : (7 : Fin 9) ∈ supports 1 := covered 1 7 (by decide)
+    exact (by decide : (3 : Fin 9) ≠ 7)
+      (pathIncidenceGraph_unique_intersections_of_egirth girth
+        (by decide : (0 : Fin 2) ≠ 1) atZero3 atOne3 atZero7 atOne7)
+  · let supports : Fin 2 → List (Fin 9) := fun g => 7 :: crossTerminalSupports g
+    have covered : ∀ i v, v ∈ paddedInterleavedRows i → v ∈ supports (paddedInterleavedOwner i) :=
+      by decide +kernel
+    have noErase : erasePieceIncidences paddedInterleavedRows ∅ = paddedInterleavedRows := by
+      funext i
+      simp [erasePieceIncidences]
+    let mask := ownerSupportLayerMask paddedInterleavedOwner interleavedOwnerLayers ∅ id
+    refine ⟨mask, ?_, ?_⟩
+    · apply joint_cover_of_selected_layers_of_owned_motifs paddedInterleavedRows paddedInterleavedOwner
+        supports interleavedOwnerLayers ∅ (by decide) (fun {i v} => covered i v) ?_ ?_ ?_ id
+      · rw [noErase]
+        exact ⟨fun {i j x y} _ => @paddedInterleaved_unique i j x y,
+          local_interval_of_core paddedInterleavedCoreRow (by decide +kernel) (by unfold BeforeIn; decide +kernel)⟩
+      · simpa only [noErase] using paddedInterleaved_confined
+      · simp only [noErase]
+        rintro g h v ⟨different, cycle, bridge, _, _, root, terminal⟩
+        have singleton : ∀ x : Fin 9, interleavedOwnerLayers 0 x = interleavedOwnerLayers 0 3 → x = 3 :=
+          by decide +kernel
+        have onOld : ∀ i x y, Before paddedInterleavedRows i x y →
+          x ∈ crossTerminalSupports (paddedInterleavedOwner i) ∧
+            y ∈ crossTerminalSupports (paddedInterleavedOwner i) := by
+          unfold BeforeIn
+          decide +kernel
+        have left := (onOld _ _ _ (cycle.step 0)).1
+        rw [(cycle.row 0).property, root] at left
+        have right := (onOld _ _ _ bridge.riverStep).2
+        change bridge.vertex 2 ∈ crossTerminalSupports (paddedInterleavedOwner bridge.river.val) at right
+        rw [bridge.river.property, terminal] at right
+        have shared : ∀ ⦃g h : Fin 2⦄ ⦃v : Fin 9⦄, g ≠ h →
+          v ∈ crossTerminalSupports g → v ∈ crossTerminalSupports h → v = 3 := by decide +kernel
+        rw [shared different left right]
+        fin_cases g <;> fin_cases h
+        · exact (different rfl).elim
+        · exact Or.inl (fun x _ => singleton x)
+        · exact Or.inr (fun x _ => singleton x)
+        · exact (different rfl).elim
+    · simp only [mask, ownerSupportLayerMask_filter, noErase]
+      decide +kernel
 
 end OnlineReachabilityPreservers.SourceAudit

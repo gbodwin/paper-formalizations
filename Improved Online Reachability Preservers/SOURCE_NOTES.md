@@ -2325,7 +2325,7 @@ They remain half-bridge-free at all cutoffs, but their empty local
 masks fail to cover a backward cross-support terminal pattern.
 [Shared-row transfer](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L304)
 · [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495)
-· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L771).
+· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L913).
 
 Supports may carry different numbers and shapes of rows. Each row
 lies in its assigned support. Above support incidence girth four,
