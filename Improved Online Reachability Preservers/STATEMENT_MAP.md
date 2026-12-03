@@ -6513,6 +6513,19 @@ the same indexed and distinct nonempty output-average guarantees.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L279)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L298).
 
+Include every pair of distinct occupied cells at most \(R\) positions
+apart in one row or \(C\) places apart in the occurrence order of one
+vertex. The occurrence order counts only rows containing that vertex.
+Counting the two kinds separately by their earlier cell and positive
+rank difference gives at most \((R+C)M\) pairs. If every interval
+obstruction contains one such pair, the same output-average bounds
+hold with \(K=R+C\).
+[Pair count](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L133)
+· [Exact pair membership](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L143)
+· [Interval condition](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L157)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L171)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L188).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
