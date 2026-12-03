@@ -215,6 +215,15 @@ private theorem mixed_rectangle_union_card {n p : ℕ} {i j k : Fin p} {x y z : 
   rw [inter, card_singleton, cardA, cardB] at count
   omega
 
+private def IsHalfSixIntervalRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
+    (cells : Finset (Fin p × Fin n)) : Prop :=
+  (∃ (v : Fin n) (pattern : HalfSixTerminalPattern paths v), pattern.cycle 2 < pattern.cycle 0 ∧
+      cells = pattern.triangle.cornerIncidences ∪
+        (DirectedRowTriangle.ofTerminalPattern pattern).cornerIncidences) ∨
+  (∃ (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths) (j : Fin 3),
+      b.UsesReturnInterval (cycle.row j) (cycle.vertex j) (cycle.vertex (j+1)) ∧
+      cells = b.cornerIncidences ∪ cycle.cornerIncidences)
+
 private def IsJointRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
     (cells : Finset (Fin p × Fin n)) : Prop :=
   (∃ (i j k : Fin p) (x y z : Fin n),
@@ -222,12 +231,7 @@ private def IsJointRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
       x ∈ paths i ∧ x ∈ paths j ∧ x ∈ paths k ∧
       y ∈ paths i ∧ y ∈ paths j ∧ z ∈ paths i ∧ z ∈ paths k ∧
       cells = commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z) ∨
-  (∃ (v : Fin n) (pattern : HalfSixTerminalPattern paths v), pattern.cycle 2 < pattern.cycle 0 ∧
-      cells = pattern.triangle.cornerIncidences ∪
-        (DirectedRowTriangle.ofTerminalPattern pattern).cornerIncidences) ∨
-  (∃ (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths) (j : Fin 3),
-      b.UsesReturnInterval (cycle.row j) (cycle.vertex j) (cycle.vertex (j+1)) ∧
-      cells = b.cornerIncidences ∪ cycle.cornerIncidences)
+  IsHalfSixIntervalRepairPattern paths cells
 
 /-- The distinct sets of occupied incidences witnessing mixed rectangles,
 backward terminals, or return interval overlaps. -/
@@ -369,5 +373,69 @@ theorem mixedRectangleUnion_mem_jointRepairPatterns {n p : ℕ}
     commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z ∈ jointRepairPatterns paths :=
   mem_jointRepairPatterns.mpr
     (Or.inl ⟨i, j, k, x, y, z, ij, ik, jk, xy, xz, yz, xi, xj, xk, yi, yj, zi, zk, rfl⟩)
+
+
+/-- The distinct incidence sets witnessing backward terminal and return
+interval obstructions. Repeated-intersection rectangles are separate. -/
+noncomputable def halfSixIntervalRepairPatterns {n p : ℕ} (paths : Fin p → List (Fin n)) :
+    Finset (Finset (Fin p × Fin n)) := by
+  classical
+  exact (jointRepairPatterns paths).filter (IsHalfSixIntervalRepairPattern paths)
+
+private theorem mem_halfSixIntervalRepairPatterns {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} :
+    cells ∈ halfSixIntervalRepairPatterns paths ↔ IsHalfSixIntervalRepairPattern paths cells := by
+  classical
+  exact ⟨fun on => (mem_filter.mp on).2, fun on =>
+    mem_filter.mpr ⟨mem_jointRepairPatterns.mpr (Or.inr on), on⟩⟩
+
+/-- Each interval pattern is supported on the original occupied cells. -/
+theorem halfSixIntervalRepairPatterns_supported {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} (on : cells ∈ halfSixIntervalRepairPatterns paths) :
+    cells ⊆ pieceIncidences paths univ := by
+  classical
+  have joint : cells ∈ jointRepairPatterns paths := (mem_filter.mp on).1
+  exact mem_powerset.mp (mem_filter.mp joint).1
+
+/-- An interval pattern contains between six and twelve occupied cells. -/
+theorem halfSixIntervalRepairPatterns_card_bounds {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} (on : cells ∈ halfSixIntervalRepairPatterns paths) :
+    6 ≤ cells.card ∧ cells.card ≤ 12 := by
+  classical
+  have cycleCard (cycle : DirectedRowTriangle paths) : cycle.cornerIncidences.card ≤ 6 := by
+    unfold DirectedRowTriangle.cornerIncidences
+    apply card_biUnion_le.trans
+    calc
+      _ ≤ ∑ _ : Fin 3, (2 : ℕ) := by
+        apply sum_le_sum
+        intro i _
+        exact (card_insert_le _ _).trans_eq (by rw [card_singleton])
+      _ = _ := by simp
+  have joint : cells ∈ jointRepairPatterns paths := (mem_filter.mp on).1
+  refine ⟨jointRepairPatterns_card_lower joint, ?_⟩
+  rcases mem_halfSixIntervalRepairPatterns.mp on with
+    ⟨v, pattern, _, rfl⟩ | ⟨b, cycle, j, _, rfl⟩
+  · exact (card_union_le _ _).trans (by rw [bridge_corner_card]; exact Nat.add_le_add_left (cycleCard _) _)
+  · exact (card_union_le _ _).trans (by rw [bridge_corner_card]; exact Nat.add_le_add_left (cycleCard _) _)
+
+/-- Hitting interval patterns is exactly the input interval cover test. -/
+theorem hits_halfSixIntervalRepairPatterns_iff {n p : ℕ} (paths : Fin p → List (Fin n))
+    (deleted : Finset (Fin p × Fin n)) :
+    (∀ cells ∈ halfSixIntervalRepairPatterns paths, (cells ∩ deleted).Nonempty) ↔
+      HalfSixIntervalTriangleIncidenceCover paths deleted := by
+  constructor
+  · intro hits
+    constructor
+    · intro v pattern backward
+      exact (bridge_cycle_hit_iff ..).mp (hits _
+        (mem_halfSixIntervalRepairPatterns.mpr (Or.inl ⟨v, pattern, backward, rfl⟩)))
+    · intro b cycle j overlaps
+      exact (bridge_cycle_hit_iff ..).mp (hits _
+        (mem_halfSixIntervalRepairPatterns.mpr (Or.inr ⟨b, cycle, j, overlaps, rfl⟩)))
+  · intro cover cells member
+    rcases mem_halfSixIntervalRepairPatterns.mp member with
+      ⟨v, pattern, backward, rfl⟩ | ⟨b, cycle, j, overlaps, rfl⟩
+    · exact (bridge_cycle_hit_iff ..).mpr (cover.1 v pattern backward)
+    · exact (bridge_cycle_hit_iff ..).mpr (cover.2 b cycle j overlaps)
 
 end OnlineReachabilityPreservers

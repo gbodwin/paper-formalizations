@@ -241,4 +241,28 @@ theorem exists_half_free_single_deletion_with_many_joint_patterns (factor cutoff
   dsimp [m]
   nlinarith
 
+/-- The star families have no interval patterns at all. Their mixed
+rectangle unions should not be charged to a pre-pruning interval cover. -/
+theorem mixedRectangleStarRows_interval_patterns_empty (m : ℕ) :
+    halfSixIntervalRepairPatterns (@mixedRectangleStarRows m) = ∅ := by
+  have interval : HalfSixIntervalTriangleIncidenceCover (@mixedRectangleStarRows m) ∅ := by
+    constructor
+    · intro v pattern
+      exact (star_triangle_empty.false (DirectedRowTriangle.ofTerminalPattern pattern)).elim
+    · intro _ cycle
+      exact (star_triangle_empty.false cycle).elim
+  have hits := (hits_halfSixIntervalRepairPatterns_iff (@mixedRectangleStarRows m) ∅).mpr interval
+  exact eq_empty_iff_forall_notMem.mpr (fun edge on => by simpa using hits edge on)
+
+/-- Restricting the count to interval patterns changes the applicability
+of the bound by an unbounded factor, even for simple half-free rows. -/
+theorem exists_half_free_empty_interval_patterns_with_many_joint_patterns (factor cutoff : ℕ) :
+    ∃ m, let paths := @mixedRectangleStarRows m
+      HalfBridgeFree (Before paths) cutoff ∧ (∀ i, (paths i).Nodup) ∧
+      factor * (∑ i, (paths i).length) < (jointRepairPatterns paths).card ∧
+      halfSixIntervalRepairPatterns paths = ∅ := by
+  obtain ⟨m, free, simple, many, _, _⟩ :=
+    exists_half_free_single_deletion_with_many_joint_patterns factor cutoff
+  exact ⟨m, free, simple, many, mixedRectangleStarRows_interval_patterns_empty m⟩
+
 end OnlineReachabilityPreservers

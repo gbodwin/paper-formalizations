@@ -6450,6 +6450,26 @@ now suffices when this subset has at most \(M/8\) links. It retains at
 least \(M/32\), keeps both budgets, and meets the four caps at the
 original averages.
 
+For cutoff-six output-average cleaning, the first erasure only needs
+to hit backward terminals and return-interval overlaps. Opposite
+pruning handles repeated intersections afterward. If the interval
+patterns have at most \(9M/10\) distinct incidence sets, or if every
+pairwise disjoint packing contains at most \(M/24\) such sets, a
+cover removes at most half of \(M\). The packing construction uses
+at most twelve cells per pattern in a maximum packing. For simple half-six-free
+input with positive budgets at most \(M\), the indexed witness
+keeps at least \(M/1568\). For distinct nonempty simple half-six-free
+input with positive budgets and mass at least the vertex budget, the
+distinct nonempty witness keeps at least \(M/28224\). Both witnesses
+meet the two original budgets and all four caps at their own averages
+and preserve half-six exclusion. The star examples have no
+interval patterns despite an unbounded joint pattern count per incidence.
+[Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L422)
+· [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
+· [Star families with no interval patterns](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L259).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |

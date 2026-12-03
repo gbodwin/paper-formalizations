@@ -2948,11 +2948,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retains at least $M/28224$. Both cleaners stay within both budgets,
   preserve half-six exclusion, and meet the caps at their output averages.
   [Finite hitting bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L13)
-  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L275)
-  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L301)
-  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L315)
-  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L329)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L346).
+  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L279)
+  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L305)
+  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L319)
+  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L333)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L350).
 
   These pattern counts can grow quadratically even when a single
   deletion meets both tests. Use the increasing row $(0,1,\ldots,m)$
@@ -2966,6 +2966,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   patterns for all half-bridge-free inputs.
   [The family and its one-deletion cover](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L201)
   · [Unbounded pattern count per incidence](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L224).
+
+  For cutoff-six output-average cleaning, the first erasure only needs
+  to hit backward terminals and return-interval overlaps. Opposite
+  pruning handles repeated intersections afterward. If the interval
+  patterns have at most \(9M/10\) distinct incidence sets, or if every
+  pairwise disjoint packing contains at most \(M/24\) such sets, a
+  cover removes at most half of \(M\). The packing construction uses
+  at most twelve cells per pattern in a maximum packing. For simple half-six-free
+  input with positive budgets at most \(M\), the indexed witness
+  keeps at least \(M/1568\). For distinct nonempty simple half-six-free
+  input with positive budgets and mass at least the vertex budget, the
+  distinct nonempty witness keeps at least \(M/28224\). Both witnesses
+  meet the two original budgets and all four caps at their own averages
+  and preserve half-six exclusion. The star examples above have no
+  interval patterns despite an unbounded joint pattern count per incidence.
+  [Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L422)
+  · [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
+  · [Star families with no interval patterns](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L259).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
