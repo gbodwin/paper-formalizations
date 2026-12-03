@@ -85,11 +85,13 @@ law, and the exact unread suffix given sufficient tape. The sampler can decline 
 family member below unit total without consulting the profile. The measured
 binary sum has a separate recorded bound from the complete sampler.
 
-The literal singleton entry can certify the arcs paid at factor one before
-computing weighted demands. At original total at least one, it checks
-whether every distinct pair in the residual graph has a direct arc or a
-two-hop route. If this check fails, it tries the empty cut and the
-factor-one paid cut against the computed demands. Either successful check gives a valid original cut
+The literal singleton entry can certify the empty cut before computing
+weighted demands. At original total at least one, it checks whether every
+distinct pair in the graph left after removing factor-one paid arcs has a
+direct arc or a two-hop route. Each such route has original weight below
+one, so the shortcut returns the same empty cut as the demand check.
+If this check fails, the entry tries the empty cut and the factor-one paid
+cut against the computed demands. Either successful check gives a valid original cut
 without querying the profile. At total at least one and with at least two
 vertices the original factor is at least one. A factor-one paid cut
 therefore meets the original allowance. If neither check succeeds, the

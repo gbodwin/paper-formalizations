@@ -194,8 +194,10 @@ private theorem hasTwoHopCover_paths {n : Nat} (A : Adjacency n) (cover : hasTwo
   · exact ExactFlowCutGap.exists_simple_path_of_two_hops (graph A) (Or.inl direct)
   · exact ExactFlowCutGap.exists_simple_path_of_two_hops (graph A) (Or.inr ⟨u,first,second⟩)
 
-theorem unitPaid_good_of_twoHopCover {n : Nat} (A : Adjacency n) (w : Weights n)
-    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) : Good A w (paidEdges A w 1) := by
+/-- A two-hop cover of all pairs in the residual graph rules out every
+original threshold demand, so the literal shortcut returns the empty cut. -/
+theorem empty_good_of_twoHopCover {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) : Good A w ∅ := by
   let paid := paidEdges A w 1
   have same : paid = ExactFlowCutGap.heavyEdges (graph A) (weights w) 8 := by
     ext e
@@ -218,17 +220,25 @@ theorem unitPaid_good_of_twoHopCover {n : Nat} (A : Adjacency n) (w : Weights n)
     ext u v
     change (remove A paid)[u.val][v.val] = true ↔ A[u.val][v.val] = true ∧ (u,v) ∉ paid
     simp [remove]
-  have cut := ExactFlowCutGap.heavyEdges_cut_of_short_residual_paths (graph A) (weights w) 8 (by norm_num)
-    (fun s t _ => by
-      rw [← same, ← removed]
-      obtain ⟨p,bound⟩ := hasTwoHopCover_paths (remove A paid) cover s t
-      exact ⟨p, by exact_mod_cast bound.trans (by decide : 2 ≤ 8)⟩)
-  refine ⟨?_, fun s t far => ?_⟩
-  · rw [← arcSet_value]
-    exact Finset.filter_subset _ _
-  · change EdgeCutsPair (graph A) paid s t
-    rw [same]
-    exact cut s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp far)
+  refine ⟨Finset.empty_subset _, fun s t far _ => ?_⟩
+  have short : ∃ p : SimplePath (edgeDeletedGraph (graph A)
+      (ExactFlowCutGap.heavyEdges (graph A) (weights w) 8)) s t, p.edges.card ≤ 2 := by
+    rw [← same, ← removed]
+    exact hasTwoHopCover_paths (remove A paid) cover s t
+  obtain ⟨p, bound⟩ := short
+  have demand := (RationalEdgeThresholds.demands_iff A w (s,t)).mp far
+  have weight := (coe_le_edgeDistance_iff (graph A) (weights w) s t 1).mp demand p.forgetEdgeDeletion
+  have long := ExactFlowCutGap.heavyEdges_avoiding_path_card_gt (graph A) (weights w) 8 (by norm_num)
+    p.forgetEdgeDeletion weight p.forgetEdgeDeletion_avoids
+  have fewer : (p.forgetEdgeDeletion.edges.card : ℝ) ≤ 2 := by exact_mod_cast bound
+  exact (by linarith : False).elim
+
+theorem unitPaid_good_of_twoHopCover {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) : Good A w (paidEdges A w 1) := by
+  have empty := empty_good_of_twoHopCover A w cover
+  refine ⟨?_, fun s t far => edgeCutsPair_mono (Finset.empty_subset _) (empty.2 s t far)⟩
+  rw [← arcSet_value]
+  exact Finset.filter_subset _ _
 
 private theorem unitPaid_at_original_factor {n : Nat} (A : Adjacency n) (w : Weights n)
     (vertices : 2 ≤ n) (enough : 1 ≤ totalEdgeWeight (graph A) (weights w))
@@ -261,7 +271,7 @@ private def singletonPaidWithCheck {n : Nat}
   if W < 1 then some ∅
   else
     let unitPaid := paidEdges A w 1
-    if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then some unitPaid
+    if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then some ∅
     else
       let D := demandList A w
       if check D ∅ then some ∅
@@ -276,6 +286,15 @@ before querying the exact factor. Successful checks avoid all price rounds. -/
 def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
   singletonPaidWithCheck RationalEdgeThresholds.demands (RationalExactEdgeOracle.checkDemandCut A) table A w
+
+theorem singletonPaidUsing_twoHop {n : Nat} (vertices : 2 ≤ n)
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) :
+    singletonPaidUsing table A w = some ∅ := by
+  by_cases small : originalTotal A w < 1 <;>
+    simp only [singletonPaidUsing, singletonPaidWithCheck, small, vertices, cover, true_and,
+      ite_true, ite_false]
 
 private def singletonPaidPacked {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
@@ -337,13 +356,14 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     by_cases short : 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true
     case pos =>
       rw [ite_eq_left short]
-      have valid := unitPaid_good_of_twoHopCover A w short.2
-      obtain ⟨paidGood, cap⟩ := unitPaid_at_original_factor A w short.1 (le_of_not_gt enough) valid
+      have valid := empty_good_of_twoHopCover A w short.2
+      have paidGood : Good A w paid :=
+        ⟨actual, fun s t far => edgeCutsPair_mono (Finset.empty_subset _) (valid.2 s t far)⟩
       refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
       intro X member
-      have chosen : unitPaid = X := by simpa using member
+      have empty : (∅ : Finset (Edge n)) = X := by simpa using member
       subst X
-      exact ⟨valid, cap⟩
+      exact ⟨valid, by simp⟩
     rw [ite_eq_right short]
     by_cases emptyGood : Good A w ∅
     case pos =>

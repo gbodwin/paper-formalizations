@@ -88,7 +88,7 @@ def main : IO Unit := do
     throw (IO.userError "the mixed graph did not require its certified two-hop route")
   match RationalTunableEdgeWire.drawSingletonPaid inaccessible mixed tape with
   | some ⟨3,(cut,rest)⟩ =>
-    unless cut == paidUnit && rest == tape do
+    unless cut.card == 0 && rest == tape do
       throw (IO.userError "the structural shortcut changed its cut or unread tape")
   | _ => throw (IO.userError "the two-hop certified singleton was refused")
-  IO.println "PASS the residual two-hop route certifies the factor-one paid cut without a profile or tape read"
+  IO.println "PASS the residual two-hop route returns the same empty cut without a profile or tape read"
