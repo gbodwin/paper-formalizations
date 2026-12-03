@@ -2238,12 +2238,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   includes biregular input. The repair preserves both bridge exclusions
   at every cutoff where they originally hold and keeps the original
   budgets.
-  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L119)
-  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L244)
-  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L408)
-  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L737)
-  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L756)
-  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L807).
+  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L126)
+  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L297)
+  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L461)
+  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L827)
+  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L900)
+  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L960).
 
   The same repair attains the largest retained incidence count among
   order-preserving sublists with unique pairwise intersections. In a
@@ -2251,9 +2251,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   rectangle. Every feasible deletion therefore pays for all but one
   column, and the transposed bound applies to a block with two columns.
   The blocks are incidence-disjoint, so these costs add.
-  [Block lower bound](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L490)
-  · [Minimum rectangle deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L512)
-  · [Maximum-mass balanced sublists](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L670).
+  [Block lower bound](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L543)
+  · [Minimum rectangle deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L686)
+  · [Maximum-mass balanced sublists](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L809).
+
+  The repair and its optimality need only the closed-block condition.
+  Every repeated intersection must belong to a complete bipartite
+  block with one side of size two, and every rectangle sharing an
+  incidence with a block must lie entirely inside it. This holds
+  whenever every path uses at most two distinct vertices. For simple
+  paths, the pointwise half retention, original-average bounds under
+  the same initial degree and length bounds, and biregular case all
+  extend to this condition. The five
+  paths $(0,1)$, $(1,0)$, $(1,2)$, $(2,3)$, and $(3,1)$ exclude full
+  bridges at every size. Their incidence graph has a six-cycle and a
+  repeated intersection. The optimal repair keeps nine of ten
+  incidences.
+  [Closed-block condition](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L116)
+  · [At most two vertices per path](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L251)
+  · [Minimum deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L565)
+  · [Maximum retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L742)
+  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L846)
+  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L922)
+  · [Six-cycle example and exact optimum](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1001).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
