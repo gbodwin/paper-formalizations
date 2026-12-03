@@ -35,6 +35,26 @@ private theorem laterBlockSlots_card_le {n p : ℕ} (paths : Fin p → List (Fin
   change Fintype.card J - p ≤ _
   exact Nat.sub_le_of_le_add (bound.trans_eq (Nat.add_comm _ _))
 
+private theorem backwardBlock_lt {n p width : ℕ} {paths : Fin p → List (Fin n)}
+    {i j : ListBlockIndex paths width} {x y : Fin n}
+    (apart : i ≠ j) (same : i.fst = j.fst)
+    (onX : x ∈ splitListPaths paths width i) (onY : y ∈ splitListPaths paths width j)
+    (back : Before paths i.fst y x) : j.snd.val < i.snd.val := by
+  have atX := (mem_localPathBlock.mp onX).2
+  have atY : (paths i.fst).idxOf y/width = j.snd.val :=
+    same.symm ▸ (mem_localPathBlock.mp onY).2
+  have earlier := Nat.div_le_div_right (c := width) back.2.2.le
+  rw [atX,atY] at earlier
+  have distinct : j.snd.val ≠ i.snd.val := by
+    intro equal
+    apply apart
+    rcases i with ⟨a,s⟩
+    rcases j with ⟨b,t⟩
+    change a = b at same
+    subst b
+    exact congrArg (Sigma.mk a) (Fin.ext equal.symm)
+  exact lt_of_le_of_ne earlier distinct
+
 /-- Only noninitial blocks receive a prefix nomination. If each nominated
 prefix is bounded by `margin`, the exact union costs at most `margin`
 times the number of extra block slots. -/
@@ -56,21 +76,7 @@ theorem exists_contiguous_crossedExtensionCover_of_prefix_bound {n p : ℕ}
     rcases e with ⟨⟨i,x⟩,⟨j,y⟩⟩
     simp only [pairs,extendibleCrossingPairs,mem_filter,mem_univ,true_and] at he
     obtain ⟨apart,same,back,⟨u,hx⟩,⟨w,hy⟩,_⟩ := he
-    have atX := (mem_localPathBlock.mp hx.2.1).2
-    have atY : (paths i.fst).idxOf y/width = j.snd.val :=
-      same.symm ▸ (mem_localPathBlock.mp hy.1).2
-    have ge := Nat.div_le_div_right (c := width) back.2.2.le
-    rw [atX,atY] at ge
-    have diff : j.snd.val ≠ i.snd.val := by
-      intro equal
-      apply apart
-      rcases i with ⟨a,s⟩
-      rcases j with ⟨b,t⟩
-      change a = b at same
-      subst b
-      exact congrArg (Sigma.mk a) (Fin.ext equal.symm)
-    change 0 < i.snd.val
-    omega
+    exact Nat.lt_of_le_of_lt (Nat.zero_le _) (backwardBlock_lt apart same hx.2.1 hy.1 back)
   refine ⟨starts,?_,?_⟩
   · intro i j a c x y z apart same aOther cOther distinct _ _ reverse first last extendLeft extendRight
     refine Or.inl (mem_image.mpr ⟨((i,x),(j,y)),?_,rfl⟩)
@@ -150,39 +156,21 @@ private theorem idxOf_localPathBlock_le_mod {V : Type*} [LinearOrder V] (row : L
     exact Fin.ext ((rank i).symm.trans ((congrArg piece.idxOf sameLabel).trans (rank j)))
   simpa only [Fintype.card_fin] using Fintype.card_le_of_injective inject distinct
 
-/-- At an extendible backward return across consecutive blocks, all vertices
-preceding the start in its block lie strictly inside the backward span. -/
-theorem contiguous_crossedExtensionCover_of_original_span {n p : ℕ}
+private theorem contiguous_extension_start_rank_le {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     {width margin : ℕ} (widthPos : 0<width)
     (span : ∀ e ∈ extendibleCrossingPairs paths (splitListPaths paths width) Sigma.fst,
-      (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2) :
-    let pieces := splitListPaths paths width
-    ∃ starts : Finset (ListBlockIndex paths width × Fin n),
-      CrossedTwoStepExtensionCover paths pieces Sigma.fst starts ∅ ∧
-      (crossedExtensionDeletions pieces starts ∅).card ≤ margin*((∑ i, (paths i).length)/width) := by
-  refine exists_contiguous_crossedExtensionCover_of_prefix_bound paths simple widthPos ?_
-  dsimp only
-  intro e he
+      (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2)
+    (e : (ListBlockIndex paths width × Fin n) × (ListBlockIndex paths width × Fin n))
+    (he : e ∈ extendibleCrossingPairs paths (splitListPaths paths width) Sigma.fst) :
+    (splitListPaths paths width e.1.1).idxOf e.1.2 ≤ margin := by
   have route := span e he
   rcases e with ⟨⟨i,x⟩,⟨j,y⟩⟩
   simp only [extendibleCrossingPairs,mem_filter,mem_univ,true_and] at he
   obtain ⟨apart,same,back,⟨u,hx⟩,⟨w,hy⟩,_⟩ := he
   change (paths i.fst).idxOf x - (paths i.fst).idxOf y ≤ margin+2 at route
   have atX := (mem_localPathBlock.mp hx.2.1).2
-  have atY : (paths i.fst).idxOf y/width = j.snd.val :=
-    same.symm ▸ (mem_localPathBlock.mp hy.1).2
-  have earlier := Nat.div_le_div_right (c := width) back.2.2.le
-  rw [atX,atY] at earlier
-  have distinct : j.snd.val ≠ i.snd.val := by
-    intro equal
-    apply apart
-    rcases i with ⟨a,s⟩
-    rcases j with ⟨b,t⟩
-    change a = b at same
-    subst b
-    exact congrArg (Sigma.mk a) (Fin.ext equal.symm)
-  have blockBefore : j.snd.val + 1 ≤ i.snd.val := by omega
+  have blockBefore := backwardBlock_lt apart same hx.2.1 hy.1 back
   have afterEnd : Before paths i.fst y w := same.symm ▸
     listBefore_of_sublist (paths := fun j : ListBlockIndex paths width => paths j.fst)
       (simple j.fst) List.filter_sublist hy
@@ -203,6 +191,20 @@ theorem contiguous_crossedExtensionCover_of_original_span {n p : ℕ}
     have endExtends := afterEnd.2.2
     omega
   exact localBound.trans modBound
+
+/-- At an extendible backward return across consecutive blocks, all vertices
+preceding the start in its block lie strictly inside the backward span. -/
+theorem contiguous_crossedExtensionCover_of_original_span {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    {width margin : ℕ} (widthPos : 0<width)
+    (span : ∀ e ∈ extendibleCrossingPairs paths (splitListPaths paths width) Sigma.fst,
+      (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2) :
+    let pieces := splitListPaths paths width
+    ∃ starts : Finset (ListBlockIndex paths width × Fin n),
+      CrossedTwoStepExtensionCover paths pieces Sigma.fst starts ∅ ∧
+      (crossedExtensionDeletions pieces starts ∅).card ≤ margin*((∑ i, (paths i).length)/width) :=
+  exists_contiguous_crossedExtensionCover_of_prefix_bound paths simple widthPos
+    (contiguous_extension_start_rank_le paths simple widthPos span)
 
 /-- A backward span of at most `margin+2` on the extendible crossed two-step
 returns pays for extension deletion if three times the margin fits
@@ -255,5 +257,180 @@ theorem regularization_literal_frozen_full_seven_of_contiguous_extension_span {n
     paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
       regularization_list_frozen_full_seven_of_contiguous_extension_span paths simple free hn hp dense long
         fits opposite span
+
+/-- Bound the original rank distance of a crossed one-step return. -/
+def CrossedOneStepReturnOriginalSpanLE {I J V : Type*} [DecidableEq V]
+    (paths : I → List V) (pieces : J → List V) (parent : J → I) (margin : ℕ) : Prop :=
+  ∀ ⦃i j q : J⦄ ⦃x y : V⦄, i ≠ j → parent i = parent j → parent i ≠ parent q →
+    x ∈ pieces i → y ∈ pieces j → Before paths (parent i) y x → Before pieces q x y →
+      (paths (parent i)).idxOf x - (paths (parent i)).idxOf y ≤ margin
+
+/-- Delete the first `margin` vertices of each noninitial block. -/
+def contiguousLaterPrefixDeletions {n p : ℕ} (paths : Fin p → List (Fin n)) (width margin : ℕ) :
+    Finset (ListBlockIndex paths width × Fin n) :=
+  ((univ : Finset (ListBlockIndex paths width)).filter (fun j => 0<j.snd.val)).biUnion
+    (fun j => ((splitListPaths paths width j).take margin).toFinset.image (j, ·))
+
+theorem mem_contiguousLaterPrefixDeletions {n p width margin : ℕ} {paths : Fin p → List (Fin n)}
+    {j : ListBlockIndex paths width} {v : Fin n} :
+    (j,v) ∈ contiguousLaterPrefixDeletions paths width margin ↔
+      0<j.snd.val ∧ v∈splitListPaths paths width j ∧ (splitListPaths paths width j).idxOf v < margin := by
+  simp only [contiguousLaterPrefixDeletions,mem_biUnion,mem_filter,mem_univ,true_and,mem_image,
+    List.mem_toFinset,Prod.mk.injEq]
+  constructor
+  · rintro ⟨i,later,w,within,rfl,rfl⟩
+    have on := List.mem_of_mem_take within
+    exact ⟨later,on,(List.mem_take_iff_idxOf_lt on).mp within⟩
+  · rintro ⟨later,on,within⟩
+    exact ⟨j,later,v,(List.mem_take_iff_idxOf_lt on).mpr within,rfl,rfl⟩
+
+theorem contiguousLaterPrefixDeletions_card_le {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) {width margin : ℕ} (widthPos : 0<width) :
+    (contiguousLaterPrefixDeletions paths width margin).card ≤ margin*((∑ i, (paths i).length)/width) := by
+  let later := (univ : Finset (ListBlockIndex paths width)).filter (fun j => 0<j.snd.val)
+  calc
+    _ ≤ ∑ j ∈ later, (((splitListPaths paths width j).take margin).toFinset.image (j, ·)).card :=
+      card_biUnion_le
+    _ ≤ ∑ _j ∈ later, margin := sum_le_sum fun j _ => card_image_le.trans
+      ((List.toFinset_card_le _).trans (List.length_take.trans_le (min_le_left _ _)))
+    _ = margin*later.card := by simp [mul_comm]
+    _ ≤ _ := Nat.mul_le_mul_left _ (laterBlockSlots_card_le paths simple widthPos)
+
+private theorem contiguous_opposite_start_rank_lt {n p width margin : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (widthPos : 0<width)
+    {i j : ListBlockIndex paths width} {x y : Fin n}
+    (apart : i ≠ j) (same : i.fst = j.fst)
+    (onX : x ∈ splitListPaths paths width i) (onY : y ∈ splitListPaths paths width j)
+    (back : Before paths i.fst y x)
+    (span : (paths i.fst).idxOf x - (paths i.fst).idxOf y ≤ margin) :
+    (splitListPaths paths width i).idxOf x < margin := by
+  have blockBefore := backwardBlock_lt apart same onX onY back
+  have atX := (mem_localPathBlock.mp onX).2
+  have atY : (paths i.fst).idxOf y/width = j.snd.val :=
+    same.symm ▸ (mem_localPathBlock.mp onY).2
+  have rank := Nat.mod_add_div ((paths i.fst).idxOf x) width
+  rw [atX] at rank
+  have yBound : (paths i.fst).idxOf y < width*i.snd.val := calc
+    _ < ((paths i.fst).idxOf y/width+1)*width := by
+      simpa only [Nat.add_mul,Nat.one_mul] using (Nat.lt_div_mul_add (a := (paths i.fst).idxOf y) widthPos)
+    _ = width*(j.snd.val+1) := by rw [atY,Nat.mul_comm]
+    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.succ_le_of_lt blockBefore)
+  have smaller : (paths i.fst).idxOf x % width < margin := by omega
+  exact (idxOf_localPathBlock_le_mod (paths i.fst) (simple i.fst) onX).trans_lt smaller
+
+/-- The same prefix trim removes the starts of short opposite returns
+and all predecessors of the starts of short extendible two-step returns. -/
+theorem fullSevenReturnErasureSafe_of_contiguous_joint_spans {n p width margin : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (widthPos : 0 < width)
+    (oppositeSpan : CrossedOneStepReturnOriginalSpanLE paths (splitListPaths paths width) Sigma.fst margin)
+    (extensionSpan : ∀ e ∈ extendibleCrossingPairs paths (splitListPaths paths width) Sigma.fst,
+      (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2) :
+    FullSevenReturnErasureSafe paths (splitListPaths paths width) Sigma.fst
+      (contiguousLaterPrefixDeletions paths width margin) := by
+  let J := ListBlockIndex paths width
+  let pieces := splitListPaths paths width
+  let parent (i : J) := i.fst
+  let pairs := extendibleCrossingPairs paths pieces parent
+  let starts := pairs.image Prod.fst
+  let deleted := contiguousLaterPrefixDeletions paths width margin
+  let kept := erasePieceIncidences pieces deleted
+  have pieceSimple (i : J) : (pieces i).Nodup := List.filter_sublist.nodup (simple i.fst)
+  have steps {i x y} (step : Before pieces i x y) : Before paths (parent i) x y :=
+    listBefore_of_sublist (paths := fun j : J => paths j.fst) (simple i.fst) List.filter_sublist step
+  have cover : CrossedTwoStepExtensionCover paths pieces parent starts ∅ := by
+    intro i j a c x y z apart same aOther cOther distinct _ _ back first last extendLeft extendRight
+    refine Or.inl (mem_image.mpr ⟨((i,x),(j,y)),?_,rfl⟩)
+    simp only [pairs,extendibleCrossingPairs,mem_filter,mem_univ,true_and]
+    exact ⟨apart,same,back,extendLeft,extendRight,a,c,z,aOther,cOther,distinct,first,last⟩
+  refine fullSevenReturnErasureSafe_of_joint_extension_cover (paths := paths) parent
+    pieceSimple (fun {_ _ _} h => steps h)
+    (fun {_ _} apart same => (listBlocks_ordered paths width apart same).imp id
+      (fun backward {_ _} x y => backward y x)) starts ∅ cover deleted ?_ ?_
+  · rintro ⟨i,u⟩ marked
+    obtain ⟨x,nominate,before⟩ := (mem_crossedExtensionDeletions.mp marked).resolve_right
+      (fun ⟨_,impossible,_⟩ => notMem_empty _ impossible)
+    obtain ⟨e,he,first⟩ := mem_image.mp nominate
+    have rank := contiguous_extension_start_rank_le paths simple widthPos extensionSpan e he
+    obtain ⟨⟨j,v⟩,⟨k,y⟩⟩ := e
+    change (j,v) = (i,x) at first
+    cases first
+    simp only [pairs,extendibleCrossingPairs,mem_filter,mem_univ,true_and] at he
+    obtain ⟨apart,same,back,_,⟨w,last⟩,_⟩ := he
+    exact mem_contiguousLaterPrefixDeletions.mpr ⟨
+      Nat.lt_of_le_of_lt (Nat.zero_le _) (backwardBlock_lt apart same before.2.1 last.1 back),
+      before.1,before.2.2.trans_le rank⟩
+  · intro i j d apart same small v a other _ start finish back along
+    have casesD : d = 0 ∨ d = 1 := by omega
+    rcases casesD with rfl | rfl
+    · exact listBefore_ne back (congrArg v (Fin.ext rfl))
+    · have onX := mem_erasePieceIncidences.mp start
+      have onY := mem_erasePieceIncidences.mp finish
+      have edge : Before pieces (a 0) (v 0) (v 1) :=
+        listBefore_of_sublist (pieceSimple (a 0)) (erasePieceIncidences_sublist pieces deleted _) (along 0)
+      have span := oppositeSpan apart same (other 0) onX.1 onY.1 back edge
+      have rank := contiguous_opposite_start_rank_lt paths simple widthPos apart same onX.1 onY.1 back span
+      exact onX.2 (mem_contiguousLaterPrefixDeletions.mpr ⟨
+        Nat.lt_of_le_of_lt (Nat.zero_le _) (backwardBlock_lt apart same onX.1 onY.1 back),
+        onX.1,rank⟩)
+
+/-- Original-average full-seven cleaning from one shared prefix mask.
+The one-step span may be at most the margin, and the extendible two-step
+span may be two larger. Both are paid from the same one-third budget. -/
+theorem regularization_list_frozen_full_seven_of_contiguous_joint_spans {n p margin : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (fits : 3*margin≤4*(∑ i, (paths i).length)/p)
+    (oppositeSpan : let L := 4*(∑ i, (paths i).length)/p
+      CrossedOneStepReturnOriginalSpanLE paths (splitListPaths paths L) Sigma.fst margin)
+    (extensionSpan : let L := 4*(∑ i, (paths i).length)/p
+      ∀ e ∈ extendibleCrossingPairs paths (splitListPaths paths L) Sigma.fst,
+        (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  refine regularization_list_frozen_full_seven_of_contiguous_erasure paths simple free hn hp dense long ?_
+  let M := ∑ i, (paths i).length
+  let L := 4*M/p
+  let J := ListBlockIndex paths L
+  let pieces := splitListPaths paths L
+  let deleted := contiguousLaterPrefixDeletions paths L margin
+  have widthPos : 0 < L := (four_average_width hp long).1
+  have safe := fullSevenReturnErasureSafe_of_contiguous_joint_spans paths simple widthPos oppositeSpan extensionSpan
+  have steps {i x y} (step : Before pieces i x y) : Before paths i.fst x y :=
+    listBefore_of_sublist (paths := fun j : J => paths j.fst) (simple i.fst) List.filter_sublist step
+  have repaired := fullBridgeFree_after_seven_return_erasure (fun i : J => i.fst)
+    (fun i => List.filter_sublist.nodup (simple i.fst))
+    (fun {_ _ _} h => steps h) (fun {_ _ _} => splitListPaths_disjoint) free deleted safe
+  have paid : 3*deleted.card ≤ M := calc
+    _ ≤ 3*(margin*(M/L)) := Nat.mul_le_mul_left _ (contiguousLaterPrefixDeletions_card_le paths simple widthPos)
+    _ = (3*margin)*(M/L) := (Nat.mul_assoc _ _ _).symm
+    _ ≤ L*(M/L) := Nat.mul_le_mul_right _ fits
+    _ ≤ M := Nat.mul_div_le _ _
+  exact ⟨deleted,repaired,(card_le_card inter_subset_right).trans
+    ((Nat.le_div_iff_mul_le (by decide)).mpr (by simpa only [Nat.mul_comm] using paid))⟩
+
+/-- The shared prefix repair also gives a distinct nonempty witness
+for distinct nonempty original rows. -/
+theorem regularization_literal_frozen_full_seven_of_contiguous_joint_spans {n p margin : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length)
+    (fits : 3*margin≤4*(∑ i, (paths i).length)/p)
+    (oppositeSpan : let L := 4*(∑ i, (paths i).length)/p
+      CrossedOneStepReturnOriginalSpanLE paths (splitListPaths paths L) Sigma.fst margin)
+    (extensionSpan : let L := 4*(∑ i, (paths i).length)/p
+      ∀ e ∈ extendibleCrossingPairs paths (splitListPaths paths L) Sigma.fst,
+        (paths e.1.1.fst).idxOf e.1.2 - (paths e.1.1.fst).idxOf e.2.2 ≤ margin+2) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[]) ∧ (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
+    paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_seven_of_contiguous_joint_spans paths simple free hn hp dense long
+        fits oppositeSpan extensionSpan
 
 end OnlineReachabilityPreservers

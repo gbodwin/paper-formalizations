@@ -3334,11 +3334,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cheaper side for each distinct endpoint pair bounds the
   [size of the union](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L118).
   If the pieces already exclude crossed opposite comparisons, this
-  [deletion rule](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L183)
+  [deletion rule](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L218)
   supplies the full-seven erasure test. With the original packed width
   and cut budgets and a deletion union of size at most \(M/5\), the
-  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L222)
-  and [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L253)
+  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L240)
+  and [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L271)
   retain at least \(M/104\) within both budgets and all four original caps.
 - For two separated splits, the extension erasure can be checked
   directly. In the first, every cover of both crossed returns must
@@ -3354,15 +3354,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   upper length cap. When these pieces exclude crossed opposite comparisons,
   cover all extendible crossed two-step returns with an extension
   deletion union of size at most \(M/3\). This gives an
-  [indexed witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L32)
+  [indexed witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L102)
   retaining \(M/104\) within the original budgets and caps.
   Distinct nonempty original rows give a
-  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L111)
+  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L133)
   with the same guarantee. The dense case has at most \(8p/31\) extra
   block slots before trimming. The input is simple and full-seven-free,
   with positive budgets at most its mass. Unique intersections rule
   out crossed opposite comparisons. A bound of \(M/3\) on the
-  [sum of cheaper extension costs](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L133)
+  [sum of cheaper extension costs](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L155)
   over distinct extendible endpoint pairs then pays the full deletion charge.
 - For simple pieces, the
   [exact extension deletion charge](OnlineReachabilityPreservers/FullSevenExtensionCharge.lean#L69)
@@ -3390,19 +3390,33 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 - For simple rows split into consecutive pieces at a positive width
   \(L\), the starts of extendible crossed returns occur only after the
   first block of their parent. A
-  [prefix length bound of \(b\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L41)
+  [prefix length bound of \(b\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L61)
   on each start of an extendible crossed return guarantees a deletion
   charge of at most \(b\lfloor M/L\rfloor\). A
-  [backward span of at most \(b+2\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L155)
+  [backward span of at most \(b+2\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L197)
   in the original row at each such return implies the prefix bound.
   At the original upper length cap with \(3b\le L\), this pays for
   the one-third deletion allowance. For simple full-seven-free input
   with positive budgets at most its mass, the pieces must also exclude
   crossed opposite comparisons. This gives an
-  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L210)
+  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L212)
   and, for distinct nonempty input, a
-  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L240)
+  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L242)
   retaining \(M/104\) within both original budgets and all four original caps.
+- A [shared prefix trim](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L324)
+  also handles crossed opposite comparisons. At the original upper
+  length cap, let \(3b\le L\). Measure the span in the common
+  original row of the two endpoint pieces. If the span is at most
+  \(b\) for each crossed opposite comparison and at most \(b+2\)
+  for each extendible crossed two-step return, delete the first
+  \(b\) incidences in each noninitial block. This costs at most
+  \(M/3\) in total. For simple full-seven-free inputs with positive
+  budgets at most the mass, the
+  [indexed guarantee](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L381)
+  retains \(M/104\) within the original budgets and caps. With distinct
+  nonempty original rows the
+  [literal guarantee](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L417)
+  also keeps the witness distinct and nonempty.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has

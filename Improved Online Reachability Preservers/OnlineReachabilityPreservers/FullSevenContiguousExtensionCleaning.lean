@@ -27,17 +27,16 @@ theorem splitListPaths_no_one_step_return_of_unique_intersections {I V : Type*}
     (unique (other 0) backward.1 forward.2.1 backward.2.1 forward.1)
 
 /-- Consecutive width blocks need at most (8p/31) extra rows in the
-dense regime. An extension mask may erase a third of the original
+dense regime. A repair mask may erase a third of the original
 incidences and still leave enough mass for both original budgets and caps. -/
-theorem regularization_list_frozen_full_seven_of_contiguous_extension_cover {n p : ℕ}
+theorem regularization_list_frozen_full_seven_of_contiguous_erasure {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
     (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
-    (opposite : let L := 4*(∑ i, (paths i).length)/p
-      NoCrossedParentReturnUpTo paths (splitListPaths paths L) Sigma.fst 1)
-    (budget : let L := 4*(∑ i, (paths i).length)/p
+    (repair : let L := 4*(∑ i, (paths i).length)/p
       let pieces := splitListPaths paths L
-      ∃ starts ends, CrossedTwoStepExtensionCover paths pieces Sigma.fst starts ends ∧
-        (crossedExtensionDeletions pieces starts ends).card ≤ (∑ i, (paths i).length)/3) :
+      ∃ deleted : Finset (ListBlockIndex paths L × Fin n),
+        BridgeFree (Before (erasePieceIncidences pieces deleted)) 7 ∧
+        (pieceIncidences pieces univ ∩ deleted).card ≤ (∑ i, (paths i).length)/3) :
     let M := ∑ i, (paths i).length
     ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
@@ -54,23 +53,13 @@ theorem regularization_list_frozen_full_seven_of_contiguous_extension_cover {n p
   have widthPos : 0<L := (four_average_width hp long).1
   let J := ListBlockIndex paths L
   let pieces := splitListPaths paths L
-  obtain ⟨starts,ends,cover,charge⟩ := budget
-  let deleted := crossedExtensionDeletions pieces starts ends
+  obtain ⟨deleted,keptFree,lost⟩ := repair
   let kept := erasePieceIncidences pieces deleted
   let K := ∑ j, (kept j).length
   have pieceSimple (i : J) : (pieces i).Nodup := List.filter_sublist.nodup (simple i.fst)
-  have steps {i x y} (step : Before pieces i x y) : Before paths i.fst x y :=
-    listBefore_of_sublist (paths := fun j : J => paths j.fst) (simple i.fst) List.filter_sublist step
-  have safe := fullSevenReturnErasureSafe_of_extension_cover (fun i : J => i.fst)
-    pieceSimple (fun {_ _ _} => steps) opposite
-    (fun {_ _} apart same => (listBlocks_ordered paths L apart same).imp id
-      (fun backward {_ _} x y => backward y x)) starts ends cover
-  have keptFree := fullBridgeFree_after_seven_return_erasure (fun i : J => i.fst)
-    pieceSimple (fun {_ _ _} => steps) (fun {_ _ _} => splitListPaths_disjoint) free deleted safe
   have counted : K+(pieceIncidences pieces univ ∩ deleted).card=M :=
     (erasePieceIncidences_mass_add_loss pieceSimple univ deleted).trans (splitListPaths_size paths simple L)
-  have lost : (pieceIncidences pieces univ ∩ deleted).card≤M/3 :=
-    (card_le_card inter_subset_right).trans charge
+  change (pieceIncidences pieces univ ∩ deleted).card ≤ M/3 at lost
   have enough : 2*M≤3*K := by omega
   have raw := blockIndex_card_precise (fun i => (paths i).toFinset) widthPos
   simp only [List.toFinset_card_of_nodup (simple _),Fintype.card_fin] at raw
@@ -106,6 +95,39 @@ theorem regularization_list_frozen_full_seven_of_contiguous_extension_cover {n p
   exact regularization_list_frozen_full_of_width_capped_rows rows rowSimple rowFree hn hp vn long
     (retention := 104) (by decide) (by simpa only [Fintype.card_coe] using rowsFit)
     rowLength trimUpper floor (by norm_num)
+
+/-- Consecutive width blocks need at most (8p/31) extra rows in the
+dense regime. An extension mask may erase a third of the original
+incidences and still leave enough mass for both original budgets and caps. -/
+theorem regularization_list_frozen_full_seven_of_contiguous_extension_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (opposite : let L := 4*(∑ i, (paths i).length)/p
+      NoCrossedParentReturnUpTo paths (splitListPaths paths L) Sigma.fst 1)
+    (budget : let L := 4*(∑ i, (paths i).length)/p
+      let pieces := splitListPaths paths L
+      ∃ starts ends, CrossedTwoStepExtensionCover paths pieces Sigma.fst starts ends ∧
+        (crossedExtensionDeletions pieces starts ends).card ≤ (∑ i, (paths i).length)/3) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  refine regularization_list_frozen_full_seven_of_contiguous_erasure paths simple free hn hp dense long ?_
+  let L := 4*(∑ i, (paths i).length)/p
+  let J := ListBlockIndex paths L
+  let pieces := splitListPaths paths L
+  obtain ⟨starts,ends,cover,charge⟩ := budget
+  let deleted := crossedExtensionDeletions pieces starts ends
+  have pieceSimple (i : J) : (pieces i).Nodup := List.filter_sublist.nodup (simple i.fst)
+  have steps {i x y} (step : Before pieces i x y) : Before paths i.fst x y :=
+    listBefore_of_sublist (paths := fun j : J => paths j.fst) (simple i.fst) List.filter_sublist step
+  have safe := fullSevenReturnErasureSafe_of_extension_cover (fun i : J => i.fst)
+    pieceSimple (fun {_ _ _} => steps) opposite
+    (fun {_ _} apart same => (listBlocks_ordered paths L apart same).imp id
+      (fun backward {_ _} x y => backward y x)) starts ends cover
+  refine ⟨deleted,?_,(card_le_card inter_subset_right).trans charge⟩
+  exact fullBridgeFree_after_seven_return_erasure (fun i : J => i.fst)
+    pieceSimple (fun {_ _ _} => steps) (fun {_ _ _} => splitListPaths_disjoint) free deleted safe
 
 /-- The same contiguous repair with distinct nonempty original rows. -/
 theorem regularization_literal_frozen_full_seven_of_contiguous_extension_cover {n p : ℕ}

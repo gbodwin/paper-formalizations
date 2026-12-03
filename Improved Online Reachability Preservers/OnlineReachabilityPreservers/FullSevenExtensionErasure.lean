@@ -178,6 +178,41 @@ theorem crossedExtensionDeletions_subset_of_keeps_nominations
       (mem_erasePieceIncidences.mpr ⟨step.1,fun hit => disjoint_left.mp keepsEnds last hit⟩)
       (mem_erasePieceIncidences.mpr ⟨step.2.1,kept⟩)).mpr step
 
+/-- A mask containing the marked extensions can also delete incidences
+to remove crossed opposite comparisons. Separation excludes nesting. -/
+theorem fullSevenReturnErasureSafe_of_joint_extension_cover
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (simple : ∀ j, (pieces j).Nodup)
+    (steps : ∀ ⦃i x y⦄, Before pieces i x y → Before paths (parent i) x y)
+    (separated : ∀ ⦃i j⦄, i ≠ j → parent i = parent j →
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before paths (parent i) x y) ∨
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before paths (parent i) y x))
+    (starts ends : Finset (J × V))
+    (cover : CrossedTwoStepExtensionCover paths pieces parent starts ends)
+    (deleted : Finset (J × V))
+    (coversExtensions : crossedExtensionDeletions pieces starts ends ⊆ deleted)
+    (opposite : NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces deleted) parent 1) :
+    FullSevenReturnErasureSafe paths pieces parent deleted := by
+  let kept := erasePieceIncidences pieces deleted
+  have original {i : J} {x y : V} (step : Before kept i x y) : Before pieces i x y :=
+    listBefore_of_sublist (simple i) (erasePieceIncidences_sublist pieces deleted i) step
+  refine ⟨opposite,?_,?_⟩
+  · intro i j a c u x z y w apart same aOther cOther distinct left first last right closes
+    have before := steps (original left)
+    have after : Before paths (parent i) y w := same.symm ▸ steps (original right)
+    have reverse : Before paths (parent i) y x :=
+      ⟨after.1,before.2.1,after.2.2.trans (closes.2.2.trans before.2.2)⟩
+    rcases cover apart same aOther cOther distinct (original left).2.1 (original right).1 reverse
+      (original first) (original last) ⟨u,original left⟩ ⟨w,original right⟩ with start | last'
+    · exact (mem_erasePieceIncidences.mp left.1).2
+        (coversExtensions (mem_crossedExtensionDeletions.mpr (Or.inl ⟨x,start,original left⟩)))
+    · exact (mem_erasePieceIncidences.mp right.2.1).2
+        (coversExtensions (mem_crossedExtensionDeletions.mpr (Or.inr ⟨y,last',original right⟩)))
+  · intro i j a c u s t v z apart same _ _ _ arc river starts stops _
+    rcases separated apart same with first | second
+    · exact lt_asymm (first (original arc).2.1 (original river).2.1).2.2 stops.2.2
+    · exact lt_asymm (second (original arc).1 (original river).1).2.2 starts.2.2
+
 /-- The deletion rule prevents extensions of covered returns. On separated
 pieces, nesting is already impossible, and opposite safety survives deletion. -/
 theorem fullSevenReturnErasureSafe_of_extension_cover
@@ -191,29 +226,12 @@ theorem fullSevenReturnErasureSafe_of_extension_cover
     (starts ends : Finset (J × V))
     (cover : CrossedTwoStepExtensionCover paths pieces parent starts ends) :
     FullSevenReturnErasureSafe paths pieces parent (crossedExtensionDeletions pieces starts ends) := by
-  let deleted := crossedExtensionDeletions pieces starts ends
-  let kept := erasePieceIncidences pieces deleted
-  have original {i : J} {x y : V} (step : Before kept i x y) : Before pieces i x y :=
-    listBefore_of_sublist (simple i) (erasePieceIncidences_sublist pieces deleted i) step
-  refine ⟨?_,?_,?_⟩
-  · intro i j d apart same small v a other distinct x y reverse along
-    exact opposite apart same small v a other distinct (mem_erasePieceIncidences.mp x).1
-      (mem_erasePieceIncidences.mp y).1 reverse (fun t => original (along t))
-  · intro i j a c u x z y w apart same aOther cOther distinct left first last right closes
-    have before := steps (original left)
-    have after : Before paths (parent i) y w := same.symm ▸ steps (original right)
-    have reverse : Before paths (parent i) y x :=
-      ⟨after.1,before.2.1,after.2.2.trans (closes.2.2.trans before.2.2)⟩
-    rcases cover apart same aOther cOther distinct (original left).2.1 (original right).1 reverse
-      (original first) (original last) ⟨u,original left⟩ ⟨w,original right⟩ with start | last'
-    · exact (mem_erasePieceIncidences.mp left.1).2
-        (mem_crossedExtensionDeletions.mpr (Or.inl ⟨x,start,original left⟩))
-    · exact (mem_erasePieceIncidences.mp right.2.1).2
-        (mem_crossedExtensionDeletions.mpr (Or.inr ⟨y,last',original right⟩))
-  · intro i j a c u s t v z apart same _ _ _ arc river starts stops _
-    rcases separated apart same with first | second
-    · exact lt_asymm (first (original arc).2.1 (original river).2.1).2.2 stops.2.2
-    · exact lt_asymm (second (original arc).1 (original river).1).2.2 starts.2.2
+  refine fullSevenReturnErasureSafe_of_joint_extension_cover (paths := paths) parent simple
+    (fun {_ _ _} h => steps h) (fun {_ _} apart same => separated apart same) starts ends cover _ Subset.rfl ?_
+  intro i j d apart same small v a other distinct x y reverse along
+  exact opposite apart same small v a other distinct (mem_erasePieceIncidences.mp x).1
+    (mem_erasePieceIncidences.mp y).1 reverse (fun t =>
+      listBefore_of_sublist (simple (a t)) (erasePieceIncidences_sublist _ _ _) (along t))
 
 end
 
