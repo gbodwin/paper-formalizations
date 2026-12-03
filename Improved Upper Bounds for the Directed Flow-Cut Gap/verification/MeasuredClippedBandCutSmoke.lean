@@ -16,7 +16,7 @@ def main : IO Unit := do
       throw (IO.userError "the direct band scan changed a valid original cut")
   IO.println "PASS bounded binary band scans match the original union cuts at all four shifts"
   have limited : ∀ j v, positions j v ≤ BinaryArithmetic.value period := by decide
-  let full := MeasuredClippedBandCut.family dense positions period (by decide) limited
+  let full := MeasuredClippedBandCut.family dense positions period 4 (by decide) (by decide) limited
   unless full.1 == MultiplePotentialBands.family dense positions 4 do
     throw (IO.userError "the measured output changed the ordered family")
   unless full.2 ≤ MeasuredClippedBandCut.budget 3 2 period.length do

@@ -49,7 +49,7 @@ def familyOnSourcePaid (source : Bits) : Option (Σ n, FamilyOutput n) × Nat :=
     have positive : 0 < value binary.1 := by
       rw [encode_value]
       exact (preparedFacts found).2.1
-    let cuts := MeasuredGroupedBandFamily.family A binary.1 positive
+    let cuts := MeasuredGroupedBandFamily.family A binary.1 period (encode_value period).symm positive
       (fun s t => ((entries.get s).get t).1) (fun s t => ((entries.get s).get t).2)
     (some ⟨n,cuts.1⟩,reached.2+binary.2+cuts.2+4)
 
@@ -90,7 +90,8 @@ theorem familyOnSourcePaid_paid (source : Bits) : (familyOnSourcePaid source).2 
       (Nat.size_le_size (clipped s t)).trans width
     have packed := (encode_paid period).trans (Nat.mul_le_mul_left 16
       (Nat.pow_le_pow_left (Nat.add_le_add_right width 1) 2))
-    have cutWork := (MeasuredGroupedBandFamily.family_paid A binary.1 binaryPositive flag coords fits cells).trans
+    have cutWork := (MeasuredGroupedBandFamily.family_paid A binary.1 period (encode_value period).symm
+      binaryPositive flag coords fits cells).trans
       (MeasuredGroupedBandFamily.budget_mono vertices
         ((MeasuredThresholdSignatures.groupCount_le flag).trans vertices) (Nat.le_refl _))
     exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add prep packed) cutWork) 4

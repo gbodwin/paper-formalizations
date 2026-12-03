@@ -9,8 +9,27 @@ open BinaryArithmetic (value value_lt mulCanonical canonical_values canonical_ch
 open BinaryNaturalView (encode encode_bits encode_value encode_paid decode decode_value decode_paid)
 open BinaryDivision (divide divide_spec divide_charge_bound)
 
+private def double (n : Nat) : BinaryArithmetic.Bits × Nat :=
+  let raw := encode n
+  (if raw.1.isEmpty then [] else false::raw.1, raw.2+2)
+
+private theorem double_bits (n : Nat) : (double n).1 = (2*n).bits := by
+  simp only [double,encode_bits]
+  by_cases zero : n = 0
+  · simp [zero]
+  · rw [Nat.bit0_bits n zero]
+    cases found : n.bits with
+    | nil =>
+      have h := BinaryArithmetic.value_bits n
+      rw [found] at h
+      exact False.elim (zero h.symm)
+    | cons bit rest => rfl
+
+private theorem double_value (n : Nat) : value (double n).1 = 2*n := by
+  rw [double_bits,BinaryArithmetic.value_bits]
+
 def quota (supportSize period mass : Nat) : Nat × Nat :=
-  let k := encode (2*supportSize)
+  let k := double supportSize
   let p := encode period
   let c := encode mass
   let product := mulCanonical k.1 c.1
@@ -20,10 +39,10 @@ def quota (supportSize period mass : Nat) : Nat × Nat :=
 
 theorem quota_value (supportSize period mass : Nat) :
     (quota supportSize period mass).1 = FloorFrequencyFamily.quota supportSize period mass := by
-  simp only [quota,decode_value,divide_spec,canonical_values,encode_value,FloorFrequencyFamily.quota]
+  simp only [quota,decode_value,divide_spec,canonical_values,double_value,encode_value,FloorFrequencyFamily.quota]
 
 def budget (width : Nat) : Nat :=
-  560*(width+1)^2+1040*(2*width+1)^2+8
+  560*(width+1)^2+1040*(2*width+1)^2+10
 
 private theorem width_encode {a width : Nat} (fits : a.size ≤ width) : (encode a).1.length ≤ width := by
   simpa only [encode_bits,Nat.size_eq_bits_len] using fits
@@ -36,20 +55,25 @@ private theorem product_width (xs ys : BinaryArithmetic.Bits) :
 theorem quota_paid {supportSize period mass width : Nat}
     (slots : (2*supportSize).size ≤ width) (limit : period.size ≤ width) (count : mass.size ≤ width) :
     (quota supportSize period mass).2 ≤ budget width := by
-  let k := encode (2*supportSize)
+  let k := double supportSize
   let p := encode period
   let c := encode mass
   let product := mulCanonical k.1 c.1
+  have kFit : k.1.length ≤ width := by
+    simpa only [k,double_bits,Nat.size_eq_bits_len] using slots
+  have supportFit : supportSize.size ≤ width :=
+    (Nat.size_le_size (by omega : supportSize ≤ 2*supportSize)).trans slots
   have body : product.1.length ≤ 2*width :=
-    (product_width k.1 c.1).trans ((Nat.add_le_add (width_encode slots) (width_encode count)).trans_eq (by omega))
+    (product_width k.1 c.1).trans ((Nat.add_le_add kFit (width_encode count)).trans_eq (by omega))
   have pFit : p.1.length ≤ 2*width := (width_encode limit).trans (by omega)
-  have first := (encode_paid (2*supportSize)).trans
-    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right slots 1) 2))
+  have first : k.2 ≤ 16*(width+1)^2+2 :=
+    Nat.add_le_add_right ((encode_paid supportSize).trans
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right supportFit 1) 2))) 2
   have second := (encode_paid period).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right limit 1) 2))
   have third := (encode_paid mass).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right count 1) 2))
-  have mul := (canonical_charges (width_encode slots) (width_encode count)).2
+  have mul := (canonical_charges kFit (width_encode count)).2
   have div := divide_charge_bound body pFit
   let out := (divide product.1 p.1).quotient
   have outWidth : out.length ≤ 2*width := by

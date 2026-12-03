@@ -204,55 +204,76 @@ private theorem emit_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (P : 
     omega)
   simpa only [emit,List.map_map,Function.comp_def,cap] using Nat.add_le_add_right total 1
 
-private theorem flattened_clipped {n k period : Nat} (P : Fin k → Fin n → Nat)
+private def retainedCoordinates {n k : Nat} (P : Fin k → Fin n → Nat) : Vector Nat (k*n) :=
+  (Vector.ofFn fun j => Vector.ofFn (P j)).flatten
+
+private theorem retainedCoordinates_value {n k : Nat} (P : Fin k → Fin n → Nat) :
+    (retainedCoordinates P).get = MultiplePotentialBands.flattened P := by
+  funext i
+  simp only [retainedCoordinates,Vector.get_eq_getElem,Vector.getElem_flatten,Vector.getElem_ofFn]
+  rfl
+
+private theorem retainedCoordinates_clipped {n k period : Nat} (P : Fin k → Fin n → Nat)
     (clipped : ∀ j v, P j v ≤ period) (i : Fin (k*n)) :
-    MultiplePotentialBands.flattened P i ≤ period :=
-  clipped _ _
+    (retainedCoordinates P).get i ≤ period := by
+  rw [retainedCoordinates_value]
+  exact clipped _ _
+
+private def layoutWork (n k : Nat) : Nat := 6*k*n+2*k+4
 
 /-- Compute the ordered shift schedule and record the binary work in both
 schedule construction and the union-cut scans. -/
 def family {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
-    (period : Bits) (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
+    (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
     List (Finset (Fin n × Fin n)) × Nat :=
-  let shifts := MeasuredBandSchedule.schedule period (MultiplePotentialBands.flattened P)
-    positive (flattened_clipped P clipped)
+  let coordinates := retainedCoordinates P
+  let shifts := MeasuredBandSchedule.schedule period periodValue periodEq coordinates.get
+    positive (retainedCoordinates_clipped P clipped)
   let cuts := emit A P period shifts.1
-  (cuts.1,shifts.2+cuts.2+2)
+  (cuts.1,layoutWork n k+shifts.2+cuts.2+2)
 
 theorem family_value {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
-    (period : Bits) (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
-    (family A P period positive clipped).1 = MultiplePotentialBands.family A P (value period) := by
+    (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
+    (family A P period periodValue periodEq positive clipped).1 = MultiplePotentialBands.family A P (value period) := by
   change (emit A P period
-    (MeasuredBandSchedule.schedule period _ positive (flattened_clipped P clipped)).1).1 = _
-  rw [MeasuredBandSchedule.schedule_value]
+    (MeasuredBandSchedule.schedule period periodValue periodEq _ positive
+      (retainedCoordinates_clipped P clipped)).1).1 = _
+  rw [MeasuredBandSchedule.schedule_value,retainedCoordinates_value]
   exact emit_value A P period (schedule P (value period)) (fun _ => valid_shift P positive) clipped
 
 def budget (n k width : Nat) : Nat :=
-  MeasuredBandSchedule.budget (k*n) width+
+  layoutWork n k+MeasuredBandSchedule.budget (k*n) width+
     (2*(k*n+1)*(k*n*highBudget width+n*n*(12*k+8)+k*n+8)+1)+2
 
 theorem budget_mono {n m k l width limit : Nat} (vertices : n ≤ m) (groups : k ≤ l)
     (fits : width ≤ limit) : budget n k width ≤ budget m l limit := by
   have shifts := MeasuredBandSchedule.budget_mono (Nat.mul_le_mul groups vertices) fits
-  unfold budget highBudget
+  unfold budget highBudget layoutWork
   gcongr
 
 theorem family_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
-    (period : Bits) (positive : 0 < value period) (fits : period.length ≤ width)
+    (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (positive : 0 < value period) (fits : period.length ≤ width)
     (clipped : ∀ j v, P j v ≤ value period) :
-    (family A P period positive clipped).2 ≤ budget n k width := by
-  let shifts := MeasuredBandSchedule.schedule period (MultiplePotentialBands.flattened P)
-    positive (flattened_clipped P clipped)
-  have shiftEq : shifts.1 = schedule P (value period) :=
-    MeasuredBandSchedule.schedule_value period _ positive _
+    (family A P period periodValue periodEq positive clipped).2 ≤ budget n k width := by
+  let shifts := MeasuredBandSchedule.schedule period periodValue periodEq (retainedCoordinates P).get
+    positive (retainedCoordinates_clipped P clipped)
+  have shiftEq : shifts.1 = schedule P (value period) := by
+    change (MeasuredBandSchedule.schedule period periodValue periodEq _ positive
+      (retainedCoordinates_clipped P clipped)).1 = _
+    rw [MeasuredBandSchedule.schedule_value,retainedCoordinates_value]
+    rfl
   have valid : ∀ r ∈ shifts.1, r < value period := by
     rw [shiftEq]
     exact fun _ => valid_shift P positive
   have cap := schedule_length A P positive
   rw [← shiftEq] at cap
-  have build := MeasuredBandSchedule.schedule_paid period _ positive (flattened_clipped P clipped) fits
+  have build := MeasuredBandSchedule.schedule_paid period periodValue periodEq _ positive
+    (retainedCoordinates_clipped P clipped) fits
   have scans := (emit_paid A P period fits shifts.1 valid clipped).trans
     (Nat.add_le_add_right (Nat.mul_le_mul_right _ cap) 1)
-  exact Nat.add_le_add_right (Nat.add_le_add build scans) 2
+  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add_left build _) scans) 2
 
 end DirectedFlowCutGap.MeasuredClippedBandCut

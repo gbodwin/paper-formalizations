@@ -672,8 +672,9 @@ accepts the original graph-only wire and returns the same ordered cut list
 as the prior forward grouped entry, with the same refusal for malformed
 input. Its polynomial recorded charge covers parsing, cached distances,
 signature grouping, clipped minima, shift scheduling, and original-arc cut
-scans. The schedule sorts the actual breakpoints, takes adjacent gaps, and
-computes floor quotas using binary arithmetic. Its length bound is
+scans. The schedule uses a retained coordinate bank and reuses the decoded
+period from preparation. It sorts the actual breakpoints, takes adjacent
+gaps, and computes floor quotas using binary arithmetic. Its length bound is
 `2(kn+1)` for `k` groups. The charge uses fixed costs for retained-cell
 access and bounded structural list operations. Tape sampling, output
 serialization, and a full addressed-machine bound are separate.
