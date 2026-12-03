@@ -316,8 +316,8 @@ private theorem densePrefixSeparation_of_supports {N : ℕ} (positive : 0<N)
         fun _ cycle _ _ => triangleFree.false cycle⟩
     · rw [cost,count,mass]
       omega
-
-private theorem exists_ranked_role_supports (U : Type) [Fintype U] [Nonempty U] :
+/-- Realize finitely many roles on equally many owner and vertex labels, with incidence girth above twelve. -/
+theorem exists_ranked_role_supports (U : Type) [Fintype U] [Nonempty U] :
     ∃ N : ℕ, 0<N ∧ ∃ (supports : Fin N → List (Fin N)) (embed : Fin N → U ↪ Fin N) (role : Fin N → U),
       (∀ g a, role (embed g a)=a) ∧ (∀ g a, embed g a ∈ supports g) ∧
       (12:ℕ∞)<(pathIncidenceGraph supports).egirth := by

@@ -2329,26 +2329,37 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   interval-safe family of subsequences of injectively relabeled copies of
   a simple obstructed template, the loss is at least one incidence per
   copy, even when copies share vertex labels.
-  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L14)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L57)
-  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L81)
-  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L104)
-  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L126)
-  · [Strict loss for an unsafe family](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L164)
-  · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L174)
-  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L394)
-  · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L415).
+  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L18)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L61)
+  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L85)
+  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L108)
+  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L130)
+  · [Strict loss for an unsafe family](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L168)
+  · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L178)
+  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L399)
+  · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L420).
   A chain of twelve reversed blocks on thirteen rows excludes full bridges
   at every cutoff. Each row starts with the preceding block in reverse
   order when present, then traverses its own block forward when present.
   Opposite pruning keeps the forward blocks and the least vertex from each
   reversed block. The mass is 408 before pruning and 216 after it, and
-  every surviving row has length at most 18. Pruning a disjoint union
-  gives the disjoint union of its pruned components.
+  every surviving row has length at most 18. For simple components with
+  nonempty ambient vertex types, pruning a disjoint union gives the
+  disjoint union of its pruned components.
   [Full exclusion](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L47)
   · [Pruning](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L97)
   · [Exact counts](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L133)
   · [Pruning disjoint unions](OnlineReachabilityPreservers/OppositePruningDisjoint.lean#L67).
+  Joining the six-row example and this chain on disjoint roles within
+  each high-girth support gives a half-six-free family with \(N\) vertices,
+  \(19N\) rows, and mass \(422N\). Erasing first and then pruning keeps
+  \(229N\) and meets the \(13/24\) threshold. Every interval-safe
+  subsequence repair after pruning keeps at most \(228N\). With at most
+  half the rows nonempty it keeps at most \(171N\), below the \(5/12\)
+  threshold. Thus the first order gives a distinct nonempty half-six
+  witness with both original budgets, all four original-average caps,
+  and at least \(M/288\) mass.
+  [Dense separation of the row-support tests](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L670).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
