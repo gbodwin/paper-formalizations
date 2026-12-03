@@ -1676,7 +1676,7 @@ jobs:
             printf '%s\n' "$output"
             if (( status != 0 )); then exit "$status"; fi
             case "$output" in
-              *'unexpected tunable catalogue access'*|*'unexpected packed tunable catalogue access'*|*'unexpected actual-budget profile access'*|*'unexpected factor-tuned profile access'*|*'unexpected paid-residual profile access'*) exit 1 ;;
+              *'unexpected tunable catalogue access'*|*'unexpected packed tunable catalogue access'*|*'unexpected actual-budget profile access'*|*'unexpected factor-tuned profile access'*|*'unexpected paid-residual profile access'*|*'unexpected singleton profile access'*) exit 1 ;;
             esac
           done
       - name: Check original paid-arc residual preparation and reached draw
