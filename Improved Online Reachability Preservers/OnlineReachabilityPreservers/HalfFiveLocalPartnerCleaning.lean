@@ -1,0 +1,306 @@
+import OnlineReachabilityPreservers.HalfFiveBoundedLocalPartners
+
+/-! Half-five cleaning with one opposite partner per vertex.
+Support cohorts can exceed the width. Their shared ordering gives
+the same rank cuts on paired rows, and a full-width chunk cannot
+merge with another chunk in the fitted path partition. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+open scoped Sigma.Lex
+local notation "Before" => SourceAudit.BeforeIn
+
+theorem OppositeAtVertex.mem_both {I V : Type*} [DecidableEq V] {rows : I → List V}
+    {x : V} {i j : I} (h : OppositeAtVertex rows x i j) : x ∈ rows i ∧ x ∈ rows j := by
+  obtain ⟨_, opposite | opposite⟩ := h
+  · exact ⟨opposite.1.1, opposite.2.2.1⟩
+  · exact ⟨opposite.2.2.1, opposite.1.1⟩
+
+theorem OppositeAtVertex.ne_rows {I V : Type*} [DecidableEq V] {rows : I → List V}
+    {x : V} {i j : I} (h : OppositeAtVertex rows x i j) : i ≠ j := by
+  rintro rfl
+  obtain ⟨_, ⟨forward, backward⟩ | ⟨forward, backward⟩⟩ := h <;>
+    exact forward.2.2.asymm backward.2.2
+
+/-- Half-two exclusion forces the entire common set of an opposite pair
+to participate. Its common order is reversed in the two rows. -/
+theorem oppositeAtVertex_of_common_of_opposite {I V : Type*} [LinearOrder I] [LinearOrder V]
+    {rows : I → List V} (free : HalfBridgeFree (Before rows) 2)
+    {i j : I} {x y : V} (seed : OppositeAtVertex rows x i j)
+    (onI : y ∈ rows i) (onJ : y ∈ rows j) : OppositeAtVertex rows y i j := by
+  by_cases same : y = x
+  · exact same.symm ▸ seed
+  obtain ⟨xI, xJ⟩ := seed.mem_both
+  rcases listBefore_total onI xI same with iFirst | iSecond <;>
+    rcases listBefore_total onJ xJ same with jFirst | jSecond
+  · exact (no_parallel_list_steps free (by decide) seed.ne_rows iFirst jFirst).elim
+  · exact ⟨x, Or.inl ⟨iFirst,jSecond⟩⟩
+  · exact ⟨x, Or.inr ⟨jFirst,iSecond⟩⟩
+  · exact (no_parallel_list_steps free (by decide) seed.ne_rows iSecond jSecond).elim
+
+/-- Once a pair has an opposite comparison, the two local cohorts
+use the same vertex set. -/
+theorem localOppositeCohort_support_eq_inter {I V : Type*} [LinearOrder I] [LinearOrder V]
+    {rows : I → List V} (free : HalfBridgeFree (Before rows) 2)
+    {i j : I} {x : V} (seed : OppositeAtVertex rows x i j) :
+    (by classical exact (rows i).toFinset.filter (fun y => OppositeAtVertex rows y i j)) =
+      (rows i).toFinset ∩ (rows j).toFinset := by
+  classical
+  ext y
+  simp only [mem_filter, List.mem_toFinset, mem_inter]
+  exact ⟨fun h => ⟨h.1,h.2.mem_both.2⟩,
+    fun h => ⟨h.1, oppositeAtVertex_of_common_of_opposite free seed h.1 h.2⟩⟩
+
+
+/-- Of two different rank blocks containing members of the same cohort,
+at least one is full. The final remainder is unique. -/
+theorem at_least_one_full_orderBlock_of_ne {V : Type*} [LinearOrder V]
+    (cohort : Finset V) {L : ℕ} (positive : 0 < L) {a b : ℕ}
+    (aBound : a ≤ cohort.card / L) (bBound : b ≤ cohort.card / L) (different : a ≠ b) :
+    (orderBlock cohort L a).card = L ∨ (orderBlock cohort L b).card = L := by
+  rcases lt_or_gt_of_ne different with lt | gt
+  · exact Or.inl (orderBlock_card_of_full _ positive (lt.trans_le bBound))
+  · exact Or.inr (orderBlock_card_of_full _ positive (gt.trans_le aBound))
+
+/-- A width-sized protected chunk is an entire packed piece. -/
+theorem packed_piece_eq_of_full_protected_subset {V I J : Type*} [DecidableEq V]
+    {rows : I → List V} {pieces : J → List V} {parent : J → I}
+    (linked : I → V → V → Prop) {L : ℕ}
+    (covers : ∀ ⦃i x⦄, x ∈ rows i → ∃ j, parent j = i ∧ x ∈ pieces j)
+    (together : ∀ ⦃a b x y⦄, parent a = parent b →
+      x ∈ pieces a → y ∈ pieces b → linked (parent a) x y → a = b)
+    {a : J} (width : (pieces a).length ≤ L) {block : Finset V} {x : V}
+    (full : block.card = L) (inside : block ⊆ (rows (parent a)).toFinset)
+    (linksWithin : ∀ y ∈ block, linked (parent a) x y)
+    (onA : x ∈ pieces a) : (pieces a).toFinset = block := by
+  classical
+  have contained : block ⊆ (pieces a).toFinset := by
+    intro y on
+    obtain ⟨b, same, onB⟩ := covers (List.mem_toFinset.mp (inside on))
+    have eq := together same.symm onA onB (linksWithin y on)
+    exact List.mem_toFinset.mpr (eq.symm ▸ onB)
+  exact (eq_of_subset_of_card_le contained ((List.toFinset_card_le _).trans (width.trans_eq full.symm))).symm
+
+private noncomputable def localOppositeCohortSet {I V : Type*} [LinearOrder V]
+    (rows : I → List V) [DecidableEq I] (i : I) (key : I ⊕ V) : Finset V :=
+  (rows i).toFinset.filter (fun x => localOppositeCohort rows i x = key)
+
+private theorem localOppositeCohortSet_shared {I V : Type*} [LinearOrder I] [LinearOrder V]
+    {rows : I → List V} (free : HalfBridgeFree (Before rows) 2)
+    (unique : UniqueOppositePartnersAtVertices rows) {i j : I} {x : V}
+    (seed : OppositeAtVertex rows x i j) :
+    localOppositeCohortSet rows i (Sum.inl j) = (rows i).toFinset ∩ (rows j).toFinset := by
+  ext y
+  simp only [localOppositeCohortSet, mem_filter, List.mem_toFinset, mem_inter]
+  constructor
+  · rintro ⟨onI, key⟩
+    exact ⟨onI, (oppositeAtVertex_of_cohort key).mem_both.2⟩
+  · rintro ⟨onI, onJ⟩
+    exact ⟨onI, localOppositeCohort_partner unique (oppositeAtVertex_of_common_of_opposite free seed onI onJ)⟩
+
+private noncomputable def oppositeChunkKey {I V : Type*} [LinearOrder I] [LinearOrder V]
+    (rows : I → List V) (L : ℕ) (i : I) (x : V) : (I ⊕ V) × ℕ :=
+  let key := localOppositeCohort rows i x
+  (key, (predecessors (localOppositeCohortSet rows i key) x).card / L)
+
+private theorem mem_oppositeChunk {I V : Type*} [LinearOrder I] [LinearOrder V]
+    (rows : I → List V) (L : ℕ) (i : I) (key : I ⊕ V) (a : ℕ) (x : V) :
+    x ∈ orderBlock (localOppositeCohortSet rows i key) L a ↔
+      x ∈ rows i ∧ oppositeChunkKey rows L i x = (key, a) := by
+  constructor
+  · intro h
+    obtain ⟨inCohort, rank⟩ := mem_filter.mp h
+    obtain ⟨on, same⟩ := mem_filter.mp inCohort
+    refine ⟨List.mem_toFinset.mp on, Prod.ext same ?_⟩
+    change (predecessors (localOppositeCohortSet rows i (localOppositeCohort rows i x)) x).card / L = a
+    rwa [same]
+  · rintro ⟨on, same⟩
+    have keyEq : localOppositeCohort rows i x = key := congrArg Prod.fst same
+    have rank := congrArg Prod.snd same
+    change (predecessors (localOppositeCohortSet rows i (localOppositeCohort rows i x)) x).card / L = a at rank
+    rw [keyEq] at rank
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨List.mem_toFinset.mpr on, keyEq⟩, rank⟩
+
+
+/-- Packing cannot put two distinct chunks of one cohort together:
+at least one is a full-width chunk and occupies the packed row by itself. -/
+private theorem packedCoincidence_iff_same_chunk {n p : ℕ} {J : Type*}
+    (rows : Fin p → List (Fin n)) {pieces : J → List (Fin n)} {parent : J → Fin p}
+    {L : ℕ} (positive : 0 < L) (width : ∀ i, (pieces i).length ≤ L)
+    (covers : ∀ ⦃i x⦄, x ∈ rows i → ∃ j, parent j = i ∧ x ∈ pieces j)
+    (together : ∀ ⦃a b x y⦄, parent a = parent b →
+      x ∈ pieces a → y ∈ pieces b → oppositeChunkKey rows L (parent a) x =
+        oppositeChunkKey rows L (parent a) y → a = b)
+    {i : Fin p} {x y : Fin n} (onX : x ∈ rows i) (onY : y ∈ rows i)
+    (same : localOppositeCohort rows i x = localOppositeCohort rows i y) :
+    (∃ a, parent a = i ∧ x ∈ pieces a ∧ y ∈ pieces a) ↔
+      oppositeChunkKey rows L i x = oppositeChunkKey rows L i y := by
+  let key := localOppositeCohort rows i x
+  let S := localOppositeCohortSet rows i key
+  let rank (v : Fin n) := (predecessors S v).card / L
+  have xKey : oppositeChunkKey rows L i x = (key, rank x) := rfl
+  have yKey : oppositeChunkKey rows L i y = (key, rank y) := by
+    have keyEq : localOppositeCohort rows i y = key := same.symm
+    unfold oppositeChunkKey
+    simp only [keyEq]
+    rfl
+  constructor
+  · rintro ⟨a, ap, xa, ya⟩
+    by_contra different
+    have rankDifferent : rank x ≠ rank y := by
+      intro eq
+      exact different (xKey.trans ((congrArg (fun r => (key, r)) eq).trans yKey.symm))
+    have separate {u v : Fin n} (uKey : oppositeChunkKey rows L i u = (key, rank u))
+        (vKey : oppositeChunkKey rows L i v = (key, rank v))
+        (ua : u ∈ pieces a) (va : v ∈ pieces a)
+        (full : (orderBlock S L (rank u)).card = L) (ne : rank u ≠ rank v) : False := by
+      let block := orderBlock S L (rank u)
+      have blockInside : block ⊆ (rows (parent a)).toFinset := by
+        intro t on
+        rw [ap]
+        exact List.mem_toFinset.mpr ((mem_oppositeChunk rows L i key (rank u) t).mp on).1
+      have carries (t : Fin n) (on : t ∈ block) :
+          oppositeChunkKey rows L (parent a) u = oppositeChunkKey rows L (parent a) t := by
+        rw [ap, uKey]
+        exact ((mem_oppositeChunk rows L i key (rank u) t).mp on).2.symm
+      have eq := packed_piece_eq_of_full_protected_subset
+        (fun i x y => oppositeChunkKey rows L i x = oppositeChunkKey rows L i y)
+        (fun {_ _} h => covers h) (fun {_ _ _ _} a b c d => together a b c d)
+        (width a) full blockInside carries ua
+      have vBlock : v ∈ block := by
+        change v ∈ orderBlock S L (rank u)
+        rw [← eq]
+        exact List.mem_toFinset.mpr va
+      have overlap : oppositeChunkKey rows L i v = (key, rank u) :=
+        ((mem_oppositeChunk rows L i key (rank u) v).mp vBlock).2
+      exact ne ((congrArg Prod.snd (overlap.symm.trans vKey)))
+    obtain full | full := at_least_one_full_orderBlock_of_ne S positive
+      (Nat.div_le_div_right (card_filter_le _ _)) (Nat.div_le_div_right (card_filter_le _ _)) rankDifferent
+    · exact separate xKey yKey xa ya full rankDifferent
+    · exact separate yKey xKey ya xa full rankDifferent.symm
+  · intro eq
+    obtain ⟨a, ap, xa⟩ := covers onX
+    obtain ⟨b, bp, yb⟩ := covers onY
+    have samePiece := together (ap.trans bp.symm) xa yb (ap.symm ▸ eq)
+    exact ⟨a, ap, xa, samePiece.symm ▸ yb⟩
+
+private theorem exists_capped_path_partition_of_chunk_keys {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (width : 0 < L) (i : Fin p) :
+    ∃ groups, CappedPathPartition (rows i).toFinset
+      (fun x y => x ∈ rows i ∧ y ∈ rows i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y)
+      L groups := by
+  classical
+  refine CappedPathPartition.of_labels _ _ (oppositeChunkKey rows L i) _ ?_ ?_
+  · rintro ⟨key, rank⟩
+    have same : ((rows i).toFinset.filter (fun x => oppositeChunkKey rows L i x = (key, rank))) =
+        orderBlock (localOppositeCohortSet rows i key) L rank := by
+      ext x
+      rw [mem_filter, List.mem_toFinset, mem_oppositeChunk]
+    rw [same]
+    exact orderBlock_card _ width _
+  · intro x y on
+    exact ⟨List.mem_toFinset.mpr on.1, List.mem_toFinset.mpr on.2.1, on.2.2⟩
+
+private theorem alignedOppositePieces_of_packed_chunks {n p : ℕ} {J : Type*}
+    (rows : Fin p → List (Fin n)) {pieces : J → List (Fin n)} {parent : J → Fin p}
+    (free : HalfBridgeFree (Before rows) 2) (unique : UniqueOppositePartnersAtVertices rows)
+    {L : ℕ} (positive : 0 < L) (width : ∀ i, (pieces i).length ≤ L)
+    (covers : ∀ ⦃i x⦄, x ∈ rows i → ∃ j, parent j = i ∧ x ∈ pieces j)
+    (together : ∀ ⦃a b x y⦄, parent a = parent b →
+      x ∈ pieces a → y ∈ pieces b → oppositeChunkKey rows L (parent a) x =
+        oppositeChunkKey rows L (parent a) y → a = b) :
+    AlignedOppositePieces rows pieces parent := by
+  intro i j x y forward backward
+  have atX : OppositeAtVertex rows x i j := ⟨y, Or.inl ⟨forward,backward⟩⟩
+  have atY : OppositeAtVertex rows y i j := ⟨x, Or.inr ⟨backward,forward⟩⟩
+  have ix := localOppositeCohort_partner unique atX
+  have iy := localOppositeCohort_partner unique atY
+  have jx := localOppositeCohort_partner unique atX.symm
+  have jy := localOppositeCohort_partner unique atY.symm
+  have ci := localOppositeCohortSet_shared free unique atX
+  have cj := localOppositeCohortSet_shared free unique atX.symm
+  rw [packedCoincidence_iff_same_chunk rows positive width (fun {_ _} h => covers h)
+        (fun {_ _ _ _} a b c d => together a b c d) forward.1 forward.2.1 (ix.trans iy.symm),
+    packedCoincidence_iff_same_chunk rows positive width (fun {_ _} h => covers h)
+        (fun {_ _ _ _} a b c d => together a b c d) backward.2.1 backward.1 (jx.trans jy.symm)]
+  simp only [oppositeChunkKey, ix, iy, jx, jy, ci, cj, Prod.mk.injEq, true_and]
+  rw [inter_comm (rows j).toFinset (rows i).toFinset]
+
+/-- At half cutoff five, the original-average caps hold whenever each
+row has at most one opposite partner at a given vertex. The partner can
+vary with the vertex, and its intersection can exceed a path width. -/
+theorem regularization_list_frozen_half_five_of_local_opposite_partners {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  let L := 4 * M / p
+  by_cases enough : 2 * p ≤ M
+  · have positive : 0 < L := (four_average_width hp long).1
+    let links (i : Fin p) (x y : Fin n) :=
+      x ∈ rows i ∧ y ∈ rows i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y
+    have pools : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups :=
+      exists_capped_path_partition_of_chunk_keys rows positive
+    obtain ⟨sizes, pieces, simplePieces, safe, width, mass, _, remainder⟩ :=
+      split_of_capped_path_partitions_preserving simple links pools
+        (fun _ pieces => (∀ i, (pieces i).length ≤ L) →
+          HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
+        (fun sizes pieces pieceSimple members covers steps apart together width => by
+          have parentMono : Monotone (fun (i : Σₗ i : Fin p, Fin (sizes i)) => i.fst) := by
+            intro i j h
+            rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
+            · exact hlt.le
+            · exact eq.le
+          have aligned := alignedOppositePieces_of_packed_chunks rows
+            (fun _ size => free (size.trans (by decide))) unique positive width
+            (fun {_ _} h => covers h) (fun {_ _ _ _} ap xa ya eq =>
+              together ap xa ya ⟨members xa, ap.symm ▸ members ya, eq⟩)
+          exact ⟨halfFive_of_alignedOppositePieces free pieceSimple parentMono
+              (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d) aligned,
+            uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
+              (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
+    obtain ⟨freePieces, uniquePieces⟩ := safe width
+    let full := (univ : Finset (Σₗ i : Fin p, Fin (sizes i))).filter
+      (fun i => L / 2 < (pieces i).length)
+    have rest : (univ \ full).card ≤ p := by
+      have same : univ \ full = univ.filter (fun i => (pieces i).length ≤ L / 2) := by
+        ext i
+        simp [full]
+      rw [same]
+      exact remainder
+    exact regularization_list_frozen_half_five_of_piece_profile pieces freePieces uniquePieces
+      simplePieces hn hp dense enough mass width
+      ⟨full, fun i on => (mem_filter.mp on).2.le, rest⟩
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long (by omega)
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ bound b _ => (allowed bound).false b,lower,upper,caps⟩
+
+
+/-- Distinct nonempty rows have a distinct nonempty witness retaining
+one eighth of the mass when opposite partners are unique at each vertex. -/
+theorem regularization_literal_frozen_half_five_of_local_opposite_partners {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (unique : UniqueOppositePartnersAtVertices rows) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 8 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,simple,allowed,lower,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 8) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_local_opposite_partners
+        rows (fun i => (valid i).2) free unique hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
+
+end OnlineReachabilityPreservers

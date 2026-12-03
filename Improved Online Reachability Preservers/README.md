@@ -1809,12 +1809,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Vertex copies preserve half-five exclusion](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L52)
   · [Cleaning from fitted rows](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L289).
 - The path fit can also be constructed from a simple half-five-free
-  input with vertex-by-vertex opposite partners if every opposite
-  pair's common vertices fit in one original-width path piece.
+  input with vertex-by-vertex opposite partners if the number of
+  common vertices for each opposite pair is at most the original upper
+  length cap.
   The construction groups those vertices without changing their path
   order and retains at least \(M/8\) within both budgets and all four caps.
   [Indexed witness](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L300)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L366).
+- The original-average \(M/8\) guarantee also holds without the
+  bound on the common vertices. Split each shared set into
+  aligned width blocks. A full block fills its piece, and each
+  shared set has at most one short block, so repacking does not
+  break the alignment. Each vertex still has at most one opposite
+  partner on each path.
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L233)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L289).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of

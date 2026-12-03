@@ -182,7 +182,7 @@ theorem regularization_list_frozen_half_five_of_aligned_piece_profile {n p : ℕ
       (fun {_ _ _} a b c d => apart a b c d))
     simple hn hp dense long
 
-private theorem CappedPathPartition.of_labels {V A : Type*} [DecidableEq V] [DecidableEq A]
+theorem CappedPathPartition.of_labels {V A : Type*} [DecidableEq V] [DecidableEq A]
     (vertices : Finset V) (linked : V → V → Prop) (label : V → A) (width : ℕ)
     (cap : ∀ a, (vertices.filter (fun x => label x = a)).card ≤ width)
     (safe : ∀ ⦃x y⦄, linked x y → x ∈ vertices ∧ y ∈ vertices ∧ label x = label y) :
@@ -218,12 +218,12 @@ private theorem CappedPathPartition.of_labels {V A : Type*} [DecidableEq V] [Dec
     exact ⟨fiber (label x), mem_image_of_mem fiber (mem_image_of_mem label onX),
       mem_filter.mpr ⟨onX, rfl⟩, mem_filter.mpr ⟨onY, same.symm⟩⟩
 
-private noncomputable def localOppositeCohort {I V : Type*} [DecidableEq V]
+noncomputable def localOppositeCohort {I V : Type*} [DecidableEq V]
     (rows : I → List V) (i : I) (x : V) : I ⊕ V := by
   classical
   exact if partner : ∃ j, OppositeAtVertex rows x i j then Sum.inl partner.choose else Sum.inr x
 
-private theorem localOppositeCohort_partner {I V : Type*} [DecidableEq V] {rows : I → List V}
+theorem localOppositeCohort_partner {I V : Type*} [DecidableEq V] {rows : I → List V}
     (unique : UniqueOppositePartnersAtVertices rows) {i j : I} {x : V}
     (opposite : OppositeAtVertex rows x i j) : localOppositeCohort rows i x = Sum.inl j := by
   classical
@@ -231,7 +231,7 @@ private theorem localOppositeCohort_partner {I V : Type*} [DecidableEq V] {rows 
   simp only [localOppositeCohort, dite_eq_left partner, Sum.inl.injEq]
   exact unique partner.choose_spec opposite
 
-private theorem oppositeAtVertex_of_cohort {I V : Type*} [DecidableEq V] {rows : I → List V}
+theorem oppositeAtVertex_of_cohort {I V : Type*} [DecidableEq V] {rows : I → List V}
     {i j : I} {x : V} (eq : localOppositeCohort rows i x = Sum.inl j) :
     OppositeAtVertex rows x i j := by
   classical
