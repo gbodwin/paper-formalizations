@@ -2,6 +2,7 @@ import DirectedFlowCutGap.MultiplePotentialBands
 import DirectedFlowCutGap.BinaryNaturalView
 import Batteries.Data.Vector.Lemmas
 import DirectedFlowCutGap.MeasuredBandSchedule
+import DirectedFlowCutGap.GroupedCutRows
 
 /-! A clipped coordinate plus an in-period shift lies below twice the period.
 Build all high-side bits with binary comparisons, then scan the original arcs. -/
@@ -103,20 +104,26 @@ theorem cut_paid {n width : Nat} (A : Vector (Vector Bool n) n) (positions : Fin
 
 /-- Each group uses one retained vector of high-side bits. Scan the original
 arc bank once and test those vectors for an increasing band. -/
-def unionCut {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
-    (period : Bits) (shift : Nat) : Finset (Fin n × Fin n) × Nat :=
+def unionRows {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Nat) : GroupedCutRows n × Nat :=
   let flags := Vector.ofFn fun j : Fin k => Vector.ofFn fun v : Fin n => high period shift (positions j v)
-  let chosen := Finset.univ.filter fun e : Fin n × Fin n =>
+  let chosen := GroupedCutRows.select fun e : Fin n × Fin n =>
     A[e.1.val][e.2.val] && (List.finRange k).any (fun j =>
       !((flags.get j).get e.1).1 && ((flags.get j).get e.2).1)
   (chosen,(∑ j : Fin k, ∑ v : Fin n, ((flags.get j).get v).2)+n*n*(12*k+8)+k*n+4)
+
+def unionCut {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Nat) : Finset (Fin n × Fin n) × Nat :=
+  let row := unionRows A positions period shift
+  (row.1.edges,row.2)
 
 theorem unionCut_value {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
     (period : Bits) (shift : Nat) (validShift : shift < value period)
     (clipped : ∀ j v, positions j v ≤ value period) :
     (unionCut A positions period shift).1 = MultiplePotentialBands.unionCut A positions (value period) shift := by
   ext e
-  simp only [unionCut,MultiplePotentialBands.unionCut,PotentialBandCut.cut,Finset.mem_filter,Finset.mem_univ,true_and,
+  simp only [unionCut,unionRows,GroupedCutRows.select_mem,MultiplePotentialBands.unionCut,PotentialBandCut.cut,
+    Finset.mem_filter,Finset.mem_univ,true_and,
     Vector.get_ofFn,Finset.mem_biUnion,Bool.and_eq_true,List.any_eq_true,List.mem_finRange,Bool.not_eq_true']
   constructor
   · rintro ⟨actual,⟨j,lowFlag,highFlag⟩⟩
@@ -151,7 +158,7 @@ theorem unionCut_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (position
       _ ≤ ∑ _j : Fin k, ∑ _v : Fin n, highBudget width :=
         Finset.sum_le_sum (fun j _ => Finset.sum_le_sum (fun v _ => high_paid widthFit validShift (clipped j v)))
       _ = _ := by simp [Nat.mul_assoc]
-  simp only [unionCut,Vector.get_ofFn]
+  simp only [unionCut,unionRows,Vector.get_ofFn]
   omega
 
 private def schedule {n k : Nat} (P : Fin k → Fin n → Nat) (period : Nat) : List Nat :=
@@ -168,16 +175,21 @@ private theorem schedule_length {n k period : Nat} (A : Vector (Vector Bool n) n
   simpa only [MultiplePotentialBands.family,List.length_map,schedule] using
     (MultiplePotentialBands.horizon A P positive).2
 
+private def emitRows {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
+    (period : Bits) (shifts : List Nat) : List (GroupedCutRows n) × Nat :=
+  let emitted := shifts.map (unionRows A P period)
+  (emitted.map Prod.fst, (emitted.map fun x => x.2+4).sum+1)
+
 private def emit {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     (period : Bits) (shifts : List Nat) : List (Finset (Fin n × Fin n)) × Nat :=
-  let emitted := shifts.map (unionCut A P period)
-  (emitted.map Prod.fst, (emitted.map fun x => x.2+4).sum+1)
+  let emitted := emitRows A P period shifts
+  (emitted.1.map GroupedCutRows.edges,emitted.2)
 
 private theorem emit_value {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     (period : Bits) (shifts : List Nat) (valid : ∀ r ∈ shifts, r < value period)
     (clipped : ∀ j v, P j v ≤ value period) :
     (emit A P period shifts).1 = shifts.map (MultiplePotentialBands.unionCut A P (value period)) := by
-  simp only [emit,List.map_map]
+  simp only [emit,emitRows,List.map_map]
   apply List.map_congr_left
   intro shift listed
   exact unionCut_value A P period shift (valid shift listed) clipped
@@ -202,7 +214,7 @@ private theorem emit_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (P : 
     have paid := unionCut_paid A P period shift fits (valid shift active) clipped
     unfold cap
     omega)
-  simpa only [emit,List.map_map,Function.comp_def,cap] using Nat.add_le_add_right total 1
+  simpa only [emit,emitRows,List.map_map,Function.comp_def,cap,unionCut] using Nat.add_le_add_right total 1
 
 private def retainedCoordinates {n k : Nat} (P : Fin k → Fin n → Nat) : Vector Nat (k*n) :=
   (Vector.ofFn fun j => Vector.ofFn (P j)).flatten
@@ -223,15 +235,28 @@ private def layoutWork (n k : Nat) : Nat := 6*k*n+2*k+4
 
 /-- Compute the ordered shift schedule and record the binary work in both
 schedule construction and the union-cut scans. -/
+def familyRows {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
+    (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
+    List (GroupedCutRows n) × Nat :=
+  let coordinates := retainedCoordinates P
+  let shifts := MeasuredBandSchedule.schedule period periodValue periodEq coordinates.get
+    positive (retainedCoordinates_clipped P clipped)
+  let cuts := emitRows A P period shifts.1
+  (cuts.1,layoutWork n k+shifts.2+cuts.2+2)
+
 def family {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
     (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
     List (Finset (Fin n × Fin n)) × Nat :=
-  let coordinates := retainedCoordinates P
-  let shifts := MeasuredBandSchedule.schedule period periodValue periodEq coordinates.get
-    positive (retainedCoordinates_clipped P clipped)
-  let cuts := emit A P period shifts.1
-  (cuts.1,layoutWork n k+shifts.2+cuts.2+2)
+  let rows := familyRows A P period periodValue periodEq positive clipped
+  (rows.1.map GroupedCutRows.edges,rows.2)
+
+theorem familyRows_project {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
+    (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (positive : 0 < value period) (clipped : ∀ j v, P j v ≤ value period) :
+    (familyRows A P period periodValue periodEq positive clipped).1.map GroupedCutRows.edges =
+      (family A P period periodValue periodEq positive clipped).1 := rfl
 
 theorem family_value {n k : Nat} (A : Vector (Vector Bool n) n) (P : Fin k → Fin n → Nat)
     (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)

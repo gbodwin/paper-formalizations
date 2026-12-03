@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.SharedMeasuredOrientation
 import DirectedFlowCutGap.GroupedEdgeFairTape
+import DirectedFlowCutGap.GroupedDrawTransfer
 
 /-! Prepare the original graph once, select an orientation from the retained
 threshold table, and draw from its exact ordered family on the literal tape. -/
@@ -10,23 +11,27 @@ open MeasuredDistanceCoordinates (prepareRetained prepareRetained_value prepareR
 open DistancePotentialCover.Grouped (FamilyOutput)
 open GroupedEdgeFairTape (Draw)
 
-private def cutsFrom {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) :
-    FamilyOutput n × Nat :=
-  SharedMeasuredOrientation.family data.adjacency data.periodBits data.periodNat
+private def rowsFrom {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) :
+    List (GroupedCutRows n) × Nat :=
+  SharedMeasuredOrientation.familyRows data.adjacency data.periodBits data.periodNat
     data.period_eq data.period_positive data.entries
 
-def familyOnSource (source : Bits) : Option (Σ n, FamilyOutput n) × Nat :=
+def familyRowsOnSource (source : Bits) : Option (Σ n, List (GroupedCutRows n)) × Nat :=
   let ready := prepareRetained source
   match ready.1 with
   | none => (none,ready.2+4)
   | some ⟨n,data⟩ =>
-    let cuts := cutsFrom data
+    let cuts := rowsFrom data
     (some ⟨n,cuts.1⟩,ready.2+cuts.2+4)
+
+def familyOnSource (source : Bits) : Option (Σ n, FamilyOutput n) × Nat :=
+  let result := familyRowsOnSource source
+  (result.1.map (fun ⟨n,rows⟩ => ⟨n,rows.map GroupedCutRows.edges⟩),result.2)
 
 theorem familyOnSource_value (source : Bits) :
     (familyOnSource source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ =>
       ⟨n,TwoSidedGroupedDistanceCover.family A w⟩ := by
-  unfold familyOnSource
+  unfold familyOnSource familyRowsOnSource
   dsimp only
   rw [prepareRetained_value]
   cases MeasuredRescaleWire.unpack source with
@@ -43,14 +48,14 @@ def familyBudget (bits : Nat) : Nat :=
 theorem familyOnSource_paid (source : Bits) : (familyOnSource source).2 ≤ familyBudget source.length := by
   have prep : (prepareRetained source).2 ≤ MeasuredDistanceCoordinates.prepareBudget source.length :=
     MeasuredDistanceCoordinates.prepareRetained_paid source
-  unfold familyOnSource
+  unfold familyOnSource familyRowsOnSource
   dsimp only
   split
   · unfold familyBudget
     omega
   · rename_i n data ready
     obtain ⟨vertices,period,coordinates⟩ := prepareRetained_bounds ready
-    have work : (cutsFrom data).2 ≤ SharedMeasuredOrientation.budget source.length (source.length^3+1) :=
+    have work : (rowsFrom data).2 ≤ SharedMeasuredOrientation.budget source.length (source.length^3+1) :=
       (SharedMeasuredOrientation.family_paid _ _ _ _ _ _ period coordinates).trans
         (SharedMeasuredOrientation.budget_mono vertices le_rfl)
     exact Nat.add_le_add_right (Nat.add_le_add prep work) 4
@@ -113,5 +118,69 @@ theorem drawOnSource_paid (source : Bits) (trials : Nat) (tape : Bits) :
       unfold BinaryFamilySampler.budget BinaryFamilySampler.listCharge
       gcongr
     simpa only [drawBudget,horizon,Nat.add_assoc] using Nat.add_le_add_right (Nat.add_le_add prep sampler) 4
+
+abbrev RowDraw (n : Nat) := Option ((Option (GroupedCutRows n) × Nat) × EncodedSolverBits.Tape)
+
+/-- Keep the selected row list for direct serialization. -/
+def drawRowsOnSource (source : Bits) (trials : Nat) (tape : Bits) : Option (Σ n, RowDraw n) × Nat :=
+  let family := familyRowsOnSource source
+  match family.1 with
+  | none => (none,family.2+4)
+  | some ⟨n,rows⟩ =>
+    let picked := MeasuredFamilySampler.draw rows trials tape
+    (some ⟨n,picked.1⟩,family.2+picked.2+4)
+
+def drawEdges {n : Nat} (draw : RowDraw n) : Draw n :=
+  draw.map (fun ((cut,fee),tape) => ((cut.map GroupedCutRows.edges,fee),tape))
+
+theorem drawRowsOnSource_refines (source : Bits) (trials : Nat) (tape : Bits) :
+    drawOnSource source trials tape =
+      let result := drawRowsOnSource source trials tape
+      (result.1.map (fun ⟨n,draw⟩ => ⟨n,drawEdges draw⟩),result.2) := by
+  unfold drawOnSource drawRowsOnSource familyOnSource
+  dsimp only
+  cases (familyRowsOnSource source).1 with
+  | none => rfl
+  | some value =>
+    obtain ⟨n,rows⟩ := value
+    simp only [Option.map_some,GroupedDrawTransfer.draw_map]
+    rfl
+
+theorem drawRowsOnSource_paid (source : Bits) (trials : Nat) (tape : Bits) :
+    (drawRowsOnSource source trials tape).2 ≤ drawBudget source.length trials := by
+  have paid := drawOnSource_paid source trials tape
+  rw [drawRowsOnSource_refines] at paid
+  exact paid
+
+theorem drawRowsOnSource_dimension {source tape : Bits} {trials n : Nat} {draw : RowDraw n}
+    (returned : (drawRowsOnSource source trials tape).1 = some ⟨n,draw⟩) : n ≤ source.length := by
+  have parsed := drawOnSource_value source trials tape
+  rw [drawRowsOnSource_refines] at parsed
+  dsimp only at parsed
+  rw [returned,Option.map_some] at parsed
+  obtain ⟨⟨m,A,w⟩,ready,matchGraph⟩ := Option.map_eq_some_iff.mp parsed.symm
+  have dimension : m = n := congrArg Sigma.fst matchGraph
+  exact dimension ▸ (MeasuredRescaleWire.unpack_fields ready).1
+
+theorem drawRowsOnSource_metadata {source tape rest : Bits} {trials n fee used : Nat}
+    {cut : Option (GroupedCutRows n)}
+    (returned : (drawRowsOnSource source trials tape).1 = some ⟨n,some ((cut,fee),(rest,used))⟩) :
+    fee ≤ drawBudget source.length trials ∧ rest = tape.drop used ∧ used ≤ tape.length := by
+  have total := drawRowsOnSource_paid source trials tape
+  unfold drawRowsOnSource at returned total
+  dsimp only at returned total
+  cases hl : (familyRowsOnSource source).1 with
+  | none => simp [hl] at returned
+  | some family =>
+    obtain ⟨m,rows⟩ := family
+    simp only [hl] at returned total
+    have same := Option.some.inj returned
+    have dimension : m = n := congrArg Sigma.fst same
+    subst m
+    have observed : (MeasuredFamilySampler.draw rows trials tape).1 = some ((cut,fee),(rest,used)) := by
+      simpa only [Sigma.mk.injEq,heq_eq_eq,true_and] using same
+    have equality := MeasuredFamilySampler.draw_complete_fee rows trials tape observed
+    rw [equality] at total
+    exact ⟨by omega,GroupedDrawTransfer.draw_trace rows trials tape observed⟩
 
 end DirectedFlowCutGap.MeasuredOrientedFamilyWire

@@ -691,3 +691,15 @@ recorded-work bound is polynomial in the source length and the numeric trial
 count. The original-factor marginal guarantee retains the group-count or
 checked-allowance hypothesis of the existing fair-tape theorem. Structural
 address costs and output serialization remain separate.
+
+The [literal grouped output writer](DirectedFlowCutGap/MeasuredGroupedSerializedWire.lean)
+keeps ordered arc lists through the grouped sampler. Once a cut is selected,
+it computes binary row-major addresses, writes its arcs into the payload
+trie, and reads the original dense mask. The bit frame preserves the exact
+selected cut, recorded draw fee, used-bit count, and unread suffix. Separate
+frames represent bounded rejection and tape exhaustion, with malformed graph
+input refused before writing a frame. Decoding gives the prior optional result
+on every source and tape. The recorded-work bound includes mask addressing
+and serialization and is polynomial in source length, numeric trial count,
+and tape length. The preparation and traversal fees retain their stated
+structural model.

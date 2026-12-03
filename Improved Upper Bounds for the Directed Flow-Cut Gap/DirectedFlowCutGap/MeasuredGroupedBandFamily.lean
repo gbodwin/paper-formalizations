@@ -34,20 +34,33 @@ private theorem minima_clipped {n k : Nat} (coordinates : Fin n → Fin n → Na
   simpa only [minima,Vector.get_ofFn] using
     MeasuredClippedMin.within period (fun s => coordinates s v) (groups.get j).1
 
-def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+def familyRows {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
     (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :
-    List (Finset (Fin n × Fin n)) × Nat :=
+    List (GroupedCutRows n) × Nat :=
   let grouped := prepare flag
   let keys := grouped.1.2
   let groups := memberRows grouped.1.1 keys
   let vertices := minima coordinates periodValue groups
-  let cuts := MeasuredClippedBandCut.family A (fun j v => ((vertices.get j).get v).1)
+  let cuts := MeasuredClippedBandCut.familyRows A (fun j v => ((vertices.get j).get v).1)
     period periodValue periodEq positive (fun j v =>
       (minima_clipped coordinates periodValue groups j v).trans periodEq.le)
   (cuts.1, grouped.2+(∑ j : Fin keys.length, (groups.get j).2)+
     (∑ j : Fin keys.length, ∑ v : Fin n, ((vertices.get j).get v).2)+
     keys.length*(n+2)+cuts.2+4)
+
+def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :
+    List (Finset (Fin n × Fin n)) × Nat :=
+  let rows := familyRows A period periodValue periodEq positive flag coordinates
+  (rows.1.map GroupedCutRows.edges,rows.2)
+
+theorem familyRows_project {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :
+    (familyRows A period periodValue periodEq positive flag coordinates).1.map GroupedCutRows.edges =
+      (family A period periodValue periodEq positive flag coordinates).1 := rfl
 
 private theorem memberRows_value {n : Nat} (flag : Fin n → Fin n → Bool)
     (keys : List (List (Fin n))) (j : Fin keys.length) :
@@ -68,7 +81,8 @@ theorem family_value {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : 
           (fun s tail => min (coordinates s v) tail) (value period)
       MultiplePotentialBands.family A positions (value period) := by
   subst periodValue
-  simp only [family,MeasuredClippedBandCut.family_value,minima,Vector.get_ofFn,
+  simp only [family,familyRows,MeasuredClippedBandCut.familyRows_project,MeasuredClippedBandCut.family_value,
+    minima,Vector.get_ofFn,
     MeasuredClippedMin.run_value,memberRows_value]
   exact congrArg (fun keys : List (List (Fin n)) => MultiplePotentialBands.family A
     (fun j v => ((List.finRange n).filter (fun s => (List.finRange n).filter (flag s) == keys.get j)).foldr

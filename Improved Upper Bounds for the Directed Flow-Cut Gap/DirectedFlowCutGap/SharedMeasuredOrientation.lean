@@ -158,37 +158,49 @@ private def restoreWork (n : Nat) (cut : Finset (Fin n × Fin n)) : Nat :=
 
 private def transposeWork (n : Nat) : Nat := 8*n*n+4*n+4
 
-def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+def familyRows {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
-    (entries : Vector (Vector Entry n) n) : List (Finset (Fin n × Fin n)) × Nat :=
+    (entries : Vector (Vector Entry n) n) : List (GroupedCutRows n) × Nat :=
   let directed := selectForward (flags entries)
   if directed.1 then
-    let cuts := MeasuredGroupedBandFamily.family A period periodValue periodEq positive
+    let cuts := MeasuredGroupedBandFamily.familyRows A period periodValue periodEq positive
       (flags entries) (coordinates entries)
     (cuts.1,directed.2+cuts.2+4)
   else
-    let cuts := MeasuredGroupedBandFamily.family (transpose A) period periodValue periodEq positive
+    let cuts := MeasuredGroupedBandFamily.familyRows (transpose A) period periodValue periodEq positive
       (swap (flags entries)) (swap (coordinates entries))
-    (cuts.1.map restore,directed.2+transposeWork n+cuts.2+(cuts.1.map (restoreWork n)).sum+4)
+    (cuts.1.map GroupedCutRows.reverse,
+      directed.2+transposeWork n+cuts.2+(cuts.1.map fun row => 4*row.arcs.length+3).sum+4)
+
+def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (entries : Vector (Vector Entry n) n) : List (Finset (Fin n × Fin n)) × Nat :=
+  let rows := familyRows A period periodValue periodEq positive entries
+  (rows.1.map GroupedCutRows.edges,rows.2)
 
 theorem family_value (A : Adjacency n) (w : Weights n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
     (correctPeriod : value period = RationalComputedPotential.period w) :
     (family A period periodValue periodEq positive (build A w period).1).1 =
       TwoSidedGroupedDistanceCover.family A w := by
-  unfold family
+  unfold family familyRows
   dsimp only
   rw [selectForward_value,groupCount_measured,flags_reverse,groupCount_measured]
   let front := DistancePotentialCover.Grouped.groupCount A w
   let back := DistancePotentialCover.Grouped.groupCount (transpose A) (reverseWeights w)
-  change ((if decide (front ≤ back) then _ else _) : List (Finset (Fin n × Fin n)) × Nat).1 =
-    if front ≤ back then _ else _
+  change ((if decide (front ≤ back) then _ else _) : List (GroupedCutRows n) × Nat).1.map
+    GroupedCutRows.edges = if front ≤ back then _ else _
   by_cases prefer : front ≤ back
-  · simp only [prefer,decide_true,ite_true]
+  · simp only [prefer,decide_true,ite_true,MeasuredGroupedBandFamily.familyRows_project]
     rw [MeasuredGroupedBandFamily.family_value]
     exact DistancePotentialCover.Grouped.family_fromEntries A w period correctPeriod
   · simp only [prefer,decide_false,Bool.false_eq_true,ite_false]
-    rw [coordinates_reverse,MeasuredGroupedBandFamily.family_value]
+    rw [coordinates_reverse,List.map_map]
+    change (MeasuredGroupedBandFamily.familyRows (transpose A) period periodValue periodEq positive
+      (flags (build (transpose A) (reverseWeights w) period).1)
+      (coordinates (build (transpose A) (reverseWeights w) period).1)).1.map
+      (restore ∘ GroupedCutRows.edges) = _
+    rw [← List.map_map,MeasuredGroupedBandFamily.familyRows_project,MeasuredGroupedBandFamily.family_value]
     apply congrArg (List.map (restore (n:=n)))
     apply DistancePotentialCover.Grouped.family_fromEntries
     exact correctPeriod.trans (period_reverse w).symm
@@ -212,7 +224,8 @@ private theorem grouped_horizon (A : Adjacency n) (period : Bits) (periodValue :
       2*(n*n+1) := by
   unfold MeasuredGroupedBandFamily.family
   dsimp only
-  rw [MeasuredClippedBandCut.family_value]
+  rw [MeasuredGroupedBandFamily.familyRows,MeasuredClippedBandCut.familyRows_project,
+    MeasuredClippedBandCut.family_value]
   apply (MultiplePotentialBands.horizon A _ positive).2.trans
   exact Nat.mul_le_mul_left 2 (Nat.add_le_add_right
     (Nat.mul_le_mul_right n (MeasuredThresholdSignatures.groupCount_le flag)) 1)
@@ -234,15 +247,19 @@ theorem family_paid {width : Nat} (A : Adjacency n) (period : Bits) (periodValue
     (coordFit : ∀ s t, (((entries.get s).get t).2).size ≤ width) :
     (family A period periodValue periodEq positive entries).2 ≤ budget n width := by
   have compare := selectForward_paid (flags entries)
-  unfold family
+  unfold family familyRows
   dsimp only
   split
   · have cutWork := (MeasuredGroupedBandFamily.family_paid A period periodValue periodEq positive
       (flags entries) (coordinates entries) periodFit coordFit).trans
         (MeasuredGroupedBandFamily.budget_mono le_rfl (MeasuredThresholdSignatures.groupCount_le _) le_rfl)
+    change (MeasuredGroupedBandFamily.familyRows A period periodValue periodEq positive
+      (flags entries) (coordinates entries)).2 ≤ _ at cutWork
     unfold budget
     omega
   · let back := MeasuredGroupedBandFamily.family (transpose A) period periodValue periodEq positive
+      (swap (flags entries)) (swap (coordinates entries))
+    let rows := MeasuredGroupedBandFamily.familyRows (transpose A) period periodValue periodEq positive
       (swap (flags entries)) (swap (coordinates entries))
     have cutWork : back.2 ≤ MeasuredGroupedBandFamily.budget n n width :=
       (MeasuredGroupedBandFamily.family_paid (transpose A) period periodValue periodEq positive
@@ -250,8 +267,13 @@ theorem family_paid {width : Nat} (A : Adjacency n) (period : Bits) (periodValue
         (MeasuredGroupedBandFamily.budget_mono le_rfl (MeasuredThresholdSignatures.groupCount_le _) le_rfl)
     have short : back.1.length ≤ 2*(n*n+1) := grouped_horizon _ _ _ _ positive _ _
     have restored := (restoreList_paid back.1).trans (Nat.mul_le_mul_right (4*n*n+3) short)
+    have restoreEq : (rows.1.map fun row => 4*row.arcs.length+3).sum = (back.1.map (restoreWork n)).sum := by
+      change (rows.1.map (restoreWork n ∘ GroupedCutRows.edges)).sum = _
+      rw [← List.map_map]
+      rfl
     change (selectForward (flags entries)).2+transposeWork n+back.2+
-      (back.1.map (restoreWork n)).sum+4 ≤ _
+      (rows.1.map fun row => 4*row.arcs.length+3).sum+4 ≤ _
+    rw [restoreEq]
     unfold budget
     omega
 
