@@ -1720,6 +1720,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   length width, let \(K\) be their mass and \(A\) the number of participating
   copied incidences. If \(A+2(M-K)\le23M/25\), the witness retains
   \(M/5000\) within both original budgets and all four original caps.
+- [Row-pair thresholds for degree cuts](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L71)
+  allow a single shared witness to account for several reversed comparisons.
+  [A minimum-cost threshold](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L187)
+  exists for each pair among masks that resolve every reverse return by
+  deleting incidences in the earlier row.
+  [Any global mask that resolves each return on its earlier row](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L313)
+  contains a union of threshold masks. If the input already meets the
+  original length cap and the union leaves at least two thirds of the
+  reference incidence mass, [the indexed cleaning theorem](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L260)
+  keeps at least \(M/8\) with both original budgets and all four frozen
+  caps. [The distinct nonempty form](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L340)
+  applies when the reference mass is the input mass. In an
+  [indexed half-bridge-free example](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L382),
+  [one shared-witness deletion](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L418)
+  meets every reverse return at the original degree width. The older test of
+  [covering the separated endpoints](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L458)
+  requires at least four deletions in that example.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
