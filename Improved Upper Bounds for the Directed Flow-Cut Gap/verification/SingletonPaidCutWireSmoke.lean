@@ -202,3 +202,26 @@ def main : IO Unit := do
       stagedInvalid.1.isNone && stagedInvalid.2 == bad.2 do
     throw (IO.userError "the fallback or malformed wire changed its cut, tape or cost")
   IO.println s!"PASS composed fallback charges one stored-profile lookup and rejects malformed input, work {stagedFallback.2}/{stagedInvalid.2}"
+  let paidMask := RationalFactorTunedResidual.paidMaskWork longPath longWeights 2
+  let zeroMask := RationalFactorTunedResidual.paidMaskWork pathGraph halfWeights 0
+  unless MeasuredCommonArcs.maskSupport paidMask.1.1 == factorPaid &&
+      paidMask.1.2 == HeavyResidualSurplusQuota.remove longPath factorPaid &&
+      (MeasuredCommonArcs.maskSupport zeroMask.1.1).card == 0 && zeroMask.1.2 == pathGraph do
+    throw (IO.userError "the positive or zero measured paid mask changed")
+  IO.println s!"PASS binary paid masks preserve factor-two support and zero-factor residual, work {paidMask.2}/{zeroMask.2}"
+  let completeTwoHop := RationalTunableEdgeWire.drawSingletonPaidCompleteWork inaccessiblePacked mixed tape
+  let completeUnit := RationalTunableEdgeWire.drawSingletonPaidCompleteWork inaccessiblePacked source tape
+  let completeBelow := RationalTunableEdgeWire.drawSingletonPaidCompleteWork inaccessiblePacked small tape
+  let unitMask := RationalFactorTunedResidual.paidMaskWork connectedThree mixedWeights 1
+  let unitGuard := RationalFactorTunedResidual.packedTwoHopCover unitMask.1.2
+  unless completeTwoHop.1 == stagedTwoHop.1 && completeUnit.1 == stagedUnit.1 &&
+      completeBelow == stagedBelow && completeTwoHop.2 ==
+        (MeasuredRescaleWire.unpackPaid mixed).2 + originalBudgetFee connectedThree mixedWeights +
+          unitMask.2 + unitGuard.2 + 8 do
+    throw (IO.userError "the fully measured candidate changed its early branch output or repeated the mask work")
+  IO.println s!"PASS measured singleton shares its factor-one residual and preserves both early cuts, work {completeTwoHop.2}/{completeUnit.2}/{completeBelow.2}"
+  let completeFallback := RationalTunableEdgeWire.drawSingletonPaidCompleteWork suppliedPacked pathSource tape
+  let completeInvalid := RationalTunableEdgeWire.drawSingletonPaidCompleteWork inaccessiblePacked malformed tape
+  unless completeFallback.1 == stagedFallback.1 && completeInvalid == stagedInvalid do
+    throw (IO.userError "the measured factor-paid fallback changed its result or the malformed charge")
+  IO.println s!"PASS measured factor-paid fallback preserves its full cut and tape, malformed parser-only; work {completeFallback.2}/{completeInvalid.2}"

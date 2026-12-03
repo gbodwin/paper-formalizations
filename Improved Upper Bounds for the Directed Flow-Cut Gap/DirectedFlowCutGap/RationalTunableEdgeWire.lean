@@ -539,7 +539,8 @@ theorem drawSingletonPaidWork_invalid {source : Bits} (invalid : MeasuredRescale
 private theorem drawSingletonPaidWithWork_spec (catalogue : Catalogue)
     (meter : (n : Nat) → Adjacency n → Weights n → Option (Finset (Edge n)) × Nat)
     (bodyBudget : Nat → Nat → Nat) (source tape : Bits)
-    (same : ∀ n (A : Adjacency n) (w : Weights n),
+    (same : ∀ n (A : Adjacency n) (w : Weights n), 2 ≤ n →
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
       (meter n A w).1 = RationalFactorTunedResidual.singletonPaidUsing (fun _ => catalogue n) A w)
     (paid : ∀ n (A : Adjacency n) (w : Weights n), 2 ≤ n →
       MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
@@ -564,8 +565,9 @@ private theorem drawSingletonPaidWithWork_spec (catalogue : Catalogue)
     simp only [parsed, Option.map_some, Option.getD_some] at parserBound
     by_cases enough : 2 ≤ n
     · have metered := paid n A w enough decoded
+      have output := same n A w enough decoded
       simp only [drawSingletonPaidWithWork, parsed, enough, ite_true, drawSingletonPaid, decoded,
-        Option.bind_some, Option.map_some, Option.getD_some, same, true_and]
+        Option.bind_some, Option.map_some, Option.getD_some, output, true_and]
       omega
     · simp only [drawSingletonPaidWithWork, parsed, enough, ite_false, drawSingletonPaid, decoded,
         Option.bind_some, Option.map_some, Option.getD_some, true_and]
@@ -576,7 +578,7 @@ theorem drawSingletonPaidWork_spec (catalogue : Catalogue) (source tape : Bits) 
       (drawSingletonPaidWork catalogue source tape).2 ≤ singletonWireWorkBudget
         (((MeasuredRescaleWire.unpackPaid source).1.map Sigma.fst).getD 0) source.length := by
   apply drawSingletonPaidWithWork_spec (bodyBudget := singletonDemandClosureBudget)
-  · exact fun n A w => RationalFactorTunedResidual.singletonPaidWork_value (fun _ => catalogue n) A w
+  · exact fun n A w _ _ => RationalFactorTunedResidual.singletonPaidWork_value (fun _ => catalogue n) A w
   · intro n A w _ decoded
     exact RationalFactorTunedResidual.singletonPaidWork_width_bound (fun _ => catalogue n) A w
       (MeasuredRescaleWire.unpack_fields decoded).2
@@ -598,7 +600,7 @@ theorem drawSingletonPaidBudgetWork_spec (catalogue : Catalogue) (source tape : 
       (drawSingletonPaidBudgetWork catalogue source tape).2 ≤ singletonBudgetWireWorkBudget
         (((MeasuredRescaleWire.unpackPaid source).1.map Sigma.fst).getD 0) source.length := by
   apply drawSingletonPaidWithWork_spec (bodyBudget := singletonBudgetBodyCost)
-  · exact fun n A w => RationalFactorTunedResidual.singletonPaidBudgetWork_value (fun _ => catalogue n) A w
+  · exact fun n A w _ _ => RationalFactorTunedResidual.singletonPaidBudgetWork_value (fun _ => catalogue n) A w
   · intro n A w vertices decoded
     obtain ⟨size, fits⟩ := MeasuredRescaleWire.unpack_fields decoded
     have fee := RationalFactorTunedResidual.singletonPaidBudgetWork_bound
@@ -672,6 +674,47 @@ theorem drawSingletonPaidPreparedWork_exactProfile (source tape : Bits) :
       drawn.2 ≤ singletonPreparedWireWorkBudget n source.length
         (RationalEdgeBudgetThreshold.thresholdBits n) :=
   drawSingletonPaidPreparedWork_spec UniversalEdgeBudgetProfile.build
+    RationalEdgeBudgetThreshold.thresholdBits source tape MeasuredEdgeBudgetLookup.selected_profile_fits
+
+/-- Use the shared factor-one residual and paid masks until an accepted
+candidate must be materialized. The input catalogue is already packed. -/
+def drawSingletonPaidCompleteWork (catalogue : PackedCatalogue) (source tape : Bits) :
+    Option (Σ n, Finset (Edge n) × Bits) × Nat :=
+  drawSingletonPaidWithWork
+    (fun n => RationalFactorTunedResidual.singletonPaidCompleteWork (fun _ => catalogue n)) source tape
+
+def singletonCompleteWireWorkBudget (n width profileWidth : Nat) : Nat :=
+  MeasuredRescaleWire.unpackBudget n width +
+    RationalFactorTunedResidual.singletonCompleteWorkBudget n width profileWidth + 4
+
+theorem drawSingletonPaidCompleteWork_spec (catalogue : Catalogue) (profileWidth : Nat → Nat)
+    (source tape : Bits)
+    (entries : ∀ n i, (MeasuredEdgeBudgetLookup.selected
+      (MeasuredEdgeBudgetLookup.pack (catalogue n)) i).fits (profileWidth n)) :
+    let n := (((MeasuredRescaleWire.unpackPaid source).1.map Sigma.fst).getD 0)
+    let drawn := drawSingletonPaidCompleteWork (fun d => MeasuredEdgeBudgetLookup.pack (catalogue d)) source tape
+    drawn.1 = drawSingletonPaid catalogue source tape ∧
+      drawn.2 ≤ singletonCompleteWireWorkBudget n source.length (profileWidth n) := by
+  apply drawSingletonPaidWithWork_spec
+    (bodyBudget := fun n width => RationalFactorTunedResidual.singletonCompleteWorkBudget n width (profileWidth n))
+  · intro n A w vertices decoded
+    exact RationalFactorTunedResidual.singletonPaidCompleteWork_value vertices (fun _ => catalogue n) A w
+      (MeasuredRescaleWire.unpack_fields decoded).2
+  · intro n A w vertices decoded
+    obtain ⟨size, fits⟩ := MeasuredRescaleWire.unpack_fields decoded
+    exact RationalFactorTunedResidual.singletonPaidCompleteWork_paid (profileWidth := profileWidth n)
+      vertices (fun _ => MeasuredEdgeBudgetLookup.pack (catalogue n)) A w
+      (by omega : 1 ≤ source.length) fits
+      (fun i => packedEntry_fits_mono (entries n i) (le_max_right _ _))
+
+theorem drawSingletonPaidCompleteWork_exactProfile (source tape : Bits) :
+    let n := (((MeasuredRescaleWire.unpackPaid source).1.map Sigma.fst).getD 0)
+    let drawn := drawSingletonPaidCompleteWork
+      (fun d => MeasuredEdgeBudgetLookup.pack (UniversalEdgeBudgetProfile.build d)) source tape
+    drawn.1 = drawSingletonPaid UniversalEdgeBudgetProfile.build source tape ∧
+      drawn.2 ≤ singletonCompleteWireWorkBudget n source.length
+        (RationalEdgeBudgetThreshold.thresholdBits n) :=
+  drawSingletonPaidCompleteWork_spec UniversalEdgeBudgetProfile.build
     RationalEdgeBudgetThreshold.thresholdBits source tape MeasuredEdgeBudgetLookup.selected_profile_fits
 
 end DirectedFlowCutGap.RationalTunableEdgeWire

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredResidualLift
 import DirectedFlowCutGap.MeasuredEdgeBudgetLookup
 import DirectedFlowCutGap.MeasuredHeavyMask
 import DirectedFlowCutGap.MeasuredActualTunedBudget
@@ -768,6 +769,270 @@ theorem singletonPaidPreparedWork_paid {n width profileWidth : Nat}
   have factor := lookupStoredFactor_paid (MeasuredEdgeBudgetLookup.pack (table ()))
     (MeasuredUnitBudgetPreparation.arcMass A w).1 total (le_max_left _ _) entries
   exact measured.trans (Nat.add_le_add (Nat.add_le_add prior cover) factor)
+
+open BinaryArithmetic (value) in
+private def paidThreshold (factor : Nat) (positive : 0 < factor) : BinaryRational.Fraction × Nat :=
+  let word := BinaryNaturalView.encode factor
+  let den := false :: false :: false :: word.1
+  (⟨[true], den, by
+    simp [den, value, word, BinaryNaturalView.encode_value]
+    omega⟩, word.2 + 8)
+
+private theorem paidThreshold_value (factor : Nat) (positive : 0 < factor) :
+    (BinaryRational.decode (paidThreshold factor positive).1).value = 1 / (8*(factor : ℚ≥0)) := by
+  simp [paidThreshold, BinaryRational.decode, RawNonnegativeRational.Code.value,
+    BinaryArithmetic.value, BinaryNaturalView.encode_value]
+  ring
+
+private theorem paidThreshold_bound {n factor : Nat} (positive : 0 < factor) (fits : factor ≤ n) :
+    BinaryRational.StoredBounded (paidThreshold factor positive).1 (n+3) ∧
+      (paidThreshold factor positive).2 ≤ 16*(n+1)^2+8 := by
+  have width : factor.size ≤ n := (Nat.size_le.mpr factor.lt_two_pow_self).trans fits
+  have encodeFee := BinaryNaturalView.encode_paid factor
+  have bound : 16*(factor.size+1)^2 ≤ 16*(n+1)^2 := by gcongr
+  constructor
+  · constructor
+    · simp [paidThreshold]
+    · simpa [paidThreshold, BinaryNaturalView.encode_bits, ← Nat.size_eq_bits_len] using width
+  · exact Nat.add_le_add_right (encodeFee.trans bound) 8
+
+private def emptyPaidMask (n : Nat) : Adjacency n :=
+  Vector.replicate n (Vector.replicate n false)
+
+/-- Build the same closed paid mask at the chosen factor with bounded binary
+comparisons. Factor zero has the empty mask and keeps all residual arcs. -/
+def paidMaskWork {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) :
+    (Adjacency n × Adjacency n) × Nat :=
+  if positive : 0 < factor then
+    let threshold := paidThreshold factor positive
+    let scanned := MeasuredHeavyMask.scanAt A w threshold.1
+    (scanned.1, threshold.2 + scanned.2 + 4)
+  else ((emptyPaidMask n, A), 6*n*n+8)
+
+private theorem paidThreshold_cut {n : Nat} (A : Adjacency n) (w : Weights n)
+    (factor : Nat) (positive : 0 < factor) :
+    MeasuredHeavyMask.atThreshold A w (paidThreshold factor positive).1 = paidEdges A w factor := by
+  ext e
+  simp only [MeasuredHeavyMask.atThreshold, paidEdges, paidThreshold_value, Finset.mem_filter]
+  refine and_congr_right fun _ => ?_
+  have nonzero : (0 : ℚ≥0) < 8*(factor : ℚ≥0) := by positivity
+  rw [div_le_iff₀ nonzero, mul_comm]
+
+def paidMaskWorkBudget (n width : Nat) : Nat :=
+  16*(n+1)^2+8+MeasuredHeavyMask.budgetAt n width (n+3)+4+(6*n*n+8)
+
+theorem paidMaskWork_spec {n width factor : Nat} (A : Adjacency n) (w : Weights n)
+    (factorFits : factor ≤ n) (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    let result := paidMaskWork A w factor
+    MeasuredCommonArcs.maskSupport result.1.1 = paidEdges A w factor ∧
+      result.1.2 = remove A (paidEdges A w factor) ∧ result.2 ≤ paidMaskWorkBudget n width := by
+  by_cases positive : 0 < factor
+  · obtain ⟨word, fee⟩ := paidThreshold_bound positive factorFits
+    obtain ⟨support, residual, scanFee⟩ :=
+      MeasuredHeavyMask.scan_spec_at A w (paidThreshold factor positive).1 word (fun e => fits e.1 e.2)
+    rw [paidThreshold_cut A w factor positive] at support residual
+    simp only [paidMaskWork, positive, dite_true, support, residual, true_and]
+    unfold paidMaskWorkBudget
+    omega
+  · have zero : factor = 0 := by omega
+    subst factor
+    have cut : paidEdges A w 0 = ∅ := by simp [paidEdges]
+    have empty : MeasuredCommonArcs.maskSupport (emptyPaidMask n) = ∅ := by
+      ext e
+      simp [MeasuredCommonArcs.mem_maskSupport, emptyPaidMask]
+    have same : remove A ∅ = A := by
+      apply Vector.ext
+      intro i hi
+      apply Vector.ext
+      intro j hj
+      simp [remove]
+    simp only [paidMaskWork, Nat.lt_irrefl, dite_false, cut, empty, same, true_and]
+    unfold paidMaskWorkBudget
+    omega
+
+theorem lookupStoredFactor_le {m : Nat} (table : Vector MeasuredEdgeBudgetLookup.Entry m)
+    (total : BinaryRational.Fraction) : (lookupStoredFactor table total).1 ≤ m := by
+  unfold lookupStoredFactor MeasuredEdgeBudgetLookup.lookup
+  dsimp only
+  exact List.countP_le_length.trans (by simp)
+
+theorem paidMaskWork_flags {n width factor : Nat} (A : Adjacency n) (w : Weights n)
+    (factorFits : factor ≤ n) (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (paidMaskWork A w factor).1.1 = DirectDemandWire.mask (paidEdges A w factor) := by
+  have support := (paidMaskWork_spec A w factorFits fits).1
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  apply Bool.eq_iff_iff.mpr
+  let e : Edge n := (⟨i,hi⟩,⟨j,hj⟩)
+  have cell := (MeasuredCommonArcs.mem_maskSupport (paidMaskWork A w factor).1.1 e).symm
+  rw [support] at cell
+  simpa only [DirectDemandWire.mask, Vector.getElem_ofFn, decide_eq_true_eq] using cell
+
+private def checkedPaidMask {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (mask : Adjacency n) : Option (Finset (Edge n)) × Nat :=
+  let checked := MeasuredDirectDemandClosure.packedChecks A D mask
+  if checked.1 then
+    let output := MeasuredResidualLift.lift mask ∅
+    (some output.1, checked.2 + output.2 + 4)
+  else (none, checked.2 + 3)
+
+private theorem checkedPaidMask_value {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (mask : Adjacency n) :
+    (checkedPaidMask A D mask).1 = if (MeasuredDirectDemandClosure.packedChecks A D mask).1 then
+      some (MeasuredCommonArcs.maskSupport mask) else none := by
+  unfold checkedPaidMask
+  dsimp only
+  split <;> simp [MeasuredResidualLift.lift_value]
+
+/-- Run the packed paid-cut branches with the reached stages recorded. The
+factor-one residual and mask are shared between the guard and its cut check. -/
+def singletonPaidCompleteWork {n : Nat}
+    (table : Unit → Vector MeasuredEdgeBudgetLookup.Entry (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let below := originalBelowUnit total.1
+  let initial := total.2 + below.2 + 20*n*n + 12*n + 4
+  if below.1 then (some ∅, initial)
+  else
+    let unit := paidMaskWork A w 1
+    let cover := packedTwoHopCover unit.1.2
+    let guarded := initial + unit.2 + cover.2 + 4
+    if cover.1 then (some ∅, guarded)
+    else
+      let demands := ChargedEdgeThresholdDemands.demands A w
+      let first := MeasuredDirectDemandClosure.packedChecks A demands.1 (emptyPaidMask n)
+      let firstFee := guarded + demands.2 + first.2 + 4
+      if first.1 then (some ∅, firstFee)
+      else
+        let second := checkedPaidMask A demands.1 unit.1.1
+        let secondFee := firstFee + second.2 + 4
+        if second.1.isSome then (second.1, secondFee)
+        else
+          let factor := lookupStoredFactor (table ()) total.1
+          let chosen := paidMaskWork A w factor.1
+          let final := checkedPaidMask A demands.1 chosen.1.1
+          (final.1, secondFee + factor.2 + chosen.2 + final.2 + 4)
+
+theorem singletonPaidCompleteWork_value {n width : Nat} (vertices : 2 ≤ n)
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (singletonPaidCompleteWork (fun _ => MeasuredEdgeBudgetLookup.pack (table ())) A w).1 =
+      singletonPaidUsing table A w := by
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let factor := lookupStoredFactor (MeasuredEdgeBudgetLookup.pack (table ())) total.1
+  have factorCap : factor.1 ≤ n := (lookupStoredFactor_le _ _).trans (Nat.sub_le ..)
+  have unitCap : (1 : Nat) ≤ n := by omega
+  have one := paidMaskWork_spec A w unitCap fits
+  have noMask : emptyPaidMask n = DirectDemandWire.mask (∅ : Finset (Edge n)) := by
+    apply Vector.ext
+    intro i hi
+    apply Vector.ext
+    intro j hj
+    simp [emptyPaidMask, DirectDemandWire.mask]
+  have support (X : Finset (Edge n)) : MeasuredCommonArcs.maskSupport (DirectDemandWire.mask X) = X := by
+    ext e
+    simp [MeasuredCommonArcs.mem_maskSupport, DirectDemandWire.mask]
+  have chosenFlags := paidMaskWork_flags A w factorCap fits
+  simp only [factor, total, lookupOriginalStoredFactor_value] at chosenFlags
+  simp only [singletonPaidCompleteWork, originalBelowUnit_value, decide_eq_true_eq, apply_ite Prod.fst,
+    packedTwoHopCover_value, one.2.1, noMask, checkedPaidMask_value, lookupOriginalStoredFactor_value,
+    paidMaskWork_flags A w unitCap fits, chosenFlags, support]
+  rw [congrFun (congrFun (congrFun (congrFun singletonPaid_compiler_eq n) table) A) w]
+  simp only [singletonPaidPacked, singletonPaidWithCheck, vertices, true_and]
+  simp only [factor, total, lookupOriginalStoredFactor_value] at *
+  split
+  · rfl
+  split
+  · rfl
+  split
+  · rfl
+  split <;> simp_all
+
+private theorem checkedPaidMask_paid {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (mask : Adjacency n) :
+    (checkedPaidMask A D mask).2 ≤ MeasuredDirectDemandClosure.packedChecksBudget n D.length +
+      MeasuredResidualLift.budget n + 4 := by
+  have check := MeasuredDirectDemandClosure.packedChecks_paid A D mask
+  have lift := MeasuredResidualLift.lift_paid mask ∅ (by simp)
+  simp only [checkedPaidMask]
+  split <;> dsimp only <;> omega
+
+def singletonCompleteWorkBudget (n width profileWidth : Nat) : Nat :=
+  let totalWidth := n*n*(width+1)+1
+  singletonOriginalBudgetCost n width + 2 * paidMaskWorkBudget n width +
+    packedTwoHopCoverBudget n + ChargedEdgeThresholdDemands.demandBudget n width +
+    3 * MeasuredDirectDemandClosure.packedChecksBudget n (n*n) +
+    2 * (MeasuredResidualLift.budget n + 4) +
+    storedFactorLookupBudget (n-1) totalWidth (max totalWidth profileWidth) + 16
+
+theorem singletonPaidCompleteWork_paid {n width profileWidth : Nat} (vertices : 2 ≤ n)
+    (table : Unit → Vector MeasuredEdgeBudgetLookup.Entry (n-1))
+    (A : Adjacency n) (w : Weights n) (positive : 1 ≤ width)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width)
+    (entries : ∀ i, (MeasuredEdgeBudgetLookup.selected (table ()) i).fits
+      (max (n*n*(width+1)+1) profileWidth)) :
+    (singletonPaidCompleteWork table A w).2 ≤ singletonCompleteWorkBudget n width profileWidth := by
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let factor := lookupStoredFactor (table ()) total.1
+  let unit := paidMaskWork A w 1
+  let chosen := paidMaskWork A w factor.1
+  let D := ChargedEdgeThresholdDemands.demands A w
+  let checkCap := MeasuredDirectDemandClosure.packedChecksBudget n (n*n)
+  obtain ⟨totalFits, sumFee⟩ := MeasuredUnitBudgetPreparation.arcMass_bounds A w positive
+    (fun e => fits e.1 e.2)
+  have one : BinaryRational.StoredBounded BinaryRational.one (n*n*(width+1)+1) := by
+    constructor <;> simp [BinaryRational.one]
+  have compareFee := BinaryRational.le_charge one totalFits
+  rw [show n*n*(width+1)+1+1 = n*n*(width+1)+2 by omega] at compareFee
+  have factorCap : factor.1 ≤ n := (lookupStoredFactor_le _ _).trans (Nat.sub_le ..)
+  have factorFee := lookupStoredFactor_paid (table ()) total.1 totalFits (le_max_left _ _) entries
+  have unitFee := (paidMaskWork_spec A w (factor := 1) (by omega) fits).2.2
+  have chosenFee := (paidMaskWork_spec A w factorCap fits).2.2
+  have coverFee := packedTwoHopCover_paid unit.1.2
+  have demandFee := ChargedEdgeThresholdDemands.demands_paid A w fits
+  have length : D.1.length ≤ n*n := by
+    rw [ChargedEdgeThresholdDemands.demands_value]
+    unfold RationalEdgeThresholds.demands
+    exact List.length_filter_le .. |>.trans (by simp [List.length_flatMap])
+  have checkBound : MeasuredDirectDemandClosure.packedChecksBudget n D.1.length ≤ checkCap := by
+    unfold checkCap MeasuredDirectDemandClosure.packedChecksBudget
+    exact Nat.add_le_add_right
+      (Nat.add_le_add_left (Nat.add_le_add_right (Nat.mul_le_mul_right _ length) _) _) _
+  have firstFee := (MeasuredDirectDemandClosure.packedChecks_paid A D.1 (emptyPaidMask n)).trans checkBound
+  have secondFee := (checkedPaidMask_paid A D.1 unit.1.1).trans
+    (Nat.add_le_add_right (Nat.add_le_add_right checkBound _) _)
+  have finalFee := (checkedPaidMask_paid A D.1 chosen.1.1).trans
+    (Nat.add_le_add_right (Nat.add_le_add_right checkBound _) _)
+  dsimp only [total, factor, unit, chosen, D, checkCap] at factorFee chosenFee coverFee firstFee secondFee finalFee
+  unfold singletonPaidCompleteWork singletonCompleteWorkBudget singletonOriginalBudgetCost
+  dsimp only
+  by_cases small : (originalBelowUnit (MeasuredUnitBudgetPreparation.arcMass A w).1).1 = true
+  · rw [ite_eq_left small]
+    dsimp only [originalBelowUnit]
+    omega
+  rw [ite_eq_right small]
+  by_cases short : (packedTwoHopCover (paidMaskWork A w 1).1.2).1 = true
+  · rw [ite_eq_left short]
+    dsimp only [originalBelowUnit]
+    omega
+  rw [ite_eq_right short]
+  by_cases empty : (MeasuredDirectDemandClosure.packedChecks A
+      (ChargedEdgeThresholdDemands.demands A w).1 (emptyPaidMask n)).1 = true
+  · rw [ite_eq_left empty]
+    dsimp only [originalBelowUnit]
+    omega
+  rw [ite_eq_right empty]
+  by_cases paid : (checkedPaidMask A (ChargedEdgeThresholdDemands.demands A w).1
+      (paidMaskWork A w 1).1.1).1.isSome = true
+  · rw [ite_eq_left paid]
+    dsimp only [originalBelowUnit]
+    omega
+  · rw [ite_eq_right paid]
+    dsimp only [originalBelowUnit]
+    omega
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)

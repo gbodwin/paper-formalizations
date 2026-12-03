@@ -162,3 +162,13 @@ table. The bound uses graph and source sizes and the packed catalogue's
 entry widths. Building or packing the catalogue, materializing candidate
 paid cuts and masks after the structural test, and whole-program host
 storage operations remain outside this bound.
+
+The extended `drawSingletonPaidCompleteWork` wire reuses the same
+factor-one paid mask and residual for its structural lookup and later
+closure check. It prepares the factor-specific mask only on the
+supplied-profile fallback, and converts an accepted mask to the returned
+finite cut only when needed. Its recorded polynomial bound accounts for
+these stages along with all previously composed stages. The full optional
+cut and unread tape exactly match the original singleton for a matching
+packed catalogue. General exact-catalogue generation and packing, and a
+whole-program bound for physical host operations, remain separate.
