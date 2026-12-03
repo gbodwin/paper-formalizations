@@ -236,12 +236,14 @@ structure SharedGraph (n : Nat) where
   fields_eq : fields = (PhysicalAllowanceFields.prepareFlat graph.adjacency graph.flat).1
 
 private def retainWithSharedFields {n : Nat} (graph : MeasuredRescaleWire.RetainedLengths n) : SharedGraph n × Nat :=
-  let binary := MeasuredPotentialPeriod.evaluate graph.matrix
+  let binary := MeasuredPotentialPeriod.evaluateFlat graph.flat
   let natural := BinaryNaturalView.decode binary.1
   let cached := StoredDistanceTable.binaryTableFlatWithStore graph.adjacency graph.flat
   let table := buildFromColumns (cached.1.1,cached.2) binary.1
-  let positive := (MeasuredPotentialPeriod.evaluate_value graph.matrix).symm ▸
-    RationalComputedPotential.period_positive graph.matrix
+  have periodValue : value binary.1 = RationalComputedPotential.period graph.matrix := by
+    dsimp only [binary]
+    rw [← graph.flat_eq,MeasuredPotentialPeriod.evaluateFlat_eq,MeasuredPotentialPeriod.evaluate_value]
+  let positive := periodValue.symm ▸ RationalComputedPotential.period_positive graph.matrix
   let data : Retained n := ⟨graph.adjacency,binary.1,natural.1,BinaryNaturalView.decode_value binary.1,positive,table.1⟩
   (⟨graph,data,cached.1.2,(StoredDistanceTable.binaryTableFlatWithStore_refines graph.adjacency graph.flat).2⟩,
     binary.2+natural.2+table.2)
@@ -262,7 +264,12 @@ theorem prepareRetainedWithSharedFields_refines (source : Bits) :
   dsimp only
   cases (MeasuredRescaleWire.unpackRetainedLengthsPaid source).1 with
   | none => rfl
-  | some item => obtain ⟨n,graph⟩ := item; rfl
+  | some item =>
+    obtain ⟨n,graph⟩ := item
+    have period : MeasuredPotentialPeriod.evaluateFlat graph.flat = MeasuredPotentialPeriod.evaluate graph.matrix := by
+      rw [← graph.flat_eq,MeasuredPotentialPeriod.evaluateFlat_eq]
+    simp only [retainWithSharedFields,retainWithStoredDistances,period,Option.map_some]
+    rfl
 
 theorem prepareRetainedWithStoredDistances_refines (source : Bits) :
     (prepareRetainedWithStoredDistances source).1 = (prepareRetainedWithFlat source).1 ∧

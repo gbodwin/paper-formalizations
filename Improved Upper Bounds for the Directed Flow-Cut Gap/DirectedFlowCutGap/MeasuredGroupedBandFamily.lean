@@ -34,20 +34,30 @@ private theorem minima_clipped {n k : Nat} (coordinates : Fin n → Fin n → Na
   simpa only [minima,Vector.get_ofFn] using
     MeasuredClippedMin.within period (fun s => coordinates s v) (groups.get j).1
 
+abbrev ThresholdGroups (n : Nat) := Vector (List (Fin n)) n × List (List (Fin n))
+
+/-- Continue with the threshold groups already prepared by the caller. -/
+def familyRowsFromGroups {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (grouped : ThresholdGroups n) (coordinates : Fin n → Fin n → Nat) :
+    List (GroupedCutRows n) × Nat :=
+  let keys := grouped.2
+  let groups := memberRows grouped.1 keys
+  let vertices := minima coordinates periodValue groups
+  let cuts := MeasuredClippedBandCut.familyRows A (fun j v => ((vertices.get j).get v).1)
+    period periodValue periodEq positive (fun j v =>
+      (minima_clipped coordinates periodValue groups j v).trans periodEq.le)
+  (cuts.1, (∑ j : Fin keys.length, (groups.get j).2)+
+    (∑ j : Fin keys.length, ∑ v : Fin n, ((vertices.get j).get v).2)+
+    keys.length*(n+2)+cuts.2+4)
+
 def familyRows {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
     (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :
     List (GroupedCutRows n) × Nat :=
   let grouped := prepare flag
-  let keys := grouped.1.2
-  let groups := memberRows grouped.1.1 keys
-  let vertices := minima coordinates periodValue groups
-  let cuts := MeasuredClippedBandCut.familyRows A (fun j v => ((vertices.get j).get v).1)
-    period periodValue periodEq positive (fun j v =>
-      (minima_clipped coordinates periodValue groups j v).trans periodEq.le)
-  (cuts.1, grouped.2+(∑ j : Fin keys.length, (groups.get j).2)+
-    (∑ j : Fin keys.length, ∑ v : Fin n, ((vertices.get j).get v).2)+
-    keys.length*(n+2)+cuts.2+4)
+  let continued := familyRowsFromGroups A period periodValue periodEq positive grouped.1 coordinates
+  (continued.1,grouped.2+continued.2)
 
 def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
@@ -81,7 +91,7 @@ theorem family_value {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : 
           (fun s tail => min (coordinates s v) tail) (value period)
       MultiplePotentialBands.family A positions (value period) := by
   subst periodValue
-  simp only [family,familyRows,MeasuredClippedBandCut.familyRows_project,MeasuredClippedBandCut.family_value,
+  simp only [family,familyRows,familyRowsFromGroups,MeasuredClippedBandCut.familyRows_project,MeasuredClippedBandCut.family_value,
     minima,Vector.get_ofFn,
     MeasuredClippedMin.run_value,memberRows_value]
   exact congrArg (fun keys : List (List (Fin n)) => MultiplePotentialBands.family A
@@ -142,8 +152,9 @@ theorem family_paid {n width : Nat} (A : Adjacency n) (period : Bits) (periodVal
       _ = _ := by simp [Nat.mul_assoc]
   have cuts := MeasuredClippedBandCut.family_paid A (fun j v => ((positions.get j).get v).1)
     period (value period) rfl positive periodFit (minima_clipped coordinates (value period) groups)
-  exact Nat.add_le_add_right
-    (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add
-      (Nat.add_le_add (MeasuredThresholdSignatures.prepare_paid flag) join) cost) _) cuts) 4
+  simpa only [family,familyRows,familyRowsFromGroups,MeasuredClippedBandCut.family,budget,
+    Nat.add_assoc,grouped,keys,groups,positions] using
+    Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add_right (Nat.add_le_add
+      (Nat.add_le_add (MeasuredThresholdSignatures.prepare_paid flag) join) cost) (keys.length*(n+2))) cuts) 4
 
 end DirectedFlowCutGap.MeasuredGroupedBandFamily

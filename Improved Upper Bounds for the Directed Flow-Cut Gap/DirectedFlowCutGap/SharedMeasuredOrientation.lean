@@ -102,20 +102,24 @@ private theorem groupCount_measured (A : Adjacency n) (w : Weights n) (period : 
   rw [MeasuredThresholdSignatures.prepare_groups]
   exact DistancePotentialCover.Grouped.groupCount_fromFlags A w period
 
+private def compareGroupCounts (forward reverse : Nat) : Bool × Nat :=
+  let left := encode forward
+  let right := encode reverse
+  let result := lessEqual left.1 right.1
+  (result.1,left.2+right.2+result.2+8)
+
 private def selectForward (flags : Fin n → Fin n → Bool) : Bool × Nat :=
   let front := MeasuredThresholdSignatures.prepare flags
   let back := MeasuredThresholdSignatures.prepare (swap flags)
-  let left := encode front.1.2.length
-  let right := encode back.1.2.length
-  let result := lessEqual left.1 right.1
-  (result.1,front.2+back.2+left.2+right.2+result.2+8)
+  let result := compareGroupCounts front.1.2.length back.1.2.length
+  (result.1,front.2+back.2+result.2)
 
 private theorem selectForward_value (flags : Fin n → Fin n → Bool) :
     (selectForward flags).1 =
       decide ((MeasuredThresholdSignatures.prepare flags).1.2.length ≤
         (MeasuredThresholdSignatures.prepare (swap flags)).1.2.length) := by
   apply Bool.eq_iff_iff.mpr
-  simp only [selectForward,lessEqual_spec,encode_value,decide_eq_true_eq]
+  simp only [selectForward,compareGroupCounts,lessEqual_spec,encode_value,decide_eq_true_eq]
 
 def orientationBudget (n : Nat) : Nat :=
   2*MeasuredThresholdSignatures.prepareBudget n+32*(n+1)^2+17*(n+1)+8
@@ -146,7 +150,7 @@ private theorem selectForward_paid (flags : Fin n → Fin n → Bool) :
   change back.2 ≤ _ at second
   change left.2 ≤ _ at leftPaid
   change right.2 ≤ _ at rightPaid
-  change front.2+back.2+left.2+right.2+(lessEqual left.1 right.1).2+8 ≤ _
+  change front.2+back.2+(left.2+right.2+(lessEqual left.1 right.1).2+8) ≤ _
   unfold orientationBudget
   omega
 
@@ -171,6 +175,44 @@ def familyRows {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
       (swap (flags entries)) (swap (coordinates entries))
     (cuts.1.map GroupedCutRows.reverse,
       directed.2+transposeWork n+cuts.2+(cuts.1.map fun row => 4*row.arcs.length+3).sum+4)
+
+/-- Keep the chosen orientation's threshold groups after comparing the
+counts. Only the original preparation for each orientation is charged. -/
+def familyRowsWithRetainedGroups {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (entries : Vector (Vector Entry n) n) : List (GroupedCutRows n) × Nat :=
+  let front := MeasuredThresholdSignatures.prepare (flags entries)
+  let back := MeasuredThresholdSignatures.prepare (swap (flags entries))
+  let directed := compareGroupCounts front.1.2.length back.1.2.length
+  let grouping := front.2+back.2+directed.2
+  if directed.1 then
+    let cuts := MeasuredGroupedBandFamily.familyRowsFromGroups A period periodValue periodEq positive
+      front.1 (coordinates entries)
+    (cuts.1,grouping+cuts.2+4)
+  else
+    let cuts := MeasuredGroupedBandFamily.familyRowsFromGroups (transpose A) period periodValue periodEq positive
+      back.1 (swap (coordinates entries))
+    (cuts.1.map GroupedCutRows.reverse,
+      grouping+transposeWork n+cuts.2+(cuts.1.map fun row => 4*row.arcs.length+3).sum+4)
+
+theorem familyRowsWithRetainedGroups_refines {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (entries : Vector (Vector Entry n) n) :
+    (familyRowsWithRetainedGroups A period periodValue periodEq positive entries).1 =
+        (familyRows A period periodValue periodEq positive entries).1 ∧
+    (familyRowsWithRetainedGroups A period periodValue periodEq positive entries).2 ≤
+        (familyRows A period periodValue periodEq positive entries).2 := by
+  unfold familyRowsWithRetainedGroups familyRows selectForward MeasuredGroupedBandFamily.familyRows
+  dsimp only
+  let front := MeasuredThresholdSignatures.prepare (flags entries)
+  let back := MeasuredThresholdSignatures.prepare (swap (flags entries))
+  by_cases forward : (compareGroupCounts front.1.2.length back.1.2.length).1 = true
+  · simp only [front,back] at forward
+    simp only [ite_eq_left forward,true_and]
+    omega
+  · simp only [front,back] at forward
+    simp only [ite_eq_right forward,true_and]
+    omega
 
 def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
@@ -224,7 +266,7 @@ private theorem grouped_horizon (A : Adjacency n) (period : Bits) (periodValue :
       2*(n*n+1) := by
   unfold MeasuredGroupedBandFamily.family
   dsimp only
-  rw [MeasuredGroupedBandFamily.familyRows,MeasuredClippedBandCut.familyRows_project,
+  rw [MeasuredGroupedBandFamily.familyRows,MeasuredGroupedBandFamily.familyRowsFromGroups,MeasuredClippedBandCut.familyRows_project,
     MeasuredClippedBandCut.family_value]
   apply (MultiplePotentialBands.horizon A _ positive).2.trans
   exact Nat.mul_le_mul_left 2 (Nat.add_le_add_right

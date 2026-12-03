@@ -885,3 +885,12 @@ represented original flags and raw rational fields. Both compact entries
 preserve every optional serialized bit and spend at most the previous
 recorded work. This reuse covers graph fields. Threshold grouping and
 other host structural operations retain separate machine-time obligations.
+
+The [retained threshold-group sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+keeps the threshold groups chosen during the orientation comparison for
+cut preparation. The same ordered cuts and both optional output frames
+are preserved, with no increase in recorded work. Period preparation
+also reads the original row-major denominator words in sequence, yielding
+exactly the same binary product and charge. The tests include a dense
+case that selects the reversed orientation. Other host grouping and
+layout operations still require full addressed-machine bounds.

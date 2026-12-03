@@ -89,6 +89,21 @@ private theorem words_length (w : Weights n) : (words w).length = n*n := by
   rw [← List.toFinset_card_of_nodup (RetainedTapeInput.allPairs_nodup n),allPairs_set]
   simp
 
+/-- Multiply the original row-major denominator words in their stored order. -/
+def evaluateFlat (w : Vector BinaryRational.Fraction (n*n)) : Bits × Nat :=
+  product (w.toList.map BinaryRational.Fraction.den)
+
+private theorem words_flatten (w : Weights n) : w.flatten.toList.map BinaryRational.Fraction.den = words w := by
+  apply List.ext_getElem
+  · simp only [List.length_map,Vector.length_toList,words_length]
+  · intro i flatSize wordsSize
+    simp only [List.getElem_map,Vector.getElem_toList,words,RetainedTapeInput.allPairs,List.getElem_ofFn]
+    rw [Vector.getElem_flatten]
+    rfl
+
+theorem evaluateFlat_eq (w : Weights n) : evaluateFlat w.flatten = evaluate w := by
+  simp only [evaluateFlat,evaluate,words_flatten]
+
 private theorem words_width {source : Bits} {A : BinaryFractionalWalkOracle.Adjacency n} {w : Weights n}
     (parsed : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
     ((words w).map List.length).sum ≤ source.length^3 := by

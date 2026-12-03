@@ -104,6 +104,34 @@ theorem familyWithSharedFieldsOnSource_refines (source : Bits) :
   | none => rfl
   | some item => obtain ⟨n,data⟩ := item; rfl
 
+/-- Keep the shared graph store and retain the groups selected during the
+orientation comparison for subsequent cut construction. -/
+def familyWithRetainedGroupsOnSource (source : Bits) : Option (Σ n, SharedFamily n) × Nat :=
+  let ready := MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source
+  match ready.1 with
+  | none => (none,ready.2+4+8)
+  | some ⟨n,data⟩ =>
+    let distances := data.distances
+    let cuts := SharedMeasuredOrientation.familyRowsWithRetainedGroups distances.adjacency distances.periodBits
+      distances.periodNat distances.period_eq distances.period_positive distances.entries
+    (some ⟨n,⟨data.graph,data.fields,data.fields_eq,cuts.1⟩⟩,ready.2+cuts.2+4+8)
+
+theorem familyWithRetainedGroupsOnSource_refines (source : Bits) :
+    (familyWithRetainedGroupsOnSource source).1 = (familyWithSharedFieldsOnSource source).1 ∧
+      (familyWithRetainedGroupsOnSource source).2 ≤ (familyWithSharedFieldsOnSource source).2 := by
+  unfold familyWithRetainedGroupsOnSource familyWithSharedFieldsOnSource
+  dsimp only
+  cases (MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source).1 with
+  | none => exact ⟨rfl,le_rfl⟩
+  | some item =>
+    obtain ⟨n,data⟩ := item
+    let distances := data.distances
+    obtain ⟨same,paid⟩ := SharedMeasuredOrientation.familyRowsWithRetainedGroups_refines distances.adjacency
+      distances.periodBits distances.periodNat distances.period_eq distances.period_positive distances.entries
+    dsimp only [distances,rowsFrom] at same paid ⊢
+    rw [same]
+    exact ⟨rfl,Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_left paid _) _) _⟩
+
 theorem familyWithFlatOnSource_refines (source : Bits) :
     ((familyWithFlatOnSource source).1.map (fun ⟨n,graph,rows⟩ => ⟨n,graph.adjacency,graph.matrix,rows⟩),
       (familyWithFlatOnSource source).2) = familyWithGraphOnSource source := by

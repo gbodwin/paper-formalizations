@@ -946,9 +946,8 @@ theorem runLinearWithStoredDistances_paid (source bound : Bits) (trials : Nat) (
   (runLinearWithStoredDistances_refines source bound trials tape).2.trans
     (Nat.add_le_add_right (runLinearWithFlatGraph_paid source bound trials tape) _)
 
-private def sharedFieldsPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
-    Option Bits × Nat :=
-  let ready := MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource source
+private def sharedFieldsPayloadFrom (ready : Option (Σ n, MeasuredOrientedFamilyWire.SharedFamily n) × Nat)
+    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) : Option Bits × Nat :=
   match ready.1 with
   | none => (none,ready.2+4)
   | some ⟨n,data⟩ =>
@@ -959,10 +958,14 @@ private def sharedFieldsPayload (source bound : Bits) (trials : Nat) (tape : Bit
       (finished.1,ready.2+support.2+finished.2+4)
     else (none,ready.2+support.2+4)
 
+private def sharedFieldsPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  sharedFieldsPayloadFrom (MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource source) bound trials tape linear
+
 private theorem sharedFieldsPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
     (sharedFieldsPayload source bound trials tape linear).1 = (storedDistancePayload source bound trials tape linear).1 ∧
     (sharedFieldsPayload source bound trials tape linear).2 ≤ (storedDistancePayload source bound trials tape linear).2 := by
-  unfold sharedFieldsPayload storedDistancePayload flatFieldsPayloadFrom
+  unfold sharedFieldsPayload sharedFieldsPayloadFrom storedDistancePayload flatFieldsPayloadFrom
   rw [← MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource_refines source]
   dsimp only
   cases (MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource source).1 with
@@ -1008,5 +1011,63 @@ theorem runLinearWithSharedGraphFields_paid (source bound : Bits) (trials : Nat)
         MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
   (runLinearWithSharedGraphFields_refines source bound trials tape).2.trans
     (runLinearWithStoredDistances_paid source bound trials tape)
+
+private theorem sharedFieldsPayloadFrom_refines (left right : Option (Σ n, MeasuredOrientedFamilyWire.SharedFamily n) × Nat)
+    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool)
+    (same : left.1 = right.1) (paid : left.2 ≤ right.2) :
+    (sharedFieldsPayloadFrom left bound trials tape linear).1 = (sharedFieldsPayloadFrom right bound trials tape linear).1 ∧
+      (sharedFieldsPayloadFrom left bound trials tape linear).2 ≤ (sharedFieldsPayloadFrom right bound trials tape linear).2 := by
+  unfold sharedFieldsPayloadFrom
+  rw [same]
+  cases right.1 with
+  | none => exact ⟨rfl,by dsimp only; omega⟩
+  | some item =>
+    obtain ⟨n,data⟩ := item
+    dsimp only
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct data.rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible,true_and]
+      omega
+    · simp only [ite_eq_right eligible,true_and]
+      omega
+
+private def retainedGroupsPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  sharedFieldsPayloadFrom (MeasuredOrientedFamilyWire.familyWithRetainedGroupsOnSource source) bound trials tape linear
+
+private theorem retainedGroupsPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    (retainedGroupsPayload source bound trials tape linear).1 = (sharedFieldsPayload source bound trials tape linear).1 ∧
+      (retainedGroupsPayload source bound trials tape linear).2 ≤ (sharedFieldsPayload source bound trials tape linear).2 := by
+  obtain ⟨same,paid⟩ := MeasuredOrientedFamilyWire.familyWithRetainedGroupsOnSource_refines source
+  exact sharedFieldsPayloadFrom_refines _ _ bound trials tape linear same paid
+
+/-- Use the selected threshold groups already measured during orientation. -/
+def runWithRetainedGroups (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  retainedGroupsPayload source bound trials tape false
+
+def runLinearWithRetainedGroups (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  retainedGroupsPayload source bound trials tape true
+
+theorem runWithRetainedGroups_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithRetainedGroups source bound trials tape).1 = (runWithSharedGraphFields source bound trials tape).1 ∧
+      (runWithRetainedGroups source bound trials tape).2 ≤ (runWithSharedGraphFields source bound trials tape).2 :=
+  retainedGroupsPayload_refines source bound trials tape false
+
+theorem runLinearWithRetainedGroups_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithRetainedGroups source bound trials tape).1 = (runLinearWithSharedGraphFields source bound trials tape).1 ∧
+      (runLinearWithRetainedGroups source bound trials tape).2 ≤ (runLinearWithSharedGraphFields source bound trials tape).2 :=
+  retainedGroupsPayload_refines source bound trials tape true
+
+theorem runWithRetainedGroups_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithRetainedGroups source bound trials tape).2 ≤
+      storedGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runWithRetainedGroups_refines source bound trials tape).2.trans (runWithSharedGraphFields_paid source bound trials tape)
+
+theorem runLinearWithRetainedGroups_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithRetainedGroups source bound trials tape).2 ≤
+      linearStoredGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runLinearWithRetainedGroups_refines source bound trials tape).2.trans
+    (runLinearWithSharedGraphFields_paid source bound trials tape)
 
 end DirectedFlowCutGap.MeasuredChargedCompactWire
