@@ -39,6 +39,8 @@ The [original-budget horizon selector](verification/RATIONAL_HORIZON_CHOICE_2026
 
 The [packed canonical instruction stream](verification/PACKED_ORIGINAL_ROM_20261202.md) replaces fixed runtime block generation in both original solvers with kernel-checked serialized segments. The output frames still agree byte for byte with the earlier solvers.
 
+The [indexed packed-ROM option](verification/PAID_INDEXED_PACKED_ROM_20261203.md) tabulates the immutable instruction and exact recorded fetch fee for each slot on larger fuel budgets. A closed charge specializes the canonical below-threshold compaction test. Both complete original output frames and their fees agree with the packed reference.
+
 The [near-unit shortcut](verification/NEAR_UNIT_HORIZON_20261202.md) bypasses the general profile when a direct cutoff gives the exact original factor and the positive-arc horizon is no larger than the least possible tuned horizon. The original literal sampler returns the same full output for every source and tape.
 
 The [mandatory-arc surplus sampler](verification/NORMALIZED_SURPLUS_QUOTA_20261202.md) gives at most twice the vertex count in cuts at the original factor. The guard uses the surplus above unit weight and the count of arcs that every reachable original demand path must use. The sampler builds the quotas directly from those arcs. Its [measured original-input entry](verification/MEASURED_NORMALIZED_SURPLUS_20261202.md) accounts for the binary guard, mandatory mask and count, branch-specific normalization and quotas, and the reached literal draw. The [paid heavy-arc variant](verification/HEAVY_RESIDUAL_SURPLUS_20261202.md) keeps the same vertex-count and original-factor bounds when the residual graph satisfies the surplus guard.

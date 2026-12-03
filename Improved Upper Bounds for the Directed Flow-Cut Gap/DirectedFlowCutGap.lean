@@ -511,6 +511,7 @@ import DirectedFlowCutGap.CandidateTerminalDescriptorProgram
 import DirectedFlowCutGap.CandidateTerminalFlagsProgram
 import DirectedFlowCutGap.CandidateThresholdClosure
 import DirectedFlowCutGap.CanonicalArithmeticProgram
+import DirectedFlowCutGap.CanonicalCompactionGate
 import DirectedFlowCutGap.CanonicalInstructionRom
 import DirectedFlowCutGap.CanonicalPathCost
 import DirectedFlowCutGap.CanonicalRationalAddition
@@ -910,6 +911,7 @@ import DirectedFlowCutGap.HeavyResidualSurplusQuota
 import DirectedFlowCutGap.HeavyResidualSurplusQuotaWire
 import DirectedFlowCutGap.ImmutableReferenceSimulation
 import DirectedFlowCutGap.ImmutableReferenceTerminal
+import DirectedFlowCutGap.IndexedCopiedDispatch
 import DirectedFlowCutGap.IndexedPairEmit
 import DirectedFlowCutGap.IndexedRationalRead
 import DirectedFlowCutGap.IndexedReadCharge
@@ -1371,6 +1373,7 @@ import DirectedFlowCutGap.PaidFramedEdgeCost
 import DirectedFlowCutGap.PaidFramedVertexCost
 import DirectedFlowCutGap.PaidFramedVertexWire
 import DirectedFlowCutGap.PaidGuardedExecution
+import DirectedFlowCutGap.PaidIndexedPackedRom
 import DirectedFlowCutGap.PaidMaskCount
 import DirectedFlowCutGap.PaidTotalGuardedExecution
 import DirectedFlowCutGap.PaidTotalRawGraphExecution
