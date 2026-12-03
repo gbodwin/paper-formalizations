@@ -3432,6 +3432,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   give a simple distinct nonempty full-seven-free witness of mass
   \(64N\) within all four original caps and both original budgets.
   The example identifies a limit of this prefix rule.
+- A [two-stage repair](OnlineReachabilityPreservers/FullSevenSequentialRepair.lean#L77)
+  first covers the same-vertex opposite-cut conflicts and then recomputes
+  the extendible two-step returns on the remaining pieces. Each original
+  row can choose the cheaper extension side. The
+  [exact total charge](OnlineReachabilityPreservers/FullSevenSequentialRepair.lean#L44)
+  adds the occupied first-stage deletions to the live second-stage
+  deletions. A charge at most \(M/3\) yields \(M/104\) retention at the
+  original budgets and caps, also in the
+  [distinct nonempty model](OnlineReachabilityPreservers/FullSevenSequentialRepair.lean#L133).
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
