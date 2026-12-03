@@ -2056,6 +2056,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The charge drops from four to three, raising the certified mass
   floor from 20 to 21 out of the post-mask mass 24.
   [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L422) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
+  A larger cover can remove a conflict and improve the mass certificate
+  even as it erases more incidences. A supported cover attains the
+  maximum \(K-C\) over all covers, where \(K\) is the surviving mass
+  and \(C\) the surviving-degree projection charge.
+  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L278).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

@@ -5655,6 +5655,35 @@ caps and at least one eighth of the starting mass.
 · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L981)
 · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
 
+Adding incidences to a joint deletion mask preserves coverage and
+weakly lowers the number of copies needed over each ambient vertex.
+The surviving-degree projection charge also weakly decreases. The
+surviving mass \(K\) can drop at the same time, so the certified floor
+\(K-C\), with natural subtraction, can increase or decrease.
+The finite optimization over supported joint covers attains the
+largest certificate among all joint-cover masks. Unsupported entries
+can be dropped without changing the erased rows or the cover property.
+For simple templates with embedded labels contained in supports of
+incidence girth greater than six, the theorem gives sublists with unique
+intersections that pass the interval-triangle tests. Their mass is at
+least the optimal certificate, within the original budgets.
+
+In the six-row local template without singleton padding, the empty
+mask is feasible and is the unique minimum-cardinality cover. After
+gluing two copies, it has \(K=24\) and \(C=3\), for a certificate of 21.
+Erasing one river-terminal incidence per copy leaves \(K=22\) and
+removes the sole conflict, giving \(C=0\) and a certificate of 22.
+Any mask that erases an actual incidence costs at least two incidences
+across the copies, so 22 is the exact maximum certificate for this
+instance. These estimates compare the guarantees from the charge
+formula for the two masks.
+[Copy-count monotonicity](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L449)
+· [Charge monotonicity](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L69)
+· [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L150)
+· [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176)
+· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L253)
+· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L278).
+
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

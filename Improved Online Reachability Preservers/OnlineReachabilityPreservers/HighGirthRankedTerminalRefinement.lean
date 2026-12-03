@@ -418,4 +418,47 @@ theorem terminalRefinementCopiesAt_le_two_of_disjoint {n t u m : ℕ} (paths : F
   rw [terminalRefinementCopiesAt_eq_of_disjoint paths embed v disjoint]
   split <;> decide
 
+theorem terminalOwnerCopies_mono {n : ℕ} {root terminal root' terminal' : Fin n → Prop}
+    (rootSub : ∀ i, root i → root' i) (terminalSub : ∀ i, terminal i → terminal' i) :
+    terminalOwnerCopies root terminal≤terminalOwnerCopies root' terminal' := by
+  classical
+  unfold terminalOwnerCopies
+  by_cases old : ∃ i j, i<j ∧ root i ∧ terminal j
+  · obtain ⟨i,j,ordered,iRoot,jTerminal⟩ := old
+    have new : ∃ i j, i<j ∧ root' i ∧ terminal' j :=
+      ⟨i,j,ordered,rootSub _ iRoot,terminalSub _ jTerminal⟩
+    rw [ite_eq_left ⟨i,j,ordered,iRoot,jTerminal⟩,ite_eq_left new]
+    apply Nat.add_le_add_left
+    apply card_le_card
+    intro k member
+    obtain ⟨_,⟨⟨before,hBefore,oldRoot⟩,oldTerminal⟩,atRoot,after,hAfter,laterTerminal⟩ :=
+      mem_filter.mp member
+    exact mem_filter.mpr ⟨mem_univ _,⟨⟨before,hBefore,rootSub _ oldRoot⟩,terminalSub _ oldTerminal⟩,
+      rootSub _ atRoot,after,hAfter,terminalSub _ laterTerminal⟩
+  · rw [ite_eq_right old]
+    split <;> omega
+
+theorem terminalRefinementCopiesAt_pos {n t u m : ℕ}
+    (paths : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) :
+    0<terminalRefinementCopiesAt paths embed v := by
+  unfold terminalRefinementCopiesAt terminalOwnerCopies
+  split <;> omega
+
+/-- Restricting each simple row preserves the ability to separate
+terminal roles with the old labels. -/
+theorem terminalRefinementCopiesAt_le_of_sublist {n t u m : ℕ}
+    (kept paths : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i)) (v : Fin m) :
+    terminalRefinementCopiesAt kept embed v≤terminalRefinementCopiesAt paths embed v := by
+  have steps {i x y} (old : Before kept i x y) : Before paths i x y :=
+    listBefore_of_sublist (simple i) (sub i) old
+  unfold terminalRefinementCopiesAt
+  apply terminalOwnerCopies_mono
+  · rintro owner ⟨cycle,earlier,atRoot⟩
+    let lift : DirectedRowTriangle paths := ⟨cycle.row,cycle.distinctRows,cycle.vertex,fun i => steps (cycle.step i)⟩
+    exact ⟨lift,earlier,atRoot⟩
+  · rintro owner ⟨bridge,atTerminal⟩
+    let lift := bridge.mapPaths id Function.injective_id (fun _ _ _ => steps)
+    exact ⟨lift,atTerminal⟩
+
 end OnlineReachabilityPreservers
