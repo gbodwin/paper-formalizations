@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.RationalTunableEdgeFamily
 import DirectedFlowCutGap.RationalFactorTunedWindows
 import DirectedFlowCutGap.MeasuredActualTunedBudget
+import DirectedFlowCutGap.RationalFactorTunedResidual
 import DirectedFlowCutGap.RationalGuardedLargeBudgetEdgeWire
 
 /-! Decode the original graph and draw from the short rational family
@@ -87,31 +88,31 @@ theorem draw_valid {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
   have spec := (RationalTunableEdgeFamily.guardedFamily_spec (k := k) vertices A w).2 H (by simp [selected])
   exact spec.2.2.1 cut listed
 
-private theorem lawOfPrepared {n : Nat} (H : RationalWeakFamily.History (Edge n)) (trials : Nat)
+private theorem lawOfPrepared {n : Nat} (cuts : List (Finset (Edge n))) (trials : Nat)
     (sampler : Bits → Option (Σ m, Draw m)) (ceiling : Edge n → ℝ)
-    (visible : ∀ tape, sampler tape = some ⟨n, EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape⟩)
-    (positive : 0 < H.cuts.length)
-    (marginal : ∀ e, (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤ ceiling e) :
-    let q := trials * FairBitWords.width H.cuts.length
+    (visible : ∀ tape, sampler tape = some ⟨n, EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape⟩)
+    (positive : 0 < cuts.length)
+    (marginal : ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤ ceiling e) :
+    let q := trials * FairBitWords.width cuts.length
     let p := (EncodedSolverBits.fairTape q).map (fun tape => cutOutput n (sampler tape))
-    p none = BoundedBitRejection.law H.cuts.length trials none ∧
+    p none = BoundedBitRejection.law cuts.length trials none ∧
       ∀ e, FiniteAmplification.probability p (fun o => ∃ X ∈ o, e ∈ X) ≤ ceiling e := by
-  let q := trials * FairBitWords.width H.cuts.length
+  let q := trials * FairBitWords.width cuts.length
   let p := (EncodedSolverBits.fairTape q).map (fun tape => cutOutput n (sampler tape))
   change p none = _ ∧ ∀ e, FiniteAmplification.probability p (fun o => ∃ X ∈ o, e ∈ X) ≤ _
   have observe (tape : Bits) : cutOutput n (sampler tape) =
-      ((EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape).map (fun r => r.1.1)).join := by
+      ((EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape).map (fun r => r.1.1)).join := by
     simp [visible tape,cutOutput]
-  have eq : p = (FiniteDrawTrees.ideal (BinaryFamilySampler.choose H.cuts trials)).map Prod.fst := by
+  have eq : p = (FiniteDrawTrees.ideal (BinaryFamilySampler.choose cuts trials)).map Prod.fst := by
     have law := congrArg (PMF.map (fun o : Option (Option (Finset (Edge n)) × ℕ) => (o.map Prod.fst).join))
-      (EncodedSolverBits.run_fairTape (BinaryFamilySampler.choose_within H.cuts trials)
-        (BinaryFamilySampler.choose_binary H.cuts trials))
+      (EncodedSolverBits.run_fairTape (BinaryFamilySampler.choose_within cuts trials)
+        (BinaryFamilySampler.choose_binary cuts trials))
     simp only [p,q,observe]
     simpa only [PMF.map_comp,Function.comp_def,Option.map_map,Option.map_some,Option.join_some] using law
   rw [eq]
-  refine ⟨BinaryFamilySampler.choose_failure H.cuts positive trials, fun e => ?_⟩
-  rw [BinaryFamilySampler.choose_marginal H.cuts positive trials (fun X => e ∈ X)]
-  have nonnegative : (0 : ℝ) ≤ (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) := by positivity
+  refine ⟨BinaryFamilySampler.choose_failure cuts positive trials, fun e => ?_⟩
+  rw [BinaryFamilySampler.choose_marginal cuts positive trials (fun X => e ∈ X)]
+  have nonnegative : (0 : ℝ) ≤ (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) := by positivity
   exact (mul_le_of_le_one_left nonnegative (sub_le_self _ ENNReal.toReal_nonneg)).trans (marginal e)
 
 theorem draw_law {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
@@ -129,7 +130,7 @@ theorem draw_law {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weights n}
     simp only [prepare, decoded, Option.bind_some, ite_eq_left vertices, guardedFamilyUsing_value,
       selected, Option.map_some]
   have spec := (RationalTunableEdgeFamily.guardedFamily_spec (k := k) vertices A w).2 H (by simp [selected])
-  exact lawOfPrepared H trials (draw UniversalEdgeBudgetProfile.build k source trials) _
+  exact lawOfPrepared H.cuts trials (draw UniversalEdgeBudgetProfile.build k source trials) _
     (draw_prepared prepared trials) spec.1 spec.2.2.2
 
 /-- Use the actual transformed total while keeping the original graph
@@ -209,7 +210,7 @@ theorem drawActual_law {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weight
         16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
   have prepared := prepareActual_from_guard vertices decoded selected
   have spec := (RationalTunableEdgeFamily.guardedActual_spec (k := k) vertices A w).2 H (by simp [selected])
-  exact lawOfPrepared H trials (drawActual UniversalEdgeBudgetProfile.build k source trials) _
+  exact lawOfPrepared H.cuts trials (drawActual UniversalEdgeBudgetProfile.build k source trials) _
     (drawActual_prepared prepared trials) spec.1 spec.2.2.2
 
 /-- Use the profile once for both lookups. The processed weight is computed
@@ -374,7 +375,88 @@ theorem drawFactorTuned_law {source : Bits} {n multiplier : Nat} {A : Adjacency 
         16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
   have prepared := prepareFactorTuned_from_guard vertices decoded selected
   have spec := (guardedFactorTuned_spec (multiplier := multiplier) vertices A w).2 H (by simp [selected])
-  exact lawOfPrepared H trials (drawFactorTuned UniversalEdgeBudgetProfile.build multiplier source trials) _
+  exact lawOfPrepared H.cuts trials (drawFactorTuned UniversalEdgeBudgetProfile.build multiplier source trials) _
     (drawFactorTuned_prepared prepared trials) spec.1 spec.2.2.2
+
+def preparePaidResidual (catalogue : Catalogue) (multiplier : Nat) (source : Bits) :
+    Option (Σ n, List (Finset (Edge n))) :=
+  (MeasuredRescaleWire.unpack source).bind fun ⟨n,A,w⟩ =>
+    if 2 ≤ n then (RationalFactorTunedResidual.guardedUsing (fun _ => catalogue n) multiplier A w).map (fun cuts => ⟨n,cuts⟩)
+    else none
+
+def drawPaidResidual (catalogue : Catalogue) (multiplier : Nat) (source : Bits) (trials : Nat) (tape : Bits) :
+    Option (Σ n, Draw n) :=
+  (preparePaidResidual catalogue multiplier source).map fun ⟨n,cuts⟩ =>
+    ⟨n, EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape⟩
+
+theorem preparePaidResidual_guard {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let a := efg n W
+    let R := HeavyResidualSurplusQuota.remove A (RationalFactorTunedResidual.paidEdges A w a)
+    let V := totalEdgeWeight (graph R) (weights (processed (a*multiplier) w))
+    (preparePaidResidual UniversalEdgeBudgetProfile.build multiplier source).isSome = true ↔
+      0 < multiplier ∧ (W < 1 ∨ V ≤ W) := by
+  simpa only [preparePaidResidual, decoded, Option.bind_some, ite_eq_left vertices, Option.isSome_map] using
+    (RationalFactorTunedResidual.guardedUsing_spec (multiplier := multiplier) vertices A w).1
+
+private theorem drawPaidResidual_prepared {source : Bits} {catalogue : Catalogue} {n multiplier : Nat}
+    {cuts : List (Finset (Edge n))}
+    (prepared : preparePaidResidual catalogue multiplier source = some ⟨n,cuts⟩) (trials : Nat) (tape : Bits) :
+    drawPaidResidual catalogue multiplier source trials tape =
+      some ⟨n,EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape⟩ := by
+  simp only [drawPaidResidual, prepared, Option.map_some]
+
+theorem drawPaidResidual_used {source : Bits} {catalogue : Catalogue} {n multiplier : Nat}
+    {cuts : List (Finset (Edge n))}
+    (prepared : preparePaidResidual catalogue multiplier source = some ⟨n,cuts⟩)
+    (trials : Nat) (tape : Bits) (enough : trials * FairBitWords.width cuts.length ≤ tape.length) :
+    ∃ cut paid used, drawPaidResidual catalogue multiplier source trials tape =
+      some ⟨n,some ((cut,paid),(tape.drop used,used))⟩ ∧ used ≤ trials * FairBitWords.width cuts.length := by
+  obtain ⟨cut,paid,used,result,bounded⟩ := BinaryFamilySampler.choose_used cuts trials tape enough
+  exact ⟨cut,paid,used,by rw [drawPaidResidual_prepared prepared,result],bounded⟩
+
+private theorem preparePaidResidual_from_guard {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {cuts : List (Finset (Edge n))} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : RationalFactorTunedResidual.guardedUsing (fun _ => UniversalEdgeBudgetProfile.build n)
+      multiplier A w = some cuts) :
+    preparePaidResidual UniversalEdgeBudgetProfile.build multiplier source = some ⟨n,cuts⟩ := by
+  simp only [preparePaidResidual, decoded, Option.bind_some, ite_eq_left vertices, selected, Option.map_some]
+
+theorem drawPaidResidual_valid {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {cuts : List (Finset (Edge n))} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : RationalFactorTunedResidual.guardedUsing (fun _ => UniversalEdgeBudgetProfile.build n)
+      multiplier A w = some cuts)
+    {trials paid used : Nat} {tape rest : Bits} {cut : Finset (Edge n)}
+    (output : drawPaidResidual UniversalEdgeBudgetProfile.build multiplier source trials tape =
+      some ⟨n,some ((some cut,paid),(rest,used))⟩) : Good A w cut := by
+  rw [drawPaidResidual_prepared (preparePaidResidual_from_guard vertices decoded selected)] at output
+  have observed : EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape =
+      some ((some cut,paid),(rest,used)) := eq_of_heq (Sigma.mk.inj_iff.mp (Option.some.inj output)).2
+  have supported := EncodedSolverBits.run_support (BinaryFamilySampler.choose_binary cuts trials) observed
+  have listed := (BinaryFamilySampler.choose_supported cuts trials supported).1 cut (by simp)
+  have spec := (RationalFactorTunedResidual.guardedUsing_spec (multiplier := multiplier) vertices A w).2 cuts
+    (by simp [selected])
+  exact spec.2.2.1 cut listed
+
+theorem drawPaidResidual_law {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {cuts : List (Finset (Edge n))} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : RationalFactorTunedResidual.guardedUsing (fun _ => UniversalEdgeBudgetProfile.build n)
+      multiplier A w = some cuts) (trials : Nat) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let q := trials * FairBitWords.width cuts.length
+    let p := (EncodedSolverBits.fairTape q).map
+      (fun tape => cutOutput n (drawPaidResidual UniversalEdgeBudgetProfile.build multiplier source trials tape))
+    p none = BoundedBitRejection.law cuts.length trials none ∧
+      ∀ e, FiniteAmplification.probability p (fun o => ∃ X ∈ o, e ∈ X) ≤
+        8*(efg n W : ℝ)*(originalWeight A w e : ℝ) := by
+  have prepared := preparePaidResidual_from_guard vertices decoded selected
+  have spec := (RationalFactorTunedResidual.guardedUsing_spec (multiplier := multiplier) vertices A w).2 cuts
+    (by simp [selected])
+  exact lawOfPrepared cuts trials (drawPaidResidual UniversalEdgeBudgetProfile.build multiplier source trials) _
+    (drawPaidResidual_prepared prepared trials) spec.1 spec.2.2.2
 
 end DirectedFlowCutGap.RationalTunableEdgeWire

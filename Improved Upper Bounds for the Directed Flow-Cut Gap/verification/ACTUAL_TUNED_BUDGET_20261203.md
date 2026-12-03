@@ -43,3 +43,13 @@ If these arcs carry at least `W/(efg(n,W) * multiplier+1)` of the original
 weight, the scaled residual stays within the original total. The lifted
 family then has the shorter horizon at marginal bound
 `8 efg(n,W) w(e)`. Every lifted cut meets the original distance demands.
+
+The literal paid-residual sampler checks the actual transformed residual
+sum against the original total, with one exact-profile query for the
+original factor. It inserts the paid edges in every output cut. On accepted
+inputs with at least two vertices, Lean verifies original threshold demands,
+the near-linear horizon in the supplied multiplier, the finite fair-tape
+law, and the exact unread suffix given sufficient tape. The graph-only parser
+can decline when the transformed budget is too large. It returns the empty
+family member below unit total without consulting the profile. The measured
+binary sum has a separate recorded bound from the complete sampler.

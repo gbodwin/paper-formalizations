@@ -1,0 +1,175 @@
+import DirectedFlowCutGap.MeasuredActualTunedBudget
+import DirectedFlowCutGap.HeavyResidualSurplusQuota
+
+/-! Charge deterministic heavy arcs to their original marginal allowance,
+then sample a shorter factor-tuned family for the remaining graph. -/
+namespace DirectedFlowCutGap.RationalFactorTunedResidual
+
+open scoped NNReal NNRat
+open BinaryFractionalWalkOracle (Adjacency graph)
+open RationalEdgeThresholds (Weights weights)
+open RationalEdgeDecomposition (Good originalWeight originalTotal)
+open RationalTunableEdgeFamily (factorTunedFamily processed adjustedTotal)
+open RationalExactEdgeOracle (Edge arcSet arcSet_value)
+open HeavyResidualSurplusQuota (remove join_good)
+open ExactFlowCutGap (efg)
+
+def paidEdges {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) : Finset (Edge n) :=
+  (arcSet A).filter fun edge => 1 ≤ 8*(factor : ℚ≥0)*originalWeight A w edge
+
+private theorem weight_remove_le {n : Nat} (A : Adjacency n) (w : Weights n)
+    (paid : Finset (Edge n)) (edge : Edge n) :
+    originalWeight (remove A paid) w edge ≤ originalWeight A w edge := by
+  obtain ⟨u,v⟩ := edge
+  by_cases selected : (u,v) ∈ paid <;> simp [remove, originalWeight, selected]
+
+private def liftCuts {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n)
+    (a : Nat) (paid : Finset (Edge n)) : List (Finset (Edge n)) :=
+  ((factorTunedFamily k (remove A paid) w a).cuts).map fun cut => cut ∪ paid
+
+/-- Query the original factor once. The transformed total of the residual
+is compared with the original total using the measured binary sum. -/
+def guardedUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (multiplier : Nat) (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) :=
+  let W := originalTotal A w
+  if 0 < multiplier then
+    if W < 1 then some [∅]
+    else
+      let a := UniversalEdgeBudgetProfile.lookup (table ()) W
+      let k := a*multiplier
+      let paid := paidEdges A w a
+      let residual := remove A paid
+      let V := (MeasuredActualTunedBudget.run residual w k).1.value
+      if 0 < a ∧ V ≤ W then some (liftCuts k A w a paid) else none
+  else none
+
+private theorem liftCuts_spec {n multiplier a : Nat} (vertices : 0 < n) (positive : 0 < multiplier)
+    (active : 0 < a) (dimension : a ≤ n) (A : Adjacency n) (w : Weights n)
+    (cert : HasEdgeRoundingFactor (graph (remove A (paidEdges A w a)))
+      (weights (processed (a*multiplier) w)) (a : ℝ)) :
+    let cuts := liftCuts (a*multiplier) A w a (paidEdges A w a)
+    0 < cuts.length ∧
+      cuts.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  let paid := paidEdges A w a
+  let R := remove A paid
+  let k := a*multiplier
+  let H := factorTunedFamily k R w a
+  obtain ⟨len, good, marginal⟩ :=
+    RationalTunableEdgeFamily.factorTunedFamily_spec vertices (Nat.mul_pos active positive) active R w cert
+  have actual : paid ⊆ graphEdges (graph A) := by
+    rw [← arcSet_value]
+    exact Finset.filter_subset _ _
+  have nonempty : 0 < H.cuts.length := by
+    rw [show H.cuts.length = _ from len]
+    unfold RationalWeakFamily.factorRounds
+    omega
+  have fits : n*k ≤ (n*multiplier)*a := by
+    dsimp only [k]
+    rw [Nat.mul_comm a multiplier, Nat.mul_assoc]
+  have cap : n*k ≤ n*(n*multiplier) := Nat.mul_le_mul_left n (Nat.mul_le_mul_right multiplier dimension)
+  have mass : originalTotal R w ≤ originalTotal A w :=
+    Finset.sum_le_sum fun e _ => weight_remove_le A w paid e
+  have depth : (⌈RationalWeakFamily.edgeMagnitude (n*k) (originalTotal R w)⌉₊).size ≤
+      (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size := by
+    apply Nat.size_le_size
+    apply Nat.ceil_le_ceil
+    unfold RationalWeakFamily.edgeMagnitude
+    gcongr
+  change 0 < (H.cuts.map fun cut => cut ∪ paid).length ∧ _ ∧
+    (∀ X ∈ H.cuts.map (fun cut => cut ∪ paid), Good A w X) ∧
+    ∀ e, ((H.cuts.map fun cut => cut ∪ paid).countP (fun X => decide (e ∈ X)) : ℝ)/
+      ((H.cuts.map fun cut => cut ∪ paid).length : ℝ) ≤ _
+  simp only [List.length_map]
+  refine ⟨nonempty, ?_, ?_, ?_⟩
+  · rw [liftCuts, List.length_map]
+    change H.cuts.length ≤ _
+    rw [show H.cuts.length = _ from len]
+    exact (RationalWeakFamily.factorRounds_le_of_floorScale active fits (originalTotal R w)).trans
+      (Nat.add_le_add_right (Nat.mul_le_mul_left _ depth) 1)
+  · intro X membership
+    obtain ⟨cut, listed, rfl⟩ := List.mem_map.mp membership
+    exact join_good A w paid cut actual (good cut listed)
+  · intro e
+    by_cases selected : e ∈ paid
+    · have cap : (1 : ℚ≥0) ≤ 8*(a : ℚ≥0)*originalWeight A w e := (Finset.mem_filter.mp selected).2
+      have casted : (1 : ℝ) ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by exact_mod_cast cap
+      have nonzero : (H.cuts.length : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr nonempty.ne'
+      simp only [List.countP_map, Function.comp_def, Finset.mem_union, selected, or_true, decide_true,
+        List.countP_true, div_self nonzero]
+      exact casted
+    · simp only [List.countP_map, Function.comp_def, Finset.mem_union, selected, or_false]
+      have compare : (originalWeight R w e : ℝ) ≤ (originalWeight A w e : ℝ) := by
+        exact_mod_cast weight_remove_le A w paid e
+      calc
+        _ ≤ 8*(originalWeight R w e : ℝ)*(a : ℝ) := marginal e
+        _ = 8*(a : ℝ)*(originalWeight R w e : ℝ) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left compare (by positivity)
+
+theorem guardedUsing_spec {n multiplier : Nat} (vertices : 2 ≤ n) (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let a := efg n W
+    let R := remove A (paidEdges A w a)
+    let V := totalEdgeWeight (graph R) (weights (processed (a*multiplier) w))
+    let result := guardedUsing (fun _ => UniversalEdgeBudgetProfile.build n) multiplier A w
+    (result.isSome = true ↔ 0 < multiplier ∧ (W < 1 ∨ V ≤ W)) ∧
+    ∀ cuts ∈ result, 0 < cuts.length ∧
+      cuts.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  dsimp only [guardedUsing]
+  simp only [UniversalEdgeBudgetProfile.lookup_build, MeasuredActualTunedBudget.run_value,
+    RationalTunableEdgeFamily.originalTotal_value]
+  set W := totalEdgeWeight (graph A) (weights w)
+  set a := efg n W
+  set R := remove A (paidEdges A w a)
+  set V := totalEdgeWeight (graph R) (weights (processed (a*multiplier) w))
+  have small : originalTotal A w < 1 ↔ W < 1 := by
+    have casted := (NNRat.cast_lt (K := ℝ≥0) (p := originalTotal A w) (q := 1)).symm
+    simpa only [NNRat.cast_one, RationalTunableEdgeFamily.originalTotal_value] using casted
+  have budget : adjustedTotal (a*multiplier) R w ≤ originalTotal A w ↔ V ≤ W := by
+    have casted := (NNRat.cast_le (K := ℝ≥0) (p := adjustedTotal (a*multiplier) R w) (q := originalTotal A w)).symm
+    simpa only [RationalTunableEdgeFamily.adjustedTotal_value, RationalTunableEdgeFamily.originalTotal_value] using casted
+  by_cases positive : 0 < multiplier
+  · rw [ite_eq_left positive]
+    by_cases below : originalTotal A w < 1
+    · rw [ite_eq_left below]
+      refine ⟨by simp [positive, small.mp below], ?_⟩
+      intro cuts member
+      have same : [∅] = cuts := by simpa using member
+      subst cuts
+      have good : Good A w ∅ := by
+        refine ⟨Finset.empty_subset _, fun s t demand => ?_⟩
+        exact TinyEdgePreprocessing.empty_cut_of_total_lt_one (graph A) (weights w) (small.mp below)
+          s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp demand)
+      refine ⟨by simp, ?_, by simp [good], ?_⟩
+      · change 1 ≤ _
+        omega
+      · intro e
+        simp
+        positivity
+    · rw [ite_eq_right below]
+      have enough : 1 ≤ W := le_of_not_gt fun h => below (small.mpr h)
+      have active : 0 < a := ExactFlowCutGap.efg_pos_of_big_budget vertices enough
+      by_cases fits : V ≤ W
+      · rw [ite_eq_left (show 0 < a ∧ adjustedTotal (a*multiplier) R w ≤ originalTotal A w from
+          ⟨active, budget.mpr fits⟩)]
+        refine ⟨by simp [positive, fits], ?_⟩
+        intro cuts member
+        have same : liftCuts (a*multiplier) A w a (paidEdges A w a) = cuts := by simpa using member
+        subst cuts
+        have dimension : a ≤ n := (ExactFlowCutGap.efg_le_path_length n W).trans (Nat.sub_le ..)
+        have cert : HasEdgeRoundingFactor (graph R) (weights (processed (a*multiplier) w)) (a : ℝ) :=
+          ExactFlowCutGap.efg_round_atMost (by omega) (graph R) (weights (processed (a*multiplier) w)) fits
+        exact liftCuts_spec (by omega) positive active dimension A w cert
+      · rw [ite_eq_right (show ¬ (0 < a ∧ adjustedTotal (a*multiplier) R w ≤ originalTotal A w) from
+          fun h => fits (budget.mp h.2))]
+        simp [positive, not_lt_of_ge enough, fits]
+  · simp [positive]
+
+end DirectedFlowCutGap.RationalFactorTunedResidual
