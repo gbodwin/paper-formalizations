@@ -609,7 +609,7 @@ depending on the finite cutoff. The low-mass construction covers
 excludes half-bridges through two and has \(M\ge n\), the output
 excludes full bridges through the prescribed cutoff, fits both original
 budgets and all four original-average caps, and keeps at least \(M/8\).
-[Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
+[Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L125)
 · [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
 · [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L200)
 · [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
@@ -2406,6 +2406,27 @@ again applies to the original glued family.
 · [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L212)
 · [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L450)
 · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L482).
+
+A dense instance separates the two sufficient estimates. For every
+prescribed finite input half cutoff, the construction augments the
+six-row template with a disjoint degree-17, width-17 family on \(N\)
+vertices and rows. The filler has enough incidence girth to exclude
+directed row triangles and full bridges up to the prescribed cutoff
+or six, whichever is larger. The augmented template needs no local
+incidence deletions. Two copies share one conflicting ambient label, and their support
+incidence graph is acyclic. The original budgets are
+\(2N+9\) vertices and \(2N+12\) rows, with mass \(M=34N+24\) and
+maximum degree at most 17. The exact refined vertex budget adds one
+label, with largest fiber size two. With exact integer widths and
+peeling charge, the continuous width-margin test passes at the
+additive floor \(M-17\) and fails at the uniform floor \(M/2\). Applying the additive theorem yields an indexed
+half-six witness retaining at least \(M/8\) under the original
+averages and within the original budgets.
+[Regular high-girth filler](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L14)
+· [Acyclicity of two supports](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L31)
+· [Width margin comparison](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L107)
+· [Dense instance and witness](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L649).
+
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
@@ -5010,7 +5031,7 @@ local-order upper bound and recurrence of Theorem 43.
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
   [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
-  · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L121)
+  · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L167)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L15)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L120).
 

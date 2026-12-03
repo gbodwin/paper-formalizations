@@ -1433,7 +1433,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   excludes half-bridges through two and has mass \(M\ge n\). The witness
   has distinct nonempty simple rows, both original budgets, all four
   original-average caps and at least \(M/8\) incidences.
-  [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L15)
+  [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L125)
   · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
 - At a prescribed finite cutoff, there is also a full-bridge-free
   family with any prescribed common vertex degree and any common row
@@ -2039,6 +2039,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(DE\) incidences are lost when projecting. The resulting mass floor
   can pay the original-average width and peeling charges.
   [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L212) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L482).
+  A dense two-support family separates these two sufficient bounds.
+  There is exactly one extra vertex label, original maximum degree
+  at most 17, and total mass \(M=34N+24\). The additive floor \(M-17\)
+  passes the strict width test, while the uniform floor \(M/2\) fails it.
+  The resulting half-six family retains at least \(M/8\) under the
+  original averages and within the original budgets.
+  [Dense two-support family](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L649).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

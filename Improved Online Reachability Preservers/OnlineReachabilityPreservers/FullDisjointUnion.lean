@@ -7,7 +7,7 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-private def sumListRows {I J V W : Type*} (left : I → List V) (right : J → List W) :
+def sumListRows {I J V W : Type*} (left : I → List V) (right : J → List W) :
     I ⊕ J → List (V ⊕ W)
   | .inl i => (left i).map Sum.inl
   | .inr j => (right j).map Sum.inr
@@ -36,10 +36,14 @@ private theorem sumListRows_distinct {I J V W : Type*} {left : I → List V} {ri
   · exact congrArg Sum.inr (distinctR ((List.map_injective_iff.mpr Sum.inr_injective)
       (show (right i).map Sum.inr = (right j).map Sum.inr from same)))
 
-private theorem noSumBridgeWithLeftRiver {I J V W : Type*} [DecidableEq V] [DecidableEq W]
+/-- Recover the entire component bridge when its river is on the left. -/
+theorem sumListRows_project_bridge_left {I J V W : Type*} [DecidableEq V] [DecidableEq W]
     {left : I → List V} {right : J → List W} (simpleL : ∀ i, (left i).Nodup)
-    {d : ℕ} (freeL : IsEmpty (Bridge (Before left) d))
-    (bridge : Bridge (Before (sumListRows left right)) d) {r : I} (river : bridge.river = .inl r) : False := by
+    {d : ℕ} (bridge : Bridge (Before (sumListRows left right)) d) {r : I} (river : bridge.river = .inl r) :
+    ∃ localBridge : Bridge (Before left) d,
+      Sum.inl localBridge.river=bridge.river ∧
+      (∀ i, Sum.inl (localBridge.arc i)=bridge.arc i) ∧
+      ∀ i, Sum.inl (localBridge.vertex i)=bridge.vertex i := by
   have memberSide {i v} (on : v ∈ sumListRows left right i) :
       (∃ a : V, v = .inl a) ↔ (∃ j : I, i = .inl j) := by
     cases i with
@@ -75,7 +79,7 @@ private theorem noSumBridgeWithLeftRiver {I J V W : Type*} [DecidableEq V] [Deci
       simp [sumListRows,projectV,List.map_map,Function.comp_def]
     simpa only [SourceAudit.BeforeIn,undo,projectI,Sum.elim_inl,id_eq] using
       listBefore_map projectV (undo.symm ▸ simpleL j) step
-  exact freeL.false
+  let localBridge : Bridge (Before left) d :=
     { vertex := projectV ∘ bridge.vertex
       arc := projectI ∘ bridge.arc
       river := projectI bridge.river
@@ -87,6 +91,64 @@ private theorem noSumBridgeWithLeftRiver {I J V W : Type*} [DecidableEq V] [Deci
         (restoresR.symm.trans ((congrArg Sum.inl same).trans (restoresI i)))
       riverStep := steps ⟨r,river⟩ bridge.riverStep
       arcStep := fun i => steps (rowSide i) (bridge.arcStep i) }
+  exact ⟨localBridge,restoresR,restoresI,restoresV⟩
+
+private theorem noSumBridgeWithLeftRiver {I J V W : Type*} [DecidableEq V] [DecidableEq W]
+    {left : I → List V} {right : J → List W} (simpleL : ∀ i, (left i).Nodup)
+    {d : ℕ} (freeL : IsEmpty (Bridge (Before left) d))
+    (bridge : Bridge (Before (sumListRows left right)) d) {r : I} (river : bridge.river = .inl r) : False := by
+  obtain ⟨localBridge,_,_,_⟩ := sumListRows_project_bridge_left simpleL bridge river
+  exact freeL.false localBridge
+
+/-- Swap the two components without changing the bridge's comparisons. -/
+private def sumListRows_swap_bridge {I J V W : Type*} [DecidableEq V] [DecidableEq W]
+    {left : I → List V} {right : J → List W} (simpleL : ∀ i, (left i).Nodup)
+    (simpleR : ∀ i, (right i).Nodup) {d : ℕ}
+    (bridge : Bridge (Before (sumListRows left right)) d) :
+    Bridge (Before (sumListRows right left)) d := by
+  let vSwap : V ⊕ W ≃ W ⊕ V := Equiv.sumComm _ _
+  let iSwap : I ⊕ J ≃ J ⊕ I := Equiv.sumComm _ _
+  have decoded (j : I ⊕ J) : (sumListRows left right j).map vSwap = sumListRows right left (iSwap j) := by
+    cases j <;> simp [sumListRows,vSwap,iSwap,List.map_map,Function.comp_def]
+  have simple (j : J ⊕ I) : (sumListRows right left j).Nodup := by
+    cases j with
+    | inl j => exact (simpleR j).map Sum.inl_injective
+    | inr j => exact (simpleL j).map Sum.inr_injective
+  have steps {j x y} (step : Before (sumListRows left right) j x y) :
+      Before (sumListRows right left) (iSwap j) (vSwap x) (vSwap y) := by
+    simpa only [SourceAudit.BeforeIn,decoded] using listBefore_map vSwap
+      ((decoded j).symm ▸ simple (iSwap j)) step
+  let moved : Bridge (Before (fun j => sumListRows right left (iSwap j))) d :=
+    bridge.mapVertices vSwap vSwap.injective (fun _ _ _ step => steps step)
+  exact
+    moved.mapPaths iSwap iSwap.injective (fun _ _ _ step => step)
+
+
+/-- Recover the entire component bridge when its river is on the right. -/
+theorem sumListRows_project_bridge_right {I J V W : Type*} [DecidableEq V] [DecidableEq W]
+    {left : I → List V} {right : J → List W} (simpleL : ∀ i, (left i).Nodup)
+    (simpleR : ∀ i, (right i).Nodup) {d : ℕ}
+    (bridge : Bridge (Before (sumListRows left right)) d) {r : J} (river : bridge.river=.inr r) :
+    ∃ localBridge : Bridge (Before right) d,
+      Sum.inr localBridge.river=bridge.river ∧
+      (∀ i, Sum.inr (localBridge.arc i)=bridge.arc i) ∧
+      ∀ i, Sum.inr (localBridge.vertex i)=bridge.vertex i := by
+  let swapped := sumListRows_swap_bridge simpleL simpleR bridge
+  have riverSwap : swapped.river=.inl r := by
+    change Sum.swap bridge.river=.inl r
+    rw [river]
+    rfl
+  obtain ⟨localBridge,recoverRiver,recoverArc,recoverVertex⟩ :=
+    sumListRows_project_bridge_left simpleR swapped riverSwap
+  refine ⟨localBridge,?_,?_,?_⟩
+  · simpa [swapped,sumListRows_swap_bridge,Bridge.mapPaths,Bridge.mapVertices] using
+      congrArg Sum.swap recoverRiver
+  · intro i
+    simpa [swapped,sumListRows_swap_bridge,Bridge.mapPaths,Bridge.mapVertices] using
+      congrArg Sum.swap (recoverArc i)
+  · intro i
+    simpa [swapped,sumListRows_swap_bridge,Bridge.mapPaths,Bridge.mapVertices] using
+      congrArg Sum.swap (recoverVertex i)
 
 private theorem sumListRows_full {I J V W : Type*} [DecidableEq V] [DecidableEq W]
     {left : I → List V} {right : J → List W} (simpleL : ∀ i, (left i).Nodup)
@@ -97,24 +159,8 @@ private theorem sumListRows_full {I J V W : Type*} [DecidableEq V] [DecidableEq 
   cases river : bridge.river with
   | inl i => exact noSumBridgeWithLeftRiver simpleL (freeL size) bridge river
   | inr i =>
-    let vSwap : V ⊕ W ≃ W ⊕ V := Equiv.sumComm _ _
-    let iSwap : I ⊕ J ≃ J ⊕ I := Equiv.sumComm _ _
-    have decoded (j : I ⊕ J) : (sumListRows left right j).map vSwap = sumListRows right left (iSwap j) := by
-      cases j <;> simp [sumListRows,vSwap,iSwap,List.map_map,Function.comp_def]
-    have simple (j : J ⊕ I) : (sumListRows right left j).Nodup := by
-      cases j with
-      | inl j => exact (simpleR j).map Sum.inl_injective
-      | inr j => exact (simpleL j).map Sum.inr_injective
-    have steps {j x y} (step : Before (sumListRows left right) j x y) :
-        Before (sumListRows right left) (iSwap j) (vSwap x) (vSwap y) := by
-      simpa only [SourceAudit.BeforeIn,decoded] using listBefore_map vSwap
-        ((decoded j).symm ▸ simple (iSwap j)) step
-    let moved : Bridge (Before (fun j => sumListRows right left (iSwap j))) d :=
-      bridge.mapVertices vSwap vSwap.injective (fun _ _ _ step => steps step)
-    let swapped : Bridge (Before (sumListRows right left)) d :=
-      moved.mapPaths iSwap iSwap.injective (fun _ _ _ step => step)
-    exact noSumBridgeWithLeftRiver simpleR (freeR size) swapped (r := i)
-      (by simp [swapped,moved,iSwap,Bridge.mapPaths,Bridge.mapVertices,river])
+    obtain ⟨localBridge,_,_,_⟩ := sumListRows_project_bridge_right simpleL simpleR bridge river
+    exact (freeR size).false localBridge
 
 /-- A disjoint union of two literal full-bridge-free families keeps both
 component budgets, adds their masses, and preserves the cutoff. -/

@@ -9,14 +9,14 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- For any prescribed width at least two and any finite cutoff,
-there is a simple distinct nonempty family with equally many vertices
-and rows, every row of that width and every vertex of that degree. -/
-theorem exists_regular_fullFree_path_family (width cutoff : ℕ) (large : 2≤width) :
-    ∃ n : ℕ, 0<n ∧ ∃ paths : Fin n → List (Fin n),
+/-- The regular construction also has a large ambient budget and
+incidence girth beyond twice the prescribed cutoff plus four. -/
+theorem exists_regular_fullFree_path_family_with_incidence_girth (width cutoff : ℕ) (large : 2≤width) :
+    ∃ n : ℕ, 0<n ∧ Nat.factorial width≤n ∧ ∃ paths : Fin n → List (Fin n),
       Function.Injective paths ∧ (∀ i, paths i≠[] ∧ (paths i).Nodup) ∧
       BridgeFree (Before paths) cutoff ∧ (∀ i, (paths i).length=width) ∧
-      ∀ v, (occurrences (fun i => (paths i).toFinset) v).card=width := by
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card=width) ∧
+      ((2*cutoff+4:ℕ):ℕ∞)<(pathIncidenceGraph paths).egirth := by
   classical
   let radius := 2*cutoff+4
   have positive : 0<radius := by dsimp [radius]; omega
@@ -105,6 +105,30 @@ theorem exists_regular_fullFree_path_family (width cutoff : ℕ) (large : 2≤wi
       simp only [mem_occurrences,List.mem_toFinset]
       exact ⟨symmetric i v,symmetric v i⟩
     rw [equal,List.toFinset_card_of_nodup (simple v),length]
-  exact ⟨n,nPos,paths,distinct,valid,free,length,regular⟩
+  let singleton (i : Fin width) : ReducedWordBall width radius :=
+    ⟨[i],by simpa using (Nat.succ_le_of_lt positive),by simp⟩
+  have singleInjective : Function.Injective singleton := by
+    intro a b same
+    have values : [a]=[b] := congrArg Subtype.val same
+    simpa using values
+  have ballSize : width≤Fintype.card (ReducedWordBall width radius) := by
+    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective singleton singleInjective
+  have enough : Nat.factorial width≤n := by
+    change Nat.factorial width≤Fintype.card (Equiv.Perm (ReducedWordBall width radius))
+    rw [Fintype.card_perm]
+    exact Nat.factorial_le ballSize
+  exact ⟨n,nPos,enough,paths,distinct,valid,free,length,regular,girth⟩
+
+/-- For any prescribed width at least two and any finite cutoff,
+there is a simple distinct nonempty family with equally many vertices
+and rows, every row of that width and every vertex of that degree. -/
+theorem exists_regular_fullFree_path_family (width cutoff : ℕ) (large : 2≤width) :
+    ∃ n : ℕ, 0<n ∧ ∃ paths : Fin n → List (Fin n),
+      Function.Injective paths ∧ (∀ i, paths i≠[] ∧ (paths i).Nodup) ∧
+      BridgeFree (Before paths) cutoff ∧ (∀ i, (paths i).length=width) ∧
+      ∀ v, (occurrences (fun i => (paths i).toFinset) v).card=width := by
+  obtain ⟨n,positive,_,paths,distinct,valid,free,length,regular,_⟩ :=
+    exists_regular_fullFree_path_family_with_incidence_girth width cutoff large
+  exact ⟨n,positive,paths,distinct,valid,free,length,regular⟩
 
 end OnlineReachabilityPreservers
