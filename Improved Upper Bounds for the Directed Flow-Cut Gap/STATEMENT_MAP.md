@@ -937,3 +937,15 @@ rounding bound. The surviving search therefore computes the same
 universal factor for every rational budget. The four-vertex fixture
 reduces the previously eligible support count from 564 to 151. The
 remaining general exact factor search is exhaustive.
+
+The [bounded integer price certificate](DirectedFlowCutGap/FactorTwoPriceCertificate.lean)
+checks a proposed positive instance factor against a supplied price
+vector and cut price cap. Each candidate adds only positive-price
+actual arcs to the free cut, with the original demands computed once.
+The number of candidate closure queries is bounded by a binomial sum,
+and that bound is polynomial in the vertex count for a fixed cap.
+Lean proves exact equality to the least instance factor when the
+fractional comparison, closure checks and grouped upper allowance
+all pass. It checks a bounded total cut price for supplied integer
+prices. The executable traversal uses the finite candidate set directly.
+The general exact-factor search remains exhaustive.
