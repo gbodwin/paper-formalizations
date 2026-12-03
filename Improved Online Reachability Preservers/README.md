@@ -1824,6 +1824,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   partner on each path.
   [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L233)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L289).
+- Remove each incidence with more than one later opposite partner.
+  Among the remaining incidences, keep at least two thirds while
+  giving each retained incidence at most one opposite partner.
+  Each removed branching incidence charges a distinct opposite pair.
+  When each pair has at least eleven common vertices, the branching
+  incidences carry at most one tenth of the original mass, so the
+  repair keeps at least three fifths.
+  [Repair bound](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L186)
+  · [Common-vertex charge](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L383)
+  · [Three-fifths witness](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L401).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
