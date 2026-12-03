@@ -1676,10 +1676,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   whole-input test fails and both averages are at least eight, the weighted
   complement bound identifies a small set of rows and labels incident to
   over half the input mass.
-  [Exact clipping criterion](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L307)
-  · [Indexed witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L356)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L408)
-  · [Small complement when the test fails](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L430).
+  [Exact clipping criterion](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L373)
+  · [Indexed witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L565)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L617)
+  · [Small complement when the test fails](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L677).
+  At a minimum cut, an optimal selection keeps every incidence in the
+  retained rectangle and fills each omitted row and label to its cap
+  using incidences across the cut. The retained rectangle satisfies both
+  original upper caps before clipping. A positive rounded margin in any
+  of the three occupied rectangles of the optimal selection gives the same
+  \(M/8\) guarantee. When both starting averages are at least eight,
+  omitting at least \(2/29\) of either original budget suffices.
+  [Tight cut](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L408)
+  · [Bounds on the four sides](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L433)
+  · [Saturated low-capacity cut](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L696)
+  · [Rectangle margin](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L733)
+  · [Sufficient omission fraction](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L809).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)
