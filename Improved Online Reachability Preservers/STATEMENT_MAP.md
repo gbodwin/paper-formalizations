@@ -6526,6 +6526,19 @@ hold with \(K=R+C\).
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L171)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixNearbyIntervalPairs.lean#L188).
 
+When some obstructions have no nearby pair, restrict the bipartite
+support graph to those obstructions. A matching bound of \(KM\) in
+this remaining graph gives a vertex cover of at most \(KM\) supports.
+Add one occupied pair per chosen support to the nearby pairs, for a
+total of at most \((R+C+K)M\). The resulting output-average witness
+uses \(r=2(2(R+C+K)+1)\) in the earlier retention factors. This test
+only needs a linear bound on the remaining matching.
+[Remaining support pairs](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L13)
+· [Empty remaining graph](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L21)
+· [Pair cover](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L44)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L105)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L125).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
