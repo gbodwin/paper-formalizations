@@ -4925,14 +4925,22 @@ positive block remains open.
 
 For positive reference budgets at most \(M\), assume a simple
 admissible family of mass at most \(M\) satisfies both original upper
-caps on arbitrary finite ambient labels. If a fitting
-rectangle exceeds its peeling charge \(M|A|/(4n)+M|B|/(4p)\), keep a
-positive block with the four original caps and repeat it. The witness
-has mass in \([M/8,M]\), both budgets and the original mode and
-cutoff. The distinct nonempty version assumes \(M>4p\) and cutoff
-at least two. The general rectangle existence claim remains open.
-[Positive peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
+caps on arbitrary finite ambient labels. A fitting rectangle need only
+exceed the rounded peeling charge, with rates
+\(\lfloor(M-1)/(4n)\rfloor\) per vertex and \(\lfloor(M-1)/(4p)\rfloor\)
+per row. Peeling gives a positive block with the four original caps.
+Repetition gives mass in \([M/8,M]\), both budgets and the original
+mode and cutoff. The distinct nonempty version assumes \(M>4p\) and
+cutoff at least two. The real-valued test implies the rounded test.
+For an indexed input on the given \(n\) vertex labels and \(p\) row
+labels, clipping lengths and then degrees also suffices. The two
+successive losses plus the rounded peeling charge for all those labels,
+including unused ones, must sum to less than the input mass. General
+existence of a suitable rectangle remains open.
+[Real-valued peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
+· [Rounded peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
+· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

@@ -1613,8 +1613,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Peeling and repetition give at least \(M/8\) within both budgets at
   the original caps and cutoff. The output is distinct and nonempty
   when \(M>4p\) and the cutoff is at least two.
-  [Capped rectangle with positive margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
-  · [Distinct output](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
+  The rounded test charges \(\lfloor(M-1)/(4n)\rfloor\) per vertex and
+  \(\lfloor(M-1)/(4p)\rfloor\) per row. For an indexed input on the given
+  \(n\) vertex labels and \(p\) row labels, clipping by length and then
+  by degree gives the same retention when the clipping loss plus the
+  rounded peeling charge on all those labels is less than the input
+  mass. This charge counts unused labels too.
+  [Real-valued peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
+  · [Rounded peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
+  · [Distinct output](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
+  · [Clip lengths and degrees](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

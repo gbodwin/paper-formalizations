@@ -1162,17 +1162,27 @@ For positive reference budgets \(n,p\le M\), let a simple admissible
 family of mass at most \(M\) satisfy the two original upper caps. Its
 ambient label sets may have arbitrary finite size. The selected
 rectangle with vertices \(A\), rows \(B\) and mass \(K\) fits both budgets.
-When \(K>M|A|/(4n)+M|B|/(4p)\), the strict excess pays for peeling
-and leaves a positive block satisfying all four original caps. Lean
-chooses an integer retention parameter large enough that the mass term
-in the existing peeling theorem fits within this excess. Repeating
-the resulting block gives mass in \([M/8,M]\), both budgets and the
-original mode and cutoff. If \(M>4p\), the lower length bound forces
-each output path to have at least two vertices. For a cutoff of at
-least two, half-bridge exclusion makes those paths distinct. The
-existence of a suitable rectangle in general remains open.
-[Positive peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
-· [Distinct output above mean length four](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
+Charge \(\lfloor(M-1)/(4n)\rfloor\) per vertex and
+\(\lfloor(M-1)/(4p)\rfloor\) per row. If \(K\) exceeds the total,
+integer peeling leaves a positive block satisfying all four original
+caps. Repeating the block gives mass in \([M/8,M]\) with both budgets
+and the original mode and cutoff. The real-valued margin
+\(K>M|A|/(4n)+M|B|/(4p)\) implies the rounded test. If \(M>4p\),
+the lower length bound forces each output path to have at least two
+vertices. At cutoff two or higher, half-bridge exclusion makes those
+paths distinct. Existence of a suitable rectangle in general remains open.
+
+An indexed simple input of mass \(M\ge\max(n,p)\) can also be clipped
+to the two original upper caps by deleting incidences. First truncate
+each row to length \(\lfloor4M/p\rfloor\). Then cut each remaining degree
+to \(\lfloor4M/n\rfloor\). If the sum of these two losses and the rounded
+peeling charge on all \(n\) vertices and \(p\) rows is strictly below
+\(M\), the resulting witness again retains at least \(M/8\) at the
+original averages. The degree loss is counted after length truncation.
+[Real-valued margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
+· [Rounded margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
+· [Distinct output above mean length four](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
+· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

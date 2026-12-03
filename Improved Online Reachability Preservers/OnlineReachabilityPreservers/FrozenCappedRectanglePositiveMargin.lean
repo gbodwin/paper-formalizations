@@ -1,17 +1,19 @@
 import OnlineReachabilityPreservers.CompatibleOutputPathCopies
 import OnlineReachabilityPreservers.DistinctPathBudgets
 import OnlineReachabilityPreservers.FrozenCappedRectangle
+import OnlineReachabilityPreservers.FrozenDegreeClipping
+import OnlineReachabilityPreservers.FrozenRoundedWidthTrimming
 
-/-! Any positive peeling margin in a capped rectangle suffices for constant retention. -/
+/-! Constant retention from a positive integer peeling margin in a capped rectangle. -/
 
 namespace OnlineReachabilityPreservers
 
 open Finset
 
-/-- A capped rectangle whose mass strictly exceeds its peeling charge
+/-- A capped rectangle whose mass strictly exceeds its rounded peeling charge
 supplies a positive frozen block. Repeat that block to retain at least
 one eighth of the target mass, retaining both budgets and the cutoff. -/
-theorem regularization_list_frozen_of_positive_capped_rectangle {I V : Type*}
+theorem regularization_list_frozen_of_positive_rounded_capped_rectangle {I V : Type*}
     [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V] {n p M cutoff : ℕ} {half : Bool}
     (pieces : I → List V) (simple : ∀ i, (pieces i).Nodup) (allowed : localOrderAdmissible half cutoff pieces)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
@@ -19,27 +21,18 @@ theorem regularization_list_frozen_of_positive_capped_rectangle {I V : Type*}
     (degree : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4*M/n)
     (upper : (∑ i, (pieces i).length) ≤ M)
     (A : Finset V) (B : Finset I) (va : A.card ≤ n) (pa : B.card ≤ p)
-    (margin : (M:ℝ)/(4*(n:ℝ))*A.card + (M:ℝ)/(4*(p:ℝ))*B.card <
-      ((∑ i ∈ B, ((pieces i).toFinset ∩ A).card : ℕ):ℝ)) :
+    (margin : ((M-1)/(4*n))*A.card + ((M-1)/(4*p))*B.card <
+      ∑ i ∈ B, ((pieces i).toFinset ∩ A).card) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half cutoff clean ∧
       M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  let charge : ℝ := (M:ℝ)/(4*(n:ℝ))*A.card + (M:ℝ)/(4*(p:ℝ))*B.card
-  let raw := (∑ i ∈ B, ((pieces i).toFinset ∩ A).card : ℕ)
-  let delta : ℝ := (raw:ℝ) - charge
-  have slack : 0 < delta := sub_pos.mpr margin
-  obtain ⟨retention,large⟩ := exists_nat_gt ((M:ℝ)/delta)
-  have retPos : 0 < retention := Nat.cast_pos.mp ((div_nonneg (by positivity) slack.le).trans_lt large)
-  have retR : 0 < (retention:ℝ) := Nat.cast_pos.mpr retPos
-  have deltaGe : (M:ℝ)/retention ≤ delta := by
-    apply (div_le_iff₀ retR).mpr
-    exact ((div_lt_iff₀ slack).mp large).le.trans_eq (mul_comm _ _)
-  have covers : (M:ℝ)/retention + (M:ℝ)/(4*(n:ℝ))*A.card + (M:ℝ)/(4*(p:ℝ))*B.card ≤
-      ((∑ i ∈ B, ((pieces i).toFinset ∩ A).card : ℕ):ℝ) := by
-    dsimp only [delta,raw,charge] at deltaGe
-    linarith only [deltaGe]
+  let charge := ((M-1)/(4*n))*A.card + ((M-1)/(4*p))*B.card
+  let raw := ∑ i ∈ B, ((pieces i).toFinset ∩ A).card
+  have covers : M+M*charge≤M*raw := calc
+    _ = M*(charge+1) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left M (Nat.succ_le_of_lt margin)
   obtain ⟨v,vFits,q,qFits,block,blockSimple,blockAllowed,kept,blockUpper,blockCaps⟩ :=
-    regularization_list_frozen_of_capped_rectangle pieces simple allowed hn hp dense long retPos
+    regularization_list_frozen_of_rounded_peel_rectangle pieces simple allowed hn hp dense long
       length degree upper A B va pa covers
   have massPos : 0 < ∑ i, (block i).length := by
     by_contra! zero
@@ -58,13 +51,23 @@ theorem regularization_list_frozen_of_positive_capped_rectangle {I V : Type*}
       vFits qFits massPos blockUpper
   exact ⟨v',v'Fit,q',q'Fit,clean,cleanSimple,cleanAllowed,enough,cleanUpper,cleanCaps⟩
 
+private theorem rounded_margin_of_real {M n p a b raw : ℕ} (hn : 0<n) (hp : 0<p)
+    (margin : (M:ℝ)/(4*(n:ℝ))*a + (M:ℝ)/(4*(p:ℝ))*b < raw) :
+    ((M-1)/(4*n))*a+((M-1)/(4*p))*b<raw := by
+  have lower {q : ℕ} (positive : 0<q) : (((M-1)/(4*q):ℕ):ℝ)≤(M:ℝ)/(4*(q:ℝ)) := by
+    apply (le_div_iff₀ (by positivity : (0:ℝ)<4*(q:ℝ))).mpr
+    exact_mod_cast (Nat.div_mul_le_self (M-1) (4*q)).trans (Nat.sub_le M 1)
+  have first := mul_le_mul_of_nonneg_right (lower hn) (Nat.cast_nonneg (α := ℝ) a)
+  have second := mul_le_mul_of_nonneg_right (lower hp) (Nat.cast_nonneg (α := ℝ) b)
+  exact_mod_cast (add_le_add first second).trans_lt margin
 
-/-- A starting mean path length above four forces every witness row to
-be nontrivial. The preserved half-two exclusion makes the rows distinct. -/
-theorem regularization_list_frozen_distinct_of_positive_capped_rectangle {I V : Type*}
+/-- A capped rectangle whose mass strictly exceeds its peeling charge
+supplies a positive frozen block. Repeat that block to retain at least
+one eighth of the target mass, retaining both budgets and the cutoff. -/
+theorem regularization_list_frozen_of_positive_capped_rectangle {I V : Type*}
     [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V] {n p M cutoff : ℕ} {half : Bool}
     (pieces : I → List V) (simple : ∀ i, (pieces i).Nodup) (allowed : localOrderAdmissible half cutoff pieces)
-    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (strict : 4*p < M) (two : 2 ≤ cutoff)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
     (length : ∀ i, (pieces i).length ≤ 4*M/p)
     (degree : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4*M/n)
     (upper : (∑ i, (pieces i).length) ≤ M)
@@ -72,10 +75,28 @@ theorem regularization_list_frozen_distinct_of_positive_capped_rectangle {I V : 
     (margin : (M:ℝ)/(4*(n:ℝ))*A.card + (M:ℝ)/(4*(p:ℝ))*B.card <
       ((∑ i ∈ B, ((pieces i).toFinset ∩ A).card : ℕ):ℝ)) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half cutoff clean ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_of_positive_rounded_capped_rectangle pieces simple allowed hn hp dense long
+    length degree upper A B va pa (rounded_margin_of_real hn hp margin)
+
+/-- A starting mean path length above four forces every witness row to
+be nontrivial. The preserved half-two exclusion makes the rows distinct. -/
+theorem regularization_list_frozen_distinct_of_positive_rounded_capped_rectangle {I V : Type*}
+    [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V] {n p M cutoff : ℕ} {half : Bool}
+    (pieces : I → List V) (simple : ∀ i, (pieces i).Nodup) (allowed : localOrderAdmissible half cutoff pieces)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (strict : 4*p < M) (two : 2 ≤ cutoff)
+    (length : ∀ i, (pieces i).length ≤ 4*M/p)
+    (degree : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4*M/n)
+    (upper : (∑ i, (pieces i).length) ≤ M)
+    (A : Finset V) (B : Finset I) (va : A.card ≤ n) (pa : B.card ≤ p)
+    (margin : ((M-1)/(4*n))*A.card + ((M-1)/(4*p))*B.card <
+      ∑ i ∈ B, ((pieces i).toFinset ∩ A).card) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half cutoff clean ∧
       M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   obtain ⟨v,vFits,q,qFits,clean,cleanSimple,cleanAllowed,retained,cleanUpper,caps⟩ :=
-    regularization_list_frozen_of_positive_capped_rectangle pieces simple allowed hn hp dense (by omega)
+    regularization_list_frozen_of_positive_rounded_capped_rectangle pieces simple allowed hn hp dense (by omega)
       length degree upper A B va pa margin
   have one : (1:ℝ) < (M:ℝ)/(4*(p:ℝ)) := by
     apply (lt_div_iff₀ (mul_pos (by norm_num) (Nat.cast_pos.mpr hp))).mpr
@@ -92,5 +113,69 @@ theorem regularization_list_frozen_distinct_of_positive_capped_rectangle {I V : 
   have distinct : Function.Injective clean := nontrivial_halfFree_paths_injective cleanSimple longRows two halfFree
   have nonempty (i : Fin q) : clean i ≠ [] := List.length_pos_iff.mp (zero_lt_two.trans_le (longRows i))
   exact ⟨v,vFits,q,qFits,clean,distinct,nonempty,cleanSimple,cleanAllowed,retained,cleanUpper,caps⟩
+
+/-- A starting mean path length above four forces every witness row to
+be nontrivial. The preserved half-two exclusion makes the rows distinct. -/
+theorem regularization_list_frozen_distinct_of_positive_capped_rectangle {I V : Type*}
+    [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V] {n p M cutoff : ℕ} {half : Bool}
+    (pieces : I → List V) (simple : ∀ i, (pieces i).Nodup) (allowed : localOrderAdmissible half cutoff pieces)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (strict : 4*p < M) (two : 2 ≤ cutoff)
+    (length : ∀ i, (pieces i).length ≤ 4*M/p)
+    (degree : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4*M/n)
+    (upper : (∑ i, (pieces i).length) ≤ M)
+    (A : Finset V) (B : Finset I) (va : A.card ≤ n) (pa : B.card ≤ p)
+    (margin : (M:ℝ)/(4*(n:ℝ))*A.card + (M:ℝ)/(4*(p:ℝ))*B.card <
+      ((∑ i ∈ B, ((pieces i).toFinset ∩ A).card : ℕ):ℝ)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half cutoff clean ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_distinct_of_positive_rounded_capped_rectangle pieces simple allowed hn hp dense strict two
+    length degree upper A B va pa (rounded_margin_of_real hn hp margin)
+
+/-- Capping lengths and then degrees by deletion suffices when the exact
+clipping loss and the rounded peeling charge together are below the
+input mass. The degree loss uses the length-capped family. -/
+theorem regularization_list_frozen_after_length_degree_clipping_of_positive_margin {half : Bool} {k n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (loss : let M := ∑ i, (paths i).length
+      let L := 4*M/p
+      let D := 4*M/n
+      listLengthExcess paths L + listDegreeExcess (fun i => (paths i).take L) D +
+        (((M-1)/(4*n))*n + ((M-1)/(4*p))*p) < M) :
+    let M := ∑ i, (paths i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let D := 4*M/n
+  let L := 4*M/p
+  let short (i : Fin p) := (paths i).take L
+  let kept := clipListDegrees short D
+  have subShort (i : Fin p) : (short i).Sublist (paths i) := List.take_sublist _ _
+  have sub (i : Fin p) : (kept i).Sublist (paths i) := (clipListDegrees_sublist short D i).trans (subShort i)
+  have simpleKept (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
+  have legal := localOrderAdmissible_of_sublist simple sub allowed
+  have pathCap (i : Fin p) : (kept i).length ≤ L :=
+    (clipListDegrees_sublist short D i).length_le.trans (by simp [short])
+  obtain ⟨degreeCap,degreeLoss⟩ := clipListDegrees_counts short D (fun i => (subShort i).nodup (simple i))
+  have pathLoss : (∑ i, (short i).length)+listLengthExcess paths L = M := by
+    unfold M listLengthExcess
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    rw [show (short i).length = min L (paths i).length from List.length_take]
+    omega
+  change (∑ i, (kept i).length)+listDegreeExcess short D = ∑ i, (short i).length at degreeLoss
+  change listLengthExcess paths L + listDegreeExcess short D +
+    (((M-1)/(4*n))*n + ((M-1)/(4*p))*p) < M at loss
+  have margin : ((M-1)/(4*n))*n + ((M-1)/(4*p))*p < ∑ i, (kept i).length := by omega
+  have upper : (∑ i, (kept i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
+  have degreeFits (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card≤D :=
+    (degreeCap v).trans_le (min_le_left _ _)
+  refine regularization_list_frozen_of_positive_rounded_capped_rectangle kept simpleKept legal hn hp dense long
+    pathCap degreeFits upper (univ : Finset (Fin n)) (univ : Finset (Fin p)) (by simp) (by simp) ?_
+  simpa only [card_univ,Fintype.card_fin,inter_univ,List.toFinset_card_of_nodup (simpleKept _)] using margin
 
 end OnlineReachabilityPreservers
