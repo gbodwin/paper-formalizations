@@ -172,3 +172,9 @@ these stages along with all previously composed stages. The full optional
 cut and unread tape exactly match the original singleton for a matching
 packed catalogue. General exact-catalogue generation and packing, and a
 whole-program bound for physical host operations, remain separate.
+
+The measured mask wire has a separate output-equality theorem for every
+matching packed catalogue, without a catalogue width premise. With the
+exact catalogue it has the original acceptance condition and returns a
+valid cut with the factor-eight marginal allowance and the original
+unread tape. The storage width premise pertains to the work bound.

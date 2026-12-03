@@ -717,4 +717,40 @@ theorem drawSingletonPaidCompleteWork_exactProfile (source tape : Bits) :
   drawSingletonPaidCompleteWork_spec UniversalEdgeBudgetProfile.build
     RationalEdgeBudgetThreshold.thresholdBits source tape MeasuredEdgeBudgetLookup.selected_profile_fits
 
+theorem drawSingletonPaidCompleteWork_value (catalogue : Catalogue) (source tape : Bits) :
+    (drawSingletonPaidCompleteWork (fun d => MeasuredEdgeBudgetLookup.pack (catalogue d)) source tape).1 =
+      drawSingletonPaid catalogue source tape := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none =>
+    simp [drawSingletonPaidCompleteWork, drawSingletonPaidWithWork, MeasuredRescaleWire.unpackPaid_value,
+      drawSingletonPaid, decoded]
+  | some frame =>
+    obtain ⟨n, A, w⟩ := frame
+    by_cases vertices : 2 ≤ n
+    · have same := RationalFactorTunedResidual.singletonPaidCompleteWork_value vertices
+        (fun _ => catalogue n) A w (MeasuredRescaleWire.unpack_fields decoded).2
+      simp [drawSingletonPaidCompleteWork, drawSingletonPaidWithWork, MeasuredRescaleWire.unpackPaid_value,
+        drawSingletonPaid, decoded, vertices, same]
+    · simp [drawSingletonPaidCompleteWork, drawSingletonPaidWithWork, MeasuredRescaleWire.unpackPaid_value,
+        drawSingletonPaid, decoded, vertices]
+
+theorem drawSingletonPaidCompleteWork_guard {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (tape : Bits) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let result := drawSingletonPaidCompleteWork
+      (fun d => MeasuredEdgeBudgetLookup.pack (UniversalEdgeBudgetProfile.build d)) source tape
+    result.1.isSome = true ↔ W < 1 ∨ Good A w (RationalFactorTunedResidual.paidEdges A w (efg n W)) := by
+  simpa only [drawSingletonPaidCompleteWork_value] using drawSingletonPaid_guard vertices decoded tape
+
+theorem drawSingletonPaidCompleteWork_valid {source tape rest : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    {cut : Finset (Edge n)}
+    (output : (drawSingletonPaidCompleteWork
+      (fun d => MeasuredEdgeBudgetLookup.pack (UniversalEdgeBudgetProfile.build d)) source tape).1 =
+      some ⟨n,(cut,rest)⟩) :
+    let a := efg n (totalEdgeWeight (graph A) (weights w))
+    rest = tape ∧ Good A w cut ∧ ∀ e ∈ cut, 1 ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  rw [drawSingletonPaidCompleteWork_value] at output
+  exact drawSingletonPaid_spec vertices decoded output
+
 end DirectedFlowCutGap.RationalTunableEdgeWire
