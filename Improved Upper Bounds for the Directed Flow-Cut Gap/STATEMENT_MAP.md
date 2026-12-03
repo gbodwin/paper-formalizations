@@ -825,3 +825,14 @@ every input and tape. Their recorded work still admits bounds in source
 and allowance length, trial bit width, and tape length. The graph and
 rational-weight table reads, the selected-row lookup, and remaining host
 structural operations are separate from the physical mask proof.
+
+The [addressed payload selector](DirectedFlowCutGap/PhysicalCutSelection.lean)
+uses the same sampled bounded index and stores the cut frame prefixes as
+literal words. The addressed read returns the selected word, including
+an empty stored payload when present. The frame writer appends the
+original draw metadata and unread tape. Both compact wire variants
+preserve every previous optional frame bit across selection, rejection,
+depletion and malformed or ineligible input. Work is bounded in source
+length, allowance length, trial bit width and supplied tape length.
+Graph and weight preparation and the remaining host structural
+operations still require their own addressed-machine bounds.

@@ -140,4 +140,52 @@ theorem encode_paid {frame : Frame} {vertices width : Nat} (dimension : frame.1 
       unfold budget
       omega
 
+private def appendPayload (rest : Bits) : Bits → Bits × Nat
+  | [] => (rest,2)
+  | bit::tail =>
+    let appended := appendPayload rest tail
+    (bit::appended.1,appended.2+4)
+
+private theorem appendPayload_spec (rest payload : Bits) :
+    appendPayload rest payload = (payload++rest,4*payload.length+2) := by
+  induction payload with
+  | nil => rfl
+  | cons bit tail ih =>
+    simp only [appendPayload,ih,List.cons_append,List.length_cons,Prod.mk.injEq,true_and]
+    omega
+
+def encodeCutPayload (payload : Bits) (fee used : Nat) (rest : Bits) : Bits × Nat :=
+  let copied := appendPayload rest payload
+  let body := counters fee used copied
+  (true::true::body.1,body.2+6)
+
+theorem encodeCutPayload_value {n : Nat} (flags : PairFlags n) (fee used : Nat) (rest : Bits) :
+    (encodeCutPayload (MeasuredPairedOutputCodec.edge ⟨n,.cut flags,[]⟩).1 fee used rest).1 =
+      (encode ⟨n,some ((some flags,fee),(rest,used))⟩).1 := by
+  simp only [encodeCutPayload,encode,appendPayload_spec,counters,← MeasuredPairedOutputCodec.edge_cut_suffix]
+
+def cutPayloadBudget (payloadWidth counterWidth : Nat) : Nat :=
+  4*payloadWidth+2*numberBudget counterWidth+8
+
+theorem encodeCutPayload_paid (payload : Bits) (fee used : Nat) (rest : Bits)
+    {payloadWidth counterWidth : Nat} (payloadFits : payload.length ≤ payloadWidth)
+    (feeFits : fee.size ≤ counterWidth) (usedFits : used.size ≤ counterWidth) :
+    (encodeCutPayload payload fee used rest).2 ≤ cutPayloadBudget payloadWidth counterWidth := by
+  have paid := counters_paid feeFits usedFits (appendPayload rest payload)
+  rw [appendPayload_spec] at paid
+  simp only [encodeCutPayload,appendPayload_spec]
+  unfold cutPayloadBudget
+  omega
+
+theorem budget_mono {n m w W : Nat} (dimension : n ≤ m) (width : w ≤ W) :
+    budget n w ≤ budget m W := by
+  have paired := MeasuredPairedOutputCodec.budget_mono dimension
+  unfold budget numberBudget
+  gcongr
+
+theorem cutPayloadBudget_mono {d D w W : Nat} (payload : d ≤ D) (counters : w ≤ W) :
+    cutPayloadBudget d w ≤ cutPayloadBudget D W := by
+  unfold cutPayloadBudget numberBudget
+  gcongr
+
 end DirectedFlowCutGap.MeasuredGroupedDrawFrame

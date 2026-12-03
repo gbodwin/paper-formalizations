@@ -288,4 +288,34 @@ theorem edge_paid (result : EdgeOutput) : (edge result).2 ≤ budget result.1 :=
     unfold budget
     omega
 
+private theorem writeRows_suffix {n : Nat} (rest : Bits) (rows : List (Flags n)) :
+    (writeRows rest rows).1 = (writeRows [] rows).1++rest := by
+  induction rows with
+  | nil => rfl
+  | cons row remaining ih =>
+    simp only [writeRows,word_value,ih,List.append_assoc]
+
+theorem edge_cut_suffix {n : Nat} (flags : PairFlags n) (rest : Bits) :
+    (edge ⟨n,.cut flags,rest⟩).1 = (edge ⟨n,.cut flags,[]⟩).1++rest := by
+  simp only [edge,edgeBody,writeVectorRows_eq,writeNat,word_value,writeRows_suffix rest flags.toList,
+    List.cons_append,List.append_assoc]
+
+private theorem writeRows_length {n : Nat} (rest : Bits) (rows : List (Flags n)) :
+    (writeRows rest rows).1.length = rows.length*(2*n+1)+rest.length := by
+  induction rows with
+  | nil => simp [writeRows]
+  | cons row remaining ih =>
+    simp only [writeRows,word_value,List.length_append,SelfDelimitedWordProgram.encode_length,
+      Vector.length_toList,ih,List.length_cons,Nat.add_mul,Nat.one_mul]
+    omega
+
+theorem edge_cut_prefix_length {n : Nat} (flags : PairFlags n) :
+    (edge ⟨n,.cut flags,[]⟩).1.length ≤ n*(2*n+3)+3 := by
+  simp only [edge,edgeBody,writeVectorRows_eq,writeNat,word_value,List.length_append,
+    SelfDelimitedWordProgram.encode_length,BinaryNaturalView.encode_bits,Nat.size_eq_bits_len,
+    List.length_cons,writeRows_length,Vector.length_toList,List.length_nil]
+  have width : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
+  rw [show n*(2*n+3) = n*(2*n+1)+2*n by ring]
+  omega
+
 end DirectedFlowCutGap.MeasuredPairedOutputCodec

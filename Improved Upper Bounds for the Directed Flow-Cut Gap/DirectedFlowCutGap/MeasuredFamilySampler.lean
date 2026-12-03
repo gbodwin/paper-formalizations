@@ -180,4 +180,39 @@ theorem draw_paid_by_tape {A : Type} (xs : List A) (trials : ℕ) (tape : Bits) 
     unfold tapeBudget
     exact Nat.le_add_left _ _
 
+def drawIndex (count trials : ℕ) (tape : Bits) :
+    Option ((Option (Fin count) × ℕ) × EncodedSolverBits.Tape) × ℕ :=
+  let layout := BinaryFamilySampler.listCharge count
+  if existsItem : 0 < count then
+    let bound := BinaryNaturalView.encode count
+    let fuel := BinaryNaturalView.encode trials
+    let positive : 0 < value bound.1 := (BinaryNaturalView.encode_value count).symm ▸ existsItem
+    let reached := BinaryRejectionAttempt.run bound.1 positive fuel.1 tape
+    let recorded := bound.2+fuel.2+reached.steps+8+layout
+    let output := reached.sample.map fun sample =>
+      let chosen := if sample.failed then none else
+        some (Fin.cast (BinaryNaturalView.encode_value count) (BinaryBoundedSampler.observe sample).value)
+      ((chosen,bound.2+fuel.2+sample.steps+8+layout),(reached.rest,reached.used))
+    (output,recorded)
+  else (some ((none,layout),(tape,0)),layout)
+
+theorem draw_through_index {A : Type} (xs : List A) (trials : ℕ) (tape : Bits) :
+    let result := drawIndex xs.toArray.size trials tape
+    draw xs trials tape =
+      (result.1.map (fun received =>
+        ((received.1.1.bind (fun i => xs.toArray[i.val]?),received.1.2),received.2)),result.2) := by
+  unfold draw drawIndex
+  dsimp only
+  split
+  · simp only [Option.map_map,Function.comp_def]
+  · rfl
+
+theorem drawIndex_paid (count trials : ℕ) (tape : Bits) :
+    (drawIndex count trials tape).2 ≤ tapeBudget count trials.size tape.length := by
+  have same := congrArg Prod.snd (draw_through_index (List.finRange count) trials tape)
+  have paid := draw_paid_by_tape (List.finRange count) trials tape
+  dsimp only at same
+  rw [List.size_toArray,List.length_finRange] at same
+  simpa only [same,List.length_finRange] using paid
+
 end DirectedFlowCutGap.MeasuredFamilySampler

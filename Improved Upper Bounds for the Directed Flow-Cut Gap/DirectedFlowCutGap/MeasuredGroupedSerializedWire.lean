@@ -137,4 +137,81 @@ theorem run_paid (source : Bits) (trials : Nat) (tape : Bits) :
     change (drawRowsOnSource source trials tape).2 ≤ cap at drew
     omega
 
+def cutPayload {n : Nat} (cut : GroupedCutRows n) : Bits × Nat :=
+  let flags := MeasuredGroupedCutMask.mask cut.arcs
+  let body := MeasuredPairedOutputCodec.edge ⟨n,.cut flags.1,[]⟩
+  (body.1,flags.2+body.2+4)
+
+def cutPayloadBudget (n : Nat) : Nat :=
+  MeasuredGroupedCutMask.maskBudget n+MeasuredPairedOutputCodec.budget n+4
+
+theorem cutPayload_spec {n : Nat} (cut : GroupedCutRows n) :
+    (cutPayload cut).1.length ≤ n*(2*n+3)+3 ∧ (cutPayload cut).2 ≤ cutPayloadBudget n := by
+  let flags := MeasuredGroupedCutMask.mask cut.arcs
+  exact ⟨MeasuredPairedOutputCodec.edge_cut_prefix_length flags.1,
+    Nat.add_le_add_right (Nat.add_le_add (MeasuredGroupedCutMask.mask_paid cut.arcs cut.length_le)
+      (MeasuredPairedOutputCodec.edge_paid ⟨n,.cut flags.1,[]⟩)) 4⟩
+
+abbrev PayloadDraw := Option ((Option Bits × Nat) × EncodedSolverBits.Tape)
+
+def writePayloadDraw (n : Nat) : PayloadDraw → Bits × Nat
+  | none => MeasuredGroupedDrawFrame.encode ⟨n,none⟩
+  | some ((none,fee),trace) => MeasuredGroupedDrawFrame.encode ⟨n,some ((none,fee),trace)⟩
+  | some ((some payload,fee),(rest,used)) => MeasuredGroupedDrawFrame.encodeCutPayload payload fee used rest
+
+theorem writePayloadDraw_value {n : Nat} (draw : RowDraw n) :
+    (writePayloadDraw n (draw.map fun received =>
+      ((received.1.1.map fun cut => (cutPayload cut).1,received.1.2),received.2))).1 =
+      (writeRowDraw draw).1 := by
+  cases draw with
+  | none => rfl
+  | some outcome =>
+    obtain ⟨⟨selected,fee⟩,rest,used⟩ := outcome
+    cases selected with
+    | none => rfl
+    | some cut =>
+      exact MeasuredGroupedDrawFrame.encodeCutPayload_value (MeasuredGroupedCutMask.mask cut.arcs).1 fee used rest
+
+def payloadDrawBudget (n wordWidth counterWidth : Nat) : Nat :=
+  MeasuredGroupedDrawFrame.budget n counterWidth+MeasuredGroupedDrawFrame.cutPayloadBudget wordWidth counterWidth
+
+theorem writePayloadDraw_paid {n wordWidth counterWidth : Nat} (draw : PayloadDraw)
+    (fields : ∀ cut fee rest used, draw = some ((cut,fee),(rest,used)) →
+      (∀ body ∈ cut, body.length ≤ wordWidth) ∧ fee.size ≤ counterWidth ∧ used.size ≤ counterWidth) :
+    (writePayloadDraw n draw).2 ≤ payloadDrawBudget n wordWidth counterWidth := by
+  cases draw with
+  | none =>
+    have empty : ∀ cut fee rest used, (none : Outcome n) = some ((cut,fee),(rest,used)) →
+        fee.size ≤ counterWidth ∧ used.size ≤ counterWidth := by
+      simp
+    exact (MeasuredGroupedDrawFrame.encode_paid (frame := ⟨n,none⟩) (Nat.le_refl n) empty).trans
+      (Nat.le_add_right _ _)
+  | some outcome =>
+    obtain ⟨⟨selected,fee⟩,rest,used⟩ := outcome
+    cases selected with
+    | none =>
+      have counters : ∀ cut fee' rest' used',
+          (some ((none,fee),(rest,used)) : Outcome n) = some ((cut,fee'),(rest',used')) →
+          fee'.size ≤ counterWidth ∧ used'.size ≤ counterWidth := by
+        intro cut fee' rest' used' same
+        simp only [Option.some.injEq,Prod.mk.injEq] at same
+        obtain ⟨⟨_,rfl⟩,rfl,rfl⟩ := same
+        exact (fields none fee rest used rfl).2
+      exact (MeasuredGroupedDrawFrame.encode_paid (frame := ⟨n,some ((none,fee),(rest,used))⟩)
+        (Nat.le_refl n) counters).trans (Nat.le_add_right _ _)
+    | some payload =>
+      obtain ⟨body,feeWidth,usedWidth⟩ := fields (some payload) fee rest used rfl
+      exact (MeasuredGroupedDrawFrame.encodeCutPayload_paid payload fee used rest
+        (body payload (by simp)) feeWidth usedWidth).trans (Nat.le_add_left _ _)
+
+theorem cutPayloadBudget_mono {n m : Nat} (dimension : n ≤ m) :
+    cutPayloadBudget n ≤ cutPayloadBudget m := by
+  exact Nat.add_le_add_right (Nat.add_le_add (MeasuredGroupedCutMask.maskBudget_mono dimension)
+    (MeasuredPairedOutputCodec.budget_mono dimension)) 4
+
+theorem payloadDrawBudget_mono {n m d D w W : Nat} (dimension : n ≤ m) (payload : d ≤ D) (counters : w ≤ W) :
+    payloadDrawBudget n d w ≤ payloadDrawBudget m D W :=
+  Nat.add_le_add (MeasuredGroupedDrawFrame.budget_mono dimension counters)
+    (MeasuredGroupedDrawFrame.cutPayloadBudget_mono payload counters)
+
 end DirectedFlowCutGap.MeasuredGroupedSerializedWire
