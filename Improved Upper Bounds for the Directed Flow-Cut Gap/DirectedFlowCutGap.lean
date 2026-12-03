@@ -1790,6 +1790,7 @@ import DirectedFlowCutGap.SparsestEdgeCorollary
 import DirectedFlowCutGap.SparsestNormalizedPotentials
 import DirectedFlowCutGap.SparsestVertexBridge
 import DirectedFlowCutGap.SparsestVertexCorollary
+import DirectedFlowCutGap.StoredCompactSamplerContract
 import DirectedFlowCutGap.StoredDistanceTable
 import DirectedFlowCutGap.StoredGraphWalk
 import DirectedFlowCutGap.StoredThresholdCoordinates

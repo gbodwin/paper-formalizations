@@ -916,3 +916,14 @@ the existing recorded work. The native checks include an ordered tie,
 50,000 rounds, and a pass retaining 50,000 rows. This scope leaves the
 per-entry word operations, physical host layout, and complete
 addressed-machine bound to their separate proofs.
+
+The [addressed compact sampler contract](DirectedFlowCutGap/StoredCompactSamplerContract.lean)
+states the decoded results for both stored-coordinate entries. A valid
+parse and a returned cut certify the original demand cut. Every
+decoded draw records the exact unread suffix, including early success
+on a shorter tape and a decoded draw with no cut after bounded
+rejection. A checked family and enough literal bits guarantee a decoded draw. The
+fair-tape marginal bound assumes an allowance at most the original
+factor. The linear branch also checks distinct support at most the
+vertex count and bounds its accepted family by twice that count. The
+unrestricted short-family and general runtime obligations remain open.
