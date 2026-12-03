@@ -728,3 +728,15 @@ proves that decoding the literal bit frame preserves the valid cut and the
 original fair-tape marginal law whenever the actual allowance fits the
 original factor. The graph and lengths are those decoded from the source,
 and the rejection probability is exactly that of bounded bit rejection.
+
+The [recorded grouped allowance check](DirectedFlowCutGap/MeasuredGroupedAllowanceWire.lean)
+checks a supplied binary integer against the actual arc frequencies of
+the grouped uniform family selected from the literal graph-only source.
+It constructs addressed cut masks, scans checked matrix cells, counts
+their flags in binary, and compares exact cross products using the original
+numerators and denominators. This check requires no additional common
+denominator. It accepts exactly when the actual grouped allowance is at
+most the supplied integer, and refuses malformed sources. The polynomial
+recorded-work bound includes the source reads, distance-family preparation,
+and the allowance check under their stated structural cost models. It
+does not compute the exact instance factor for general graphs.

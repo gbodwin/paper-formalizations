@@ -1789,6 +1789,7 @@ jobs:
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredGroupedSerializedWireSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/ActualGroupedMarginalSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/CompactGroupedSupportSmoke.lean"
+          timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredGroupedAllowanceSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/TotalPackedEdgeSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedReaderSmoke.lean"
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedEdgeSmoke.lean"

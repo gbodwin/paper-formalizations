@@ -1100,6 +1100,7 @@ import DirectedFlowCutGap.MeasuredConcurrentCover
 import DirectedFlowCutGap.MeasuredCostReplica
 import DirectedFlowCutGap.MeasuredCoverExtraWork
 import DirectedFlowCutGap.MeasuredCoverLengths
+import DirectedFlowCutGap.MeasuredCutFrequency
 import DirectedFlowCutGap.MeasuredCutSparsity
 import DirectedFlowCutGap.MeasuredDemandStorage
 import DirectedFlowCutGap.MeasuredDirectDemandClosure
@@ -1117,6 +1118,8 @@ import DirectedFlowCutGap.MeasuredFloorQuotas
 import DirectedFlowCutGap.MeasuredFreeResources
 import DirectedFlowCutGap.MeasuredGraphBudgetGrid
 import DirectedFlowCutGap.MeasuredGraphPlanTotals
+import DirectedFlowCutGap.MeasuredGroupedAllowance
+import DirectedFlowCutGap.MeasuredGroupedAllowanceWire
 import DirectedFlowCutGap.MeasuredGroupedBandFamily
 import DirectedFlowCutGap.MeasuredGroupedCutMask
 import DirectedFlowCutGap.MeasuredGroupedDrawFrame

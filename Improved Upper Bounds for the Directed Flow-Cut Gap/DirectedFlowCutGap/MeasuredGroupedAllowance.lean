@@ -1,0 +1,174 @@
+import DirectedFlowCutGap.MeasuredCutFrequency
+import DirectedFlowCutGap.ActualGroupedMarginal
+
+/-! Check a supplied allowance with the unreduced input numerators and
+denominators. The common-denominator product is unnecessary for this check. -/
+namespace DirectedFlowCutGap.MeasuredGroupedAllowance
+
+open scoped NNReal
+open BinaryArithmetic (Bits value)
+open BinaryRational (Fraction StoredBounded decode)
+open BinaryNaturalView (encode encode_bits encode_value encode_paid)
+open BinaryVectorAccess (readMatrix readMatrix_paid)
+open BinaryFractionalWalkOracle (Adjacency graph)
+open RationalEdgeThresholds (Weights weights)
+open MeasuredCutFrequency (prepare count count_spec)
+
+variable {n : Nat}
+
+private def natural (b : Bits) : Fraction := ⟨b,[true],by decide⟩
+
+private def compare (b size hits : Bits) (positive : 0 < value size) (w : Fraction) : Bool × Nat :=
+  let allowed := BinaryRational.mul (natural b) w
+  let result := BinaryRational.le ⟨hits,size,positive⟩ allowed.1
+  (result.1,result.2+allowed.2+4)
+
+private theorem compare_value (b size hits : Bits) (positive : 0 < value size) (w : Fraction) :
+    (compare b size hits positive w).1 = true ↔
+      (value hits : ℝ≥0) ≤ (value size : ℝ≥0)*(value b : ℝ≥0)*((decode w).value : ℝ≥0) := by
+  have sizePos : (0 : ℝ≥0) < value size := by exact_mod_cast positive
+  simp only [compare,BinaryRational.le_decode,BinaryRational.mul_decode,
+    RawNonnegativeRational.Code.le_eq_true,RawNonnegativeRational.Code.value_mul]
+  rw [← NNRat.cast_le (K := ℝ≥0),NNRat.cast_mul]
+  have valueNat : ((decode (natural b)).value : ℝ≥0) = value b := by
+    simp [natural,decode,RawNonnegativeRational.Code.value,BinaryArithmetic.value]
+  rw [valueNat]
+  change ((↑((value hits : ℚ≥0) / (value size : ℚ≥0)) : ℝ≥0) ≤ _) ↔ _
+  rw [NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_natCast,div_le_iff₀ sizePos]
+  ring_nf
+
+private def compareBudget (width : Nat) : Nat :=
+  2048*(2*width+1+1)^2+2048*(width+1)^2+4
+
+private theorem decode_bounded {x : Fraction} {width : Nat} (fits : StoredBounded x width) :
+    (decode x).Bounded width := by
+  exact ⟨(BinaryArithmetic.value_lt x.num).le.trans (Nat.pow_le_pow_right (by decide) fits.1),
+    (BinaryArithmetic.value_lt x.den).le.trans (Nat.pow_le_pow_right (by decide) fits.2)⟩
+
+private theorem compare_paid {b size hits : Bits} {w : Fraction} {width : Nat}
+    (positive : 0 < value size) (word : b.length ≤ width) (one : 1 ≤ width)
+    (slots : size.length ≤ width) (selected : hits.length ≤ width) (fits : StoredBounded w width) :
+    (compare b size hits positive w).2 ≤ compareBudget width := by
+  have integral : StoredBounded (natural b) width := ⟨word,one⟩
+  let f : Fraction := ⟨hits,size,positive⟩
+  have freq : StoredBounded f (2*width+1) :=
+    ⟨selected.trans (by omega),slots.trans (by omega)⟩
+  have mulBounded := BinaryRational.mul_stored_bounded
+    (decode_bounded integral) (decode_bounded fits)
+  have valueBound : StoredBounded (BinaryRational.mul (natural b) w).1 (2*width+1) := by
+    simpa only [Nat.two_mul] using mulBounded
+  exact Nat.add_le_add_right (Nat.add_le_add (BinaryRational.le_charge freq valueBound)
+    (BinaryRational.mul_charge integral fits)) 4
+
+private def checkArc (A : Adjacency n) (w : Weights n) (masks : List (Adjacency n))
+    (b size : Bits) (positive : 0 < value size) (e : Fin n × Fin n) : Bool × Nat :=
+  let actual := readMatrix A e.1 e.2
+  if actual.1 then
+    let length := readMatrix w e.1 e.2
+    let hits := count masks e
+    let accepted := compare b size hits.1 positive length.1
+    (accepted.1,actual.2+length.2+hits.2+accepted.2+4)
+  else (true,actual.2+4)
+
+private theorem checkArc_value (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (b size : Bits) (positive : 0 < value size) (e : Fin n × Fin n) :
+    (checkArc A w (prepare cuts).1 b size positive e).1 = true ↔
+      e ∈ graphEdges (graph A) →
+        (cuts.countP (fun row => decide (e ∈ row.edges)) : ℝ≥0) ≤
+          (value size : ℝ≥0)*(value b : ℝ≥0)*weights w e := by
+  have edge : e ∈ graphEdges (graph A) ↔ A[e.1.val][e.2.val] = true := mem_graphEdges _ _
+  simp only [checkArc,BinaryVectorAccess.readMatrix_value,edge]
+  cases actual : A[e.1.val][e.2.val] with
+  | false => simp
+  | true =>
+    simp only [ite_true,true_implies]
+    rw [compare_value,MeasuredCutFrequency.count_prepared]
+    rfl
+
+private def arcBudget (length width : Nat) : Nat :=
+  4*BinaryVectorAccess.budget width+MeasuredCutFrequency.countBudget length width+compareBudget width+4
+
+private theorem checkArc_paid (A : Adjacency n) (w : Weights n) (masks : List (Adjacency n))
+    (b size : Bits) (positive : 0 < value size) (e : Fin n × Fin n) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (slots : size.length ≤ width) (rows : masks.length ≤ width)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (checkArc A w masks b size positive e).2 ≤ arcBudget masks.length width := by
+  simp only [checkArc]
+  have ar := readMatrix_paid A e.1 e.2 dimension dimension
+  split
+  · have mw := readMatrix_paid w e.1 e.2 dimension dimension
+    have cs := count_spec masks e dimension
+    have stored : StoredBounded (readMatrix w e.1 e.2).1 width := by simpa using fits e.1 e.2
+    have checks := compare_paid positive word one slots (cs.2.1.trans rows) stored
+    unfold arcBudget
+    omega
+  · unfold arcBudget
+    omega
+
+def run (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  let prepared := prepare cuts
+  let size := encode cuts.length
+  let accepts := (RetainedTapeInput.allPairs n).map fun e =>
+    checkArc A w prepared.1 b size.1 ((encode_value cuts.length).symm ▸ positive) e
+  (accepts.all Prod.fst,prepared.2+size.2+(accepts.map Prod.snd).sum+8*n*n+4)
+
+theorem run_value (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    (run A w cuts positive b).1 = true ↔
+      ∀ e ∈ graphEdges (graph A),
+        ((cuts.map GroupedCutRows.edges).countP (fun cut => decide (e ∈ cut)) : ℝ≥0) ≤
+          cuts.length*(value b : ℝ≥0)*weights w e := by
+  simp only [run,List.all_eq_true,List.forall_mem_map,RetainedTapeInput.mem_allPairs,true_implies,
+    checkArc_value,encode_value,List.countP_map,Function.comp_def]
+
+def budget (n length width : Nat) : Nat :=
+  length*(maskBudget n+4)+4+16*(width+1)^2+n*n*arcBudget length width+8*n*n+4
+where
+  maskBudget := MeasuredGroupedCutMask.maskBudget
+
+theorem budget_mono {n m l k width : Nat} (vertices : n ≤ m) (cuts : l ≤ k) :
+    budget n l width ≤ budget m k width := by
+  unfold budget arcBudget budget.maskBudget MeasuredCutFrequency.countBudget PaidMaskCount.tallyBudget
+  gcongr
+  exact MeasuredGroupedCutMask.maskBudget_mono vertices
+
+theorem run_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (rows : cuts.length ≤ width) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (run A w cuts positive b).2 ≤ budget n cuts.length width := by
+  let size := encode cuts.length
+  have sizeWidth : size.1.length ≤ width := by
+    simpa only [size,encode_bits,Nat.size_eq_bits_len] using
+      (BinaryNaturalOperations.size_le_self cuts.length).trans rows
+  have sizeFee : size.2 ≤ 16*(width+1)^2 :=
+    (encode_paid cuts.length).trans (by gcongr; exact (BinaryNaturalOperations.size_le_self _).trans rows)
+  have len : (prepare cuts).1.length = cuts.length := by rw [(MeasuredCutFrequency.prepare_spec cuts).1,List.length_map]
+  let accepts := (RetainedTapeInput.allPairs n).map fun e =>
+    checkArc A w (prepare cuts).1 b size.1 ((encode_value cuts.length).symm ▸ positive) e
+  let fees := accepts.map Prod.snd
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ arcBudget cuts.length width := by
+    obtain ⟨checked,present,rfl⟩ := List.mem_map (f := Prod.snd) |>.mp member
+    obtain ⟨e,_,same⟩ := List.mem_map.mp (show checked ∈ accepts from present)
+    rw [← same]
+    simpa only [len] using checkArc_paid A w _ b size.1 _ e dimension word one sizeWidth (len.trans_le rows) fits
+  have total := List.sum_le_length_nsmul fees _ each
+  have amount : fees.length = n*n := by simp [fees,accepts,RetainedTapeInput.allPairs]
+  rw [amount,nsmul_eq_mul] at total
+  change (prepare cuts).2+size.2+fees.sum+8*n*n+4 ≤ _
+  unfold budget
+  exact Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add (Nat.add_le_add (MeasuredCutFrequency.prepare_spec cuts).2 sizeFee) total) _) _
+
+theorem run_actual (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits)
+    (same : cuts.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w) :
+    (run A w cuts positive b).1 = true ↔ ActualGroupedMarginal.allowance A w ≤ value b := by
+  have len : cuts.length = (TwoSidedGroupedDistanceCover.family A w).length := by
+    simpa only [List.length_map] using congrArg List.length same
+  rw [run_value,ActualGroupedMarginal.allowance_iff,same,len]
+  rfl
+
+end DirectedFlowCutGap.MeasuredGroupedAllowance
