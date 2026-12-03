@@ -1666,6 +1666,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct output](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
   · [Clip lengths and degrees](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138)
   · [Budget-only clipping test](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L186).
+  For a chosen row and vertex support, an integral incidence flow checks
+  whether simultaneous clipping can pay its rounded peeling charge. A cut
+  charges the row cap for each omitted row, the degree cap for each omitted
+  label, and counts the incidences in the retained rectangle. The minimum
+  of these charges is the exact maximum mass that capped sublists can keep.
+  A positive margin gives an original-average witness with at least \(M/8\)
+  under both budgets and at the starting cutoff. When the test on the whole
+  input fails and both averages are at least eight, the weighted complement
+  bound identifies a small set of rows and labels incident to over half the
+  input mass.
+  [Exact clipping criterion](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L307)
+  · [Indexed witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L356)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L408)
+  · [Small complement when the test fails](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L430).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

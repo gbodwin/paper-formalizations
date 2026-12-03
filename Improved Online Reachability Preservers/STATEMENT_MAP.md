@@ -5035,6 +5035,21 @@ existence of a suitable rectangle remains open.
 · [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138)
 · [Budget-only clipping test](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L186).
 
+For a chosen row and vertex support, an integral incidence flow checks
+whether simultaneous clipping can pay its rounded peeling charge. A cut
+charges the row cap for each omitted row, the degree cap for each omitted
+label, and counts the incidences in the retained rectangle. The minimum
+of these charges is the exact maximum mass that capped sublists can keep.
+A positive margin gives an original-average witness with at least \(M/8\)
+under both budgets and at the starting cutoff. When the test on the whole
+input fails and both averages are at least eight, the weighted complement
+bound identifies a small set of rows and labels incident to over half the
+input mass.
+[Exact clipping criterion](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L307)
+· [Indexed witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L356)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L408)
+· [Small complement when the test fails](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L430).
+
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
 systems. For a positive number
