@@ -1981,14 +1981,23 @@ rows, positive budgets and \(M\ge\max(n,p)\). The literal input is
 distinct and nonempty, so \(M\ge n\) suffices under the same bridge
 and repair hypotheses.
 [Two trimming bounds](OnlineReachabilityPreservers/FrozenMatchedPartners.lean#L926)
-· [Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
-· [Canonical charge tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L75)
-· [Nonempty labels survive](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L239)
-· [Test on nonempty input](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L259)
-· [Credit for surviving rows](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L137)
-· [Indexed mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180)
-· [Literal mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197)
-· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L272).
+· [Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L74)
+· [Canonical charge tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L92)
+· [Nonempty labels survive](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L256)
+· [Test on nonempty input](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L276)
+· [Credit for surviving rows](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L154)
+· [Indexed mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197)
+· [Literal mean-length result](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L214)
+· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L289).
+
+Both support tests apply to an interval-safe repair. Restricting the arrival
+order to the nonempty rows preserves the two interval tests. In particular,
+trimming a row cover of the interval obstructions works if its total tail
+cost satisfies either budget above, counting at most \(q\) nonempty rows after
+repair. The resulting witnesses keep at least \(M/288\).
+[Interval-safe support tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
+· [Indexed interval row cover](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L326)
+· [Distinct nonempty interval row cover](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L375).
 
 The same one-sided arithmetic applies to a repair on at most \(n/2\)
 actually occupied vertices. Remove unused labels and empty rows without

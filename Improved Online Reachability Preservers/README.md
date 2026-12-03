@@ -2196,8 +2196,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(13M/24\), or \(5M/12\) on at most half the original row budget.
   If the pruned rows already satisfy the triangle condition, mean length
   at most twelve over the nonempty original rows pays for the first test.
-  [Repair with both mass tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
-  · [Mean-length bound](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180).
+  [Repair with both mass tests](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L74)
+  · [Mean-length bound](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197).
   The \(5M/12\) test also works when the repair occupies at most half
   the original vertex budget. It can use more than half the original
   rows, including in the distinct nonempty canonical case.
@@ -2280,6 +2280,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L245)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L274)
   · [Empty row cover](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L298).
+  With the same interval row cover, a witness keeps \(M/288\) and meets
+  both original budgets and all four original-average caps if
+  \(M+24C\le12q_0\). For indexed input the same result follows from
+  \(12C\le M+6q_0\) if \(2q_0\le p\). The distinct nonempty bound uses
+  \(q_0=p\).
+  [Indexed original-average witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L326)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L375).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.

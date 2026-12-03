@@ -5295,13 +5295,13 @@ with a supplied repair. When the pruned rows already satisfy the
 triangle condition, a mean length of at most twelve among nonempty
 original rows guarantees \(13M/24\) after pruning. The unrestricted
 case remains open.
-[Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L30)
-· [Indexed charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L85)
-· [Literal charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L119)
-· [Row-count preservation](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L239)
-· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L272)
-· [Indexed mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L180)
-· [Distinct nonempty mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197).
+[Indexed supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L74)
+· [Indexed charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L102)
+· [Literal charge test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L136)
+· [Row-count preservation](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L256)
+· [Literal supplied repair](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L289)
+· [Indexed mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L197)
+· [Distinct nonempty mean-length test](OnlineReachabilityPreservers/HalfSixTriangleRepairBudgets.lean#L214).
 
 For a supplied repair with unique intersections and the triangle
 separation condition, the \(5M/12\) test also works on at most \(n/2\)

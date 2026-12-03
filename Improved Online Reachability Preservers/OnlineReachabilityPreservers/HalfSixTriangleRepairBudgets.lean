@@ -24,14 +24,14 @@ private theorem nonemptyTriangleRepairRows_mass {V : Type*} {p : ℕ} (kept : Fi
   · have empty : kept i=[] := not_ne_iff.mp nonempty
     simp [empty]
 
-/-- An arbitrary repaired sublist family can pay for the original
+/-- An interval-safe repaired sublist family can pay for the original
 caps by keeping thirteen twenty-fourths of the mass, or by keeping
 five twelfths in at most half the original row budget. -/
-theorem regularization_list_frozen_half_six_of_triangle_repair_support {n p : ℕ}
+theorem regularization_list_frozen_half_six_of_interval_repair_support {n p : ℕ}
     (paths kept : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 6) (sub : ∀ i, (kept i).Sublist (paths i))
     (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
-    (safe : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept)
+    (safe : HalfSixIntervalTrianglesSafe kept)
     (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (retained : let M := ∑ i, (paths i).length
       let K := ∑ i, (kept i).length
@@ -55,8 +55,8 @@ theorem regularization_list_frozen_half_six_of_triangle_repair_support {n p : �
   have activeUnique {a b : live} {x y} (different : a≠b)
       (xa : x∈active a) (xb : x∈active b) (ya : y∈active a) (yb : y∈active b) : x=y :=
     unique (fun equal => different (Subtype.ext equal)) xa xb ya yb
-  have activeSafe : FullThreeTerminalsAndRowsAvoidDirectedTriangles active :=
-    safe.of_projection Subtype.val Subtype.val_injective id (fun {_ _ _} h => h)
+  have activeSafe : HalfSixIntervalTrianglesSafe active :=
+    safe.of_projection (OrderEmbedding.subtype (fun i => i∈live)) id (fun {_ _ _} h => h)
   have activeMass : (∑ i : live, (active i).length)=∑ i, (kept i).length :=
     nonemptyTriangleRepairRows_mass kept
   have upper : (∑ i : live, (active i).length)≤M :=
@@ -64,11 +64,28 @@ theorem regularization_list_frozen_half_six_of_triangle_repair_support {n p : �
   have vertexRoom : 8*n≤M := by have bound := le_max_left n p; omega
   have rowRoom : 8*p≤M := by have bound := le_max_right n p; omega
   have rowsFit : Fintype.card live≤p := by simpa only [Fintype.card_coe,Fintype.card_fin] using card_le_univ live
-  have widths := listRegularizedPaths_halfFree_six_of_disjoint_triangles activeSimple activeFree
+  have widths := listRegularizedPaths_halfFree_six_of_triangle_intervals activeSimple activeFree
     (fun {_ _ _ _} => activeUnique) activeSafe (4*M/n) (4*M/p)
   exact regularization_list_frozen_after_dense_width_trims (half := true) (k := 6)
     active activeSimple widths hn hp vertexRoom rowRoom (by simp) rowsFit upper
     (by rw [activeMass,Fintype.card_coe]; exact retained)
+
+/-- Full separation of triangles also suffices for the two support tests. -/
+theorem regularization_list_frozen_half_six_of_triangle_repair_support {n p : ℕ}
+    (paths kept : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (sub : ∀ i, (kept i).Sublist (paths i))
+    (unique : ∀ {a b x y}, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y)
+    (safe : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (retained : let M := ∑ i, (paths i).length
+      let K := ∑ i, (kept i).length
+      13*M≤24*K ∨ (2*(nonemptyTriangleRepairRows kept).card≤p ∧ 5*M≤12*K)) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ rows : Fin q → List (Fin v),
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      M≤288*(∑ i, (rows i).length) ∧ (∑ i, (rows i).length)≤M ∧ frozenListCaps n p M rows :=
+  regularization_list_frozen_half_six_of_interval_repair_support paths kept simple free sub
+    (fun {_ _ _ _} => unique) safe.arrivalTrianglesSafe.intervalTrianglesSafe hn hp dense long retained
 
 /-- Check the exact triangular deletion charge and the number of rows
 that retain at least one incidence. -/

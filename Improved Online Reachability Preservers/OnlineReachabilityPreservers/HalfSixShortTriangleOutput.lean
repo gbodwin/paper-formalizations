@@ -321,4 +321,73 @@ theorem benignHalfSixSharedRowPaths_interval_row_cover_gap :
 
 end SourceAudit
 
+/-- An interval row cover pays for the original-average caps when its tail
+cost fits either dense support budget. -/
+theorem regularization_list_frozen_half_six_of_pruned_interval_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (cover : HalfSixIntervalTriangleRowCover (removeOppositeIntersections paths) selected)
+    (budget : let M := ∑ i, (paths i).length
+      let C := ∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)
+      let q₀ := (nonemptyTriangleRepairRows paths).card
+      M+24*C≤12*q₀ ∨ (2*q₀≤p ∧ 12*C≤M+6*q₀))
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤288*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let q₀ := (nonemptyTriangleRepairRows paths).card
+  let pruned := removeOppositeIntersections paths
+  let C := ∑ i ∈ selected, ((pruned i).length-1)
+  have toOriginal (i : Fin p) := removeOppositeIntersections_sublist paths i
+  have prunedSimple (i : Fin p) := (toOriginal i).nodup (simple i)
+  obtain ⟨deleted,safe,cost⟩ := exists_interval_triangle_erasure_of_row_cover pruned prunedSimple selected cover
+  let kept := erasePieceIncidences pruned deleted
+  have toPruned (i : Fin p) := erasePieceIncidences_sublist pruned deleted i
+  have sub (i : Fin p) : (kept i).Sublist (paths i) := (toPruned i).trans (toOriginal i)
+  have unique {a b x y} (different : a≠b) (xa : x∈kept a) (xb : x∈kept b) (ya : y∈kept a) (yb : y∈kept b) : x=y :=
+    removeOppositeIntersections_unique simple free (by decide) different
+      ((toPruned a).subset xa) ((toPruned b).subset xb) ((toPruned a).subset ya) ((toPruned b).subset yb)
+  have occupiedCost : (pieceIncidences pruned univ ∩ deleted).card ≤ C :=
+    (card_le_card inter_subset_right).trans_eq cost
+  have mass : (∑ i, (kept i).length)+(pieceIncidences pruned univ ∩ deleted).card =
+      ∑ i, (pruned i).length := erasePieceIncidences_mass_add_loss prunedSimple univ deleted
+  have prunedMass : M+q₀≤2*(∑ i, (pruned i).length) :=
+    removeOppositeIntersections_mass_with_nonempty_paths simple free (by decide)
+  refine regularization_list_frozen_half_six_of_interval_repair_support paths kept simple free sub
+    (fun {_ _ _ _} => unique) safe hn hp dense long ?_
+  change 13*M≤24*(∑ i, (kept i).length) ∨
+    (2*(nonemptyTriangleRepairRows kept).card≤p ∧ 5*M≤12*(∑ i, (kept i).length))
+  change M+24*C≤12*q₀ ∨ (2*q₀≤p ∧ 12*C≤M+6*q₀) at budget
+  rcases budget with enough | ⟨few, enough⟩
+  · exact Or.inl (by omega)
+  · have active : (nonemptyTriangleRepairRows kept).card≤q₀ := by
+      apply card_le_card
+      intro i live
+      simp only [nonemptyTriangleRepairRows,mem_filter,mem_univ,true_and] at live ⊢
+      intro empty
+      exact live (List.sublist_nil.mp (empty ▸ sub i))
+    exact Or.inr ⟨by omega,by omega⟩
+
+/-- The original-average interval row cover also gives distinct nonempty
+output for distinct nonempty input. -/
+theorem regularization_literal_frozen_half_six_of_pruned_interval_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (cover : HalfSixIntervalTriangleRowCover (removeOppositeIntersections paths) selected)
+    (budget : (∑ i, (paths i).length) + 24*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤ 12*p)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤288*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  have allActive : (nonemptyTriangleRepairRows paths).card=p := by simp [nonemptyTriangleRepairRows,nonempty]
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,valid,allowed,retain,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 288)
+      paths distinct nonempty simple free (by decide) hn hp dense (by decide) (fun long =>
+        regularization_list_frozen_half_six_of_pruned_interval_row_cover paths simple free selected cover
+          (Or.inl (by rwa [allActive])) hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
+
 end OnlineReachabilityPreservers
