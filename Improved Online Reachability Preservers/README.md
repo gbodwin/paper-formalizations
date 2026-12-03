@@ -1774,6 +1774,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The witness satisfies the original-average caps and excludes all
   full bridges through size five.
   [Dense obstruction with a mirrored repair](OnlineReachabilityPreservers/HalfFiveReversePairDenseAudit.lean#L50).
+- Choosing the same cutting orientation for each row and its reverse
+  aligns their pieces while preserving the original order within
+  each piece. If every opposite comparison comes from complete
+  reverse rows, the path split preserves half-five exclusion.
+  It retains the ordinary block lengths, so fitting the row budget
+  in the dense case keeps at least \(29M/31\).
+  [Orientation under reversal](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L17)
+  · [Path cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L123)
+  · [Dense row-budget fit](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L149).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
