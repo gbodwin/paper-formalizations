@@ -63,7 +63,7 @@ The [sorted surplus guard](verification/SORTED_QUOTA_GUARD_20261202.md) reduces 
 
 The [measured sorted block preparation](verification/MEASURED_SORTED_BLOCK_20261202.md) applies the binary guard to original graph fields and produces the same normalized quota list for accepted blocks under an explicit recorded budget. The final-vertex lemma separately bounds compatible paths by class size minus one.
 
-The [automatic sorted original-input entry](verification/AUTOMATIC_SORTED_LABELS_20261202.md) derives weak components, tries earlier block preparation first and uses the binary sorted guard on its fallback. Its full optional result and unread tape agree with the checked sorted-label draw.
+The [automatic sorted original-input entry](verification/AUTOMATIC_SORTED_LABELS_20261202.md) derives weak components, tries earlier block preparation first and uses the binary sorted guard on its fallback. Its full optional result and unread tape agree with the checked sorted-label draw. The original-wire law gives the exact fair-tape rejection probability and bounds the unconditional arc marginal at the original factor under that guard.
 
 The [automatic weak-component entry](verification/AUTOMATIC_WEAK_LABELS_20261202.md) derives the labels from the original graph, including zero-weight actual arcs, and runs the measured labeled sampler. Its bounded draw uses the supplied literal random tape, and the per-block surplus or below-unit guards still apply.
 

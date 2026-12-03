@@ -21,3 +21,11 @@ its own labels, reaches the sorted fallback, and emits the original
 arc (0,1) to separate demand 0→4. It consumes six bits and keeps suffix
 1010 at recorded charge 1,416,145,083. It also distinguishes exhausted
 tape from malformed input.
+
+`AutomaticSortedGuarantees.original_encode` specializes the parser
+and draw theorem to the encoded original graph. For accepted labels
+on a positive-order graph, `original_fair` uses sufficiently many fair
+bits for all trials and gives the exact bounded-rejection probability.
+The unconditional probability that the returned cut contains an arc
+is at most `8αw` at the original total weight. `typed_valid` checks
+every returned cut against the original threshold demands.

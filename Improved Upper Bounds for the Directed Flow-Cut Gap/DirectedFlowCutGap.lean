@@ -256,6 +256,7 @@ import DirectedFlowCutGap.ApproximatePackingTrace
 import DirectedFlowCutGap.ArrayMaterializationLayout
 import DirectedFlowCutGap.AttainedOptima
 import DirectedFlowCutGap.AutomaticMeteredLabels
+import DirectedFlowCutGap.AutomaticSortedGuarantees
 import DirectedFlowCutGap.AutomaticSortedLabels
 import DirectedFlowCutGap.AutomaticWeakLabels
 import DirectedFlowCutGap.AvoidingDemandScanCall
@@ -1660,6 +1661,7 @@ import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.ShortcutReachability
 import DirectedFlowCutGap.SmallWeightEdgeFactor
 import DirectedFlowCutGap.SortedSurplusGuard
+import DirectedFlowCutGap.SortedTapeLaw
 import DirectedFlowCutGap.SourceFrameCompletion
 import DirectedFlowCutGap.SourceMatrixExecution
 import DirectedFlowCutGap.SourceMatrixProjection
