@@ -550,3 +550,26 @@ uses the packed binary-counter fallback on the complete original tape when
 the direct-demand test declines. Lean proves the same complete frame,
 tape bound and two-scale approximation guarantee under the prior
 parse, feasible-comparator and positive-exponent-slack conditions.
+
+The [multiple-potential certificate](DirectedFlowCutGap/MultiplePotentialCertificate.lean)
+checks `k` supplied integral potentials with a common positive period `H`.
+A reachable threshold pair must have a gap of at least `H` in one of them.
+Each arc must pass the chosen marginal allowance on twice the sum of its
+positive potential increments divided by `H`. It returns at most
+`2(kn+1)` uniform valid cuts without enumerating the period. If the chosen
+allowance is at most the original universal factor, the list meets that
+factor at the original total weight. An allowance of two also certifies
+an ideal factor of one by averaging the unrounded shifts. The exact
+integer instance factor is then zero when the empty cut suffices and one
+otherwise. The potentials are supplied and efficiency of the general
+exact-factor oracle remains open.
+
+The [measured computed-potential entry](DirectedFlowCutGap/MeasuredComputedPotentialWire.lean)
+reads the same literal graph and forms the denominator product with
+binary multiplication. It scales each stored length by binary long
+division, multiplication and decode, and passes the actual scaled matrix
+to the potential search. The full optional frame agrees with the previous
+entry for every source and tape. A polynomial in source length bounds the
+recorded parser and scaling work, including invalid inputs. The
+subsequent signed coordinate arithmetic, certification and cut selection
+retain their previous bounds.

@@ -1772,6 +1772,8 @@ jobs:
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalComputedPotentialSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/PackedBinaryCounterEdgeSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/ComputedPotentialWireSmoke.lean"
+          timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MultiplePotentialSmoke.lean"
+          timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredComputedPotentialWireSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/TotalPackedEdgeSmoke.lean"
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/DirectDemandFirstPackedEdgeSmoke.lean"
       - name: Recheck source identity

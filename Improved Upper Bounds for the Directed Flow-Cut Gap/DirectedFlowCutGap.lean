@@ -1074,6 +1074,7 @@ import DirectedFlowCutGap.MeasuredColumnSparsestRound
 import DirectedFlowCutGap.MeasuredCommonArcs
 import DirectedFlowCutGap.MeasuredCommonQuotaPreparation
 import DirectedFlowCutGap.MeasuredCommonQuotaWire
+import DirectedFlowCutGap.MeasuredComputedPotentialWire
 import DirectedFlowCutGap.MeasuredConcurrentCover
 import DirectedFlowCutGap.MeasuredCostReplica
 import DirectedFlowCutGap.MeasuredCoverExtraWork
@@ -1117,6 +1118,7 @@ import DirectedFlowCutGap.MeasuredPairedCutSearch
 import DirectedFlowCutGap.MeasuredPairedOutputCodec
 import DirectedFlowCutGap.MeasuredPathColumn
 import DirectedFlowCutGap.MeasuredPathMembership
+import DirectedFlowCutGap.MeasuredPotentialPeriod
 import DirectedFlowCutGap.MeasuredPrecisionGap
 import DirectedFlowCutGap.MeasuredPreparedSparsestRound
 import DirectedFlowCutGap.MeasuredProgramLabels
@@ -1181,6 +1183,8 @@ import DirectedFlowCutGap.MinimumShiftProgram
 import DirectedFlowCutGap.MinimumShiftRange
 import DirectedFlowCutGap.MinimumShiftTrace
 import DirectedFlowCutGap.MonadicBitSampler
+import DirectedFlowCutGap.MultiplePotentialBands
+import DirectedFlowCutGap.MultiplePotentialCertificate
 import DirectedFlowCutGap.MultiplicativeWeights
 import DirectedFlowCutGap.MultiplicityCover
 import DirectedFlowCutGap.MultiplicityCoverAnalysis
