@@ -246,3 +246,10 @@ The executable checks include a forbidden diamond path compared with
 the exhaustive result and two infeasible demands in a 56-arc graph.
 Feasible positive-price queries still use the exact ordered
 enumeration.
+
+Raising the reverse arc (1,0) to unit weight gives a second complete
+example. A potential of zero at 1, one at 0, and one half at the other
+two vertices proves that (1,0) is a reachable original threshold-one
+demand. The total is now 769/128 and the mandatory drop still prevents
+a tail-budget certificate. The paid-edge result supplies a one-cut
+family at the original universal factor with allowance sixteen.
