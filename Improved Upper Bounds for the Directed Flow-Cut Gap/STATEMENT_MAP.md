@@ -905,3 +905,14 @@ tape. Recorded work charges the addressed table preparation and each
 reached read, with an additional source-length bound. Host structural
 operations and the general addressed-machine time claim retain separate
 obligations.
+
+The [native addressed-walk loops](DirectedFlowCutGap/StoredWalkRead.lean)
+scan retained candidates and build each pass in tail position. The
+round controller also runs in tail position. Lean proves that each
+compiled replacement preserves the ordered table and recorded work
+exactly. A separate bound covers the visits to the fuel, vertex and
+retained-table lists, including the two reversal traversals, within
+the existing recorded work. The native checks include an ordered tie,
+50,000 rounds, and a pass retaining 50,000 rows. This scope leaves the
+per-entry word operations, physical host layout, and complete
+addressed-machine bound to their separate proofs.
