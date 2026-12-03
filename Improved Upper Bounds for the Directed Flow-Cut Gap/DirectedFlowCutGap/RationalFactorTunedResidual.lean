@@ -1,6 +1,8 @@
 import DirectedFlowCutGap.MeasuredActualTunedBudget
 import DirectedFlowCutGap.HeavyResidualSurplusQuota
 import DirectedFlowCutGap.WeakDecompositionHeavyPathCut
+import DirectedFlowCutGap.MeasuredDirectDemandClosure
+import DirectedFlowCutGap.ChargedEdgeThresholdDemands
 
 /-! Charge deterministic heavy arcs to their original marginal allowance,
 then sample a shorter factor-tuned family for the remaining graph. -/
@@ -250,9 +252,10 @@ private theorem unitPaid_at_original_factor {n : Nat} (A : Adjacency n) (w : Wei
     (Finset.mem_filter.mp (includes selected)).2
   exact_mod_cast cap
 
-/-- Try a two-hop certificate, then the empty and factor-one paid cuts
-before querying the exact factor. Successful checks avoid all price rounds. -/
-def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+private def singletonPaidWithCheck {n : Nat}
+    (demandList : Adjacency n → Weights n → List (Edge n))
+    (check : List (Edge n) → Finset (Edge n) → Bool)
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
   let W := originalTotal A w
   if W < 1 then some ∅
@@ -260,13 +263,47 @@ def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrict
     let unitPaid := paidEdges A w 1
     if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then some unitPaid
     else
-      let D := RationalEdgeThresholds.demands A w
-      if RationalExactEdgeOracle.checkDemandCut A D ∅ then some ∅
+      let D := demandList A w
+      if check D ∅ then some ∅
       else
-        if 2 ≤ n ∧ RationalExactEdgeOracle.checkDemandCut A D unitPaid = true then some unitPaid
+        if 2 ≤ n ∧ check D unitPaid = true then some unitPaid
         else
           let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
-          if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
+          if check D paid then some paid else none
+
+/-- Try a two-hop certificate, then the empty and factor-one paid cuts
+before querying the exact factor. Successful checks avoid all price rounds. -/
+def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
+  singletonPaidWithCheck RationalEdgeThresholds.demands (RationalExactEdgeOracle.checkDemandCut A) table A w
+
+private def singletonPaidPacked {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
+  singletonPaidWithCheck
+    (fun adj weights => (ChargedEdgeThresholdDemands.demands adj weights).1)
+    (fun D X => (MeasuredDirectDemandClosure.packedChecks A D (DirectDemandWire.mask X)).1) table A w
+
+private theorem packedCheck_eq {n : Nat} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n))
+    (actual : X ⊆ graphEdges (graph A)) :
+    RationalExactEdgeOracle.checkDemandCut A (RationalEdgeThresholds.demands A w) X =
+      (MeasuredDirectDemandClosure.packedChecks A (RationalEdgeThresholds.demands A w)
+        (DirectDemandWire.mask X)).1 := by
+  apply Bool.eq_iff_iff.mpr
+  rw [RationalExactEdgeOracle.checkDemandCut_original_iff,
+    MeasuredDirectDemandClosure.packedChecks_value, MeasuredDirectDemandClosure.checks_value]
+  exact ⟨And.right, fun cuts => ⟨actual,cuts⟩⟩
+
+/-- Reuse charged threshold demands and addressed closure for the compiled
+singleton guard. The ordered demands and the exact returned cut agree. -/
+@[csimp] theorem singletonPaid_compiler_eq : @singletonPaidUsing = @singletonPaidPacked := by
+  funext n table A w
+  have paid (a : Nat) : paidEdges A w a ⊆ graphEdges (graph A) := by
+    rw [← arcSet_value]
+    exact Finset.filter_subset _ _
+  have paidChecked (a : Nat) := packedCheck_eq A w (paidEdges A w a) (paid a)
+  simp only [singletonPaidUsing, singletonPaidPacked, singletonPaidWithCheck,
+    ChargedEdgeThresholdDemands.demands_value,
+    packedCheck_eq A w ∅ (Finset.empty_subset _), paidChecked]
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
@@ -274,7 +311,7 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let result := singletonPaidUsing (fun _ => UniversalEdgeBudgetProfile.build n) A w
     (result.isSome = true ↔ W < 1 ∨ Good A w (paidEdges A w a)) ∧
     ∀ X ∈ result, Good A w X ∧ ∀ e ∈ X, 1 ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by
-  dsimp only [singletonPaidUsing]
+  dsimp only [singletonPaidUsing, singletonPaidWithCheck]
   simp only [UniversalEdgeBudgetProfile.lookup_build, RationalTunableEdgeFamily.originalTotal_value]
   let W := totalEdgeWeight (graph A) (weights w)
   let a := efg n W

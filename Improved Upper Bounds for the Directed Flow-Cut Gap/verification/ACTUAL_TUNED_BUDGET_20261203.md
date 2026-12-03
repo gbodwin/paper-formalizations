@@ -101,3 +101,10 @@ This entry has its own acceptance guard and bypasses the transformed
 budget test and price rounds. The earlier paid-residual sampler keeps its
 existing behavior. General profile generation and end-to-end addressed
 bit time remain open.
+
+The compiled singleton guard uses the charged threshold-demand builder and
+the addressed residual closure checker where those stages are reached.
+Their ordered demands and cut decisions agree exactly with the reference,
+so the literal result and unread tape remain identical. Existing work
+bounds cover each reached demand build and packed closure. They leave the
+complete addressed-machine cost of the whole entry open.
