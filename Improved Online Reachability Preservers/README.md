@@ -2948,11 +2948,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retains at least $M/28224$. Both cleaners stay within both budgets,
   preserve half-six exclusion, and meet the caps at their output averages.
   [Finite hitting bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L13)
-  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L279)
-  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L305)
-  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L319)
-  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L333)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L350).
+  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L300)
+  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L326)
+  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L340)
+  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L354)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L371).
 
   These pattern counts can grow quadratically even when a single
   deletion meets both tests. Use the increasing row $(0,1,\ldots,m)$
@@ -2981,12 +2981,27 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   meet the two original budgets and all four caps at their own averages
   and preserve half-six exclusion. The star examples above have no
   interval patterns despite an unbounded joint pattern count per incidence.
-  [Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L422)
+  [Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L434)
   · [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
   · [Obstructions when the indexed guarantee fails](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L181)
   · [Star families with no interval patterns](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L259).
+
+  An interval obstruction pairs the six occupied cells of a three-bridge
+  with the six occupied cells of a directed triangle. The two support
+  sets are the endpoints of an edge in a bipartite graph. In that graph,
+  a minimum vertex cover has the same size \(P\) as a maximum matching.
+  Turning the chosen supports into an incidence deletion of size \(C\)
+  gives \(C\le P\) and \(11C\le5P+M\) on simple rows. With the input
+  conditions above on simplicity, positivity, budgets, and half-six
+  exclusion, \(10P\le9M\) gives the same indexed \(M/1568\) and
+  distinct nonempty \(M/28224\) output-average guarantees.
+  [Exact paired supports](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L501)
+  · [Cover and matching equality](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L55)
+  · [Incidence deletion bound](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L209)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L267)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L294).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
