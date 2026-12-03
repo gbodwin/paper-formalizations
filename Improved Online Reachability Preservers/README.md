@@ -2233,16 +2233,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   distinct nonempty input and output.
   [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L124)
   · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L139).
-  After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L14)
+  After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
-  \(M/1176\). This budget holds when each directed triangle in the pruned
-  family meets a row of length at most \(1+\lfloor M/(6p)\rfloor\).
-  The same threshold gives [indexed](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L55)
-  and [distinct nonempty](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L87)
+  \(M/1176\). Selecting every pruned row of length at most
+  \(1+\lfloor M/(6p)\rfloor\) meets the budget. If those rows meet every
+  directed triangle in the pruned family, the threshold gives
+  [indexed](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L71)
+  and [distinct nonempty](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L103)
   witnesses with both original budgets and all four output-average caps.
   The input is simple and half-six-free, with positive budgets at most
   its mass. Distinct nonempty input gives retention at least \(M/21168\).
+  Let \(q_0\) be the number of nonempty original rows and \(C\) the total
+  cost of trimming the selected pruned rows. The
+  [retained-mass bound](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L15)
+  gives \(M/2\) before regularization if \(2C\le q_0\). Then
+  [indexed](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L124)
+  and [distinct nonempty](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L143)
+  output-average witnesses retain at least \(M/784\) and \(M/14112\), respectively.
+  If \(M+24C\le12q_0\), the [indexed](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L165)
+  and [distinct nonempty](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L185)
+  original-average witnesses retain at least \(M/288\) within both
+  original budgets and all four original caps.
   An arrival-sensitive cover only needs to hit compatible terminal
   patterns whose first cycle row arrives after its last, along with
   all supporting row overlaps. A six-row half-bridge-free example

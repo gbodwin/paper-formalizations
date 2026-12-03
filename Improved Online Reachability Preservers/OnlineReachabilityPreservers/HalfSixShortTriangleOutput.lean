@@ -1,5 +1,6 @@
 import OnlineReachabilityPreservers.FullSevenTriangleRowCover
 import OnlineReachabilityPreservers.HalfSixRepairOutputAverage
+import OnlineReachabilityPreservers.HalfSixTriangleRepairBudgets
 
 /-! Output-average half-six cleaning after pruning short rows on directed triangles. -/
 
@@ -7,6 +8,42 @@ namespace OnlineReachabilityPreservers
 
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
+
+/-- After pruning and trimming a row cover, the survivor mass pays for
+half the original incidences and half an incidence per originally
+nonempty row, less the trimmed tail incidences. -/
+theorem exists_half_six_restriction_of_pruned_triangle_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (hit : ∀ c : DirectedRowTriangle (removeOppositeIntersections paths), ∃ i, c.row i ∈ selected) :
+    ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (paths i)) ∧
+      (∀ ⦃a b x y⦄, a≠b → x∈kept a → x∈kept b → y∈kept a → y∈kept b → x=y) ∧
+      IsEmpty (DirectedRowTriangle kept) ∧
+      (∑ i, (paths i).length) + (nonemptyTriangleRepairRows paths).card ≤
+        2*(∑ i, (kept i).length) + 2*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) := by
+  let M := ∑ i, (paths i).length
+  let pruned := removeOppositeIntersections paths
+  have sub₁ (i : Fin p) := removeOppositeIntersections_sublist paths i
+  have prunedSimple (i : Fin p) := (sub₁ i).nodup (simple i)
+  obtain ⟨deleted,triangleFree,cost⟩ :=
+    exists_triangle_erasure_of_row_cover pruned prunedSimple selected hit
+  let kept := erasePieceIncidences pruned deleted
+  have sub₂ (i : Fin p) := erasePieceIncidences_sublist pruned deleted i
+  have uniq {a b x y} (different : a ≠ b) (xa : x ∈ kept a) (xb : x ∈ kept b)
+      (ya : y ∈ kept a) (yb : y ∈ kept b) : x = y :=
+    removeOppositeIntersections_unique simple free (by decide) different
+      ((sub₂ a).subset xa) ((sub₂ b).subset xb) ((sub₂ a).subset ya) ((sub₂ b).subset yb)
+  have prunedMass : M + (nonemptyTriangleRepairRows paths).card ≤ 2*(∑ i, (pruned i).length) :=
+    removeOppositeIntersections_mass_with_nonempty_paths simple free (by decide)
+  have mass : (∑ i, (kept i).length)+(pieceIncidences pruned univ ∩ deleted).card =
+      ∑ i, (pruned i).length :=
+    erasePieceIncidences_mass_add_loss prunedSimple univ deleted
+  have trueCost : (pieceIncidences pruned univ ∩ deleted).card ≤ deleted.card :=
+    card_le_card inter_subset_right
+  refine ⟨kept,fun i => (sub₂ i).trans (sub₁ i),fun {_ _ _ _} => uniq,triangleFree,?_⟩
+  change M + (nonemptyTriangleRepairRows paths).card ≤
+    2*(∑ i, (kept i).length) + 2*(∑ i ∈ selected, ((pruned i).length-1))
+  omega
 
 /-- A row cover of the directed triangles in the pruned family suffices
 if trimming its rows after their first vertices costs at most one sixth
@@ -21,33 +58,12 @@ theorem regularization_list_output_average_half_six_of_pruned_triangle_row_cover
     ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
       M≤1176*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
-  let M := ∑ i, (paths i).length
-  let pruned := removeOppositeIntersections paths
-  have sub₁ (i : Fin p) := removeOppositeIntersections_sublist paths i
-  have prunedSimple (i : Fin p) := (sub₁ i).nodup (simple i)
-  obtain ⟨deleted,triangleFree,cost⟩ :=
-    exists_triangle_erasure_of_row_cover pruned prunedSimple selected hit
-  let kept := erasePieceIncidences pruned deleted
-  have sub₂ (i : Fin p) := erasePieceIncidences_sublist pruned deleted i
-  have safe₀ : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept :=
-    fun _ c => (triangleFree.false c).elim
-  have safe := safe₀.arrivalTrianglesSafe.intervalTrianglesSafe
-  have uniq {a b x y} (different : a ≠ b) (xa : x ∈ kept a) (xb : x ∈ kept b)
-      (ya : y ∈ kept a) (yb : y ∈ kept b) : x = y :=
-    removeOppositeIntersections_unique simple free (by decide) different
-      ((sub₂ a).subset xa) ((sub₂ b).subset xb) ((sub₂ a).subset ya) ((sub₂ b).subset yb)
-  have paid : 6*deleted.card ≤ M := by rwa [cost]
-  have prunedMass : M ≤ 2*(∑ i, (pruned i).length) :=
-    removeOppositeIntersections_mass simple free (by decide)
-  have mass : (∑ i, (kept i).length)+(pieceIncidences pruned univ ∩ deleted).card =
-      ∑ i, (pruned i).length :=
-    erasePieceIncidences_mass_add_loss prunedSimple univ deleted
-  have trueCost : (pieceIncidences pruned univ ∩ deleted).card ≤ deleted.card :=
-    card_le_card inter_subset_right
-  have keptEnough : M ≤ 3*(∑ i, (kept i).length) := by omega
+  obtain ⟨kept,sub,uniq,triangleFree,mass⟩ :=
+    exists_half_six_restriction_of_pruned_triangle_row_cover paths simple free selected hit
+  have safe : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept := fun _ c => (triangleFree.false c).elim
   exact regularization_list_output_average_half_six_of_triangle_interval_repair (r := 3)
-    paths kept simple free (fun i => (sub₂ i).trans (sub₁ i))
-    (fun {_ _ _ _} => uniq) safe hn hp dense long keptEnough
+    paths kept simple free sub (fun {_ _ _ _} diff xa xb ya yb => uniq diff xa xb ya yb) safe.arrivalTrianglesSafe.intervalTrianglesSafe
+    hn hp dense long (by omega)
 
 /-- It suffices that each directed triangle in the pruned family
 has a row of length at most one plus a sixth of the original mean path
@@ -102,5 +118,88 @@ theorem regularization_literal_output_average_half_six_of_pruned_short_triangle 
           paths simple free hit hn hp dense long)
   norm_num at retain
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨cleanNonempty i,cleanSimple i⟩,allowed,retain,upper,caps⟩
+
+/-- The additional retained mass from nonempty original rows can pay a triangle row cover
+without losing the half-mass bound. -/
+theorem regularization_list_output_average_half_six_of_pruned_triangle_nonempty_row_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (hit : ∀ c : DirectedRowTriangle (removeOppositeIntersections paths), ∃ i, c.row i ∈ selected)
+    (budget : 2*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+      (nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤784*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨kept,sub,uniq,triangleFree,mass⟩ :=
+    exists_half_six_restriction_of_pruned_triangle_row_cover paths simple free selected hit
+  have safe : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept := fun _ c => (triangleFree.false c).elim
+  exact regularization_list_output_average_half_six_of_triangle_interval_repair (r := 2)
+    paths kept simple free sub (fun {_ _ _ _} diff xa xb ya yb => uniq diff xa xb ya yb) safe.arrivalTrianglesSafe.intervalTrianglesSafe
+    hn hp dense long (by omega)
+
+/-- The half-mass repair also gives distinct nonempty output. -/
+theorem regularization_literal_output_average_half_six_of_pruned_triangle_nonempty_row_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (selected : Finset (Fin p))
+    (hit : ∀ c : DirectedRowTriangle (removeOppositeIntersections paths), ∃ i, c.row i ∈ selected)
+    (budget : 2*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+      (nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤14112*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,valid,allowed,retain,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_with_retention (half := true) (retention := 784)
+      paths distinct nonempty simple free (by decide) hn hp dense (fun long =>
+        regularization_list_output_average_half_six_of_pruned_triangle_nonempty_row_budget
+          paths simple free selected hit budget hn hp dense long)
+  norm_num at retain
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
+
+/-- The same exact trim costs can pay the original-average
+half-six witness when pruning has enough nonempty-row reserve. -/
+theorem regularization_list_frozen_half_six_of_pruned_triangle_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (hit : ∀ c : DirectedRowTriangle (removeOppositeIntersections paths), ∃ i, c.row i ∈ selected)
+    (budget : (∑ i, (paths i).length) +
+      24*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+        12*(nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤288*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  obtain ⟨kept,sub,uniq,triangleFree,mass⟩ :=
+    exists_half_six_restriction_of_pruned_triangle_row_cover paths simple free selected hit
+  have safe : FullThreeTerminalsAndRowsAvoidDirectedTriangles kept := fun _ c => (triangleFree.false c).elim
+  exact regularization_list_frozen_half_six_of_triangle_repair_support paths kept simple free sub
+    (fun {_ _ _ _} diff xa xb ya yb => uniq diff xa xb ya yb) safe hn hp dense long (Or.inl (by omega))
+
+/-- The original-average row-cover guarantee also holds for distinct
+nonempty input and output rows. -/
+theorem regularization_literal_frozen_half_six_of_pruned_triangle_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i ≠ [])
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (selected : Finset (Fin p))
+    (hit : ∀ c : DirectedRowTriangle (removeOppositeIntersections paths), ∃ i, c.row i ∈ selected)
+    (budget : (∑ i, (paths i).length) +
+      24*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+        12*(nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤288*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,valid,allowed,retain,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 288)
+      paths distinct nonempty simple free (by decide) hn hp dense (by decide) (fun long =>
+        regularization_list_frozen_half_six_of_pruned_triangle_row_cover
+          paths simple free selected hit budget hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
 
 end OnlineReachabilityPreservers
