@@ -678,3 +678,16 @@ gaps, and computes floor quotas using binary arithmetic. Its length bound is
 `2(kn+1)` for `k` groups. The charge uses fixed costs for retained-cell
 access and bounded structural list operations. Tape sampling, output
 serialization, and a full addressed-machine bound are separate.
+
+The [measured two-sided sampler](DirectedFlowCutGap/MeasuredOrientedFamilyWire.lean)
+uses one cached all-pairs distance table from the literal graph. Reversing the
+paths transposes the exact distance entries, and swapping the denominator
+positions preserves the common period. The sampler chooses the orientation with
+fewer nonempty threshold groups, with a forward tie, and emits the same
+ordered cuts as the two-sided reference. On the supplied fair tape it preserves
+the full typed draw result, including cut or rejection, embedded draw fee, and
+unread suffix. Malformed graph input is a separate refusal. The combined
+recorded-work bound is polynomial in the source length and the numeric trial
+count. The original-factor marginal guarantee retains the group-count or
+checked-allowance hypothesis of the existing fair-tape theorem. Structural
+address costs and output serialization remain separate.

@@ -112,22 +112,75 @@ theorem build_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (period : B
 
 abbrev Output (n : Nat) := Adjacency n × Nat × Vector (Vector Entry n) n
 
-/-- Use the checked original graph-only wire and its common period. -/
-def prepare (source : Bits) : Option (Σ n, Output n) × Nat :=
+structure Retained (n : Nat) where
+  adjacency : Adjacency n
+  periodBits : Bits
+  periodNat : Nat
+  period_eq : periodNat = value periodBits
+  period_positive : 0 < value periodBits
+  entries : Vector (Vector Entry n) n
+
+private def retain {n : Nat} (A : Adjacency n) (w : Weights n) : Retained n × Nat :=
+  let binary := MeasuredPotentialPeriod.evaluate w
+  let natural := BinaryNaturalView.decode binary.1
+  let table := build A w binary.1
+  let positive := (MeasuredPotentialPeriod.evaluate_value w).symm ▸ RationalComputedPotential.period_positive w
+  (⟨A,binary.1,natural.1,BinaryNaturalView.decode_value binary.1,positive,table.1⟩,
+    binary.2+natural.2+table.2)
+
+@[inline] private def prepareWith {OutputType : Nat → Type} (source : Bits)
+    (project : (n : Nat) → Retained n → OutputType n) : Option (Σ n, OutputType n) × Nat :=
   let parsed := MeasuredRescaleWire.unpackPaid source
   match parsed.1 with
   | none => (none,parsed.2+4)
   | some ⟨n,A,w⟩ =>
-    let period := MeasuredPotentialPeriod.evaluate w
-    let natural := BinaryNaturalView.decode period.1
-    let table := build A w period.1
-    (some ⟨n,(A,natural.1,table.1)⟩,parsed.2+period.2+natural.2+table.2+12)
+    let prepared := retain A w
+    (some ⟨n,project n prepared.1⟩,parsed.2+prepared.2+12)
+
+/-- Preserve both views of the period from the checked graph-only wire. -/
+def prepareRetained (source : Bits) : Option (Σ n, Retained n) × Nat :=
+  prepareWith source fun _ data => data
+
+/-- The original natural-period view of the checked graph-only wire. -/
+def prepare (source : Bits) : Option (Σ n, Output n) × Nat :=
+  prepareWith source fun _ data => (data.adjacency,data.periodNat,data.entries)
+
+theorem prepareRetained_value (source : Bits) :
+    (prepareRetained source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ => ⟨n,(retain A w).1⟩ := by
+  unfold prepareRetained prepareWith
+  dsimp only
+  rw [MeasuredRescaleWire.unpackPaid_value]
+  cases MeasuredRescaleWire.unpack source with
+  | none => rfl
+  | some parsed =>
+    obtain ⟨n,A,w⟩ := parsed
+    rfl
+
+theorem prepareRetained_bounds {source : Bits} {n : Nat} {data : Retained n}
+    (found : (prepareRetained source).1 = some ⟨n,data⟩) :
+    n ≤ source.length ∧ data.periodBits.length ≤ source.length^3+1 ∧
+      ∀ s t, (((data.entries.get s).get t).2).size ≤ source.length^3+1 := by
+  rw [prepareRetained_value] at found
+  obtain ⟨⟨m,A,w⟩,parsed,matched⟩ := Option.map_eq_some_iff.mp found
+  cases matched
+  let binary := (MeasuredPotentialPeriod.evaluate w).1
+  have width := MeasuredPotentialPeriod.evaluate_width parsed
+  have naturalWidth := (Nat.size_le.mpr (BinaryArithmetic.value_lt binary)).trans width
+  refine ⟨(MeasuredRescaleWire.unpack_fields parsed).1,width,?_⟩
+  intro s t
+  have atMost : clipped (distance A w (s,t)) ≤ 1 := min_le_left _ _
+  have scaled : (value binary : ℚ≥0)*clipped (distance A w (s,t)) ≤ (value binary : ℚ≥0)*1 := by gcongr
+  have coordinateBound : ⌊(value binary : ℚ≥0)*clipped (distance A w (s,t))⌋₊ ≤ value binary := by
+    simpa only [mul_one,Nat.floor_natCast] using Nat.floor_le_floor scaled
+  change (((build A w binary).1.get s).get t).2.size ≤ _
+  rw [build_value]
+  exact (Nat.size_le_size coordinateBound).trans naturalWidth
 
 theorem prepare_reached (source : Bits) :
     (prepare source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ =>
       let period := MeasuredPotentialPeriod.evaluate w
       ⟨n,(A,(BinaryNaturalView.decode period.1).1,(build A w period.1).1)⟩ := by
-  unfold prepare
+  unfold prepare prepareWith
   dsimp only
   rw [MeasuredRescaleWire.unpackPaid_value]
   cases MeasuredRescaleWire.unpack source with
@@ -141,7 +194,7 @@ theorem prepare_value (source : Bits) :
       let H := RationalComputedPotential.period w
       ⟨n,(A,H, Vector.ofFn fun s : Fin n => Vector.ofFn fun t : Fin n =>
         (decide (∃ r ∈ distance A w (s,t), 1 ≤ r), ⌊(H : ℚ≥0)*clipped (distance A w (s,t))⌋₊))⟩ := by
-  unfold prepare
+  unfold prepare prepareWith
   dsimp only
   rw [MeasuredRescaleWire.unpackPaid_value]
   cases MeasuredRescaleWire.unpack source with
@@ -190,7 +243,7 @@ def prepareBudget (bits : Nat) : Nat :=
 
 theorem prepare_paid (source : Bits) : (prepare source).2 ≤ prepareBudget source.length := by
   have parser := MeasuredRescaleWire.unpackPaid_paid source
-  unfold prepare
+  unfold prepare prepareWith
   dsimp only
   cases scanned : (MeasuredRescaleWire.unpackPaid source).1 with
   | none =>
@@ -216,10 +269,19 @@ theorem prepare_paid (source : Bits) : (prepare source).2 ≤ prepareBudget sour
     have cells : (build A w (MeasuredPotentialPeriod.evaluate w).1).2 ≤
         buildBudget source.length source.length (source.length^3+1) := by
       exact (build_paid A w _ width).trans (buildBudget_mono vertices periodFit)
-    change (MeasuredRescaleWire.unpackPaid source).2+(MeasuredPotentialPeriod.evaluate w).2+
+    change (MeasuredRescaleWire.unpackPaid source).2+((MeasuredPotentialPeriod.evaluate w).2+
       (BinaryNaturalView.decode (MeasuredPotentialPeriod.evaluate w).1).2+
-      (build A w (MeasuredPotentialPeriod.evaluate w).1).2+12 ≤ _
+      (build A w (MeasuredPotentialPeriod.evaluate w).1).2)+12 ≤ _
     unfold prepareBudget
     omega
+
+theorem prepareRetained_paid (source : Bits) :
+    (prepareRetained source).2 ≤ prepareBudget source.length := by
+  have same : (prepareRetained source).2 = (prepare source).2 := by
+    unfold prepareRetained prepare prepareWith
+    dsimp only
+    cases (MeasuredRescaleWire.unpackPaid source).1 <;> rfl
+  rw [same]
+  exact prepare_paid source
 
 end DirectedFlowCutGap.MeasuredDistanceCoordinates

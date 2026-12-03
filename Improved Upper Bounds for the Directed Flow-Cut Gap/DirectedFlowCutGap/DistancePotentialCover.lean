@@ -670,5 +670,41 @@ theorem familyOnSource_foldr (source : BinaryArithmetic.Bits) :
         ⟨n,MultiplePotentialBands.family A positions H⟩) := by
   simp only [familyOnSource,familyFrom,nearest_eq_foldr]
 
+theorem groupCount_fromFlags (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits) :
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    (((vertices.filter fun s => vertices.any (flag s)).map fun s => vertices.filter (flag s)).eraseDups).length =
+      groupCount A w := by
+  have flagCell (s t : Fin n) := congrFun (congrFun (flags_eq A w periodBits) s) t
+  simp only [flagCell]
+  rfl
+
+theorem family_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits)
+    (periodEq : BinaryArithmetic.value periodBits = period w) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    let positions := fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min ((entries.get s).get v).2 tail) H
+    MultiplePotentialBands.family A positions H = family A w := by
+  let assemble (flag : Fin n → Fin n → Bool) (coords : Fin n → Fin n → Nat) (H : Nat) :=
+    let vertices := List.finRange n
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    MultiplePotentialBands.family A (fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min (coords s v) tail) H) H
+  let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+  change assemble (fun s t => ((entries.get s).get t).1)
+    (fun s t => ((entries.get s).get t).2) (BinaryArithmetic.value periodBits) = _
+  unfold entries
+  rw [flags_eq,coordinates_eq,periodEq]
+  simpa only [assemble,familyFrom,nearest_eq_foldr] using (family_eq_from A w).symm
+
 end Grouped
 end DirectedFlowCutGap.DistancePotentialCover
