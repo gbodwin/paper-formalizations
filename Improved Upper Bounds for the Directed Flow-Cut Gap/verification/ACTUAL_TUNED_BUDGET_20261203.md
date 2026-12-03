@@ -56,11 +56,15 @@ condition suffices for the factor comparison, and every lifted cut serves
 the original demands. The unrestricted case remains open.
 
 After removing paid edges, a label constant along every residual arc lets
-each weak component use its own transformed factor or budget. The original
-total sets one common horizon, so the aligned component cuts have the same
-marginal bound without a padding loss. At slack one it suffices that each
-transformed component budget fits the original total. Their sum can exceed
-that total. Reintroducing the paid edges preserves the original demands.
+each label block use the factor at its own transformed total with the
+original vertex count. The original total sets one common horizon, so the
+aligned block cuts preserve the marginal bound without a padding loss.
+At slack one it suffices that each transformed block budget fits the
+original total. Their sum can exceed that total. More generally, a block
+with a reachable original-weight threshold demand can supply any certified
+rounding factor within the allowance. A block with no reachable threshold
+demand contributes empty cuts. Reintroducing the paid edges preserves the
+original demands.
 
 The literal paid-residual sampler checks the actual transformed residual
 sum against the original total, with one exact-profile query for the

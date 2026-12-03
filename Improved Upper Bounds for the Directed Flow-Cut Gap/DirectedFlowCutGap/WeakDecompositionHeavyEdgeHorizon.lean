@@ -346,22 +346,21 @@ theorem edge_uniform_factor_scaled_of_paid_or_tiny_weight {n multiplier : Nat}
   simp only [Nat.cast_one, mul_one, Nat.one_mul] at guarded
   exact guarded stable
 
-/-- After paying the heavy edges, a weak-component label lets each remaining
-block use its own transformed factor. Align the block cuts at the common
-original-budget horizon before restoring the paid edges. -/
-theorem edge_uniform_factor_scaled_of_paid_components {n multiplier slack : Nat}
+/-- Only blocks with a reachable original-weight demand need a rounding
+certificate. Blocks without such a demand contribute the empty cut. -/
+theorem edge_uniform_factor_scaled_of_certified_paid_components {n multiplier slack : Nat}
     (vertices : 2 ≤ n) (positive : 0 < multiplier) (slackPositive : 0 < slack)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (label : Fin n → ι)
     (same : let a := efg n (totalEdgeWeight G w)
       let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
       ∀ ⦃s t⦄, H.Adj s t → label s = label t)
-    (stable : let W := totalEdgeWeight G w
+    (certificate : let W := totalEdgeWeight G w
       let a := efg n W
       let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
-      ∀ i, efg n (totalEdgeWeight
-        (restrictEdges H (Finset.univ.filter (fun e => label e.1 = i)))
-        (budgetReweight (a * multiplier) w)) ≤ slack * a) :
+      ∀ i, let B := restrictEdges H (Finset.univ.filter (fun e => label e.1 = i))
+      (∃ s t, (s,t) ∈ edgeThresholdDemands B w ∧ Nonempty (SimplePath B s t)) →
+        HasEdgeRoundingFactor B (budgetReweight (a * multiplier) w) ((slack * a : Nat) : ℝ)) :
     let W := totalEdgeWeight G w
     let a := efg n W
     let T := factorScaledEdgeHorizon n multiplier W
@@ -406,15 +405,22 @@ theorem edge_uniform_factor_scaled_of_paid_components {n multiplier slack : Nat}
   have localFamily (i : ι) : ∃ Y : Fin T → Finset (Fin n × Fin n),
       (∀ t, Y t ⊆ graphEdges (B i) ∧ IsIntegralEdgeCut (B i) (Y t) (edgeThresholdDemands (B i) w)) ∧
       ∀ e, ((Finset.univ.filter fun t => e ∈ Y t).card : ℝ) / (T : ℝ) ≤ loss * (w e : ℝ) := by
+    by_cases reachable : ∃ s t, (s,t) ∈ edgeThresholdDemands (B i) w ∧ Nonempty (SimplePath (B i) s t)
+    case neg =>
+      refine ⟨fun _ => ∅, fun _ => ⟨Finset.empty_subset _, ?_⟩, ?_⟩
+      · intro s t far path
+        exact (reachable ⟨s,t,far,⟨path⟩⟩).elim
+      · intro e
+        simp
+        dsimp only [loss]
+        positivity
     have weightBound : totalEdgeWeight (B i) w ≤ W := by
       apply Finset.sum_le_sum_of_subset
       intro e member
       have still : e ∈ graphEdges H :=
         (mem_graphEdges H e).mpr ((mem_graphEdges (B i) e).mp member).1
       exact (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp still).1
-    have factorBound : efg n (totalEdgeWeight (B i) q) ≤ b := stable i
-    have oracle : HasEdgeRoundingFactor (B i) q (b : ℝ) := WeakDecomposition.edge_factor_mono
-      (efg_bound n _ (B i) q rfl) (Nat.cast_le.mpr factorBound)
+    have oracle : HasEdgeRoundingFactor (B i) q (b : ℝ) := certificate i reachable
     obtain ⟨Y, valid, marginal⟩ :=
       edge_uniform_of_certified_factor_scale_atMost hn positive active aLe aLeB (B i) w weightBound oracle
     refine ⟨Y, valid, fun e => (marginal e).trans_eq ?_⟩
@@ -433,6 +439,34 @@ theorem edge_uniform_factor_scaled_of_paid_components {n multiplier slack : Nat}
     simpa only [familyLaw_marginal, Nat.cast_one, one_mul] using marginal e
   obtain ⟨lifted, liftedMarginal⟩ := restore_heavy_edges ht G w loss Y each count
   exact ⟨fun i => Y i ∪ heavyEdges G w loss, lifted, liftedMarginal⟩
+
+/-- After paying the heavy edges, a weak-component label lets each remaining
+block use its own transformed factor. Align the block cuts at the common
+original-budget horizon before restoring the paid edges. -/
+theorem edge_uniform_factor_scaled_of_paid_components {n multiplier slack : Nat}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier) (slackPositive : 0 < slack)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (label : Fin n → ι)
+    (same : let a := efg n (totalEdgeWeight G w)
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
+      ∀ ⦃s t⦄, H.Adj s t → label s = label t)
+    (stable : let W := totalEdgeWeight G w
+      let a := efg n W
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
+      ∀ i, efg n (totalEdgeWeight
+        (restrictEdges H (Finset.univ.filter (fun e => label e.1 = i)))
+        (budgetReweight (a * multiplier) w)) ≤ slack * a) :
+    let W := totalEdgeWeight G w
+    let a := efg n W
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        8 * (slack : ℝ) * (a : ℝ) * (w e : ℝ) := by
+  apply edge_uniform_factor_scaled_of_certified_paid_components vertices positive slackPositive G w unit label same
+  dsimp only
+  intro i _
+  exact WeakDecomposition.edge_factor_mono (efg_bound n _ _ _ rfl) (Nat.cast_le.mpr (stable i))
 
 /-- At slack one it suffices to compare each transformed component budget
 with the original total, even if the combined transformed total is larger. -/
