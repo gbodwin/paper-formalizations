@@ -1,0 +1,331 @@
+import OnlineReachabilityPreservers.HalfSixCombinedCoverCharge
+import OnlineReachabilityPreservers.HighGirthRankedTerminalRefinement
+
+/-! Return a refined half-six repair to its original vertex budget. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- Retain the selected representative of each original vertex. -/
+def projectSectionRows {I V W : Type*} [DecidableEq W] (kept : I → List W)
+    (project : W → V) (select : V → W) (i : I) : List V :=
+  ((kept i).filter fun w => decide (select (project w)=w)).map project
+
+private theorem projectSectionRows_map_select {I V W : Type*} [DecidableEq W] (kept : I → List W)
+    (project : W → V) (select : V → W) (i : I) :
+    (projectSectionRows kept project select i).map select=
+      (kept i).filter fun w => decide (select (project w)=w) := by
+  let filtered := (kept i).filter fun w => decide (select (project w)=w)
+  change ((filtered.map project).map select)=filtered
+  rw [List.map_map]
+  calc
+    _ = filtered.map id := by
+      apply List.map_congr_left
+      intro w present
+      have retained := (List.mem_filter.mp present).2
+      simpa only [Function.comp_apply,decide_eq_true_eq,id_eq] using retained
+    _ = filtered := by simp
+
+/-- A projected selection of repaired rows has unique intersections and
+safe intervals within the original row and vertex labels. -/
+theorem projectSectionRows_properties {I V W : Type*}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W]
+    (paths : I → List V) (refined kept : I → List W)
+    (project : W → V) (select : V → W) (inverse : Function.RightInverse select project)
+    (maps : ∀ i, (refined i).map project=paths i)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (refined i))
+    (unique : ∀ ⦃i j x y⦄, i≠j → x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (safe : HalfSixIntervalTrianglesSafe kept) :
+    let out := projectSectionRows kept project select
+    (∀ i, (out i).Sublist (paths i)) ∧
+    (∀ ⦃i j x y⦄, i≠j → x∈out i → x∈out j → y∈out i → y∈out j → x=y) ∧
+    HalfSixIntervalTrianglesSafe out := by
+  classical
+  let filtered (i : I) := (kept i).filter fun w => decide (select (project w)=w)
+  let out := projectSectionRows kept project select
+  have filterSub (i : I) : (filtered i).Sublist (kept i) := List.filter_sublist
+  have inputSimple (i : I) : (refined i).Nodup := by
+    have mapped : ((refined i).map project).Nodup := (maps i).symm ▸ simple i
+    exact mapped.of_map _
+  have keptSimple (i : I) : (kept i).Nodup := (sub i).nodup (inputSimple i)
+  have recover (i : I) : (out i).map select=filtered i :=
+    projectSectionRows_map_select kept project select i
+  have step {i x y} (h : Before out i x y) : Before kept i (select x) (select y) := by
+    have simpleMap : ((out i).map select).Nodup := (recover i).symm ▸ (filterSub i).nodup (keptSimple i)
+    have onFiltered : Before filtered i (select x) (select y) := by
+      simpa only [SourceAudit.BeforeIn,recover i] using listBefore_map select simpleMap h
+    exact listBefore_of_sublist (keptSimple i) (filterSub i) onFiltered
+  have present {i x} (on : x∈out i) : select x∈kept i := by
+    have mapped : select x∈(out i).map select := List.mem_map.mpr ⟨x,on,rfl⟩
+    rw [recover i] at mapped
+    exact (filterSub i).subset mapped
+  refine ⟨fun i => ?_,?_,safe.of_projection (OrderIso.refl I).toOrderEmbedding select (fun {_ _ _} => step)⟩
+  · rw [← maps i]
+    exact ((filterSub i).trans (sub i)).map project
+  · intro i j x y different xi xj yi yj
+    have same := unique different (present xi) (present xj) (present yi) (present yj)
+    exact (inverse x).symm.trans ((congrArg project same).trans (inverse y))
+
+theorem mem_projectSectionRows {I V W : Type*} [DecidableEq W] {kept : I → List W}
+    {project : W → V} {select : V → W} (inverse : Function.RightInverse select project)
+    {i : I} {v : V} : v∈projectSectionRows kept project select i ↔ select v∈kept i := by
+  constructor
+  · intro present
+    obtain ⟨w,inList,eq⟩ := List.mem_map.mp present
+    obtain ⟨on,which⟩ := List.mem_filter.mp inList
+    rw [← eq,(of_decide_eq_true which : select (project w)=w)]
+    exact on
+  · intro present
+    refine List.mem_map.mpr ⟨select v,List.mem_filter.mpr ⟨present,?_⟩,inverse v⟩
+    rw [inverse v]
+    exact decide_eq_true rfl
+
+/-- Choose the most frequent refined copy over each original vertex.
+The mass of the supplied refined rows is at most the sum of surviving
+degrees weighted by the projection fiber sizes. -/
+theorem exists_projectSectionRows_of_max_degree {I V W : Type*}
+    [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    (kept : I → List W) (simple : ∀ i, (kept i).Nodup)
+    (project : W → V) (onto : Function.Surjective project) :
+    ∃ select : V → W, Function.RightInverse select project ∧
+      let out := projectSectionRows kept project select
+      (∀ i, (out i).Nodup) ∧
+      (∑ i, (kept i).length) ≤
+        ∑ v, (univ.filter (fun w => project w=v)).card *
+          (occurrences (fun i => (out i).toFinset) v).card := by
+  classical
+  let fiber (v : V) := univ.filter fun w => project w=v
+  let weight (w : W) := (occurrences (fun i => (kept i).toFinset) w).card
+  have nonempty (v : V) : (fiber v).Nonempty := by
+    obtain ⟨w,equal⟩ := onto v
+    exact ⟨w,mem_filter.mpr ⟨mem_univ _,equal⟩⟩
+  choose select selected maximum using (fun v => exists_max_image (fiber v) weight (nonempty v))
+  have inverse : Function.RightInverse select project := fun v => (mem_filter.mp (selected v)).2
+  let out := projectSectionRows kept project select
+  have eqWeights (v : V) : (occurrences (fun i => (out i).toFinset) v).card=weight (select v) := by
+    congr 1
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset]
+    exact mem_projectSectionRows inverse
+  have outSimple (i : I) : (out i).Nodup := by
+    let filtered := (kept i).filter fun w => decide (select (project w)=w)
+    have same : (out i).map select=filtered := projectSectionRows_map_select kept project select i
+    have nodup : ((out i).map select).Nodup := same.symm ▸ List.Nodup.filter _ (simple i)
+    exact nodup.of_map _
+  have unweighted : (∑ v, ∑ w ∈ fiber v, weight w)=∑ i, (kept i).length := by
+    calc
+      _ = ∑ w, weight w := sum_fiberwise_of_maps_to (g := project) (t := univ) (by simp) weight
+      _ = _ := by simp only [weight,sum_occurrences,List.toFinset_card_of_nodup (simple _)]
+  refine ⟨select,inverse,outSimple,?_⟩
+  rw [← unweighted]
+  apply sum_le_sum
+  intro v _
+  change (∑ w ∈ fiber v, weight w)≤(fiber v).card * (occurrences (fun i => (out i).toFinset) v).card
+  rw [eqWeights]
+  exact (sum_le_sum (maximum v)).trans_eq (by simp)
+
+private theorem projectSectionRows_mass_floor {I V : Type*}
+    [Fintype I] [Fintype V] [DecidableEq V] (repaired : I → List V)
+    (simple : ∀ i, (repaired i).Nodup) {K d : ℕ} (copies : V → ℕ)
+    (weighted : K≤∑ v, copies v*(occurrences (fun i => (repaired i).toFinset) v).card)
+    (fibers : ∀ v, copies v≤d) :
+    K≤d*(∑ i, (repaired i).length) :=
+  weighted.trans (calc
+    _ ≤ ∑ v, d*(occurrences (fun i => (repaired i).toFinset) v).card :=
+      sum_le_sum (fun v _ => Nat.mul_le_mul_right _ (fibers v))
+    _ = _ := by simp only [← mul_sum,sum_occurrences,List.toFinset_card_of_nodup (simple _)])
+
+/-- Use the ranked joint repair and retain one refined label per
+original vertex to return to the original vertex and row budgets. -/
+theorem exists_halfSix_ranked_section_repair {n t u m : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    let localKept := erasePieceIncidences template deleted
+    ∃ repaired : Fin (n*t) → List (Fin m),
+      (∀ i, (repaired i).Sublist (supportTemplateRows template embed i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈repaired i → x∈repaired j →
+        y∈repaired i → y∈repaired j → x=y) ∧
+      HalfSixIntervalTrianglesSafe repaired ∧
+      n*(∑ j, (localKept j).length)≤
+        ∑ v, terminalRefinementCopiesAt localKept embed v *
+          (occurrences (fun i => (repaired i).toFinset) v).card := by
+  let localKept := erasePieceIncidences template deleted
+  let refined := rankedTerminalEmbedding localKept embed
+  let proj := rankedTerminalProjection localKept embed
+  let origPaths := supportTemplateRows template embed
+  let liftedPaths := supportTemplateRows template refined
+  let liftedMask := supportTemplateMask deleted refined
+  let kept := erasePieceIncidences liftedPaths liftedMask
+  have localSimple (i : Fin (n*t)) : (liftedPaths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (refined (finProdFinEquiv.symm i).1).injective
+  have origSimple (i : Fin (n*t)) : (origPaths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have sub (i : Fin (n*t)) : (kept i).Sublist (liftedPaths i) := erasePieceIncidences_sublist _ _ _
+  have keptSimple (i : Fin (n*t)) : (kept i).Nodup := (sub i).nodup (localSimple i)
+  have projects (i : Fin (n*t)) : (liftedPaths i).map proj=origPaths i := by
+    change ((template (finProdFinEquiv.symm i).2).map (refined (finProdFinEquiv.symm i).1)).map proj=
+      (template (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1)
+    rw [List.map_map]
+    apply List.map_congr_left
+    exact fun x _ => rankedTerminalEmbedding_projects localKept embed _ x
+  have onAll : Function.Surjective proj := rankedTerminalProjection_surjective localKept embed
+  have lifts := halfSixJointIncidenceCover_supportTemplateRows_ranked template deleted embed supports simple cover
+    covered girth
+  obtain ⟨unique,safe⟩ := halfSixJointIncidenceCover_erased_properties liftedPaths localSimple liftedMask lifts
+  obtain ⟨select,inverse,_,mass⟩ := exists_projectSectionRows_of_max_degree kept keptSimple proj onAll
+  obtain ⟨restricted,stillUnique,stillSafe⟩ := projectSectionRows_properties origPaths liftedPaths kept proj select
+    inverse projects origSimple sub (fun {i j x y} => @unique i j x y) safe
+  have keptEq : kept=supportTemplateRows localKept refined :=
+    erasePieceIncidences_supportTemplateRows template deleted refined
+  have originalMass : (∑ i, (kept i).length)=n*(∑ j, (localKept j).length) := by
+    rw [keptEq,SourceAudit.supportTemplateRows_length_sum]
+  rw [originalMass] at mass
+  exact ⟨projectSectionRows kept proj select,restricted,stillUnique,stillSafe,
+    by simpa only [proj,rankedTerminalProjection_card_fiber] using mass⟩
+
+
+/-- A bounded projection fiber costs its size in the retention factor
+while the output still fits the original budgets. -/
+theorem regularization_list_output_average_half_six_of_ranked_section {n t u m r d : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t)
+    (dense : m≤n*(∑ j, (template j).length)) (long : n*t≤n*(∑ j, (template j).length))
+    (retained : n*(∑ j, (template j).length)≤r*(n*(∑ j, (erasePieceIncidences template deleted j).length)))
+    (fibers : ∀ v, terminalRefinementCopiesAt (erasePieceIncidences template deleted) embed v≤d) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*(r*d))*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧
+      listOutputAverageCaps clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨kept,sub,unique,safe,large⟩ :=
+    exists_halfSix_ranked_section_repair template deleted embed supports simple cover covered girth
+  have simpleKept (i : Fin (n*t)) : (kept i).Nodup := (sub i).nodup (origSimple i)
+  have repairMass : n*(∑ j, (erasePieceIncidences template deleted j).length)≤d*(∑ i, (kept i).length) :=
+    projectSectionRows_mass_floor kept simpleKept _ large fibers
+  have enough : (∑ i, (paths i).length)≤(r*d)*(∑ i, (kept i).length) := by
+    rw [Mval,Nat.mul_assoc]
+    exact retained.trans (Nat.mul_le_mul_left _ repairMass)
+  have cleaned := regularization_list_output_average_half_six_of_triangle_interval_repair paths kept origSimple free sub
+    (fun {a b x y} => @unique a b x y) safe hn hp (Mval.symm ▸ dense) (Mval.symm ▸ long) enough
+  rw [Mval] at cleaned
+  exact cleaned
+
+/-- With a positive width margin after returning to the original
+labels, keep the original-average caps and at least one eighth of the mass. -/
+theorem regularization_list_frozen_half_six_of_ranked_section {n t u m d L : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t)
+    (dense : m≤n*(∑ j, (template j).length)) (long : n*t≤n*(∑ j, (template j).length))
+    (dPos : 0<d) (fibers : ∀ v, terminalRefinementCopiesAt (erasePieceIncidences template deleted) embed v≤d)
+    (floor : d*L≤n*(∑ j, (erasePieceIncidences template deleted j).length))
+    (room : let M := n*(∑ j, (template j).length)
+      (frozenLowerPeelCharge m (n*t) M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/m)*m:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/(n*t))*(n*t):ℕ):ℝ))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps m (n*t) M clean := by
+  let M := n*(∑ j, (template j).length)
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=M := SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨kept,sub,unique,safe,large⟩ :=
+    exists_halfSix_ranked_section_repair template deleted embed supports simple cover covered girth
+  have simpleKept (i : Fin (n*t)) : (kept i).Nodup := (sub i).nodup (origSimple i)
+  have repairMass : n*(∑ j, (erasePieceIncidences template deleted j).length)≤d*(∑ i, (kept i).length) :=
+    projectSectionRows_mass_floor kept simpleKept _ large fibers
+  have lower : L≤∑ i, (kept i).length := Nat.le_of_mul_le_mul_left (floor.trans repairMass) dPos
+  have upper : (∑ i, (kept i).length)≤M :=
+    (sum_le_sum (fun i _ => (sub i).length_le)).trans_eq Mval
+  have admissible : HalfBridgeFree (Before kept) 6 :=
+    localOrderAdmissible_of_sublist (half := true) origSimple sub free
+  have splitSafe := listRegularizedPaths_halfFree_six_of_triangle_intervals simpleKept admissible
+    (fun {a b x y} => @unique a b x y) safe (4*M/m) (4*M/(n*t))
+  exact regularization_list_frozen_after_positive_exact_width_charge (half := true) kept simpleKept splitSafe
+    hn hp dense long (by simp) (by simp) upper (rounded_width_charge_lt_of_mass_floor hn hp dense long lower upper room)
+
+/-- The projection repair also yields distinct nonempty rows at the
+output averages, with retention factor `7056*r*d`. -/
+theorem regularization_literal_output_average_half_six_of_ranked_section {n t u m r d : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (distinct : Function.Injective (supportTemplateRows template embed))
+    (nonempty : ∀ i, supportTemplateRows template embed i≠[])
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t) (dense : m≤n*(∑ j, (template j).length))
+    (retained : n*(∑ j, (template j).length)≤r*(n*(∑ j, (erasePieceIncidences template deleted j).length)))
+    (fibers : ∀ v, terminalRefinementCopiesAt (erasePieceIncidences template deleted) embed v≤d) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(7056*(r*d))*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨v,vFit,q,qFit,clean,injective,nonempty',simple',allowed,mass,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_with_retention (half := true)
+      (retention := 392*(r*d)) paths distinct nonempty origSimple free (by decide) hn hp (Mval.symm ▸ dense)
+      (fun long => Mval.symm ▸ regularization_list_output_average_half_six_of_ranked_section
+        template deleted embed supports simple cover covered girth free hn hp dense (Mval ▸ long) retained fibers)
+  rw [Mval,← Nat.mul_assoc 18 392] at mass
+  rw [Mval] at upper
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
+
+/-- The original-average projected witness can also be chosen with
+distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_six_of_ranked_section {n t u m d L : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (distinct : Function.Injective (supportTemplateRows template embed))
+    (nonempty : ∀ i, supportTemplateRows template embed i≠[])
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t) (dense : m≤n*(∑ j, (template j).length))
+    (dPos : 0<d) (fibers : ∀ v, terminalRefinementCopiesAt (erasePieceIncidences template deleted) embed v≤d)
+    (floor : d*L≤n*(∑ j, (erasePieceIncidences template deleted j).length))
+    (room : let M := n*(∑ j, (template j).length)
+      (frozenLowerPeelCharge m (n*t) M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/m)*m:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/(n*t))*(n*t):ℕ):ℝ))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps m (n*t) M clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨v,vFit,q,qFit,clean,injective,nonempty',simple',allowed,mass,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (k := 6) (retention := 8)
+      paths distinct nonempty origSimple free (by decide) hn hp (Mval.symm ▸ dense) (by decide)
+      (fun long => Mval.symm ▸ regularization_list_frozen_half_six_of_ranked_section
+        template deleted embed supports simple cover covered girth free hn hp dense (Mval ▸ long) dPos fibers floor room)
+  rw [Mval] at mass upper caps
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
+
+end OnlineReachabilityPreservers

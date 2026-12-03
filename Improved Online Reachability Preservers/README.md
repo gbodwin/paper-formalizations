@@ -2027,6 +2027,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   conflict. The total is minimal among projected refinements that retain
   every original label and lift the same local mask.
   [Construction](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L275) · [Sharp budget](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L296).
+  Select the highest-degree copy of each original vertex after repair.
+  The projected rows fit both original budgets and keep the safe split
+  conditions. With at most \(d\) copies per label and local retention
+  at least \(1/r\), the output-average witness retains at least
+  \(M/(392rd)\) for indexed rows or \(M/(7056rd)\) for distinct nonempty
+  rows. A positive width margin gives the original-average witness.
+  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L142) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L269) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L300).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

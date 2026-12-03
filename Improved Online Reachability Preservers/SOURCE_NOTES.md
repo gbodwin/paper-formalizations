@@ -2360,6 +2360,35 @@ than \(2k\) transfers that half-bridge exclusion to the refinement.
 · [Disjoint roles](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L316)
 · [Preserve half-bridge exclusion](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L349).
 
+Return the ranked repair to the original vertex labels by retaining
+one copy per vertex. Select the copy of greatest degree in the erased
+family. This choice gives sublists of the original rows, unique
+intersections and safe return intervals and terminal arrivals. If
+\(d_v\) copies belonged to original vertex \(v\), its refined incidence
+mass after mask erasure is at most \(d_v\) times its surviving degree.
+Summing this bound controls the loss using the exact fiber counts.
+With at most \(d\) copies at each vertex and local retention at least
+\(1/r\), the indexed witness retains at least \(M/(392rd)\) and the
+distinct nonempty witness retains at least \(M/(7056rd)\), with all
+four caps measured at the output averages. The copy bound is at most
+the number of owners when positive, and at most two with disjoint
+terminal roles in the erased template. Both witnesses require a
+simple template with a supplied local joint cover, support girth
+greater than six, and half-six exclusion for the original glued input.
+For original-average caps, let \(K\) be the total refined mass after
+mask erasure. The inequality \(dL\le K\) guarantees at least \(L\)
+incidences after projecting. A positive continuous width-and-peeling
+margin at \(L\) pays the integer charges.
+The same original budgets then suffice for retention at least \(M/8\).
+[Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L369)
+· [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L405)
+· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L88)
+· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L142)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L194)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L269)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L230)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L300).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.

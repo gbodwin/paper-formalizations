@@ -361,4 +361,59 @@ theorem supportTemplateRows_halfFree_ranked {n t u m cutoff : ℕ} [Nonempty (Fi
   exact supportTemplateRows_halfFree template refined (refinedTemplateSupports refined)
     simple allowed (fun g x => List.mem_ofFn.mpr ⟨x,rfl⟩) (girth.trans_le refinedGirth)
 
+/-- The exact number of refined labels over a specified original vertex. -/
+noncomputable def terminalRefinementCopiesAt {n t u m : ℕ} (paths : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) : ℕ :=
+  terminalOwnerCopies (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)
+
+theorem rankedTerminalProjection_card_fiber {n t u m : ℕ} (paths : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) :
+    (univ.filter (fun w => rankedTerminalProjection paths embed w=v)).card=
+      terminalRefinementCopiesAt paths embed v := by
+  classical
+  let encode := rankedTerminalIndex paths embed
+  let atVertex : Fin (terminalRefinementCopiesAt paths embed v) ↪ Fin (terminalRefinementVertexBudget paths embed) :=
+    ⟨fun slot => encode ⟨v,slot⟩,fun _ _ equal => eq_of_heq ((Sigma.mk.inj_iff.mp (encode.injective equal)).2)⟩
+  have fiber : univ.filter (fun w => rankedTerminalProjection paths embed w=v)=univ.map atVertex := by
+    ext w
+    simp only [mem_filter,mem_univ,true_and,mem_map]
+    constructor
+    · intro atV
+      change (encode.symm w).1=v at atV
+      rcases decoding : encode.symm w with ⟨base,slot⟩
+      rw [decoding] at atV
+      change base=v at atV
+      subst base
+      exact ⟨slot,(congrArg encode decoding.symm).trans (encode.apply_symm_apply w)⟩
+    · rintro ⟨slot,rfl⟩
+      change (encode.symm (encode ⟨v,slot⟩)).1=v
+      rw [Equiv.symm_apply_apply]
+  rw [fiber,card_map,card_univ,Fintype.card_fin]
+
+
+/-- There are never more copies at one vertex than there are owners
+when at least one owner is available. -/
+theorem terminalRefinementCopiesAt_le_owners {n t u m : ℕ} (paths : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) (positive : 0<n) :
+    terminalRefinementCopiesAt paths embed v≤n := by
+  let : Nonempty (Fin n) := ⟨⟨0,positive⟩⟩
+  simpa only [terminalRefinementCopiesAt,Fintype.card_fin] using
+    (terminalOwnerCopies_le_of_separates (root := backwardRootAt paths embed v)
+      (terminal := bridgeTerminalAt paths embed v) (id : Fin n → Fin n) (fun {_ _} earlier _ _ => earlier.ne))
+
+/-- Two copies suffice in each fiber when terminal roles are disjoint. -/
+theorem terminalRefinementCopiesAt_le_two_of_disjoint {n t u m : ℕ} (paths : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) (disjoint : TemplateTerminalRolesDisjoint paths) :
+    terminalRefinementCopiesAt paths embed v≤2 := by
+  classical
+  let label (g : Fin n) : Fin 2 := if bridgeTerminalAt paths embed v g then 1 else 0
+  have separate ⦃i j⦄ (_ : i<j) (root : backwardRootAt paths embed v i)
+      (terminal : bridgeTerminalAt paths embed v j) : label i≠label j := by
+    have noTerminal : ¬bridgeTerminalAt paths embed v i := by
+      rintro ⟨b,atTerminal⟩
+      obtain ⟨cycle,backward,atRoot⟩ := root
+      exact disjoint b cycle backward ((embed i).injective (atTerminal.trans atRoot.symm))
+    simp [label,noTerminal,terminal]
+  simpa only [terminalRefinementCopiesAt,Fintype.card_fin] using terminalOwnerCopies_le_of_separates label separate
+
 end OnlineReachabilityPreservers
