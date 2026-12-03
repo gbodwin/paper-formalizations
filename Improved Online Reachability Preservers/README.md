@@ -2357,6 +2357,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L132)
   · [One-deletion example and lower bound](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L323).
 
+  Count the distinct incidence sets for the mixed rectangle unions,
+  backward terminal patterns, and return interval overlaps. A deletion
+  meets both tests exactly when it meets each of these sets. Each set
+  contains at least six incidences. If there are $E$ distinct sets
+  and $M$ occupied incidences, there exists a common deletion of size
+  $C$ with $11C\le5E+M$. In simple input, $M$ is the total path length,
+  so $10E\le9M$ suffices to keep at least $M/2$ after the first
+  deletion. For simple half-six-free input with positive budgets at
+  most $M$, the indexed cleaner retains at least $M/1568$. With
+  distinct nonempty simple half-six-free input, positive budgets,
+  and $M$ at least the vertex budget, the distinct nonempty cleaner
+  retains at least $M/28224$. Both cleaners stay within both budgets
+  and preserve half-six exclusion at the output averages.
+  [Finite hitting bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L13)
+  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L275)
+  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L301)
+  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L315)
+  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L329)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L346).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

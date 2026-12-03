@@ -1,0 +1,362 @@
+import OnlineReachabilityPreservers.HalfSixMixedRectangleCover
+import OnlineReachabilityPreservers.HalfBridgeArrivalRepair
+
+/-! Count distinct sets of incidences that a common half-six cover must hit. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- The overlap-first construction for a finite family with each edge of size at least
+`extra + 1`. -/
+theorem finite_hitting_set_card {A : Type*} [DecidableEq A] (extra : ℕ)
+    (ground : Finset A) (family : Finset (Finset A))
+    (within : ∀ edge ∈ family, edge ⊆ ground)
+    (sizes : ∀ edge ∈ family, extra + 1 ≤ edge.card) :
+    ∃ chosen ⊆ ground, (∀ edge ∈ family, (edge ∩ chosen).Nonempty) ∧
+      (2 * extra + 1) * chosen.card ≤ extra * family.card + ground.card := by
+  classical
+  induction size : family.card using Nat.strong_induction_on generalizing family ground with
+  | h size ih =>
+    by_cases overlap : ∃ a ∈ family, ∃ b ∈ family, a ≠ b ∧ ¬ Disjoint a b
+    · obtain ⟨a, ha, b, hb, hab, common⟩ := overlap
+      obtain ⟨x, hxa, hxb⟩ := not_disjoint_iff.mp common
+      have xIn := within a ha hxa
+      let rest := family.filter fun edge => x ∉ edge
+      have fitted : rest ⊆ (family.erase a).erase b := by
+        intro edge member
+        obtain ⟨edgeIn, avoids⟩ := mem_filter.mp member
+        have neA : edge ≠ a := by rintro rfl; exact avoids hxa
+        have neB : edge ≠ b := by rintro rfl; exact avoids hxb
+        exact mem_erase.mpr ⟨neB, mem_erase.mpr ⟨neA, edgeIn⟩⟩
+      have bStill : b ∈ family.erase a := mem_erase.mpr ⟨hab.symm, hb⟩
+      have nA := card_erase_add_one ha
+      have nB := card_erase_add_one bStill
+      have nX := card_erase_add_one xIn
+      have fewer : rest.card + 2 ≤ family.card := by
+        have smaller := card_le_card fitted
+        omega
+      obtain ⟨chosen, supported, hits, count⟩ := ih rest.card (by omega) (ground.erase x) rest
+        (fun edge member z zIn => mem_erase.mpr ⟨fun same => (mem_filter.mp member).2 (same ▸ zIn),
+          within edge (mem_filter.mp member).1 zIn⟩)
+        (fun edge member => sizes edge (mem_filter.mp member).1) rfl
+      have fresh : x ∉ chosen := fun member => (mem_erase.mp (supported member)).1 rfl
+      refine ⟨insert x chosen, insert_subset_iff.mpr ⟨xIn, supported.trans (erase_subset _ _)⟩, ?_, ?_⟩
+      · intro edge member
+        by_cases carries : x ∈ edge
+        · exact ⟨x, mem_inter.mpr ⟨carries, mem_insert_self _ _⟩⟩
+        · obtain ⟨y, hit⟩ := hits edge (mem_filter.mpr ⟨member, carries⟩)
+          exact ⟨y, mem_inter.mpr ⟨(mem_inter.mp hit).1, mem_insert_of_mem (mem_inter.mp hit).2⟩⟩
+      · rw [card_insert_of_notMem fresh]
+        calc
+          (2 * extra + 1) * (chosen.card + 1)
+              ≤ extra * rest.card + (ground.erase x).card + (2 * extra + 1) := by
+                rw [Nat.mul_add, Nat.mul_one]
+                exact Nat.add_le_add_right count _
+          _ = extra * (rest.card + 2) + ground.card := by rw [← nX]; ring
+          _ ≤ extra * family.card + ground.card :=
+            Nat.add_le_add_right (Nat.mul_le_mul_left _ fewer) _
+          _ = _ := by rw [size]
+    · have apart : (family : Set (Finset A)).PairwiseDisjoint id := by
+        intro a ha b hb ne
+        by_contra bad
+        exact overlap ⟨a, ha, b, hb, ne, bad⟩
+      have packed : family.biUnion id ⊆ ground := by
+        intro x member
+        obtain ⟨edge, edgeIn, point⟩ := mem_biUnion.mp member
+        exact within edge edgeIn point
+      have bound : (extra + 1) * family.card ≤ ground.card := calc
+        _ = ∑ _ ∈ family, (extra + 1) := by simp [Nat.mul_comm]
+        _ ≤ ∑ edge ∈ family, (id edge).card := sum_le_sum sizes
+        _ = (family.biUnion id).card := (card_biUnion apart).symm
+        _ ≤ ground.card := card_le_card packed
+      have nonempty (edge : family) : edge.val.Nonempty := card_pos.mp (by
+        have edgeSize := sizes edge.val edge.property
+        omega)
+      let select (edge : family) := (nonempty edge).choose
+      let chosen := (univ : Finset family).image select
+      have membership (edge : family) : select edge ∈ edge.val := (nonempty edge).choose_spec
+      have chosenSize : chosen.card ≤ family.card := by
+        simpa only [card_univ, Fintype.card_coe] using
+          (card_image_le : ((univ : Finset family).image select).card ≤ (univ : Finset family).card)
+      refine ⟨chosen, ?_, ?_, ?_⟩
+      · intro x contained
+        obtain ⟨edge, _, rfl⟩ := mem_image.mp contained
+        exact within _ edge.property (membership edge)
+      · intro edge edgeIn
+        let label : family := ⟨edge, edgeIn⟩
+        exact ⟨select label, mem_inter.mpr ⟨membership label, mem_image.mpr ⟨label, mem_univ _, rfl⟩⟩⟩
+      · calc
+          (2 * extra + 1) * chosen.card ≤ (2 * extra + 1) * family.card :=
+            Nat.mul_le_mul_left _ chosenSize
+          _ = extra * family.card + (extra + 1) * family.card := by ring
+          _ ≤ extra * family.card + ground.card := Nat.add_le_add_left bound _
+          _ = _ := by rw [size]
+
+private theorem bridge_corner_card {I V : Type*} [DecidableEq I] [DecidableEq V]
+    {before : I → V → V → Prop} (b : Bridge before 1) : b.cornerIncidences.card = 6 := by
+  let corners (i : Fin 2) : Finset (I × V) :=
+    {(b.arc i, b.vertex i.castSucc), (b.arc i, b.vertex i.succ)}
+  have row {i a} (member : a ∈ corners i) : a.1 = b.arc i := by
+    simp only [corners, mem_insert, mem_singleton] at member
+    rcases member with rfl | rfl <;> rfl
+  have pairSize (i) : (corners i).card = 2 := card_pair (by
+    intro same
+    have equal := b.distinctVertices (congrArg Prod.snd same)
+    exact (by fin_cases i <;> decide : i.castSucc ≠ i.succ) equal)
+  have apart : ((univ : Finset (Fin 2)) : Set (Fin 2)).PairwiseDisjoint corners := by
+    intro i _ j _ ne
+    exact Finset.disjoint_left.mpr fun a ai aj =>
+      ne (b.distinctArcs ((row ai).symm.trans (row aj)))
+  let arcs := univ.biUnion corners
+  have count : arcs.card = 4 := by simp [arcs, card_biUnion apart, pairSize]
+  have riverFresh (v) : (b.river, v) ∉ arcs := by
+    intro member
+    obtain ⟨i, _, on⟩ := mem_biUnion.mp member
+    exact b.river_ne_arc i (row on)
+  have endpoints : (b.river, b.vertex 0) ≠ (b.river, b.vertex (Fin.last 2)) := by
+    intro same
+    exact (by decide : (0 : Fin 3) ≠ Fin.last 2) (b.distinctVertices (congrArg Prod.snd same))
+  change (insert (b.river, b.vertex 0) (insert (b.river, b.vertex (Fin.last 2)) arcs)).card = 6
+  have fresh : (b.river, b.vertex 0) ∉ insert (b.river, b.vertex (Fin.last 2)) arcs := by
+    intro member
+    exact (mem_insert.mp member).elim endpoints (riverFresh _)
+  rw [card_insert_of_notMem fresh, card_insert_of_notMem (riverFresh _), count]
+
+private theorem bridge_corner_support {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) : b.cornerIncidences ⊆ pieceIncidences paths univ := by
+  intro a member
+  rcases mem_insert.mp member with rfl | rest
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, b.riverStep.1⟩
+  rcases mem_insert.mp rest with rfl | arcs
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, b.riverStep.2.1⟩
+  obtain ⟨i, _, on⟩ := mem_biUnion.mp arcs
+  rcases mem_insert.mp on with rfl | last
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, (b.arcStep i).1⟩
+  obtain rfl := mem_singleton.mp last
+  exact mem_pieceIncidences.mpr ⟨mem_univ _, (b.arcStep i).2.1⟩
+
+private theorem bridge_avoids_iff_disjoint {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) (deleted : Finset (Fin p × Fin n)) :
+    b.AvoidsDeletedIncidences deleted ↔ Disjoint b.cornerIncidences deleted := by
+  simp only [Bridge.AvoidsDeletedIncidences, Bridge.cornerIncidences,
+    Finset.disjoint_left, mem_biUnion, mem_univ, true_and, mem_insert, mem_singleton]
+  constructor
+  · rintro ⟨⟨start, finish⟩, arc⟩ _ (rfl | rfl | ⟨i, h | h⟩)
+    · exact start
+    · exact finish
+    · exact h ▸ (arc i).1
+    · exact h ▸ (arc i).2
+  · intro avoids
+    exact ⟨⟨avoids (Or.inl rfl), avoids (Or.inr (Or.inl rfl))⟩, fun i =>
+      ⟨avoids (Or.inr (Or.inr ⟨i, Or.inl rfl⟩)), avoids (Or.inr (Or.inr ⟨i, Or.inr rfl⟩))⟩⟩
+
+private def DirectedRowTriangle.cornerIncidences {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (cycle : DirectedRowTriangle paths) : Finset (Fin p × Fin n) :=
+  univ.biUnion fun i : Fin 3 => {(cycle.row i, cycle.vertex i), (cycle.row i, cycle.vertex (i+1))}
+
+private theorem cycle_corner_support {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (cycle : DirectedRowTriangle paths) : cycle.cornerIncidences ⊆ pieceIncidences paths univ := by
+  intro a member
+  obtain ⟨i, _, on⟩ := mem_biUnion.mp member
+  rcases mem_insert.mp on with rfl | last
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, (cycle.step i).1⟩
+  obtain rfl := mem_singleton.mp last
+  exact mem_pieceIncidences.mpr ⟨mem_univ _, (cycle.step i).2.1⟩
+
+private theorem cycle_avoids_iff_disjoint {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (cycle : DirectedRowTriangle paths) (deleted : Finset (Fin p × Fin n)) :
+    cycle.AvoidsDeletedIncidences deleted ↔ Disjoint cycle.cornerIncidences deleted := by
+  simp only [DirectedRowTriangle.AvoidsDeletedIncidences, DirectedRowTriangle.cornerIncidences,
+    Finset.disjoint_left, mem_biUnion, mem_univ, true_and, mem_insert, mem_singleton]
+  constructor
+  · rintro avoids _ ⟨i, h | h⟩
+    · exact h ▸ (avoids i).1
+    · exact h ▸ (avoids i).2
+  · intro avoids i
+    exact ⟨avoids ⟨i, Or.inl rfl⟩, avoids ⟨i, Or.inr rfl⟩⟩
+
+private theorem mixed_rectangle_union_card {n p : ℕ} {i j k : Fin p} {x y z : Fin n}
+    (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k) (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z) :
+    (commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z).card = 7 := by
+  let a := commonVertexPairRectangle i j x y
+  let b := commonVertexPairRectangle i k x z
+  have cardA : a.card = 4 := by simp [a, commonVertexPairRectangle, ij, xy]
+  have cardB : b.card = 4 := by simp [b, commonVertexPairRectangle, ik, xz]
+  have inter : a ∩ b = {(i, x)} := by
+    apply Finset.ext
+    intro cell
+    obtain ⟨r, c⟩ := cell
+    refine ⟨fun on => ?_, fun on => ?_⟩
+    · obtain ⟨onA, onB⟩ := mem_inter.mp on
+      obtain ⟨ra, ca⟩ := mem_product.mp onA
+      obtain ⟨rb, cb⟩ := mem_product.mp onB
+      simp only [mem_insert, mem_singleton] at ra ca rb cb
+      apply mem_singleton.mpr
+      have hr : r = i := by
+        rcases ra with same | left
+        · exact same
+        rcases rb with same | right
+        · exact same
+        exact (jk (left.symm.trans right)).elim
+      have hc : c = x := by
+        rcases ca with same | left
+        · exact same
+        rcases cb with same | right
+        · exact same
+        exact (yz (left.symm.trans right)).elim
+      exact Prod.ext hr hc
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (mem_singleton.mp on)
+      exact mem_inter.mpr ⟨mem_product.mpr ⟨by simp, by simp⟩,
+        mem_product.mpr ⟨by simp, by simp⟩⟩
+  change (a ∪ b).card = 7
+  have count := card_union_add_card_inter a b
+  rw [inter, card_singleton, cardA, cardB] at count
+  omega
+
+private def IsJointRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
+    (cells : Finset (Fin p × Fin n)) : Prop :=
+  (∃ (i j k : Fin p) (x y z : Fin n),
+      i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
+      x ∈ paths i ∧ x ∈ paths j ∧ x ∈ paths k ∧
+      y ∈ paths i ∧ y ∈ paths j ∧ z ∈ paths i ∧ z ∈ paths k ∧
+      cells = commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z) ∨
+  (∃ (v : Fin n) (pattern : HalfSixTerminalPattern paths v), pattern.cycle 2 < pattern.cycle 0 ∧
+      cells = pattern.triangle.cornerIncidences ∪
+        (DirectedRowTriangle.ofTerminalPattern pattern).cornerIncidences) ∨
+  (∃ (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths) (j : Fin 3),
+      b.UsesReturnInterval (cycle.row j) (cycle.vertex j) (cycle.vertex (j+1)) ∧
+      cells = b.cornerIncidences ∪ cycle.cornerIncidences)
+
+/-- The distinct sets of occupied incidences witnessing mixed rectangles,
+backward terminals, or return interval overlaps. -/
+noncomputable def jointRepairPatterns {n p : ℕ} (paths : Fin p → List (Fin n)) :
+    Finset (Finset (Fin p × Fin n)) := by
+  classical
+  exact (pieceIncidences paths univ).powerset.filter (IsJointRepairPattern paths)
+
+private theorem mem_jointRepairPatterns {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} :
+    cells ∈ jointRepairPatterns paths ↔ IsJointRepairPattern paths cells := by
+  classical
+  change cells ∈ (pieceIncidences paths univ).powerset.filter _ ↔ _
+  rw [mem_filter, mem_powerset]
+  refine ⟨And.right, fun pattern => ⟨?_, pattern⟩⟩
+  rcases pattern with ⟨i, j, k, x, y, z, ij, ik, _, xy, xz, _, xi, xj, xk, yi, yj, zi, zk, rfl⟩ |
+    ⟨v, pattern, _, rfl⟩ | ⟨b, cycle, j, _, rfl⟩
+  · exact union_subset
+      (commonVertexPairRectangles_support _ _ (commonVertexPairRectangle_mem ij xy xi yi xj yj))
+      (commonVertexPairRectangles_support _ _ (commonVertexPairRectangle_mem ik xz xi zi xk zk))
+  · exact union_subset (bridge_corner_support _) (cycle_corner_support _)
+  · exact union_subset (bridge_corner_support _) (cycle_corner_support _)
+
+private theorem jointRepairPatterns_card_lower {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} (member : cells ∈ jointRepairPatterns paths) : 6 ≤ cells.card := by
+  rcases mem_jointRepairPatterns.mp member with
+    ⟨i, j, k, x, y, z, ij, ik, jk, xy, xz, yz, _, _, _, _, _, _, _, rfl⟩ |
+    ⟨v, pattern, _, rfl⟩ | ⟨b, cycle, j, _, rfl⟩
+  · rw [mixed_rectangle_union_card ij ik jk xy xz yz]
+    decide
+  · simpa only [bridge_corner_card] using card_le_card (subset_union_left :
+      pattern.triangle.cornerIncidences ⊆ pattern.triangle.cornerIncidences ∪ _)
+  · simpa only [bridge_corner_card] using card_le_card (subset_union_left :
+      b.cornerIncidences ⊆ b.cornerIncidences ∪ cycle.cornerIncidences)
+
+private theorem bridge_cycle_hit_iff {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths)
+    (deleted : Finset (Fin p × Fin n)) :
+    (((b.cornerIncidences ∪ cycle.cornerIncidences) ∩ deleted).Nonempty) ↔
+      ¬(b.AvoidsDeletedIncidences deleted ∧ cycle.AvoidsDeletedIncidences deleted) := by
+  rw [bridge_avoids_iff_disjoint, cycle_avoids_iff_disjoint, ← disjoint_union_left,
+    Finset.not_disjoint_iff_nonempty_inter]
+
+/-- The finite family gives exactly the two incidence cover tests. -/
+theorem hits_jointRepairPatterns_iff {n p : ℕ} (paths : Fin p → List (Fin n))
+    (deleted : Finset (Fin p × Fin n)) :
+    (∀ cells ∈ jointRepairPatterns paths, (cells ∩ deleted).Nonempty) ↔
+      HitsMixedRectangleUnions paths deleted ∧ HalfSixIntervalTriangleIncidenceCover paths deleted := by
+  constructor
+  · intro hits
+    refine ⟨?_, ?_, ?_⟩
+    · intro i j k x y z ij ik jk xy xz yz xi xj xk yi yj zi zk
+      exact hits _ (mem_jointRepairPatterns.mpr
+        (Or.inl ⟨i, j, k, x, y, z, ij, ik, jk, xy, xz, yz, xi, xj, xk, yi, yj, zi, zk, rfl⟩))
+    · intro v pattern backward
+      exact (bridge_cycle_hit_iff ..).mp
+        (hits _ (mem_jointRepairPatterns.mpr (Or.inr (Or.inl ⟨v, pattern, backward, rfl⟩))))
+    · intro b cycle j overlaps
+      exact (bridge_cycle_hit_iff ..).mp
+        (hits _ (mem_jointRepairPatterns.mpr (Or.inr (Or.inr ⟨b, cycle, j, overlaps, rfl⟩))))
+  · rintro ⟨mixed, interval⟩ cells member
+    rcases mem_jointRepairPatterns.mp member with
+      ⟨i, j, k, x, y, z, ij, ik, jk, xy, xz, yz, xi, xj, xk, yi, yj, zi, zk, rfl⟩ |
+      ⟨v, pattern, backward, rfl⟩ | ⟨b, cycle, j, overlaps, rfl⟩
+    · exact mixed ij ik jk xy xz yz xi xj xk yi yj zi zk
+    · exact (bridge_cycle_hit_iff ..).mpr (interval.1 v pattern backward)
+    · exact (bridge_cycle_hit_iff ..).mpr (interval.2 b cycle j overlaps)
+
+/-- A common mask meets the two tests and pays at most `(5E+M)/11`,
+where `E` counts distinct patterns and `M` counts occupied incidences. -/
+theorem exists_jointRepairPattern_cover {n p : ℕ} (paths : Fin p → List (Fin n)) :
+    ∃ deleted ⊆ pieceIncidences paths univ,
+      HitsMixedRectangleUnions paths deleted ∧ HalfSixIntervalTriangleIncidenceCover paths deleted ∧
+      11 * deleted.card ≤ 5 * (jointRepairPatterns paths).card + (pieceIncidences paths univ).card := by
+  classical
+  obtain ⟨chosen, supported, hits, count⟩ :=
+    finite_hitting_set_card 5 (pieceIncidences paths univ) (jointRepairPatterns paths)
+      (fun edge member => mem_powerset.mp (mem_filter.mp member).1)
+      (fun _ member => jointRepairPatterns_card_lower member)
+  obtain ⟨mixed, interval⟩ := (hits_jointRepairPatterns_iff paths chosen).mp hits
+  exact ⟨chosen, supported, mixed, interval, count⟩
+
+/-- If ten times the number of patterns is at most nine times the incidence
+mass, the two tests have a common mask retaining at least half the mass. -/
+theorem exists_jointRepairPattern_cover_half_mass {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup)
+    (sparse : 10 * (jointRepairPatterns paths).card ≤ 9 * (∑ i, (paths i).length)) :
+    ∃ deleted, HitsMixedRectangleUnions paths deleted ∧ HalfSixIntervalTriangleIncidenceCover paths deleted ∧
+      (∑ i, (paths i).length) ≤
+        2 * ((∑ i, (paths i).length) - (pieceIncidences paths univ ∩ deleted).card) := by
+  obtain ⟨deleted, supported, mixed, safe, count⟩ := exists_jointRepairPattern_cover paths
+  refine ⟨deleted, mixed, safe, ?_⟩
+  rw [pieceIncidences_card simple univ] at count
+  rw [inter_eq_right.mpr supported]
+  omega
+
+/-- Sparse joint repair patterns give an indexed half-six cleaner at the
+output averages with a factor of 1568. -/
+theorem regularization_list_output_average_half_six_of_sparse_joint_patterns
+    {n p : ℕ} (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (sparse : 10 * (jointRepairPatterns paths).card ≤ 9 * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1568 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      listOutputAverageCaps clean := by
+  obtain ⟨deleted, mixed, interval, charge⟩ :=
+    exists_jointRepairPattern_cover_half_mass paths simple sparse
+  exact regularization_list_output_average_half_six_of_mixed_rectangle_and_triangle_cover
+    paths simple deleted mixed interval charge free hn hp dense long
+
+/-- The same pattern count gives a distinct nonempty half-six cleaner at
+the output averages with a factor of 28224. -/
+theorem regularization_literal_output_average_half_six_of_sparse_joint_patterns
+    {n p : ℕ} (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (sparse : 10 * (jointRepairPatterns paths).card ≤ 9 * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧ M ≤ 28224 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨deleted, mixed, interval, charge⟩ :=
+    exists_jointRepairPattern_cover_half_mass paths (fun i => (valid i).2) sparse
+  exact regularization_literal_output_average_half_six_of_mixed_rectangle_and_triangle_cover
+    paths distinct valid deleted mixed interval charge free hn hp dense
+
+end OnlineReachabilityPreservers
