@@ -3476,6 +3476,20 @@ either bridge convention. The [two clipping orders](OnlineReachabilityPreservers
 give the same original caps whenever the smaller exact loss is at most
 half the mass. These budget and loss conditions restrict the scope of these proofs.
 
+For the path-first order, a supported return witness can be broken by
+hitting any of its four occupied cells. If the rectangle fits the two
+original budgets, the return count gives explicit bounds on the repair
+charge, with peeling charged to the selected supports.
+At mass at least \(8\max(n,p)\), fitting both supports retains at least
+\(27M/31\) before repair. A fitting set of path pieces retaining
+\(29M/31\) and supporting at most \(7M/10\) four-cell constraints
+before the vertex crop suffices for original-average retention of
+\(M/100\), in both the indexed and literal versions.
+[Four-incidence hitting and bounds](OnlineReachabilityPreservers/HalfFiveWidthReturnHitting.lean#L148)
+[Exact dense crop](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L137)
+[Exact indexed witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L185)
+[Exact literal witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L234)
+
 Original-average half-five cleaning for general inputs remains open.
 
 For Lemmas 23 and 39, the [contiguous six-bridge lift](OnlineReachabilityPreservers/CyclicSplits.lean)
