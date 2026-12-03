@@ -2546,6 +2546,31 @@ incidences and removes the conflict, attaining the global maximum
 copies. The comparison is over ranked sections before regularization.
 [Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L237) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
 
+For simple rows contained in high-girth supports, the rank refinement
+also applies when each support has its own local rows. It takes
+rowwise sublists that pass the local unique-intersection and
+interval-triangle tests. The rank uses the backward cycles and full
+three-bridge terminals of each retained local family. When the owner
+is monotone in arrival order, the resulting relabeling separates those
+conflicts, preserves support incidence girth and lifts both local tests.
+Its label count is minimal among safe total owner-wise relabelings
+with an onto projection that recovers every original label. Unused
+original labels still have one copy. The maximum-degree section
+preserves the original row and vertex budgets and attains the exact
+mass \(T\) among sections of the constructed relabeling for these
+retained rows.
+
+The cleaning results assume that the original rows exclude half bridges
+through six, the budgets are positive and the original mass \(M\)
+covers both budgets. For distinct nonempty input the row bound follows
+from nonemptiness. If \(M\le rT\), the indexed and distinct nonempty
+output-average witnesses retain at least \(M/(392r)\) and \(M/(7056r)\),
+respectively. If \(L\le T\) and the strict original width and lower
+peeling margin at \(L\) is positive, the original-average witnesses
+retain at least \(M/8\).
+[Support girth is preserved](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L502) · [Ranked repair on unequal supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L645) · [Exact label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L591) · [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272) · [Output-average half-six witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1311).
+[Indexed original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1335) · [Distinct original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1388) · [Distinct output-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1362).
+
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

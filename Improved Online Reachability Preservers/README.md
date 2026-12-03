@@ -2078,6 +2078,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   attains the global maximum 26. In the original six-row template, both
   masks attain 22.
   [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477).
+  The rank construction also works with different simple rows on each
+  support when arrival order groups rows by support. Local repairs
+  lift to a safe relabeling of minimum size in the onto projection model,
+  and a section attains the exact mass among sections of that relabeling.
+  [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

@@ -1246,4 +1246,172 @@ theorem rankedSectionProjectionMass_eq_kept_mass_of_no_collision {n t u m : ℕ}
       rw [sum_occurrences]
       exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (nodup i)
 
+/-- On simple rows a section attaining the maximum is obtained by selecting
+a maximum-degree label independently in each nonempty projection fiber. -/
+theorem exists_projectSectionRows_attaining_maximum {I V W : Type*}
+    [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    (kept : I → List W) (simple : ∀ i, (kept i).Nodup)
+    (project : W → V) (onto : Function.Surjective project) :
+    ∃ select : V → W, Function.RightInverse select project ∧
+      (∑ i, (projectSectionRows kept project select i).length)=projectSectionMaximumMass kept project := by
+  obtain ⟨select,inverse,simpleOut,_,_,maximal⟩ :=
+    exists_projectSectionRows_with_fiber_bounds kept simple project onto
+  let out := projectSectionRows kept project select
+  have mass : (∑ v, (occurrences (fun i => (out i).toFinset) v).card)=∑ i, (out i).length := by
+    rw [sum_occurrences]
+    exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (simpleOut i)
+  refine ⟨select,inverse,?_⟩
+  change (∑ i, (out i).length)=projectSectionMaximumMass kept project
+  rw [← mass,projectSectionMaximumMass]
+  exact sum_congr rfl fun v _ =>
+    (projectSectionRows_degree kept project select inverse v).trans (maximal v)
+
+/-- For owner-ordered supports with independently repaired local rows,
+the exact optimal ranked section lies within the original row and
+vertex budgets and satisfies the joint safety conditions. -/
+theorem exists_ownerRankedSection_repair_attaining_maximum {I V : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] [Fintype I] [Fintype V]
+    (paths kept : I → List V) (owner : I → Fin n) (ordered : Monotone owner) (supports : Fin n → List V)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => kept i.val)) :
+    let refined (i : I) := (kept i).map (ownerRankedEmbedding kept owner (owner i))
+    ∃ select : V → OwnerRefinedVertex kept owner, Function.RightInverse select Sigma.fst ∧
+      let clean := projectSectionRows refined Sigma.fst select
+      (∀ i, (clean i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
+      HalfSixIntervalTrianglesSafe clean ∧
+      (∑ i, (clean i).length)=projectSectionMaximumMass refined Sigma.fst := by
+  let refined (i : I) := (kept i).map (ownerRankedEmbedding kept owner (owner i))
+  let originalRefined (i : I) := (paths i).map (ownerRankedEmbedding kept owner (owner i))
+  have keptSimple (i : I) : (kept i).Nodup := (sub i).nodup (simple i)
+  have refinedSimple (i : I) : (refined i).Nodup :=
+    (keptSimple i).map (ownerRankedEmbedding kept owner (owner i)).injective
+  have refinedSub (i : I) : (refined i).Sublist (originalRefined i) :=
+    (sub i).map (ownerRankedEmbedding kept owner (owner i))
+  have maps (i : I) : (originalRefined i).map Sigma.fst=paths i := by
+    rw [List.map_map]
+    change (paths i).map id=paths i
+    simp
+  obtain ⟨unique,safe⟩ := ownerRankedRows_repair kept owner ordered supports keptSimple
+    (fun {i _} h => on ((sub i).subset h)) girth (fun {i j x y} => @localUnique i j x y) localSafe
+  obtain ⟨select,inverse,mass⟩ := exists_projectSectionRows_attaining_maximum
+    refined refinedSimple Sigma.fst (ownerRankedProjection_surjective kept owner)
+  obtain ⟨restricted,uniq,safety⟩ := projectSectionRows_properties
+    paths originalRefined refined Sigma.fst select inverse maps simple refinedSub
+    (fun {i j x y} => @unique i j x y) safe
+  exact ⟨select,inverse,restricted,uniq,safety,mass⟩
+
+
+/-- At half cutoff six, a sufficient exact projected mass from the
+independently retained local rows yields the output-average caps. -/
+theorem regularization_list_output_average_half_six_of_owner_ranked_section {n p s r : ℕ}
+    (paths kept : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i=g} => kept i.val))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (retained : (∑ i, (paths i).length)≤r*projectSectionMaximumMass
+      (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨select,_,restricted,unique,safe,mass⟩ := exists_ownerRankedSection_repair_attaining_maximum
+    paths kept owner ordered supports simple sub (fun {_ _} => on) girth (fun {i j x y} => @localUnique i j x y) localSafe
+  exact regularization_list_output_average_half_six_of_triangle_interval_repair
+    paths _ simple free restricted (fun {i j x y} => @unique i j x y) safe hn hp dense long (mass.symm ▸ retained)
+
+/-- A sufficient floor on the exact projected mass also gives the four
+original-average caps when it pays the width and lower peeling charges. -/
+theorem regularization_list_frozen_half_six_of_owner_ranked_section {n p s L : ℕ}
+    (paths kept : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i=g} => kept i.val))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (floor : L≤projectSectionMaximumMass
+      (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst)
+    (room : let M := ∑ i, (paths i).length
+      (frozenLowerPeelCharge n p M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/n)*n:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/p)*p:ℕ):ℝ))) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  obtain ⟨select,_,restricted,unique,safe,mass⟩ := exists_ownerRankedSection_repair_attaining_maximum
+    paths kept owner ordered supports simple sub (fun {_ _} => on) girth (fun {i j x y} => @localUnique i j x y) localSafe
+  exact regularization_list_frozen_half_six_of_section_floor paths _ simple free restricted
+    (fun {i j x y} => @unique i j x y) safe hn hp dense long (mass.symm ▸ floor) le_rfl room
+
+/-- Distinct nonempty input admits a distinct nonempty output-average
+witness under the same exact mass condition. -/
+theorem regularization_literal_output_average_half_six_of_owner_ranked_section {n p s r : ℕ}
+    (paths kept : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i=g} => kept i.val))
+    (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length)
+    (retained : (∑ i, (paths i).length)≤r*projectSectionMaximumMass
+      (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(7056*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨select,_,restricted,unique,safe,mass⟩ := exists_ownerRankedSection_repair_attaining_maximum
+    paths kept owner ordered supports simple sub (fun {_ _} => on) girth (fun {i j x y} => @localUnique i j x y) localSafe
+  exact regularization_literal_output_average_half_six_of_triangle_interval_repair
+    paths _ distinct (fun i => ⟨nonempty i,simple i⟩) free restricted
+    (fun {i j x y} => @unique i j x y) safe hn hp dense (mass.symm ▸ retained)
+
+/-- The original-average witness can also be chosen distinct and nonempty
+when the original rows satisfy those conditions. -/
+theorem regularization_literal_frozen_half_six_of_owner_ranked_section {n p s L : ℕ}
+    (paths kept : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i=g} => kept i.val))
+    (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length)
+    (floor : L≤projectSectionMaximumMass
+      (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst)
+    (room : let M := ∑ i, (paths i).length
+      (frozenLowerPeelCharge n p M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/n)*n:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/p)*p:ℕ):ℝ))) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,oneToOne,nonemptyOut,simpleOut,allowed,lower,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (k := 6) (retention := 8)
+      paths distinct nonempty simple free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_six_of_owner_ranked_section
+        paths kept owner ordered supports simple sub (fun {_ _} => on) girth
+        (fun {i j x y} => @localUnique i j x y) localSafe free hn hp dense long floor room)
+  exact ⟨v,vFit,q,qFit,clean,oneToOne,fun i => ⟨nonemptyOut i,simpleOut i⟩,allowed,lower,upper,caps⟩
+
 end OnlineReachabilityPreservers
