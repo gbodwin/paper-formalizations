@@ -974,6 +974,29 @@ witness. General finite full cleaning remains open.
 · [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
 · [Original-average witness](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
 
+For a positive integer \(r\), take \(h=r+2\). Choose the smallest
+power-of-two alphabet size \(a\) with \(hd\le a^r\), so
+\(a^r\le2^rhd\). Since \(h(a-1)^2+1\le ha^2\), the sphere has enough
+points. The radix satisfies \(B\le(w-1)a\), giving a sufficient modulus
+with \(q^r\le F=((w-1)^r\,2^rhd)^h\). The two tests
+\(w^rF\le n^r\) and \(d^rF\le p^r\) therefore give the same four
+original caps and retention on positive budgets with
+\(M\ge8\max(n,p)\).
+
+If \(M\le4Wp\), then \(w\le W\) and \(dn\le4Wp\). Set
+\(C=(W-1)^r\,2^rh(4W)\). Multiplying the two fit inequalities
+by the corresponding positive powers of \(n\) reduces both to the
+sufficient condition \((4W)^r C^h p^h\le n^{2r+2}\). At fixed
+\(W,r\) this allows \(p\) to grow as \(n^{2-2/(r+2)}\) up to the
+explicit constant. At \(W=3,\ r=2,\ d=2^{20}\), take \(Q=2^{58}\)
+and \(n=3Q,\ p=dQ,\ M=12dQ\). These counts meet the bounded-mean
+inequality at equality and the packed quadratic fit condition fails.
+The general higher-cutoff cleaning and the constant-factor
+comparison to the unrestricted half maximum remain open.
+[Alphabet and modulus](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L183)
+· [Explicit power tests](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L238)
+· [Bounded-mean budget condition](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L266).
+
 A second comparison uses the packed block at a sixth-root width.
 For a fixed positive ratio bound \(A\) between the positive budgets,
 let \(M=H(n,p,k)\) in the literal last-arc half convention with

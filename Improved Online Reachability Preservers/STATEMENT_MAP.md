@@ -4782,6 +4782,18 @@ budgets. The unrestricted cleaning claim remains open.
 · [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
 · [Witness at the original averages](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
 
+The alphabet choice can be absorbed into the budget test. For
+\(r\ge1\) choose \(h=r+2\) and a power of two \(a\) with
+\(hd\le a^r\le2^rhd\). Then \(d(h(a-1)^2+1)\le a^h\), and
+\(q^r\le F=((w-1)^r\,2^rhd)^h\). Thus \(w^rF\le n^r\) and
+\(d^rF\le p^r\) suffice for the same all-size full witness,
+with all four original caps and mass in \([M/8,M]\) in the dense regime.
+If the input mean length is at most \(4W\), the single condition
+\((4W)^r ((W-1)^r\,2^rh(4W))^h p^h\le n^{2r+2}\) also suffices.
+The specific hypotheses still leave unrestricted cleaning open.
+[Alphabet choice](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L183)
+· [Power tests](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L238)
+· [Bounded-mean budget condition](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L266).
 
 
 

@@ -1542,6 +1542,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   an all-size full witness with the original caps and at least \(M/8\) mass.
   [Digit-sphere block](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L100)
   · [Original-average witness](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L151).
+  For fixed rounded width and any positive integer \(r\), a power-of-two
+  alphabet gives a sufficient modulus on the scale \(d^{1+2/r}\).
+  With mean length at most \(4W\), a single condition of the form
+  \(C_{W,r}p^{r+2}\le n^{2r+2}\) suffices for the same witness.
+  [Explicit power tests](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L238)
+  · [Bounded-mean budget condition](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L266).
 
 
 - For simple paths already excluding the chosen half or full bridges through

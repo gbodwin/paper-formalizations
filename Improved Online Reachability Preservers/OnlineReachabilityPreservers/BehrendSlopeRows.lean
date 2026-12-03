@@ -178,4 +178,143 @@ theorem exists_frozen_full_all_of_behrend_slope_room {n p M dimension alphabet :
   exact ⟨v,vFit,t,tFit,clean,cleanDistinct,cleanValid,
     bridgeFree_all_of_cutoff_ge_min cleanFree (min_le_min vFit tFit),retained,upper,caps⟩
 
+/-- A power-of-two alphabet supplies enough slopes with a polynomial modulus
+bound for any fixed positive exponent parameter and row width. -/
+theorem exists_behrend_alphabet_for_power_budget {width degree r : ℕ}
+    (wide : 2 ≤ width) (positive : 0 < degree) (rPos : 0 < r) :
+    let dimension := r+2
+    ∃ alphabet, degree*(dimension*(alphabet-1)^2+1) ≤ alphabet^dimension ∧
+      (((width-1)*(alphabet-1)+1)^dimension)^r ≤
+        ((width-1)^r*(2^r*dimension*degree))^dimension := by
+  let h := r+2
+  let X := h*degree
+  let powerBase := 2^r
+  let e := Nat.clog powerBase X
+  let a := 2^e
+  have Xlarge : 1 < X := by
+    have hLe : h ≤ X := Nat.le_mul_of_pos_right _ positive
+    omega
+  have ap : 0 < a := Nat.pow_pos (by decide)
+  have largeBase : 1 < powerBase := Nat.one_lt_pow (by omega) (by decide)
+  have eq : a^r = powerBase^e := by
+    dsimp [a,powerBase]
+    rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+  have boxFit : X ≤ a^r := by
+    rw [eq]
+    exact Nat.le_pow_clog largeBase X
+  have boxBound : a^r ≤ powerBase*X := by
+    have ePos : 0 < e := Nat.clog_pos largeBase Xlarge
+    rw [eq,show e = e.pred+1 from (Nat.succ_pred_eq_of_pos ePos).symm,pow_succ']
+    exact Nat.mul_le_mul_left _ (Nat.pow_pred_clog_lt_self largeBase Xlarge).le
+  have squareBound : (a-1)^2+1 ≤ a^2 :=
+    Nat.pow_lt_pow_left (by omega : a-1 < a) (by decide : 2 ≠ 0)
+  have shellBound : degree*(h*(a-1)^2+1) ≤ a^h := calc
+    _ ≤ degree*(h*((a-1)^2+1)) := by
+      apply Nat.mul_le_mul_left
+      rw [Nat.mul_add,mul_one]
+      omega
+    _ ≤ degree*(h*a^2) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ squareBound)
+    _ = X*a^2 := by dsimp [X]; ring
+    _ ≤ a^r*a^2 := Nat.mul_le_mul_right _ boxFit
+    _ = a^h := by rw [← pow_add]
+  have radix : (width-1)*(a-1)+1 ≤ (width-1)*a := calc
+    _ ≤ (width-1)*(a-1)+(width-1) := by omega
+    _ = _ := by
+      nth_rw 2 [← mul_one (width-1)]
+      rw [← Nat.mul_add,show a-1+1=a by omega]
+  refine ⟨a,shellBound,?_⟩
+  change ((((width-1)*(a-1)+1)^h)^r) ≤ ((width-1)^r*(2^r*h*degree))^h
+  rw [← pow_mul, Nat.mul_comm h r, pow_mul]
+  apply Nat.pow_le_pow_left _ _
+  calc
+    _ ≤ ((width-1)*a)^r := Nat.pow_le_pow_left radix _
+    _ = (width-1)^r*a^r := mul_pow _ _ _
+    _ ≤ (width-1)^r*(powerBase*X) := Nat.mul_le_mul_left _ boxBound
+    _ = _ := by dsimp [powerBase,X]; ring
+
+/-- The digit-sphere construction meets the original caps and retains at
+least `M/8` whenever the two explicit power bounds fit. The alphabet is
+chosen by the construction. -/
+theorem exists_frozen_full_all_of_behrend_power_budget {n p M r : ℕ}
+    (hn : 0 < n) (hp : 0 < p) (denseV : 8*n ≤ M) (denseP : 8*p ≤ M) (rPos : 0 < r)
+    (room : let degree := frozenLowerWidth M n
+            let width := frozenLowerWidth M p
+            let factor := ((width-1)^r*(2^r*(r+2)*degree))^(r+2)
+            width^r*factor ≤ n^r ∧ degree^r*factor ≤ p^r) :
+    ∃ v ≤ n, ∃ t ≤ p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  have degreePos : 0 < degree := zero_lt_two.trans_le (frozenLowerWidth_bounds hn denseV).1
+  have widthTwo : 2 ≤ width := (frozenLowerWidth_bounds hp denseP).1
+  obtain ⟨a, enough, bound⟩ := exists_behrend_alphabet_for_power_budget widthTwo degreePos rPos
+  let q := ((width-1)*(a-1)+1)^(r+2)
+  have fits (b budget : ℕ) (side : b^r*((width-1)^r*(2^r*(r+2)*degree))^(r+2) ≤ budget^r) :
+      b*q ≤ budget := by
+    apply le_of_pow_le_pow_left₀ rPos.ne' (Nat.zero_le _)
+    rw [mul_pow]
+    exact (Nat.mul_le_mul_left _ bound).trans side
+  exact exists_frozen_full_all_of_behrend_slope_room hn hp denseV denseP enough
+    ⟨fits width n room.1, fits degree p room.2⟩
+
+/-- With bounded input mean length, both budgets fit under one power
+inequality between the original counts. For each fixed width bound and
+positive exponent parameter, the allowed path count has an exponent
+approaching two. -/
+theorem exists_frozen_full_all_of_behrend_bounded_mean_length {n p M W r : ℕ}
+    (hn : 0 < n) (hp : 0 < p) (denseV : 8*n ≤ M) (denseP : 8*p ≤ M) (rPos : 0 < r)
+    (bounded : M ≤ 4*W*p)
+    (sparse : let coefficient := (W-1)^r*(2^r*(r+2)*(4*W))
+              (4*W)^r*coefficient^(r+2)*p^(r+2) ≤ n^(2*r+2)) :
+    ∃ v ≤ n, ∃ t ≤ p, ∃ clean : Fin t → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      (∀ d, IsEmpty (Bridge (Before clean) d)) ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let degree := frozenLowerWidth M n
+  let width := frozenLowerWidth M p
+  let coefficient := (W-1)^r*(2^r*(r+2)*(4*W))
+  let factor := ((width-1)^r*(2^r*(r+2)*degree))^(r+2)
+  have massPos : 0 < M := (by positivity : 0 < 8*p).trans_le denseP
+  have widthLe : width ≤ W := by
+    apply Nat.succ_le_of_lt
+    apply (Nat.div_lt_iff_lt_mul (by positivity : 0 < 4*p)).mpr
+    calc
+      M-1 < M := by omega
+      _ ≤ 4*W*p := bounded
+      _ = W*(4*p) := by ring
+  have degreeMass : degree*n ≤ (4*W)*p :=
+    (frozenLowerWidth_bounds hn denseV).2.2.trans bounded
+  have factorBound : factor*n^(r+2) ≤ coefficient^(r+2)*p^(r+2) := by
+    dsimp only [factor]
+    rw [← mul_pow,← mul_pow]
+    apply Nat.pow_le_pow_left _ _
+    calc
+      _ = (width-1)^r*(2^r*(r+2)*(degree*n)) := by ring
+      _ ≤ (W-1)^r*(2^r*(r+2)*((4*W)*p)) := Nat.mul_le_mul
+        (Nat.pow_le_pow_left (Nat.sub_le_sub_right widthLe 1) r)
+        (Nat.mul_le_mul_left _ degreeMass)
+      _ = coefficient*p := by dsimp only [coefficient]; ring
+  have nPower : n^r*n^(r+2) = n^(2*r+2) := by rw [← pow_add]; congr 1; omega
+  have widthPower : width^r ≤ (4*W)^r :=
+    Nat.pow_le_pow_left (widthLe.trans (by omega)) r
+  apply exists_frozen_full_all_of_behrend_power_budget hn hp denseV denseP rPos
+  refine ⟨?_,?_⟩
+  · change width^r*factor ≤ n^r
+    apply Nat.le_of_mul_le_mul_right (c := n^(r+2)) _ (by positivity)
+    calc
+      _ = width^r*(factor*n^(r+2)) := by rw [Nat.mul_assoc]
+      _ ≤ (4*W)^r*(coefficient^(r+2)*p^(r+2)) := Nat.mul_le_mul widthPower factorBound
+      _ ≤ n^(2*r+2) := by simpa only [← Nat.mul_assoc,coefficient] using sparse
+      _ = n^r*n^(r+2) := nPower.symm
+  · change degree^r*factor ≤ p^r
+    apply Nat.le_of_mul_le_mul_right (c := n^(2*r+2)) _ (by positivity)
+    calc
+      _ = (degree*n)^r*(factor*n^(r+2)) := by rw [← nPower,mul_pow]; ring
+      _ ≤ ((4*W)*p)^r*(coefficient^(r+2)*p^(r+2)) :=
+        Nat.mul_le_mul (Nat.pow_le_pow_left degreeMass r) factorBound
+      _ = p^r*((4*W)^r*coefficient^(r+2)*p^(r+2)) := by rw [mul_pow]; ring
+      _ ≤ p^r*n^(2*r+2) := Nat.mul_le_mul_left _ sparse
+
 end OnlineReachabilityPreservers
