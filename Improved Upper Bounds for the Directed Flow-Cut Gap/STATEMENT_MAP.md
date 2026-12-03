@@ -71,6 +71,8 @@ The [balanced sorting work bound](verification/LOG_SPARSE_SORT_WORK_20261202.md)
 
 The [balanced binary quota option](verification/BALANCED_BINARY_QUOTA_20261203.md) checks the same sorted guard and prepares the same ordered block cuts with a quadratic recorded addition bound in the selected quota length.
 
+The [checked binary quota option](verification/CHECKED_BINARY_QUOTA_READS_20261203.md) accounts for checked indexed reads for the original total, mandatory-mask inspection and counting, and retained arc collection. Its graph and block variants prove the same exact sorted predicate and ordered cuts under the input-width and span hypotheses. The outer addressed-machine runtime remains open.
+
 The [automatic weak-component entry](verification/AUTOMATIC_WEAK_LABELS_20261202.md) derives the labels from the original graph, including zero-weight actual arcs, and runs the measured labeled sampler. Its bounded draw uses the supplied literal random tape, and the per-block surplus or below-unit guards still apply.
 
 The [original-input projection and residual-budget proofs](verification/ORIGINAL_PROJECTION_AND_RESIDUAL_BUDGET_20261201.md) join the addressed round projections to both original solvers and compute the final comparison dimensions from the literal source. They prove pointwise output equality, cut validity under the stated input and tape hypotheses, the finite fair-tape laws, and polynomial recorded work. For Theorem 33, the residual-budget test also gives the vertex-count edge horizon at the original factor when the remaining modified weight fits the original budget. A smaller residual gives a deterministic cut with unchanged tape. The covered subclasses and the runtime obligations are stated alongside the executable entries.

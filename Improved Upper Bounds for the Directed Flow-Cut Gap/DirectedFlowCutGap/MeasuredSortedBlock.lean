@@ -35,6 +35,12 @@ def prepareBalanced {n k width : Nat} (A : Adjacency n) (w : Weights n) (label :
     Option (List (Finset (Edge n))) × Nat :=
   prepareWith A w label owner (fun B span => MeasuredSortedQuota.runBalanced B w span positive fits)
 
+def prepareCheckedBalanced {n k width : Nat} (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k) (owner : Fin k)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    Option (List (Finset (Edge n))) × Nat :=
+  prepareWith A w label owner (fun B span => MeasuredSortedQuota.runCheckedBalanced B w span fits)
+
 def budget (n width : Nat) : Nat :=
   MeasuredSurplusWithGuard.budgetWith n width (MeasuredSortedQuota.budget n width) +
     20*n*n+24*n+12
@@ -100,5 +106,25 @@ theorem prepare_spec_balanced {n k width : Nat} (A : Adjacency n) (w : Weights n
     simpa only [Fintype.card_prod, Fintype.card_fin] using
       (Finset.card_le_univ (RationalExactEdgeOracle.arcSet B))
   exact ⟨reached.1,reached.2.trans (MeasuredSortedQuota.budgetBalanced_mono arcs)⟩
+
+def budgetCheckedBalanced (n width : Nat) : Nat :=
+  MeasuredSurplusWithGuard.budgetWith n width (MeasuredSortedQuota.budgetCheckedBalanced n (n*n) width) +
+    20*n*n+24*n+12
+
+theorem prepare_spec_checked_balanced {n k width : Nat} (A : Adjacency n) (w : Weights n)
+    (label : Fin n → Fin k) (owner : Fin k) (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    let B := RefinedSurplusBlocks.restrict A (block A label owner)
+    let span := (members label owner).card
+    (prepareCheckedBalanced A w label owner fits).1 =
+        (if SortedSurplusGuard.admits B w span then some (NormalizedSurplusQuota.cuts B w) else none) ∧
+      (prepareCheckedBalanced A w label owner fits).2 ≤ budgetCheckedBalanced n width := by
+  apply prepareWith_spec A w label owner positive dimension fits _ _
+  intro B span limited
+  have reached := MeasuredSortedQuota.run_spec_checked_balanced B w span limited positive dimension fits
+  have arcs : (RationalExactEdgeOracle.arcSet B).card ≤ n*n := by
+    simpa only [Fintype.card_prod, Fintype.card_fin] using
+      (Finset.card_le_univ (RationalExactEdgeOracle.arcSet B))
+  exact ⟨reached.1,reached.2.trans (MeasuredSortedQuota.budgetCheckedBalanced_mono arcs)⟩
 
 end DirectedFlowCutGap.MeasuredSortedBlock

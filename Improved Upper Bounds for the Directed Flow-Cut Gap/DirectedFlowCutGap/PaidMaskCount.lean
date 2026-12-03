@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MeasuredCommonArcs
+import DirectedFlowCutGap.BinaryVectorAccess
 
 /-! Count the selected arc entries with actual paid binary increments. -/
 namespace DirectedFlowCutGap.PaidMaskCount
@@ -68,5 +69,32 @@ theorem run_spec {n : Nat} (mask : Adjacency n) :
   rw [flags_count] at val
   rw [length] at size paid
   exact ⟨val, size, Nat.add_le_add_right (Nat.add_le_add_right paid _) _⟩
+
+private def checkedFlags {n : Nat} (mask : Adjacency n) : List (Bool × Nat) :=
+  (RetainedTapeInput.allPairs n).map fun e => BinaryVectorAccess.readMatrix mask e.1 e.2
+
+def runChecked {n : Nat} (mask : Adjacency n) : Bits × Nat :=
+  let checked := checkedFlags mask
+  let result := tally (checked.map Prod.fst)
+  (result.1, result.2 + 6 * n * n + 4 + (checked.map Prod.snd).sum)
+
+def budgetChecked (n width : Nat) : Nat := budget n + n * n * (2 * BinaryVectorAccess.budget width)
+
+theorem run_checked_spec {n width : Nat} (mask : Adjacency n) (dimension : n.size ≤ width) :
+    value (runChecked mask).1 = (maskSupport mask).card ∧
+      (runChecked mask).1.length ≤ n*n ∧ (runChecked mask).2 ≤ budgetChecked n width := by
+  have same : (checkedFlags mask).map Prod.fst = flags mask := by
+    simp [checkedFlags, flags, List.map_map, Function.comp_def]
+  let fees := (checkedFlags mask).map Prod.snd
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ 2 * BinaryVectorAccess.budget width := by
+    obtain ⟨entry, occurs, rfl⟩ := List.mem_map.mp member
+    obtain ⟨e, _, rfl⟩ := List.mem_map.mp occurs
+    exact BinaryVectorAccess.readMatrix_paid mask e.1 e.2 dimension dimension
+  have amount : fees.length = n*n := by simp [fees, checkedFlags, RetainedTapeInput.allPairs]
+  have paid := List.sum_le_length_nsmul fees _ each
+  rw [amount, nsmul_eq_mul] at paid
+  obtain ⟨count, length, tallyFee⟩ := run_spec mask
+  simp only [runChecked, same]
+  exact ⟨count, length, Nat.add_le_add tallyFee paid⟩
 
 end DirectedFlowCutGap.PaidMaskCount
