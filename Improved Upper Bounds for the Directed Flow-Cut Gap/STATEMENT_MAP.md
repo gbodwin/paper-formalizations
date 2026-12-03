@@ -703,3 +703,13 @@ on every source and tape. The recorded-work bound includes mask addressing
 and serialization and is polynomial in source length, numeric trial count,
 and tape length. The preparation and traversal fees retain their stated
 structural model.
+
+The [actual grouped marginal check](DirectedFlowCutGap/ActualGroupedMarginal.lean)
+counts all occurrences of each actual arc in the selected ordered family,
+including repeated cuts. It computes the least integer allowance for this
+uniform list and transfers that bound to the original fair-tape law. The
+all-cost upper certificate supports exact factors zero, one, and two when
+the corresponding lower bound is verified. A dense graph with a zero-length
+arc and unit lengths elsewhere has two emitted cuts and exact factor one;
+the summed-increment check declines its allowance-one certificate. The general
+entry preserves the previous exact factor through the existing fallback.
