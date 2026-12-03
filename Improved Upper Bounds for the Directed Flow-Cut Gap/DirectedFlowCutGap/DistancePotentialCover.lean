@@ -251,4 +251,272 @@ theorem family_single_source (A : Adjacency n) (w : Weights n) (vertices : 4 ≤
   exact ⟨short.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right fit 1)),
     family_original_factor A w (by omega)⟩
 
+namespace Grouped
+
+private def targets (D : DistanceTable n) (s : Fin n) : List (Fin n) :=
+  (List.finRange n).filter fun t => (D[s.val][t.val]).elim false (fun d => decide (1 ≤ d))
+
+private def groups (D : DistanceTable n) : List (List (Fin n)) :=
+  ((sources D).map (targets D)).eraseDups
+
+private def members (D : DistanceTable n) (group : List (Fin n)) : List (Fin n) :=
+  (List.finRange n).filter fun s => targets D s == group
+
+private theorem mem_targets {A : Adjacency n} {w : Weights n} {s t : Fin n} :
+    t ∈ targets (table A w) s ↔
+      (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧ Nonempty (SimplePath (graph A) s t) := by
+  have exact := distance_exact A w (s,t)
+  rw [targets,List.mem_filter]
+  simp only [List.mem_finRange,true_and,table,Vector.getElem_ofFn,Fin.eta]
+  change _ ↔ (1 ≤ edgeDistance (graph A) (weights w) s t) ∧ _
+  cases found : distance A w (s,t) with
+  | none =>
+    rw [found] at exact
+    have empty := (edgeDistance_eq_top_iff (graph A) (weights w) s t).mp exact.symm
+    simp [empty]
+  | some d =>
+    rw [found] at exact
+    have reached : Nonempty (SimplePath (graph A) s t) := by
+      by_contra absent
+      have infinite := (edgeDistance_eq_top_iff (graph A) (weights w) s t).mpr absent
+      exact ENNReal.coe_ne_top (exact.trans infinite)
+    simp only [Option.elim_some,decide_eq_true_eq,reached,and_true,← exact, observe]
+    exact_mod_cast (show (1 : ℚ≥0) ≤ d ↔ 1 ≤ d from Iff.rfl)
+
+private def nearest (H : Nat) (row : Fin n → Fin n → Nat) (v : Fin n) : List (Fin n) → Nat
+  | [] => H
+  | s::ss => min (row s v) (nearest H row v ss)
+
+private theorem nearest_le {H : Nat} {row : Fin n → Fin n → Nat} {v s : Fin n} {group : List (Fin n)}
+    (found : s ∈ group) : nearest H row v group ≤ row s v := by
+  induction group with
+  | nil => simp at found
+  | cons x xs ih =>
+    rcases List.mem_cons.mp found with equal | later
+    · subst x
+      exact min_le_left _ _
+    · exact (min_le_right _ _).trans (ih later)
+
+private theorem le_nearest {H : Nat} {row : Fin n → Fin n → Nat} {v : Fin n} {group : List (Fin n)}
+    (lower : ∀ s ∈ group, H ≤ row s v) : H ≤ nearest H row v group := by
+  induction group with
+  | nil => rfl
+  | cons x xs ih =>
+    exact le_min (lower x (by simp)) (ih fun s found => lower s (by simp [found]))
+
+private theorem nearest_step (H δ : Nat) (row : Fin n → Fin n → Nat) (u v : Fin n)
+    (one : ∀ s, row s v ≤ δ+row s u) (group : List (Fin n)) :
+    nearest H row v group ≤ δ+nearest H row u group := by
+  induction group with
+  | nil => exact Nat.le_add_left _ _
+  | cons s ss ih =>
+    simp only [nearest]
+    by_cases earlier : row s u ≤ nearest H row u ss
+    · rw [min_eq_left earlier]
+      exact (min_le_left _ _).trans (one s)
+    · rw [min_eq_right (le_of_not_ge earlier)]
+      exact (min_le_right _ _).trans ih
+
+private def groupPotentials (D : DistanceTable n) (H : Nat) : Fin (groups D).length → Fin n → Nat :=
+  fun j v => nearest H (coordinate D H) v (members D ((groups D).get j))
+
+private theorem groups_cover (A : Adjacency n) (w : Weights n) :
+    let P := groupPotentials (table A w) (period w)
+    ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+      Nonempty (SimplePath (graph A) s t) → ∃ j, P j s+period w ≤ P j t := by
+  intro P s t demand reached
+  let D := table A w
+  let H := period w
+  let signature := targets D s
+  have found : signature ∈ groups D := List.mem_eraseDups.mpr
+    (List.mem_map.mpr ⟨s,reachable_source demand reached,rfl⟩)
+  obtain ⟨j,chosen⟩ := List.mem_iff_get.mp found
+  let group := members D signature
+  have chosenSource : s ∈ group := by simp [group,members,signature]
+  have zero : coordinate D H s s = 0 := by simp [D,H,coordinate_clip,edgeDistance_self]
+  have left : nearest H (coordinate D H) s group = 0 := by
+    simpa only [zero,Nat.le_zero] using nearest_le (H:=H) (row:=coordinate D H) (v:=s) chosenSource
+  have right : H ≤ nearest H (coordinate D H) t group := by
+    apply le_nearest
+    intro r included
+    have same : targets D r = signature := by
+      simpa [group,members] using included
+    have member : t ∈ targets D r := by rw [same]; exact mem_targets.mpr ⟨demand,reached⟩
+    have far := (mem_targets.mp member).1
+    have cap : coordinate D H r r+H ≤ coordinate D H r t := separates far
+    exact (Nat.le_add_left H _).trans cap
+  refine ⟨j,?_⟩
+  change nearest H (coordinate D H) s (members D ((groups D).get j))+H ≤
+    nearest H (coordinate D H) t (members D ((groups D).get j))
+  rw [chosen]
+  change nearest H (coordinate D H) s group+H ≤ nearest H (coordinate D H) t group
+  simpa only [left,Nat.zero_add] using right
+
+def groupCount (A : Adjacency n) (w : Weights n) : Nat := (groups (table A w)).length
+
+private theorem dedup_length_le {α : Type} [BEq α] (xs : List α) : xs.eraseDups.length ≤ xs.length := by
+  cases xs with
+  | nil => rfl
+  | cons a remainder =>
+    rw [List.eraseDups_cons,List.length_cons,List.length_cons]
+    exact Nat.succ_le_succ
+      ((dedup_length_le (remainder.filter fun b => !(b == a))).trans (List.length_filter_le _ _))
+termination_by xs.length
+decreasing_by exact Nat.lt_succ_iff.mpr (List.length_filter_le _ _)
+
+theorem groupCount_le_sourceCount (A : Adjacency n) (w : Weights n) :
+    groupCount A w ≤ sourceCount A w := by
+  unfold groupCount sourceCount groups
+  exact (dedup_length_le _).trans_eq (List.length_map _)
+
+private theorem group_increment_sum (A : Adjacency n) (w : Weights n) (e : Fin n × Fin n)
+    (actual : e ∈ graphEdges (graph A)) :
+    let P := groupPotentials (table A w) (period w)
+    (∑ j : Fin (groupCount A w), (P j e.2-P j e.1)) ≤ groupCount A w*scaled w e := by
+  unfold groupCount
+  intro P
+  have step j : P j e.2-P j e.1 ≤ scaled w e := by
+    apply Nat.sub_le_iff_le_add.mpr
+    exact nearest_step (period w) (scaled w e) (coordinate (table A w) (period w)) e.1 e.2
+      (fun s => Nat.sub_le_iff_le_add.mp (arc_step s e actual)) _
+  exact (Finset.sum_le_sum (fun j _ => step j)).trans_eq (by simp)
+
+/-- Coalesce all sources with the same nonempty reachable threshold target list. -/
+def family (A : Adjacency n) (w : Weights n) : List (Finset (Fin n × Fin n)) :=
+  let D := table A w
+  let H := period w
+  MultiplePotentialBands.family A (groupPotentials D H) H
+
+theorem groupCount_zero_iff (A : Adjacency n) (w : Weights n) :
+    groupCount A w = 0 ↔ RationalInstanceEdgeFactor.least A w = 0 := by
+  rw [← sourceCount_zero_iff]
+  unfold groupCount sourceCount
+  rw [List.length_eq_zero_iff,List.length_eq_zero_iff]
+  constructor
+  · intro noGroups
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro s present
+    have member : targets (table A w) s ∈ groups (table A w) :=
+      List.mem_eraseDups.mpr (List.mem_map.mpr ⟨s,present,rfl⟩)
+    rw [noGroups] at member
+    exact List.not_mem_nil member
+  · intro noSources
+    simp [groups,noSources]
+
+/-- Check the combined increments on the actual arcs at an integer allowance. -/
+def arcBudgetCheck (A : Adjacency n) (w : Weights n) (allowance : Nat) : Bool :=
+  let P := groupPotentials (table A w) (period w)
+  (List.finRange n).all fun u => (List.finRange n).all fun v =>
+    !A[u.val][v.val] ||
+      decide ((∑ j : Fin (groupCount A w), (P j v-P j u)) ≤ allowance*scaled w (u,v))
+
+private theorem arcBudgetCheck_spec (A : Adjacency n) (w : Weights n) (allowance : Nat) :
+    arcBudgetCheck A w allowance = true ↔
+      let P := groupPotentials (table A w) (period w)
+      ∀ e ∈ graphEdges (graph A), (∑ j : Fin (groupCount A w), (P j e.2-P j e.1)) ≤
+        allowance*scaled w e := by
+  simp only [arcBudgetCheck,List.all_eq_true,List.mem_finRange,forall_const,Bool.or_eq_true,
+    Bool.not_eq_true',decide_eq_true_eq]
+  constructor
+  · intro checked e actual
+    have listed : A[e.1.val][e.2.val] = true := (mem_graphEdges _ _).mp actual
+    exact (checked e.1 e.2).resolve_left (by simp [listed])
+  · intro bounded u v
+    cases h : A[u.val][v.val] with
+    | false => exact Or.inl rfl
+    | true => exact Or.inr (bounded (u,v) ((mem_graphEdges _ _).mpr h))
+
+private theorem arcBudgetCheck_bound (A : Adjacency n) (w : Weights n) {allowance : Nat}
+    (checked : arcBudgetCheck A w allowance = true) :
+    let P := groupPotentials (table A w) (period w)
+    ∀ e ∈ graphEdges (graph A), ((∑ j : Fin (groupCount A w), (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤
+      (period w : ℝ≥0)*((allowance : ℝ≥0)*weights w e) := by
+  intro P e actual
+  have cast : ((∑ j : Fin (groupCount A w), (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤
+      (allowance : ℝ≥0)*(scaled w e : ℝ≥0) := by
+    exact_mod_cast (arcBudgetCheck_spec A w allowance).mp checked e actual
+  rw [scaled_value] at cast
+  exact cast.trans_eq (by ring)
+
+theorem arcBudgetCheck_count (A : Adjacency n) (w : Weights n) :
+    arcBudgetCheck A w (groupCount A w) = true :=
+  (arcBudgetCheck_spec A w _).mpr (group_increment_sum A w)
+
+theorem family_checked_marginal (A : Adjacency n) (w : Weights n) {allowance : Nat}
+    (checked : arcBudgetCheck A w allowance = true) :
+    ∀ e ∈ graphEdges (graph A), ((family A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+      (family A w).length*(2*(allowance : ℝ≥0))*weights w e := by
+  intro e actual
+  let P := groupPotentials (table A w) (period w)
+  let cap := (allowance : ℝ≥0)*weights w e
+  exact (MultiplePotentialBands.family_marginal A P (period_positive w) e.1 e.2 cap
+    (arcBudgetCheck_bound A w checked e actual)).trans_eq (by
+      dsimp only [cap,family]
+      ring)
+
+set_option maxHeartbeats 800000 in
+theorem family_spec (A : Adjacency n) (w : Weights n) :
+    0 < (family A w).length ∧ (family A w).length ≤ 2*(groupCount A w*n+1) ∧
+      (∀ X ∈ family A w, X ⊆ graphEdges (graph A) ∧ IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e ∈ graphEdges (graph A), ((family A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (family A w).length*(2*(groupCount A w : ℝ≥0))*weights w e := by
+  let P := groupPotentials (table A w) (period w)
+  have positive := period_positive w
+  have horizon := MultiplePotentialBands.horizon A P positive
+  exact ⟨horizon.1,horizon.2,MultiplePotentialBands.family_cuts A P positive _ (groups_cover A w),
+    family_checked_marginal A w (arcBudgetCheck_count A w)⟩
+
+/-- Disjoint increments can certify the exact factor even with several groups. -/
+def checkedExactFactor (A : Adjacency n) (w : Weights n) : Option Nat :=
+  if arcBudgetCheck A w 1 then some (if groupCount A w = 0 then 0 else 1) else none
+
+theorem checkedExactFactor_value (A : Adjacency n) (w : Weights n) {factor : Nat}
+    (returned : checkedExactFactor A w = some factor) : factor = RationalInstanceEdgeFactor.least A w := by
+  unfold checkedExactFactor at returned
+  split at returned
+  · rename_i accepted
+    obtain rfl := Option.some.inj returned
+    let P := groupPotentials (table A w) (period w)
+    have cap (e : Fin n × Fin n) (actual : e ∈ graphEdges (graph A)) :
+        ((∑ j : Fin (groupCount A w), (P j e.2-P j e.1) : Nat) : ℝ≥0) ≤
+        (period w : ℝ≥0)*weights w e := by
+      simpa only [Nat.cast_one,one_mul] using arcBudgetCheck_bound A w accepted e actual
+    have one := MultiplePotentialBands.factor_one A P (period_positive w) (weights w) cap (groups_cover A w)
+    have upper := RationalInstanceEdgeFactor.least_le_of_factor A w 1 (by simpa only [Nat.cast_one] using one)
+    by_cases empty : groupCount A w = 0
+    · simp [empty,(groupCount_zero_iff A w).mp empty]
+    · simp only [empty,ite_false]
+      have nonzero := mt (groupCount_zero_iff A w).mpr empty
+      omega
+  · contradiction
+
+theorem checkedExactFactor_complete_single (A : Adjacency n) (w : Weights n)
+    (small : groupCount A w ≤ 1) :
+    checkedExactFactor A w = some (RationalInstanceEdgeFactor.least A w) := by
+  have accepted : arcBudgetCheck A w 1 = true := (arcBudgetCheck_spec A w 1).mpr fun e actual =>
+    (group_increment_sum A w e actual).trans (Nat.mul_le_mul_right (scaled w e) small)
+  have result : checkedExactFactor A w = some (if groupCount A w = 0 then 0 else 1) := by
+    simp [checkedExactFactor,accepted]
+  rw [result,checkedExactFactor_value A w result]
+
+theorem family_original_factor (A : Adjacency n) (w : Weights n)
+    (enough : 2*groupCount A w ≤ ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))) :
+    ∀ e ∈ graphEdges (graph A), ((family A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+      (family A w).length*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0)*weights w e := by
+  intro e actual
+  apply ((family_spec A w).2.2.2 e actual).trans
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (by exact_mod_cast enough) bot_le) bot_le
+
+theorem family_single_group (A : Adjacency n) (w : Weights n) (vertices : 4 ≤ n)
+    (large : 1 < totalEdgeWeight (graph A) (weights w)) (single : groupCount A w ≤ 1) :
+    (family A w).length ≤ 2*(n+1) ∧
+      ∀ e ∈ graphEdges (graph A), ((family A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (family A w).length*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0)*weights w e := by
+  have short := (family_spec A w).2.1
+  have fit : groupCount A w*n ≤ n := by simpa using Nat.mul_le_mul_right n single
+  have factor := ExactFlowCutGap.two_le_efg_of_four_le_of_one_lt vertices large
+  exact ⟨short.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right fit 1)),
+    family_original_factor A w (by omega)⟩
+
+end Grouped
 end DirectedFlowCutGap.DistancePotentialCover

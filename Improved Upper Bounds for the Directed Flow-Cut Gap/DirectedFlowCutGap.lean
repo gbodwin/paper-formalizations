@@ -1776,6 +1776,7 @@ import DirectedFlowCutGap.TotalGuardedPackedExecution
 import DirectedFlowCutGap.TotalRawGraphExecution
 import DirectedFlowCutGap.TotalTypedDispatch
 import DirectedFlowCutGap.TwoSideEdgeFactor
+import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
 import DirectedFlowCutGap.UniformCutDenominator
 import DirectedFlowCutGap.UniformCutoffStorage
 import DirectedFlowCutGap.UniformFamilyPad

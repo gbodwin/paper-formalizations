@@ -608,3 +608,18 @@ therefore use that extent as its traversal limit. The original edge
 variant preserves the complete optional cut frame and the exact unread
 tape with a polynomial bound on its recorded fee. Full addressed-machine
 bit time still requires a structural bound for the surrounding work.
+
+The [two-sided grouped shortest-distance family](DirectedFlowCutGap/TwoSidedGroupedDistanceCover.lean)
+merges sources with the same nonempty reachable threshold target set.
+It chooses the orientation with fewer groups and translates all cut
+memberships and marginals back to the original arcs. With the chosen
+group count `k`, the verified family has at most `2(kn+1)` entries
+and deletion marginals at most `2k w(e)`. An arc-by-arc check of the
+combined positive increments can certify a smaller allowance. If that
+check passes at allowance one in either orientation, the executable
+test gives the exact least integer instance factor, zero or one.
+With one group, at least four vertices and original total weight above
+one, the family has at most `2(n+1)` entries at the original universal
+factor. The grouped horizon can grow when both orientations have many
+distinct target sets. General exact-factor evaluation and the
+unrestricted original-budget near-linear horizon remain open.
