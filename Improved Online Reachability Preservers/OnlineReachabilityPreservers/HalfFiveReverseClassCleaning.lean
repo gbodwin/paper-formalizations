@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.Pigeonhole
+import OnlineReachabilityPreservers.HalfFiveLocalVertexGroups
 import OnlineReachabilityPreservers.HalfFiveCanonicalPathCuts
 import OnlineReachabilityPreservers.FrozenDistinctCleaning
 
@@ -124,15 +124,13 @@ theorem reverseWidthGroup_fiber_le_two {I V : Type*} [Fintype I] [LinearOrder I]
 
 /-- A group occupies a vertex when any one of its rows does. -/
 noncomputable def widthGroupMarks {I V : Type*} [Fintype I] [Fintype V]
-    (paths : I → List V) (group : I → I) (g : I) : Finset V := by
-  classical
-  exact univ.filter (fun v => ∃ i, group i=g ∧ v∈paths i)
+    (paths : I → List V) (group : I → I) (g : I) : Finset V :=
+  widthLocalGroupMarks paths (fun _ => group) g
 
 theorem mem_widthGroupMarks {I V : Type*} [Fintype I] [Fintype V]
     {paths : I → List V} {group : I → I} {g : I} {v : V} :
-    v∈widthGroupMarks paths group g ↔ ∃ i, group i=g ∧ v∈paths i := by
-  classical
-  simp [widthGroupMarks]
+    v∈widthGroupMarks paths group g ↔ ∃ i, group i=g ∧ v∈paths i :=
+  mem_widthLocalGroupMarks
 
 abbrev GroupedWidthVertex {I V : Type*} [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V]
     (paths : I → List V) (group : I → I) (R : ℕ) :=
@@ -143,18 +141,12 @@ same copy to every row of a group at the vertex. -/
 noncomputable def widthGroupedRows {I V : Type*} [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V]
     (paths : I → List V) (group : I → I) (R : ℕ) (i : I) :
     List (GroupedWidthVertex paths group R) :=
-  (paths i).attach.map fun v => vertexCopy (widthGroupMarks paths group) R (group i)
-    ⟨v.val,mem_widthGroupMarks.mpr ⟨i,rfl,v.property⟩⟩
+  widthLocallyGroupedRows paths (fun _ => group) R i
 
 @[simp] theorem widthGroupedRows_project {I V : Type*} [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V]
     (paths : I → List V) (group : I → I) (R : ℕ) (i : I) :
-    (widthGroupedRows paths group R i).map Sigma.fst=paths i := by
-  let project (v : GroupedWidthVertex paths group R) := v.fst
-  let copy (v : {v // v∈paths i}) : GroupedWidthVertex paths group R :=
-    vertexCopy (widthGroupMarks paths group) R (group i)
-      ⟨v.val,mem_widthGroupMarks.mpr ⟨i,rfl,v.property⟩⟩
-  change ((paths i).attach.map copy).map project=paths i
-  exact List.map_map.trans (List.attach_map_subtype_val _)
+    (widthGroupedRows paths group R i).map Sigma.fst=paths i :=
+  widthLocallyGroupedRows_project paths (fun _ => group) R i
 
 /-- A projected two-step return retains its end label whenever opposite
 rows share a group. The groups need no monotonicity in arrival order. -/
@@ -162,50 +154,17 @@ theorem widthGroupedRows_halfFive {I V : Type*} [Fintype I] [Fintype V] [LinearO
     (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 5) (group : I → I) (R : ℕ)
     (together : ∀ ⦃i j x y⦄, Before paths i x y → Before paths j y x → group i=group j) :
-    HalfBridgeFree (Before (widthGroupedRows paths group R)) 5 := by
-  let copies := widthGroupedRows paths group R
-  let project (v : GroupedWidthVertex paths group R) := v.fst
-  have step {i x y} (given : Before copies i x y) : Before paths i (project x) (project y) := by
-    have safe := listBefore_map project ((widthGroupedRows_project paths group R i).symm ▸ simple i) given
-    change SourceAudit.BeforeIn
-      (fun j => (widthGroupedRows paths group R j).map Sigma.fst) i (project x) (project y) at safe
-    have projected : (fun j => (widthGroupedRows paths group R j).map Sigma.fst)=paths :=
-      funext (widthGroupedRows_project paths group R)
-    rwa [projected] at safe
-  refine free.split_list_vertices_five_of_no_split_return project (fun {_ _ _} => step) ?_
-  intro i j x y z a b same
-  have sameGroup := together (step a) (same ▸ step b)
-  obtain ⟨u,_,rfl⟩ := List.mem_map.mp a.1
-  obtain ⟨v,_,rfl⟩ := List.mem_map.mp b.2.1
-  change u.val=v.val at same
-  rcases u with ⟨u,hu⟩
-  rcases v with ⟨v,hv⟩
-  change u=v at same
-  subst v
-  unfold vertexCopy
-  simp only [sameGroup]
-  rfl
+    HalfBridgeFree (Before (widthGroupedRows paths group R)) 5 :=
+  widthLocallyGroupedRows_halfFive paths simple free (fun _ => group) R
+    (fun {_ _ _ _} a b => together a b)
 
 /-- The groups incident to a copied vertex are exactly the image of
 its incident rows under the group map. -/
 theorem widthGroupedRows_occurrences_image {I V : Type*} [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V]
     (paths : I → List V) (group : I → I) (R : ℕ) (v : GroupedWidthVertex paths group R) :
     (occurrences (fun i => (widthGroupedRows paths group R i).toFinset) v).image group =
-      occurrences (splitVertices (widthGroupMarks paths group) R) v := by
-  classical
-  let marks := widthGroupMarks paths group
-  let copies := widthGroupedRows paths group R
-  ext g
-  simp only [mem_image,mem_occurrences,List.mem_toFinset]
-  constructor
-  · rintro ⟨i,on,rfl⟩
-    obtain ⟨x,_,rfl⟩ := List.mem_map.mp on
-    exact mem_map.mpr ⟨⟨x.val,mem_widthGroupMarks.mpr ⟨i,rfl,x.property⟩⟩,mem_attach _ _,rfl⟩
-  · intro on
-    obtain ⟨x,_,rfl⟩ := mem_map.mp on
-    obtain ⟨i,eq,present⟩ := mem_widthGroupMarks.mp x.property
-    subst g
-    exact ⟨i,List.mem_map.mpr ⟨⟨x.val,present⟩,List.mem_attach _ _,rfl⟩,rfl⟩
+      occurrences (splitVertices (widthGroupMarks paths group) R) v :=
+  widthLocallyGroupedRows_occurrences_image paths (fun _ => group) R v
 
 /-- If each group contains at most two rows, a full group block is
 incident to at least R and at most 2R rows. -/
@@ -215,35 +174,8 @@ theorem widthGroupedRows_block_profile {I V : Type*} [Fintype I] [Fintype V] [Li
     let sets := fun i => (widthGroupedRows paths group R i).toFinset
     (∀ v, (occurrences sets v).card≤2*R) ∧
     ∃ full : Finset (GroupedWidthVertex paths group R),
-      (∀ v∈full, R≤(occurrences sets v).card) ∧ (univ \ full).card=Fintype.card V := by
-  classical
-  let marks := widthGroupMarks paths group
-  let sets := fun i => (widthGroupedRows paths group R i).toFinset
-  have image (v : GroupedWidthVertex paths group R) :
-      (occurrences sets v).image group=occurrences (splitVertices marks R) v :=
-    widthGroupedRows_occurrences_image paths group R v
-  constructor
-  · intro v
-    have fiberBound : (occurrences sets v).card ≤ 2*((occurrences sets v).image group).card := by
-      by_contra! excess
-      obtain ⟨g,_,big⟩ := exists_lt_card_fiber_of_mul_lt_card_of_maps_to
-        (fun i on => mem_image_of_mem group on) (by simpa only [Nat.mul_comm] using excess)
-      have smallFiber : ((occurrences sets v).filter (fun i => group i=g)).card≤2 :=
-        (card_le_card (by
-          intro i on
-          exact mem_filter.mpr ⟨mem_univ _,(mem_filter.mp on).2⟩)).trans (small g)
-      omega
-    rw [image] at fiberBound
-    exact fiberBound.trans (Nat.mul_le_mul_left _ (splitVertices_degree marks positive v))
-  · refine ⟨nonfinalWidthBlocks (occurrences marks) R,?_,nonfinalWidthBlocks_remainders _ _⟩
-    intro v on
-    have degree : (occurrences (splitVertices marks R) v).card=R := by
-      rw [splitVertices_occurrences]
-      exact orderBlock_card_of_full _ positive (mem_filter.mp on).2
-    calc
-      R = (occurrences (splitVertices marks R) v).card := degree.symm
-      _ = ((occurrences sets v).image group).card := congrArg Finset.card (image v).symm
-      _ ≤ _ := card_image_le
+      (∀ v∈full, R≤(occurrences sets v).card) ∧ (univ \ full).card=Fintype.card V :=
+  widthLocallyGroupedRows_block_profile paths (fun _ => group) positive (fun _ => small)
 
 /-- Within the aligned split, opposite steps still come from complete
 reverse rows, now restricted to the same block. -/
@@ -288,84 +220,10 @@ theorem regularization_list_frozen_half_five_of_grouped_rows {I : Type*}
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
-  classical
-  let D := 4 * M / n
-  let R := D / 2
-  let copies := widthGroupedRows pieces group R
-  let sets := fun i => (copies i).toFinset
-  let K := ∑ i : I, (copies i).length
-  have copiesFree : HalfBridgeFree (Before copies) 5 :=
-    widthGroupedRows_halfFive pieces pieceSimple piecesFree group R
-      (fun {_ _ _ _} x y => together x y)
-  have copySimple (i : I) : (copies i).Nodup :=
-    List.Nodup.of_map Sigma.fst ((widthGroupedRows_project pieces group R i).symm ▸ pieceSimple i)
-  have sameLength (i : I) : (copies i).length=(pieces i).length := by
-    let project (v : GroupedWidthVertex pieces group R) := v.fst
-    calc
-      (copies i).length = ((copies i).map project).length := (List.length_map (f := project)).symm
-      _ = (pieces i).length := congrArg List.length (widthGroupedRows_project pieces group R i)
-  have cardMass : (∑ i : I, (sets i).card)=K :=
-    sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (copySimple i))
-  have Kcount : K = ∑ i, (pieces i).length :=
-    sum_congr rfl (fun i _ => sameLength i)
-  have heavy : 29 * M ≤ 31 * K := Kcount ▸ enough
-  have limit : K ≤ M := Kcount ▸ total
-  have room : M≤R*n := by
-    have floor := four_average_width_product hn (M := M)
-    change 4*M<D*n+n at floor
-    have block : D≤2*R+1 := by
-      have div := Nat.mod_add_div D 2
-      have bound : D%2<2 := Nat.mod_lt _ (by decide)
-      change D%2+2*R=D at div
-      omega
-    have paid : D*n≤2*(R*n)+n := calc
-      _ ≤ (2*R+1)*n := Nat.mul_le_mul_right _ block
-      _ = _ := by ring
-    omega
-  have Mpos : 0<M := hn.trans_le dense
-  have Rpos : 0<R := by
-    by_contra! absent
-    rw [Nat.eq_zero_of_le_zero absent,zero_mul] at room
-    omega
-  obtain ⟨degree,full,profile,remainder⟩ := widthGroupedRows_block_profile pieces group Rpos small
-  have rest : (univ \ full).card≤n := by simpa only [Fintype.card_fin] using remainder.le
-  have fits : (∑ i : I, (sets i).card)≤R*n := cardMass ▸ limit.trans room
-  obtain ⟨A,verticesFit,loss,quad,conserved⟩ :=
-    trim_full_vertex_blocks_quadratic_of_lower_bound sets full Rpos profile rest fits
-  rw [rectanglePaths_univ_rows_mass,cardMass] at conserved
-  change 4*(R*n)*loss≤(∑ i : I, (sets i).card)^2 at quad
-  rw [cardMass] at quad
-  have lossBound : 4*loss≤M := by
-    apply (Nat.mul_le_mul_left_iff Mpos).mp
-    calc
-      M*(4*loss) ≤ (R*n)*(4*loss) := Nat.mul_le_mul_right _ room
-      _ = 4*(R*n)*loss := by ring
-      _ ≤ K^2 := quad
-      _ ≤ M^2 := Nat.pow_le_pow_left limit _
-      _ = M*M := by ring
-  have length (i : I) : (copies i).length ≤ 4 * M / p := by
-    rw [sameLength]
-    exact width i
-  have degreeCap (v : GroupedWidthVertex pieces group R) : (occurrences sets v).card≤D :=
-    (degree v).trans (Nat.mul_div_le D 2)
-  refine regularization_list_frozen_after_kept_vertices (half := true) (k := 5)
-    copies copySimple copiesFree hn hp dense long (by decide) A verticesFit
-    pathsFit length degreeCap limit ?_
-  change (M:ℝ)/8 ≤ ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)
-    -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*(Fintype.card I:ℝ)
-  have vFee : (M:ℝ)/(4*(n:ℝ))*A.card ≤ (M:ℝ)/4 := calc
-    _ ≤ (M:ℝ)/(4*(n:ℝ))*(n:ℝ) :=
-      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr verticesFit) (by positivity)
-    _ = _ := by field_simp [show (n:ℝ)≠0 by exact_mod_cast hn.ne']
-  have pFee : (M:ℝ)/(4*(p:ℝ))*(Fintype.card I) ≤ (M:ℝ)/4 := calc
-    _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) :=
-      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr pathsFit) (by positivity)
-    _ = _ := by field_simp [show (p:ℝ)≠0 by exact_mod_cast hp.ne']
-  have big : 29*(M:ℝ)≤31*(K:ℝ) := by exact_mod_cast heavy
-  have few : 4*(loss:ℝ)≤(M:ℝ) := by exact_mod_cast lossBound
-  have sumEq : ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)+(loss:ℝ)=(K:ℝ) := by
-    exact_mod_cast conserved
-  linarith only [vFee,pFee,big,few,sumEq,Nat.cast_nonneg (α := ℝ) M]
+  apply regularization_list_frozen_half_five_of_locally_grouped_rows pieces pieceSimple piecesFree
+    (fun _ => group) (fun {_ _ _ _} a b => together a b) (fun _ => small)
+    hn hp dense long pathsFit width _ total
+  omega
 
 /-- The original-average factor-four caps hold at half cutoff five
 when every opposite comparison comes from complete reverse rows.

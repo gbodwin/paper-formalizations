@@ -1790,9 +1790,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retaining at least \(M/8\) at half cutoff five when the original
   mass is at least both positive budgets. It also applies to distinct
   nonempty rows and returns a witness with distinct nonempty rows.
-  [Vertex grouping preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L161)
-  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L373)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L424).
+  [Vertex grouping preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L153)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L231)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L282).
 - The same \(M/8\) guarantee and all four original-average caps hold
   for simple half-five-free inputs with at most one opposite partner
   per row. The two partners can share only part of either row.
@@ -1801,6 +1801,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Aligned cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReorderedPathCuts.lean#L85)
   · [Indexed witness](OnlineReachabilityPreservers/HalfFiveMatchedPartnerCleaning.lean#L168)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMatchedPartnerCleaning.lean#L230).
+- After fitting the path budget and original upper length cap,
+  at least \(5M/6\) suffices when each path has at most one
+  opposite partner at any given vertex. The partner can vary
+  across vertices. Vertex splitting and peeling give the original
+  budgets and all four original-average caps with at least \(M/8\).
+  [Vertex copies preserve half-five exclusion](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L52)
+  · [Cleaning from fitted rows](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L289).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
