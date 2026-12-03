@@ -1,5 +1,5 @@
 import OnlineReachabilityPreservers.FullSevenTriangleRowCover
-import OnlineReachabilityPreservers.HalfSixRepairOutputAverage
+import OnlineReachabilityPreservers.HalfSixArrivalTriangleCover
 import OnlineReachabilityPreservers.HalfSixTriangleRepairBudgets
 
 /-! Output-average half-six cleaning after pruning short rows on directed triangles. -/
@@ -201,5 +201,124 @@ theorem regularization_literal_frozen_half_six_of_pruned_triangle_row_cover {n p
         regularization_list_frozen_half_six_of_pruned_triangle_row_cover
           paths simple free selected hit budget hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
+
+/-- The selected rows meet one of the two triangles in every backward
+terminal pattern and in every return interval obstruction. -/
+def HalfSixIntervalTriangleRowCover {n p : ℕ} (paths : Fin p → List (Fin n))
+    (selected : Finset (Fin p)) : Prop :=
+  (∀ v (pattern : HalfSixTerminalPattern paths v), pattern.cycle 2 < pattern.cycle 0 →
+    ∃ i ∈ selected, pattern.triangle.UsesRow i ∨ ∃ j, pattern.cycle j = i) ∧
+  (∀ (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths) (j : Fin 3),
+    b.UsesReturnInterval (cycle.row j) (cycle.vertex j) (cycle.vertex (j+1)) →
+    ∃ i ∈ selected, b.UsesRow i ∨ ∃ k, cycle.row k = i)
+
+/-- Erasing the tails of a row cover suffices for both interval split tests. -/
+theorem exists_interval_triangle_erasure_of_row_cover {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p))
+    (cover : HalfSixIntervalTriangleRowCover paths selected) :
+    ∃ deleted : Finset (Fin p × Fin n),
+      HalfSixIntervalTrianglesSafe (erasePieceIncidences paths deleted) ∧
+      deleted.card = ∑ i ∈ selected, ((paths i).length-1) := by
+  obtain ⟨deleted,noStep,cost⟩ := exists_tail_erasure_on_rows paths simple selected
+  let kept := erasePieceIncidences paths deleted
+  have survives {i x y} (step : Before paths i x y) (start : (i,x) ∉ deleted) (finish : (i,y) ∉ deleted) :
+      Before kept i x y :=
+    (listBefore_sublist_iff (simple i) (erasePieceIncidences_sublist paths deleted i)
+      (mem_erasePieceIncidences.mpr ⟨step.1,start⟩) (mem_erasePieceIncidences.mpr ⟨step.2.1,finish⟩)).mpr step
+  have hit (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths)
+      (chosen : ∃ i ∈ selected, b.UsesRow i ∨ ∃ j, cycle.row j = i) :
+      ¬(b.AvoidsDeletedIncidences deleted ∧ cycle.AvoidsDeletedIncidences deleted) := by
+    rintro ⟨bridgeSurvives,cycleSurvives⟩
+    rcases chosen with ⟨i,on,(river | ⟨j,arc⟩) | ⟨j,row⟩⟩
+    · exact noStep _ (river ▸ on) _ _ (survives b.riverStep bridgeSurvives.1.1 bridgeSurvives.1.2)
+    · exact noStep _ (arc ▸ on) _ _ (survives (b.arcStep j) (bridgeSurvives.2 j).1 (bridgeSurvives.2 j).2)
+    · exact noStep _ (row ▸ on) _ _ (survives (cycle.step j) (cycleSurvives j).1 (cycleSurvives j).2)
+  refine ⟨deleted,(halfSixIntervalTriangleIncidenceCover_iff_erase paths simple deleted).mp ⟨?_,?_⟩,cost⟩
+  · intro v pattern backwards
+    exact hit pattern.triangle (DirectedRowTriangle.ofTerminalPattern pattern) (cover.1 v pattern backwards)
+  · intro b cycle j intersects
+    exact hit b cycle (cover.2 b cycle j intersects)
+
+/-- After opposite pruning, charge only rows meeting the patterns that obstruct the
+half-six interval split. The additional mass from nonempty original rows pays for
+up to half an extra tail incidence per originally nonempty row. -/
+theorem regularization_list_output_average_half_six_of_pruned_interval_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (selected : Finset (Fin p))
+    (cover : HalfSixIntervalTriangleRowCover (removeOppositeIntersections paths) selected)
+    (budget : 6*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+      (∑ i, (paths i).length) + 3*(nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤1176*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  let pruned := removeOppositeIntersections paths
+  have prunedSimple (i : Fin p) : (pruned i).Nodup :=
+    (removeOppositeIntersections_sublist paths i).nodup (simple i)
+  obtain ⟨deleted,safe,cost⟩ := exists_interval_triangle_erasure_of_row_cover pruned prunedSimple selected cover
+  have prunedMass := removeOppositeIntersections_mass_with_nonempty_paths simple free (by decide : 3≤6)
+  have occupiedCost : (pieceIncidences pruned univ ∩ deleted).card ≤ deleted.card :=
+    card_le_card inter_subset_right
+  apply regularization_list_output_average_half_six_of_interval_safe_pruned_erasure (r := 3)
+    paths simple free hn hp dense long deleted safe
+  change (∑ i, (paths i).length) + 3*(pieceIncidences pruned univ ∩ deleted).card ≤
+    3*(∑ i, (pruned i).length)
+  change 6*(∑ i ∈ selected, ((pruned i).length-1)) ≤
+    (∑ i, (paths i).length) + 3*(nonemptyTriangleRepairRows paths).card at budget
+  change (∑ i, (paths i).length) + (nonemptyTriangleRepairRows paths).card ≤
+    2*(∑ i, (pruned i).length) at prunedMass
+  omega
+
+/-- The interval cover with the same tail budget also gives distinct nonempty rows. -/
+theorem regularization_literal_output_average_half_six_of_pruned_interval_row_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (selected : Finset (Fin p))
+    (cover : HalfSixIntervalTriangleRowCover (removeOppositeIntersections paths) selected)
+    (budget : 6*(∑ i ∈ selected, ((removeOppositeIntersections paths i).length-1)) ≤
+      (∑ i, (paths i).length) + 3*(nonemptyTriangleRepairRows paths).card)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤21168*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,cleanNonempty,cleanSimple,allowed,retain,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_with_retention (half := true) (retention := 1176)
+      paths distinct nonempty simple free (by decide) hn hp dense (fun long =>
+        regularization_list_output_average_half_six_of_pruned_interval_row_cover
+          paths simple free selected cover budget hn hp dense long)
+  norm_num at retain
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨cleanNonempty i,cleanSimple i⟩,allowed,retain,upper,caps⟩
+
+namespace SourceAudit
+
+/-- After opposite pruning, a genuine directed triangle can remain with no
+selected row needed for either interval obstruction. -/
+theorem benignHalfSixSharedRowPaths_interval_row_cover_gap :
+    let pruned := removeOppositeIntersections benignHalfSixSharedRowPaths
+    HalfSixIntervalTriangleRowCover pruned ∅ ∧ Nonempty (DirectedRowTriangle pruned) := by
+  have simple : ∀ i, (benignHalfSixSharedRowPaths i).Nodup := by decide
+  have noOpposite : ∀ i j : Fin 5, j < i → ∀ x y : Fin 6,
+      Before benignHalfSixSharedRowPaths i x y → ¬Before benignHalfSixSharedRowPaths j y x := by
+    unfold SourceAudit.BeforeIn
+    decide
+  have unchanged : removeOppositeIntersections benignHalfSixSharedRowPaths = benignHalfSixSharedRowPaths := by
+    funext i
+    refine (removeOppositeIntersections_sublist _ i).eq_of_length_le ((simple i).length_le_of_subset ?_)
+    intro v onRow
+    refine (removeOppositeIntersections_mem _ _ _).mpr ⟨onRow,?_⟩
+    rintro ⟨j,earlier,u,outgoing,incoming⟩
+    exact noOpposite i j earlier v u outgoing (removeOppositeIntersections_before simple incoming)
+  dsimp only
+  rw [unchanged]
+  have safe := benignHalfSixSharedRowPaths_interval_safe
+  constructor
+  · exact ⟨fun v pattern backwards => (not_lt_of_ge (safe.1 v pattern) backwards).elim,
+      fun b cycle j obstruction => (safe.2 b cycle j obstruction).elim⟩
+  · by_contra! empty
+    exact benignHalfSixSharedRowPaths_not_row_separated fun _ cycle _ => (empty.false cycle).elim
+
+end SourceAudit
 
 end OnlineReachabilityPreservers

@@ -7,34 +7,27 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Keep at most the first vertex on each selected row. If those rows
-meet all directed triangles, the restriction has none. -/
-theorem exists_triangle_erasure_of_row_cover {n p : ℕ} (paths : Fin p → List (Fin n))
-    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p))
-    (hit : ∀ cycle : DirectedRowTriangle paths, ∃ i, cycle.row i ∈ selected) :
+/-- Erase the tail of each selected row at its exact incidence cost.
+No strict comparison remains on a selected row. -/
+theorem exists_tail_erasure_on_rows {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p)) :
     ∃ deleted : Finset (Fin p × Fin n),
-      IsEmpty (DirectedRowTriangle (erasePieceIncidences paths deleted)) ∧
+      (∀ i ∈ selected, ∀ x y, ¬Before (erasePieceIncidences paths deleted) i x y) ∧
       deleted.card = ∑ i ∈ selected, ((paths i).length-1) := by
   let deleted : Finset (Fin p × Fin n) := selected.biUnion fun i =>
     ((paths i).drop 1).toFinset.image (i, ·)
   let kept := erasePieceIncidences paths deleted
-  refine ⟨deleted,⟨fun cycle => ?_⟩,?_⟩
-  · have lift {i x y} (step : Before kept i x y) : Before paths i x y :=
-      listBefore_of_sublist (simple i) (erasePieceIncidences_sublist _ _ _) step
-    let original : DirectedRowTriangle paths := cycle.project id Function.injective_id id
-      (fun {_ _ _} => lift)
-    obtain ⟨i,chosen⟩ := hit original
-    change cycle.row i ∈ selected at chosen
-    have inHead {v} (h : v ∈ kept (cycle.row i)) : v ∈ (paths (cycle.row i)).take 1 := by
+  refine ⟨deleted,?_,?_⟩
+  · intro i chosen x y step
+    have inHead {v} (h : v ∈ kept i) : v ∈ (paths i).take 1 := by
       obtain ⟨present,fresh⟩ := mem_erasePieceIncidences.mp h
-      rw [← List.take_append_drop 1 (paths (cycle.row i)),List.mem_append] at present
-      exact present.resolve_right fun inTail => fresh (mem_biUnion.mpr ⟨cycle.row i,chosen,
+      rw [← List.take_append_drop 1 (paths i),List.mem_append] at present
+      exact present.resolve_right fun inTail => fresh (mem_biUnion.mpr ⟨i,chosen,
         mem_image.mpr ⟨v,List.mem_toFinset.mpr inTail,rfl⟩⟩)
-    have one : ((paths (cycle.row i)).take 1).toFinset.card ≤ 1 :=
+    have one : ((paths i).take 1).toFinset.card ≤ 1 :=
       (List.toFinset_card_le _).trans (List.length_take.trans_le (Nat.min_le_left _ _))
-    exact listBefore_ne (cycle.step i) (card_le_one_iff.mp one
-      (List.mem_toFinset.mpr (inHead (cycle.step i).1))
-      (List.mem_toFinset.mpr (inHead (cycle.step i).2.1)))
+    exact listBefore_ne step (card_le_one_iff.mp one
+      (List.mem_toFinset.mpr (inHead step.1)) (List.mem_toFinset.mpr (inHead step.2.1)))
   · unfold deleted
     rw [card_biUnion]
     · apply sum_congr rfl
@@ -47,6 +40,23 @@ theorem exists_triangle_erasure_of_row_cover {n p : ℕ} (paths : Fin p → List
       obtain ⟨_,_,eqA⟩ := mem_image.mp a
       obtain ⟨_,_,eqB⟩ := mem_image.mp b
       exact apart (congrArg Prod.fst (eqA.trans eqB.symm))
+
+/-- Keep at most the first vertex on each selected row. If those rows
+meet all directed triangles, the restriction has none. -/
+theorem exists_triangle_erasure_of_row_cover {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p))
+    (hit : ∀ cycle : DirectedRowTriangle paths, ∃ i, cycle.row i ∈ selected) :
+    ∃ deleted : Finset (Fin p × Fin n),
+      IsEmpty (DirectedRowTriangle (erasePieceIncidences paths deleted)) ∧
+      deleted.card = ∑ i ∈ selected, ((paths i).length-1) := by
+  obtain ⟨deleted,noStep,cost⟩ := exists_tail_erasure_on_rows paths simple selected
+  refine ⟨deleted,⟨fun cycle => ?_⟩,cost⟩
+  have lift {i x y} (step : Before (erasePieceIncidences paths deleted) i x y) : Before paths i x y :=
+    listBefore_of_sublist (simple i) (erasePieceIncidences_sublist _ _ _) step
+  let original : DirectedRowTriangle paths := cycle.project id Function.injective_id id
+    (fun {_ _ _} => lift)
+  obtain ⟨i,chosen⟩ := hit original
+  exact noStep (cycle.row i) chosen _ _ (cycle.step i)
 
 /-- Full-seven cleaning follows whenever every original directed
 triangle uses at least one row of length at most three. One quarter

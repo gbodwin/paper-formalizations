@@ -2270,6 +2270,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L235)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L258)
   · [Five-row cover gap](OnlineReachabilityPreservers/HalfSixArrivalTriangleCover.lean#L421).
+  A row cover can use any comparison row from either triangle of a backward
+  terminal pattern or return interval obstruction. Trimming these rows costs
+  exactly their tail incidences. If that cost \(C\) satisfies \(6C\le M+3q_0\),
+  the output-average witnesses retain \(M/1176\) indexed and \(M/21168\)
+  distinct nonempty. The five-row example still has a directed triangle after
+  opposite pruning and satisfies both interval tests with an empty row cover.
+  [Exact tail cost](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L216)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L245)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L274)
+  · [Empty row cover](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L298).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
@@ -3308,11 +3318,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
   · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
 - If every directed triangle on three distinct original rows uses a row
-  of length at most three, [keeping at most the first vertex on every such short row](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L12)
+  of length at most three, [keeping at most the first vertex on every such short row](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L46)
   erases at most a quarter of the mass when \(M>8\max(n,p)\). For simple
   full-seven-free input with the same budget conditions, the
-  [indexed](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L54)
-  and [literal](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L97)
+  [indexed](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L64)
+  and [literal](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L107)
   witnesses keep at least \(M/46\) within both original budgets and all
   four original caps. The literal witness assumes distinct nonempty input.
 - For simple input excluding full bridges through a finite \(k\ge7\),
