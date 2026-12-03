@@ -3285,6 +3285,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Synchronized preservation](OnlineReachabilityPreservers/FullSevenSynchronizedTriangles.lean#L13)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
   · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
+- If every directed triangle on three distinct original rows uses a row
+  of length at most three, [trimming those rows to their first vertex](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L12)
+  erases at most a quarter of the mass in the dense case. For simple
+  full-seven-free input with the same budget conditions, the
+  [indexed](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L54)
+  and [literal](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L97)
+  witnesses keep at least \(M/46\) within both original budgets and all
+  four original caps. The literal witness assumes distinct nonempty input.
 - For simple input excluding full bridges through a finite \(k\ge7\),
   take positive original budgets and \(M\ge\max(n,p)\). When no closed
   comparison chain of length three through \(k-4\) uses distinct row
