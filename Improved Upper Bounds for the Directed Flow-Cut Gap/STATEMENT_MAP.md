@@ -740,3 +740,14 @@ most the supplied integer, and refuses malformed sources. The polynomial
 recorded-work bound includes the source reads, distance-family preparation,
 and the allowance check under their stated structural cost models. It
 does not compute the exact instance factor for general graphs.
+
+The [computed grouped allowance](DirectedFlowCutGap/ComputedGroupedAllowanceWire.lean)
+returns the least integer allowance of the selected grouped uniform family
+as a literal binary word. One graph-only parse retains the original weight
+fields and the prepared distance table. The additional measured scan takes
+each present arc's ratio from its exact frequency and original rational
+weight, then uses binary long division to round up and binary comparisons to
+keep the maximum. Zero-weight actual arcs have zero frequency by the earlier
+marginal theorem. The result is exact for this family, with a polynomial
+recorded-work bound and malformed graph refusal. Optimizing over all cut
+families to find the general exact instance factor remains separate.

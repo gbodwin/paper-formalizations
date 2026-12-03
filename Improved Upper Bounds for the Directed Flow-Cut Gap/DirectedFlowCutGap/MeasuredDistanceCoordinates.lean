@@ -129,21 +129,39 @@ private def retain {n : Nat} (A : Adjacency n) (w : Weights n) : Retained n × N
     binary.2+natural.2+table.2)
 
 @[inline] private def prepareWith {OutputType : Nat → Type} (source : Bits)
-    (project : (n : Nat) → Retained n → OutputType n) : Option (Σ n, OutputType n) × Nat :=
+    (project : (n : Nat) → Weights n → Retained n → OutputType n) : Option (Σ n, OutputType n) × Nat :=
   let parsed := MeasuredRescaleWire.unpackPaid source
   match parsed.1 with
   | none => (none,parsed.2+4)
   | some ⟨n,A,w⟩ =>
     let prepared := retain A w
-    (some ⟨n,project n prepared.1⟩,parsed.2+prepared.2+12)
+    (some ⟨n,project n w prepared.1⟩,parsed.2+prepared.2+12)
 
 /-- Preserve both views of the period from the checked graph-only wire. -/
 def prepareRetained (source : Bits) : Option (Σ n, Retained n) × Nat :=
-  prepareWith source fun _ data => data
+  prepareWith source fun _ _ data => data
+
+/-- Keep the original rational fields with the retained distance table. -/
+def prepareRetainedWithWeights (source : Bits) : Option (Σ n, Weights n × Retained n) × Nat :=
+  prepareWith source fun _ w data => (w,data)
+
+theorem prepareRetainedWithWeights_refines (source : Bits) :
+    ((prepareRetainedWithWeights source).1.map (fun ⟨n,_,data⟩ => ⟨n,data⟩),
+      (prepareRetainedWithWeights source).2) = prepareRetained source := by
+  simp only [prepareRetainedWithWeights,prepareRetained,prepareWith]
+  split <;> rfl
+
+theorem prepareRetainedWithWeights_value (source : Bits) :
+    (prepareRetainedWithWeights source).1 = (MeasuredRescaleWire.unpack source).map
+      fun ⟨n,A,w⟩ => ⟨n,(w,(retain A w).1)⟩ := by
+  simp only [prepareRetainedWithWeights,prepareWith,MeasuredRescaleWire.unpackPaid_value]
+  cases MeasuredRescaleWire.unpack source with
+  | none => rfl
+  | some graph => obtain ⟨n,A,w⟩ := graph; rfl
 
 /-- The original natural-period view of the checked graph-only wire. -/
 def prepare (source : Bits) : Option (Σ n, Output n) × Nat :=
-  prepareWith source fun _ data => (data.adjacency,data.periodNat,data.entries)
+  prepareWith source fun _ _ data => (data.adjacency,data.periodNat,data.entries)
 
 theorem prepareRetained_value (source : Bits) :
     (prepareRetained source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ => ⟨n,(retain A w).1⟩ := by

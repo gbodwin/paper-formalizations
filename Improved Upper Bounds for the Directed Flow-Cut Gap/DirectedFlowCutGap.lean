@@ -585,6 +585,7 @@ import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactUniformSupport
 import DirectedFlowCutGap.CompleteCacheTraffic
+import DirectedFlowCutGap.ComputedGroupedAllowanceWire
 import DirectedFlowCutGap.ComputedPotential
 import DirectedFlowCutGap.ComputedPotentialWire
 import DirectedFlowCutGap.ConcreteExpressionBounds
@@ -1068,6 +1069,7 @@ import DirectedFlowCutGap.MaterializedPathSum
 import DirectedFlowCutGap.MeasuredAdaptiveBudgetArithmetic
 import DirectedFlowCutGap.MeasuredAdaptiveEdgeWire
 import DirectedFlowCutGap.MeasuredAdaptivePrecision
+import DirectedFlowCutGap.MeasuredAllowanceCeiling
 import DirectedFlowCutGap.MeasuredBandSchedule
 import DirectedFlowCutGap.MeasuredBandSort
 import DirectedFlowCutGap.MeasuredBinaryRationalDecode
@@ -1095,6 +1097,7 @@ import DirectedFlowCutGap.MeasuredColumnSparsestRound
 import DirectedFlowCutGap.MeasuredCommonArcs
 import DirectedFlowCutGap.MeasuredCommonQuotaPreparation
 import DirectedFlowCutGap.MeasuredCommonQuotaWire
+import DirectedFlowCutGap.MeasuredComputedAllowance
 import DirectedFlowCutGap.MeasuredComputedPotentialWire
 import DirectedFlowCutGap.MeasuredConcurrentCover
 import DirectedFlowCutGap.MeasuredCostReplica

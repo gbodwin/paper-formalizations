@@ -7,6 +7,8 @@ threshold table, and draw from its exact ordered family on the literal tape. -/
 namespace DirectedFlowCutGap.MeasuredOrientedFamilyWire
 
 open BinaryArithmetic (Bits)
+open BinaryFractionalWalkOracle (Adjacency)
+open RationalEdgeThresholds (Weights)
 open MeasuredDistanceCoordinates (prepareRetained prepareRetained_value prepareRetained_bounds)
 open DistancePotentialCover.Grouped (FamilyOutput)
 open GroupedEdgeFairTape (Draw)
@@ -23,6 +25,51 @@ def familyRowsOnSource (source : Bits) : Option (Σ n, List (GroupedCutRows n)) 
   | some ⟨n,data⟩ =>
     let cuts := rowsFrom data
     (some ⟨n,cuts.1⟩,ready.2+cuts.2+4)
+
+private def rowsWithGraph (source : Bits) :
+    Option (Σ n, Adjacency n × Weights n × List (GroupedCutRows n)) × Nat :=
+  let ready := MeasuredDistanceCoordinates.prepareRetainedWithWeights source
+  match ready.1 with
+  | none => (none,ready.2+4)
+  | some ⟨n,w,data⟩ =>
+    let cuts := rowsFrom data
+    (some ⟨n,data.adjacency,w,cuts.1⟩,ready.2+cuts.2+4)
+
+private theorem rowsWithGraph_refines (source : Bits) :
+    ((rowsWithGraph source).1.map (fun ⟨n,_,_,rows⟩ => ⟨n,rows⟩),
+      (rowsWithGraph source).2) = familyRowsOnSource source := by
+  unfold rowsWithGraph familyRowsOnSource
+  rw [← MeasuredDistanceCoordinates.prepareRetainedWithWeights_refines source]
+  cases seen : (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 with
+  | none => simp [seen]
+  | some graph => obtain ⟨n,w,data⟩ := graph; simp [seen]
+
+/-- Keep the parsed graph and lengths, paying for the additional record fields. -/
+def familyWithGraphOnSource (source : Bits) :
+    Option (Σ n, Adjacency n × Weights n × List (GroupedCutRows n)) × Nat :=
+  let result := rowsWithGraph source
+  (result.1,result.2+8)
+
+theorem familyWithGraphOnSource_refines (source : Bits) :
+    ((familyWithGraphOnSource source).1.map (fun ⟨n,_,_,rows⟩ => ⟨n,rows⟩),
+      (familyWithGraphOnSource source).2) =
+      ((familyRowsOnSource source).1,(familyRowsOnSource source).2+8) := by
+  have fields := congrArg Prod.fst (rowsWithGraph_refines source)
+  have fee := congrArg Prod.snd (rowsWithGraph_refines source)
+  exact Prod.ext fields (congrArg (fun spent => spent+8) fee)
+
+theorem familyWithGraphOnSource_some {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (parsed : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    ∃ rows : List (GroupedCutRows n),
+      (familyWithGraphOnSource source).1 = some ⟨n,A,w,rows⟩ ∧
+      rows.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w := by
+  simp only [familyWithGraphOnSource,rowsWithGraph,MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,parsed,Option.map_some]
+  refine ⟨_,rfl,?_⟩
+  exact SharedMeasuredOrientation.family_value A w _ _ _ _ (MeasuredPotentialPeriod.evaluate_value w)
+
+theorem familyWithGraphOnSource_none {source : Bits} (parsed : MeasuredRescaleWire.unpack source = none) :
+    (familyWithGraphOnSource source).1 = none := by
+  simp [familyWithGraphOnSource,rowsWithGraph,MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,parsed]
 
 def familyOnSource (source : Bits) : Option (Σ n, FamilyOutput n) × Nat :=
   let result := familyRowsOnSource source
@@ -59,6 +106,13 @@ theorem familyOnSource_paid (source : Bits) : (familyOnSource source).2 ≤ fami
       (SharedMeasuredOrientation.family_paid _ _ _ _ _ _ period coordinates).trans
         (SharedMeasuredOrientation.budget_mono vertices le_rfl)
     exact Nat.add_le_add_right (Nat.add_le_add prep work) 4
+
+theorem familyWithGraphOnSource_paid (source : Bits) :
+    (familyWithGraphOnSource source).2 ≤ familyBudget source.length+8 := by
+  have equal : (familyWithGraphOnSource source).2 = (familyRowsOnSource source).2+8 :=
+    congrArg Prod.snd (familyWithGraphOnSource_refines source)
+  rw [equal]
+  exact Nat.add_le_add_right (familyOnSource_paid source) 8
 
 def drawOnSource (source : Bits) (trials : Nat) (tape : Bits) : Option (Σ n, Draw n) × Nat :=
   let cuts := familyOnSource source
