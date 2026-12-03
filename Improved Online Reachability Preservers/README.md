@@ -2330,6 +2330,33 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L159)
   · [Full-bridge-free example](OnlineReachabilityPreservers/HalfSixMixedRectangleErasure.lean#L254).
 
+  An arbitrary deletion leaves closed blocks exactly when it hits
+  each seven-incidence union of rectangles with different path pairs
+  and different vertex pairs meeting at one incidence. A single mask
+  can hit these unions and the two triangle interval obstructions.
+  For simple input of mass $M$, let $C$ count the occupied incidences
+  removed by the mask. If $M$ is at most $r(M-C)$, multiplying the
+  next repair's retained mass by $2r$ gives at least $M$, and the
+  repaired rows satisfy both interval tests. For half-six-free input
+  with positive budgets at most $M$, the indexed cleaner retains
+  at least $M/(784r)$. For distinct nonempty simple half-six-free
+  input with positive budgets and $M$ at least the vertex budget,
+  distinct nonempty output retains at least $M/(14112r)$. Both
+  cleaners stay within the original budgets and preserve half-six
+  exclusion. The mask supplies the interval cover, so the original
+  rows may fail the interval tests.
+  A six-path example excludes half-bridges at every size and has
+  both a mixed rectangle union and a backward terminal pattern.
+  One deletion out of thirteen incidences fixes both conditions
+  and leaves one rectangle. Hitting every rectangle and meeting
+  both interval tests in the first deletion requires at least
+  two occupied incidences on that example.
+  [Exact first deletion criterion](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L36)
+  · [One cover and interval-safe repair](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L75)
+  · [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L110)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L132)
+  · [One-deletion example and lower bound](OnlineReachabilityPreservers/HalfSixMixedRectangleCover.lean#L323).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
