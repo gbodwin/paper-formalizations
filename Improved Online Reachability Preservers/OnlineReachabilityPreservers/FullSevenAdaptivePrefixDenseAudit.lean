@@ -1,5 +1,6 @@
 import OnlineReachabilityPreservers.FullSevenAdaptivePrefix
 import OnlineReachabilityPreservers.FullDisjointUnion
+import OnlineReachabilityPreservers.FullSevenMirrorMiddle
 import OnlineReachabilityPreservers.RegularBridgeFreePaths
 
 /-! A dense family separating the per-block prefix rule from regularization. -/
@@ -7,19 +8,6 @@ import OnlineReachabilityPreservers.RegularBridgeFreePaths
 namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
-
-private theorem reverse_rank {V : Type*} [DecidableEq V] {row : List V}
-    (simple : row.Nodup) {x : V} (on : x ∈ row) :
-    row.reverse.idxOf x = row.length - 1 - row.idxOf x := by
-  have rank := List.idxOf_lt_length_of_mem on
-  have atRank : row[row.idxOf x] = x := List.getElem_idxOf rank
-  let i := row.length - 1 - row.idxOf x
-  have fit : i < row.reverse.length := by simp only [i,List.length_reverse]; omega
-  have mirror : row.length - 1 - i = row.idxOf x := by dsimp [i]; omega
-  have atMirror : row.reverse[i] = x := by
-    rw [List.getElem_reverse]
-    simpa only [mirror] using atRank
-  simpa only [atMirror] using (List.nodup_reverse.mpr simple).idxOf_getElem i fit
 
 private theorem localPathBlock_one_of_length128 {V : Type*} [LinearOrder V]
     {row : List V} (simple : row.Nodup) (length : row.length = 128) :
@@ -66,8 +54,8 @@ private theorem reversedLength128_charge {I V : Type*} [Fintype I] [LinearOrder 
   have earlyY : y ∈ splitListPaths paths 67 k := mem_localPathBlock.mpr ⟨yOn,by rw [yRank]⟩
   have oppX : x ∈ paths q := by simpa [same] using xOn
   have oppY : y ∈ paths q := by simpa [same] using yOn
-  have oppXRank : (paths q).idxOf x = 0 := by rw [same,reverse_rank simple xOn,length,xRank]
-  have oppYRank : (paths q).idxOf y = 61 := by rw [same,reverse_rank simple yOn,length,yRank]
+  have oppXRank : (paths q).idxOf x = 0 := by rw [same,list_idxOf_reverse_of_nodup simple xOn,length,xRank]
+  have oppYRank : (paths q).idxOf y = 61 := by rw [same,list_idxOf_reverse_of_nodup simple yOn,length,yRank]
   have oppBefore : Before (splitListPaths paths 67) a x y := by
     have onX : x ∈ splitListPaths paths 67 a := mem_localPathBlock.mpr ⟨oppX,by rw [oppXRank]⟩
     have onY : y ∈ splitListPaths paths 67 a := mem_localPathBlock.mpr ⟨oppY,by rw [oppYRank]⟩
@@ -124,7 +112,7 @@ private theorem opposingTemplate_full (cutoff : ℕ) : BridgeFree (Before opposi
       have xOn : x ∈ row := front.1
       have yOn : y ∈ row := front.2.1
       have backward : row.reverse.idxOf x < row.reverse.idxOf y := back.2.2
-      rw [reverse_rank (List.nodup_finRange _) xOn,reverse_rank (List.nodup_finRange _) yOn] at backward
+      rw [list_idxOf_reverse_of_nodup (List.nodup_finRange _) xOn,list_idxOf_reverse_of_nodup (List.nodup_finRange _) yOn] at backward
       have xFit := List.idxOf_lt_length_of_mem xOn
       have yFit := List.idxOf_lt_length_of_mem yOn
       change row.length - 1 - row.idxOf x < row.length - 1 - row.idxOf y at backward
@@ -218,7 +206,7 @@ theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
     let x : Fin N := (base i)[0]'(by rw [length]; decide)
     have on : x ∈ base i := List.getElem_mem _
     have rank : (base i).idxOf x = 0 := (valid i).2.idxOf_getElem 0 _
-    have opposite : (base i).reverse.idxOf x = 127 := by rw [reverse_rank (valid i).2 on,length,rank]
+    have opposite : (base i).reverse.idxOf x = 127 := by rw [list_idxOf_reverse_of_nodup (valid i).2 on,length,rank]
     simp [← eq,rank] at opposite
   have distinctPaired : Function.Injective paired := by
     intro u v eq

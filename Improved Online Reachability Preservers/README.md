@@ -3425,7 +3425,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [indexed](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L171)
   and [distinct nonempty](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L202)
   full-seven witnesses with the same retention, budgets, and caps as above.
-- A [dense example at the original width](OnlineReachabilityPreservers/FullSevenAdaptivePrefixDenseAudit.lean#L156)
+- A [dense example at the original width](OnlineReachabilityPreservers/FullSevenAdaptivePrefixDenseAudit.lean#L144)
   places opposite orientations on high-girth supports and adds private
   singleton rows. At width \(67\), the per-block rule charges at least
   \(122N\), exceeding the budget \(M/3=90N\). The forward prefixes
@@ -3451,6 +3451,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and leaves no second-stage charge, while the
   [bare two-step return](OnlineReachabilityPreservers/FullSevenFlexibleOppositeAudit.lean#L190)
   survives.
+- If every opposite comparison comes from two exact reverse rows of
+  length at most \(2L\), a [first-stage cover](OnlineReachabilityPreservers/FullSevenMirrorMiddle.lean#L71)
+  can select one orientation of each pair and erase only the earlier
+  ranks in \([\ell-L,L)\), using natural subtraction for the lower
+  endpoint. For selected rows of common length \(\ell\), the
+  [charge per selected row](OnlineReachabilityPreservers/FullSevenMirrorMiddle.lean#L105)
+  is at most \(L-\max(0,\ell-L)\) when \(\ell\le 2L\).
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
