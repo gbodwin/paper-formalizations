@@ -151,3 +151,14 @@ lookup result at that total. Its recorded work includes binary input
 conversion and the charged endpoint comparisons. The bound uses the
 stored fraction and supplied catalogue entry widths. Generating the
 catalogue and packing it for use remain separate obligations.
+
+The composed literal entry `drawSingletonPaidPreparedWork` accepts a
+supplied packed catalogue. It accounts for parsing, the stored original
+sum and comparison, the factor-one residual and two-hop test, the reached
+weighted-demand and closure calls, and the reached stored-profile lookup.
+It returns the same optional dimension, cut and unread tape as the
+original singleton for a catalogue packed from the supplied rational
+table. The bound uses graph and source sizes and the packed catalogue's
+entry widths. Building or packing the catalogue, materializing candidate
+paid cuts and masks after the structural test, and whole-program host
+storage operations remain outside this bound.

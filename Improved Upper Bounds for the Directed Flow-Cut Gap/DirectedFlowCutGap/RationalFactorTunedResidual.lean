@@ -472,29 +472,65 @@ singleton guard. The ordered demands and the exact returned cut agree. -/
     ChargedEdgeThresholdDemands.demands_value,
     packedCheck_eq A w ∅ (Finset.empty_subset _), paidChecked]
 
-private def singletonPaidWorkFromBudget {n : Nat}
-    (belowUnit : Bool) (total : Unit → ℚ≥0)
-    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+private def singletonPaidWorkWithStages {n : Nat}
+    (belowUnit : Bool) (unitCover : Unit → Bool × Nat) (factor : Unit → Nat × Nat)
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
   if belowUnit then (some ∅, 0)
   else
-    let unitPaid := paidEdges A w 1
-    if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then (some ∅, 0)
+    let cover := if 2 ≤ n then unitCover () else (false, 0)
+    if cover.1 then (some ∅, cover.2)
     else
       let demands := ChargedEdgeThresholdDemands.demands A w
       let check := fun X =>
         MeasuredDirectDemandClosure.packedChecks A demands.1 (DirectDemandWire.mask X)
       let empty := check ∅
-      let firstWork := demands.2 + empty.2
+      let firstWork := cover.2 + demands.2 + empty.2
       if empty.1 then (some ∅, firstWork)
       else
+        let unitPaid := paidEdges A w 1
         let afterUnit := if 2 ≤ n then check unitPaid else (false, 0)
         let secondWork := firstWork + afterUnit.2
         if afterUnit.1 then (some unitPaid, secondWork)
         else
-          let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) (total ()))
+          let found := factor ()
+          let paid := paidEdges A w found.1
           let final := check paid
-          ((if final.1 then some paid else none), secondWork + final.2)
+          ((if final.1 then some paid else none), secondWork + found.2 + final.2)
+
+private theorem singletonPaidWorkWithStages_fees {n coverFee factorFee : Nat}
+    (below : Bool) (cover : Unit → Bool × Nat) (factor : Unit → Nat × Nat)
+    (A : Adjacency n) (w : Weights n) (coverPaid : (cover ()).2 ≤ coverFee)
+    (factorPaid : (factor ()).2 ≤ factorFee) :
+    let measured := singletonPaidWorkWithStages below cover factor A w
+    let plain := singletonPaidWorkWithStages below (fun _ => ((cover ()).1, 0))
+      (fun _ => ((factor ()).1, 0)) A w
+    measured.1 = plain.1 ∧ measured.2 ≤ plain.2 + coverFee + factorFee := by
+  constructor
+  · by_cases vertices : 2 ≤ n <;>
+      simp [singletonPaidWorkWithStages, vertices, apply_ite Prod.fst]
+  · cases below <;> by_cases vertices : 2 ≤ n
+    · simp only [singletonPaidWorkWithStages, Bool.false_eq_true, ite_false, vertices, ite_true,
+        Nat.zero_add, Nat.add_zero]
+      split
+      · dsimp only
+        omega
+      split
+      · dsimp only
+        omega
+      split <;> dsimp only <;> omega
+    · simp only [singletonPaidWorkWithStages, Bool.false_eq_true, vertices, ite_false,
+        Nat.zero_add, Nat.add_zero]
+      split <;> dsimp only <;> omega
+    · simp [singletonPaidWorkWithStages]
+    · simp [singletonPaidWorkWithStages]
+
+private def singletonPaidWorkFromBudget {n : Nat}
+    (belowUnit : Bool) (total : Unit → ℚ≥0)
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  singletonPaidWorkWithStages belowUnit
+    (fun _ => (hasTwoHopCover (remove A (paidEdges A w 1)), 0))
+    (fun _ => (UniversalEdgeBudgetProfile.lookup (table ()) (total ()), 0)) A w
 
 /-- Record the work of the reached demand and closure calls. This ledger
 excludes the two-hop guard, paid-mask preparation, and exact profile lookup. -/
@@ -510,7 +546,7 @@ theorem singletonPaidWork_value {n : Nat}
     (singletonPaidWork table A w).1 = singletonPaidUsing table A w := by
   rw [congrFun (congrFun (congrFun (congrFun singletonPaid_compiler_eq n) table) A) w]
   by_cases vertices : 2 ≤ n <;>
-    simp [singletonPaidWork, singletonPaidWorkFromBudget, singletonPaidPacked, singletonPaidWithCheck,
+    simp [singletonPaidWork, singletonPaidWorkFromBudget, singletonPaidWorkWithStages, singletonPaidPacked, singletonPaidWithCheck,
       vertices, apply_ite Prod.fst]
 
 theorem singletonPaidWork_bound {n B : Nat}
@@ -534,20 +570,21 @@ theorem singletonPaidWork_bound {n B : Nat}
   have unitBound := checkBound (paidEdges A w 1)
   have finalBound := checkBound
     (paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) (originalTotal A w)))
-  simp only [singletonPaidWork, singletonPaidWorkFromBudget, decide_eq_true_eq]
+  simp only [singletonPaidWork, singletonPaidWorkFromBudget, singletonPaidWorkWithStages, decide_eq_true_eq]
   dsimp only [D] at demandBound emptyBound unitBound finalBound
   split
   · simp
-  split
-  · simp
-  split
-  · dsimp only
-    omega
   by_cases vertices : 2 ≤ n
-  · simp only [vertices, ite_true]
+  · simp only [vertices, ite_true, Nat.zero_add, Nat.add_zero]
+    split
+    · dsimp only
+      omega
+    split
+    · dsimp only
+      omega
     split <;> dsimp only <;> omega
-  · simp only [vertices, ite_false, Bool.false_eq_true, Nat.add_zero]
-    omega
+  · simp only [vertices, ite_false, Bool.false_eq_true, Nat.zero_add, Nat.add_zero]
+    split <;> dsimp only <;> omega
 
 theorem singletonPaidWork_twoHop {n : Nat} (vertices : 2 ≤ n)
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
@@ -555,7 +592,7 @@ theorem singletonPaidWork_twoHop {n : Nat} (vertices : 2 ≤ n)
     (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) :
     singletonPaidWork table A w = (some ∅, 0) := by
   by_cases small : originalTotal A w < 1 <;>
-    simp [singletonPaidWork, singletonPaidWorkFromBudget, small, vertices, cover]
+    simp [singletonPaidWork, singletonPaidWorkFromBudget, singletonPaidWorkWithStages, small, vertices, cover]
 
 theorem singletonPaidWork_width_bound {n B : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
@@ -668,6 +705,69 @@ theorem lookupOriginalStoredFactor_value {n : Nat} (A : Adjacency n) (w : Weight
       (MeasuredUnitBudgetPreparation.arcMass A w).1).1 =
       UniversalEdgeBudgetProfile.lookup table (originalTotal A w) := by
   rw [lookupStoredFactor_value, MeasuredUnitBudgetPreparation.arcMass_value]
+
+/-- Compose the stored budget test with the paid-mask guard and lazy
+comparison against a supplied packed catalogue. -/
+def singletonPaidPreparedWork {n : Nat}
+    (table : Unit → Vector MeasuredEdgeBudgetLookup.Entry (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let below := originalBelowUnit total.1
+  let guarded := singletonPaidWorkWithStages below.1 (fun _ => unitPaidTwoHopCover A w)
+    (fun _ => lookupStoredFactor (table ()) total.1) A w
+  (guarded.1, total.2 + below.2 + 20*n*n + 12*n + 4 + guarded.2)
+
+theorem singletonPaidPreparedWork_refines {n width : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    let total := (MeasuredUnitBudgetPreparation.arcMass A w).1
+    let prepared := singletonPaidPreparedWork (fun _ => MeasuredEdgeBudgetLookup.pack (table ())) A w
+    let prior := singletonPaidBudgetWork table A w
+    prepared.1 = prior.1 ∧ prepared.2 ≤ prior.2 + (unitPaidTwoHopCover A w).2 +
+      (lookupStoredFactor (MeasuredEdgeBudgetLookup.pack (table ())) total).2 := by
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let below := originalBelowUnit total.1
+  let cover := unitPaidTwoHopCover A w
+  let factor := lookupStoredFactor (MeasuredEdgeBudgetLookup.pack (table ())) total.1
+  have guard := (unitPaidTwoHopCover_spec A w (fun e => fits e.1 e.2)).1
+  have lookup := lookupOriginalStoredFactor_value A w (table ())
+  have stages := singletonPaidWorkWithStages_fees below.1 (fun _ => cover)
+    (fun _ => factor) A w (Nat.le_refl _) (Nat.le_refl _)
+  have refined : singletonPaidWorkWithStages below.1
+      (fun _ => (cover.1,0)) (fun _ => (factor.1,0)) A w =
+      singletonPaidWorkFromBudget below.1 (fun _ => (BinaryRational.decode total.1).value) table A w := by
+    simp only [cover, guard, factor, total, lookupOriginalStoredFactor_value, singletonPaidWorkFromBudget,
+      MeasuredUnitBudgetPreparation.arcMass_value]
+  rw [refined] at stages
+  constructor
+  · exact stages.1
+  · have combined := Nat.add_le_add_left stages.2 (total.2 + below.2 + 20*n*n + 12*n + 4)
+    simpa only [singletonPaidPreparedWork, singletonPaidBudgetWork, total, below, cover, factor,
+      Nat.add_assoc] using combined
+
+def singletonPreparedWorkBudget (n width profileWidth : Nat) : Nat :=
+  let totalWidth := n*n*(width+1)+1
+  singletonOriginalBudgetCost n width + ChargedEdgeThresholdDemands.demandBudget n width +
+    3 * MeasuredDirectDemandClosure.packedChecksBudget n (n*n) +
+    (MeasuredHeavyMask.budget n width + packedTwoHopCoverBudget n + 4) +
+    storedFactorLookupBudget (n-1) totalWidth (max totalWidth profileWidth)
+
+theorem singletonPaidPreparedWork_paid {n width profileWidth : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) (positive : 1 ≤ width)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width)
+    (entries : ∀ i, (MeasuredEdgeBudgetLookup.selected (MeasuredEdgeBudgetLookup.pack (table ())) i).fits
+      (max (n*n*(width+1)+1) profileWidth)) :
+    (singletonPaidPreparedWork (fun _ => MeasuredEdgeBudgetLookup.pack (table ())) A w).2 ≤
+      singletonPreparedWorkBudget n width profileWidth := by
+  have measured := (singletonPaidPreparedWork_refines table A w fits).2
+  have prior := singletonPaidBudgetWork_bound table A w positive fits
+  have cover := (unitPaidTwoHopCover_spec A w (fun e => fits e.1 e.2)).2
+  have total := (MeasuredUnitBudgetPreparation.arcMass_bounds A w positive (fun e => fits e.1 e.2)).1
+  have factor := lookupStoredFactor_paid (MeasuredEdgeBudgetLookup.pack (table ()))
+    (MeasuredUnitBudgetPreparation.arcMass A w).1 total (le_max_left _ _) entries
+  exact measured.trans (Nat.add_le_add (Nat.add_le_add prior cover) factor)
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)

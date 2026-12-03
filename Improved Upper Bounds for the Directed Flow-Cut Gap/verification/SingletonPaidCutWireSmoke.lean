@@ -47,6 +47,8 @@ private def originalBudgetFee {n : Nat} (A : Adjacency n) (w : RationalEdgeThres
   let enough := BinaryRational.le BinaryRational.one total.1
   total.2 + enough.2 + 20*n*n + 12*n + 4
 
+private instance : Inhabited MeasuredEdgeBudgetLookup.Entry := ⟨.never⟩
+
 def main : IO Unit := do
   let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
   let source := MeasuredRescaleWire.encode pathGraph halfWeights
@@ -177,3 +179,26 @@ def main : IO Unit := do
         (MeasuredEdgeBudgetLookup.lookup core (BinaryRawRational.decode exact).1).2 + 4 do
     throw (IO.userError "stored profile conversion or strict/inclusive endpoint changed")
   IO.println s!"PASS packed profile distinguishes below, strict and inclusive endpoints, work {below.2}/{equal.2}/{above.2}"
+  let inaccessiblePacked : RationalTunableEdgeWire.PackedCatalogue :=
+    fun _ => panic! "unexpected singleton profile access"
+  let stagedTwoHop := RationalTunableEdgeWire.drawSingletonPaidPreparedWork inaccessiblePacked mixed tape
+  let stagedUnit := RationalTunableEdgeWire.drawSingletonPaidPreparedWork inaccessiblePacked source tape
+  let stagedBelow := RationalTunableEdgeWire.drawSingletonPaidPreparedWork inaccessiblePacked small tape
+  let previousBelow := RationalTunableEdgeWire.drawSingletonPaidBudgetWork inaccessible small tape
+  unless stagedTwoHop.1 == shortcut.1 && stagedTwoHop.2 == shortcut.2 + guarded.2 &&
+      stagedUnit.1 == withBudget.1 && stagedUnit.2 == withBudget.2 + missed.2 &&
+      stagedBelow == previousBelow do
+    throw (IO.userError "the compositional guard changed the accepted cut, tape or reached stages")
+  IO.println s!"PASS composed singleton guard charges only reached checks, work {stagedTwoHop.2}/{stagedUnit.2}/{stagedBelow.2}"
+  let suppliedPacked : RationalTunableEdgeWire.PackedCatalogue :=
+    fun n => MeasuredEdgeBudgetLookup.pack (suppliedFactorTwo n)
+  let stagedFallback := RationalTunableEdgeWire.drawSingletonPaidPreparedWork suppliedPacked pathSource tape
+  let fallbackGuard := RationalFactorTunedResidual.unitPaidTwoHopCover longPath longWeights
+  let fallbackLookup := RationalFactorTunedResidual.lookupStoredFactor (suppliedPacked 11)
+    (MeasuredUnitBudgetPreparation.arcMass longPath longWeights).1
+  let stagedInvalid := RationalTunableEdgeWire.drawSingletonPaidPreparedWork inaccessiblePacked malformed tape
+  unless stagedFallback.1 == profileBacked.1 &&
+      stagedFallback.2 == profileBacked.2 + fallbackGuard.2 + fallbackLookup.2 &&
+      stagedInvalid.1.isNone && stagedInvalid.2 == bad.2 do
+    throw (IO.userError "the fallback or malformed wire changed its cut, tape or cost")
+  IO.println s!"PASS composed fallback charges one stored-profile lookup and rejects malformed input, work {stagedFallback.2}/{stagedInvalid.2}"
