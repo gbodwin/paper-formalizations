@@ -17,7 +17,7 @@ private theorem sum_template_labels {n t : ℕ} (f : Fin (n*t) → ℕ) :
       Fintype.sum_equiv finProdFinEquiv.symm _ _ (fun i => (congrArg f (finProdFinEquiv.apply_symm_apply i)).symm)
     _ = _ := Fintype.sum_prod_type _
 
-private theorem supportTemplateRows_length_sum {n t : ℕ} {U V : Type*} (template : Fin t → List U)
+theorem supportTemplateRows_length_sum {n t : ℕ} {U V : Type*} (template : Fin t → List U)
     (embed : Fin n → U ↪ V) : (∑ i, (supportTemplateRows template embed i).length)=n*(∑ j, (template j).length) := by
   rw [sum_template_labels]
   simp [supportTemplateRows]

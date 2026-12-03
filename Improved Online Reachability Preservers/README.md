@@ -2003,6 +2003,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Joint incidence cover](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L14)
   · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L101)
   · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L122).
+  For each finite input half cutoff at least six, the construction
+  gives a dense family with \(101n\) incidences within budgets
+  \(n,5n\). Canonical pruning leaves \(53n\) and fails the exact
+  rounded sufficient test. A joint mask leaves \(56n\), passes the
+  test, and gives a distinct nonempty
+  original-average witness at cutoff six.
+  [Dense separation and witness](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L304).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

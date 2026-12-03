@@ -2293,6 +2293,23 @@ retention at least \(M/(392r)\) for indexed rows and
 · [Output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L79)
 · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L122).
 
+For every finite half-bridge cutoff at least six, a dense family of
+distinct nonempty simple rows separates the two rounded sufficient
+tests. One increasing row and four reversed blocks on each high-girth
+support give \(101n\) incidences within budgets \(n,5n\). Canonical
+opposite pruning leaves \(53n\) and its trim and peeling charge is
+at least \(53n\). A joint mask leaves \(56n\), strictly above that
+mass's charge. The supports confine any directed comparison triangle
+on distinct rows to one template, which has none. The joint cover
+therefore gives a distinct nonempty witness at cutoff six with mass
+between \(M/8\) and \(M\) and all four original-average caps inside
+both original budgets. The failed pruning test establishes a
+limitation of that sufficient criterion.
+[Dense separation and witness](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L304)
+· [Exact template masses](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L250)
+· [Girth confines directed triangles](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L12)
+· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L122).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
