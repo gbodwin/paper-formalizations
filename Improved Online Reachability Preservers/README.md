@@ -1560,6 +1560,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   is at least two, the budgets are positive and \(M\ge n\).
   [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
   · [Distinct witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
+  For a density-maximizing incidence rectangle with both means at least
+  100, clipping and a second finite maximization give factor-\(15/4\)
+  output-average bounds and retain at least \(67/125\) of the selected
+  rectangle's mass. Combining such rectangles across the input remains open.
+  [Clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
+  · [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

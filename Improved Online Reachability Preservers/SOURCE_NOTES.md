@@ -1048,6 +1048,28 @@ factor-four conclusion stays open in the remaining cases.
 · [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
 
+For one incidence rectangle, maximize \(M^2/(ab)\), where \(M\) is
+mass and \(a,b\) are the two support sizes. The maximum has at least
+the initial normalized density. A subrectangle occupying a fraction
+\(x\) of one side and all of the other has mass \(U\) with
+\(U^2\le M^2x\). This bounds the excess above twice the mean by
+\(M/8\) on each side. Clip at the ceiling of each threshold, then
+intersect the two results to keep at least \(3M/4\).
+
+On the clipped incidences maximize \(K^{15}/(cd)^4\), where \(K\)
+is retained mass and \(c,d\) are the final support sizes. Deleting
+a fiber smaller than four fifteenths of the current corresponding
+mean would strictly improve that score. If \(z=cd/(ab)\) and
+\(u=K/M\), the two maximum comparisons give \(u^2\le z\) and
+\((3/4)^{15}z^4\le u^{15}\). Hence \(u\ge67/125\). When the
+two means before clipping are at least 100, this retention also
+pays for rounding up the clipping thresholds. The four resulting
+bounds use the output means with factor \(15/4\). The retention
+fraction is relative to the selected first rectangle. A global
+mass guarantee and combination across the input remain open.
+[Maximum and clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
+· [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
+
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
 systems. For a positive number

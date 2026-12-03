@@ -4850,6 +4850,19 @@ factor-four conclusion stays open in the remaining cases.
 · [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
 
+The density-maximizing incidence rectangle has squared mass divided
+by support product at least that of the initial rectangle. Its
+one-sided density comparisons bound the clipping loss. Intersecting
+the two clipped subsets retains at least three quarters of the
+maximizer's mass. A second optimum over the clipped incidences has
+both lower caps at four fifteenths of its own means and retains
+at least \(67/125\) of the first rectangle's mass. When both means
+of the first rectangle are at least 100, it also has both upper
+caps at \(15/4\) of its own means. This supplies one component of
+an output-average cleaning argument. The global guarantee is open.
+[Maximum and clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
+· [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
+
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
 systems. For a positive number
