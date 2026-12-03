@@ -2204,6 +2204,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original rows satisfy it.
   [Exact row length by graph degree](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L595) · [Optimal repair at any block width](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L208) · [Midpoint retention on every row](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L883) · [Original-average caps for regular reversal graphs](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L230)
 
+- If the bipartite graph of original incidences has no six-cycle, color an
+  incidence by whether it is the corner with the larger row and vertex
+  indices in a rectangle. A diagonal joining the smaller and larger
+  corners connects different colors because two
+  consecutive diagonals would create a six-cycle. Keeping the heavier
+  color repairs all pairwise intersections and retains at least half the
+  incidences. Six-cycle exclusion also rules out the three-row bridges
+  needed for the two interval conditions. The premise allows four-cycles,
+  for example the two opposite lists on two vertices. With simple input
+  excluding half-bridges through size six and positive budgets at most
+  the mass, this yields all four output-average caps within both budgets
+  at loss factor 784. With distinct nonempty input, the distinct nonempty
+  version has loss factor 14112. The incidence coloring is from
+  [Grósz, Methuku and Tompkins, Section 2](https://arxiv.org/abs/1708.05454).
+  [Exact six-cycle hypothesis](OnlineReachabilityPreservers/HalfSixHexagonFreeRepair.lean#L26)
+  · [Half-mass joint repair](OnlineReachabilityPreservers/HalfSixHexagonFreeRepair.lean#L147)
+  · [Indexed cleaning](OnlineReachabilityPreservers/HalfSixHexagonFreeRepair.lean#L213)
+  · [Distinct nonempty cleaning](OnlineReachabilityPreservers/HalfSixHexagonFreeRepair.lean#L235)
+  · [Four-cycle example](OnlineReachabilityPreservers/HalfSixHexagonFreeRepair.lean#L255).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
