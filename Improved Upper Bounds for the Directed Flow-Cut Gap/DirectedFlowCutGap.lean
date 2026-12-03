@@ -581,6 +581,7 @@ import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompleteCacheTraffic
 import DirectedFlowCutGap.ComputedPotential
+import DirectedFlowCutGap.ComputedPotentialWire
 import DirectedFlowCutGap.ConcreteExpressionBounds
 import DirectedFlowCutGap.ConcreteExpressionProgram
 import DirectedFlowCutGap.ConcurrentDuality
@@ -647,6 +648,7 @@ import DirectedFlowCutGap.DirectBinaryEdgeWireCost
 import DirectedFlowCutGap.DirectDemandCut
 import DirectedFlowCutGap.DirectDemandFactor
 import DirectedFlowCutGap.DirectDemandFirstEdge
+import DirectedFlowCutGap.DirectDemandFirstPackedEdge
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.DirectNaturalView
 import DirectedFlowCutGap.DispatchBitCountersAmortized
@@ -1762,6 +1764,7 @@ import DirectedFlowCutGap.TinyEdgePreprocessing
 import DirectedFlowCutGap.TotalAddressedExecution
 import DirectedFlowCutGap.TotalGuardedPackedExecution
 import DirectedFlowCutGap.TotalRawGraphExecution
+import DirectedFlowCutGap.TotalTypedDispatch
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import DirectedFlowCutGap.UniformCutDenominator
 import DirectedFlowCutGap.UniformCutoffStorage

@@ -2,6 +2,7 @@ import DirectedFlowCutGap.IndexedReservedProfile
 import DirectedFlowCutGap.FuelReservedDispatch
 import DirectedFlowCutGap.PaidIndexedPackedRom
 import DirectedFlowCutGap.UnmeteredDispatchBitCounters
+import DirectedFlowCutGap.TotalTypedDispatch
 
 /-! Run the packed instruction stream with the typed collector at the
 original threshold. The alternative reserves the dispatch ledger once
@@ -411,5 +412,133 @@ theorem planWithBinaryCounters_paid {threshold : Nat} (positive : 0 < threshold)
   rw [planWithBinaryCounters_fee,eval_add]
   exact Nat.add_le_add (paid D) (UnmeteredDispatchBitCounters.run_counters_paid
     PhysicalCanonicalChecked.checkedInstructions threshold (PhysicalSourceDispatch.parseLabel 48) _)
+
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions PhysicalCanonicalChecked.program in
+private theorem certified_bank {packet : Vector (DispatchCore.Instruction 13384) 13384 × Bits}
+    (loaded : bank.1 = some packet) : packet.1.get = PhysicalCanonicalChecked.program := by
+  have same := Option.some.inj (loaded.symm.trans bank_value)
+  have tables : packet.1 = PhysicalCanonicalChecked.checkedInstructions := congrArg Prod.fst same
+  exact (congrArg (fun table => table.get) tables).trans PhysicalCanonicalChecked.checkedInstructions_value
+
+private def executeCertified {A B : Type} (loaded : Read A)
+    (consume : ∀ packet, loaded.1 = some packet → B) (fee : Nat) : Read B :=
+  match observed : loaded.1 with
+  | none => (none,1820943+loaded.2)
+  | some packet => (some (consume packet observed),1820943+(loaded.2+fee))
+
+private theorem executeCertified_value {A B : Type} (loaded : Read A)
+    (consume : ∀ packet, loaded.1 = some packet → B) (fee : Nat) {packet : A}
+    (present : loaded.1 = some packet) (expected : B)
+    (agrees : ∀ p h, consume p h = expected) :
+    executeCertified loaded consume fee = (some expected,1820943+(loaded.2+fee)) := by
+  unfold executeCertified
+  split
+  · rename_i absent
+    rw [present] at absent
+    contradiction
+  · rw [agrees]
+
+private def runWithProvedTermination {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D)
+    (fuel : Nat) : Read (Run 13384) :=
+  executeCertified bank
+    (fun packet loaded => TotalTypedDispatch.withTable D positive source isInput packet.1 (certified_bank loaded))
+    (FuelReservedDispatch.budget 13384 threshold fuel)
+
+private theorem execute_found (driver : PackedDispatch)
+    (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
+    (reserve threshold fuel : Nat) (input : Bits) {table : Vector (DispatchCore.Instruction 13384) 13384}
+    {rest : Bits} (present : loaded.1 = some (table,rest)) :
+    (execute driver loaded reserve threshold fuel input).1 = some (driver table threshold fuel input).1 := by
+  change (loaded >>= fun packet => (some (driver packet.1 threshold fuel input).1,
+    (driver packet.1 threshold fuel input).2)).1 = _
+  simp only [Read.bind_value,present,Option.bind_some]
+
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions FuelReservedDispatch.run in
+private theorem reserved_shape (threshold fuel : Nat) (source : Bits) :
+    runWithFuelReservation threshold fuel source =
+      (some (FuelReservedDispatch.run PhysicalCanonicalChecked.checkedInstructions threshold fuel
+        (PhysicalSourceDispatch.parseLabel 48) source).1,
+        1820943+(bank.2+FuelReservedDispatch.budget 13384 threshold fuel)) := by
+  unfold runWithFuelReservation
+  apply Prod.ext
+  · exact execute_found dispatchWithFuelReservation bank _ _ _ _ bank_value
+  · rw [execute_fee dispatchWithFuelReservation bank _ _ _ _ bank_value]
+    simp only [dispatchWithFuelReservation,FuelReservedDispatch.run]
+
+set_option maxRecDepth 4096 in
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions PhysicalCanonicalChecked.program
+  PhysicalCanonicalChecked.run CheckedFuelNatural.make PhysicalSourceDispatch.steps PhysicalSourceDispatch.input
+  FuelReservedDispatch.run in
+private theorem runWithProvedTermination_shape {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) (fuel : Nat) :
+    runWithProvedTermination D positive source isInput fuel =
+      (some (PhysicalCanonicalChecked.run threshold D),1820943+(bank.2+FuelReservedDispatch.budget 13384 threshold fuel)) := by
+  unfold runWithProvedTermination
+  exact executeCertified_value bank _ _ bank_value _
+    (fun packet loaded => TotalTypedDispatch.withTable_value D positive source isInput packet.1 (certified_bank loaded))
+
+attribute [local irreducible] PhysicalCanonicalChecked.checkedInstructions PhysicalCanonicalChecked.program
+  PhysicalCanonicalChecked.run CheckedFuelNatural.make PhysicalSourceDispatch.steps PhysicalSourceDispatch.input in
+private theorem reserved_source_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+    (FuelReservedDispatch.run PhysicalCanonicalChecked.checkedInstructions threshold (CheckedFuelNatural.make source).1
+      (PhysicalSourceDispatch.parseLabel 48) source).1 = PhysicalCanonicalChecked.run threshold D := by
+  rw [isInput]
+  have enough : PhysicalSourceDispatch.steps D+1 ≤ (CheckedFuelNatural.make (PhysicalSourceDispatch.input D)).1 := by
+    rw [CheckedFuelNatural.make_value,eval_add,eval_one]
+    exact Nat.add_le_add_right (PhysicalSourceDispatch.steps_polynomial D) 1
+  unfold FuelReservedDispatch.run
+  dsimp only
+  rw [PhysicalCanonicalChecked.checkedInstructions_value]
+  exact CheckedLargerFuel.dispatch_value D positive enough
+
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions PhysicalCanonicalChecked.run
+  CheckedFuelNatural.make FuelReservedDispatch.run in
+private theorem runWithProvedTermination_matches {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+    let fuel := (CheckedFuelNatural.make source).1
+    runWithProvedTermination D positive source isInput fuel = runWithFuelReservation threshold fuel source := by
+  dsimp only
+  rw [runWithProvedTermination_shape,reserved_shape,reserved_source_value D positive source isInput]
+
+def planWithProvedTermination {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+    Read (Plan n) :=
+  CheckedCanonicalValidated.fromVerifiedRomSource
+    (fun _ fuel _ => runWithProvedTermination D positive source isInput fuel) n threshold source
+
+private theorem plans_match (d₁ d₂ : CheckedCanonicalValidated.RomDriver)
+    (n threshold : Nat) (input : Bits)
+    (same : d₁ threshold (CheckedFuelNatural.make input).1 input =
+      d₂ threshold (CheckedFuelNatural.make input).1 input) :
+    CheckedCanonicalValidated.fromVerifiedRomSource d₁ n threshold input =
+      CheckedCanonicalValidated.fromVerifiedRomSource d₂ n threshold input := by
+  apply Prod.ext
+  · rw [decode_eq,decode_eq,same]
+  · rw [source_fee,source_fee,same]
+
+attribute [local irreducible] CheckedFuelNatural.make runWithProvedTermination runWithFuelReservation in
+theorem planWithProvedTermination_matches {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+    planWithProvedTermination D positive source isInput = planWithFuelReservation n threshold source :=
+  plans_match _ _ n threshold source (runWithProvedTermination_matches D positive source isInput)
+
+theorem planWithProvedTermination_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+    (planWithProvedTermination D positive source isInput).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  rw [planWithProvedTermination_matches,isInput]
+  exact planWithFuelReservation_value D positive
+
+theorem planWithProvedTermination_paid {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n)
+      (source : Bits) (isInput : source = PhysicalSourceDispatch.input D),
+      (planWithProvedTermination D positive source isInput).2 ≤ p.eval source.length := by
+  obtain ⟨p,paid⟩ := planWithFuelReservation_paid positive
+  refine ⟨p,?_⟩
+  intro n D source isInput
+  rw [planWithProvedTermination_matches,isInput]
+  exact paid D
 
 end DirectedFlowCutGap.ReservedPackedRom

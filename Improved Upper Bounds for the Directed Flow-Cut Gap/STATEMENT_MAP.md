@@ -529,3 +529,24 @@ tape, including the exact unread tape. The packed plan adds the separately
 checked counter charge to the existing reservation. This proves the
 recorded-charge bound through original framing, with whole structural
 bit time as a separate obligation.
+
+
+The [literal computed-potential wire](DirectedFlowCutGap/ComputedPotentialWire.lean)
+accepts the original graph-only bitstring with rational lengths and no
+explicit demands. It computes the exact integer instance factor for
+conservative lengths and writes a cut frame with the exact unread tape.
+The tape allowance is bounded by the square of one plus the cube of the
+source length. The fair-tape arc marginal meets the original universal
+factor when the lengths are conservative, `n ≥ 4`, and original `W > 1`.
+
+The [typed dispatcher with a termination proof](DirectedFlowCutGap/TotalTypedDispatch.lean)
+runs the original packed instruction table without testing or decrementing
+a fuel counter in the loop. It preserves the final state, events, elapsed
+ticks, optional cut frame and the earlier plan ledger. A checked bound on
+the instruction count comes from the original serialized operand.
+
+The [direct-demand-first packed edge solver](DirectedFlowCutGap/DirectDemandFirstPackedEdge.lean)
+uses the packed binary-counter fallback on the complete original tape when
+the direct-demand test declines. Lean proves the same complete frame,
+tape bound and two-scale approximation guarantee under the prior
+parse, feasible-comparator and positive-exponent-slack conditions.

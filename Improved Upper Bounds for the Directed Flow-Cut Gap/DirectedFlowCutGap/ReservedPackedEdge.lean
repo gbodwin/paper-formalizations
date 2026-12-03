@@ -11,52 +11,54 @@ open AddressedFractionalWires (EdgeOutput)
 open PhysicalCoverReader (Plan)
 open Polynomial
 
-private def applyPlan {n : Nat} (runner : Bits → Read (Plan n)) (framed : Bits × Nat) :
-    Read (Plan n) :=
-  let reached := runner framed.1
-  (reached.1,framed.2+reached.2)
-
-private theorem applyPlan_value {n : Nat} (runner : Bits → Read (Plan n)) (framed : Bits × Nat)
-    (original : Bits) (same : framed.1 = original) :
-    (applyPlan runner framed).1 = (runner original).1 := by
-  unfold applyPlan
-  rw [same]
-
 private structure PlanReader where
-  read : (n : Nat) → Bits → Read (Plan n)
+  read : (n : Nat) → (D : BinaryFractionalGuesses.Input n) → (source : Bits) →
+    source = PhysicalSourceDispatch.input D → Read (Plan n)
   correct : ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
-    (read n (PhysicalSourceDispatch.input D)).1 =
+    (read n D (PhysicalSourceDispatch.input D) rfl).1 =
       some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1)
   paid : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
-    (read n (PhysicalSourceDispatch.input D)).2 ≤ p.eval (PhysicalSourceDispatch.input D).length
+    (read n D (PhysicalSourceDispatch.input D) rfl).2 ≤ p.eval (PhysicalSourceDispatch.input D).length
 
 private theorem threshold_pos : 0 < CheckedOriginalWires.threshold :=
   Nat.zero_lt_succ 1048575
 
 private def collectedPlan : PlanReader where
-  read := fun n => ReservedPackedRom.plan n CheckedOriginalWires.threshold
+  read := fun n _ source _ => ReservedPackedRom.plan n CheckedOriginalWires.threshold source
   correct := fun D => ReservedPackedRom.plan_value D threshold_pos
   paid := ReservedPackedRom.plan_paid threshold_pos
 
 private def reservedPlan : PlanReader where
-  read := fun n => ReservedPackedRom.planWithFuelReservation n CheckedOriginalWires.threshold
+  read := fun n _ source _ => ReservedPackedRom.planWithFuelReservation n CheckedOriginalWires.threshold source
   correct := fun D => ReservedPackedRom.planWithFuelReservation_value D threshold_pos
   paid := ReservedPackedRom.planWithFuelReservation_paid threshold_pos
 
 private def binaryCounterPlan : PlanReader where
-  read := fun n => ReservedPackedRom.planWithBinaryCounters n CheckedOriginalWires.threshold
+  read := fun n _ source _ => ReservedPackedRom.planWithBinaryCounters n CheckedOriginalWires.threshold source
   correct := fun D => ReservedPackedRom.planWithBinaryCounters_value D threshold_pos
   paid := ReservedPackedRom.planWithBinaryCounters_paid threshold_pos
 
-private def runner (plan : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
-  applyPlan (plan.read n) (BinarySourceSerialization.run D)
+private def totalPlan : PlanReader where
+  read := fun _ D source isInput => ReservedPackedRom.planWithProvedTermination D threshold_pos source isInput
+  correct := fun D => ReservedPackedRom.planWithProvedTermination_value D threshold_pos _ rfl
+  paid := by
+    obtain ⟨p,bound⟩ := ReservedPackedRom.planWithProvedTermination_paid threshold_pos
+    exact ⟨p,fun D => bound D _ rfl⟩
+
+private def runner (reader : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
+  let framed := BinarySourceSerialization.run D
+  let read := reader.read n D framed.1 (BinarySourceSerialization.run_value D)
+  (read.1,framed.2+read.2)
 
 set_option maxRecDepth 4096 in
 attribute [local irreducible] BinarySourceSerialization.run BinaryFractionalGuesses.solveInput in
-private theorem runner_value (plan : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) :
-    (runner plan D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
-  (applyPlan_value (plan.read n) (BinarySourceSerialization.run D)
-    (PhysicalSourceDispatch.input D) (BinarySourceSerialization.run_value D)).trans (plan.correct D)
+private theorem runner_value (reader : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) :
+    (runner reader D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+  have same (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+      (reader.read n D source isInput).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
+    subst source
+    exact reader.correct D
+  exact same _ (BinarySourceSerialization.run_value D)
 
 private def entry (plan : PlanReader) (source : Bits) : Read (Σ n, EdgeData n) :=
   AddressedFractionalEntry.edgeWithReader AddressedCompactSourceInput.edge (runner plan) source
@@ -105,6 +107,9 @@ def edgeWithFuelReservation (confidence : Nat) (source tape : Bits) : Read Bits 
 def edgeWithBinaryCounters (confidence : Nat) (source tape : Bits) : Read Bits :=
   edgeWith binaryCounterPlan confidence source tape
 
+def edgeWithProvedTermination (confidence : Nat) (source tape : Bits) : Read Bits :=
+  edgeWith totalPlan confidence source tape
+
 private theorem edgeWith_bits (plan : PlanReader) (confidence : Nat) (source tape : Bits) :
     (edgeWith plan confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 := by
   change (edgeWith plan confidence source tape).1 =
@@ -128,6 +133,10 @@ theorem edgeWithBinaryCounters_bits (confidence : Nat) (source tape : Bits) :
     (edgeWithBinaryCounters confidence source tape).1 = (edgeWithFuelReservation confidence source tape).1 :=
   (edgeWith_bits binaryCounterPlan confidence source tape).trans (edgeWith_bits reservedPlan confidence source tape).symm
 
+theorem edgeWithProvedTermination_bits (confidence : Nat) (source tape : Bits) :
+    (edgeWithProvedTermination confidence source tape).1 = (edgeWithFuelReservation confidence source tape).1 :=
+  (edgeWith_bits totalPlan confidence source tape).trans (edgeWith_bits reservedPlan confidence source tape).symm
+
 private theorem runner_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
     (runner plan D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
   obtain ⟨p,paid⟩ := plan.paid
@@ -135,12 +144,11 @@ private theorem runner_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ {n
   intro n D
   simp only [eval_add,BinarySourceSerialization.budget_eval,eval_X]
   have src := BinarySourceSerialization.run_paid D
-  have measured :
-      (plan.read n (BinarySourceSerialization.run D).1).2 ≤
-        p.eval (PhysicalSourceDispatch.input D).length := by
-    rw [BinarySourceSerialization.run_value]
+  have measured (source : Bits) (isInput : source = PhysicalSourceDispatch.input D) :
+      (plan.read n D source isInput).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
+    subst source
     exact paid D
-  exact Nat.add_le_add src measured
+  exact Nat.add_le_add src (measured _ (BinarySourceSerialization.run_value D))
 
 private theorem entry_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ source, (entry plan source).2 ≤ p.eval source.length := by
   unfold entry
@@ -197,5 +205,9 @@ theorem edgeWithFuelReservation_paid : ∃ p : Polynomial Nat, ∀ confidence so
 theorem edgeWithBinaryCounters_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
     (edgeWithBinaryCounters confidence source tape).2 ≤ p.eval (source.length+confidence) :=
   edgeWith_paid binaryCounterPlan
+
+theorem edgeWithProvedTermination_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithProvedTermination confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  edgeWith_paid totalPlan
 
 end DirectedFlowCutGap.ReservedPackedEdge
