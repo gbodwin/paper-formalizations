@@ -1978,8 +1978,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   input with unique pairwise intersections, positive budgets, and
   original length cap $\lfloor4M/p\rfloor$. If the label count fits $n$
   and $M\ge\max(n,p)$, the indexed cleaner retains at least $M/2$
-  with both budgets and all four original-average caps. The distinct
-  nonempty cleaner retains $M/8$ and needs $M\ge n$.
+  with both budgets and all four original-average caps. For distinct
+  nonempty input and $M\ge n$, the corresponding cleaner retains
+  at least $M/8$.
   A twelve-path example has eight occurrences of a shared terminal.
   All four width-four shifts there fail when the other vertices
   are kept fixed. Adaptive blocks of sizes $(3,2,3)$ preserve
@@ -1993,8 +1994,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Adaptive blocks](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L286)
   · [All twenty-four incidences within the caps](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L293).
 
-  Start with cuts that break terminal joins and a set of positions
-  where additional cuts are allowed. For each backward terminal
+  Choose starting cuts within a set of allowed positions. For each backward terminal
   pattern, either a starting cut breaks a required join or the
   allowed positions avoid the interval between its repeated
   occurrences. If the allowed positions meet every required degree
@@ -2015,6 +2015,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L221)
   · [Single uncovered window](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L331)
   · [Twelve-path completion](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L337).
+
+  The safe split may use up to twice the vertex budget before
+  trimming. When it keeps all the original mass and meets both
+  upper caps, divide its occupied labels into two sets of at most
+  $n$ and retain the heavier. At least $M/2$ survives, while the
+  rounded peeling costs sum to less than $M/2$. Repeating a fitting
+  positive block retains at least $M/8$ with the same exclusion
+  cutoff, both budgets, and all four original-average caps.
+  At $D=\lfloor4M/n\rfloor$ the total supplemental cut bound is
+  less than $n/2$, so a starting cut charge of at most $n/2$
+  makes the adaptive split fit the doubled budget. With the same
+  half-six feasibility conditions, both the indexed and the
+  distinct nonempty case retain at least $M/8$.
+  [Cleaning with twice the vertex support](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L33)
+  · [Supplemental cut charge](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L110)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L145)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L196).
 
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
