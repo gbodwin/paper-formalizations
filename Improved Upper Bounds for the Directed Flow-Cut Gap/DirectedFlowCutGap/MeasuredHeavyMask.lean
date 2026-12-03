@@ -18,64 +18,65 @@ private def eighth : Fraction := ⟨[true], [false, false, false, true], by deci
 
 private theorem eighth_value : (decode eighth).value = (1/8 : ℚ≥0) := by rfl
 
-private def inspect {n : Nat} (A : Adjacency n) (w : Weights n) (e : Edge n) :
+def atThreshold {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) : Finset (Edge n) :=
+  (RationalExactEdgeOracle.arcSet A).filter fun e => (decode cutoff).value ≤ originalWeight A w e
+
+private def inspect {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) (e : Edge n) :
     Bool × Nat :=
   if A[e.1.val][e.2.val] then
-    let compared := BinaryRational.le eighth w[e.1.val][e.2.val]
+    let compared := BinaryRational.le cutoff w[e.1.val][e.2.val]
     (compared.1, compared.2 + 5)
   else (false, 4)
 
-private theorem inspect_value {n : Nat} (A : Adjacency n) (w : Weights n) (e : Edge n) :
-    (inspect A w e).1 = true ↔ e ∈ heavy A w := by
+private theorem inspect_value {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) (e : Edge n) :
+    (inspect A w cutoff e).1 = true ↔ e ∈ atThreshold A w cutoff := by
   have actual : e ∈ graphEdges (graph A) ↔ A[e.1.val][e.2.val] = true :=
     mem_graphEdges _ _
   by_cases present : A[e.1.val][e.2.val] = true
-  · have compared :
-        (BinaryRational.le eighth w[e.1.val][e.2.val]).1 = true ↔
-          (1 / 8 : ℚ≥0) ≤ originalWeight A w e := by
-      rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true, eighth_value,
+  · have compared : (BinaryRational.le cutoff w[e.1.val][e.2.val]).1 = true ↔
+        (decode cutoff).value ≤ originalWeight A w e := by
+      rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true,
         ← MeasuredUnitBudgetPreparation.arcFraction_value A w e]
       simp [MeasuredUnitBudgetPreparation.arcFraction, present]
-    simpa only [inspect, present, ite_true, heavy, Finset.mem_filter, arcSet_value,
+    simpa only [inspect, present, ite_true, atThreshold, Finset.mem_filter, arcSet_value,
       actual, true_and] using compared
-  · simp [inspect, present, heavy, arcSet_value, actual]
+  · simp [inspect, present, atThreshold, arcSet_value, actual]
 
-private def inspectBudget (width : Nat) : Nat := 2048 * (width + 5)^2 + 5
+private def inspectBudget (width cutoffWidth : Nat) : Nat := 2048 * (width + cutoffWidth + 1)^2 + 5
 
-private theorem inspect_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (e : Edge n)
-    (fit : StoredBounded w[e.1.val][e.2.val] width) :
-    (inspect A w e).2 ≤ inspectBudget width := by
+private theorem inspect_paid {n width cutoffWidth : Nat} (A : Adjacency n) (w : Weights n)
+    (cutoff : Fraction) (e : Edge n)
+    (fit : StoredBounded w[e.1.val][e.2.val] width) (within : StoredBounded cutoff cutoffWidth) :
+    (inspect A w cutoff e).2 ≤ inspectBudget width cutoffWidth := by
   unfold inspect
   split
-  · have left : StoredBounded eighth (width + 4) := by
-      have base : StoredBounded eighth 4 := ⟨by decide, by decide⟩
-      exact BinaryFractionalWalkBounds.stored_mono base (by omega)
-    have right : StoredBounded w[e.1.val][e.2.val] (width + 4) :=
-      BinaryFractionalWalkBounds.stored_mono fit (Nat.le_add_right width 4)
-    unfold inspectBudget
+  · have left : StoredBounded cutoff (width + cutoffWidth) :=
+      BinaryFractionalWalkBounds.stored_mono within (Nat.le_add_left _ _)
+    have right : StoredBounded w[e.1.val][e.2.val] (width + cutoffWidth) :=
+      BinaryFractionalWalkBounds.stored_mono fit (Nat.le_add_right _ _)
     exact Nat.add_le_add_right (BinaryRational.le_charge left right) 5
   · unfold inspectBudget
     omega
 
 private def layoutWork (n : Nat) : Nat := 28 * n * n + 16 * n + 10
 
-def scan {n : Nat} (A : Adjacency n) (w : Weights n) : (Adjacency n × Adjacency n) × Nat :=
+def scanAt {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) : (Adjacency n × Adjacency n) × Nat :=
   let cells : Vector (Vector (Bool × Nat) n) n :=
-    Vector.ofFn fun u => Vector.ofFn fun v => inspect A w (u, v)
+    Vector.ofFn fun u => Vector.ofFn fun v => inspect A w cutoff (u, v)
   let paid : Adjacency n := Vector.ofFn fun u => Vector.ofFn fun v => cells[u.val][v.val].1
   let residual : Adjacency n :=
     Vector.ofFn fun u => Vector.ofFn fun v => A[u.val][v.val] && !paid[u.val][v.val]
   let fees := (RetainedTapeInput.allPairs n).map fun e => cells[e.1.val][e.2.val].2
   ((paid, residual), fees.sum + layoutWork n)
 
-def budget (n width : Nat) : Nat := n * n * inspectBudget width + layoutWork n
+def budgetAt (n width cutoffWidth : Nat) : Nat := n * n * inspectBudget width cutoffWidth + layoutWork n
 
-private theorem scan_support {n : Nat} (A : Adjacency n) (w : Weights n) :
-    maskSupport (scan A w).1.1 = heavy A w := by
+private theorem scan_support {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) :
+    maskSupport (scanAt A w cutoff).1.1 = atThreshold A w cutoff := by
   apply Finset.ext
   intro e
   rw [mem_maskSupport]
-  simpa only [scan, Vector.getElem_ofFn, Fin.eta] using inspect_value A w e
+  simpa only [scanAt, Vector.getElem_ofFn, Fin.eta] using inspect_value A w cutoff e
 
 private theorem withoutPaid {n : Nat} (A paid : Adjacency n) :
     (Vector.ofFn fun (u : Fin n) => Vector.ofFn fun (v : Fin n) =>
@@ -90,30 +91,45 @@ private theorem withoutPaid {n : Nat} (A paid : Adjacency n) :
   simp only [Vector.getElem_ofFn, remove]
   exact congrArg (fun b => A[u][v] && !b) tested.symm
 
-private theorem scan_residual {n : Nat} (A : Adjacency n) (w : Weights n) :
-    (scan A w).1.2 = remove A (heavy A w) := by
-  rw [← scan_support A w]
-  exact withoutPaid A (scan A w).1.1
+private theorem scan_residual {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) :
+    (scanAt A w cutoff).1.2 = remove A (atThreshold A w cutoff) := by
+  rw [← scan_support A w cutoff]
+  exact withoutPaid A (scanAt A w cutoff).1.1
 
-private theorem scan_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+private theorem scan_paid {n width cutoffWidth : Nat} (A : Adjacency n) (w : Weights n)
+    (cutoff : Fraction) (within : StoredBounded cutoff cutoffWidth)
     (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (scan A w).2 ≤ budget n width := by
-  let fees := (RetainedTapeInput.allPairs n).map fun e => (inspect A w (e.1, e.2)).2
-  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ inspectBudget width := by
+    (scanAt A w cutoff).2 ≤ budgetAt n width cutoffWidth := by
+  let fees := (RetainedTapeInput.allPairs n).map fun e => (inspect A w cutoff (e.1, e.2)).2
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ inspectBudget width cutoffWidth := by
     obtain ⟨e, _, rfl⟩ := List.mem_map.mp member
-    exact inspect_paid A w (e.1, e.2) (fit _)
+    exact inspect_paid A w cutoff (e.1, e.2) (fit _) within
   have amount : fees.length = n * n := by simp [fees, RetainedTapeInput.allPairs]
   have paid := List.sum_le_length_nsmul fees _ each
   rw [amount, nsmul_eq_mul] at paid
-  simp only [scan, Vector.getElem_ofFn, Fin.eta]
-  change fees.sum + layoutWork n ≤ n * n * inspectBudget width + layoutWork n
+  simp only [scanAt, Vector.getElem_ofFn, Fin.eta]
+  change fees.sum + layoutWork n ≤ n * n * inspectBudget width cutoffWidth + layoutWork n
   exact Nat.add_le_add_right paid (layoutWork n)
+
+theorem scan_spec_at {n width cutoffWidth : Nat} (A : Adjacency n) (w : Weights n)
+    (cutoff : Fraction) (within : StoredBounded cutoff cutoffWidth)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    maskSupport (scanAt A w cutoff).1.1 = atThreshold A w cutoff ∧
+      (scanAt A w cutoff).1.2 = remove A (atThreshold A w cutoff) ∧
+      (scanAt A w cutoff).2 ≤ budgetAt n width cutoffWidth :=
+  ⟨scan_support A w cutoff, scan_residual A w cutoff, scan_paid A w cutoff within fit⟩
+
+def scan {n : Nat} (A : Adjacency n) (w : Weights n) : (Adjacency n × Adjacency n) × Nat :=
+  scanAt A w eighth
+
+def budget (n width : Nat) : Nat := budgetAt n width 4
 
 theorem scan_spec {n width : Nat} (A : Adjacency n) (w : Weights n)
     (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
     maskSupport (scan A w).1.1 = heavy A w ∧
       (scan A w).1.2 = remove A (heavy A w) ∧
-      (scan A w).2 ≤ budget n width :=
-  ⟨scan_support A w, scan_residual A w, scan_paid A w fit⟩
+      (scan A w).2 ≤ budget n width := by
+  have fits : StoredBounded eighth 4 := ⟨by decide, by decide⟩
+  simpa only [scan, budget, atThreshold, heavy, eighth_value] using scan_spec_at A w eighth fits fit
 
 end DirectedFlowCutGap.MeasuredHeavyMask

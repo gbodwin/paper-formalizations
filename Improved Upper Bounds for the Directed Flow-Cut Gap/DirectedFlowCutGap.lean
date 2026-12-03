@@ -1105,6 +1105,7 @@ import DirectedFlowCutGap.MeasuredResidualSelection
 import DirectedFlowCutGap.MeasuredResidualWire
 import DirectedFlowCutGap.MeasuredScaledInputWidths
 import DirectedFlowCutGap.MeasuredSortedBlock
+import DirectedFlowCutGap.MeasuredSortedPaidResidual
 import DirectedFlowCutGap.MeasuredSortedQuota
 import DirectedFlowCutGap.MeasuredSparsestDistances
 import DirectedFlowCutGap.MeasuredSparsestTape
@@ -1650,6 +1651,7 @@ import DirectedFlowCutGap.ScalarQuotientRowCall
 import DirectedFlowCutGap.ScalarQuotientRowProgram
 import DirectedFlowCutGap.ScalarQuotientRowRefinement
 import DirectedFlowCutGap.ScalarQuotientRowTrace
+import DirectedFlowCutGap.SelectedSortedResidualLift
 import DirectedFlowCutGap.SelectedWeakCutLaw
 import DirectedFlowCutGap.SelfDelimitedWordProgram
 import DirectedFlowCutGap.SerializedOriginalOutput

@@ -72,18 +72,17 @@ private theorem cell_value {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)
   · simp [cell, already]
   · simp [cell, already, search_value]
 
-private def cellBudget (n : Nat) : Nat := arcComparisonWork n + 10
+private def cellBudget (n cap : Nat) : Nat := cap * (arcComparisonWork n + 4) + 6
 
-private theorem cell_paid {n : Nat} (paid : Adjacency n) (residual : Finset (Edge n)) (e : Edge n)
-    (small : residual.card ≤ 1) :
-    (cell paid residual e).2 ≤ cellBudget n := by
+private theorem cell_paid {n cap : Nat} (paid : Adjacency n) (residual : Finset (Edge n)) (e : Edge n)
+    (small : residual.card ≤ cap) :
+    (cell paid residual e).2 ≤ cellBudget n cap := by
   have size : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
   have monotone : arcComparisonWork n.size ≤ arcComparisonWork n := by
     unfold arcComparisonWork MeasuredPathMembership.vertexComparisonWork
     gcongr
-  have upper : residual.card * (arcComparisonWork n.size + 4) ≤ arcComparisonWork n + 4 := calc
-    _ ≤ 1 * (arcComparisonWork n + 4) := by gcongr
-    _ = _ := Nat.one_mul _
+  have upper : residual.card * (arcComparisonWork n.size + 4) ≤ cap * (arcComparisonWork n + 4) := by
+    gcongr
   have measured := search_paid residual e
   unfold cell cellBudget
   split
@@ -100,7 +99,9 @@ def lift {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) : Finset (Edge n
   let fees := (RetainedTapeInput.allPairs n).map fun e => cells[e.1.val][e.2.val].2
   (maskSupport mask, fees.sum + layoutWork n)
 
-def budget (n : Nat) : Nat := n * n * cellBudget n + layoutWork n
+def budgetAt (n cap : Nat) : Nat := n * n * cellBudget n cap + layoutWork n
+
+def budget (n : Nat) : Nat := budgetAt n 1
 
 theorem lift_value {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) :
     (lift paid cut).1 = cut ∪ maskSupport paid := by
@@ -108,10 +109,10 @@ theorem lift_value {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) :
   rw [show (lift paid cut).1 = maskSupport _ from rfl, mem_maskSupport]
   simpa only [Vector.getElem_ofFn, Fin.eta] using cell_value paid cut e
 
-theorem lift_paid {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) (small : cut.card ≤ 1) :
-    (lift paid cut).2 ≤ budget n := by
+theorem lift_paid_at {n cap : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) (small : cut.card ≤ cap) :
+    (lift paid cut).2 ≤ budgetAt n cap := by
   let fees := (RetainedTapeInput.allPairs n).map fun e => (cell paid cut (e.1, e.2)).2
-  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ cellBudget n := by
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ cellBudget n cap := by
     obtain ⟨e, _, rfl⟩ := List.mem_map.mp member
     apply cell_paid
     simpa using small
@@ -119,7 +120,11 @@ theorem lift_paid {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) (small 
   have paidFees := List.sum_le_length_nsmul fees _ each
   rw [amount, nsmul_eq_mul] at paidFees
   simp only [lift, Vector.getElem_ofFn, Fin.eta]
-  change fees.sum + layoutWork n ≤ n * n * cellBudget n + layoutWork n
+  change fees.sum + layoutWork n ≤ n * n * cellBudget n cap + layoutWork n
   exact Nat.add_le_add_right paidFees (layoutWork n)
+
+theorem lift_paid {n : Nat} (paid : Adjacency n) (cut : Finset (Edge n)) (small : cut.card ≤ 1) :
+    (lift paid cut).2 ≤ budget n :=
+  lift_paid_at paid cut small
 
 end DirectedFlowCutGap.MeasuredResidualLift

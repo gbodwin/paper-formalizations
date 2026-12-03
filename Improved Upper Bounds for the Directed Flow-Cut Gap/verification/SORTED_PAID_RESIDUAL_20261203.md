@@ -28,7 +28,6 @@ earlier 1/8 cutoff pays for zero arcs. The checked 1/16 residual branch
 returns all twelve path arcs after consuming five bits and leaves 1010
 unread.
 
-The result is conditional on the residual guard. It does not supply a
-vertex-near-linear original-factor uniform family for every dense graph,
-an efficient general exact-factor procedure, or complete addressed-machine
-bit time.
+The result is conditional on the residual guard. The unrestricted dense
+vertex-near-linear original-factor family, an efficient general exact-factor
+procedure, and complete addressed-machine bit time remain open.
