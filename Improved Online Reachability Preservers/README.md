@@ -2095,6 +2095,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   also attains the global deletion optimum.
   [Exact conflict criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L613) · [Minimum label count on supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L787) · [Global optimum with interleaving](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L618).
 
+  Two interleavings on the same support forest use identical local
+  row lists. Both exclude half bridges at every cutoff. One needs two
+  labels over their shared vertex and can keep at most 12 of the 13
+  incidences in a joint cover. The other needs one label there and can
+  keep all 13. Both retained masses are attained.
+  [Exclusion at every half cutoff](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L181) · [Same local lists](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L241) · [Different minimum label counts](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L83) · [Exact mass optima](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L309)
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
