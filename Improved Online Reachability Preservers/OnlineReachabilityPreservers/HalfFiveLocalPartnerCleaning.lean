@@ -227,6 +227,43 @@ private theorem alignedOppositePieces_of_packed_chunks {n p : ℕ} {J : Type*}
   simp only [oppositeChunkKey, ix, iy, jx, jy, ci, cj, Prod.mk.injEq, true_and]
   rw [inter_comm (rows j).toFinset (rows i).toFinset]
 
+/-- Split local opposite partners into aligned path pieces, preserving
+the mass and leaving at most one short piece per original row on average. -/
+theorem split_of_local_opposite_partners_with_profile {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let links (i : Fin p) (x y : Fin n) :=
+    x ∈ rows i ∧ y ∈ rows i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y
+  have pools : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups :=
+    exists_capped_path_partition_of_chunk_keys rows positive
+  obtain ⟨sizes, pieces, simplePieces, safe, width, mass, _, remainder⟩ :=
+    split_of_capped_path_partitions_preserving simple links pools
+      (fun _ pieces => (∀ i, (pieces i).length ≤ L) →
+        HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
+      (fun sizes pieces pieceSimple members covers steps apart together width => by
+        have parentMono : Monotone (fun (i : Σₗ i : Fin p, Fin (sizes i)) => i.fst) := by
+          intro i j h
+          rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
+          · exact hlt.le
+          · exact eq.le
+        have aligned := alignedOppositePieces_of_packed_chunks rows
+          (fun _ size => free (size.trans (by decide))) unique positive width
+          (fun {_ _} h => covers h) (fun {_ _ _ _} ap xa ya eq =>
+            together ap xa ya ⟨members xa, ap.symm ▸ members ya, eq⟩)
+        exact ⟨halfFive_of_alignedOppositePieces free pieceSimple parentMono
+            (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d) aligned,
+          uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
+            (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
+  obtain ⟨freePieces, uniquePieces⟩ := safe width
+  exact ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, remainder⟩
+
 /-- At half cutoff five, the original-average caps hold whenever each
 row has at most one opposite partner at a given vertex. The partner can
 vary with the vertex, and its intersection can exceed a path width. -/
@@ -245,29 +282,8 @@ theorem regularization_list_frozen_half_five_of_local_opposite_partners {n p : �
   let L := 4 * M / p
   by_cases enough : 2 * p ≤ M
   · have positive : 0 < L := (four_average_width hp long).1
-    let links (i : Fin p) (x y : Fin n) :=
-      x ∈ rows i ∧ y ∈ rows i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y
-    have pools : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups :=
-      exists_capped_path_partition_of_chunk_keys rows positive
-    obtain ⟨sizes, pieces, simplePieces, safe, width, mass, _, remainder⟩ :=
-      split_of_capped_path_partitions_preserving simple links pools
-        (fun _ pieces => (∀ i, (pieces i).length ≤ L) →
-          HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
-        (fun sizes pieces pieceSimple members covers steps apart together width => by
-          have parentMono : Monotone (fun (i : Σₗ i : Fin p, Fin (sizes i)) => i.fst) := by
-            intro i j h
-            rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
-            · exact hlt.le
-            · exact eq.le
-          have aligned := alignedOppositePieces_of_packed_chunks rows
-            (fun _ size => free (size.trans (by decide))) unique positive width
-            (fun {_ _} h => covers h) (fun {_ _ _ _} ap xa ya eq =>
-              together ap xa ya ⟨members xa, ap.symm ▸ members ya, eq⟩)
-          exact ⟨halfFive_of_alignedOppositePieces free pieceSimple parentMono
-              (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d) aligned,
-            uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
-              (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
-    obtain ⟨freePieces, uniquePieces⟩ := safe width
+    obtain ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, remainder⟩ :=
+      split_of_local_opposite_partners_with_profile rows simple free unique positive
     let full := (univ : Finset (Σₗ i : Fin p, Fin (sizes i))).filter
       (fun i => L / 2 < (pieces i).length)
     have rest : (univ \ full).card ≤ p := by

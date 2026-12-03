@@ -138,21 +138,42 @@ theorem widthLocallyGroupedRows_block_profile {I V : Type*} [Fintype I] [Fintype
       _ = ((occurrences sets v).image (group v.fst)).card := congrArg Finset.card (image v).symm
       _ ≤ _ := card_image_le
 
-/-- A fitted path family with opposite comparisons confined to groups
-of size at most two can be split at vertices and peeled within the original
-budgets. The path widths and mass are measured against the original input. -/
-theorem regularization_list_frozen_half_five_of_locally_grouped_rows {I : Type*}
-    [LinearOrder I] [Fintype I] {n p M : ℕ} (pieces : I → List (Fin n))
+/-- Floor the factor-four cap and halve it. At most two unit
+rounding losses occur per original row or vertex. -/
+theorem originalHalfWidth_capacity {M q : ℕ} (positive : 0 < q) :
+    4 * M < 2 * (((4 * M / q) / 2) * q) + 2 * q := by
+  let L := 4 * M / q
+  let R := L / 2
+  have floor := four_average_width_product positive (M := M)
+  change 4 * M < L * q + q at floor
+  have block : L ≤ 2 * R + 1 := by
+    have div := Nat.mod_add_div L 2
+    have bound : L % 2 < 2 := Nat.mod_lt _ (by decide)
+    change L % 2 + 2 * R = L at div
+    omega
+  have paid : L * q ≤ 2 * (R * q) + q := calc
+    _ ≤ (2 * R + 1) * q := Nat.mul_le_mul_right _ block
+    _ = _ := by ring
+  change 4 * M < 2 * (R * q) + 2 * q
+  omega
+
+/-- After fitting path widths and grouping opposite comparisons at
+each vertex, use the quadratic vertex-trim charge to pay for peeling. -/
+theorem regularization_list_frozen_half_five_of_locally_grouped_rows_and_charge {I : Type*}
+    [LinearOrder I] [Fintype I] {n p M retention : ℕ} (pieces : I → List (Fin n))
     (pieceSimple : ∀ i, (pieces i).Nodup) (piecesFree : HalfBridgeFree (Before pieces) 5)
     (group : Fin n → I → I)
     (together : ∀ ⦃i j x y⦄, Before pieces i x y → Before pieces j y x → group x i = group x j)
     (small : ∀ v g, ((univ : Finset I).filter (fun i => group v i = g)).card ≤ 2)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
     (pathsFit : Fintype.card I ≤ p) (width : ∀ i, (pieces i).length ≤ 4 * M / p)
-    (enough : 5 * M ≤ 6 * ∑ i, (pieces i).length) (total : ∑ i, (pieces i).length ≤ M) :
+    (positive : 0 < retention) (total : ∑ i, (pieces i).length ≤ M)
+    (charge : let K := ∑ i, (pieces i).length
+      ∀ loss : ℕ, 4 * ((4 * M / n / 2) * n) * loss ≤ K ^ 2 →
+        (M:ℝ) / retention ≤ (K:ℝ) - loss - (M:ℝ) / 2) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
   let D := 4 * M / n
@@ -174,19 +195,10 @@ theorem regularization_list_frozen_half_five_of_locally_grouped_rows {I : Type*}
     sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (copySimple i))
   have Kcount : K = ∑ i, (pieces i).length :=
     sum_congr rfl (fun i _ => sameLength i)
-  have heavy : 5 * M ≤ 6 * K := Kcount ▸ enough
   have limit : K ≤ M := Kcount ▸ total
-  have room : M≤R*n := by
-    have floor := four_average_width_product hn (M := M)
-    change 4*M<D*n+n at floor
-    have block : D≤2*R+1 := by
-      have div := Nat.mod_add_div D 2
-      have bound : D%2<2 := Nat.mod_lt _ (by decide)
-      change D%2+2*R=D at div
-      omega
-    have paid : D*n≤2*(R*n)+n := calc
-      _ ≤ (2*R+1)*n := Nat.mul_le_mul_right _ block
-      _ = _ := by ring
+  have room : M ≤ R * n := by
+    have capacity := originalHalfWidth_capacity (M := M) hn
+    change 4 * M < 2 * (R * n) + 2 * n at capacity
     omega
   have Mpos : 0<M := hn.trans_le dense
   have Rpos : 0<R := by
@@ -201,23 +213,15 @@ theorem regularization_list_frozen_half_five_of_locally_grouped_rows {I : Type*}
   rw [rectanglePaths_univ_rows_mass,cardMass] at conserved
   change 4*(R*n)*loss≤(∑ i : I, (sets i).card)^2 at quad
   rw [cardMass] at quad
-  have Kpos : 0 < K := by omega
-  have lossBound : 4 * loss ≤ K := by
-    apply (Nat.mul_le_mul_left_iff Kpos).mp
-    calc
-      K * (4 * loss) ≤ (R * n) * (4 * loss) := Nat.mul_le_mul_right _ (limit.trans room)
-      _ = 4 * (R * n) * loss := by ring
-      _ ≤ K ^ 2 := quad
-      _ = K * K := by ring
   have length (i : I) : (copies i).length ≤ 4 * M / p := by
     rw [sameLength]
     exact width i
   have degreeCap (v : LocalGroupedWidthVertex pieces group R) : (occurrences sets v).card≤D :=
     (degree v).trans (Nat.mul_div_le D 2)
   refine regularization_list_frozen_after_kept_vertices (half := true) (k := 5)
-    copies copySimple copiesFree hn hp dense long (by decide) A verticesFit
+    copies copySimple copiesFree hn hp dense long positive A verticesFit
     pathsFit length degreeCap limit ?_
-  change (M:ℝ)/8 ≤ ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)
+  change (M:ℝ)/retention ≤ ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)
     -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*(Fintype.card I:ℝ)
   have vFee : (M:ℝ)/(4*(n:ℝ))*A.card ≤ (M:ℝ)/4 := calc
     _ ≤ (M:ℝ)/(4*(n:ℝ))*(n:ℝ) :=
@@ -227,12 +231,54 @@ theorem regularization_list_frozen_half_five_of_locally_grouped_rows {I : Type*}
     _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) :=
       mul_le_mul_of_nonneg_left (Nat.cast_le.mpr pathsFit) (by positivity)
     _ = _ := by field_simp [show (p:ℝ)≠0 by exact_mod_cast hp.ne']
-  have big : 5 * (M:ℝ) ≤ 6 * (K:ℝ) := by exact_mod_cast heavy
-  have few : 4 * (loss:ℝ) ≤ (K:ℝ) := by exact_mod_cast lossBound
+  have paid := charge loss (Kcount ▸ quad)
+  rw [← Kcount] at paid
   have sumEq : ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)+(loss:ℝ)=(K:ℝ) := by
     exact_mod_cast conserved
-  linarith only [vFee,pFee,big,few,sumEq,Nat.cast_nonneg (α := ℝ) M]
+  linarith only [vFee, pFee, paid, sumEq]
 
+
+/-- A fitted path family with opposite comparisons confined to groups
+of size at most two can be split at vertices and peeled within the original
+budgets. The path widths and mass are measured against the original input. -/
+theorem regularization_list_frozen_half_five_of_locally_grouped_rows {I : Type*}
+    [LinearOrder I] [Fintype I] {n p M : ℕ} (pieces : I → List (Fin n))
+    (pieceSimple : ∀ i, (pieces i).Nodup) (piecesFree : HalfBridgeFree (Before pieces) 5)
+    (group : Fin n → I → I)
+    (together : ∀ ⦃i j x y⦄, Before pieces i x y → Before pieces j y x → group x i = group x j)
+    (small : ∀ v g, ((univ : Finset I).filter (fun i => group v i = g)).card ≤ 2)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (pathsFit : Fintype.card I ≤ p) (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (enough : 5 * M ≤ 6 * ∑ i, (pieces i).length) (total : ∑ i, (pieces i).length ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_locally_grouped_rows_and_charge pieces pieceSimple
+    piecesFree group (fun {_ _ _ _} a b => together a b) small hn hp dense long pathsFit width (by decide) total
+  let K := ∑ i, (pieces i).length
+  let R := (4 * M / n) / 2
+  have Mpos : 0 < M := hn.trans_le dense
+  have Kpos : 0 < K := by
+    change 5 * M ≤ 6 * K at enough
+    omega
+  have room : M ≤ R * n := by
+    have capacity := originalHalfWidth_capacity (M := M) hn
+    change 4 * M < 2 * (R * n) + 2 * n at capacity
+    omega
+  dsimp only
+  intro loss quad
+  have lossBound : 4 * loss ≤ K := by
+    apply (Nat.mul_le_mul_left_iff Kpos).mp
+    calc
+      K * (4 * loss) ≤ (R * n) * (4 * loss) := Nat.mul_le_mul_right _ (total.trans room)
+      _ = 4 * (R * n) * loss := by ring
+      _ ≤ K ^ 2 := quad
+      _ = K * K := by ring
+  have big : 5 * (M:ℝ) ≤ 6 * (K:ℝ) := by exact_mod_cast enough
+  have few : 4 * (loss:ℝ) ≤ (K:ℝ) := by exact_mod_cast lossBound
+  change (M:ℝ) / 8 ≤ (K:ℝ) - loss - (M:ℝ) / 2
+  linarith only [big, few]
 
 /-- Two rows make opposite comparisons that both involve this vertex. -/
 def OppositeAtVertex {I V : Type*} [DecidableEq V]
@@ -283,6 +329,27 @@ private theorem exists_pair_groups {I V : Type*} [LinearOrder I] [Fintype I]
         have same' : i = mate x g := (twice x i).symm.trans (congrArg (mate x) same)
         exact mem_insert.mpr (Or.inr (mem_singleton.mpr same'))
     exact (card_le_card sub).trans (card_insert_le _ _ |>.trans (by simp))
+
+/-- Finish original-average half-five cleaning from already fitted
+path pieces. Opposite pairs need only form a matching at each vertex. -/
+theorem regularization_list_frozen_half_five_of_fitted_local_partners_and_charge {I : Type*}
+    [LinearOrder I] [Fintype I] {n p M retention : ℕ} (pieces : I → List (Fin n))
+    (simple : ∀ i, (pieces i).Nodup) (free : HalfBridgeFree (Before pieces) 5)
+    (unique : UniqueOppositePartnersAtVertices pieces)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (pathsFit : Fintype.card I ≤ p) (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (positive : 0 < retention) (total : ∑ i, (pieces i).length ≤ M)
+    (charge : let K := ∑ i, (pieces i).length
+      ∀ loss : ℕ, 4 * ((4 * M / n / 2) * n) * loss ≤ K ^ 2 →
+        (M:ℝ) / retention ≤ (K:ℝ) - loss - (M:ℝ) / 2) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  obtain ⟨group, together, small⟩ := exists_pair_groups (OppositeAtVertex pieces)
+    (fun _ {_ _} h => h.symm) (fun {_ _ _ _} a b => unique a b)
+  exact regularization_list_frozen_half_five_of_locally_grouped_rows_and_charge pieces simple free group
+    (fun {_ _ _ _} a b => together ⟨_, Or.inl ⟨a,b⟩⟩) small hn hp dense long pathsFit width positive total charge
 
 /-- Finish original-average half-five cleaning from already fitted
 path pieces. Opposite pairs need only form a matching at each vertex. -/

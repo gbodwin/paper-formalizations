@@ -1807,7 +1807,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   vertex, with the partner allowed to vary across vertices. Vertex splitting and peeling give the original
   budgets and all four original-average caps with at least \(M/8\).
   [Vertex copies preserve half-five exclusion](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L52)
-  · [Cleaning from fitted rows](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L289).
+  · [Cleaning from fitted rows](OnlineReachabilityPreservers/HalfFiveLocalVertexGroups.lean#L356).
 - The path fit can also be constructed from a simple half-five-free
   input with vertex-by-vertex opposite partners if the number of
   common vertices for each opposite pair is at most the original upper
@@ -1822,18 +1822,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   shared set has at most one short block, so repacking does not
   break the alignment. Each vertex still has at most one opposite
   partner on each path.
-  [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L233)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L289).
-- Remove each incidence with more than one later opposite partner.
-  Among the remaining incidences, keep at least two thirds while
-  giving each retained incidence at most one opposite partner.
-  Each removed branching incidence charges a distinct opposite pair.
-  When each pair has at least eleven common vertices, the branching
-  incidences carry at most one tenth of the original mass, so the
-  repair keeps at least three fifths.
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L270)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L305).
+- For simple inputs, delete each incidence with more than one later
+  opposite partner. A sublist repair keeps at least two thirds of the
+  remaining incidences and gives each retained incidence at most one
+  opposite partner. Under half-three exclusion, each branching incidence
+  charges a distinct opposite pair. When each pair has at least eleven
+  common vertices, branching incidences carry at most one tenth of the
+  original mass and the repair keeps at least three fifths.
   [Repair bound](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L186)
   · [Common-vertex charge](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L383)
   · [Three-fifths witness](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L401).
+- When at most one tenth of the incidences have several later
+  opposite partners, the repair and two quadratic fits keep at least
+  \(M/250\) at half cutoff five, within both original budgets and all
+  four original-average caps. The fits use the mass before repair
+  for the width and peeling calculations.
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L136)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L161)
+  · [At least eleven common vertices per pair](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L182).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
