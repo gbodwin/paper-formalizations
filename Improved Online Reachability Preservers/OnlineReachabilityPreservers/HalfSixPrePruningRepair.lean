@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.BalancedTemplateSupports
 import OnlineReachabilityPreservers.HalfSixArrivalTriangleCover
 import OnlineReachabilityPreservers.HalfSixDensePrefixComparison
 import OnlineReachabilityPreservers.HalfSixPruningOrderChain
@@ -671,6 +672,59 @@ theorem exists_dense_half_six_pruning_order_gap :
     ∃ N : ℕ, 0<N ∧ ∃ paths : Fin (N*19) → List (Fin N), DenseHalfSixPruningOrderGap N paths := by
   obtain ⟨N,positive,supports,embed,_,_,covered,girth⟩ := exists_ranked_role_supports (Fin 210)
   exact ⟨N,positive,_,denseHalfSixPruningOrder_of_supports positive supports embed covered girth⟩
+
+/-- The dense comparison can also exclude the small-vertex support test.
+On these labels, opposite pruning leaves every vertex with the same degree. -/
+theorem exists_dense_half_six_pruning_order_all_support_gap :
+    ∃ N : ℕ, 0<N ∧ ∃ paths : Fin (N*19) → List (Fin N), DenseHalfSixPruningOrderGap N paths ∧
+      let pruned := removeOppositeIntersections paths
+      let M := ∑ i, (paths i).length
+      (∀ v, (occurrences (fun i => (pruned i).toFinset) v).card=229) ∧
+      ∀ kept : Fin (N*19) → List (Fin N), (∀ i, (kept i).Sublist (pruned i)) →
+        2*(activeListVertices kept).card≤N →
+        let K := ∑ i, (kept i).length
+        2*K≤229*N ∧ 12*K<5*M := by
+  obtain ⟨N,positive,supports,embed,covered,balanced,girth⟩ :=
+    exists_balanced_role_supports (Fin 210) 12
+  let paths := supportTemplateRows repairOrderTemplate embed
+  let pruned := removeOppositeIntersections paths
+  have gap : DenseHalfSixPruningOrderGap N paths :=
+    denseHalfSixPruningOrder_of_supports positive supports embed covered girth
+  have smaller : (4:ℕ∞)<(pathIncidenceGraph supports).egirth := (by decide : (4:ℕ∞)≤12).trans_lt girth
+  have prunedEq : pruned=supportTemplateRows repairOrderTemplatePruned embed := by
+    unfold pruned paths
+    rw [removeOppositeIntersections_supportTemplateRows _ _ supports repairOrderTemplate_simple covered smaller,
+      repairOrderTemplate_pruning]
+  have degree (v : Fin N) : (occurrences (fun i => (pruned i).toFinset) v).card=229 := by
+    rw [prunedEq,supportTemplateRows_occurrences_of_balanced_roles _ _ repairOrderTemplatePruned_simple balanced,
+      repairOrderTemplate_counts.2.1]
+  refine ⟨N,positive,paths,gap,degree,?_⟩
+  intro kept sub halfVertices
+  have simple (i : Fin (N*19)) : (kept i).Nodup := by
+    have prunedSimple : (pruned i).Nodup := by
+      rw [prunedEq]
+      exact (repairOrderTemplatePruned_simple _).map (embed _).injective
+    exact (sub i).nodup prunedSimple
+  have cap (v : activeListVertices kept) :
+      (occurrences (fun i => (activeListPaths kept i).toFinset) v).card≤229 := by
+    refine (activeListPaths_degree_le kept v).trans ?_
+    rw [← degree v.val]
+    apply card_le_card
+    intro i on
+    have present : v.val ∈ kept i :=
+      List.mem_toFinset.mp ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp on)
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset present))
+  have bound : (∑ i, (kept i).length)≤229*(activeListVertices kept).card := calc
+    _ = ∑ i : activeListIndices kept, (activeListPaths kept i).length := (activeListPaths_mass kept simple).symm
+    _ = ∑ v : activeListVertices kept, (occurrences (fun i => (activeListPaths kept i).toFinset) v).card := by
+      rw [sum_occurrences]
+      simp only [List.toFinset_card_of_nodup (activeListPaths_simple kept simple _)]
+    _ ≤ ∑ _ : activeListVertices kept, 229 := sum_le_sum fun v _ => cap v
+    _ = _ := by simp [Nat.mul_comm]
+  have mass : (∑ i, (paths i).length)=422*N := gap.2.2.1
+  dsimp only
+  rw [show (∑ i, (supportTemplateRows repairOrderTemplate embed i).length)=422*N from mass]
+  exact ⟨by omega,by omega⟩
 
 end SourceAudit
 

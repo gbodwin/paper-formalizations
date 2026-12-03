@@ -2329,15 +2329,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   interval-safe family of subsequences of injectively relabeled copies of
   a simple obstructed template, the loss is at least one incidence per
   copy, even when copies share vertex labels.
-  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L18)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L61)
-  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L85)
-  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L108)
-  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L130)
-  · [Strict loss for an unsafe family](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L168)
-  · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L178)
-  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L399)
-  · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L420).
+  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L19)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L62)
+  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L86)
+  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L109)
+  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L131)
+  · [Strict loss for an unsafe family](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L169)
+  · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L179)
+  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L400)
+  · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L421).
   A chain of twelve reversed blocks on thirteen rows excludes full bridges
   at every cutoff. Each row starts with the preceding block in reverse
   order when present, then traverses its own block forward when present.
@@ -2359,7 +2359,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   threshold. Thus the first order gives a distinct nonempty half-six
   witness with both original budgets, all four original-average caps,
   and at least \(M/288\) mass.
-  [Dense separation of the row-support tests](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L670).
+  [Dense separation of the row-support tests](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L671).
+  Assigning roles cyclically across the support layers gives every vertex
+  each template role exactly once. The same construction then has degree
+  229 at every vertex after pruning. A repair supported on at most half
+  the vertex labels keeps at most \(229N/2\) from the pruned rows, below
+  the \(5/12\) threshold even without the interval-safety premise.
+  [High-girth role assignment](OnlineReachabilityPreservers/BalancedTemplateSupports.lean#L12)
+  · [Exact degree](OnlineReachabilityPreservers/BalancedTemplateSupports.lean#L60)
+  · [All three support tests](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L678).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
