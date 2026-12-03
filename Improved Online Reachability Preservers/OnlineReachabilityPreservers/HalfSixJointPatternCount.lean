@@ -722,4 +722,81 @@ theorem halfSixIntervalRepairPairs_erase_single_occurrences {n p : ℕ}
   obtain ⟨j,ne,there⟩ := halfSixIntervalRepairPatterns_corner_has_second_row on here
   exact single cell killed j ne there
 
+private theorem bridge_corner_neighbor_on_row {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) {a : Fin p × Fin n} (on : a ∈ b.cornerIncidences) :
+    ∃ v, v ≠ a.2 ∧ (a.1,v) ∈ b.cornerIncidences := by
+  have ne : b.vertex 0 ≠ b.vertex 2 := fun eq => (by decide : (0 : Fin 3) ≠ 2) (b.distinctVertices eq)
+  rcases mem_insert.mp on with rfl | rest
+  · exact ⟨b.vertex 2,ne.symm,(river_corner_mem b).2⟩
+  rcases mem_insert.mp rest with rfl | arcs
+  · exact ⟨b.vertex 0,ne,(river_corner_mem b).1⟩
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp arcs
+  have neArc := listBefore_ne (b.arcStep i)
+  rcases mem_insert.mp here with rfl | last
+  · exact ⟨b.vertex i.succ,neArc.symm,(arc_corners_mem b i).2⟩
+  obtain rfl := mem_singleton.mp last
+  exact ⟨b.vertex i.castSucc,neArc,(arc_corners_mem b i).1⟩
+
+private theorem bridge_corner_neighbor_on_vertex {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) {a : Fin p × Fin n} (on : a ∈ b.cornerIncidences) :
+    ∃ j, j ≠ a.1 ∧ (j,a.2) ∈ b.cornerIncidences := by
+  rcases mem_insert.mp on with rfl | rest
+  · exact ⟨b.arc 0,(b.river_ne_arc 0).symm,(arc_corners_mem b 0).1⟩
+  rcases mem_insert.mp rest with rfl | arcs
+  · exact ⟨b.arc 1,(b.river_ne_arc 1).symm,(arc_corners_mem b 1).2⟩
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp arcs
+  fin_cases i
+  · rcases mem_insert.mp here with rfl | last
+    · exact ⟨b.river,b.river_ne_arc 0,(river_corner_mem b).1⟩
+    obtain rfl := mem_singleton.mp last
+    exact ⟨b.arc 1,fun h => (by decide : (1 : Fin 2) ≠ 0) (b.distinctArcs h),(arc_corners_mem b 1).1⟩
+  · rcases mem_insert.mp here with rfl | last
+    · exact ⟨b.arc 0,fun h => (by decide : (0 : Fin 2) ≠ 1) (b.distinctArcs h),(arc_corners_mem b 0).2⟩
+    obtain rfl := mem_singleton.mp last
+    exact ⟨b.river,b.river_ne_arc 1,(river_corner_mem b).2⟩
+
+private theorem cycle_corner_neighbor_on_row {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (c : DirectedRowTriangle paths) {a : Fin p × Fin n} (on : a ∈ c.cornerIncidences) :
+    ∃ v, v ≠ a.2 ∧ (a.1,v) ∈ c.cornerIncidences := by
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp on
+  have ne := listBefore_ne (c.step i)
+  rcases mem_insert.mp here with rfl | last
+  · exact ⟨c.vertex (i+1),ne.symm,(cycle_corners_mem c i).2⟩
+  obtain rfl := mem_singleton.mp last
+  exact ⟨c.vertex i,ne,(cycle_corners_mem c i).1⟩
+
+private theorem cycle_corner_neighbor_on_vertex {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (c : DirectedRowTriangle paths) {a : Fin p × Fin n} (on : a ∈ c.cornerIncidences) :
+    ∃ j, j ≠ a.1 ∧ (j,a.2) ∈ c.cornerIncidences := by
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp on
+  rcases mem_insert.mp here with rfl | last
+  · have diff : i+2 ≠ i := by fin_cases i <;> decide
+    have previous : i+2+1 = i := by fin_cases i <;> decide
+    refine ⟨c.row (i+2),fun eq => diff (c.distinctRows eq),?_⟩
+    simpa only [previous] using (cycle_corners_mem c (i+2)).2
+  obtain rfl := mem_singleton.mp last
+  have diff : i+1 ≠ i := by fin_cases i <;> decide
+  exact ⟨c.row (i+1),fun eq => diff (c.distinctRows eq),(cycle_corners_mem c (i+1)).1⟩
+
+/-- Every corner of an interval obstruction has a second corner on
+its row and a second corner at its vertex, inside the same pattern. -/
+theorem halfSixIntervalRepairPatterns_corner_neighbors {n p : ℕ}
+    {paths : Fin p → List (Fin n)} {cells : Finset (Fin p × Fin n)}
+    (on : cells ∈ halfSixIntervalRepairPatterns paths) {a : Fin p × Fin n} (inCells : a ∈ cells) :
+    (∃ v, v ≠ a.2 ∧ (a.1,v) ∈ cells) ∧ (∃ j, j ≠ a.1 ∧ (j,a.2) ∈ cells) := by
+  have pair {b : Bridge (Before paths) 1} {c : DirectedRowTriangle paths}
+      (here : a ∈ b.cornerIncidences ∪ c.cornerIncidences) :
+      (∃ v, v ≠ a.2 ∧ (a.1,v) ∈ b.cornerIncidences ∪ c.cornerIncidences) ∧
+        (∃ j, j ≠ a.1 ∧ (j,a.2) ∈ b.cornerIncidences ∪ c.cornerIncidences) := by
+    rcases mem_union.mp here with onB | onC
+    · obtain ⟨v,neV,memV⟩ := bridge_corner_neighbor_on_row b onB
+      obtain ⟨j,neJ,memJ⟩ := bridge_corner_neighbor_on_vertex b onB
+      exact ⟨⟨v,neV,mem_union_left _ memV⟩,⟨j,neJ,mem_union_left _ memJ⟩⟩
+    · obtain ⟨v,neV,memV⟩ := cycle_corner_neighbor_on_row c onC
+      obtain ⟨j,neJ,memJ⟩ := cycle_corner_neighbor_on_vertex c onC
+      exact ⟨⟨v,neV,mem_union_right _ memV⟩,⟨j,neJ,mem_union_right _ memJ⟩⟩
+  rcases mem_halfSixIntervalRepairPatterns.mp on with ⟨v,p,_,rfl⟩ | ⟨b,c,j,_,rfl⟩
+  · exact pair (b := p.triangle) (c := DirectedRowTriangle.ofTerminalPattern p) inCells
+  · exact pair (b := b) (c := c) inCells
+
 end OnlineReachabilityPreservers

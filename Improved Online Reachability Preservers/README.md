@@ -3097,6 +3097,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Pattern preservation on corner rows](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L344)
   · [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L714).
 
+  Within each actual interval obstruction, a corner has another corner
+  on its row and another at its vertex. The incidence 2-core therefore
+  contains all obstruction corners. It is obtained by repeatedly removing
+  an occupied cell whose row or vertex has no other cell, without
+  enumerating the obstructions. Charge each removed cell to an endpoint
+  that becomes empty. Keeping the core as ordered subrows preserves the
+  exact interval support pairs and loses at most \(n+p\) incidences for
+  simple input with \(n\) available labels and \(p\) rows.
+  [Other corners in the same obstruction](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L783)
+  · [Finite 2-core and loss bound](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L16)
+  · [Ordered incidence core preserves interval pairs](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L75).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
