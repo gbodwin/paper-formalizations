@@ -2033,23 +2033,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at least \(1/r\), the output-average witness retains at least
   \(M/(392rd)\) for indexed rows or \(M/(7056rd)\) for distinct nonempty
   rows. A positive width margin gives the original-average witness.
-  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L466) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L579) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L610).
+  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L575) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L688) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L719).
   The same selection also has an additive loss bound. With maximum
   original degree at most \(D\) and \(E\) extra vertex labels, at most
   \(DE\) incidences are lost when projecting. The resulting mass floor
   can pay the original-average width and peeling charges.
-  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L440) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L705).
+  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L549) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L814).
   The sharper charge sums \(\lfloor(c(v)-1)d(v)/c(v)\rfloor\), where
   \(c(v)\) is the number of refined copies and \(d(v)\) is the original
   degree. It is at most \(\lfloor D/2\rfloor E\). With disjoint roles,
   only conflicting vertices contribute, at half their original degree
   rounded down.
-  [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L348) · [Disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328).
+  [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L520) · [Disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328).
   A dense two-support family has one conflicting vertex of degree six.
   Its charge is three, so \(M-3\) passes the strict width test, while the
   uniform floor \(M/2\) fails it. The resulting half-six family retains
   at least \(M/8\) under the original averages and within the original budgets.
   [Dense two-support family](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L676).
+  When the mask has already erased incidences, use surviving degrees
+  instead. In the two-copy example the single conflict still needs two
+  labels. Its input degree is eight and its surviving degree is six.
+  The charge drops from four to three, raising the certified mass
+  floor from 20 to 21 out of the post-mask mass 24.
+  [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L422) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

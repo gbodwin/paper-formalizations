@@ -343,9 +343,83 @@ theorem rankedSectionLossCharge_eq_of_disjoint {n t u m : ℕ} (template : Fin t
   · simp [present]
   · simp [present]
 
-/-- A ranked joint repair has a section inside the original budgets
-satisfying the weighted, per-vertex and uniform half-degree loss bounds. -/
-theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : ℕ}
+/-- Embedding into the refined labels and then projecting to the original labels recovers the original rows. -/
+theorem rankedProjection_supportTemplateRows {n t u m : ℕ} (paths kept : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (i : Fin (n*t)) :
+    ((supportTemplateRows kept (rankedTerminalEmbedding paths embed) i).map
+      (rankedTerminalProjection paths embed))=supportTemplateRows kept embed i := by
+  change ((kept (finProdFinEquiv.symm i).2).map
+    (rankedTerminalEmbedding paths embed (finProdFinEquiv.symm i).1)).map
+      (rankedTerminalProjection paths embed)=
+    (kept (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1)
+  rw [List.map_map]
+  apply List.map_congr_left
+  exact fun x _ => rankedTerminalEmbedding_projects paths embed _ x
+
+/-- The summed degree in a refined fiber is the degree on the erased original rows. -/
+theorem rankedRetainedFiberDegree_eq {n t u m : ℕ} (template : Fin t → List (Fin u))
+    (deleted : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m)
+    (simple : ∀ i, (template i).Nodup) (v : Fin m) :
+    let kept := erasePieceIncidences template deleted
+    let project := rankedTerminalProjection kept embed
+    (∑ w ∈ univ.filter (fun w => project w=v),
+      (occurrences (fun i => (supportTemplateRows kept (rankedTerminalEmbedding kept embed) i).toFinset) w).card)=
+      (occurrences (fun i => (supportTemplateRows kept embed i).toFinset) v).card := by
+  let kept := erasePieceIncidences template deleted
+  let lifted := supportTemplateRows kept (rankedTerminalEmbedding kept embed)
+  let project := rankedTerminalProjection kept embed
+  have projected (i : Fin (n*t)) : (lifted i).map project=supportTemplateRows kept embed i :=
+    rankedProjection_supportTemplateRows kept kept embed i
+  have mappedSimple (i : Fin (n*t)) : ((lifted i).map project).Nodup := by
+    rw [projected i]
+    exact ((erasePieceIncidences_sublist template deleted (finProdFinEquiv.symm i).2).nodup
+      (simple (finProdFinEquiv.symm i).2)).map (embed (finProdFinEquiv.symm i).1).injective
+  simpa only [projected] using projected_repair_fiber_degree_eq lifted project mappedSimple v
+
+theorem projectSectionLossCharge_mono_degrees {V : Type*} [Fintype V]
+    (copies lower upper : V → ℕ) (fit : ∀ v, lower v≤upper v) :
+    projectSectionLossCharge copies lower≤projectSectionLossCharge copies upper :=
+  sum_le_sum (fun v _ => Nat.div_le_div_right (Nat.mul_le_mul_left _ (fit v)))
+
+/-- Charge each vertex using the degree after applying the local mask.
+The copy counts are computed from that same erased template. -/
+noncomputable def rankedSectionRetainedLossCharge {n t u m : ℕ} (template : Fin t → List (Fin u))
+    (deleted : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m) : ℕ :=
+  let kept := erasePieceIncidences template deleted
+  projectSectionLossCharge (terminalRefinementCopiesAt kept embed)
+    (fun v => (occurrences (fun i => (supportTemplateRows kept embed i).toFinset) v).card)
+
+/-- The surviving-degree charge never exceeds the original-degree
+charge with those same copy counts. -/
+theorem rankedSectionRetainedLossCharge_le {n t u m : ℕ} (template : Fin t → List (Fin u))
+    (deleted : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m) :
+    rankedSectionRetainedLossCharge template deleted embed≤rankedSectionLossCharge template deleted embed := by
+  unfold rankedSectionRetainedLossCharge rankedSectionLossCharge
+  apply projectSectionLossCharge_mono_degrees
+  intro v
+  apply card_le_card
+  intro i member
+  simp only [mem_occurrences,List.mem_toFinset] at member ⊢
+  let p := finProdFinEquiv.symm i
+  exact ((erasePieceIncidences_sublist template deleted p.2).map (embed p.1)).subset member
+
+/-- With disjoint terminal roles after erasure, each conflicting vertex
+contributes half its surviving degree rounded down. -/
+theorem rankedSectionRetainedLossCharge_eq_of_disjoint {n t u m : ℕ} (template : Fin t → List (Fin u))
+    (deleted : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m)
+    (disjoint : TemplateTerminalRolesDisjoint (erasePieceIncidences template deleted)) :
+    rankedSectionRetainedLossCharge template deleted embed=
+      ∑ v ∈ terminalCollisionLabels (erasePieceIncidences template deleted) embed,
+        (occurrences (fun i => (supportTemplateRows (erasePieceIncidences template deleted) embed i).toFinset) v).card/2 := by
+  have noDelete : erasePieceIncidences (erasePieceIncidences template deleted) ∅=erasePieceIncidences template deleted := by
+    funext i
+    simp [erasePieceIncidences]
+  simpa only [rankedSectionRetainedLossCharge,rankedSectionLossCharge,noDelete] using
+    rankedSectionLossCharge_eq_of_disjoint (erasePieceIncidences template deleted) ∅ embed (noDelete.symm ▸ disjoint)
+
+/-- One maximum-degree selection satisfies the weighted bound, the charges
+using original and surviving degrees, and the uniform half-degree bound. -/
+theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
     [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
     (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
     (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
@@ -364,6 +438,8 @@ theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : �
           (occurrences (fun i => (repaired i).toFinset) v).card) ∧
       (n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
         projectSectionLossCharge copies (fun v => (occurrences (fun i => (paths i).toFinset) v).card)) ∧
+      (n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+        rankedSectionRetainedLossCharge template deleted embed) ∧
       (∀ D, (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤D) →
         n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
           (D/2)*(terminalRefinementVertexBudget localKept embed-m)) := by
@@ -380,12 +456,8 @@ theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : �
     (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
   have sub (i : Fin (n*t)) : (kept i).Sublist (liftedPaths i) := erasePieceIncidences_sublist _ _ _
   have keptSimple (i : Fin (n*t)) : (kept i).Nodup := (sub i).nodup (localSimple i)
-  have projects (i : Fin (n*t)) : (liftedPaths i).map proj=origPaths i := by
-    change ((template (finProdFinEquiv.symm i).2).map (refined (finProdFinEquiv.symm i).1)).map proj=
-      (template (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1)
-    rw [List.map_map]
-    apply List.map_congr_left
-    exact fun x _ => rankedTerminalEmbedding_projects localKept embed _ x
+  have projects (i : Fin (n*t)) : (liftedPaths i).map proj=origPaths i :=
+    rankedProjection_supportTemplateRows localKept template embed i
   have onAll : Function.Surjective proj := rankedTerminalProjection_surjective localKept embed
   have lifts := halfSixJointIncidenceCover_supportTemplateRows_ranked template deleted embed supports simple cover
     covered girth
@@ -416,16 +488,25 @@ theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : �
   have outMass : (∑ v, (occurrences (fun i => (out i).toFinset) v).card)=(∑ i, (out i).length) := by
     rw [sum_occurrences]
     exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (outSimple i)
-  have proportional : n*(∑ j, (localKept j).length)≤(∑ i, (out i).length)+
-      projectSectionLossCharge copies degree := by
+  let keptDegree (v : Fin m) :=
+    (occurrences (fun i => (supportTemplateRows localKept embed i).toFinset) v).card
+  have exactKeptDegree (v : Fin m) : (∑ w ∈ fiber v, weight w)=keptDegree v := by
+    change (∑ w ∈ fiber v, (occurrences (fun i => (kept i).toFinset) w).card)=keptDegree v
+    rw [keptEq]
+    exact rankedRetainedFiberDegree_eq template deleted embed simple v
+  have selected : n*(∑ j, (localKept j).length)≤(∑ i, (out i).length)+
+      projectSectionLossCharge copies keptDegree := by
     rw [← exactTotal,← outMass,projectSectionLossCharge,← sum_add_distrib]
     apply sum_le_sum
     intro v _
     apply fiber_loss_le_proportional_charge (positive v)
     · rw [← count]
       exact pointwise v
-    · exact projected_repair_fiber_degree_le_original origPaths liftedPaths kept proj origSimple projects sub v
-  refine ⟨out,restricted,stillUnique,stillSafe,?_,proportional,?_⟩
+    · exact (exactKeptDegree v).le
+  have proportional : n*(∑ j, (localKept j).length)≤(∑ i, (out i).length)+
+      projectSectionLossCharge copies degree :=
+    selected.trans (Nat.add_le_add_left (rankedSectionRetainedLossCharge_le template deleted embed) _)
+  refine ⟨out,restricted,stillUnique,stillSafe,?_,proportional,selected,?_⟩
   · rw [originalMass] at weighted
     simpa only [proj,rankedTerminalProjection_card_fiber] using weighted
   · intro D cap
@@ -433,6 +514,34 @@ theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : �
     rw [Fintype.card_fin] at bound
     exact proportional.trans (Nat.add_le_add_left bound _)
 
+
+/-- A ranked joint repair has a section inside the original budgets
+satisfying the weighted, per-vertex and uniform half-degree loss bounds. -/
+theorem exists_halfSix_ranked_section_repair_with_proportional_loss {n t u m : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    let localKept := erasePieceIncidences template deleted
+    let paths := supportTemplateRows template embed
+    let copies := terminalRefinementCopiesAt localKept embed
+    ∃ repaired : Fin (n*t) → List (Fin m),
+      (∀ i, (repaired i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈repaired i → x∈repaired j →
+        y∈repaired i → y∈repaired j → x=y) ∧
+      HalfSixIntervalTrianglesSafe repaired ∧
+      (n*(∑ j, (localKept j).length)≤
+        ∑ v, copies v *
+          (occurrences (fun i => (repaired i).toFinset) v).card) ∧
+      (n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+        projectSectionLossCharge copies (fun v => (occurrences (fun i => (paths i).toFinset) v).card)) ∧
+      (∀ D, (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤D) →
+        n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+          (D/2)*(terminalRefinementVertexBudget localKept embed-m)) := by
+  obtain ⟨repaired,sub,unique,safe,weighted,original,_,uniform⟩ :=
+    exists_halfSix_ranked_section_repair_with_retained_loss template deleted embed supports simple cover covered girth
+  exact ⟨repaired,sub,unique,safe,weighted,original,uniform⟩
 
 /-- Use the ranked joint repair and retain one refined label per
 original vertex to return to the original vertex and row budgets.
@@ -765,6 +874,137 @@ theorem regularization_literal_frozen_half_six_of_ranked_section_proportional {n
       (fun long => Mval.symm ▸ regularization_list_frozen_half_six_of_ranked_section_proportional
         template deleted embed supports simple cover covered girth free hn hp dense (Mval ▸ long) floor room)
   rw [Mval] at mass upper caps
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
+
+/-- If the mass remaining after the surviving-degree charge pays the
+original width and peeling costs, a half-six witness retains one eighth
+of the original mass under the original caps. -/
+theorem regularization_list_frozen_half_six_of_ranked_section_retained_charge {n t u m L : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t)
+    (dense : m≤n*(∑ j, (template j).length)) (long : n*t≤n*(∑ j, (template j).length))
+    (floor : L+rankedSectionRetainedLossCharge template deleted embed≤
+      n*(∑ j, (erasePieceIncidences template deleted j).length))
+    (room : let M := n*(∑ j, (template j).length)
+      (frozenLowerPeelCharge m (n*t) M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/m)*m:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/(n*t))*(n*t):ℕ):ℝ))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps m (n*t) M clean := by
+  let M := n*(∑ j, (template j).length)
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=M := SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨kept,sub,unique,safe,_,_,retained,_⟩ :=
+    exists_halfSix_ranked_section_repair_with_retained_loss template deleted embed supports simple cover covered girth
+  have lower : L≤∑ i, (kept i).length :=
+    Nat.le_of_add_le_add_right (floor.trans retained)
+  exact regularization_list_frozen_half_six_of_section_floor paths kept origSimple free sub
+    (fun {i j x y} => @unique i j x y) safe hn hp dense long lower Mval.le room
+
+/-- The surviving-degree charge also yields distinct nonempty output rows
+with the original-average caps. -/
+theorem regularization_literal_frozen_half_six_of_ranked_section_retained_charge {n t u m L : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (distinct : Function.Injective (supportTemplateRows template embed))
+    (nonempty : ∀ i, supportTemplateRows template embed i≠[])
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t) (dense : m≤n*(∑ j, (template j).length))
+    (floor : L+rankedSectionRetainedLossCharge template deleted embed≤
+      n*(∑ j, (erasePieceIncidences template deleted j).length))
+    (room : let M := n*(∑ j, (template j).length)
+      (frozenLowerPeelCharge m (n*t) M:ℝ) < (L:ℝ) -
+        (L:ℝ)^2/(4*(((4*M/m)*m:ℕ):ℝ))-(L:ℝ)^2/(4*(((4*M/(n*t))*(n*t):ℕ):ℝ))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps m (n*t) M clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨v,vFit,q,qFit,clean,injective,nonempty',simple',allowed,mass,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (k := 6) (retention := 8)
+      paths distinct nonempty origSimple free (by decide) hn hp (Mval.symm ▸ dense) (by decide)
+      (fun long => Mval.symm ▸ regularization_list_frozen_half_six_of_ranked_section_retained_charge
+        template deleted embed supports simple cover covered girth free hn hp dense (Mval ▸ long) floor room)
+  rw [Mval] at mass upper caps
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
+
+/-- The surviving-degree charge supplies an output-average witness
+when the available mass after projection retains a fraction `1/r`. -/
+theorem regularization_list_output_average_half_six_of_ranked_section_retained_charge {n t u m r : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t)
+    (dense : m≤n*(∑ j, (template j).length)) (long : n*t≤n*(∑ j, (template j).length))
+    (retained : n*(∑ j, (template j).length)+r*rankedSectionRetainedLossCharge template deleted embed≤
+      r*(n*(∑ j, (erasePieceIncidences template deleted j).length))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧
+      listOutputAverageCaps clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨kept,sub,unique,safe,_,_,charge,_⟩ :=
+    exists_halfSix_ranked_section_repair_with_retained_loss template deleted embed supports simple cover covered girth
+  have enough : (∑ i, (paths i).length)≤r*(∑ i, (kept i).length) := by
+    rw [Mval]
+    have paid := Nat.mul_le_mul_left r charge
+    rw [Nat.mul_add] at paid
+    exact Nat.le_of_add_le_add_right (retained.trans paid)
+  have cleaned := regularization_list_output_average_half_six_of_triangle_interval_repair paths kept origSimple free sub
+    (fun {a b x y} => @unique a b x y) safe hn hp (Mval.symm ▸ dense) (Mval.symm ▸ long) enough
+  rw [Mval] at cleaned
+  exact cleaned
+
+/-- Distinct nonempty input rows yield distinct nonempty output rows
+under the surviving-degree charge, with the usual factor of eighteen. -/
+theorem regularization_literal_output_average_half_six_of_ranked_section_retained_charge {n t u m r : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (distinct : Function.Injective (supportTemplateRows template embed))
+    (nonempty : ∀ i, supportTemplateRows template embed i≠[])
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (free : HalfBridgeFree (Before (supportTemplateRows template embed)) 6)
+    (hn : 0<m) (hp : 0<n*t) (dense : m≤n*(∑ j, (template j).length))
+    (retained : n*(∑ j, (template j).length)+r*rankedSectionRetainedLossCharge template deleted embed≤
+      r*(n*(∑ j, (erasePieceIncidences template deleted j).length))) :
+    let M := n*(∑ j, (template j).length)
+    ∃ v≤m, ∃ q≤n*t, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(7056*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  let paths := supportTemplateRows template embed
+  have origSimple (i : Fin (n*t)) : (paths i).Nodup :=
+    (simple (finProdFinEquiv.symm i).2).map (embed (finProdFinEquiv.symm i).1).injective
+  have Mval : (∑ i, (paths i).length)=n*(∑ j, (template j).length) :=
+    SourceAudit.supportTemplateRows_length_sum template embed
+  obtain ⟨v,vFit,q,qFit,clean,injective,nonempty',simple',allowed,mass,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_with_retention (half := true)
+      (retention := 392*r) paths distinct nonempty origSimple free (by decide) hn hp (Mval.symm ▸ dense)
+      (fun long => Mval.symm ▸ regularization_list_output_average_half_six_of_ranked_section_retained_charge
+        template deleted embed supports simple cover covered girth free hn hp dense (Mval ▸ long) retained)
+  rw [Mval,← Nat.mul_assoc 18 392] at mass
+  rw [Mval] at upper
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
 
 end OnlineReachabilityPreservers

@@ -2383,11 +2383,11 @@ The same original budgets then suffice for retention at least \(M/8\).
 [Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L378)
 · [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L414)
 · [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L138)
-· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L466)
-· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L487)
-· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L579)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L546)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L610).
+· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L575)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L596)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L688)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L655)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L719).
 
 The projection loses exactly the incidences on the refined labels
 that were not selected. The number of unselected labels is the exact
@@ -2403,9 +2403,9 @@ original budgets and all four original caps, for indexed and for
 distinct nonempty witnesses. The half-six exclusion hypothesis
 again applies to the original glued family.
 [Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L164)
-· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L440)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L673)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L705).
+· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L549)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L782)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L814).
 
 A simple original row uses any original vertex at most once, so the
 refined degrees over \(v\) together contribute at most its original
@@ -2419,10 +2419,10 @@ meets the weighted and the sharper additive bounds. The condition
 \(L+C\le K\) supplies a mass floor for the continuous width test in
 both the indexed and distinct nonempty conclusions.
 [Fiber degrees](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L256)
-· [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L348)
+· [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L520)
 · [Exact disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L642)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L739).
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L751)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L848).
 
 A dense instance separates the two sufficient estimates. For every
 prescribed finite input half cutoff, the construction augments the
@@ -2445,6 +2445,39 @@ least \(M/8\) under the original averages and within the original budgets.
 · [Acyclicity of two supports](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L31)
 · [Width margin comparison](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L155)
 · [Dense instance and exact charge](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L676).
+
+The same maximum-degree selection also admits a charge using the
+degree \(d_{\rm kept}(v)\) in the masked rows on the original labels.
+These degrees equal the total refined degrees over their respective
+fibers. The charge is \(\sum_v\lfloor(c(v)-1)d_{\rm kept}(v)/c(v)\rfloor\).
+The copy counts \(c(v)\) still come from the masked template in both
+charge formulas. The new charge is at most the original-degree charge.
+With disjoint terminal roles after erasure it sums half the surviving
+degree rounded down over the conflicting vertices. The original-average
+criterion uses \(L+C\le K\) as its mass-floor condition. The output-average
+criterion \(M+rC\le rK\) gives retention at least \(M/(392r)\) for indexed
+rows and \(M/(7056r)\) for distinct nonempty rows. The latter conclusion
+assumes the original glued rows are distinct and nonempty. Here \(M\) is
+the starting mass, \(K\) the post-mask mass, and \(C\) the surviving-degree
+charge.
+
+An indexed two-copy example appends two singleton rows to each local
+template. A two-incidence local mask erases their sole incidences in
+each copy, leaving the corresponding indexed rows empty. The starting
+mass is 28 and the surviving mass is 24. The only
+conflicting vertex has one extra label and its degree drops from eight
+to six. The charge decreases from four to three and the certified
+floor increases from 20 to 21. The width test at 21 gives a half-six
+witness within both original budgets with all four original-average
+caps and at least one eighth of the starting mass.
+[Surviving fiber degree](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L360)
+· [Disjoint-role charge after erasure](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L408)
+· [Same projection with the sharper charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L422)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L882)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L913)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L946)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L981)
+· [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
 
 
 On the two sides of an opposite link, the two-step walks that continue
