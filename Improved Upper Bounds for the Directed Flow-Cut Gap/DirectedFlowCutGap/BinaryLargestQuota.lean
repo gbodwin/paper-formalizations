@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.BalancedQuotaSum
 import DirectedFlowCutGap.BinaryFractionalRows
 import DirectedFlowCutGap.OptimalQuotaCeiling
 import DirectedFlowCutGap.RecordedSortLogBudget
@@ -109,5 +110,52 @@ theorem paid_log {width : Nat} (count : Nat) (entries : List (Entry width)) :
   change (ordered entries).2 + (BinaryFractionalRows.sum (top.map Subtype.val)).2 + 8*top.length+8 ≤ _
   rw [topLength]
   omega
+
+def runBalanced {width : Nat} (count : Nat) (entries : List (Entry width)) : Fraction × Nat :=
+  let ranked := ordered entries
+  let top := ranked.1.take count
+  let total := BalancedQuotaSum.run (top.map Subtype.val)
+  (total.1, ranked.2 + total.2 + 8*top.length+8)
+
+theorem balanced_spec {width : Nat} (count : Nat) (entries : List (Entry width)) :
+    (decode (runBalanced count entries).1).value = OptimalQuotaCeiling.largest count (entries.map value) ∧
+      StoredBounded (runBalanced count entries).1 (min count entries.length*(width+1)+1) ∧
+      (runBalanced count entries).2 ≤ RecordedSortLogBudget.budget entries.length (2048*(width+1)^2) +
+        BalancedQuotaSum.budget (min count entries.length) width +
+        8*min count entries.length+8 := by
+  let top := (ordered entries).1.take count
+  let chosen := top.map Subtype.val
+  have exactOrder := (ordered_spec entries).1
+  have topMap : top.map value = (OptimalQuotaCeiling.ordered (entries.map value)).take count := by
+    change ((ordered entries).1.take count).map value = _
+    rw [List.map_take, exactOrder]
+  have topLen : top.length = min count entries.length := by
+    rw [← List.length_map (f := value), topMap]
+    simp [OptimalQuotaCeiling.ordered]
+  have chosenLen : chosen.length = min count entries.length := by
+    change (top.map Subtype.val).length = _
+    rw [List.length_map,topLen]
+  have fits (a : Fraction) (seen : a ∈ chosen) : StoredBounded a width := by
+    obtain ⟨entry, _, rfl⟩ := List.mem_map.mp seen
+    exact entry.prop
+  have sums := BalancedQuotaSum.value_width width chosen fits
+  have paidSum := BalancedQuotaSum.paid width chosen fits
+  have paidSort : (ordered entries).2 ≤ RecordedSortLogBudget.budget entries.length (2048*(width+1)^2) :=
+    RecordedSortLogBudget.sort_paid compare _ (fun a b => BinaryRational.le_charge b.prop a.prop) entries
+  refine ⟨?_, ?_, ?_⟩
+  · change (decode (BalancedQuotaSum.run chosen).1).value = _
+    rw [sums.1]
+    change ((top.map Subtype.val).map fun x => (decode x).value).sum = _
+    rw [List.map_map]
+    change (top.map value).sum = _
+    rw [topMap]
+    rfl
+  · change StoredBounded (BalancedQuotaSum.run chosen).1 _
+    rw [← chosenLen]
+    exact sums.2.2
+  · change (ordered entries).2+(BalancedQuotaSum.run chosen).2+8*top.length+8 ≤ _
+    rw [chosenLen] at paidSum
+    rw [topLen]
+    omega
 
 end DirectedFlowCutGap.BinaryLargestQuota

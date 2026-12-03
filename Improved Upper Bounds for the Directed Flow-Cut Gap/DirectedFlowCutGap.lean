@@ -286,6 +286,7 @@ import DirectedFlowCutGap.AvoidingZeroContextCalls
 import DirectedFlowCutGap.AvoidingZeroContextExecution
 import DirectedFlowCutGap.AvoidingZeroContextProgram
 import DirectedFlowCutGap.AvoidingZeroContextTrace
+import DirectedFlowCutGap.BalancedQuotaSum
 import DirectedFlowCutGap.Basic
 import DirectedFlowCutGap.BinaryAdditionProgram
 import DirectedFlowCutGap.BinaryAllocationTrace
