@@ -85,4 +85,33 @@ theorem run_paid (A : Adjacency n) (w : Weights n) (source : List (GroupedCutRow
   · unfold budget
     omega
 
+def runWithMeasuredMarginal (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) : Option (List (GroupedCutRows n)) × Nat :=
+  let prepared := MeasuredKeyedCutCompaction.runCharged source
+  if positive : 0 < prepared.1.length then
+    let reached := MeasuredGroupedAllowance.runCharged A w prepared.1 positive bound
+    (if reached.1 then some prepared.1 else none,prepared.2+reached.2+8)
+  else (none,prepared.2+4)
+
+theorem runWithMeasuredMarginal_value (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) :
+    (runWithMeasuredMarginal A w source bound).1 = (run A w source bound).1 := by
+  unfold runWithMeasuredMarginal run finish
+  dsimp only
+  split <;> simp only [MeasuredGroupedAllowance.runCharged_value]
+
+theorem runWithMeasuredMarginal_fee (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) {width : Nat} (dimension : n.size ≤ width) :
+    (runWithMeasuredMarginal A w source bound).2 ≤ (run A w source bound).2+
+      MeasuredGroupedAllowance.gridBudget n width := by
+  let prepared := MeasuredKeyedCutCompaction.runCharged source
+  unfold runWithMeasuredMarginal run finish
+  dsimp only
+  split
+  · rename_i positive
+    have additional := MeasuredGroupedAllowance.runCharged_extra A w prepared.1 positive bound dimension
+    have compared := Nat.add_le_add_left additional prepared.2
+    simpa only [Nat.add_assoc,Nat.add_comm 8] using Nat.add_le_add_right compared 8
+  · exact Nat.le_add_right _ _
+
 end DirectedFlowCutGap.MeasuredChargedCompactCheck

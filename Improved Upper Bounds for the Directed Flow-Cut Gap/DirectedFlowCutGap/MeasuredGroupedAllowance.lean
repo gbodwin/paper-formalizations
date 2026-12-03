@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MeasuredCutFrequency
+import DirectedFlowCutGap.MeasuredGridIndexSplit
 import DirectedFlowCutGap.ActualGroupedMarginal
 
 /-! Check a supplied allowance with the unreduced input numerators and
@@ -170,5 +171,64 @@ theorem run_actual (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRow
     simpa only [List.length_map] using congrArg List.length same
   rw [run_value,ActualGroupedMarginal.allowance_iff,same,len]
   rfl
+
+private def grid (n : Nat) : List ((Fin n × Fin n) × Nat) :=
+  List.ofFn (MeasuredGridIndexSplit.split (n := n))
+
+private theorem grid_value (n : Nat) :
+    (grid n).map Prod.fst = RetainedTapeInput.allPairs n := by
+  rw [grid,List.map_ofFn,RetainedTapeInput.allPairs]
+  congr 1
+  funext i
+  exact MeasuredGridIndexSplit.split_value i
+
+def runCharged (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  let prepared := prepare cuts
+  let size := encode cuts.length
+  let indexes := grid n
+  let accepts := indexes.map fun entry =>
+    checkArc A w prepared.1 b size.1 ((encode_value cuts.length).symm ▸ positive) entry.1
+  (accepts.all Prod.fst,prepared.2+size.2+(accepts.map Prod.snd).sum+8*n*n+4+
+    (indexes.map Prod.snd).sum+4)
+
+private theorem charged_checks (n : Nat) {Z : Type} (check : Fin n × Fin n → Z) :
+    (grid n).map (fun i => check i.1) = (RetainedTapeInput.allPairs n).map check := by
+  rw [← grid_value n,List.map_map]
+  rfl
+
+theorem runCharged_value (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    (runCharged A w cuts positive b).1 = (run A w cuts positive b).1 := by
+  simp only [runCharged,run,charged_checks]
+
+def gridBudget (n width : Nat) : Nat :=
+  n*n*MeasuredGridIndexSplit.budget width+4
+
+theorem runCharged_extra (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) {width : Nat} (dimension : n.size ≤ width) :
+    (runCharged A w cuts positive b).2 ≤ (run A w cuts positive b).2+gridBudget n width := by
+  let fees := (grid n).map Prod.snd
+  have each (fee : Nat) (present : fee ∈ fees) : fee ≤ MeasuredGridIndexSplit.budget width := by
+    obtain ⟨indexed,listed,rfl⟩ := List.mem_map.mp present
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp listed
+    exact MeasuredGridIndexSplit.split_paid i dimension
+  have count : fees.length = n*n := by simp [fees,grid]
+  have paid := List.sum_le_length_nsmul fees _ each
+  rw [count,nsmul_eq_mul] at paid
+  let tariff := (run A w cuts positive b).2
+  unfold runCharged run gridBudget
+  simp only [charged_checks]
+  change tariff+fees.sum+4 ≤ tariff+(n*n*MeasuredGridIndexSplit.budget width+4)
+  have bounded : fees.sum ≤ n*n*MeasuredGridIndexSplit.budget width := paid
+  simpa only [Nat.add_assoc] using Nat.add_le_add_left (Nat.add_le_add_right bounded 4) tariff
+
+theorem runCharged_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (rows : cuts.length ≤ width) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (runCharged A w cuts positive b).2 ≤ budget n cuts.length width+gridBudget n width :=
+  (runCharged_extra A w cuts positive b dimension).trans
+    (Nat.add_le_add_right (run_paid A w cuts positive b dimension word one rows fits) _)
 
 end DirectedFlowCutGap.MeasuredGroupedAllowance

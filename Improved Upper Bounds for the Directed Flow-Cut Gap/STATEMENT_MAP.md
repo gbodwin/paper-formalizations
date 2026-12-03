@@ -801,3 +801,15 @@ The original-factor law still uses a checked family, a supplied allowance
 within the original factor, and the complete fair-trial tape. The marginal
 check's existing grid traversal and host list and array operations remain
 outside the new binary index charge.
+
+The [tape-length bound for measured compact sampling](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+includes the binary grid traversal of the marginal check. Both entries
+return the same optional serialized frame for every input and tape.
+The recorded-work bounds depend on source and allowance lengths, trial
+counter bit width, and the supplied tape length. Successful words have
+positive width, so a reached rejection consumes at least one bit before
+the next attempt. The bound therefore also covers short depleted tapes
+with a very large requested trial count. The c70 pointwise transfer
+preserves cut validity and the conditional original-factor laws.
+Host structural operations, efficient general exact-factor computation,
+and the unrestricted original-budget near-linear horizon remain open.

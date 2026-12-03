@@ -135,4 +135,49 @@ theorem draw_complete_fee {A : Type} (xs : List A) (trials : ℕ) (tape : Bits)
     exact congrArg (fun out : (Option A × ℕ) × EncodedSolverBits.Tape => out.1.2)
       (Option.some.inj found)
 
+def tapeBudget (slots trialWidth tapeLength : ℕ) : ℕ :=
+  16*(slots+1)^2+16*(trialWidth+1)^2+
+    BinaryRejectionAttempt.tapeBudget tapeLength slots trialWidth+8+BinaryFamilySampler.listCharge slots
+
+theorem tapeBudget_mono {slots other : ℕ} (fits : slots ≤ other) (trialWidth tapeLength : ℕ) :
+    tapeBudget slots trialWidth tapeLength ≤ tapeBudget other trialWidth tapeLength := by
+  unfold tapeBudget BinaryRejectionAttempt.tapeBudget BinaryFamilySampler.listCharge
+  gcongr
+
+theorem draw_paid_by_tape {A : Type} (xs : List A) (trials : ℕ) (tape : Bits) :
+    (draw xs trials tape).2 ≤ tapeBudget xs.length trials.size tape.length := by
+  let n := xs.toArray.size
+  let bound := BinaryNaturalView.encode n
+  let fuel := BinaryNaturalView.encode trials
+  have numeric : n = xs.length := List.size_toArray
+  have nWidth : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
+  have boundWidth : bound.1.length ≤ n := by
+    simpa only [bound,BinaryNaturalView.encode_bits,Nat.size_eq_bits_len] using nWidth
+  have fuelWidth : fuel.1.length = trials.size := by
+    change (BinaryNaturalView.encode trials).1.length = trials.size
+    rw [BinaryNaturalView.encode_bits,Nat.size_eq_bits_len]
+  unfold draw
+  dsimp only
+  split
+  next available =>
+    let good : 0 < value bound.1 := (BinaryNaturalView.encode_value n).symm ▸ available
+    have reached := BinaryRejectionAttempt.run_paid_by_tape bound.1 good fuel.1 tape
+    have spent : (BinaryRejectionAttempt.run bound.1 good fuel.1 tape).steps ≤
+        BinaryRejectionAttempt.tapeBudget tape.length n trials.size := by
+      apply reached.trans
+      rw [fuelWidth]
+      unfold BinaryRejectionAttempt.tapeBudget
+      gcongr
+    have boundPaid : bound.2 ≤ 16*(n+1)^2 :=
+      (BinaryNaturalView.encode_paid n).trans (by gcongr)
+    have fuelPaid : fuel.2 ≤ 16*(trials.size+1)^2 := BinaryNaturalView.encode_paid trials
+    rw [← numeric]
+    change bound.2+fuel.2+(BinaryRejectionAttempt.run bound.1 good fuel.1 tape).steps+8+
+      BinaryFamilySampler.listCharge n ≤ _
+    unfold tapeBudget
+    omega
+  · rw [← numeric]
+    unfold tapeBudget
+    exact Nat.le_add_left _ _
+
 end DirectedFlowCutGap.MeasuredFamilySampler
