@@ -1266,6 +1266,37 @@ theorem exists_projectSectionRows_attaining_maximum {I V W : Type*}
   exact sum_congr rfl fun v _ =>
     (projectSectionRows_degree kept project select inverse v).trans (maximal v)
 
+private theorem exists_projected_relabeling_repair_attaining_maximum {I V W : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W] [Fintype I] [Fintype V] [Fintype W]
+    (paths kept : I → List V) (owner : I → Fin n) (label : Fin n → V → W)
+    (project : W → V) (projects : ∀ g v, project (label g v)=v) (onto : Function.Surjective project)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (unique : ∀ ⦃i j x y⦄, i≠j → x∈(kept i).map (label (owner i)) →
+      x∈(kept j).map (label (owner j)) → y∈(kept i).map (label (owner i)) →
+      y∈(kept j).map (label (owner j)) → x=y)
+    (safe : HalfSixIntervalTrianglesSafe (fun i => (kept i).map (label (owner i)))) :
+    let refined (i : I) := (kept i).map (label (owner i))
+    ∃ select : V → W, Function.RightInverse select project ∧
+      let clean := projectSectionRows refined project select
+      (∀ i, (clean i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
+      HalfSixIntervalTrianglesSafe clean ∧
+      (∑ i, (clean i).length)=projectSectionMaximumMass refined project := by
+  let refined (i : I) := (kept i).map (label (owner i))
+  let originalRefined (i : I) := (paths i).map (label (owner i))
+  have inj (g : Fin n) : Function.Injective (label g) :=
+    (show Function.LeftInverse project (label g) from projects g).injective
+  have refinedSimple (i : I) : (refined i).Nodup :=
+    ((sub i).nodup (simple i)).map (inj (owner i))
+  have refinedSub (i : I) : (refined i).Sublist (originalRefined i) := (sub i).map (label (owner i))
+  have maps (i : I) : (originalRefined i).map project=paths i := by
+    rw [List.map_map,show project ∘ label (owner i)=id from funext (projects (owner i))]
+    simp
+  obtain ⟨select,inverse,mass⟩ := exists_projectSectionRows_attaining_maximum refined refinedSimple project onto
+  obtain ⟨restricted,uniq,safety⟩ := projectSectionRows_properties
+    paths originalRefined refined project select inverse maps simple refinedSub (fun {i j x y} => @unique i j x y) safe
+  exact ⟨select,inverse,restricted,uniq,safety,mass⟩
+
 /-- For owner-ordered supports with independently repaired local rows,
 the exact optimal ranked section lies within the original row and
 vertex budgets and satisfies the joint safety conditions. -/
@@ -1285,26 +1316,12 @@ theorem exists_ownerRankedSection_repair_attaining_maximum {I V : Type*} {n : �
       (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
       HalfSixIntervalTrianglesSafe clean ∧
       (∑ i, (clean i).length)=projectSectionMaximumMass refined Sigma.fst := by
-  let refined (i : I) := (kept i).map (ownerRankedEmbedding kept owner (owner i))
-  let originalRefined (i : I) := (paths i).map (ownerRankedEmbedding kept owner (owner i))
   have keptSimple (i : I) : (kept i).Nodup := (sub i).nodup (simple i)
-  have refinedSimple (i : I) : (refined i).Nodup :=
-    (keptSimple i).map (ownerRankedEmbedding kept owner (owner i)).injective
-  have refinedSub (i : I) : (refined i).Sublist (originalRefined i) :=
-    (sub i).map (ownerRankedEmbedding kept owner (owner i))
-  have maps (i : I) : (originalRefined i).map Sigma.fst=paths i := by
-    rw [List.map_map]
-    change (paths i).map id=paths i
-    simp
   obtain ⟨unique,safe⟩ := ownerRankedRows_repair kept owner ordered supports keptSimple
     (fun {i _} h => on ((sub i).subset h)) girth (fun {i j x y} => @localUnique i j x y) localSafe
-  obtain ⟨select,inverse,mass⟩ := exists_projectSectionRows_attaining_maximum
-    refined refinedSimple Sigma.fst (ownerRankedProjection_surjective kept owner)
-  obtain ⟨restricted,uniq,safety⟩ := projectSectionRows_properties
-    paths originalRefined refined Sigma.fst select inverse maps simple refinedSub
-    (fun {i j x y} => @unique i j x y) safe
-  exact ⟨select,inverse,restricted,uniq,safety,mass⟩
-
+  exact exists_projected_relabeling_repair_attaining_maximum paths kept owner
+    (fun g v => ownerRankedEmbedding kept owner g v) (Sigma.fst : OwnerRefinedVertex kept owner → V) (fun _ _ => rfl)
+    (ownerRankedProjection_surjective kept owner) simple sub (fun {i j x y} => @unique i j x y) safe
 
 /-- At half cutoff six, a sufficient exact projected mass from the
 independently retained local rows yields the output-average caps. -/
@@ -1413,5 +1430,31 @@ theorem regularization_literal_frozen_half_six_of_owner_ranked_section {n p s L 
         paths kept owner ordered supports simple sub (fun {_ _} => on) girth
         (fun {i j x y} => @localUnique i j x y) localSafe free hn hp dense long floor room)
   exact ⟨v,vFit,q,qFit,clean,oneToOne,fun i => ⟨nonemptyOut i,simpleOut i⟩,allowed,lower,upper,caps⟩
+
+/-- For arbitrarily interleaved supports with independently repaired local rows,
+the exact optimal colored section lies within the original row and
+vertex budgets and satisfies the joint safety conditions. -/
+theorem exists_ownerColoredSection_repair_attaining_maximum {I V : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] [Fintype I] [Fintype V]
+    (paths kept : I → List V) (owner : I → Fin n) (supports : Fin n → List V)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i))
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => kept i.val)) :
+    let refined (i : I) := (kept i).map (ownerColoredLabel kept owner (owner i))
+    ∃ select : V → OwnerColoredVertex kept owner, Function.RightInverse select Sigma.fst ∧
+      let clean := projectSectionRows refined Sigma.fst select
+      (∀ i, (clean i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
+      HalfSixIntervalTrianglesSafe clean ∧
+      (∑ i, (clean i).length)=projectSectionMaximumMass refined Sigma.fst := by
+  have keptSimple (i : I) : (kept i).Nodup := (sub i).nodup (simple i)
+  obtain ⟨unique,safe⟩ := ownerColoredRows_repair kept owner supports keptSimple
+    (fun {i _} h => on ((sub i).subset h)) girth (fun {i j x y} => @localUnique i j x y) localSafe
+  exact exists_projected_relabeling_repair_attaining_maximum paths kept owner
+    (ownerColoredLabel kept owner) Sigma.fst (fun _ _ => rfl)
+    (ownerColoredProjection_surjective kept owner) simple sub (fun {i j x y} => @unique i j x y) safe
 
 end OnlineReachabilityPreservers

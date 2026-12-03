@@ -7,26 +7,6 @@ namespace OnlineReachabilityPreservers
 open Finset SimpleGraph
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- A graph map that is injective on edges cannot decrease girth in its domain. -/
-theorem egirth_le_of_edge_injective_hom {A B : Type*} {G : SimpleGraph A} {H : SimpleGraph B}
-    (f : G →g H) (edges : Set.InjOn (Sym2.map f) G.edgeSet) :
-    H.egirth≤G.egirth := by
-  classical
-  refine SimpleGraph.le_egirth.mpr (fun a w cycle => ?_)
-  have circuit : (w.map f).IsCircuit := by
-    refine ⟨?_,?_⟩
-    · rw [Walk.isTrail_def,Walk.edges_map]
-      exact cycle.edges_nodup.map_on (fun _ left _ right eq =>
-        edges (w.edges_subset_edgeSet left) (w.edges_subset_edgeSet right) eq)
-    · intro nil
-      have length := cycle.three_le_length
-      rw [← Walk.length_map (f := f),nil,Walk.length_nil] at length
-      omega
-  have bound := circuit.isCycle_cycleBypass.egirth_le_length
-  have shorter := (w.map f).length_cycleBypass_le_length
-  rw [Walk.length_map] at shorter
-  exact bound.trans (by exact_mod_cast shorter)
-
 /-- The incidence support of a refined template consists of its images. -/
 def refinedTemplateSupports {n u : ℕ} {W : Type*} (refined : Fin n → Fin u ↪ W)
     (g : Fin n) : List W := List.ofFn (refined g)

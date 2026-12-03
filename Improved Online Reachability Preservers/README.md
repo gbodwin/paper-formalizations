@@ -2014,7 +2014,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   when the support girth exceeds six and the surviving terminal roles
   satisfy an exact arrival test. Two otherwise safe copies show why
   this test is needed even when the supports form a tree.
-  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L557).
+  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L755).
   The joint-mask test also applies to different row families on different
   supports. Each original row is simple and lies in its assigned support.
   At support incidence girth above six, validity reduces to local tests and
@@ -2026,7 +2026,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   ambient vertex once lifts the original local mask. This uses the
   fewest extra labels among projected refinements that retain every
   original label. The two-copy counterexample needs one extra label.
-  [Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L199) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L167) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L228).
+  [Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L179) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L147) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L208).
   With overlapping roles, the same mask can still be lifted by expanding
   the vertex budget. Each original vertex with a conflict needs two labels
   plus one for each owner there with both an incoming and an outgoing
@@ -2066,7 +2066,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   even as it erases more incidences. A supported cover attains the
   maximum \(K-C\) over all covers, where \(K\) is the surviving mass
   and \(C\) the surviving-degree projection charge.
-  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L189) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L582).
+  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L189) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L736).
   For a fixed mask, the exact optimum among right-inverse sections of the
   masked ranked rows is the sum of the largest surviving degree in each
   projection fiber. A supported joint cover and one safe section attain
@@ -2077,17 +2077,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   mass 25. One local deletion in each copy eliminates a split vertex and
   attains the global maximum 26. In the original six-row template, both
   masks attain 22.
-  [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L712).
+  [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L866).
   The rank construction also works with different simple rows on each
   support when arrival order groups rows by support. Local repairs
   lift to a safe relabeling of minimum size in the onto projection model,
   and a section attains the exact mass among sections of that relabeling.
-  [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272).
+  [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L631) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1303).
   Over all locally admissible deletions, the optimal ranked section
   also attains the best mass over globally valid joint deletions on this
   fixed indexed row family, before width and peeling. The final mask
   includes any further incidences removed by the section.
-  [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L433) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L480).
+  [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L473) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L509).
+  When rows interleave across high-girth supports, use their actual
+  arrival order to determine which owners need different labels. A
+  minimum coloring at each vertex gives the fewest labels under an
+  onto projection back to the originals. Optimizing the colored repair
+  also attains the global deletion optimum.
+  [Exact conflict criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L613) · [Minimum label count on supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L787) · [Global optimum with interleaving](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L618).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

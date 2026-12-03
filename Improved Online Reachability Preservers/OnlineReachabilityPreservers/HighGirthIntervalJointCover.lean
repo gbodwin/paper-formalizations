@@ -504,6 +504,204 @@ theorem halfSixJointIncidenceCover_supportTemplateRows_iff_terminal_roles {n t u
     (crossSupportTerminalArrivals_iff_template_roles _ embed supports
       (fun i => (erasePieceIncidences_sublist template deleted i).nodup (simple i)) covered girth)
 
+open SimpleGraph in
+/-- A graph map that is injective on edges cannot decrease girth in its domain. -/
+theorem egirth_le_of_edge_injective_hom {A B : Type*} {G : SimpleGraph A} {H : SimpleGraph B}
+    (f : G →g H) (edges : Set.InjOn (Sym2.map f) G.edgeSet) :
+    H.egirth≤G.egirth := by
+  classical
+  refine SimpleGraph.le_egirth.mpr (fun a w cycle => ?_)
+  have circuit : (w.map f).IsCircuit := by
+    refine ⟨?_,?_⟩
+    · rw [Walk.isTrail_def,Walk.edges_map]
+      exact cycle.edges_nodup.map_on (fun _ left _ right eq =>
+        edges (w.edges_subset_edgeSet left) (w.edges_subset_edgeSet right) eq)
+    · intro nil
+      have length := cycle.three_le_length
+      rw [← Walk.length_map (f := f),nil,Walk.length_nil] at length
+      omega
+  have bound := circuit.isCycle_cycleBypass.egirth_le_length
+  have shorter := (w.map f).length_cycleBypass_le_length
+  rw [Walk.length_map] at shorter
+  exact bound.trans (by exact_mod_cast shorter)
+
+/-- In an interleaved family, use the actual last cycle row and actual
+river row to detect a conflict between two owners at an original vertex. -/
+def OwnerTerminalConflictAt {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (v : V) (root terminal : J) : Prop :=
+  root≠terminal ∧
+    ∃ (cycle : DirectedRowTriangle (fun i : {i : I // owner i=root} => paths i.val))
+      (bridge : Bridge (Before (fun i : {i : I // owner i=terminal} => paths i.val)) 1),
+      cycle.row 2<cycle.row 0 ∧ (cycle.row 2).val<bridge.river.val ∧
+        cycle.vertex 0=v ∧ bridge.vertex 2=v
+
+/-- Two owners that have a terminal conflict must get different labels at
+that vertex. The relation can use the exact interleaving of the rows. -/
+def OwnerTerminalConflictsSeparated {I J V W : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (label : J → V → W) : Prop :=
+  ∀ ⦃v g h⦄, OwnerTerminalConflictAt paths owner v g h → label g v≠label h v
+
+/-- From a safe relabeling, actual terminal conflicts must be separated.
+This direction only needs injectivity of each owner's relabeling. -/
+theorem ownerTerminalConflictsSeparated_of_interval_safe {I J V W : Type*}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W]
+    (paths : I → List V) (owner : I → J) (label : J → V → W)
+    (simple : ∀ i, (paths i).Nodup) (injective : ∀ g, Function.Injective (label g))
+    (safe : HalfSixIntervalTrianglesSafe (fun i => (paths i).map (label (owner i)))) :
+    OwnerTerminalConflictsSeparated paths owner label := by
+  intro v g h conflict same
+  obtain ⟨different,cycle,bridge,reverse,earlier,root,terminal⟩ := conflict
+  let rows (i : I) := (paths i).map (label (owner i))
+  have mappedStep {k : J} {i : {i : I // owner i=k}} {x y}
+      (step : Before (fun j : {i : I // owner i=k} => paths j.val) i x y) :
+      Before rows i.val (label k x) (label k y) := by
+    have mapped := listBefore_map (label k) ((simple i.val).map (injective k)) step
+    simpa only [SourceAudit.BeforeIn,rows,i.property] using mapped
+  let relabeled := bridge.mapVertices (label h) (injective h)
+    (after := Before (fun (i : {i : I // owner i=h}) => (paths i.val).map (label h)))
+    (fun i _ _ step => listBefore_map (label h) ((simple i.val).map (injective h)) step)
+  let placed : Bridge (Before rows) 1 :=
+    relabeled.mapPaths Subtype.val Subtype.val_injective (fun i _ _ step => by
+      simpa only [SourceAudit.BeforeIn,rows,i.property] using step)
+  have distinct {x : {i : I // owner i=h}} {y : {i : I // owner i=g}} : x.val≠y.val := by
+    intro eq
+    exact different (y.property.symm.trans ((congrArg owner eq.symm).trans x.property))
+  let pattern : HalfSixTerminalPattern rows (label g (cycle.vertex 0)) :=
+    { triangle := placed
+      terminal := by
+        change label h (bridge.vertex 2)=label g (cycle.vertex 0)
+        rw [terminal,root,← same]
+      cycle := Subtype.val ∘ cycle.row
+      distinctCycleRows := Subtype.val_injective.comp cycle.distinctRows
+      river_ne_cycle := fun _ => distinct
+      arc_ne_cycle := fun _ _ => distinct
+      firstCorner := label g (cycle.vertex 1)
+      secondCorner := label g (cycle.vertex 2)
+      outStep := mappedStep (cycle.step 0)
+      middleStep := mappedStep (cycle.step 1)
+      inStep := mappedStep (cycle.step 2)
+      earlier := earlier }
+  exact (not_le_of_gt reverse) (safe.1 _ pattern)
+
+/-- The projection of an owner-wise relabeling preserves the support girth
+when it recovers the original labels within each support. -/
+theorem pathIncidenceGraph_egirth_le_of_owner_relabeling {J V W : Type*}
+    (supports : J → List V) (label : J → V → W) (project : W → V)
+    (projects : ∀ g v, v∈supports g → project (label g v)=v) :
+    (pathIncidenceGraph supports).egirth≤
+      (pathIncidenceGraph (fun g => (supports g).map (label g))).egirth := by
+  let ranked (g : J) := (supports g).map (label g)
+  have members {g w} (present : w∈ranked g) : project w∈supports g := by
+    obtain ⟨v,on,rfl⟩ := List.mem_map.mp present
+    rwa [projects g v on]
+  refine egirth_le_of_edge_injective_hom
+    (pathIncidenceGraph_hom id project (fun {_ _} => members))
+    (pathIncidenceGraph_hom_edge_injective id project (fun {_ _} => members) ?_)
+  intro i j x y onX onY sameOwner sameVertex
+  change i=j at sameOwner
+  subst j
+  obtain ⟨a,onA,rfl⟩ := List.mem_map.mp onX
+  obtain ⟨b,onB,rfl⟩ := List.mem_map.mp onY
+  change project (label i a)=project (label i b) at sameVertex
+  rw [projects i a onA,projects i b onB] at sameVertex
+  subst b
+  exact ⟨rfl,rfl⟩
+
+/-- On high-girth supports passing the local interval tests, arbitrary
+owner interleaving is safe exactly when the relabeling separates the
+conflicts recorded in the actual arrival order. -/
+theorem ownerRelabeling_interval_safe_iff_terminalConflictsSeparated {I J V W : Type*}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W]
+    (paths : I → List V) (owner : I → J) (supports : J → List V)
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (label : J → V → W) (project : W → V) (projects : ∀ g v, project (label g v)=v)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) :
+    HalfSixIntervalTrianglesSafe (fun i => (paths i).map (label (owner i))) ↔
+      OwnerTerminalConflictsSeparated paths owner label := by
+  constructor
+  · exact ownerTerminalConflictsSeparated_of_interval_safe paths owner label simple
+      (fun g => (show Function.LeftInverse project (label g) from projects g).injective)
+  · intro separates
+    let rows (i : I) := (paths i).map (label (owner i))
+    let lifted (g : J) := (supports g).map (label g)
+    have covered {i w} (present : w∈rows i) : w∈lifted (owner i) := by
+      obtain ⟨v,mem,rfl⟩ := List.mem_map.mp present
+      exact List.mem_map.mpr ⟨v,on mem,rfl⟩
+    have liftedGirth := girth.trans_le (pathIncidenceGraph_egirth_le_of_owner_relabeling
+      supports label project (fun g v _ => projects g v))
+    have recover (i : I) : (rows i).map project=paths i := by
+      rw [List.map_map,show project ∘ label (owner i)=id from funext (projects (owner i))]
+      simp
+    have step {g : J} {i : {i : I // owner i=g}} {x y}
+        (h : Before (fun j : {i : I // owner i=g} => rows j.val) i x y) :
+        Before (fun j : {i : I // owner i=g} => paths j.val) i (project x) (project y) := by
+      have mapped : ((rows i.val).map project).Nodup := (recover i.val).symm ▸ simple i.val
+      simpa only [SourceAudit.BeforeIn,recover i.val] using listBefore_map project mapped h
+    apply (halfSixIntervalTrianglesSafe_iff_on_owners_and_cross_terminals rows owner lifted
+      (fun {_ _} => covered) liftedGirth).mpr
+    refine ⟨fun g => (localSafe g).of_projection (OrderIso.refl _).toOrderEmbedding project
+      (fun {_ _ _} h => step h),?_⟩
+    intro v pattern apart
+    by_contra! reverse
+    let globalBridge := pattern.triangle
+    let globalCycle := DirectedRowTriangle.ofTerminalPattern pattern
+    have arcs := globalBridge.owners_eq_river_of_egirth owner (fun {_ _} => covered) (cutoff := 3)
+      (by decide) liftedGirth
+    have cycles := globalCycle.owners_eq_of_egirth owner (fun {_ _} => covered) liftedGirth
+    let bridge := bridgeOnOwner globalBridge arcs
+    let cycle := triangleOnOwner globalCycle cycles
+    let b := threeListBridge (bridge.distinctArcs.ne (by decide)) (bridge.river_ne_arc 0) (bridge.river_ne_arc 1)
+      (step (bridge.arcStep 0)) (step (bridge.arcStep 1)) (step bridge.riverStep)
+    let c := cycle.project id Function.injective_id project (fun {_ _ _} h => step h)
+    let g := owner (pattern.cycle 2)
+    let h := owner pattern.triangle.river
+    have conflict : OwnerTerminalConflictAt paths owner (project v) g h :=
+      ⟨apart,c,b,reverse,pattern.earlier,rfl,congrArg project pattern.terminal⟩
+    have labelAt {k : J} {i : {i : I // owner i=k}} {w}
+        (present : w∈rows i.val) : label k (project w)=w := by
+      obtain ⟨u,_,rfl⟩ := List.mem_map.mp present
+      rw [projects,i.property]
+    have atRoot := labelAt (i := cycle.row 0) ((cycle.step 0).1)
+    have atTerminal := labelAt (i := bridge.river) (bridge.riverStep.2.1)
+    have left : label g (project v)=v := atRoot
+    have right : label h (project v)=v := by
+      rw [← pattern.terminal]
+      exact atTerminal
+    exact separates conflict (left.trans right.symm)
+
+
+/-- Per-owner relabeling preserves unique intersections when they hold
+in each original owner family and distinct supports intersect at most once. -/
+theorem ownerRelabeling_unique_intersections {I J V W : Type*}
+    (paths : I → List V) (owner : I → J) (supports : J → List V)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (4:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (label : J → V → W) (project : W → V) (projects : ∀ g v, project (label g v)=v)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈paths i → x∈paths j → y∈paths i → y∈paths j → x=y) :
+    let rows (i : I) := (paths i).map (label (owner i))
+    ∀ ⦃i j x y⦄, i≠j → x∈rows i → x∈rows j → y∈rows i → y∈rows j → x=y := by
+  let rows (i : I) := (paths i).map (label (owner i))
+  let lifted (g : J) := (supports g).map (label g)
+  have covered {i w} (present : w∈rows i) : w∈lifted (owner i) := by
+    obtain ⟨v,mem,rfl⟩ := List.mem_map.mp present
+    exact List.mem_map.mpr ⟨v,on mem,rfl⟩
+  have liftedGirth := girth.trans_le (pathIncidenceGraph_egirth_le_of_owner_relabeling
+    supports label project (fun g v _ => projects g v))
+  apply (rows_unique_intersections_iff_on_owners_of_egirth rows owner lifted
+    (fun {_ _} => covered) liftedGirth).mpr
+  intro g i j x y different xi xj yi yj
+  obtain ⟨a,ai,ax⟩ := List.mem_map.mp xi
+  obtain ⟨b,bj,bx⟩ := List.mem_map.mp xj
+  obtain ⟨c,ci,cy⟩ := List.mem_map.mp yi
+  obtain ⟨d,dj,dy⟩ := List.mem_map.mp yj
+  have ab : a=b := (projects _ a).symm.trans ((congrArg project (ax.trans bx.symm)).trans (projects _ b))
+  have cd : c=d := (projects _ c).symm.trans ((congrArg project (cy.trans dy.symm)).trans (projects _ d))
+  have ac : a=c := localUnique (i.property.trans j.property.symm)
+    (fun equal => different (Subtype.ext equal)) ai (ab.symm ▸ bj) ci (cd.symm ▸ dj)
+  exact ax.symm.trans ((congrArg (label (owner i.val)) ac).trans cy)
+
 end OnlineReachabilityPreservers
 
 namespace OnlineReachabilityPreservers.SourceAudit

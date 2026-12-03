@@ -274,23 +274,13 @@ def OwnerLocalIntervalRepair {I J V : Type*} [LinearOrder I] [DecidableEq V]
     x∈rows i → x∈rows j → y∈rows i → y∈rows j → x=y) ∧
   ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => rows i.val)
 
-/-- The ranked incidence score for a mask that can vary by row.
-On simple rows it equals the best mass among projection sections. -/
-noncomputable def ownerRankedProjectionMass {n p s : ℕ} (paths : Fin p → List (Fin n))
-    (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s) : ℕ :=
-  let kept := erasePieceIncidences paths mask
-  projectSectionMaximumMass (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst
-
-/-- There is a supported mask attaining the highest ranked incidence
-score among all masks satisfying the local tests. -/
-theorem exists_ownerRankedProjectionMass_maximum {n p s : ℕ}
-    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) :
+private theorem exists_ownerLocalRepair_max_of_rows_score {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) (score : (Fin p → List (Fin n)) → ℕ) :
     ∃ mask⊆pieceIncidences paths univ, OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner ∧
       ∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
-        ownerRankedProjectionMass paths other owner≤ownerRankedProjectionMass paths mask owner := by
+        score (erasePieceIncidences paths other)≤score (erasePieceIncidences paths mask) := by
   classical
   let support := pieceIncidences paths univ
-  let score (mask : Finset (Fin p × Fin n)) := ownerRankedProjectionMass paths mask owner
   have emptyRows : erasePieceIncidences paths support=fun _ => [] := by
     funext i
     apply List.eq_nil_iff_forall_not_mem.mpr
@@ -305,14 +295,30 @@ theorem exists_ownerRankedProjectionMass_maximum {n p s : ℕ}
     · intro bridge _ _ _
       exact (List.not_mem_nil bridge.riverStep.1).elim
   apply exists_supported_mask_max_of_invariant support
-    (fun mask => OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner) score passes
+    (fun mask => OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (fun mask => score (erasePieceIncidences paths mask)) passes
   · intro mask allowed
     rw [erasePieceIncidences_inter_pieceIncidences]
     exact allowed
   · intro mask
-    exact congrArg (fun (rows : Fin p → List (Fin n)) => projectSectionMaximumMass
-      (fun i => (rows i).map (ownerRankedEmbedding rows owner (owner i))) Sigma.fst)
-      (erasePieceIncidences_inter_pieceIncidences paths mask)
+    rw [erasePieceIncidences_inter_pieceIncidences]
+
+/-- The ranked incidence score for a mask that can vary by row.
+On simple rows it equals the best mass among projection sections. -/
+noncomputable def ownerRankedProjectionMass {n p s : ℕ} (paths : Fin p → List (Fin n))
+    (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s) : ℕ :=
+  let kept := erasePieceIncidences paths mask
+  projectSectionMaximumMass (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst
+
+/-- There is a supported mask attaining the highest ranked incidence
+score among all masks satisfying the local tests. -/
+theorem exists_ownerRankedProjectionMass_maximum {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) :
+    ∃ mask⊆pieceIncidences paths univ, OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner ∧
+      ∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+        ownerRankedProjectionMass paths other owner≤ownerRankedProjectionMass paths mask owner := by
+  exact exists_ownerLocalRepair_max_of_rows_score paths owner (fun rows =>
+    projectSectionMaximumMass (fun i => (rows i).map (ownerRankedEmbedding rows owner (owner i))) Sigma.fst)
 
 /-- For owner-ordered high-girth supports, one supported mask and one
 section attain the global maximum over locally valid masks within the
@@ -428,6 +434,40 @@ theorem ownerRankedProjectionMass_eq_kept_mass_of_erase_safe {n p s : ℕ}
   rw [selected] at mass
   simpa only [same,ownerRankedProjectionMass] using mass.symm
 
+private theorem global_joint_optimum_of_local_section {n p s : ℕ}
+    (paths clean : Fin p → List (Fin n)) (owner : Fin p → Fin s)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (sub : ∀ i, (clean i).Sublist (paths i))
+    (unique : ∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y)
+    (safe : HalfSixIntervalTrianglesSafe clean)
+    (score : Finset (Fin p × Fin n) → ℕ)
+    (maximal : ∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+      score other≤∑ i, (clean i).length)
+    (noLoss : ∀ other, HalfSixIntervalTrianglesSafe (erasePieceIncidences paths other) →
+      score other=∑ i, (erasePieceIncidences paths other i).length) :
+    ∃ deleted⊆pieceIncidences paths univ, HalfSixJointIncidenceCover paths deleted ∧
+      erasePieceIncidences paths deleted=clean ∧
+      ∀ other, HalfSixJointIncidenceCover paths other →
+        (∑ i, (erasePieceIncidences paths other i).length)≤∑ i, (erasePieceIncidences paths deleted i).length := by
+  obtain ⟨deleted,contained,same⟩ := exists_supported_erasePieceIncidences_eq_of_sublist paths clean simple sub
+  have valid : HalfSixJointIncidenceCover paths deleted := by
+    have iff := halfSixJointIncidenceCover_iff_erased_properties paths simple deleted
+    exact iff.mpr (same.symm ▸ ⟨fun {i j x y} => @unique i j x y,safe⟩)
+  refine ⟨deleted,contained,valid,same,?_⟩
+  intro other globallyValid
+  have shared := (halfSixJointIncidenceCover_iff_erased_owner_properties paths simple other owner supports
+    (fun {_ _} => on) girth).mp globallyValid
+  have localValid : OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner := by
+    refine ⟨?_,fun g => (shared.1 g).2⟩
+    intro i j x y g different xi xj yi yj
+    exact @(shared.1 (owner j)).1 ⟨i,g⟩ ⟨j,rfl⟩ x y
+      (fun eq => different (congrArg Subtype.val eq)) xi xj yi yj
+  have safeOther := (halfSixJointIncidenceCover_erased_properties paths simple other globallyValid).2
+  rw [same]
+  exact (noLoss other safeOther).symm.le.trans (maximal other localValid)
+
 /-- The mask and section optimization also realizes the maximum among
 all globally safe supported incidence erasures on the original labels. -/
 theorem exists_ownerRankedProjection_global_joint_optimum {n p s : ℕ}
@@ -451,23 +491,12 @@ theorem exists_ownerRankedProjection_global_joint_optimum {n p s : ℕ}
     exists_ownerRankedSection_repair_with_maximum_mass paths owner ordered supports simple (fun {_ _} => on) girth
   let kept := erasePieceIncidences paths mask
   let clean := projectSectionRows (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst select
-  obtain ⟨deleted,contained,same⟩ := exists_supported_erasePieceIncidences_eq_of_sublist paths clean simple sub
-  have valid : HalfSixJointIncidenceCover paths deleted := by
-    have iff := halfSixJointIncidenceCover_iff_erased_properties paths simple deleted
-    exact iff.mpr (same.symm ▸ ⟨fun {i j x y} => @unique i j x y,safe⟩)
-  refine ⟨deleted,contained,valid,?_,mask,supported,localPass,select,inverse,same,?_,?_⟩
-  · intro other globallyValid
-    have shared := (halfSixJointIncidenceCover_iff_erased_owner_properties paths simple other owner supports
-      (fun {_ _} => on) girth).mp globallyValid
-    have localValid : OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner := by
-      refine ⟨?_,fun g => (shared.1 g).2⟩
-      intro i j x y g different xi xj yi yj
-      exact @(shared.1 (owner j)).1 ⟨i,g⟩ ⟨j,rfl⟩ x y
-        (fun eq => different (congrArg Subtype.val eq)) xi xj yi yj
-    have safeOther := (halfSixJointIncidenceCover_erased_properties paths simple other globallyValid).2
-    rw [same]
-    exact (ownerRankedProjectionMass_eq_kept_mass_of_erase_safe paths other owner ordered supports
-      simple (fun {_ _} => on) girth safeOther).symm.le.trans (maximal other localValid)
+  obtain ⟨deleted,contained,valid,same,optimal⟩ := global_joint_optimum_of_local_section
+    paths clean owner supports simple (fun {_ _} => on) girth sub (fun {i j x y} => @unique i j x y)
+    safe (fun other => ownerRankedProjectionMass paths other owner) maximal (fun other safeOther =>
+      ownerRankedProjectionMass_eq_kept_mass_of_erase_safe paths other owner ordered supports
+        simple (fun {_ _} => on) girth safeOther)
+  refine ⟨deleted,contained,valid,optimal,mask,supported,localPass,select,inverse,same,?_,?_⟩
   · rw [same]
     exact mass
   · intro other pass
@@ -494,6 +523,131 @@ theorem exists_supported_halfSixJointIncidenceCover_min_erasure {n p s : ℕ}
   have right := erasePieceIncidences_mass_add_loss simple univ other
   rw [inter_eq_right.mpr contained] at left
   omega
+
+/-- The colored incidence score for a mask that can vary by row.
+On simple rows it equals the best mass among projection sections. -/
+noncomputable def ownerColoredProjectionMass {n p s : ℕ} (paths : Fin p → List (Fin n))
+    (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s) : ℕ :=
+  let kept := erasePieceIncidences paths mask
+  projectSectionMaximumMass (fun i => (kept i).map (ownerColoredLabel kept owner (owner i))) Sigma.fst
+
+/-- There is a supported mask attaining the highest colored incidence score
+among all masks satisfying the local tests. -/
+theorem exists_ownerColoredProjectionMass_maximum {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) :
+    ∃ mask⊆pieceIncidences paths univ, OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner ∧
+      ∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+        ownerColoredProjectionMass paths other owner≤ownerColoredProjectionMass paths mask owner := by
+  exact exists_ownerLocalRepair_max_of_rows_score paths owner (fun rows =>
+    projectSectionMaximumMass (fun i => (rows i).map (ownerColoredLabel rows owner (owner i))) Sigma.fst)
+
+/-- For interleaved high-girth supports, one supported mask and one
+section attain the global maximum over locally valid masks within the
+original row and vertex label budgets. -/
+theorem exists_ownerColoredSection_repair_with_maximum_mass {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∃ mask⊆pieceIncidences paths univ,
+      let kept := erasePieceIncidences paths mask
+      OwnerLocalIntervalRepair kept owner ∧
+      ∃ select : Fin n → OwnerColoredVertex kept owner, Function.RightInverse select Sigma.fst ∧
+        let clean := projectSectionRows (fun i => (kept i).map (ownerColoredLabel kept owner (owner i)))
+          Sigma.fst select
+        (∀ i, (clean i).Sublist (paths i)) ∧
+        (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
+        HalfSixIntervalTrianglesSafe clean ∧
+        (∑ i, (clean i).length)=ownerColoredProjectionMass paths mask owner ∧
+        (∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+          ownerColoredProjectionMass paths other owner≤∑ i, (clean i).length) := by
+  obtain ⟨mask,support,valid,maximal⟩ := exists_ownerColoredProjectionMass_maximum paths owner
+  obtain ⟨select,inverse,sub,unique,safe,mass⟩ := exists_ownerColoredSection_repair_attaining_maximum
+    paths (erasePieceIncidences paths mask) owner supports simple (erasePieceIncidences_sublist paths mask)
+    (fun {_ _} => on) girth (fun {i j x y} => @valid.1 i j x y) valid.2
+  exact ⟨mask,support,valid,select,inverse,sub,unique,safe,mass,
+    fun other allowed => (maximal other allowed).trans_eq mass.symm⟩
+
+
+/-- If the retained rows already pass the global interval test, the
+colored projection retains them in full. -/
+theorem ownerColoredProjectionMass_eq_kept_mass_of_erase_safe {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s)
+    (simple : ∀ i, (paths i).Nodup)
+    (safe : HalfSixIntervalTrianglesSafe (erasePieceIncidences paths mask)) :
+    ownerColoredProjectionMass paths mask owner=(∑ i, (erasePieceIncidences paths mask i).length) := by
+  classical
+  let kept := erasePieceIncidences paths mask
+  let refined (i : Fin p) := (kept i).map (ownerColoredLabel kept owner (owner i))
+  have keptSimple (i : Fin p) : (kept i).Nodup :=
+    (erasePieceIncidences_sublist paths mask i).nodup (simple i)
+  have separated := ownerTerminalConflictsSeparated_of_interval_safe kept owner
+    (fun _ v => v) keptSimple (fun _ => Function.injective_id) (by simpa using safe)
+  have one (v : Fin n) : ownerTerminalChromaticCopies kept owner v=1 := by
+    apply le_antisymm
+    · exact ownerTerminalChromaticCopies_le ⟨by decide,fun _ => 0,
+        fun {_ _} hit => (separated hit rfl).elim⟩
+    · exact (ownerTerminalChromaticCopies_spec kept owner v).1
+  let select (v : Fin n) : OwnerColoredVertex kept owner :=
+    ⟨v,⟨0,by rw [one]; decide⟩⟩
+  have left (w : OwnerColoredVertex kept owner) : select w.fst=w := by
+    rcases w with ⟨v,rank⟩
+    change (⟨v,⟨0,_⟩⟩ : OwnerColoredVertex kept owner)=⟨v,rank⟩
+    apply congrArg (Sigma.mk v)
+    apply Fin.ext
+    have bound : rank.val < 1 := rank.isLt.trans_le (one v).le
+    exact (Nat.lt_one_iff.mp bound).symm
+  have same (i : Fin p) : projectSectionRows refined Sigma.fst select i=kept i := by
+    unfold projectSectionRows
+    simp only [left,decide_true,List.filter_true,refined,List.map_map]
+    change (kept i).map id=kept i
+    simp
+  have nodup (i : Fin p) : (refined i).Nodup :=
+    ((erasePieceIncidences_sublist paths mask i).nodup (simple i)).map
+      (fun _ _ equal => congrArg Sigma.fst equal)
+  obtain ⟨chosen,inverse,mass⟩ := exists_projectSectionRows_attaining_maximum
+    refined nodup Sigma.fst (ownerColoredProjection_surjective kept owner)
+  have selected : chosen=select := by
+    funext v
+    exact (left (chosen v)).symm.trans (congrArg select (inverse v))
+  rw [selected] at mass
+  simpa only [same,ownerColoredProjectionMass] using mass.symm
+
+/-- The mask and section optimization also realizes the maximum among
+all globally safe supported incidence erasures on the original labels. -/
+theorem exists_ownerColoredProjection_global_joint_optimum {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∃ deleted⊆pieceIncidences paths univ, HalfSixJointIncidenceCover paths deleted ∧
+      (∀ other, HalfSixJointIncidenceCover paths other →
+        (∑ i, (erasePieceIncidences paths other i).length)≤∑ i, (erasePieceIncidences paths deleted i).length) ∧
+      ∃ mask⊆pieceIncidences paths univ,
+        let kept := erasePieceIncidences paths mask
+        OwnerLocalIntervalRepair kept owner ∧
+        ∃ select : Fin n → OwnerColoredVertex kept owner, Function.RightInverse select Sigma.fst ∧
+          erasePieceIncidences paths deleted=
+            projectSectionRows (fun i => (kept i).map (ownerColoredLabel kept owner (owner i))) Sigma.fst select ∧
+          (∑ i, (erasePieceIncidences paths deleted i).length)=ownerColoredProjectionMass paths mask owner ∧
+          (∀ mask', OwnerLocalIntervalRepair (erasePieceIncidences paths mask') owner →
+            ownerColoredProjectionMass paths mask' owner≤∑ i, (erasePieceIncidences paths deleted i).length) := by
+  obtain ⟨mask,supported,localPass,select,inverse,sub,unique,safe,mass,maximal⟩ :=
+    exists_ownerColoredSection_repair_with_maximum_mass paths owner supports simple (fun {_ _} => on) girth
+  let kept := erasePieceIncidences paths mask
+  let clean := projectSectionRows (fun i => (kept i).map (ownerColoredLabel kept owner (owner i))) Sigma.fst select
+  obtain ⟨deleted,contained,valid,same,optimal⟩ := global_joint_optimum_of_local_section
+    paths clean owner supports simple (fun {_ _} => on) girth sub (fun {i j x y} => @unique i j x y)
+    safe (fun other => ownerColoredProjectionMass paths other owner) maximal (fun other => ownerColoredProjectionMass_eq_kept_mass_of_erase_safe paths other owner simple)
+  refine ⟨deleted,contained,valid,optimal,mask,supported,localPass,select,inverse,same,?_,?_⟩
+  · rw [same]
+    exact mass
+  · intro other pass
+    rw [same]
+    exact maximal other pass
+
+
+
 
 namespace SourceAudit
 

@@ -502,22 +502,9 @@ support incidence girth. The projection is injective on each support. -/
 theorem ownerRankedSupports_girth {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
     (paths : I → List V) (owner : I → Fin n) (supports : Fin n → List V) :
     (pathIncidenceGraph supports).egirth≤
-      (pathIncidenceGraph (fun g => (supports g).map (ownerRankedEmbedding paths owner g))).egirth := by
-  let lifted (g : Fin n) := (supports g).map (ownerRankedEmbedding paths owner g)
-  have members {g w} (present : w∈lifted g) : w.fst∈supports g := by
-    obtain ⟨v,on,rfl⟩ := List.mem_map.mp present
-    exact on
-  refine egirth_le_of_edge_injective_hom
-    (pathIncidenceGraph_hom id Sigma.fst (fun {_ _} => members))
-    (pathIncidenceGraph_hom_edge_injective id Sigma.fst (fun {_ _} => members) ?_)
-  intro i j x y onX onY sameOwner sameVertex
-  change i=j at sameOwner
-  subst j
-  obtain ⟨a,_,rfl⟩ := List.mem_map.mp onX
-  obtain ⟨b,_,rfl⟩ := List.mem_map.mp onY
-  change a=b at sameVertex
-  subst b
-  exact ⟨rfl,rfl⟩
+      (pathIncidenceGraph (fun g => (supports g).map (ownerRankedEmbedding paths owner g))).egirth :=
+  pathIncidenceGraph_egirth_le_of_owner_relabeling supports (fun g v => ownerRankedEmbedding paths owner g v)
+    (Sigma.fst : OwnerRefinedVertex paths owner → V) (fun _ _ _ => rfl)
 
 /-- Different earlier root and later terminal owners receive distinct
 labels even when their local row families are unrelated. -/
@@ -531,6 +518,26 @@ theorem ownerRankedEmbedding_separates_roles {I V : Type*} {n : ℕ} [LinearOrde
   have same := congrArg (fun w : OwnerRefinedVertex paths owner => w.2.val) equal
   exact ranks.ne same
 
+/-- With owner-monotone arrival, actual conflict edges reduce to
+earlier-root and later-terminal roles. -/
+theorem ownerTerminalConflictAt_iff_ordered_roles {I V : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] (paths : I → List V) (owner : I → Fin n) (ordered : Monotone owner)
+    (v : V) (g h : Fin n) :
+    OwnerTerminalConflictAt paths owner v g h ↔
+      g<h ∧ ownerBackwardRootAt paths owner v g ∧ ownerBridgeTerminalAt paths owner v h := by
+  constructor
+  · rintro ⟨different,cycle,bridge,reverse,earlier,root,terminal⟩
+    have le := ordered earlier.le
+    rw [(cycle.row 2).property,bridge.river.property] at le
+    exact ⟨le.lt_of_ne different,⟨cycle,reverse,root⟩,bridge,terminal⟩
+  · rintro ⟨earlier,⟨cycle,reverse,root⟩,bridge,terminal⟩
+    have actual : (cycle.row 2).val<bridge.river.val := by
+      by_contra! back
+      have le := ordered back
+      rw [(cycle.row 2).property,bridge.river.property] at le
+      exact earlier.not_ge le
+    exact ⟨earlier.ne,cycle,bridge,reverse,actual,root,terminal⟩
+
 /-- The refined family has safe interval triangles as soon as the
 original rows have local interval safety and support ownership is ordered. -/
 theorem ownerRankedRows_intervalTrianglesSafe {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
@@ -539,52 +546,12 @@ theorem ownerRankedRows_intervalTrianglesSafe {I V : Type*} {n : ℕ} [LinearOrd
     (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
     (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) :
     HalfSixIntervalTrianglesSafe (fun i => (paths i).map (ownerRankedEmbedding paths owner (owner i))) := by
-  let rows (i : I) := (paths i).map (ownerRankedEmbedding paths owner (owner i))
-  let lifted (g : Fin n) := (supports g).map (ownerRankedEmbedding paths owner g)
-  have covered {i w} (present : w∈rows i) : w∈lifted (owner i) := by
-    obtain ⟨v,mem,rfl⟩ := List.mem_map.mp present
-    exact List.mem_map.mpr ⟨v,on mem,rfl⟩
-  have liftedGirth := girth.trans_le (ownerRankedSupports_girth paths owner supports)
-  have recover (i : I) : (rows i).map Sigma.fst=paths i := by
-    rw [List.map_map]
-    change (paths i).map id=paths i
-    simp
-  have step {g : Fin n} {i : {i : I // owner i=g}} {x y}
-      (h : Before (fun j : {i : I // owner i=g} => rows j.val) i x y) :
-      Before (fun j : {i : I // owner i=g} => paths j.val) i x.fst y.fst := by
-    have mapped : ((rows i.val).map Sigma.fst).Nodup := (recover i.val).symm ▸ simple i.val
-    simpa only [SourceAudit.BeforeIn,recover i.val] using listBefore_map Sigma.fst mapped h
-  apply (halfSixIntervalTrianglesSafe_iff_on_owners_and_cross_terminals rows owner lifted
-    (fun {_ _} => covered) liftedGirth).mpr
-  refine ⟨fun g => (localSafe g).of_projection (OrderIso.refl _).toOrderEmbedding Sigma.fst
-    (fun {_ _ _} h => step h),?_⟩
-  apply (crossOwnerTerminalArrivals_iff_local_roles rows owner ordered lifted (fun {_ _} => covered)
-    liftedGirth).mpr
-  intro early late earlier bridge cycle meets
-  by_contra! reverse
-  let b := threeListBridge (bridge.distinctArcs.ne (by decide)) (bridge.river_ne_arc 0) (bridge.river_ne_arc 1)
-    (step (bridge.arcStep 0)) (step (bridge.arcStep 1)) (step bridge.riverStep)
-  let c := cycle.project id Function.injective_id Sigma.fst (fun {_ _ _} h => step h)
-  let v := (bridge.vertex 2).fst
-  have root : ownerBackwardRootAt paths owner v early :=
-    ⟨c,reverse,(congrArg Sigma.fst meets).symm⟩
-  have terminal : ownerBridgeTerminalAt paths owner v late := ⟨b,rfl⟩
-  have recoverLabel {g : Fin n} {i : {i : I // owner i=g}} {w}
-      (present : w∈rows i.val) : ownerRankedEmbedding paths owner g w.fst=w := by
-    obtain ⟨u,_,rfl⟩ := List.mem_map.mp present
-    have eq := i.property
-    change ownerRankedEmbedding paths owner g u=ownerRankedEmbedding paths owner (owner i.val) u
-    rw [eq]
-  have atRoot := recoverLabel (i := cycle.row 0) ((cycle.step 0).1)
-  have atTerminal := recoverLabel (i := bridge.river) (bridge.riverStep.2.1)
-  apply ownerRankedEmbedding_separates_roles paths owner earlier root terminal
-  calc
-    _ = ownerRankedEmbedding paths owner early (cycle.vertex 0).fst :=
-      congrArg (ownerRankedEmbedding paths owner early) (congrArg Sigma.fst meets)
-    _ = cycle.vertex 0 := atRoot
-    _ = bridge.vertex 2 := meets.symm
-    _ = _ := atTerminal.symm
-
+  apply (ownerRelabeling_interval_safe_iff_terminalConflictsSeparated paths owner supports simple
+    (fun {_ _} => on) girth (fun g v => ownerRankedEmbedding paths owner g v)
+    (Sigma.fst : OwnerRefinedVertex paths owner → V) (fun _ _ => rfl) localSafe).mpr
+  intro v g h conflict
+  obtain ⟨earlier,root,terminal⟩ := (ownerTerminalConflictAt_iff_ordered_roles paths owner ordered v g h).mp conflict
+  exact ownerRankedEmbedding_separates_roles paths owner earlier root terminal
 
 /-- The total number of owner-ranked labels is the sum of the exact
 copy counts, including one copy for every unused original label. -/
@@ -651,28 +618,12 @@ theorem ownerRankedRows_repair {I V : Type*} {n : ℕ} [LinearOrder I] [Decidabl
     (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) :
     let rows (i : I) := (paths i).map (ownerRankedEmbedding paths owner (owner i))
     (∀ ⦃i j x y⦄, i≠j → x∈rows i → x∈rows j → y∈rows i → y∈rows j → x=y) ∧
-      HalfSixIntervalTrianglesSafe rows := by
-  let rows (i : I) := (paths i).map (ownerRankedEmbedding paths owner (owner i))
-  let lifted (g : Fin n) := (supports g).map (ownerRankedEmbedding paths owner g)
-  have covered {i w} (present : w∈rows i) : w∈lifted (owner i) := by
-    obtain ⟨v,mem,rfl⟩ := List.mem_map.mp present
-    exact List.mem_map.mpr ⟨v,on mem,rfl⟩
-  have liftedGirth := (show (4:ℕ∞)<6 by norm_num).trans
-    (girth.trans_le (ownerRankedSupports_girth paths owner supports))
-  refine ⟨(rows_unique_intersections_iff_on_owners_of_egirth rows owner lifted
-    (fun {_ _} => covered) liftedGirth).mpr ?_,?_⟩
-  · intro g i j x y different xi xj yi yj
-    obtain ⟨a,ai,ax⟩ := List.mem_map.mp xi
-    obtain ⟨b,bj,bx⟩ := List.mem_map.mp xj
-    obtain ⟨c,ci,cy⟩ := List.mem_map.mp yi
-    obtain ⟨d,dj,dy⟩ := List.mem_map.mp yj
-    have ab : a=b := congrArg Sigma.fst (ax.trans bx.symm)
-    have cd : c=d := congrArg Sigma.fst (cy.trans dy.symm)
-    have ac : a=c := localUnique (i.property.trans j.property.symm)
-      (fun equal => different (Subtype.ext equal)) ai (ab.symm ▸ bj) ci (cd.symm ▸ dj)
-    exact ax.symm.trans ((congrArg (ownerRankedEmbedding paths owner (owner i.val)) ac).trans cy)
-  · exact ownerRankedRows_intervalTrianglesSafe paths owner ordered supports simple (fun {_ _} => on) girth localSafe
-
+      HalfSixIntervalTrianglesSafe rows :=
+  ⟨ownerRelabeling_unique_intersections paths owner supports (fun {_ _} => on)
+      ((show (4:ℕ∞)<6 by norm_num).trans girth) (fun g v => ownerRankedEmbedding paths owner g v)
+      (Sigma.fst : OwnerRefinedVertex paths owner → V)
+      (fun _ _ => rfl) (fun {i j x y} => @localUnique i j x y),
+    ownerRankedRows_intervalTrianglesSafe paths owner ordered supports simple (fun {_ _} => on) girth localSafe⟩
 
 /-- Any competing onto relabeling of owner-ordered rows that projects
 back to the original labels and passes the interval safety test must
@@ -688,45 +639,180 @@ theorem card_ownerRefinedVertex_le_of_safe_relabeling {I V W : Type*} {n : ℕ}
     Fintype.card (OwnerRefinedVertex paths owner)≤Fintype.card W := by
   refine card_ownerRefinedVertex_le_of_role_separation paths owner supports (fun {_ _} => on)
     (fun g v => label g v.val) project (fun g v => projects g v.val) onto ?_
-  intro g h v _ _ earlier root terminal same
-  obtain ⟨cycle,reverse,atRoot⟩ := root
-  obtain ⟨bridge,atTerminal⟩ := terminal
-  let rows (i : I) := (paths i).map (label (owner i))
-  have injective (k : Fin n) : Function.Injective (label k) := (show Function.LeftInverse project (label k)
-    from projects k).injective
-  have mappedStep {k : Fin n} {i : {i : I // owner i=k}} {x y}
-      (step : Before (fun j : {i : I // owner i=k} => paths j.val) i x y) :
-      Before rows i.val (label k x) (label k y) := by
-    have mapped := listBefore_map (label k) ((simple i.val).map (injective k)) step
-    simpa only [SourceAudit.BeforeIn,rows,i.property] using mapped
-  let relabeled := bridge.mapVertices (label h) (injective h)
-    (after := Before (fun (i : {i : I // owner i=h}) => (paths i.val).map (label h)))
-    (fun i _ _ step => listBefore_map (label h) ((simple i.val).map (injective h)) step)
-  let placed : Bridge (Before rows) 1 :=
-    relabeled.mapPaths Subtype.val Subtype.val_injective (fun i _ _ step => by
-      simpa only [SourceAudit.BeforeIn,rows,i.property] using step)
-  have before {x : {i : I // owner i=g}} {y : {i : I // owner i=h}} : x.val<y.val := by
-    by_contra! descend
-    have back := ordered descend
-    rw [x.property,y.property] at back
-    exact earlier.not_ge back
-  have distinct {x : {i : I // owner i=h}} {y : {i : I // owner i=g}} : x.val≠y.val :=
-    (before (x := y) (y := x)).ne'
-  let pattern : HalfSixTerminalPattern rows (label g (cycle.vertex 0)) :=
-    { triangle := placed
-      terminal := by
-        change label h (bridge.vertex 2)=label g (cycle.vertex 0)
-        rw [atTerminal,atRoot,← same]
-      cycle := Subtype.val ∘ cycle.row
-      distinctCycleRows := Subtype.val_injective.comp cycle.distinctRows
-      river_ne_cycle := fun _ => distinct
-      arc_ne_cycle := fun _ _ => distinct
-      firstCorner := label g (cycle.vertex 1)
-      secondCorner := label g (cycle.vertex 2)
-      outStep := mappedStep (cycle.step 0)
-      middleStep := mappedStep (cycle.step 1)
-      inStep := mappedStep (cycle.step 2)
-      earlier := before }
-  exact (not_le_of_gt reverse) (safe.1 _ pattern)
+  have separated := ownerTerminalConflictsSeparated_of_interval_safe paths owner label simple
+    (fun g => (show Function.LeftInverse project (label g) from projects g).injective) safe
+  intro g h v _ _ earlier root terminal
+  exact separated ((ownerTerminalConflictAt_iff_ordered_roles paths owner ordered v g h).mpr
+    ⟨earlier,root,terminal⟩)
+
+/-- A positive palette and a proper coloring of all owner conflicts at
+one vertex. Positivity keeps a label for an unused original vertex. -/
+def OwnerTerminalPalette {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (v : V) (k : ℕ) : Prop :=
+  0<k ∧ ∃ color : Fin n → Fin k,
+    ∀ ⦃g h⦄, OwnerTerminalConflictAt paths owner v g h → color g≠color h
+
+private theorem ownerTerminalPalette_exists {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (v : V) :
+    ∃ k, OwnerTerminalPalette paths owner v k := by
+  exact ⟨n+1,Nat.succ_pos _,Fin.castSucc,fun {_ _} hit equal => hit.1 (Fin.ext (congrArg (fun i : Fin (n+1) => i.val) equal))⟩
+
+/-- The minimum positive number of labels needed at an original vertex. -/
+noncomputable def ownerTerminalChromaticCopies {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (v : V) : ℕ := by
+  classical
+  exact Nat.find (ownerTerminalPalette_exists paths owner v)
+
+theorem ownerTerminalChromaticCopies_spec {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (v : V) :
+    OwnerTerminalPalette paths owner v (ownerTerminalChromaticCopies paths owner v) := by
+  classical
+  exact Nat.find_spec (ownerTerminalPalette_exists paths owner v)
+
+theorem ownerTerminalChromaticCopies_le {I V : Type*} {n k : ℕ} [LinearOrder I] [DecidableEq V]
+    {paths : I → List V} {owner : I → Fin n} {v : V}
+    (candidate : OwnerTerminalPalette paths owner v k) :
+    ownerTerminalChromaticCopies paths owner v≤k := by
+  classical
+  exact Nat.find_min' (ownerTerminalPalette_exists paths owner v) candidate
+
+abbrev OwnerColoredVertex {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) :=
+  Σ v : V, Fin (ownerTerminalChromaticCopies paths owner v)
+
+/-- Assign the label for one support by the optimal coloring at each
+original vertex. -/
+noncomputable def ownerColoredLabel {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (g : Fin n) (v : V) :
+    OwnerColoredVertex paths owner :=
+  ⟨v,(ownerTerminalChromaticCopies_spec paths owner v).2.choose g⟩
+
+theorem ownerColoredLabel_separates_conflicts {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) :
+    OwnerTerminalConflictsSeparated paths owner (ownerColoredLabel paths owner) := by
+  intro v g h conflict same
+  have colors := (ownerTerminalChromaticCopies_spec paths owner v).2.choose_spec conflict
+  exact colors (eq_of_heq ((Sigma.mk.inj_iff.mp same).2))
+
+theorem ownerColoredProjection_surjective {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) :
+    Function.Surjective (Sigma.fst : OwnerColoredVertex paths owner → V) := by
+  intro v
+  exact ⟨⟨v,⟨0,(ownerTerminalChromaticCopies_spec paths owner v).1⟩⟩,rfl⟩
+
+/-- For any arrival order, the optimal color labels lift local interval
+safety to global interval safety on high-girth supports. -/
+theorem ownerColoredRows_intervalTrianglesSafe {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (supports : Fin n → List V)
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) :
+    HalfSixIntervalTrianglesSafe (fun i => (paths i).map (ownerColoredLabel paths owner (owner i))) :=
+  (ownerRelabeling_interval_safe_iff_terminalConflictsSeparated paths owner supports simple
+    (fun {_ _} => on) girth (ownerColoredLabel paths owner) Sigma.fst (fun _ _ => rfl) localSafe).mpr
+    (ownerColoredLabel_separates_conflicts paths owner)
+
+/-- Every onto relabeling whose row family is interval-safe has at least
+the sum of the minimum color counts, without an ordering of owners. -/
+theorem card_ownerColoredVertex_le_of_safe_relabeling {I V W : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W] [Fintype V] [Fintype W]
+    (paths : I → List V) (owner : I → Fin n) (simple : ∀ i, (paths i).Nodup)
+    (label : Fin n → V → W) (project : W → V) (projects : ∀ g v, project (label g v)=v)
+    (onto : Function.Surjective project)
+    (safe : HalfSixIntervalTrianglesSafe (fun i => (paths i).map (label (owner i)))) :
+    Fintype.card (OwnerColoredVertex paths owner)≤Fintype.card W := by
+  classical
+  let fiber (v : V) := univ.filter fun w => project w=v
+  have injective (g : Fin n) : Function.Injective (label g) :=
+    (show Function.LeftInverse project (label g) from projects g).injective
+  have separates := ownerTerminalConflictsSeparated_of_interval_safe paths owner label simple injective safe
+  have lower (v : V) : ownerTerminalChromaticCopies paths owner v≤(fiber v).card := by
+    let atLabel (g : Fin n) : fiber v :=
+      ⟨label g v,mem_filter.mpr ⟨mem_univ _,projects g v⟩⟩
+    obtain ⟨w,on⟩ := onto v
+    have present : (fiber v).Nonempty := ⟨w,mem_filter.mpr ⟨mem_univ _,on⟩⟩
+    exact ownerTerminalChromaticCopies_le
+      ⟨card_pos.mpr present,(fiber v).equivFin ∘ atLabel,
+        fun {_ _} hit eq => separates hit (congrArg Subtype.val ((fiber v).equivFin.injective eq))⟩
+  have total : (∑ v : V, (fiber v).card)=Fintype.card W := by
+    simpa only [fiber,mem_univ,filter_true,card_univ] using
+      sum_card_fiberwise_eq_card_filter (univ : Finset W) (univ : Finset V) project
+  simp only [OwnerColoredVertex,Fintype.card_sigma,Fintype.card_fin]
+  exact (sum_le_sum fun v _ => lower v).trans_eq total
+
+
+/-- The explicit rank algorithm is an exact coloring algorithm for the
+special conflict graphs obtained from owner-monotone arrivals. -/
+theorem ownerTerminalChromaticCopies_eq_rankedCopies {I V : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] (paths : I → List V) (owner : I → Fin n) (ordered : Monotone owner) (v : V) :
+    ownerTerminalChromaticCopies paths owner v=ownerRefinementCopiesAt paths owner v := by
+  apply le_antisymm
+  · let color (g : Fin n) := (ownerRankedEmbedding paths owner g v).2
+    have positive : 0<ownerRefinementCopiesAt paths owner v := by
+      unfold ownerRefinementCopiesAt terminalOwnerCopies
+      split <;> omega
+    refine ownerTerminalChromaticCopies_le ⟨positive,color,?_⟩
+    intro g h hit equal
+    obtain ⟨earlier,root,terminal⟩ := (ownerTerminalConflictAt_iff_ordered_roles paths owner ordered v g h).mp hit
+    exact ownerRankedEmbedding_separates_roles paths owner earlier root terminal
+      (congrArg (Sigma.mk v) equal)
+  · obtain ⟨positive,color,separates⟩ := ownerTerminalChromaticCopies_spec paths owner v
+    let : Nonempty (Fin (ownerTerminalChromaticCopies paths owner v)) := ⟨⟨0,positive⟩⟩
+    have bound := terminalOwnerCopies_le_of_separates
+      (root := ownerBackwardRootAt paths owner v) (terminal := ownerBridgeTerminalAt paths owner v)
+      color (fun {g h} earlier root terminal => separates
+        ((ownerTerminalConflictAt_iff_ordered_roles paths owner ordered v g h).mpr ⟨earlier,root,terminal⟩))
+    simpa only [ownerRefinementCopiesAt,Fintype.card_fin] using bound
+
+/-- The colored relabeling lifts unique intersections and interval
+safety for arbitrary arrival order on distinct high-girth supports. -/
+theorem ownerColoredRows_repair {I V : Type*} {n : ℕ} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → Fin n) (supports : Fin n → List V)
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (localUnique : ∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+      x∈paths i → x∈paths j → y∈paths i → y∈paths j → x=y)
+    (localSafe : ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) :
+    let rows (i : I) := (paths i).map (ownerColoredLabel paths owner (owner i))
+    (∀ ⦃i j x y⦄, i≠j → x∈rows i → x∈rows j → y∈rows i → y∈rows j → x=y) ∧
+      HalfSixIntervalTrianglesSafe rows :=
+  ⟨ownerRelabeling_unique_intersections paths owner supports (fun {_ _} => on)
+      ((show (4:ℕ∞)<6 by norm_num).trans girth) (ownerColoredLabel paths owner) Sigma.fst
+      (fun _ _ => rfl) (fun {i j x y} => @localUnique i j x y),
+    ownerColoredRows_intervalTrianglesSafe paths owner supports simple (fun {_ _} => on) girth localSafe⟩
+
+/-- The chromatic label minimum also applies when a competing
+relabeling need only give labels on each owner's support. The onto
+projection supplies arbitrary labels on unsupported vertices. -/
+theorem card_ownerColoredVertex_le_of_safe_support_labels {I V W : Type*} {n : ℕ}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W] [Fintype V] [Fintype W]
+    (paths : I → List V) (owner : I → Fin n) (simple : ∀ i, (paths i).Nodup)
+    (supports : Fin n → List V) (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (label : ∀ g : Fin n, {v : V // v∈supports g} → W) (project : W → V)
+    (projects : ∀ g v, project (label g v)=v.val) (onto : Function.Surjective project)
+    (safe : HalfSixIntervalTrianglesSafe (fun i =>
+      (paths i).attach.map fun v => label (owner i) ⟨v.val,on v.property⟩)) :
+    Fintype.card (OwnerColoredVertex paths owner)≤Fintype.card W := by
+  let extended (g : Fin n) (v : V) :=
+    if present : v∈supports g then label g ⟨v,present⟩ else Function.surjInv onto v
+  have agrees (g : Fin n) (v : V) : project (extended g v)=v := by
+    unfold extended
+    split
+    · exact projects _ _
+    · exact Function.rightInverse_surjInv onto v
+  have same (i : I) :
+      (paths i).map (extended (owner i))=
+        (paths i).attach.map (fun v => label (owner i) ⟨v.val,on v.property⟩) := by
+    calc
+      _ = ((paths i).attach.map Subtype.val).map (extended (owner i)) :=
+        congrArg (List.map (extended (owner i))) (List.attach_map_subtype_val (paths i)).symm
+      _ = _ := by
+        rw [List.map_map]
+        apply List.map_congr_left
+        intro v _
+        change extended (owner i) v.val=label (owner i) ⟨v.val,on v.property⟩
+        exact dite_eq_left (on v.property)
+  exact card_ownerColoredVertex_le_of_safe_relabeling paths owner simple extended project agrees onto
+    ((funext same).symm ▸ safe)
 
 end OnlineReachabilityPreservers

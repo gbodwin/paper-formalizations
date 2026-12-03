@@ -2325,7 +2325,7 @@ They remain half-bridge-free at all cutoffs, but their empty local
 masks fail to cover a backward cross-support terminal pattern.
 [Shared-row transfer](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L304)
 · [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495)
-· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L557).
+· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L755).
 
 Supports may carry different numbers and shapes of rows. Each row
 lies in its assigned support. Above support incidence girth four,
@@ -2352,7 +2352,7 @@ a label over each original vertex needs at least this many total
 labels, since a conflicting pair needs two labels in its fiber.
 The two-copy example is repaired by increasing the vertex budget
 from nine to ten and keeps all paths and every finite half-bridge cutoff.
-[Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L199) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L167) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L228).
+[Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L179) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L147) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L208).
 
 The exact budget also allows a vertex of the erased template to play
 both roles. At an original vertex, draw a conflict from an earlier
@@ -2519,8 +2519,8 @@ formula for the two masks.
 · [Charge monotonicity](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L69)
 · [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176)
 · [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L189)
-· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L557)
-· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L582).
+· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L711)
+· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L736).
 
 For a fixed mask, choosing one representative in each projection fiber
 retains exactly its surviving degree, since masked ranked rows are
@@ -2544,7 +2544,7 @@ mask attains 25. Deleting one local incidence in each copy costs two
 incidences and removes the conflict, attaining the global maximum
 26. This is an indexed example with repeated singleton rows across
 copies. The comparison is over ranked sections before regularization.
-[Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L244) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L712) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
+[Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L244) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L866) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
 
 For simple rows contained in high-girth supports, the rank refinement
 also applies when each support has its own local rows. It takes
@@ -2568,8 +2568,8 @@ output-average witnesses retain at least \(M/(392r)\) and \(M/(7056r)\),
 respectively. If \(L\le T\) and the strict original width and lower
 peeling margin at \(L\) is positive, the original-average witnesses
 retain at least \(M/8\).
-[Support girth is preserved](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L502) · [Ranked repair on unequal supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L645) · [Exact label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L591) · [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272) · [Output-average half-six witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1311).
-[Indexed original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1335) · [Distinct original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1388) · [Distinct output-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1362).
+[Support girth is preserved](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L502) · [Ranked repair on unequal supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L612) · [Exact label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L558) · [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L631) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1303) · [Output-average half-six witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1328).
+[Indexed original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1352) · [Distinct original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1405) · [Distinct output-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1379).
 
 For the same high-girth supports with owner-ordered arrival and simple
 original rows, choose one supported incidence mask whose retained rows
@@ -2582,7 +2582,32 @@ The two optima are equal on the fixed indexed row family before width,
 peeling and average caps. The final supported mask minimizes the number
 of original incidences erased, even when competing masks list unsupported
 entries.
-[Optimal section over local masks](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L320) · [Supported mask for a rowwise sublist](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L369) · [Full retention for globally safe rows](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L386) · [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L433) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L480).
+[Optimal section over local masks](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L326) · [Supported mask for a rowwise sublist](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L375) · [Full retention for globally safe rows](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L392) · [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L473) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L509).
+
+For interleaved owner order, a conflict at an original vertex requires
+a backward directed triangle on three distinct rows of one support.
+Its last arc must arrive before the river of a full three-bridge on a
+different support ending at that vertex. This uses the actual global row indices. For simple rows
+contained in supports of incidence girth above six and satisfying
+the local interval tests, separating these conflicts is necessary
+and sufficient for a projected relabeling to be interval-safe.
+Properly coloring the conflict graph at each original vertex gives
+the minimum label count among safe owner-wise relabelings with an
+onto projection back to the original labels. The lower bound also
+holds when a competitor assigns labels only on its own supports. The
+minimum positive palette keeps a copy of unused original vertices.
+When ownership is monotone, the minimum color count at each vertex
+equals the earlier rank count.
+
+For supplied local sublists with unique intersections and safe
+intervals, a section attains the largest retained mass among sections
+of that fixed coloring, within the original row and vertex budgets.
+Distinct minimum colorings can have different section masses.
+Nevertheless, optimizing over the local masks realizes the global
+joint-deletion optimum on the fixed indexed family before width or
+peeling. Already safe global masks have no color conflicts and lose
+no mass in the projection.
+[Exact conflict criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L613) · [Minimum label count on supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L787) · [Agreement with ordered ranks](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L746) · [Mass-maximizing section](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1437) · [Global optimum with interleaving](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L618).
 
 
 On the two sides of an opposite link, the two-step walks that continue
