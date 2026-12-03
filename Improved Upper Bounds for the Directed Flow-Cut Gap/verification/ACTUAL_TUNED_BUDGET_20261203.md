@@ -126,3 +126,12 @@ bound uses the decoded size and the source bit length. A rejected parse
 records only the parser and wrapper work. Computing the original total,
 checking the structural shortcut, constructing the paid mask and looking
 up the exact profile remain outside this ledger.
+
+The extended entry `drawSingletonPaidBudgetWork` charges the exact
+unreduced original-weight sum and the binary test against one. It reuses
+the earlier parser and demand/closure bounds and returns the same
+optional dimension, cut and full tape for each supplied catalogue and
+source. On the profile fallback it uses the exact stored sum for the
+lookup argument. Conversion of that argument, exact profile lookup,
+paid-mask construction, the structural shortcut and host storage
+operations remain outside the recorded bound.

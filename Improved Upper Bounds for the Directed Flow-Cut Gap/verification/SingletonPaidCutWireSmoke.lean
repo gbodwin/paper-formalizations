@@ -42,6 +42,11 @@ private def measuredCalls {n : Nat} (A : Adjacency n) (w : RationalEdgeThreshold
   D.2 + (cuts.map fun cut =>
     (MeasuredDirectDemandClosure.packedChecks A D.1 (DirectDemandWire.mask cut)).2).sum
 
+private def originalBudgetFee {n : Nat} (A : Adjacency n) (w : RationalEdgeThresholds.Weights n) : Nat :=
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let enough := BinaryRational.le BinaryRational.one total.1
+  total.2 + enough.2 + 20*n*n + 12*n + 4
+
 def main : IO Unit := do
   let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
   let source := MeasuredRescaleWire.encode pathGraph halfWeights
@@ -127,3 +132,20 @@ def main : IO Unit := do
       structural.2 == (MeasuredRescaleWire.unpackPaid mixed).2 + 4 do
     throw (IO.userError "the structural singleton wire charged a skipped demand or closure stage")
   IO.println s!"PASS two-hop singleton wire keeps all tape and records parser-only stages, work {structural.2}"
+  let withBudget := RationalTunableEdgeWire.drawSingletonPaidBudgetWork inaccessible source tape
+  unless withBudget.1 == wire.1 && withBudget.2 == wire.2 + originalBudgetFee pathGraph halfWeights do
+    throw (IO.userError "the normal singleton wire changed its output or original-budget charge")
+  IO.println s!"PASS normal singleton wire adds original budget work with exact cut and tape, work {withBudget.2}"
+  let below := RationalTunableEdgeWire.drawSingletonPaidBudgetWork inaccessible small tape
+  let shortcut := RationalTunableEdgeWire.drawSingletonPaidBudgetWork inaccessible mixed tape
+  unless below.1 == some ⟨3,(∅,tape)⟩ &&
+      below.2 == (MeasuredRescaleWire.unpackPaid small).2 + originalBudgetFee pathGraph quarterWeights + 4 &&
+      shortcut.1 == structural.1 && shortcut.2 == structural.2 + originalBudgetFee connectedThree mixedWeights do
+    throw (IO.userError "the earlier exits changed output or reached a weighted-demand stage")
+  IO.println s!"PASS below-unit and two-hop wires add budget work only, work {below.2} and {shortcut.2}"
+  let profileBacked := RationalTunableEdgeWire.drawSingletonPaidBudgetWork suppliedFactorTwo pathSource tape
+  unless profileBacked.1 == some ⟨11,(factorPaid,tape)⟩ &&
+      profileBacked.2 == (MeasuredRescaleWire.unpackPaid pathSource).2 +
+        originalBudgetFee longPath longWeights + fallback.2 + 4 do
+    throw (IO.userError "the exact supplied factor changed after reading the stored total")
+  IO.println s!"PASS profile fallback reuses exact stored original total, work {profileBacked.2}"

@@ -324,13 +324,11 @@ singleton guard. The ordered demands and the exact returned cut agree. -/
     ChargedEdgeThresholdDemands.demands_value,
     packedCheck_eq A w ∅ (Finset.empty_subset _), paidChecked]
 
-/-- Record the work of the reached demand and closure calls. This ledger
-excludes the two-hop guard, paid-mask preparation, and exact profile lookup. -/
-def singletonPaidWork {n : Nat}
+private def singletonPaidWorkFromBudget {n : Nat}
+    (belowUnit : Bool) (total : Unit → ℚ≥0)
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
-  let W := originalTotal A w
-  if W < 1 then (some ∅, 0)
+  if belowUnit then (some ∅, 0)
   else
     let unitPaid := paidEdges A w 1
     if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then (some ∅, 0)
@@ -346,9 +344,16 @@ def singletonPaidWork {n : Nat}
         let secondWork := firstWork + afterUnit.2
         if afterUnit.1 then (some unitPaid, secondWork)
         else
-          let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
+          let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) (total ()))
           let final := check paid
           ((if final.1 then some paid else none), secondWork + final.2)
+
+/-- Record the work of the reached demand and closure calls. This ledger
+excludes the two-hop guard, paid-mask preparation, and exact profile lookup. -/
+def singletonPaidWork {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  singletonPaidWorkFromBudget (decide (originalTotal A w < 1)) (fun _ => originalTotal A w) table A w
 
 theorem singletonPaidWork_value {n : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
@@ -356,7 +361,8 @@ theorem singletonPaidWork_value {n : Nat}
     (singletonPaidWork table A w).1 = singletonPaidUsing table A w := by
   rw [congrFun (congrFun (congrFun (congrFun singletonPaid_compiler_eq n) table) A) w]
   by_cases vertices : 2 ≤ n <;>
-    simp [singletonPaidWork, singletonPaidPacked, singletonPaidWithCheck, vertices, apply_ite Prod.fst]
+    simp [singletonPaidWork, singletonPaidWorkFromBudget, singletonPaidPacked, singletonPaidWithCheck,
+      vertices, apply_ite Prod.fst]
 
 theorem singletonPaidWork_bound {n B : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
@@ -379,7 +385,7 @@ theorem singletonPaidWork_bound {n B : Nat}
   have unitBound := checkBound (paidEdges A w 1)
   have finalBound := checkBound
     (paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) (originalTotal A w)))
-  simp only [singletonPaidWork]
+  simp only [singletonPaidWork, singletonPaidWorkFromBudget, decide_eq_true_eq]
   dsimp only [D] at demandBound emptyBound unitBound finalBound
   split
   · simp
@@ -400,7 +406,7 @@ theorem singletonPaidWork_twoHop {n : Nat} (vertices : 2 ≤ n)
     (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) :
     singletonPaidWork table A w = (some ∅, 0) := by
   by_cases small : originalTotal A w < 1 <;>
-    simp [singletonPaidWork, small, vertices, cover]
+    simp [singletonPaidWork, singletonPaidWorkFromBudget, small, vertices, cover]
 
 theorem singletonPaidWork_width_bound {n B : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
@@ -417,6 +423,66 @@ theorem singletonPaidWork_width_bound {n B : Nat}
   unfold MeasuredDirectDemandClosure.packedChecksBudget
   exact Nat.add_le_add_right
     (Nat.add_le_add_left (Nat.add_le_add_right (Nat.mul_le_mul_right _ demandCount) _) _) _
+
+private def originalBelowUnit (total : BinaryRational.Fraction) : Bool × Nat :=
+  let enough := BinaryRational.le BinaryRational.one total
+  (!enough.1, enough.2)
+
+private theorem originalBelowUnit_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (originalBelowUnit (MeasuredUnitBudgetPreparation.arcMass A w).1).1 =
+      decide (originalTotal A w < 1) := by
+  have enough : (BinaryRational.le BinaryRational.one
+      (MeasuredUnitBudgetPreparation.arcMass A w).1).1 = true ↔ 1 ≤ originalTotal A w := by
+    simp only [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true,
+      BinaryRational.decode_one, RawNonnegativeRational.Code.value_one,
+      MeasuredUnitBudgetPreparation.arcMass_value]
+  apply Bool.eq_iff_iff.mpr
+  simp only [originalBelowUnit, Bool.not_eq_true', decide_eq_true_eq]
+  rw [← not_le, ← enough]
+  cases (BinaryRational.le BinaryRational.one (MeasuredUnitBudgetPreparation.arcMass A w).1).1 <;> simp
+
+/-- Also charge aggregation and the subunit decision using stored binary
+weights. The total is converted to the profile argument only on its fallback. -/
+def singletonPaidBudgetWork {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  let total := MeasuredUnitBudgetPreparation.arcMass A w
+  let below := originalBelowUnit total.1
+  let result := singletonPaidWorkFromBudget below.1 (fun _ => (BinaryRational.decode total.1).value) table A w
+  (result.1, total.2 + below.2 + 20*n*n + 12*n + 4 + result.2)
+
+theorem singletonPaidBudgetWork_value {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) :
+    (singletonPaidBudgetWork table A w).1 = singletonPaidUsing table A w := by
+  simpa only [singletonPaidBudgetWork, singletonPaidWork, originalBelowUnit_value,
+    MeasuredUnitBudgetPreparation.arcMass_value] using singletonPaidWork_value table A w
+
+def singletonOriginalBudgetCost (n width : Nat) : Nat :=
+  BinaryFractionalRows.sumBound (n*n) width +
+    2048*(n*n*(width+1)+2)^2 + 20*n*n+12*n+4
+
+theorem singletonPaidBudgetWork_bound {n width : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) (positive : 1 ≤ width)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (singletonPaidBudgetWork table A w).2 ≤ singletonOriginalBudgetCost n width +
+      ChargedEdgeThresholdDemands.demandBudget n width +
+      3 * MeasuredDirectDemandClosure.packedChecksBudget n (n*n) := by
+  obtain ⟨total, sumFee⟩ := MeasuredUnitBudgetPreparation.arcMass_bounds A w positive
+    (fun e => fits e.1 e.2)
+  have unit : BinaryRational.StoredBounded BinaryRational.one (n*n*(width+1)+1) := by
+    constructor <;> simp [BinaryRational.one]
+  have compareFee := BinaryRational.le_charge unit total
+  have stages := singletonPaidWork_width_bound table A w fits
+  simp only [singletonPaidBudgetWork, originalBelowUnit_value, MeasuredUnitBudgetPreparation.arcMass_value]
+  change (MeasuredUnitBudgetPreparation.arcMass A w).2 + _ + 20*n*n + 12*n + 4 +
+    (singletonPaidWork table A w).2 ≤ _
+  unfold singletonOriginalBudgetCost
+  change (BinaryRational.le BinaryRational.one (MeasuredUnitBudgetPreparation.arcMass A w).1).2 ≤ _ at compareFee
+  dsimp only [originalBelowUnit]
+  rw [show n*n*(width+1)+1+1 = n*n*(width+1)+2 by omega] at compareFee
+  omega
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
