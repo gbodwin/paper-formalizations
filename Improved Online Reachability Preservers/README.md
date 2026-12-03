@@ -1738,6 +1738,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Certificate inclusion](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L169)
   · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L183)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L208).
+- A supported return can be repaired by deleting any one of its four
+  incidences. If there are \(K\) selected incidences and \(E\) four-cell
+  constraints, a minimum hitting set of size \(S\) satisfies
+  \(6S\le K+2E\) and \(15S\le3K+4E\). It is also bounded by the
+  supported corner matching. The witness uses the same actual support
+  charges and the four original-average caps.
+  [Safety of four-incidence hitting](OnlineReachabilityPreservers/HalfFiveWidthReturnHitting.lean#L84)
+  · [Minimum and both upper bounds](OnlineReachabilityPreservers/HalfFiveWidthReturnHitting.lean#L148)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveWidthReturnHitting.lean#L204)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveWidthReturnHitting.lean#L237).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of

@@ -170,7 +170,7 @@ def FittedWidthConflict {n p : ℕ} (paths : Fin p → List (Fin n)) (D L : ℕ)
   OppositeWidthConflict paths (splitListPaths paths L) Sigma.fst a b ∨
     FittedDegreeConflict paths D L B a b
 
-private theorem FittedWidthConflict.endpoints {n p D L : ℕ} {paths : Fin p → List (Fin n)}
+theorem FittedWidthConflict.endpoints {n p D L : ℕ} {paths : Fin p → List (Fin n)}
     {B : Finset (ListBlockIndex paths L)} {a b : ListBlockIndex paths L × Fin n}
     (edge : FittedWidthConflict paths D L B a b) :
     a.2=b.2 ∧ a.2∈splitListPaths paths L a.1 ∧ b.2∈splitListPaths paths L b.1 := by
