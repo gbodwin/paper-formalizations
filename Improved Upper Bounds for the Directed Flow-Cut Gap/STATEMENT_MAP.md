@@ -959,3 +959,16 @@ and spend at most the earlier recorded work on every literal input and
 tape. The directed triangle checks save 6,058 recorded units in each
 entry on rejection or depletion, with exactly the previous accepted
 frames and fees. The paired contracts apply by pointwise frame equality.
+
+The [actual transformed budget entry](DirectedFlowCutGap/RationalTunableEdgeWire.lean)
+checks the factor at the sum of the retained weights after scaling.
+It retains every input accepted by the earlier worst-case budget guard
+when the supplied profile is exact. A transformed total below one
+skips the profile and gives a one-cut family containing the empty cut,
+which meets all original threshold demands. For transformed totals of
+at least one and original totals of at least one, the exact-profile
+comparison retains the original-factor bound and the same vertex-count
+horizon at a fixed precision. The original-frame code proves cut
+validity, bounded fair-tape failure and marginals, and the exact unread
+suffix with enough bits. General profile preprocessing and the
+unrestricted near-linear family remain open.

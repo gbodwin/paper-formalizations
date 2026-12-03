@@ -188,18 +188,32 @@ theorem guardedFamilyUsing_value {n : Nat} (table : Unit → Vector (Option Rati
     (k : Nat) (A : Adjacency n) (w : Weights n) :
     guardedFamilyUsing table k A w = guardedFamily (table ()) k A w := rfl
 
-theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n) :
+private def guardedFamilyAtUsing {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n - 1))
+    (reweighted : Unit → ℚ≥0) (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  let W := originalTotal A w
+  if 0 < k then
+    if W < 1 then some (family k A w 0)
+    else
+      let profile := table ()
+      let before := UniversalEdgeBudgetProfile.lookup profile W
+      let after := UniversalEdgeBudgetProfile.lookup profile (reweighted ())
+      if after ≤ 2 * before then some (family k A w after) else none
+  else none
+
+private theorem guardedFamilyAt_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n)
+    (V : ℚ≥0) (covers : totalEdgeWeight (graph A) (weights (processed k w)) ≤ (V : ℝ≥0)) :
     let W := totalEdgeWeight (graph A) (weights w)
-    let result := guardedFamily (UniversalEdgeBudgetProfile.build n) k A w
-    (result.isSome = true ↔ 0 < k ∧ (W < 1 ∨ efg n (budgetScale k * W) ≤ 2 * efg n W)) ∧
+    let result := guardedFamilyAtUsing (fun _ => UniversalEdgeBudgetProfile.build n) (fun _ => V) k A w
+    (result.isSome = true ↔ 0 < k ∧ (W < 1 ∨ efg n (V : ℝ≥0) ≤ 2 * efg n W)) ∧
     ∀ H ∈ result, 0 < H.cuts.length ∧ H.cuts.length ≤ edgeRounds (n * k) (originalTotal A w) ∧
       (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
         (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤
           16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
-  dsimp only [guardedFamily, guardedFamilyUsing]
-  simp only [UniversalEdgeBudgetProfile.lookup_build, NNRat.cast_mul, cast_scale, originalTotal_value]
+  dsimp only [guardedFamilyAtUsing]
+  simp only [UniversalEdgeBudgetProfile.lookup_build, originalTotal_value]
   set W := totalEdgeWeight (graph A) (weights w)
-  set after := efg n (budgetScale k * W)
+  set after := efg n (V : ℝ≥0)
   have small : originalTotal A w < 1 ↔ W < 1 := by
     have casted := (NNRat.cast_lt (K := ℝ≥0) (p := originalTotal A w) (q := 1)).symm
     simpa only [NNRat.cast_one, originalTotal_value] using casted
@@ -228,9 +242,7 @@ theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w :
         have same : family k A w after = H := by simpa using member
         subst H
         have cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (after : ℝ) := by
-          rw [processed_value]
-          exact ExactFlowCutGap.efg_round_atMost vertices (graph A) (budgetReweight k (weights w))
-            (ExactFlowCutGap.budgetReweight_total k (graph A) (weights w))
+          exact ExactFlowCutGap.efg_round_atMost vertices (graph A) (weights (processed k w)) covers
         obtain ⟨valid, marginal⟩ := family_spec vertices precision A w after cert
         have len := family_length k A w after
         refine ⟨len.1, len.2, valid, fun e => (marginal e).trans ?_⟩
@@ -241,5 +253,121 @@ theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w :
           _ = _ := by ring
       · simp [passes, precision, enough]
   · simp [precision]
+
+
+theorem guardedFamily_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let result := guardedFamily (UniversalEdgeBudgetProfile.build n) k A w
+    (result.isSome = true ↔ 0 < k ∧ (W < 1 ∨ efg n (budgetScale k * W) ≤ 2 * efg n W)) ∧
+    ∀ H ∈ result, 0 < H.cuts.length ∧ H.cuts.length ≤ edgeRounds (n * k) (originalTotal A w) ∧
+      (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
+        (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤
+          16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
+  let V := scale k * originalTotal A w
+  have covers : totalEdgeWeight (graph A) (weights (processed k w)) ≤ (V : ℝ≥0) := by
+    rw [processed_value]
+    simpa only [V,NNRat.cast_mul,cast_scale,originalTotal_value] using
+      ExactFlowCutGap.budgetReweight_total k (graph A) (weights w)
+  have same : guardedFamilyAtUsing (fun _ => UniversalEdgeBudgetProfile.build n) (fun _ => V) k A w =
+      guardedFamily (UniversalEdgeBudgetProfile.build n) k A w := rfl
+  simpa only [same,V,NNRat.cast_mul,cast_scale,originalTotal_value] using guardedFamilyAt_spec vertices A w V covers
+
+/-- Compute the actual scaled total without repacking the processed graph. -/
+def adjustedTotal {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) : ℚ≥0 :=
+  scale k * ∑ e, if originalWeight A w e ≤ cutoff n k then 0 else originalWeight A w e
+
+theorem adjustedTotal_value {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) :
+    (adjustedTotal k A w : ℝ≥0) = totalEdgeWeight (graph A) (weights (processed k w)) := by
+  rw [← originalTotal_value]
+  congr 1
+  unfold adjustedTotal originalTotal
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro e _
+  rw [processed_originalWeight]
+  unfold adjusted
+  split <;> simp
+
+def guardedActualUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  if 0 < k then
+    if originalTotal A w < 1 then some (family k A w 0)
+    else
+      let V := adjustedTotal k A w
+      if V < 1 then some (family k A w 0)
+      else guardedFamilyAtUsing table (fun _ => V) k A w
+  else none
+
+def guardedActual {n : Nat} (table : Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (k : Nat) (A : Adjacency n) (w : Weights n) : Option (History (Edge n)) :=
+  guardedActualUsing (fun _ => table) k A w
+
+theorem guardedActualUsing_value {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1)) (k : Nat) (A : Adjacency n) (w : Weights n) :
+    guardedActualUsing table k A w = guardedActual (table ()) k A w := rfl
+
+/-- When the processed total is already below one, the actual guard returns
+an empty cut directly and does not need a budget profile. -/
+theorem guardedActual_below_processed {n k : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) (positive : 0 < k) (below : adjustedTotal k A w < 1) :
+    guardedActualUsing table k A w = some (family k A w 0) := by
+  by_cases original : originalTotal A w < 1 <;> simp [guardedActualUsing,positive,original,below]
+
+/-- The deterministic cut is valid independently of any supplied profile. -/
+theorem good_empty_of_actual_total {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+    (A : Adjacency n) (w : Weights n) (below : adjustedTotal k A w < 1) : Good A w ∅ := by
+  have total : totalEdgeWeight (graph A) (weights (processed k w)) < 1 := by
+    rw [← adjustedTotal_value]
+    exact_mod_cast below
+  have good : Good A (processed k w) ∅ := by
+    refine ⟨Finset.empty_subset _, fun s t demand => ?_⟩
+    exact TinyEdgePreprocessing.empty_cut_of_total_lt_one (graph A) (weights (processed k w)) total
+      s t ((demands_iff A (processed k w) (s,t)).mp demand)
+  exact good_original vertices precision A w good
+
+private theorem guardedActual_exact_profile {n k : Nat} (A : Adjacency n) (w : Weights n) :
+    guardedActual (UniversalEdgeBudgetProfile.build n) k A w =
+      guardedFamilyAtUsing (fun _ => UniversalEdgeBudgetProfile.build n) (fun _ => adjustedTotal k A w) k A w := by
+  unfold guardedActual guardedActualUsing
+  by_cases positive : 0 < k
+  · rw [ite_eq_left positive]
+    by_cases small : originalTotal A w < 1
+    · simp [guardedFamilyAtUsing,positive,small]
+    · rw [ite_eq_right small]
+      by_cases below : adjustedTotal k A w < 1
+      · have bound : (adjustedTotal k A w : ℝ≥0) < 1 := by exact_mod_cast below
+        have zero := ExactFlowCutGap.efg_zero_of_small_budget (n := n) bound
+        simp [positive,small,below,guardedFamilyAtUsing,UniversalEdgeBudgetProfile.lookup_build,zero]
+      · simp only [ite_eq_right below]
+  · simp [guardedFamilyAtUsing,positive]
+
+theorem guardedActual_spec {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let V := totalEdgeWeight (graph A) (weights (processed k w))
+    let result := guardedActual (UniversalEdgeBudgetProfile.build n) k A w
+    (result.isSome = true ↔ 0 < k ∧ (W < 1 ∨ efg n V ≤ 2 * efg n W)) ∧
+    ∀ H ∈ result, 0 < H.cuts.length ∧ H.cuts.length ≤ edgeRounds (n*k) (originalTotal A w) ∧
+      (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
+        (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (H.cuts.length : ℝ) ≤
+          16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
+  have bound : totalEdgeWeight (graph A) (weights (processed k w)) ≤ (adjustedTotal k A w : ℝ≥0) :=
+    (adjustedTotal_value k A w).ge
+  simpa only [← guardedActual_exact_profile,adjustedTotal_value] using
+    guardedFamilyAt_spec vertices A w (adjustedTotal k A w) bound
+
+/-- The actual-budget guard admits every input whose previous comparison
+used the worst-case increased total, while certifying the same bound. -/
+theorem guardedActual_covers_stable {n k : Nat} (vertices : 0 < n) (A : Adjacency n) (w : Weights n)
+    (accepted : (guardedFamily (UniversalEdgeBudgetProfile.build n) k A w).isSome = true) :
+    (guardedActual (UniversalEdgeBudgetProfile.build n) k A w).isSome = true := by
+  obtain ⟨positive,small | bound⟩ := (guardedFamily_spec vertices A w).1.mp accepted
+  · exact (guardedActual_spec vertices A w).1.mpr ⟨positive,Or.inl small⟩
+  · have actual : totalEdgeWeight (graph A) (weights (processed k w)) ≤
+        budgetScale k * totalEdgeWeight (graph A) (weights w) := by
+      rw [processed_value]
+      exact ExactFlowCutGap.budgetReweight_total k (graph A) (weights w)
+    exact (guardedActual_spec vertices A w).1.mpr
+      ⟨positive,Or.inr ((ExactFlowCutGap.efg_mono_weight vertices actual).trans bound)⟩
 
 end DirectedFlowCutGap.RationalTunableEdgeFamily
