@@ -4923,6 +4923,17 @@ positive block remains open.
 · [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
 · [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
 
+For positive reference budgets at most \(M\), assume a simple
+admissible family of mass at most \(M\) satisfies both original upper
+caps on arbitrary finite ambient labels. If a fitting
+rectangle exceeds its peeling charge \(M|A|/(4n)+M|B|/(4p)\), keep a
+positive block with the four original caps and repeat it. The witness
+has mass in \([M/8,M]\), both budgets and the original mode and
+cutoff. The distinct nonempty version assumes \(M>4p\) and cutoff
+at least two. The general rectangle existence claim remains open.
+[Positive peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
+
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
 systems. For a positive number

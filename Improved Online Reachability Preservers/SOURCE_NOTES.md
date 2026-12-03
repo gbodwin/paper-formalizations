@@ -1158,6 +1158,22 @@ open at the general cutoffs in Lemmas 23 and 39.
 · [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
 · [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
 
+For positive reference budgets \(n,p\le M\), let a simple admissible
+family of mass at most \(M\) satisfy the two original upper caps. Its
+ambient label sets may have arbitrary finite size. The selected
+rectangle with vertices \(A\), rows \(B\) and mass \(K\) fits both budgets.
+When \(K>M|A|/(4n)+M|B|/(4p)\), the strict excess pays for peeling
+and leaves a positive block satisfying all four original caps. Lean
+chooses an integer retention parameter large enough that the mass term
+in the existing peeling theorem fits within this excess. Repeating
+the resulting block gives mass in \([M/8,M]\), both budgets and the
+original mode and cutoff. If \(M>4p\), the lower length bound forces
+each output path to have at least two vertices. For a cutoff of at
+least two, half-bridge exclusion makes those paths distinct. The
+existence of a suitable rectangle in general remains open.
+[Positive peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
+· [Distinct output above mean length four](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
+
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
 systems. For a positive number

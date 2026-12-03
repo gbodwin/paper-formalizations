@@ -1605,6 +1605,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cutoff. The copies preserve that mode and cutoff.
   [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
   · [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
+  For positive reference budgets at most \(M\), start with a simple
+  admissible family of mass at most \(M\) that meets the two original
+  upper caps. Only the selected rectangle and the witness need to fit
+  the budgets. A rectangle with vertex set \(A\) and row set \(B\) suffices
+  when its mass strictly exceeds \(M|A|/(4n)+M|B|/(4p)\).
+  Peeling and repetition give at least \(M/8\) within both budgets at
+  the original caps and cutoff. The output is distinct and nonempty
+  when \(M>4p\) and the cutoff is at least two.
+  [Capped rectangle with positive margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L14)
+  · [Distinct output](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L64).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)
