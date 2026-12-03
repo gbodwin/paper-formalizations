@@ -98,6 +98,64 @@ theorem prepare_paid (A : Adjacency n) (w : Weights n) {width : Nat} (dim : n.si
   unfold prepareBudget
   omega
 
+/-- Pack the original row-major rational vector without a length-matrix
+round trip. The graph flags are consumed in their existing row order. -/
+def prepareFlat (A : Adjacency n) (w : Vector Fraction (n*n)) : Store × Nat :=
+  let flags := AddressedReadOnlyWords.prepare (A.flatten.map (fun flag => [flag]))
+  let numerators := AddressedReadOnlyWords.prepare (w.map Fraction.num)
+  let denominators := AddressedReadOnlyWords.prepare (w.map Fraction.den)
+  (⟨flags.1,numerators.1,denominators.1⟩,flags.2+numerators.2+denominators.2+12*n*n+8)
+
+private theorem flat_position {V : Type} (rows : Vector (Vector V n) n) (i : Fin (n*n)) :
+    let coordinate := finProdFinEquiv.symm i
+    rows.flatten[i.val] = rows[coordinate.1.val][coordinate.2.val] := by
+  rw [Vector.getElem_flatten]
+  rfl
+
+private theorem prepareFlat_refines (A : Adjacency n) (w : Weights n) :
+    ((prepareFlat A w.flatten).1,(flatten A w).2+(prepareFlat A w.flatten).2) = prepare A w := by
+  have flags : A.flatten.map (fun flag => [flag]) = (flatten A w).1.map RawFields.flag := by
+    apply Vector.ext
+    intro i hi
+    simp only [Vector.getElem_map,flatten_value A w ⟨i,hi⟩,flat_position A ⟨i,hi⟩]
+  have numerators : w.flatten.map Fraction.num = (flatten A w).1.map RawFields.numerator := by
+    apply Vector.ext
+    intro i hi
+    simp only [Vector.getElem_map,flatten_value A w ⟨i,hi⟩,flat_position w ⟨i,hi⟩]
+  have denominators : w.flatten.map Fraction.den = (flatten A w).1.map RawFields.denominator := by
+    apply Vector.ext
+    intro i hi
+    simp only [Vector.getElem_map,flatten_value A w ⟨i,hi⟩,flat_position w ⟨i,hi⟩]
+  simp only [prepareFlat,prepare,flags,numerators,denominators,Nat.add_assoc]
+
+theorem prepareFlat_state (A : Adjacency n) (w : Weights n) :
+    (prepareFlat A w.flatten).1 = (prepare A w).1 := by
+  simpa only using congrArg (fun prepared : Store × Nat => prepared.1) (prepareFlat_refines A w)
+
+theorem prepareFlat_le (A : Adjacency n) (w : Weights n) :
+    (prepareFlat A w.flatten).2 ≤ (prepare A w).2 := by
+  rw [← congrArg Prod.snd (prepareFlat_refines A w)]
+  exact Nat.le_add_left _ _
+
+def prepareFlatBudget (n width : Nat) : Nat :=
+  AddressedReadOnlyWords.prepareBudget (n*n) 1+
+    2*AddressedReadOnlyWords.prepareBudget (n*n) width+12*n*n+8
+
+theorem prepareFlat_paid (A : Adjacency n) (w : Vector Fraction (n*n)) {width : Nat}
+    (sizes : ∀ i : Fin (n*n), StoredBounded w[i.val] width) :
+    (prepareFlat A w).2 ≤ prepareFlatBudget n width := by
+  have flagWidth (i : Fin (n*n)) : ((A.flatten.map (fun flag => [flag]))[i.val]).length ≤ 1 := by simp
+  have numWidth (i : Fin (n*n)) : ((w.map Fraction.num)[i.val]).length ≤ width := by
+    simpa only [Vector.getElem_map] using (sizes i).1
+  have denWidth (i : Fin (n*n)) : ((w.map Fraction.den)[i.val]).length ≤ width := by
+    simpa only [Vector.getElem_map] using (sizes i).2
+  have flagPaid := AddressedReadOnlyWords.prepare_paid _ flagWidth
+  have numPaid := AddressedReadOnlyWords.prepare_paid _ numWidth
+  have denPaid := AddressedReadOnlyWords.prepare_paid _ denWidth
+  unfold prepareFlatBudget prepareFlat
+  dsimp only
+  omega
+
 def flag (store : Store) (i : Fin (n*n)) : Bool × Nat :=
   let queried := AddressedReadOnlyWords.read store.flags i
   ((queried.1.getD []).headD false,queried.2+4)

@@ -807,4 +807,76 @@ theorem runLinearWithStoredGraph_paid (source bound : Bits) (trials : Nat) (tape
     unfold linearStoredGraphBudget
     split <;> omega
 
+private theorem selectPayload_refines {n : Nat} (left right : Option (List (GroupedCutRows n)) × Nat)
+    (trials : Nat) (tape : Bits) (same : left.1 = right.1) (paid : left.2 ≤ right.2) :
+    (selectPayload left trials tape).1 = (selectPayload right trials tape).1 ∧
+      (selectPayload left trials tape).2 ≤ (selectPayload right trials tape).2 := by
+  unfold selectPayload
+  rw [same]
+  cases right.1 with
+  | none => exact ⟨rfl,Nat.add_le_add_right paid 4⟩
+  | some rows => exact ⟨rfl,Nat.add_le_add_right (Nat.add_le_add_right paid _) 4⟩
+
+private def flatFieldsIndexedPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  let ready := MeasuredOrientedFamilyWire.familyWithFlatOnSource source
+  match ready.1 with
+  | none => (none,ready.2+4)
+  | some ⟨n,graph,rows⟩ =>
+    let support := if linear then PhysicalCanonicalMask.distinct rows else (0,0)
+    if support.1 ≤ n then
+      let accepted := MeasuredChargedCompactCheck.runWithFlatFields graph.adjacency graph.flat rows bound
+      let finished := selectPayload accepted trials tape
+      (finished.1,ready.2+support.2+finished.2+4)
+    else (none,ready.2+support.2+4)
+
+private theorem flatFieldsIndexedPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits)
+    (linear : Bool) :
+    (flatFieldsIndexedPayload source bound trials tape linear).1 =
+      (fieldsIndexedPayload source bound trials tape linear).1 ∧
+    (flatFieldsIndexedPayload source bound trials tape linear).2 ≤
+      (fieldsIndexedPayload source bound trials tape linear).2 := by
+  unfold flatFieldsIndexedPayload fieldsIndexedPayload
+  rw [← MeasuredOrientedFamilyWire.familyWithFlatOnSource_refines source]
+  dsimp only
+  cases (MeasuredOrientedFamilyWire.familyWithFlatOnSource source).1 with
+  | none => exact ⟨rfl,le_rfl⟩
+  | some item =>
+    obtain ⟨n,graph,rows⟩ := item
+    simp only [Option.map_some]
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible]
+      obtain ⟨same,paid⟩ := MeasuredChargedCompactCheck.runWithFlatFields_refines graph.adjacency graph.matrix rows bound
+      rw [graph.flat_eq] at same paid
+      obtain ⟨frame,fee⟩ := selectPayload_refines _ _ trials tape same paid
+      exact ⟨frame,Nat.add_le_add_right (Nat.add_le_add_left fee _) _⟩
+    · simp only [ite_eq_right eligible,true_and,le_rfl]
+
+/-- Use the original flat fraction vector for graph field packing. -/
+def runWithFlatGraph (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  flatFieldsIndexedPayload source bound trials tape false
+
+def runLinearWithFlatGraph (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  flatFieldsIndexedPayload source bound trials tape true
+
+theorem runWithFlatGraph_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithFlatGraph source bound trials tape).1 = (runWithStoredGraph source bound trials tape).1 ∧
+      (runWithFlatGraph source bound trials tape).2 ≤ (runWithStoredGraph source bound trials tape).2 :=
+  flatFieldsIndexedPayload_refines source bound trials tape false
+
+theorem runLinearWithFlatGraph_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithFlatGraph source bound trials tape).1 = (runLinearWithStoredGraph source bound trials tape).1 ∧
+      (runLinearWithFlatGraph source bound trials tape).2 ≤ (runLinearWithStoredGraph source bound trials tape).2 :=
+  flatFieldsIndexedPayload_refines source bound trials tape true
+
+theorem runWithFlatGraph_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithFlatGraph source bound trials tape).2 ≤
+      storedGraphBudget source.length bound.length trials.size tape.length :=
+  (runWithFlatGraph_refines source bound trials tape).2.trans (runWithStoredGraph_paid source bound trials tape)
+
+theorem runLinearWithFlatGraph_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithFlatGraph source bound trials tape).2 ≤
+      linearStoredGraphBudget source.length bound.length trials.size tape.length :=
+  (runLinearWithFlatGraph_refines source bound trials tape).2.trans (runLinearWithStoredGraph_paid source bound trials tape)
+
 end DirectedFlowCutGap.MeasuredChargedCompactWire

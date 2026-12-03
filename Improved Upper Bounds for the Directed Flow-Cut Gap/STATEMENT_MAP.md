@@ -856,3 +856,13 @@ Native checks cover carries across binary width boundaries, padded base
 addresses, stored empty words, a wide word, and an empty bank. Vector-to-list
 conversion and the other host layout operations retain separate machine
 obligations.
+
+The [retained flat graph sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+keeps the validated row-major rational words through distance and family
+preparation. The typed distance matrix is built by consuming successive
+rows. The marginal checker packs the original flat words directly and
+reads the same flags and fractions from addressed storage. Both literal
+entries preserve every previous optional frame bit and spend at most the
+previous recorded work. The same recorded envelopes and conditional laws
+apply. Structural graph setup, distance walks, grouping, and host storage
+layout still require complete addressed-machine bounds.

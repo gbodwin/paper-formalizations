@@ -50,6 +50,30 @@ def familyWithGraphOnSource (source : Bits) :
   let result := rowsWithGraph source
   (result.1,result.2+8)
 
+/-- Prepare the same ordered family while keeping the original row-major
+weights available to the physical marginal check. -/
+def familyWithFlatOnSource (source : Bits) :
+    Option (Σ n, MeasuredRescaleWire.RetainedLengths n × List (GroupedCutRows n)) × Nat :=
+  let ready := MeasuredDistanceCoordinates.prepareRetainedWithFlat source
+  match ready.1 with
+  | none => (none,ready.2+4+8)
+  | some ⟨n,graph,data⟩ =>
+    let cuts := rowsFrom data
+    (some ⟨n,graph,cuts.1⟩,ready.2+cuts.2+4+8)
+
+theorem familyWithFlatOnSource_refines (source : Bits) :
+    ((familyWithFlatOnSource source).1.map (fun ⟨n,graph,rows⟩ => ⟨n,graph.adjacency,graph.matrix,rows⟩),
+      (familyWithFlatOnSource source).2) = familyWithGraphOnSource source := by
+  unfold familyWithFlatOnSource familyWithGraphOnSource rowsWithGraph
+  rw [← MeasuredDistanceCoordinates.prepareRetainedWithFlat_refines source]
+  dsimp only
+  cases seen : (MeasuredDistanceCoordinates.prepareRetainedWithFlat source).1 with
+  | none => simp only [Option.map_none]
+  | some item =>
+    obtain ⟨n,graph,data⟩ := item
+    have adjacency := MeasuredDistanceCoordinates.prepareRetainedWithFlat_adjacency seen
+    simp only [Option.map_some,adjacency]
+
 theorem familyWithGraphOnSource_refines (source : Bits) :
     ((familyWithGraphOnSource source).1.map (fun ⟨n,_,_,rows⟩ => ⟨n,rows⟩),
       (familyWithGraphOnSource source).2) =

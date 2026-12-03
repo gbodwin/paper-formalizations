@@ -445,14 +445,30 @@ private theorem storedArc_paid (A : Adjacency n) (w : Weights n)
     unfold storedArcBudget
     omega
 
-def runWithStoredFields (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+private def runPreparedFields (fields : PhysicalAllowanceFields.Store × Nat) (cuts : List (GroupedCutRows n))
     (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
-  let fields := PhysicalAllowanceFields.prepare A w
   let prepared := PhysicalCanonicalMask.prepareMasks cuts
   let size := encode cuts.length
   let accepts := List.ofFn fun i : Fin (n*n) =>
     storedArc fields.1 prepared.1 b size.1 ((encode_value cuts.length).symm ▸ positive) i
   (accepts.all Prod.fst,fields.2+prepared.2+size.2+(accepts.map Prod.snd).sum+8*n*n+4)
+
+def runWithStoredFields (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  runPreparedFields (PhysicalAllowanceFields.prepare A w) cuts positive b
+
+def runWithFlatFields (A : Adjacency n) (w : Vector Fraction (n*n)) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  runPreparedFields (PhysicalAllowanceFields.prepareFlat A w) cuts positive b
+
+theorem runWithFlatFields_refines (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    (runWithFlatFields A w.flatten cuts positive b).1 = (runWithStoredFields A w cuts positive b).1 ∧
+      (runWithFlatFields A w.flatten cuts positive b).2 ≤ (runWithStoredFields A w cuts positive b).2 := by
+  simp only [runWithFlatFields,runWithStoredFields,runPreparedFields,PhysicalAllowanceFields.prepareFlat_state,
+    true_and]
+  have paid := PhysicalAllowanceFields.prepareFlat_le A w
+  omega
 
 private theorem finite_width (w : Weights n) :
     ∃ width, ∀ s t : Fin n, StoredBounded w[s.val][t.val] width := by
@@ -469,7 +485,7 @@ theorem runWithStoredFields_value (A : Adjacency n) (w : Weights n) (cuts : List
   obtain ⟨_,sizes⟩ := finite_width w
   apply Bool.eq_iff_iff.mpr
   rw [run_value]
-  simp only [runWithStoredFields,List.all_eq_true]
+  simp only [runWithStoredFields,runPreparedFields,List.all_eq_true]
   constructor
   · intro accepted e edge
     let i : Fin (n*n) := finProdFinEquiv e

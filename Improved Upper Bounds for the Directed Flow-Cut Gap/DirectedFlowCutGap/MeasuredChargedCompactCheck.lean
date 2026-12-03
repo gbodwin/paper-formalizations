@@ -183,22 +183,43 @@ theorem runPhysical_paid (A : Adjacency n) (w : Weights n)
   · unfold physicalBudget
     omega
 
-private def finishStoredFields (A : Adjacency n) (w : Weights n) (bound : Bits)
+private def finishGraphFields
+    (check : (rows : List (GroupedCutRows n)) → 0 < rows.length → Bool × Nat)
     (rows : List (GroupedCutRows n)) (prepFee : Nat) : Option (List (GroupedCutRows n)) × Nat :=
   if positive : 0 < rows.length then
-    let reached := MeasuredGroupedAllowance.runWithStoredFields A w rows positive bound
+    let reached := check rows positive
     (if reached.1 then some rows else none,prepFee+reached.2+8)
   else (none,prepFee+4)
 
 def runWithStoredFields (A : Adjacency n) (w : Weights n)
     (source : List (GroupedCutRows n)) (bound : Bits) : Option (List (GroupedCutRows n)) × Nat :=
   let prepared := MeasuredKeyedCutCompaction.runPhysical source
-  finishStoredFields A w bound prepared.1 prepared.2
+  finishGraphFields (fun rows positive => MeasuredGroupedAllowance.runWithStoredFields A w rows positive bound)
+    prepared.1 prepared.2
+
+def runWithFlatFields (A : Adjacency n) (w : Vector BinaryRational.Fraction (n*n))
+    (source : List (GroupedCutRows n)) (bound : Bits) : Option (List (GroupedCutRows n)) × Nat :=
+  let prepared := MeasuredKeyedCutCompaction.runPhysical source
+  finishGraphFields (fun rows positive => MeasuredGroupedAllowance.runWithFlatFields A w rows positive bound)
+    prepared.1 prepared.2
+
+theorem runWithFlatFields_refines (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) :
+    (runWithFlatFields A w.flatten source bound).1 = (runWithStoredFields A w source bound).1 ∧
+      (runWithFlatFields A w.flatten source bound).2 ≤ (runWithStoredFields A w source bound).2 := by
+  unfold runWithFlatFields runWithStoredFields finishGraphFields
+  dsimp only
+  by_cases positive : 0 < (MeasuredKeyedCutCompaction.runPhysical source).1.length
+  · simp only [dite_eq_left positive]
+    obtain ⟨same,fee⟩ := MeasuredGroupedAllowance.runWithFlatFields_refines A w _ positive bound
+    rw [same]
+    exact ⟨rfl,Nat.add_le_add_right (Nat.add_le_add_left fee _) _⟩
+  · simp only [dite_eq_right positive,true_and,le_rfl]
 
 theorem runWithStoredFields_value (A : Adjacency n) (w : Weights n)
     (source : List (GroupedCutRows n)) (bound : Bits) :
     (runWithStoredFields A w source bound).1 = (runPhysical A w source bound).1 := by
-  unfold runWithStoredFields runPhysical finishStoredFields finishPhysical
+  unfold runWithStoredFields runPhysical finishGraphFields finishPhysical
   dsimp only
   split <;> simp only [MeasuredGroupedAllowance.runWithStoredFields_value,MeasuredGroupedAllowance.runPhysical_value]
 
@@ -219,8 +240,9 @@ theorem runWithStoredFields_paid (A : Adjacency n) (w : Weights n)
   have plenty : prepared.1.length ≤ 2*width+1 := short.trans (by omega)
   have lengthFields (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] (2*width+1) :=
     ⟨(weights s t).1.trans inflate,(weights s t).2.trans inflate⟩
-  change (finishStoredFields A w bound prepared.1 prepared.2).2 ≤ _
-  unfold finishStoredFields
+  change (finishGraphFields (fun rows positive => MeasuredGroupedAllowance.runWithStoredFields A w rows positive bound)
+    prepared.1 prepared.2).2 ≤ _
+  unfold finishGraphFields
   split
   · rename_i positive
     have checkedFee := (MeasuredGroupedAllowance.runWithStoredFields_paid A w prepared.1 positive bound

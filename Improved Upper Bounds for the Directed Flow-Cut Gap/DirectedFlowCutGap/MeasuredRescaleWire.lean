@@ -85,6 +85,86 @@ def unpackPaid (source : Bits) : Option (Σ n, Adjacency n × Weights n) × ℕ 
     if D.demands.isEmpty then (some ⟨n,(D.adjacency,lengthMatrix D)⟩,decoded.2+layoutWork n)
     else (none,decoded.2+5)
 
+structure RetainedLengths (n : Nat) where
+  adjacency : Adjacency n
+  matrix : Weights n
+  flat : Vector BinaryRational.Fraction (n*n)
+  flat_eq : matrix.flatten = flat
+
+private theorem lengthMatrix_flatten {n : Nat} (D : EncodedEdgeInput.Input n) :
+    (lengthMatrix D).flatten = D.costs := by
+  apply Vector.ext
+  intro i hi
+  rw [Vector.getElem_flatten]
+  simp only [lengthMatrix,Vector.getElem_ofFn]
+  have coordinate : (⟨i / n, by
+        rwa [Nat.div_lt_iff_lt_mul (Nat.pos_of_lt_mul_left hi)]⟩,
+      ⟨i % n, Nat.mod_lt _ (Nat.pos_of_lt_mul_left hi)⟩) = finProdFinEquiv.symm ⟨i,hi⟩ := rfl
+  exact congrArg D.costs.get ((congrArg finProdFinEquiv coordinate).trans
+    (Equiv.apply_symm_apply finProdFinEquiv ⟨i,hi⟩))
+
+private def readRows {α : Type} (width : Nat) :
+    (count : Nat) → (words : List α) → words.length = count*width →
+      { rows : List (Vector α width) // rows.length = count ∧ (rows.map Vector.toList).flatten = words }
+  | 0, words, size =>
+    ⟨[],rfl,(List.eq_nil_of_length_eq_zero (by simpa using size)).symm⟩
+  | count+1, words, size =>
+    let split := words.splitAt width
+    have rowLength : split.1.length = width := by
+      have enough : width ≤ words.length := by rw [size,Nat.succ_mul]; omega
+      simp [split,Nat.min_eq_left enough]
+    have suffix : split.2.length = count*width := by simp [split,size,Nat.succ_mul]
+    let row : Vector α width := ⟨split.1.toArray,by simpa using rowLength⟩
+    let rest := readRows width count split.2 suffix
+    ⟨row::rest.1,by simp only [List.length_cons,rest.2.1],by
+      simp only [List.map_cons,List.flatten_cons,rest.2.2]
+      simp [row,split,Vector.toList]⟩
+
+private def reshape {α : Type} (rows width : Nat) (input : Vector α (rows*width)) : Vector (Vector α width) rows :=
+  let result := readRows width rows input.toList (by simp)
+  ⟨result.1.toArray,by simpa using result.2.1⟩
+
+private theorem reshape_flatten {α : Type} (rows width : Nat) (input : Vector α (rows*width)) :
+    (reshape rows width input).flatten = input := by
+  let result := readRows width rows input.toList (by simp)
+  have ordered := result.2.2
+  change (result.1.map fun row => row.toArray.toList).flatten = input.toArray.toList at ordered
+  rw [← Vector.toList_inj]
+  change (Vector.flatten ⟨result.1.toArray,_⟩).toList = input.toList
+  simpa only [Vector.flatten_mk,Vector.toList,Array.toList_flatten,Array.toList_map,List.map_map,
+    List.toList_toArray,Function.comp_def] using ordered
+
+private theorem reshape_lengthMatrix {n : Nat} (D : EncodedEdgeInput.Input n) :
+    reshape n n D.costs = lengthMatrix D := by
+  apply Vector.eq_iff_flatten_eq.mpr
+  rw [reshape_flatten,lengthMatrix_flatten]
+
+/-- Return the original row-major lengths along with the typed matrix.
+The validated fields and graph parser charge are those of `unpackPaid`. -/
+def unpackRetainedLengthsPaid (source : Bits) : Option (Σ n, RetainedLengths n) × Nat :=
+  let decoded := ChargedSourceAssembly.edge source
+  match decoded.1 with
+  | none => (none,decoded.2+3)
+  | some ⟨n,D⟩ =>
+    if D.demands.isEmpty then
+      let matrix := reshape n n D.costs
+      (some ⟨n,⟨D.adjacency,matrix,D.costs,reshape_flatten n n D.costs⟩⟩,decoded.2+layoutWork n)
+    else (none,decoded.2+5)
+
+theorem unpackRetainedLengthsPaid_refines (source : Bits) :
+    ((unpackRetainedLengthsPaid source).1.map (fun ⟨n,data⟩ => ⟨n,data.adjacency,data.matrix⟩),
+      (unpackRetainedLengthsPaid source).2) = unpackPaid source := by
+  unfold unpackRetainedLengthsPaid unpackPaid
+  dsimp only
+  cases (ChargedSourceAssembly.edge source).1 with
+  | none => rfl
+  | some frame =>
+    obtain ⟨n,D⟩ := frame
+    dsimp only
+    split
+    · simp only [Option.map_some,reshape_lengthMatrix]
+    · rfl
+
 theorem unpackPaid_value (source : Bits) : (unpackPaid source).1 = unpack source := by
   unfold unpackPaid unpack parse
   rw [← ChargedSourceAssembly.edge_value]

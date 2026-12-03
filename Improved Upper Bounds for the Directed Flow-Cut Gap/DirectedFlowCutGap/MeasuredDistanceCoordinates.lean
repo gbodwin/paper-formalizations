@@ -145,6 +145,39 @@ def prepareRetained (source : Bits) : Option (Σ n, Retained n) × Nat :=
 def prepareRetainedWithWeights (source : Bits) : Option (Σ n, Weights n × Retained n) × Nat :=
   prepareWith source fun _ w data => (w,data)
 
+/-- Retain the parsed row-major graph lengths while preparing the same distance table. -/
+def prepareRetainedWithFlat (source : Bits) :
+    Option (Σ n, MeasuredRescaleWire.RetainedLengths n × Retained n) × Nat :=
+  let parsed := MeasuredRescaleWire.unpackRetainedLengthsPaid source
+  match parsed.1 with
+  | none => (none,parsed.2+4)
+  | some ⟨n,data⟩ =>
+    let prepared := retain data.adjacency data.matrix
+    (some ⟨n,data,prepared.1⟩,parsed.2+prepared.2+12)
+
+theorem prepareRetainedWithFlat_refines (source : Bits) :
+    ((prepareRetainedWithFlat source).1.map (fun ⟨n,graph,data⟩ => ⟨n,graph.matrix,data⟩),
+      (prepareRetainedWithFlat source).2) = prepareRetainedWithWeights source := by
+  unfold prepareRetainedWithFlat prepareRetainedWithWeights prepareWith
+  rw [← MeasuredRescaleWire.unpackRetainedLengthsPaid_refines source]
+  dsimp only
+  cases (MeasuredRescaleWire.unpackRetainedLengthsPaid source).1 with
+  | none => rfl
+  | some item => obtain ⟨n,graph⟩ := item; rfl
+
+theorem prepareRetainedWithFlat_adjacency {source : Bits} {n : Nat}
+    {graph : MeasuredRescaleWire.RetainedLengths n} {data : Retained n}
+    (reached : (prepareRetainedWithFlat source).1 = some ⟨n,graph,data⟩) : data.adjacency = graph.adjacency := by
+  unfold prepareRetainedWithFlat at reached
+  dsimp only at reached
+  cases seen : (MeasuredRescaleWire.unpackRetainedLengthsPaid source).1 with
+  | none => simp [seen] at reached
+  | some item =>
+    obtain ⟨m,parsed⟩ := item
+    simp only [seen] at reached
+    cases reached
+    rfl
+
 theorem prepareRetainedWithWeights_refines (source : Bits) :
     ((prepareRetainedWithWeights source).1.map (fun ⟨n,_,data⟩ => ⟨n,data⟩),
       (prepareRetainedWithWeights source).2) = prepareRetained source := by
