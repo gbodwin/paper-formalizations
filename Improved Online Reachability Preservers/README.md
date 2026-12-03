@@ -3417,6 +3417,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   nonempty original rows the
   [literal guarantee](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L417)
   also keeps the witness distinct and nonempty.
+- The [per-block prefix rule](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L51)
+  deletes each crossed opposite start and every predecessor of each
+  extendible two-step start. The least prefix satisfying that rule in each
+  block gives an [exact total cost](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L111).
+  At the original upper length cap, a total at most \(M/3\) gives
+  [indexed](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L171)
+  and [distinct nonempty](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L202)
+  full-seven witnesses with the same retention, budgets, and caps as above.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
