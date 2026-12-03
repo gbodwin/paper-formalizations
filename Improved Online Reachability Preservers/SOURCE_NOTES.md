@@ -448,7 +448,7 @@ It suffices to test original rows longer than sixteen and, in half
 mode, original vertices of degree greater than sixteen. The full
 mode uses the unrestricted degree projection and the row-only test
 after the rectangle is chosen.
-[Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L305)
+[Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
 · [Indexed witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1061)
 · [Literal witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1121).
 
@@ -1119,6 +1119,25 @@ comparison with the half-bridge maximum also remains open in general.
 · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
 · [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
 · [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+
+Disjoint copies give a sufficient condition for constant-fraction
+retention at the output averages in either exclusion mode. If one
+factor-four block fits both budgets and has mass \(0<K\le M\), with
+degrees and lengths averaging at least \(1/C\) of the target averages
+\(M/n\) and \(M/p\), the copy count is
+\(\min(\lfloor n/n_0\rfloor,\lfloor p/p_0\rfloor,\lfloor M/K\rfloor)\).
+This gives mass in \([M/(2C),M]\) with both budgets and all four
+output-average bounds. In a finite collection of factor-four blocks
+admissible at the same cutoff and in the same mode, with summed support
+sizes within both budgets and total mass in \([M/C,M]\), some block
+has both means at least \(1/(4C)\) of the target means.
+The resulting retention is \(M/(8C)\). The construction preserves the
+specified cutoff and keeps originally distinct nonempty paths distinct
+and nonempty. Existence of such a collection in general remains open.
+[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
+· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
+· [Selection by support sums](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L131)
+· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

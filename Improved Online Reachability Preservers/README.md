@@ -1068,7 +1068,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness keeps the cutoff and both budgets. The indexed version
   retains at least \(M/392\). The literal version takes and gives
   distinct nonempty paths for \(k\ge2\) and retains \(M/7056\).
-  [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L305)
+  [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
   · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1061)
   · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1121).
 - Delete each copied row label from the incidence graph in turn and
@@ -1583,6 +1583,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
   · [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
   · [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+  A factor-four block whose two means are at least \(1/C\) of the
+  target means gives a witness retaining at least \(M/(2C)\) by
+  disjoint copies, provided the block fits both budgets and has
+  positive mass at most \(M\). A finite collection of factor-four
+  blocks admissible at the same cutoff and in the same mode, with
+  summed support sizes within both budgets and total mass in
+  \([M/C,M]\), supplies such a block with mean factor
+  \(4C\) and gives retention \(M/(8C)\). The copies preserve the
+  original exclusion cutoff and preserve distinctness and nonemptiness
+  when the input blocks have those properties.
+  [Disjoint copies](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
+  · [Single fitting block](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
+  · [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

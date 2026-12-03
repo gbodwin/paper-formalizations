@@ -150,6 +150,23 @@ theorem relabelListPathsFin_spec {V I : Type*}
   exact ⟨fun i => (simple (iIso i)).map vIso.symm.injective, noBridge, mass, degrees,
     fun i => by simp only [relabelListPathsFin, List.length_map]⟩
 
+/-- The canonical relabeling retains the four bounds at the output averages. -/
+theorem relabelListPathsFin_spec_with_caps {V I : Type*}
+    [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] (paths : I → List V)
+    (simple : ∀ i, (paths i).Nodup) (half : Bool) {k : ℕ} (allowed : localOrderAdmissible half k paths)
+    (caps : listOutputAverageCaps paths) :
+    let clean := relabelListPathsFin paths
+    (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      (∑ i, (clean i).length) = (∑ i, (paths i).length) ∧ listOutputAverageCaps clean := by
+  let vIso : Fin (Fintype.card V) ≃o V := Fintype.orderIsoFinOfCardEq V rfl
+  let iIso : Fin (Fintype.card I) ≃o I := Fintype.orderIsoFinOfCardEq I rfl
+  obtain ⟨cleanSimple, cleanLegal, mass, degrees, lengths⟩ := relabelListPathsFin_spec paths simple allowed
+  refine ⟨cleanSimple, cleanLegal, mass, ?_⟩
+  unfold listOutputAverageCaps at caps ⊢
+  simp only [mass, Fintype.card_fin]
+  exact ⟨fun v => by rw [degrees]; exact caps.1 (vIso v),
+    fun i => by rw [lengths]; exact caps.2 (iIso i)⟩
+
 theorem listOutputAverageCaps_relabel {V I : Type*}
     [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] (paths : I → List V)
     (simple : ∀ i, (paths i).Nodup) (half : Bool) {k : ℕ} (allowed : localOrderAdmissible half k paths)
@@ -157,14 +174,7 @@ theorem listOutputAverageCaps_relabel {V I : Type*}
     ∃ clean : Fin (Fintype.card I) → List (Fin (Fintype.card V)),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       (∑ i, (clean i).length) = (∑ i, (paths i).length) ∧ listOutputAverageCaps clean := by
-  let vIso : Fin (Fintype.card V) ≃o V := Fintype.orderIsoFinOfCardEq V rfl
-  let iIso : Fin (Fintype.card I) ≃o I := Fintype.orderIsoFinOfCardEq I rfl
-  obtain ⟨cleanSimple, cleanLegal, mass, degrees, lengths⟩ := relabelListPathsFin_spec paths simple allowed
-  refine ⟨relabelListPathsFin paths, cleanSimple, cleanLegal, mass, ?_⟩
-  unfold listOutputAverageCaps at caps ⊢
-  simp only [mass, Fintype.card_fin]
-  exact ⟨fun v => by rw [degrees]; exact caps.1 (vIso v),
-    fun i => by rw [lengths]; exact caps.2 (iIso i)⟩
+  exact ⟨relabelListPathsFin paths, relabelListPathsFin_spec_with_caps paths simple half allowed caps⟩
 
 private theorem restrictListPaths_mass_eq {V I : Type*} [LinearOrder V]
     (paths : I → List V) (simple : ∀ i, (paths i).Nodup) (A : Finset V) (B : Finset I) :

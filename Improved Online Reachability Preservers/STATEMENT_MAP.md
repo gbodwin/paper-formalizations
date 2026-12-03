@@ -3591,7 +3591,7 @@ assumptions, the indexed and literal witnesses have the same cutoff,
 both budgets, and all four own-average caps, retaining \(M/392\) or
 \(M/7056\), respectively. Literal input and output are distinct and
 nonempty, with cutoff at least two.
-[Rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L305)
+[Rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
 · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1061)
 · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1121).
 
@@ -4895,6 +4895,21 @@ remain open.
 · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
 · [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
 · [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
+
+For either exclusion mode and its given cutoff, repeating a factor-four
+block on disjoint labels preserves both output averages. A fitting
+block with each mean at least the corresponding target mean divided by
+\(C\) gives a witness of mass in \([M/(2C),M]\). More generally, a
+finite collection of factor-four blocks admissible at the same cutoff
+and in the same mode, with total mass in \([M/C,M]\) and summed support
+sizes within both original budgets, gives a witness of mass in
+\([M/(8C),M]\). Where every supplied block has distinct nonempty rows,
+the construction gives distinct nonempty rows. This is conditional
+on a block or collection and leaves the general retention claim open.
+[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
+· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
+· [Selection criterion](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L131)
+· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
