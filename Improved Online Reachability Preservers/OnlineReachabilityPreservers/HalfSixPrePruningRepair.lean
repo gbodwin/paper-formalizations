@@ -1,5 +1,6 @@
 import OnlineReachabilityPreservers.HalfSixArrivalTriangleCover
 import OnlineReachabilityPreservers.HalfSixTriangleRepairBudgets
+import OnlineReachabilityPreservers.HighGirthSupportTemplate
 
 /-! Erase interval obstructions before pruning opposite intersections. -/
 
@@ -142,6 +143,74 @@ theorem regularization_literal_frozen_half_six_of_pre_pruning_interval_cover {n 
         paths (fun i => (valid i).2) free deleted cover budget hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
+/-- An interval-safe family of subsequences of an obstructed input
+strictly reduces the total mass. -/
+theorem HalfSixIntervalTrianglesSafe.mass_lt_of_sublist {I V : Type*}
+    [LinearOrder I] [DecidableEq V] [Fintype I] {paths kept : I → List V}
+    (safe : HalfSixIntervalTrianglesSafe kept) (sub : ∀ i, (kept i).Sublist (paths i))
+    (obstructed : ¬HalfSixIntervalTrianglesSafe paths) :
+    (∑ i, (kept i).length) < ∑ i, (paths i).length := by
+  classical
+  have differs : ∃ i, kept i ≠ paths i := by
+    by_contra! same
+    exact obstructed ((funext same) ▸ safe)
+  obtain ⟨i,changed⟩ := differs
+  have less : (kept i).length < (paths i).length :=
+    lt_of_le_of_ne (sub i).length_le (fun eq => changed ((sub i).eq_of_length_le eq.ge))
+  exact sum_lt_sum (fun j _ => (sub j).length_le) ⟨i,mem_univ _,less⟩
+
+/-- A valid cover of an obstructed simple family must delete an occupied
+incidence, even if the mask is allowed to name unoccupied cells. -/
+theorem HalfSixIntervalTriangleIncidenceCover.mass_lt_of_unsafe {I V : Type*}
+    [LinearOrder I] [LinearOrder V] [Fintype I] {paths : I → List V}
+    {deleted : Finset (I × V)} (cover : HalfSixIntervalTriangleIncidenceCover paths deleted)
+    (simple : ∀ i, (paths i).Nodup) (obstructed : ¬HalfSixIntervalTrianglesSafe paths) :
+    (∑ i, (erasePieceIncidences paths deleted i).length) < ∑ i, (paths i).length :=
+  ((halfSixIntervalTriangleIncidenceCover_iff_erase paths simple deleted).mp cover).mass_lt_of_sublist
+    (erasePieceIncidences_sublist paths deleted) obstructed
+
+/-- A safe family of subsequences must lose an incidence from every
+copy of an obstructed template, even when the copies share labels. -/
+theorem HalfSixIntervalTrianglesSafe.mass_add_support_count_le {n t : ℕ} {U V : Type*}
+    [DecidableEq U] [DecidableEq V] {template : Fin t → List U} {embed : Fin n → U ↪ V}
+    {kept : Fin (n*t) → List V} (safe : HalfSixIntervalTrianglesSafe kept)
+    (simple : ∀ i, (template i).Nodup) (obstructed : ¬HalfSixIntervalTrianglesSafe template)
+    (sub : ∀ i, (kept i).Sublist (supportTemplateRows template embed i)) :
+    (∑ i, (kept i).length)+n ≤ ∑ i, (supportTemplateRows template embed i).length := by
+  let index : Fin n × Fin t ≃ Fin (n*t) := finProdFinEquiv
+  have perSupport (g : Fin n) :
+      (∑ i : Fin t, (kept (index (g,i))).length)+1 ≤ ∑ i, (template i).length := by
+    let mark : Fin t ↪o Fin (n*t) := OrderEmbedding.ofStrictMono (fun i => index (g,i)) (by
+      intro a b earlier
+      change a.val + t*g.val < b.val + t*g.val
+      omega)
+    have pulling (i : Fin t) :
+        ∃ row : List U, row.Sublist (template i) ∧ kept (mark i) = row.map (embed g) := by
+      apply List.sublist_map_iff.mp
+      have original := sub (mark i)
+      change (kept (mark i)).Sublist
+        ((template (index.symm (index (g,i))).2).map (embed (index.symm (index (g,i))).1)) at original
+      simpa only [Equiv.symm_apply_apply] using original
+    choose rows localSub mapped using pulling
+    have lift {i x y} (step : Before rows i x y) : Before kept (mark i) (embed g x) (embed g y) := by
+      have nodup := ((localSub i).nodup (simple i)).map (embed g).injective
+      simpa only [SourceAudit.BeforeIn,mapped i] using listBefore_map (embed g) nodup step
+    have localSafe := safe.of_projection mark (embed g) (fun {_ _ _} => lift)
+    have bound := localSafe.mass_lt_of_sublist localSub obstructed
+    have sizes (i : Fin t) : (kept (mark i)).length=(rows i).length := by
+      rw [mapped i,List.length_map]
+    change (∑ i : Fin t, (kept (mark i)).length)+1 ≤ ∑ i, (template i).length
+    simpa only [Nat.succ_eq_add_one,← sizes] using Nat.succ_le_of_lt bound
+  have sumBySupport : (∑ i, (kept i).length) = ∑ g : Fin n, ∑ j : Fin t, (kept (index (g,j))).length :=
+    (Fintype.sum_equiv index.symm (fun i => (kept i).length) (fun pair => (kept (index pair)).length)
+      (fun i => (congrArg (fun j => (kept j).length) (index.apply_symm_apply i)).symm)).trans
+      (Fintype.sum_prod_type _)
+  rw [sumBySupport,supportTemplateRows_total_length]
+  calc
+    _ = ∑ g : Fin n, ((∑ i : Fin t, (kept (index (g,i))).length)+1) := by rw [sum_add_distrib]; simp
+    _ ≤ ∑ _ : Fin n, ∑ i, (template i).length := sum_le_sum fun g _ => perSupport g
+    _ = _ := by simp
+
 namespace SourceAudit
 
 private def repairOrderRows (i : Fin 6) : List (Fin 6) :=
@@ -270,6 +339,55 @@ private theorem repairOrderRows_pruning :
   · have same : ∀ j : Fin 6, j≠1 → repairOrderRows j=repairOrderPruned j := by decide
     exact (unchanged row).trans (same i row)
 
+private theorem repairOrder_unsafe {paths : Fin 6 → List (Fin 6)}
+    (agrees : ∀ i, i≠1 → paths i=repairOrderRows i) : ¬HalfSixIntervalTrianglesSafe paths := by
+  intro safe
+  have step {i x y} (other : i≠1) (forward : Before repairOrderRows i x y) : Before paths i x y := by
+    simpa only [BeforeIn,agrees i other] using forward
+  have first : Before paths 3 0 2 := step (by decide) (by unfold BeforeIn; decide)
+  have second : Before paths 2 2 4 := step (by decide) (by unfold BeforeIn; decide)
+  have river : Before paths 0 0 4 := step (by decide) (by unfold BeforeIn; decide)
+  let bridge := threeListBridge (by decide) (by decide) (by decide) first second river
+  let cycle : DirectedRowTriangle paths := DirectedRowTriangle.ofSteps
+    (a := 3) (b := 4) (c := 5) (x := 1) (y := 3) (z := 5) (by decide) (by decide) (by decide)
+    (step (by decide) (by unfold BeforeIn; decide))
+    (step (by decide) (by unfold BeforeIn; decide))
+    (step (by decide) (by unfold BeforeIn; decide))
+  exact safe.2 bridge cycle 0 (Or.inl ⟨0,rfl,
+    by change Before paths 3 1 0; exact step (by decide) (by unfold BeforeIn; decide),
+    by change Before paths 3 2 3; exact step (by decide) (by unfold BeforeIn; decide)⟩)
+
+private def repairOrderDeletion : Finset (Fin 6 × Fin 6) := {(0,4)}
+
+private theorem repairOrderRows_erasure :
+    erasePieceIncidences repairOrderRows repairOrderDeletion = repairOrderErased := by
+  funext i
+  fin_cases i <;> simp [erasePieceIncidences, repairOrderRows, repairOrderErased, repairOrderDeletion]
+
+private def repairOrderPrunedErased (i : Fin 6) : List (Fin 6) :=
+  ![[0],[0],[2,4],[1,0,2,3],[3,5],[5,1]] i
+
+private theorem repairOrderPruned_erasure :
+    erasePieceIncidences repairOrderPruned repairOrderDeletion = repairOrderPrunedErased := by
+  funext i
+  fin_cases i <;> simp [erasePieceIncidences, repairOrderPruned, repairOrderPrunedErased, repairOrderDeletion]
+
+private theorem repairOrderRows_cover : HalfSixIntervalTriangleIncidenceCover repairOrderRows repairOrderDeletion := by
+  apply (halfSixIntervalTriangleIncidenceCover_iff_erase repairOrderRows (by decide) repairOrderDeletion).mpr
+  rw [repairOrderRows_erasure]
+  exact repairOrderErased_safe
+
+private theorem repairOrderPruned_cover :
+    HalfSixIntervalTriangleIncidenceCover repairOrderPruned repairOrderDeletion := by
+  apply (halfSixIntervalTriangleIncidenceCover_iff_erase repairOrderPruned (by decide) repairOrderDeletion).mpr
+  rw [repairOrderPruned_erasure]
+  have sub : ∀ i, (repairOrderPrunedErased i).Sublist (repairOrderErased i) := by
+    intro i
+    fin_cases i <;> simp [repairOrderPrunedErased, repairOrderErased]
+  have simple : ∀ i, (repairOrderErased i).Nodup := by decide
+  exact repairOrderErased_safe.of_projection (OrderEmbedding.id _) id (fun {i _ _} =>
+    listBefore_of_sublist (simple i) (sub i))
+
 /-- Erasing one occupied incidence before pruning can retain one more
 incidence than erasing the same cover after pruning. The input is half-free
 at every cutoff and has a return interval obstruction. -/
@@ -281,39 +399,50 @@ theorem exists_half_six_interval_erasure_order_gain :
       (∑ i, (paths i).length)=14 ∧
       (∑ i, (removeOppositeIntersections (erasePieceIncidences paths deleted) i).length)=13 ∧
       (∑ i, (erasePieceIncidences (removeOppositeIntersections paths) deleted i).length)=12 := by
-  let deleted : Finset (Fin 6 × Fin 6) := {(0,4)}
   have simple : ∀ i, (repairOrderRows i).Nodup := by decide
-  have erased : erasePieceIncidences repairOrderRows deleted = repairOrderErased := by
-    funext i
-    fin_cases i <;> simp [erasePieceIncidences, repairOrderRows, repairOrderErased, deleted]
-  have obstructed : ¬HalfSixIntervalTrianglesSafe repairOrderRows := by
-    intro safe
-    have first : Before repairOrderRows 3 0 2 := by unfold BeforeIn; decide
-    have second : Before repairOrderRows 2 2 4 := by unfold BeforeIn; decide
-    have river : Before repairOrderRows 0 0 4 := by unfold BeforeIn; decide
-    let bridge := threeListBridge (by decide) (by decide) (by decide) first second river
-    let cycle : DirectedRowTriangle repairOrderRows := DirectedRowTriangle.ofSteps
-      (a := 3) (b := 4) (c := 5) (x := 1) (y := 3) (z := 5) (by decide) (by decide) (by decide)
-      (by unfold BeforeIn; decide) (by unfold BeforeIn; decide) (by unfold BeforeIn; decide)
-    exact safe.2 bridge cycle 0 (Or.inl ⟨0,rfl,
-      by change Before repairOrderRows 3 1 0; unfold BeforeIn; decide,
-      by change Before repairOrderRows 3 2 3; unfold BeforeIn; decide⟩)
-  refine ⟨repairOrderRows,deleted,simple,repairOrderRows_halfFree,obstructed,?_,by simp [deleted],?_,by decide,?_,?_⟩
-  · apply (halfSixIntervalTriangleIncidenceCover_iff_erase repairOrderRows simple deleted).mpr
-    rw [erased]
-    exact repairOrderErased_safe
+  refine ⟨repairOrderRows,repairOrderDeletion,simple,repairOrderRows_halfFree,
+    repairOrder_unsafe (fun _ _ => rfl),repairOrderRows_cover,by simp [repairOrderDeletion],?_,by decide,?_,?_⟩
   · intro pair member
     obtain rfl : pair=(0,4) := mem_singleton.mp member
     exact mem_pieceIncidences.mpr ⟨mem_univ _, by decide⟩
-  · rw [erased, repairOrderErased_pruning]
+  · rw [repairOrderRows_erasure, repairOrderErased_pruning]
     decide
+  · rw [repairOrderRows_pruning, repairOrderPruned_erasure]
+    decide
+
+/-- Even with independent choices of cover, the best mass here is 13
+with erasure first and 12 with pruning first. The same mask attains both. -/
+theorem exists_half_six_interval_erasure_order_optima :
+    ∃ paths : Fin 6 → List (Fin 6), ∃ deleted : Finset (Fin 6 × Fin 6),
+      let pruned := removeOppositeIntersections paths
+      (∀ i, (paths i).Nodup) ∧ (∀ cutoff, HalfBridgeFree (Before paths) cutoff) ∧
+      HalfSixIntervalTriangleIncidenceCover paths deleted ∧ HalfSixIntervalTriangleIncidenceCover pruned deleted ∧
+      (∑ i, (removeOppositeIntersections (erasePieceIncidences paths deleted) i).length)=13 ∧
+      (∑ i, (erasePieceIncidences pruned deleted i).length)=12 ∧
+      (∀ mask, HalfSixIntervalTriangleIncidenceCover paths mask →
+        (∑ i, (removeOppositeIntersections (erasePieceIncidences paths mask) i).length)≤13) ∧
+      (∀ mask, HalfSixIntervalTriangleIncidenceCover pruned mask →
+        (∑ i, (erasePieceIncidences pruned mask i).length)≤12) := by
+  have simple : ∀ i, (repairOrderRows i).Nodup := by decide
+  refine ⟨repairOrderRows,repairOrderDeletion,simple,repairOrderRows_halfFree,repairOrderRows_cover,?_,?_,?_,?_,?_⟩
   · rw [repairOrderRows_pruning]
-    have exactRows : erasePieceIncidences repairOrderPruned deleted =
-        (![[0],[0],[2,4],[1,0,2,3],[3,5],[5,1]] : Fin 6 → List (Fin 6)) := by
-      funext i
-      fin_cases i <;> simp [erasePieceIncidences, repairOrderPruned, deleted]
-    rw [exactRows]
+    exact repairOrderPruned_cover
+  · rw [repairOrderRows_erasure,repairOrderErased_pruning]
     decide
+  · rw [repairOrderRows_pruning,repairOrderPruned_erasure]
+    decide
+  · intro mask cover
+    have loss := cover.mass_lt_of_unsafe simple (repairOrder_unsafe fun _ _ => rfl)
+    have mass : (∑ i, (repairOrderRows i).length)=14 := by decide
+    have pruning := sum_le_sum (fun i (_ : i∈univ) =>
+      (removeOppositeIntersections_sublist (erasePieceIncidences repairOrderRows mask) i).length_le)
+    omega
+  · rw [repairOrderRows_pruning]
+    intro mask cover
+    have prunedSimple : ∀ i, (repairOrderPruned i).Nodup := by decide
+    have loss := cover.mass_lt_of_unsafe prunedSimple (repairOrder_unsafe (by decide))
+    have mass : (∑ i, (repairOrderPruned i).length)=13 := by decide
+    omega
 
 end SourceAudit
 

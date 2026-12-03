@@ -2321,13 +2321,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(2q_E\le p\) and \(6C\le M+6q_E\).
   A six-row example with a genuine interval obstruction and half exclusion
   at every cutoff keeps 13 of 14 incidences by erasing its one-cell cover
-  first, and keeps 12 by using the same erasure after pruning.
-  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L13)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L56)
-  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L80)
-  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L103)
-  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L125)
-  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L276).
+  first, and keeps 12 by using the same erasure after pruning. Both masses
+  are optimal even when each order chooses its own cover. A cover of an
+  unsafe simple family must delete an occupied incidence. The example's
+  obstruction persists through pruning, so a cover applied at that stage
+  spends another incidence from the already reduced mass. For an
+  interval-safe family of subsequences of a repeated obstructed template,
+  the loss is at least one incidence per copy, even when copies share
+  vertex labels.
+  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L14)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L57)
+  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L81)
+  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L104)
+  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L126)
+  · [Strict loss for an unsafe family](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L164)
+  · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L174)
+  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L394)
+  · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L415).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
