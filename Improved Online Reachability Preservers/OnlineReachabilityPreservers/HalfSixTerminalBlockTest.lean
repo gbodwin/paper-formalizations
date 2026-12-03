@@ -412,6 +412,17 @@ theorem uniqueTerminalRows_width_five_exceeds_original_degree_cap :
     (occurrences (fun i => (splitListVertices uniqueTerminalRows 5 i).toFinset) copy).card = 5 := by
   decide +kernel
 
+/-- Every compatible pattern in this fixture uses the same terminal
+and the same river and final prefix arc. -/
+theorem uniqueTerminalRows_terminal_pattern_pair {v : Fin 16}
+    (p : HalfSixTerminalPattern uniqueTerminalRows v) :
+    v = 2 ∧ p.triangle.river = 1 ∧ p.triangle.arc 1 = 5 := by
+  obtain ⟨r₀,r₂⟩ := (terminal_comparison ..).mp p.triangle.riverStep
+  obtain ⟨a₀,a₁⟩ := (terminal_comparison ..).mp (p.triangle.arcStep 0)
+  obtain ⟨b₁,b₂⟩ := (terminal_comparison ..).mp (p.triangle.arcStep 1)
+  obtain ⟨r,_,b⟩ := terminal_triangle_shape _ _ _ (r₀.symm.trans a₀) (a₁.symm.trans b₁) (r₂.symm.trans b₂)
+  exact ⟨p.terminal.symm.trans (r₂.trans (congrArg terminalTarget r)), r, b⟩
+
 end SourceAudit
 
 end OnlineReachabilityPreservers

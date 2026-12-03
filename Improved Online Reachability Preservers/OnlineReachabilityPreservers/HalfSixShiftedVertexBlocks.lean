@@ -1,0 +1,433 @@
+import OnlineReachabilityPreservers.HalfSixTerminalBlockTest
+import OnlineReachabilityPreservers.ShiftedBlockBound
+
+/-! Shift degree blocks while retaining the half-six cutoff. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+
+section VertexBlocks
+
+variable {I V : Type*} [LinearOrder I] [Fintype I] [DecidableEq V]
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- The number of earlier rows containing an original vertex. -/
+def listVertexArrivalRank (paths : I → List V) (i : I) (v : V) : ℕ :=
+  (predecessors (occurrences (fun j => (paths j).toFinset) v) i).card
+
+/-- Assign a separate block offset to each vertex. -/
+def shiftedListVertexPaths (paths : I → List V) (D : ℕ) (shift : V → ℕ) (i : I) :
+    List (V × ℕ) :=
+  (paths i).map fun v => (v, (listVertexArrivalRank paths i v + shift v) / D)
+
+/-- The membership test needs only the original occurrence and its block. -/
+theorem mem_shiftedListVertexPaths {paths : I → List V} {D : ℕ} {shift : V → ℕ} {i : I}
+    {v : V} {k : ℕ} : (v,k) ∈ shiftedListVertexPaths paths D shift i ↔
+      v ∈ paths i ∧ (listVertexArrivalRank paths i v + shift v) / D = k := by
+  simp [shiftedListVertexPaths]
+
+private theorem arrivalRank_lt_degree {paths : I → List V} {i : I} {v : V}
+    (on : v ∈ paths i) :
+    listVertexArrivalRank paths i v < (occurrences (fun j => (paths j).toFinset) v).card := by
+  let rows := occurrences (fun j => (paths j).toFinset) v
+  have rowMem : i ∈ rows := mem_occurrences.mpr (List.mem_toFinset.mpr on)
+  change (predecessors rows i).card < rows.card
+  apply card_lt_card
+  refine Finset.ssubset_iff_subset_ne.mpr ⟨filter_subset _ _, fun eq => ?_⟩
+  have impossible : i ∈ predecessors rows i := eq.symm ▸ rowMem
+  have both : i ∈ rows ∧ i < i := by
+    simpa only [predecessors, mem_filter] using impossible
+  exact (lt_irrefl i) both.2
+
+/-- A shifted block holds at most its width many incident rows. -/
+theorem shiftedListVertexPaths_degree_le (paths : I → List V) (D : ℕ) (shift : V → ℕ)
+    (positive : 0 < D) (w : V × ℕ) :
+    (occurrences (fun i => (shiftedListVertexPaths paths D shift i).toFinset) w).card ≤ D := by
+  classical
+  obtain ⟨v,k⟩ := w
+  let on := occurrences (fun i => (shiftedListVertexPaths paths D shift i).toFinset) (v,k)
+  let old := occurrences (fun i => (paths i).toFinset) v
+  let slot (i : I) := listVertexArrivalRank paths i v + shift v
+  have ranks {i : I} (h : i ∈ on) : i ∈ old ∧ slot i / D = k := by
+    have entry : (v,k) ∈ shiftedListVertexPaths paths D shift i :=
+      List.mem_toFinset.mp ((mem_occurrences (marks := fun j : I =>
+        (shiftedListVertexPaths paths D shift j).toFinset)).mp h)
+    obtain ⟨present, rank⟩ := mem_shiftedListVertexPaths.mp entry
+    exact ⟨mem_occurrences.mpr (List.mem_toFinset.mpr present), rank⟩
+  calc
+    on.card ≤ (range D).card := by
+      apply card_le_card_of_injOn (fun i => slot i % D)
+      · exact fun i _ => mem_range.mpr (Nat.mod_lt _ positive)
+      · intro i hi j hj same
+        change slot i % D = slot j % D at same
+        obtain ⟨iOld, iRank⟩ := ranks hi
+        obtain ⟨jOld, jRank⟩ := ranks hj
+        have eq : slot i = slot j := calc
+          slot i = slot i % D + D * (slot i / D) := (Nat.mod_add_div _ _).symm
+          _ = slot j % D + D * (slot j / D) := by rw [same, iRank, jRank]
+          _ = slot j := Nat.mod_add_div _ _
+        exact predecessor_count_injective old iOld jOld (Nat.add_right_cancel eq)
+    _ = D := card_range D
+
+/-- Arrival-monotone shifted blocks preserve half-six exclusion as soon
+as every backward terminal keeps its river and final prefix arc in the
+same block. -/
+theorem shiftedListVertexPaths_halfFree_six_of_terminal_pairs {paths : I → List V}
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    (D : ℕ) (shift : V → ℕ)
+    (keeps : ∀ v (p : HalfSixTerminalPattern paths v), p.cycle 2 < p.cycle 0 →
+      (listVertexArrivalRank paths p.triangle.river v + shift v)/D =
+        (listVertexArrivalRank paths (p.triangle.arc 1) v + shift v)/D) :
+    HalfBridgeFree (Before (shiftedListVertexPaths paths D shift)) 6 := by
+  let copies := shiftedListVertexPaths paths D shift
+  let assigned (i : I) (v : V) := (listVertexArrivalRank paths i v + shift v)/D
+  have project (i : I) : (copies i).map Prod.fst = paths i := by
+    simp [copies, shiftedListVertexPaths, Function.comp_def]
+  have step {i x y} (h : Before copies i x y) : Before paths i x.1 y.1 := by
+    have mapped := listBefore_map Prod.fst ((project i).symm ▸ simple i) h
+    rw [funext project] at mapped
+    exact mapped
+  have noReturn {i j x y z} (first : Before copies i x y) (last : Before copies j y z)
+      (same : x.1 = z.1) : x = z := by
+    have f := step first
+    have l : Before paths j y.1 x.1 := same.symm ▸ step last
+    by_cases eq : i = j
+    · subst j
+      exact (lt_asymm f.2.2 l.2.2).elim
+    · exact (listBefore_ne f (unique eq f.1 l.2.1 f.2.1 l.1)).elim
+  have localRank {i x} (on : x ∈ copies i) : assigned i x.1 = x.2 := by
+    obtain ⟨v,k⟩ := x
+    exact (mem_shiftedListVertexPaths.mp on).2
+  have monotone (v : V) : Monotone (fun i => assigned i v) := fun _ _ eq =>
+    Nat.div_le_div_right (Nat.add_le_add_right (predecessor_count_mono _ eq) _)
+  intro k hk b earlier
+  by_cases small : k ≤ 3
+  · have five : HalfBridgeFree (Before paths) 5 := fun _ h => free (h.trans (by decide))
+    exact (five.split_list_vertices_five_of_no_split_return Prod.fst (fun {_ _ _} => step)
+      (fun {_ _ _ _ _} => noReturn)) (by omega) b earlier
+  have six : k = 4 := by omega
+  subst k
+  have terminal := (free.project_half_six_terminal_collision Prod.fst (fun {_ _ _} => step)
+    (fun {_ _ _ _ _} => noReturn) b earlier).1
+  let v := (b.vertex 5).1
+  let p : HalfSixTerminalPattern paths v :=
+    HalfSixTerminalPattern.ofBridge b Prod.fst (fun {_ _ _} => step) terminal earlier
+  have river : assigned p.triangle.river v = (b.vertex 5).2 := localRank b.riverStep.2.1
+  have pre : assigned (p.triangle.arc 1) v = (b.vertex 2).2 := by
+    change assigned (b.arc 1) (b.vertex 5).1 = _
+    rw [← terminal]
+    exact localRank (b.arcStep 1).2.1
+  have toRank : (b.vertex 2).2 = (b.vertex 5).2 := by
+    by_cases backward : p.cycle 2 < p.cycle 0
+    · exact pre.symm.trans ((keeps v p backward).symm.trans river)
+    · have out : assigned (p.cycle 0) v = (b.vertex 2).2 := by
+        change assigned (b.arc 2) (b.vertex 5).1 = _
+        rw [← terminal]
+        exact localRank (b.arcStep 2).1
+      have into : assigned (p.cycle 2) v = (b.vertex 5).2 := localRank (b.arcStep 4).2.1
+      have upper : (b.vertex 2).2 ≤ (b.vertex 5).2 := by
+        rw [← out, ← into]
+        exact monotone v (le_of_not_gt backward)
+      have rankOrder : p.triangle.river ≤ p.triangle.arc 1 :=
+        le_of_not_gt (free (by decide) p.triangle)
+      have lower : (b.vertex 5).2 ≤ (b.vertex 2).2 := by
+        rw [← river, ← pre]
+        exact monotone v rankOrder
+      exact le_antisymm upper lower
+  exact (by decide : (2 : Fin 6) ≠ 5) (b.distinctVertices (Prod.ext terminal toRank))
+
+/-- Only distinct predecessor intervals of backward terminal patterns
+are needed when choosing the shift at a vertex. -/
+noncomputable def backwardTerminalRankIntervals (paths : I → List V) (v : V) :
+    Finset (ℕ × ℕ) := by
+  classical
+  exact ((univ : Finset (I × I)).filter (fun pair =>
+    ∃ p : HalfSixTerminalPattern paths v, p.cycle 2 < p.cycle 0 ∧
+      pair.1 = p.triangle.river ∧ pair.2 = p.triangle.arc 1)).image
+    (fun pair => (listVertexArrivalRank paths pair.1 v, listVertexArrivalRank paths pair.2 v))
+
+/-- The shifts that cut any of the designated predecessor intervals. -/
+noncomputable def backwardTerminalForbiddenShifts (paths : I → List V) (v : V) (D : ℕ) :
+    Finset ℕ :=
+  ((backwardTerminalRankIntervals paths v).biUnion fun pair => Ioc pair.1 pair.2).image (shiftAtBoundary D)
+
+/-- If each vertex of degree greater than the cap admits a shift keeping
+its terminal intervals together, choose the shifts independently. -/
+theorem exists_shiftedListVertexPaths_halfFree_six {paths : I → List V}
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    {D : ℕ} (positive : 0 < D)
+    (room : ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
+      (backwardTerminalForbiddenShifts paths v D).card < D) :
+    ∃ shift : V → ℕ, (∀ v, shift v < D) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D → shift v = 0) ∧
+      HalfBridgeFree (Before (shiftedListVertexPaths paths D shift)) 6 := by
+  classical
+  have hasShift (v : V) : ∃ s < D,
+      ((occurrences (fun i => (paths i).toFinset) v).card ≤ D → s = 0) ∧
+      ∀ (p : HalfSixTerminalPattern paths v), p.cycle 2 < p.cycle 0 →
+        (listVertexArrivalRank paths p.triangle.river v + s)/D =
+          (listVertexArrivalRank paths (p.triangle.arc 1) v + s)/D := by
+    by_cases low : (occurrences (fun i => (paths i).toFinset) v).card ≤ D
+    · refine ⟨0, positive, fun _ => rfl, fun p _ => ?_⟩
+      have last : v ∈ paths (p.triangle.arc 1) :=
+        (congrArg (fun z => z ∈ paths (p.triangle.arc 1)) p.terminal).mp (p.triangle.arcStep 1).2.1
+      have river : v ∈ paths p.triangle.river :=
+        (congrArg (fun z => z ∈ paths p.triangle.river) p.terminal).mp p.triangle.riverStep.2.1
+      simp only [Nat.add_zero, Nat.div_eq_of_lt ((arrivalRank_lt_degree river).trans_le low),
+        Nat.div_eq_of_lt ((arrivalRank_lt_degree last).trans_le low)]
+    have ordered : ∀ pair ∈ backwardTerminalRankIntervals paths v, pair.1 ≤ pair.2 := by
+      intro pair member
+      obtain ⟨rows, on, rfl⟩ := mem_image.mp member
+      obtain ⟨p, _, r, a⟩ := (mem_filter.mp on).2
+      dsimp only
+      rw [r,a]
+      exact predecessor_count_mono _ (le_of_not_gt (free (by decide) p.triangle))
+    obtain ⟨s, hs, keeping⟩ := (exists_block_shift_iff_boundary_image_small
+      (backwardTerminalRankIntervals paths v) Prod.fst Prod.snd positive ordered).mpr
+      (room v (Nat.lt_of_not_ge low))
+    refine ⟨s, hs, fun h => (low h).elim, fun p back => ?_⟩
+    exact keeping _ (mem_image.mpr ⟨(p.triangle.river, p.triangle.arc 1),
+      mem_filter.mpr ⟨mem_univ _, p, back, rfl, rfl⟩, rfl⟩)
+  choose shift fit noShift keeps using hasShift
+  exact ⟨shift, fit, noShift, shiftedListVertexPaths_halfFree_six_of_terminal_pairs simple free
+    (fun {_ _ _ _} => unique) D shift keeps⟩
+
+/-- If low-degree vertices use zero shift, the number of used copies
+exceeds the original support by at most twice the incidence mass
+divided by the width. -/
+theorem shiftedListVertexPaths_support_charge [Fintype V] (paths : I → List V)
+    (simple : ∀ i, (paths i).Nodup) {D : ℕ} (positive : 0 < D) (shift : V → ℕ)
+    (fit : ∀ v, shift v < D)
+    (noShift : ∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D → shift v = 0) :
+    D * (univ.biUnion fun i => (shiftedListVertexPaths paths D shift i).toFinset).card ≤
+      D * (univ.biUnion fun i => (paths i).toFinset).card + 2*(∑ i, (paths i).length) := by
+  classical
+  let used : Finset V := univ.biUnion fun i => (paths i).toFinset
+  let deg (v : V) := (occurrences (fun i => (paths i).toFinset) v).card
+  let count (v : V) := (deg v - 1 + shift v) / D + 1
+  let labels (v : V) := (range (count v)).image fun k => (v,k)
+  have within : (univ.biUnion fun i => (shiftedListVertexPaths paths D shift i).toFinset) ⊆
+      used.biUnion labels := by
+    intro val member
+    obtain ⟨v,k⟩ := val
+    obtain ⟨i, _, on⟩ := mem_biUnion.mp member
+    obtain ⟨present, rank⟩ := mem_shiftedListVertexPaths.mp (List.mem_toFinset.mp on)
+    have less := arrivalRank_lt_degree present
+    change listVertexArrivalRank paths i v < deg v at less
+    have fitCount : k < count v := by
+      rw [← rank]
+      apply Nat.lt_succ_of_le
+      exact Nat.div_le_div_right (Nat.add_le_add_right (by omega : listVertexArrivalRank paths i v ≤ deg v - 1) _)
+    exact mem_biUnion.mpr ⟨v, mem_biUnion.mpr ⟨i, mem_univ _, List.mem_toFinset.mpr present⟩,
+      mem_image.mpr ⟨k, mem_range.mpr fitCount, rfl⟩⟩
+  have perVertex (v : V) : D * count v ≤ D + 2*deg v := by
+    by_cases low : deg v ≤ D
+    · have small : deg v - 1 < D := by omega
+      simp only [count, noShift v low, Nat.add_zero, Nat.div_eq_of_lt small, Nat.zero_add, Nat.mul_one]
+      omega
+    · have sh := fit v
+      have mass := Nat.div_mul_le_self (deg v - 1 + shift v) D
+      dsimp only [count]
+      rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm D]
+      omega
+  have degreeMass : (∑ v ∈ used, deg v) ≤ ∑ i, (paths i).length := calc
+    _ ≤ ∑ v, deg v := sum_le_sum_of_subset (subset_univ _)
+    _ = _ := by simp only [deg, sum_occurrences, List.toFinset_card_of_nodup (simple _)]
+  calc
+    _ ≤ D * (used.biUnion labels).card := Nat.mul_le_mul_left _ (card_le_card within)
+    _ ≤ D * (∑ v ∈ used, count v) := Nat.mul_le_mul_left _ <|
+      card_biUnion_le.trans (sum_le_sum fun v _ => card_image_le.trans_eq (card_range _))
+    _ = ∑ v ∈ used, D * count v := mul_sum ..
+    _ ≤ ∑ v ∈ used, (D + 2*deg v) := sum_le_sum fun v _ => perVertex v
+    _ = D * used.card + 2*(∑ v ∈ used, deg v) := by
+      rw [sum_add_distrib, mul_sum]
+      simp [Nat.mul_comm]
+    _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_left _ degreeMass) _
+
+/-- The forbidden-shift tests and a support charge give a shifted vertex
+split within the vertex budget, retaining every incidence and the
+original rows. -/
+theorem exists_shiftedListVertexPaths_halfFree_six_within_budget [Fintype V] {paths : I → List V}
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    {D n : ℕ} (positive : 0 < D)
+    (room : ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
+      (backwardTerminalForbiddenShifts paths v D).card < D)
+    (budget : D * (univ.biUnion fun i => (paths i).toFinset).card +
+      2*(∑ i, (paths i).length) ≤ D*n) :
+    ∃ shift : V → ℕ, let copies := shiftedListVertexPaths paths D shift
+      (∀ i, (copies i).Nodup ∧ (copies i).length = (paths i).length) ∧
+        (∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ D) ∧
+        (univ.biUnion fun i => (copies i).toFinset).card ≤ n ∧
+        HalfBridgeFree (Before copies) 6 := by
+  obtain ⟨shift, fit, noShift, safe⟩ := exists_shiftedListVertexPaths_halfFree_six
+    simple free (fun {_ _ _ _} => unique) positive room
+  refine ⟨shift, ?_, shiftedListVertexPaths_degree_le paths D shift positive,
+    Nat.le_of_mul_le_mul_left ((shiftedListVertexPaths_support_charge paths simple positive
+      shift fit noShift).trans budget) positive, safe⟩
+  intro i
+  exact ⟨(simple i).map (fun _ _ eq => congrArg Prod.fst eq), List.length_map _⟩
+
+end VertexBlocks
+
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- If the original length cap already holds, shifted vertex blocks that
+fit the vertex budget yield all four original caps by peeling. -/
+theorem regularization_list_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (lengthCap : ∀ i, (paths i).length ≤ 4*(∑ j, (paths j).length)/p)
+    (room : let D := 4*(∑ i, (paths i).length)/n
+      ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
+        (backwardTerminalForbiddenShifts paths v D).card < D)
+    (budget : let M := ∑ i, (paths i).length
+      let D := 4*M/n
+      D * (univ.biUnion fun i => (paths i).toFinset).card + 2*M ≤ D*n) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 2*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (paths i).length
+  let D := 4*M/n
+  have Dpos : 0 < D := Nat.div_pos (by dsimp [M] at *; omega) hn
+  obtain ⟨shift, simpleLength, degrees, labels, safe⟩ :=
+    exists_shiftedListVertexPaths_halfFree_six_within_budget
+      simple free (fun {_ _ _ _} => unique) Dpos room budget
+  let copies := shiftedListVertexPaths paths D shift
+  let A : Finset (Fin n × ℕ) := univ.biUnion fun i => (copies i).toFinset
+  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
+  let unlabel (x : Fin A.card) : Fin n × ℕ := (code.symm x).val
+  let relabel (i : Fin p) : List (Fin A.card) := (copies i).attach.map fun x =>
+    code ⟨x.val, mem_biUnion.mpr ⟨i, mem_univ _, List.mem_toFinset.mpr x.property⟩⟩
+  have project (i : Fin p) : (relabel i).map unlabel = copies i := by
+    simp only [relabel, List.map_map, Function.comp_def, unlabel, Equiv.symm_apply_apply,
+      List.attach_map_subtype_val]
+  have newSimple (i : Fin p) : (relabel i).Nodup :=
+    List.Nodup.of_map unlabel ((project i).symm ▸ (simpleLength i).1)
+  have newLength (i : Fin p) : (relabel i).length = (paths i).length := by
+    have count := congrArg List.length (project i)
+    rw [List.length_map] at count
+    exact count.trans (simpleLength i).2
+  have newDegree (x : Fin A.card) :
+      (occurrences (fun i => (relabel i).toFinset) x).card ≤ D := by
+    apply le_trans _ (degrees (unlabel x))
+    apply card_le_card
+    intro i on
+    have xOn : x ∈ relabel i := List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j : Fin p => (relabel j).toFinset)).mp on)
+    have inRow : unlabel x ∈ (relabel i).map unlabel := List.mem_map_of_mem xOn
+    rw [project i] at inRow
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
+  have newSafe : HalfBridgeFree (Before relabel) 6 := by
+    intro k hk b early
+    let old := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
+      (fun i _ _ step => by
+        have mapped := listBefore_map unlabel ((project i).symm ▸ (simpleLength i).1) step
+        rw [funext project] at mapped
+        exact mapped)
+    exact safe hk old early
+  exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := 6) (retention := 2)
+    (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
+    (by decide) (by decide) le_rfl le_rfl (by simpa using labels) (by simp)
+    (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by decide)
+
+/-- The shifted-block criterion also gives a distinct nonempty witness
+for distinct nonempty input. -/
+theorem regularization_literal_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length)
+    (lengthCap : ∀ i, (paths i).length ≤ 4*(∑ j, (paths j).length)/p)
+    (room : let D := 4*(∑ i, (paths i).length)/n
+      ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
+        (backwardTerminalForbiddenShifts paths v D).card < D)
+    (budget : let M := ∑ i, (paths i).length
+      let D := 4*M/n
+      D * (univ.biUnion fun i => (paths i).toFinset).card + 2*M ≤ D*n) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧ M ≤ 8*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,rows,oneToOne,nonempty,simple,safe,lower,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 8) paths distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => by
+        obtain ⟨v,vFit,q,qFit,rows,simple,safe,retained,upper,caps⟩ :=
+          regularization_list_frozen_half_six_of_shifted_vertex_blocks paths
+            (fun i => (valid i).2) free (fun {_ _ _ _} => unique) hn hp dense long lengthCap room budget
+        exact ⟨v,vFit,q,qFit,rows,simple,safe,retained.trans (by omega),upper,caps⟩)
+  exact ⟨v,vFit,q,qFit,rows,oneToOne,fun i => ⟨nonempty i,simple i⟩,safe,lower,upper,caps⟩
+
+namespace SourceAudit
+
+private def fixtureShift (v : Fin 16) : ℕ := if v = 2 then 3 else 0
+
+private def fixtureCopyLabel : Fin 9 → Fin 16 × ℕ :=
+  ![(0,0), (1,0), (2,0), (2,1), (2,2), (3,0), (4,0), (5,0), (6,0)]
+
+/-- Active labels for the width-four split that shifts only vertex two. -/
+def shiftedTerminalRows (i : Fin 8) : List (Fin 9) :=
+  ![[6,2], [0,3], [3,7], [3,8], [0,1], [1,3], [4,5], [5,6]] i
+
+/-- All sixteen incidences in the eight-row fixture fit within the
+original budgets and caps after shifting only the terminal. -/
+theorem uniqueTerminalRows_shifted_width_four_cleaning :
+    (9 : ℕ) ≤ 16 ∧ Function.Injective shiftedTerminalRows ∧
+      (∀ i, shiftedTerminalRows i ≠ [] ∧ (shiftedTerminalRows i).Nodup) ∧
+      (∑ i, (shiftedTerminalRows i).length) = ∑ i, (uniqueTerminalRows i).length ∧
+      HalfBridgeFree (Before shiftedTerminalRows) 6 ∧ frozenListCaps 16 8 16 shiftedTerminalRows := by
+  have maps (i : Fin 8) :
+      (shiftedTerminalRows i).map fixtureCopyLabel =
+        shiftedListVertexPaths uniqueTerminalRows 4 fixtureShift i := by
+    fin_cases i <;> decide +kernel
+  have labelInj : Function.Injective fixtureCopyLabel := by
+    intro i j same
+    exact (by decide +kernel : ∀ i j : Fin 9, fixtureCopyLabel i = fixtureCopyLabel j → i = j) i j same
+  have stable : HalfBridgeFree (Before (shiftedListVertexPaths uniqueTerminalRows 4 fixtureShift)) 6 := by
+    apply shiftedListVertexPaths_halfFree_six_of_terminal_pairs (fun i => (uniqueTerminalRows_widths.2.1 i).2)
+      (uniqueTerminalRows_halfFree 6) (fun {_ _ _ _} => uniqueTerminalRows_unique)
+    intro v p _
+    obtain ⟨r,vPair,aPair⟩ := uniqueTerminalRows_terminal_pattern_pair p
+    rw [vPair, aPair, r]
+    decide +kernel
+  have rowsSimple : ∀ i, shiftedTerminalRows i ≠ [] ∧ (shiftedTerminalRows i).Nodup := by decide +kernel
+  have rowInj : Function.Injective shiftedTerminalRows := by
+    intro i j same
+    exact (by decide +kernel : ∀ i j : Fin 8, shiftedTerminalRows i = shiftedTerminalRows j → i=j) i j same
+  refine ⟨by decide, rowInj, rowsSimple, by decide +kernel, ?_, ?_⟩
+  · intro k hk b early
+    let mapBridge := b.mapVertices fixtureCopyLabel labelInj (fun i _ _ step => by
+      have before := listBefore_map fixtureCopyLabel ((rowsSimple i).2.map labelInj) step
+      simpa only [maps] using before)
+    exact stable hk mapBridge early
+  · have degrees : ∀ v : Fin 9,
+        1 ≤ (occurrences (fun i => (shiftedTerminalRows i).toFinset) v).card ∧
+          (occurrences (fun i => (shiftedTerminalRows i).toFinset) v).card ≤ 4 := by
+      decide +kernel
+    have lengths : ∀ i : Fin 8, (shiftedTerminalRows i).length = 2 := by decide +kernel
+    constructor
+    · intro v
+      obtain ⟨lower, upper⟩ := degrees v
+      constructor
+      · norm_num
+        have one : (1 : ℝ) ≤ (occurrences (fun i => (shiftedTerminalRows i).toFinset) v).card := by
+          exact_mod_cast lower
+        exact (by norm_num : (1/4 : ℝ) ≤ 1).trans one
+      · norm_num
+        exact_mod_cast upper
+    · intro i
+      rw [lengths]
+      norm_num
+
+end SourceAudit
+
+end OnlineReachabilityPreservers

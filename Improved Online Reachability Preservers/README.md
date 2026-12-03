@@ -1923,6 +1923,32 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L396)
   · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L410).
 
+  Allow the degree blocks to start at a different offset at each
+  vertex. For each backward terminal pattern, keeping the river and
+  final prefix arc in the same block suffices to prevent its detour.
+  A shift keeps all the designated pairs together exactly when it
+  avoids the boundary offsets from their predecessor intervals.
+  Count distinct forbidden offsets after taking the union of those
+  intervals. If every vertex above width $D$ has fewer than $D$
+  forbidden offsets, the shifted vertex split preserves half-six
+  exclusion and keeps all incidences. Its maximum degree is at most
+  $D$ and it uses at most $A+2M/D$ labels, where $A$ is the original
+  active vertex count and $M$ is the original mass.
+  Use $D=\lfloor4M/n\rfloor$ for simple half-six-free input with
+  unique pairwise intersections, positive budgets, and the original
+  length cap already satisfied. If $DA+2M\le Dn$, the indexed cleaner
+  meets both budgets and all four original caps while retaining at
+  least $M/2$, provided $M\ge\max(n,p)$. The distinct nonempty variant
+  retains at least $M/8$ under distinct nonempty input and $M\ge n$.
+  In the eight-path example a shift of three at the terminal alone
+  works at width four. The resulting nine-label family retains all
+  sixteen incidences within both original budgets and all four caps.
+  [Exact forbidden-offset test](OnlineReachabilityPreservers/ShiftedBlockBound.lean#L80)
+  · [Shifted split within the budget](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L253)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L280)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L343)
+  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L383).
+
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
   original-average witness of mass at least \(M/288\) if it retains
