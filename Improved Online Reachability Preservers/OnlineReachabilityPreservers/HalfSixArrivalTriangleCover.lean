@@ -295,7 +295,7 @@ private theorem benignHalfSixFullTriangle_shape : ∀ (a b river : Fin 6) (x y z
   unfold SourceAudit.BeforeIn
   decide
 
-private theorem benignHalfSixBridge_fields (b : Bridge (Before benignHalfSixTriangleRows) 1) :
+theorem benignHalfSixBridge_fields (b : Bridge (Before benignHalfSixTriangleRows) 1) :
     b.arc 0=4 ∧ b.arc 1=5 ∧ b.river=3 ∧ b.vertex 2=2 :=
   benignHalfSixFullTriangle_shape _ _ _ _ _ _ (b.distinctArcs.ne (by decide))
     (b.river_ne_arc 0) (b.river_ne_arc 1) (b.arcStep 0) (b.arcStep 1) b.riverStep
@@ -303,7 +303,7 @@ private theorem benignHalfSixBridge_fields (b : Bridge (Before benignHalfSixTria
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 3000000 in
 set_option synthInstance.maxSize 1024 in
-private theorem benignHalfSixCycle_fields : ∀ (a b c : Fin 6) (x y z : Fin 5),
+theorem benignHalfSixCycle_fields : ∀ (a b c : Fin 6) (x y z : Fin 5),
     Before benignHalfSixTriangleRows a x y → Before benignHalfSixTriangleRows b y z →
     Before benignHalfSixTriangleRows c z x →
     (a < 3 ∧ b < 3 ∧ c < 3) ∧ (x=2 → a=0 ∧ c=2) := by

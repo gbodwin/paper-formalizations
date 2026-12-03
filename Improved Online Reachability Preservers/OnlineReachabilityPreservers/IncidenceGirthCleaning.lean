@@ -891,7 +891,7 @@ private theorem pathIncidenceGraph_edge_shape {I V : Type*} {paths : I → List 
   · exact ⟨_,_,linked,Sym2.eq_swap⟩
   · exact linked.elim
 
-private theorem pathIncidenceGraph_hom_edge_injective {I J V W : Type*}
+theorem pathIncidenceGraph_hom_edge_injective {I J V W : Type*}
     {paths : I → List V} {pieces : J → List W} (parent : J → I) (project : W → V)
     (members : ∀ {i x}, x ∈ pieces i → project x ∈ paths (parent i))
     (unique : ∀ {i j x y}, x ∈ pieces i → y ∈ pieces j → parent i = parent j →

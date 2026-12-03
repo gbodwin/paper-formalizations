@@ -332,10 +332,10 @@ local notation "Before" => SourceAudit.BeforeIn
 private def crossTerminalVertices (g : Fin 2) : Fin 5 → Fin 9 :=
   if g=0 then ![0,1,2,3,4] else ![5,6,3,7,8]
 
-private def crossTerminalEmbed (g : Fin 2) : Fin 5 ↪ Fin 9 :=
+def crossTerminalEmbed (g : Fin 2) : Fin 5 ↪ Fin 9 :=
   ⟨crossTerminalVertices g,by fin_cases g <;> decide⟩
 
-private def crossTerminalSupports (g : Fin 2) : List (Fin 9) :=
+def crossTerminalSupports (g : Fin 2) : List (Fin 9) :=
   List.ofFn (crossTerminalEmbed g)
 
 private def crossTerminalGraph := pathIncidenceGraph crossTerminalSupports

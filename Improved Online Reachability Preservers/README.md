@@ -2015,6 +2015,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   satisfy an exact arrival test. Two otherwise safe copies show why
   this test is needed even when the supports form a tree.
   [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L313) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L375).
+  When no vertex of the erased template is both a three-bridge
+  terminal and a backward cycle root, duplicating each conflicting
+  ambient vertex once lifts the original local mask. This uses the
+  fewest extra labels among projected refinements that retain every
+  original label. The two-copy counterexample needs one extra label.
+  [Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L199) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L167) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L228).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

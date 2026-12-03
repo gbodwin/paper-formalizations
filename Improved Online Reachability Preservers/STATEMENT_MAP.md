@@ -5503,6 +5503,19 @@ masks fail to cover a backward cross-support terminal pattern.
 · [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L313)
 · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L375).
 
+If no vertex of the erased template is both a full three-bridge
+terminal and a backward cycle root, one extra label per conflicting
+ambient vertex suffices. Move terminal occurrences at those vertices
+to the extra labels. The projection is injective on support-incidence
+edges, so the original support girth is preserved as a lower bound.
+The resulting embedding lifts the same local joint mask. Any
+projected refinement that satisfies the terminal-role test and retains
+a label over each original vertex needs at least this many total
+labels, since a conflicting pair needs two labels in its fiber.
+The two-copy example is repaired by increasing the vertex budget
+from nine to ten and keeps all paths and every finite half-bridge cutoff.
+[Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L199) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L167) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L228).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
