@@ -2326,9 +2326,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   unsafe simple family must delete an occupied incidence. The example's
   obstruction persists through pruning, so a cover applied at that stage
   spends another incidence from the already reduced mass. For an
-  interval-safe family of subsequences of a repeated obstructed template,
-  the loss is at least one incidence per copy, even when copies share
-  vertex labels.
+  interval-safe family of subsequences of injectively relabeled copies of
+  a simple obstructed template, the loss is at least one incidence per
+  copy, even when copies share vertex labels.
   [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L14)
   · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L57)
   · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L81)
@@ -2338,6 +2338,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Loss across copies](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L174)
   · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L394)
   · [Both exact optima](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L415).
+  A chain of twelve reversed blocks on thirteen rows excludes full bridges
+  at every cutoff. Each row starts with the preceding block in reverse
+  order when present, then traverses its own block forward when present.
+  Opposite pruning keeps the forward blocks and the least vertex from each
+  reversed block. The mass is 408 before pruning and 216 after it, and
+  every surviving row has length at most 18. Pruning a disjoint union
+  gives the disjoint union of its pruned components.
+  [Full exclusion](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L47)
+  · [Pruning](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L97)
+  · [Exact counts](OnlineReachabilityPreservers/HalfSixPruningOrderChain.lean#L133)
+  · [Pruning disjoint unions](OnlineReachabilityPreservers/OppositePruningDisjoint.lean#L67).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
