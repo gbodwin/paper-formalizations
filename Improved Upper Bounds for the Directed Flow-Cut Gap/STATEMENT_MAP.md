@@ -572,4 +572,26 @@ to the potential search. The full optional frame agrees with the previous
 entry for every source and tape. A polynomial in source length bounds the
 recorded parser and scaling work, including invalid inputs. The
 subsequent signed coordinate arithmetic, certification and cut selection
-retain their previous bounds.
+retain their previous algorithms.
+
+The [cached potential search](DirectedFlowCutGap/ComputedPotential.lean)
+builds one retained backward path table per target. A binary comparison
+scan chooses the same least weak-component origin and extracts the same
+original path. The proof preserves every signed coordinate and adds the
+reached search and extraction charges to the measured literal wire while
+keeping the full optional frame. The search charge uses the retained
+path routine’s word-operation model and includes binary minimum selection.
+Signed arithmetic and subsequent certificate and sample work remain
+separate from this fee.
+
+The [automatic shortest-distance family](DirectedFlowCutGap/DistancePotentialCover.lean)
+derives a common-period potential from the clipped shortest distances
+from each source of a reachable threshold pair. If there are `k` such
+sources, it gives at most `2(kn+1)` uniform valid cuts and deletion
+marginals at most `2k` times each original arc weight. A single
+reachable threshold source suffices for the exact instance factor one.
+Zero such sources gives factor zero. With at most one such source,
+`n ≥ 4` and original `W > 1`, the same family has at most `2(n+1)`
+cuts and meets the exact original universal factor. The number of
+sources can grow with the graph, so the original-factor vertex horizon
+for unrestricted input remains open.

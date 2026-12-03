@@ -195,4 +195,50 @@ theorem draw_source_preparation_paid (source tape : Bits) :
     (Nat.add_le_add_left layout (ChargedSourceAssembly.parseBudget source.length)) 5)
     (arithmeticBudget source.length)) 4
 
+/-- Reuse the retained search table for each target and charge its path extraction.
+Signed coordinate arithmetic and subsequent cut selection keep the previous algorithms. -/
+def drawWithCachedPaths (source tape : Bits) : Option Bits × Nat :=
+  let parsed := MeasuredRescaleWire.unpackPaid source
+  match parsed.1 with
+  | none => (none,parsed.2+3)
+  | some ⟨_,A,w⟩ =>
+    let data := compute w
+    let coordinates := ComputedPotential.cachedCoordinates A fun e => data.1.scaled[(finProdFinEquiv e).val].1
+    ((PotentialBandCut.checkedDraw A w coordinates.1 data.1.period tape).map frame,
+      parsed.2+data.2+coordinates.2+4)
+
+theorem drawWithCachedPaths_value (source tape : Bits) :
+    (drawWithCachedPaths source tape).1 = ComputedPotentialWire.draw source tape := by
+  rw [← draw_value]
+  unfold drawWithCachedPaths draw
+  dsimp only
+  cases (MeasuredRescaleWire.unpackPaid source).1 with
+  | none => rfl
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    simp only [ComputedPotential.cachedCoordinates_value, potential]
+
+def cachedPreparationBudget (n width : Nat) : Nat :=
+  MeasuredRescaleWire.unpackBudget n width+arithmeticBudget width+4+
+    (n*(ComputedPotential.cachedPathBudget n+4)+4)
+
+theorem drawWithCachedPaths_paid (source tape : Bits) : (drawWithCachedPaths source tape).2 ≤
+    cachedPreparationBudget (((MeasuredRescaleWire.unpack source).map Sigma.fst).getD 0) source.length := by
+  have parse := MeasuredRescaleWire.unpackPaid_paid source
+  rw [MeasuredRescaleWire.unpackPaid_value] at parse
+  unfold drawWithCachedPaths cachedPreparationBudget
+  dsimp only
+  rw [MeasuredRescaleWire.unpackPaid_value]
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    simp only [parsed,Option.map_none,Option.getD_none] at parse ⊢
+    omega
+  | some decoded =>
+    obtain ⟨n,A,w⟩ := decoded
+    simp only [parsed,Option.map_some,Option.getD_some] at parse ⊢
+    have prepared := compute_paid parsed
+    have search := ComputedPotential.cachedCoordinates_paid A
+      (fun e => (compute w).1.scaled[(finProdFinEquiv e).val].1)
+    omega
+
 end DirectedFlowCutGap.MeasuredComputedPotentialWire

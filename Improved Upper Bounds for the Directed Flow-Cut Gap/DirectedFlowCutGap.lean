@@ -656,6 +656,7 @@ import DirectedFlowCutGap.DispatchCore
 import DirectedFlowCutGap.DispatchHeapBound
 import DirectedFlowCutGap.DispatchRelocation
 import DirectedFlowCutGap.DispatchSourceCountersAmortized
+import DirectedFlowCutGap.DistancePotentialCover
 import DirectedFlowCutGap.DyadicEdgeWeights
 import DirectedFlowCutGap.EarlyStopRetainedFlow
 import DirectedFlowCutGap.EdgeFactorDegreeOrder
