@@ -144,4 +144,110 @@ theorem edge_uniform_single_cut_of_large_factor {n : ℕ} (G : Digraph (Fin n))
       simpa [selected] using allowed
     · simpa [selected] using mul_nonneg nonnegative (w e).coe_nonneg
 
+/-- A demand is already cut by the paid arcs if every reachable residual
+pair has at least one short path. Other paths for the pair may be long. -/
+theorem heavyEdges_cut_of_short_residual_paths {n : ℕ} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (loss : ℝ) (nonnegative : 0 ≤ loss)
+    (short : let H := edgeDeletedGraph G (heavyEdges G w loss)
+      ∀ s t, Nonempty (SimplePath H s t) → ∃ p : SimplePath H s t, (p.edges.card : ℝ) ≤ loss) :
+    IsIntegralEdgeCut G (heavyEdges G w loss) (edgeThresholdDemands G w) := by
+  classical
+  intro s t far p
+  by_contra missing
+  have avoids : p.EdgeAvoids (heavyEdges G w loss) :=
+    fun e included paid => missing ⟨e,included,paid⟩
+  obtain ⟨q,bound⟩ := short s t ⟨p.liftEdgeAvoiding (heavyEdges G w loss) avoids⟩
+  have weighted := (coe_le_edgeDistance_iff G w s t 1).mp far q.forgetEdgeDeletion
+  have larger :=
+    heavyEdges_avoiding_path_card_gt G w loss nonnegative q.forgetEdgeDeletion weighted q.forgetEdgeDeletion_avoids
+  exact (not_lt_of_ge bound) larger
+
+theorem edge_uniform_single_paid_cut_of_short_residual_paths {n : ℕ} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0)
+    (short : let a := efg n (totalEdgeWeight G w)
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (a : ℝ)))
+      ∀ s t, Nonempty (SimplePath H s t) →
+        ∃ p : SimplePath H s t, (p.edges.card : ℝ) ≤ 8 * (a : ℝ)) :
+    let a := efg n (totalEdgeWeight G w)
+    ∃ X : Fin 1 → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, (Finset.univ.filter fun i => e ∈ X i).card ≤ 8 * (a : ℝ) * (w e : ℝ) := by
+  classical
+  let a := efg n (totalEdgeWeight G w)
+  let loss : ℝ := 8 * (a : ℝ)
+  let paid := heavyEdges G w loss
+  have nonnegative : 0 ≤ loss := by dsimp only [loss]; positivity
+  refine ⟨fun _ => paid, fun _ => ⟨fun e selected => ((mem_heavyEdges G w loss e).mp selected).1,
+    heavyEdges_cut_of_short_residual_paths G w loss nonnegative short⟩, ?_⟩
+  intro e
+  by_cases selected : e ∈ paid
+  · simpa [selected] using ((mem_heavyEdges G w loss e).mp selected).2
+  · simpa [selected] using mul_nonneg nonnegative (w e).coe_nonneg
+
+/-- Intersect the certified out-neighbor and in-neighbor sets to get a
+two-hop route. A direct arc also suffices. -/
+private theorem short_path_of_neighbor_cover {n : ℕ} (H : Digraph (Fin n)) {s t : Fin n}
+    (near : H.Adj s t ∨ ∃ out incoming : Finset (Fin n),
+      (∀ u ∈ out, H.Adj s u) ∧ (∀ u ∈ incoming, H.Adj u t) ∧ n < out.card + incoming.card) :
+    ∃ p : SimplePath H s t, p.edges.card ≤ 2 := by
+  classical
+  by_cases distinct : s = t
+  · subst t
+    exact ⟨SimplePath.refl H s, by simp⟩
+  have direct (st : H.Adj s t) : ∃ p : SimplePath H s t, p.edges.card ≤ 2 :=
+    ⟨SimplePath.edge st distinct, by simp⟩
+  rcases near with st | ⟨out, incoming, forward, backward, count⟩
+  · exact direct st
+  have together := Finset.card_union_add_card_inter out incoming
+  have fits : (out ∪ incoming).card ≤ n := by
+    simpa only [Finset.card_univ, Fintype.card_fin] using Finset.card_le_univ (out ∪ incoming)
+  have common : (out ∩ incoming).Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨u, both⟩ := common
+  obtain ⟨inOut,inIncoming⟩ := Finset.mem_inter.mp both
+  have su := forward u inOut
+  have ut := backward u inIncoming
+  by_cases atSource : s = u
+  · exact direct (atSource ▸ ut : H.Adj s t)
+  by_cases atTarget : u = t
+  · exact direct (atTarget ▸ su : H.Adj s t)
+  let path : SimplePath H s t :=
+    { edgeLength := 2
+      vertex := ![s,u,t]
+      source_eq := rfl
+      target_eq := rfl
+      injective := by
+        intro i j equal
+        fin_cases i <;> fin_cases j <;>
+          simp_all [Ne.symm atSource, Ne.symm atTarget, Ne.symm distinct]
+      adjacent := by
+        intro i
+        fin_cases i
+        · exact su
+        · exact ut }
+  exact ⟨path, by rw [path.card_edges]⟩
+
+/-- Dense residual graphs with a direct arc or enough common-neighbor
+capacity for each reachable pair admit a single paid cut at the original
+factor. The condition applies after deleting the paid arcs. -/
+theorem edge_uniform_single_paid_cut_of_residual_neighbor_cover {n : ℕ} (vertices : 2 ≤ n)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    (near : let a := efg n (totalEdgeWeight G w)
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (a : ℝ)))
+      ∀ s t, Nonempty (SimplePath H s t) → H.Adj s t ∨ ∃ out incoming : Finset (Fin n),
+        (∀ u ∈ out, H.Adj s u) ∧ (∀ u ∈ incoming, H.Adj u t) ∧ n < out.card + incoming.card) :
+    let a := efg n (totalEdgeWeight G w)
+    ∃ X : Fin 1 → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, (Finset.univ.filter fun i => e ∈ X i).card ≤ 8 * (a : ℝ) * (w e : ℝ) := by
+  let a := efg n (totalEdgeWeight G w)
+  have active : 0 < a := efg_pos_of_big_budget vertices unit
+  have lossEnough : (2 : ℝ) ≤ 8 * (a : ℝ) := by
+    have one : (1 : ℝ) ≤ (a : ℝ) := by exact_mod_cast active
+    linarith
+  apply edge_uniform_single_paid_cut_of_short_residual_paths G w
+  dsimp only
+  intro s t reached
+  obtain ⟨path,bound⟩ := short_path_of_neighbor_cover _ (near s t reached)
+  exact ⟨path, (by exact_mod_cast bound : (path.edges.card : ℝ) ≤ 2).trans lossEnough⟩
+
 end DirectedFlowCutGap.ExactFlowCutGap

@@ -68,6 +68,14 @@ original demands. At slack one, a residual block with at most
 `8 * efg(n,W) + 1` vertices contributes empty cuts automatically. Only larger
 blocks need to pass the transformed budget check.
 
+A single paid cut suffices if each reachable pair in the residual graph
+has some path with at most `8 * efg(n,W)` edges. In particular, for
+`n ≥ 2` and `W ≥ 1`, it suffices to have a direct residual arc or two
+certified neighbor sets for each reachable pair. The source's out-neighbor
+set and destination's in-neighbor set must have combined size greater
+than `n`, which gives a two-edge path through their intersection.
+The condition applies after deleting the paid edges.
+
 The literal paid-residual sampler checks the actual transformed residual
 sum against the original total, with one exact-profile query for the
 original factor. It inserts the paid edges in every output cut. On accepted
@@ -80,8 +88,8 @@ binary sum has a separate recorded bound from the complete sampler.
 The literal singleton entry first checks whether the empty cut meets the
 original demands. In that case it skips the factor profile. Otherwise it
 queries the original profile once and checks the paid edges as a cut using
-Boolean residual reachability. An accepted input returns one valid cut
-with the factor-eight original marginals and preserves the entire tape.
+Boolean residual reachability. With the exact profile, an accepted input returns one valid cut with the
+factor-eight original marginals and preserves the entire tape.
 This entry has its own acceptance guard and bypasses the transformed
 budget test and price rounds. The earlier paid-residual sampler keeps its
 existing behavior. General profile generation and end-to-end addressed
