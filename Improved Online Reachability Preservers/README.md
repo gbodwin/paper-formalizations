@@ -1782,6 +1782,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   can use the same global budget.
   The [distinct nonempty form](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L415)
   applies to the paper's literal path systems.
+- [Greedily matching occupied piece pairs](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L90)
+  on simple half-two-free input places every rejected path edge among
+  the supported conflicts on the supplied split support. An earlier
+  selected cell supplies
+  the other corner in exactly one of the two endpoint pieces.
+  The [joint cover for degree conflicts and rejected path edges](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L236)
+  has the size of a matching on half-five-free input. Its deletion
+  clears every supported conflict in the rectangle.
+  For simple half-five-free input of mass \(M\) with both positive
+  budgets at most \(M\), use the full split at the original widths.
+  If the selected pairs have the supported-edge property, [a matching bound of \(23M/62\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L299)
+  suffices for retention \(M/8\), both original budgets, and all four
+  original caps. [An affected-incidence bound of \(23M/31\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L323)
+  gives the same result. These bounds concern the combined constraints
+  after the piece selection.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
