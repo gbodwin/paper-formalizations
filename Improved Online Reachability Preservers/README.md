@@ -1817,6 +1817,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [clears the supported conflicts with one deletion](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L126).
   [Covering the endpoints of every original supported conflict](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L152)
   takes at least two.
+- [A dense family at its original widths](OnlineReachabilityPreservers/HalfFiveForcedPieceDenseAudit.lean#L513)
+  excludes full bridges through any prescribed cutoff at least five.
+  On the untrimmed split, every endpoint cover for a matching retaining
+  the forced pairs [costs at least fifty incidences per group of eight rows](OnlineReachabilityPreservers/HalfFiveForcedPieceDenseAudit.lean#L362),
+  exceeding the \(23M/62\) budget. On the same input,
+  [keeping the first piece of every row](OnlineReachabilityPreservers/HalfFiveForcedPieceDenseAudit.lean#L448)
+  fits the row budget, retains \(127M/128\), and clears all supported
+  conflicts. The lower bound concerns the untrimmed endpoint-cover method.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
