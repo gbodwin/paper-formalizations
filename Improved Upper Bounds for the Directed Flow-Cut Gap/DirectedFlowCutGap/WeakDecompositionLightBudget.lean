@@ -207,6 +207,144 @@ theorem tailBudgetCertificate_finite {n : Nat} (G : Digraph (Fin n)) (w : Fin n 
   · rintro ⟨cutoff, _, certificate⟩
     exact ⟨cutoff, certificate⟩
 
+/-- Largest dropped actual weight in one row. -/
+def tailBudgetRowLoss {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (u : Fin n) (cutoff : ℝ≥0) : ℝ≥0 :=
+  outgoingLightMax G w cutoff u
+
+theorem tailBudgetRowLoss_mono {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (u : Fin n) : Monotone (tailBudgetRowLoss G w u) := by
+  intro low high incl
+  unfold tailBudgetRowLoss outgoingLightMax
+  apply Finset.sup_mono_fun
+  intro v _
+  by_cases dropped : actualEdgeWeight G w (u,v) ≤ low
+  · simp [lightWeight, dropped, dropped.trans incl]
+  · simp [lightWeight, dropped]
+
+/-- The dropped mass in a row minus its contribution to the required
+budget for rescaling. Scores can be negative. -/
+def tailBudgetRowGain {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (budget : ℝ≥0) (u : Fin n) (cutoff : ℝ≥0) : ℝ :=
+  (∑ v : Fin n, (lightWeight G w cutoff (u,v) : ℝ)) -
+    (budget : ℝ) * (tailBudgetRowLoss G w u cutoff : ℝ)
+
+def tailBudgetRowCandidates {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum cap : ℝ≥0) (u : Fin n) : Finset ℝ≥0 :=
+  (tailCutoffCandidates G w minimum u).filter fun cutoff =>
+    minimum ≤ cutoff ∧ tailBudgetRowLoss G w u cutoff ≤ cap
+
+theorem tailBudgetRowCandidates_card {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum cap : ℝ≥0) (u : Fin n) :
+    (tailBudgetRowCandidates G w minimum cap u).card ≤ n+1 :=
+  (Finset.card_filter_le ..).trans (tailCutoffCandidates_card G w minimum u)
+
+theorem tailBudgetRowCandidates_nonempty_iff {n : Nat} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (minimum cap : ℝ≥0) (u : Fin n) :
+    (tailBudgetRowCandidates G w minimum cap u).Nonempty ↔
+      tailBudgetRowLoss G w u minimum ≤ cap := by
+  constructor
+  · rintro ⟨candidate, hc⟩
+    obtain ⟨floor, bounded⟩ := (Finset.mem_filter.mp hc).2
+    exact (tailBudgetRowLoss_mono G w u floor).trans bounded
+  · intro bounded
+    exact ⟨minimum, Finset.mem_filter.mpr ⟨Finset.mem_insert_self .., le_rfl, bounded⟩⟩
+
+theorem tailBudgetRowCandidates_total_card {n : Nat} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (minimum : ℝ≥0) (caps : Fin n → ℝ≥0) :
+    (∑ u, (tailBudgetRowCandidates G w minimum (caps u) u).card) ≤ n*(n+1) := by
+  calc
+    _ ≤ ∑ _u : Fin n, (n+1) :=
+      Finset.sum_le_sum fun u _ => tailBudgetRowCandidates_card G w minimum (caps u) u
+    _ = _ := by simp
+
+theorem tail_budget_mass_iff_row_gain {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (cutoff : Fin n → ℝ≥0) (bounded : tailLightLoss G (fun e => min 1 (w e)) cutoff ≤ 1) :
+    let capped e := min 1 (w e)
+    let W := totalEdgeWeight G w
+    (totalEdgeWeight G capped ≤ (1-tailLightLoss G capped cutoff)*W +
+        ∑ e, tailLightWeight G capped cutoff e) ↔
+    ((totalEdgeWeight G capped : ℝ) - (W : ℝ) ≤
+        ∑ u, tailBudgetRowGain G capped W u (cutoff u)) := by
+  dsimp only
+  let capped e := min 1 (w e)
+  let W := totalEdgeWeight G w
+  let loss := tailLightLoss G capped cutoff
+  let removed := ∑ e, tailLightWeight G capped cutoff e
+  change (totalEdgeWeight G capped ≤ (1-loss)*W+removed) ↔
+    ((totalEdgeWeight G capped : ℝ) - (W : ℝ) ≤
+      ∑ u, tailBudgetRowGain G capped W u (cutoff u))
+  have rowSum : (∑ u, tailBudgetRowGain G capped W u (cutoff u)) =
+      (removed : ℝ) - (W : ℝ) * (loss : ℝ) := by
+    unfold tailBudgetRowGain
+    rw [Finset.sum_sub_distrib, ← Fintype.sum_prod_type', ← Finset.mul_sum]
+    simp only [loss, removed, tailLightLoss, NNReal.coe_sum]
+    rfl
+  rw [rowSum, ← NNReal.coe_le_coe]
+  have scaleReal := NNReal.coe_sub (show loss ≤ 1 from bounded)
+  rw [NNReal.coe_add, NNReal.coe_mul, scaleReal, NNReal.coe_one, sub_mul, one_mul]
+  rw [mul_comm (loss : ℝ) (W : ℝ)]
+  constructor <;> intro h <;> linarith only [h]
+
+/-- With a cap for each row and total caps at most one quarter, select a
+maximum-scoring candidate independently in each row. The selected
+profile gives a certificate exactly when one exists under these caps. -/
+theorem tailBudgetCertificate_best_rows {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (caps : Fin n → ℝ≥0) (capSum : (∑ u, caps u) ≤ 1/4)
+    (floorFits : ∀ u, tailBudgetRowLoss G (fun e => min 1 (w e)) u minimum ≤ caps u) :
+    let capped e := min 1 (w e)
+    let W := totalEdgeWeight G w
+    ∃ chosen, (∀ u, chosen u ∈ tailBudgetRowCandidates G capped minimum (caps u) u) ∧
+      (∀ u candidate, candidate ∈ tailBudgetRowCandidates G capped minimum (caps u) u →
+        tailBudgetRowGain G capped W u candidate ≤ tailBudgetRowGain G capped W u (chosen u)) ∧
+      (TailBudgetCertificate G w minimum chosen ↔ ∃ cutoff, TailBudgetCertificate G w minimum cutoff ∧
+        ∀ u, tailBudgetRowLoss G capped u (cutoff u) ≤ caps u) := by
+  classical
+  dsimp only
+  let capped e := min 1 (w e)
+  let W := totalEdgeWeight G w
+  let candidates u := tailBudgetRowCandidates G capped minimum (caps u) u
+  choose chosen member maximal using fun u : Fin n =>
+    (candidates u).exists_max_image (tailBudgetRowGain G capped W u)
+      ((tailBudgetRowCandidates_nonempty_iff G capped minimum (caps u) u).mpr (floorFits u))
+  have chosenProps (u : Fin n) :
+      minimum ≤ chosen u ∧ tailBudgetRowLoss G capped u (chosen u) ≤ caps u :=
+    (Finset.mem_filter.mp (member u)).2
+  have lossBound : tailLightLoss G capped chosen ≤ 1/4 :=
+    (Finset.sum_le_sum fun u _ => (chosenProps u).2).trans capSum
+  refine ⟨chosen, member, maximal, ?_⟩
+  constructor
+  · intro cert
+    exact ⟨chosen, cert, fun u => (chosenProps u).2⟩
+  rintro ⟨cutoff, ⟨floor, loss, budget⟩, rowBound⟩
+  let snapped := canonicalTailCutoff G capped minimum cutoff
+  have same := tailLightWeight_canonicalTailCutoff G capped minimum cutoff floor
+  have rowEq (u : Fin n) (v : Fin n) :
+      lightWeight G capped (snapped u) (u,v) = lightWeight G capped (cutoff u) (u,v) :=
+    congrFun same (u,v)
+  have lossEq (u : Fin n) : tailBudgetRowLoss G capped u (snapped u) =
+      tailBudgetRowLoss G capped u (cutoff u) := by
+    unfold tailBudgetRowLoss outgoingLightMax
+    rw [show (fun v => lightWeight G capped (snapped u) (u,v)) =
+        (fun v => lightWeight G capped (cutoff u) (u,v)) from funext (rowEq u)]
+  have gainEq (u : Fin n) : tailBudgetRowGain G capped W u (snapped u) =
+      tailBudgetRowGain G capped W u (cutoff u) := by
+    simp only [tailBudgetRowGain, lossEq u, rowEq u]
+  have snappedMem (u : Fin n) : snapped u ∈ candidates u := by
+    refine Finset.mem_filter.mpr ⟨canonicalTailCutoff_mem G capped minimum cutoff u, le_max_left _ _, ?_⟩
+    rw [lossEq u]
+    exact rowBound u
+  have gainLe (u : Fin n) : tailBudgetRowGain G capped W u (cutoff u) ≤
+      tailBudgetRowGain G capped W u (chosen u) := by
+    rw [← gainEq u]
+    exact maximal u (snapped u) (snappedMem u)
+  have quarter_le_one : (1/4 : ℝ≥0) ≤ 1 :=
+    div_le_self zero_le (by exact_mod_cast (show (1 : Nat) ≤ 4 by decide))
+  have cutoffGain := (tail_budget_mass_iff_row_gain G w cutoff (loss.trans quarter_le_one)).mp budget
+  refine ⟨fun u => (chosenProps u).1, lossBound, ?_⟩
+  exact (tail_budget_mass_iff_row_gain G w chosen (lossBound.trans quarter_le_one)).mpr
+    (cutoffGain.trans (Finset.sum_le_sum fun u _ => gainLe u))
+
 def originalLightCutoff (n factor : ℕ) : ℝ≥0 := (4*(factor : ℝ≥0)*(n : ℝ≥0))⁻¹
 
 theorem originalLightCutoff_bounds {n k factor : ℕ} (nk : n≤k) (hk : 0<k) (positive : 0<factor) :
@@ -356,6 +494,23 @@ theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : 
       _ ≤ 8*α*(adjusted e : ℝ) := probability e
       _ ≤ 8*α*(2*(w e : ℝ)) := mul_le_mul_of_nonneg_left compare (by positivity)
       _ = _ := by ring
+
+/-- A feasible profile in the finite threshold sets suffices for the
+original-budget short family. -/
+theorem edge_uniform_of_finite_tail_budget_at_scale {n k : Nat} (hn : 0<n) (nk : n≤k)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (positive : 0 < efg n (totalEdgeWeight G w))
+    (feasible :
+      let d := originalLightCutoff k (efg n (totalEdgeWeight G w))
+      ∃ cutoff, (∀ u, cutoff u ∈ tailCutoffCandidates G (fun e => min 1 (w e)) d u) ∧
+        TailBudgetCertificate G w d cutoff) :
+    let W := totalEdgeWeight G w
+    let α : ℝ := efg n W
+    ∃ T ≤ smallMassHorizon n k W α, 0<T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤ 16*α*(w e : ℝ) := by
+  obtain ⟨cutoff, _, floor, loss, budget⟩ := feasible
+  exact edge_uniform_of_tail_light_budget_at_scale hn nk G w positive cutoff floor loss budget
 
 set_option maxHeartbeats 1600000 in
 /-- A near-linear family at the exact original gap when the removed mass

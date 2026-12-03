@@ -196,5 +196,18 @@ the number of vertices. Lowering a threshold to the common floor or
 largest discarded actual clipped weight, whichever is larger, keeps
 every discarded weight and the total loss exactly the same. The
 finite criterion is equivalent to existence of the original
-certificate. Feasibility or efficient selection over the whole
-product of row candidate sets requires a separate argument.
+certificate. Proving that it succeeds on every graph, or finding
+feasible profiles efficiently, requires a separate result.
+
+If each row is given a loss cap, the caps sum to at most one
+quarter, and each cap covers its row's mandatory loss at the
+common floor, the best admissible profile separates by row.
+The score is the dropped row mass minus the original total
+times the row loss. Independently maximizing this score over
+the admissible row choices decides feasibility under those
+caps. The candidate counts sum to at most n(n+1), counting
+each row separately. This bounds the number of scores to
+compare. Computing suitable caps for general inputs and
+bounding the cost of scoring the candidates are separate
+obligations. A finite feasible profile gives the stated
+original-budget short family.
