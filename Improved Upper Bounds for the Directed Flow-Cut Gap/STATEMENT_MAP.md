@@ -713,3 +713,18 @@ the corresponding lower bound is verified. A dense graph with a zero-length
 arc and unit lengths elsewhere has two emitted cuts and exact factor one;
 the summed-increment check declines its allowance-one certificate. The general
 entry preserves the previous exact factor through the existing fallback.
+
+The [compact grouped family](DirectedFlowCutGap/CompactGroupedSupport.lean)
+reweights the distinct cuts by floored frequency quotas. It keeps at most
+twice as many slots as there were distinct cuts and preserves validity.
+Every event probability increases by at most a factor of two. The original
+factor is therefore preserved when it covers twice the actual allowance.
+In particular, at most `n` distinct cuts and actual allowance at most one
+give at most `2n` slots at the original factor for `n ≥ 4` and original
+`W > 1`. The distinct-support bound is a hypothesis.
+
+The [serialized grouped law](DirectedFlowCutGap/SerializedGroupedOriginalFactor.lean)
+proves that decoding the literal bit frame preserves the valid cut and the
+original fair-tape marginal law whenever the actual allowance fits the
+original factor. The graph and lengths are those decoded from the source,
+and the rejection probability is exactly that of bounded bit rejection.

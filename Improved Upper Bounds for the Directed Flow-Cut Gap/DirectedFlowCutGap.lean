@@ -582,6 +582,8 @@ import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
+import DirectedFlowCutGap.CompactGroupedSupport
+import DirectedFlowCutGap.CompactUniformSupport
 import DirectedFlowCutGap.CompleteCacheTraffic
 import DirectedFlowCutGap.ComputedPotential
 import DirectedFlowCutGap.ComputedPotentialWire
@@ -1719,6 +1721,7 @@ import DirectedFlowCutGap.ScalarQuotientRowTrace
 import DirectedFlowCutGap.SelectedSortedResidualLift
 import DirectedFlowCutGap.SelectedWeakCutLaw
 import DirectedFlowCutGap.SelfDelimitedWordProgram
+import DirectedFlowCutGap.SerializedGroupedOriginalFactor
 import DirectedFlowCutGap.SerializedOriginalOutput
 import DirectedFlowCutGap.SharedMeasuredOrientation
 import DirectedFlowCutGap.ShiftedGridBound
