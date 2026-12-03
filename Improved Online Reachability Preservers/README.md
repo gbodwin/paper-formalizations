@@ -3176,7 +3176,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and relabeling preserve half-bridge exclusion at the given cutoff. The
   two debited budgets and signed excess telescope, so the dropped
   single-edge pieces leave retained mass at least \(M-n-p+1\).
-  For a connected input of mass greater than \(97\max(n,p)\), there is
+  For a connected simple input of mass greater than \(97\max(n,p)\), there is
   a terminal piece within both original budgets with both means at least
   one ninth of the corresponding original means. Its mass exceeds
   \(10\) times its larger budget. A uniform output-average factor
@@ -3188,6 +3188,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Block with both compatible means](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L335)
   · [Dense terminal bound](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L408)
   · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L417).
+
+  In a terminal block, omitting any row or vertex leaves all other
+  endpoints in one connected component of the incidence graph. Each
+  occupied cell therefore has another cell in its row and at its vertex.
+  Every occupied cell lies on an undirected incidence cycle.
+  [Connectivity after omitting a row](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L486)
+  · [Connectivity after omitting a vertex](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L495)
+  · [No incidence leaves](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L504)
+  · [Incidence cycle through each occupied cell](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L545).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

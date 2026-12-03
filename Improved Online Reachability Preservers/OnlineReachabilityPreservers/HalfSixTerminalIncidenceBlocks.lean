@@ -1,8 +1,8 @@
 import OnlineReachabilityPreservers.HalfSixIncidenceCuts
 
 /-! Reduce the half-six output-average problem to dense terminal
-blocks of the incidence graph. The decomposition preserves the
-cutoff for arbitrary half-bridge-free ordered families. -/
+blocks of the incidence graph. The decomposition preserves the given
+cutoff for connected simple ordered families of positive mass. -/
 
 namespace OnlineReachabilityPreservers
 open Finset
@@ -459,5 +459,121 @@ theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_terminal {K : ℕ}
     by
       change F.mass ≤ _
       simpa only [← Nat.mul_assoc] using lower,upper,outCaps⟩
+
+
+private theorem reachable_of_no_component_cut {V : Type*} {G : SimpleGraph V} {root a b : V}
+    (isolated : ∀ v, ¬ G.Adj root v)
+    (noCut : ¬ ∃ c d : G.ConnectedComponent, c ≠ d ∧ root ∉ c.supp ∧ root ∉ d.supp)
+    (aOff : a ≠ root) (bOff : b ≠ root) : G.Reachable a b := by
+  by_contra! unreachable
+  have away {v : V} (off : v ≠ root) : root ∉ (G.connectedComponentMk v).supp := by
+    intro inside
+    have vInside : v ∈ (G.connectedComponentMk v).supp := ((G.connectedComponentMk v).mem_supp_iff v).mpr rfl
+    exact off (eq_of_mem_component_of_isolated _ isolated inside vInside).symm
+  exact noCut ⟨G.connectedComponentMk a, G.connectedComponentMk b,
+    fun same => unreachable (SimpleGraph.ConnectedComponent.eq.mp same), away aOff, away bOff⟩
+
+private theorem omitIncidenceRow_isolated {n p : ℕ} (paths : Fin p → List (Fin n)) (r : Fin p) :
+    ∀ w, ¬ (pathIncidenceGraph (omitIncidenceRow paths r)).Adj (.inl r) w := by
+  rintro (i|v) <;> simp [pathIncidenceGraph, omitIncidenceRow]
+
+private theorem omitIncidenceVertex_isolated {n p : ℕ} (paths : Fin p → List (Fin n)) (v : Fin n) :
+    ∀ w, ¬ (pathIncidenceGraph (omitIncidenceVertex paths v)).Adj (.inr v) w := by
+  rintro (i|w) <;> simp [pathIncidenceGraph, omitIncidenceVertex]
+
+/-- After deleting a row with no proper incidence cut, every pair of
+other endpoints still lies in one incidence component. -/
+theorem reachable_omitIncidenceRow_of_no_proper_cut {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (noCut : ¬ HasProperIncidenceCut paths) (r : Fin p) {a b : Fin p ⊕ Fin n}
+    (aOff : a ≠ .inl r) (bOff : b ≠ .inl r) :
+    (pathIncidenceGraph (omitIncidenceRow paths r)).Reachable a b :=
+  reachable_of_no_component_cut (omitIncidenceRow_isolated paths r)
+    (fun cut => noCut (Or.inl ⟨r,cut⟩)) aOff bOff
+
+/-- After deleting a vertex with no proper incidence cut, every pair of
+other endpoints still lies in one incidence component. -/
+theorem reachable_omitIncidenceVertex_of_no_proper_cut {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (noCut : ¬ HasProperIncidenceCut paths) (v : Fin n) {a b : Fin p ⊕ Fin n}
+    (aOff : a ≠ .inr v) (bOff : b ≠ .inr v) :
+    (pathIncidenceGraph (omitIncidenceVertex paths v)).Reachable a b :=
+  reachable_of_no_component_cut (omitIncidenceVertex_isolated paths v)
+    (fun cut => noCut (Or.inr ⟨v,cut⟩)) aOff bOff
+
+/-- A nontrivial terminal block has no leaf. Each occupied cell has
+another occupied cell on its row and another at its vertex. -/
+theorem OrderedIncidenceFamily.IsTerminal.hasIncidenceNeighbors {F : OrderedIncidenceFamily} {k : ℕ}
+    (terminal : F.IsTerminal k) :
+    HasIncidenceNeighbors (pieceIncidences F.paths univ) := by
+  classical
+  have : Nontrivial (Fin F.vertices) := Fin.nontrivial_iff_two_le.mpr terminal.1
+  have : Nontrivial (Fin F.rows) := Fin.nontrivial_iff_two_le.mpr terminal.2.1
+  have noCut := terminal.2.2.2.2.2
+  rintro ⟨i,v⟩ _
+  constructor
+  · by_contra! none
+    have isolated : ∀ w, ¬ (pathIncidenceGraph (omitIncidenceVertex F.paths v)).Adj (.inl i) w := by
+      rintro (j|w) adjacent
+      · exact adjacent
+      · have retained : w ∈ omitIncidenceVertex F.paths v i := adjacent
+        simp only [omitIncidenceVertex,List.mem_filter,decide_eq_true_eq] at retained
+        exact none w retained.2 (mem_pieceIncidences.mpr ⟨mem_univ _,retained.1⟩)
+    obtain ⟨j,ne⟩ := exists_ne i
+    obtain ⟨walk⟩ := reachable_omitIncidenceVertex_of_no_proper_cut noCut v
+      (a := Sum.inl i) (b := Sum.inl j) (by simp) (by simp)
+    cases walk with
+    | nil => exact ne rfl
+    | cons h _ => exact isolated _ h
+  · by_contra! none
+    have isolated : ∀ w, ¬ (pathIncidenceGraph (omitIncidenceRow F.paths i)).Adj (.inr v) w := by
+      rintro (j|w) adjacent
+      · have retained : v ∈ omitIncidenceRow F.paths i j := adjacent
+        by_cases same : j = i
+        · simp [omitIncidenceRow,same] at retained
+        · rw [omitIncidenceRow,ite_eq_right same] at retained
+          exact none j same (mem_pieceIncidences.mpr ⟨mem_univ _,retained⟩)
+      · exact adjacent
+    obtain ⟨w,ne⟩ := exists_ne v
+    obtain ⟨walk⟩ := reachable_omitIncidenceRow_of_no_proper_cut noCut i
+      (a := Sum.inr v) (b := Sum.inr w) (by simp) (by simp)
+    cases walk with
+    | nil => exact ne rfl
+    | cons h _ => exact isolated _ h
+
+
+/-- Every occupied incidence of a nontrivial terminal block lies on
+a cycle of its undirected incidence graph. -/
+theorem OrderedIncidenceFamily.IsTerminal.incidence_cycle {F : OrderedIncidenceFamily} {k : ℕ}
+    (terminal : F.IsTerminal k) {i : Fin F.rows} {v : Fin F.vertices} (present : v ∈ F.paths i) :
+    let graph := pathIncidenceGraph F.paths
+    ∃ (a : Fin F.rows ⊕ Fin F.vertices) (cycle : graph.Walk a a), cycle.IsCycle ∧
+      s(Sum.inl i, Sum.inr v) ∈ cycle.edges := by
+  let graph := pathIncidenceGraph F.paths
+  let without := graph.deleteEdges {s(Sum.inl i, Sum.inr v)}
+  have occupied : (i,v) ∈ pieceIncidences F.paths univ :=
+    mem_pieceIncidences.mpr ⟨mem_univ i,present⟩
+  obtain ⟨w,ne,other⟩ := (terminal.hasIncidenceNeighbors _ occupied).1
+  have adjacent : without.Adj (.inl i) (.inr w) := SimpleGraph.deleteEdges_adj.mpr
+    ⟨(mem_pieceIncidences.mp other).2,by simp [ne]⟩
+  have omitLe : pathIncidenceGraph (omitIncidenceRow F.paths i) ≤ without := by
+    rintro (j|u) (l|z) he
+    · exact he.elim
+    · have kept : z ∈ omitIncidenceRow F.paths i j := he
+      by_cases same : j = i
+      · simp [omitIncidenceRow,same] at kept
+      · refine SimpleGraph.deleteEdges_adj.mpr ⟨?_,by simp [same]⟩
+        change z ∈ F.paths j
+        simpa [omitIncidenceRow,same] using kept
+    · apply SimpleGraph.Adj.symm
+      have kept : u ∈ omitIncidenceRow F.paths i l := he
+      by_cases same : l = i
+      · simp [omitIncidenceRow,same] at kept
+      · refine SimpleGraph.deleteEdges_adj.mpr ⟨?_,by simp [same]⟩
+        change u ∈ F.paths l
+        simpa [omitIncidenceRow,same] using kept
+    · exact he.elim
+  have reach := reachable_omitIncidenceRow_of_no_proper_cut terminal.2.2.2.2.2 i
+    (a := Sum.inr w) (b := Sum.inr v) (by simp) (by simp)
+  exact SimpleGraph.adj_and_reachable_delete_edges_iff_exists_cycle.mp
+    ⟨present,adjacent.reachable.trans (reach.mono omitLe)⟩
 
 end OnlineReachabilityPreservers

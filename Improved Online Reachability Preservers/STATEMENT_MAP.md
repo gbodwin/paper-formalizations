@@ -6659,7 +6659,7 @@ cut and has at least two rows and two vertices. Ordered restriction
 and relabeling preserve half-bridge exclusion at the given cutoff. The
 two debited budgets and signed excess telescope, so the dropped
 single-edge pieces leave retained mass at least \(M-n-p+1\).
-For a connected input of mass greater than \(97\max(n,p)\), there is
+For a connected simple input of mass greater than \(97\max(n,p)\), there is
 a terminal piece within both original budgets with both means at least
 one ninth of the corresponding original means. Its mass exceeds
 \(10\) times its larger budget. A uniform output-average factor
@@ -6671,6 +6671,15 @@ The dense terminal bound remains open.
 · [Block with both compatible means](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L335)
 · [Dense terminal bound](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L408)
 · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L417).
+
+In a terminal block, omitting any row or vertex leaves all other
+endpoints in one connected component of the incidence graph. Each
+occupied cell therefore has another cell in its row and at its vertex.
+Every occupied cell lies on an undirected incidence cycle.
+[Connectivity after omitting a row](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L486)
+· [Connectivity after omitting a vertex](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L495)
+· [No incidence leaves](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L504)
+· [Incidence cycle through each occupied cell](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L545).
 
 | Source | Mathematical obligation |
 | --- | --- |
