@@ -28,3 +28,18 @@ most twice the original factor, and therefore outside the narrower critical
 windows. The exact width of a closed window of precision `k` is its upper
 endpoint divided by `k+1`. Neither the width identity nor membership in a
 window decides whether a particular instance can use the shorter horizon.
+
+There are two further real-weight guarantees. Allowing logarithmic marginal
+slack gives the same leading horizon with marginal bound
+`16 floor(log₂ n) efg(n,W) w(e)`. The alternative budgets are confined to
+levels from `floor(log₂(floor(log₂ n)))+1` to `floor(log₂(n−1))`.
+For a given offset, the precision of a surviving level is
+`2^(level−offset) * multiplier`. The logarithmic option removes the lower
+threshold levels and can make the remaining intervals wider.
+
+The paid-edge theorem applies even inside those intervals. Include every
+actual arc whose cap `8 efg(n,W) w(e)` is at least one in each cut.
+If these arcs carry at least `W/(efg(n,W) * multiplier+1)` of the original
+weight, the scaled residual stays within the original total. The lifted
+family then has the shorter horizon at marginal bound
+`8 efg(n,W) w(e)`. Every lifted cut meets the original distance demands.

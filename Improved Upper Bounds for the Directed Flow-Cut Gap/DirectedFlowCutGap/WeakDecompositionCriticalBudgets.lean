@@ -219,19 +219,57 @@ def factorScaledEdgeHorizon (n multiplier : Nat) (W : ℝ≥0) : Nat :=
 theorem factorScaledEdgeHorizon_pos (n multiplier : Nat) (W : ℝ≥0) :
     0 < factorScaledEdgeHorizon n multiplier W := Nat.zero_lt_succ _
 
-/-- For real edge weights, query the factor at the actual transformed
-total. The original-budget factor is retained up to sixteen whenever
-the exact transformed factor is at most twice the original factor. -/
-theorem edge_uniform_actual_factor_scale {n multiplier : Nat} (vertices : 2 ≤ n)
-    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+theorem factorScaledEdgeHorizon_mono {n multiplier : Nat} (vertices : 0 < n)
+    (positive : 0 < multiplier) {U W : ℝ≥0} (ordered : U ≤ W) :
+    factorScaledEdgeHorizon n multiplier U ≤ factorScaledEdgeHorizon n multiplier W := by
+  let cap : ℝ := ((n*(n*multiplier) : Nat) : ℝ)
+  let steps : ℝ := ((n*multiplier : Nat) : ℝ)
+  have capPos : 0 < cap := by
+    change 0 < ((n*(n*multiplier) : Nat) : ℝ)
+    exact_mod_cast Nat.mul_pos vertices (Nat.mul_pos vertices positive)
+  have ord : (U : ℝ) ≤ W := NNReal.coe_le_coe.mpr ordered
+  change ⌈2*steps*Real.log (cap*(2*(U : ℝ)+cap))⌉₊+1 ≤
+    ⌈2*steps*Real.log (cap*(2*(W : ℝ)+cap))⌉₊+1
+  apply Nat.add_le_add_right _ 1
+  apply Nat.ceil_mono
+  have magnitude : cap*(2*(U : ℝ)+cap) ≤ cap*(2*(W : ℝ)+cap) := by gcongr
+  exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) magnitude) (by positivity)
+
+/-- The rounding factor used for the rate may dominate the factor that
+sets the precision. This lets a residual graph use its original bound. -/
+theorem edge_uniform_of_certified_factor_scale {n multiplier precisionFactor oracleFactor : Nat}
+    (vertices : 0 < n) (positive : 0 < multiplier) (active : 0 < precisionFactor)
+    (cardBound : precisionFactor ≤ n) (factorBound : precisionFactor ≤ oracleFactor)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (oracle : HasEdgeRoundingFactor G (budgetReweight (precisionFactor * multiplier) w) (oracleFactor : ℝ)) :
+    let T := factorScaledEdgeHorizon n multiplier (totalEdgeWeight G w)
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        8 * (oracleFactor : ℝ) * (w e : ℝ) := by
+  have one : (1 : ℝ) ≤ oracleFactor := by exact_mod_cast active.trans_le factorBound
+  have cap : n * (precisionFactor * multiplier) ≤ n * (n * multiplier) :=
+    Nat.mul_le_mul_left n (Nat.mul_le_mul_right multiplier cardBound)
+  have fitNat : n * (precisionFactor * multiplier) ≤ (n * multiplier) * oracleFactor := by
+    rw [Nat.mul_comm precisionFactor multiplier, ← Nat.mul_assoc]
+    exact Nat.mul_le_mul_left _ factorBound
+  have fit : ((n * (precisionFactor * multiplier) : Nat) : ℝ) ≤ ((n * multiplier : Nat) : ℝ) * (oracleFactor : ℝ) := by
+    exact_mod_cast fitNat
+  exact family_of_tunable_floor_at_speed (steps := n*multiplier) (cap := n*(n*multiplier)) vertices
+    (Nat.mul_pos active positive) G w (oracleFactor : ℝ) (oracleFactor : ℝ) one le_rfl fit cap oracle
+
+/-- Use the factor at the actual transformed total. The accepted factor
+slack changes the marginals without enlarging the leading horizon. -/
+theorem edge_uniform_actual_factor_scale_with_slack {n multiplier slack : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (slackPositive : 0 < slack) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
     (stable : let W := totalEdgeWeight G w
-      efg n (totalEdgeWeight G (budgetReweight (efg n W * multiplier) w)) ≤ 2 * efg n W) :
+      efg n (totalEdgeWeight G (budgetReweight (efg n W * multiplier) w)) ≤ slack * efg n W) :
     let W := totalEdgeWeight G w
     let T := factorScaledEdgeHorizon n multiplier W
     ∃ X : Fin T → Finset (Fin n × Fin n),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
-        16 * (efg n W : ℝ) * (w e : ℝ) := by
+        8 * (slack : ℝ) * (efg n W : ℝ) * (w e : ℝ) := by
   classical
   let W := totalEdgeWeight G w
   let a := efg n W
@@ -245,28 +283,34 @@ theorem edge_uniform_actual_factor_scale {n multiplier : Nat} (vertices : 2 ≤ 
     positivity
   have active : 0 < a := efg_pos_of_big_budget vertices (le_of_not_gt small)
   have atLeast : a ≤ b := le_max_left _ _
-  have bound : b ≤ 2 * a := max_le (by omega) stable
-  have one : (1 : ℝ) ≤ b := by exact_mod_cast active.trans_le atLeast
-  have cap : n * k ≤ n * (n * multiplier) := by
-    have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
-    exact Nat.mul_le_mul_left n (Nat.mul_le_mul_right multiplier aLe)
-  have fitNat : n * k ≤ (n * multiplier) * b := by
-    dsimp only [k]
-    rw [Nat.mul_comm a multiplier, ← Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ atLeast
-  have fit : ((n * k : Nat) : ℝ) ≤ ((n * multiplier : Nat) : ℝ) * (b : ℝ) := by
-    exact_mod_cast fitNat
+  have baseBound : a ≤ slack * a := by
+    simpa only [Nat.one_mul] using Nat.mul_le_mul_right a slackPositive
+  have bound : b ≤ slack * a := max_le baseBound stable
+  have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
   have oracle : HasEdgeRoundingFactor G q (b : ℝ) :=
     WeakDecomposition.edge_factor_mono (efg_bound n _ G q rfl) (by exact_mod_cast le_max_right a (efg n (totalEdgeWeight G q)))
   obtain ⟨X, valid, marginal⟩ :=
-    family_of_tunable_floor_at_speed (steps := n*multiplier) (cap := n*(n*multiplier)) (by omega)
-      (Nat.mul_pos active positive) G w (b : ℝ) (b : ℝ) one le_rfl fit cap oracle
-  have boundR : (b : ℝ) ≤ 2 * (a : ℝ) := by exact_mod_cast bound
+    edge_uniform_of_certified_factor_scale (by omega) positive active aLe atLeast G w oracle
+  have boundR : (b : ℝ) ≤ (slack : ℝ) * (a : ℝ) := by exact_mod_cast bound
   refine ⟨X, valid, fun e => (marginal e).trans ?_⟩
   calc
-    _ ≤ 8 * (2 * (a : ℝ)) * (w e : ℝ) :=
+    _ ≤ 8 * ((slack : ℝ) * (a : ℝ)) * (w e : ℝ) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left boundR (by norm_num)) (w e).coe_nonneg
     _ = _ := by ring
+
+/-- The constant-loss case of the real factor-tuned family. -/
+theorem edge_uniform_actual_factor_scale {n multiplier : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (stable : let W := totalEdgeWeight G w
+      efg n (totalEdgeWeight G (budgetReweight (efg n W * multiplier) w)) ≤ 2 * efg n W) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        16 * (efg n W : ℝ) * (w e : ℝ) := by
+  simpa only [Nat.cast_ofNat, show (8 : ℝ) * 2 = 16 by norm_num] using
+    edge_uniform_actual_factor_scale_with_slack vertices positive (by decide : 0 < (2 : Nat)) G w stable
 
 theorem edge_uniform_with_budget_slack {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (loss : ℝ)
@@ -306,30 +350,37 @@ def criticalFactorBudget (n level : Nat) : ℝ≥0 := sInf {U : ℝ≥0 | 2^leve
 def criticalFactorWindow (n k level : Nat) : Set ℝ≥0 :=
   Set.Icc (criticalFactorBudget n level / budgetScale k) (criticalFactorBudget n level)
 
-/-- The length of the closed exception interval is its upper endpoint
-divided by the precision plus one. -/
-theorem criticalFactorWindow_width {n k level : Nat} (positive : 0 < k) :
-    (criticalFactorBudget n level : ℝ) - ((criticalFactorBudget n level / budgetScale k : ℝ≥0) : ℝ) =
-      (criticalFactorBudget n level : ℝ) / ((k : ℝ) + 1) := by
+/-- The gap between a budget and its inverse-scaled value. -/
+theorem budgetScale_gap {k : Nat} (positive : 0 < k) (W : ℝ≥0) :
+    (W : ℝ) - ((W / budgetScale k : ℝ≥0) : ℝ) = (W : ℝ) / ((k : ℝ) + 1) := by
   have kPos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast positive
   simp only [NNReal.coe_div, budgetScale, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one]
   field_simp
   ring
 
-private theorem exceptional_budget_with_level {n k : Nat} (vertices : 2 ≤ n) (precision : 0 < k)
-    {W : ℝ≥0} (unit : 1 ≤ W) (exceptional : 2 * efg n W < efg n (budgetScale k * W)) :
-    let level := (efg n W).log2 + 1
-    1 ≤ level ∧ level ≤ (n - 1).log2 ∧ W ∈ criticalFactorWindow n k level := by
+/-- The length of the closed exception interval is its upper endpoint
+divided by the precision plus one. -/
+theorem criticalFactorWindow_width {n k level : Nat} (positive : 0 < k) :
+    (criticalFactorBudget n level : ℝ) - ((criticalFactorBudget n level / budgetScale k : ℝ≥0) : ℝ) =
+      (criticalFactorBudget n level : ℝ) / ((k : ℝ) + 1) :=
+  budgetScale_gap positive (criticalFactorBudget n level)
+
+private theorem exceptional_budget_with_level {n k offset : Nat} (vertices : 2 ≤ n) (precision : 0 < k)
+    (offsetPositive : 0 < offset) {W : ℝ≥0} (unit : 1 ≤ W)
+    (exceptional : 2^offset * efg n W < efg n (budgetScale k * W)) :
+    let level := (efg n W).log2 + offset
+    offset ≤ level ∧ level ≤ (n - 1).log2 ∧ W ∈ criticalFactorWindow n k level := by
   let f := efg n W
-  let level := f.log2 + 1
+  let level := f.log2 + offset
   have npos : 0 < n := by omega
   have fpos : 0 < f := efg_pos_of_big_budget vertices unit
   obtain ⟨left, right⟩ := (Nat.log2_eq_iff fpos.ne').mp (show f.log2 = f.log2 from rfl)
-  have low : f < 2^level := right
+  have low : f < 2^level := right.trans_le
+    (Nat.pow_le_pow_right Nat.zero_lt_two (by dsimp only [level]; omega))
   have high : 2^level ≤ efg n (budgetScale k * W) := by
-    change 2^(f.log2 + 1) ≤ _
-    rw [pow_succ]
-    exact (Nat.mul_le_mul_right 2 left).trans (by simpa only [mul_comm] using exceptional.le)
+    change 2^(f.log2 + offset) ≤ _
+    rw [pow_add, Nat.mul_comm (2^f.log2)]
+    exact (Nat.mul_le_mul_left (2^offset) left).trans exceptional.le
   have index : level ≤ (n - 1).log2 :=
     (Nat.le_log2 (by omega : n - 1 ≠ 0)).mpr (high.trans (efg_le_path_length n _))
   let S := {U : ℝ≥0 | 2^level ≤ efg n U}
@@ -342,13 +393,14 @@ private theorem exceptional_budget_with_level {n k : Nat} (vertices : 2 ≤ n) (
   have above : criticalFactorBudget n level ≤ budgetScale k * W :=
     csInf_le (show BddBelow S from ⟨0, fun _ _ => bot_le⟩) present
   have scalePos : 0 < budgetScale k := by rw [scale_value precision]; positivity
-  refine ⟨Nat.succ_pos _, index, ?_⟩
+  refine ⟨by omega, index, ?_⟩
   exact ⟨(div_le_iff₀ scalePos).mpr (by rwa [mul_comm]), below⟩
 
 theorem exceptional_budget_in_critical_window {n k : Nat} (vertices : 2 ≤ n) (precision : 0 < k)
     {W : ℝ≥0} (unit : 1 ≤ W) (exceptional : 2 * efg n W < efg n (budgetScale k * W)) :
     ∃ level : Nat, 1 ≤ level ∧ level ≤ (n - 1).log2 ∧ W ∈ criticalFactorWindow n k level :=
-  ⟨_, exceptional_budget_with_level vertices precision unit exceptional⟩
+  ⟨_, exceptional_budget_with_level vertices precision (by decide : 0 < (1 : Nat)) unit
+    (by simpa using exceptional)⟩
 
 private theorem scale_antitone {j k : Nat} (positive : 0 < j) (order : j ≤ k) :
     budgetScale k ≤ budgetScale j := by
@@ -357,18 +409,18 @@ private theorem scale_antitone {j k : Nat} (positive : 0 < j) (order : j ≤ k) 
   have jk : (j : ℝ≥0) ≤ (k : ℝ≥0) := by exact_mod_cast order
   simpa only [add_comm] using add_le_add_left (inv_anti₀ jPos jk) (1 : ℝ≥0)
 
-theorem factor_scaled_exceptional_window {n multiplier : Nat} (vertices : 2 ≤ n)
-    (positive : 0 < multiplier) {W : ℝ≥0} (unit : 1 ≤ W)
-    (exceptional : 2 * efg n W < efg n (budgetScale (efg n W * multiplier) * W)) :
-    ∃ level : Nat, 1 ≤ level ∧ level ≤ (n-1).log2 ∧
-      W ∈ criticalFactorWindow n (2^(level-1)*multiplier) level := by
+theorem factor_scaled_exceptional_window_with_slack {n multiplier offset : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (offsetPositive : 0 < offset) {W : ℝ≥0} (unit : 1 ≤ W)
+    (exceptional : 2^offset * efg n W < efg n (budgetScale (efg n W * multiplier) * W)) :
+    ∃ level : Nat, offset ≤ level ∧ level ≤ (n-1).log2 ∧
+      W ∈ criticalFactorWindow n (2^(level-offset)*multiplier) level := by
   let a := efg n W
-  let level := a.log2 + 1
+  let level := a.log2 + offset
   let j := 2^a.log2 * multiplier
   let k := a * multiplier
   have active : 0 < a := efg_pos_of_big_budget vertices unit
   have kPos : 0 < k := Nat.mul_pos active positive
-  obtain ⟨first, last, member⟩ := exceptional_budget_with_level vertices kPos unit exceptional
+  obtain ⟨first, last, member⟩ := exceptional_budget_with_level vertices kPos offsetPositive unit exceptional
   obtain ⟨lower, _⟩ := (Nat.log2_eq_iff active.ne').mp (show a.log2 = a.log2 from rfl)
   have jPos : 0 < j := Nat.mul_pos (pow_pos (by decide : 0 < (2 : Nat)) _) positive
   have fits : j ≤ k := Nat.mul_le_mul_right multiplier lower
@@ -376,21 +428,30 @@ theorem factor_scaled_exceptional_window {n multiplier : Nat} (vertices : 2 ≤ 
   have left : criticalFactorBudget n level / budgetScale j ≤ criticalFactorBudget n level / budgetScale k :=
     div_le_div_of_nonneg_left bot_le scalePos (scale_antitone jPos fits)
   refine ⟨level, first, last, ?_⟩
+  rw [show level-offset = a.log2 by dsimp only [level]; omega]
   change W ∈ criticalFactorWindow n j level
   exact ⟨left.trans member.1, member.2⟩
 
+theorem factor_scaled_exceptional_window {n multiplier : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) {W : ℝ≥0} (unit : 1 ≤ W)
+    (exceptional : 2 * efg n W < efg n (budgetScale (efg n W * multiplier) * W)) :
+    ∃ level : Nat, 1 ≤ level ∧ level ≤ (n-1).log2 ∧
+      W ∈ criticalFactorWindow n (2^(level-1)*multiplier) level :=
+  factor_scaled_exceptional_window_with_slack vertices positive (by decide : 0 < (1 : Nat)) unit
+    (by simpa using exceptional)
+
 /-- For arbitrary real input lengths, a near-linear horizon at the
-original factor up to sixteen holds outside the narrower windows. -/
-theorem edge_uniform_factor_scaled_or_window {n multiplier : Nat} (vertices : 2 ≤ n)
-    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+original factor with the indicated slack holds outside the remaining windows. -/
+theorem edge_uniform_factor_scaled_or_slack_window {n multiplier offset : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (offsetPositive : 0 < offset) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
     let W := totalEdgeWeight G w
     let T := factorScaledEdgeHorizon n multiplier W
-    (∃ level : Nat, 1 ≤ level ∧ level ≤ (n-1).log2 ∧
-        W ∈ criticalFactorWindow n (2^(level-1)*multiplier) level) ∨
+    (∃ level : Nat, offset ≤ level ∧ level ≤ (n-1).log2 ∧
+        W ∈ criticalFactorWindow n (2^(level-offset)*multiplier) level) ∨
       ∃ X : Fin T → Finset (Fin n × Fin n),
         (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
         ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
-          16 * (efg n W : ℝ) * (w e : ℝ) := by
+          8 * (2 : ℝ)^offset * (efg n W : ℝ) * (w e : ℝ) := by
   classical
   let W := totalEdgeWeight G w
   by_cases small : W < 1
@@ -401,11 +462,58 @@ theorem edge_uniform_factor_scaled_or_window {n multiplier : Nat} (vertices : 2 
     positivity
   · let k := efg n W * multiplier
     let V := totalEdgeWeight G (budgetReweight k w)
-    by_cases stable : efg n V ≤ 2 * efg n W
-    · exact Or.inr (edge_uniform_actual_factor_scale vertices positive G w stable)
+    by_cases stable : efg n V ≤ 2^offset * efg n W
+    · have accepted :=
+        edge_uniform_actual_factor_scale_with_slack vertices positive (pow_pos (by decide : 0 < (2 : Nat)) offset) G w stable
+      exact Or.inr (by simpa only [Nat.cast_pow, Nat.cast_ofNat] using accepted)
     · have upper : V ≤ budgetScale k * W := budgetReweight_total k G w
       have exceptional := (lt_of_not_ge stable).trans_le (efg_mono_weight (by omega) upper)
-      exact Or.inl (factor_scaled_exceptional_window vertices positive (le_of_not_gt small) exceptional)
+      exact Or.inl (factor_scaled_exceptional_window_with_slack vertices positive offsetPositive
+        (le_of_not_gt small) exceptional)
+
+theorem edge_uniform_factor_scaled_or_window {n multiplier : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    (∃ level : Nat, 1 ≤ level ∧ level ≤ (n-1).log2 ∧
+        W ∈ criticalFactorWindow n (2^(level-1)*multiplier) level) ∨
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+          16 * (efg n W : ℝ) * (w e : ℝ) := by
+  simpa only [pow_one, show (8 : ℝ) * 2 = 16 by norm_num] using
+    edge_uniform_factor_scaled_or_slack_window vertices positive (by decide : 0 < (1 : Nat)) G w
+
+/-- Logarithmic marginal slack removes the low factor thresholds from the
+exceptional range and retains the original leading horizon. -/
+theorem edge_uniform_factor_scaled_logarithmic_slack {n multiplier : Nat} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    let offset := n.log2.log2+1
+    (∃ level : Nat, offset ≤ level ∧ level ≤ (n-1).log2 ∧
+        W ∈ criticalFactorWindow n (2^(level-offset)*multiplier) level) ∨
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+          16 * (n.log2 : ℝ) * (efg n W : ℝ) * (w e : ℝ) := by
+  let offset := n.log2.log2+1
+  have nPositive : 0 < n := by omega
+  have logPositive : 0 < n.log2 := (Nat.le_log2 nPositive.ne').mpr (show 2^1 ≤ n from vertices)
+  have floor := ((Nat.log2_eq_iff logPositive.ne').mp (show n.log2.log2 = n.log2.log2 from rfl)).1
+  have slackNat : 2^offset ≤ 2 * n.log2 := by
+    change 2^(n.log2.log2+1) ≤ _
+    rw [pow_succ, Nat.mul_comm 2 n.log2]
+    exact Nat.mul_le_mul_right 2 floor
+  have slackReal : (2 : ℝ)^offset ≤ 2 * (n.log2 : ℝ) := by exact_mod_cast slackNat
+  obtain window | ⟨X, valid, marginal⟩ :=
+    edge_uniform_factor_scaled_or_slack_window vertices positive (show 0 < offset by omega) G w
+  · exact Or.inl window
+  · right
+    refine ⟨X, valid, fun e => (marginal e).trans ?_⟩
+    calc
+      _ ≤ 8 * (2 * (n.log2 : ℝ)) * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ) := by gcongr
+      _ = _ := by ring
 
 /-- With `k` units of extra horizon, all possible exceptions lie in at
 most `log₂(n−1)` windows with endpoint ratio `1 + 1/k`. -/
