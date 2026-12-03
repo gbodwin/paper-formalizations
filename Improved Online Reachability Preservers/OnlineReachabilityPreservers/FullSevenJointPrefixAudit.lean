@@ -90,6 +90,18 @@ theorem jointPrefixAudit_crossings :
       (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide)
 
+/-- The split creates a size-five bridge with the opposite step as river. -/
+theorem jointPrefixAudit_split_has_fullFive :
+    Nonempty (Bridge (Before jointPrefixAuditPieces) 3) := by
+  let vertices : Fin 5 → Fin 13 := ![6,8,12,4,5]
+  let arcs : Fin 4 → JointPrefixAuditIndex :=
+    ![jointPrefixAuditLate,jointPrefixAuditDetourFirst,jointPrefixAuditDetourLast,jointPrefixAuditEarly]
+  have verticesDistinct : Function.Injective vertices := by decide
+  have arcsDistinct : Function.Injective arcs := by decide
+  have riverDifferent : ∀ i, jointPrefixAuditOpposite ≠ arcs i := by decide
+  have steps : ∀ i, Before jointPrefixAuditPieces (arcs i) (vertices i.castSucc) (vertices i.succ) := by decide
+  exact ⟨⟨vertices,arcs,jointPrefixAuditOpposite,verticesDistinct,arcsDistinct,riverDifferent,by decide,steps⟩⟩
+
 /-- The same trim erases the opposite start 6 and the predecessors of
 the two-step start 8. The two-step start itself survives. -/
 theorem jointPrefixAudit_repaired :
