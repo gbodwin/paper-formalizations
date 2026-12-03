@@ -1825,6 +1825,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [keeping the first piece of every row](OnlineReachabilityPreservers/HalfFiveForcedPieceDenseAudit.lean#L448)
   fits the row budget, retains \(127M/128\), and clears all supported
   conflicts. The lower bound concerns the untrimmed endpoint-cover method.
+- After choosing a fitting rectangle and an incidence support inside it,
+  form the forced pairs and their conflicts on that retained support.
+  For simple half-five-free input with both positive budgets at most \(M\), a cleaner
+  with \(M/8\) and all four original-average caps follows if the support
+  mass plus the number of incidences unaffected by the selected constraints
+  is at least \(M\). Every edge in a matching uses two affected incidences.
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveFittingAffected.lean#L15)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveFittingAffected.lean#L73).
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
@@ -2853,6 +2861,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   every full or half cutoff of at least two. In the dense branch at
   cutoff three or higher, both length and degree clipping use rowwise
   deletions, which preserve the original arrival order.
+- For simple input in either bridge convention with both positive budgets
+  at most \(M\), [capped subrows retaining half the input mass](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L13)
+  give both original budgets, all four original-average caps, and
+  \(M/8\) at the same cutoff. For [successive length and degree clipping](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L49),
+  count the remaining degree excess only after truncating the rows.
+  A combined loss of at most \(M/2\) suffices. The literal theorem
+  applies to distinct nonempty simple input at cutoffs of at least two.
+  [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L87).
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and
