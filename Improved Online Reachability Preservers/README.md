@@ -2233,6 +2233,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   distinct nonempty input and output.
   [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L124)
   · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L139).
+  After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L14)
+  can be trimmed to at most one vertex per selected row. If that costs
+  at most \(M/6\) in original mass, the indexed witness retains at least
+  \(M/1176\). This budget holds when each directed triangle in the pruned
+  family meets a row of length at most \(1+\lfloor M/(6p)\rfloor\).
+  The same threshold gives [indexed](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L55)
+  and [distinct nonempty](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L87)
+  witnesses with both original budgets and all four output-average caps.
+  The input is simple and half-six-free, with positive budgets at most
+  its mass. Distinct nonempty input gives retention at least \(M/21168\).
   An arrival-sensitive cover only needs to hit compatible terminal
   patterns whose first cycle row arrives after its last, along with
   all supporting row overlaps. A six-row half-bridge-free example
@@ -3286,8 +3296,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L39)
   · [Erasure witness](OnlineReachabilityPreservers/FullSevenSynchronizedCleaning.lean#L69).
 - If every directed triangle on three distinct original rows uses a row
-  of length at most three, [trimming those rows to their first vertex](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L12)
-  erases at most a quarter of the mass in the dense case. For simple
+  of length at most three, [keeping at most the first vertex on every such short row](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L12)
+  erases at most a quarter of the mass when \(M>8\max(n,p)\). For simple
   full-seven-free input with the same budget conditions, the
   [indexed](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L54)
   and [literal](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L97)
