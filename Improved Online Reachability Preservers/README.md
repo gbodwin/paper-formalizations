@@ -1387,6 +1387,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   all four original caps and retention \(M/288\).
   [Indexed charge test](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
+- When the original-width splits preserve the half cutoff after
+  opposite pruning, a crop score above the integer lower-cap charges
+  yields retention \(M/8\) by repeating a surviving block on disjoint
+  labels. At half cutoff five this gives a quadratic test for simple
+  nonempty input with positive budgets and \(M\ge n\). The simpler
+  linear test within each interval of constant integer length charge
+  covers mean row lengths \([82/5,20]\) and \([21,24]\) for distinct
+  nonempty input, with both original budgets and all four original caps.
+  [Positive crop margin](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L13)
+  · [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
 - For each fixed finite cutoff, sufficiently large original budgets
   and both original averages at most 128 give a full-bridge-free
   witness through that cutoff. The distinct nonempty simple input

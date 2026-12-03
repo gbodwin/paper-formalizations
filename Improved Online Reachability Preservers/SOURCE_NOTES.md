@@ -1276,6 +1276,21 @@ through twenty. Distinct nonempty input and output use the same factor.
 · [Indexed original-average witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
 · [Distinct witness at mean seventeen through twenty](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 
+For opposite-pruned mass \(K\), the crop score \(K-4K^2/(31M)\)
+suffices for one eighth retention when it strictly exceeds the integer
+lower-cap charges and the width splits preserve the cutoff. Use the
+existing crop theorem to obtain a positive block, then repeat it on
+disjoint labels within the budgets. At half cutoff five for nonempty
+simple input, pruning retains at least \((M+p)/2\). For \(a=\lfloor(M-1)/(4p)\rfloor\), the quadratic test
+is \(124aMp+4p^2<27M^2+54Mp\). It bounds the vertex peeling charge
+by \(M/4\) and uses the exact row charge \(ap\). With \(M>5p\),
+\(620ap\le135M+266p\) implies the quadratic test. That inequality
+holds throughout the mean-length intervals \([82/5,20]\) and
+\([21,24]\). General half-five cleaning remains open.
+[Positive crop margin](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L13)
+· [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
+
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed
 witness has length at least two, half-two exclusion already makes the rows

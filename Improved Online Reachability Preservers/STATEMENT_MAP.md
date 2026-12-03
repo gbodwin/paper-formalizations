@@ -4445,6 +4445,19 @@ through twenty satisfies the test and gives a distinct nonempty witness.
 [Indexed original-average witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L181)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenHalfFiveMeanLength.lean#L195).
 
+When the opposite-pruned width splits are admissible at the given
+half cutoff, a strict surplus over the integer peeling charge suffices.
+Repeat the surviving positive block to obtain \(M/8\) within both old
+budgets and all four original caps. At half cutoff five, simple
+nonempty input has enough pruning credit under
+\(124aMp+4p^2<27M^2+54Mp\), where \(a=\lfloor(M-1)/(4p)\rfloor\).
+The distinct nonempty version takes the simpler sufficient condition
+\(M>5p\) and \(620ap\le135M+266p\), including mean lengths
+\([82/5,20]\) and \([21,24]\).
+[Positive crop margin](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L13)
+· [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
+
 A regular path family with any common integer degree and row
 length at least two can exclude full bridges at every prescribed
 finite cutoff. Disjoint copies preserve the exact regularity. When
