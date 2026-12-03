@@ -1179,10 +1179,19 @@ to \(\lfloor4M/n\rfloor\). If the sum of these two losses and the rounded
 peeling charge on all \(n\) vertices and \(p\) rows is strictly below
 \(M\), the resulting witness again retains at least \(M/8\) at the
 original averages. The degree loss is counted after length truncation.
+At cutoff at least three in either mode, let \(L=\lfloor4M/p\rfloor\),
+\(D=\lfloor4M/n\rfloor\), \(G=4D-2\), and
+\(U=\min(M,\lfloor 2(n^2-n)/(4L-2)\rfloor)\). Write \(c\) for
+the rounded charge. The budget-only sufficient test is
+\((G-2)U+(p^2-p)+2M+Gc<GM\). The half-two pair count bounds the
+length loss \(T\) by \(U\). The half-three count bounds the scaled
+degree loss by \(p^2-p+2(M-T)\), since it applies to the shortened
+rows. Thus the coefficient of \(T\) in the combined bound is \(G-2\).
 [Real-valued margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
 · [Rounded margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
 · [Distinct output above mean length four](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
-· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
+· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138)
+· [Budget-only clipping test](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L186).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

@@ -4935,12 +4935,17 @@ cutoff at least two. The real-valued test implies the rounded test.
 For an indexed input on the given \(n\) vertex labels and \(p\) row
 labels, clipping lengths and then degrees also suffices. The two
 successive losses plus the rounded peeling charge for all those labels,
-including unused ones, must sum to less than the input mass. General
+including unused ones, must sum to less than the input mass. For
+simple indexed input at cutoff at least three in either mode, the
+budget-only test bounds the length loss by half-two exclusion and the
+subsequent degree loss by half-three exclusion on the shortened rows.
+It yields the same retention when its strict inequality holds. General
 existence of a suitable rectangle remains open.
 [Real-valued peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
 · [Rounded peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
-· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
+· [Exact clipping loss](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138)
+· [Budget-only clipping test](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L186).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

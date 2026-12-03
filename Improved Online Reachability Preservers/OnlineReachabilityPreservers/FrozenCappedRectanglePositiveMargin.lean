@@ -178,4 +178,79 @@ theorem regularization_list_frozen_after_length_degree_clipping_of_positive_marg
     pathCap degreeFits upper (univ : Finset (Fin n)) (univ : Finset (Fin p)) (by simp) (by simp) ?_
   simpa only [card_univ,Fintype.card_fin,inter_univ,List.toFinset_card_of_nodup (simpleKept _)] using margin
 
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- The half-two row-pair bound limits length loss. The half-three
+intersection bound on the shortened rows then limits degree loss.
+This accounts for the smaller mass in the second step. -/
+theorem regularization_list_frozen_of_half_three_clipping_budget {half : Bool} {k n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (three : 3 ≤ k) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (fits : let M := ∑ i, (paths i).length
+      let L := 4*M/p
+      let D := 4*M/n
+      let G := 4*D-2
+      let maxLengthLoss := min M (2*(n*n-n)/(4*L-2))
+      let charge := ((M-1)/(4*n))*n + ((M-1)/(4*p))*p
+      (G-2)*maxLengthLoss + (p*p-p) + 2*M + G*charge < G*M) :
+    let M := ∑ i, (paths i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let L := 4*M/p
+  let D := 4*M/n
+  let G := 4*D-2
+  let charge := ((M-1)/(4*n))*n + ((M-1)/(4*p))*p
+  let short (i : Fin p) := (paths i).take L
+  let T := listLengthExcess paths L
+  let Y := listDegreeExcess short D
+  let S := ∑ i, (short i).length
+  let pairs := p*p-p
+  let maxLengthLoss := min M (2*(n*n-n)/(4*L-2))
+  change (G-2)*maxLengthLoss+pairs+2*M+G*charge<G*M at fits
+  have lPos : 0<L := (four_average_width hp long).1
+  have dPos : 0<D := (four_average_width hn dense).1
+  have lFactor : 0<4*L-2 := by omega
+  have gTwo : 2≤G := by dsimp [G]; omega
+  have free : HalfBridgeFree (Before paths) k := by
+    cases half
+    · exact (show BridgeFree (Before paths) k from allowed).halfFree
+    · exact allowed
+  have sub (i : Fin p) : (short i).Sublist (paths i) := List.take_sublist _ _
+  have shortSimple (i : Fin p) : (short i).Nodup := (sub i).nodup (simple i)
+  have shortFree : HalfBridgeFree (Before short) k :=
+    localOrderAdmissible_of_sublist (half := true) simple sub free
+  have pathLoss : S+T=M := by
+    unfold S T M listLengthExcess
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    rw [show (short i).length = min L (paths i).length from List.length_take]
+    omega
+  have rowOverflow : (4*L-2)*T ≤ 2*(n*n-n) := listLengthExcess_mul_le_halfTwo paths simple free (by omega) lPos
+  have tFits : T≤maxLengthLoss := le_min (by omega)
+    ((Nat.le_div_iff_mul_le lFactor).mpr (by rwa [Nat.mul_comm T]))
+  have degreeOverflow : G*Y≤pairs+2*S := by
+    apply le_trans _ (listDegree_square_sub_sum_le_halfThree short shortSimple shortFree three)
+    unfold Y listDegreeExcess
+    rw [mul_sum]
+    exact sum_le_sum fun _ _ => overflow_le_ordered_pairs dPos
+  have split : G*T=(G-2)*T+2*T := by rw [← Nat.add_mul,Nat.sub_add_cancel gTwo]
+  have both : G*(T+Y)≤(G-2)*T+pairs+2*M := by
+    rw [Nat.mul_add,split]
+    omega
+  have charged : G*(T+Y+charge) < G*M := calc
+    _ ≤ (G-2)*T+pairs+2*M+G*charge := by
+      rw [Nat.mul_add]
+      exact Nat.add_le_add_right both _
+    _ ≤ (G-2)*maxLengthLoss+pairs+2*M+G*charge := by
+      gcongr
+    _ < _ := fits
+  have loss : T+Y+charge<M := by
+    by_contra! tooLarge
+    exact (Nat.not_lt_of_ge (Nat.mul_le_mul_left G tooLarge)) charged
+  exact regularization_list_frozen_after_length_degree_clipping_of_positive_margin paths simple allowed hn hp dense long loss
+
 end OnlineReachabilityPreservers

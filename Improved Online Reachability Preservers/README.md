@@ -1618,11 +1618,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(n\) vertex labels and \(p\) row labels, clipping by length and then
   by degree gives the same retention when the clipping loss plus the
   rounded peeling charge on all those labels is less than the input
-  mass. This charge counts unused labels too.
+  mass. This charge counts unused labels too. At cutoff three or higher,
+  pair counting gives a sufficient test using just the two budgets and
+  input mass, with the degree loss estimated after shortening the rows.
   [Real-valued peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L67)
   · [Rounded peeling margin](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L16)
   · [Distinct output](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L85)
-  · [Clip lengths and degrees](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138).
+  · [Clip lengths and degrees](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L138)
+  · [Budget-only clipping test](OnlineReachabilityPreservers/FrozenCappedRectanglePositiveMargin.lean#L186).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)
