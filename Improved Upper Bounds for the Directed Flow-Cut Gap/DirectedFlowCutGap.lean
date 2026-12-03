@@ -675,6 +675,7 @@ import DirectedFlowCutGap.EdgeFactorOrientation
 import DirectedFlowCutGap.EdgeFactorResidualBudget
 import DirectedFlowCutGap.EdgeFactorReversal
 import DirectedFlowCutGap.EdgeFactorSearchDomain
+import DirectedFlowCutGap.EdgeFactorTieOrder
 import DirectedFlowCutGap.EdgeFactorWeakConnectivity
 import DirectedFlowCutGap.EdgeFactorWeakConnectivityCheck
 import DirectedFlowCutGap.EdgeFlow

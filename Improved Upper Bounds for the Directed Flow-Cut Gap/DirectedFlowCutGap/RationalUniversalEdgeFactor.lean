@@ -7,6 +7,7 @@ import DirectedFlowCutGap.ExactSmallEdgeFactors
 import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.EdgeFactorOrderedGeneration
 import DirectedFlowCutGap.EdgeFactorOrientation
+import DirectedFlowCutGap.EdgeFactorTieOrder
 import DirectedFlowCutGap.RationalNearUnitEdgeFactor
 
 /-! Compute the paper's least integer edge factor for a rational total
@@ -174,7 +175,7 @@ private def looplessGraphs (n : ℕ) : List (Adjacency n) :=
   (distinctPairs n).sublists.map adjacencyOf
 
 private def eligible {n : ℕ} (A : Adjacency n) : Bool :=
-  preferred A && EdgeFactorWeakConnectivity.check A
+  preferred A && EdgeFactorWeakConnectivity.check A && EdgeFactorTieOrder.check A
 
 private def orderedGraphs (n : ℕ) : List (Adjacency n) :=
   ((EdgeFactorOrderedGeneration.edgeLists n).map adjacencyOf).filter eligible
@@ -222,7 +223,7 @@ private theorem active_factor_on_preferred {n : ℕ} (W : ℚ≥0) (A : Adjacenc
     HasEdgeRoundingFactor (graph A) w
       (candidateMax (orderedGraphs n) EdgeFactorSearchDomain.reachablePairs
         RationalEdgeFactorRegions.boundedActiveCandidates W : ℝ) := by
-  obtain ⟨e,ordered⟩ := EdgeFactorDegreeOrder.exists_degree_ordered_relabel A
+  obtain ⟨e,ordered,tied⟩ := EdgeFactorTieOrder.exists_checked_relabel A
   let B := EdgeFactorDegreeOrder.relabel e A
   have noLoops (v : Fin n) : ¬ (graph B).Adj v v := by
     intro adjacent
@@ -243,7 +244,7 @@ private theorem active_factor_on_preferred {n : ℕ} (W : ℚ≥0) (A : Adjacenc
   have admitted : B ∈ orderedGraphs n := by
     refine List.mem_filter.mpr ⟨List.mem_map.mpr ⟨edges,listed,EdgeFactorDegreeOrder.graph_injective sameGraph⟩,?_⟩
     have admitsOrientation : preferred B = true := by simpa only [B,preferred_relabel] using retained
-    rw [eligible,admitsOrientation,(EdgeFactorWeakConnectivity.check_iff B).mpr sameComponent]
+    rw [eligible,admitsOrientation,(EdgeFactorWeakConnectivity.check_iff B).mpr sameComponent,tied]
     rfl
   let weight : Edge n → ℝ≥0 := fun p => w ((Equiv.prodCongr e e) p)
   have relabeled : totalEdgeWeight (graph B) weight ≤ (W : ℝ≥0) := by

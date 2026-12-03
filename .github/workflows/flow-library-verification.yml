@@ -1204,6 +1204,7 @@ jobs:
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$part.lean"
           done
           timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalUniversalEdgeFactorSmoke.lean"
+          timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/EdgeFactorTieOrderSmoke.lean"
       - name: Verify exact small edge factors and the saturated weight budget
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |

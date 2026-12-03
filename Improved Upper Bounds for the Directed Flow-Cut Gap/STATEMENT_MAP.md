@@ -927,3 +927,13 @@ fair-tape marginal bound assumes an allowance at most the original
 factor. The linear branch also checks distinct support at most the
 vertex count and bounds its accepted family by twice that count. The
 unrestricted short-family and general runtime obligations remain open.
+
+The [equal-outdegree relabeling screen](DirectedFlowCutGap/EdgeFactorTieOrder.lean)
+prunes the exact rational universal edge-factor search. It discards a
+labeling when swapping two equal-outdegree vertices gives a smaller
+adjacency code. A minimum code among the degree-ordered relabelings
+passes the screen, and relabeling transfers the original-weight
+rounding bound. The surviving search therefore computes the same
+universal factor for every rational budget. The four-vertex fixture
+reduces the previously eligible support count from 564 to 151. The
+remaining general exact factor search is exhaustive.
