@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.WeakDecompositionWeightScaledHorizon
 import DirectedFlowCutGap.WeakDecompositionCriticalBudgets
+import DirectedFlowCutGap.UniformShortBlocks
 
 /-! An edge whose allowed marginal is at least one can be included in every
 cut. Deleting all such edges before building the family can reduce both the
@@ -344,6 +345,119 @@ theorem edge_uniform_factor_scaled_of_paid_or_tiny_weight {n multiplier : Nat}
     (slack := 1) vertices positive Nat.one_pos G w unit
   simp only [Nat.cast_one, mul_one, Nat.one_mul] at guarded
   exact guarded stable
+
+/-- After paying the heavy edges, a weak-component label lets each remaining
+block use its own transformed factor. Align the block cuts at the common
+original-budget horizon before restoring the paid edges. -/
+theorem edge_uniform_factor_scaled_of_paid_components {n multiplier slack : Nat}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier) (slackPositive : 0 < slack)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (label : Fin n → ι)
+    (same : let a := efg n (totalEdgeWeight G w)
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
+      ∀ ⦃s t⦄, H.Adj s t → label s = label t)
+    (stable : let W := totalEdgeWeight G w
+      let a := efg n W
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
+      ∀ i, efg n (totalEdgeWeight
+        (restrictEdges H (Finset.univ.filter (fun e => label e.1 = i)))
+        (budgetReweight (a * multiplier) w)) ≤ slack * a) :
+    let W := totalEdgeWeight G w
+    let a := efg n W
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        8 * (slack : ℝ) * (a : ℝ) * (w e : ℝ) := by
+  classical
+  let W := totalEdgeWeight G w
+  let a := efg n W
+  let b := slack * a
+  let loss : ℝ := 8 * (slack : ℝ) * (a : ℝ)
+  let H := edgeDeletedGraph G (heavyEdges G w loss)
+  let blocks (i : ι) : Finset (Fin n × Fin n) := Finset.univ.filter fun e => label e.1 = i
+  let B (i : ι) := restrictEdges H (blocks i)
+  let q := budgetReweight (a * multiplier) w
+  let T := factorScaledEdgeHorizon n multiplier W
+  have hn : 0 < n := by omega
+  have ht : 0 < T := factorScaledEdgeHorizon_pos n multiplier W
+  have active : 0 < a := efg_pos_of_big_budget vertices unit
+  have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
+  have aLeB : a ≤ b := by
+    simpa only [Nat.one_mul] using Nat.mul_le_mul_right a slackPositive
+  have cover (s t : Fin n) (_ : (s,t) ∈ edgeThresholdDemands H w) (path : SimplePath H s t) :
+      ∃ i, path.edges ⊆ blocks i := by
+    refine ⟨label s, ?_⟩
+    have stays (i : Fin (path.edgeLength+1)) : label (path.vertex i) = label s := by
+      induction i using Fin.induction with
+      | zero => rw [path.source_eq]
+      | succ i earlier => exact (same (path.adjacent i)).symm.trans earlier
+    intro e inPath
+    obtain ⟨i,rfl⟩ := (path.mem_edges e).mp inPath
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, stays i.castSucc⟩
+  have overlap (e : Fin n × Fin n) (_ : e ∈ graphEdges H) (_ : 0 < w e) :
+      (Finset.univ.filter fun i => e ∈ graphEdges (B i)).card ≤ 1 := by
+    apply Finset.card_le_one.mpr
+    intro i hi j hj
+    have owner (k : ι) (member : k ∈ Finset.univ.filter fun i => e ∈ graphEdges (B i)) :
+        label e.1 = k :=
+      (Finset.mem_filter.mp ((mem_graphEdges (B k) e).mp (Finset.mem_filter.mp member).2).2).2
+    exact (owner i hi).symm.trans (owner j hj)
+  have localFamily (i : ι) : ∃ Y : Fin T → Finset (Fin n × Fin n),
+      (∀ t, Y t ⊆ graphEdges (B i) ∧ IsIntegralEdgeCut (B i) (Y t) (edgeThresholdDemands (B i) w)) ∧
+      ∀ e, ((Finset.univ.filter fun t => e ∈ Y t).card : ℝ) / (T : ℝ) ≤ loss * (w e : ℝ) := by
+    have weightBound : totalEdgeWeight (B i) w ≤ W := by
+      apply Finset.sum_le_sum_of_subset
+      intro e member
+      have still : e ∈ graphEdges H :=
+        (mem_graphEdges H e).mpr ((mem_graphEdges (B i) e).mp member).1
+      exact (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp still).1
+    have factorBound : efg n (totalEdgeWeight (B i) q) ≤ b := stable i
+    have oracle : HasEdgeRoundingFactor (B i) q (b : ℝ) := WeakDecomposition.edge_factor_mono
+      (efg_bound n _ (B i) q rfl) (Nat.cast_le.mpr factorBound)
+    obtain ⟨Y, valid, marginal⟩ :=
+      edge_uniform_of_certified_factor_scale_atMost hn positive active aLe aLeB (B i) w weightBound oracle
+    refine ⟨Y, valid, fun e => (marginal e).trans_eq ?_⟩
+    dsimp only [b, loss]
+    rw [Nat.cast_mul]
+    ring
+  obtain ⟨Y, valid, marginal⟩ :=
+    UniformShortBlocks.joinAligned ht H w loss (by dsimp only [loss]; positivity)
+      blocks overlap cover localFamily
+  have each (t : Fin T) : Y t ⊆ graphEdges H ∧ IsIntegralEdgeCut H (Y t) (edgeThresholdDemands H w) := by
+    apply valid
+    unfold familyLaw
+    exact (PMF.mem_support_map_iff Y _ _).mpr ⟨t, by simp, rfl⟩
+  have count (e : Fin n × Fin n) :
+      ((Finset.univ.filter fun t => e ∈ Y t).card : ℝ) / (T : ℝ) ≤ loss * (w e : ℝ) := by
+    simpa only [familyLaw_marginal, Nat.cast_one, one_mul] using marginal e
+  obtain ⟨lifted, liftedMarginal⟩ := restore_heavy_edges ht G w loss Y each count
+  exact ⟨fun i => Y i ∪ heavyEdges G w loss, lifted, liftedMarginal⟩
+
+/-- At slack one it suffices to compare each transformed component budget
+with the original total, even if the combined transformed total is larger. -/
+theorem edge_uniform_factor_scaled_of_paid_component_budgets {n multiplier : Nat}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (label : Fin n → ι)
+    (same : let a := efg n (totalEdgeWeight G w)
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (a : ℝ)))
+      ∀ ⦃s t⦄, H.Adj s t → label s = label t)
+    (budgets : let W := totalEdgeWeight G w
+      let a := efg n W
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (a : ℝ)))
+      ∀ i, totalEdgeWeight (restrictEdges H (Finset.univ.filter (fun e => label e.1 = i)))
+        (budgetReweight (a * multiplier) w) ≤ W) :
+    let W := totalEdgeWeight G w
+    let a := efg n W
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤ 8 * (a : ℝ) * (w e : ℝ) := by
+  have guarded := edge_uniform_factor_scaled_of_paid_components
+    (slack := 1) vertices positive Nat.one_pos G w unit label
+  simp only [Nat.cast_one, mul_one, Nat.one_mul] at guarded
+  exact guarded same fun i => efg_mono_weight (by omega) (budgets i)
 
 end
 end DirectedFlowCutGap.ExactFlowCutGap

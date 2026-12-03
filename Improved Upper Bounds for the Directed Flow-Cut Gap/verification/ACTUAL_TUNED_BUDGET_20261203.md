@@ -44,15 +44,23 @@ weight, the scaled residual stays within the original total. The lifted
 family then has the shorter horizon at marginal bound
 `8 efg(n,W) w(e)`. Every lifted cut meets the original distance demands.
 
-For real weights, the actual transformed residual factor can be compared with
-`slack * efg(n,W)` after paying every edge whose permitted marginal reaches
-one. This preserves the shorter horizon and gives marginal bound
-`8 * slack * efg(n,W) * w(e)`. At slack one, the transformed residual stays
-within the original total exactly when the union of paid arcs and arcs at or
-below the reweighting cutoff carries at least `W/(efg(n,W)*multiplier+1)`.
-The union counts an arc in both groups only once. Every lifted cut serves the
-original demands. The unrestricted case still requires a sufficient budget or
-factor comparison.
+For real weights with at least two vertices and original total `W ≥ 1`,
+choose positive integer multiplier and slack. Pay every original edge whose
+permitted marginal reaches one. If the factor at the actual transformed
+residual total is at most `slack * efg(n,W)`, the lifted family has the
+shorter horizon and marginal bound `8 * slack * efg(n,W) * w(e)`. At slack one,
+the transformed residual stays within the original total exactly when the
+union of paid arcs and arcs at or below the reweighting cutoff carries at
+least `W/(efg(n,W)*multiplier+1)`. The union counts overlap once. The mass
+condition suffices for the factor comparison, and every lifted cut serves
+the original demands. The unrestricted case remains open.
+
+After removing paid edges, a label constant along every residual arc lets
+each weak component use its own transformed factor or budget. The original
+total sets one common horizon, so the aligned component cuts have the same
+marginal bound without a padding loss. At slack one it suffices that each
+transformed component budget fits the original total. Their sum can exceed
+that total. Reintroducing the paid edges preserves the original demands.
 
 The literal paid-residual sampler checks the actual transformed residual
 sum against the original total, with one exact-profile query for the
