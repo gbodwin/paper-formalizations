@@ -3443,6 +3443,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   deletions. A charge at most \(M/3\) yields \(M/104\) retention at the
   original budgets and caps. Distinct nonempty input gives a
   [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenSequentialRepair.lean#L196).
+- At [prescribed width six](OnlineReachabilityPreservers/FullSevenFlexibleOppositeAudit.lean#L55),
+  a full-bridge-free original acquires a size-five bridge. Covering
+  the two [same-vertex conflicts](OnlineReachabilityPreservers/FullSevenFlexibleOppositeAudit.lean#L86)
+  requires at least two incidences. Deleting the single shared early
+  endpoint [restores full-seven exclusion](OnlineReachabilityPreservers/FullSevenFlexibleOppositeAudit.lean#L142)
+  and leaves no second-stage charge, while the
+  [bare two-step return](OnlineReachabilityPreservers/FullSevenFlexibleOppositeAudit.lean#L190)
+  survives.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
