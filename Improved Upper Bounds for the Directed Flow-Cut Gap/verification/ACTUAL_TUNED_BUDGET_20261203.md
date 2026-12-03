@@ -253,3 +253,15 @@ two vertices proves that (1,0) is a reachable original threshold-one
 demand. The total is now 769/128 and the mandatory drop still prevents
 a tail-budget certificate. The paid-edge result supplies a one-cut
 family at the original universal factor with allowance sixteen.
+
+The general compiled fallback now searches the original ordered
+candidate tree with two pruning checks. If the first cut in a branch
+already works, all supersets cost at least as much. If the maximal
+cut leaves a demand path, all subsets leave it. When neither test
+decides the branch, the two child minima are combined with the
+original left-biased price rule. Lean equates this result to exhaustive
+selection for every demand list, permitted arc set and nonnegative
+price function. The executable checks include sixteen strictly
+positive price assignments on the ordered reference and a 43-arc
+graph whose last-ordered bridge is mandatory. Worst-case runtime for
+the general positive-price search remains open.

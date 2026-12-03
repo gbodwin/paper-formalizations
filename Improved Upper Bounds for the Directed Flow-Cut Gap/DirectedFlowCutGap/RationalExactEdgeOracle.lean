@@ -318,6 +318,15 @@ private theorem first_zeroPrice_iff {n : ℕ} (c : Edge n → ℚ≥0) (ys : Lis
   simp only [decide_eq_true_eq, List.all_eq_true, ← List.mem_toFinset]
   exact Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => zero_le)
 
+private theorem checkCut_eq_closed_of_candidate {n : Nat} (A : Adjacency n)
+    (D : List (Edge n)) (avoid X : Finset (Edge n)) (permits : X ⊆ (allowedArcs A avoid).toFinset) :
+    checkCut A D X = checkClosedDemands A D X := by
+  have arcs : ∀ e ∈ X, A[e.1.val][e.2.val] = true := by
+    intro e member
+    have permitted := List.mem_toFinset.mp (permits member)
+    exact (mem_graphEdges _ _).mp ((mem_allowedArcs A avoid e).mp permitted).1
+  simp only [checkCut_compiler_eq, checkCutClosure, decide_eq_true arcs, Bool.true_and]
+
 private theorem first_free_cut_search {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
     (candidates A D avoid).find? (fun X => decide ((∑ e ∈ X, c e) = 0)) =
@@ -338,13 +347,10 @@ private theorem first_free_cut_search {n : ℕ} (A : Adjacency n) (D : List (Edg
   congr 1
   apply List.find?_congr
   intro ys included
-  simp only [checkCut_compiler_eq, checkCutClosure]
-  have arcs : ∀ e ∈ ys.toFinset, A[e.1.val][e.2.val] = true := by
-    intro e member
-    have selected := (List.mem_sublists.mp included).subset (List.mem_toFinset.mp member)
-    have permitted := (List.mem_filter.mp selected).1
-    exact (mem_graphEdges _ _).mp ((mem_allowedArcs A avoid e).mp permitted).1
-  simp only [decide_eq_true arcs, Bool.true_and]
+  apply checkCut_eq_closed_of_candidate A D avoid
+  intro e member
+  have selected := (List.mem_sublists.mp included).subset (List.mem_toFinset.mp member)
+  exact List.mem_toFinset.mpr (List.mem_filter.mp selected).1
 
 private theorem checkClosedDemands_mono {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     {X Y : Finset (Edge n)} (sub : X ⊆ Y) (valid : checkClosedDemands A D X = true) :
@@ -384,6 +390,82 @@ theorem selectAvoiding_eq_none_of_full_not_cut {n : ℕ} (A : Adjacency n) (D : 
     exact infeasible (checkClosedDemands_mono A D included ((checkClosedDemands_iff A D X).mpr valid))
   simp [selectAvoiding,empty]
 
+private def pruneCutTree {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (chosen : Finset α) : List α → Option (Finset α)
+  | [] => if accept chosen then some chosen else none
+  | a :: rest =>
+    if accept chosen then some chosen
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      (pruneCutTree accept fee chosen rest).merge (minOn fee)
+        (pruneCutTree accept fee (insert a chosen) rest)
+    else none
+
+private theorem pruneCutTree_eq_minOn {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (reverseArcs : List α) (chosen : Finset α) :
+    pruneCutTree accept fee chosen reverseArcs =
+      ((reverseArcs.reverse.sublists.map fun ys => chosen ∪ ys.toFinset).filter accept).minOn? fee := by
+  induction reverseArcs generalizing chosen with
+  | nil => cases h : accept chosen <;> simp [pruneCutTree,h]
+  | cons a rest ih =>
+    unfold pruneCutTree
+    by_cases already : accept chosen = true
+    · rw [ite_eq_left already]
+      obtain ⟨tail, first⟩ := sublists_starts_empty (a :: rest).reverse
+      rw [first]
+      have firstFiltered :
+          (List.map (fun ys : List α => chosen ∪ ys.toFinset) ([] :: tail)).filter accept =
+            chosen :: (tail.map fun ys => chosen ∪ ys.toFinset).filter accept := by simp [already]
+      rw [firstFiltered, List.minOn?_cons]
+      cases found : ((tail.map fun ys => chosen ∪ ys.toFinset).filter accept).minOn? fee with
+      | none => rfl
+      | some other =>
+        have member := List.minOn?_mem found
+        obtain ⟨ys, _, rfl⟩ := List.mem_map.mp (List.mem_filter.mp member).1
+        have price := feeMono (Finset.subset_union_left : chosen ⊆ chosen ∪ ys.toFinset)
+        simp [minOn_eq_left price]
+    rw [ite_eq_right already]
+    by_cases possible : accept (chosen ∪ (a :: rest).toFinset) = true
+    · rw [ite_eq_left possible, ih chosen, ih (insert a chosen)]
+      have appendLast (ys : List α) : chosen ∪ (ys ++ [a]).toFinset = insert a chosen ∪ ys.toFinset := by
+        ext e
+        simp [List.toFinset_append]
+      rw [List.reverse_cons, List.sublists_concat, List.map_append, List.filter_append, List.minOn?_append]
+      simp only [List.map_map, Function.comp_def, appendLast]
+    · rw [ite_eq_right possible]
+      have noCandidate :
+          ((a :: rest).reverse.sublists.map fun ys => chosen ∪ ys.toFinset).filter accept = [] := by
+        apply List.eq_nil_iff_forall_not_mem.mpr
+        intro Z member
+        obtain ⟨ys, listed, rfl⟩ := List.mem_map.mp (List.mem_filter.mp member).1
+        have subset : chosen ∪ ys.toFinset ⊆ chosen ∪ (a :: rest).toFinset := by
+          apply Finset.union_subset_union (Finset.Subset.refl _)
+          intro e included
+          exact List.mem_toFinset.mpr
+            (List.mem_reverse.mp ((List.mem_sublists.mp listed).subset (List.mem_toFinset.mp included)))
+        exact possible (acceptMono subset (List.mem_filter.mp member).2)
+      rw [noCandidate, List.minOn?_nil]
+
+theorem selectAvoiding_eq_pruned_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    selectAvoiding A D avoid c =
+      pruneCutTree (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e) ∅ (allowedArcs A avoid).reverse := by
+  have sameCuts : candidates A D avoid =
+      ((allowedArcs A avoid).sublists.map List.toFinset).filter (checkClosedDemands A D) := by
+    unfold candidates
+    apply List.filter_congr
+    intro X listed
+    obtain ⟨ys, here, rfl⟩ := List.mem_map.mp listed
+    apply checkCut_eq_closed_of_candidate A D avoid
+    intro e member
+    exact List.mem_toFinset.mpr ((List.mem_sublists.mp here).subset (List.mem_toFinset.mp member))
+  let fee (X : Finset (Edge n)) := ∑ e ∈ X, c e
+  have feesMono : Monotone fee := fun _ _ sub => Finset.sum_le_sum_of_subset sub
+  have exactTree := pruneCutTree_eq_minOn (checkClosedDemands A D) fee
+    (fun _ _ sub valid => checkClosedDemands_mono A D sub valid) feesMono (allowedArcs A avoid).reverse ∅
+  simpa only [selectAvoiding, sameCuts, List.reverse_reverse, Finset.empty_union] using exactTree.symm
+
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
   if checkCutClosure A D ∅ then some ∅
@@ -391,13 +473,12 @@ private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     let free := zeroPriceArcs A avoid c
     if checkClosedDemands A D free.toFinset then
       some (greedyFirstCut (checkClosedDemands A D) ∅ free.reverse)
-    else if checkClosedDemands A D (allowedArcs A avoid).toFinset then
-      (candidates A D avoid).minOn? fun X => ∑ e ∈ X, c e
-    else none
+    else pruneCutTree (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e) ∅ (allowedArcs A avoid).reverse
 
 /-- Check the empty cut first, then test whether the available zero-price
 arcs can cut all demands. Greedy pruning preserves the first zero-price
-minimum. If even the full allowed set fails, return none before enumerating. -/
+minimum. For other prices search in the original order and prune a block
+when its maximal cut fails or its earliest cut already succeeds. -/
 @[csimp] theorem selectAvoiding_compiler_eq : @selectAvoiding = @selectAvoidingEarly := by
   funext n A D avoid c
   unfold selectAvoidingEarly
@@ -408,10 +489,7 @@ minimum. If even the full allowed set fails, return none before enumerating. -/
     split
     · rename_i valid
       exact selectAvoiding_eq_first_free_cut A D avoid c valid
-    · split
-      · rfl
-      · rename_i failed
-        exact selectAvoiding_eq_none_of_full_not_cut A D avoid c failed
+    · exact selectAvoiding_eq_pruned_tree A D avoid c
 
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}
