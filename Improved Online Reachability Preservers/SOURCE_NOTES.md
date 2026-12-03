@@ -1158,10 +1158,16 @@ most \(M\). Every subsequence selection with factor-\(c\) caps has mass
 at most \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\). The scales may
 be the output means, the input means, or any other common scales.
 The deletion keeps the original row and vertex identities, up to relabeling.
-Vertex splitting, row splitting and replacement can create additional
-witnesses. The general constant-retention existence claims remain open.
-[Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L71)
-· [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L416).
+For this same family, choose the smallest width \(2^{i+1}\) and degree
+\(2^j\) that reach the respective input averages. Each is at most twice
+its input average. Repeat the corresponding regular block
+\(t^2 2^{2t-(i+1+j)}\) times on disjoint labels. The replacement has
+exactly mass \(M\), fits both original budgets, excludes every full bridge,
+and meets all four factor-four caps at the input and output averages.
+The general constant-retention existence claims remain open.
+[Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L74)
+· [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L680)
+· [Equal-mass replacement](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L421).
 
 
 

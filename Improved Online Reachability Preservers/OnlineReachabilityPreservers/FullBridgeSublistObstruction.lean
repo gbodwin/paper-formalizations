@@ -1,9 +1,12 @@
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Nat.Log
 import Mathlib.NumberTheory.Bertrand
+import OnlineReachabilityPreservers.FrozenBoundaryCases
+import OnlineReachabilityPreservers.OutputAverageDistinctCleaning
 import OnlineReachabilityPreservers.PrimeMomentFullRows
+import OnlineReachabilityPreservers.RepeatedRegularPaths
 
-/-! A worst-case bound for cleaning by taking a subsequence of each row. -/
+/-! A worst-case bound for subsequence cleaning and an exact-mass replacement for the same example. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -412,8 +415,10 @@ private theorem exists_dyadic_full_profiles {n q : ℕ} [Fact (Nat.Prime q)]
 output-average regularization by subsequences retains at most a
 constant times the inverse square of the logarithm of the input mass.
 Rows may be discarded by replacing them with empty lists.
-The upper bound even allows any joint positive scales satisfying the caps. -/
-theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
+The upper bound allows any joint positive scales satisfying the caps.
+The same budgets admit a regular replacement of equal mass, with all four
+bounds at both the input and output averages. -/
+theorem exists_full_free_dyadic_sublist_obstruction_and_repacking (n : ℕ) (levels : 0 < n) :
     ∃ (I V : Type) (finiteI : Fintype I) (finiteV : Fintype V) (eqV : DecidableEq V),
       letI := finiteI
       letI := finiteV
@@ -424,6 +429,12 @@ theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
         (∀ d, IsEmpty (Bridge (SourceAudit.BeforeIn rows) d)) ∧
         let M := ∑ i, (rows i).length
         2^(2*n) ≤ M ∧ Fintype.card I ≤ M ∧ Fintype.card V ≤ M ∧
+        (∃ v ≤ Fintype.card V, ∃ p ≤ Fintype.card I,
+          ∃ clean : Fin p → List (Fin v),
+            Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+            (∀ d, IsEmpty (Bridge (SourceAudit.BeforeIn clean) d)) ∧
+            (∑ i, (clean i).length) = M ∧ listOutputAverageCaps clean ∧
+            frozenListCaps (Fintype.card V) (Fintype.card I) M clean) ∧
         ∀ (kept : I → List V), (∀ i, (kept i).Sublist (rows i)) →
           ∀ (factor meanL meanD : ℝ), 0 ≤ factor → 0 ≤ meanL → 0 ≤ meanD →
           (∀ r, kept r ≠ [] →
@@ -471,8 +482,24 @@ theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
     have h := Nat.log_mono_right (b := 2) sizeBound
     rw [Nat.log_pow (by decide)] at h
     omega
+  have rowBudget : Fintype.card (Sigma I) ≤ ∑ i, (rows i).length := by
+    calc
+      _ = ∑ _ : Sigma I, (1:ℕ) := by simp
+      _ ≤ _ := sum_le_sum fun r _ => List.length_pos_iff.mpr (family.1 r).1
+  have sumDegrees : ∑ v, (occurrences (fun r => (rows r).toFinset) v).card = ∑ i, (rows i).length := by
+    rw [sum_occurrences]
+    exact sum_congr rfl fun r _ => List.toFinset_card_of_nodup (family.1 r).2
+  have vertexBudget : Fintype.card (Sigma V) ≤ ∑ i, (rows i).length := by
+    calc
+      _ = ∑ _ : Sigma V, (1:ℕ) := by simp
+      _ ≤ ∑ v, (occurrences (fun r => (rows r).toFinset) v).card := by
+        apply sum_le_sum
+        rintro ⟨⟨i,j⟩,v⟩ _
+        rw [taggedRows_occurrences (rows := fun s : B => localRows s.1 s.2), degree i j v]
+        exact Nat.one_le_two_pow
+      _ = _ := sumDegrees
   refine ⟨Sigma I,Sigma V,inferInstance,inferInstance,inferInstance,rows,family.2,family.1,
-    ?_,?_,?_,?_,?_⟩
+    ?_,?_,rowBudget,vertexBudget,?_,?_⟩
   · exact taggedRows_full_free (rows := fun s : B => localRows s.1 s.2)
       (fun s r => (valid s.1 s.2 r).2.1) (fun s => free s.1 s.2)
   · rw [mass]
@@ -481,21 +508,126 @@ theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
     calc
       _ ≤ 2^(2*n)*q^2 := Nat.le_mul_of_pos_right _ qPos
       _ ≤ n^2*volume := Nat.le_mul_of_pos_left _ nPos
-  · calc
-      _ = ∑ _ : Sigma I, (1:ℕ) := by simp
-      _ ≤ _ := sum_le_sum fun r _ => List.length_pos_iff.mpr (family.1 r).1
-  · have rowSize (r : Sigma I) : (rows r).toFinset.card = (rows r).length :=
-      List.toFinset_card_of_nodup (family.1 r).2
-    have incidence := sum_occurrences (fun r => (rows r).toFinset)
-    simp only [rowSize] at incidence
-    calc
-      _ = ∑ _ : Sigma V, (1:ℕ) := by simp
-      _ ≤ ∑ v, (occurrences (fun r => (rows r).toFinset) v).card := by
-        apply sum_le_sum
+  · let top : Fin n := ⟨n-1,by omega⟩
+    let vertexCount := Fintype.card (Sigma V)
+    let rowCount := Fintype.card (Sigma I)
+    let M := ∑ i, (rows i).length
+    have topMax (i : Fin n) : i.val ≤ top.val := by
+      change i.val ≤ n-1
+      have := i.isLt
+      omega
+    have maxLength : M ≤ 2^(top.val+1)*rowCount := calc
+      M ≤ ∑ _ : Sigma I, 2^(top.val+1) := by
+        apply Finset.sum_le_sum
+        rintro ⟨⟨i,j⟩,r⟩ _
+        simpa only [rows,taggedRows,List.length_map,(valid i j r).2.2,profileWidth] using
+          Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (Nat.add_le_add_right (topMax i) 1)
+      _ = _ := by simp [rowCount,Nat.mul_comm]
+    have maxDegree : M ≤ 2^top.val*vertexCount := calc
+      M = ∑ v, (occurrences (fun r => (rows r).toFinset) v).card := sumDegrees.symm
+      _ ≤ ∑ _ : Sigma V, 2^top.val := by
+        apply Finset.sum_le_sum
         rintro ⟨⟨i,j⟩,v⟩ _
         rw [taggedRows_occurrences (rows := fun s : B => localRows s.1 s.2), degree i j v]
-        exact Nat.one_le_two_pow
-      _ = _ := incidence
+        exact Nat.pow_le_pow_right (by decide) (topMax j)
+      _ = _ := by simp [vertexCount,Nat.mul_comm]
+    have select {N shift : ℕ} (sparse : N≤M) (shiftSmall : shift≤1)
+        (large : M≤2^(top.val+shift)*N) :
+        ∃ i : Fin n, M≤2^(i.val+shift)*N ∧ 2^(i.val+shift)*N≤2*M := by
+      have any : ∃ j : ℕ, j<n ∧ M≤2^(j+shift)*N := ⟨top.val,top.isLt,large⟩
+      let j := Nat.find any
+      obtain ⟨small,fit⟩ := Nat.find_spec any
+      refine ⟨⟨j,small⟩,fit,?_⟩
+      change 2^(j+shift)*N≤2*M
+      by_cases zero : j=0
+      · rw [zero,Nat.zero_add]
+        exact (Nat.mul_le_mul_right _ (show 2^shift≤2^1 from Nat.pow_le_pow_right (by decide) shiftSmall)).trans
+          (Nat.mul_le_mul_left 2 sparse)
+      · have previous : j-1<j := by omega
+        have rejected := Nat.find_min any previous
+        have tooSmall : 2^(j-1+shift)*N<M := lt_of_not_ge fun fitBefore =>
+          rejected ⟨previous.trans small,fitBefore⟩
+        rw [show j+shift=j-1+shift+1 by omega,pow_succ]
+        exact (show (2^(j-1+shift)*2)*N=2*(2^(j-1+shift)*N) by ring).le.trans
+          (Nat.mul_le_mul_left _ tooSmall.le)
+    obtain ⟨i,rowsMean,rowsUpper⟩ := select (N := rowCount) rowBudget (by decide : 1≤1) maxLength
+    obtain ⟨j,verticesMean,verticesUpper⟩ := select (N := vertexCount) vertexBudget (by decide : 0≤1)
+      (by simpa only [Nat.add_zero] using maxDegree)
+    let w := profileWidth i
+    let d := profileDegree j
+    change M≤w*rowCount at rowsMean
+    change w*rowCount≤2*M at rowsUpper
+    simp only [Nat.add_zero] at verticesMean verticesUpper
+    change M≤d*vertexCount at verticesMean
+    change d*vertexCount≤2*M at verticesUpper
+    have long : 2 ≤ w := by
+      change 2 ≤ 2^(i.val+1)
+      exact Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (Nat.le_add_left 1 (Fin.val i))
+    have dc : 0 < d := by change 0 < 2^j.val; positivity
+    have fitsMod : w*d^2 < q := by
+      apply lt_of_le_of_lt _ room
+      change 2^(i.val+1)*(2^j.val)^2 ≤ 2^(3*n)
+      rw [← pow_mul,← pow_add]
+      exact Nat.pow_le_pow_right (by decide) (by have := i.isLt; have := j.isLt; omega)
+    obtain ⟨block,blockDistinct,blockValid,blockFree,blockMass,blockDegree,_⟩ :=
+      prime_quadratic_moment_rows_all_free q long dc fitsMod
+    let K := ∑ i, (block i).length
+    change K = w*(d*q^2) at blockMass
+    have volumeCopies : volume=profileCopies i j*K := by
+      have each := (profile_budget (q := q) i j).1
+      have number : Fintype.card (I (i,j)) = profileCopies i j*(d*q^2) := by
+        change Fintype.card (ProfileIndex q i j) = _
+        rw [Fintype.card_sigma]
+        simp [d]
+      rw [number] at each
+      change profileCopies i j*(d*q^2)*w = volume at each
+      rw [← each,blockMass]
+      ring
+    let t := n^2*profileCopies i j
+    have repeatMass : M=t*K := calc
+      M = n^2*volume := mass
+      _ = t*K := by rw [volumeCopies]; dsimp [t]; ring
+    have wpos : 0 < w := by omega
+    have q2 : 0<q^2 := Nat.pow_pos prime.pos
+    have kpos : 0<K := by rw [blockMass]; exact Nat.mul_pos wpos (Nat.mul_pos dc q2)
+    have vertexFit : t*(w*q^2) ≤ vertexCount := by
+      apply Nat.le_of_mul_le_mul_left (c := K) _ kpos
+      calc
+        K*(t*(w*q^2)) = M*(w*q^2) := by rw [repeatMass]; ring
+        _ ≤ (d*vertexCount)*(w*q^2) := Nat.mul_le_mul_right _ verticesMean
+        _ = K*vertexCount := by rw [blockMass]; ring
+    have rowFit : t*(d*q^2) ≤ rowCount := by
+      apply Nat.le_of_mul_le_mul_left (c := K) _ kpos
+      calc
+        K*(t*(d*q^2)) = M*(d*q^2) := by rw [repeatMass]; ring
+        _ ≤ (w*rowCount)*(d*q^2) := Nat.mul_le_mul_right _ rowsMean
+        _ = K*rowCount := by rw [blockMass]; ring
+    have ht : 0<t := Nat.mul_pos (Nat.pow_pos levels) (by unfold profileCopies; positivity)
+    have legal : BridgeFree (SourceAudit.BeforeIn block) vertexCount := fun k _ => blockFree k
+    let clean := disjointRectangularPathCopies block t
+    obtain ⟨cleanDistinct,cleanValid,cleanLegal,lengths,degrees⟩ :=
+      disjointRectangularPathCopies_regular block blockDistinct (fun i => ⟨(blockValid i).1,(blockValid i).2.1⟩)
+        legal (fun i => (blockValid i).2.2) blockDegree t
+    have kept : (∑ k, (clean k).length)=M := by
+      rw [repeatMass,blockMass]
+      simp [clean,lengths,Nat.mul_comm,Nat.mul_left_comm,Nat.mul_assoc]
+    have all : ∀ k, IsEmpty (Bridge (SourceAudit.BeforeIn clean) k) :=
+      bridgeFree_all_of_cutoff_ge_min cleanLegal ((min_le_left _ _).trans vertexFit)
+    have frozenBound {N x : ℕ} (pos : 0<N) (floor : M≤x*N) (cap : x*N≤2*M) :
+        (M:ℝ)/(4*(N:ℝ))≤x ∧ (x:ℝ)≤4*(M:ℝ)/N := by
+      have posR : (0:ℝ)<N := by exact_mod_cast pos
+      have lower : (M:ℝ)≤(x:ℝ)*N := by exact_mod_cast floor
+      have upper : (x:ℝ)*N≤2*(M:ℝ) := by exact_mod_cast cap
+      exact ⟨(div_le_iff₀ (by positivity)).2 (by nlinarith), (le_div_iff₀ posR).2 (by nlinarith)⟩
+    have outCaps := outputAverageCaps_of_uniform clean (fun i => (cleanValid i).2) degrees lengths
+    have frozenCaps : frozenListCaps vertexCount rowCount M clean := by
+      exact ⟨fun v => by
+        rw [degrees v]
+        exact frozenBound ((Nat.mul_pos ht (Nat.mul_pos wpos q2)).trans_le vertexFit) verticesMean verticesUpper,
+        fun r => by
+          rw [lengths r]
+          exact frozenBound ((Nat.mul_pos ht (Nat.mul_pos dc q2)).trans_le rowFit) rowsMean rowsUpper⟩
+    exact ⟨_,vertexFit,_,rowFit,clean,cleanDistinct,cleanValid,all,kept,outCaps,frozenCaps⟩
   · intro kept sub factor meanL meanD factorNonneg meanLNonneg meanDNonneg capsL capsD
     have pullback (i j : Fin n) (r : ProfileIndex q i j) :
         ∃ l : List (ProfileVertex q i j), l.Sublist (localRows i j r) ∧
@@ -543,5 +675,29 @@ theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
       _ ≤ (16*(volume:ℝ)*factor^2)*(13*(n:ℝ))^2 := by gcongr
       _ = 2704*factor^2*((n:ℝ)^2*volume) := by ring
       _ = _ := by rw [mass]; push_cast; rfl
+
+/-- The subsequence bound for the dyadic full-free family. -/
+theorem exists_full_free_dyadic_sublist_obstruction (n : ℕ) (levels : 0 < n) :
+    ∃ (I V : Type) (finiteI : Fintype I) (finiteV : Fintype V) (eqV : DecidableEq V),
+      letI := finiteI
+      letI := finiteV
+      letI := eqV
+      ∃ rows : I → List V,
+        Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧
+        (∀ d, IsEmpty (Bridge (SourceAudit.BeforeIn rows) d)) ∧
+        let M := ∑ i, (rows i).length
+        2^(2*n) ≤ M ∧ Fintype.card I ≤ M ∧ Fintype.card V ≤ M ∧
+        ∀ (kept : I → List V), (∀ i, (kept i).Sublist (rows i)) →
+          ∀ (factor meanL meanD : ℝ), 0 ≤ factor → 0 ≤ meanL → 0 ≤ meanD →
+          (∀ r, kept r ≠ [] →
+            meanL ≤ factor*(kept r).length ∧ ((kept r).length:ℝ) ≤ factor*meanL) →
+          (∀ v, 0 < (occurrences (fun r => (kept r).toFinset) v).card →
+            meanD ≤ factor*(occurrences (fun r => (kept r).toFinset) v).card ∧
+            ((occurrences (fun r => (kept r).toFinset) v).card:ℝ) ≤ factor*meanD) →
+          (∑ i, ((kept i).length:ℝ))*(1+(Nat.log 2 M:ℝ))^2 ≤ 2704*factor^2*M := by
+  obtain ⟨I,V,finiteI,finiteV,eqV,rows,distinct,valid,free,minimum,rowsFit,verticesFit,_,obstruct⟩ :=
+    exists_full_free_dyadic_sublist_obstruction_and_repacking n levels
+  exact ⟨I,V,finiteI,finiteV,eqV,rows,distinct,valid,free,minimum,rowsFit,verticesFit,obstruct⟩
 
 end OnlineReachabilityPreservers

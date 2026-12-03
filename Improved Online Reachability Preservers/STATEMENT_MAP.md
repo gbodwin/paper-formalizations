@@ -4930,10 +4930,15 @@ most \(M\). Every subsequence selection with factor-\(c\) caps has mass
 at most \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\). The scales may
 be the output means, the input means, or any other common scales.
 The deletion keeps the original row and vertex identities, up to relabeling.
-Vertex splitting, row splitting and replacement can create additional
-witnesses. The general constant-retention existence claims remain open.
-[Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L71)
-· [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L416).
+For these same inputs, repeating the first dyadic width and degree that
+reach the respective starting averages gives a uniform replacement on
+no more vertices or paths. It has mass exactly \(M\), distinct nonempty
+simple paths, and excludes full bridges of every size. All four
+factor-four bounds hold at both the starting and replacement averages.
+The general constant-retention existence claims remain open.
+[Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L74)
+· [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L680)
+· [Equal-mass replacement](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L421).
 
 
 

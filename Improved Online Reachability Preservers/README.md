@@ -1601,7 +1601,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)
   bounds for the two output averages. Empty subsequences discard rows.
   Both input vertex and row counts are at most \(M\).
-  [Subsequence obstruction](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L416).
+  For the same inputs, a replacement made of disjoint regular blocks
+  fits the original budgets and has exactly the original mass. It has
+  distinct nonempty simple paths, excludes full bridges of every size,
+  and meets all four factor-four bounds at both sets of averages.
+  [Subsequence obstruction](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L680)
+  · [Equal-mass replacement](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L421).
 
 - At half cutoff five, or at half cutoff six with full-three
   exclusion, the integer charge can use the actual mass \(K\) after
