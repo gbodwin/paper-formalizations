@@ -93,6 +93,13 @@ private theorem projectSectionRows_degree {I V W : Type*}
   simp only [mem_occurrences,List.mem_toFinset]
   exact mem_projectSectionRows inverse
 
+private theorem projectSectionRows_nodup {I V W : Type*} [DecidableEq W]
+    (kept : I → List W) (project : W → V) (select : V → W) (i : I)
+    (simple : (kept i).Nodup) : (projectSectionRows kept project select i).Nodup := by
+  have filtered := List.Nodup.filter (fun w => decide (select (project w)=w)) simple
+  rw [← projectSectionRows_map_select kept project select i] at filtered
+  exact filtered.of_map _
+
 private theorem exists_projectSectionRows_with_fiber_bounds {I V W : Type*}
     [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (kept : I → List W) (simple : ∀ i, (kept i).Nodup)
@@ -103,8 +110,9 @@ private theorem exists_projectSectionRows_with_fiber_bounds {I V W : Type*}
       let out := projectSectionRows kept project select
       (∀ i, (out i).Nodup) ∧
       (∑ v, ∑ w ∈ fiber v, weight w)=(∑ i, (kept i).length) ∧
-      ∀ v, (∑ w ∈ fiber v, weight w)≤(fiber v).card *
-        (occurrences (fun i => (out i).toFinset) v).card := by
+      (∀ v, (∑ w ∈ fiber v, weight w)≤(fiber v).card *
+        (occurrences (fun i => (out i).toFinset) v).card) ∧
+      ∀ v, weight (select v)=(fiber v).sup weight := by
   classical
   let fiber (v : V) := univ.filter fun w => project w=v
   let weight (w : W) := (occurrences (fun i => (kept i).toFinset) w).card
@@ -116,21 +124,21 @@ private theorem exists_projectSectionRows_with_fiber_bounds {I V W : Type*}
   let out := projectSectionRows kept project select
   have eqWeights (v : V) : (occurrences (fun i => (out i).toFinset) v).card=weight (select v) :=
     projectSectionRows_degree kept project select inverse v
-  have outSimple (i : I) : (out i).Nodup := by
-    let filtered := (kept i).filter fun w => decide (select (project w)=w)
-    have same : (out i).map select=filtered := projectSectionRows_map_select kept project select i
-    have nodup : ((out i).map select).Nodup := same.symm ▸ List.Nodup.filter _ (simple i)
-    exact nodup.of_map _
+  have outSimple (i : I) : (out i).Nodup := projectSectionRows_nodup kept project select i (simple i)
   have unweighted : (∑ v, ∑ w ∈ fiber v, weight w)=∑ i, (kept i).length := by
     calc
       _ = ∑ w, weight w := sum_fiberwise_of_maps_to (g := project) (t := univ) (by simp) weight
       _ = _ := by
         simp only [weight,sum_occurrences]
         exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (simple i)
-  refine ⟨select,inverse,outSimple,unweighted,fun v => ?_⟩
-  change (∑ w ∈ fiber v, weight w)≤(fiber v).card * (occurrences (fun i => (out i).toFinset) v).card
-  rw [eqWeights]
-  exact (sum_le_sum (maximum v)).trans_eq (by simp)
+  refine ⟨select,inverse,outSimple,unweighted,?_,?_⟩
+  · intro v
+    change (∑ w ∈ fiber v, weight w)≤(fiber v).card * (occurrences (fun i => (out i).toFinset) v).card
+    rw [eqWeights]
+    exact (sum_le_sum (maximum v)).trans_eq (by simp)
+  · intro v
+    change weight (select v)=(fiber v).sup weight
+    exact le_antisymm (Finset.le_sup (f := weight) (selected v)) (Finset.sup_le_iff.mpr (maximum v))
 
 /-- Choose the most frequent refined copy over each original vertex.
 The mass of the supplied refined rows is at most the sum of surviving
@@ -145,7 +153,7 @@ theorem exists_projectSectionRows_of_max_degree {I V W : Type*}
       (∑ i, (kept i).length) ≤
         ∑ v, (univ.filter (fun w => project w=v)).card *
           (occurrences (fun i => (out i).toFinset) v).card := by
-  obtain ⟨select,inverse,outSimple,total,pointwise⟩ :=
+  obtain ⟨select,inverse,outSimple,total,pointwise,_⟩ :=
     exists_projectSectionRows_with_fiber_bounds kept simple project onto
   exact ⟨select,inverse,outSimple,total.symm.le.trans (sum_le_sum fun v _ => pointwise v)⟩
 
@@ -417,9 +425,60 @@ theorem rankedSectionRetainedLossCharge_eq_of_disjoint {n t u m : ℕ} (template
   simpa only [rankedSectionRetainedLossCharge,rankedSectionLossCharge,noDelete] using
     rankedSectionLossCharge_eq_of_disjoint (erasePieceIncidences template deleted) ∅ embed (noDelete.symm ▸ disjoint)
 
-/-- One maximum-degree selection satisfies the weighted bound, the charges
-using original and surviving degrees, and the uniform half-degree bound. -/
-theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
+/-- Sum the largest surviving degree in every fiber. -/
+def projectSectionMaximumMass {I V W : Type*}
+    [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    (kept : I → List W) (project : W → V) : ℕ :=
+  ∑ v, (univ.filter (fun w => project w=v)).sup
+    (fun w => (occurrences (fun i => (kept i).toFinset) w).card)
+
+theorem projectSectionRows_mass_le_maximum {I V W : Type*}
+    [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    (kept : I → List W) (project : W → V) (select : V → W) (inverse : Function.RightInverse select project)
+    (simple : ∀ i, (kept i).Nodup) :
+    (∑ i, (projectSectionRows kept project select i).length)≤projectSectionMaximumMass kept project := by
+  let out := projectSectionRows kept project select
+  have outSimple (i : I) : (out i).Nodup := projectSectionRows_nodup kept project select i (simple i)
+  have mass : (∑ v, (occurrences (fun i => (out i).toFinset) v).card)=(∑ i, (out i).length) := by
+    rw [sum_occurrences]
+    exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (outSimple i)
+  rw [← mass,projectSectionMaximumMass]
+  apply sum_le_sum
+  intro v _
+  rw [projectSectionRows_degree kept project select inverse v]
+  have present : select v∈univ.filter (fun w => project w=v) :=
+    mem_filter.mpr ⟨mem_univ _,inverse v⟩
+  exact Finset.le_sup (f := fun w => (occurrences (fun i => (kept i).toFinset) w).card) present
+
+/-- Exact best mass among sections of the projection of the masked
+ranked copy, before imposing width and peeling caps. -/
+noncomputable def rankedSectionProjectionMass {n t u m : ℕ} (template : Fin t → List (Fin u))
+    (deleted : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m) : ℕ :=
+  let kept := erasePieceIncidences template deleted
+  projectSectionMaximumMass (supportTemplateRows kept (rankedTerminalEmbedding kept embed))
+    (rankedTerminalProjection kept embed)
+
+/-- Every section of the masked ranked rows obeys the exact mass bound. -/
+theorem rankedSectionRows_mass_le_projection_mass {n t u m : ℕ}
+    (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (simple : ∀ i, (template i).Nodup)
+    (select : Fin m → Fin (terminalRefinementVertexBudget (erasePieceIncidences template deleted) embed))
+    (inverse : Function.RightInverse select
+      (rankedTerminalProjection (erasePieceIncidences template deleted) embed)) :
+    let kept := erasePieceIncidences template deleted
+    (∑ i, (projectSectionRows (supportTemplateRows kept (rankedTerminalEmbedding kept embed))
+      (rankedTerminalProjection kept embed) select i).length)≤
+      rankedSectionProjectionMass template deleted embed := by
+  apply projectSectionRows_mass_le_maximum _ _ _ inverse
+  intro i
+  exact ((erasePieceIncidences_sublist template deleted _).nodup
+    (simple (finProdFinEquiv.symm i).2)).map
+    ((rankedTerminalEmbedding (erasePieceIncidences template deleted) embed)
+      (finProdFinEquiv.symm i).1).injective
+
+/-- One safe section attains the exact projection mass and satisfies the
+weighted, original-degree, surviving-degree and uniform half-degree bounds. -/
+theorem exists_halfSix_ranked_section_repair_attaining_projection_mass {n t u m : ℕ}
     [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
     (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
     (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
@@ -433,6 +492,7 @@ theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
       (∀ ⦃i j x y⦄, i≠j → x∈repaired i → x∈repaired j →
         y∈repaired i → y∈repaired j → x=y) ∧
       HalfSixIntervalTrianglesSafe repaired ∧
+      (∑ i, (repaired i).length)=rankedSectionProjectionMass template deleted embed ∧
       (n*(∑ j, (localKept j).length)≤
         ∑ v, copies v *
           (occurrences (fun i => (repaired i).toFinset) v).card) ∧
@@ -442,7 +502,11 @@ theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
         rankedSectionRetainedLossCharge template deleted embed) ∧
       (∀ D, (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤D) →
         n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
-          (D/2)*(terminalRefinementVertexBudget localKept embed-m)) := by
+          (D/2)*(terminalRefinementVertexBudget localKept embed-m)) ∧
+      ∃ select : Fin m → Fin (terminalRefinementVertexBudget localKept embed),
+        Function.RightInverse select (rankedTerminalProjection localKept embed) ∧
+        repaired=projectSectionRows (supportTemplateRows localKept (rankedTerminalEmbedding localKept embed))
+          (rankedTerminalProjection localKept embed) select := by
   let localKept := erasePieceIncidences template deleted
   let refined := rankedTerminalEmbedding localKept embed
   let proj := rankedTerminalProjection localKept embed
@@ -462,7 +526,7 @@ theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
   have lifts := halfSixJointIncidenceCover_supportTemplateRows_ranked template deleted embed supports simple cover
     covered girth
   obtain ⟨unique,safe⟩ := halfSixJointIncidenceCover_erased_properties liftedPaths localSimple liftedMask lifts
-  obtain ⟨select,inverse,outSimple,total,pointwise⟩ :=
+  obtain ⟨select,inverse,outSimple,total,pointwise,maximal⟩ :=
     exists_projectSectionRows_with_fiber_bounds kept keptSimple proj onAll
   obtain ⟨restricted,stillUnique,stillSafe⟩ := projectSectionRows_properties origPaths liftedPaths kept proj select
     inverse projects origSimple sub (fun {i j x y} => @unique i j x y) safe
@@ -506,14 +570,51 @@ theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
   have proportional : n*(∑ j, (localKept j).length)≤(∑ i, (out i).length)+
       projectSectionLossCharge copies degree :=
     selected.trans (Nat.add_le_add_left (rankedSectionRetainedLossCharge_le template deleted embed) _)
-  refine ⟨out,restricted,stillUnique,stillSafe,?_,proportional,selected,?_⟩
+  have optimal : (∑ i, (out i).length)=rankedSectionProjectionMass template deleted embed := by
+    rw [← outMass,rankedSectionProjectionMass,← keptEq,projectSectionMaximumMass]
+    apply sum_congr rfl
+    intro v _
+    exact (projectSectionRows_degree kept proj select inverse v).trans (maximal v)
+  refine ⟨out,restricted,stillUnique,stillSafe,optimal,?_,proportional,selected,?_,select,inverse,?_⟩
   · rw [originalMass] at weighted
     simpa only [proj,rankedTerminalProjection_card_fiber] using weighted
   · intro D cap
     have bound := proportional_loss_le_half_degree_times_extra copies degree D positive cap
     rw [Fintype.card_fin] at bound
     exact proportional.trans (Nat.add_le_add_left bound _)
+  · change projectSectionRows kept proj select=_
+    rw [keptEq]
 
+
+/-- The same mass-maximizing section gives the earlier retained-loss guarantees. -/
+theorem exists_halfSix_ranked_section_repair_with_retained_loss {n t u m : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    let localKept := erasePieceIncidences template deleted
+    let paths := supportTemplateRows template embed
+    let copies := terminalRefinementCopiesAt localKept embed
+    ∃ repaired : Fin (n*t) → List (Fin m),
+      (∀ i, (repaired i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i≠j → x∈repaired i → x∈repaired j →
+        y∈repaired i → y∈repaired j → x=y) ∧
+      HalfSixIntervalTrianglesSafe repaired ∧
+      (n*(∑ j, (localKept j).length)≤
+        ∑ v, copies v *
+          (occurrences (fun i => (repaired i).toFinset) v).card) ∧
+      (n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+        projectSectionLossCharge copies (fun v => (occurrences (fun i => (paths i).toFinset) v).card)) ∧
+      (n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+        rankedSectionRetainedLossCharge template deleted embed) ∧
+      (∀ D, (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤D) →
+        n*(∑ j, (localKept j).length)≤(∑ i, (repaired i).length)+
+          (D/2)*(terminalRefinementVertexBudget localKept embed-m)) := by
+  obtain ⟨repaired,sub,unique,safe,_,weighted,original,retained,uniform,_⟩ :=
+    exists_halfSix_ranked_section_repair_attaining_projection_mass
+      template deleted embed supports simple cover covered girth
+  exact ⟨repaired,sub,unique,safe,weighted,original,retained,uniform⟩
 
 /-- A ranked joint repair has a section inside the original budgets
 satisfying the weighted, per-vertex and uniform half-degree loss bounds. -/

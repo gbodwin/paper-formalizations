@@ -145,31 +145,37 @@ noncomputable def rankedSectionCertifiedMass {n t u m : ℕ} (template : Fin t �
     (mask : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m) : ℕ :=
   n*(∑ i, (erasePieceIncidences template mask i).length)-rankedSectionRetainedLossCharge template mask embed
 
-/-- A supported joint cover attains the largest certified floor among
-all joint covers. This finite choice compares certificate values. -/
+private theorem exists_jointCover_max_of_support_invariant {t u : ℕ}
+    (template : Fin t → List (Fin u)) (simple : ∀ i, (template i).Nodup)
+    (score : Finset (Fin t × Fin u) → ℕ)
+    (invariant : ∀ mask, score (mask ∩ pieceIncidences template univ)=score mask) :
+    ∃ mask⊆pieceIncidences template univ, HalfSixJointIncidenceCover template mask ∧
+      ∀ other, HalfSixJointIncidenceCover template other → score other≤score mask := by
+  classical
+  let support := pieceIncidences template univ
+  let options := support.powerset.filter (HalfSixJointIncidenceCover template)
+  have present : support∈options :=
+    mem_filter.mpr ⟨mem_powerset.mpr (Subset.rfl),halfSixJointIncidenceCover_all_incidences template⟩
+  obtain ⟨mask,on,maximal⟩ := exists_max_image options score ⟨support,present⟩
+  obtain ⟨inPower,good⟩ := mem_filter.mp on
+  refine ⟨mask,mem_powerset.mp inPower,good,?_⟩
+  intro other valid
+  have clipped : other ∩ support∈options :=
+    mem_filter.mpr ⟨mem_powerset.mpr inter_subset_right,valid.restrict_support simple⟩
+  exact (invariant other) ▸ maximal _ clipped
+
+/-- A supported joint cover attains the largest certified floor among all
+joint covers. -/
 theorem exists_rankedSection_max_certified_mass {n t u m : ℕ}
     (template : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m)
     (simple : ∀ i, (template i).Nodup) :
     ∃ mask⊆pieceIncidences template univ, HalfSixJointIncidenceCover template mask ∧
       ∀ other, HalfSixJointIncidenceCover template other →
         rankedSectionCertifiedMass template other embed≤rankedSectionCertifiedMass template mask embed := by
-  classical
-  let support := pieceIncidences template univ
-  let options := support.powerset.filter (HalfSixJointIncidenceCover template)
-  have present : support∈options := mem_filter.mpr ⟨mem_powerset.mpr (Subset.rfl),halfSixJointIncidenceCover_all_incidences template⟩
-  obtain ⟨mask,on,maximal⟩ := exists_max_image options
-    (fun mask => rankedSectionCertifiedMass template mask embed) ⟨support,present⟩
-  obtain ⟨inPower,good⟩ := mem_filter.mp on
-  refine ⟨mask,mem_powerset.mp inPower,good,?_⟩
-  intro other valid
-  have clipped : other ∩ support∈options :=
-    mem_filter.mpr ⟨mem_powerset.mpr inter_subset_right,valid.restrict_support simple⟩
-  have equal : rankedSectionCertifiedMass template (other ∩ support) embed=
-      rankedSectionCertifiedMass template other embed := by
-    unfold rankedSectionCertifiedMass rankedSectionRetainedLossCharge
-    rw [show erasePieceIncidences template (other ∩ support)=erasePieceIncidences template other from
-      erasePieceIncidences_inter_pieceIncidences template other]
-  exact equal ▸ maximal _ clipped
+  apply exists_jointCover_max_of_support_invariant template simple
+  intro mask
+  unfold rankedSectionCertifiedMass rankedSectionRetainedLossCharge
+  rw [erasePieceIncidences_inter_pieceIncidences]
 
 /-- The maximum certified mass is a lower bound for a single safe
 projection of a supported joint cover inside the original budgets. -/
@@ -191,6 +197,40 @@ theorem exists_halfSix_ranked_section_repair_with_optimal_certificate {n t u m :
   obtain ⟨repaired,sub,unique,safe,_,_,charge,_⟩ :=
     exists_halfSix_ranked_section_repair_with_retained_loss template mask embed supports simple cover covered girth
   exact ⟨mask,supported,cover,repaired,sub,unique,safe,Nat.sub_le_iff_le_add.mpr charge,optimal⟩
+
+/-- The exact maximum mass of a safe ranked section over all joint
+covers is attained by a supported cover. -/
+theorem exists_halfSix_ranked_section_repair_with_maximum_mass {n t u m : ℕ}
+    [Nonempty (Fin u)] (template : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m)
+    (supports : Fin n → List (Fin m)) (simple : ∀ i, (template i).Nodup)
+    (covered : ∀ g x, embed g x∈supports g) (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    let paths := supportTemplateRows template embed
+    ∃ mask⊆pieceIncidences template univ, HalfSixJointIncidenceCover template mask ∧
+      ∃ repaired : Fin (n*t) → List (Fin m),
+        (∀ i, (repaired i).Sublist (paths i)) ∧
+        (∀ ⦃i j x y⦄, i≠j → x∈repaired i → x∈repaired j →
+          y∈repaired i → y∈repaired j → x=y) ∧
+        HalfSixIntervalTrianglesSafe repaired ∧
+        (∑ i, (repaired i).length)=rankedSectionProjectionMass template mask embed ∧
+        (∀ other, HalfSixJointIncidenceCover template other →
+          rankedSectionProjectionMass template other embed≤∑ i, (repaired i).length) ∧
+        let kept := erasePieceIncidences template mask
+        ∃ select : Fin m → Fin (terminalRefinementVertexBudget kept embed),
+          Function.RightInverse select (rankedTerminalProjection kept embed) ∧
+          repaired=projectSectionRows (supportTemplateRows kept (rankedTerminalEmbedding kept embed))
+            (rankedTerminalProjection kept embed) select := by
+  have invariant (mask : Finset (Fin t × Fin u)) :
+      rankedSectionProjectionMass template (mask ∩ pieceIncidences template univ) embed=
+        rankedSectionProjectionMass template mask embed := by
+    unfold rankedSectionProjectionMass
+    rw [erasePieceIncidences_inter_pieceIncidences]
+  obtain ⟨mask,supported,cover,optimal⟩ := exists_jointCover_max_of_support_invariant template simple
+    (fun mask => rankedSectionProjectionMass template mask embed) invariant
+  obtain ⟨repaired,sub,unique,safe,mass,_,_,_,_,sectionWitness⟩ :=
+    exists_halfSix_ranked_section_repair_attaining_projection_mass
+      template mask embed supports simple cover covered girth
+  exact ⟨mask,supported,cover,repaired,sub,unique,safe,mass,
+    fun other valid => (optimal other valid).trans_eq mass.symm,sectionWitness⟩
 
 namespace SourceAudit
 

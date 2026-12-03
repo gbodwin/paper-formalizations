@@ -2382,12 +2382,12 @@ margin at \(L\) pays the integer charges.
 The same original budgets then suffice for retention at least \(M/8\).
 [Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L378)
 · [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L414)
-· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L138)
-· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L575)
-· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L596)
-· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L688)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L655)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L719).
+· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L146)
+· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L676)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L697)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L789)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L756)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L820).
 
 The projection loses exactly the incidences on the refined labels
 that were not selected. The number of unselected labels is the exact
@@ -2402,10 +2402,10 @@ strict positive margin yields retention at least \(M/8\), both
 original budgets and all four original caps, for indexed and for
 distinct nonempty witnesses. The half-six exclusion hypothesis
 again applies to the original glued family.
-[Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L164)
-· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L549)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L782)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L814).
+[Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L172)
+· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L650)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L883)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L915).
 
 A simple original row uses any original vertex at most once, so the
 refined degrees over \(v\) together contribute at most its original
@@ -2418,11 +2418,11 @@ their original degrees halved and rounded down. The same projection
 meets the weighted and the sharper additive bounds. The condition
 \(L+C\le K\) supplies a mass floor for the continuous width test in
 both the indexed and distinct nonempty conclusions.
-[Fiber degrees](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L256)
-· [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L520)
-· [Exact disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L751)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L848).
+[Fiber degrees](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L264)
+· [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L621)
+· [Exact disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L336)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L852)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L949).
 
 A dense instance separates the two sufficient estimates. For every
 prescribed finite input half cutoff, the construction augments the
@@ -2470,13 +2470,13 @@ to six. The charge decreases from four to three and the certified
 floor increases from 20 to 21. The width test at 21 gives a half-six
 witness within both original budgets with all four original-average
 caps and at least one eighth of the starting mass.
-[Surviving fiber degree](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L360)
-· [Disjoint-role charge after erasure](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L408)
-· [Same projection with the sharper charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L422)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L882)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L913)
-· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L946)
-· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L981)
+[Surviving fiber degree](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L368)
+· [Disjoint-role charge after erasure](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L416)
+· [Same projection with the sharper charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L590)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L983)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1014)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1047)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1082)
 · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
 
 Adding incidences to a joint deletion mask preserves coverage and
@@ -2503,10 +2503,21 @@ instance. These estimates compare the guarantees from the charge
 formula for the two masks.
 [Copy-count monotonicity](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L449)
 · [Charge monotonicity](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L69)
-· [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L150)
-· [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176)
-· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L253)
-· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L278).
+· [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L169)
+· [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182)
+· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L293)
+· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L318).
+
+For a fixed mask, choosing one representative in each projection fiber
+retains exactly its surviving degree, since masked ranked rows are
+simple. The sum of the largest such degrees is therefore an upper bound
+for any section. The same maximum-degree selection used for the loss
+bounds attains that sum and has the required safety properties after
+projection. Restriction to supported incidences preserves the score,
+so a supported joint cover and its section attain the exact maximum over
+all joint covers. This optimizes the mass before enforcing width and
+peeling caps in the repeated high-girth template construction.
+[Projection mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L455) · [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Safe section attaining the bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L481) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
 
 
 On the two sides of an opposite link, the two-step walks that continue

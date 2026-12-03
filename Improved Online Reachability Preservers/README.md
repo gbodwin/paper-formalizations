@@ -2033,18 +2033,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at least \(1/r\), the output-average witness retains at least
   \(M/(392rd)\) for indexed rows or \(M/(7056rd)\) for distinct nonempty
   rows. A positive width margin gives the original-average witness.
-  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L575) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L688) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L719).
+  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L676) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L789) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L820).
   The same selection also has an additive loss bound. With maximum
   original degree at most \(D\) and \(E\) extra vertex labels, at most
   \(DE\) incidences are lost when projecting. The resulting mass floor
   can pay the original-average width and peeling charges.
-  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L549) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L814).
+  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L650) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L915).
   The sharper charge sums \(\lfloor(c(v)-1)d(v)/c(v)\rfloor\), where
   \(c(v)\) is the number of refined copies and \(d(v)\) is the original
   degree. It is at most \(\lfloor D/2\rfloor E\). With disjoint roles,
   only conflicting vertices contribute, at half their original degree
   rounded down.
-  [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L520) · [Disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328).
+  [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L621) · [Disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L336).
   A dense two-support family has one conflicting vertex of degree six.
   Its charge is three, so \(M-3\) passes the strict width test, while the
   uniform floor \(M/2\) fails it. The resulting half-six family retains
@@ -2055,12 +2055,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   labels. Its input degree is eight and its surviving degree is six.
   The charge drops from four to three, raising the certified mass
   floor from 20 to 21 out of the post-mask mass 24.
-  [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L422) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
+  [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L590) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
   A larger cover can remove a conflict and improve the mass certificate
   even as it erases more incidences. A supported cover attains the
   maximum \(K-C\) over all covers, where \(K\) is the surviving mass
   and \(C\) the surviving-degree projection charge.
-  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L278).
+  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L318).
+  For a fixed mask, the exact optimum among right-inverse sections of the
+  masked ranked rows is the sum of the largest surviving degree in each
+  projection fiber. A supported joint cover and one safe section attain
+  the maximum of these scores before width and peeling under the same
+  high-girth hypotheses.
+  [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
