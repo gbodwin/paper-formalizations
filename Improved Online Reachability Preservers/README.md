@@ -2033,19 +2033,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at least \(1/r\), the output-average witness retains at least
   \(M/(392rd)\) for indexed rows or \(M/(7056rd)\) for distinct nonempty
   rows. A positive width margin gives the original-average witness.
-  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L274) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L387) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L418).
+  [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L466) · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L579) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L610).
   The same selection also has an additive loss bound. With maximum
   original degree at most \(D\) and \(E\) extra vertex labels, at most
   \(DE\) incidences are lost when projecting. The resulting mass floor
   can pay the original-average width and peeling charges.
-  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L212) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L482).
-  A dense two-support family separates these two sufficient bounds.
-  There is exactly one extra vertex label, original maximum degree
-  at most 17, and total mass \(M=34N+24\). The additive floor \(M-17\)
-  passes the strict width test, while the uniform floor \(M/2\) fails it.
-  The resulting half-six family retains at least \(M/8\) under the
-  original averages and within the original budgets.
-  [Dense two-support family](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L649).
+  [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L440) · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L705).
+  The sharper charge sums \(\lfloor(c(v)-1)d(v)/c(v)\rfloor\), where
+  \(c(v)\) is the number of refined copies and \(d(v)\) is the original
+  degree. It is at most \(\lfloor D/2\rfloor E\). With disjoint roles,
+  only conflicting vertices contribute, at half their original degree
+  rounded down.
+  [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L348) · [Disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328).
+  A dense two-support family has one conflicting vertex of degree six.
+  Its charge is three, so \(M-3\) passes the strict width test, while the
+  uniform floor \(M/2\) fails it. The resulting half-six family retains
+  at least \(M/8\) under the original averages and within the original budgets.
+  [Dense two-support family](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L676).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

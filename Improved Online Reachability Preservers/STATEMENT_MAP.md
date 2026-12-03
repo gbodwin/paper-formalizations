@@ -5533,8 +5533,8 @@ than \(2k\) transfers that half-bridge exclusion to the refinement.
 [Label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L172)
 · [Lift the joint mask](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L275)
 · [Sharp budget](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L296)
-· [Disjoint roles](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L316)
-· [Preserve half-bridge exclusion](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L349).
+· [Disjoint roles](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L353)
+· [Preserve half-bridge exclusion](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L363).
 
 Return the ranked repair to the original vertex labels by retaining
 one copy per vertex. Select the copy of greatest degree in the erased
@@ -5556,14 +5556,14 @@ mask erasure. The inequality \(dL\le K\) guarantees at least \(L\)
 incidences after projecting. A positive continuous width-and-peeling
 margin at \(L\) pays the integer charges.
 The same original budgets then suffice for retention at least \(M/8\).
-[Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L369)
-· [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L405)
-· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L99)
-· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L274)
-· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L295)
-· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L387)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L354)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L418).
+[Exact fiber counts](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L378)
+· [Two-copy bound](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L414)
+· [Most frequent copy](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L138)
+· [Repair inside the original budgets](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L466)
+· [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L487)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L579)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L546)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L610).
 
 The projection loses exactly the incidences on the refined labels
 that were not selected. The number of unselected labels is the exact
@@ -5578,10 +5578,27 @@ strict positive margin yields retention at least \(M/8\), both
 original budgets and all four original caps, for indexed and for
 distinct nonempty witnesses. The half-six exclusion hypothesis
 again applies to the original glued family.
-[Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L149)
-· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L212)
-· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L450)
-· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L482).
+[Exact discarded mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L164)
+· [Weighted and additive bounds](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L440)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L673)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L705).
+
+A simple original row uses any original vertex at most once, so the
+refined degrees over \(v\) together contribute at most its original
+degree \(d(v)\). Keeping the largest of \(c(v)\) refined degrees loses
+at most \(\lfloor(c(v)-1)d(v)/c(v)\rfloor\) at \(v\). The sum \(C\) of
+these charges is at most \(\lfloor D/2\rfloor E\) when \(d(v)\le D\) for
+every \(v\). When terminal roles are disjoint after erasure, exactly the
+conflicting vertices get a second copy. The charge there is the sum of
+their original degrees halved and rounded down. The same projection
+meets the weighted and the sharper additive bounds. The condition
+\(L+C\le K\) supplies a mass floor for the continuous width test in
+both the indexed and distinct nonempty conclusions.
+[Fiber degrees](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L256)
+· [Per-vertex bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L348)
+· [Exact disjoint-role charge](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L328)
+· [Indexed original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L642)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L739).
 
 A dense instance separates the two sufficient estimates. For every
 prescribed finite input half cutoff, the construction augments the
@@ -5589,19 +5606,21 @@ six-row template with a disjoint degree-17, width-17 family on \(N\)
 vertices and rows. The filler has enough incidence girth to exclude
 directed row triangles and full bridges up to the prescribed cutoff
 or six, whichever is larger. The augmented template needs no local
-incidence deletions. Two copies share one conflicting ambient label, and their support
-incidence graph is acyclic. The original budgets are
+incidence deletions. Two copies share one conflicting ambient label,
+and their support incidence graph is acyclic. The original budgets are
 \(2N+9\) vertices and \(2N+12\) rows, with mass \(M=34N+24\) and
 maximum degree at most 17. The exact refined vertex budget adds one
 label, with largest fiber size two. With exact integer widths and
 peeling charge, the continuous width-margin test passes at the
-additive floor \(M-17\) and fails at the uniform floor \(M/2\). Applying the additive theorem yields an indexed
-half-six witness retaining at least \(M/8\) under the original
-averages and within the original budgets.
+degree-bound floor \(M-17\) and fails at the uniform floor \(M/2\).
+The single conflicting vertex has degree six, so its contribution to
+the per-vertex charge is three. The sharper floor \(M-3\) passes the
+width-margin test and yields an indexed half-six witness retaining at
+least \(M/8\) under the original averages and within the original budgets.
 [Regular high-girth filler](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L14)
 · [Acyclicity of two supports](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L31)
-· [Width margin comparison](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L107)
-· [Dense instance and witness](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L649).
+· [Width margin comparison](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L155)
+· [Dense instance and exact charge](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L676).
 
 
 On the two sides of an opposite link, the two-step walks that continue

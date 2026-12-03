@@ -311,6 +311,43 @@ theorem terminalRefinementVertexBudget_le_of_joint_cover {n t u m m' : ℕ}
     refined refinedSupports simple cover on (girth.trans_le refinedGirth)).mp lifted
   exact terminalRefinementVertexBudget_le_of_projects _ embed refined project projects onto roles
 
+/-- The exact number of refined labels over a specified original vertex. -/
+noncomputable def terminalRefinementCopiesAt {n t u m : ℕ} (paths : Fin t → List (Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) : ℕ :=
+  terminalOwnerCopies (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)
+
+/-- A disjoint-role refinement adds a second copy precisely at the
+ambient vertices where terminal roles conflict. -/
+theorem terminalRefinementCopiesAt_eq_of_disjoint {n t u m : ℕ}
+    (paths : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m) (v : Fin m)
+    (disjoint : TemplateTerminalRolesDisjoint paths) :
+    terminalRefinementCopiesAt paths embed v=
+      1+(if v∈terminalCollisionLabels paths embed then 1 else 0) := by
+  classical
+  let collisions := terminalCollisionLabels paths embed
+  change terminalOwnerCopies (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)=
+    1+(if v∈collisions then 1 else 0)
+  have emptyMiddle : middleTerminalOwners (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)=∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro i member
+    obtain ⟨_,⟨_,bridge,atTerminal⟩,⟨cycle,reversed,atRoot⟩,_⟩ := mem_filter.mp member
+    exact disjoint bridge cycle reversed ((embed i).injective (atTerminal.trans atRoot.symm))
+  have accepts :
+      (∃ i j, i<j ∧ backwardRootAt paths embed v i ∧ bridgeTerminalAt paths embed v j) ↔
+        v∈collisions := by
+    constructor
+    · rintro ⟨i,j,earlier,⟨cycle,reversed,atRoot⟩,bridge,atTerminal⟩
+      exact mem_filter.mpr ⟨mem_univ _,i,j,earlier,bridge,cycle,reversed,atTerminal,atRoot⟩
+    · intro collision
+      obtain ⟨i,j,earlier,bridge,cycle,reversed,atTerminal,atRoot⟩ := (mem_filter.mp collision).2
+      exact ⟨i,j,earlier,⟨cycle,reversed,atRoot⟩,bridge,atTerminal⟩
+  unfold terminalOwnerCopies
+  split
+  · rename_i detected
+    simp [emptyMiddle,accepts.mp detected]
+  · rename_i absent
+    simp [show v∉collisions from fun h => absent (accepts.mpr h)]
+
 /-- With disjoint roles the rank budget reduces to one extra label
 per conflicting ambient vertex. -/
 theorem terminalRefinementVertexBudget_eq_of_disjoint {n t u m : ℕ}
@@ -318,31 +355,8 @@ theorem terminalRefinementVertexBudget_eq_of_disjoint {n t u m : ℕ}
     (disjoint : TemplateTerminalRolesDisjoint paths) :
     terminalRefinementVertexBudget paths embed=m+(terminalCollisionLabels paths embed).card := by
   classical
-  let collisions := terminalCollisionLabels paths embed
-  have exactCopies (v : Fin m) :
-      terminalOwnerCopies (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)=
-        1+(if v∈collisions then 1 else 0) := by
-    have emptyMiddle : middleTerminalOwners (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)=∅ := by
-      apply eq_empty_iff_forall_notMem.mpr
-      intro i member
-      obtain ⟨_,⟨_,bridge,atTerminal⟩,⟨cycle,reversed,atRoot⟩,_⟩ := mem_filter.mp member
-      exact disjoint bridge cycle reversed ((embed i).injective (atTerminal.trans atRoot.symm))
-    have accepts :
-        (∃ i j, i<j ∧ backwardRootAt paths embed v i ∧ bridgeTerminalAt paths embed v j) ↔
-          v∈collisions := by
-      constructor
-      · rintro ⟨i,j,earlier,⟨cycle,reversed,atRoot⟩,bridge,atTerminal⟩
-        exact mem_filter.mpr ⟨mem_univ _,i,j,earlier,bridge,cycle,reversed,atTerminal,atRoot⟩
-      · intro collision
-        obtain ⟨i,j,earlier,bridge,cycle,reversed,atTerminal,atRoot⟩ := (mem_filter.mp collision).2
-        exact ⟨i,j,earlier,⟨cycle,reversed,atRoot⟩,bridge,atTerminal⟩
-    unfold terminalOwnerCopies
-    split
-    · rename_i detected
-      simp [emptyMiddle,accepts.mp detected]
-    · rename_i absent
-      simp [show v∉collisions from fun h => absent (accepts.mpr h)]
-  simp [terminalRefinementVertexBudget,exactCopies,sum_add_distrib,collisions]
+  change (∑ v, terminalRefinementCopiesAt paths embed v)=_
+  simp [terminalRefinementCopiesAt_eq_of_disjoint paths embed _ disjoint,sum_add_distrib]
 
 /-- A projected rank refinement preserves the prescribed half-bridge
 cutoff when the original support girth exceeds twice that cutoff. -/
@@ -360,11 +374,6 @@ theorem supportTemplateRows_halfFree_ranked {n t u m cutoff : ℕ} [Nonempty (Fi
     supports covered (rankedTerminalEmbedding_projects kept embed)
   exact supportTemplateRows_halfFree template refined (refinedTemplateSupports refined)
     simple allowed (fun g x => List.mem_ofFn.mpr ⟨x,rfl⟩) (girth.trans_le refinedGirth)
-
-/-- The exact number of refined labels over a specified original vertex. -/
-noncomputable def terminalRefinementCopiesAt {n t u m : ℕ} (paths : Fin t → List (Fin u))
-    (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) : ℕ :=
-  terminalOwnerCopies (backwardRootAt paths embed v) (bridgeTerminalAt paths embed v)
 
 theorem rankedTerminalProjection_card_fiber {n t u m : ℕ} (paths : Fin t → List (Fin u))
     (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) :
@@ -406,14 +415,7 @@ theorem terminalRefinementCopiesAt_le_two_of_disjoint {n t u m : ℕ} (paths : F
     (embed : Fin n → Fin u ↪ Fin m) (v : Fin m) (disjoint : TemplateTerminalRolesDisjoint paths) :
     terminalRefinementCopiesAt paths embed v≤2 := by
   classical
-  let label (g : Fin n) : Fin 2 := if bridgeTerminalAt paths embed v g then 1 else 0
-  have separate ⦃i j⦄ (_ : i<j) (root : backwardRootAt paths embed v i)
-      (terminal : bridgeTerminalAt paths embed v j) : label i≠label j := by
-    have noTerminal : ¬bridgeTerminalAt paths embed v i := by
-      rintro ⟨b,atTerminal⟩
-      obtain ⟨cycle,backward,atRoot⟩ := root
-      exact disjoint b cycle backward ((embed i).injective (atTerminal.trans atRoot.symm))
-    simp [label,noTerminal,terminal]
-  simpa only [terminalRefinementCopiesAt,Fintype.card_fin] using terminalOwnerCopies_le_of_separates label separate
+  rw [terminalRefinementCopiesAt_eq_of_disjoint paths embed v disjoint]
+  split <;> decide
 
 end OnlineReachabilityPreservers

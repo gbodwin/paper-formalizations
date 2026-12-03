@@ -102,14 +102,13 @@ noncomputable def projectedSectionWidthScore (n p M L : ℕ) : ℝ :=
   (L:ℝ) - (L:ℝ)^2/(4*(((4*M/n)*n:ℕ):ℝ)) -
     (L:ℝ)^2/(4*(((4*M/p)*p:ℕ):ℝ)) - (frozenLowerPeelCharge n p M:ℝ)
 
-/-- The two candidate floors for a dense two-support family have
-opposite margins. This calculation uses the exact integral widths. -/
-theorem projectedSection_width_scores_separate {N : ℕ} (large : 400≤N) :
+private theorem projectedSection_width_scores_for_dense_floors {N offset : ℕ}
+    (large : 400≤N) (offsetLower : 7≤offset) (offsetUpper : offset≤24) :
     let n := 2*N+9
     let p := 2*N+12
     let M := 34*N+24
     projectedSectionWidthScore n p M (17*N+12)<0 ∧
-      0<projectedSectionWidthScore n p M (34*N+7) := by
+      0<projectedSectionWidthScore n p M (34*N+offset) := by
   dsimp only
   have vWidth : 4*(34*N+24)/(2*N+9)=67 := by
     rw [Nat.div_eq_iff (by omega : 0<2*N+9)]
@@ -130,19 +129,36 @@ theorem projectedSection_width_scores_separate {N : ℕ} (large : 400≤N) :
   change
     (17*x+12) - (17*x+12)^2/(4*(67*(2*x+9))) - (17*x+12)^2/(4*(67*(2*x+12))) -
       ((2*x+9)*4+(2*x+12)*4)<0 ∧
-    0<(34*x+7) - (34*x+7)^2/(4*(67*(2*x+9))) - (34*x+7)^2/(4*(67*(2*x+12))) -
+    0<(34*x+(offset:ℝ)) - (34*x+(offset:ℝ))^2/(4*(67*(2*x+9))) - (34*x+(offset:ℝ))^2/(4*(67*(2*x+12))) -
       ((2*x+9)*4+(2*x+12)*4)
   have lower (a : ℝ) (small : a≤12) (pos : 0<2*x+a) :
       x/2≤(17*x+12)^2/(4*(67*(2*x+a))) := by
     apply (le_div_iff₀ (by positivity : 0<4*(67*(2*x+a)))).mpr
     nlinarith [mul_nonneg (show 0≤x by linarith) (show 0≤12-a by linarith)]
+  have upperOffset : (offset:ℝ)≤24 := by exact_mod_cast offsetUpper
+  have lowerOffset : (7:ℝ)≤offset := by exact_mod_cast offsetLower
   have upper (a : ℝ) (nonneg : 0≤a) (pos : 0<2*x+a) :
-      (34*x+7)^2/(4*(67*(2*x+a)))≤3*x := by
-    apply (div_le_iff₀ (by positivity : 0<4*(67*(2*x+a)))).mpr
-    nlinarith [mul_nonneg (show 0≤x by linarith) nonneg]
+      (34*x+(offset:ℝ))^2/(4*(67*(2*x+a)))≤3*x := by
+    have positive : 0<4*(67*(2*x+a)) := by positivity
+    have square : (34*x+(offset:ℝ))^2≤(34*x+24)^2 := by
+      have lo : 0≤34*x+(offset:ℝ) := by positivity
+      have le : 34*x+(offset:ℝ)≤34*x+24 := by linarith only [upperOffset]
+      exact pow_le_pow_left₀ lo le 2
+    apply (div_le_iff₀ positive).mpr
+    exact square.trans (by nlinarith [mul_nonneg (show 0≤x by linarith) nonneg])
   constructor
   · linarith only [lower 9 (by norm_num) (by linarith),lower 12 (by norm_num) (by linarith)]
-  · linarith only [big,upper 9 (by norm_num) (by linarith),upper 12 (by norm_num) (by linarith)]
+  · linarith only [big,lowerOffset,upper 9 (by norm_num) (by linarith),upper 12 (by norm_num) (by linarith)]
+
+/-- The two candidate floors for a dense two-support family have
+opposite margins. This calculation uses the exact integral widths. -/
+theorem projectedSection_width_scores_separate {N : ℕ} (large : 400≤N) :
+    let n := 2*N+9
+    let p := 2*N+12
+    let M := 34*N+24
+    projectedSectionWidthScore n p M (17*N+12)<0 ∧
+      0<projectedSectionWidthScore n p M (34*N+7) :=
+  projectedSection_width_scores_for_dense_floors large (by decide) (by decide)
 
 end OnlineReachabilityPreservers.SourceAudit
 
@@ -568,13 +584,14 @@ private theorem paddedSupport_collisions {N : ℕ} (filler : Fin N → List (Fin
 
 private theorem paddedSupport_degree {N : ℕ} {filler : Fin N → List (Fin N)}
     (regular : ∀ v, (occurrences (fun i => (filler i).toFinset) v).card=17) (v : Fin (2*N+9)) :
-    (occurrences (fun i => (supportTemplateRows (paddedRows filler) paddedSupportEmbed i).toFinset) v).card≤17 := by
+    (occurrences (fun i => (supportTemplateRows (paddedRows filler) paddedSupportEmbed i).toFinset) v).card≤17 ∧
+    (v=paddedSupportLabels N (.inl 3) →
+      (occurrences (fun i => (supportTemplateRows (paddedRows filler) paddedSupportEmbed i).toFinset) v).card=6) := by
   classical
   let row (g : Fin 2) (i : Fin (6+N)) := finProdFinEquiv (g,i)
   let hit (i) : ℕ := if v∈supportTemplateRows (paddedRows filler) paddedSupportEmbed i then 1 else 0
-  change (occurrences (fun i => (supportTemplateRows (paddedRows filler) paddedSupportEmbed i).toFinset) v).card≤17
   simp only [occurrences,card_filter,List.mem_toFinset]
-  change (∑ i, hit i)≤17
+  change (∑ i, hit i)≤17 ∧ (v=paddedSupportLabels N (.inl 3) → (∑ i, hit i)=6)
   have split :
       (∑ i, hit i)=(∑ g : Fin 2,
         ((∑ i : Fin 6, hit (row g (Fin.castAdd N i)))+(∑ i : Fin N, hit (row g (Fin.natAdd 6 i))))) := by
@@ -600,22 +617,31 @@ private theorem paddedSupport_degree {N : ℕ} {filler : Fin N → List (Fin N)}
   obtain ⟨label,rfl⟩ := (paddedSupportLabels N).surjective v
   cases label with
   | inl x =>
-    have bound (g : Fin 2) :
-        (∑ i : Fin 6, hit (row g (Fin.castAdd N i)))+
-        (∑ i : Fin N, hit (row g (Fin.natAdd 6 i)))≤6 := by
-      have zero (i : Fin N) : hit (row g (Fin.natAdd 6 i))=0 := by
+    have zero (g : Fin 2) (i : Fin N) : hit (row g (Fin.natAdd 6 i))=0 := by
+      unfold hit
+      rw [right,ite_eq_right_iff]
+      rintro on
+      obtain ⟨p,_,eq⟩ := List.mem_map.mp on
+      cases (paddedSupportLabels N).injective eq
+    rw [split]
+    simp only [zero,sum_const_zero,add_zero]
+    constructor
+    · calc
+        _ ≤ ∑ _ : Fin 2, ∑ _ : Fin 6, 1 := by
+          apply Finset.sum_le_sum
+          intro g _
+          exact Finset.sum_le_sum fun i _ => by unfold hit; split <;> omega
+        _ ≤ 17 := by simp
+    · intro equal
+      obtain rfl := Sum.inl.inj ((paddedSupportLabels N).injective equal)
+      have hitEq (g : Fin 2) (i : Fin 6) :
+          hit (row g (Fin.castAdd N i))=
+            if ∃ y∈benignHalfSixTriangleRows i, crossTerminalEmbed g y=3 then 1 else 0 := by
         unfold hit
-        rw [right,ite_eq_right_iff]
-        rintro on
-        obtain ⟨p,_,eq⟩ := List.mem_map.mp on
-        cases (paddedSupportLabels N).injective eq
-      simp only [zero,sum_const_zero,add_zero]
-      calc
-        _ ≤ ∑ _ : Fin 6, 1 := Finset.sum_le_sum fun i _ => by unfold hit; split <;> omega
-        _ = 6 := by simp
-    calc
-      _ ≤ ∑ _ : Fin 2, 6 := split.le.trans (Finset.sum_le_sum fun g _ => bound g)
-      _ ≤ 17 := by simp
+        rw [left]
+        simp only [List.mem_map,Equiv.apply_eq_iff_eq,Sum.inl.injEq]
+      simp_rw [hitEq]
+      decide
   | inr pair =>
     obtain ⟨owner,x⟩ := pair
     have leftZero (g : Fin 2) (i : Fin 6) : hit (row g (Fin.castAdd N i))=0 := by
@@ -632,6 +658,7 @@ private theorem paddedSupport_degree {N : ℕ} {filler : Fin N → List (Fin N)}
       · subst g
         simp [List.mem_map]
       · simp [List.mem_map,Prod.mk.injEq,equal]
+    refine ⟨?_,fun eq => (Sum.inr_ne_inl ((paddedSupportLabels N).injective eq)).elim⟩
     rw [split]
     simp only [leftZero,sum_const_zero,zero_add,same]
     have output : ∀ g : Fin 2, (∑ i : Fin N, if g=owner then (if x∈filler i then 1 else 0) else 0)=
@@ -643,10 +670,10 @@ private theorem paddedSupport_degree {N : ℕ} {filler : Fin N → List (Fin N)}
     simp [output]
 
 
-/-- Two high-girth supports can share exactly one conflicting label in a
-dense family. The additive bound certifies an original-average witness
-at cutoff six, while the uniform half-mass floor fails the width test. -/
-theorem exists_dense_additive_section_separation (cutoff : ℕ) :
+/-- The same dense family has one conflict at a vertex of degree six.
+Only that vertex contributes, giving charge three and a sufficient floor
+of the original mass minus three. -/
+theorem exists_dense_proportional_section_separation (cutoff : ℕ) :
     ∃ N≥400, ∃ template : Fin (6+N) → List (Fin (5+N)),
       ∃ embed : Fin 2 → Fin (5+N) ↪ Fin (2*N+9),
         ∃ supports : Fin 2 → List (Fin (2*N+9)),
@@ -661,6 +688,8 @@ theorem exists_dense_additive_section_separation (cutoff : ℕ) :
           (∃ v, terminalRefinementCopiesAt template embed v=2) ∧
           SourceAudit.projectedSectionWidthScore (2*N+9) (2*(6+N)) M (17*N+12)<0 ∧
           0<SourceAudit.projectedSectionWidthScore (2*N+9) (2*(6+N)) M (34*N+7) ∧
+          rankedSectionLossCharge template ∅ embed=3 ∧
+          0<SourceAudit.projectedSectionWidthScore (2*N+9) (2*(6+N)) M (34*N+21) ∧
           ∃ v≤2*N+9, ∃ q≤2*(6+N), ∃ clean : Fin q → List (Fin v),
             (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
             M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧
@@ -709,30 +738,63 @@ theorem exists_dense_additive_section_separation (cutoff : ℕ) :
       _ ≤ ∑ _ : Fin (2*N+9), 1 := Finset.sum_le_sum fun v _ => allOne v
       _ = _ := by simp
     omega
-  have degree := paddedSupport_degree regular
+  have degree (v) := (paddedSupport_degree regular v).1
   have unchanged : erasePieceIncidences template ∅=template := by
     funext i
     simp [erasePieceIncidences]
-  have floor : (34*N+7)+17*(terminalRefinementVertexBudget (erasePieceIncidences template ∅) embed-(2*N+9))≤
+  have charge : rankedSectionLossCharge template ∅ embed=3 := by
+    rw [rankedSectionLossCharge_eq_of_disjoint template ∅ embed (unchanged.symm ▸ disjoint),
+      unchanged,paddedSupport_collisions filler,sum_singleton]
+    rw [(paddedSupport_degree regular (paddedSupportLabels N (.inl 3))).2 rfl]
+  have floor : (34*N+21)+rankedSectionLossCharge template ∅ embed≤
       2*(∑ j, (erasePieceIncidences template ∅ j).length) := by
-    rw [unchanged,budget,mass]
-    dsimp only [M]
-    omega
+    rw [charge,unchanged,mass]
   have rowBudget : 2*(6+N)=2*N+12 := by omega
   have margins := SourceAudit.projectedSection_width_scores_separate big
   rw [← rowBudget] at margins
-  have room := sub_pos.mp margins.2
+  have improved := (SourceAudit.projectedSection_width_scores_for_dense_floors
+    (offset := 21) big (by decide) (by decide)).2
+  rw [← rowBudget] at improved
+  have room := sub_pos.mp improved
   have positiveN : 0<2*N+9 := by omega
   have positiveP : 0<2*(6+N) := by omega
   have dense : 2*N+9≤2*(∑ i, (template i).length) := by rw [mass]; dsimp only [M]; omega
   have long : 2*(6+N)≤2*(∑ i, (template i).length) := by rw [mass]; dsimp only [M]; omega
-  have cleaned := regularization_list_frozen_half_six_of_ranked_section_additive
+  have cleaned := regularization_list_frozen_half_six_of_ranked_section_proportional
     template ∅ embed supports simple cover covered (tree.symm ▸ ENat.natCast_lt_top _)
-    halfSix positiveN positiveP dense long degree floor (by rw [mass]; exact room)
+    halfSix positiveN positiveP dense long floor (by rw [mass]; exact room)
   rw [mass] at cleaned
   exact ⟨N,big,template,embed,supports,simple,cover,covered,tree,allowed,
     (SourceAudit.supportTemplateRows_length_sum template embed).trans mass,
     degree,budget,fibers,someTwo,
-    margins.1,margins.2,cleaned⟩
+    margins.1,margins.2,charge,improved,cleaned⟩
+
+/-- Two high-girth supports can share exactly one conflicting label in a
+dense family. The additive bound certifies an original-average witness
+at cutoff six, while the uniform half-mass floor fails the width test. -/
+theorem exists_dense_additive_section_separation (cutoff : ℕ) :
+    ∃ N≥400, ∃ template : Fin (6+N) → List (Fin (5+N)),
+      ∃ embed : Fin 2 → Fin (5+N) ↪ Fin (2*N+9),
+        ∃ supports : Fin 2 → List (Fin (2*N+9)),
+          let paths := supportTemplateRows template embed
+          let M := 34*N+24
+          (∀ i, (template i).Nodup) ∧ HalfSixJointIncidenceCover template ∅ ∧
+          (∀ g x, embed g x∈supports g) ∧ (pathIncidenceGraph supports).egirth=⊤ ∧
+          HalfBridgeFree (Before paths) cutoff ∧ (∑ i, (paths i).length)=M ∧
+          (∀ v, (occurrences (fun i => (paths i).toFinset) v).card≤17) ∧
+          terminalRefinementVertexBudget template embed=2*N+10 ∧
+          (∀ v, terminalRefinementCopiesAt template embed v≤2) ∧
+          (∃ v, terminalRefinementCopiesAt template embed v=2) ∧
+          SourceAudit.projectedSectionWidthScore (2*N+9) (2*(6+N)) M (17*N+12)<0 ∧
+          0<SourceAudit.projectedSectionWidthScore (2*N+9) (2*(6+N)) M (34*N+7) ∧
+          ∃ v≤2*N+9, ∃ q≤2*(6+N), ∃ clean : Fin q → List (Fin v),
+            (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+            M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧
+            frozenListCaps (2*N+9) (2*(6+N)) M clean := by
+  obtain ⟨N,large,template,embed,supports,simple,cover,covered,girth,allowed,mass,degree,budget,
+    fibers,someTwo,halfScore,additiveScore,_,_,witness⟩ :=
+    exists_dense_proportional_section_separation cutoff
+  exact ⟨N,large,template,embed,supports,simple,cover,covered,girth,allowed,mass,degree,budget,
+    fibers,someTwo,halfScore,additiveScore,witness⟩
 
 end OnlineReachabilityPreservers
