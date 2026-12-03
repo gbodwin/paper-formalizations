@@ -2288,17 +2288,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Indexed original-average witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L326)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L375).
   A return interval requires at least four vertices on its shared row, so
-  keeping three vertices on that row suffices. The general prefix certificate
+  keeping three vertices on that row suffices. A backward terminal pattern
+  still needs a supporting row with width at most one. The prefix certificate
   charges exactly the discarded suffix lengths. If the pruned mass left after
   this charge is at least \(M/r\), the output-average bounds are \(M/(392r)\)
   indexed and \(M/(7056r)\) distinct nonempty. A five-row half-bridge-free family
-  needs one deletion with the width-three rule and at least two with any tail
+  uses one deletion with the width-three rule and at least two with any tail
   cover.
   [Exact prefix cost](OnlineReachabilityPreservers/FullSevenTriangleRowCover.lean#L11)
   · [Interval preservation](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L403)
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L455)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L479)
   · [Five-row cost gap](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L540).
+  The cost difference also holds for a dense half-six-free family with \(N\)
+  vertices, \(5N\) rows and \(110N\) incidences. Every tail cover costs at least
+  \(21N\), so \(6C\ge126N>M+3q_0\). Keeping a
+  width-three prefix on one row per support costs \(19N\) and removes all
+  directed triangles. [Dense cost separation](OnlineReachabilityPreservers/HalfSixDensePrefixComparison.lean#L313).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.

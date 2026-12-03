@@ -498,13 +498,13 @@ theorem regularization_literal_output_average_half_six_of_pruned_prefix_widths {
 
 namespace SourceAudit
 
-private def prefixIntervalExample (i : Fin 5) : List (Fin 10) :=
+def prefixIntervalExample (i : Fin 5) : List (Fin 10) :=
   ![[0,4,6],[2,4,7],[1,0,2,3],[3,5,8],[5,1,9]] i
 
 set_option maxRecDepth 16384 in
 set_option synthInstance.maxSize 2048 in
 set_option maxHeartbeats 6000000 in
-private theorem prefixIntervalExample_halfFree (cutoff : ℕ) : HalfBridgeFree (Before prefixIntervalExample) cutoff := by
+theorem prefixIntervalExample_halfFree (cutoff : ℕ) : HalfBridgeFree (Before prefixIntervalExample) cutoff := by
   have endRows : ∀ (r a : Fin 5) (x y v : Fin 10), a < r →
       Before prefixIntervalExample r x v → Before prefixIntervalExample a y v →
       r=1 ∧ a=0 ∧ x=2 ∧ y=0 := by
