@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.HalfSixRankedVertexBlocks
 import OnlineReachabilityPreservers.HalfSixTerminalBlockTest
 import OnlineReachabilityPreservers.ShiftedBlockBound
 
@@ -27,7 +28,8 @@ theorem mem_shiftedListVertexPaths {paths : I → List V} {D : ℕ} {shift : V �
       v ∈ paths i ∧ (listVertexArrivalRank paths i v + shift v) / D = k := by
   simp [shiftedListVertexPaths]
 
-private theorem arrivalRank_lt_degree {paths : I → List V} {i : I} {v : V}
+/-- An occupied predecessor index is below the vertex degree. -/
+theorem listVertexArrivalRank_lt_degree {paths : I → List V} {i : I} {v : V}
     (on : v ∈ paths i) :
     listVertexArrivalRank paths i v < (occurrences (fun j => (paths j).toFinset) v).card := by
   let rows := occurrences (fun j => (paths j).toFinset) v
@@ -81,62 +83,11 @@ theorem shiftedListVertexPaths_halfFree_six_of_terminal_pairs {paths : I → Lis
       (listVertexArrivalRank paths p.triangle.river v + shift v)/D =
         (listVertexArrivalRank paths (p.triangle.arc 1) v + shift v)/D) :
     HalfBridgeFree (Before (shiftedListVertexPaths paths D shift)) 6 := by
-  let copies := shiftedListVertexPaths paths D shift
   let assigned (i : I) (v : V) := (listVertexArrivalRank paths i v + shift v)/D
-  have project (i : I) : (copies i).map Prod.fst = paths i := by
-    simp [copies, shiftedListVertexPaths, Function.comp_def]
-  have step {i x y} (h : Before copies i x y) : Before paths i x.1 y.1 := by
-    have mapped := listBefore_map Prod.fst ((project i).symm ▸ simple i) h
-    rw [funext project] at mapped
-    exact mapped
-  have noReturn {i j x y z} (first : Before copies i x y) (last : Before copies j y z)
-      (same : x.1 = z.1) : x = z := by
-    have f := step first
-    have l : Before paths j y.1 x.1 := same.symm ▸ step last
-    by_cases eq : i = j
-    · subst j
-      exact (lt_asymm f.2.2 l.2.2).elim
-    · exact (listBefore_ne f (unique eq f.1 l.2.1 f.2.1 l.1)).elim
-  have localRank {i x} (on : x ∈ copies i) : assigned i x.1 = x.2 := by
-    obtain ⟨v,k⟩ := x
-    exact (mem_shiftedListVertexPaths.mp on).2
   have monotone (v : V) : Monotone (fun i => assigned i v) := fun _ _ eq =>
     Nat.div_le_div_right (Nat.add_le_add_right (predecessor_count_mono _ eq) _)
-  intro k hk b earlier
-  by_cases small : k ≤ 3
-  · have five : HalfBridgeFree (Before paths) 5 := fun _ h => free (h.trans (by decide))
-    exact (five.split_list_vertices_five_of_no_split_return Prod.fst (fun {_ _ _} => step)
-      (fun {_ _ _ _ _} => noReturn)) (by omega) b earlier
-  have six : k = 4 := by omega
-  subst k
-  have terminal := (free.project_half_six_terminal_collision Prod.fst (fun {_ _ _} => step)
-    (fun {_ _ _ _ _} => noReturn) b earlier).1
-  let v := (b.vertex 5).1
-  let p : HalfSixTerminalPattern paths v :=
-    HalfSixTerminalPattern.ofBridge b Prod.fst (fun {_ _ _} => step) terminal earlier
-  have river : assigned p.triangle.river v = (b.vertex 5).2 := localRank b.riverStep.2.1
-  have pre : assigned (p.triangle.arc 1) v = (b.vertex 2).2 := by
-    change assigned (b.arc 1) (b.vertex 5).1 = _
-    rw [← terminal]
-    exact localRank (b.arcStep 1).2.1
-  have toRank : (b.vertex 2).2 = (b.vertex 5).2 := by
-    by_cases backward : p.cycle 2 < p.cycle 0
-    · exact pre.symm.trans ((keeps v p backward).symm.trans river)
-    · have out : assigned (p.cycle 0) v = (b.vertex 2).2 := by
-        change assigned (b.arc 2) (b.vertex 5).1 = _
-        rw [← terminal]
-        exact localRank (b.arcStep 2).1
-      have into : assigned (p.cycle 2) v = (b.vertex 5).2 := localRank (b.arcStep 4).2.1
-      have upper : (b.vertex 2).2 ≤ (b.vertex 5).2 := by
-        rw [← out, ← into]
-        exact monotone v (le_of_not_gt backward)
-      have rankOrder : p.triangle.river ≤ p.triangle.arc 1 :=
-        le_of_not_gt (free (by decide) p.triangle)
-      have lower : (b.vertex 5).2 ≤ (b.vertex 2).2 := by
-        rw [← river, ← pre]
-        exact monotone v rankOrder
-      exact le_antisymm upper lower
-  exact (by decide : (2 : Fin 6) ≠ 5) (b.distinctVertices (Prod.ext terminal toRank))
+  exact rankedListVertexPaths_halfFree_six_of_terminal_joins simple free (fun {_ _ _ _} => unique)
+    assigned monotone (fun v p back _ _ => (keeps v p back).symm)
 
 /-- Only distinct predecessor intervals of backward terminal patterns
 are needed when choosing the shift at a vertex. -/
@@ -176,8 +127,8 @@ theorem exists_shiftedListVertexPaths_halfFree_six {paths : I → List V}
         (congrArg (fun z => z ∈ paths (p.triangle.arc 1)) p.terminal).mp (p.triangle.arcStep 1).2.1
       have river : v ∈ paths p.triangle.river :=
         (congrArg (fun z => z ∈ paths p.triangle.river) p.terminal).mp p.triangle.riverStep.2.1
-      simp only [Nat.add_zero, Nat.div_eq_of_lt ((arrivalRank_lt_degree river).trans_le low),
-        Nat.div_eq_of_lt ((arrivalRank_lt_degree last).trans_le low)]
+      simp only [Nat.add_zero, Nat.div_eq_of_lt ((listVertexArrivalRank_lt_degree river).trans_le low),
+        Nat.div_eq_of_lt ((listVertexArrivalRank_lt_degree last).trans_le low)]
     have ordered : ∀ pair ∈ backwardTerminalRankIntervals paths v, pair.1 ≤ pair.2 := by
       intro pair member
       obtain ⟨rows, on, rfl⟩ := mem_image.mp member
@@ -215,7 +166,7 @@ theorem shiftedListVertexPaths_support_charge [Fintype V] (paths : I → List V)
     obtain ⟨v,k⟩ := val
     obtain ⟨i, _, on⟩ := mem_biUnion.mp member
     obtain ⟨present, rank⟩ := mem_shiftedListVertexPaths.mp (List.mem_toFinset.mp on)
-    have less := arrivalRank_lt_degree present
+    have less := listVertexArrivalRank_lt_degree present
     change listVertexArrivalRank paths i v < deg v at less
     have fitCount : k < count v := by
       rw [← rank]
@@ -275,6 +226,58 @@ end VertexBlocks
 
 local notation "Before" => SourceAudit.BeforeIn
 
+/-- Upper-capped rows whose active labels fit the budget can be relabeled and
+peeled within the original budgets. -/
+theorem regularization_list_frozen_half_six_of_fitting_rows {W : Type*} [DecidableEq W] {n p : ℕ}
+    (copies : Fin p → List W) (simple : ∀ i, (copies i).Nodup)
+    (safe : HalfBridgeFree (Before copies) 6)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (copies i).length) (long : p ≤ ∑ i, (copies i).length)
+    (lengthCap : ∀ i, (copies i).length ≤ 4*(∑ j, (copies j).length)/p)
+    (degrees : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*(∑ i, (copies i).length)/n)
+    (labels : (univ.biUnion fun i => (copies i).toFinset).card ≤ n) :
+    let M := ∑ i, (copies i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 2*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let A : Finset W := univ.biUnion fun i => (copies i).toFinset
+  let D := 4*(∑ i, (copies i).length)/n
+  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
+  let unlabel (x : Fin A.card) : W := (code.symm x).val
+  let relabel (i : Fin p) : List (Fin A.card) := (copies i).attach.map fun x =>
+    code ⟨x.val, mem_biUnion.mpr ⟨i, mem_univ _, List.mem_toFinset.mpr x.property⟩⟩
+  have project (i : Fin p) : (relabel i).map unlabel = copies i := by
+    simp only [relabel, List.map_map, Function.comp_def, unlabel, Equiv.symm_apply_apply,
+      List.attach_map_subtype_val]
+  have newSimple (i : Fin p) : (relabel i).Nodup :=
+    List.Nodup.of_map unlabel ((project i).symm ▸ simple i)
+  have newLength (i : Fin p) : (relabel i).length = (copies i).length := by
+    have count := congrArg List.length (project i)
+    rw [List.length_map] at count
+    exact count
+  have newDegree (x : Fin A.card) :
+      (occurrences (fun i => (relabel i).toFinset) x).card ≤ D := by
+    apply le_trans _ (degrees (unlabel x))
+    apply card_le_card
+    intro i on
+    have xOn : x ∈ relabel i := List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j : Fin p => (relabel j).toFinset)).mp on)
+    have inRow : unlabel x ∈ (relabel i).map unlabel := List.mem_map_of_mem xOn
+    rw [project i] at inRow
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
+  have newSafe : HalfBridgeFree (Before relabel) 6 := by
+    intro k hk b early
+    let old := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
+      (fun i _ _ step => by
+        have mapped := listBefore_map unlabel ((project i).symm ▸ simple i) step
+        rw [funext project] at mapped
+        exact mapped)
+    exact safe hk old early
+  exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := 6) (retention := 2)
+    (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
+    (by decide) (by decide) le_rfl le_rfl (by simpa using labels) (by simp)
+    (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by decide)
+
 /-- A half-six-free shifted family fitting the vertex budget gives all
 four original caps by peeling when the original length cap holds. -/
 theorem regularization_list_frozen_half_six_of_fitting_vertex_shift {n p : ℕ}
@@ -296,42 +299,18 @@ theorem regularization_list_frozen_half_six_of_fitting_vertex_shift {n p : ℕ}
   have simpleLength (i : Fin p) : (copies i).Nodup ∧ (copies i).length = (paths i).length :=
     ⟨(simple i).map (fun _ _ eq => congrArg Prod.fst eq), List.length_map _⟩
   have degrees := shiftedListVertexPaths_degree_le paths D shift Dpos
-  let A : Finset (Fin n × ℕ) := univ.biUnion fun i => (copies i).toFinset
-  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
-  let unlabel (x : Fin A.card) : Fin n × ℕ := (code.symm x).val
-  let relabel (i : Fin p) : List (Fin A.card) := (copies i).attach.map fun x =>
-    code ⟨x.val, mem_biUnion.mpr ⟨i, mem_univ _, List.mem_toFinset.mpr x.property⟩⟩
-  have project (i : Fin p) : (relabel i).map unlabel = copies i := by
-    simp only [relabel, List.map_map, Function.comp_def, unlabel, Equiv.symm_apply_apply,
-      List.attach_map_subtype_val]
-  have newSimple (i : Fin p) : (relabel i).Nodup :=
-    List.Nodup.of_map unlabel ((project i).symm ▸ (simpleLength i).1)
-  have newLength (i : Fin p) : (relabel i).length = (paths i).length := by
-    have count := congrArg List.length (project i)
-    rw [List.length_map] at count
-    exact count.trans (simpleLength i).2
-  have newDegree (x : Fin A.card) :
-      (occurrences (fun i => (relabel i).toFinset) x).card ≤ D := by
-    apply le_trans _ (degrees (unlabel x))
-    apply card_le_card
-    intro i on
-    have xOn : x ∈ relabel i := List.mem_toFinset.mp
-      ((mem_occurrences (marks := fun j : Fin p => (relabel j).toFinset)).mp on)
-    have inRow : unlabel x ∈ (relabel i).map unlabel := List.mem_map_of_mem xOn
-    rw [project i] at inRow
-    exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
-  have newSafe : HalfBridgeFree (Before relabel) 6 := by
-    intro k hk b early
-    let old := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
-      (fun i _ _ step => by
-        have mapped := listBefore_map unlabel ((project i).symm ▸ (simpleLength i).1) step
-        rw [funext project] at mapped
-        exact mapped)
-    exact safe hk old early
-  exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := 6) (retention := 2)
-    (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
-    (by decide) (by decide) le_rfl le_rfl (by simpa using labels) (by simp)
-    (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by decide)
+  have mass : (∑ i, (copies i).length) = M := sum_congr rfl fun i _ => (simpleLength i).2
+  have length : ∀ i, (copies i).length ≤ 4*(∑ j, (copies j).length)/p := by
+    intro i
+    rw [mass, (simpleLength i).2]
+    exact lengthCap i
+  have degree : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*(∑ i, (copies i).length)/n := by
+    intro v
+    rw [mass]
+    exact degrees v
+  have result := regularization_list_frozen_half_six_of_fitting_rows copies
+    (fun i => (simpleLength i).1) safe hn hp (mass.symm ▸ dense) (mass.symm ▸ long) length degree labels
+  simpa only [mass] using result
 
 /-- If the terminal shifts fit the support charge, keep the original
 length cap and peel within both budgets. -/

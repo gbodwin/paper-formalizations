@@ -247,4 +247,26 @@ theorem uniqueParentRows_width_split_halfFree_five :
   listRegularizedPaths_halfFree_five_of_unique (fun i => (uniqueParentRows_widths.2.1 i).2)
     (uniqueParentRows_halfFree 5) (fun {_ _ _ _} => uniqueParentRows_unique) 8 8
 
+/-- Two alternating terminal patterns on disjoint sets of nonterminal vertices. -/
+def doubleTerminalRows (i : Fin 12) : List (Fin 9) :=
+  ![[4,0], [1,0], [8,0], [5,0], [1,2], [2,0], [0,3], [3,4], [5,6], [6,0], [0,7], [7,8]] i
+
+set_option maxRecDepth 24000 in
+theorem doubleTerminalRows_halfFree (k : ℕ) : HalfBridgeFree (BeforeIn doubleTerminalRows) k :=
+  halfFree_of_no_earlier_final_prefix (tracked := 0) (by decide) k
+
+theorem doubleTerminalRows_unique {i j : Fin 12} {x y : Fin 9} (different : i ≠ j)
+    (xi : x ∈ doubleTerminalRows i) (xj : x ∈ doubleTerminalRows j)
+    (yi : y ∈ doubleTerminalRows i) (yj : y ∈ doubleTerminalRows j) : x = y :=
+  at_most_one_intersection (by decide) different xi xj yi yj
+
+/-- Use the consecutive terminal groups of sizes three, two, and three. -/
+def doubleTerminalAdaptiveRows (i : Fin 12) : List (Fin 11) :=
+  ![[4,0], [1,0], [8,0], [5,9], [1,2], [2,9], [10,3], [3,4], [5,6], [6,10], [10,7], [7,8]] i
+
+set_option maxRecDepth 24000 in
+theorem doubleTerminalAdaptiveRows_halfFree (k : ℕ) :
+    HalfBridgeFree (BeforeIn doubleTerminalAdaptiveRows) k :=
+  halfFree_of_no_earlier_final_prefix (tracked := 0) (by decide) k
+
 end OnlineReachabilityPreservers.SourceAudit

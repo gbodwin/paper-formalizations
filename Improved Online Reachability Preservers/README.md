@@ -1946,10 +1946,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   works at width four. The resulting nine-label family retains all
   sixteen incidences within both original budgets and all four caps.
   [Exact forbidden-offset test](OnlineReachabilityPreservers/ShiftedBlockBound.lean#L124)
-  · [Shifted split within the budget](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L253)
-  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L338)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L362)
-  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L402).
+  · [Shifted split within the budget](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L204)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L317)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L341)
+  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L381).
 
   When every active vertex has an allowed shift, the budget test can
   use the exact minimum among shifts that keep every designated pair
@@ -1967,6 +1967,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L242)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L264)
   · [Exact fixture budgets](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L320).
+
+  Consecutive blocks may also have individually chosen boundaries.
+  For each backward terminal pattern, it suffices to cut either of
+  the two joins at the terminal or keep the two repeated occurrences
+  together. If each interval between occupied ranks that are $D$
+  apart contains a boundary, every copy has degree at most $D$.
+  The number of labels is at most the number of active vertices plus
+  the number of selected boundaries there. With this count within
+  the vertex budget, the same input hypotheses and length cap yield
+  indexed retention $M/2$ and distinct nonempty retention $M/8$ at
+  the original averages.
+  A twelve-path example has eight occurrences of a shared terminal.
+  All four width-four shifts there fail when the other vertices
+  are kept fixed. Adaptive blocks of sizes $(3,2,3)$ preserve
+  half-six exclusion and all twenty-four incidences. The eleven
+  labels and twelve rows fit budgets of twenty-four and twelve
+  with all four caps.
+  [Terminal boundary condition](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L52)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L165)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L205)
+  · [Four failed shifts](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L273)
+  · [Adaptive blocks](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L286)
+  · [All twenty-four incidences within the caps](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L293).
 
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
