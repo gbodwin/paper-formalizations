@@ -3109,6 +3109,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Finite 2-core and loss bound](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L16)
   · [Ordered incidence core preserves interval pairs](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L75).
 
+  For output-average cleaning, it suffices to handle incidence cores
+  whose mass exceeds \(390\max(n,p)\). The existing low-mass construction
+  handles original mass at most \(392\max(n,p)\). Above that threshold,
+  the incidence core retains at least \(195/196\) of the original mass.
+  A core bound with factor \(K\) gives the indexed bound with factor
+  \(\max(392,\lceil196K/195\rceil)\). The distinct nonempty bound follows
+  with the existing additional factor of 18.
+  [Dense incidence core bound](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L14)
+  · [Indexed reduction](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L25)
+  · [Distinct nonempty reduction](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L74).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
