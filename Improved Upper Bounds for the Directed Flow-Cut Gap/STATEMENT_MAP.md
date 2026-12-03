@@ -846,3 +846,13 @@ The complete frames are unchanged, and the recorded-work bounds still
 depend on source and allowance length, trial bit width and tape length.
 Building the graph tables, the preceding distance and grouping computation,
 and the remaining host structural operations require separate bounds.
+
+The [sequential addressed vector packer](DirectedFlowCutGap/AddressedVectorSetup.lean)
+consumes the vector's words in order and advances a little-endian binary
+cursor. Lean's compiler equality preserves the exact ordered heap, extent,
+source tape, and recorded charge for every input. The existing slot
+allowance covers binary carry propagation and the cursor width scan.
+Native checks cover carries across binary width boundaries, padded base
+addresses, stored empty words, a wide word, and an empty bank. Vector-to-list
+conversion and the other host layout operations retain separate machine
+obligations.

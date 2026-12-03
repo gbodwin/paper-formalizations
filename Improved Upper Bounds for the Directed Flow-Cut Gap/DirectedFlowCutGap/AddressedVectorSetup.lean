@@ -57,6 +57,115 @@ def pack {C n : ℕ} (pc : Fin C) (base : Bits) (entries : Vector Bits n) (sourc
   let heap := PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty
   (⟨heap.heap,heap.next,⟨[],heap.root,[],[]⟩,[],pc,source⟩,numbered.2+extent.2+stored.2+heap.operations+12)
 
+private theorem increment_normal {offset : Bits} (normal : Normal offset) :
+    Normal (increment true offset).1 := by
+  induction normal with
+  | nil => exact .digit .nil (fun _ => rfl)
+  | @digit bit rest normal last ih =>
+    cases bit with
+    | false => exact .digit normal (fun _ => rfl)
+    | true =>
+      refine .digit ih ?_
+      intro empty
+      have positive := (increment_spec true rest).1
+      simp [empty,value] at positive
+
+private theorem increment_bits (index : ℕ) : (increment true index.bits).1 = (index+1).bits := by
+  have normal : Normal index.bits := by
+    obtain ⟨normal,denotes,_,_⟩ := trim_spec index.bits
+    rw [value_bits] at denotes
+    have canonical := normal_bits normal
+    rw [denotes] at canonical
+    rw [canonical]
+    exact normal
+  have result := normal_bits (increment_normal normal)
+  rw [(increment_spec true _).1, value_bits, Bool.toNat_true] at result
+  exact result.symm
+
+private theorem increment_charge (offset : Bits) :
+    (increment true offset).2 ≤ 8*offset.length+1 := by
+  induction offset with
+  | nil => rfl
+  | cons bit rest ih =>
+    cases bit <;> simp only [increment,List.length_cons] <;> omega
+
+/-- A slot's original encoding allowance and overhead cover advancing the
+binary cursor, scanning its width, and six list-control units. -/
+theorem sequentialOffset_paid (offset : Bits) :
+    (increment true offset).2+offset.length+6 ≤ 4*offset.length^2+12*offset.length+1+8 := by
+  have carry := increment_charge offset
+  have square : 0 ≤ 4*offset.length^2 := Nat.zero_le _
+  omega
+
+private def keyWithOffset (base offset : Bits) : Bits × ℕ :=
+  let address := addCanonical base offset
+  let width := offset.length
+  let conversion := 4*width^2+12*width+1
+  (address.1,conversion+address.2+4)
+
+private theorem keyWithOffset_eq {n : ℕ} (base : Bits) (i : Fin n) :
+    keyWithOffset base i.val.bits = key base i := rfl
+
+private structure SequentialSlots where
+  numbered : List Slot × ℕ
+  extent : Bits
+
+private def sequentialSlots (base : Bits) : Bits → List Bits → SequentialSlots
+  | offset, [] => ⟨([],4),offset⟩
+  | offset, word::rest =>
+    let next := increment true offset
+    let prior := sequentialSlots base next.1 rest
+    let address := keyWithOffset base offset
+    ⟨(⟨address.1,word⟩::prior.numbered.1,address.2+prior.numbered.2+8),prior.extent⟩
+
+private theorem sequentialSlots_eq {n : ℕ} (base : Bits) (entries : Vector Bits n)
+    (indices : List (Fin n)) (start : ℕ)
+    (consecutive : indices.map Fin.val = List.range' start indices.length) :
+    sequentialSlots base start.bits (indices.map fun i => entries[i.val]) =
+      ⟨slots base entries indices,(start+indices.length).bits⟩ := by
+  induction indices generalizing start with
+  | nil => rfl
+  | cons i rest ih =>
+    simp only [List.map_cons,List.length_cons,List.range'_succ,List.cons.injEq] at consecutive
+    obtain ⟨atStart,tail⟩ := consecutive
+    subst start
+    simp only [sequentialSlots,List.map_cons,slots,increment_bits,ih _ tail,keyWithOffset_eq,
+      List.length_cons,show i.val+1+rest.length = i.val+(rest.length+1) by omega]
+
+private theorem indices_consecutive (n : ℕ) :
+    (List.finRange n).map Fin.val = List.range' 0 (List.finRange n).length := by
+  rw [List.length_finRange]
+  apply List.ext_getElem
+  · simp
+  · intro i left right
+    simp [List.finRange, List.getElem_range']
+
+private theorem list_entries {n : ℕ} (entries : Vector Bits n) :
+    (List.finRange n).map (fun i => entries[i.val]) = entries.toList := by
+  rw [List.finRange,List.map_ofFn,← Vector.toList_ofFn]
+  change (Vector.ofFn fun i => entries[i.val]).toList = entries.toList
+  rw [Vector.ofFn_getElem]
+
+private def packSequential {C n : ℕ} (pc : Fin C) (base : Bits) (entries : Vector Bits n)
+    (source : Bits) : BitState C × ℕ :=
+  let numbered := sequentialSlots base [] entries.toList
+  let extent := keyWithOffset base numbered.extent
+  let stored := BinaryPayloadTrie.ofStorePaid ⟨extent.1,numbered.numbered.1⟩
+  let heap := PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty
+  (⟨heap.heap,heap.next,⟨[],heap.root,[],[]⟩,[],pc,source⟩,
+    numbered.numbered.2+extent.2+stored.2+heap.operations+12)
+
+/-- The native packer consumes the words sequentially and uses an explicit
+binary successor to maintain their offsets. Its heap and recorded charge are
+identical to the vector-indexed specification. -/
+@[csimp] theorem pack_compiler_eq : @pack = @packSequential := by
+  funext C n pc base entries source
+  have sequential := sequentialSlots_eq base entries (List.finRange n) 0 (indices_consecutive n)
+  rw [list_entries] at sequential
+  rw [List.length_finRange,Nat.zero_add] at sequential
+  change sequentialSlots base [] entries.toList = ⟨slots base entries (List.finRange n),n.bits⟩ at sequential
+  simp only [pack,packSequential,sequential,show keyWithOffset base n.bits = key base (Fin.last n) from rfl]
+
 def heapBudget {R : Type*} [Semiring R] (n B W : R) : R := 5*(n*(2*B+W+2))+1
 
 def packBudget {R : Type*} [Semiring R] (n B W : R) : R :=
