@@ -3326,6 +3326,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   same cut, width and erasure budgets, both witnesses retain at
   least \(M/104\).
   [Preservation through seven](OnlineReachabilityPreservers/CyclicSplits.lean#L1505) · [Indexed witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L51) · [Distinct nonempty witness](OnlineReachabilityPreservers/FullSevenReturnErasure.lean#L79).
+- When same-parent pieces are separated in the original order, a
+  [selection of endpoints](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L24)
+  can block the extensions of crossed two-step returns. Only returns
+  extendible at both ends enter the selection. Erase the prefix before
+  a selected start or the suffix after a selected end. Choosing the
+  cheaper side for each distinct endpoint pair bounds the
+  [size of the union](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L118).
+  If the pieces already exclude crossed opposite comparisons, this
+  [deletion rule](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L183)
+  supplies the full-seven erasure test. With the original packed width
+  and cut budgets and a deletion union of size at most \(M/5\), the
+  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L222)
+  and [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L253)
+  retain at least \(M/104\) within both budgets and all four original caps.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
