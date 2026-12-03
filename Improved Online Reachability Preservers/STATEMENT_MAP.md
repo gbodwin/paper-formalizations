@@ -6486,6 +6486,22 @@ distinct nonempty \(M/28224\) output-average guarantees.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L267)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L294).
 
+More generally, suppose the number of distinct interval obstructions or
+the maximum matching of their paired supports is at most \(KM\) for a
+fixed nonnegative integer \(K\). Choose a pair of distinct cells from
+each obstruction in the count case, or from each support in a minimum
+bipartite vertex cover in the matching case. The resulting graph has at
+most \(KM\) edges on \(M\) occupied cells. Turán's theorem applied to its
+complement gives an independent set in the original graph with at least \(M/(2K+1)\) cells.
+Deleting the other cells hits every interval obstruction. Under the
+same input conditions, the pre-pruning repair gives all four caps at
+the output averages and retains at least \(M/(392r)\) for indexed rows
+and \(M/(7056r)\) for distinct nonempty rows, where \(r=2(2K+1)\).
+[Finite hitting set](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L64)
+· [Interval erasure](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L134)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L205)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixLinearIntervalObstructions.lean#L225).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
