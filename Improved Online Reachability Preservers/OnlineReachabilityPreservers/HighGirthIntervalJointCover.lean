@@ -4,6 +4,7 @@ import OnlineReachabilityPreservers.HighGirthJointIncidenceCover
 
 namespace OnlineReachabilityPreservers
 
+open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
 /-- A three-bridge and a directed triangle sharing a row live on the
@@ -22,6 +23,220 @@ theorem threeBridge_directedRowTriangle_same_support_of_shared_row {I J V : Type
     · exact congrArg owner river.symm
     · exact (congrArg owner arc.symm).trans (arcOwners i)
   exact ⟨arcOwners,fun i => ((cycleOwners i).trans (cycleOwners j).symm).trans common⟩
+
+private abbrev rowsOfOwner {I J V : Type*} (paths : I → List V) (owner : I → J)
+    (g : J) (i : {i : I // owner i=g}) : List V :=
+  paths i.val
+
+private def bridgeOnOwner {I J V : Type*} [DecidableEq V] {paths : I → List V} {owner : I → J}
+    {k : ℕ} (bridge : Bridge (Before paths) k) (arcs : ∀ i, owner (bridge.arc i)=owner bridge.river) :
+    Bridge (Before (rowsOfOwner paths owner (owner bridge.river))) k where
+  vertex := bridge.vertex
+  arc i := ⟨bridge.arc i,arcs i⟩
+  river := ⟨bridge.river,rfl⟩
+  distinctVertices := bridge.distinctVertices
+  distinctArcs := fun _ _ eq => bridge.distinctArcs (congrArg Subtype.val eq)
+  river_ne_arc := fun i eq => bridge.river_ne_arc i (congrArg Subtype.val eq)
+  riverStep := bridge.riverStep
+  arcStep := bridge.arcStep
+
+private def triangleOnOwner {I J V : Type*} [DecidableEq V] {paths : I → List V} {owner : I → J}
+    (cycle : DirectedRowTriangle paths) {g : J} (owners : ∀ i, owner (cycle.row i)=g) :
+    DirectedRowTriangle (rowsOfOwner paths owner g) where
+  row i := ⟨cycle.row i,owners i⟩
+  distinctRows := fun _ _ eq => cycle.distinctRows (congrArg Subtype.val eq)
+  vertex := cycle.vertex
+  step := cycle.step
+
+private def terminalPatternOnOwner {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    {paths : I → List V} {owner : I → J} {v : V} (pattern : HalfSixTerminalPattern paths v)
+    (arcs : ∀ i, owner (pattern.triangle.arc i)=owner pattern.triangle.river)
+    (cycle : ∀ i, owner (pattern.cycle i)=owner pattern.triangle.river) :
+    HalfSixTerminalPattern (rowsOfOwner paths owner (owner pattern.triangle.river)) v where
+  triangle := bridgeOnOwner pattern.triangle arcs
+  terminal := pattern.terminal
+  cycle i := ⟨pattern.cycle i,cycle i⟩
+  distinctCycleRows := fun _ _ eq => pattern.distinctCycleRows (congrArg Subtype.val eq)
+  river_ne_cycle := fun i eq => pattern.river_ne_cycle i (congrArg Subtype.val eq)
+  arc_ne_cycle := fun i j eq => pattern.arc_ne_cycle i j (congrArg Subtype.val eq)
+  firstCorner := pattern.firstCorner
+  secondCorner := pattern.secondCorner
+  outStep := pattern.outStep
+  middleStep := pattern.middleStep
+  inStep := pattern.inStep
+  earlier := pattern.earlier
+
+/-- High-girth support gluing is valid for arbitrary row ownership.
+Different supports may carry different numbers and shapes of rows. -/
+theorem halfSixIntervalTrianglesSafe_iff_on_owners_and_cross_terminals
+    {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (supports : J → List V)
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    HalfSixIntervalTrianglesSafe paths ↔
+      (∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => paths i.val)) ∧
+      (∀ v (pattern : HalfSixTerminalPattern paths v),
+        owner (pattern.cycle 2) ≠ owner pattern.triangle.river → pattern.cycle 0≤pattern.cycle 2) := by
+  constructor
+  · intro safe
+    refine ⟨fun g => ?_,fun v pattern _ => safe.1 v pattern⟩
+    let includeOwner : {i : I // owner i=g} ↪o I :=
+      ⟨⟨Subtype.val,Subtype.val_injective⟩,Iff.rfl⟩
+    exact safe.of_projection includeOwner id (fun {_ _ _} step => step)
+  · rintro ⟨localSafe,cross⟩
+    constructor
+    · intro v pattern
+      let g := owner pattern.triangle.river
+      by_cases same : owner (pattern.cycle 2)=g
+      · have arcOwners := pattern.triangle.owners_eq_river_of_egirth owner
+          (fun {_ _} => on) (cutoff := 3) (by decide) girth
+        have cycleOwners : ∀ i, owner (pattern.cycle i)=g := fun i =>
+          ((DirectedRowTriangle.ofTerminalPattern pattern).owners_eq_of_egirth owner
+            (fun {_ _} => on) girth i).trans same
+        exact (localSafe g).1 v (terminalPatternOnOwner pattern arcOwners cycleOwners)
+      · exact cross v pattern same
+    · intro bridge cycle j hit
+      let g := owner bridge.river
+      obtain ⟨arcOwners,cycleOwners⟩ := threeBridge_directedRowTriangle_same_support_of_shared_row
+        bridge cycle owner (fun {_ _} => on) girth hit.usesRow
+      apply (localSafe g).2 (bridgeOnOwner bridge arcOwners) (triangleOnOwner cycle cycleOwners) j
+      rcases hit with ⟨i,same,first,last⟩ | ⟨same,first,middle,last⟩
+      · exact Or.inl ⟨i,Subtype.ext same,first,last⟩
+      · exact Or.inr ⟨Subtype.ext same,first,middle,last⟩
+
+/-- A short bridge cannot involve more than one owner when support girth
+exceeds twice the cutoff. Half exclusion can therefore be checked owner by owner. -/
+theorem halfBridgeFree_iff_on_owners_of_egirth {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (supports : J → List V) (cutoff : ℕ)
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    HalfBridgeFree (Before paths) cutoff ↔
+      ∀ g, HalfBridgeFree (Before (fun i : {i : I // owner i=g} => paths i.val)) cutoff := by
+  constructor
+  · intro free g k size b earlier
+    exact free size (b.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ step => step)) earlier
+  · intro free k size b earlier
+    have arcs := b.owners_eq_river_of_egirth owner (fun {_ _} => on) size girth
+    exact free (owner b.river) size (bridgeOnOwner b arcs) earlier
+
+
+/-- Full bridge exclusion also reduces to the individual owners when
+support incidence girth exceeds twice the cutoff. -/
+theorem bridgeFree_iff_on_owners_of_egirth {I J V : Type*} [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (supports : J → List V) (cutoff : ℕ)
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : ((2*cutoff:ℕ):ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    BridgeFree (Before paths) cutoff ↔
+      ∀ g, BridgeFree (Before (fun i : {i : I // owner i=g} => paths i.val)) cutoff := by
+  constructor
+  · intro free g k size
+    exact ⟨fun b => (free size).false (b.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ step => step))⟩
+  · intro free k size
+    refine ⟨fun b => ?_⟩
+    have arcs := b.owners_eq_river_of_egirth owner (fun {_ _} => on) size girth
+    exact (free (owner b.river) size).false (bridgeOnOwner b arcs)
+
+/-- On owner-ordered rows, the cross-owner test uses only the motifs on
+the individual supports and their shared ambient labels. -/
+theorem crossOwnerTerminalArrivals_iff_local_roles {I J V : Type*}
+    [LinearOrder I] [LinearOrder J] [DecidableEq V]
+    (paths : I → List V) (owner : I → J) (monotone : Monotone owner) (supports : J → List V)
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    (∀ v (pattern : HalfSixTerminalPattern paths v),
+      owner (pattern.cycle 2)≠owner pattern.triangle.river → pattern.cycle 0≤pattern.cycle 2) ↔
+      ∀ ⦃early late : J⦄, early<late →
+        ∀ (bridge : Bridge (Before (fun i : {i : I // owner i=late} => paths i.val)) 1)
+          (cycle : DirectedRowTriangle (fun i : {i : I // owner i=early} => paths i.val)),
+          bridge.vertex 2=cycle.vertex 0 → cycle.row 0≤cycle.row 2 := by
+  constructor
+  · intro cross early late earlier bridge cycle meets
+    let placed : Bridge (Before paths) 1 :=
+      bridge.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ step => step)
+    have ordered {a : {i : I // owner i=early}} {b : {i : I // owner i=late}} : a.val<b.val := by
+      by_contra! reversed
+      have back := monotone reversed
+      rw [a.property,b.property] at back
+      exact earlier.not_ge back
+    have distinct {a : {i : I // owner i=late}} {b : {i : I // owner i=early}} : a.val≠b.val :=
+      (ordered (a := b) (b := a)).ne'
+    let pattern : HalfSixTerminalPattern paths (cycle.vertex 0) :=
+      { triangle := placed
+        terminal := meets
+        cycle := Subtype.val ∘ cycle.row
+        distinctCycleRows := Subtype.val_injective.comp cycle.distinctRows
+        river_ne_cycle := fun _ => distinct
+        arc_ne_cycle := fun _ _ => distinct
+        firstCorner := cycle.vertex 1
+        secondCorner := cycle.vertex 2
+        outStep := cycle.step 0
+        middleStep := cycle.step 1
+        inStep := cycle.step 2
+        earlier := ordered }
+    have apart : owner (pattern.cycle 2)≠owner pattern.triangle.river := by
+      change owner (cycle.row 2).val≠owner bridge.river.val
+      rw [(cycle.row 2).property,bridge.river.property]
+      exact earlier.ne
+    exact cross _ pattern apart
+  · intro roles v pattern apart
+    let bridge := pattern.triangle
+    let cycle := DirectedRowTriangle.ofTerminalPattern pattern
+    have ordered : owner (pattern.cycle 2)<owner bridge.river :=
+      (monotone pattern.earlier.le).lt_of_ne apart
+    have bridgeOwners := bridge.owners_eq_river_of_egirth owner
+      (fun {_ _} => on) (cutoff := 3) (by decide) girth
+    let c := triangleOnOwner cycle (cycle.owners_eq_of_egirth owner (fun {_ _} => on) girth)
+    exact roles ordered (bridgeOnOwner bridge bridgeOwners) c pattern.terminal
+
+/-- Unique intersections on the individual supports glue without an
+extra compatibility test. Two different owners have at most one
+common vertex when the support incidence girth exceeds four. -/
+theorem rows_unique_intersections_iff_on_owners_of_egirth {I J V : Type*}
+    (paths : I → List V) (owner : I → J) (supports : J → List V)
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : (4:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    (∀ ⦃i j x y⦄, i≠j → x∈paths i → x∈paths j → y∈paths i → y∈paths j → x=y) ↔
+      (∀ g, ∀ ⦃i j : {i : I // owner i=g}⦄ ⦃x y⦄,
+        i≠j → x∈paths i.val → x∈paths j.val → y∈paths i.val → y∈paths j.val → x=y) := by
+  constructor
+  · intro unique _ i j x y ne xi xj yi yj
+    exact unique (fun eq => ne (Subtype.ext eq)) xi xj yi yj
+  · intro localUnique i j x y ne xi xj yi yj
+    by_cases same : owner i=owner j
+    · exact @localUnique (owner j) ⟨i,same⟩ ⟨j,rfl⟩ x y
+        (fun eq => ne (congrArg Subtype.val eq)) xi xj yi yj
+    · exact pathIncidenceGraph_unique_intersections_of_egirth girth same
+        (on xi) (on xj) (on yi) (on yj)
+
+
+/-- A joint mask for heterogeneous supports is valid exactly when the
+erased rows satisfy each owner's local tests and the cross-owner
+terminal test. -/
+theorem halfSixJointIncidenceCover_iff_erased_owner_properties {J : Type*} {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (mask : Finset (Fin p × Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (on : ∀ {i x}, x∈paths i → x∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    let kept := erasePieceIncidences paths mask
+    HalfSixJointIncidenceCover paths mask ↔
+      (∀ g,
+        (∀ ⦃i j : {i : Fin p // owner i=g}⦄ ⦃x y⦄,
+          i≠j → x∈kept i.val → x∈kept j.val → y∈kept i.val → y∈kept j.val → x=y) ∧
+        HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i=g} => kept i.val)) ∧
+      (∀ v (pattern : HalfSixTerminalPattern kept v),
+        owner (pattern.cycle 2)≠owner pattern.triangle.river → pattern.cycle 0≤pattern.cycle 2) := by
+  let kept := erasePieceIncidences paths mask
+  have remain {i x} (present : x∈kept i) : x∈supports (owner i) :=
+    on (mem_erasePieceIncidences.mp present).1
+  have intersections := rows_unique_intersections_iff_on_owners_of_egirth kept owner supports
+    (fun {_ _} => remain) ((show (4:ℕ∞)<6 by norm_num).trans girth)
+  have intervals := halfSixIntervalTrianglesSafe_iff_on_owners_and_cross_terminals kept owner supports
+    (fun {_ _} => remain) girth
+  have coverIff := halfSixJointIncidenceCover_iff_erased_properties paths simple mask
+  dsimp only at coverIff ⊢
+  rw [coverIff]
+  change (_ ∧ HalfSixIntervalTrianglesSafe kept) ↔ _
+  rw [intersections,intervals,← and_assoc,← forall_and]
 
 private abbrev supportOwner {n t : ℕ} (i : Fin (n*t)) : Fin n :=
   (finProdFinEquiv.symm i).1
@@ -75,24 +290,14 @@ private def restrictBridgeToOwner {n t : ℕ} {U V : Type*} [DecidableEq V]
     {template : Fin t → List U} {embed : Fin n → U ↪ V}
     (bridge : Bridge (Before (supportTemplateRows template embed)) 1)
     (arcs : ∀ i, supportOwner (bridge.arc i)=supportOwner bridge.river) :
-    Bridge (Before (ownerPaths template embed (supportOwner bridge.river))) 1 where
-  vertex := bridge.vertex
-  arc i := ⟨bridge.arc i,arcs i⟩
-  river := ⟨bridge.river,rfl⟩
-  distinctVertices := bridge.distinctVertices
-  distinctArcs := fun _ _ eq => bridge.distinctArcs (congrArg Subtype.val eq)
-  river_ne_arc := fun i eq => bridge.river_ne_arc i (congrArg Subtype.val eq)
-  riverStep := bridge.riverStep
-  arcStep := bridge.arcStep
+    Bridge (Before (ownerPaths template embed (supportOwner bridge.river))) 1 :=
+  bridgeOnOwner bridge arcs
 
 private def restrictCycleToOwner {n t : ℕ} {U V : Type*} [DecidableEq V]
     {template : Fin t → List U} {embed : Fin n → U ↪ V}
     (cycle : DirectedRowTriangle (supportTemplateRows template embed)) {g : Fin n}
-    (owners : ∀ i, supportOwner (cycle.row i)=g) : DirectedRowTriangle (ownerPaths template embed g) where
-  row i := ⟨cycle.row i,owners i⟩
-  distinctRows := fun _ _ eq => cycle.distinctRows (congrArg Subtype.val eq)
-  vertex := cycle.vertex
-  step := cycle.step
+    (owners : ∀ i, supportOwner (cycle.row i)=g) : DirectedRowTriangle (ownerPaths template embed g) :=
+  triangleOnOwner cycle owners
 
 /-- The return interval condition transfers along high-girth supports.
 A shared row forces both patterns into a common copy of the template. -/
@@ -134,34 +339,11 @@ theorem halfSixIntervalTrianglesSafe_supportTemplateRows_of_cross_terminal {n t 
     (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
     (cross : CrossSupportTerminalArrivals (n := n) (t := t) (supportTemplateRows template embed)) :
     HalfSixIntervalTrianglesSafe (supportTemplateRows template embed) := by
-  refine ⟨?_,safe.2.supportTemplateRows embed supports simple covered girth⟩
-  intro v pattern
-  let g := supportOwner pattern.triangle.river
-  by_cases same : supportOwner (pattern.cycle 2)=g
-  · have arcOwners := pattern.triangle.owners_eq_river_of_egirth supportOwner
-      (fun {_ _} => supportTemplateRows_on_support covered) (cutoff := 3) (by decide) girth
-    have cycleOwners : ∀ i, supportOwner (pattern.cycle i)=g := fun i =>
-      ((DirectedRowTriangle.ofTerminalPattern pattern).owners_eq_of_egirth supportOwner
-        (fun {_ _} => supportTemplateRows_on_support covered) girth i).trans same
-    let paths : ownerRows (t := t) g → List V := fun i => supportTemplateRows template embed i
-    let localBridge := restrictBridgeToOwner pattern.triangle arcOwners
-    let localPattern : HalfSixTerminalPattern paths v :=
-      { triangle := localBridge
-        terminal := pattern.terminal
-        cycle := fun i => ⟨pattern.cycle i,cycleOwners i⟩
-        distinctCycleRows := fun _ _ eq => pattern.distinctCycleRows (congrArg Subtype.val eq)
-        river_ne_cycle := fun i eq => pattern.river_ne_cycle i (congrArg Subtype.val eq)
-        arc_ne_cycle := fun i j eq => pattern.arc_ne_cycle i j (congrArg Subtype.val eq)
-        firstCorner := pattern.firstCorner
-        secondCorner := pattern.secondCorner
-        outStep := pattern.outStep
-        middleStep := pattern.middleStep
-        inStep := pattern.inStep
-        earlier := pattern.earlier }
-    exact (safe.of_projection (ownerSlot g) (Function.invFun (embed g))
-      (fun {_ _ _} => ownerSlot_before simple)).1 v localPattern
-  · exact cross v pattern same
-
+  apply (halfSixIntervalTrianglesSafe_iff_on_owners_and_cross_terminals
+    (supportTemplateRows template embed) supportOwner supports
+    (fun {_ _} => supportTemplateRows_on_support covered) girth).mpr
+  exact ⟨fun g => safe.of_projection (ownerSlot g) (Function.invFun (embed g))
+    (fun {_ _ _} => ownerSlot_before simple),cross⟩
 
 /-- Across an earlier and a later support, a cycle rooted at the later
 bridge's terminal must have its first row no later than its last. -/

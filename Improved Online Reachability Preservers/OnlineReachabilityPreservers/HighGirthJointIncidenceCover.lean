@@ -156,27 +156,7 @@ theorem supportTemplateMask_hits_rectangles {n t u m : ℕ}
       exact ax.symm.trans ((congrArg (embed (label i).1) ac).trans cy)
     · exact pathIncidenceGraph_unique_intersections_of_egirth girth
         owners (ax ▸ covered _ _) (bx ▸ covered _ _) (cy ▸ covered _ _) (dy ▸ covered _ _)
-  intro edge on
-  obtain ⟨pair,paired,placement⟩ := mem_biUnion.mp on
-  obtain ⟨points,pointsOn,rfl⟩ := mem_image.mp placement
-  obtain ⟨subset,twoCount⟩ := mem_powersetCard.mp pointsOn
-  obtain ⟨x,y,apart,rfl⟩ := card_eq_two.mp twoCount
-  have ordered := (mem_filter.mp paired).2
-  have xOn := mem_inter.mp (subset (mem_insert_self _ _))
-  have yOn := mem_inter.mp (subset (mem_insert_of_mem (mem_singleton_self _)))
-  by_contra absentHit
-  have keep {i v} (onRow : i∈({pair.1,pair.2}:Finset (Fin (n*t))))
-      (onVertex : v∈({x,y}:Finset (Fin m))) (onPath : v∈paths i) :
-      v∈erasePieceIncidences paths mask i := by
-    refine mem_erasePieceIncidences.mpr ⟨onPath,fun gone => absentHit ?_⟩
-    exact ⟨(i,v),mem_inter.mpr ⟨mem_product.mpr ⟨onRow,onVertex⟩,gone⟩⟩
-  have first : pair.1∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_self _ _
-  have second : pair.2∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_of_mem (mem_singleton_self _)
-  have xIn : x∈({x,y}:Finset (Fin m)) := mem_insert_self _ _
-  have yIn : y∈({x,y}:Finset (Fin m)) := mem_insert_of_mem (mem_singleton_self _)
-  exact apart (unique ordered.ne
-    (keep first xIn (List.mem_toFinset.mp xOn.1)) (keep second xIn (List.mem_toFinset.mp xOn.2))
-    (keep first yIn (List.mem_toFinset.mp yOn.1)) (keep second yIn (List.mem_toFinset.mp yOn.2)))
+  exact hits_commonVertexPairRectangles_of_unique_erased paths mask (fun {i j x y} => @unique i j x y)
 
 /-- Purely local rectangles stay in one support, and absence of a local
 row triangle rules out all interval-triangle constraints after gluing. -/

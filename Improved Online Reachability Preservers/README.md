@@ -2014,7 +2014,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   when the support girth exceeds six and the surviving terminal roles
   satisfy an exact arrival test. Two otherwise safe copies show why
   this test is needed even when the supports form a tree.
-  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L313) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L375).
+  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L557).
+  The joint-mask test also applies to different row families on different
+  supports. Each original row is simple and lies in its assigned support.
+  At support incidence girth above six, validity reduces to local tests and
+  the terminal-arrival test across supports. When arrival order groups rows
+  by support, the latter test uses only local roles.
+  [Exact joint-mask criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L215) · [Ordered support roles](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L141).
   When no vertex of the erased template is both a three-bridge
   terminal and a backward cycle root, duplicating each conflicting
   ambient vertex once lifts the original local mask. This uses the

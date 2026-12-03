@@ -138,4 +138,48 @@ theorem regularization_literal_output_average_half_six_of_joint_incidence_cover 
   rw [← Nat.mul_assoc] at retained
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty i,simple i⟩,allowed,retained,upper,caps⟩
 
+/-- If erasure leaves unique intersections, the mask hits every original
+two-row, two-vertex rectangle. -/
+theorem hits_commonVertexPairRectangles_of_unique_erased {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (mask : Finset (Fin p × Fin n))
+    (unique : ∀ ⦃i j x y⦄, i≠j →
+      x∈erasePieceIncidences paths mask i → x∈erasePieceIncidences paths mask j →
+      y∈erasePieceIncidences paths mask i → y∈erasePieceIncidences paths mask j → x=y) :
+    ∀ edge ∈ commonVertexPairRectangles paths, (edge∩mask).Nonempty := by
+  classical
+  let kept := erasePieceIncidences paths mask
+  intro edge on
+  obtain ⟨pair,paired,placement⟩ := mem_biUnion.mp on
+  obtain ⟨points,pointsOn,rfl⟩ := mem_image.mp placement
+  obtain ⟨subset,twoCount⟩ := mem_powersetCard.mp pointsOn
+  obtain ⟨x,y,apart,rfl⟩ := card_eq_two.mp twoCount
+  have ordered := (mem_filter.mp paired).2
+  have xOn := mem_inter.mp (subset (mem_insert_self _ _))
+  have yOn := mem_inter.mp (subset (mem_insert_of_mem (mem_singleton_self _)))
+  by_contra absentHit
+  have keep {i v} (onRow : i∈({pair.1,pair.2}:Finset (Fin p)))
+      (onVertex : v∈({x,y}:Finset (Fin n))) (onPath : v∈paths i) : v∈kept i := by
+    refine mem_erasePieceIncidences.mpr ⟨onPath,fun gone => absentHit ?_⟩
+    exact ⟨(i,v),mem_inter.mpr ⟨mem_product.mpr ⟨onRow,onVertex⟩,gone⟩⟩
+  have first : pair.1∈({pair.1,pair.2}:Finset (Fin p)) := mem_insert_self _ _
+  have second : pair.2∈({pair.1,pair.2}:Finset (Fin p)) := mem_insert_of_mem (mem_singleton_self _)
+  have xIn : x∈({x,y}:Finset (Fin n)) := mem_insert_self _ _
+  have yIn : y∈({x,y}:Finset (Fin n)) := mem_insert_of_mem (mem_singleton_self _)
+  exact apart (unique ordered.ne
+    (keep first xIn (List.mem_toFinset.mp xOn.1)) (keep second xIn (List.mem_toFinset.mp xOn.2))
+    (keep first yIn (List.mem_toFinset.mp yOn.1)) (keep second yIn (List.mem_toFinset.mp yOn.2)))
+
+/-- The rectangle and triangle tests are equivalent to the two properties
+of the single erased row family. -/
+theorem halfSixJointIncidenceCover_iff_erased_properties {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (mask : Finset (Fin p × Fin n)) :
+    let kept := erasePieceIncidences paths mask
+    HalfSixJointIncidenceCover paths mask ↔
+      (∀ ⦃i j x y⦄, i≠j → x∈kept i → x∈kept j → y∈kept i → y∈kept j → x=y) ∧
+      HalfSixIntervalTrianglesSafe kept := by
+  refine ⟨halfSixJointIncidenceCover_erased_properties paths simple mask,?_⟩
+  rintro ⟨unique,safe⟩
+  exact ⟨hits_commonVertexPairRectangles_of_unique_erased paths mask (fun {i j x y} => @unique i j x y),(halfSixIntervalTriangleIncidenceCover_iff_erase paths simple mask).mpr safe⟩
+
 end OnlineReachabilityPreservers

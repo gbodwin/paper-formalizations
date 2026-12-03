@@ -5484,7 +5484,7 @@ limitation of that sufficient criterion.
 [Dense separation and witness](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L304)
 · [Exact template masses](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L250)
 · [Girth confines directed triangles](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L12)
-· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L183).
+· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L163).
 
 For a simple template of paths with a local joint cover, lift the
 same mask along supports of girth greater than six. Repeated
@@ -5499,9 +5499,23 @@ the embeddings determine this test. Two copies of the benign
 six-row example glued at one vertex have an acyclic support graph.
 They remain half-bridge-free at all cutoffs, but their empty local
 masks fail to cover a backward cross-support terminal pattern.
-[Shared-row transfer](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L99)
-· [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L313)
-· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L375).
+[Shared-row transfer](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L304)
+· [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495)
+· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L557).
+
+Supports may carry different numbers and shapes of rows. Each row
+lies in its assigned support. Above support incidence girth four,
+unique row intersections are equivalent to unique intersections within
+each support. Above six, interval-triangle safety is equivalent to
+local safety together with the cross-support terminal arrival condition.
+For simple original rows, these are the exact tests on the rows left
+by any single joint incidence mask. Local row order is inherited from
+the overall arrival order, which may interleave supports. When ownership
+is monotone in that order, the cross-support test can be written using
+bridges and cycles from the two local families. Above twice a prescribed
+cutoff, both half and full bridge exclusions are equivalent to the
+corresponding exclusions on each support.
+[Exact joint-mask criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L215) · [Unique intersections by support](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L194) · [Interval safety by support](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L71) · [Ordered support roles](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L141) · [Half-bridge exclusion by support](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L109) · [Full-bridge exclusion by support](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L125).
 
 If no vertex of the erased template is both a full three-bridge
 terminal and a backward cycle root, one extra label per conflicting
