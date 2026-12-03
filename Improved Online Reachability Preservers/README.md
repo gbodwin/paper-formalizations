@@ -3377,6 +3377,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [one group per original row](OnlineReachabilityPreservers/FullSevenExtensionCharge.lean#L218).
   A grouped charge of at most \(M/3\) gives an indexed \(M/104\) witness
   within both original budgets and all four original-average caps.
+- In one [finite split](OnlineReachabilityPreservers/FullSevenGroupedExtensionAudit.lean#L58),
+  the sum of cheaper endpoint costs is four and a shared prefix costs
+  three. A [second split](OnlineReachabilityPreservers/FullSevenGroupedExtensionAudit.lean#L151)
+  has parent-grouped charge four and pairwise charge two. Two
+  compatible groups within the parent also give charge two. In both
+  splits the original rows exclude full bridges at every size.
+  A [single-piece control](OnlineReachabilityPreservers/FullSevenGroupedExtensionAudit.lean#L70)
+  checks that overlapping length-three deletions on five vertices
+  cost five incidences and that nominations of absent labels
+  have no effect.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
