@@ -591,36 +591,38 @@ theorem rowReversalPaths_two_class_sum_loss {I : Type*} [LinearOrder I] [Fintype
     _ = _ := by simp
 
 open scoped Classical in
-/-- Every row in the complete reversal family has the same length. -/
-theorem rowReversalPaths_length_complete (copies : ℕ) (row : I) :
-    (rowReversalPaths (⊤ : SimpleGraph I) copies row).length = (Fintype.card I - 1) * copies := by
+/-- One block belongs to each neighbor of the row. -/
+theorem rowReversalPaths_length_degree (G : SimpleGraph I) (copies : ℕ) (row : I) :
+    (rowReversalPaths G copies row).length = (univ.filter (G.Adj row)).card * copies := by
   classical
-  let items := rowReversalItems (⊤ : SimpleGraph I) copies row
-  let targets := (univ.erase row) ×ˢ (univ : Finset (Fin copies))
-  let group (v : RowReversalVertex (⊤ : SimpleGraph I) copies) := rowReversalGroupOf v
-  let neighbor (v : RowReversalVertex (⊤ : SimpleGraph I) copies) :=
+  let items := rowReversalItems G copies row
+  let targets := (univ.filter (G.Adj row)) ×ˢ (univ : Finset (Fin copies))
+  let group (v : RowReversalVertex G copies) := rowReversalGroupOf v
+  let neighbor (v : RowReversalVertex G copies) :=
     if row = (group v).1 then (group v).2 else (group v).1
-  let forward (v : RowReversalVertex (⊤ : SimpleGraph I) copies) : I × Fin copies :=
+  let forward (v : RowReversalVertex G copies) : I × Fin copies :=
     (neighbor v, (ofLex v).2)
-  have order (v : RowReversalVertex (⊤ : SimpleGraph I) copies) : (group v).1 < (group v).2 :=
+  have order (v : RowReversalVertex G copies) : (group v).1 < (group v).2 :=
     (ofLex v).1.property.1
-  have groupNeighbors (v : RowReversalVertex (⊤ : SimpleGraph I) copies) (member : v ∈ items) :
-      neighbor v ≠ row ∧ group v = (min row (neighbor v), max row (neighbor v)) := by
+  have groupNeighbors (v : RowReversalVertex G copies) (member : v ∈ items) :
+      G.Adj row (neighbor v) ∧ group v = (min row (neighbor v), max row (neighbor v)) := by
     rcases mem_rowReversalItems.mp member with first | second
     · change row = (group v).1 at first
       have less := first ▸ order v
       have other : neighbor v = (group v).2 := by simp [neighbor, first]
       rw [other, min_eq_left less.le, max_eq_right less.le]
-      exact ⟨less.ne', Prod.ext first.symm rfl⟩
+      have edge : G.Adj (group v).1 (group v).2 := (ofLex v).1.property.2
+      exact ⟨first.symm ▸ edge, Prod.ext first.symm rfl⟩
     · change row = (group v).2 at second
       have less := second ▸ order v
       have other : neighbor v = (group v).1 := by simp [neighbor, second, (order v).ne']
       rw [other, min_eq_right less.le, max_eq_left less.le]
-      exact ⟨less.ne, Prod.ext rfl second.symm⟩
+      have edge : G.Adj (group v).1 (group v).2 := (ofLex v).1.property.2
+      exact ⟨second.symm ▸ edge.symm, Prod.ext rfl second.symm⟩
   have equalCount : items.card = targets.card := by
     apply card_nbij forward
     · intro v member
-      exact mem_product.mpr ⟨mem_erase.mpr ⟨(groupNeighbors v member).1, mem_univ _⟩, mem_univ _⟩
+      exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, (groupNeighbors v member).1⟩, mem_univ _⟩
     · intro a ha b hb eq
       have same : neighbor a = neighbor b := congrArg Prod.fst eq
       have groups : group a = group b := by
@@ -629,25 +631,36 @@ theorem rowReversalPaths_length_complete (copies : ℕ) (row : I) :
       have sndEq : (ofLex a).2 = (ofLex b).2 := congrArg (fun pair : I × Fin copies => pair.2) eq
       exact ofLex.injective (Prod.ext fstEq sndEq)
     · intro t member
-      have different : t.1 ≠ row := (mem_erase.mp (mem_product.mp member).1).1
+      have adjacent : G.Adj row t.1 := (mem_filter.mp (mem_product.mp member).1).2
+      have different : t.1 ≠ row := adjacent.ne.symm
       rcases lt_or_gt_of_ne different with below | above
-      · let edge : RowReversalGroup (⊤ : SimpleGraph I) :=
-          ⟨toLex (t.1, row), below, below.ne⟩
-        let v : RowReversalVertex (⊤ : SimpleGraph I) copies := toLex (edge, t.2)
+      · let edge : RowReversalGroup G :=
+          ⟨toLex (t.1, row), below, adjacent.symm⟩
+        let v : RowReversalVertex G copies := toLex (edge, t.2)
         refine ⟨v, mem_rowReversalItems.mpr (Or.inr rfl), ?_⟩
         exact Prod.ext (ite_eq_right different.symm) rfl
-      · let edge : RowReversalGroup (⊤ : SimpleGraph I) :=
-          ⟨toLex (row, t.1), above, above.ne⟩
-        let v : RowReversalVertex (⊤ : SimpleGraph I) copies := toLex (edge, t.2)
+      · let edge : RowReversalGroup G :=
+          ⟨toLex (row, t.1), above, adjacent⟩
+        let v : RowReversalVertex G copies := toLex (edge, t.2)
         refine ⟨v, mem_rowReversalItems.mpr (Or.inl rfl), ?_⟩
         exact Prod.ext (ite_eq_left rfl) rfl
   unfold rowReversalPaths
   rw [List.length_map, length_sort]
   change items.card = _
   rw [equalCount]
-  change ((univ.erase row) ×ˢ (univ : Finset (Fin copies))).card = _
-  rw [card_product, card_erase_of_mem (mem_univ _)]
-  simp
+  change ((univ.filter (G.Adj row)) ×ˢ (univ : Finset (Fin copies))).card = _
+  simp [card_product]
+
+open scoped Classical in
+/-- Every row in the complete reversal family has the same length. -/
+theorem rowReversalPaths_length_complete (copies : ℕ) (row : I) :
+    (rowReversalPaths (⊤ : SimpleGraph I) copies row).length = (Fintype.card I - 1) * copies := by
+  rw [rowReversalPaths_length_degree]
+  have neighbors (decidable : DecidablePred ((⊤ : SimpleGraph I).Adj row)) :
+      @Finset.filter _ _ decidable univ = univ.erase row := by
+    ext v
+    simp [SimpleGraph.top_adj, ne_comm]
+  rw [neighbors, card_erase_of_mem (mem_univ _), card_univ]
 
 /-- A repair that keeps complete rows and leaves unique intersections
 can keep at most one row of the complete reversal family. -/
@@ -779,5 +792,134 @@ theorem rowReversalRepairPaths_mass_optimal (G : SimpleGraph I) [Fintype (RowRev
   have mass := rowReversalRepairPaths_mass G
   rw [rowReversal_mass_count] at mass
   omega
+
+/-- The lower row keeps labels at or below the pivot and the upper
+row keeps labels at or above it. -/
+noncomputable def rowReversalCutPaths (G : SimpleGraph I) {w : ℕ} (pivot : Fin w) (i : I) :
+    List (RowReversalVertex G w) :=
+  (rowReversalPaths G w i).filter (fun v =>
+    decide (if i = (rowReversalGroupOf v).1 then (ofLex v).2 ≤ pivot else pivot ≤ (ofLex v).2))
+
+theorem rowReversalCutPaths_sublist (G : SimpleGraph I) {w : ℕ} (pivot : Fin w) (i : I) :
+    (rowReversalCutPaths G pivot i).Sublist (rowReversalPaths G w i) := List.filter_sublist
+
+theorem rowReversalCutPaths_unique_intersections {G : SimpleGraph I} {w : ℕ} (pivot : Fin w)
+    {i j : I} {x y : RowReversalVertex G w} (different : i ≠ j)
+    (xi : x ∈ rowReversalCutPaths G pivot i) (xj : x ∈ rowReversalCutPaths G pivot j)
+    (yi : y ∈ rowReversalCutPaths G pivot i) (yj : y ∈ rowReversalCutPaths G pivot j) : x = y := by
+  have block {a b : I} (earlier : a < b) {v : RowReversalVertex G w}
+      (onA : v ∈ rowReversalCutPaths G pivot a) (onB : v ∈ rowReversalCutPaths G pivot b) :
+      rowReversalGroupOf v = (a, b) ∧ (ofLex v).2 = pivot := by
+    have ownersA := mem_rowReversalPaths.mp ((rowReversalCutPaths_sublist G pivot a).subset onA)
+    have ownersB := mem_rowReversalPaths.mp ((rowReversalCutPaths_sublist G pivot b).subset onB)
+    have sorted : (rowReversalGroupOf v).1 < (rowReversalGroupOf v).2 := (ofLex v).1.property.1
+    have pair : rowReversalGroupOf v = (a, b) := by
+      rcases ownersA with first | first <;> rcases ownersB with second | second
+      · exact (earlier.ne (first.trans second.symm)).elim
+      · exact Prod.ext first.symm second.symm
+      · rw [first, second] at earlier
+        exact (earlier.not_gt sorted).elim
+      · exact (earlier.ne (first.trans second.symm)).elim
+    have pickedA : if a = (rowReversalGroupOf v).1 then (ofLex v).2 ≤ pivot else pivot ≤ (ofLex v).2 :=
+      of_decide_eq_true (List.mem_filter.mp onA).2
+    have pickedB : if b = (rowReversalGroupOf v).1 then (ofLex v).2 ≤ pivot else pivot ≤ (ofLex v).2 :=
+      of_decide_eq_true (List.mem_filter.mp onB).2
+    have first : (ofLex v).2 ≤ pivot := by simpa only [pair, ite_true] using pickedA
+    exact ⟨pair, le_antisymm first (by simpa [pair, earlier.ne'] using pickedB)⟩
+  have h : rowReversalGroupOf x = rowReversalGroupOf y ∧ (ofLex x).2 = (ofLex y).2 := by
+    rcases lt_or_gt_of_ne different with earlier | earlier
+    · exact ⟨(block earlier xi xj).1.trans (block earlier yi yj).1.symm,
+        (block earlier xi xj).2.trans (block earlier yi yj).2.symm⟩
+    · exact ⟨(block earlier xj xi).1.trans (block earlier yj yi).1.symm,
+        (block earlier xj xi).2.trans (block earlier yj yi).2.symm⟩
+  exact ofLex.injective (Prod.ext (Subtype.ext (congrArg toLex h.1)) h.2)
+
+open scoped Classical in
+/-- The pivot is retained twice and each other copy is retained once. -/
+theorem rowReversalCutPaths_occurrence_count (G : SimpleGraph I) {w : ℕ} (pivot : Fin w)
+    (e : RowReversalGroup G) (b : Fin w) :
+    (occurrences (fun i => (rowReversalCutPaths G pivot i).toFinset) (toLex (e, b))).card =
+      1 + if b = pivot then 1 else 0 := by
+  rw [rowReversal_retained_degree (rowReversalCutPaths_sublist G pivot)]
+  simp [rowReversalCutPaths, mem_rowReversalPaths, rowReversalIncludes, rowReversalGroupOf,
+    e.property.1.ne', e.property.1.ne]
+  rcases lt_trichotomy b pivot with before | rfl | after
+  · simp [before.le, before.not_ge, before.ne]
+  · simp
+  · simp [after.le, after.not_ge, after.ne']
+
+open scoped Classical in
+/-- Each block contributes its width plus the one shared pivot incidence. -/
+theorem rowReversalCutPaths_mass (G : SimpleGraph I) [Fintype (RowReversalGroup G)] {w : ℕ}
+    (pivot : Fin w) :
+    (∑ i, (rowReversalCutPaths G pivot i).length) = Fintype.card (RowReversalGroup G) * (w + 1) := by
+  rw [rowReversal_mass_by_edges _ (fun i =>
+    (rowReversalCutPaths_sublist G pivot i).nodup (rowReversalPaths_simple G w i))]
+  simp [rowReversalCutPaths_occurrence_count, sum_add_distrib]
+
+open scoped Classical in
+theorem rowReversalCutPaths_mass_optimal (G : SimpleGraph I) [Fintype (RowReversalGroup G)] {w : ℕ}
+    (pivot : Fin w) (kept : I → List (RowReversalVertex G w))
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i))
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) :
+    (∑ i, (kept i).length) ≤ ∑ i, (rowReversalCutPaths G pivot i).length := by
+  have positive : 1 ≤ w := by have := pivot.isLt; omega
+  have loss := rowReversalPaths_two_class_sum_loss positive sub (fun _ => false)
+    (fun {_ _ _ _} different xy yx =>
+      (listBefore_ne xy (unique different xy.1 yx.2.1 xy.2.1 yx.1)).elim)
+  simp at loss
+  rw [rowReversal_mass_count] at loss
+  rw [rowReversalCutPaths_mass, Nat.mul_add, Nat.mul_one]
+  have split : Fintype.card (RowReversalGroup G) * (w - 1) +
+      (Fintype.card (RowReversalGroup G) * w + Fintype.card (RowReversalGroup G)) =
+        Fintype.card (RowReversalGroup G) * (2 * w) := by
+    calc
+      _ = Fintype.card (RowReversalGroup G) * ((w - 1) + (w + 1)) := by ring
+      _ = _ := by rw [show (w - 1) + (w + 1) = 2 * w by omega]
+  omega
+
+/-- A center pivot keeps at least half of each row's incidences
+even when an owner has mostly lower or mostly upper blocks. -/
+theorem rowReversalCutPaths_middle_row_retention (G : SimpleGraph I) {w : ℕ} (positive : 0 < w)
+    (i : I) :
+    (rowReversalPaths G w i).length ≤
+      2 * (rowReversalCutPaths G (⟨w / 2, by omega⟩ : Fin w) i).length := by
+  classical
+  let pivot : Fin w := ⟨w / 2, by omega⟩
+  let full := (rowReversalPaths G w i).toFinset
+  let kept := (rowReversalCutPaths G pivot i).toFinset
+  let flip (v : RowReversalVertex G w) : RowReversalVertex G w := toLex ((ofLex v).1, (ofLex v).2.rev)
+  have group (v : RowReversalVertex G w) : rowReversalGroupOf (flip v) = rowReversalGroupOf v := rfl
+  have flipFlip (v : RowReversalVertex G w) : flip (flip v) = v := by
+    apply (ofLex : RowReversalVertex G w ≃ RowReversalGroup G × Fin w).injective
+    exact Prod.ext rfl (Fin.rev_rev _)
+  have retained (v : RowReversalVertex G w) (present : v ∈ full) : v ∈ kept ∨ flip v ∈ kept := by
+    rw [List.mem_toFinset] at present
+    have onFlip : flip v ∈ rowReversalPaths G w i := by
+      simpa only [mem_rowReversalPaths, rowReversalIncludes, group] using present
+    have choice : ∀ b : Fin w, (b ≤ pivot ∨ b.rev ≤ pivot) ∧ (pivot ≤ b ∨ pivot ≤ b.rev) := by
+      intro b
+      have bound := b.isLt
+      simp only [Fin.le_iff_val_le_val, Fin.val_rev, pivot]
+      omega
+    simp only [kept, List.mem_toFinset, rowReversalCutPaths, List.mem_filter,
+      decide_eq_true_eq, group, present, onFlip, true_and]
+    change (if i = (rowReversalGroupOf v).1 then (ofLex v).2 ≤ pivot else pivot ≤ (ofLex v).2) ∨
+      (if i = (rowReversalGroupOf v).1 then (ofLex v).2.rev ≤ pivot else pivot ≤ (ofLex v).2.rev)
+    split <;> simp only [*]
+  have included : full ⊆ kept ∪ kept.image flip := by
+    intro v fullV
+    rcases retained v fullV with original | flipped
+    · exact mem_union.mpr (Or.inl original)
+    · exact mem_union.mpr (Or.inr (mem_image.mpr ⟨_, flipped, flipFlip v⟩))
+  have keptSimple := (rowReversalCutPaths_sublist G pivot i).nodup (rowReversalPaths_simple G w i)
+  have fullSize : full.card = (rowReversalPaths G w i).length :=
+    List.toFinset_card_of_nodup (rowReversalPaths_simple G w i)
+  have keptSize : kept.card = (rowReversalCutPaths G pivot i).length := List.toFinset_card_of_nodup keptSimple
+  rw [← fullSize, ← keptSize]
+  calc
+    full.card ≤ (kept ∪ kept.image flip).card := card_le_card included
+    _ ≤ kept.card + (kept.image flip).card := card_union_le _ _
+    _ ≤ 2 * kept.card := by have h := card_image_le (s := kept) (f := flip); omega
 
 end OnlineReachabilityPreservers

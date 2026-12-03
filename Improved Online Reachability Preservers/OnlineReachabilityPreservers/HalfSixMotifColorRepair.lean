@@ -166,6 +166,22 @@ theorem halfSix_motif_coloring_needs_arbitrarily_many_colors (p l : ℕ) :
     exact (proper (edges (show (⊤ : SimpleGraph (Fin p)).Adj i j from different))) equal
   simpa using Fintype.card_le_of_injective color injective
 
+private theorem rowReversal_sublists_interval_safe {I : Type*} [LinearOrder I] [Fintype I]
+    (G : SimpleGraph I) {w : ℕ} {kept : I → List (RowReversalVertex G w)}
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G w i)) :
+    HalfSixIntervalTrianglesSafe kept := by
+  have noTriangle (c : DirectedRowTriangle kept) : False := by
+    have lift {i x y} (step : Before kept i x y) :
+        Before (rowReversalPaths G w) i x y :=
+      listBefore_of_sublist (rowReversalPaths_simple G w i) (sub i) step
+    exact rowReversalPaths_no_directed_three_cycle
+      (c.distinctRows.ne (by decide : (0 : Fin 3) ≠ 1))
+      (c.distinctRows.ne (by decide : (1 : Fin 3) ≠ 2))
+      (c.distinctRows.ne (by decide : (0 : Fin 3) ≠ 2))
+      (lift (c.step 0)) (lift (c.step 1)) (lift (c.step 2))
+  exact ⟨fun _ pattern => (noTriangle (DirectedRowTriangle.ofTerminalPattern pattern)).elim,
+    fun _ c _ _ => (noTriangle c).elim⟩
+
 /-- Within-row deletions on two-copy reversal families attain the largest
 mass compatible with unique intersections while also satisfying interval safety. -/
 theorem rowReversalRepairPaths_halfSix_repair {I : Type*} [LinearOrder I] [Fintype I]
@@ -180,20 +196,108 @@ theorem rowReversalRepairPaths_halfSix_repair {I : Type*} [LinearOrder I] [Finty
         (∀ i, (kept i).Sublist (rowReversalPaths G 2 i)) →
         (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) →
         (∑ i, (kept i).length) ≤ ∑ i, (rowReversalRepairPaths G i).length) := by
-  have noTriangle (c : DirectedRowTriangle (rowReversalRepairPaths G)) : False := by
-    have lift {i x y} (step : Before (rowReversalRepairPaths G) i x y) :
-        Before (rowReversalPaths G 2) i x y :=
-      listBefore_of_sublist (rowReversalPaths_simple G 2 i) (rowReversalRepairPaths_sublist G i) step
-    exact rowReversalPaths_no_directed_three_cycle
-      (c.distinctRows.ne (by decide : (0 : Fin 3) ≠ 1))
-      (c.distinctRows.ne (by decide : (1 : Fin 3) ≠ 2))
-      (c.distinctRows.ne (by decide : (0 : Fin 3) ≠ 2))
-      (lift (c.step 0)) (lift (c.step 1)) (lift (c.step 2))
   refine ⟨rowReversalRepairPaths_sublist G, ?_, ?_, rowReversalRepairPaths_mass G,
     fun kept sub unique => rowReversalRepairPaths_mass_optimal G kept sub
       (fun {_ _ _ _} different xi xj yi yj => unique different xi xj yi yj)⟩
   · exact fun {_ _ _ _} => rowReversalRepairPaths_unique_intersections
-  · exact ⟨fun _ pattern => (noTriangle (DirectedRowTriangle.ofTerminalPattern pattern)).elim,
-      fun _ c _ _ => (noTriangle c).elim⟩
+  · exact rowReversal_sublists_interval_safe G (rowReversalRepairPaths_sublist G)
+
+open scoped Classical in
+/-- For arbitrary block widths the pivot repair gives interval safety and
+attains the largest mass of any sublist repair with unique intersections. -/
+theorem rowReversalCutPaths_halfSix_repair {I : Type*} [LinearOrder I] [Fintype I]
+    (G : SimpleGraph I) [Fintype (RowReversalGroup G)] {w : ℕ} (pivot : Fin w) :
+    (∀ i, (rowReversalCutPaths G pivot i).Sublist (rowReversalPaths G w i)) ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ rowReversalCutPaths G pivot i →
+        x ∈ rowReversalCutPaths G pivot j → y ∈ rowReversalCutPaths G pivot i →
+        y ∈ rowReversalCutPaths G pivot j → x = y) ∧
+      HalfSixIntervalTrianglesSafe (rowReversalCutPaths G pivot) ∧
+      (∑ i, (rowReversalCutPaths G pivot i).length) = Fintype.card (RowReversalGroup G) * (w + 1) ∧
+      (∀ kept : I → List (RowReversalVertex G w),
+        (∀ i, (kept i).Sublist (rowReversalPaths G w i)) →
+        (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) →
+        (∑ i, (kept i).length) ≤ ∑ i, (rowReversalCutPaths G pivot i).length) := by
+  exact ⟨rowReversalCutPaths_sublist G pivot,
+    fun {_ _ _ _} => rowReversalCutPaths_unique_intersections pivot,
+    rowReversal_sublists_interval_safe G (rowReversalCutPaths_sublist G pivot),
+    rowReversalCutPaths_mass G pivot,
+    fun kept sub unique => rowReversalCutPaths_mass_optimal G pivot kept sub
+      (fun {_ _ _ _} different xi xj yi yj => unique different xi xj yi yj)⟩
+
+open scoped Classical in
+/-- Regular reversal graphs admit a midpoint repair at the original
+degree and length averages. The original vertex and row labels are kept. -/
+theorem rowReversalCutPaths_middle_frozen_repair {I : Type*} [LinearOrder I] [Fintype I]
+    (G : SimpleGraph I) {w d : ℕ} (positive : 0 < w)
+    (regular : ∀ i, (univ.filter (G.Adj i)).card = d) :
+    let n := Nat.card (RowReversalVertex G w)
+    let p := Fintype.card I
+    let M := ∑ i, (rowReversalPaths G w i).length
+    let kept := rowReversalCutPaths G (⟨w / 2, by omega⟩ : Fin w)
+    (∀ i, (kept i).Nodup) ∧ (∀ cutoff, HalfBridgeFree (Before kept) cutoff) ∧
+      (∀ cutoff, BridgeFree (Before (rowReversalPaths G w)) cutoff → BridgeFree (Before kept) cutoff) ∧
+      M ≤ 2 * (∑ i, (kept i).length) ∧ frozenListCaps n p M kept := by
+  classical
+  let pivot : Fin w := ⟨w / 2, by omega⟩
+  let kept := rowReversalCutPaths G pivot
+  have simple (i : I) : (rowReversalPaths G w i).Nodup := rowReversalPaths_simple G w i
+  have sub (i : I) : (kept i).Sublist (rowReversalPaths G w i) :=
+    rowReversalCutPaths_sublist G pivot i
+  have retained (i : I) : (rowReversalPaths G w i).length ≤ 2 * (kept i).length :=
+    rowReversalCutPaths_middle_row_retention G positive i
+  have lengthExact (i : I) : (rowReversalPaths G w i).length = d * w := by
+    rw [rowReversalPaths_length_degree, regular]
+  have origMass : (∑ i, (rowReversalPaths G w i).length) = Fintype.card I * (d * w) := by
+    simp [lengthExact]
+  let lift {k} (b : Bridge (Before kept) k) : Bridge (Before (rowReversalPaths G w)) k :=
+    b.mapPaths id Function.injective_id (fun i _ _ step =>
+      listBefore_of_sublist (simple i) (sub i) step)
+  refine ⟨fun i => (sub i).nodup (simple i), ?_, ?_, ?_, ?_⟩
+  · intro cutoff k admissible b earlier
+    exact (rowReversalPaths_halfFree G w cutoff) admissible (lift b) earlier
+  · intro cutoff full k admissible
+    exact ⟨fun b => (full admissible).false (lift b)⟩
+  · change (∑ i, (rowReversalPaths G w i).length) ≤ 2 * ∑ i, (kept i).length
+    rw [mul_sum]
+    exact sum_le_sum fun i _ => retained i
+  · change frozenListCaps (Nat.card (RowReversalVertex G w)) (Fintype.card I)
+      (∑ i, (rowReversalPaths G w i).length) kept
+    constructor
+    · intro v
+      have degree : (occurrences (fun i => (kept i).toFinset) v).card =
+          1 + if (ofLex v).2 = pivot then 1 else 0 := by
+        simpa [kept] using
+          rowReversalCutPaths_occurrence_count G pivot (ofLex v).1 (ofLex v).2
+      have one : (1 : ℝ) ≤ ((occurrences (fun i => (kept i).toFinset) v).card : ℝ) := by
+        exact_mod_cast (show 1 ≤ (occurrences (fun i => (kept i).toFinset) v).card by omega)
+      have two : ((occurrences (fun i => (kept i).toFinset) v).card : ℝ) ≤ 2 := by
+        exact_mod_cast (show (occurrences (fun i => (kept i).toFinset) v).card ≤ 2 by
+          rw [degree]
+          split <;> decide)
+      have : Nonempty (RowReversalVertex G w) := ⟨v⟩
+      have nPos : 0 < (Nat.card (RowReversalVertex G w) : ℝ) := by
+        exact_mod_cast (Nat.card_pos (α := RowReversalVertex G w))
+      rw [rowReversalPaths_total_length, Nat.cast_mul, Nat.cast_ofNat]
+      exact ⟨(div_le_iff₀ (by positivity)).2 (by
+          have h := mul_le_mul_of_nonneg_right one (by positivity :
+            0 ≤ (Nat.card (RowReversalVertex G w) : ℝ))
+          nlinarith),
+        (le_div_iff₀ nPos).2 (by
+          have h := mul_le_mul_of_nonneg_right two nPos.le
+          nlinarith)⟩
+    · intro i
+      have : Nonempty I := ⟨i⟩
+      have pPos : 0 < (Fintype.card I : ℝ) := by exact_mod_cast (Fintype.card_pos (α := I))
+      have lower : ((d * w : ℕ) : ℝ) ≤ 2 * ((kept i).length : ℝ) := by
+        exact_mod_cast (lengthExact i ▸ retained i)
+      have upper : ((kept i).length : ℝ) ≤ ((d * w : ℕ) : ℝ) := by
+        exact_mod_cast (lengthExact i ▸ (sub i).length_le)
+      rw [origMass, Nat.cast_mul]
+      exact ⟨(div_le_iff₀ (by positivity)).2 (by
+          have h := mul_le_mul_of_nonneg_left lower pPos.le
+          nlinarith),
+        (le_div_iff₀ pPos).2 (by
+          have h := mul_le_mul_of_nonneg_right upper pPos.le
+          nlinarith)⟩
 
 end OnlineReachabilityPreservers

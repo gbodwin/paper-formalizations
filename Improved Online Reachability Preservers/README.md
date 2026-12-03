@@ -2189,7 +2189,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   intersections and safe triangle intervals. This retains exactly
   three quarters of the original mass and attains the largest
   mass among sublist repairs with unique intersections.
-  [Unbounded color requirement](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L154) · [Whole-row retention limit](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L654) · [Optimal within-row repair](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L171)
+  [Unbounded color requirement](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L154) · [Whole-row retention limit](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L667) · [Optimal within-row repair](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L187)
+
+  For any positive block width $w$, choose one pivot index for all
+  blocks. The lower row keeps labels at or below the pivot and the
+  upper row keeps labels at or above it. The repair retains the optimal
+  $w+1$ of $2w$ incidences per block with unique intersections and safe
+  triangle intervals. Choosing the midpoint keeps at least half the
+  incidences in every row. For regular reversal graphs, the exact
+  original row length and the retained vertex degrees of one or two
+  give all four factor-four caps at the original averages. The
+  midpoint repair uses the original labels. It excludes half bridges
+  at every cutoff and preserves full exclusion at any cutoff where the
+  original rows satisfy it.
+  [Exact row length by graph degree](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L595) · [Optimal repair at any block width](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L208) · [Midpoint retention on every row](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L883) · [Original-average caps for regular reversal graphs](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L230)
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
