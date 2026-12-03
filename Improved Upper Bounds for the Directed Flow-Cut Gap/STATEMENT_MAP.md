@@ -666,3 +666,14 @@ bounded-rejection failure and marginal laws. The original-factor guarantee
 requires that the exact original factor cover twice the chosen group count
 or twice a checked allowance for the selected orientation. The fee covers
 the draw from the already constructed list.
+
+The [measured grouped family](DirectedFlowCutGap/MeasuredGroupedFamilyWire.lean)
+accepts the original graph-only wire and returns the same ordered cut list
+as the prior forward grouped entry, with the same refusal for malformed
+input. Its polynomial recorded charge covers parsing, cached distances,
+signature grouping, clipped minima, shift scheduling, and original-arc cut
+scans. The schedule sorts the actual breakpoints, takes adjacent gaps, and
+computes floor quotas using binary arithmetic. Its length bound is
+`2(kn+1)` for `k` groups. The charge uses fixed costs for retained-cell
+access and bounded structural list operations. Tape sampling, output
+serialization, and a full addressed-machine bound are separate.

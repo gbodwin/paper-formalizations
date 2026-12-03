@@ -650,5 +650,25 @@ theorem familyOnSource_preparation_paid (source : BinaryArithmetic.Bits) :
     (familyOnSource source).2 ≤ MeasuredDistanceCoordinates.prepareBudget source.length :=
   MeasuredDistanceCoordinates.prepare_paid source
 
+private theorem nearest_eq_foldr (H : Nat) (coordinates : Fin n → Fin n → Nat)
+    (v : Fin n) (xs : List (Fin n)) :
+    nearest H coordinates v xs = xs.foldr (fun s tail => min (coordinates s v) tail) H := by
+  induction xs with
+  | nil => rfl
+  | cons s rest ih => simp only [nearest,List.foldr_cons,ih]
+
+theorem familyOnSource_foldr (source : BinaryArithmetic.Bits) :
+    (familyOnSource source).1 = (MeasuredDistanceCoordinates.prepare source).1.map
+      (fun ⟨n,A,H,entries⟩ =>
+        let vertices := List.finRange n
+        let flag := fun s t => ((entries.get s).get t).1
+        let signature := fun s => vertices.filter (flag s)
+        let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+        let positions := fun (j : Fin keys.length) (v : Fin n) =>
+          (vertices.filter fun s => signature s == keys.get j).foldr
+            (fun s tail => min ((entries.get s).get v).2 tail) H
+        ⟨n,MultiplePotentialBands.family A positions H⟩) := by
+  simp only [familyOnSource,familyFrom,nearest_eq_foldr]
+
 end Grouped
 end DirectedFlowCutGap.DistancePotentialCover
