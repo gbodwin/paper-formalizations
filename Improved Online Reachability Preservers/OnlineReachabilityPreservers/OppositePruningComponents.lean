@@ -7,6 +7,53 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
+/-- Each omitted incidence has a distinct retained witness on an
+opposite comparison. None of these witnesses is a pruned path start. -/
+theorem exists_opposite_pruning_partner_matching {V : Type*} [DecidableEq V] {p k : ℕ}
+    (paths : Fin p → List V) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) k) (large : 3≤k) (v : V) :
+    let orig := occurrences (fun i => (paths i).toFinset) v
+    let kept := occurrences (fun i => (removeOppositeIntersections paths i).toFinset) v
+    let starts := occurrences (fun i => ((removeOppositeIntersections paths i).take 1).toFinset) v
+    let omitted := orig\kept
+    ∃ earlier : omitted → Fin p, Function.Injective earlier ∧
+      ∀ i, earlier i∈kept\starts ∧ LaterReversePartner paths v (earlier i) i.val := by
+  classical
+  let orig := occurrences (fun i => (paths i).toFinset) v
+  let kept := occurrences (fun i => (removeOppositeIntersections paths i).toFinset) v
+  let starts := occurrences (fun i => ((removeOppositeIntersections paths i).take 1).toFinset) v
+  let omitted := orig\kept
+  have partner (i : omitted) : ∃ j : Fin p, ∃ u,
+      j < i.val ∧ Before paths i.val v u ∧ Before (removeOppositeIntersections paths) j u v := by
+    obtain ⟨present,miss⟩ := mem_sdiff.mp i.property
+    have old : v∈paths i := List.mem_toFinset.mp ((mem_occurrences (marks := fun i => (paths i).toFinset)).mp present)
+    by_contra! none
+    apply miss
+    refine mem_occurrences.mpr (List.mem_toFinset.mpr ((removeOppositeIntersections_mem paths i v).mpr ⟨old,?_⟩))
+    rintro ⟨j,earlier,u,forward,backward⟩
+    exact none j u earlier forward backward
+  let witness (i : omitted) := Classical.choose (partner i)
+  have valid (i : omitted) : ∃ u, witness i < i.val ∧ Before paths i.val v u ∧
+      Before (removeOppositeIntersections paths) (witness i) u v := Classical.choose_spec (partner i)
+  have edge (i : omitted) : LaterReversePartner paths v (witness i) i.val := by
+    obtain ⟨u,earlier,forward,backward⟩ := valid i
+    exact ⟨earlier,u,removeOppositeIntersections_before simple backward,forward⟩
+  refine ⟨witness,fun i j eq => Subtype.ext (laterReversePartner_unique free large (edge i) (eq.symm ▸ edge j)),?_⟩
+  intro i
+  obtain ⟨u,_,_,backward⟩ := valid i
+  refine ⟨mem_sdiff.mpr ⟨mem_occurrences.mpr (List.mem_toFinset.mpr backward.2.1),?_⟩,edge i⟩
+  intro beginning
+  have head : v∈(removeOppositeIntersections paths (witness i)).take 1 :=
+    List.mem_toFinset.mp ((mem_occurrences (marks := fun i =>
+      ((removeOppositeIntersections paths i).take 1).toFinset)).mp beginning)
+  have order := backward.2.2
+  cases row : removeOppositeIntersections paths (witness i) with
+  | nil => simp [row] at head
+  | cons x xs =>
+    have equal : v=x := by simpa [row] using head
+    subst x
+    simp [row] at order
+
 /-- The local pruning bound holds in any class closed under reverse-partner
 edges at the selected vertex. Thus rounding can occur inside each tag. -/
 theorem removeOppositeIntersections_degree_with_starts_in_class {V A : Type*}
@@ -39,39 +86,30 @@ theorem removeOppositeIntersections_degree_with_starts_in_class {V A : Type*}
     obtain ⟨on,label⟩ := (startsMem i).mp hi
     exact (keptMem i).mpr ⟨(List.take_sublist _ _).subset on,label⟩
   let omitted := orig\kept
-  have partner (i : omitted) : ∃ j : Fin p, ∃ u,
-      j < i.val ∧ Before paths i.val v u ∧ Before (removeOppositeIntersections paths) j u v := by
+  let allOriginal := occurrences (fun i => (paths i).toFinset) v
+  let allKept := occurrences (fun i => (removeOppositeIntersections paths i).toFinset) v
+  let allStarts := occurrences (fun i => ((removeOppositeIntersections paths i).take 1).toFinset) v
+  let allOmitted := allOriginal\allKept
+  obtain ⟨witness,injective,valid⟩ := exists_opposite_pruning_partner_matching paths simple free large v
+  have lift (i : omitted) : i.val ∈ allOmitted := by
     obtain ⟨on,miss⟩ := mem_sdiff.mp i.property
-    have old := (origMem i).mp on
-    by_contra! none
-    apply miss
-    refine (keptMem i).mpr ⟨(removeOppositeIntersections_mem paths i v).mpr ⟨old.1,?_⟩,old.2⟩
-    rintro ⟨j,earlier,u,forward,backward⟩
-    exact none j u earlier forward backward
-  let witness (i : omitted) := Classical.choose (partner i)
-  have valid (i : omitted) : ∃ u, witness i < i.val ∧ Before paths i.val v u ∧
-      Before (removeOppositeIntersections paths) (witness i) u v := Classical.choose_spec (partner i)
-  have edge (i : omitted) : LaterReversePartner paths v (witness i) i.val := by
-    obtain ⟨u,earlier,forward,backward⟩ := valid i
-    exact ⟨earlier,u,removeOppositeIntersections_before simple backward,forward⟩
-  have remaining (i : omitted) : witness i ∈ kept\starts := by
-    obtain ⟨u,_,_,backward⟩ := valid i
-    have labelFits : label (witness i)=a := (closed (edge i)).trans ((origMem i).mp (mem_sdiff.mp i.property).1).2
-    refine mem_sdiff.mpr ⟨(keptMem _).mpr ⟨backward.2.1,labelFits⟩,?_⟩
-    intro beginning
-    have head := ((startsMem _).mp beginning).1
-    have order := backward.2.2
-    cases row : removeOppositeIntersections paths (witness i) with
-    | nil => simp [row] at head
-    | cons x xs =>
-      have equal : v=x := by simpa [row] using head
-      subst x
-      simp [row] at order
+    obtain ⟨present,same⟩ := mem_filter.mp on
+    exact mem_sdiff.mpr ⟨present,fun retained => miss (mem_filter.mpr ⟨retained,same⟩)⟩
+  let restrict (i : omitted) : allOmitted := ⟨i.val,lift i⟩
+  let charge (i : omitted) := witness (restrict i)
+  have remaining (i : omitted) : charge i ∈ kept\starts := by
+    obtain ⟨whereKept,edge⟩ := valid (restrict i)
+    have inSameClass : label (charge i)=a :=
+      (closed edge).trans ((origMem i).mp (mem_sdiff.mp i.property).1).2
+    have present : charge i ∈ allKept := (mem_sdiff.mp whereKept).1
+    have notStart : charge i ∉ allStarts := (mem_sdiff.mp whereKept).2
+    exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨present,inSameClass⟩,
+      fun other => notStart (mem_filter.mp other).1⟩
   have loss : omitted.card ≤ (kept\starts).card := by
     rw [← card_attach]
-    apply card_le_card_of_injOn witness (fun i _ => remaining i)
+    apply card_le_card_of_injOn charge (fun i _ => remaining i)
     intro i _ j _ same
-    exact Subtype.ext (laterReversePartner_unique free large (edge i) (same.symm ▸ edge j))
+    exact Subtype.ext (congrArg (fun row : allOmitted => row.val) (injective same))
   have originalCount := card_sdiff_add_card_eq_card inside
   have keptCount := card_sdiff_add_card_eq_card startsInside
   change (orig\kept).card ≤ (kept\starts).card at loss

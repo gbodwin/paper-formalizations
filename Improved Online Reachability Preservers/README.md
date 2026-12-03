@@ -1415,9 +1415,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   with positive budgets at most \(M\) that passes the strict integer
   charge test has a witness with both original budgets, all four
   original caps, and at least \(M/8\) incidences.
-  [Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L118)
-  · [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L189)
-  · [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L206).
+  [Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L156)
+  · [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L227)
+  · [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L244).
+- For simple input with half exclusion through at least size three,
+  a vertex cover of reverse-partner comparisons at each vertex bounds
+  the number of pruned incidences. At half cutoff five, input with
+  positive budgets at most \(M\) gets the \(M/8\) guarantee
+  and all four original caps if the cover bound passes the strict
+  integer charge test.
+  [Cover and matching equality](OnlineReachabilityPreservers/OppositePruningMatching.lean#L79)
+  · [Indexed cover test](OnlineReachabilityPreservers/OppositePruningMatching.lean#L117)
+  · [Distinct nonempty cover test](OnlineReachabilityPreservers/OppositePruningMatching.lean#L137).
 - For each fixed finite cutoff, sufficiently large original budgets
   and both original averages at most 128 give a full-bridge-free
   witness through that cutoff. The distinct nonempty simple input

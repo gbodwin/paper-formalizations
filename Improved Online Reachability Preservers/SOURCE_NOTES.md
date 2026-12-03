@@ -1320,10 +1320,27 @@ whole count. Sum over all vertices to define \(o_*\) and use
 Here \(b\) counts nonempty original rows and equals \(p\) for distinct
 nonempty input. With positive budgets and \(M\ge n,p\), the test
 gives the same \(M/8\) guarantee at half cutoff five.
-[Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L118)
-· [Comparison with vertex rounding](OnlineReachabilityPreservers/OppositePruningComponents.lean#L154)
-· [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L189)
-· [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L206).
+[Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L156)
+· [Comparison with vertex rounding](OnlineReachabilityPreservers/OppositePruningComponents.lean#L192)
+· [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L227)
+· [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L244).
+
+For simple input at half cutoffs of at least three, each omitted
+incidence at a vertex pairs with a different retained incidence. These pairs form a matching
+of reverse-partner comparisons, with pruned path starts excluded.
+A minimum vertex cover and a maximum matching have equal sizes because
+comparisons go from earlier rows to their unique later partners.
+For supplied covers of total size \(B\), the pruned mass satisfies
+\(K+B\ge M\). At half cutoff five, use \(T=2\max(0,M-B)\) in the strict
+integer charge test \(4T^2+124MC<62MT\). Simple input with positive
+budgets at most \(M\) then gives a witness retaining at least \(M/8\),
+with both original budgets and all four original caps. Distinct
+nonempty input gives distinct nonempty output.
+[Matching for omitted incidences](OnlineReachabilityPreservers/OppositePruningMatching.lean#L25)
+· [Cover and matching equality](OnlineReachabilityPreservers/OppositePruningMatching.lean#L79)
+· [Mass bound from covers](OnlineReachabilityPreservers/OppositePruningMatching.lean#L89)
+· [Indexed cover test](OnlineReachabilityPreservers/OppositePruningMatching.lean#L117)
+· [Distinct nonempty cover test](OnlineReachabilityPreservers/OppositePruningMatching.lean#L137).
 
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed
