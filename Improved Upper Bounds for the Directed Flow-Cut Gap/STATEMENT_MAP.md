@@ -453,3 +453,10 @@ Both have a polynomial bound on the recorded charge. The packed entry
 charges a conservative reservation at a collection boundary and reuses
 the typed collector and its checked layout. These results leave full
 structural addressed-machine bit time open.
+
+The [direct-demand-first edge solver](verification/DIRECT_DEMAND_FIRST_EDGE_20261203.md)
+uses the addressed shortcut when it recognizes a least cut and otherwise
+runs the binary-plan solver on the entire original tape. Lean proves
+completeness with the existing tape bound and no increase in the probability
+of exceeding any price threshold on feasible inputs. The work bound covers
+the recorded charge, with a source-length bound on the shortcut branch.
