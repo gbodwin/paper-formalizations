@@ -738,8 +738,8 @@ numerators and denominators. This check requires no additional common
 denominator. It accepts exactly when the actual grouped allowance is at
 most the supplied integer, and refuses malformed sources. The polynomial
 recorded-work bound includes the source reads, distance-family preparation,
-and the allowance check under their stated structural cost models. It
-does not compute the exact instance factor for general graphs.
+and the allowance check under their stated structural cost models. General
+exact instance-factor computation remains separate.
 
 The [computed grouped allowance](DirectedFlowCutGap/ComputedGroupedAllowanceWire.lean)
 returns the least integer allowance of the selected grouped uniform family
@@ -751,3 +751,16 @@ keep the maximum. Zero-weight actual arcs have zero frequency by the earlier
 marginal theorem. The result is exact for this family, with a polynomial
 recorded-work bound and malformed graph refusal. Optimizing over all cut
 families to find the general exact instance factor remains separate.
+
+The [checked compact sampler](DirectedFlowCutGap/CheckedCompactFairTapeWire.lean)
+checks the compressed family's actual arc frequencies against the supplied
+integer allowance. A successful graph-only input and passing allowance
+give a valid original cut and exact unread suffix on a successful draw.
+The literal frame decodes to the same result. The finite fair-tape law gives
+the exact bounded-rejection probability and original-factor marginals
+when the supplied allowance fits the original factor. The optional linear
+branch checks the distinct-support count before drawing and uses at most
+`2n` uniform slots. It can decline when either check fails. The
+[distinct-support counter](DirectedFlowCutGap/MeasuredDistinctCutSupport.lean)
+counts canonical addressed mask signatures with recorded bounds. A full
+runtime bound for the remaining compact construction stays separate.
