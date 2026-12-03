@@ -148,6 +148,15 @@ for all demands. Candidate feasibility and enumeration order are unchanged. -/
   exact and_congr_left (fun _ => ⟨fun actual e member => (mem_graphEdges _ _).mp (actual member),
     fun actual e member => (mem_graphEdges _ _).mpr (actual e member)⟩)
 
+/-- Check all listed demands with one residual Boolean closure. -/
+def checkDemandCut {n : Nat} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
+  checkCutClosure A D X
+
+theorem checkDemandCut_original_iff {n : Nat} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n)) :
+    checkDemandCut A (demands A w) X = true ↔ Good A w X := by
+  rw [checkDemandCut, ← checkCut_compiler_eq]
+  exact checkCut_iff A (demands A w) X
+
 private def arcs {n : ℕ} (A : Adjacency n) : List (Edge n) :=
   (RetainedTapeInput.allPairs n).filter fun e => A[e.1.val][e.2.val]
 

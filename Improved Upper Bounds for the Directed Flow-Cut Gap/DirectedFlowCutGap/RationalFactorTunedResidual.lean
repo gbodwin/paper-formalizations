@@ -172,4 +172,72 @@ theorem guardedUsing_spec {n multiplier : Nat} (vertices : 2 ≤ n) (A : Adjacen
         simp [positive, not_lt_of_ge enough, fits]
   · simp [positive]
 
+/-- Try the empty cut before querying the factor, then try the paid edges.
+A successful check avoids the transformed budget test and all price rounds. -/
+def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
+  let W := originalTotal A w
+  if W < 1 then some ∅
+  else
+    let D := RationalEdgeThresholds.demands A w
+    if RationalExactEdgeOracle.checkDemandCut A D ∅ then some ∅
+    else
+      let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
+      if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
+
+theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let a := efg n W
+    let result := singletonPaidUsing (fun _ => UniversalEdgeBudgetProfile.build n) A w
+    (result.isSome = true ↔ W < 1 ∨ Good A w (paidEdges A w a)) ∧
+    ∀ X ∈ result, Good A w X ∧ ∀ e ∈ X, 1 ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  dsimp only [singletonPaidUsing]
+  simp only [UniversalEdgeBudgetProfile.lookup_build, RationalTunableEdgeFamily.originalTotal_value]
+  let W := totalEdgeWeight (graph A) (weights w)
+  let a := efg n W
+  let paid := paidEdges A w a
+  have small : originalTotal A w < 1 ↔ W < 1 := by
+    have casted := (NNRat.cast_lt (K := ℝ≥0) (p := originalTotal A w) (q := 1)).symm
+    simpa only [NNRat.cast_one, RationalTunableEdgeFamily.originalTotal_value] using casted
+  by_cases below : originalTotal A w < 1
+  · rw [ite_eq_left below]
+    refine ⟨⟨fun _ => Or.inl (small.mp below), fun _ => rfl⟩, ?_⟩
+    intro X member
+    have empty : (∅ : Finset (Edge n)) = X := by simpa using member
+    subst X
+    refine ⟨⟨Finset.empty_subset _, fun s t far => ?_⟩, by simp⟩
+    exact TinyEdgePreprocessing.empty_cut_of_total_lt_one (graph A) (weights w) (small.mp below)
+      s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp far)
+  · rw [ite_eq_right below]
+    have enough : ¬ W < 1 := fun h => below (small.mpr h)
+    by_cases emptyGood : Good A w ∅
+    case pos =>
+      rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w ∅).mpr emptyGood)]
+      have actual : paid ⊆ graphEdges (graph A) := by
+        rw [← arcSet_value]
+        exact Finset.filter_subset _ _
+      have paidGood : Good A w paid :=
+        ⟨actual, fun s t far => edgeCutsPair_mono (Finset.empty_subset _) (emptyGood.2 s t far)⟩
+      refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
+      intro X member
+      have empty : (∅ : Finset (Edge n)) = X := by simpa using member
+      subst X
+      exact ⟨emptyGood, by simp⟩
+    have notEmpty : ¬ RationalExactEdgeOracle.checkDemandCut A (RationalEdgeThresholds.demands A w) ∅ = true :=
+      fun h => emptyGood ((RationalExactEdgeOracle.checkDemandCut_original_iff A w ∅).mp h)
+    rw [ite_eq_right notEmpty]
+    by_cases good : Good A w paid
+    · rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w paid).mpr good)]
+      refine ⟨⟨fun _ => Or.inr good, fun _ => rfl⟩, ?_⟩
+      intro X member
+      have chosen : paid = X := by simpa using member
+      subst X
+      refine ⟨good, fun e selected => ?_⟩
+      have cap : (1 : ℚ≥0) ≤ 8*(a : ℚ≥0)*originalWeight A w e := (Finset.mem_filter.mp selected).2
+      exact_mod_cast cap
+    · have failed : ¬ RationalExactEdgeOracle.checkDemandCut A (RationalEdgeThresholds.demands A w) paid = true :=
+        fun h => good ((RationalExactEdgeOracle.checkDemandCut_original_iff A w paid).mp h)
+      rw [ite_eq_right failed]
+      refine ⟨⟨fun h => Bool.noConfusion h, fun h => (h.elim enough good).elim⟩, by simp⟩
+
 end DirectedFlowCutGap.RationalFactorTunedResidual

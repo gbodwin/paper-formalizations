@@ -459,4 +459,50 @@ theorem drawPaidResidual_law {source : Bits} {n multiplier : Nat} {A : Adjacency
   exact lawOfPrepared cuts trials (drawPaidResidual UniversalEdgeBudgetProfile.build multiplier source trials) _
     (drawPaidResidual_prepared prepared trials) spec.1 spec.2.2.2
 
+/-- Decode the original graph and return one checked paid cut. A singleton
+family has a deterministic law and uses no random bits. -/
+def drawSingletonPaid (catalogue : Catalogue) (source tape : Bits) :
+    Option (Σ n, Finset (Edge n) × Bits) :=
+  (MeasuredRescaleWire.unpack source).bind fun ⟨n,A,w⟩ =>
+    if 2 ≤ n then
+      (RationalFactorTunedResidual.singletonPaidUsing (fun _ => catalogue n) A w).map
+        (fun cut => ⟨n,(cut,tape)⟩)
+    else none
+
+theorem drawSingletonPaid_tape (catalogue : Catalogue) (source first second : Bits) :
+    drawSingletonPaid catalogue source second =
+      (drawSingletonPaid catalogue source first).map (fun ⟨n,cut,_⟩ => ⟨n,(cut,second)⟩) := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none => simp [drawSingletonPaid, decoded]
+  | some parsed =>
+    obtain ⟨n,A,w⟩ := parsed
+    by_cases enough : 2 ≤ n
+    · simp only [drawSingletonPaid, decoded, Option.bind_some, ite_eq_left enough, Option.map_map,
+        Function.comp_def]
+    · simp [drawSingletonPaid, decoded, enough]
+
+theorem drawSingletonPaid_guard {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (tape : Bits) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    (drawSingletonPaid UniversalEdgeBudgetProfile.build source tape).isSome = true ↔
+      W < 1 ∨ Good A w (RationalFactorTunedResidual.paidEdges A w (efg n W)) := by
+  simpa only [drawSingletonPaid, decoded, Option.bind_some, ite_eq_left vertices, Option.isSome_map] using
+    (RationalFactorTunedResidual.singletonPaidUsing_spec A w).1
+
+theorem drawSingletonPaid_spec {source tape rest : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    {cut : Finset (Edge n)}
+    (output : drawSingletonPaid UniversalEdgeBudgetProfile.build source tape = some ⟨n,(cut,rest)⟩) :
+    let a := efg n (totalEdgeWeight (graph A) (weights w))
+    rest = tape ∧ Good A w cut ∧ ∀ e ∈ cut, 1 ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  simp only [drawSingletonPaid, decoded, Option.bind_some, ite_eq_left vertices] at output
+  cases prepared : RationalFactorTunedResidual.singletonPaidUsing (fun _ => UniversalEdgeBudgetProfile.build n) A w with
+  | none => simp [prepared] at output
+  | some X =>
+    rw [prepared, Option.map_some] at output
+    have fields : (X,tape) = (cut,rest) :=
+      eq_of_heq (Sigma.mk.inj_iff.mp (Option.some.inj output)).2
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj fields
+    exact ⟨rfl, (RationalFactorTunedResidual.singletonPaidUsing_spec A w).2 X (by simp [prepared])⟩
+
 end DirectedFlowCutGap.RationalTunableEdgeWire

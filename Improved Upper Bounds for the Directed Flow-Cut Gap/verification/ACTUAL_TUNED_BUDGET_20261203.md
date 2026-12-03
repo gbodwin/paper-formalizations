@@ -76,3 +76,13 @@ the near-linear horizon in the supplied multiplier, the finite fair-tape
 law, and the exact unread suffix given sufficient tape. The sampler can decline after parsing when the transformed budget is too large. It returns the empty
 family member below unit total without consulting the profile. The measured
 binary sum has a separate recorded bound from the complete sampler.
+
+The literal singleton entry first checks whether the empty cut meets the
+original demands. In that case it skips the factor profile. Otherwise it
+queries the original profile once and checks the paid edges as a cut using
+Boolean residual reachability. An accepted input returns one valid cut
+with the factor-eight original marginals and preserves the entire tape.
+This entry has its own acceptance guard and bypasses the transformed
+budget test and price rounds. The earlier paid-residual sampler keeps its
+existing behavior. General profile generation and end-to-end addressed
+bit time remain open.
