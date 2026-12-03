@@ -1731,6 +1731,7 @@ import DirectedFlowCutGap.UniformShortBlocks
 import DirectedFlowCutGap.UniformWeightReduction
 import DirectedFlowCutGap.UnitCostReduction
 import DirectedFlowCutGap.UniversalEdgeBudgetProfile
+import DirectedFlowCutGap.UsedArcBlocks
 import DirectedFlowCutGap.UsedSurplusLabels
 import DirectedFlowCutGap.ValidatedFractionalRows
 import DirectedFlowCutGap.ValidatedOriginalWires
@@ -1778,5 +1779,6 @@ import DirectedFlowCutGap.WitnessSystem
 import DirectedFlowCutGap.WitnessThinning
 import DirectedFlowCutGap.WordPairProductProgram
 import DirectedFlowCutGap.WordPairTableRead
+import DirectedFlowCutGap.ZeroQuotaWeights
 import DirectedFlowCutGap.ZeroWeightRowProgram
 import DirectedFlowCutGap.ZeroWeights

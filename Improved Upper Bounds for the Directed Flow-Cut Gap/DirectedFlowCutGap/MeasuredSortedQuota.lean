@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.ZeroQuotaWeights
 import DirectedFlowCutGap.BinaryLargestQuota
 import DirectedFlowCutGap.PaidMaskCount
 import DirectedFlowCutGap.MeasuredMandatoryMask
@@ -10,9 +11,9 @@ namespace DirectedFlowCutGap.MeasuredSortedQuota
 open scoped NNRat
 open BinaryArithmetic (value lessEqual lessEqual_spec compare_spec)
 open BinaryRational (Fraction StoredBounded decode)
-open BinaryFractionalWalkOracle (Adjacency)
+open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights)
-open RationalExactEdgeOracle (Edge)
+open RationalExactEdgeOracle (Edge arcSet arcSet_value)
 open RationalEdgeDecomposition (originalWeight originalTotal)
 open RationalNearUnitEdgeFamily (mandatory)
 open MeasuredCommonArcs (maskSupport mem_maskSupport)
@@ -22,7 +23,7 @@ open MeasuredUnitBudgetPreparation (arcFraction arcFraction_stored arcFraction_v
 private def collect {n width : Nat} (A mask : Adjacency n) (w : Weights n)
     (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
     List (BinaryLargestQuota.Entry width) :=
-  ((RetainedTapeInput.allPairs n).filter fun e => !mask[e.1.val][e.2.val]).map
+  ((RetainedTapeInput.allPairs n).filter fun e => A[e.1.val][e.2.val] && !mask[e.1.val][e.2.val]).map
     fun e => ⟨arcFraction A w e, arcFraction_stored A w e positive (fits e)⟩
 
 private theorem collect_length {n width : Nat} (A mask : Adjacency n) (w : Weights n)
@@ -32,18 +33,36 @@ private theorem collect_length {n width : Nat} (A mask : Adjacency n) (w : Weigh
   refine (List.length_filter_le _ _).trans ?_
   simp [RetainedTapeInput.allPairs]
 
-private theorem collect_values {n width : Nat} (A mask : Adjacency n) (w : Weights n)
+theorem collect_arc_bound {n width : Nat} (A mask : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (collect A mask w positive fits).length ≤ (arcSet A).card := by
+  let kept := (RetainedTapeInput.allPairs n).filter fun e =>
+    A[e.1.val][e.2.val] && !mask[e.1.val][e.2.val]
+  have nodup := (RetainedTapeInput.allPairs_nodup n).filter
+    (fun e => A[e.1.val][e.2.val] && !mask[e.1.val][e.2.val])
+  change (kept.map _).length ≤ _
+  rw [List.length_map, ← List.toFinset_card_of_nodup nodup]
+  apply Finset.card_le_card
+  intro e member
+  have keptEdge := List.mem_filter.mp (List.mem_toFinset.mp member)
+  rw [arcSet_value, mem_graphEdges]
+  exact (Bool.and_eq_true_iff.mp keptEdge.2).1
+
+private theorem collect_allowance {n width : Nat} (A mask : Adjacency n) (w : Weights n)
     (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width)
-    (support : maskSupport mask = mandatory A w) :
-    (collect A mask w positive fits).map BinaryLargestQuota.value =
-      ((RetainedTapeInput.allPairs n).filter fun e => decide (e ∉ mandatory A w)).map
-        (originalWeight A w) := by
+    (support : maskSupport mask = mandatory A w) (q : Nat) :
+    OptimalQuotaCeiling.largest q ((collect A mask w positive fits).map BinaryLargestQuota.value) =
+      OptimalQuotaCeiling.largest q (((RetainedTapeInput.allPairs n).filter fun e =>
+        decide (e ∉ mandatory A w)).map (originalWeight A w)) := by
   have rank (e : Edge n) : (!mask[e.1.val][e.2.val]) = decide (e ∉ mandatory A w) := by
     apply Bool.eq_iff_iff.mpr
     rw [decide_eq_true_eq]
     simp only [Bool.not_eq_true', ← Bool.not_eq_true, ← mem_maskSupport, support]
   simp only [collect, List.map_map, Function.comp_def, BinaryLargestQuota.value,
-    arcFraction_value, rank]
+    arcFraction_value, rank, ← List.filter_filter]
+  apply ZeroQuotaWeights.largest_filter
+  intro e _ absent
+  simp [originalWeight, absent]
 
 private def quarters : Fraction := ⟨[true,true], [false,false,true], by decide⟩
 
@@ -110,7 +129,7 @@ theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
     simp only [Bool.and_eq_true, and_assoc, enough, above, BinaryRational.le_decode,
       RawNonnegativeRational.Code.le_eq_true]
     change (4 ≤ n ∧ 1 < originalTotal A w ∧ (decode largest.1).value ≤ 3/4) ↔ _
-    rw [largestValue, quotaValue, collect_values A mask.1 w positive fits support]
+    rw [largestValue, collect_allowance A mask.1 w positive fits support, quotaValue]
     rfl
   · have spanWidth := (Nat.size_le_size limited).trans dimension
     have vertexBits : vertices.1.length ≤ width := by
