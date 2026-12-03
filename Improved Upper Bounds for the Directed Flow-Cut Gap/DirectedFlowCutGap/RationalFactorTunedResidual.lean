@@ -324,6 +324,100 @@ singleton guard. The ordered demands and the exact returned cut agree. -/
     ChargedEdgeThresholdDemands.demands_value,
     packedCheck_eq A w ∅ (Finset.empty_subset _), paidChecked]
 
+/-- Record the work of the reached demand and closure calls. This ledger
+excludes the two-hop guard, paid-mask preparation, and exact profile lookup. -/
+def singletonPaidWork {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
+  let W := originalTotal A w
+  if W < 1 then (some ∅, 0)
+  else
+    let unitPaid := paidEdges A w 1
+    if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then (some ∅, 0)
+    else
+      let demands := ChargedEdgeThresholdDemands.demands A w
+      let check := fun X =>
+        MeasuredDirectDemandClosure.packedChecks A demands.1 (DirectDemandWire.mask X)
+      let empty := check ∅
+      let firstWork := demands.2 + empty.2
+      if empty.1 then (some ∅, firstWork)
+      else
+        let afterUnit := if 2 ≤ n then check unitPaid else (false, 0)
+        let secondWork := firstWork + afterUnit.2
+        if afterUnit.1 then (some unitPaid, secondWork)
+        else
+          let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
+          let final := check paid
+          ((if final.1 then some paid else none), secondWork + final.2)
+
+theorem singletonPaidWork_value {n : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n) :
+    (singletonPaidWork table A w).1 = singletonPaidUsing table A w := by
+  rw [congrFun (congrFun (congrFun (congrFun singletonPaid_compiler_eq n) table) A) w]
+  by_cases vertices : 2 ≤ n <;>
+    simp [singletonPaidWork, singletonPaidPacked, singletonPaidWithCheck, vertices, apply_ite Prod.fst]
+
+theorem singletonPaidWork_bound {n B : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] B) :
+    (singletonPaidWork table A w).2 ≤ ChargedEdgeThresholdDemands.demandBudget n B +
+      3 * MeasuredDirectDemandClosure.packedChecksBudget n
+        (RationalEdgeThresholds.demands A w).length := by
+  let D := ChargedEdgeThresholdDemands.demands A w
+  let cap := MeasuredDirectDemandClosure.packedChecksBudget n
+    (RationalEdgeThresholds.demands A w).length
+  change (singletonPaidWork table A w).2 ≤ ChargedEdgeThresholdDemands.demandBudget n B + 3 * cap
+  have demandBound : D.2 ≤ ChargedEdgeThresholdDemands.demandBudget n B :=
+    ChargedEdgeThresholdDemands.demands_paid A w fits
+  have checkBound (X : Finset (Edge n)) :
+      (MeasuredDirectDemandClosure.packedChecks A D.1 (DirectDemandWire.mask X)).2 ≤ cap := by
+    simpa only [D, cap, ChargedEdgeThresholdDemands.demands_value] using
+      MeasuredDirectDemandClosure.packedChecks_paid A D.1 (DirectDemandWire.mask X)
+  have emptyBound := checkBound ∅
+  have unitBound := checkBound (paidEdges A w 1)
+  have finalBound := checkBound
+    (paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) (originalTotal A w)))
+  simp only [singletonPaidWork]
+  dsimp only [D] at demandBound emptyBound unitBound finalBound
+  split
+  · simp
+  split
+  · simp
+  split
+  · dsimp only
+    omega
+  by_cases vertices : 2 ≤ n
+  · simp only [vertices, ite_true]
+    split <;> dsimp only <;> omega
+  · simp only [vertices, ite_false, Bool.false_eq_true, Nat.add_zero]
+    omega
+
+theorem singletonPaidWork_twoHop {n : Nat} (vertices : 2 ≤ n)
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) :
+    singletonPaidWork table A w = (some ∅, 0) := by
+  by_cases small : originalTotal A w < 1 <;>
+    simp [singletonPaidWork, small, vertices, cover]
+
+theorem singletonPaidWork_width_bound {n B : Nat}
+    (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (A : Adjacency n) (w : Weights n)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] B) :
+    (singletonPaidWork table A w).2 ≤ ChargedEdgeThresholdDemands.demandBudget n B +
+      3 * MeasuredDirectDemandClosure.packedChecksBudget n (n*n) := by
+  have demandCount : (RationalEdgeThresholds.demands A w).length ≤ n*n := by
+    unfold RationalEdgeThresholds.demands
+    exact List.length_filter_le .. |>.trans (by simp [List.length_flatMap])
+  refine (singletonPaidWork_bound table A w fits).trans ?_
+  apply Nat.add_le_add_left
+  apply Nat.mul_le_mul_left
+  unfold MeasuredDirectDemandClosure.packedChecksBudget
+  exact Nat.add_le_add_right
+    (Nat.add_le_add_left (Nat.add_le_add_right (Nat.mul_le_mul_right _ demandCount) _) _) _
+
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
     let a := efg n W

@@ -110,3 +110,11 @@ Their ordered demands and cut decisions agree exactly with the reference,
 so the literal result and unread tape remain identical. Existing work
 bounds cover each reached demand build and packed closure. They leave the
 complete addressed-machine cost of the whole entry open.
+
+The measured singleton entry `singletonPaidWork` returns the exact same
+optional cut for every supplied profile. It accounts for one reached
+weighted-demand build and up to three reached addressed closure checks.
+The bound uses the weight storage width and the vertex count, with at most
+`n²` demands. The below-unit and two-hop shortcuts record zero work for
+these stages. The bound excludes the structural shortcut test, paid-mask
+construction, profile lookup and host storage operations.

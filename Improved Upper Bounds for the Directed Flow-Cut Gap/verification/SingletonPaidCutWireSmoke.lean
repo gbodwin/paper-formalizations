@@ -36,6 +36,12 @@ private def mixedWeights : RationalEdgeThresholds.Weights 3 :=
     if u == 0 && v == 1 then BinaryRational.one
     else ⟨[true],[false,true,false,true],by decide⟩
 
+private def measuredCalls {n : Nat} (A : Adjacency n) (w : RationalEdgeThresholds.Weights n)
+    (cuts : List (Finset (RationalExactEdgeOracle.Edge n))) : Nat :=
+  let D := ChargedEdgeThresholdDemands.demands A w
+  D.2 + (cuts.map fun cut =>
+    (MeasuredDirectDemandClosure.packedChecks A D.1 (DirectDemandWire.mask cut)).2).sum
+
 def main : IO Unit := do
   let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
   let source := MeasuredRescaleWire.encode pathGraph halfWeights
@@ -92,3 +98,17 @@ def main : IO Unit := do
       throw (IO.userError "the structural shortcut changed its cut or unread tape")
   | _ => throw (IO.userError "the two-hop certified singleton was refused")
   IO.println "PASS the residual two-hop route returns the same empty cut without a profile or tape read"
+  let measured := RationalFactorTunedResidual.singletonPaidWork (fun _ => inaccessible 3) pathGraph halfWeights
+  unless measured.1 == some paid && measured.2 == measuredCalls pathGraph halfWeights [∅, paid] do
+    throw (IO.userError "the factor-one path did not charge exactly two closure checks")
+  IO.println s!"PASS factor-one demand scan and two closure checks, recorded work {measured.2}"
+  let fallback := RationalFactorTunedResidual.singletonPaidWork (fun _ => suppliedFactorTwo 11) longPath longWeights
+  unless fallback.1 == some factorPaid && fallback.2 == measuredCalls longPath longWeights [∅, unitPaid, factorPaid] do
+    throw (IO.userError "the fallback did not charge exactly three closure checks")
+  IO.println s!"PASS profile-backed demand scan and three closure checks, recorded work {fallback.2}"
+  let measuredSmall := RationalFactorTunedResidual.singletonPaidWork (fun _ => inaccessible 3) pathGraph quarterWeights
+  let measuredDense := RationalFactorTunedResidual.singletonPaidWork (fun _ => inaccessible 6) dense lightWeights
+  let measuredMixed := RationalFactorTunedResidual.singletonPaidWork (fun _ => inaccessible 3) connectedThree mixedWeights
+  unless measuredSmall == (some ∅, 0) && measuredDense == (some ∅, 0) && measuredMixed == (some ∅, 0) do
+    throw (IO.userError "a skipped demand or closure stage still recorded work")
+  IO.println "PASS below-unit and two-hop shortcuts return empty and record zero demand or closure work"
