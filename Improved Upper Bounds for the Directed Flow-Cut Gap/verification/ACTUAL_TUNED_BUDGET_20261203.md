@@ -228,3 +228,13 @@ eleven half-weight arcs leaves every avoiding path with total weight
 at most 1/128. The cut meets every original threshold-one demand,
 and each selected arc obeys the factor-two marginal allowance at the
 original universal factor.
+
+The compiled exact oracle now checks the allowed zero-price arcs after
+trying the empty cut. If the free arcs cut every demand, it visits the
+free choices in reverse enumeration order and omits an arc whenever the
+remaining free arcs together with the fixed choices still give a cut.
+This returns the identical first minimum under the original candidate
+order, including ties. The native checks compare against exhaustive
+selection on mixed prices and forbidden arcs, and check a 56-arc graph
+with a reachable demand and a free seven-arc separator. Other nonempty
+cases still use exact subset enumeration.
