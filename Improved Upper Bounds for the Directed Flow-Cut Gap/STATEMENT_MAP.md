@@ -485,3 +485,26 @@ three vertices. The remaining three form a separate two-arc path of lengths
 `1/q` and `1-1/q`. Its required cut forces a positive count on the first arc,
 whose exact marginal cap is `1/q`. This lower bound concerns equal-probability
 finite lists at the exact factor. Theorem 33 allows multiplicative slack.
+
+
+The [weighted potential support](DirectedFlowCutGap/WeightedPotentialSupport.lean)
+stores the exact shifted distribution in at most `n+1` rows, with positive
+integer numerators summing to the period. Event probabilities are the
+corresponding row masses divided by the period. The [checked finite-tape
+draw](DirectedFlowCutGap/PotentialBandDraw.lean) constructs only the selected
+cut, returns the exact unread suffix given sufficient tape, and flags the
+use of shift zero after exhausting rejection trials. Its ideal arc marginal
+is at most the original weight, and its finite-tape marginal at most twice
+that weight. For `n ≥ 4` and original total `W > 1`, the finite-tape bound
+meets the exact universal factor at `W`. Supplying a valid potential remains
+a hypothesis.
+
+The [typed dispatch with binary counters](DirectedFlowCutGap/UnmeteredDispatchBitCounters.lean)
+keeps the binary allowance from the serialized fractional-machine operand.
+It agrees with the earlier typed checked dispatch on the complete state,
+stop, events and ticks while leaving the named per-phase ledger out of the
+execution loop. The separate counter charge covers fuel testing and decrement,
+tick increment and the exit decode. Its amortized bound uses 36 units per
+allowed advance plus initial and terminal terms. This result covers the
+internal dispatch counters. The surrounding original-input control and
+structural bit time remain separate obligations.

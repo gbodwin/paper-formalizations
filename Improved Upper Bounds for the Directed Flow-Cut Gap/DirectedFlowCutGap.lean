@@ -648,9 +648,11 @@ import DirectedFlowCutGap.DirectDemandFactor
 import DirectedFlowCutGap.DirectDemandFirstEdge
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.DirectNaturalView
+import DirectedFlowCutGap.DispatchBitCountersAmortized
 import DirectedFlowCutGap.DispatchCore
 import DirectedFlowCutGap.DispatchHeapBound
 import DirectedFlowCutGap.DispatchRelocation
+import DirectedFlowCutGap.DispatchSourceCountersAmortized
 import DirectedFlowCutGap.DyadicEdgeWeights
 import DirectedFlowCutGap.EarlyStopRetainedFlow
 import DirectedFlowCutGap.EdgeFactorDegreeOrder
@@ -1487,6 +1489,7 @@ import DirectedFlowCutGap.PositiveMinimumTrace
 import DirectedFlowCutGap.PositiveMinimumValue
 import DirectedFlowCutGap.PotentialBandBreaks
 import DirectedFlowCutGap.PotentialBandCut
+import DirectedFlowCutGap.PotentialBandDraw
 import DirectedFlowCutGap.PotentialBandGapCounts
 import DirectedFlowCutGap.PotentialFactorOne
 import DirectedFlowCutGap.PreparedBinaryIncrement
@@ -1766,6 +1769,7 @@ import DirectedFlowCutGap.UniformShortBlocks
 import DirectedFlowCutGap.UniformWeightReduction
 import DirectedFlowCutGap.UnitCostReduction
 import DirectedFlowCutGap.UniversalEdgeBudgetProfile
+import DirectedFlowCutGap.UnmeteredDispatchBitCounters
 import DirectedFlowCutGap.UsedArcBlocks
 import DirectedFlowCutGap.UsedSurplusLabels
 import DirectedFlowCutGap.ValidatedFractionalRows
@@ -1809,6 +1813,7 @@ import DirectedFlowCutGap.WeakDecompositionWeightBudget
 import DirectedFlowCutGap.WeakDecompositionWeightScaledHorizon
 import DirectedFlowCutGap.WeakDecompositionZeroContraction
 import DirectedFlowCutGap.WeightSelfReduction
+import DirectedFlowCutGap.WeightedPotentialSupport
 import DirectedFlowCutGap.WitnessPrefix
 import DirectedFlowCutGap.WitnessSystem
 import DirectedFlowCutGap.WitnessThinning
