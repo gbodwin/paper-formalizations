@@ -2908,6 +2908,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Two [literal examples](OnlineReachabilityPreservers/FrozenClippingOrderAudit.lean#L69)
   with full exclusion at every size show that either order can meet the
   half-mass test while the other fails.
+- At the original widths, a [smaller admissible family](OnlineReachabilityPreservers/FrozenLocalizedClipping.lean#L13)
+  can give the same \(M/8\) guarantee when its mass strictly exceeds
+  the exact sequential clipping loss plus the rounded lower-cap
+  charges on its own support. At a full or half cutoff of at least three, an
+  [induced rectangle](OnlineReachabilityPreservers/FrozenLocalizedClipping.lean#L115)
+  can certify this with ordered-pair counts on the rectangle. The
+  [literal version](OnlineReachabilityPreservers/FrozenLocalizedClipping.lean#L189)
+  gives distinct nonempty output for distinct nonempty simple input.
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and
