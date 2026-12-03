@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.HalfSixComparisonTriangles
 import OnlineReachabilityPreservers.HalfSixHexagonFreeRepair
 import OnlineReachabilityPreservers.HighGirthRankedCoverOptimization
 
@@ -6,6 +7,17 @@ import OnlineReachabilityPreservers.HighGirthRankedCoverOptimization
 namespace OnlineReachabilityPreservers
 
 open Finset
+
+/-- At the indicated corner, two rectangles must share their row pair
+or their vertex pair. The corner membership is supplied separately. -/
+def IncidenceRectanglesAlignedAt {I V : Type*} (paths : I → List V) (i : I) (x : V) : Prop :=
+  ∀ ⦃j k y z⦄, i ≠ j → i ≠ k → x ≠ y → x ≠ z →
+    x ∈ paths j → x ∈ paths k → y ∈ paths i → y ∈ paths j → z ∈ paths i → z ∈ paths k →
+    j = k ∨ y = z
+
+/-- Two rectangles sharing an incidence share their row pair or vertex pair. -/
+def IncidenceRectanglesAligned {I V : Type*} (paths : I → List V) : Prop :=
+  ∀ ⦃i x⦄, x ∈ paths i → IncidenceRectanglesAlignedAt paths i x
 
 /-- Two rectangles sharing a corner in a six-cycle-free incidence graph
 must agree on their row pair or their vertex pair. -/
@@ -19,11 +31,23 @@ theorem NoIncidenceHexagon.rectangles_align_at_corner {I V : Type*}
   by_contra! apart
   exact free ij apart.1 ik xy.symm xz apart.2 yi yj xj xk zk zi
 
+/-- Without six-cycles the alignment proof does not need the common cell. -/
+theorem NoIncidenceHexagon.rectangles_aligned_at {I V : Type*}
+    {paths : I → List V} (free : NoIncidenceHexagon paths) (i : I) (x : V) :
+    IncidenceRectanglesAlignedAt paths i x :=
+  fun _ _ _ _ ij ik xy xz xj xk yi yj zi zk =>
+    free.rectangles_align_at_corner ij ik xy xz xj xk yi yj zi zk
+
+theorem NoIncidenceHexagon.rectanglesAligned {I V : Type*}
+    {paths : I → List V} (free : NoIncidenceHexagon paths) : IncidenceRectanglesAligned paths :=
+  fun i x _ => free.rectangles_aligned_at i x
+
 /-- Three common vertices confine every rectangle through the common
 support to the given two rows. -/
-theorem NoIncidenceHexagon.rectangle_rows_of_three_common {n p : ℕ}
-    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
-    {i j k : Fin p} {x y : Fin n} (ij : i ≠ j) (ik : i ≠ k) (xy : x ≠ y)
+private theorem IncidenceRectanglesAlignedAt.rectangle_rows_of_three_common {n p : ℕ}
+    {paths : Fin p → List (Fin n)}
+    {i j k : Fin p} {x y : Fin n} (aligned : IncidenceRectanglesAlignedAt paths i x)
+    (ij : i ≠ j) (ik : i ≠ k) (xy : x ≠ y)
     (three : 3 ≤ ((paths i).toFinset ∩ (paths j).toFinset).card)
     (xj : x ∈ paths j) (xk : x ∈ paths k)
     (yi : y ∈ paths i) (yk : y ∈ paths k) : j = k := by
@@ -33,14 +57,25 @@ theorem NoIncidenceHexagon.rectangle_rows_of_three_common {n p : ℕ}
         ((paths i).toFinset ∩ (paths j).toFinset).card from by omega)
   have zin : z ∈ paths i ∧ z ∈ paths j := by simpa using hz
   have near : z ≠ x ∧ z ≠ y := by simpa using away
-  exact (free.rectangles_align_at_corner ij ik near.1.symm xy xj xk
+  exact (aligned ij ik near.1.symm xy xj xk
     zin.1 zin.2 yi yk).resolve_right near.2
+
+/-- Three common vertices confine every rectangle through the common
+support to the given two rows. -/
+theorem NoIncidenceHexagon.rectangle_rows_of_three_common {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
+    {i j k : Fin p} {x y : Fin n} (ij : i ≠ j) (ik : i ≠ k) (xy : x ≠ y)
+    (three : 3 ≤ ((paths i).toFinset ∩ (paths j).toFinset).card)
+    (xj : x ∈ paths j) (xk : x ∈ paths k)
+    (yi : y ∈ paths i) (yk : y ∈ paths k) : j = k :=
+  (free.rectangles_aligned_at i x).rectangle_rows_of_three_common ij ik xy three xj xk yi yk
 
 /-- Three common rows confine every rectangle through the common
 support to the given two vertices. -/
-theorem NoIncidenceHexagon.rectangle_vertices_of_three_common {n p : ℕ}
-    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
-    {i j : Fin p} {x y z : Fin n} (ij : i ≠ j) (xy : x ≠ y) (xz : x ≠ z)
+private theorem IncidenceRectanglesAlignedAt.rectangle_vertices_of_three_common {n p : ℕ}
+    {paths : Fin p → List (Fin n)}
+    {i j : Fin p} {x y z : Fin n} (aligned : IncidenceRectanglesAlignedAt paths i x)
+    (ij : i ≠ j) (xy : x ≠ y) (xz : x ≠ z)
     (three : 3 ≤ (univ.filter fun t => x ∈ paths t ∧ y ∈ paths t).card)
     (xj : x ∈ paths j) (yi : y ∈ paths i)
     (zi : z ∈ paths i) (zj : z ∈ paths j) : y = z := by
@@ -50,8 +85,18 @@ theorem NoIncidenceHexagon.rectangle_vertices_of_three_common {n p : ℕ}
       (univ.filter fun t => x ∈ paths t ∧ y ∈ paths t).card from by omega)
   have kin : x ∈ paths k ∧ y ∈ paths k := (mem_filter.mp hk).2
   have near : k ≠ i ∧ k ≠ j := by simpa using away
-  exact (free.rectangles_align_at_corner near.1.symm ij xy xz kin.1 xj
+  exact (aligned near.1.symm ij xy xz kin.1 xj
     yi kin.2 zi zj).resolve_left near.2
+
+/-- Three common rows confine every rectangle through the common
+support to the given two vertices. -/
+theorem NoIncidenceHexagon.rectangle_vertices_of_three_common {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
+    {i j : Fin p} {x y z : Fin n} (ij : i ≠ j) (xy : x ≠ y) (xz : x ≠ z)
+    (three : 3 ≤ (univ.filter fun t => x ∈ paths t ∧ y ∈ paths t).card)
+    (xj : x ∈ paths j) (yi : y ∈ paths i)
+    (zi : z ∈ paths i) (zj : z ∈ paths j) : y = z :=
+  (free.rectangles_aligned_at i x).rectangle_vertices_of_three_common ij xy xz three xj yi zi zj
 
 private theorem eq_of_pair_members_in_card_le_two {A : Type*} [DecidableEq A] {a b c : A} {s : Finset A}
     (ab : a ≠ b) (ac : a ≠ c) (small : s.card ≤ 2)
@@ -68,6 +113,24 @@ private theorem eq_of_pair_members_in_card_le_two {A : Type*} [DecidableEq A] {a
 
 /-- If a rectangle cannot extend in either dimension, it shares
 no cell with any different rectangle. -/
+private theorem IncidenceRectanglesAlignedAt.rectangle_isolated_of_common_at_most_two {n p : ℕ}
+    {paths : Fin p → List (Fin n)}
+    {i j k : Fin p} {x y z : Fin n} (aligned : IncidenceRectanglesAlignedAt paths i x)
+    (ij : i ≠ j) (ik : i ≠ k)
+    (xy : x ≠ y) (xz : x ≠ z)
+    (rows : (univ.filter fun t => x ∈ paths t ∧ y ∈ paths t).card ≤ 2)
+    (cols : ((paths i).toFinset ∩ (paths j).toFinset).card ≤ 2)
+    (xi : x ∈ paths i) (xj : x ∈ paths j) (xk : x ∈ paths k)
+    (yi : y ∈ paths i) (yj : y ∈ paths j) (zi : z ∈ paths i) (zk : z ∈ paths k) :
+    j = k ∧ y = z := by
+  rcases aligned ij ik xy xz xj xk yi yj zi zk with rfl | rfl
+  · exact ⟨rfl, eq_of_pair_members_in_card_le_two xy xz cols (by simpa using And.intro xi xj)
+      (by simpa using And.intro yi yj) (by simpa using And.intro zi zk)⟩
+  · exact ⟨eq_of_pair_members_in_card_le_two ij ik rows (mem_filter.mpr ⟨mem_univ _, xi, yi⟩)
+      (mem_filter.mpr ⟨mem_univ _, xj, yj⟩) (mem_filter.mpr ⟨mem_univ _, xk, zk⟩), rfl⟩
+
+/-- If a rectangle cannot extend in either dimension, it shares
+no cell with any different rectangle. -/
 theorem NoIncidenceHexagon.rectangle_isolated_of_common_at_most_two {n p : ℕ}
     {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
     {i j k : Fin p} {x y z : Fin n} (ij : i ≠ j) (ik : i ≠ k)
@@ -76,12 +139,9 @@ theorem NoIncidenceHexagon.rectangle_isolated_of_common_at_most_two {n p : ℕ}
     (cols : ((paths i).toFinset ∩ (paths j).toFinset).card ≤ 2)
     (xi : x ∈ paths i) (xj : x ∈ paths j) (xk : x ∈ paths k)
     (yi : y ∈ paths i) (yj : y ∈ paths j) (zi : z ∈ paths i) (zk : z ∈ paths k) :
-    j = k ∧ y = z := by
-  rcases free.rectangles_align_at_corner ij ik xy xz xj xk yi yj zi zk with rfl | rfl
-  · exact ⟨rfl, eq_of_pair_members_in_card_le_two xy xz cols (by simpa using And.intro xi xj)
-      (by simpa using And.intro yi yj) (by simpa using And.intro zi zk)⟩
-  · exact ⟨eq_of_pair_members_in_card_le_two ij ik rows (mem_filter.mpr ⟨mem_univ _, xi, yi⟩)
-      (mem_filter.mpr ⟨mem_univ _, xj, yj⟩) (mem_filter.mpr ⟨mem_univ _, xk, zk⟩), rfl⟩
+    j = k ∧ y = z :=
+  (free.rectangles_aligned_at i x).rectangle_isolated_of_common_at_most_two
+    ij ik xy xz rows cols xi xj xk yi yj zi zk
 
 /-- A rectangle can extend in at most one of its two dimensions. -/
 theorem NoIncidenceHexagon.rectangle_one_side_at_most_two {n p : ℕ}
@@ -119,16 +179,12 @@ def IncidenceRectangleBlockCover {n p : ℕ} (paths : Fin p → List (Fin n)) : 
     ∃ rows cols, IncidenceRectangleBlock paths rows cols ∧
       i ∈ rows ∧ j ∈ rows ∧ x ∈ cols ∧ y ∈ cols
 
-/-- Each input rectangle belongs to a closed block. When two rows have
-at least three common labels take their common support. When two labels
-have at least three common rows take the transposed block. The remaining
-rectangles are isolated. -/
-theorem NoIncidenceHexagon.exists_rectangle_block {n p : ℕ}
-    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
-    {i j : Fin p} {x y : Fin n} (ij : i ≠ j) (xy : x ≠ y)
-    (xi : x ∈ paths i) (xj : x ∈ paths j) (yi : y ∈ paths i) (yj : y ∈ paths j) :
-    ∃ rows cols, IncidenceRectangleBlock paths rows cols ∧
-      i ∈ rows ∧ j ∈ rows ∧ x ∈ cols ∧ y ∈ cols := by
+/-- If rectangles sharing an incidence have the same row pair or vertex
+pair, complete each pair to obtain its closed block. -/
+theorem IncidenceRectanglesAligned.rectangleBlockCover {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (aligned : IncidenceRectanglesAligned paths) :
+    IncidenceRectangleBlockCover paths := by
+  intro i j x y ij xy xi xj yi yj
   let rows := univ.filter fun t => x ∈ paths t ∧ y ∈ paths t
   let cols := (paths i).toFinset ∩ (paths j).toFinset
   have inRows {t} : t ∈ rows ↔ x ∈ paths t ∧ y ∈ paths t := by simp [rows]
@@ -162,14 +218,16 @@ theorem NoIncidenceHexagon.exists_rectangle_block {n p : ℕ}
       rcases (show t = i ∨ t = j by simpa using ht) with eq | eq
       · subst t
         have eq : j = u :=
-          free.rectangle_rows_of_three_common ij tu vw wide (inCols.mp hv).2 vu wt wu
+          (aligned (inCols.mp hv).1).rectangle_rows_of_three_common
+            ij tu vw wide (inCols.mp hv).2 vu wt wu
         subst u
         exact ⟨by simp, inCols.mpr ⟨wt, wu⟩⟩
       · subst t
         have mirror : 3 ≤ ((paths j).toFinset ∩ (paths i).toFinset).card := by
           simpa only [inter_comm] using wide
         have eq : i = u :=
-          free.rectangle_rows_of_three_common ij.symm tu vw mirror (inCols.mp hv).1 vu wt wu
+          (aligned (inCols.mp hv).2).rectangle_rows_of_three_common
+            ij.symm tu vw mirror (inCols.mp hv).1 vu wt wu
         subst u
         exact ⟨by simp, inCols.mpr ⟨wu, wt⟩⟩
   · by_cases tall : 3 ≤ rows.card
@@ -183,14 +241,16 @@ theorem NoIncidenceHexagon.exists_rectangle_block {n p : ℕ}
         rcases (show v = x ∨ v = y by simpa using hv) with eq | eq
         · subst v
           have eq : y = w :=
-            free.rectangle_vertices_of_three_common tu xy vw tall vu (inRows.mp ht).2 wt wu
+            (aligned (inRows.mp ht).1).rectangle_vertices_of_three_common
+              tu xy vw tall vu (inRows.mp ht).2 wt wu
           subst w
           exact ⟨inRows.mpr ⟨vu, wu⟩, by simp⟩
         · subst v
           have mirror : 3 ≤ (univ.filter fun t => y ∈ paths t ∧ x ∈ paths t).card := by
             simpa only [and_comm] using tall
           have eq : x = w :=
-            free.rectangle_vertices_of_three_common tu xy.symm vw mirror vu (inRows.mp ht).1 wt wu
+            (aligned (inRows.mp ht).2).rectangle_vertices_of_three_common
+              tu xy.symm vw mirror vu (inRows.mp ht).1 wt wu
           subst w
           exact ⟨inRows.mpr ⟨wu, vu⟩, by simp⟩
     · refine ⟨{i,j}, {x,y}, ⟨by rw [card_pair ij], by rw [card_pair xy],
@@ -237,14 +297,44 @@ theorem NoIncidenceHexagon.exists_rectangle_block {n p : ℕ}
           · exact smallCols
           · simpa only [cols, inter_comm] using smallCols
           · exact (tne rfl).elim
-        have eq := free.rectangle_isolated_of_common_at_most_two tne tu vne vw rowBound colBound
+        have eq := (aligned (block ht hv)).rectangle_isolated_of_common_at_most_two
+          tne tu vne vw rowBound colBound
           (block ht hv) (block rowOther hv) vu (block ht colOther) (block rowOther colOther) wt wu
         exact ⟨eq.1 ▸ rowOther, eq.2 ▸ colOther⟩
+
+/-- Each input rectangle belongs to a closed block. When two rows have
+at least three common labels take their common support. When two labels
+have at least three common rows take the transposed block. The remaining
+rectangles are isolated. -/
+theorem NoIncidenceHexagon.exists_rectangle_block {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (free : NoIncidenceHexagon paths)
+    {i j : Fin p} {x y : Fin n} (ij : i ≠ j) (xy : x ≠ y)
+    (xi : x ∈ paths i) (xj : x ∈ paths j) (yi : y ∈ paths i) (yj : y ∈ paths j) :
+    ∃ rows cols, IncidenceRectangleBlock paths rows cols ∧
+      i ∈ rows ∧ j ∈ rows ∧ x ∈ cols ∧ y ∈ cols :=
+  free.rectanglesAligned.rectangleBlockCover ij xy xi xj yi yj
 
 /-- Six-cycle exclusion supplies a closed block for every rectangle. -/
 theorem NoIncidenceHexagon.rectangleBlockCover {n p : ℕ} {paths : Fin p → List (Fin n)}
     (free : NoIncidenceHexagon paths) : IncidenceRectangleBlockCover paths :=
   fun _ _ _ _ ij xy xi xj yi yj => free.exists_rectangle_block ij xy xi xj yi yj
+
+/-- Inside a block with one side of size two, sharing a corner forces
+agreement on the two labels of the smaller side. -/
+theorem IncidenceRectangleBlockCover.rectanglesAligned {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (cover : IncidenceRectangleBlockCover paths) :
+    IncidenceRectanglesAligned paths := by
+  intro i x xi j k y z ij ik xy xz xj xk yi yj zi zk
+  obtain ⟨rows, cols, block, hi, hj, hx, hy⟩ := cover ij xy xi xj yi yj
+  obtain ⟨hk, hz⟩ := block.closed hi hx ik xz xk zi zk
+  rcases block.narrow with two | two
+  · exact Or.inl (eq_of_pair_members_in_card_le_two ij ik two.le hi hj hk)
+  · exact Or.inr (eq_of_pair_members_in_card_le_two xy xz two.le hx hy hz)
+
+/-- The closed-block condition is exactly the shared-corner test. -/
+theorem incidenceRectangleBlockCover_iff_aligned {n p : ℕ} (paths : Fin p → List (Fin n)) :
+    IncidenceRectangleBlockCover paths ↔ IncidenceRectanglesAligned paths :=
+  ⟨IncidenceRectangleBlockCover.rectanglesAligned, IncidenceRectanglesAligned.rectangleBlockCover⟩
 
 /-- If each row has at most two distinct labels, a rectangle extends only
 by adding more rows with the same two labels. -/
@@ -1042,5 +1132,186 @@ theorem exists_nine_incidence_optimum_with_closed_blocks_and_six_cycle :
     rw [equal, inter_eq_right.mpr supported,
       show (∑ i, (closedBlockCycleRows i).length) = 10 by decide +kernel] at counts
     omega
+
+private def mixedRectangleRows : Fin 3 → List (Fin 3) :=
+  ![[1, 0], [0, 1, 2], [2, 1]]
+
+private instance (r : Fin 3) (x y : Fin 3) :
+    Decidable (SourceAudit.BeforeIn mixedRectangleRows r x y) := by
+  unfold SourceAudit.BeforeIn
+  infer_instance
+
+private theorem mixedRectangleRows_fullFree (cutoff : ℕ) :
+    BridgeFree (SourceAudit.BeforeIn mixedRectangleRows) cutoff := by
+  have parallel : ∀ (r s : Fin 3) (x y : Fin 3),
+      SourceAudit.BeforeIn mixedRectangleRows r x y →
+      SourceAudit.BeforeIn mixedRectangleRows s x y → r = s := by decide +kernel
+  have triangle : ∀ (r a b : Fin 3) (x y z : Fin 3),
+      (r ≠ a ∧ r ≠ b ∧ a ≠ b) ∧ SourceAudit.BeforeIn mixedRectangleRows r x z ∧
+      SourceAudit.BeforeIn mixedRectangleRows a x y ∧
+      SourceAudit.BeforeIn mixedRectangleRows b y z → False := by decide +kernel
+  intro k _
+  refine ⟨fun bridge => ?_⟩
+  have small := Fintype.card_le_of_injective bridge.vertex bridge.distinctVertices
+  simp only [Fintype.card_fin] at small
+  have limit : k ≤ 1 := by omega
+  interval_cases k
+  · exact bridge.river_ne_arc 0 (parallel _ _ _ _ bridge.riverStep (bridge.arcStep 0))
+  · exact triangle _ _ _ _ _ _
+      ⟨⟨bridge.river_ne_arc 0, bridge.river_ne_arc 1,
+         fun equal => (by decide : (0 : Fin 2) ≠ 1) (bridge.distinctArcs equal)⟩,
+       bridge.riverStep, bridge.arcStep 0, bridge.arcStep 1⟩
+
+/-- Full bridge exclusion does not imply the closed-rectangle-block
+condition, even when every bridge size is excluded. -/
+theorem exists_full_bridgeFree_without_closed_rectangle_blocks :
+    ∃ paths : Fin 3 → List (Fin 3),
+      (∀ i, (paths i).Nodup) ∧ (∀ cutoff, BridgeFree (SourceAudit.BeforeIn paths) cutoff) ∧
+      ¬ IncidenceRectangleBlockCover paths := by
+  refine ⟨mixedRectangleRows, by decide +kernel, mixedRectangleRows_fullFree, ?_⟩
+  intro cover
+  have aligned := cover.rectanglesAligned (i := 1) (x := 1) (by decide)
+  have either := @aligned 0 2 0 2 (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact (by decide : ¬ ((0 : Fin 3) = 2 ∨ (0 : Fin 3) = 2)) either
+
+private theorem reverse_step_on_shared_pair {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {paths : I → List V} (two : HalfBridgeFree (SourceAudit.BeforeIn paths) 2)
+    {i j : I} {x y : V} (ij : i ≠ j) (step : SourceAudit.BeforeIn paths i x y)
+    (xj : x ∈ paths j) (yj : y ∈ paths j) : SourceAudit.BeforeIn paths j y x := by
+  rcases listBefore_total xj yj (listBefore_ne step) with forward | backward
+  · exact (no_parallel_list_steps two le_rfl ij step forward).elim
+  · exact backward
+
+/-- Two rectangles sharing only one row and one vertex force either a
+full three-bridge or a directed triangle on three distinct rows. -/
+theorem mixed_rectangle_three_bridge_or_row_triangle {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (two : HalfBridgeFree (SourceAudit.BeforeIn paths) 2)
+    {i j k : Fin p} {x y z : Fin n}
+    (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k)
+    (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
+    (xi : x ∈ paths i) (xj : x ∈ paths j) (xk : x ∈ paths k)
+    (yi : y ∈ paths i) (yj : y ∈ paths j) (zi : z ∈ paths i) (zk : z ∈ paths k) :
+    Nonempty (Bridge (SourceAudit.BeforeIn paths) 1) ∨ Nonempty (DirectedRowTriangle paths) := by
+  rcases listBefore_total xi yi xy with xyStep | yxStep <;>
+    rcases listBefore_total xi zi xz with xzStep | zxStep
+  · have reverseY := reverse_step_on_shared_pair two ij xyStep xj yj
+    have reverseZ := reverse_step_on_shared_pair two ik xzStep xk zk
+    rcases listBefore_total yi zi yz with yzStep | zyStep
+    · exact Or.inl ⟨threeListBridge ik ij.symm jk yzStep reverseZ reverseY⟩
+    · exact Or.inl ⟨threeListBridge ij ik.symm jk.symm zyStep reverseY reverseZ⟩
+  · have zyStep : SourceAudit.BeforeIn paths i z y := ⟨zi, yi, zxStep.2.2.trans xyStep.2.2⟩
+    exact Or.inr ⟨DirectedRowTriangle.ofSteps ij ik jk zyStep
+      (reverse_step_on_shared_pair two ij xyStep xj yj)
+      (reverse_step_on_shared_pair two ik zxStep zk xk)⟩
+  · have yzStep : SourceAudit.BeforeIn paths i y z := ⟨yi, zi, yxStep.2.2.trans xzStep.2.2⟩
+    exact Or.inr ⟨DirectedRowTriangle.ofSteps ik ij jk.symm yzStep
+      (reverse_step_on_shared_pair two ik xzStep xk zk)
+      (reverse_step_on_shared_pair two ij yxStep yj xj)⟩
+  · have reverseY := reverse_step_on_shared_pair two ij yxStep yj xj
+    have reverseZ := reverse_step_on_shared_pair two ik zxStep zk xk
+    rcases listBefore_total yi zi yz with yzStep | zyStep
+    · exact Or.inl ⟨threeListBridge ij.symm jk.symm ik.symm reverseY yzStep reverseZ⟩
+    · exact Or.inl ⟨threeListBridge ik.symm jk ij.symm reverseZ zyStep reverseY⟩
+
+/-- Excluding full three-bridges and directed triangles on three rows
+ensures all rectangles are covered by closed blocks. -/
+theorem incidenceRectangleBlockCover_of_full_three_and_no_row_triangle {n p : ℕ}
+    {paths : Fin p → List (Fin n)}
+    (full : BridgeFree (SourceAudit.BeforeIn paths) 3)
+    (triangleFree : IsEmpty (DirectedRowTriangle paths)) :
+    IncidenceRectangleBlockCover paths := by
+  apply IncidenceRectanglesAligned.rectangleBlockCover
+  intro i x xi j k y z ij ik xy xz xj xk yi yj zi zk
+  have two : HalfBridgeFree (SourceAudit.BeforeIn paths) 2 :=
+    fun _ small => full.halfFree (small.trans (by decide))
+  by_contra! different
+  rcases mixed_rectangle_three_bridge_or_row_triangle two ij ik different.1 xy xz
+    different.2 xi xj xk yi yj zi zk with hasBridge | hasTriangle
+  · obtain ⟨bridge⟩ := hasBridge
+    exact (full (k := 1) (by decide)).false bridge
+  · obtain ⟨triangle⟩ := hasTriangle
+    exact triangleFree.false triangle
+
+/-- Without directed comparison triangles, two rectangles meeting at a
+corner must have the same other vertex, since both directions of each
+repeated pair occur in the input. This gives closed blocks under the
+half-two condition, including systems with full three-bridges. -/
+theorem incidenceRectangleBlockCover_of_no_directed_comparison_triangle {n p : ℕ}
+    {paths : Fin p → List (Fin n)}
+    (two : HalfBridgeFree (SourceAudit.BeforeIn paths) 2)
+    (triangleFree : NoDirectedComparisonTriangle paths) :
+    IncidenceRectangleBlockCover paths := by
+  apply IncidenceRectanglesAligned.rectangleBlockCover
+  intro i x xi j k y z ij ik xy xz xj xk yi yj zi zk
+  have both {r : Fin p} {v : Fin n} (ir : i ≠ r) (xv : x ≠ v)
+      (vi : v ∈ paths i) (xr : x ∈ paths r) (vr : v ∈ paths r) :
+      (∃ a, SourceAudit.BeforeIn paths a x v) ∧ ∃ b, SourceAudit.BeforeIn paths b v x := by
+    rcases listBefore_total xi vi xv with forward | backward
+    · exact ⟨⟨i, forward⟩, ⟨r, reverse_step_on_shared_pair two ir forward xr vr⟩⟩
+    · exact ⟨⟨r, reverse_step_on_shared_pair two ir backward vr xr⟩, ⟨i, backward⟩⟩
+  apply Or.inr
+  by_contra yz
+  obtain ⟨⟨_, xyStep⟩, ⟨_, yxStep⟩⟩ := both ij xy yi xj yj
+  obtain ⟨⟨_, xzStep⟩, ⟨_, zxStep⟩⟩ := both ik xz zi xk zk
+  rcases listBefore_total yi zi yz with yzStep | zyStep
+  · exact triangleFree xyStep yzStep zxStep
+  · exact triangleFree xzStep zyStep yxStep
+
+/-- Closed rectangle blocks give a sublist repair that keeps at least
+half the total mass and preserves both interval tests when they hold
+on the input. -/
+theorem exists_interval_safe_repair_of_closed_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (cover : IncidenceRectangleBlockCover paths) (safe : HalfSixIntervalTrianglesSafe paths) :
+    ∃ kept : Fin p → List (Fin n),
+      (∀ i, (kept i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j →
+        y ∈ kept i → y ∈ kept j → x = y) ∧
+      HalfSixIntervalTrianglesSafe kept ∧
+      (∑ i, (paths i).length) ≤ 2 * (∑ i, (kept i).length) := by
+  obtain ⟨kept, sub, unique, rows, _, _⟩ :=
+    exists_optimal_balanced_intersection_repair_of_closed_blocks paths simple cover
+  refine ⟨kept, sub, @unique, ?_, ?_⟩
+  · exact safe.of_projection (OrderIso.refl (Fin p)).toOrderEmbedding id
+      (fun {i _ _} => listBefore_of_sublist (simple i) (sub i))
+  · rw [mul_sum]
+    exact sum_le_sum fun i _ => rows i
+
+/-- With closed rectangle blocks and the two interval tests on the
+input, the half-six cleaner uses both original budgets and output
+averages at loss factor 784. -/
+theorem regularization_list_output_average_half_six_of_closed_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (cover : IncidenceRectangleBlockCover paths) (safe : HalfSixIntervalTrianglesSafe paths)
+    (free : HalfBridgeFree (SourceAudit.BeforeIn paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (SourceAudit.BeforeIn clean) 6 ∧
+      M ≤ 784 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨kept, sub, unique, keptSafe, retained⟩ :=
+    exists_interval_safe_repair_of_closed_blocks paths simple cover safe
+  exact regularization_list_output_average_half_six_of_triangle_interval_repair
+    paths kept simple free sub (fun {i j x y} => @unique i j x y) keptSafe hn hp dense long retained
+
+/-- The distinct nonempty output version of the closed-block cleaner
+has loss factor 14112. -/
+theorem regularization_literal_output_average_half_six_of_closed_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (cover : IncidenceRectangleBlockCover paths) (safe : HalfSixIntervalTrianglesSafe paths)
+    (free : HalfBridgeFree (SourceAudit.BeforeIn paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (SourceAudit.BeforeIn clean) 6 ∧ M ≤ 14112 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨kept, sub, unique, keptSafe, retained⟩ :=
+    exists_interval_safe_repair_of_closed_blocks paths (fun i => (valid i).2) cover safe
+  exact regularization_literal_output_average_half_six_of_triangle_interval_repair
+    paths kept distinct valid free sub (fun {i j x y} => @unique i j x y) keptSafe hn hp dense retained
 
 end OnlineReachabilityPreservers

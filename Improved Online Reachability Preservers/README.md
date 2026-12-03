@@ -2238,12 +2238,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   includes biregular input. The repair preserves both bridge exclusions
   at every cutoff where they originally hold and keeps the original
   budgets.
-  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L126)
-  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L297)
-  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L461)
-  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L827)
-  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L900)
-  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L960).
+  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L309)
+  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L387)
+  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L551)
+  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L917)
+  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L990)
+  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1050).
 
   The same repair attains the largest retained incidence count among
   order-preserving sublists with unique pairwise intersections. In a
@@ -2251,9 +2251,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   rectangle. Every feasible deletion therefore pays for all but one
   column, and the transposed bound applies to a block with two columns.
   The blocks are incidence-disjoint, so these costs add.
-  [Block lower bound](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L543)
-  · [Minimum rectangle deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L686)
-  · [Maximum-mass balanced sublists](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L809).
+  [Block lower bound](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L633)
+  · [Minimum rectangle deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L776)
+  · [Maximum-mass balanced sublists](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L899).
 
   The repair and its optimality need only the closed-block condition.
   Every repeated intersection must belong to a complete bipartite
@@ -2267,13 +2267,43 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   bridges at every size. Their incidence graph has a six-cycle and a
   repeated intersection. The optimal repair keeps nine of ten
   incidences.
-  [Closed-block condition](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L116)
-  · [At most two vertices per path](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L251)
-  · [Minimum deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L565)
-  · [Maximum retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L742)
-  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L846)
-  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L922)
-  · [Six-cycle example and exact optimum](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1001).
+  [Closed-block condition](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L176)
+  · [At most two vertices per path](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L341)
+  · [Minimum deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L655)
+  · [Maximum retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L832)
+  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L936)
+  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1012)
+  · [Six-cycle example and exact optimum](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1091).
+
+  Equivalently, every pair of rectangles sharing an incidence must
+  use the same pair of paths or the same pair of vertices. If this
+  fails in a half-two-free system, the two rectangles give a full
+  three-bridge or a directed triangle whose comparisons use three
+  distinct paths. Excluding both configurations ensures the
+  closed-block condition. The half-two condition together with
+  exclusion of all directed comparison triangles also suffices,
+  even when full three-bridges are present. The simple paths
+  $(1,0)$, $(0,1,2)$, and $(2,1)$ exclude full bridges at every size,
+  but their two rectangles share only the incidence of vertex $1$
+  on the middle path.
+  [Exact shared-incidence test](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L335)
+  · [Mixed rectangles give a bridge or triangle](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1188)
+  · [Full-three and triangle exclusions](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1219)
+  · [No directed comparison triangle](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1240)
+  · [Full-bridge-free counterexample to the condition](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1167).
+
+  If the original rows also satisfy both triangle interval tests,
+  the closed-block repair preserves those tests and retains at least
+  half the input mass $M$. For simple half-six-free input with positive
+  budgets at most $M$, the indexed output-average cleaner keeps at
+  least $M/784$ within both budgets and preserves half-six exclusion.
+  Under the same block, interval, exclusion, and positivity conditions,
+  distinct nonempty simple input with $M$ at least the vertex budget
+  gives distinct nonempty half-six-free output within both budgets
+  retaining at least $M/14112$.
+  [Interval-safe half-mass repair](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1264)
+  · [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1284)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L1301).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
