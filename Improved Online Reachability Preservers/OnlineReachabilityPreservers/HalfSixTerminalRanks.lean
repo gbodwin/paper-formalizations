@@ -62,7 +62,8 @@ structure HalfSixTerminalPattern {I V : Type*} [LinearOrder I] [DecidableEq V]
   inStep : Before paths (cycle 2) secondCorner v
   earlier : cycle 2<triangle.river
 
-private def HalfSixTerminalPattern.ofBridge {I V W : Type*}
+/-- Project a new bridge that repeats its old terminal after two steps. -/
+def HalfSixTerminalPattern.ofBridge {I V W : Type*}
     [LinearOrder I] [DecidableEq V] [DecidableEq W] {paths : I → List V} {copies : I → List W}
     (b : Bridge (Before copies) 4) (project : W → V)
     (steps : ∀ {i x y}, Before copies i x y → Before paths i (project x) (project y))

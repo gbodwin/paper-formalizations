@@ -1919,8 +1919,9 @@ witness at its own averages. The witness retains \(M/392\) within both
 budgets and all four output-average caps. The distinct nonempty variant
 assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
-· [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L102)
-· [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
+· [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L103)
+· [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L141)
+· [Exact test at a chosen width](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L201)
 · [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1222)
 · [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L49)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)

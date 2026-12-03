@@ -1904,6 +1904,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Indexed interval test](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L291)
   · [Distinct nonempty interval test](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L342)
   · [Five-row example](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L515).
+
+  For simple half-six-free input with unique pairwise intersections,
+  the standard vertex split at a given width creates a half-six bridge
+  exactly when a terminal pattern keeps all six comparison joins in
+  their respective vertex blocks and sends the repeated terminal to
+  two different copies. If no such pattern survives and the copied
+  rows pass the return interval test, the subsequent path split
+  preserves half-six exclusion. In the eight-path terminal example
+  the same backward pattern survives at vertex width four. At width
+  five it loses a join and its two terminal occurrences have the same
+  copy. The vertex split at width five is safe, as is its subsequent
+  path split at any width. Its first copy of the terminal has degree
+  five, above the original degree cap of four.
+  [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L201)
+  · [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L265)
+  · [Widths four and five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L362)
+  · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L396)
+  · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L410).
+
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
   original-average witness of mass at least \(M/288\) if it retains

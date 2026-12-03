@@ -5213,7 +5213,9 @@ simple input, \(M\ge n\) suffices and the distinct nonempty witness
 retains \(M/7056\). Unrestricted half-six output-average cleaning
 remains open.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
-· [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L140)
+· [Terminal arrival order](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L141)
+· [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L201)
+· [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L265)
 · [Path-cut test](OnlineReachabilityPreservers/CyclicSplits.lean#L1222)
 · [Projection of the condition](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L94)
 · [Both width splits on unique input](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L280)
