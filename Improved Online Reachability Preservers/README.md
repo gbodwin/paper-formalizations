@@ -3467,6 +3467,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   holds exactly when each pair of original rows gives the same partition
   of their common retained vertices. Two such vertices share a piece on
   one row if and only if they share a piece on the other row.
+- At any positive width, if the simple full-two-free rows have opposite
+  comparisons only between exact reverse pairs, a
+  [one-step repair](OnlineReachabilityPreservers/FullSevenReverseRowRepair.lean#L91)
+  erases at most \(M/4\) incidences. On the earlier row of each pair, it
+  keeps the larger class of ranks having the same sum of the two block
+  indices. This bound allows any number of blocks.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
