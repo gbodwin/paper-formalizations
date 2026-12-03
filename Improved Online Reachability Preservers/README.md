@@ -1760,6 +1760,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   clears all supported conflicts in a fitting rectangle, and
   [covering the endpoints of those conflicts](OnlineReachabilityPreservers/HalfFivePairPieceAudit.lean#L173)
   takes at least four deletions.
+- A rejected shared copy can be removed from either parent row.
+  [Minimum covers for fixed matched piece pairs](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L94)
+  decompose by degree-copy label. A
+  [joint choice of matched pairs and covers](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L166)
+  attains the minimum among deletions that clear the supported path
+  conflicts after degree repair. At the
+  [original widths of a finite example](OnlineReachabilityPreservers/HalfFivePairPieceCoverAudit.lean#L200),
+  all repairs confined to the earlier rows
+  [cost at least two incidences](OnlineReachabilityPreservers/HalfFivePairPieceCoverAudit.lean#L167),
+  and [one later-row deletion is optimal](OnlineReachabilityPreservers/HalfFivePairPieceCoverAudit.lean#L208).
+  The earlier-only comparison allows the matchings to be chosen jointly.
+- For simple half-five-free input of mass \(M\) with positive original
+  budgets at most \(M\), a
+  [deletion set that clears all supported conflicts](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L333)
+  and removes at most \(23M/62\) at the original widths suffices for
+  retention \(M/8\), both original budgets, and all four original-average
+  caps. In the dense case a [fitting rectangle](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L240)
+  starts with at least \(27M/31\) incidences.
+  A [combined degree-threshold and path-cover certificate](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L381)
+  can use the same global budget.
+  The [distinct nonempty form](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L415)
+  applies to the paper's literal path systems.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
