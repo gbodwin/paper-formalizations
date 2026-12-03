@@ -2256,8 +2256,24 @@ distinct nonempty witness from distinct nonempty input. The general
 half-six cleaning statement remains open.
 [Charge from a lower mass bound](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L14)
 · [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
-· [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L99)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L146).
+· [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L141)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L171).
+
+The exact rounded charges can also be checked at only the lower
+mass \(L\) and its successor \(L+1\), using the successor only if
+\(L<M\). Passing these checks is equivalent to paying the strict
+charge at every integer mass between \(L\) and \(M\). A gap of
+\(d\ge2\) allows each rounded width charge to grow by at most
+\(\lceil d/6\rceil\), and twice that bound is at most \(d\).
+Both floor terms can jump at the first step, which is why the
+successor check matters. The continuous charge test implies both
+integer checks. With the same two covers at half cutoff six, the
+integer checks give at least \(M/8\) within both original budgets
+and all four original caps.
+[Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L214)
+· [Continuous test implies both checks](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L243)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L268)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L296).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

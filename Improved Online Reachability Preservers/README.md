@@ -1985,8 +1985,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   most \(M\) gives a witness retaining at least \(M/8\), with both
   original budgets and all four original caps.
   [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
-  · [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L99)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L146).
+  · [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L141)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L171).
+  The exact rounded trim charges also give a two-point test. Check the
+  lower mass \(L\) and, if \(L<M\), the next mass \(L+1\). This pays
+  the charge at every possible remaining mass and gives the same
+  retention and original caps under the same cover assumptions.
+  [Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L214)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L268)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L296).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
