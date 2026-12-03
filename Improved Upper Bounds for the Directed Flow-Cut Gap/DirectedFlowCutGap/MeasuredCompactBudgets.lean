@@ -127,4 +127,27 @@ theorem chargedDistinct_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ 
   unfold MeasuredCanonicalCompactionIO.distinctBudget
   gcongr
 
+theorem physicalKeyed_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ m) (width : w ≤ z) :
+    MeasuredKeyedCutCompaction.physicalBudget a l w ≤
+      MeasuredKeyedCutCompaction.physicalBudget b m z := by
+  have square : a*a ≤ b*b := Nat.mul_le_mul dim dim
+  have compact := signature_compaction_mono square slots square
+  have collect := PhysicalCanonicalMask.collectBudget_mono dim slots
+  change PhysicalCanonicalMask.collectBudget a l+
+      MeasuredSignatureQuotaFamily.budget (a*a) l (a*a)+
+      (2*l*(a*a*(MeasuredGridIndexSplit.budget w+4)+8)+4)+4 ≤
+    PhysicalCanonicalMask.collectBudget b m+
+      MeasuredSignatureQuotaFamily.budget (b*b) m (b*b)+
+      (2*m*(b*b*(MeasuredGridIndexSplit.budget z+4)+8)+4)+4
+  unfold MeasuredGridIndexSplit.budget
+  gcongr
+
+theorem physicalDistinct_mono {a b l m : Nat} (dim : a ≤ b) (slots : l ≤ m) :
+    PhysicalCanonicalMask.distinctBudget a l ≤ PhysicalCanonicalMask.distinctBudget b m := by
+  have square : a*a ≤ b*b := Nat.mul_le_mul dim dim
+  have compare := signature_mono square slots square
+  have collect := PhysicalCanonicalMask.collectBudget_mono dim slots
+  unfold PhysicalCanonicalMask.distinctBudget
+  gcongr
+
 end DirectedFlowCutGap.MeasuredCompactBudgets

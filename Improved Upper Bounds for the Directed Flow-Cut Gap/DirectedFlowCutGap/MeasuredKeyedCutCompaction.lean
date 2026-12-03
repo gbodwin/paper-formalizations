@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MeasuredCanonicalCompactionIO
+import DirectedFlowCutGap.PhysicalCanonicalMask
 import DirectedFlowCutGap.MeasuredDistinctCutSupport
 import DirectedFlowCutGap.MeasuredQuotaRefinement
 
@@ -204,5 +205,59 @@ theorem runCharged_paid (cuts : List (GroupedCutRows n)) {width : Nat} (dimensio
     gcongr
   exact Nat.add_le_add_right (Nat.add_le_add
     (Nat.add_le_add (MeasuredCanonicalCompactionIO.collect_paid cuts dimension) measured) (rebuilt.trans more)) 4
+
+private theorem physicalDistinct (cuts : List (GroupedCutRows n)) (ids : List (Fin (n*n)))
+    (present : ids ∈ (MeasuredSignatureQuotaFamily.run (PhysicalCanonicalMask.collect cuts).1).1) :
+    ids.Nodup := by
+  rw [PhysicalCanonicalMask.collect_value] at present
+  exact packedDistinct cuts ids present
+
+def runPhysical (cuts : List (GroupedCutRows n)) : List (GroupedCutRows n) × Nat :=
+  let stored := PhysicalCanonicalMask.collect cuts
+  let packed := MeasuredSignatureQuotaFamily.run stored.1
+  let written := writeRows packed.1 (physicalDistinct cuts)
+  (written.1,stored.2+packed.2+written.2+4)
+
+theorem runPhysical_rows (cuts : List (GroupedCutRows n)) :
+    (runPhysical cuts).1 = (run cuts).1 := by
+  let left := (MeasuredSignatureQuotaFamily.run (PhysicalCanonicalMask.collect cuts).1).1
+  let right := (MeasuredSignatureQuotaFamily.run (collect cuts).1).1
+  change (writeRows left (physicalDistinct cuts)).1 = rowsFrom right (packedDistinct cuts)
+  rw [writeRows_value]
+  have same : left = right := congrArg (fun keys => (MeasuredSignatureQuotaFamily.run keys).1)
+    (PhysicalCanonicalMask.collect_value cuts)
+  exact rowsFrom_congr same _ _
+
+def physicalBudget (n count width : Nat) : Nat :=
+  PhysicalCanonicalMask.collectBudget n count+
+    MeasuredSignatureQuotaFamily.budget (n*n) count (n*n)+writeBudget n (2*count) width+4
+
+theorem runPhysical_paid (cuts : List (GroupedCutRows n)) {width : Nat} (dimension : n.size ≤ width) :
+    (runPhysical cuts).2 ≤ physicalBudget n cuts.length width := by
+  let keys := (PhysicalCanonicalMask.collect cuts).1
+  have shape : keys = (cuts.map GroupedCutRows.edges).map key :=
+    (PhysicalCanonicalMask.collect_value cuts).trans (collect_value cuts)
+  have count : keys.length = cuts.length := by simp [shape]
+  have cap (ids : List (Fin (n*n))) (present : ids ∈ keys) : ids.length ≤ n*n := by
+    rw [shape] at present
+    obtain ⟨cut,_,rfl⟩ := List.mem_map.mp present
+    exact (List.length_filter_le _ _).trans_eq List.length_finRange
+  have measured := MeasuredSignatureQuotaFamily.run_paid keys cap
+  rw [count] at measured
+  let chosen := (MeasuredSignatureQuotaFamily.run keys).1
+  have len : chosen.length ≤ 2*cuts.length := by
+    rw [show chosen.length = (CompactUniformSupport.compact keys).length from
+      (MeasuredQuotaRefinement.run_perm keys).length_eq]
+    by_cases positive : 0 < keys.length
+    · exact (CompactUniformSupport.compact_horizon keys positive).2.trans
+        (Nat.mul_le_mul_left 2 ((List.dedup_sublist keys).length_le.trans_eq count))
+    · have empty : keys = [] := List.length_eq_zero_iff.mp (by omega)
+      simp [empty,MeasuredQuotaRefinement.compact_flatMap]
+  have rebuilt := writeRows_paid chosen (physicalDistinct cuts) dimension
+  have more : writeBudget n chosen.length width ≤ writeBudget n (2*cuts.length) width := by
+    unfold writeBudget
+    gcongr
+  exact Nat.add_le_add_right (Nat.add_le_add
+    (Nat.add_le_add (PhysicalCanonicalMask.collect_paid cuts) measured) (rebuilt.trans more)) 4
 
 end DirectedFlowCutGap.MeasuredKeyedCutCompaction

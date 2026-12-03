@@ -260,11 +260,9 @@ private def writeBudget (n slots width trialWidth tapeLength : Nat) : Nat :=
   MeasuredChargedCompactCheck.budget n slots width+MeasuredGroupedAllowance.gridBudget n width+
     sampleCap slots trialWidth tapeLength+frameCap n slots trialWidth tapeLength+12
 
-private theorem writeBudget_mono {n m l k width : Nat} (dim : n ≤ m) (slots : l ≤ k)
+private theorem frameCap_mono {n m l k : Nat} (dim : n ≤ m) (slots : l ≤ k)
     (trialWidth tapeLength : Nat) :
-    writeBudget n l width trialWidth tapeLength ≤ writeBudget m k width trialWidth tapeLength := by
-  have compact := MeasuredCompactBudgets.chargedKeyed_mono dim slots (Nat.le_refl width)
-  have checked := MeasuredGroupedAllowance.budget_mono (width := 2*width+1) dim (Nat.mul_le_mul_left 2 slots)
+    frameCap n l trialWidth tapeLength ≤ frameCap m k trialWidth tapeLength := by
   have sampled := MeasuredFamilySampler.tapeBudget_mono (Nat.mul_le_mul_left 2 slots) trialWidth tapeLength
   have mask := MeasuredGroupedCutMask.maskBudget_mono dim
   let numberBudget (x : Nat) := 16*(x+1)^2+4*x+6
@@ -276,34 +274,36 @@ private theorem writeBudget_mono {n m l k width : Nat} (dim : n ≤ m) (slots : 
         2*numberBudget (sampleCap k trialWidth tapeLength+tapeLength)+6
     unfold numberBudget sampleCap
     gcongr
-  unfold writeBudget frameCap sampleCap MeasuredChargedCompactCheck.budget MeasuredGroupedAllowance.gridBudget
-  gcongr
-  exact framed
+  exact Nat.add_le_add mask framed
 
-private theorem write_paid_by_tape {n : Nat} (A : Adjacency n) (w : Weights n)
-    (rows : List (GroupedCutRows n)) (bound : Bits) (trials : Nat) (tape : Bits) {width : Nat}
+private theorem writeBudget_mono {n m l k width : Nat} (dim : n ≤ m) (slots : l ≤ k)
+    (trialWidth tapeLength : Nat) :
+    writeBudget n l width trialWidth tapeLength ≤ writeBudget m k width trialWidth tapeLength := by
+  have compact := MeasuredCompactBudgets.chargedKeyed_mono dim slots (Nat.le_refl width)
+  have checked := MeasuredGroupedAllowance.budget_mono (width := 2*width+1) dim (Nat.mul_le_mul_left 2 slots)
+  have sampled := MeasuredFamilySampler.tapeBudget_mono (Nat.mul_le_mul_left 2 slots) trialWidth tapeLength
+  have framed := frameCap_mono dim slots trialWidth tapeLength
+  unfold writeBudget MeasuredChargedCompactCheck.budget MeasuredGroupedAllowance.gridBudget
+  unfold sampleCap
+  gcongr
+
+private theorem write_of_prepared_paid {n : Nat} (A : Adjacency n) (w : Weights n)
+    (rows : List (GroupedCutRows n)) (bound : Bits) (trials : Nat) (tape : Bits)
+    (prepared : Option (List (GroupedCutRows n)) × Nat) {prepBound : Nat}
     (same : rows.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w)
-    (dimension : n.size ≤ width) (slots : rows.length ≤ width) (word : bound.length ≤ width)
-    (fields : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
-    (write (MeasuredChargedCompactCheck.runWithMeasuredMarginal A w rows bound) trials tape).2 ≤
-      writeBudget n rows.length width trials.size tape.length := by
-  let prepared := MeasuredChargedCompactCheck.runWithMeasuredMarginal A w rows bound
-  have prepFee : prepared.2 ≤ MeasuredChargedCompactCheck.budget n rows.length width+
-      MeasuredGroupedAllowance.gridBudget n width :=
-    (MeasuredChargedCompactCheck.runWithMeasuredMarginal_fee A w rows bound dimension).trans
-      (Nat.add_le_add_right (MeasuredChargedCompactCheck.run_paid A w rows bound dimension slots word fields) _)
-  change (write prepared trials tape).2 ≤ _
+    (sameRows : prepared.1 = (MeasuredCheckedCompaction.run A w rows bound).1)
+    (prepFee : prepared.2 ≤ prepBound) :
+    (write prepared trials tape).2 ≤ prepBound+sampleCap rows.length trials.size tape.length+
+      frameCap n rows.length trials.size tape.length+12 := by
   unfold write
   dsimp only
   cases returned : prepared.1 with
   | none =>
     change prepared.2+4+4 ≤ _
-    unfold writeBudget
     omega
   | some family =>
-    have checked : (MeasuredCheckedCompaction.run A w rows bound).1 = some family := by
-      simpa only [prepared,MeasuredChargedCompactCheck.runWithMeasuredMarginal_value,
-        MeasuredChargedCompactCheck.run_value] using returned
+    have checked : (MeasuredCheckedCompaction.run A w rows bound).1 = some family :=
+      sameRows.symm.trans returned
     have horizon := (MeasuredCheckedCompaction.run_spec A w rows bound same checked).2.1
     have short : family.length ≤ 2*rows.length := by
       rw [← same] at horizon
@@ -323,9 +323,25 @@ private theorem write_paid_by_tape {n : Nat} (A : Adjacency n) (w : Weights n)
     have frame := MeasuredGroupedSerializedWire.writeRowDraw_paid sample.1 (vertices := n) le_rfl widths
     change prepared.2+sample.2+4+(writeRowDraw sample.1).2+4 ≤ _
     change (writeRowDraw sample.1).2 ≤ frameCap n rows.length trials.size tape.length+4 at frame
-    unfold writeBudget
-    change _ ≤ _+_+cap+_+12
+    change _ ≤ prepBound+cap+_+12
     omega
+
+private theorem write_paid_by_tape {n : Nat} (A : Adjacency n) (w : Weights n)
+    (rows : List (GroupedCutRows n)) (bound : Bits) (trials : Nat) (tape : Bits) {width : Nat}
+    (same : rows.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w)
+    (dimension : n.size ≤ width) (slots : rows.length ≤ width) (word : bound.length ≤ width)
+    (fields : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (write (MeasuredChargedCompactCheck.runWithMeasuredMarginal A w rows bound) trials tape).2 ≤
+      writeBudget n rows.length width trials.size tape.length := by
+  let prepared := MeasuredChargedCompactCheck.runWithMeasuredMarginal A w rows bound
+  have prepFee : prepared.2 ≤ MeasuredChargedCompactCheck.budget n rows.length width+
+      MeasuredGroupedAllowance.gridBudget n width :=
+    (MeasuredChargedCompactCheck.runWithMeasuredMarginal_fee A w rows bound dimension).trans
+      (Nat.add_le_add_right (MeasuredChargedCompactCheck.run_paid A w rows bound dimension slots word fields) _)
+  have equal : prepared.1 = (MeasuredCheckedCompaction.run A w rows bound).1 :=
+    (MeasuredChargedCompactCheck.runWithMeasuredMarginal_value A w rows bound).trans
+      (MeasuredChargedCompactCheck.run_value A w rows bound)
+  exact write_of_prepared_paid A w rows bound trials tape prepared same equal prepFee
 
 def tapeBudget (length allowanceWidth trialWidth tapeLength : Nat) : Nat :=
   let slots := 2*(length*length+1)
@@ -384,6 +400,125 @@ theorem runLinearWithMeasuredMarginal_paid_by_tape (source bound : Bits) (trials
     simp only [runWithMeasuredMarginal,indexed,ready,Bool.false_eq_true,ite_false,Nat.zero_le,ite_true,Nat.add_zero] at full
     simp only [runLinearWithMeasuredMarginal,indexed,ready,ite_true]
     unfold linearTapeBudget
+    split <;> omega
+
+private def physicalIndexed (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  let ready := familyWithGraphOnSource source
+  match ready.1 with
+  | none => (none,ready.2+4)
+  | some ⟨n,A,w,rows⟩ =>
+    let support := if linear then PhysicalCanonicalMask.distinct rows else (0,0)
+    if support.1 ≤ n then
+      let accepted := MeasuredChargedCompactCheck.runPhysical A w rows bound
+      let finished := write accepted trials tape
+      (finished.1,ready.2+support.2+finished.2+4)
+    else (none,ready.2+support.2+4)
+
+def runPhysical (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  physicalIndexed source bound trials tape false
+
+def runLinearPhysical (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  physicalIndexed source bound trials tape true
+
+theorem runPhysical_value (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runPhysical source bound trials tape).1 = (run source bound trials tape).1 := by
+  unfold runPhysical physicalIndexed run
+  dsimp only
+  cases (familyWithGraphOnSource source).1 with
+  | none => rfl
+  | some item =>
+    obtain ⟨n,A,w,rows⟩ := item
+    simpa only [Bool.false_eq_true,ite_false,Nat.zero_le,ite_true] using
+      write_value (MeasuredChargedCompactCheck.runPhysical_value A w rows bound) trials tape
+
+theorem runLinearPhysical_value (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearPhysical source bound trials tape).1 = (runLinear source bound trials tape).1 := by
+  unfold runLinearPhysical physicalIndexed runLinear
+  dsimp only
+  cases (familyWithGraphOnSource source).1 with
+  | none => rfl
+  | some item =>
+    obtain ⟨n,A,w,rows⟩ := item
+    simp only [ite_true,PhysicalCanonicalMask.distinct_value,MeasuredCanonicalCompactionIO.distinct_value]
+    split
+    · exact write_value (MeasuredChargedCompactCheck.runPhysical_value A w rows bound) trials tape
+    · rfl
+
+private def physicalWriteBudget (n slots width trialWidth tapeLength : Nat) : Nat :=
+  MeasuredChargedCompactCheck.physicalBudget n slots width+
+    sampleCap slots trialWidth tapeLength+frameCap n slots trialWidth tapeLength+12
+
+private theorem physicalWriteBudget_mono {n m l k width : Nat} (dim : n ≤ m) (slots : l ≤ k)
+    (trialWidth tapeLength : Nat) :
+    physicalWriteBudget n l width trialWidth tapeLength ≤ physicalWriteBudget m k width trialWidth tapeLength := by
+  have compact := MeasuredCompactBudgets.physicalKeyed_mono dim slots (Nat.le_refl width)
+  have checked := MeasuredGroupedAllowance.physicalBudget_mono (width := 2*width+1) dim (Nat.mul_le_mul_left 2 slots)
+  have sampled := MeasuredFamilySampler.tapeBudget_mono (Nat.mul_le_mul_left 2 slots) trialWidth tapeLength
+  have framed := frameCap_mono dim slots trialWidth tapeLength
+  unfold physicalWriteBudget sampleCap MeasuredChargedCompactCheck.physicalBudget
+  gcongr
+
+def physicalTapeBudget (length allowanceWidth trialWidth tapeLength : Nat) : Nat :=
+  let slots := 2*(length*length+1)
+  let width := slots+length+allowanceWidth+1
+  MeasuredOrientedFamilyWire.familyBudget length+8+
+    physicalWriteBudget length slots width trialWidth tapeLength+4
+
+def linearPhysicalTapeBudget (length allowanceWidth trialWidth tapeLength : Nat) : Nat :=
+  physicalTapeBudget length allowanceWidth trialWidth tapeLength+
+    PhysicalCanonicalMask.distinctBudget length (2*(length*length+1))
+
+theorem runPhysical_paid_by_tape (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runPhysical source bound trials tape).2 ≤ physicalTapeBudget source.length bound.length trials.size tape.length := by
+  have prep := MeasuredOrientedFamilyWire.familyWithGraphOnSource_paid source
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    simp only [runPhysical,physicalIndexed,MeasuredOrientedFamilyWire.familyWithGraphOnSource_none parsed]
+    unfold physicalTapeBudget
+    dsimp only
+    omega
+  | some item =>
+    obtain ⟨n,A,w⟩ := item
+    obtain ⟨rows,ready,same⟩ := familyWithGraphOnSource_some parsed
+    obtain ⟨dim,slots⟩ := source_limits parsed same
+    obtain ⟨_,fields⟩ := MeasuredRescaleWire.unpack_fields parsed
+    let width := 2*(source.length*source.length+1)+source.length+bound.length+1
+    have sourceFits : source.length ≤ width := by unfold width; omega
+    have wordFits : bound.length ≤ width := by unfold width; omega
+    have slotFits : rows.length ≤ width := slots.trans (by unfold width; omega)
+    have dimension : n.size ≤ width := (BinaryNaturalOperations.size_le_self n).trans (dim.trans sourceFits)
+    have weights (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] width :=
+      ⟨(fields s t).1.trans sourceFits,(fields s t).2.trans sourceFits⟩
+    let accepted := MeasuredChargedCompactCheck.runPhysical A w rows bound
+    have acceptedFee : accepted.2 ≤ MeasuredChargedCompactCheck.physicalBudget n rows.length width :=
+      MeasuredChargedCompactCheck.runPhysical_paid A w rows bound dimension slotFits wordFits weights
+    have acceptedRows : accepted.1 = (MeasuredCheckedCompaction.run A w rows bound).1 :=
+      (MeasuredChargedCompactCheck.runPhysical_value A w rows bound).trans
+        (MeasuredChargedCompactCheck.run_value A w rows bound)
+    have writePaid := (write_of_prepared_paid A w rows bound trials tape accepted same acceptedRows acceptedFee).trans
+      (physicalWriteBudget_mono (width := width) dim slots trials.size tape.length)
+    simpa [runPhysical,physicalIndexed,ready,physicalTapeBudget,width,accepted] using
+      Nat.add_le_add_right (Nat.add_le_add prep writePaid) 4
+
+theorem runLinearPhysical_paid_by_tape (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearPhysical source bound trials tape).2 ≤
+      linearPhysicalTapeBudget source.length bound.length trials.size tape.length := by
+  have full := runPhysical_paid_by_tape source bound trials tape
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    have missing := MeasuredOrientedFamilyWire.familyWithGraphOnSource_none parsed
+    simp only [runPhysical,physicalIndexed,missing] at full
+    simp only [runLinearPhysical,physicalIndexed,missing]
+    exact full.trans (Nat.le_add_right _ _)
+  | some item =>
+    obtain ⟨n,A,w⟩ := item
+    obtain ⟨rows,ready,same⟩ := familyWithGraphOnSource_some parsed
+    obtain ⟨dim,slots⟩ := source_limits parsed same
+    have support := (PhysicalCanonicalMask.distinct_paid rows).trans (MeasuredCompactBudgets.physicalDistinct_mono dim slots)
+    simp only [runPhysical,physicalIndexed,ready,Bool.false_eq_true,ite_false,Nat.zero_le,ite_true,Nat.add_zero] at full
+    simp only [runLinearPhysical,physicalIndexed,ready,ite_true]
+    unfold linearPhysicalTapeBudget
     split <;> omega
 
 end DirectedFlowCutGap.MeasuredChargedCompactWire

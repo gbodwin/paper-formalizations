@@ -813,3 +813,15 @@ with a very large requested trial count. The c70 pointwise transfer
 preserves cut validity and the conditional original-factor laws.
 Host structural operations, efficient general exact-factor computation,
 and the unrestricted original-budget near-linear horizon remain open.
+
+The [physical cut-mask reads](DirectedFlowCutGap/PhysicalCanonicalMask.lean)
+build a sparse flag trie from retained arcs and pack it as an addressed
+heap. The literal read program queries flat binary addresses, producing
+the same canonical signature and per-arc hit counts. The
+[physical compact wire](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+uses this storage for support screening, compaction and the marginal
+check. Both entries preserve the entire previous optional frame for
+every input and tape. Their recorded work still admits bounds in source
+and allowance length, trial bit width, and tape length. The graph and
+rational-weight table reads, the selected-row lookup, and remaining host
+structural operations are separate from the physical mask proof.

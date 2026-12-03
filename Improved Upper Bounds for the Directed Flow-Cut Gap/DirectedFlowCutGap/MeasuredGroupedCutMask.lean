@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.BinaryPayloadTrie
 import DirectedFlowCutGap.BinaryNaturalOperations
+import DirectedFlowCutGap.PreparedPayloadTrie
 
 /-! Materialize a chosen cut as addressed flag cells. The bit ledger covers
 row-major address construction and the retained trie reads and writes. -/
@@ -200,5 +201,103 @@ theorem mask_paid {n : Nat} (edges : List (Fin n × Fin n)) (cap : edges.length 
     (∑ s : Fin n, ∑ t : Fin n, (cell dimension.1 bank.1 (s,t)).2)+4*n*n+n+4 ≤ _
   unfold maskBudget
   omega
+
+def sparse {n : Nat} (edges : List (Fin n × Fin n)) : Store × Nat :=
+  let side := encode n
+  let extent := mulCanonical side.1 side.1
+  let bank := fill side.1 edges ⟨extent.1,.empty⟩
+  (bank.1,side.2+extent.2+bank.2+4)
+
+theorem sparse_read {n : Nat} (edges : List (Fin n × Fin n)) (i : Fin (n*n)) :
+    (read (sparse edges).1 (encode i.val).1).1 =
+      if finProdFinEquiv.symm i ∈ edges then some [true] else none := by
+  let side := encode n
+  let extent := mulCanonical side.1 side.1
+  let bank : Store := ⟨extent.1,.empty⟩
+  have range : value bank.next = n*n := by
+    simp only [bank,extent,canonical_values,side,encode_value]
+  let e : Fin n × Fin n := finProdFinEquiv.symm i
+  have rank : value (address side.1 e).1 = i.val := by
+    rw [address_value (encode_value n),Equiv.apply_symm_apply]
+  have same : (BinaryArithmetic.trim (address side.1 e).1).1 =
+      (BinaryArithmetic.trim (encode i.val).1).1 := by
+    obtain ⟨left,valueLeft,_,_⟩ := BinaryArithmetic.trim_spec (address side.1 e).1
+    obtain ⟨right,valueRight,_,_⟩ := BinaryArithmetic.trim_spec (encode i.val).1
+    calc
+      _ = (value (BinaryArithmetic.trim (address side.1 e).1).1).bits :=
+        (BinaryArithmetic.normal_bits left).symm
+      _ = (value (BinaryArithmetic.trim (encode i.val).1).1).bits := by
+        rw [valueLeft,valueRight,rank,encode_value]
+      _ = _ := BinaryArithmetic.normal_bits right
+  have seen := fill_value (encode_value n) edges bank range e
+  simp only [BinaryPayloadTrie.read_key,bank,BinaryPayloadTrie.Tree.lookup_empty] at seen
+  change (fill side.1 edges bank).1.tree.lookup (BinaryArithmetic.trim (address side.1 e).1).1 =
+    (if e ∈ edges then some [true] else none) at seen
+  rw [same] at seen
+  rw [BinaryPayloadTrie.read_key]
+  exact seen
+
+def sparseBudget (n count : Nat) : Nat :=
+  528*(n+1)^2+count*(addressBudget n+BinaryPayloadTrie.writeBudget (n*n) 1+6)+6
+
+theorem sparse_paid {n : Nat} (edges : List (Fin n × Fin n)) :
+    (sparse edges).2 ≤ sparseBudget n edges.length := by
+  let side := encode n
+  let extent := mulCanonical side.1 side.1
+  let bank : Store := ⟨extent.1,.empty⟩
+  have number : side.1.length ≤ n := by
+    simpa only [side,encode_bits,Nat.size_eq_bits_len] using BinaryNaturalOperations.size_le_self n
+  have limits : bank.next.length ≤ n*n := by
+    simpa only [bank,extent,canonical_values,side,encode_value] using BinaryNaturalOperations.size_le_self (n*n)
+  have numeric := BinaryNaturalOperations.size_le_self n
+  have encoded := (encode_paid n).trans (by gcongr : 16*(n.size+1)^2 ≤ 16*(n+1)^2)
+  have multiplied := (canonical_charges number number).2
+  have inserted : (fill side.1 edges bank).2 ≤
+      edges.length*(addressBudget n+BinaryPayloadTrie.writeBudget (n*n) 1+6)+2 :=
+    fill_paid (encode_value n) number edges bank limits
+  change side.2+extent.2+(fill side.1 edges bank).2+4 ≤ _
+  unfold sparseBudget
+  change side.2 ≤ _ at encoded
+  change extent.2 ≤ _ at multiplied
+  omega
+
+private theorem fill_cells {n : Nat} {dimension : Bits} (same : value dimension = n)
+    (edges : List (Fin n × Fin n)) (bank : Store) :
+    PreparedPayloadTrie.cells (fill dimension edges bank).1.tree ≤
+      PreparedPayloadTrie.cells bank.tree + edges.length*(4*(n*n)+7) := by
+  induction edges generalizing bank with
+  | nil => simp [fill]
+  | cons edge tail ih =>
+    let addr := address dimension edge
+    let inserted := bank.tree.insert (BinaryArithmetic.trim addr.1).1 [true]
+    by_cases inside : value addr.1 < value bank.next
+    · have treeCap := PreparedPayloadTrie.cells_insert bank.tree (BinaryArithmetic.trim addr.1).1 [true]
+      have pathCap := (BinaryArithmetic.trim_spec addr.1).2.2.1.trans (address_size same edge)
+      have next := ih ⟨bank.next,inserted⟩
+      simp only [fill,BinaryPayloadTrie.write_value,show value (address dimension edge).1 < value bank.next from inside,
+        ite_true,Option.getD_some]
+      change PreparedPayloadTrie.cells (fill dimension tail ⟨bank.next,inserted⟩).1.tree ≤ _
+      change PreparedPayloadTrie.cells inserted ≤ _ at treeCap
+      change PreparedPayloadTrie.cells (fill dimension tail ⟨bank.next,inserted⟩).1.tree ≤
+        PreparedPayloadTrie.cells inserted+tail.length*(4*(n*n)+7) at next
+      rw [List.length_cons,Nat.add_mul,Nat.one_mul]
+      simp only [List.length_singleton] at treeCap
+      omega
+    · simp only [fill,BinaryPayloadTrie.write_value,
+        show ¬value (address dimension edge).1 < value bank.next from inside,ite_false,Option.getD_none]
+      exact (ih bank).trans (by simp only [List.length_cons,Nat.add_mul,Nat.one_mul]; omega)
+
+def sparseCells (n count : Nat) : Nat := 1+count*(4*(n*n)+7)
+
+theorem sparse_cells {n : Nat} (edges : List (Fin n × Fin n)) :
+    PreparedPayloadTrie.cells (sparse edges).1.tree ≤ sparseCells n edges.length := by
+  change PreparedPayloadTrie.cells
+    (fill (encode n).1 edges ⟨(mulCanonical (encode n).1 (encode n).1).1,.empty⟩).1.tree ≤ _
+  exact fill_cells (encode_value n) edges _
+
+theorem sparseBudget_mono {n m c d : Nat} (dim : n ≤ m) (count : c ≤ d) :
+    sparseBudget n c ≤ sparseBudget m d := by
+  unfold sparseBudget addressBudget BinaryPayloadTrie.writeBudget
+  gcongr
 
 end DirectedFlowCutGap.MeasuredGroupedCutMask

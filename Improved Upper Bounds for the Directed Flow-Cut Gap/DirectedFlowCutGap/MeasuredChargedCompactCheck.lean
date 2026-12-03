@@ -114,4 +114,68 @@ theorem runWithMeasuredMarginal_fee (A : Adjacency n) (w : Weights n)
     simpa only [Nat.add_assoc,Nat.add_comm 8] using Nat.add_le_add_right compared 8
   · exact Nat.le_add_right _ _
 
+private def finishPhysical (A : Adjacency n) (w : Weights n) (bound : Bits)
+    (rows : List (GroupedCutRows n)) (prepFee : Nat) : Option (List (GroupedCutRows n)) × Nat :=
+  if positive : 0 < rows.length then
+    let reached := MeasuredGroupedAllowance.runPhysical A w rows positive bound
+    (if reached.1 then some rows else none,prepFee+reached.2+8)
+  else (none,prepFee+4)
+
+def runPhysical (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) : Option (List (GroupedCutRows n)) × Nat :=
+  let prepared := MeasuredKeyedCutCompaction.runPhysical source
+  finishPhysical A w bound prepared.1 prepared.2
+
+theorem runPhysical_value (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits) :
+    (runPhysical A w source bound).1 = (run A w source bound).1 := by
+  let physical := MeasuredKeyedCutCompaction.runPhysical source
+  let standard := MeasuredKeyedCutCompaction.runCharged source
+  change (finishPhysical A w bound physical.1 physical.2).1 =
+    (finish A w bound standard.1 standard.2).1
+  have same : physical.1 = standard.1 := (MeasuredKeyedCutCompaction.runPhysical_rows source).trans
+    (MeasuredKeyedCutCompaction.runCharged_rows source).symm
+  rw [same]
+  unfold finishPhysical finish
+  split <;> simp only [MeasuredGroupedAllowance.runPhysical_value]
+
+def physicalBudget (n slots width : Nat) : Nat :=
+  MeasuredKeyedCutCompaction.physicalBudget n slots width+
+    MeasuredGroupedAllowance.physicalBudget n (2*slots) (2*width+1)+8
+
+theorem runPhysical_paid (A : Adjacency n) (w : Weights n)
+    (source : List (GroupedCutRows n)) (bound : Bits)
+    {width : Nat} (dimension : n.size ≤ width) (slots : source.length ≤ width) (word : bound.length ≤ width)
+    (weights : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (runPhysical A w source bound).2 ≤ physicalBudget n source.length width := by
+  let prepared := MeasuredKeyedCutCompaction.runPhysical source
+  have prep : prepared.2 ≤ MeasuredKeyedCutCompaction.physicalBudget n source.length width :=
+    MeasuredKeyedCutCompaction.runPhysical_paid source dimension
+  have order := MeasuredKeyedCutCompaction.run_perm source
+  rw [← MeasuredKeyedCutCompaction.runPhysical_rows] at order
+  let old := source.map GroupedCutRows.edges
+  have lengthEq : prepared.1.length = (CompactUniformSupport.compact old).length := by
+    simpa only [List.length_map] using order.length_eq
+  have short : prepared.1.length ≤ 2*source.length := by
+    rw [lengthEq]
+    by_cases positive : 0 < old.length
+    · exact (CompactUniformSupport.compact_horizon old positive).2.trans
+        (Nat.mul_le_mul_left 2 ((List.dedup_sublist old).length_le.trans_eq (List.length_map ..)))
+    · have empty : old = [] := List.length_eq_zero_iff.mp (by omega)
+      simp [empty,MeasuredQuotaRefinement.compact_flatMap]
+  have inflate : width ≤ 2*width+1 := by omega
+  have plenty : prepared.1.length ≤ 2*width+1 := short.trans (by omega)
+  have lengthFields (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] (2*width+1) :=
+    ⟨(weights s t).1.trans inflate,(weights s t).2.trans inflate⟩
+  change (finishPhysical A w bound prepared.1 prepared.2).2 ≤ _
+  unfold finishPhysical
+  split
+  · rename_i positive
+    have checkedFee := (MeasuredGroupedAllowance.runPhysical_paid A w prepared.1 positive bound
+      (dimension.trans inflate) (word.trans inflate) (by omega) plenty lengthFields).trans
+        (MeasuredGroupedAllowance.physicalBudget_mono le_rfl short)
+    exact Nat.add_le_add_right (Nat.add_le_add prep checkedFee) 8
+  · unfold physicalBudget
+    omega
+
 end DirectedFlowCutGap.MeasuredChargedCompactCheck

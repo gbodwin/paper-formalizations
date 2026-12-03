@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.MeasuredCutFrequency
 import DirectedFlowCutGap.MeasuredGridIndexSplit
+import DirectedFlowCutGap.PhysicalCanonicalMask
 import DirectedFlowCutGap.ActualGroupedMarginal
 
 /-! Check a supplied allowance with the unreduced input numerators and
@@ -230,5 +231,136 @@ theorem runCharged_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedC
     (runCharged A w cuts positive b).2 ≤ budget n cuts.length width+gridBudget n width :=
   (runCharged_extra A w cuts positive b dimension).trans
     (Nat.add_le_add_right (run_paid A w cuts positive b dimension word one rows fits) _)
+
+private def physicalArc (A : Adjacency n) (w : Weights n)
+    (masks : List (CachedReferenceExecution.FastState 1))
+    (b size : Bits) (positive : 0 < value size) (i : Fin (n*n)) : Bool × Nat :=
+  let coordinate := MeasuredGridIndexSplit.split i
+  let actual := readMatrix A coordinate.1.1 coordinate.1.2
+  if actual.1 then
+    let length := readMatrix w coordinate.1.1 coordinate.1.2
+    let hits := PhysicalCanonicalMask.count masks i
+    let accepted := compare b size hits.1 positive length.1
+    (accepted.1,coordinate.2+actual.2+length.2+hits.2+accepted.2+4)
+  else (true,coordinate.2+actual.2+4)
+
+private theorem physicalArc_value (A : Adjacency n) (w : Weights n)
+    (cuts : List (GroupedCutRows n)) (b size : Bits) (positive : 0 < value size) (i : Fin (n*n)) :
+    let e := finProdFinEquiv.symm i
+    (physicalArc A w (PhysicalCanonicalMask.prepareMasks cuts).1 b size positive i).1 = true ↔
+      e ∈ graphEdges (graph A) →
+        (cuts.countP (fun row => decide (e ∈ row.edges)) : ℝ≥0) ≤
+          (value size : ℝ≥0)*(value b : ℝ≥0)*weights w e := by
+  let e : Fin n × Fin n := finProdFinEquiv.symm i
+  have edge : e ∈ graphEdges (graph A) ↔ A[e.1.val][e.2.val] = true := mem_graphEdges _ _
+  dsimp only
+  change (physicalArc A w (PhysicalCanonicalMask.prepareMasks cuts).1 b size positive i).1 = true ↔
+    e ∈ graphEdges (graph A) → _ ≤ _
+  simp only [physicalArc,MeasuredGridIndexSplit.split_value,BinaryVectorAccess.readMatrix_value,edge]
+  change _ ↔ A[e.1.val][e.2.val] = true → _
+  cases actual : A[e.1.val][e.2.val] with
+  | false => simp
+  | true =>
+    simp only [ite_true,true_implies]
+    rw [compare_value,(PhysicalCanonicalMask.count_spec cuts i).1]
+    rfl
+
+private def physicalArcBudget (n length width : Nat) : Nat :=
+  MeasuredGridIndexSplit.budget width+4*BinaryVectorAccess.budget width+
+    PhysicalCanonicalMask.countBudget n length+compareBudget width+4
+
+private theorem physicalArc_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (b size : Bits) (positive : 0 < value size) (i : Fin (n*n)) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (slots : size.length ≤ width) (rows : cuts.length ≤ width)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (physicalArc A w (PhysicalCanonicalMask.prepareMasks cuts).1 b size positive i).2 ≤
+      physicalArcBudget n cuts.length width := by
+  let coordinate := MeasuredGridIndexSplit.split i
+  have index : coordinate.2 ≤ MeasuredGridIndexSplit.budget width :=
+    MeasuredGridIndexSplit.split_paid i dimension
+  have actual := readMatrix_paid A coordinate.1.1 coordinate.1.2 dimension dimension
+  unfold physicalArc
+  dsimp only
+  split
+  · have length := readMatrix_paid w coordinate.1.1 coordinate.1.2 dimension dimension
+    have stored : StoredBounded (readMatrix w coordinate.1.1 coordinate.1.2).1 width := by
+      simpa only [BinaryVectorAccess.readMatrix_value] using fits coordinate.1.1 coordinate.1.2
+    obtain ⟨_,hits,tariff⟩ := PhysicalCanonicalMask.count_spec cuts i
+    have compared := compare_paid positive word one slots (hits.trans rows) stored
+    change coordinate.2+(readMatrix A coordinate.1.1 coordinate.1.2).2+
+      (readMatrix w coordinate.1.1 coordinate.1.2).2+
+      (PhysicalCanonicalMask.count (PhysicalCanonicalMask.prepareMasks cuts).1 i).2+
+      (compare b size (PhysicalCanonicalMask.count (PhysicalCanonicalMask.prepareMasks cuts).1 i).1
+        positive (readMatrix w coordinate.1.1 coordinate.1.2).1).2+4 ≤ _
+    unfold physicalArcBudget
+    omega
+  · change coordinate.2+(readMatrix A coordinate.1.1 coordinate.1.2).2+4 ≤ _
+    unfold physicalArcBudget
+    omega
+
+def runPhysical (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  let prepared := PhysicalCanonicalMask.prepareMasks cuts
+  let size := encode cuts.length
+  let accepts := List.ofFn fun i : Fin (n*n) =>
+    physicalArc A w prepared.1 b size.1 ((encode_value cuts.length).symm ▸ positive) i
+  (accepts.all Prod.fst,prepared.2+size.2+(accepts.map Prod.snd).sum+8*n*n+4)
+
+theorem runPhysical_value (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    (runPhysical A w cuts positive b).1 = (run A w cuts positive b).1 := by
+  apply Bool.eq_iff_iff.mpr
+  rw [run_value]
+  simp only [runPhysical,List.all_eq_true]
+  constructor
+  · intro accepted e edge
+    let i : Fin (n*n) := finProdFinEquiv e
+    have checked := accepted _ (List.mem_ofFn.mpr ⟨i,rfl⟩)
+    have arcs := (physicalArc_value A w cuts b (encode cuts.length).1
+      ((encode_value cuts.length).symm ▸ positive) i).mp checked
+    simpa only [i,Equiv.symm_apply_apply,encode_value,List.countP_map,Function.comp_def] using arcs
+      (by simpa only [i,Equiv.symm_apply_apply] using edge)
+  · intro allowed item found
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp found
+    apply (physicalArc_value A w cuts b (encode cuts.length).1 ((encode_value cuts.length).symm ▸ positive) i).mpr
+    intro edge
+    simpa only [encode_value,List.countP_map,Function.comp_def] using allowed (finProdFinEquiv.symm i) edge
+
+def physicalBudget (n length width : Nat) : Nat :=
+  PhysicalCanonicalMask.prepareMasksBudget n length+16*(width+1)^2+
+    n*n*physicalArcBudget n length width+8*n*n+4
+
+theorem runPhysical_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (rows : cuts.length ≤ width) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (runPhysical A w cuts positive b).2 ≤ physicalBudget n cuts.length width := by
+  let size := encode cuts.length
+  have sizeWidth : size.1.length ≤ width := by
+    simpa only [size,encode_bits,Nat.size_eq_bits_len] using
+      (BinaryNaturalOperations.size_le_self cuts.length).trans rows
+  have sizeFee : size.2 ≤ 16*(width+1)^2 :=
+    (encode_paid cuts.length).trans (by gcongr; exact (BinaryNaturalOperations.size_le_self _).trans rows)
+  let accepts := List.ofFn fun i : Fin (n*n) =>
+    physicalArc A w (PhysicalCanonicalMask.prepareMasks cuts).1 b size.1
+      ((encode_value cuts.length).symm ▸ positive) i
+  let fees := accepts.map Prod.snd
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ physicalArcBudget n cuts.length width := by
+    obtain ⟨checked,present,rfl⟩ := List.mem_map.mp member
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp present
+    exact physicalArc_paid A w cuts b size.1 _ i dimension word one sizeWidth rows fits
+  have total := List.sum_le_length_nsmul fees _ each
+  have amount : fees.length = n*n := by simp [fees,accepts]
+  rw [amount,nsmul_eq_mul] at total
+  exact Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add (Nat.add_le_add (PhysicalCanonicalMask.prepareMasks_paid cuts) sizeFee) total) _) _
+
+theorem physicalBudget_mono {n m l k width : Nat} (vertices : n ≤ m) (cuts : l ≤ k) :
+    physicalBudget n l width ≤ physicalBudget m k width := by
+  have packed := PhysicalCanonicalMask.prepareMasksBudget_mono vertices cuts
+  have counted := PhysicalCanonicalMask.countBudget_mono vertices cuts
+  unfold physicalBudget physicalArcBudget
+  gcongr
 
 end DirectedFlowCutGap.MeasuredGroupedAllowance
