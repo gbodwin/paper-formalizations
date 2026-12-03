@@ -1563,9 +1563,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   For a density-maximizing incidence rectangle with both means at least
   100, clipping and a second finite maximization give factor-\(15/4\)
   output-average bounds and retain at least \(67/125\) of the selected
-  rectangle's mass. Combining such rectangles across the input remains open.
+  rectangle's mass.
   [Clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
   · [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
+  For an incidence set with both means at least 25,600 and both weak
+  upper caps at factor 64, combining disjoint rectangles gives factor-four
+  caps and retains at least a \(2^{-33}\) fraction. The weak projection
+  refinement yields the same caps with logarithmic-square loss or an
+  explicit upper bound on one input mean. The transfer to path witnesses
+  in these cases remains open.
+  [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
+  · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

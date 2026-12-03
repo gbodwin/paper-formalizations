@@ -4858,10 +4858,27 @@ maximizer's mass. A second optimum over the clipped incidences has
 both lower caps at four fifteenths of its own means and retains
 at least \(67/125\) of the first rectangle's mass. When both means
 of the first rectangle are at least 100, it also has both upper
-caps at \(15/4\) of its own means. This supplies one component of
-an output-average cleaning argument. The global guarantee is open.
+caps at \(15/4\) of its own means.
 [Maximum and clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
 · [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
+
+For a nonempty incidence set with both weak upper caps at factor 64
+and both means at least 25,600, the residual extraction gives pieces
+disjoint on both supports with total mass at least \(T/131072\).
+Each removal costs at most 65,536 times the mass it retains, and each
+surviving mean is at least \(1/512\) of the corresponding starting
+mean. Pooling one pair of geometric bins of ratio \(16/15\) gives
+factor-four caps with mass at least \(T/2^{33}\).
+With the earlier weak refinement, a nonempty input of mass \(M\)
+either obeys the bound \(102400(1+\lfloor\log_2 M\rfloor)^2\)
+times the size of one of its occupied supports or retains an incidence
+subset with both factor-four caps and mass at least
+\(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\).
+The transfer to the path-system statements and constant-retention
+cleaning remain open.
+[Disjoint extraction](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L192)
+· [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
+· [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

@@ -1065,10 +1065,39 @@ mean would strictly improve that score. If \(z=cd/(ab)\) and
 two means before clipping are at least 100, this retention also
 pays for rounding up the clipping thresholds. The four resulting
 bounds use the output means with factor \(15/4\). The retention
-fraction is relative to the selected first rectangle. A global
-mass guarantee and combination across the input remain open.
+fraction is relative to the selected first rectangle.
 [Maximum and clipping](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L226)
 · [Relative caps in one rectangle](OnlineReachabilityPreservers/DensityRectangleCleaning.lean#L436).
+
+The incidence extraction can also combine disjoint rectangles. Start
+with mass \(T>0\), both means at least 25,600, and both upper caps at
+64 times the corresponding mean. While the residual has at least half
+the starting mass, its density maximum has a product of means at least
+one quarter of the starting product. The upper caps on its fibers
+give each selected mean at least \(1/256\) of the corresponding
+starting mean. The factor-\(15/4\) witness therefore applies and has
+both final means at least \(1/512\) of the starting values.
+Removing the selected coordinates on both sides costs at most
+65,536 times the kept mass and strictly reduces the residual.
+
+The resulting disjoint pieces retain at least \(T/131072\) in total.
+Their relative means each lie in an interval of ratio at most
+32,768. Place them into 256 bins of ratio \(16/15\) on each side.
+The largest pair of bins keeps at least a \(2^{-16}\) fraction
+of the piece mass. Because supports on both sides are disjoint,
+the pooled mean is a weighted average of the piece means and each
+fiber retains its size. The factor \(15/4\) grows to at most four.
+Applied after the two-projection refinement, this yields a
+factor-four incidence subset of mass at least
+\(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\), or
+\(M\le102400(1+\lfloor\log_2 M\rfloor)^2\) times the size of
+one occupied input support. These results leave the path-witness
+transfer and the general constant-retention claim open.
+[Residual rectangle](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L37)
+· [Removal cost](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L122)
+· [Disjoint extraction](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L192)
+· [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
+· [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
