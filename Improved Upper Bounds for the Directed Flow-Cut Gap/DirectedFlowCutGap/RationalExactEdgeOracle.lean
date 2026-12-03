@@ -466,6 +466,106 @@ theorem selectAvoiding_eq_pruned_tree {n : Nat} (A : Adjacency n) (D : List (Edg
     (fun _ _ sub valid => checkClosedDemands_mono A D sub valid) feesMono (allowedArcs A avoid).reverse ∅
   simpa only [selectAvoiding, sameCuts, List.reverse_reverse, Finset.empty_union] using exactTree.symm
 
+private def incumbentBounds {α : Type*} (fee : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent : Option (Finset α)) : Bool :=
+  incumbent.any (fun best => decide (fee best ≤ fee chosen))
+
+/-- The incumbent precedes every cut in this branch. On equal prices the
+incumbent wins, which permits pruning as soon as its price is matched. -/
+private def pruneCutTreeWithIncumbent {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    List α → Option (Finset α)
+  | [] =>
+    if incumbentBounds fee chosen incumbent then incumbent
+    else if accept chosen then some chosen else incumbent
+  | a :: rest =>
+    if incumbentBounds fee chosen incumbent then incumbent
+    else if accept chosen then some chosen
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      let earlier := pruneCutTreeWithIncumbent accept fee chosen incumbent rest
+      pruneCutTreeWithIncumbent accept fee (insert a chosen) earlier rest
+    else incumbent
+
+private theorem merge_minOn_assoc {α : Type*} (fee : α → ℚ≥0) (x y z : Option α) :
+    (x.merge (minOn fee) y).merge (minOn fee) z =
+      x.merge (minOn fee) (y.merge (minOn fee) z) := by
+  cases x <;> cases y <;> cases z <;> simp [Option.merge, minOn_assoc]
+
+private theorem merge_incumbent_superset {α : Type*} (fee : Finset α → ℚ≥0)
+    (feeMono : Monotone fee) (chosen : Finset α) (incumbent result : Option (Finset α))
+    (bound : incumbentBounds fee chosen incumbent = true)
+    (supersets : ∀ cut, result = some cut → chosen ⊆ cut) :
+    incumbent.merge (minOn fee) result = incumbent := by
+  cases incumbent with
+  | none => simp [incumbentBounds] at bound
+  | some best =>
+    cases result with
+    | none => rfl
+    | some cut =>
+      have bestLe : fee best ≤ fee chosen := by simpa [incumbentBounds] using bound
+      simp [Option.merge, minOn_eq_left (bestLe.trans (feeMono (supersets cut rfl)))]
+
+private theorem merge_incumbent_chosen {α : Type*} (fee : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent : Option (Finset α))
+    (bound : ¬ incumbentBounds fee chosen incumbent = true) :
+    incumbent.merge (minOn fee) (some chosen) = some chosen := by
+  cases incumbent with
+  | none => rfl
+  | some best =>
+    have better : ¬ fee best ≤ fee chosen := by simpa [incumbentBounds] using bound
+    simp [Option.merge, minOn_eq_right better]
+
+private theorem pruneCutTree_superset {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (arcs : List α) (chosen cut : Finset α)
+    (result : pruneCutTree accept fee chosen arcs = some cut) :
+    chosen ⊆ cut := by
+  rw [pruneCutTree_eq_minOn accept fee acceptMono feeMono] at result
+  obtain ⟨ys, _, rfl⟩ := List.mem_map.mp (List.mem_filter.mp (List.minOn?_mem result)).1
+  exact Finset.subset_union_left
+
+private theorem pruneCutTreeWithIncumbent_eq_merge {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    pruneCutTreeWithIncumbent accept fee chosen incumbent arcs =
+      incumbent.merge (minOn fee) (pruneCutTree accept fee chosen arcs) := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    by_cases bound : incumbentBounds fee chosen incumbent = true
+    · rw [pruneCutTreeWithIncumbent, ite_eq_left bound]
+      exact (merge_incumbent_superset fee feeMono chosen incumbent _ bound
+        (pruneCutTree_superset accept fee acceptMono feeMono [] chosen)).symm
+    · rw [pruneCutTreeWithIncumbent, ite_eq_right bound, pruneCutTree]
+      by_cases valid : accept chosen = true
+      · rw [ite_eq_left valid, ite_eq_left valid, merge_incumbent_chosen fee chosen incumbent bound]
+      · rw [ite_eq_right valid, ite_eq_right valid]
+        cases incumbent <;> rfl
+  | cons a rest ih =>
+    by_cases bound : incumbentBounds fee chosen incumbent = true
+    · rw [pruneCutTreeWithIncumbent, ite_eq_left bound]
+      exact (merge_incumbent_superset fee feeMono chosen incumbent _ bound
+        (pruneCutTree_superset accept fee acceptMono feeMono (a :: rest) chosen)).symm
+    · rw [pruneCutTreeWithIncumbent, ite_eq_right bound, pruneCutTree]
+      by_cases valid : accept chosen = true
+      · rw [ite_eq_left valid, ite_eq_left valid, merge_incumbent_chosen fee chosen incumbent bound]
+      · rw [ite_eq_right valid, ite_eq_right valid]
+        by_cases possible : accept (chosen ∪ (a :: rest).toFinset) = true
+        · rw [ite_eq_left possible, ite_eq_left possible, ih, ih, merge_minOn_assoc]
+        · rw [ite_eq_right possible, ite_eq_right possible]
+          cases incumbent <;> rfl
+
+theorem selectAvoiding_eq_incumbent_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    selectAvoiding A D avoid c =
+      pruneCutTreeWithIncumbent (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+        ∅ none (allowedArcs A avoid).reverse := by
+  rw [pruneCutTreeWithIncumbent_eq_merge
+    (acceptMono := fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
+    (feeMono := fun _ _ sub => Finset.sum_le_sum_of_subset sub)]
+  simpa only [Option.merge_none_left] using selectAvoiding_eq_pruned_tree A D avoid c
+
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
   if checkCutClosure A D ∅ then some ∅
@@ -473,12 +573,14 @@ private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     let free := zeroPriceArcs A avoid c
     if checkClosedDemands A D free.toFinset then
       some (greedyFirstCut (checkClosedDemands A D) ∅ free.reverse)
-    else pruneCutTree (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e) ∅ (allowedArcs A avoid).reverse
+    else pruneCutTreeWithIncumbent (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      ∅ none (allowedArcs A avoid).reverse
 
 /-- Check the empty cut first, then test whether the available zero-price
 arcs can cut all demands. Greedy pruning preserves the first zero-price
 minimum. For other prices search in the original order and prune a block
-when its maximal cut fails or its earliest cut already succeeds. -/
+when its maximal cut fails, its earliest cut succeeds, or its minimum
+possible price is no smaller than the earlier incumbent. -/
 @[csimp] theorem selectAvoiding_compiler_eq : @selectAvoiding = @selectAvoidingEarly := by
   funext n A D avoid c
   unfold selectAvoidingEarly
@@ -489,7 +591,7 @@ when its maximal cut fails or its earliest cut already succeeds. -/
     split
     · rename_i valid
       exact selectAvoiding_eq_first_free_cut A D avoid c valid
-    · exact selectAvoiding_eq_pruned_tree A D avoid c
+    · exact selectAvoiding_eq_incumbent_tree A D avoid c
 
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}

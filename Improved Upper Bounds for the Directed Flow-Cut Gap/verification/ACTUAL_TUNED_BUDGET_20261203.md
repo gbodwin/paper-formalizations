@@ -261,11 +261,21 @@ cut leaves a demand path, all subsets leave it. When neither test
 decides the branch, the two child minima are combined with the
 original left-biased price rule. Lean equates this result to exhaustive
 selection for every demand list, permitted arc set and nonnegative
-price function. The executable checks include sixteen strictly
-positive price assignments on the ordered reference and a 43-arc
-graph whose last-ordered bridge is mandatory. The pruned search can
-still explore exponentially many branches. For example, with a sole
+price function. The executable checks include sixteen positive-price
+masks on the ordered reference and a 43-arc graph whose last-ordered
+bridge is mandatory. Before adding an incumbent, the pruned search
+can still explore exponentially many branches. For example, with a sole
 demand path on an isolated earliest arc and a separate dense component
 of later positive-price arcs, both guards leave both choices in play
 until the required arc is reached. Complete bit-time accounting
 remains open.
+
+The compiled fallback now carries its earlier best cut into each
+later branch. The price of the branch's chosen arcs is a lower bound
+on every completion, so a branch cannot change the result when that
+price meets or exceeds the earlier cut's price. This preserves the
+identical first minimum, including ties and infeasible cases. Native
+checks cover sixteen distinct prices on the four allowed diamond
+arcs, cheaper later cuts, equal-price ties, and the earlier mandatory
+arc in a graph with 42 irrelevant positive-price arcs. These checks
+give no general polynomial worst-case bound.
