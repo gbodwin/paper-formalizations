@@ -702,6 +702,22 @@ theorem ownerRelabeling_unique_intersections {I J V W : Type*}
     (fun equal => different (Subtype.ext equal)) ai (ab.symm ▸ bj) ci (cd.symm ▸ dj)
   exact ax.symm.trans ((congrArg (label (owner i.val)) ac).trans cy)
 
+/-- A terminal conflict in ordered sublists is already present in the
+original rows. The compared vertices and arrival indices are unchanged. -/
+theorem OwnerTerminalConflictAt.of_sublist {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    {paths kept : I → List V} {owner : I → J} {v : V} {g h : J}
+    (conflict : OwnerTerminalConflictAt kept owner v g h)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i)) :
+    OwnerTerminalConflictAt paths owner v g h := by
+  obtain ⟨different, cycle, bridge, reverse, earlier, root, terminal⟩ := conflict
+  let c : DirectedRowTriangle (fun i : {i : I // owner i = g} => paths i.val) :=
+    cycle.project id Function.injective_id id
+    (fun {i _ _} edge => listBefore_of_sublist (simple i.val) (sub i.val) edge)
+  let b : Bridge (Before (fun i : {i : I // owner i = h} => paths i.val)) 1 :=
+    bridge.mapPaths id Function.injective_id
+    (fun i _ _ edge => listBefore_of_sublist (simple i.val) (sub i.val) edge)
+  exact ⟨different, c, b, reverse, earlier, root, terminal⟩
+
 end OnlineReachabilityPreservers
 
 namespace OnlineReachabilityPreservers.SourceAudit

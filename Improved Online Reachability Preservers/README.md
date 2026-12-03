@@ -2014,7 +2014,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   when the support girth exceeds six and the surviving terminal roles
   satisfy an exact arrival test. Two otherwise safe copies show why
   this test is needed even when the supports form a tree.
-  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L755).
+  [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L495) · [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L771).
   The joint-mask test also applies to different row families on different
   supports. Each original row is simple and lies in its assigned support.
   At support incidence girth above six, validity reduces to local tests and
@@ -2113,7 +2113,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   of mass $M$ and positive budgets at most $M$, locally retaining
   at least $M/r$ gives an indexed output-average witness of mass
   at least $M/(784r)$ inside both original budgets.
-  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L38) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L138) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L175)
+  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L128) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L180) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L217)
 
   The support incidence graph can also contain cycles. Suppose
   every set of owners $A$ uses at most $d|A|+|N(A)|$ incidences,
@@ -2127,7 +2127,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Under the same half-six-free input and local repair assumptions,
   local retention of $M/r$ gives an indexed output-average witness
   of mass at least $M/(392(d+1)r)$ within both original budgets.
-  [Isolating layers by Hall’s theorem](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L82) · [Density from degree bounds](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L139) · [Global retention bound](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L192) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L210)
+  [Isolating layers by Hall’s theorem](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L146) · [Density from degree bounds](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L165) · [Global retention bound](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L218) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L261)
+
+  The density bound can count only the shared vertices where an
+  owner participates in a terminal conflict after the local
+  erasures. Further erasures preserve the order of comparisons, so
+  they can only remove conflicts. The layer construction isolates
+  each surviving conflict on at least one side. The original
+  supports still must have incidence girth greater than six.
+  The same retention bound and indexed output-average guarantee
+  follow with this smaller set of incidences.
+  [Ordered sublists inherit conflicts](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L707) · [Isolating actual conflicts](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L38) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L327)
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

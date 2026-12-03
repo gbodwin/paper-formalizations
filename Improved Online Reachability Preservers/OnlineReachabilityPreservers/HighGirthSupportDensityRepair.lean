@@ -78,8 +78,9 @@ private theorem supportCells_hall_of_owner_density {J V : Type*} [Fintype J] [Fi
 
 /-- If every subset of owners has at most `d` times its size plus its
 number of neighboring vertices in incidences, then `d+1` isolating layers
-suffice. Each incidence uses either an owner slot or the sole vertex slot. -/
-theorem exists_isolating_layers_of_support_density {J V : Type*} [Fintype J] [Fintype V]
+suffice. Each incidence uses either an owner slot or the sole vertex slot.
+An owner slot isolates its vertex even from labels outside the counted support. -/
+theorem exists_isolating_layers_on_all_labels_of_support_density {J V : Type*} [Fintype J] [Fintype V]
     [DecidableEq V]
     (supports : J → List V) (d : ℕ)
     (density : ∀ owners : Finset J,
@@ -87,8 +88,8 @@ theorem exists_isolating_layers_of_support_density {J V : Type*} [Fintype J] [Fi
         owners.card * d + (owners.biUnion (fun g => (supports g).toFinset)).card) :
     ∃ layer : J → V → Fin (d + 1),
       ∀ ⦃g h v⦄, g ≠ h → v ∈ supports g → v ∈ supports h →
-        (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
-        (∀ x ∈ supports h, layer h x = layer h v → x = v) := by
+        (∀ x, layer g x = layer g v → x = v) ∨
+        (∀ x, layer h x = layer h v → x = v) := by
   classical
   obtain ⟨claim, injective, valid⟩ := (all_card_le_biUnion_card_iff_existsInjective'
     (supportCellSlots (supports := supports) d)).mp
@@ -107,8 +108,13 @@ theorem exists_isolating_layers_of_support_density {J V : Type*} [Fintype J] [Fi
     simpa [chosen, supportCellSlots] using valid ⟨(g, v), on⟩
   have isolated {g v slot} {on : v ∈ supports g}
       (chosen : claim ⟨(g, v), on⟩ = .inl slot) :
-      ∀ x ∈ supports g, layer g x = layer g v → x = v := by
-    intro x present color
+      ∀ x, layer g x = layer g v → x = v := by
+    intro x color
+    have present : x ∈ supports g := by
+      by_contra absent
+      have impossible : (0 : Fin (d + 1)) = slot.2.succ := by
+        simpa only [layer, dite_eq_right absent, dite_eq_left on, chosen, Sum.elim_inl] using color
+      exact Fin.succ_ne_zero _ impossible.symm
     cases equal : claim ⟨(g, x), present⟩ with
     | inl other =>
       have sameColor : other.2.succ = slot.2.succ := by
@@ -133,6 +139,26 @@ theorem exists_isolating_layers_of_support_density {J V : Type*} [Fintype J] [Fi
       have same := (validVertex gClaim).trans (validVertex hClaim).symm
       have cellsEqual := injective (gClaim.trans ((congrArg Sum.inr same).trans hClaim.symm))
       exact (different (congrArg (fun a : SupportCell supports => a.val.1) cellsEqual)).elim
+
+/-- If every subset of owners has at most `d` times its size plus its
+number of neighboring vertices in incidences, then `d+1` isolating layers
+suffice. Each incidence uses either an owner slot or the sole vertex slot. -/
+theorem exists_isolating_layers_of_support_density {J V : Type*} [Fintype J] [Fintype V]
+    [DecidableEq V]
+    (supports : J → List V) (d : ℕ)
+    (density : ∀ owners : Finset J,
+      (pieceIncidences supports owners).card ≤
+        owners.card * d + (owners.biUnion (fun g => (supports g).toFinset)).card) :
+    ∃ layer : J → V → Fin (d + 1),
+      ∀ ⦃g h v⦄, g ≠ h → v ∈ supports g → v ∈ supports h →
+        (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
+        (∀ x ∈ supports h, layer h x = layer h v → x = v) := by
+  obtain ⟨layer, isolated⟩ := exists_isolating_layers_on_all_labels_of_support_density supports d density
+  refine ⟨layer, ?_⟩
+  intro g h v different onG onH
+  rcases isolated different onG onH with first | second
+  · exact Or.inl (fun x _ => first x)
+  · exact Or.inr (fun x _ => second x)
 
 /-- Bounded support widths and bounded numbers of owners at each vertex
 give the owner-subset density bound by counting the two incidence fibers. -/
@@ -205,6 +231,31 @@ theorem exists_joint_cover_of_sparse_supports {J : Type*} [Fintype J] {n p : ℕ
   exact exists_joint_cover_of_isolating_support_layers paths owner supports layer (Nat.succ_pos d)
     mask simple (fun {_ _} h => on h) girth localCover (fun {_ _ _} h => isolated h)
 
+private theorem regularization_list_output_average_half_six_of_layer_retention
+    {n p r l : ℕ} (paths : Fin p → List (Fin n))
+    (mask repair : Finset (Fin p × Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (SourceAudit.BeforeIn paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (localMass : (∑ i, (paths i).length) ≤ r * (∑ i, (erasePieceIncidences paths mask i).length))
+    (cover : HalfSixJointIncidenceCover paths repair)
+    (keep : (∑ i, (erasePieceIncidences paths mask i).length) ≤
+      l * (∑ i, (erasePieceIncidences paths repair i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (SourceAudit.BeforeIn clean) 6 ∧
+      M ≤ (392 * l * r) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  have split := erasePieceIncidences_mass_add_loss simple univ repair
+  have remaining : (∑ i, (paths i).length) - (pieceIncidences paths univ ∩ repair).card =
+      ∑ i, (erasePieceIncidences paths repair i).length := by omega
+  have mass : (∑ i, (paths i).length) ≤ (l * r) *
+      ((∑ i, (paths i).length) - (pieceIncidences paths univ ∩ repair).card) := by
+    rw [remaining, Nat.mul_comm l r, Nat.mul_assoc]
+    exact localMass.trans (Nat.mul_le_mul_left r keep)
+  simpa only [← Nat.mul_assoc] using
+    regularization_list_output_average_half_six_of_joint_incidence_cover
+      (r := l * r) paths simple free hn hp dense long repair cover mass
+
 /-- The owner-subset density bound turns a local retention factor of `r`
 into an output-average half-six witness with loss factor `392 * (d + 1) * r`. -/
 theorem regularization_list_output_average_half_six_of_sparse_supports
@@ -227,15 +278,73 @@ theorem regularization_list_output_average_half_six_of_sparse_supports
       (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   obtain ⟨repair, cover, keep⟩ := exists_joint_cover_of_sparse_supports paths owner supports d mask
     simple (fun {_ _} h => on h) girth density localCover
-  have split := erasePieceIncidences_mass_add_loss simple univ repair
-  have remaining : (∑ i, (paths i).length) - (pieceIncidences paths univ ∩ repair).card =
-      ∑ i, (erasePieceIncidences paths repair i).length := by omega
-  have mass : (∑ i, (paths i).length) ≤ ((d + 1) * r) *
-      ((∑ i, (paths i).length) - (pieceIncidences paths univ ∩ repair).card) := by
-    rw [remaining, Nat.mul_comm (d + 1) r, Nat.mul_assoc]
-    exact localMass.trans (Nat.mul_le_mul_left r keep)
-  simpa only [← Nat.mul_assoc] using
-    regularization_list_output_average_half_six_of_joint_incidence_cover
-      (r := (d + 1) * r) paths simple free hn hp dense long repair cover mass
+  exact regularization_list_output_average_half_six_of_layer_retention paths mask repair simple
+    free hn hp dense long localMass cover keep
+
+/-- Those vertices on which an owner has an actual cross-owner terminal
+conflict, as either the triangle or bridge owner, after local erasure. -/
+noncomputable def ownerTerminalConflictSupports {I J V : Type*}
+    [LinearOrder I] [DecidableEq V] [Fintype V] (paths : I → List V) (owner : I → J) (g : J) :
+    List V := by
+  classical
+  exact (univ.filter fun v =>
+    ∃ h, OwnerTerminalConflictAt paths owner v g h ∨ OwnerTerminalConflictAt paths owner v h g).toList
+
+theorem mem_ownerTerminalConflictSupports {I J V : Type*}
+    [LinearOrder I] [DecidableEq V] [Fintype V]
+    {paths : I → List V} {owner : I → J} {g : J} {v : V} :
+    v ∈ ownerTerminalConflictSupports paths owner g ↔
+      ∃ h, OwnerTerminalConflictAt paths owner v g h ∨ OwnerTerminalConflictAt paths owner v h g := by
+  simp [ownerTerminalConflictSupports]
+
+/-- The incidence bound need only count vertices supporting actual conflicts
+after the local repairs. Vertices shared without a conflict cost no slots. -/
+theorem exists_joint_cover_of_sparse_terminal_conflicts {J : Type*} [Fintype J] {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (d : ℕ) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (density : let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+      ∀ owners : Finset J, (pieceIncidences conflicts owners).card ≤
+        owners.card * d + (owners.biUnion (fun g => (conflicts g).toFinset)).card) :
+    ∃ repair, HalfSixJointIncidenceCover paths repair ∧
+      (∑ i, (erasePieceIncidences paths mask i).length) ≤
+        (d + 1) * (∑ i, (erasePieceIncidences paths repair i).length) := by
+  let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+  obtain ⟨layer, isolated⟩ := exists_isolating_layers_on_all_labels_of_support_density conflicts d density
+  apply exists_joint_cover_of_isolating_conflicts paths owner supports layer (Nat.succ_pos d) mask simple
+    (fun {_ _} h => on h) girth localCover
+  intro g h v conflict
+  have onG : v ∈ conflicts g := mem_ownerTerminalConflictSupports.mpr ⟨h, Or.inl conflict⟩
+  have onH : v ∈ conflicts h := mem_ownerTerminalConflictSupports.mpr ⟨g, Or.inr conflict⟩
+  rcases isolated conflict.1 onG onH with first | second
+  · exact Or.inl (fun x _ => first x)
+  · exact Or.inr (fun x _ => second x)
+
+/-- Counting only actual conflicts yields an output-average half-six
+witness with loss factor `392 * (d + 1) * r`. -/
+theorem regularization_list_output_average_half_six_of_sparse_terminal_conflicts
+    {J : Type*} [Fintype J] {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (d : ℕ) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (density : let conflicts := ownerTerminalConflictSupports (erasePieceIncidences paths mask) owner
+      ∀ owners : Finset J, (pieceIncidences conflicts owners).card ≤
+        owners.card * d + (owners.biUnion (fun g => (conflicts g).toFinset)).card)
+    (free : HalfBridgeFree (SourceAudit.BeforeIn paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (localMass : (∑ i, (paths i).length) ≤ r * (∑ i, (erasePieceIncidences paths mask i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (SourceAudit.BeforeIn clean) 6 ∧
+      M ≤ (392 * (d + 1) * r) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨repair, cover, keep⟩ := exists_joint_cover_of_sparse_terminal_conflicts paths owner supports d mask
+    simple (fun {_ _} h => on h) girth localCover density
+  exact regularization_list_output_average_half_six_of_layer_retention paths mask repair simple
+    free hn hp dense long localMass cover keep
 
 end OnlineReachabilityPreservers

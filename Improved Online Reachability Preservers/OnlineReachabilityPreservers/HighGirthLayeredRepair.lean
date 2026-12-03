@@ -33,15 +33,15 @@ private theorem supportLayerMask_sublist {J : Type*} {n p l : ℕ}
   rw [filtered]
   exact List.filter_sublist
 
-/-- Layers which isolate each common vertex on at least one of its two supports
-suffice to glue local covers, with an averaging guarantee independent of arrival order. -/
-theorem exists_joint_cover_of_isolating_support_layers {J : Type*} {n p l : ℕ}
+/-- Only owner pairs with a surviving local terminal conflict require
+isolation at a shared vertex. The heaviest layer retains its share of the local mass. -/
+theorem exists_joint_cover_of_isolating_conflicts {J : Type*} {n p l : ℕ}
     (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
     (layer : J → Fin n → Fin l) (layers : 0 < l) (mask : Finset (Fin p × Fin n))
     (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
     (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
     (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
-    (isolate : ∀ ⦃g h v⦄, g ≠ h → v ∈ supports g → v ∈ supports h →
+    (isolate : ∀ ⦃g h v⦄, OwnerTerminalConflictAt (erasePieceIncidences paths mask) owner v g h →
       (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
       (∀ x ∈ supports h, layer h x = layer h v → x = v)) :
     ∃ repair, HalfSixJointIncidenceCover paths repair ∧
@@ -56,34 +56,46 @@ theorem exists_joint_cover_of_isolating_support_layers {J : Type*} {n p l : ℕ}
       v ∈ supports (owner i) ∧ layer (owner i) v = c := by
     obtain ⟨before, color⟩ := supportLayerMask_mem_erased.mp mem
     exact ⟨on ((erasePieceIncidences_sublist paths mask i).subset before), color⟩
+  have simplified (i : Fin p) : (kept i).Nodup :=
+    (erasePieceIncidences_sublist paths mask i).nodup (simple i)
   have covers (c : Fin l) : HalfSixJointIncidenceCover paths
       (supportLayerMask owner layer mask c) := by
-    apply (halfSixJointIncidenceCover_iff_erased_owner_properties paths simple _ owner supports
-      (fun {_ _} h => on h) girth).mpr
-    refine ⟨fun g => ?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · intro i j x y ne xi xj yi yj
-        exact localCover.1 (i.property.trans j.property.symm) (fun h => ne (Subtype.ext h)) ((sub c i.val).subset xi) ((sub c j.val).subset xj)
-          ((sub c i.val).subset yi) ((sub c j.val).subset yj)
-      · apply (localCover.2 g).of_projection (OrderIso.refl _).toOrderEmbedding id
+    apply (halfSixJointIncidenceCover_iff_erased_properties paths simple _).mpr
+    constructor
+    · apply (rows_unique_intersections_iff_on_owners_of_egirth (rows c) owner supports
+        (fun {_ _} h => (present c h).1) ((show (4 : ℕ∞) < 6 by norm_num).trans girth)).mpr
+      intro g i j x y ne xi xj yi yj
+      exact localCover.1 (i.property.trans j.property.symm) (fun h => ne (Subtype.ext h))
+        ((sub c i.val).subset xi) ((sub c j.val).subset xj)
+        ((sub c i.val).subset yi) ((sub c j.val).subset yj)
+    · have onSupport {i v} (mem : v ∈ rows c i) : v ∈ supports (owner i) := (present c mem).1
+      have individual (g : J) :
+          HalfSixIntervalTrianglesSafe (fun i : {i : Fin p // owner i = g} => rows c i.val) := by
+        apply (localCover.2 g).of_projection (OrderIso.refl _).toOrderEmbedding id
         intro i x y step
-        exact listBefore_of_sublist ((erasePieceIncidences_sublist paths mask i.val).nodup (simple i.val))
-          (sub c i.val) step
-    · intro v pattern different
-      have root := present c pattern.outStep.1
-      have next := present c pattern.outStep.2.1
-      have start := present c pattern.triangle.riverStep.1
-      have last := present c pattern.triangle.riverStep.2.1
-      have rootOwner : owner (pattern.cycle 0) = owner (pattern.cycle 2) :=
-        (DirectedRowTriangle.ofTerminalPattern pattern).owners_eq_of_egirth owner
-          (fun {_ _} h => (present c h).1) girth 0
-      rw [rootOwner] at root next
-      have terminal : pattern.triangle.vertex (Fin.last (1 + 1)) = v := pattern.terminal
-      rw [terminal] at last
-      rcases isolate different root.1 last.1 with atRoot | atRiver
-      · exact (listBefore_ne pattern.outStep (atRoot _ next.1 (next.2.trans root.2.symm)).symm).elim
-      · exact (listBefore_ne pattern.triangle.riverStep
-          ((atRiver _ start.1 (start.2.trans last.2.symm)).trans terminal.symm)).elim
+        exact listBefore_of_sublist (simplified i.val) (sub c i.val) step
+      have safe := (ownerRelabeling_interval_safe_iff_terminalConflictsSeparated (rows c) owner
+        supports (fun i => (sub c i).nodup (simplified i)) (fun {_ _} h => onSupport h)
+        girth (fun _ v => v) id (fun _ _ => rfl) individual).mpr ?_
+      · simpa using safe
+      · intro v g h conflict
+        have before := OwnerTerminalConflictAt.of_sublist conflict simplified (sub c)
+        obtain ⟨_, cycle, bridge, _, _, start, terminal⟩ := conflict
+        have outStep := cycle.step 0
+        rw [start] at outStep
+        have riverStep := bridge.riverStep
+        change Before (fun i : {i : Fin p // owner i = h} => rows c i.val) bridge.river
+          (bridge.vertex 0) (bridge.vertex 2) at riverStep
+        rw [terminal] at riverStep
+        have root := present c outStep.1
+        have next := present c outStep.2.1
+        have first := present c riverStep.1
+        have last := present c riverStep.2.1
+        rw [(cycle.row 0).property] at root next
+        rw [bridge.river.property] at first last
+        rcases isolate before with atRoot | atRiver
+        · exact (listBefore_ne outStep (atRoot _ next.1 (next.2.trans root.2.symm)).symm).elim
+        · exact (listBefore_ne riverStep (atRiver _ first.1 (first.2.trans last.2.symm))).elim
   let mass (c : Fin l) := ∑ i, (rows c i).length
   have perRow (i : Fin p) : (∑ c, (rows c i).length) = (kept i).length := by
     let points := (kept i).toFinset
@@ -110,6 +122,36 @@ theorem exists_joint_cover_of_isolating_support_layers {J : Type*} {n p l : ℕ}
   calc
     (∑ d, mass d) ≤ ∑ _d : Fin l, mass c := sum_le_sum maxMass
     _ = l * mass c := by simp
+
+/-- Layers which isolate each common vertex on at least one of its two supports
+suffice to glue local covers, with an averaging guarantee independent of arrival order. -/
+theorem exists_joint_cover_of_isolating_support_layers {J : Type*} {n p l : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → J) (supports : J → List (Fin n))
+    (layer : J → Fin n → Fin l) (layers : 0 < l) (mask : Finset (Fin p × Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ ⦃i x⦄, x ∈ paths i → x ∈ supports (owner i))
+    (girth : (6 : ℕ∞) < (pathIncidenceGraph supports).egirth)
+    (localCover : OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner)
+    (isolate : ∀ ⦃g h v⦄, g ≠ h → v ∈ supports g → v ∈ supports h →
+      (∀ x ∈ supports g, layer g x = layer g v → x = v) ∨
+      (∀ x ∈ supports h, layer h x = layer h v → x = v)) :
+    ∃ repair, HalfSixJointIncidenceCover paths repair ∧
+      (∑ i, (erasePieceIncidences paths mask i).length) ≤
+        l * (∑ i, (erasePieceIncidences paths repair i).length) := by
+  apply exists_joint_cover_of_isolating_conflicts paths owner supports layer layers mask simple
+    (fun {_ _} present => on present) girth localCover
+  rintro g h v ⟨different, cycle, bridge, _, _, root, terminal⟩
+  have rootMem : v ∈ supports g := by
+    have present := (cycle.step 0).1
+    rw [root] at present
+    simpa only [(cycle.row 0).property] using
+      on ((erasePieceIncidences_sublist paths mask _).subset present)
+  have terminalMem : v ∈ supports h := by
+    have present := bridge.riverStep.2.1
+    change bridge.vertex 2 ∈ erasePieceIncidences paths mask bridge.river.val at present
+    rw [terminal] at present
+    simpa only [bridge.river.property] using
+      on ((erasePieceIncidences_sublist paths mask _).subset present)
+  exact isolate different rootMem terminalMem
 
 private theorem exists_parent_of_acyclic_graph {A : Type*} (G : SimpleGraph A)
     (forest : G.IsAcyclic) :
