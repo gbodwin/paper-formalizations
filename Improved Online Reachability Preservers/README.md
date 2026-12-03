@@ -1721,6 +1721,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Exact matching certificate](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L60)
   · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L122)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L200).
+- Select the path pieces and fixed vertex copies within both original
+  budgets before computing the matching. Only actual degree-crossing
+  comparisons and the path-cut conflicts inside the selected incidences
+  count toward the minimum deletion cost. The cleaning certificate charges
+  peeling to the two selected support sizes and yields the stated retention
+  with all four original-average caps.
+  [Exact matching certificate](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L199)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L281)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L413).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
