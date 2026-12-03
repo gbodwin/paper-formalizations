@@ -1758,6 +1758,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Both supports fit](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L137)
   · [Indexed witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L185)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L234).
+- Oppositely traversed length-120 rows give 1,600 distinct supported
+  returns at width 80 if three specified pieces are retained. For
+  row-disjoint pairs, each pair missing those returns under this test
+  can be charged to an omitted piece of mass at least 40. With \(m\)
+  such pairs, mass \(440m\) and \(22m\) indexed rows, the fixed-cut
+  return-count condition fails.
+  [Four-cell family](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L102)
+  · [Counting across pairs](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L284)
+  · [Fixed-cut bound fails](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L372).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
