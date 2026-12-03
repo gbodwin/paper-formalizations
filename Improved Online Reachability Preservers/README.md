@@ -2097,10 +2097,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
   Two interleavings on the same support forest use identical local
   row lists. Both exclude half bridges at every cutoff. One needs two
-  labels over their shared vertex and can keep at most 12 of the 13
-  incidences in a joint cover. The other needs one label there and can
-  keep all 13. Both retained masses are attained.
+  labels over their shared vertex and its joint-cover erasures retain
+  at most 12 of the 13 incidences. The other needs one label there and
+  can keep all 13. Both retained masses are attained.
   [Exclusion at every half cutoff](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L181) · [Same local lists](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L241) · [Different minimum label counts](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L83) · [Exact mass optima](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L309)
+
+  Given local erasures that leave unique intersections and safe
+  triangle intervals on every support, partition each support into
+  layers. Each shared vertex must be alone in its layer on at least
+  one side of every pair of owners. The heaviest layer gives a global
+  joint cover under the same high-girth assumption. Rooting each
+  component of a support forest provides two such layers, so the
+  global repair retains at least half the mass left by the local
+  erasures even when rows interleave. For simple half-six-free input
+  of mass $M$ and positive budgets at most $M$, locally retaining
+  at least $M/r$ gives an indexed output-average witness of mass
+  at least $M/(784r)$ inside both original budgets.
+  [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L38) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L138) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L175)
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
