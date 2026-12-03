@@ -918,6 +918,7 @@ import DirectedFlowCutGap.IndexedCopiedDispatch
 import DirectedFlowCutGap.IndexedPairEmit
 import DirectedFlowCutGap.IndexedRationalRead
 import DirectedFlowCutGap.IndexedReadCharge
+import DirectedFlowCutGap.IndexedReservedProfile
 import DirectedFlowCutGap.InitialDemandFlagProgram
 import DirectedFlowCutGap.InitialDemandMaskProgram
 import DirectedFlowCutGap.InitialDemandPairProgram
@@ -1067,6 +1068,9 @@ import DirectedFlowCutGap.MeasuredCostReplica
 import DirectedFlowCutGap.MeasuredCoverExtraWork
 import DirectedFlowCutGap.MeasuredCoverLengths
 import DirectedFlowCutGap.MeasuredCutSparsity
+import DirectedFlowCutGap.MeasuredDirectDemandClosure
+import DirectedFlowCutGap.MeasuredDirectDemandMask
+import DirectedFlowCutGap.MeasuredDirectDemandWire
 import DirectedFlowCutGap.MeasuredDoublingBudgetGrid
 import DirectedFlowCutGap.MeasuredEdgeBudgetLookup
 import DirectedFlowCutGap.MeasuredExcessGuard
@@ -1586,6 +1590,9 @@ import DirectedFlowCutGap.RelocatedReadList
 import DirectedFlowCutGap.RelocatedReadPlan
 import DirectedFlowCutGap.RelocatedRecordRead
 import DirectedFlowCutGap.RepeatPointerProgram
+import DirectedFlowCutGap.ReservedPackedEdge
+import DirectedFlowCutGap.ReservedPackedRom
+import DirectedFlowCutGap.ReservedTypedCollector
 import DirectedFlowCutGap.ResidualCapacityProgram
 import DirectedFlowCutGap.ResidualCellUpdateProgram
 import DirectedFlowCutGap.ResidualCutData

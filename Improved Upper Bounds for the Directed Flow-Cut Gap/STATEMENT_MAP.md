@@ -446,3 +446,10 @@ Its original-input frame contains a minimum cut for every nonnegative price
 vector and leaves the entire tape unread. The threshold-weight entry gives a
 singleton uniform family at the original exact edge factor on its recognized
 class.
+
+The [measured edge shortcut and checked collection](verification/MEASURED_DEMAND_RESERVED_COLLECTION_20261203.md)
+preserve the complete optional frames of their respective edge entries.
+Both have a polynomial bound on the recorded charge. The packed entry
+charges a conservative reservation at a collection boundary and reuses
+the typed collector and its checked layout. These results leave full
+structural addressed-machine bit time open.
