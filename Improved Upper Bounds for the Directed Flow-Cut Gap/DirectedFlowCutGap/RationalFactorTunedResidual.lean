@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredHeavyMask
 import DirectedFlowCutGap.MeasuredActualTunedBudget
 import DirectedFlowCutGap.HeavyResidualSurplusQuota
 import DirectedFlowCutGap.WeakDecompositionHeavyPathCut
@@ -182,6 +183,152 @@ def hasTwoHopCover {n : Nat} (A : Adjacency n) : Bool :=
     s == t || A[s.val][t.val] ||
       (List.finRange n).any fun u => A[s.val][u.val] && A[u.val][t.val]
 
+private def scanQuantifier {α : Type} (stop : Bool) (test : α → Bool × Nat) : List α → Bool × Nat
+  | [] => (!stop, 1)
+  | x :: rest =>
+    let result := test x
+    if result.1 == stop then (stop, result.2 + 4)
+    else
+      let next := scanQuantifier stop test rest
+      (next.1, result.2 + next.2 + 4)
+
+private theorem scanQuantifier_all {α : Type} (test : α → Bool × Nat) (xs : List α) :
+    (scanQuantifier false test xs).1 = xs.all (fun x => (test x).1) := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih => cases answer : (test x).1 <;> simp [scanQuantifier, answer, ih]
+
+private theorem scanQuantifier_any {α : Type} (test : α → Bool × Nat) (xs : List α) :
+    (scanQuantifier true test xs).1 = xs.any (fun x => (test x).1) := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih => cases answer : (test x).1 <;> simp [scanQuantifier, answer, ih]
+
+private theorem scanQuantifier_paid {α : Type} {cap : Nat} (stop : Bool)
+    (test : α → Bool × Nat) (paid : ∀ x, (test x).2 ≤ cap) (xs : List α) :
+    (scanQuantifier stop test xs).2 ≤ xs.length * (cap + 4) + 1 := by
+  induction xs with
+  | nil => simp [scanQuantifier]
+  | cons x rest ih =>
+    have head := paid x
+    simp only [scanQuantifier, List.length_cons, Nat.add_mul, Nat.one_mul]
+    split <;> dsimp only <;> omega
+
+private def twoHopMiddle {n : Nat} (read : Fin n → Fin n → Bool × Nat) (s t u : Fin n) : Bool × Nat :=
+  let first := read s u
+  if first.1 then
+    let second := read u t
+    (second.1, first.2 + second.2 + 4)
+  else (false, first.2 + 3)
+
+private theorem twoHopMiddle_value {n : Nat} (read : Fin n → Fin n → Bool × Nat) (s t u : Fin n) :
+    (twoHopMiddle read s t u).1 = ((read s u).1 && (read u t).1) := by
+  cases result : (read s u).1 <;> simp [twoHopMiddle, result]
+
+private theorem twoHopMiddle_paid {n cap : Nat} {read : Fin n → Fin n → Bool × Nat}
+    (paid : ∀ i j, (read i j).2 ≤ cap) (s t u : Fin n) :
+    (twoHopMiddle read s t u).2 ≤ 2*cap+4 := by
+  have first := paid s u
+  have second := paid u t
+  simp only [twoHopMiddle]
+  split <;> dsimp only <;> omega
+
+private def twoHopPair {n : Nat} (read : Fin n → Fin n → Bool × Nat) (s t : Fin n) : Bool × Nat :=
+  let same := MeasuredDirectDemandMask.labelEq s t
+  if same.1 then (true, same.2 + 3)
+  else
+    let direct := read s t
+    if direct.1 then (true, same.2 + direct.2 + 5)
+    else
+      let via := scanQuantifier true (twoHopMiddle read s t) (List.finRange n)
+      (via.1, same.2 + direct.2 + via.2 + 6)
+
+private theorem twoHopPair_value {n : Nat} (read : Fin n → Fin n → Bool × Nat) (s t : Fin n) :
+    (twoHopPair read s t).1 =
+      (s == t || (read s t).1 || (List.finRange n).any fun u => (read s u).1 && (read u t).1) := by
+  by_cases same : s = t <;> cases direct : (read s t).1 <;>
+    simp [twoHopPair, MeasuredDirectDemandMask.labelEq_value, same, direct, scanQuantifier_any,
+      twoHopMiddle_value]
+
+private def twoHopPairBudget (n cap : Nat) : Nat :=
+  MeasuredDirectDemandMask.comparisonCap n + cap + (n*(2*cap+8)+1) + 6
+
+private theorem twoHopPair_paid {n cap : Nat} {read : Fin n → Fin n → Bool × Nat}
+    (paid : ∀ i j, (read i j).2 ≤ cap) (s t : Fin n) :
+    (twoHopPair read s t).2 ≤ twoHopPairBudget n cap := by
+  have same := MeasuredDirectDemandMask.labelEq_paid s t
+  have direct := paid s t
+  have via := scanQuantifier_paid true (twoHopMiddle read s t)
+    (twoHopMiddle_paid paid s t) (List.finRange n)
+  simp only [List.length_finRange, show 2*cap+4+4 = 2*cap+8 by omega] at via
+  simp only [twoHopPair, twoHopPairBudget]
+  split
+  · dsimp only
+    omega
+  split <;> dsimp only <;> omega
+
+/-- Use the existing packed Boolean matrix reads for the exact short-circuit
+two-hop guard and account for all reached comparisons and reads. -/
+def packedTwoHopCover {n : Nat} (A : Adjacency n) : Bool × Nat :=
+  let stored := AddressedClosedBooleanMatrix.pack A []
+  let read : Fin n → Fin n → Bool × Nat := AddressedClosedBooleanMatrix.read stored.1
+  let result := scanQuantifier false
+    (fun s => scanQuantifier false (twoHopPair read s) (List.finRange n)) (List.finRange n)
+  (result.1, stored.2 + result.2 + 4)
+
+theorem packedTwoHopCover_value {n : Nat} (A : Adjacency n) :
+    (packedTwoHopCover A).1 = hasTwoHopCover A := by
+  simp only [packedTwoHopCover, scanQuantifier_all, twoHopPair_value,
+    AddressedClosedBooleanMatrix.read_value, hasTwoHopCover]
+
+def packedTwoHopCoverBudget (n : Nat) : Nat :=
+  AddressedClosedBooleanMatrix.packBudget n +
+    (n * (n * (twoHopPairBudget n (AddressedClosedBooleanMatrix.readBudget n) + 4) + 5) + 1) + 4
+
+theorem packedTwoHopCover_paid {n : Nat} (A : Adjacency n) :
+    (packedTwoHopCover A).2 ≤ packedTwoHopCoverBudget n := by
+  let stored := AddressedClosedBooleanMatrix.pack A []
+  let read : Fin n → Fin n → Bool × Nat := AddressedClosedBooleanMatrix.read stored.1
+  let cap := AddressedClosedBooleanMatrix.readBudget n
+  have reads (i j : Fin n) : (read i j).2 ≤ cap :=
+    AddressedClosedBooleanMatrix.read_paid A [] i j
+  have row (s : Fin n) := scanQuantifier_paid false (twoHopPair read s)
+    (twoHopPair_paid reads s) (List.finRange n)
+  simp only [List.length_finRange] at row
+  have all := scanQuantifier_paid false
+    (fun s => scanQuantifier false (twoHopPair read s) (List.finRange n)) row (List.finRange n)
+  simp only [List.length_finRange] at all
+  have pack : stored.2 ≤ AddressedClosedBooleanMatrix.packBudget n :=
+    AddressedClosedBooleanMatrix.pack_paid A []
+  unfold packedTwoHopCoverBudget
+  rw [show n * (twoHopPairBudget n cap + 4) + 1 + 4 =
+    n * (twoHopPairBudget n cap + 4) + 5 by omega] at all
+  exact Nat.add_le_add_right (Nat.add_le_add pack all) 4
+
+/-- Scan the original paid arcs once and check the exact residual matrix
+for two-hop routes. This accounts for the factor-one mask and the guard. -/
+def unitPaidTwoHopCover {n : Nat} (A : Adjacency n) (w : Weights n) : Bool × Nat :=
+  let paid := MeasuredHeavyMask.scan A w
+  let cover := packedTwoHopCover paid.1.2
+  (cover.1, paid.2 + cover.2 + 4)
+
+private theorem unitPaid_eq_heavy {n : Nat} (A : Adjacency n) (w : Weights n) :
+    paidEdges A w 1 = HeavyResidualSurplusQuota.heavy A w := by
+  ext e
+  simp only [paidEdges, HeavyResidualSurplusQuota.heavy, Finset.mem_filter, Nat.cast_one, mul_one]
+  refine and_congr_right fun _ => ?_
+  have positive : (0 : ℚ≥0) < 8 := by norm_num
+  rw [div_le_iff₀ positive, mul_comm]
+
+theorem unitPaidTwoHopCover_spec {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (fits : ∀ e : Edge n, BinaryRational.StoredBounded w[e.1.val][e.2.val] width) :
+    (unitPaidTwoHopCover A w).1 = hasTwoHopCover (remove A (paidEdges A w 1)) ∧
+      (unitPaidTwoHopCover A w).2 ≤ MeasuredHeavyMask.budget n width + packedTwoHopCoverBudget n + 4 := by
+  obtain ⟨_, residual, paid⟩ := MeasuredHeavyMask.scan_spec A w fits
+  constructor
+  · simp only [unitPaidTwoHopCover, packedTwoHopCover_value, residual, unitPaid_eq_heavy]
+  · exact Nat.add_le_add_right (Nat.add_le_add paid (packedTwoHopCover_paid _)) 4
+
 private theorem hasTwoHopCover_paths {n : Nat} (A : Adjacency n) (cover : hasTwoHopCover A = true)
     (s t : Fin n) : ∃ p : SimplePath (graph A) s t, p.edges.card ≤ 2 := by
   have every := List.all_eq_true.mp cover s (List.mem_finRange s)
@@ -353,7 +500,8 @@ excludes the two-hop guard, paid-mask preparation, and exact profile lookup. -/
 def singletonPaidWork {n : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) × Nat :=
-  singletonPaidWorkFromBudget (decide (originalTotal A w < 1)) (fun _ => originalTotal A w) table A w
+  let W := originalTotal A w
+  singletonPaidWorkFromBudget (decide (W < 1)) (fun _ => W) table A w
 
 theorem singletonPaidWork_value {n : Nat}
     (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))

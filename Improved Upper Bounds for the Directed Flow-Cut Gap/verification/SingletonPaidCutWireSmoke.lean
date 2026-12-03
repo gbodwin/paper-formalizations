@@ -149,3 +149,18 @@ def main : IO Unit := do
         originalBudgetFee longPath longWeights + fallback.2 + 4 do
     throw (IO.userError "the exact supplied factor changed after reading the stored total")
   IO.println s!"PASS profile fallback reuses exact stored original total, work {profileBacked.2}"
+  let guarded := RationalFactorTunedResidual.unitPaidTwoHopCover connectedThree mixedWeights
+  let missed := RationalFactorTunedResidual.unitPaidTwoHopCover pathGraph halfWeights
+  let packed := RationalFactorTunedResidual.packedTwoHopCover residual
+  unless guarded.1 && guarded.1 == packed.1 && guarded.2 ==
+      (MeasuredHeavyMask.scan connectedThree mixedWeights).2 + packed.2 + 4 &&
+      !missed.1 && missed.1 ==
+        RationalFactorTunedResidual.hasTwoHopCover (HeavyResidualSurplusQuota.remove pathGraph paid) do
+    throw (IO.userError "factor-one mask or packed two-hop outcome changed")
+  IO.println s!"PASS measured factor-one mask and exact two-hop guard, success/refusal work {guarded.2}/{missed.2}"
+  let direct := RationalFactorTunedResidual.packedTwoHopCover connectedThree
+  let missing := RationalFactorTunedResidual.packedTwoHopCover pathGraph
+  unless direct.1 && !missing.1 && direct.1 == RationalFactorTunedResidual.hasTwoHopCover connectedThree &&
+      missing.1 == RationalFactorTunedResidual.hasTwoHopCover pathGraph do
+    throw (IO.userError "packed direct or missing reachability differed")
+  IO.println s!"PASS packed guard checks diagonal, direct arcs and missing routes, work {direct.2}/{missing.2}"

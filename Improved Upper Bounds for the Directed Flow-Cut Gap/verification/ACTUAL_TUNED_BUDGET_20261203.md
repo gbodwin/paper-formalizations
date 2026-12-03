@@ -135,3 +135,12 @@ source. On the profile fallback it uses the exact stored sum for the
 lookup argument. Conversion of that argument, exact profile lookup,
 paid-mask construction, the structural shortcut and host storage
 operations remain outside the recorded bound.
+
+The separately measured factor-one guard scans the paid mask and residual
+adjacency once, packs the residual Boolean matrix and short-circuits
+using addressed reads. Its result equals the original two-hop test.
+The recorded bound includes the mask scan, the matrix pack and the
+reached label comparisons and edge reads, with at most a cubic number of
+route checks. This entry gives a measured guard for subsequent use in the
+complete singleton ledger. The existing demand-work helper also shares a
+single original-total computation with its fallback.
