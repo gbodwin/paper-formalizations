@@ -162,21 +162,27 @@ private theorem sumListRows_full {I J V W : Type*} [DecidableEq V] [DecidableEq 
     obtain ⟨localBridge,_,_,_⟩ := sumListRows_project_bridge_right simpleL simpleR bridge river
     exact (freeR size).false localBridge
 
-/-- A disjoint union of two literal full-bridge-free families keeps both
-component budgets, adds their masses, and preserves the cutoff. -/
-theorem exists_literal_full_disjoint_union {n₁ n₂ p₁ p₂ cutoff : ℕ}
+/-- Number the rows and vertices of the two components consecutively. -/
+def finSumListRows {n₁ n₂ p₁ p₂ : ℕ}
+    (left : Fin p₁ → List (Fin n₁)) (right : Fin p₂ → List (Fin n₂))
+    (i : Fin (p₁+p₂)) : List (Fin (n₁+n₂)) :=
+  (sumListRows left right (finSumFinEquiv.symm i)).map finSumFinEquiv
+
+/-- The explicit disjoint union preserves the cutoff and adds the masses. -/
+theorem finSumListRows_full {n₁ n₂ p₁ p₂ cutoff : ℕ}
     (left : Fin p₁ → List (Fin n₁)) (right : Fin p₂ → List (Fin n₂))
     (distinctL : Function.Injective left) (distinctR : Function.Injective right)
     (wellL : ∀ i, left i ≠ [] ∧ (left i).Nodup) (wellR : ∀ i, right i ≠ [] ∧ (right i).Nodup)
     (freeL : BridgeFree (Before left) cutoff) (freeR : BridgeFree (Before right) cutoff) :
-    ∃ rows : Fin (p₁+p₂) → List (Fin (n₁+n₂)), Function.Injective rows ∧
+    let rows := finSumListRows left right
+    Function.Injective rows ∧
       (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) cutoff ∧
       (∑ i, (rows i).length) = (∑ i, (left i).length)+(∑ j, (right j).length) := by
   let label := finSumFinEquiv (m := p₁) (n := p₂)
   let vertex := finSumFinEquiv (m := n₁) (n := n₂)
-  let rows (i : Fin (p₁+p₂)) := (sumListRows left right (label.symm i)).map vertex
+  let rows := finSumListRows left right
   have undo (i : Fin (p₁+p₂)) : (rows i).map vertex.symm = sumListRows left right (label.symm i) := by
-    simp [rows,List.map_map]
+    simp [rows,finSumListRows,label,vertex,List.map_map]
   have well := sumListRows_valid wellL wellR
   have distinct : Function.Injective rows :=
     (List.map_injective_iff.mpr vertex.injective).comp
@@ -191,10 +197,22 @@ theorem exists_literal_full_disjoint_union {n₁ n₂ p₁ p₂ cutoff : ℕ}
     exact (sumListRows_full (fun i => (wellL i).2) (fun i => (wellR i).2) freeL freeR size).false
       (moved.mapPaths label.symm label.symm.injective (fun _ _ _ step => step))
   have mass : (∑ i, (rows i).length) = (∑ i, (left i).length)+(∑ j, (right j).length) := by
-    simp only [rows,List.length_map]
+    simp only [rows,finSumListRows,List.length_map]
     rw [Equiv.sum_comp label.symm (fun i => (sumListRows left right i).length),Fintype.sum_sum_type]
     simp [sumListRows]
-  exact ⟨rows,distinct,fun i => ⟨by simpa [rows] using (well (label.symm i)).1,
+  exact ⟨distinct,fun i => ⟨by simpa [rows,finSumListRows] using (well (label.symm i)).1,
     (well (label.symm i)).2.map vertex.injective⟩,free,mass⟩
+
+/-- A disjoint union of two literal full-bridge-free families keeps both
+component budgets, adds their masses, and preserves the cutoff. -/
+theorem exists_literal_full_disjoint_union {n₁ n₂ p₁ p₂ cutoff : ℕ}
+    (left : Fin p₁ → List (Fin n₁)) (right : Fin p₂ → List (Fin n₂))
+    (distinctL : Function.Injective left) (distinctR : Function.Injective right)
+    (wellL : ∀ i, left i ≠ [] ∧ (left i).Nodup) (wellR : ∀ i, right i ≠ [] ∧ (right i).Nodup)
+    (freeL : BridgeFree (Before left) cutoff) (freeR : BridgeFree (Before right) cutoff) :
+    ∃ rows : Fin (p₁+p₂) → List (Fin (n₁+n₂)), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) cutoff ∧
+      (∑ i, (rows i).length) = (∑ i, (left i).length)+(∑ j, (right j).length) :=
+  ⟨finSumListRows left right,finSumListRows_full left right distinctL distinctR wellL wellR freeL freeR⟩
 
 end OnlineReachabilityPreservers

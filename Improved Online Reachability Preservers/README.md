@@ -3425,6 +3425,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [indexed](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L171)
   and [distinct nonempty](OnlineReachabilityPreservers/FullSevenAdaptivePrefix.lean#L202)
   full-seven witnesses with the same retention, budgets, and caps as above.
+- A [dense example at the original width](OnlineReachabilityPreservers/FullSevenAdaptivePrefixDenseAudit.lean#L156)
+  places opposite orientations on high-girth supports and adds private
+  singleton rows. At width \(67\), the per-block rule charges at least
+  \(122N\), exceeding the budget \(M/3=90N\). The forward prefixes
+  give a simple distinct nonempty full-seven-free witness of mass
+  \(64N\) within all four original caps and both original budgets.
+  The example identifies a limit of this prefix rule.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges

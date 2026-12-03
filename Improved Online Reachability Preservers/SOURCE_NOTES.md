@@ -5214,7 +5214,7 @@ local-order upper bound and recurrence of Theorem 43.
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
   [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
-  · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L167)
+ · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L208)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L15)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L120).
 

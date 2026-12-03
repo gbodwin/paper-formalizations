@@ -7836,7 +7836,7 @@ at least \(q^5(q-1)\). The latest-hit bound gives
 The restricted full witness meets the four starting-average caps and
 has mass \(q^5(q-1)\) between \(M/4\) and \(M\).
 [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
-· [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L167)
+· [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L208)
 · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L15)
 · [Literal frozen case near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L120).
 
