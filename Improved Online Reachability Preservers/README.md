@@ -3364,6 +3364,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   out crossed opposite comparisons. A bound of \(M/3\) on the
   [sum of cheaper extension costs](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L133)
   over distinct extendible endpoint pairs then pays the full deletion charge.
+- For simple pieces, the
+  [exact extension deletion charge](OnlineReachabilityPreservers/FullSevenExtensionCharge.lean#L69)
+  uses the longest selected prefix and suffix in each piece, with overlap
+  counted once. If every extendible crossed return has both endpoint
+  pieces in the same group, each group can choose between marking all
+  starts and marking all ends. The
+  [cheaper side in each group](OnlineReachabilityPreservers/FullSevenExtensionCharge.lean#L140)
+  gives a cover of precisely the resulting aggregate charge. For
+  simple full-seven-free inputs with unique intersections and positive
+  budgets at most the mass, the consecutive blocks can use
+  [one group per original row](OnlineReachabilityPreservers/FullSevenExtensionCharge.lean#L218).
+  A grouped charge of at most \(M/3\) gives an indexed \(M/104\) witness
+  within both original budgets and all four original-average caps.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
