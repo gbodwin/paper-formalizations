@@ -97,4 +97,34 @@ theorem distinct_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ m) (wid
   unfold BinaryVectorAccess.budget
   gcongr
 
+private theorem chargedCollect_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ m) (width : w ≤ z) :
+    MeasuredCanonicalCompactionIO.collectBudget a l w ≤ MeasuredCanonicalCompactionIO.collectBudget b m z := by
+  have mask := MeasuredGroupedCutMask.maskBudget_mono dim
+  unfold MeasuredCanonicalCompactionIO.collectBudget MeasuredCanonicalCompactionIO.readBudget
+    MeasuredGridIndexSplit.budget BinaryVectorAccess.budget
+  gcongr
+
+theorem chargedKeyed_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ m) (width : w ≤ z) :
+    MeasuredKeyedCutCompaction.chargedBudget a l w ≤
+      MeasuredKeyedCutCompaction.chargedBudget b m z := by
+  have square : a*a ≤ b*b := Nat.mul_le_mul dim dim
+  have compact := signature_compaction_mono square slots square
+  have collect := chargedCollect_mono dim slots width
+  change MeasuredCanonicalCompactionIO.collectBudget a l w+
+      MeasuredSignatureQuotaFamily.budget (a*a) l (a*a)+
+      (2*l*(a*a*(MeasuredGridIndexSplit.budget w+4)+8)+4)+4 ≤
+    MeasuredCanonicalCompactionIO.collectBudget b m z+
+      MeasuredSignatureQuotaFamily.budget (b*b) m (b*b)+
+      (2*m*(b*b*(MeasuredGridIndexSplit.budget z+4)+8)+4)+4
+  unfold MeasuredGridIndexSplit.budget
+  gcongr
+
+theorem chargedDistinct_mono {a b l m w z : Nat} (dim : a ≤ b) (slots : l ≤ m) (width : w ≤ z) :
+    MeasuredCanonicalCompactionIO.distinctBudget a l w ≤ MeasuredCanonicalCompactionIO.distinctBudget b m z := by
+  have square : a*a ≤ b*b := Nat.mul_le_mul dim dim
+  have compare := signature_mono square slots square
+  have collect := chargedCollect_mono dim slots width
+  unfold MeasuredCanonicalCompactionIO.distinctBudget
+  gcongr
+
 end DirectedFlowCutGap.MeasuredCompactBudgets

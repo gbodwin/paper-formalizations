@@ -789,3 +789,15 @@ The [measured linear branch](DirectedFlowCutGap/MeasuredCompactLinearWire.lean)
 also charges the distinct-support guard and certifies at most `2n` slots
 when it returns a frame. It declines when support exceeds `n`.
 Unrestricted dense support and full addressed-machine bit time remain open.
+
+The [binary grid-index sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+charges binary division and coordinate decoding for canonical mask reads,
+compact row reconstruction, and the linear branch's distinct-support check.
+Both entries give exactly the preceding optional serialized frame for every
+input and tape, including embedded draw work and the unread suffix. Separate
+bounds account for the increased recorded work of each entry. The linear
+branch still requires at most `n` distinct masks before it produces a frame.
+The original-factor law still uses a checked family, a supplied allowance
+within the original factor, and the complete fair-trial tape. The marginal
+check's existing grid traversal and host list and array operations remain
+outside the new binary index charge.
