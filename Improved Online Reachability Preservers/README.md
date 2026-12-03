@@ -1767,6 +1767,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Four-cell family](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L102)
   · [Counting across pairs](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L284)
   · [Fixed-cut bound fails](OnlineReachabilityPreservers/HalfFiveReversePairWidthAudit.lean#L372).
+- There are dense full-five-free inputs with \(n=2N\), \(p=22N\) and
+  \(M=440N\) that fail the width-80 return-count condition. A mirrored
+  split of the long opposite rows gives \(4N\) subpaths of length 60,
+  keeps \(240N=6M/11\) incidences, and gives every vertex degree 120.
+  The witness satisfies the original-average caps and excludes all
+  full bridges through size five.
+  [Dense obstruction with a mirrored repair](OnlineReachabilityPreservers/HalfFiveReversePairDenseAudit.lean#L50).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of

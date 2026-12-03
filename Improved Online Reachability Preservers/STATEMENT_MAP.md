@@ -3490,6 +3490,11 @@ before the vertex crop suffices for original-average retention of
 [Exact indexed witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L185)
 [Exact literal witness](OnlineReachabilityPreservers/HalfFiveFittedDenseCrop.lean#L234)
 
+On a checked dense full-five-free family the fixed-cut path return
+budget fails. Synchronized mirrored cuts instead give a full-five-free
+witness for that input at the original caps with mass \(6M/11\).
+[Dense obstruction and repair](OnlineReachabilityPreservers/HalfFiveReversePairDenseAudit.lean#L50).
+
 Original-average half-five cleaning for general inputs remains open.
 
 For Lemmas 23 and 39, the [contiguous six-bridge lift](OnlineReachabilityPreservers/CyclicSplits.lean)
