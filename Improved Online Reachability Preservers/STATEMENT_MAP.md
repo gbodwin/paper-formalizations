@@ -4907,10 +4907,21 @@ sizes within both original budgets, gives a witness of mass in
 \([M/(8C),M]\). Where every supplied block has distinct nonempty rows,
 the construction gives distinct nonempty rows. This is conditional
 on a block or collection and leaves the general retention claim open.
-[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
-· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
-· [Selection criterion](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L131)
-· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
+[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L84)
+· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L135)
+· [Selection criterion](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L164)
+· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L207).
+
+One fitting simple block with all four bounds at the starting averages
+and positive mass at most \(M\) suffices for a witness of mass in
+\([M/8,M]\). Repeat the block on disjoint labels. Every degree and row
+length keeps its original bound, and the bridge mode and cutoff are
+preserved. At an indexed maximum the ceiling follows by padding a
+single copy and comparing with the maximum. General existence of the
+positive block remains open.
+[Preserve both sets of caps](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
+· [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
+· [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

@@ -1595,9 +1595,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(4C\) and gives retention \(M/(8C)\). The copies preserve the
   original exclusion cutoff and preserve distinctness and nonemptiness
   when the input blocks have those properties.
-  [Disjoint copies](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
-  · [Single fitting block](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
-  · [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
+  [Disjoint copies](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L84)
+  · [Single fitting block](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L135)
+  · [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L207).
+  At the original averages, any fitting block with positive mass at
+  most \(M\) and all four bounds gives at least \(M/8\) by disjoint
+  repetition. An indexed maximum supplies the mass ceiling for each
+  fitting simple block admissible under the same exclusion mode and
+  cutoff. The copies preserve that mode and cutoff.
+  [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
+  · [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
   There exist distinct nonempty full-free inputs of arbitrarily large mass
   \(M\) for which selecting a subsequence of each row keeps at most
   \(2704c^2 M/(1+\lfloor\log_2 M\rfloor)^2\) under factor-\(c\)

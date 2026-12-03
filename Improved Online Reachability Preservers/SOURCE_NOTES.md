@@ -1137,10 +1137,26 @@ has both means at least \(1/(4C)\) of the target means.
 The resulting retention is \(M/(8C)\). The construction preserves the
 specified cutoff and keeps originally distinct nonempty paths distinct
 and nonempty. Existence of such a collection in general remains open.
-[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
-· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L76)
-· [Selection by support sums](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L131)
-· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L174).
+[Copy preservation](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L84)
+· [Single-block witness](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L135)
+· [Selection by support sums](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L164)
+· [Criterion for a collection of blocks](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L207).
+
+For a simple admissible block of mass \(0<K\le M\) within both
+budgets, suppose that all four bounds already hold at the original
+averages. Summing the lower bounds gives block means at least one
+quarter of the original means. Repeating this one block using the
+same copy count retains mass in \([M/8,M]\). Degrees and path lengths
+on each copy satisfy the same original-average bounds. The construction
+also preserves distinct nonempty paths and output-average bounds when
+the block has those properties. At an indexed maximum, padding one
+copy to the original budgets proves \(K\le M\) by maximality. The
+existence of a positive block satisfying the original bounds remains
+open at the general cutoffs in Lemmas 23 and 39.
+[Preserve both sets of caps](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L11)
+· [Copy count](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L98)
+· [Original-average repetition](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L243)
+· [Reduction at an indexed maximum](OnlineReachabilityPreservers/CompatibleOutputPathCopies.lean#L286).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
