@@ -6539,6 +6539,22 @@ only needs a linear bound on the remaining matching.
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L105)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L125).
 
+Row and occurrence ranks can also be measured in selected subsequences.
+The interval obstructions and the mass \(M\) still come from the original
+input. If the selection has \(F\) occupied cells and every original
+obstruction contains a nearby pair in the selection, at most
+\((R+C)F\) cell pairs suffice. Under the same regularization hypotheses,
+\((R+C)F\le KM\) gives the indexed and distinct nonempty bounds above
+with \(r=2(2K+1)\). For simple input, if any selection retaining every
+corner satisfies the nearby-pair condition, then the selection of
+exactly those corners also satisfies it. A smaller selection may keep
+only a pair from each obstruction.
+[Pair bound for selected cells](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L25)
+· [Exact corner support](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L71)
+· [Equivalence for all-corner selections](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L190)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L207)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L226).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
