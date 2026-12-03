@@ -764,3 +764,15 @@ branch checks the distinct-support count before drawing and uses at most
 [distinct-support counter](DirectedFlowCutGap/MeasuredDistinctCutSupport.lean)
 counts canonical addressed mask signatures with recorded bounds. A full
 runtime bound for the remaining compact construction stays separate.
+
+The [measured compaction and marginal check](DirectedFlowCutGap/MeasuredCheckedCompaction.lean)
+starts from the retained cut rows and original rational weights. It reads
+canonical addressed mask signatures, deduplicates them, counts their
+multiplicities in binary, computes their floor quotas by long division
+and reconstructs the compact cut rows. The resulting multiset is exactly
+the reference compact family, with the measured signature order. Every
+accepted original grouped list retains cut validity and the supplied
+arc marginal bound. Polynomial recorded work includes the measured
+compaction, row reconstruction and actual marginal test. The literal
+source, draw and frame composition and full structural machine bit time
+remain separate from this typed bound.

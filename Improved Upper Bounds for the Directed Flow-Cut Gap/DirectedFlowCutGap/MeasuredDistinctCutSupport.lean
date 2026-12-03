@@ -20,7 +20,7 @@ private def readKey (mask : Adjacency n) : List (Fin (n*n)) × Nat :=
   ((cells.filter (fun cell => cell.2.1)).map Prod.fst,
     (cells.map fun cell => cell.2.2).sum+8*n*n+4)
 
-private def key (cut : Finset (Fin n × Fin n)) : List (Fin (n*n)) :=
+def key (cut : Finset (Fin n × Fin n)) : List (Fin (n*n)) :=
   (List.finRange (n*n)).filter fun i => decide
     ((finProdFinEquiv : Fin n × Fin n ≃ Fin (n*n)).symm i ∈ cut)
 
@@ -29,7 +29,7 @@ private theorem readKey_value (cut : Finset (Fin n × Fin n)) :
   simp [readKey,key,List.filter_map,List.map_map,Function.comp_def,DirectDemandWire.mask]
   rfl
 
-private theorem key_injective : Function.Injective (@key n) := by
+theorem key_injective : Function.Injective (@key n) := by
   intro A B same
   ext e
   have member (cut : Finset (Fin n × Fin n)) : (finProdFinEquiv e) ∈ key cut ↔ e ∈ cut := by
@@ -59,19 +59,19 @@ private theorem readKey_paid (mask : Adjacency n) {width : Nat} (dimension : n.s
     exact (List.length_filter_le _ cells).trans_eq len
   · exact Nat.add_le_add_right (Nat.add_le_add_right total _) _
 
-private theorem distinct {A : Type*} [BEq A] [LawfulBEq A] (xs : List A) : xs.eraseDups.Nodup := by
+theorem eraseDups_nodup {A : Type*} [BEq A] [LawfulBEq A] (xs : List A) : xs.eraseDups.Nodup := by
   cases xs with
   | nil => simp
   | cons a as =>
     rw [List.eraseDups_cons,List.nodup_cons]
-    refine ⟨?_,distinct _⟩
+    refine ⟨?_,eraseDups_nodup _⟩
     simp [List.mem_eraseDups,List.mem_filter]
 termination_by xs.length
 decreasing_by exact (List.length_filter_le _ _).trans_lt (by simp)
 
 private theorem erase_length {A : Type*} [BEq A] [LawfulBEq A] [DecidableEq A] (xs : List A) :
     xs.eraseDups.length = xs.toFinset.card := by
-  rw [← List.toFinset_card_of_nodup (distinct xs)]
+  rw [← List.toFinset_card_of_nodup (eraseDups_nodup xs)]
   congr 1
   ext x
   simp [List.mem_eraseDups]
@@ -81,6 +81,36 @@ private theorem map_card {A B : Type} [DecidableEq A] [DecidableEq B]
     (xs.map f).toFinset.card = xs.toFinset.card := by
   have same : (xs.map f).toFinset = xs.toFinset.image f := by ext; simp
   rw [same,Finset.card_image_of_injective _ inj]
+
+def collect (cuts : List (GroupedCutRows n)) : List (List (Fin (n*n))) × Nat :=
+  let masks := prepare cuts
+  let keys := masks.1.map readKey
+  (keys.map Prod.fst,masks.2+(keys.map Prod.snd).sum+4*cuts.length+4)
+
+theorem collect_value (cuts : List (GroupedCutRows n)) :
+    (collect cuts).1 = (cuts.map GroupedCutRows.edges).map key := by
+  simp only [collect,(prepare_spec cuts).1]
+  simp [List.map_map,Function.comp_def,readKey_value]
+
+theorem key_nodup (cut : Finset (Fin n × Fin n)) : (key cut).Nodup :=
+  (List.nodup_finRange _).filter _
+
+def collectBudget (n count width : Nat) : Nat :=
+  count*(MeasuredGroupedCutMask.maskBudget n+4)+4+count*keyBudget n width+4*count+4
+
+theorem collect_paid (cuts : List (GroupedCutRows n)) {width : Nat} (dimension : n.size ≤ width) :
+    (collect cuts).2 ≤ collectBudget n cuts.length width := by
+  let keys := (prepare cuts).1.map readKey
+  let fees := keys.map Prod.snd
+  have feeCount : fees.length = cuts.length := by simp [fees,keys,(prepare_spec cuts).1]
+  have parts (fee : Nat) (hit : fee ∈ fees) : fee ≤ keyBudget n width := by
+    obtain ⟨r,rIn,rfl⟩ := List.mem_map (f := Prod.snd) |>.mp hit
+    obtain ⟨mask,_,same⟩ := List.mem_map (f := readKey) |>.mp rIn
+    rw [← same]
+    exact (readKey_paid mask dimension).2
+  have feesPaid := List.sum_le_length_nsmul fees _ parts
+  rw [feeCount,nsmul_eq_mul] at feesPaid
+  exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add (prepare_spec cuts).2 feesPaid) _) _
 
 def run (cuts : List (GroupedCutRows n)) : Nat × Nat :=
   let masks := prepare cuts
