@@ -6592,16 +6592,32 @@ simple input with \(n\) available labels and \(p\) rows.
 · [Finite 2-core and loss bound](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L16)
 · [Ordered incidence core preserves interval pairs](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L75).
 
-For output-average cleaning, it suffices to handle incidence cores
+For half-six output-average cleaning of simple input with positive
+budgets at most the input mass, it suffices to handle incidence cores
 whose mass exceeds \(390\max(n,p)\). The existing low-mass construction
 handles original mass at most \(392\max(n,p)\). Above that threshold,
 the incidence core retains at least \(195/196\) of the original mass.
 A core bound with factor \(K\) gives the indexed bound with factor
-\(\max(392,\lceil196K/195\rceil)\). The distinct nonempty bound follows
+\(\max(392,\lceil196K/195\rceil)\). For distinct nonempty input, the distinct nonempty bound follows
 with the existing additional factor of 18.
 [Dense incidence core bound](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L14)
 · [Indexed reduction](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L25)
 · [Distinct nonempty reduction](OnlineReachabilityPreservers/HalfSixCoreOutputAverage.lean#L74).
+
+The dense core can be reduced further to a connected component of its
+incidence graph. The components partition both budgets and the mass.
+One component has both means at least one quarter of the corresponding
+mass per ambient row and per ambient vertex of the whole core. If the core mass exceeds \(390\max(n,p)\),
+this component has mass greater than \(97\) times its larger budget.
+Cleaning the component with factor \(K\) and taking disjoint copies
+gives the dense-core bound with factor \(8K\). The copy count respects
+the vertex, row, and incidence bounds, and the output averages are
+preserved by identical copies.
+[Component connectedness](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L72)
+· [Exact budget and mass sums](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L88)
+· [Component with both compatible means](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L210)
+· [Connected dense core bound](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L261)
+· [Reduction from the full core](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L293).
 
 | Source | Mathematical obligation |
 | --- | --- |
