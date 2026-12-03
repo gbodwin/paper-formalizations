@@ -238,3 +238,11 @@ order, including ties. The native checks compare against exhaustive
 selection on mixed prices and forbidden arcs, and check a 56-arc graph
 with a reachable demand and a free seven-arc separator. Other nonempty
 cases still use exact subset enumeration.
+
+The positive-price fallback checks the full allowed arc set before
+enumerating cuts. If a demand survives, every allowed subset also
+leaves a path and the oracle returns the same refusal immediately.
+The executable checks include a forbidden diamond path compared with
+the exhaustive result and two infeasible demands in a 56-arc graph.
+Feasible positive-price queries still use the exact ordered
+enumeration.

@@ -346,6 +346,14 @@ private theorem first_free_cut_search {n : ℕ} (A : Adjacency n) (D : List (Edg
     exact (mem_graphEdges _ _).mp ((mem_allowedArcs A avoid e).mp permitted).1
   simp only [decide_eq_true arcs, Bool.true_and]
 
+private theorem checkClosedDemands_mono {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    {X Y : Finset (Edge n)} (sub : X ⊆ Y) (valid : checkClosedDemands A D X = true) :
+    checkClosedDemands A D Y = true := by
+  rw [checkClosedDemands_iff] at valid ⊢
+  intro s t demand path
+  obtain ⟨e, along, selected⟩ := valid s t demand path
+  exact ⟨e, along, sub selected⟩
+
 /-- In the zero-price case, greedy pruning returns the exact same first
 minimum as exhaustive candidate enumeration. -/
 theorem selectAvoiding_eq_first_free_cut {n : ℕ} (A : Adjacency n) (D : List (Edge n))
@@ -353,18 +361,28 @@ theorem selectAvoiding_eq_first_free_cut {n : ℕ} (A : Adjacency n) (D : List (
     (possible : checkClosedDemands A D (zeroPriceArcs A avoid c).toFinset = true) :
     selectAvoiding A D avoid c =
       some (greedyFirstCut (checkClosedDemands A D) ∅ (zeroPriceArcs A avoid c).reverse) := by
-  have monotone : ∀ ⦃X Y⦄, X ⊆ Y →
-      checkClosedDemands A D X = true → checkClosedDemands A D Y = true := by
-    intro X Y sub valid
-    rw [checkClosedDemands_iff] at valid ⊢
-    intro s t demand path
-    obtain ⟨e, along, selected⟩ := valid s t demand path
-    exact ⟨e, along, sub selected⟩
-  have same := greedyFirstCut_eq_find (checkClosedDemands A D) monotone
+  have same := greedyFirstCut_eq_find (checkClosedDemands A D) (fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
     (zeroPriceArcs A avoid c).reverse ∅ (by simpa using possible)
   apply minOn?_eq_first_zero
   rw [first_free_cut_search]
   simpa using same
+
+/-- If even the full allowed arc set fails to cut a demand, every
+allowed subset fails. -/
+theorem selectAvoiding_eq_none_of_full_not_cut {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0)
+    (infeasible : ¬ checkClosedDemands A D (allowedArcs A avoid).toFinset = true) :
+    selectAvoiding A D avoid c = none := by
+  have empty : candidates A D avoid = [] := by
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro X member
+    obtain ⟨actual, valid, apart⟩ := (mem_candidates A D X avoid).mp member
+    have included : X ⊆ (allowedArcs A avoid).toFinset := by
+      intro e he
+      exact List.mem_toFinset.mpr ((mem_allowedArcs A avoid e).mpr
+        ⟨actual he, fun excluded => Finset.disjoint_left.mp apart he excluded⟩)
+    exact infeasible (checkClosedDemands_mono A D included ((checkClosedDemands_iff A D X).mpr valid))
+  simp [selectAvoiding,empty]
 
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
@@ -373,11 +391,13 @@ private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     let free := zeroPriceArcs A avoid c
     if checkClosedDemands A D free.toFinset then
       some (greedyFirstCut (checkClosedDemands A D) ∅ free.reverse)
-    else (candidates A D avoid).minOn? fun X => ∑ e ∈ X, c e
+    else if checkClosedDemands A D (allowedArcs A avoid).toFinset then
+      (candidates A D avoid).minOn? fun X => ∑ e ∈ X, c e
+    else none
 
 /-- Check the empty cut first, then test whether the available zero-price
-arcs can cut all demands. In the zero-price case greedy pruning preserves
-the first minimum in the original candidate order. -/
+arcs can cut all demands. Greedy pruning preserves the first zero-price
+minimum. If even the full allowed set fails, return none before enumerating. -/
 @[csimp] theorem selectAvoiding_compiler_eq : @selectAvoiding = @selectAvoidingEarly := by
   funext n A D avoid c
   unfold selectAvoidingEarly
@@ -388,7 +408,10 @@ the first minimum in the original candidate order. -/
     split
     · rename_i valid
       exact selectAvoiding_eq_first_free_cut A D avoid c valid
-    · rfl
+    · split
+      · rfl
+      · rename_i failed
+        exact selectAvoiding_eq_none_of_full_not_cut A D avoid c failed
 
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}
