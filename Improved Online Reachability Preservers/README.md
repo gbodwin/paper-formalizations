@@ -1842,6 +1842,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Indexed witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L136)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L161)
   · [At least eleven common vertices per pair](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L182).
+- The few-opposite-links and sparse-branching conditions can both
+  fail on the same dense full-five-free input. The checked construction
+  has equal budgets, length and degree 13 throughout, and already
+  meets all four original-average caps.
+  [Dense example](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L465).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
