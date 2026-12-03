@@ -6557,15 +6557,28 @@ only a pair from each obstruction.
 
 The selected ranks can also cover part of the original obstruction
 family. Restrict the support graph to the obstructions containing no
-pair from the selection. If the remaining matching has size at most
-\(P\), a minimum bipartite cover supplies at most \(P\) additional cell
-pairs. The pair budget is then \((R+C)F+P\). If this is at most \(KM\),
+nearby pair measured in the selected subrows. If every matching in
+that graph has size at most \(P\), a minimum bipartite cover supplies
+at most \(P\) additional cell pairs. The pair budget is then \((R+C)F+P\). If this is at most \(KM\),
 the same witnesses use \(r=2(2K+1)\).
 [Remaining support graph](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L44)
 · [Extend a supplied pair family](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L72)
 · [Combined pair count](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L54)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L270)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L290).
+
+For simple input rows and ordered sublists, an interval support pair
+survives exactly when all its corners are retained. The same rule holds
+for distinct obstruction unions. Keeping just the original interval
+corners therefore preserves the exact support pairs and patterns.
+Every corner vertex appears on at least one other row, so erasing cells
+at vertices that occur on a single row also preserves the support pairs.
+[Exact sublist rule](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L647)
+· [Exact support pairs after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L665)
+· [Exact patterns after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L684)
+· [Exact condition for preserving the census](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L312)
+· [Pattern preservation on corner rows](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L344)
+· [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L714).
 
 | Source | Mathematical obligation |
 | --- | --- |

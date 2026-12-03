@@ -515,4 +515,211 @@ theorem halfSixIntervalRepairPatterns_eq_pair_unions {n p : ℕ} (paths : Fin p 
     · exact Or.inl ⟨v, obstruction, earlier, rfl⟩
     · exact Or.inr ⟨b, cycle, j, overlaps, rfl⟩
 
+private theorem bridge_corners_two_rows {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) {a : Fin p × Fin n} (on : a ∈ b.cornerIncidences) :
+    ∃ j : Fin p, j ≠ a.1 ∧ a.2 ∈ paths j := by
+  rcases mem_insert.mp on with rfl | on
+  · exact ⟨b.arc 0,(b.river_ne_arc 0).symm,(b.arcStep 0).1⟩
+  rcases mem_insert.mp on with rfl | on
+  · exact ⟨b.arc 1,(b.river_ne_arc 1).symm,(b.arcStep 1).2.1⟩
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp on
+  fin_cases i
+  · rcases mem_insert.mp here with rfl | here
+    · exact ⟨b.river,b.river_ne_arc 0,b.riverStep.1⟩
+    obtain rfl := mem_singleton.mp here
+    exact ⟨b.arc 1,fun h => (by decide : (1 : Fin 2) ≠ 0) (b.distinctArcs h),(b.arcStep 1).1⟩
+  · rcases mem_insert.mp here with rfl | here
+    · exact ⟨b.arc 0,fun h => (by decide : (0 : Fin 2) ≠ 1) (b.distinctArcs h),(b.arcStep 0).2.1⟩
+    obtain rfl := mem_singleton.mp here
+    exact ⟨b.river,b.river_ne_arc 1,b.riverStep.2.1⟩
+
+private theorem cycle_corners_two_rows {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (cycle : DirectedRowTriangle paths) {a : Fin p × Fin n} (on : a ∈ cycle.cornerIncidences) :
+    ∃ j : Fin p, j ≠ a.1 ∧ a.2 ∈ paths j := by
+  obtain ⟨i,_,here⟩ := mem_biUnion.mp on
+  rcases mem_insert.mp here with rfl | here
+  · have diff : i + 2 ≠ i := by fin_cases i <;> decide
+    have previous : i + 2 + 1 = i := by fin_cases i <;> decide
+    have endpoint : cycle.vertex i ∈ paths (cycle.row (i + 2)) := by
+      simpa only [previous] using (cycle.step (i + 2)).2.1
+    exact ⟨cycle.row (i + 2),fun eq => diff (cycle.distinctRows eq),endpoint⟩
+  obtain rfl := mem_singleton.mp here
+  have diff : i + 1 ≠ i := by fin_cases i <;> decide
+  exact ⟨cycle.row (i + 1),fun eq => diff (cycle.distinctRows eq),(cycle.step (i + 1)).1⟩
+
+/-- Each occupied corner of an interval obstruction uses a vertex that
+occurs on at least one other row. -/
+theorem halfSixIntervalRepairPatterns_corner_has_second_row {n p : ℕ}
+    {paths : Fin p → List (Fin n)} {cells : Finset (Fin p × Fin n)}
+    (on : cells ∈ halfSixIntervalRepairPatterns paths) {a : Fin p × Fin n} (inCells : a ∈ cells) :
+    ∃ j : Fin p, j ≠ a.1 ∧ a.2 ∈ paths j := by
+  rcases mem_halfSixIntervalRepairPatterns.mp on with
+    ⟨v, pattern, _, rfl⟩ | ⟨b, cycle, j, _, rfl⟩
+  · exact (mem_union.mp inCells).elim
+      (bridge_corners_two_rows pattern.triangle)
+      (cycle_corners_two_rows (DirectedRowTriangle.ofTerminalPattern pattern))
+  · exact (mem_union.mp inCells).elim (bridge_corners_two_rows b) (cycle_corners_two_rows cycle)
+
+private theorem river_corner_mem {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) :
+    (b.river,b.vertex 0) ∈ b.cornerIncidences ∧
+      (b.river,b.vertex 2) ∈ b.cornerIncidences := by
+  exact ⟨mem_insert_self ..,mem_insert_of_mem (mem_insert_self ..)⟩
+
+private theorem arc_corners_mem {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (b : Bridge (Before paths) 1) (i : Fin 2) :
+    (b.arc i,b.vertex i.castSucc) ∈ b.cornerIncidences ∧
+      (b.arc i,b.vertex i.succ) ∈ b.cornerIncidences := by
+  constructor
+  · exact mem_insert_of_mem (mem_insert_of_mem
+      (mem_biUnion.mpr ⟨i,mem_univ _,mem_insert_self ..⟩))
+  · exact mem_insert_of_mem (mem_insert_of_mem
+      (mem_biUnion.mpr ⟨i,mem_univ _,mem_insert_of_mem (mem_singleton_self _)⟩))
+
+private theorem cycle_corners_mem {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (c : DirectedRowTriangle paths) (i : Fin 3) :
+    (c.row i,c.vertex i) ∈ c.cornerIncidences ∧
+      (c.row i,c.vertex (i+1)) ∈ c.cornerIncidences :=
+  ⟨mem_biUnion.mpr ⟨i,mem_univ _,mem_insert_self ..⟩,
+    mem_biUnion.mpr ⟨i,mem_univ _,mem_insert_of_mem (mem_singleton_self _)⟩⟩
+
+private def intervalBridgeWithSteps {n p : ℕ} {src dst : Fin p → List (Fin n)}
+    (b : Bridge (Before src) 1)
+    (send : ∀ ⦃i u v⦄, (i,u) ∈ b.cornerIncidences → (i,v) ∈ b.cornerIncidences →
+      Before src i u v → Before dst i u v) : Bridge (Before dst) 1 where
+  vertex := b.vertex
+  arc := b.arc
+  river := b.river
+  distinctVertices := b.distinctVertices
+  distinctArcs := b.distinctArcs
+  river_ne_arc := b.river_ne_arc
+  riverStep := send (river_corner_mem b).1 (river_corner_mem b).2 b.riverStep
+  arcStep i := send (arc_corners_mem b i).1 (arc_corners_mem b i).2 (b.arcStep i)
+
+private def intervalCycleWithSteps {n p : ℕ} {src dst : Fin p → List (Fin n)}
+    (c : DirectedRowTriangle src)
+    (send : ∀ ⦃i u v⦄, (i,u) ∈ c.cornerIncidences → (i,v) ∈ c.cornerIncidences →
+      Before src i u v → Before dst i u v) : DirectedRowTriangle dst where
+  row := c.row
+  distinctRows := c.distinctRows
+  vertex := c.vertex
+  step i := send (cycle_corners_mem c i).1 (cycle_corners_mem c i).2 (c.step i)
+
+private theorem support_pair_of_preserved_steps {n p : ℕ} {src dst : Fin p → List (Fin n)}
+    {pair : Finset (Fin p × Fin n) × Finset (Fin p × Fin n)}
+    (on : pair ∈ halfSixIntervalRepairPairs src)
+    (send : ∀ ⦃i u v⦄, (i,u) ∈ pair.1 ∪ pair.2 → (i,v) ∈ pair.1 ∪ pair.2 →
+      Before src i u v → Before dst i u v) : pair ∈ halfSixIntervalRepairPairs dst := by
+  apply mem_halfSixIntervalRepairPairs.mpr
+  rcases mem_halfSixIntervalRepairPairs.mp on with
+    ⟨v,pattern,backward,rfl⟩ | ⟨b,c,j,overlap,rfl⟩
+  · let b := intervalBridgeWithSteps pattern.triangle
+      (fun {_ _ _} left right step => send (mem_union_left _ left) (mem_union_left _ right) step)
+    let c := intervalCycleWithSteps (DirectedRowTriangle.ofTerminalPattern pattern)
+      (fun {_ _ _} left right step => send (mem_union_right _ left) (mem_union_right _ right) step)
+    let moved : HalfSixTerminalPattern dst v :=
+      { triangle := b, terminal := pattern.terminal, cycle := pattern.cycle
+        distinctCycleRows := pattern.distinctCycleRows, river_ne_cycle := pattern.river_ne_cycle
+        arc_ne_cycle := pattern.arc_ne_cycle, firstCorner := pattern.firstCorner
+        secondCorner := pattern.secondCorner, outStep := c.step 0, middleStep := c.step 1
+        inStep := c.step 2, earlier := pattern.earlier }
+    exact Or.inl ⟨v,moved,backward,rfl⟩
+  · let newBridge := intervalBridgeWithSteps b
+      (fun {_ _ _} left right step => send (mem_union_left _ left) (mem_union_left _ right) step)
+    let newCycle := intervalCycleWithSteps c
+      (fun {_ _ _} left right step => send (mem_union_right _ left) (mem_union_right _ right) step)
+    have cycleLeft := mem_union_right b.cornerIncidences (cycle_corners_mem c j).1
+    have cycleRight := mem_union_right b.cornerIncidences (cycle_corners_mem c j).2
+    have sameOverlap : newBridge.UsesReturnInterval (newCycle.row j) (newCycle.vertex j) (newCycle.vertex (j+1)) := by
+      rcases overlap with ⟨i,owned,enter,exit⟩ | ⟨owned,enter,inside,exit⟩
+      · have arcLeft := mem_union_left c.cornerIncidences (arc_corners_mem b i).1
+        have arcRight := mem_union_left c.cornerIncidences (arc_corners_mem b i).2
+        exact Or.inl ⟨i,owned,send cycleLeft (owned ▸ arcLeft) enter,
+          send (owned ▸ arcRight) cycleRight exit⟩
+      · have start := mem_union_left c.cornerIncidences (river_corner_mem b).1
+        have finish := mem_union_left c.cornerIncidences (river_corner_mem b).2
+        exact Or.inr ⟨owned,send (owned ▸ start) cycleLeft enter,
+          send cycleLeft (owned ▸ finish) inside, send (owned ▸ finish) cycleRight exit⟩
+    exact Or.inr ⟨newBridge,newCycle,j,sameOverlap,rfl⟩
+
+/-- Keeping ordered sublists preserves exactly the interval support pairs
+whose two sets of occupied corners remain present. -/
+theorem mem_halfSixIntervalRepairPairs_sublist_iff {n p : ℕ}
+    {paths cut : Fin p → List (Fin n)} (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (cut i).Sublist (paths i))
+    {pair : Finset (Fin p × Fin n) × Finset (Fin p × Fin n)} :
+    pair ∈ halfSixIntervalRepairPairs cut ↔ pair ∈ halfSixIntervalRepairPairs paths ∧
+      pair.1 ∪ pair.2 ⊆ pieceIncidences cut univ := by
+  constructor
+  · intro on
+    have within := halfSixIntervalRepairPairs_supported on
+    exact ⟨support_pair_of_preserved_steps on (fun {i _ _} _ _ step => listBefore_of_sublist (simple i) (sub i) step),
+      union_subset within.2.2.1 within.2.2.2⟩
+  · rintro ⟨on,within⟩
+    exact support_pair_of_preserved_steps on (fun {i _ _} left right step =>
+      (listBefore_sublist_iff (simple i) (sub i)
+        (mem_pieceIncidences.mp (within left)).2 (mem_pieceIncidences.mp (within right)).2).mpr step)
+
+/-- In an incidence erasure a support pair survives exactly when none
+of its occupied corners is deleted. -/
+theorem halfSixIntervalRepairPairs_erase {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (deleted : Finset (Fin p × Fin n)) :
+    halfSixIntervalRepairPairs (erasePieceIncidences paths deleted) =
+      (halfSixIntervalRepairPairs paths).filter (fun pair => Disjoint (pair.1 ∪ pair.2) deleted) := by
+  classical
+  ext pair
+  rw [mem_filter, mem_halfSixIntervalRepairPairs_sublist_iff simple (erasePieceIncidences_sublist paths deleted)]
+  apply and_congr_right
+  intro on
+  have within := halfSixIntervalRepairPairs_supported on
+  constructor
+  · intro keep
+    exact Finset.disjoint_left.mpr (fun x here => (mem_erasePieceIncidences.mp (mem_pieceIncidences.mp (keep here)).2).2)
+  · intro apart x here
+    have original := (mem_union.mp here).elim (fun h => within.2.2.1 h) (fun h => within.2.2.2 h)
+    exact mem_pieceIncidences.mpr ⟨mem_univ _,mem_erasePieceIncidences.mpr
+      ⟨(mem_pieceIncidences.mp original).2,Finset.disjoint_left.mp apart here⟩⟩
+
+/-- The exact survivor rule also holds for distinct obstruction unions. -/
+theorem halfSixIntervalRepairPatterns_erase {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (deleted : Finset (Fin p × Fin n)) :
+    halfSixIntervalRepairPatterns (erasePieceIncidences paths deleted) =
+      (halfSixIntervalRepairPatterns paths).filter (fun cells => Disjoint cells deleted) := by
+  classical
+  ext cells
+  rw [mem_filter, halfSixIntervalRepairPatterns_eq_pair_unions, halfSixIntervalRepairPairs_erase paths simple,
+    halfSixIntervalRepairPatterns_eq_pair_unions, mem_image, mem_image]
+  constructor
+  · rintro ⟨pair,on,rfl⟩
+    exact ⟨⟨pair,(mem_filter.mp on).1,rfl⟩,(mem_filter.mp on).2⟩
+  · rintro ⟨⟨pair,on,rfl⟩,apart⟩
+    exact ⟨pair,mem_filter.mpr ⟨on,apart⟩,rfl⟩
+
+/-- Erasing cells outside all interval obstructions leaves the
+support pairs unchanged. -/
+theorem halfSixIntervalRepairPairs_erase_outside_patterns {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (deleted : Finset (Fin p × Fin n))
+    (outside : ∀ cells ∈ halfSixIntervalRepairPatterns paths, Disjoint cells deleted) :
+    halfSixIntervalRepairPairs (erasePieceIncidences paths deleted) = halfSixIntervalRepairPairs paths := by
+  classical
+  rw [halfSixIntervalRepairPairs_erase paths simple]
+  apply filter_eq_self.mpr
+  intro pair on
+  apply outside
+  rw [halfSixIntervalRepairPatterns_eq_pair_unions]
+  exact mem_image_of_mem _ on
+
+/-- Cells at vertices occurring in only one row can be erased
+without changing the interval support pairs. -/
+theorem halfSixIntervalRepairPairs_erase_single_occurrences {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (deleted : Finset (Fin p × Fin n))
+    (single : ∀ a ∈ deleted, ∀ j, j ≠ a.1 → a.2 ∉ paths j) :
+    halfSixIntervalRepairPairs (erasePieceIncidences paths deleted) = halfSixIntervalRepairPairs paths := by
+  apply halfSixIntervalRepairPairs_erase_outside_patterns paths simple
+  intro cells on
+  apply Finset.disjoint_left.mpr
+  intro cell here killed
+  obtain ⟨j,ne,there⟩ := halfSixIntervalRepairPatterns_corner_has_second_row on here
+  exact single cell killed j ne there
+
 end OnlineReachabilityPreservers

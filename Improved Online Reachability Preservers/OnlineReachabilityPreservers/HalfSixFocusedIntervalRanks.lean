@@ -307,4 +307,44 @@ theorem regularization_literal_output_average_half_six_of_focused_and_uncovered_
   exact regularization_literal_output_average_half_six_of_linear_cell_pairs
     paths distinct valid pairs cover (bounded.trans count) free hn hp dense
 
+/-- Ordered sublists preserve the whole support census exactly when
+they contain every original interval corner. -/
+theorem halfSixIntervalRepairPairs_sublist_eq_iff_retains_corners {n p : ℕ}
+    (paths cut : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (cut i).Sublist (paths i)) :
+    halfSixIntervalRepairPairs cut = halfSixIntervalRepairPairs paths ↔
+      halfSixIntervalCornerCells paths ⊆ pieceIncidences cut univ := by
+  classical
+  constructor
+  · intro same cell here
+    obtain ⟨cells,on,here⟩ := mem_biUnion.mp here
+    rw [halfSixIntervalRepairPatterns_eq_pair_unions] at on
+    obtain ⟨pair,original,rfl⟩ := mem_image.mp on
+    have kept : pair ∈ halfSixIntervalRepairPairs cut := same.symm ▸ original
+    exact ((mem_halfSixIntervalRepairPairs_sublist_iff simple sub).mp kept).2 here
+  · intro keeps
+    ext pair
+    rw [mem_halfSixIntervalRepairPairs_sublist_iff simple sub]
+    refine ⟨And.left,fun on => ⟨on, fun cell here => keeps ?_⟩⟩
+    exact mem_biUnion.mpr ⟨pair.1 ∪ pair.2, by
+      rw [halfSixIntervalRepairPatterns_eq_pair_unions]
+      exact mem_image_of_mem _ on, here⟩
+
+/-- Restricting every row to its original interval corners preserves
+the exact bridge-cycle support pairs. -/
+theorem halfSixIntervalRepairPairs_corner_rows {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) :
+    halfSixIntervalRepairPairs (halfSixIntervalCornerRows paths) = halfSixIntervalRepairPairs paths := by
+  apply (halfSixIntervalRepairPairs_sublist_eq_iff_retains_corners paths _ simple
+    (halfSixIntervalCornerRows_sublist paths)).mpr
+  rw [pieceIncidences_halfSixIntervalCornerRows]
+
+/-- The corner rows also preserve the distinct occupied sets of
+interval obstructions. -/
+theorem halfSixIntervalRepairPatterns_corner_rows {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) :
+    halfSixIntervalRepairPatterns (halfSixIntervalCornerRows paths) = halfSixIntervalRepairPatterns paths := by
+  rw [halfSixIntervalRepairPatterns_eq_pair_unions, halfSixIntervalRepairPatterns_eq_pair_unions,
+    halfSixIntervalRepairPairs_corner_rows paths simple]
+
 end OnlineReachabilityPreservers
