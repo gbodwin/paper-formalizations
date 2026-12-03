@@ -2313,6 +2313,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   distinct nonempty half-six witness with both original budgets, all four
   original-average caps and at least \(M/288\) mass.
   [Exact original-average comparison](OnlineReachabilityPreservers/HalfSixDensePrefixComparison.lean#L607).
+  On simple half-six-free original rows, an interval cover can be erased before
+  opposite pruning. If the erasure removes \(C\) occupied incidences and leaves \(q_E\)
+  nonempty rows, the final retained mass \(K\) satisfies \(M+q_E\le2K+C\).
+  This gives output-average witnesses when \(2M+rC\le r(M+q_E)\), and gives
+  original-average witnesses when \(M+12C\le12q_E\) or
+  \(2q_E\le p\) and \(6C\le M+6q_E\).
+  A six-row example with a genuine interval obstruction and half exclusion
+  at every cutoff keeps 13 of 14 incidences by erasing its one-cell cover
+  first, and keeps 12 by using the same erasure after pruning.
+  [Mass bound](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L13)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L56)
+  · [Indexed original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L80)
+  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L103)
+  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L125)
+  · [Six-row example](OnlineReachabilityPreservers/HalfSixPrePruningRepair.lean#L276).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
