@@ -335,4 +335,242 @@ theorem incidenceVertexCutBranchPaths_connected {n p : ℕ} (paths : Fin p → L
     rw [nodes]
     exact old
 
+private theorem connected_component_touches_omitted_endpoint {A : Type*} {G H : SimpleGraph A}
+    {root : A} (connected : G.Connected)
+    (uncut : ∀ ⦃x y⦄, x ≠ root → y ≠ root → G.Adj x y → H.Adj x y)
+    (c : H.ConnectedComponent) (outside : root ∉ c.supp) :
+    ∃ neighbor ∈ c.supp, G.Adj root neighbor := by
+  by_contra! noAttachment
+  have closed {x y : A} (inside : x ∈ c.supp) (adjacent : G.Adj x y) : y ∈ c.supp := by
+    have xNe : x ≠ root := fun eq => outside (eq ▸ inside)
+    by_cases yNe : y = root
+    · subst y
+      exact (noAttachment x inside adjacent.symm).elim
+    · exact c.mem_supp_of_adj_mem_supp inside (uncut xNe yNe adjacent)
+  have along {x y : A} (walk : G.Walk x y) : x ∈ c.supp → y ∈ c.supp := by
+    induction walk with
+    | nil => exact id
+    | cons adj _ ih => exact fun inside => ih (closed inside adj)
+  obtain ⟨x,here⟩ := c.nonempty_supp
+  obtain ⟨walk⟩ := connected.preconnected x root
+  exact outside (along walk here)
+
+private theorem incidenceRowCutBranch_touched {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (connected : (pathIncidenceGraph paths).Connected) (r : Fin p)
+    (c : (pathIncidenceGraph (omitIncidenceRow paths r)).ConnectedComponent)
+    (outside : (Sum.inl r : Fin p ⊕ Fin n) ∉ c.supp) :
+    ((paths r).toFinset ∩ incidenceComponentVertices (omitIncidenceRow paths r) c).Nonempty := by
+  have uncut {x y : Fin p ⊕ Fin n} (left : x ≠ .inl r) (right : y ≠ .inl r)
+      (adjacent : (pathIncidenceGraph paths).Adj x y) :
+      (pathIncidenceGraph (omitIncidenceRow paths r)).Adj x y := by
+    cases x with
+    | inl i =>
+      cases y with
+      | inl j => exact adjacent
+      | inr v =>
+        have ne : i ≠ r := fun eq => left (congrArg Sum.inl eq)
+        simpa [pathIncidenceGraph,omitIncidenceRow,ne] using adjacent
+    | inr v =>
+      cases y with
+      | inl i =>
+        have ne : i ≠ r := fun eq => right (congrArg Sum.inl eq)
+        simpa [pathIncidenceGraph,omitIncidenceRow,ne] using adjacent
+      | inr w => exact adjacent
+  obtain ⟨x,on,adjacent⟩ := connected_component_touches_omitted_endpoint connected
+    (fun {_ _} => uncut) c outside
+  cases x with
+  | inl i => exact False.elim adjacent
+  | inr v => exact ⟨v,mem_inter.mpr ⟨List.mem_toFinset.mpr adjacent,mem_incidenceComponentVertices.mpr on⟩⟩
+
+private theorem incidenceVertexCutBranch_touched {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (connected : (pathIncidenceGraph paths).Connected) (v : Fin n)
+    (c : (pathIncidenceGraph (omitIncidenceVertex paths v)).ConnectedComponent)
+    (outside : (Sum.inr v : Fin p ⊕ Fin n) ∉ c.supp) :
+    ∃ i ∈ incidenceComponentRows (omitIncidenceVertex paths v) c, v ∈ paths i := by
+  have uncut {x y : Fin p ⊕ Fin n} (left : x ≠ .inr v) (right : y ≠ .inr v)
+      (adjacent : (pathIncidenceGraph paths).Adj x y) :
+      (pathIncidenceGraph (omitIncidenceVertex paths v)).Adj x y := by
+    cases x with
+    | inl i =>
+      cases y with
+      | inl j => exact adjacent
+      | inr w =>
+        have ne : w ≠ v := fun eq => right (congrArg Sum.inr eq)
+        exact List.mem_filter.mpr ⟨adjacent,decide_eq_true ne⟩
+    | inr w =>
+      cases y with
+      | inl i =>
+        have ne : w ≠ v := fun eq => left (congrArg Sum.inr eq)
+        exact List.mem_filter.mpr ⟨adjacent,decide_eq_true ne⟩
+      | inr z => exact adjacent
+  obtain ⟨x,on,adjacent⟩ := connected_component_touches_omitted_endpoint connected
+    (fun {_ _} => uncut) c outside
+  cases x with
+  | inl i => exact ⟨i,mem_incidenceComponentRows.mpr on,adjacent⟩
+  | inr w => exact False.elim adjacent
+
+private theorem incidenceRectangle_mass_pos {n p : ℕ} (paths : Fin p → List (Fin n))
+    {A : Finset (Fin n)} {B : Finset (Fin p)} {i : Fin p} {v : Fin n}
+    (row : i ∈ B) (vertex : v ∈ A) (adjacent : v ∈ paths i) :
+    0 < ∑ j : B, (restrictListPaths paths A B j).length := by
+  let j : B := ⟨i,row⟩
+  have cell : (⟨v,vertex⟩ : A) ∈ restrictListPaths paths A B j := mem_restrictListPath.mpr adjacent
+  have pos := List.length_pos_of_mem cell
+  exact pos.trans_le (Finset.single_le_sum
+    (f := fun k : B => (restrictListPaths paths A B k).length) (fun _ _ => Nat.zero_le _) (mem_univ j))
+
+/-- Every residual component other than the isolated omitted row
+contains an incidence of the reattached row in a connected input. -/
+theorem incidenceRowCutBranch_mass_positive {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (connected : (pathIncidenceGraph paths).Connected) (r : Fin p)
+    (c : (pathIncidenceGraph (omitIncidenceRow paths r)).ConnectedComponent)
+    (outside : (Sum.inl r : Fin p ⊕ Fin n) ∉ c.supp) :
+    0 < ∑ i, (incidenceRowCutBranchPaths paths r c i).length := by
+  obtain ⟨v,here⟩ := incidenceRowCutBranch_touched connected r c outside
+  obtain ⟨adjacent,vertex⟩ := mem_inter.mp here
+  have row : r ∈ incidenceRowCutBranchRows paths r c :=
+    mem_reattachPartitionEndpoint.mpr (Or.inr ⟨rfl,⟨v,here⟩⟩)
+  exact incidenceRectangle_mass_pos paths row vertex (List.mem_toFinset.mp adjacent)
+
+/-- Every residual component other than the isolated omitted vertex
+contains an incidence of the reattached vertex in a connected input. -/
+theorem incidenceVertexCutBranch_mass_positive {n p : ℕ} {paths : Fin p → List (Fin n)}
+    (connected : (pathIncidenceGraph paths).Connected) (v : Fin n)
+    (c : (pathIncidenceGraph (omitIncidenceVertex paths v)).ConnectedComponent)
+    (outside : (Sum.inr v : Fin p ⊕ Fin n) ∉ c.supp) :
+    0 < ∑ i, (incidenceVertexCutBranchPaths paths v c i).length := by
+  obtain ⟨i,row,adjacent⟩ := incidenceVertexCutBranch_touched connected v c outside
+  have vertex : v ∈ incidenceVertexCutBranchVertices paths v c :=
+    mem_reattachPartitionEndpoint.mpr (Or.inr ⟨rfl,⟨i,row,adjacent⟩⟩)
+  exact incidenceRectangle_mass_pos paths row vertex adjacent
+
+private theorem lt_total_of_other_positive {C : Type*} [Fintype C] (mass : C → ℕ)
+    {c other : C} (different : other ≠ c) (positive : 0 < mass other) :
+    mass c < ∑ b, mass b := by
+  classical
+  have both : mass c + mass other ≤ ∑ b, mass b := calc
+    _ = ∑ b ∈ ({c,other} : Finset C), mass b := by simp [different.symm]
+    _ ≤ _ := Finset.sum_le_sum_of_subset (subset_univ _)
+  omega
+
+/-- Every positive branch of a proper row cut has strictly smaller mass.
+A second residual component is required besides the row's isolated one. -/
+theorem incidenceRowCutBranch_mass_lt {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (connected : (pathIncidenceGraph paths).Connected)
+    (r : Fin p) (c other : (pathIncidenceGraph (omitIncidenceRow paths r)).ConnectedComponent)
+    (different : other ≠ c) (outside : (Sum.inl r : Fin p ⊕ Fin n) ∉ other.supp) :
+    (∑ i, (incidenceRowCutBranchPaths paths r c i).length) < ∑ i, (paths i).length := by
+  rw [← (incidenceRowCutBranch_accounting paths r simple).2.2]
+  exact lt_total_of_other_positive (fun b => ∑ i, (incidenceRowCutBranchPaths paths r b i).length)
+    different (incidenceRowCutBranch_mass_positive connected r other outside)
+
+/-- Every positive branch of a proper vertex cut has strictly smaller
+mass when a second residual component is present. -/
+theorem incidenceVertexCutBranch_mass_lt {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (connected : (pathIncidenceGraph paths).Connected)
+    (v : Fin n) (c other : (pathIncidenceGraph (omitIncidenceVertex paths v)).ConnectedComponent)
+    (different : other ≠ c) (outside : (Sum.inr v : Fin p ⊕ Fin n) ∉ other.supp) :
+    (∑ i, (incidenceVertexCutBranchPaths paths v c i).length) < ∑ i, (paths i).length := by
+  rw [← (incidenceVertexCutBranch_accounting paths v simple).2.2]
+  exact lt_total_of_other_positive (fun b => ∑ i, (incidenceVertexCutBranchPaths paths v b i).length)
+    different (incidenceVertexCutBranch_mass_positive connected v other outside)
+
+private theorem sum_debit_le_total_debit {C : Type*} (cs : Finset C) (sizes : C → ℕ) :
+    (∑ c ∈ cs, (sizes c - 1)) ≤ (∑ c ∈ cs, sizes c) - 1 := by
+  classical
+  induction cs using Finset.induction_on with
+  | empty => simp
+  | @insert c rest notMem ih =>
+    simp only [sum_insert notMem]
+    omega
+
+/-- Deducting one available label and one row in every branch does not
+increase either debited budget in a row cut. -/
+theorem incidenceRowCutBranch_debited_budgets {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (r : Fin p) (simple : ∀ i, (paths i).Nodup) :
+    (∑ c, ((incidenceComponentVertices (omitIncidenceRow paths r) c).card - 1)) ≤ n - 1 ∧
+      (∑ c, ((incidenceRowCutBranchRows paths r c).card - 1)) ≤ p - 1 := by
+  have accounting := incidenceRowCutBranch_accounting paths r simple
+  exact ⟨(sum_debit_le_total_debit univ
+    (fun c => (incidenceComponentVertices (omitIncidenceRow paths r) c).card)).trans_eq
+      (congrArg (· - 1) accounting.1),accounting.2.1⟩
+
+/-- Both debited budgets are also nonincreasing under a vertex cut. -/
+theorem incidenceVertexCutBranch_debited_budgets {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (v : Fin n) (simple : ∀ i, (paths i).Nodup) :
+    (∑ c, ((incidenceVertexCutBranchVertices paths v c).card - 1)) ≤ n - 1 ∧
+      (∑ c, ((incidenceComponentRows (omitIncidenceVertex paths v) c).card - 1)) ≤ p - 1 := by
+  have accounting := incidenceVertexCutBranch_accounting paths v simple
+  exact ⟨accounting.2.1,(sum_debit_le_total_debit univ
+    (fun c => (incidenceComponentRows (omitIncidenceVertex paths v) c).card)).trans_eq
+      (congrArg (· - 1) accounting.1)⟩
+
+private theorem signedExcess_le_of_budget_partition {C : Type*} [Fintype C]
+    {n p M : ℕ} (vertices rows mass : C → ℕ) (hp : 0 < p)
+    (total : ∑ c, mass c = M)
+    (side : ∑ c, vertices c ≤ n) (debit : ∑ c, (rows c - 1) ≤ p - 1) :
+    (M : ℤ) - n - p + 1 ≤ ∑ c with 0 < mass c, ((mass c : ℤ) - vertices c - rows c + 1) := by
+  classical
+  let positive := (univ : Finset C).filter (fun c => 0 < mass c)
+  have sameMass : ∑ c ∈ positive, mass c = M := by
+    rw [← total]
+    unfold positive
+    rw [sum_filter]
+    apply sum_congr rfl
+    intro c _
+    by_cases positive : 0 < mass c
+    · simp [positive]
+    · simp [show mass c = 0 by omega]
+  have verticesBound : (∑ c ∈ positive, vertices c) ≤ n :=
+    (sum_le_sum_of_subset (subset_univ _)).trans side
+  have rowBound : (∑ c ∈ positive, (rows c - 1)) ≤ p - 1 :=
+    (sum_le_sum_of_subset (subset_univ _)).trans debit
+  have intMass : (∑ c ∈ positive, (mass c : ℤ)) = M := by exact_mod_cast sameMass
+  have intVertices : (∑ c ∈ positive, (vertices c : ℤ)) ≤ n := by exact_mod_cast verticesBound
+  have intRows : (∑ c ∈ positive, ((rows c - 1 : ℕ) : ℤ)) ≤ ((p - 1 : ℕ) : ℤ) := by
+    exact_mod_cast rowBound
+  calc
+    (M : ℤ) - n - p + 1 ≤ (∑ c ∈ positive, (mass c : ℤ)) -
+        (∑ c ∈ positive, (vertices c : ℤ)) - ∑ c ∈ positive, ((rows c - 1 : ℕ) : ℤ) := by
+      omega
+    _ = ∑ c ∈ positive, ((mass c : ℤ) - vertices c - ((rows c - 1 : ℕ) : ℤ)) := by
+      rw [sum_sub_distrib, sum_sub_distrib]
+    _ ≤ _ := by
+      apply sum_le_sum
+      intro c _
+      omega
+
+/-- Discarding the empty branches of a row cut preserves the lower
+bound on mass minus the two budgets plus one. -/
+theorem incidenceRowCutBranch_excess {n p : ℕ} (paths : Fin p → List (Fin n))
+    (r : Fin p) (simple : ∀ i, (paths i).Nodup) :
+    let mass := fun c => ∑ i, (incidenceRowCutBranchPaths paths r c i).length
+    let M := ∑ i, (paths i).length
+    (M : ℤ) - n - p + 1 ≤ ∑ c with 0 < mass c, ((mass c : ℤ) -
+      (incidenceComponentVertices (omitIncidenceRow paths r) c).card -
+      (incidenceRowCutBranchRows paths r c).card + 1) := by
+  obtain ⟨vertices,debit,total⟩ := incidenceRowCutBranch_accounting paths r simple
+  exact signedExcess_le_of_budget_partition _ _ _ (Nat.zero_lt_of_lt r.isLt) total vertices.le debit
+
+/-- The same signed mass bound holds after a vertex cut. -/
+theorem incidenceVertexCutBranch_excess {n p : ℕ} (paths : Fin p → List (Fin n))
+    (v : Fin n) (simple : ∀ i, (paths i).Nodup) :
+    let mass := fun c => ∑ i, (incidenceVertexCutBranchPaths paths v c i).length
+    let M := ∑ i, (paths i).length
+    (M : ℤ) - n - p + 1 ≤ ∑ c with 0 < mass c, ((mass c : ℤ) -
+      (incidenceVertexCutBranchVertices paths v c).card -
+      (incidenceComponentRows (omitIncidenceVertex paths v) c).card + 1) := by
+  obtain ⟨rows,debit,total⟩ := incidenceVertexCutBranch_accounting paths v simple
+  let mass := fun c => ∑ i, (incidenceVertexCutBranchPaths paths v c i).length
+  have swapped := signedExcess_le_of_budget_partition
+    (fun c => (incidenceComponentRows (omitIncidenceVertex paths v) c).card)
+    (fun c => (incidenceVertexCutBranchVertices paths v c).card) mass
+    (Nat.zero_lt_of_lt v.isLt) total rows.le debit
+  dsimp only
+  rw [show (↑(∑ i, (paths i).length) : ℤ) - n - p + 1 =
+    (↑(∑ i, (paths i).length) : ℤ) - p - n + 1 by ring]
+  refine swapped.trans_eq (sum_congr rfl ?_)
+  intro c _
+  ring
+
 end OnlineReachabilityPreservers

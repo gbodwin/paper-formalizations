@@ -3154,6 +3154,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Row-cut branch connectivity](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L243)
   · [Vertex-cut branch connectivity](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L294).
 
+  When the original incidence graph is connected, every residual
+  component other than the omitted endpoint's isolated component has a
+  positive-mass branch. A cut with at least two components besides the
+  isolated endpoint gives strictly smaller branches. Both debited budgets
+  are nonincreasing across the split.
+  For the positive branches, the sum of mass minus the two budgets plus
+  one is at least that quantity in the original system. A single-edge
+  branch contributes zero to this sum.
+  [Positive row-cut branches](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L424)
+  · [Positive vertex-cut branches](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L437)
+  · [Strict row-cut descent](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L458)
+  · [Strict vertex-cut descent](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L469)
+  · [Both debits after a row cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L489)
+  · [Both debits after a vertex cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L499)
+  · [Mass excess after a row cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L545)
+  · [Mass excess after a vertex cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L556).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
