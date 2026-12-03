@@ -12,7 +12,7 @@ local notation "ListBefore" => SourceAudit.BeforeIn
 def oppositeRows (n : ℕ) (i : Fin 2) : List (Fin n) :=
   if i = 0 then List.finRange n else List.ofFn (Fin.rev : Fin n → Fin n)
 
-private theorem oppositeRows_simple (n : ℕ) (i : Fin 2) : (oppositeRows n i).Nodup := by
+theorem oppositeRows_simple (n : ℕ) (i : Fin 2) : (oppositeRows n i).Nodup := by
   by_cases first : i = 0
   · simpa only [oppositeRows,first,↓reduceIte] using List.nodup_finRange n
   · simpa only [oppositeRows,first,↓reduceIte] using List.nodup_ofFn_ofInjective (Fin.rev_injective (n := n))
@@ -23,12 +23,12 @@ private theorem oppositeRows_mem {n : ℕ} (i : Fin 2) (v : Fin n) : v ∈ oppos
   · simp only [oppositeRows,first,↓reduceIte,List.mem_ofFn]
     exact ⟨v.rev,Fin.rev_rev _⟩
 
-private theorem oppositeRows_ascending {n : ℕ} {x y : Fin n} :
+theorem oppositeRows_ascending {n : ℕ} {x y : Fin n} :
     ListBefore (oppositeRows n) 0 x y ↔ x.val < y.val := by
   unfold SourceAudit.BeforeIn
   simp only [oppositeRows, ↓reduceIte, List.mem_finRange, true_and, List.idxOf_finRange]
 
-private theorem oppositeRows_descending {n : ℕ} {x y : Fin n} :
+theorem oppositeRows_descending {n : ℕ} {x y : Fin n} :
     ListBefore (oppositeRows n) 1 x y ↔ y.val < x.val := by
   have idx (v : Fin n) : (oppositeRows n 1).idxOf v = v.rev.val := by
     have nodup := oppositeRows_simple n 1

@@ -16,7 +16,7 @@ def supportTemplateRows {n t : ℕ} {U V : Type*} (template : Fin t → List U)
   let label := (templateRowIndex n t).symm i
   (template label.2).map (embed label.1)
 
-private theorem mappedTemplate_before_iff {t : ℕ} {U V : Type*} [DecidableEq U] [DecidableEq V] [Nonempty U]
+theorem mappedTemplate_before_iff {t : ℕ} {U V : Type*} [DecidableEq U] [DecidableEq V] [Nonempty U]
     {template : Fin t → List U} (f : U ↪ V) {i : Fin t} {x y : U} (simple : (template i).Nodup) :
     Before (fun j => (template j).map f) i (f x) (f y) ↔ Before template i x y := by
   let project := Function.invFun f

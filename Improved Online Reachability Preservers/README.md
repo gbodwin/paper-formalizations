@@ -2304,7 +2304,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   vertices, \(5N\) rows and \(110N\) incidences. Every tail cover costs at least
   \(21N\), so \(6C\ge126N>M+3q_0\). Keeping a
   width-three prefix on one row per support costs \(19N\) and removes all
-  directed triangles. [Dense cost separation](OnlineReachabilityPreservers/HalfSixDensePrefixComparison.lean#L313).
+  directed triangles. [Dense cost separation](OnlineReachabilityPreservers/HalfSixDensePrefixComparison.lean#L368).
+  Adding opposite rows on disjoint roles within each support gives an original
+  mass of \(860N\) and a pruned mass of \(486N\). The interval-safe prefix
+  repair retains \(467N\) and meets the exact \(13/24\) mass test. Every
+  whole-tail row cover retains at most \(465N\) and leaves all \(7N\) rows
+  nonempty, so it passes neither support test. The prefix repair yields a
+  distinct nonempty half-six witness with both original budgets, all four
+  original-average caps and at least \(M/288\) mass.
+  [Exact original-average comparison](OnlineReachabilityPreservers/HalfSixDensePrefixComparison.lean#L607).
   The interval cover can also give both original budgets and all four
   original-average caps. Use the rounded widths to bound the two
   support-trimming losses and charge the original lower caps separately.
