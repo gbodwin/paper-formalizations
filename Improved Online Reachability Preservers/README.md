@@ -3461,8 +3461,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   is at most \(L-\max(0,\ell-L)\) when \(\ell\le 2L\).
   In the [dense example](OnlineReachabilityPreservers/FullSevenAdaptivePrefixDenseAudit.lean#L146),
   the selected forward orientations need at most \(6N\) first-stage
-  deletions. The original high-girth supports exclude directed triangles
-  on distinct rows, so the remaining two-step returns have zero charge.
+  deletions. High girth and two rows per support exclude directed triangles
+  on distinct original rows, so no extendible two-step return remains.
+- For simple full-two-free original rows, [one-step safety after erasure](OnlineReachabilityPreservers/FullSevenOppositePieceMatching.lean#L71)
+  holds exactly when each pair of original rows gives the same partition
+  of their common retained vertices. Two such vertices share a piece on
+  one row if and only if they share a piece on the other row.
 - In an example at [prescribed width six](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
   the same cut has a crossed opposite step \(6\to5\) and an extendible
   two-step return \(8\to12\to4\). The original rows exclude full bridges
