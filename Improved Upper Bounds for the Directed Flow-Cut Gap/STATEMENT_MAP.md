@@ -648,3 +648,21 @@ by scaled arc length. Zero-length arcs have zero summed increment. The
 smaller result from the two orientations bounds the ideal least integer
 instance factor for the supplied graph and weights. A separate proof certifies
 equality when the exact zero-or-one check succeeds.
+
+The [factor-two price certificate](DirectedFlowCutGap/FactorTwoPriceCertificate.lean)
+tries unit prices and each choice of one double-priced actual arc. For a
+candidate price vector it checks closure after removing all free edges and
+after adding each sole unit-price edge. If those cuts all fail and the
+fractional comparator is below two, the least integer instance factor is at
+least two. A grouped upper bound of two completes the exact certificate.
+The combined search checks factors zero, one and two before invoking the
+existing exhaustive positive-support routine. It returns the same exact
+instance factor on all inputs.
+
+The [grouped fair-tape draw](DirectedFlowCutGap/GroupedEdgeFairTape.lean)
+uses the shorter orientation's ordered family. It preserves the literal
+unread suffix with enough tape, returns only valid cuts, and proves the
+bounded-rejection failure and marginal laws. The original-factor guarantee
+requires that the exact original factor cover twice the chosen group count
+or twice a checked allowance for the selected orientation. The fee covers
+the draw from the already constructed list.

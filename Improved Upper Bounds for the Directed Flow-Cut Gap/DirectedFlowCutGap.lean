@@ -767,6 +767,7 @@ import DirectedFlowCutGap.ExactFourCycleEdgeFactor
 import DirectedFlowCutGap.ExactFourEdgeFactors
 import DirectedFlowCutGap.ExactNearUnitEdgeFactor
 import DirectedFlowCutGap.ExactSmallEdgeFactors
+import DirectedFlowCutGap.FactorTwoPriceCertificate
 import DirectedFlowCutGap.FairBitConfidence
 import DirectedFlowCutGap.FairBitWords
 import DirectedFlowCutGap.FastCopiedRecordCharges
@@ -910,6 +911,7 @@ import DirectedFlowCutGap.GridInputExecution
 import DirectedFlowCutGap.GridInputProgram
 import DirectedFlowCutGap.GridInputTrace
 import DirectedFlowCutGap.GridLevelSampling
+import DirectedFlowCutGap.GroupedEdgeFairTape
 import DirectedFlowCutGap.GuardedCutoffWork
 import DirectedFlowCutGap.GuardedFuelFreeRounding
 import DirectedFlowCutGap.GuardedIntegerRoundingPolynomial
