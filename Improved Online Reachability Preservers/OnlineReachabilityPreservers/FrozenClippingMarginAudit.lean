@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.FrozenCappedSubrowMargin
+import OnlineReachabilityPreservers.FrozenLocalizedClipping
 import OnlineReachabilityPreservers.RegularBridgeFreePaths
 
 /-! Exact sequential clipping counts at the half-mass boundary and on dense inputs. -/
@@ -142,6 +143,68 @@ namespace OnlineReachabilityPreservers.SourceAudit
 
 open Finset
 
+private theorem disjointSingletonPadding_valid {n m w : ℕ}
+    (core : Fin n → List (Fin n)) (distinct : Function.Injective core)
+    (simple : ∀ i, (core i).Nodup) (width : ∀ i, (core i).length = w) (large : 2 ≤ w) :
+    Function.Injective (disjointSingletonPadding core m) ∧
+      ∀ i, disjointSingletonPadding core m i ≠ [] ∧ (disjointSingletonPadding core m i).Nodup := by
+  let paths := disjointSingletonPadding core m
+  have long (i : Fin n) : (paths (Fin.castAdd m i)).length = w := by
+    simp only [paths,disjointSingletonPadding_left,List.length_map,width]
+  have short (i : Fin m) : (paths (Fin.natAdd n i)).length = 1 := by
+    simp only [paths,disjointSingletonPadding_right,List.length_singleton]
+  refine ⟨?_,?_⟩
+  · intro i j eq
+    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩ <;>
+    rcases disjointSingletonPadding_position j with ⟨b,rfl⟩ | ⟨b,rfl⟩
+    · simp only [disjointSingletonPadding_left] at eq
+      exact congrArg (Fin.castAdd m) (distinct ((List.map_injective_iff.mpr (Fin.castAdd_injective n m)) eq))
+    · have impossible := (long a).symm.trans ((congrArg List.length eq).trans (short b))
+      omega
+    · have impossible := (short a).symm.trans ((congrArg List.length eq).trans (long b))
+      omega
+    · simpa only [paths,disjointSingletonPadding_right,List.cons.injEq,and_true] using eq
+  · intro i
+    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩
+    · refine ⟨List.length_pos_iff.mp (by rw [long]; omega),?_⟩
+      simpa only [paths,disjointSingletonPadding_left] using (simple a).map (Fin.castAdd_injective n m)
+    · simp [disjointSingletonPadding_right]
+
+private theorem disjointSingletonPadding_clipping_profile {n m w t : ℕ} (core : Fin n → List (Fin n))
+    (width : ∀ i, (core i).length = w)
+    (prefixDegree : ∀ s ≤ w, ∀ v, (occurrences (fun i => ((core i).take s).toFinset) v).card = s)
+    (positive : 0 < t) (fits : t ≤ w) :
+    let paths := disjointSingletonPadding core m
+    listLengthExcess paths t = n * (w - t) ∧
+      listDegreeExcess paths t = n * (w - t) ∧
+      listDegreeExcess (fun i => (paths i).take t) t = 0 := by
+  let paths := disjointSingletonPadding core m
+  have long (i : Fin n) : (paths (Fin.castAdd m i)).length = w := by
+    simp only [paths,disjointSingletonPadding_left,List.length_map,width]
+  have short (i : Fin m) : (paths (Fin.natAdd n i)).length = 1 := by
+    simp only [paths,disjointSingletonPadding_right,List.length_singleton]
+  have one : 1 - t = 0 := by omega
+  have allTake (i : Fin (n + m)) : (paths i).take w = paths i := by
+    apply List.take_of_length_le
+    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩
+    · rw [long]
+    · rw [short]; omega
+  change listLengthExcess paths t = n * (w - t) ∧
+    listDegreeExcess paths t = n * (w - t) ∧
+    listDegreeExcess (fun i => (paths i).take t) t = 0
+  refine ⟨?_,?_,?_⟩
+  · rw [listLengthExcess,Fin.sum_univ_add]
+    simp only [long,short,one,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id,mul_zero,add_zero]
+  · obtain ⟨old,new⟩ := disjointSingletonPadding_degrees (m := m) (t := w) core (positive.trans_le fits)
+    change ∀ v : Fin n, (occurrences (fun i => ((paths i).take w).toFinset) (Fin.castAdd m v)).card = _ at old
+    change ∀ v : Fin m, (occurrences (fun i => ((paths i).take w).toFinset) (Fin.natAdd n v)).card = _ at new
+    simp only [allTake,prefixDegree w le_rfl] at old new
+    rw [listDegreeExcess,Fin.sum_univ_add]
+    simp only [old,new,one,sum_const_zero,add_zero,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id]
+  · obtain ⟨old,new⟩ := disjointSingletonPadding_degrees (m := m) (t := t) core positive
+    rw [listDegreeExcess,Fin.sum_univ_add]
+    simp only [paths,old,new,prefixDegree t fits,Nat.sub_self,one,sum_const_zero,add_zero]
+
 /-- In a dense literal family, computing the degree loss after truncation
 can save a linear fraction of the mass in the certificate. -/
 theorem exists_dense_literal_sequential_clipping_separation (k : ℕ) :
@@ -167,55 +230,12 @@ theorem exists_dense_literal_sequential_clipping_separation (k : ℕ) :
   have exactWidth : 4*M/(n + 7 * n) = 67 := by
     apply (Nat.div_eq_iff (show 0 < n + 7 * n by omega)).mpr
     omega
-  have long (i : Fin n) : (paths (Fin.castAdd (7 * n) i)).length = 128 := by
-    simp only [paths,disjointSingletonPadding_left,List.length_map,width]
-  have short (i : Fin (7 * n)) : (paths (Fin.natAdd n i)).length = 1 := by
-    simp only [paths,disjointSingletonPadding_right,List.length_singleton]
-  have distinct : Function.Injective paths := by
-    intro i j eq
-    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩ <;>
-    rcases disjointSingletonPadding_position j with ⟨b,rfl⟩ | ⟨b,rfl⟩
-    · simp only [paths,disjointSingletonPadding_left] at eq
-      exact congrArg (Fin.castAdd (7 * n))
-        (unique ((List.map_injective_iff.mpr (Fin.castAdd_injective n (7 * n))) eq))
-    · have lengths := congrArg List.length eq
-      have impossible := (long a).symm.trans (lengths.trans (short b))
-      omega
-    · have lengths := congrArg List.length eq
-      have impossible := (short a).symm.trans (lengths.trans (long b))
-      omega
-    · simpa only [paths,disjointSingletonPadding_right,List.cons.injEq,and_true] using eq
-  have wellFormed (i : Fin (n + 7 * n)) : paths i ≠ [] ∧ (paths i).Nodup := by
-    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩
-    · refine ⟨List.length_pos_iff.mp (by rw [long]; decide),?_⟩
-      simpa only [paths,disjointSingletonPadding_left] using
-        (valid a).2.map (Fin.castAdd_injective n (7 * n))
-    · simp [paths,disjointSingletonPadding_right]
-  have lossLength : listLengthExcess paths 67 = 61 * n := by
-    rw [listLengthExcess,Fin.sum_univ_add]
-    simp only [long,short,show 128-67=61 by decide,show 1-67=0 by decide,sum_const,card_univ,Fintype.card_fin,
-      nsmul_eq_mul,Nat.cast_id,mul_zero,add_zero]
-    omega
-  have prefixFits : listDegreeExcess (fun i => (paths i).take 67) 67 = 0 := by
-    obtain ⟨old,new⟩ := disjointSingletonPadding_degrees (m := 7 * n) (t := 67) core (by decide)
-    unfold listDegreeExcess
-    rw [Fin.sum_univ_add]
-    simp only [paths,old,new,prefixDegree 67 (by decide),show 1-67=0 by decide,sum_const_zero,add_zero]
-  have allTake (i : Fin (n + 7 * n)) : (paths i).take 128 = paths i := by
-    apply List.take_of_length_le
-    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩
-    · rw [long]
-    · rw [short]; decide
-  have degreeLoss : listDegreeExcess paths 67 = 61 * n := by
-    obtain ⟨old,new⟩ := disjointSingletonPadding_degrees (m := 7 * n) (t := 128) core (by decide)
-    change ∀ v : Fin n, (occurrences (fun i => ((paths i).take 128).toFinset) (Fin.castAdd (7 * n) v)).card = _ at old
-    change ∀ v : Fin (7 * n), (occurrences (fun i => ((paths i).take 128).toFinset) (Fin.natAdd n v)).card = _ at new
-    simp only [allTake,prefixDegree 128 (by decide)] at old new
-    unfold listDegreeExcess
-    rw [Fin.sum_univ_add]
-    simp only [old,new,show 128-67=61 by decide,show 1-67=0 by decide,sum_const_zero,add_zero,
-      sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id]
-    omega
+  obtain ⟨distinct,wellFormed⟩ :=
+    disjointSingletonPadding_valid (m := 7 * n) core unique (fun i => (valid i).2) width (by decide)
+  obtain ⟨lossLength,degreeLoss,prefixFits⟩ :=
+    disjointSingletonPadding_clipping_profile (m := 7 * n) (t := 67) core width prefixDegree
+      (by decide) (by decide)
+  rw [show 128 - 67 = 61 by decide,Nat.mul_comm n 61] at lossLength degreeLoss
   refine ⟨n,hn,paths,distinct,wellFormed,disjointSingletonPadding_fullFree core hn (fun i => (valid i).2) free,
     exactMass,?_,exactWidth,exactWidth,?_,?_,?_,?_,?_⟩
   · change 8*(n + 7 * n) < M
@@ -237,6 +257,80 @@ theorem exists_dense_literal_sequential_clipping_separation (k : ℕ) :
       listDegreeExcess paths (4 * M / (n + 7 * n)))
     rw [exactWidth,lossLength,degreeLoss]
     omega
+
+/-- On dense inputs both global clipping orders can fail the half-mass
+test, while the regular core alone has positive margin at the original
+widths. The localized theorem then gives a literal witness. -/
+theorem exists_dense_literal_localized_clipping_separation (k : ℕ) (two : 2 ≤ k) :
+    ∃ n : ℕ, 0 < n ∧ ∃ paths : Fin (n + 15 * n) → List (Fin (n + 15 * n)),
+      Function.Injective paths ∧ (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ BridgeFree (BeforeIn paths) k ∧
+      let q := n + 15 * n
+      let M := ∑ i, (paths i).length
+      let D := 4 * M / q
+      let L := 4 * M / q
+      M = 143 * n ∧ 8 * q < M ∧ D = 35 ∧ L = 35 ∧
+      M < 2 * min (listLengthExcess paths L + listDegreeExcess (fun i => (paths i).take L) D)
+        (listDegreeExcess paths D + listLengthExcess (clipListDegrees paths D) L) ∧
+      ∃ v ≤ q, ∃ r ≤ q, ∃ clean : Fin r → List (Fin v),
+        Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+        BridgeFree (BeforeIn clean) k ∧ M ≤ 8 * (∑ i, (clean i).length) ∧
+        (∑ i, (clean i).length) ≤ M ∧ frozenListCaps q q M clean := by
+  obtain ⟨n,hn,_,core,unique,valid,free,width,_,_,prefixDegree⟩ :=
+    exists_regular_fullFree_path_family_with_regular_prefixes 128 k (by decide)
+  let q := n + 15 * n
+  let paths := disjointSingletonPadding core (15 * n)
+  let M := ∑ i, (paths i).length
+  have exactMass : M = 143 * n := by
+    change (∑ i, (disjointSingletonPadding core (15 * n) i).length) = _
+    rw [disjointSingletonPadding_width core width]
+    omega
+  have qPos : 0 < q := by dsimp [q]; omega
+  have exactWidth : 4 * M / q = 35 := by
+    apply (Nat.div_eq_iff qPos).mpr
+    dsimp [q]
+    omega
+  obtain ⟨distinct,wellFormed⟩ :=
+    disjointSingletonPadding_valid (m := 15 * n) core unique (fun i => (valid i).2) width (by decide)
+  obtain ⟨lengthLoss,degreeLoss,_⟩ :=
+    disjointSingletonPadding_clipping_profile (m := 15 * n) (t := 35) core width prefixDegree
+      (by decide) (by decide)
+  have dense : 8 * q < M := by dsimp [q]; omega
+  refine ⟨n,hn,paths,distinct,wellFormed,disjointSingletonPadding_fullFree core hn (fun i => (valid i).2) free,
+    exactMass,dense,exactWidth,exactWidth,?_,?_⟩
+  · change M < 2 * min (listLengthExcess paths (4 * M / q) +
+          listDegreeExcess (fun i => (paths i).take (4 * M / q)) (4 * M / q))
+        (listDegreeExcess paths (4 * M / q) +
+          listLengthExcess (clipListDegrees paths (4 * M / q)) (4 * M / q))
+    rw [exactWidth]
+    change listLengthExcess paths 35 = n * (128 - 35) at lengthLoss
+    change listDegreeExcess paths 35 = n * (128 - 35) at degreeLoss
+    have combined : 93 * n ≤ min (listLengthExcess paths 35 +
+        listDegreeExcess (fun i => (paths i).take 35) 35)
+      (listDegreeExcess paths 35 + listLengthExcess (clipListDegrees paths 35) 35) := by
+      apply le_min <;> omega
+    omega
+  have coreMass : (∑ i, (core i).length) = 128 * n := by simp [width,Nat.mul_comm]
+  have domain : n ≤ q := by dsimp [q]; omega
+  have budget : q ≤ M := by omega
+  have lowerCharge : (M - 1) / (4 * q) = 2 := by
+    apply (Nat.div_eq_iff (by positivity : 0 < 4 * q)).mpr
+    dsimp [q]
+    omega
+  have lossCore : listLengthExcess core 35 = 93 * n := by
+    simp [listLengthExcess,width,show 128 - 35 = 93 by decide,Nat.mul_comm]
+  have clippedDegree : listDegreeExcess (fun i => (core i).take 35) 35 = 0 := by
+    simp [listDegreeExcess,prefixDegree 35 (by decide)]
+  obtain ⟨v,vfit,r,rfit,clean,simple,safe,enough,atMost,caps⟩ :=
+    regularization_list_frozen_of_localized_sequential_loss (half := false)
+      core (fun i => (valid i).2) free qPos qPos budget budget domain domain
+      (show (∑ i, (core i).length) ≤ M by omega) (by
+        dsimp only
+        rw [exactWidth,lowerCharge,coreMass,lossCore,clippedDegree]
+        omega)
+  have cutoffFree : BridgeFree (BeforeIn clean) k := safe
+  obtain ⟨uniqueClean,nonempty⟩ := frozen_length_distinct_of_large_mean simple cutoffFree.halfFree
+    two qPos (by omega) caps
+  exact ⟨v,vfit,r,rfit,clean,uniqueClean,fun i => ⟨nonempty i,simple i⟩,cutoffFree,enough,atMost,caps⟩
 
 end OnlineReachabilityPreservers.SourceAudit
 
@@ -288,5 +382,32 @@ theorem literalClippingEqualityRows_exact_loss :
       listDegreeExcess (fun i => (literalClippingEqualityRows i).take L) D) = M ∧
     M < 2 * (listLengthExcess literalClippingEqualityRows L + listDegreeExcess literalClippingEqualityRows D) := by
   decide +kernel
+
+private def tightClippingVertices : Finset (Fin 60) :=
+  {0,1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,47,49,51,53,55,59}
+
+private def tightClippingRows : Finset (Fin 15) := {0,2,4,6,8,10,14}
+
+set_option maxRecDepth 25000 in
+/-- The exact localized ordered-pair certificate succeeds after
+measuring the degree moment on the shortened rows. -/
+theorem literal_clipping_rectangle_moment_margin :
+    let paths := literalClippingEqualityRows
+    let M := ∑ i, (paths i).length
+    let L := 4 * M / 15
+    let D := 4 * M / 60
+    let A := 4 * L - 2
+    let B := 4 * D - 2
+    let rows := restrictListPaths paths tightClippingVertices tightClippingRows
+    let K := ∑ i, (rows i).length
+    let K' := ∑ i, ((rows i).take L).length
+    let a := tightClippingVertices.card
+    let b := tightClippingRows.card
+    let charge := ((M - 1) / (4 * 60)) * a + ((M - 1) / (4 * 15)) * b
+    a = 26 ∧ b = 7 ∧ K = 32 ∧ K' = 31 ∧ charge = 7 ∧
+    charge * A * B + 2 * (a * a - a) * B + (b * b - b + 2 * K') * A < K * A * B ∧
+    K * A * B ≤ charge * A * B + 2 * (a * a - a) * B + (b * b - b + 2 * K) * A := by
+  decide +kernel
+
 
 end OnlineReachabilityPreservers.SourceAudit

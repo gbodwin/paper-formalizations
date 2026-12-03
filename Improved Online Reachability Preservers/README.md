@@ -2878,10 +2878,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A combined loss of at most \(M/2\) suffices. The literal theorem
   applies to distinct nonempty simple input at cutoffs of at least two.
   [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L87).
-- A [distinct nonempty example](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L279)
+- A [distinct nonempty example](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L373)
   reaches the half-mass equality at the original widths. Counting
   degree excess before shortening the rows overstates the remaining degree loss by one.
-  A [dense family at any prescribed full cutoff](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L147)
+  A [dense family at any prescribed full cutoff](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L210)
   has mass \(135N\), exact widths 67, and a length loss of \(61N\).
   The remaining degree excess is zero. Measured before truncation,
   the degree excess is also \(61N\).
@@ -2916,6 +2916,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   can certify this with ordered-pair counts on the rectangle. The
   [literal version](OnlineReachabilityPreservers/FrozenLocalizedClipping.lean#L189)
   gives distinct nonempty output for distinct nonempty simple input.
+- On a [dense literal family](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L264),
+  either global clipping order loses more than half the mass. The
+  regular core has positive local margin at the original widths, and
+  the localized theorem gives a distinct nonempty witness at the same
+  prescribed full cutoff of at least two, within both original budgets
+  and all four original-average caps.
+  A [finite rectangle](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L394)
+  also shows why the paired moment criterion uses the mass after shortening.
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and
