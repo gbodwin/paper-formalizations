@@ -67,6 +67,48 @@ def run (cuts : List (GroupedCutRows n)) (trials : Nat) (tape : Bits) : Bits × 
   let framed := writePayloadDraw n drawn.1
   (framed.1,packed.2+drawn.2+framed.2+4)
 
+private def finishWithoutCut (n : Nat) (reached : MeasuredGroupedSerializedWire.PayloadDraw)
+    (paid : Nat) : Bits × Nat :=
+  let framed := writePayloadDraw n reached
+  (framed.1,paid+4+framed.2+4)
+
+/-- Prepare the serialized cut table only after an accepted index. Bounded
+rejection and depletion still retain their original output frame. -/
+def runLazy (cuts : List (GroupedCutRows n)) (trials : Nat) (tape : Bits) : Bits × Nat :=
+  let reached := MeasuredFamilySampler.drawIndex cuts.length trials tape
+  match reached.1 with
+  | none => finishWithoutCut n none reached.2
+  | some ((none,fee),trace) => finishWithoutCut n (some ((none,fee),trace)) reached.2
+  | some ((some _,_),_) =>
+    let packed := prepare cuts
+    let drawn := PhysicalFamilyDraw.readSelected packed.1 reached
+    let framed := writePayloadDraw n drawn.1
+    (framed.1,packed.2+drawn.2+framed.2+4)
+
+theorem runLazy_refines (cuts : List (GroupedCutRows n)) (trials : Nat) (tape : Bits) :
+    (runLazy cuts trials tape).1 = (run cuts trials tape).1 ∧
+      (runLazy cuts trials tape).2 ≤ (run cuts trials tape).2 := by
+  cases checked : (MeasuredFamilySampler.drawIndex cuts.length trials tape).1 with
+  | none =>
+    simp only [runLazy,run,PhysicalFamilyDraw.run,PhysicalFamilyDraw.readSelected,checked,
+      finishWithoutCut,true_and]
+    omega
+  | some record =>
+    obtain ⟨⟨selected,fee⟩,trace⟩ := record
+    cases selected with
+    | none =>
+      simp only [runLazy,run,PhysicalFamilyDraw.run,PhysicalFamilyDraw.readSelected,checked,
+        finishWithoutCut,true_and]
+      omega
+    | some index =>
+      simp [runLazy,run,PhysicalFamilyDraw.run,checked]
+
+theorem runLazy_eq_of_selected (cuts : List (GroupedCutRows n)) (trials : Nat) (tape : Bits)
+    {i : Fin cuts.length} {fee : Nat} {trace : EncodedSolverBits.Tape}
+    (seen : (MeasuredFamilySampler.drawIndex cuts.length trials tape).1 = some ((some i,fee),trace)) :
+    runLazy cuts trials tape = run cuts trials tape := by
+  simp only [runLazy,run,PhysicalFamilyDraw.run,seen]
+
 theorem run_value (cuts : List (GroupedCutRows n)) (trials : Nat) (tape : Bits) :
     (run cuts trials tape).1 =
       (MeasuredGroupedSerializedWire.writeRowDraw (MeasuredFamilySampler.draw cuts trials tape).1).1 := by

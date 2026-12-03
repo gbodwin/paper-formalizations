@@ -949,3 +949,13 @@ fractional comparison, closure checks and grouped upper allowance
 all pass. It checks a bounded total cut price for supplied integer
 prices. The executable traversal uses the finite candidate set directly.
 The general exact-factor search remains exhaustive.
+
+The [deferred cut-prefix entries](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+run the bounded index sampler before encoding cut prefixes. On a selected
+index the same addressed payload lookup returns the identical frame and
+selection fee. Bounded rejection and depleted tape skip preparing the
+prefix table. Both compact entries preserve every optional output bit
+and spend at most the earlier recorded work on every literal input and
+tape. The directed triangle checks save 6,058 recorded units in each
+entry on rejection or depletion, with exactly the previous accepted
+frames and fees. The paired contracts apply by pointwise frame equality.

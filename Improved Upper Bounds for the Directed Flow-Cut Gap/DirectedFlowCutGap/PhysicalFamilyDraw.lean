@@ -39,15 +39,20 @@ private theorem lookup_spec {n width : ℕ} (words : Vector Bits n) (i : Fin n)
   exact Nat.add_le_add_right
     (Nat.add_le_add charged (fee.trans (AddressedVectorRead.budget_heap_mono space))) 4
 
-def run {n : ℕ} (words : Vector Bits n) (trials : ℕ) (tape : Bits) :
+/-- Resolve an already sampled index against the addressed words. -/
+def readSelected {n : ℕ} (words : Vector Bits n)
+    (reached : Option ((Option (Fin n) × ℕ) × EncodedSolverBits.Tape) × ℕ) :
     Option ((Option Bits × ℕ) × EncodedSolverBits.Tape) × ℕ :=
-  let reached := drawIndex n trials tape
   match reached.1 with
   | none => (none,reached.2+4)
   | some ((none,fee),trace) => (some ((none,fee),trace),reached.2+4)
   | some ((some i,fee),trace) =>
     let received := lookup words i
     (some ((received.1,fee),trace),reached.2+received.2+4)
+
+def run {n : ℕ} (words : Vector Bits n) (trials : ℕ) (tape : Bits) :
+    Option ((Option Bits × ℕ) × EncodedSolverBits.Tape) × ℕ :=
+  readSelected words (drawIndex n trials tape)
 
 def budget (count width trialWidth tapeLength : ℕ) : ℕ :=
   MeasuredFamilySampler.tapeBudget count trialWidth tapeLength+lookupBudget count width+4
@@ -58,7 +63,7 @@ theorem run_spec {n width : ℕ} (words : Vector Bits n) (trials : ℕ) (tape : 
       ((received.1.1.map (fun i => words[i.val]),received.1.2),received.2)) ∧
     (run words trials tape).2 ≤ budget n width trials.size tape.length := by
   have index := MeasuredFamilySampler.drawIndex_paid n trials tape
-  unfold run
+  unfold run readSelected
   dsimp only
   cases reached : (drawIndex n trials tape).1 with
   | none =>

@@ -522,18 +522,37 @@ theorem runLinearPhysical_paid_by_tape (source bound : Bits) (trials : Nat) (tap
     unfold linearPhysicalTapeBudget
     split <;> omega
 
-private def selectPayload {n : Nat} (prepared : Option (List (GroupedCutRows n)) × Nat)
-    (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+private def selectPayloadBy {n : Nat} (choose : List (GroupedCutRows n) → Nat → Bits → Bits × Nat)
+    (prepared : Option (List (GroupedCutRows n)) × Nat) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
   match prepared.1 with
   | none => (none,prepared.2+4)
   | some rows =>
-    let finished := PhysicalCutSelection.run rows trials tape
+    let finished := choose rows trials tape
     (some finished.1,prepared.2+finished.2+4)
+
+private def selectPayload {n : Nat} (prepared : Option (List (GroupedCutRows n)) × Nat)
+    (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  selectPayloadBy PhysicalCutSelection.run prepared trials tape
+
+private def selectLazyPayload {n : Nat} (prepared : Option (List (GroupedCutRows n)) × Nat)
+    (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  selectPayloadBy PhysicalCutSelection.runLazy prepared trials tape
+
+private theorem selectLazyPayload_refines {n : Nat} (prepared : Option (List (GroupedCutRows n)) × Nat)
+    (trials : Nat) (tape : Bits) :
+    (selectLazyPayload prepared trials tape).1 = (selectPayload prepared trials tape).1 ∧
+      (selectLazyPayload prepared trials tape).2 ≤ (selectPayload prepared trials tape).2 := by
+  unfold selectLazyPayload selectPayload selectPayloadBy
+  cases prepared.1 with
+  | none => exact ⟨rfl,le_rfl⟩
+  | some family =>
+    obtain ⟨same,paid⟩ := PhysicalCutSelection.runLazy_refines family trials tape
+    exact ⟨congrArg some same,Nat.add_le_add_right (Nat.add_le_add_left paid _) _⟩
 
 private theorem selectPayload_value {n : Nat} (prepared : Option (List (GroupedCutRows n)) × Nat)
     (trials : Nat) (tape : Bits) :
     (selectPayload prepared trials tape).1 = (write prepared trials tape).1 := by
-  unfold selectPayload write
+  unfold selectPayload selectPayloadBy write
   cases prepared.1 with
   | none => rfl
   | some rows => exact congrArg some (PhysicalCutSelection.run_value rows trials tape)
@@ -559,7 +578,7 @@ private theorem selectPayload_of_prepared_paid {n : Nat} (A : Adjacency n) (w : 
     (prep : checked.2 ≤ prepBound) :
     (selectPayload checked trials tape).2 ≤
       prepBound+PhysicalCutSelection.budget n (2*rows.length) trials.size tape.length+4 := by
-  unfold selectPayload
+  unfold selectPayload selectPayloadBy
   cases returned : checked.1 with
   | none =>
     change checked.2+4 ≤ _
@@ -811,7 +830,7 @@ private theorem selectPayload_refines {n : Nat} (left right : Option (List (Grou
     (trials : Nat) (tape : Bits) (same : left.1 = right.1) (paid : left.2 ≤ right.2) :
     (selectPayload left trials tape).1 = (selectPayload right trials tape).1 ∧
       (selectPayload left trials tape).2 ≤ (selectPayload right trials tape).2 := by
-  unfold selectPayload
+  unfold selectPayload selectPayloadBy
   rw [same]
   cases right.1 with
   | none => exact ⟨rfl,Nat.add_le_add_right paid 4⟩
@@ -947,14 +966,16 @@ theorem runLinearWithStoredDistances_paid (source bound : Bits) (trials : Nat) (
     (Nat.add_le_add_right (runLinearWithFlatGraph_paid source bound trials tape) _)
 
 private def sharedFieldsPayloadFrom (ready : Option (Σ n, MeasuredOrientedFamilyWire.SharedFamily n) × Nat)
-    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) : Option Bits × Nat :=
+    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool)
+    (select : {n : Nat} → Option (List (GroupedCutRows n)) × Nat → Nat → Bits → Option Bits × Nat := @selectPayload) :
+    Option Bits × Nat :=
   match ready.1 with
   | none => (none,ready.2+4)
   | some ⟨n,data⟩ =>
     let support := if linear then PhysicalCanonicalMask.distinct data.rows else (0,0)
     if support.1 ≤ n then
       let accepted := MeasuredChargedCompactCheck.runWithReadyFields data.fields data.rows bound
-      let finished := selectPayload accepted trials tape
+      let finished := select accepted trials tape
       (finished.1,ready.2+support.2+finished.2+4)
     else (none,ready.2+support.2+4)
 
@@ -1133,5 +1154,44 @@ theorem runLinearWithStoredEntries_paid (source bound : Bits) (trials : Nat) (ta
           MeasuredOrientedFamilyWire.storedEntrySourceOverhead source.length :=
   (runLinearWithStoredEntries_refines source bound trials tape).2.trans
     (Nat.add_le_add_right (runLinearWithRetainedGroups_paid source bound trials tape) _)
+
+private def lazySelectionPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  sharedFieldsPayloadFrom (MeasuredOrientedFamilyWire.familyWithStoredEntriesOnSource source)
+    bound trials tape linear (@selectLazyPayload)
+
+private theorem lazySelectionPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    (lazySelectionPayload source bound trials tape linear).1 = (storedEntriesPayload source bound trials tape linear).1 ∧
+      (lazySelectionPayload source bound trials tape linear).2 ≤ (storedEntriesPayload source bound trials tape linear).2 := by
+  unfold lazySelectionPayload storedEntriesPayload sharedFieldsPayloadFrom
+  cases (MeasuredOrientedFamilyWire.familyWithStoredEntriesOnSource source).1 with
+  | none => exact ⟨rfl,le_rfl⟩
+  | some item =>
+    obtain ⟨n,data⟩ := item
+    dsimp only
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct data.rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible]
+      obtain ⟨same,paid⟩ := selectLazyPayload_refines
+        (MeasuredChargedCompactCheck.runWithReadyFields data.fields data.rows bound) trials tape
+      exact ⟨same,Nat.add_le_add_right (Nat.add_le_add_left paid _) _⟩
+    · simp only [ite_eq_right eligible,true_and,le_rfl]
+
+/-- Defer encoding the addressed cut prefixes until the draw has selected
+an index. The original sampler metadata is preserved on every tape. -/
+def runWithLazySelection (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  lazySelectionPayload source bound trials tape false
+
+def runLinearWithLazySelection (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  lazySelectionPayload source bound trials tape true
+
+theorem runWithLazySelection_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithLazySelection source bound trials tape).1 = (runWithStoredEntries source bound trials tape).1 ∧
+      (runWithLazySelection source bound trials tape).2 ≤ (runWithStoredEntries source bound trials tape).2 :=
+  lazySelectionPayload_refines source bound trials tape false
+
+theorem runLinearWithLazySelection_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithLazySelection source bound trials tape).1 = (runLinearWithStoredEntries source bound trials tape).1 ∧
+      (runLinearWithLazySelection source bound trials tape).2 ≤ (runLinearWithStoredEntries source bound trials tape).2 :=
+  lazySelectionPayload_refines source bound trials tape true
 
 end DirectedFlowCutGap.MeasuredChargedCompactWire
