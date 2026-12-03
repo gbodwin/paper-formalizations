@@ -3465,6 +3465,17 @@ a supported comparison. The repaired rectangle must have no supported
 conflict. One witness deletion meets the budget on a checked rectangle
 whose endpoint matching has size two and exceeds that budget.
 [Deletion theorem](OnlineReachabilityPreservers/DegreeFirstSupportedCleaning.lean#L171) · [Checked example](OnlineReachabilityPreservers/VertexSplitAudit.lean#L476).
+At any half or full cutoff of at least three, the
+[small-budget clipping theorem](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L111) gives the four
+original-average caps and \(M/8\) within the original positive budgets
+when \(n\le160\) or \(p\le159\). There are corresponding
+[indexed](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L167) and [literal](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L182) comparisons with
+their own exact-count maxima. A separate [budget-only test](OnlineReachabilityPreservers/FrozenClippingMomentCleaning.lean#L133)
+gives the same bounds if \(8np(2n+p)\le59(8\max(n,p))^2\), and applies in
+either bridge convention. The [two clipping orders](OnlineReachabilityPreservers/FrozenClippingOrderCleaning.lean#L51)
+give the same original caps whenever the smaller exact loss is at most
+half the mass. These budget and loss conditions restrict the scope of these proofs.
+
 Original-average half-five cleaning for general inputs remains open.
 
 For Lemmas 23 and 39, the [contiguous six-bridge lift](OnlineReachabilityPreservers/CyclicSplits.lean)

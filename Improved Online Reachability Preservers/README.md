@@ -2885,6 +2885,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   has mass \(135N\), exact widths 67, and a length loss of \(61N\).
   The remaining degree excess is zero. Measured before truncation,
   the degree excess is also \(61N\).
+- The [ordered-pair clipping certificate](OnlineReachabilityPreservers/FrozenClippingMomentCleaning.lean#L35)
+  uses the exact original widths and the mass after shortening the rows.
+  At cutoff at least three in either bridge convention, the
+  [budget-only test](OnlineReachabilityPreservers/FrozenClippingMomentCleaning.lean#L133)
+  \(8np(2n+p)\le59(8\max(n,p))^2\) gives \(M/8\), both original budgets,
+  and all four original-average caps for simple input with positive budgets
+  at most \(M\). In particular, it covers \(n\le236\) with \(2n\le p\),
+  or \(p\le188\) with \(2p\le n\). The
+  [aspect-ratio bound](OnlineReachabilityPreservers/FrozenClippingMomentCleaning.lean#L161)
+  gives the allowance for any positive integer lower bound on the ratio.
+  For distinct nonempty simple input, the
+  [literal witness](OnlineReachabilityPreservers/FrozenClippingMomentCleaning.lean#L204)
+  is also distinct and nonempty.
+- Degree-first clipping measures the length excess after the degree clip.
+  The [smaller of the two exact losses](OnlineReachabilityPreservers/FrozenClippingOrderCleaning.lean#L51)
+  can certify the same original caps whenever it is at most half the mass.
+  This applies at any cutoff in either bridge convention to simple input
+  with positive budgets at most the mass. The
+  [literal witness](OnlineReachabilityPreservers/FrozenClippingOrderCleaning.lean#L81)
+  applies to distinct nonempty simple input at cutoff at least two.
+  Two [literal examples](OnlineReachabilityPreservers/FrozenClippingOrderAudit.lean#L69)
+  with full exclusion at every size show that either order can meet the
+  half-mass test while the other fails.
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and
