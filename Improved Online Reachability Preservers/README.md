@@ -3350,6 +3350,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [exact one-deletion repair](OnlineReachabilityPreservers/FullSevenExtensionAudit.lean#L208)
   removes every bridge through size seven while the crossed return
   \(3\to4\to0\) survives.
+- At full cutoff seven, take the consecutive pieces at the original
+  upper length cap. When these pieces exclude crossed opposite comparisons,
+  cover all extendible crossed two-step returns with an extension
+  deletion union of size at most \(M/3\). This gives an
+  [indexed witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L32)
+  retaining \(M/104\) within the original budgets and caps.
+  Distinct nonempty original rows give a
+  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L111)
+  with the same guarantee. The dense case has at most \(8p/31\) extra
+  block slots before trimming. The input is simple and full-seven-free,
+  with positive budgets at most its mass. Unique intersections rule
+  out crossed opposite comparisons. A bound of \(M/3\) on the
+  [sum of cheaper extension costs](OnlineReachabilityPreservers/FullSevenContiguousExtensionCleaning.lean#L133)
+  over distinct extendible endpoint pairs then pays the full deletion charge.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
