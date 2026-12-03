@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.RationalEdgeDecomposition
 import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.RetainedTapeInput
+import DirectedFlowCutGap.ShortcutInteriorReach
 
 /-! An exhaustive exact rational cost oracle for the original edge demands.
 It reuses the verified threshold algorithm to check the indicator of each
@@ -45,6 +46,107 @@ private theorem checkCut_iff {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X 
     intro ⟨s,t⟩ h
     apply (far_iff A (indicator X) (s,t)).mpr
     simpa only [indicator_eq,edgeThresholdDemands,Set.mem_ofPred_eq] using cut s t h
+
+private def residualAdjacency {n : Nat} (A : Adjacency n) (X : Finset (Edge n)) : Adjacency n :=
+  Vector.ofFn fun s => Vector.ofFn fun t => A[s.val][t.val] && !(decide ((s,t) ∈ X))
+
+private theorem residualAdjacency_value {n : Nat} (A : Adjacency n) (X : Finset (Edge n)) :
+    graph (residualAdjacency A X) = edgeDeletedGraph (graph A) X := by
+  ext s t
+  change (residualAdjacency A X)[s.val][t.val] = true ↔ A[s.val][t.val] = true ∧ (s,t) ∉ X
+  simp [residualAdjacency]
+
+private def admitPivot {n : Nat} (previous : Adjacency n) (pivot : Fin n) : Adjacency n :=
+  Vector.ofFn fun s => Vector.ofFn fun t =>
+    previous[s.val][t.val] || (previous[s.val][pivot.val] && previous[pivot.val][t.val])
+
+private theorem closureFold_value {n : Nat} (G : Digraph (Fin n)) (pivots : List (Fin n))
+    (initial : Adjacency n) (permitted : Finset (Fin n))
+    (ready : ∀ s t, initial[s.val][t.val] = true ↔ ShortcutInteriorReach.Reach G permitted s t) (s t : Fin n) :
+    (pivots.foldl admitPivot initial)[s.val][t.val] = true ↔
+      ShortcutInteriorReach.Reach G (pivots.foldl (fun seen pivot => insert pivot seen) permitted) s t := by
+  induction pivots generalizing initial permitted with
+  | nil => exact ready s t
+  | cons p rest ih =>
+    simp only [List.foldl_cons]
+    apply ih
+    intro u v
+    simp only [admitPivot, Vector.getElem_ofFn, Bool.or_eq_true, Bool.and_eq_true, ready,
+      ShortcutInteriorReach.insert_iff]
+
+private theorem closureFold_seen {n : Nat} (pivots : List (Fin n)) (permitted : Finset (Fin n)) (v : Fin n) :
+    v ∈ pivots.foldl (fun seen pivot => insert pivot seen) permitted ↔ v ∈ pivots ∨ v ∈ permitted := by
+  induction pivots generalizing permitted with
+  | nil => simp
+  | cons u rest ih =>
+    simp only [List.foldl_cons, ih, List.mem_cons, Finset.mem_insert]
+    tauto
+
+private def closureTable {n : Nat} (A : Adjacency n) (X : Finset (Edge n)) : Adjacency n :=
+  (List.finRange n).foldl admitPivot (residualAdjacency A X)
+
+private theorem closureTable_value {n : Nat} (A : Adjacency n) (X : Finset (Edge n))
+    {s t : Fin n} (distinct : s ≠ t) :
+    (closureTable A X)[s.val][t.val] = true ↔ Nonempty (SimplePath (edgeDeletedGraph (graph A) X) s t) := by
+  have ready (u v : Fin n) :
+      (residualAdjacency A X)[u.val][v.val] = true ↔
+        ShortcutInteriorReach.Reach (edgeDeletedGraph (graph A) X) ∅ u v := by
+    change (graph (residualAdjacency A X)).Adj u v ↔ _
+    rw [ShortcutInteriorReach.empty_iff, residualAdjacency_value]
+  have full : (List.finRange n).foldl (fun seen pivot => insert pivot seen) (∅ : Finset (Fin n)) = Finset.univ := by
+    ext v
+    simp [closureFold_seen]
+  have unrestricted :
+      ShortcutReachability.restricted (edgeDeletedGraph (graph A) X) Finset.univ s t =
+        edgeDeletedGraph (graph A) X := by
+    ext u v
+    simp [ShortcutReachability.restricted]
+  rw [closureTable, closureFold_value (edgeDeletedGraph (graph A) X) _ _ ∅ ready, full,
+    ShortcutInteriorReach.restricted_iff distinct, unrestricted]
+
+private def checkClosedDemands {n : Nat} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
+  if D.isEmpty then true else
+    let closed := closureTable A X
+    D.all fun (s,t) => decide (s ≠ t) && !closed[s.val][t.val]
+
+private theorem checkClosedDemands_iff {n : Nat} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) :
+    checkClosedDemands A D X = true ↔ IsIntegralEdgeCut (graph A) X {e | e ∈ D} := by
+  cases D with
+  | nil => simp [checkClosedDemands, IsIntegralEdgeCut]
+  | cons first rest =>
+    simp only [checkClosedDemands, List.isEmpty_cons, Bool.false_eq_true, ite_false,
+      List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', IsIntegralEdgeCut]
+    constructor
+    · intro all s t demand
+      obtain ⟨distinct, disconnected⟩ := all (s,t) demand
+      exact (edgeCutsPair_iff_edgeDeletedGraph _ _ _ _).mpr (fun path => by
+        have bit := (closureTable_value A X distinct).mpr path
+        rw [disconnected] at bit
+        exact Bool.noConfusion bit)
+    · intro valid p member
+      obtain ⟨s,t⟩ := p
+      have cut := valid s t member
+      have distinct : s ≠ t := fun same => by
+        subst t
+        exact not_edgeCutsPair_self _ _ _ cut
+      refine ⟨distinct, ?_⟩
+      cases observed : (closureTable A X)[s.val][t.val] with
+      | false => rfl
+      | true => exact False.elim ((edgeCutsPair_iff_edgeDeletedGraph _ _ _ _).mp cut
+          ((closureTable_value A X distinct).mp observed))
+
+private def checkCutClosure {n : Nat} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
+  decide (∀ e ∈ X, A[e.1.val][e.2.val] = true) && checkClosedDemands A D X
+
+/-- Each reached candidate uses one Boolean closure of its residual graph
+for all demands. Candidate feasibility and enumeration order are unchanged. -/
+@[csimp] theorem checkCut_compiler_eq : @checkCut = @checkCutClosure := by
+  funext n A D X
+  apply Bool.eq_iff_iff.mpr
+  rw [checkCut_iff]
+  simp only [checkCutClosure, Bool.and_eq_true, decide_eq_true_eq, checkClosedDemands_iff]
+  exact and_congr_left (fun _ => ⟨fun actual e member => (mem_graphEdges _ _).mp (actual member),
+    fun actual e member => (mem_graphEdges _ _).mpr (actual e member)⟩)
 
 private def arcs {n : ℕ} (A : Adjacency n) : List (Edge n) :=
   (RetainedTapeInput.allPairs n).filter fun e => A[e.1.val][e.2.val]

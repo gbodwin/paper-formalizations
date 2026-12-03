@@ -268,6 +268,8 @@ The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) siz
 
 The [demand-path horizon](verification/DEMAND_PATH_EDGE_FAMILY_20261130.md) also discards residual arcs outside every simple path for the original threshold demands. The original factor holds with a horizon determined by the retained positive arcs and capped total weight.
 
+The [exact rational edge oracle](DirectedFlowCutGap/RationalExactEdgeOracle.lean) checks each reached candidate against one Boolean closure of its residual graph. Lean proves equality to the per-demand rational checks, preserving feasibility, candidate order and the returned price-optimal cut. The enumeration of candidate cuts and the general exact factor search remain exhaustive.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
