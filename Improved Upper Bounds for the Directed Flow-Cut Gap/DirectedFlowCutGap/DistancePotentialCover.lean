@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.CachedDistanceTable
 import DirectedFlowCutGap.MultiplePotentialBands
 import DirectedFlowCutGap.RationalSparsestEdgeDistances
 import DirectedFlowCutGap.RationalComputedPotential
@@ -17,7 +18,12 @@ variable {n : Nat}
 abbrev DistanceTable (n : Nat) := Vector (Vector (Option ℚ≥0) n) n
 
 private def table (A : Adjacency n) (w : Weights n) : DistanceTable n :=
-  Vector.ofFn fun s => Vector.ofFn fun v => distance A w (s,v)
+  let targets := CachedDistanceTable.table A w
+  Vector.ofFn fun s => Vector.ofFn fun v => (targets.get v).get s
+
+private theorem table_cell (A : Adjacency n) (w : Weights n) (s v : Fin n) :
+    (table A w)[s.val][v.val] = distance A w (s,v) := by
+  simpa only [table,Vector.getElem_ofFn,Fin.eta] using CachedDistanceTable.table_value A w s v
 
 private def conditionalClip (d : Option ℚ≥0) : ℚ≥0 := min 1 (d.getD 1)
 
@@ -44,7 +50,7 @@ private theorem coordinate_clip (A : Adjacency n) (w : Weights n) (H : Nat) (s v
   rw [distance_exact] at clip
   have real := congrArg ENNReal.toReal clip
   change (conditionalClip (distance A w (s,v)) : ℝ) = _ at real
-  simp only [coordinate,table,Vector.getElem_ofFn,Fin.eta]
+  simp only [coordinate,table_cell]
   rw [← real, ← NNRat.floor_cast (K:=ℝ) ((H : ℚ≥0)*conditionalClip (distance A w (s,v)))]
   simp only [NNRat.cast_mul,NNRat.cast_natCast]
 
@@ -92,7 +98,7 @@ private theorem reachable_source {A : Adjacency n} {w : Weights n} {s t : Fin n}
   have exact := distance_exact A w (s,t)
   apply List.mem_filter.mpr
   refine ⟨List.mem_finRange _,List.any_eq_true.mpr ⟨t,List.mem_finRange _,?_⟩⟩
-  simp only [table,Vector.getElem_ofFn,Fin.eta]
+  simp only [table_cell]
   cases result : distance A w (s,t) with
   | none =>
     rw [result] at exact
@@ -109,7 +115,7 @@ private theorem source_reachable {A : Adjacency n} {w : Weights n} {s : Fin n}
     (listed : s ∈ sources (table A w)) :
     ∃ t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧ Nonempty (SimplePath (graph A) s t) := by
   obtain ⟨t,_,hits⟩ := List.any_eq_true.mp (List.mem_filter.mp listed).2
-  simp only [table,Vector.getElem_ofFn,Fin.eta] at hits
+  simp only [table_cell] at hits
   have same := distance_exact A w (s,t)
   cases result : distance A w (s,t) with
   | none => simp [result] at hits
@@ -267,7 +273,7 @@ private theorem mem_targets {A : Adjacency n} {w : Weights n} {s t : Fin n} :
       (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧ Nonempty (SimplePath (graph A) s t) := by
   have exact := distance_exact A w (s,t)
   rw [targets,List.mem_filter]
-  simp only [List.mem_finRange,true_and,table,Vector.getElem_ofFn,Fin.eta]
+  simp only [List.mem_finRange,true_and,table_cell]
   change _ ↔ (1 ≤ edgeDistance (graph A) (weights w) s t) ∧ _
   cases found : distance A w (s,t) with
   | none =>

@@ -623,3 +623,14 @@ one, the family has at most `2(n+1)` entries at the original universal
 factor. The grouped horizon can grow when both orientations have many
 distinct target sets. General exact-factor evaluation and the
 unrestricted original-budget near-linear horizon remain open.
+
+The [cached distance table](DirectedFlowCutGap/CachedDistanceTable.lean)
+builds one retained bounded-walk table per destination and reads all source
+distances from it. Nonnegative arc weights ensure the minimum stored walk
+cost equals the minimum simple-path cost. Lean proves pointwise equality to
+the witness-producing routine, including absent paths. The grouped family
+now uses this cache. The measured table uses binary Euclid, long division
+and bit decoding to produce the normalized rational fields directly. Its
+recorded preparation work is polynomial in the dimension and bound on input
+fraction width. The surrounding grouping, arc checks and uniform-cut
+construction have separate runtime obligations.
