@@ -1406,8 +1406,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   the number of nonempty input rows, and the number of vertices
   whose original degree plus pruned start count is odd.
   [Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
-  · [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
-  · [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
+  · [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L173)
+  · [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L189).
+- With half exclusion through at least size three, later reverse
+  partners are unique. Follow them to their terminal rows and round
+  separately in each group at a vertex. The sum of odd counts is at
+  least the vertex parity count. At half cutoff five, simple input
+  with positive budgets at most \(M\) that passes the strict integer
+  charge test has a witness with both original budgets, all four
+  original caps, and at least \(M/8\) incidences.
+  [Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L118)
+  · [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L189)
+  · [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L206).
 - For each fixed finite cutoff, sufficiently large original budgets
   and both original averages at most 128 give a full-bridge-free
   witness through that cutoff. The distinct nonempty simple input

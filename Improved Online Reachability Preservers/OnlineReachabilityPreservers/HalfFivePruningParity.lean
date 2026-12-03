@@ -14,7 +14,7 @@ noncomputable def oppositePruningOddVertices {V : Type*} [Fintype V] [DecidableE
   ∑ v, ((occurrences (fun i => (paths i).toFinset) v).card +
     (occurrences (fun i => ((removeOppositeIntersections paths i).take 1).toFinset) v).card)%2
 
-private theorem opposite_pruning_start_mass {V : Type*} [DecidableEq V] {p : ℕ}
+theorem opposite_pruning_start_mass {V : Type*} [DecidableEq V] {p : ℕ}
     (paths : Fin p → List V) (simple : ∀ i, (paths i).Nodup) :
     (∑ i, ((removeOppositeIntersections paths i).take 1).toFinset.card) =
       (univ.filter fun i => paths i≠[]).card := by
@@ -132,14 +132,14 @@ theorem regularization_list_frozen_half_five_of_odd_degree_count {n p : ℕ}
   regularization_list_frozen_half_five_of_pruning_parity paths simple free hn hp dense long
     (oddCount.trans (Nat.mul_le_mul_left _ (oppositePruningOddVertices_add_rows_ge_odd_degrees paths simple)))
 
-/-- At half cutoff five, use the exact two lower charges with the
-rounded per-vertex lower bound on the mass after opposite pruning. -/
-theorem regularization_list_frozen_half_five_of_pruning_parity_charge {n p : ℕ}
+/-- Any certified lower bound on twice the pruned mass gives a half-five
+witness when it pays the exact two lower charges in the crop score. -/
+theorem regularization_list_frozen_half_five_of_pruned_mass_charge {n p T : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 5) (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (credit : T ≤ 2*(∑ i, (removeOppositeIntersections paths i).length))
     (room : let M := ∑ i, (paths i).length
-      let T := M+(univ.filter fun i => paths i≠[]).card+oppositePruningOddVertices paths
       4*T^2+124*M*frozenLowerPeelCharge n p M < 62*M*T) :
     let M := ∑ i, (paths i).length
     ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
@@ -147,12 +147,11 @@ theorem regularization_list_frozen_half_five_of_pruning_parity_charge {n p : ℕ
       M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
   let M := ∑ i, (paths i).length
   let K := ∑ i, (removeOppositeIntersections paths i).length
-  let T := M+(univ.filter fun i => paths i≠[]).card+oppositePruningOddVertices paths
   let C := frozenLowerPeelCharge n p M
   let u := (T:ℝ)/2
   have positive : 0<M := hn.trans_le dense
   have mPos : 0<(M:ℝ) := Nat.cast_pos.mpr positive
-  have credit : T≤2*K := removeOppositeIntersections_mass_with_parity paths simple free (by decide)
+  change T≤2*K at credit
   have lower : u≤(K:ℝ) := (div_le_iff₀ (by norm_num : (0:ℝ)<2)).mpr
     (by exact_mod_cast (show T≤K*2 by omega))
   have upper : K≤M := sum_le_sum (fun i _ => (removeOppositeIntersections_sublist paths i).length_le)
@@ -168,6 +167,22 @@ theorem regularization_list_frozen_half_five_of_pruning_parity_charge {n p : ℕ
   exact regularization_list_frozen_half_of_positive_crop_score paths simple free (by decide)
     (listRegularizedPaths_halfFree_five_after_opposite_pruning paths simple free) hn hp dense long
     (fits.trans_le (half_pruned_crop_score_ge positive lower upper))
+
+/-- At half cutoff five, use the exact two lower charges with the
+rounded per-vertex lower bound on the mass after opposite pruning. -/
+theorem regularization_list_frozen_half_five_of_pruning_parity_charge {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 5) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (room : let M := ∑ i, (paths i).length
+      let T := M+(univ.filter fun i => paths i≠[]).card+oppositePruningOddVertices paths
+      4*T^2+124*M*frozenLowerPeelCharge n p M < 62*M*T) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_half_five_of_pruned_mass_charge paths simple free hn hp dense long
+    (removeOppositeIntersections_mass_with_parity paths simple free (by decide)) room
 
 /-- The odd-degree test also gives distinct nonempty output from
 simple distinct nonempty half-five-free input. -/

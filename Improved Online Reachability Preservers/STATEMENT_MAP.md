@@ -4469,8 +4469,22 @@ nonempty output from distinct nonempty input. Both keep both original
 budgets, all four original caps, and mass at least \(M/8\).
 [Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
 · [Original odd degrees](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L63)
-· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
-· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
+· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L173)
+· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L189).
+
+At half cutoffs of at least three, each omitted incidence can be
+charged within its group of rows having the same terminal later
+reverse partner. Rounding separately increases or preserves the
+credit used by the exact half-five charge test. The test requires
+simple input, positive budgets at most \(M\), and a strict surplus
+over the charge. It counts nonempty original rows in the indexed
+case and uses \(p\) for distinct nonempty input, giving distinct
+nonempty output. Both conclusions keep both budgets, all four
+original caps, and at least \(M/8\) incidences.
+[Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L118)
+· [Comparison with vertex rounding](OnlineReachabilityPreservers/OppositePruningComponents.lean#L154)
+· [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L189)
+· [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L206).
 
 A regular path family with any common integer degree and row
 length at least two can exclude full bridges at every prescribed

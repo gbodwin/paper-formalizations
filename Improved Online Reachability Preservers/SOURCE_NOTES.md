@@ -1305,8 +1305,25 @@ budgets and at all four original caps. The odd-degree test also gives
 distinct nonempty output from distinct nonempty input.
 [Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
 · [Original odd degrees](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L63)
-· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
-· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
+· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L173)
+· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L189).
+
+At half cutoffs of at least three, the pruning injection works inside
+any group of rows closed under later reverse-partner edges at the
+chosen vertex. Follow the unique later partner until reaching a
+terminal row and group by that label.
+If the original degree plus pruned start count in a group is odd,
+rounding the local inequality adds one to the doubled retained-mass
+bound. The sum over groups at a vertex is at least the parity of the
+whole count. Sum over all vertices to define \(o_*\) and use
+\(T=M+b+o_*\) in the same charge test \(4T^2+124MC<62MT\).
+Here \(b\) counts nonempty original rows and equals \(p\) for distinct
+nonempty input. With positive budgets and \(M\ge n,p\), the test
+gives the same \(M/8\) guarantee at half cutoff five.
+[Pruning within partner groups](OnlineReachabilityPreservers/OppositePruningComponents.lean#L118)
+· [Comparison with vertex rounding](OnlineReachabilityPreservers/OppositePruningComponents.lean#L154)
+· [Indexed charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L189)
+· [Distinct nonempty charge test](OnlineReachabilityPreservers/OppositePruningComponents.lean#L206).
 
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed
