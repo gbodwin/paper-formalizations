@@ -15,7 +15,8 @@ open PhysicalAllowanceFields (Store flag fraction)
 
 variable {n : Nat}
 
-private def flatIndex (u v : Fin n) : Fin (n*n) × Nat :=
+/-- Compute a square row-major address with charged binary arithmetic. -/
+def flatIndex (u v : Fin n) : Fin (n*n) × Nat :=
   let row := encode u.val
   let dimension := encode n
   let col := encode v.val
@@ -28,16 +29,16 @@ private def flatIndex (u v : Fin n) : Fin (n*n) × Nat :=
     exact (finProdFinEquiv (u,v)).isLt⟩
   (index,row.2+dimension.2+col.2+product.2+offset.2+decoded.2+12)
 
-private theorem flatIndex_value (u v : Fin n) : (flatIndex u v).1 = finProdFinEquiv (u,v) := by
+theorem flatIndex_value (u v : Fin n) : (flatIndex u v).1 = finProdFinEquiv (u,v) := by
   apply Fin.ext
   change (decode (addCanonical (encode v.val).1 (mulCanonical (encode n).1 (encode u.val).1).1).1).1 = _
   rw [decode_value,(canonical_values ..).1,(canonical_values ..).2.1,encode_value,encode_value,encode_value]
   rfl
 
-private def indexBudget (width : Nat) : Nat :=
+def indexBudget (width : Nat) : Nat :=
   560*(width+1)^2+32*(3*width+3)+16*(4*width+3)^2+12
 
-private theorem flatIndex_paid (u v : Fin n) {width : Nat} (dimensionFits : n.size ≤ width) :
+theorem flatIndex_paid (u v : Fin n) {width : Nat} (dimensionFits : n.size ≤ width) :
     (flatIndex u v).2 ≤ indexBudget width := by
   let row := encode u.val
   let dimension := encode n

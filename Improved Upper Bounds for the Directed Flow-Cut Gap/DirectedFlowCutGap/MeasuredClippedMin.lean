@@ -83,4 +83,33 @@ theorem run_paid {A : Type} (period : Nat) (coordinate : A → Nat) (xs : List A
     simp only [run,budget,List.length_cons,Nat.add_mul,Nat.one_mul] at lower ⊢
     omega
 
+/-- Compare clipped coordinates while charging each reached lookup. -/
+def runCharged {A : Type} (period : Nat) (coordinate : A → Nat × Nat) : List A → Nat × Nat
+  | [] => (period,1)
+  | a::as =>
+    let tail := runCharged period coordinate as
+    let reached := coordinate a
+    let chosen := pick reached.1 tail.1
+    (chosen.1,tail.2+reached.2+chosen.2+4)
+
+theorem withinCharged {A : Type} (period : Nat) (coordinate : A → Nat × Nat) (xs : List A) :
+    (runCharged period coordinate xs).1 ≤ period := by
+  induction xs with
+  | nil => exact le_rfl
+  | cons a as ih =>
+    simp only [runCharged,pick_eq]
+    exact (min_le_right _ _).trans ih
+
+theorem runCharged_refines {A : Type} (period : Nat) (coordinate : A → Nat × Nat) (xs : List A)
+    {fee : Nat} (paid : ∀ a ∈ xs, (coordinate a).2 ≤ fee) :
+    (runCharged period coordinate xs).1 = (run period (fun a => (coordinate a).1) xs).1 ∧
+      (runCharged period coordinate xs).2 ≤ (run period (fun a => (coordinate a).1) xs).2+xs.length*fee := by
+  induction xs with
+  | nil => exact ⟨rfl,by simp only [runCharged,run,List.length_nil,Nat.zero_mul,Nat.add_zero,le_rfl]⟩
+  | cons a as ih =>
+    have here := paid a List.mem_cons_self
+    obtain ⟨same,rest⟩ := ih (fun b member => paid b (List.mem_cons_of_mem _ member))
+    simp only [runCharged,run,same,List.length_cons,Nat.add_mul,Nat.one_mul,true_and]
+    omega
+
 end DirectedFlowCutGap.MeasuredClippedMin

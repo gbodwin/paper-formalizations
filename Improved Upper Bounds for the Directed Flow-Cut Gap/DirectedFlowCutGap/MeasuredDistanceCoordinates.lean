@@ -341,6 +341,18 @@ theorem prepareRetained_bounds {source : Bits} {n : Nat} {data : Retained n}
   rw [build_value]
   exact (Nat.size_le_size coordinateBound).trans naturalWidth
 
+theorem prepareRetainedWithSharedFields_bounds {source : Bits} {n : Nat} {ready : SharedGraph n}
+    (found : (prepareRetainedWithSharedFields source).1 = some ⟨n,ready⟩) :
+    n ≤ source.length ∧ ∀ u v : Fin n, ((ready.distances.entries.get u).get v).2.size ≤ source.length^3+1 := by
+  have seen : (prepareRetained source).1 = some ⟨n,ready.distances⟩ := by
+    rw [← congrArg Prod.fst (prepareRetainedWithWeights_refines source),
+      ← congrArg Prod.fst (prepareRetainedWithFlat_refines source),
+      ← (prepareRetainedWithStoredDistances_refines source).1,
+      ← congrArg Prod.fst (prepareRetainedWithSharedFields_refines source)]
+    simp only [found,Option.map_some]
+  obtain ⟨vertices,_,coordinates⟩ := prepareRetained_bounds seen
+  exact ⟨vertices,coordinates⟩
+
 theorem prepare_reached (source : Bits) :
     (prepare source).1 = (MeasuredRescaleWire.unpack source).map fun ⟨n,A,w⟩ =>
       let period := MeasuredPotentialPeriod.evaluate w

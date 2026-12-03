@@ -894,3 +894,14 @@ also reads the original row-major denominator words in sequence, yielding
 exactly the same binary product and charge. The tests include a dense
 case that selects the reversed orientation. Other host grouping and
 layout operations still require full addressed-machine bounds.
+
+The [stored-coordinate sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+packs the retained threshold flags and clipped coordinates into an
+addressed word bank. Orientation reads only the reached flag, and each
+clipped-minimum step decodes its reached coordinate. The existing ordered
+families and entire optional output frames remain exact. The original
+conditional validity and fair-tape claims apply by frame equality on each
+tape. Recorded work charges the addressed table preparation and each
+reached read, with an additional source-length bound. Host structural
+operations and the general addressed-machine time claim retain separate
+obligations.

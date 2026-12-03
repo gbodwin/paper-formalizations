@@ -51,6 +51,73 @@ def familyRowsFromGroups {n : Nat} (A : Adjacency n) (period : Bits) (periodValu
     (∑ j : Fin keys.length, ∑ v : Fin n, ((vertices.get j).get v).2)+
     keys.length*(n+2)+cuts.2+4)
 
+private def minimaCharged {n k : Nat} (coordinates : Fin n → Fin n → Nat × Nat) (period : Nat)
+    (groups : Vector (List (Fin n) × Nat) k) : Vector (Vector (Nat × Nat) n) k :=
+  Vector.ofFn fun j => Vector.ofFn fun v =>
+    MeasuredClippedMin.runCharged period (fun s => coordinates s v) (groups.get j).1
+
+private theorem minimaCharged_clipped {n k : Nat} (coordinates : Fin n → Fin n → Nat × Nat) (period : Nat)
+    (groups : Vector (List (Fin n) × Nat) k) (j : Fin k) (v : Fin n) :
+    (((minimaCharged coordinates period groups).get j).get v).1 ≤ period := by
+  simpa only [minimaCharged,Vector.get_ofFn] using
+    MeasuredClippedMin.withinCharged period (fun s => coordinates s v) (groups.get j).1
+
+/-- Form the same clipped bands while charging each reached table read. -/
+def familyRowsFromGroupsCharged {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (grouped : ThresholdGroups n) (coordinates : Fin n → Fin n → Nat × Nat) : List (GroupedCutRows n) × Nat :=
+  let keys := grouped.2
+  let groups := memberRows grouped.1 keys
+  let vertices := minimaCharged coordinates periodValue groups
+  let cuts := MeasuredClippedBandCut.familyRows A (fun j v => ((vertices.get j).get v).1)
+    period periodValue periodEq positive (fun j v =>
+      (minimaCharged_clipped coordinates periodValue groups j v).trans periodEq.le)
+  (cuts.1,(∑ j : Fin keys.length, (groups.get j).2)+
+    (∑ j : Fin keys.length, ∑ v : Fin n, ((vertices.get j).get v).2)+keys.length*(n+2)+cuts.2+4)
+
+theorem familyRowsFromGroupsCharged_refines {n fee : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (grouped : ThresholdGroups n) (coordinates : Fin n → Fin n → Nat × Nat)
+    (paid : ∀ s v, (coordinates s v).2 ≤ fee) :
+    let charged := familyRowsFromGroupsCharged A period periodValue periodEq positive grouped coordinates
+    let prior := familyRowsFromGroups A period periodValue periodEq positive grouped (fun s t => (coordinates s t).1)
+    charged.1 = prior.1 ∧ charged.2 ≤ prior.2+grouped.2.length*(n*(n*fee)) := by
+  let groups := memberRows grouped.1 grouped.2
+  let left := minimaCharged coordinates periodValue groups
+  let right := minima (fun s t => (coordinates s t).1) periodValue groups
+  have scan (j : Fin grouped.2.length) (v : Fin n) :=
+    MeasuredClippedMin.runCharged_refines periodValue (fun s => coordinates s v) (groups.get j).1 (fun s _ => paid s v)
+  have same : (fun j v => ((left.get j).get v).1) = fun j v => ((right.get j).get v).1 := by
+    funext j v
+    simpa only [left,right,minimaCharged,minima,Vector.get_ofFn] using (scan j v).1
+  have bound (j : Fin grouped.2.length) (v : Fin n) :
+      ((left.get j).get v).2 ≤ ((right.get j).get v).2+n*fee := by
+    have count : (groups.get j).1.length ≤ n := by
+      simp only [groups,memberRows,Vector.get_ofFn]
+      exact MeasuredThresholdSignatures.members_count _ _
+    have cost := (scan j v).2.trans (Nat.add_le_add_left (Nat.mul_le_mul_right fee count) _)
+    simpa only [left,right,minimaCharged,minima,Vector.get_ofFn] using cost
+  have total : (∑ j : Fin grouped.2.length, ∑ v : Fin n, ((left.get j).get v).2) ≤
+      (∑ j : Fin grouped.2.length, ∑ v : Fin n, ((right.get j).get v).2)+grouped.2.length*(n*(n*fee)) := by
+    calc
+      _ ≤ ∑ j : Fin grouped.2.length, ∑ v : Fin n, (((right.get j).get v).2+n*fee) :=
+        Finset.sum_le_sum (fun j _ => Finset.sum_le_sum fun v _ => bound j v)
+      _ = _ := by simp [Finset.sum_add_distrib]
+  let leftCuts := MeasuredClippedBandCut.familyRows A (fun j v => ((left.get j).get v).1) period periodValue periodEq positive
+    (fun j v => (minimaCharged_clipped coordinates periodValue groups j v).trans periodEq.le)
+  let rightCuts := MeasuredClippedBandCut.familyRows A (fun j v => ((right.get j).get v).1) period periodValue periodEq positive
+    (fun j v => (minima_clipped (fun s t => (coordinates s t).1) periodValue groups j v).trans periodEq.le)
+  have sameCuts : leftCuts = rightCuts := by
+    unfold leftCuts rightCuts
+    congr 1
+  change leftCuts.1 = rightCuts.1 ∧
+    (∑ j : Fin grouped.2.length, (groups.get j).2)+(∑ j : Fin grouped.2.length, ∑ v : Fin n, ((left.get j).get v).2)+
+        grouped.2.length*(n+2)+leftCuts.2+4 ≤
+      (∑ j : Fin grouped.2.length, (groups.get j).2)+(∑ j : Fin grouped.2.length, ∑ v : Fin n, ((right.get j).get v).2)+
+        grouped.2.length*(n+2)+rightCuts.2+4+grouped.2.length*(n*(n*fee))
+  rw [sameCuts]
+  exact ⟨rfl,by omega⟩
+
 def familyRows {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)
     (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat) :

@@ -132,6 +132,46 @@ theorem familyWithRetainedGroupsOnSource_refines (source : Bits) :
     rw [same]
     exact ⟨rfl,Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_left paid _) _) _⟩
 
+private def entryWidth (bits : Nat) : Nat := bits+bits^3+1
+
+def storedEntrySourceOverhead (bits : Nat) : Nat := SharedMeasuredOrientation.storedEntryOverhead bits (entryWidth bits)
+
+/-- Use addressed threshold and coordinate reads during both retained
+orientations, while keeping the previously shared original graph bank. -/
+def familyWithStoredEntriesOnSource (source : Bits) : Option (Σ n, SharedFamily n) × Nat :=
+  let ready := MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source
+  match ready.1 with
+  | none => (none,ready.2+4+8)
+  | some ⟨n,data⟩ =>
+    let distances := data.distances
+    let cuts := SharedMeasuredOrientation.familyRowsWithStoredEntries distances.adjacency distances.periodBits
+      distances.periodNat distances.period_eq distances.period_positive distances.entries
+    (some ⟨n,⟨data.graph,data.fields,data.fields_eq,cuts.1⟩⟩,ready.2+cuts.2+4+8)
+
+theorem familyWithStoredEntriesOnSource_refines (source : Bits) :
+    (familyWithStoredEntriesOnSource source).1 = (familyWithRetainedGroupsOnSource source).1 ∧
+      (familyWithStoredEntriesOnSource source).2 ≤ (familyWithRetainedGroupsOnSource source).2+
+        storedEntrySourceOverhead source.length := by
+  unfold familyWithStoredEntriesOnSource familyWithRetainedGroupsOnSource
+  dsimp only
+  cases found : (MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source).1 with
+  | none => exact ⟨rfl,Nat.le_add_right _ _⟩
+  | some item =>
+    obtain ⟨n,data⟩ := item
+    obtain ⟨vertices,coordinates⟩ := MeasuredDistanceCoordinates.prepareRetainedWithSharedFields_bounds found
+    let width := entryWidth source.length
+    have dimension : n.size ≤ width := (BinaryNaturalOperations.size_le_self n).trans
+      (vertices.trans (by unfold width entryWidth; omega))
+    have fits (u v : Fin n) : ((data.distances.entries.get u).get v).2.size ≤ width :=
+      (coordinates u v).trans (by unfold width entryWidth; omega)
+    let distances := data.distances
+    obtain ⟨same,paid⟩ := SharedMeasuredOrientation.familyRowsWithStoredEntries_refines distances.adjacency distances.periodBits
+      distances.periodNat distances.period_eq distances.period_positive distances.entries dimension fits
+    have total := paid.trans (Nat.add_le_add_left (SharedMeasuredOrientation.storedEntryOverhead_mono vertices (le_refl width)) _)
+    dsimp only [distances,width] at same total ⊢
+    rw [same]
+    exact ⟨rfl,by unfold storedEntrySourceOverhead; omega⟩
+
 theorem familyWithFlatOnSource_refines (source : Bits) :
     ((familyWithFlatOnSource source).1.map (fun ⟨n,graph,rows⟩ => ⟨n,graph.adjacency,graph.matrix,rows⟩),
       (familyWithFlatOnSource source).2) = familyWithGraphOnSource source := by

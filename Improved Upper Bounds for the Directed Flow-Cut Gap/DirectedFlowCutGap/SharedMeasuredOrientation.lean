@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
 import DirectedFlowCutGap.MeasuredThresholdSignatures
 import DirectedFlowCutGap.MeasuredGroupedBandFamily
+import DirectedFlowCutGap.StoredThresholdCoordinates
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-! Reverse the already computed all-pairs table rather than search the
@@ -213,6 +214,97 @@ theorem familyRowsWithRetainedGroups_refines {n : Nat} (A : Adjacency n) (period
   · simp only [front,back] at forward
     simp only [ite_eq_right forward,true_and]
     omega
+
+def storedEntryOverhead (n width : Nat) : Nat :=
+  StoredThresholdCoordinates.prepareBudget n width+
+    2*(n*(n*StoredThresholdCoordinates.flagBudget n width))+
+      n*(n*(n*StoredThresholdCoordinates.coordinateBudget n width))
+
+/-- Use the represented threshold-coordinate bank for both orientation
+scans and for the clipped minima of the selected orientation. -/
+def familyRowsWithStoredEntries {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (entries : Vector (Vector Entry n) n) : List (GroupedCutRows n) × Nat :=
+  let stored := StoredThresholdCoordinates.prepare entries
+  let flag := StoredThresholdCoordinates.flag (n := n) stored.1
+  let coordinate := StoredThresholdCoordinates.coordinate (n := n) stored.1
+  let front := MeasuredThresholdSignatures.prepareCharged flag
+  let back := MeasuredThresholdSignatures.prepareCharged (swap flag)
+  let directed := compareGroupCounts front.1.2.length back.1.2.length
+  let grouping := stored.2+front.2+back.2+directed.2
+  if directed.1 then
+    let cuts := MeasuredGroupedBandFamily.familyRowsFromGroupsCharged A period periodValue periodEq positive front.1 coordinate
+    (cuts.1,grouping+cuts.2+4)
+  else
+    let cuts := MeasuredGroupedBandFamily.familyRowsFromGroupsCharged (transpose A) period periodValue periodEq positive
+      back.1 (swap coordinate)
+    (cuts.1.map GroupedCutRows.reverse,
+      grouping+transposeWork n+cuts.2+(cuts.1.map fun row => 4*row.arcs.length+3).sum+4)
+
+theorem familyRowsWithStoredEntries_refines {n width : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
+    (periodEq : periodValue = value period) (positive : 0 < value period)
+    (entries : Vector (Vector Entry n) n) (dimension : n.size ≤ width)
+    (fits : ∀ u v : Fin n, ((entries.get u).get v).2.size ≤ width) :
+    (familyRowsWithStoredEntries A period periodValue periodEq positive entries).1 =
+        (familyRowsWithRetainedGroups A period periodValue periodEq positive entries).1 ∧
+    (familyRowsWithStoredEntries A period periodValue periodEq positive entries).2 ≤
+        (familyRowsWithRetainedGroups A period periodValue periodEq positive entries).2+storedEntryOverhead n width := by
+  let stored := StoredThresholdCoordinates.prepare entries
+  let flag := StoredThresholdCoordinates.flag (n := n) stored.1
+  let coordinate := StoredThresholdCoordinates.coordinate (n := n) stored.1
+  have setup := StoredThresholdCoordinates.prepare_paid entries fits
+  have flagExact : (fun u v => (flag u v).1) = flags entries := by
+    funext u v
+    exact (StoredThresholdCoordinates.flag_spec entries u v dimension fits).1
+  have coordinateExact : (fun u v => (coordinate u v).1) = coordinates entries := by
+    funext u v
+    exact (StoredThresholdCoordinates.coordinate_spec entries u v dimension fits).1
+  have flagFee (u v : Fin n) : (flag u v).2 ≤ StoredThresholdCoordinates.flagBudget n width :=
+    (StoredThresholdCoordinates.flag_spec entries u v dimension fits).2
+  have coordinateFee (u v : Fin n) : (coordinate u v).2 ≤ StoredThresholdCoordinates.coordinateBudget n width :=
+    (StoredThresholdCoordinates.coordinate_spec entries u v dimension fits).2
+  have swapFlag : (fun u v => ((swap flag) u v).1) = swap (flags entries) := by
+    funext u v
+    exact congrFun (congrFun flagExact v) u
+  have swapCoordinate : (fun u v => ((swap coordinate) u v).1) = swap (coordinates entries) := by
+    funext u v
+    exact congrFun (congrFun coordinateExact v) u
+  obtain ⟨front,frontFee⟩ := MeasuredThresholdSignatures.prepareCharged_refines flag flagFee
+  obtain ⟨back,backFee⟩ := MeasuredThresholdSignatures.prepareCharged_refines (swap flag) (fun u v => flagFee v u)
+  rw [flagExact] at front frontFee
+  rw [swapFlag] at back backFee
+  let p := MeasuredThresholdSignatures.prepare (flags entries)
+  let q := MeasuredThresholdSignatures.prepare (swap (flags entries))
+  have capP : p.1.2.length ≤ n := MeasuredThresholdSignatures.groupCount_le (flags entries)
+  have capQ : q.1.2.length ≤ n := MeasuredThresholdSignatures.groupCount_le (swap (flags entries))
+  have frontBound := Nat.mul_le_mul_right (n*(n*StoredThresholdCoordinates.coordinateBudget n width)) capP
+  have backBound := Nat.mul_le_mul_right (n*(n*StoredThresholdCoordinates.coordinateBudget n width)) capQ
+  have original := MeasuredGroupedBandFamily.familyRowsFromGroupsCharged_refines A period periodValue periodEq positive
+    p.1 coordinate coordinateFee
+  have reversed := MeasuredGroupedBandFamily.familyRowsFromGroupsCharged_refines (transpose A) period periodValue periodEq
+    positive q.1 (swap coordinate) (fun u v => coordinateFee v u)
+  dsimp only at original reversed
+  rw [coordinateExact] at original
+  rw [swapCoordinate] at reversed
+  dsimp only [flag,coordinate,p,q,stored] at front back frontFee backFee original reversed frontBound backBound
+  unfold familyRowsWithStoredEntries familyRowsWithRetainedGroups
+  dsimp only
+  rw [front,back]
+  by_cases prefer : (compareGroupCounts p.1.2.length q.1.2.length).1 = true
+  · dsimp only [p,q] at prefer
+    simp only [ite_eq_left prefer,original.1,true_and,storedEntryOverhead]
+    omega
+  · dsimp only [p,q] at prefer
+    simp only [ite_eq_right prefer,reversed.1,true_and,storedEntryOverhead]
+    omega
+
+theorem storedEntryOverhead_mono {n m width bound : Nat} (size : n ≤ m) (widths : width ≤ bound) :
+    storedEntryOverhead n width ≤ storedEntryOverhead m bound := by
+  have setup := StoredThresholdCoordinates.prepareBudget_mono size widths
+  have flagsPaid := StoredThresholdCoordinates.flagBudget_mono size widths
+  have coordinatesPaid := StoredThresholdCoordinates.coordinateBudget_mono size widths
+  unfold storedEntryOverhead
+  gcongr
 
 def family {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : Nat)
     (periodEq : periodValue = value period) (positive : 0 < value period)

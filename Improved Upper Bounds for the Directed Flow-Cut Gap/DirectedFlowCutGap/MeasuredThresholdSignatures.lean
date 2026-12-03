@@ -174,23 +174,83 @@ private def rowLists {n : Nat} (flag : Fin n → Fin n → Bool) :=
 private def nonempty {n : Nat} (rows : Vector (List (Fin n) × Nat) n) : List (Fin n) × Nat :=
   select (fun s => !(rows.get s).1.isEmpty) (List.finRange n)
 
-def prepare {n : Nat} (flag : Fin n → Fin n → Bool) :
+private def finish {n : Nat} (rows : Vector (List (Fin n) × Nat) n) :
     (Vector (List (Fin n)) n × List (List (Fin n))) × Nat :=
-  let rows := rowLists flag
   let sources := nonempty rows
   let candidates := sources.1.map fun s => (rows.get s).1
   let keys := unique candidates
   ((rows.map Prod.fst,keys.1),(∑ s : Fin n,(rows.get s).2)+sources.2+candidates.length+keys.2+n+4)
 
+def prepare {n : Nat} (flag : Fin n → Fin n → Bool) :
+    (Vector (List (Fin n)) n × List (List (Fin n))) × Nat := finish (rowLists flag)
+
+private def selectCharged {n : Nat} (predicate : Fin n → Bool × Nat) : List (Fin n) → List (Fin n) × Nat
+  | [] => ([],1)
+  | x::xs =>
+    let tail := selectCharged predicate xs
+    let observed := predicate x
+    (if observed.1 then x::tail.1 else tail.1,tail.2+observed.2+5)
+
+private theorem selectCharged_refines {n fee : Nat} (predicate : Fin n → Bool × Nat) (xs : List (Fin n))
+    (paid : ∀ x ∈ xs, (predicate x).2 ≤ fee) :
+    (selectCharged predicate xs).1 = (select (fun x => (predicate x).1) xs).1 ∧
+      (selectCharged predicate xs).2 ≤ (select (fun x => (predicate x).1) xs).2+xs.length*fee := by
+  induction xs with
+  | nil => exact ⟨rfl,by simp only [selectCharged,select,List.length_nil,Nat.zero_mul,Nat.add_zero,le_rfl]⟩
+  | cons x xs ih =>
+    have read := paid x List.mem_cons_self
+    obtain ⟨same,tail⟩ := ih (fun y member => paid y (List.mem_cons_of_mem _ member))
+    simp only [selectCharged,select,same,List.length_cons,Nat.add_mul,Nat.one_mul,true_and]
+    omega
+
+/-- Read and charge each threshold flag once for the row being built. -/
+def prepareCharged {n : Nat} (flag : Fin n → Fin n → Bool × Nat) :
+    (Vector (List (Fin n)) n × List (List (Fin n))) × Nat :=
+  finish (Vector.ofFn fun s => selectCharged (flag s) (List.finRange n))
+
+private theorem finish_refines {n extra : Nat} (left right : Vector (List (Fin n) × Nat) n)
+    (same : ∀ s : Fin n, (left.get s).1 = (right.get s).1)
+    (paid : (∑ s : Fin n, (left.get s).2) ≤ (∑ s : Fin n, (right.get s).2)+extra) :
+    (finish left).1 = (finish right).1 ∧ (finish left).2 ≤ (finish right).2+extra := by
+  have getters : (fun s : Fin n => (left.get s).1) = fun s => (right.get s).1 := funext same
+  have sources : nonempty left = nonempty right := by
+    unfold nonempty
+    have predicate : (fun s : Fin n => !(left.get s).1.isEmpty) = fun s => !(right.get s).1.isEmpty := by
+      funext s
+      rw [same s]
+    rw [predicate]
+  have rows : left.map Prod.fst = right.map Prod.fst := by
+    apply Vector.ext
+    intro i hi
+    simpa only [Vector.getElem_map,Vector.get_eq_getElem] using same ⟨i,hi⟩
+  simp only [finish,sources,getters,rows,true_and]
+  omega
+
+theorem prepareCharged_refines {n fee : Nat} (flag : Fin n → Fin n → Bool × Nat)
+    (paid : ∀ s t, (flag s t).2 ≤ fee) :
+    (prepareCharged flag).1 = (prepare (fun s t => (flag s t).1)).1 ∧
+      (prepareCharged flag).2 ≤ (prepare (fun s t => (flag s t).1)).2+n*(n*fee) := by
+  let left := Vector.ofFn fun s => selectCharged (flag s) (List.finRange n)
+  let right := rowLists (fun s t => (flag s t).1)
+  have each (s : Fin n) := selectCharged_refines (flag s) (List.finRange n) (fun t _ => paid s t)
+  have same (s : Fin n) : (left.get s).1 = (right.get s).1 := by
+    simpa only [left,right,rowLists,Vector.get_ofFn] using (each s).1
+  have sum : (∑ s : Fin n, (left.get s).2) ≤ (∑ s : Fin n, (right.get s).2)+n*(n*fee) := by
+    calc
+      _ ≤ ∑ s : Fin n, ((right.get s).2+n*fee) := Finset.sum_le_sum (fun s _ => by
+        simpa only [left,right,rowLists,Vector.get_ofFn,List.length_finRange] using (each s).2)
+      _ = _ := by simp [Finset.sum_add_distrib]
+  exact finish_refines left right same sum
+
 theorem prepare_signatures {n : Nat} (flag : Fin n → Fin n → Bool) (s : Fin n) :
     (prepare flag).1.1.get s = (List.finRange n).filter (flag s) := by
-  simp only [prepare,rowLists,Vector.get_map,Vector.get_ofFn,select_value]
+  simp only [prepare,finish,rowLists,Vector.get_map,Vector.get_ofFn,select_value]
 
 theorem prepare_groups {n : Nat} (flag : Fin n → Fin n → Bool) :
     (prepare flag).1.2 =
       (((List.finRange n).filter fun s => (List.finRange n).any (flag s)).map fun s =>
         (List.finRange n).filter (flag s)).eraseDups := by
-  simp only [prepare,nonempty,rowLists,select_value,unique_value,Vector.get_ofFn]
+  simp only [prepare,finish,nonempty,rowLists,select_value,unique_value,Vector.get_ofFn]
   have sources : (fun s => !((List.finRange n).filter (flag s)).isEmpty) =
       (fun s => (List.finRange n).any (flag s)) := by
     funext s

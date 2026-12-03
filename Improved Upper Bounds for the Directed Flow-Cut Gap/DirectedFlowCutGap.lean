@@ -1792,6 +1792,7 @@ import DirectedFlowCutGap.SparsestVertexBridge
 import DirectedFlowCutGap.SparsestVertexCorollary
 import DirectedFlowCutGap.StoredDistanceTable
 import DirectedFlowCutGap.StoredGraphWalk
+import DirectedFlowCutGap.StoredThresholdCoordinates
 import DirectedFlowCutGap.StoredWalkRead
 import DirectedFlowCutGap.StreamedCanonicalInstructionRom
 import DirectedFlowCutGap.SubpolynomialBounds
