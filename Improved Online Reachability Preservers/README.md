@@ -1672,10 +1672,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   label, and counts the incidences in the retained rectangle. The minimum
   of these charges is the exact maximum mass that capped sublists can keep.
   A positive margin gives an original-average witness with at least \(M/8\)
-  under both budgets and at the starting cutoff. When the test on the whole
-  input fails and both averages are at least eight, the weighted complement
-  bound identifies a small set of rows and labels incident to over half the
-  input mass.
+  under both budgets and at the starting cutoff. For simple input rows, when the
+  whole-input test fails and both averages are at least eight, the weighted
+  complement bound identifies a small set of rows and labels incident to
+  over half the input mass.
   [Exact clipping criterion](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L307)
   · [Indexed witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L356)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenIncidenceCutCleaning.lean#L408)
