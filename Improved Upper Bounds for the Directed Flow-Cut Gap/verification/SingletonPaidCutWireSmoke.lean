@@ -112,3 +112,18 @@ def main : IO Unit := do
   unless measuredSmall == (some ∅, 0) && measuredDense == (some ∅, 0) && measuredMixed == (some ∅, 0) do
     throw (IO.userError "a skipped demand or closure stage still recorded work")
   IO.println "PASS below-unit and two-hop shortcuts return empty and record zero demand or closure work"
+  let wire := RationalTunableEdgeWire.drawSingletonPaidWork inaccessible source tape
+  unless wire.1 == some ⟨3,(paid,tape)⟩ &&
+      wire.2 == (MeasuredRescaleWire.unpackPaid source).2 + measured.2 + 4 do
+    throw (IO.userError "the measured singleton wire changed the cut or omitted parser work")
+  IO.println s!"PASS singleton wire charges parser and closure stages, preserves full tape, work {wire.2}"
+  let malformed : Bits := [true]
+  let bad := RationalTunableEdgeWire.drawSingletonPaidWork inaccessible malformed tape
+  unless bad.1.isNone && bad.2 == (MeasuredRescaleWire.unpackPaid malformed).2 + 3 do
+    throw (IO.userError "the malformed singleton wire reached a later stage")
+  IO.println s!"PASS malformed singleton wire records parser-only work {bad.2}"
+  let structural := RationalTunableEdgeWire.drawSingletonPaidWork inaccessible mixed tape
+  unless structural.1 == some ⟨3,(∅,tape)⟩ &&
+      structural.2 == (MeasuredRescaleWire.unpackPaid mixed).2 + 4 do
+    throw (IO.userError "the structural singleton wire charged a skipped demand or closure stage")
+  IO.println s!"PASS two-hop singleton wire keeps all tape and records parser-only stages, work {structural.2}"

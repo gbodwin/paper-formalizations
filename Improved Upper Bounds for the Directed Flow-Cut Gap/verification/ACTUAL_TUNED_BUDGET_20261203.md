@@ -118,3 +118,11 @@ The bound uses the weight storage width and the vertex count, with at most
 `n²` demands. The below-unit and two-hop shortcuts record zero work for
 these stages. The bound excludes the structural shortcut test, paid-mask
 construction, profile lookup and host storage operations.
+
+The measured literal entry `drawSingletonPaidWork` also accounts for
+source parsing and fixed wrapper work. It returns the exact prior optional
+wire result, including the entire supplied tape on success. Its recorded
+bound uses the decoded size and the source bit length. A rejected parse
+records only the parser and wrapper work. Computing the original total,
+checking the structural shortcut, constructing the paid mask and looking
+up the exact profile remain outside this ledger.
