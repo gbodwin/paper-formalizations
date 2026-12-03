@@ -130,9 +130,9 @@ theorem exists_halfSixInterval_cover_of_sparse_obstructions {n p : ℕ}
     have scale : 24 * P ≤ ∑ i, (paths i).length := Nat.mul_div_le _ _
     exact ⟨deleted, supported, cover, by omega⟩
 
-/-- If a disjoint packing is at most one twenty-fourth of the original
-mass, erasing before opposite pruning gives the indexed output-average
-half-six witness with retention (M/1568). -/
+/-- Either interval sparsity test gives the indexed output-average
+half-six witness with retention (M/1568). The packing test bounds
+every disjoint packing. -/
 theorem regularization_list_output_average_half_six_of_sparse_interval_obstructions {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (sparse : 10 * (halfSixIntervalRepairPatterns paths).card ≤ 9 * (∑ i, (paths i).length) ∨
@@ -175,5 +175,29 @@ theorem regularization_literal_output_average_half_six_of_sparse_interval_obstru
   dsimp only
   rw [inter_eq_right.mpr supported]
   omega
+
+/-- An input that fails the indexed cleaning guarantee must have both
+many distinct interval patterns and a large disjoint packing of them. -/
+theorem halfSix_interval_obstructions_of_no_output_average_cleaning {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (noClean :
+      let M := ∑ i, (paths i).length
+      ¬ ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+        (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+        M ≤ 1568 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean) :
+    let M := ∑ i, (paths i).length
+    9 * M < 10 * (halfSixIntervalRepairPatterns paths).card ∧
+      ∃ packing ⊆ halfSixIntervalRepairPatterns paths,
+        (packing : Set (Finset (Fin p × Fin n))).PairwiseDisjoint id ∧ M < 24 * packing.card := by
+  have blocked : ¬ (10 * (halfSixIntervalRepairPatterns paths).card ≤ 9 * (∑ i, (paths i).length) ∨
+      ∀ packing ⊆ halfSixIntervalRepairPatterns paths,
+        (packing : Set (Finset (Fin p × Fin n))).PairwiseDisjoint id →
+          24 * packing.card ≤ ∑ i, (paths i).length) :=
+    fun sparse => noClean (regularization_list_output_average_half_six_of_sparse_interval_obstructions
+      paths simple sparse free hn hp dense long)
+  push Not at blocked
+  exact blocked
 
 end OnlineReachabilityPreservers

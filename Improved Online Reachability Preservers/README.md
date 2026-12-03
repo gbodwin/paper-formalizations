@@ -2985,6 +2985,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
+  · [Obstructions when the indexed guarantee fails](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L181)
   · [Star families with no interval patterns](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L259).
 
   On the two sides of an opposite link, the two-step walks that continue
