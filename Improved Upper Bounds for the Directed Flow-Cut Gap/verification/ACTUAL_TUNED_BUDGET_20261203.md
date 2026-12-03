@@ -211,3 +211,13 @@ compare. Computing suitable caps for general inputs and
 bounding the cost of scoring the candidates are separate
 obligations. A finite feasible profile gives the stated
 original-budget short family.
+
+The tail-budget certificate has a verified obstruction. If clipping
+saves no mass, each row has at most d positive clipped arcs of weight
+at most a quarter, the original total exceeds d, and the common floor
+forces a positive drop, the rescaling inequality fails for every
+threshold profile. Retaining path demands with an alternative
+certificate remains possible. A separate Lean witness checks the
+complete directed graph on four vertices with one weight 1/128 and
+eleven weights 1/2. No tail threshold profile meets this certificate at
+the original dimension-and-budget factor and horizon parameter four.

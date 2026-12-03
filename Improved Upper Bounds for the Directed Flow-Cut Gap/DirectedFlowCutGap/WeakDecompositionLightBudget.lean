@@ -345,6 +345,86 @@ theorem tailBudgetCertificate_best_rows {n : Nat} (G : Digraph (Fin n)) (w : Fin
   exact (tail_budget_mass_iff_row_gain G w chosen (lossBound.trans quarter_le_one)).mpr
     (cutoffGain.trans (Finset.sum_le_sum fun u _ => gainLe u))
 
+/-- If clipping saves no mass and each row has at most `bound`
+positive arcs of weight at most a quarter, the rescaling certificate
+can fail even before searching thresholds. One forced positive drop
+makes the required budget exceed the mass saved when the original
+total is greater than `bound`. -/
+theorem no_tailBudgetCertificate_of_small_light_rows {n bound : Nat} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (minimum : ℝ≥0)
+    (noClip : totalEdgeWeight G (fun e => min 1 (w e)) = totalEdgeWeight G w)
+    (aboveBound : (bound : ℝ≥0) < totalEdgeWeight G w)
+    (lightCount : ∀ u : Fin n,
+      (Finset.univ.filter fun v : Fin n =>
+        let actual := actualEdgeWeight G (fun e => min 1 (w e)) (u,v)
+        0 < actual ∧ actual ≤ 1/4).card ≤ bound)
+    (forced : ∃ e,
+      0 < actualEdgeWeight G (fun e => min 1 (w e)) e ∧
+      actualEdgeWeight G (fun e => min 1 (w e)) e ≤ minimum) :
+    ¬ ∃ cutoff, TailBudgetCertificate G w minimum cutoff := by
+  rintro ⟨cutoff, floor, bounded, budget⟩
+  let capped e := min 1 (w e)
+  let loss := tailLightLoss G capped cutoff
+  let W := totalEdgeWeight G w
+  let dropped := tailLightWeight G capped cutoff
+  have row_le (u : Fin n) : outgoingLightMax G capped (cutoff u) u ≤ loss :=
+    Finset.single_le_sum (f := fun u => outgoingLightMax G capped (cutoff u) u)
+      (fun _ _ => bot_le) (Finset.mem_univ u)
+  have dropped_le (u v : Fin n) : dropped (u,v) ≤ outgoingLightMax G capped (cutoff u) u :=
+    Finset.le_sup (f := fun v => lightWeight G capped (cutoff u) (u,v)) (Finset.mem_univ v)
+  have positive : 0 < loss := by
+    obtain ⟨⟨u,v⟩,pos,belowFloor⟩ := forced
+    have isDropped : dropped (u,v) = actualEdgeWeight G capped (u,v) := by
+      have small : actualEdgeWeight G capped (u,v) ≤ cutoff u := belowFloor.trans (floor u)
+      simp [dropped, tailLightWeight, lightWeight, small]
+    exact (isDropped ▸ pos).trans_le ((dropped_le u v).trans (row_le u))
+  have rowMass (u : Fin n) : (∑ v, dropped (u,v)) ≤ (bound : ℝ≥0) * outgoingLightMax G capped (cutoff u) u := by
+    let active := Finset.univ.filter fun v => 0 < dropped (u,v)
+    have count : active.card ≤ bound := by
+      refine (Finset.card_le_card (t := Finset.univ.filter fun v =>
+        let actual := actualEdgeWeight G capped (u,v)
+        0 < actual ∧ actual ≤ 1/4) ?_).trans (lightCount u)
+      intro v inActive
+      have pos : 0 < dropped (u,v) := (Finset.mem_filter.mp inActive).2
+      have below : actualEdgeWeight G capped (u,v) ≤ cutoff u := by
+        by_contra above
+        simp [dropped, tailLightWeight, lightWeight, above] at pos
+      have same : dropped (u,v) = actualEdgeWeight G capped (u,v) := by
+        simp [dropped, tailLightWeight, lightWeight, below]
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ v, ?_⟩
+      exact ⟨same ▸ pos, same ▸ ((dropped_le u v).trans ((row_le u).trans bounded))⟩
+    have sum_eq : (∑ v ∈ active, dropped (u,v)) = ∑ v, dropped (u,v) := by
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro v _ outside
+      refine le_antisymm (le_of_not_gt ?_) bot_le
+      exact fun hp => outside (Finset.mem_filter.mpr ⟨Finset.mem_univ v, hp⟩)
+    rw [← sum_eq]
+    calc
+      _ ≤ ∑ _v ∈ active, outgoingLightMax G capped (cutoff u) u :=
+        Finset.sum_le_sum fun v _ => dropped_le u v
+      _ = (active.card : ℝ≥0) * outgoingLightMax G capped (cutoff u) u := by
+        simp [nsmul_eq_mul]
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast count) zero_le
+  have droppedMass : (∑ e, dropped e) ≤ (bound : ℝ≥0) * loss := by
+    rw [Fintype.sum_prod_type]
+    calc
+      _ ≤ ∑ u, (bound : ℝ≥0) * outgoingLightMax G capped (cutoff u) u :=
+        Finset.sum_le_sum fun u _ => rowMass u
+      _ = _ := (Finset.mul_sum ..).symm
+  have loss_le_one : loss ≤ 1 := bounded.trans
+    (div_le_self zero_le (by exact_mod_cast (show (1 : Nat) ≤ 4 by decide)))
+  have tooSmall : (1-loss)*W + (∑ e, dropped e) < W := by
+    calc
+      _ ≤ (1-loss)*W + (bound : ℝ≥0)*loss := add_le_add_right droppedMass _
+      _ < (1-loss)*W + W*loss := add_lt_add_right (mul_lt_mul_of_pos_right aboveBound positive) _
+      _ = W := by rw [mul_comm W loss, ← add_mul, tsub_add_cancel_of_le loss_le_one, one_mul]
+  have budget' : totalEdgeWeight G capped ≤ (1-loss)*W + ∑ e, dropped e := budget
+  have ret : W ≤ (1-loss)*W + ∑ e, dropped e := by
+    change totalEdgeWeight G w ≤ (1-loss)*W + ∑ e, dropped e
+    rw [← noClip]
+    exact budget'
+  exact (not_lt_of_ge ret) tooSmall
+
 def originalLightCutoff (n factor : ℕ) : ℝ≥0 := (4*(factor : ℝ≥0)*(n : ℝ≥0))⁻¹
 
 theorem originalLightCutoff_bounds {n k factor : ℕ} (nk : n≤k) (hk : 0<k) (positive : 0<factor) :
