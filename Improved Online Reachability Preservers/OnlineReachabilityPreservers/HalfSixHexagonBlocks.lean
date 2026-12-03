@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.HalfSixHexagonFreeRepair
+import OnlineReachabilityPreservers.HighGirthRankedCoverOptimization
 
 /-! Closed incidence rectangles and balanced deletion without six-cycles. -/
 
@@ -450,9 +451,65 @@ theorem IncidenceRectangleBlock.exists_balanced_deletion {n p : ℕ}
     · rw [card_map, two, max_eq_left block.rowSize]
       exact count
 
-/-- The deletion hits every original rectangle and removes at most half
-the incidences of each row and of each label. -/
-theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
+private theorem card_deletion_lower_for_two_rows {A B : Type*} [DecidableEq A] [DecidableEq B]
+    {rows : Finset A} {cols : Finset B} {deleted : Finset (A × B)}
+    (two : rows.card = 2) (hit : HitsIncidenceRectanglesIn rows cols deleted) :
+    cols.card - 1 ≤ deleted.card := by
+  obtain ⟨i, j, ij, rfl⟩ := card_eq_two.mp two
+  let touched := cols.filter (fun x => (i,x) ∈ deleted ∨ (j,x) ∈ deleted)
+  have atMostOne : (cols \ touched).card ≤ 1 := by
+    apply card_le_one_iff.mpr
+    intro x y hx hy
+    by_contra xy
+    obtain ⟨xCol, xFresh⟩ := mem_sdiff.mp hx
+    obtain ⟨yCol, yFresh⟩ := mem_sdiff.mp hy
+    obtain ⟨⟨r,v⟩, atHit⟩ := hit (by simp : i ∈ ({i,j} : Finset A))
+      (by simp : j ∈ ({i,j} : Finset A)) xCol yCol ij xy
+    obtain ⟨inRect, removed⟩ := mem_inter.mp atHit
+    obtain ⟨onRow, onCol⟩ := mem_product.mp inRect
+    simp only [mem_insert, mem_singleton] at onRow onCol
+    rcases onCol with rfl | rfl
+    · apply xFresh
+      exact mem_filter.mpr ⟨xCol, onRow.elim (fun eq => Or.inl (eq ▸ removed))
+        (fun eq => Or.inr (eq ▸ removed))⟩
+    · apply yFresh
+      exact mem_filter.mpr ⟨yCol, onRow.elim (fun eq => Or.inl (eq ▸ removed))
+        (fun eq => Or.inr (eq ▸ removed))⟩
+  have covered : touched ⊆ deleted.image Prod.snd := by
+    intro x hx
+    rcases (mem_filter.mp hx).2 with first | second
+    · exact mem_image.mpr ⟨(i,x), first, rfl⟩
+    · exact mem_image.mpr ⟨(j,x), second, rfl⟩
+  have counts : (cols \ touched).card + touched.card = cols.card :=
+    card_sdiff_add_card_eq_card (filter_subset _ _)
+  have paid := (card_le_card covered).trans card_image_le
+  omega
+
+/-- A deletion meeting all rectangles in a closed block must pay at least
+the cost of its balanced pivot repair. -/
+theorem IncidenceRectangleBlock.balanced_deletion_lower_bound {n p : ℕ}
+    {paths : Fin p → List (Fin n)} {rows : Finset (Fin p)} {cols : Finset (Fin n)}
+    {deleted : Finset (Fin p × Fin n)}
+    (block : IncidenceRectangleBlock paths rows cols)
+    (hit : HitsIncidenceRectanglesIn rows cols deleted) :
+    max rows.card cols.card - 1 ≤ deleted.card := by
+  rcases block.narrow with two | two
+  · rw [two, max_eq_right block.colSize]
+    exact card_deletion_lower_for_two_rows two hit
+  · let swap : Fin p × Fin n ↪ Fin n × Fin p := ⟨Prod.swap, Prod.swap_injective⟩
+    have turned : HitsIncidenceRectanglesIn cols rows (deleted.map swap) := by
+      intro x y i j hx hy hi hj xy ij
+      obtain ⟨cell, h⟩ := hit hi hj hx hy ij xy
+      obtain ⟨inRect, removed⟩ := mem_inter.mp h
+      obtain ⟨inRows, inCols⟩ := mem_product.mp inRect
+      exact ⟨swap cell, mem_inter.mpr
+        ⟨mem_product.mpr ⟨inCols, inRows⟩, mem_map_of_mem _ removed⟩⟩
+    rw [two, max_eq_left block.rowSize, ← card_map (s := deleted) swap]
+    exact card_deletion_lower_for_two_rows two turned
+
+/-- A minimum rectangle-hitting deletion also removes at most half of
+the incidences of each row and each label. -/
+theorem exists_optimal_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
     (paths : Fin p → List (Fin n)) (free : NoIncidenceHexagon paths) :
     ∃ deleted, deleted ⊆ pieceIncidences paths univ ∧
       (∀ ⦃i j x y⦄, i ≠ j → x ≠ y → x ∈ paths i → x ∈ paths j →
@@ -461,7 +518,12 @@ theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
       (∀ i, 2 * (deleted.filter (fun a => a.1 = i)).card ≤
         ((pieceIncidences paths univ).filter (fun a => a.1 = i)).card) ∧
       (∀ x, 2 * (deleted.filter (fun a => a.2 = x)).card ≤
-        ((pieceIncidences paths univ).filter (fun a => a.2 = x)).card) := by
+        ((pieceIncidences paths univ).filter (fun a => a.2 = x)).card) ∧
+      (∀ candidate : Finset (Fin p × Fin n),
+        (∀ ⦃i j x y⦄, i ≠ j → x ≠ y → x ∈ paths i → x ∈ paths j →
+          y ∈ paths i → y ∈ paths j →
+          (commonVertexPairRectangle i j x y ∩ candidate).Nonempty) →
+        deleted.card ≤ candidate.card) := by
   classical
   let blocks := (univ : Finset (Finset (Fin p) × Finset (Fin n))).filter
     (fun b => IncidenceRectangleBlock paths b.1 b.2)
@@ -476,10 +538,10 @@ theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
         (∀ i, 2 * ((mask b).filter (fun a => a.1 = i)).card ≤
           ((support b).filter (fun a => a.1 = i)).card) ∧
         (∀ x, 2 * ((mask b).filter (fun a => a.2 = x)).card ≤
-          ((support b).filter (fun a => a.2 = x)).card) := by
+          ((support b).filter (fun a => a.2 = x)).card) ∧
+        (mask b).card = max b.1.card b.2.card - 1 := by
     have valid := hasBlock on
-    obtain ⟨sub, hit, row, col, _⟩ := valid.exists_balanced_deletion.choose_spec
-    simpa only [mask, dite_eq_left valid, support] using And.intro sub ⟨hit, row, col⟩
+    simpa only [mask, dite_eq_left valid, support] using valid.exists_balanced_deletion.choose_spec
   have supportSub {b} (on : b ∈ blocks) : support b ⊆ pieceIncidences paths univ := by
     intro a ha
     obtain ⟨i, x⟩ := mem_product.mp ha
@@ -515,7 +577,7 @@ theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
       _ ≤ ∑ b ∈ blocks, ((support b).filter pred).card := sum_le_sum localBound
       _ = _ := (card_biUnion disjointFiltered).symm
       _ ≤ _ := card_le_card incl
-  refine ⟨deleted, ?_, ?_, ?_, ?_⟩
+  refine ⟨deleted, ?_, ?_, ?_, ?_, ?_⟩
   · intro c hc
     obtain ⟨b, on, gone⟩ := mem_biUnion.mp hc
     exact supportSub on ((maskSpec on).1 gone)
@@ -529,7 +591,58 @@ theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
   · intro i
     exact bounds (fun a => a.1 = i) (fun b on => (maskSpec on).2.2.1 i)
   · intro x
-    exact bounds (fun a => a.2 = x) (fun b on => (maskSpec on).2.2.2 x)
+    exact bounds (fun a => a.2 = x) (fun b on => (maskSpec on).2.2.2.1 x)
+  · intro candidate hits
+    let part (b : Finset (Fin p) × Finset (Fin n)) := candidate ∩ support b
+    have partDisj : (blocks : Set _).PairwiseDisjoint part := by
+      intro a ha b hb ne
+      exact (supportDisjoint ha hb ne).mono inter_subset_right inter_subset_right
+    have partSub : blocks.biUnion part ⊆ candidate := by
+      intro c on
+      obtain ⟨b, _, h⟩ := mem_biUnion.mp on
+      exact (mem_inter.mp h).1
+    have paid (b) (on : b ∈ blocks) : (mask b).card ≤ (part b).card := by
+      let block := hasBlock on
+      have localHits : HitsIncidenceRectanglesIn b.1 b.2 (part b) := by
+        intro i j x y hi hj hx hy ij xy
+        obtain ⟨c, h⟩ := hits ij xy (block.supported hi hx) (block.supported hj hx)
+          (block.supported hi hy) (block.supported hj hy)
+        obtain ⟨inside, hc⟩ := mem_inter.mp h
+        obtain ⟨atRow, atCol⟩ := mem_product.mp inside
+        have cRow : c.1 ∈ b.1 := by
+          simp only [mem_insert, mem_singleton] at atRow
+          rcases atRow with eq | eq
+          · exact eq.symm ▸ hi
+          · exact eq.symm ▸ hj
+        have cCol : c.2 ∈ b.2 := by
+          simp only [mem_insert, mem_singleton] at atCol
+          rcases atCol with eq | eq
+          · exact eq.symm ▸ hx
+          · exact eq.symm ▸ hy
+        exact ⟨c, mem_inter.mpr ⟨inside, mem_inter.mpr ⟨hc, mem_product.mpr ⟨cRow, cCol⟩⟩⟩⟩
+      rw [(maskSpec on).2.2.2.2]
+      exact block.balanced_deletion_lower_bound localHits
+    calc
+      deleted.card ≤ ∑ b ∈ blocks, (mask b).card := card_biUnion_le
+      _ ≤ ∑ b ∈ blocks, (part b).card := sum_le_sum paid
+      _ = (blocks.biUnion part).card := (card_biUnion partDisj).symm
+      _ ≤ candidate.card := card_le_card partSub
+
+/-- The deletion hits every original rectangle and removes at most half
+the incidences of each row and of each label. -/
+theorem exists_balanced_rectangle_erasure_of_no_incidence_hexagon {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (free : NoIncidenceHexagon paths) :
+    ∃ deleted, deleted ⊆ pieceIncidences paths univ ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ≠ y → x ∈ paths i → x ∈ paths j →
+        y ∈ paths i → y ∈ paths j →
+        (commonVertexPairRectangle i j x y ∩ deleted).Nonempty) ∧
+      (∀ i, 2 * (deleted.filter (fun a => a.1 = i)).card ≤
+        ((pieceIncidences paths univ).filter (fun a => a.1 = i)).card) ∧
+      (∀ x, 2 * (deleted.filter (fun a => a.2 = x)).card ≤
+        ((pieceIncidences paths univ).filter (fun a => a.2 = x)).card) := by
+  obtain ⟨deleted, supported, hit, rows, vertices, _⟩ :=
+    exists_optimal_balanced_rectangle_erasure_of_no_incidence_hexagon paths free
+  exact ⟨deleted, supported, @hit, rows, vertices⟩
 
 private theorem pieceIncidences_card_row_fiber {n p : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) (i : Fin p) :
@@ -552,9 +665,9 @@ private theorem pieceIncidences_card_vertex_fiber {n p : ℕ} (paths : Fin p →
     · simp [eq]
   rw [equal, card_product, card_singleton, mul_one]
 
-/-- The same sublists retain at least half of every path length and
-at least half of every original vertex degree. -/
-theorem exists_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
+/-- Among rowwise sublists with unique intersections, a maximum-mass
+repair retains at least half of each path length and vertex degree. -/
+theorem exists_optimal_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : NoIncidenceHexagon paths) :
     ∃ kept : Fin p → List (Fin n),
@@ -563,9 +676,13 @@ theorem exists_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
         y ∈ kept i → y ∈ kept j → x = y) ∧
       (∀ i, (paths i).length ≤ 2 * (kept i).length) ∧
       (∀ x, (occurrences (fun i => (paths i).toFinset) x).card ≤
-        2 * (occurrences (fun i => (kept i).toFinset) x).card) := by
-  obtain ⟨deleted, within, hit, rows, cols⟩ :=
-    exists_balanced_rectangle_erasure_of_no_incidence_hexagon paths free
+        2 * (occurrences (fun i => (kept i).toFinset) x).card) ∧
+      (∀ competing : Fin p → List (Fin n), (∀ i, (competing i).Sublist (paths i)) →
+        (∀ ⦃i j x y⦄, i ≠ j → x ∈ competing i → x ∈ competing j →
+          y ∈ competing i → y ∈ competing j → x = y) →
+        (∑ i, (competing i).length) ≤ ∑ i, (kept i).length) := by
+  obtain ⟨deleted, within, hit, rows, cols, optimal⟩ :=
+    exists_optimal_balanced_rectangle_erasure_of_no_incidence_hexagon paths free
   let kept := erasePieceIncidences paths deleted
   have sub (i) : (kept i).Sublist (paths i) := erasePieceIncidences_sublist paths deleted i
   have keptSimple (i) := (sub i).nodup (simple i)
@@ -581,7 +698,7 @@ theorem exists_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
     have split := card_sdiff_add_card_eq_card (filter_subset_filter pred within)
     rw [← equal] at split
     omega
-  refine ⟨kept, sub, ?_, ?_, ?_⟩
+  refine ⟨kept, sub, ?_, ?_, ?_, ?_⟩
   · intro i j x y ij xi xj yi yj
     by_contra xy
     obtain ⟨⟨a,b⟩, h⟩ := hit ij xy ((sub i).subset xi) ((sub j).subset xj)
@@ -600,6 +717,36 @@ theorem exists_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
   · intro x
     simpa only [pieceIncidences_card_vertex_fiber paths x,
       pieceIncidences_card_vertex_fiber kept x] using fiber (fun a => a.2 = x) (cols x)
+  · intro competing subs unique
+    obtain ⟨other, supported, equal⟩ :=
+      exists_supported_erasePieceIncidences_eq_of_sublist paths competing simple subs
+    have rects := hits_commonVertexPairRectangles_of_unique_erased paths other
+      (by rw [equal]; exact @unique)
+    have bound : deleted.card ≤ other.card := optimal other
+      (fun {_ _ _ _} ij xy xi xj yi yj =>
+        rects _ (commonVertexPairRectangle_mem ij xy xi yi xj yj))
+    have retained := erasePieceIncidences_mass_add_loss simple univ deleted
+    have comparison := erasePieceIncidences_mass_add_loss simple univ other
+    rw [inter_eq_right.mpr within] at retained
+    rw [equal, inter_eq_right.mpr supported] at comparison
+    change (∑ i, (competing i).length) ≤ ∑ i, (erasePieceIncidences paths deleted i).length
+    omega
+
+/-- The same sublists retain at least half of every path length and
+at least half of every original vertex degree. -/
+theorem exists_balanced_intersection_repair_of_no_incidence_hexagon {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : NoIncidenceHexagon paths) :
+    ∃ kept : Fin p → List (Fin n),
+      (∀ i, (kept i).Sublist (paths i)) ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j →
+        y ∈ kept i → y ∈ kept j → x = y) ∧
+      (∀ i, (paths i).length ≤ 2 * (kept i).length) ∧
+      (∀ x, (occurrences (fun i => (paths i).toFinset) x).card ≤
+        2 * (occurrences (fun i => (kept i).toFinset) x).card) := by
+  obtain ⟨kept, sub, unique, rows, vertices, _⟩ :=
+    exists_optimal_balanced_intersection_repair_of_no_incidence_hexagon paths simple free
+  exact ⟨kept, sub, @unique, rows, vertices⟩
 
 /-- If every original degree and length is at least half of its original
 average and at most four times that average, the balanced sublist repair

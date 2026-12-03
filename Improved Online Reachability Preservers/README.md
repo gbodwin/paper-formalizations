@@ -2227,22 +2227,33 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 - Without an incidence six-cycle, every rectangle lies in a closed complete
   bipartite block with one side of size two. Two such blocks sharing an
   incidence coincide. In each block keep one shared pivot on the larger
-  side and split the remaining incidences evenly between the two labels
-  on the smaller side. The block loses exactly one fewer incidence than
-  the size of its larger side. Combining the disjoint deletions leaves
-  each pair of paths with at most one common vertex and retains at least
-  half of every path length and every vertex degree. If every original
+  side and split the remaining labels as evenly as possible between the
+  two labels on the smaller side, keeping one incidence for each
+  nonpivot label. The block loses exactly one fewer incidence than the
+  size of its larger side. For simple input paths, the disjoint deletions
+  leave each pair of paths with at most one common vertex and retain at
+  least half of every path length and every vertex degree. If every original
   length and degree lies between half and four times its own original
   average, the same repair meets all four original-average caps. This
   includes biregular input. The repair preserves both bridge exclusions
   at every cutoff where they originally hold and keeps the original
   budgets.
-  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L118)
-  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L243)
-  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L407)
-  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L557)
-  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L609)
-  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L660).
+  [Closed blocks](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L119)
+  · [Disjointness](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L244)
+  · [Block deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L408)
+  · [Simultaneous half retention](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L737)
+  · [Original-average caps](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L756)
+  · [Biregular case](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L807).
+
+  The same repair attains the largest retained incidence count among
+  order-preserving sublists with unique pairwise intersections. In a
+  block with two rows, two untouched columns would form a surviving
+  rectangle. Every feasible deletion therefore pays for all but one
+  column, and the transposed bound applies to a block with two columns.
+  The blocks are incidence-disjoint, so these costs add.
+  [Block lower bound](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L490)
+  · [Minimum rectangle deletion](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L512)
+  · [Maximum-mass balanced sublists](OnlineReachabilityPreservers/HalfSixHexagonBlocks.lean#L670).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
