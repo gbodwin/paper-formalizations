@@ -222,3 +222,9 @@ follow from a different argument. A separate Lean witness checks the
 complete directed graph on four vertices with one weight 1/128 and
 eleven weights 1/2. No tail threshold profile meets this certificate at
 the original dimension-and-budget factor and horizon parameter four.
+
+The same witness now gives an explicit one-cut family. Cutting the
+eleven half-weight arcs leaves every avoiding path with total weight
+at most 1/128. The cut meets every original threshold-one demand,
+and each selected arc obeys the factor-two marginal allowance at the
+original universal factor.
