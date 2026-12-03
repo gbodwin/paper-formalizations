@@ -1,5 +1,5 @@
 import Mathlib.Data.List.Lex
-import OnlineReachabilityPreservers.HalfFivePathCleaning
+import OnlineReachabilityPreservers.HalfFiveReorderedPathCuts
 
 /-! Align path cuts on complete reverse pairs while preserving original row order. -/
 
@@ -65,84 +65,42 @@ theorem canonicalPathPieces_length {I V : Type*} [LinearOrder I] [LinearOrder V]
       _ = (((paths i.fst).reverse).filter keep).length := by rw [List.filter_reverse,List.length_reverse]
       _ = _ := (congrArg (fun row => (row.filter keep).length) backward).symm
 
-private theorem canonicalPathBlock_eq {I V : Type*} [LinearOrder I] [LinearOrder V]
-    {paths : I → List V} {L : ℕ} {a b : CanonicalPathBlockIndex paths L}
-    (parent : a.fst=b.fst) (index : a.snd.val=b.snd.val) : a=b := by
-  rcases a with ⟨i,u⟩
-  rcases b with ⟨j,v⟩
-  change i=j at parent
-  subst j
-  obtain rfl := Fin.ext index
-  rfl
-
 /-- In this class, each oppositely ordered common comparison comes
 from two complete reverse rows. -/
 def CompleteReverseComparisons {I V : Type*} [DecidableEq V] (paths : I → List V) : Prop :=
   ∀ ⦃i j x y⦄, Before paths i x y → Before paths j y x → paths j=(paths i).reverse
 
+theorem widthCanonicalRow_perm {V : Type*} [LinearOrder V] (row : List V) :
+    (widthCanonicalRow row).Perm row := by
+  rcases widthCanonicalRow_eq_or_reverse row with h | h
+  · rw [h]
+  · rw [h]
+    exact List.reverse_perm row
+
+private theorem widthCanonicalRow_aligned {I V : Type*} [LinearOrder V] (paths : I → List V)
+    (complete : CompleteReverseComparisons paths) :
+    AlignedOppositeRanks paths (fun i => widthCanonicalRow (paths i)) := by
+  intro i j x y forward backward
+  have same : widthCanonicalRow (paths j) = widthCanonicalRow (paths i) := by
+    rw [complete forward backward, widthCanonicalRow_reverse]
+  exact ⟨congrArg (List.idxOf x) same.symm, congrArg (List.idxOf y) same.symm⟩
+
 /-- Complete reverse comparisons cannot straddle just one of the two cuts. -/
 theorem no_oppositeWidthConflict_canonicalPathPieces {n p : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) (complete : CompleteReverseComparisons paths) (L : ℕ)
     {a b : CanonicalPathBlockIndex paths L × Fin n} :
-    ¬ OppositeWidthConflict paths (canonicalPathPieces paths L) Sigma.fst a b := by
-  let pieces := canonicalPathPieces paths L
-  have lift {i x y} (step : Before pieces i x y) : Before paths i.fst x y :=
-    listBefore_of_sublist (paths := fun j : CanonicalPathBlockIndex paths L => paths j.fst)
-      (simple i.fst) (canonicalPathPieces_sublist paths L i) step
-  have block {i : CanonicalPathBlockIndex paths L} {x : Fin n} (on : x∈pieces i) :
-      (widthCanonicalRow (paths i.fst)).idxOf x/L=i.snd.val :=
-    (mem_localPathBlock.mp (canonicalPathPieces_mem.mp on)).2
-  intro edge
-  have first := block edge.left_mem
-  have second := block edge.right_mem
-  rcases edge with ⟨same,_,x,⟨i,diff,parent,on,_,forward,reverse⟩ |
-    ⟨j,diff,parent,on,_,forward,reverse⟩⟩
-  · have reverseRow := complete forward (same.symm ▸ lift reverse)
-    have align : widthCanonicalRow (paths b.1.fst)=widthCanonicalRow (paths a.1.fst) := by
-      rw [reverseRow,widthCanonicalRow_reverse]
-    have across := block on
-    have within := block reverse.2.1
-    have sameAcross := congrArg (fun r => (widthCanonicalRow (paths r)).idxOf x/L) parent
-    have across' := sameAcross.symm.trans across
-    rw [align] at within second
-    rw [← same,first] at second
-    exact diff (canonicalPathBlock_eq parent (across'.symm.trans (within.trans second.symm)))
-  · have reverseRow := complete (lift forward) (same.symm ▸ reverse)
-    have align : widthCanonicalRow (paths b.1.fst)=widthCanonicalRow (paths a.1.fst) := by
-      rw [reverseRow,widthCanonicalRow_reverse]
-    have across := block on
-    have within := block forward.1
-    have sameAcross := congrArg (fun r => (widthCanonicalRow (paths r)).idxOf x/L) parent
-    have across' := sameAcross.symm.trans across
-    rw [align] at across'
-    rw [align,← same,first] at second
-    exact diff (canonicalPathBlock_eq parent (across'.symm.trans (within.trans second)))
+    ¬ OppositeWidthConflict paths (canonicalPathPieces paths L) Sigma.fst a b :=
+  no_oppositeWidthConflict_reorderedPathPieces paths (fun i => widthCanonicalRow (paths i)) simple
+    (fun i => widthCanonicalRow_perm (paths i)) (widthCanonicalRow_aligned paths complete) L
 
 /-- For complete reverse comparisons, the aligned split preserves
 half-five exclusion without any deletion for the path cuts. -/
 theorem canonicalPathPieces_halfFive {n p : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 5)
     (complete : CompleteReverseComparisons paths) (L : ℕ) :
-    HalfBridgeFree (Before (canonicalPathPieces paths L)) 5 := by
-  classical
-  let canonical := fun i => widthCanonicalRow (paths i)
-  let pieces := canonicalPathPieces paths L
-  have pieceSimple (i : CanonicalPathBlockIndex paths L) : (pieces i).Nodup :=
-    (canonicalPathPieces_sublist paths L i).nodup (simple i.fst)
-  have lift {i x y} (step : Before pieces i x y) : Before paths i.fst x y :=
-    listBefore_of_sublist (paths := fun j : CanonicalPathBlockIndex paths L => paths j.fst)
-      (simple i.fst) (canonicalPathPieces_sublist paths L i) step
-  have apart {i j x} (diff : i≠j) (same : i.fst=j.fst) (left : x∈pieces i) (right : x∈pieces j) : False :=
-    splitListPaths_disjoint diff same (canonicalPathPieces_mem.mp left) (canonicalPathPieces_mem.mp right)
-  have kept := eraseOppositeWidthConflicts_halfFree free pieceSimple
-    (block_parent_mono (fun i => (canonical i).toFinset) L) (fun {_ _ _} => lift)
-    (fun {_ _ _} => apart) ∅ (fun {_ _} edge => (no_oppositeWidthConflict_canonicalPathPieces paths simple complete L edge).elim)
-  have equal : erasePieceIncidences pieces ∅=pieces := by
-    funext i
-    simp [erasePieceIncidences]
-  change HalfBridgeFree (Before pieces) 5
-  rw [← equal]
-  exact kept
+    HalfBridgeFree (Before (canonicalPathPieces paths L)) 5 :=
+  reorderedPathPieces_halfFive paths (fun i => widthCanonicalRow (paths i)) simple
+    (fun i => widthCanonicalRow_perm (paths i)) free (widthCanonicalRow_aligned paths complete) L
 
 /-- The ordinary quadratic row trim for dense inputs retains at least
 29M/31 after orienting cuts canonically. The block lengths are unchanged. -/
@@ -151,23 +109,8 @@ theorem trimCanonicalPathPieces_at_original_width {n p : ℕ} (paths : Fin p →
     let M := ∑ i, (paths i).length
     let L := 4*M/p
     ∃ B : Finset (CanonicalPathBlockIndex paths L), B.card≤p ∧
-      29*M≤31*(∑ i∈ B, (canonicalPathPieces paths L i).length) := by
-  let M := ∑ i, (paths i).length
-  let L := 4*M/p
-  let canonical := fun i => widthCanonicalRow (paths i)
-  have converted : (∑ i, (canonical i).length)=M := by simp [canonical,M]
-  have dense' : 8*p≤∑ i, (canonical i).length := by simpa only [converted] using dense
-  have fitted := trimSplitListPaths_at_original_width canonical
-    (fun i => widthCanonicalRow_simple (simple i)) hp dense'
-  rw [converted] at fitted
-  obtain ⟨B,budget,cost⟩ := fitted
-  have count : (∑ i ∈ univ \ B, (splitListPaths canonical L i).length)
-      +(∑ i∈B, (splitListPaths canonical L i).length)=M := by
-    rw [sum_sdiff (subset_univ B),splitListPaths_size canonical (fun i => widthCanonicalRow_simple (simple i)),converted]
-  change 31*(∑ i ∈ univ \ B, (splitListPaths canonical L i).length)≤2*M at cost
-  refine ⟨B,budget,?_⟩
-  simp only [canonicalPathPieces_length]
-  change 29*M≤31*(∑ i∈B, (splitListPaths canonical L i).length)
-  omega
+      29*M≤31*(∑ i∈ B, (canonicalPathPieces paths L i).length) :=
+  trimReorderedPathPieces_at_original_width paths (fun i => widthCanonicalRow (paths i)) simple
+    (fun i => widthCanonicalRow_perm (paths i)) hp dense
 
 end OnlineReachabilityPreservers

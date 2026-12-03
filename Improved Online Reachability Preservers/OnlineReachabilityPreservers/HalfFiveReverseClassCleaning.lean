@@ -272,6 +272,101 @@ theorem canonicalPathPieces_completeReverseComparisons {n p : ℕ}
   rw [testJ]
   exact (congrArg (fun row => row.filter test) reverseRow).trans List.filter_reverse
 
+/-- A fitted path family with opposite comparisons confined to groups
+of size at most two can be split at vertices and peeled within the original
+budgets. The path widths and mass are measured against the original input. -/
+theorem regularization_list_frozen_half_five_of_grouped_rows {I : Type*}
+    [LinearOrder I] [Fintype I] {n p M : ℕ} (pieces : I → List (Fin n))
+    (pieceSimple : ∀ i, (pieces i).Nodup) (piecesFree : HalfBridgeFree (Before pieces) 5)
+    (group : I → I)
+    (together : ∀ ⦃i j x y⦄, Before pieces i x y → Before pieces j y x → group i = group j)
+    (small : ∀ g, ((univ : Finset I).filter (fun i => group i = g)).card ≤ 2)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (pathsFit : Fintype.card I ≤ p) (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (enough : 29 * M ≤ 31 * ∑ i, (pieces i).length) (total : ∑ i, (pieces i).length ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  classical
+  let D := 4 * M / n
+  let R := D / 2
+  let copies := widthGroupedRows pieces group R
+  let sets := fun i => (copies i).toFinset
+  let K := ∑ i : I, (copies i).length
+  have copiesFree : HalfBridgeFree (Before copies) 5 :=
+    widthGroupedRows_halfFive pieces pieceSimple piecesFree group R
+      (fun {_ _ _ _} x y => together x y)
+  have copySimple (i : I) : (copies i).Nodup :=
+    List.Nodup.of_map Sigma.fst ((widthGroupedRows_project pieces group R i).symm ▸ pieceSimple i)
+  have sameLength (i : I) : (copies i).length=(pieces i).length := by
+    let project (v : GroupedWidthVertex pieces group R) := v.fst
+    calc
+      (copies i).length = ((copies i).map project).length := (List.length_map (f := project)).symm
+      _ = (pieces i).length := congrArg List.length (widthGroupedRows_project pieces group R i)
+  have cardMass : (∑ i : I, (sets i).card)=K :=
+    sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (copySimple i))
+  have Kcount : K = ∑ i, (pieces i).length :=
+    sum_congr rfl (fun i _ => sameLength i)
+  have heavy : 29 * M ≤ 31 * K := Kcount ▸ enough
+  have limit : K ≤ M := Kcount ▸ total
+  have room : M≤R*n := by
+    have floor := four_average_width_product hn (M := M)
+    change 4*M<D*n+n at floor
+    have block : D≤2*R+1 := by
+      have div := Nat.mod_add_div D 2
+      have bound : D%2<2 := Nat.mod_lt _ (by decide)
+      change D%2+2*R=D at div
+      omega
+    have paid : D*n≤2*(R*n)+n := calc
+      _ ≤ (2*R+1)*n := Nat.mul_le_mul_right _ block
+      _ = _ := by ring
+    omega
+  have Mpos : 0<M := hn.trans_le dense
+  have Rpos : 0<R := by
+    by_contra! absent
+    rw [Nat.eq_zero_of_le_zero absent,zero_mul] at room
+    omega
+  obtain ⟨degree,full,profile,remainder⟩ := widthGroupedRows_block_profile pieces group Rpos small
+  have rest : (univ \ full).card≤n := by simpa only [Fintype.card_fin] using remainder.le
+  have fits : (∑ i : I, (sets i).card)≤R*n := cardMass ▸ limit.trans room
+  obtain ⟨A,verticesFit,loss,quad,conserved⟩ :=
+    trim_full_vertex_blocks_quadratic_of_lower_bound sets full Rpos profile rest fits
+  rw [rectanglePaths_univ_rows_mass,cardMass] at conserved
+  change 4*(R*n)*loss≤(∑ i : I, (sets i).card)^2 at quad
+  rw [cardMass] at quad
+  have lossBound : 4*loss≤M := by
+    apply (Nat.mul_le_mul_left_iff Mpos).mp
+    calc
+      M*(4*loss) ≤ (R*n)*(4*loss) := Nat.mul_le_mul_right _ room
+      _ = 4*(R*n)*loss := by ring
+      _ ≤ K^2 := quad
+      _ ≤ M^2 := Nat.pow_le_pow_left limit _
+      _ = M*M := by ring
+  have length (i : I) : (copies i).length ≤ 4 * M / p := by
+    rw [sameLength]
+    exact width i
+  have degreeCap (v : GroupedWidthVertex pieces group R) : (occurrences sets v).card≤D :=
+    (degree v).trans (Nat.mul_div_le D 2)
+  refine regularization_list_frozen_after_kept_vertices (half := true) (k := 5)
+    copies copySimple copiesFree hn hp dense long (by decide) A verticesFit
+    pathsFit length degreeCap limit ?_
+  change (M:ℝ)/8 ≤ ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)
+    -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*(Fintype.card I:ℝ)
+  have vFee : (M:ℝ)/(4*(n:ℝ))*A.card ≤ (M:ℝ)/4 := calc
+    _ ≤ (M:ℝ)/(4*(n:ℝ))*(n:ℝ) :=
+      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr verticesFit) (by positivity)
+    _ = _ := by field_simp [show (n:ℝ)≠0 by exact_mod_cast hn.ne']
+  have pFee : (M:ℝ)/(4*(p:ℝ))*(Fintype.card I) ≤ (M:ℝ)/4 := calc
+    _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) :=
+      mul_le_mul_of_nonneg_left (Nat.cast_le.mpr pathsFit) (by positivity)
+    _ = _ := by field_simp [show (p:ℝ)≠0 by exact_mod_cast hp.ne']
+  have big : 29*(M:ℝ)≤31*(K:ℝ) := by exact_mod_cast heavy
+  have few : 4*(loss:ℝ)≤(M:ℝ) := by exact_mod_cast lossBound
+  have sumEq : ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)+(loss:ℝ)=(K:ℝ) := by
+    exact_mod_cast conserved
+  linarith only [vFee,pFee,big,few,sumEq,Nat.cast_nonneg (α := ℝ) M]
+
 /-- The original-average factor-four caps hold at half cutoff five
 when every opposite comparison comes from complete reverse rows.
 The original budgets and at least one eighth of the mass are retained. -/
@@ -285,9 +380,7 @@ theorem regularization_list_frozen_half_five_of_complete_reversals {n p : ℕ}
       M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
   classical
   let M := ∑ i, (paths i).length
-  let D := 4*M/n
   let L := 4*M/p
-  let R := D/2
   by_cases many : 8*max n p≤M
   · have pDense : 8*p≤M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans many
     obtain ⟨B,pathsFit,enough⟩ := trimCanonicalPathPieces_at_original_width paths simple hp pDense
@@ -301,96 +394,27 @@ theorem regularization_list_frozen_half_five_of_complete_reversals {n p : ℕ}
     have piecesComplete : CompleteReverseComparisons pieces :=
       fun {_ _ _ _} x y => canonicalPathPieces_completeReverseComparisons paths simple complete L x y
     let group := reverseWidthGroup pieces
-    let copies := widthGroupedRows pieces group R
-    let sets := fun i => (copies i).toFinset
-    let K := ∑ i : B, (copies i).length
-    have copiesFree : HalfBridgeFree (Before copies) 5 :=
-      widthGroupedRows_halfFive pieces pieceSimple piecesFree group R
-        (fun {_ _ _ _} x y => reverseWidthGroup_eq_of_opposite pieces piecesComplete x y)
-    have copySimple (i : B) : (copies i).Nodup :=
-      List.Nodup.of_map Sigma.fst ((widthGroupedRows_project pieces group R i).symm ▸ pieceSimple i)
-    have sameLength (i : B) : (copies i).length=(pieces i).length := by
-      let project (v : GroupedWidthVertex pieces group R) := v.fst
-      calc
-        (copies i).length = ((copies i).map project).length := (List.length_map (f := project)).symm
-        _ = (pieces i).length := congrArg List.length (widthGroupedRows_project pieces group R i)
-    have cardMass : (∑ i : B, (sets i).card)=K :=
-      sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (copySimple i))
-    have Kcount : K=∑ i ∈ B, (canonicalPathPieces paths L i).length := by
-      calc
-        _ = ∑ i : B, (pieces i).length := sum_congr rfl (fun i _ => sameLength i)
-        _ = _ := sum_attach B (fun i => (canonicalPathPieces paths L i).length)
-    change 29*M≤31*(∑ i ∈ B, (canonicalPathPieces paths L i).length) at enough
-    have heavy : 29*M≤31*K := Kcount ▸ enough
-    have limit : K≤M := by
-      rw [Kcount]
-      calc
-        _ ≤ ∑ i, (canonicalPathPieces paths L i).length := sum_le_sum_of_subset (subset_univ B)
-        _ = ∑ i, (widthCanonicalRow (paths i)).length := by
-          simp only [canonicalPathPieces_length,splitListPaths_size
-            (fun i => widthCanonicalRow (paths i)) (fun i => widthCanonicalRow_simple (simple i))]
-        _ = M := by simp [M]
-    have room : M≤R*n := by
-      have floor := four_average_width_product hn (M := M)
-      change 4*M<D*n+n at floor
-      have block : D≤2*R+1 := by
-        have div := Nat.mod_add_div D 2
-        have bound : D%2<2 := Nat.mod_lt _ (by decide)
-        change D%2+2*R=D at div
-        omega
-      have paid : D*n≤2*(R*n)+n := calc
-        _ ≤ (2*R+1)*n := Nat.mul_le_mul_right _ block
-        _ = _ := by ring
-      omega
-    have Mpos : 0<M := hn.trans_le dense
-    have Rpos : 0<R := by
-      by_contra! absent
-      rw [Nat.eq_zero_of_le_zero absent,zero_mul] at room
-      omega
-    obtain ⟨degree,full,profile,remainder⟩ := widthGroupedRows_block_profile pieces group Rpos
-      (reverseWidthGroup_fiber_le_two pieces pieceSimple piecesFree)
-    have rest : (univ \ full).card≤n := by simpa only [Fintype.card_fin] using remainder.le
-    have fits : (∑ i : B, (sets i).card)≤R*n := cardMass ▸ limit.trans room
-    obtain ⟨A,verticesFit,loss,quad,conserved⟩ :=
-      trim_full_vertex_blocks_quadratic_of_lower_bound sets full Rpos profile rest fits
-    rw [rectanglePaths_univ_rows_mass,cardMass] at conserved
-    change 4*(R*n)*loss≤(∑ i : B, (sets i).card)^2 at quad
-    rw [cardMass] at quad
-    have lossBound : 4*loss≤M := by
-      apply (Nat.mul_le_mul_left_iff Mpos).mp
-      calc
-        M*(4*loss) ≤ (R*n)*(4*loss) := Nat.mul_le_mul_right _ room
-        _ = 4*(R*n)*loss := by ring
-        _ ≤ K^2 := quad
-        _ ≤ M^2 := Nat.pow_le_pow_left limit _
-        _ = M*M := by ring
-    have length (i : B) : (copies i).length ≤ L := by
-      rw [sameLength]
-      change (canonicalPathPieces paths L i.val).length≤L
+    have count : (∑ i : B, (pieces i).length) =
+        ∑ i ∈ B, (canonicalPathPieces paths L i).length :=
+      sum_attach B (fun i => (canonicalPathPieces paths L i).length)
+    have width (i : B) : (pieces i).length ≤ L := by
+      change (canonicalPathPieces paths L i.val).length ≤ L
       rw [canonicalPathPieces_length]
       exact localPathBlock_length _ (widthCanonicalRow_simple (simple i.val.fst))
         (four_average_width hp long).1 _
-    have degreeCap (v : GroupedWidthVertex pieces group R) : (occurrences sets v).card≤D :=
-      (degree v).trans (Nat.mul_div_le D 2)
-    refine regularization_list_frozen_after_kept_vertices (half := true) (k := 5)
-      copies copySimple copiesFree hn hp dense long (by decide) A verticesFit
-      ((Fintype.card_coe B).le.trans pathsFit) length degreeCap limit ?_
-    change (M:ℝ)/8 ≤ ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)
-      -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*(Fintype.card B:ℝ)
-    rw [Fintype.card_coe]
-    have vFee : (M:ℝ)/(4*(n:ℝ))*A.card ≤ (M:ℝ)/4 := calc
-      _ ≤ (M:ℝ)/(4*(n:ℝ))*(n:ℝ) :=
-        mul_le_mul_of_nonneg_left (Nat.cast_le.mpr verticesFit) (by positivity)
-      _ = _ := by field_simp [show (n:ℝ)≠0 by exact_mod_cast hn.ne']
-    have pFee : (M:ℝ)/(4*(p:ℝ))*B.card ≤ (M:ℝ)/4 := calc
-      _ ≤ (M:ℝ)/(4*(p:ℝ))*(p:ℝ) :=
-        mul_le_mul_of_nonneg_left (Nat.cast_le.mpr pathsFit) (by positivity)
-      _ = _ := by field_simp [show (p:ℝ)≠0 by exact_mod_cast hp.ne']
-    have big : 29*(M:ℝ)≤31*(K:ℝ) := by exact_mod_cast heavy
-    have few : 4*(loss:ℝ)≤(M:ℝ) := by exact_mod_cast lossBound
-    have sumEq : ((∑ v ∈ A, (occurrences sets v).card : ℕ):ℝ)+(loss:ℝ)=(K:ℝ) := by
-      exact_mod_cast conserved
-    linarith only [vFee,pFee,big,few,sumEq,Nat.cast_nonneg (α := ℝ) M]
+    have total : (∑ i : B, (pieces i).length) ≤ M := by
+      rw [count]
+      calc
+        _ ≤ ∑ i, (canonicalPathPieces paths L i).length := sum_le_sum_of_subset (subset_univ B)
+        _ = ∑ i, (widthCanonicalRow (paths i)).length := by
+          simp only [canonicalPathPieces_length, splitListPaths_size
+            (fun i => widthCanonicalRow (paths i)) (fun i => widthCanonicalRow_simple (simple i))]
+        _ = M := by simp [M]
+    refine regularization_list_frozen_half_five_of_grouped_rows pieces pieceSimple piecesFree group
+      (fun {_ _ _ _} x y => reverseWidthGroup_eq_of_opposite pieces piecesComplete x y)
+      (reverseWidthGroup_fiber_le_two pieces pieceSimple piecesFree)
+      hn hp dense long ((Fintype.card_coe B).le.trans pathsFit) width ?_ total
+    rwa [count]
   · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
       regularization_list_frozen_low_mass paths simple free (by decide) hn hp dense long (by omega)
     exact ⟨v,vFit,q,qFit,clean,nodup,fun _ bound b _ => (allowed bound).false b,lower,upper,caps⟩

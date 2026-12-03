@@ -1781,17 +1781,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   It retains the ordinary block lengths, so fitting the row budget
   in the dense case keeps at least \(29M/31\).
   [Orientation under reversal](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L17)
-  · [Path cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L123)
-  · [Dense row-budget fit](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L149).
-- When every opposite comparison comes from complete reverse rows,
-  group the paired pieces before splitting vertices. The construction
+  · [Path cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L98)
+  · [Dense row-budget fit](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L107).
+- In a simple half-five-free input where every opposite comparison
+  comes from complete reverse rows, group the paired pieces before
+  splitting vertices. The construction
   fits both original budgets and all four original-average caps,
   retaining at least \(M/8\) at half cutoff five when the original
   mass is at least both positive budgets. It also applies to distinct
   nonempty rows and returns a witness with distinct nonempty rows.
   [Vertex grouping preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L161)
-  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L278)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L400).
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L373)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L424).
+- The same \(M/8\) guarantee and all four original-average caps hold
+  for simple half-five-free inputs with at most one opposite partner
+  per row. The two partners can share only part of either row.
+  Their shared vertices determine aligned width cuts while each piece
+  keeps its original order.
+  [Aligned cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReorderedPathCuts.lean#L85)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveMatchedPartnerCleaning.lean#L168)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMatchedPartnerCleaning.lean#L230).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
