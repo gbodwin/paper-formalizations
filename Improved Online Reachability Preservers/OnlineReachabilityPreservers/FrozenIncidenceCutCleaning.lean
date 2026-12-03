@@ -831,4 +831,33 @@ theorem regularization_list_frozen_of_minimum_cut_omission_fraction {n p k : ℕ
       rw [Nat.add_comm]
       exact incidence_omission_pays_margin hn hp dense present count))
 
+/-- Conversely, the four saturation properties account for the entire
+capacity of the cut in the subrows. -/
+theorem IncidenceCutSaturation.mass_eq_capacity {I V : Type*}
+    [Fintype I] [LinearOrder I] [Fintype V] [LinearOrder V]
+    {paths kept : I → List V} {L D : ℕ} {A : Finset V} {B : Finset I}
+    (sat : IncidenceCutSaturation paths kept L D A B)
+    (simple : ∀ i, (paths i).Nodup) (sub : ∀ i, (kept i).Sublist (paths i)) :
+    (∑ i, (kept i).length) = incidenceSubrowCutCapacity paths L D A B := by
+  obtain ⟨core, _, col⟩ := sat.masses simple sub
+  have split (i : I) : (kept i).length =
+      ((kept i).toFinset ∩ A).card + ((kept i).toFinset ∩ Aᶜ).card := by
+    rw [← List.toFinset_card_of_nodup ((sub i).nodup (simple i))]
+    rw [← card_union_of_disjoint (disjoint_left.mpr (fun v left right =>
+      (mem_compl.mp (mem_inter.mp right).2) (mem_inter.mp left).2))]
+    congr 1
+    ext v
+    simp only [mem_union, mem_inter, mem_compl]
+    tauto
+  have off : (∑ i ∈ Bᶜ, (kept i).length) = L * Bᶜ.card := by
+    calc
+      _ = ∑ _ ∈ Bᶜ, L := sum_congr rfl (fun i outside => sat.omittedRow i (mem_compl.mp outside))
+      _ = _ := by simp [Nat.mul_comm]
+  rw [← sum_add_sum_compl B (fun i => (kept i).length)]
+  rw [show (∑ i ∈ B, (kept i).length) =
+    ∑ i ∈ B, (((kept i).toFinset ∩ A).card + ((kept i).toFinset ∩ Aᶜ).card)
+      from sum_congr rfl (fun i _ => split i), sum_add_distrib, core, col, off]
+  unfold incidenceSubrowCutCapacity
+  ring
+
 end OnlineReachabilityPreservers

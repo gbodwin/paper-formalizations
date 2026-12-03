@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.FullDisjointUnion
+import OnlineReachabilityPreservers.FrozenIncidenceCutCleaning
 import OnlineReachabilityPreservers.HalfFiveBranchingCleaning
 import OnlineReachabilityPreservers.ReducedWordIncidenceGirth
 import OnlineReachabilityPreservers.ShortGraphWalkBridgeExclusion
@@ -839,6 +840,462 @@ theorem half_five_dense_counterexample_to_both_counting_tests_and_half_clipping 
     refine ⟨longSize, by omega, by omega, kept, injective, valid, noBridge, ?_, caps, by omega⟩
     intro i
     exact sub i
+
+private theorem uneven_long_group_large : 868 ≤ Nat.card (ReducedWordGroup 221 1105) := by
+  let low (a : Fin 4) : Fin 221 := Fin.castAdd 217 a
+  let high (b : Fin 217) : Fin 221 := Fin.natAdd 4 b
+  let letter (c : Fin 221) := reducedWordPermutation (limit := 1105) c
+  let encode (x : Fin 4 × Fin 217) : ReducedWordGroup 221 1105 :=
+    letter (low x.1) * letter (high x.2)
+  have apart (a : Fin 4) (b : Fin 217) : low a ≠ high b := by
+    intro same
+    have eq := congrArg Fin.val same
+    change a.val = 4 + b.val at eq
+    have bound := a.isLt
+    omega
+  have injective : Function.Injective encode := by
+    intro x y equal
+    change letter (low x.1) * letter (high x.2) = letter (low y.1) * letter (high y.2) at equal
+    have bSame : high x.2 = high y.2 := by
+      by_contra diff
+      let word := [low x.1, high x.2, high y.2, low y.1]
+      have chain : word.IsChain (· ≠ ·) := by
+        simp [word, List.isChain_cons, apart, diff, Ne.symm (apart y.1 y.2)]
+      have identity : (word.map letter).prod = 1 := by
+        change letter (low x.1) * (letter (high x.2) *
+          (letter (high y.2) * (letter (low y.1) * 1))) = 1
+        calc
+          _ = (letter (low x.1) * letter (high x.2)) * letter (high y.2) * letter (low y.1) := by
+            simp [mul_assoc]
+          _ = letter (low y.1) * (letter (high y.2) * letter (high y.2)) * letter (low y.1) := by
+            rw [equal]
+            simp only [mul_assoc]
+          _ = _ := by simp [letter, reducedWordPermutation_square]
+      exact reducedWordPermutation_prod_ne_one word (by simp [word]) (by simp [word]) chain identity
+    rw [bSame] at equal
+    have aSame := reducedWordPermutation_injective (limit := 1105) (by decide) (mul_right_cancel equal)
+    exact Prod.ext ((Fin.castAdd_injective 4 217) aSame) ((Fin.natAdd_injective 217 4) bSame)
+  have size := Nat.card_le_card_of_injective encode injective
+  simpa only [Nat.card_prod, Nat.card_fin, Nat.reduceMul] using size
+
+
+private theorem castAdd_ne_natAdd {a b : ℕ} (i : Fin a) (j : Fin b) :
+    i.castAdd b ≠ j.natAdd a := by
+  intro same
+  have values := congrArg Fin.val same
+  simp only [Fin.val_castAdd, Fin.val_natAdd] at values
+  have bound := i.isLt
+  omega
+
+private def trimShortSources (n D : ℕ) (i : Fin (9 * n)) : List (Fin (9 + n)) :=
+  let pair := finProdFinEquiv.symm i
+  if pair.2.val < D then shortRows n i else [pair.2.natAdd 9]
+
+private theorem trimShortSources_sublist (n D : ℕ) (i : Fin (9 * n)) :
+    (trimShortSources n D i).Sublist (shortRows n i) := by
+  dsimp only [trimShortSources]
+  split
+  · exact List.Sublist.refl _
+  · exact List.Sublist.cons _ (List.Sublist.refl _)
+
+private theorem trimShortSources_source_mem {n D : ℕ} (i : Fin (9 * n)) (s : Fin 9) :
+    s.castAdd n ∈ trimShortSources n D i ↔
+      (finProdFinEquiv.symm i).1 = s ∧ (finProdFinEquiv.symm i).2.val < D := by
+  have left : s.castAdd n = (finProdFinEquiv.symm i).1.castAdd n ↔ (finProdFinEquiv.symm i).1 = s :=
+    ⟨fun eq => ((Fin.castAdd_injective _ _) eq).symm, fun eq => by rw [eq]⟩
+  by_cases h : (finProdFinEquiv.symm i).2.val < D
+  · simp only [trimShortSources, shortRows, h, ite_true, List.mem_cons, List.not_mem_nil, or_false,
+      castAdd_ne_natAdd, left, and_true]
+  · simp only [trimShortSources, h, ite_false, List.mem_singleton, castAdd_ne_natAdd, and_false]
+
+private theorem trimShortSources_target_mem {n D : ℕ} (i : Fin (9 * n)) (t : Fin n) :
+    t.natAdd 9 ∈ trimShortSources n D i ↔ (finProdFinEquiv.symm i).2 = t := by
+  have right : t.natAdd 9 = (finProdFinEquiv.symm i).2.natAdd 9 ↔ (finProdFinEquiv.symm i).2 = t :=
+    ⟨fun eq => ((Fin.natAdd_injective _ _) eq).symm, fun eq => by rw [eq]⟩
+  have separate : t.natAdd 9 ≠ (finProdFinEquiv.symm i).1.castAdd n :=
+    (castAdd_ne_natAdd _ _).symm
+  by_cases h : (finProdFinEquiv.symm i).2.val < D
+  · simp only [trimShortSources, shortRows, h, ite_true, List.mem_cons, List.not_mem_nil, or_false,
+      separate, false_or, right]
+  · simp only [trimShortSources, h, ite_false, List.mem_singleton, right]
+
+private theorem trimShortSources_source_degree {n D : ℕ} (width : D ≤ n) (s : Fin 9) :
+    (occurrences (fun i => (trimShortSources n D i).toFinset) (s.castAdd n)).card = D := by
+  let map : Fin D ↪ Fin (9 * n) :=
+    ⟨fun t => finProdFinEquiv (s, t.castLE width), fun a b same =>
+      Fin.ext (congrArg (fun z : Fin 9 × Fin n => z.2.val)
+        (finProdFinEquiv.injective same))⟩
+  have mapApply (t : Fin D) : map t = finProdFinEquiv (s, t.castLE width) := rfl
+  have support : occurrences (fun i => (trimShortSources n D i).toFinset) (s.castAdd n) =
+      (univ : Finset (Fin D)).map map := by
+    ext i
+    simp only [mem_occurrences, List.mem_toFinset, trimShortSources_source_mem, mem_map, mem_univ, true_and]
+    constructor
+    · rintro ⟨source, inside⟩
+      refine ⟨⟨(finProdFinEquiv.symm i).2.val,inside⟩, ?_⟩
+      apply finProdFinEquiv.symm.injective
+      rw [mapApply, Equiv.symm_apply_apply]
+      exact Prod.ext source.symm (Fin.ext rfl)
+    · rintro ⟨t, rfl⟩
+      simp only [mapApply, Equiv.symm_apply_apply, true_and, Fin.val_castLE]
+      exact t.isLt
+  rw [support, card_map, card_univ, Fintype.card_fin]
+
+private theorem trimShortSources_target_degree {n D : ℕ} (t : Fin n) :
+    (occurrences (fun i => (trimShortSources n D i).toFinset) (t.natAdd 9)).card = 9 := by
+  let map : Fin 9 ↪ Fin (9 * n) :=
+    ⟨fun s => finProdFinEquiv (s,t), fun _ _ same => congrArg Prod.fst (finProdFinEquiv.injective same)⟩
+  have mapApply (s : Fin 9) : map s = finProdFinEquiv (s, t) := rfl
+  have support : occurrences (fun i => (trimShortSources n D i).toFinset) (t.natAdd 9) =
+      (univ : Finset (Fin 9)).map map := by
+    ext i
+    simp only [mem_occurrences, List.mem_toFinset, trimShortSources_target_mem, mem_map, mem_univ, true_and]
+    constructor
+    · intro eq
+      refine ⟨(finProdFinEquiv.symm i).1, ?_⟩
+      apply finProdFinEquiv.symm.injective
+      simp only [mapApply, Equiv.symm_apply_apply]
+      exact Prod.ext rfl eq.symm
+    · rintro ⟨s, rfl⟩
+      simp only [mapApply, Equiv.symm_apply_apply]
+  rw [support, card_map, card_univ, Fintype.card_fin]
+
+private theorem padded_degree_left {n p v q : ℕ} (left : Fin p → List (Fin n))
+    (right : Fin q → List (Fin v)) (x : Fin n) :
+    (occurrences (fun i => (finSumListRows left right i).toFinset) (x.castAdd v)).card =
+      (occurrences (fun i => (left i).toFinset) x).card := by
+  let embed : Fin p ↪ Fin (p + q) := ⟨Fin.castAdd q, Fin.castAdd_injective _ _⟩
+  have support : occurrences (fun i => (finSumListRows left right i).toFinset) (x.castAdd v) =
+      (occurrences (fun i => (left i).toFinset) x).map embed := by
+    ext i
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simp only [mem_occurrences, List.mem_toFinset, padded_left_row, List.mem_map, mem_map,
+        embed, Function.Embedding.coeFn_mk]
+      constructor
+      · rintro ⟨y, on, eq⟩
+        have same := Fin.castAdd_injective _ _ eq
+        exact ⟨j, same ▸ on, rfl⟩
+      · rintro ⟨k, on, eq⟩
+        have same := Fin.castAdd_injective _ _ eq
+        exact ⟨x, same ▸ on, rfl⟩
+    · simp only [mem_occurrences, List.mem_toFinset, padded_right_row, List.mem_map, mem_map,
+        embed, Function.Embedding.coeFn_mk]
+      constructor
+      · rintro ⟨y, _, eq⟩
+        exact (castAdd_ne_natAdd x y eq.symm).elim
+      · rintro ⟨k, _, eq⟩
+        exact (castAdd_ne_natAdd k j eq).elim
+  rw [support, card_map]
+
+private theorem padded_degree_right {n p v q : ℕ} (left : Fin p → List (Fin n))
+    (right : Fin q → List (Fin v)) (x : Fin v) :
+    (occurrences (fun i => (finSumListRows left right i).toFinset) (x.natAdd n)).card =
+      (occurrences (fun i => (right i).toFinset) x).card := by
+  let embed : Fin q ↪ Fin (p + q) := ⟨Fin.natAdd p, Fin.natAdd_injective _ _⟩
+  have support : occurrences (fun i => (finSumListRows left right i).toFinset) (x.natAdd n) =
+      (occurrences (fun i => (right i).toFinset) x).map embed := by
+    ext i
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simp only [mem_occurrences, List.mem_toFinset, padded_left_row, List.mem_map, mem_map,
+        embed, Function.Embedding.coeFn_mk]
+      constructor
+      · rintro ⟨y, _, eq⟩
+        exact (castAdd_ne_natAdd y x eq).elim
+      · rintro ⟨k, _, eq⟩
+        exact (castAdd_ne_natAdd j k eq.symm).elim
+    · simp only [mem_occurrences, List.mem_toFinset, padded_right_row, List.mem_map, mem_map,
+        embed, Function.Embedding.coeFn_mk]
+      constructor
+      · rintro ⟨y, on, eq⟩
+        have same := Fin.natAdd_injective _ _ eq
+        exact ⟨j, same ▸ on, rfl⟩
+      · rintro ⟨k, on, eq⟩
+        have same := Fin.natAdd_injective _ _ eq
+        exact ⟨x, same ▸ on, rfl⟩
+  rw [support, card_map]
+
+
+private abbrev unevenN := longSize + (9 + longSize)
+private abbrev unevenP := longSize + 9 * longSize
+private abbrev unevenM := 240 * longSize
+private abbrev unevenD := 4 * unevenM / unevenN
+
+private theorem unevenLongSize_large : 1736 ≤ longSize := by
+  have group := uneven_long_group_large
+  rw [Nat.card_eq_fintype_card] at group
+  change 868 ≤ auditGroupCount 220 at group
+  change 1736 ≤ auditGroupCount 220 + auditGroupCount 220
+  omega
+
+private theorem unevenWidth_nat : 4 * unevenM / unevenP = 96 := by
+  have n := unevenLongSize_large
+  apply (Nat.div_eq_iff (show 0 < unevenP by change 0 < longSize + 9 * longSize; omega)).mpr
+  change 96 * (longSize + 9 * longSize) ≤ 4 * (240 * longSize) ∧
+    4 * (240 * longSize) ≤ 96 * (longSize + 9 * longSize) + (longSize + 9 * longSize) - 1
+  omega
+
+private theorem unevenDegree_bounds : 96 ≤ unevenD ∧ unevenD ≤ 480 ∧ unevenD ≤ longSize := by
+  have large := unevenLongSize_large
+  have divPos : 0 < unevenN := by change 0 < longSize + (9 + longSize); omega
+  have low : 96 ≤ unevenD := by
+    apply (Nat.le_div_iff_mul_le divPos).mpr
+    change 96 * (longSize + (9 + longSize)) ≤ 4 * (240 * longSize)
+    omega
+  have high : unevenD ≤ 480 := by
+    have h : unevenD < 481 := by
+      apply (Nat.div_lt_iff_lt_mul divPos).mpr
+      change 4 * (240 * longSize) < 481 * (longSize + (9 + longSize))
+      omega
+    omega
+  exact ⟨low, high, high.trans (by omega)⟩
+
+private theorem unevenChargeVertex : (unevenM - 1) / (4 * unevenN) = 29 := by
+  have large := unevenLongSize_large
+  apply (Nat.div_eq_iff (by change 0 < 4 * (longSize + (9 + longSize)); omega)).mpr
+  change 29 * (4 * (longSize + (9 + longSize))) ≤ 240 * longSize - 1 ∧
+    240 * longSize - 1 ≤ 29 * (4 * (longSize + (9 + longSize))) +
+      4 * (longSize + (9 + longSize)) - 1
+  omega
+
+private theorem unevenChargeRow : (unevenM - 1) / (4 * unevenP) = 5 := by
+  have large := unevenLongSize_large
+  apply (Nat.div_eq_iff (by change 0 < 4 * (longSize + 9 * longSize); omega)).mpr
+  change 5 * (4 * (longSize + 9 * longSize)) ≤ 240 * longSize - 1 ∧
+    240 * longSize - 1 ≤ 5 * (4 * (longSize + 9 * longSize)) +
+      4 * (longSize + 9 * longSize) - 1
+  omega
+
+private abbrev unevenShortSource (s : Fin 9) : Fin unevenN := (s.castAdd longSize).natAdd longSize
+private abbrev unevenShortTarget (t : Fin longSize) : Fin unevenN := (t.natAdd 9).natAdd longSize
+
+private def unevenSourceEmbed : Fin 9 ↪ Fin unevenN :=
+  ⟨unevenShortSource, fun _ _ eq => Fin.castAdd_injective _ _ (Fin.natAdd_injective _ _ eq)⟩
+
+private def unevenShortEmbed : Fin (9 * longSize) ↪ Fin unevenP :=
+  ⟨Fin.natAdd longSize, Fin.natAdd_injective _ _⟩
+
+private def unevenLongEmbed : Fin longSize ↪ Fin unevenP :=
+  ⟨Fin.castAdd (9 * longSize), Fin.castAdd_injective _ _⟩
+
+private def unevenCutA : Finset (Fin unevenN) := ((univ : Finset (Fin 9)).map unevenSourceEmbed)ᶜ
+private def unevenCutB : Finset (Fin unevenP) := univ.map unevenShortEmbed
+
+private theorem unevenCutA_omits (v : Fin unevenN) :
+    v ∉ unevenCutA ↔ ∃ s : Fin 9, unevenShortSource s = v := by
+  change v ∉ ((univ : Finset (Fin 9)).map unevenSourceEmbed)ᶜ ↔ _
+  simp only [mem_compl, not_not, mem_map, mem_univ, true_and]
+  rfl
+
+private theorem unevenCutA_source (s : Fin 9) : unevenShortSource s ∉ unevenCutA :=
+  (unevenCutA_omits _).mpr ⟨s, rfl⟩
+
+private theorem unevenCutA_target (t : Fin longSize) : unevenShortTarget t ∈ unevenCutA := by
+  by_contra outside
+  obtain ⟨s, same⟩ := (unevenCutA_omits _).mp outside
+  exact castAdd_ne_natAdd s t (Fin.natAdd_injective _ _ same)
+
+private theorem unevenCutB_omits :
+    unevenCutBᶜ = (univ : Finset (Fin longSize)).map unevenLongEmbed := by
+  ext i
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · change j.castAdd (9 * longSize) ∈ (univ.map unevenShortEmbed)ᶜ ↔
+      j.castAdd (9 * longSize) ∈ univ.map unevenLongEmbed
+    simp only [mem_compl, mem_map, mem_univ, true_and]
+    have on : ∃ k, unevenLongEmbed k = j.castAdd (9 * longSize) := ⟨j,rfl⟩
+    exact ⟨fun _ => on, fun _ ⟨k,same⟩ => castAdd_ne_natAdd j k same.symm⟩
+  · change j.natAdd longSize ∈ (univ.map unevenShortEmbed)ᶜ ↔
+      j.natAdd longSize ∈ univ.map unevenLongEmbed
+    simp only [mem_compl, mem_map, mem_univ, true_and]
+    have on : ∃ k, unevenShortEmbed k = j.natAdd longSize := ⟨j,rfl⟩
+    exact ⟨fun h => (h on).elim, fun ⟨k,same⟩ _ => castAdd_ne_natAdd k j same⟩
+
+private theorem unevenCutB_omits_iff (i : Fin unevenP) :
+    i ∉ unevenCutB ↔ ∃ j : Fin longSize, j.castAdd (9 * longSize) = i := by
+  rw [← mem_compl, unevenCutB_omits]
+  simp only [mem_map, mem_univ, true_and]
+  rfl
+
+private theorem unevenCutA_card : unevenCutA.card = 2 * longSize := by
+  unfold unevenCutA
+  rw [card_compl, card_map]
+  simp only [card_univ, Fintype.card_fin]
+  change longSize + (9 + longSize) - 9 = 2 * longSize
+  omega
+
+private theorem unevenCutA_omitted_card : unevenCutAᶜ.card = 9 := by
+  unfold unevenCutA
+  simp only [compl_compl, card_map, card_univ, Fintype.card_fin]
+
+private theorem unevenCutB_omitted_card : unevenCutBᶜ.card = longSize := by
+  simp only [unevenCutB_omits, card_map, card_univ, Fintype.card_fin]
+
+private theorem unevenShort_original (i : Fin (9 * longSize)) :
+    unevenRows (i.natAdd longSize) =
+      [unevenShortSource (finProdFinEquiv.symm i).1, unevenShortTarget (finProdFinEquiv.symm i).2] := by
+  rw [unevenRows, padded_right_row]
+  rfl
+
+private theorem unevenCut_rectangle :
+    (∑ i ∈ unevenCutB, ((unevenRows i).toFinset ∩ unevenCutA).card) = 9 * longSize := by
+  unfold unevenCutB
+  rw [sum_map]
+  calc
+    _ = ∑ _ : Fin (9 * longSize), (1 : ℕ) := by
+      apply sum_congr rfl
+      intro i _
+      change ((unevenRows (i.natAdd longSize)).toFinset ∩ unevenCutA).card = 1
+      rw [unevenShort_original]
+      have points :
+          ([unevenShortSource (finProdFinEquiv.symm i).1,
+            unevenShortTarget (finProdFinEquiv.symm i).2].toFinset ∩ unevenCutA) =
+            {unevenShortTarget (finProdFinEquiv.symm i).2} := by
+        ext x
+        simp only [mem_inter, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, mem_singleton]
+        constructor
+        · rintro ⟨rfl | same, inside⟩
+          · exact (unevenCutA_source _ inside).elim
+          · exact same
+        · rintro rfl
+          exact ⟨Or.inr rfl, unevenCutA_target _⟩
+      rw [points, card_singleton]
+    _ = _ := by simp
+
+private def unevenCutKept : Fin unevenP → List (Fin unevenN) :=
+  finSumListRows (auditPrefixRows 220 96) (trimShortSources longSize unevenD)
+
+private theorem unevenCutKept_sublist (i : Fin unevenP) : (unevenCutKept i).Sublist (unevenRows i) := by
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · rw [unevenCutKept, unevenRows, padded_left_row, padded_left_row]
+    exact (auditPrefixRows_sublist 220 (by decide) j).map _
+  · rw [unevenCutKept, unevenRows, padded_right_row, padded_right_row]
+    exact (trimShortSources_sublist _ _ j).map _
+
+private theorem unevenCutKept_length (i : Fin unevenP) : (unevenCutKept i).length ≤ 96 := by
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · rw [unevenCutKept, padded_left_row, List.length_map]
+    exact (List.length_ofFn).le
+  · have bound := (unevenCutKept_sublist (j.natAdd longSize)).length_le
+    rw [unevenShort_original, List.length_cons, List.length_cons, List.length_nil] at bound
+    exact bound.trans (by decide)
+
+private theorem unevenCutKept_degree (v : Fin unevenN) :
+    (occurrences (fun i => (unevenCutKept i).toFinset) v).card ≤ unevenD := by
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) v
+  · rw [unevenCutKept, padded_degree_left, auditPrefixRows_degree 220 (by decide)]
+    exact unevenDegree_bounds.1
+  · rw [unevenCutKept, padded_degree_right]
+    refine Fin.addCases (fun s => ?_) (fun t => ?_) j
+    · rw [trimShortSources_source_degree unevenDegree_bounds.2.2]
+    · rw [trimShortSources_target_degree]
+      exact (by decide : 9 ≤ 96).trans unevenDegree_bounds.1
+
+private theorem unevenCut_saturated :
+    IncidenceCutSaturation unevenRows unevenCutKept 96 unevenD unevenCutA unevenCutB := by
+  constructor
+  · intro i inB v inA present
+    obtain ⟨j, _, rfl⟩ := mem_map.mp (show i ∈ univ.map unevenShortEmbed from inB)
+    change v ∈ unevenRows (j.natAdd longSize) at present
+    rw [unevenShort_original, List.mem_cons, List.mem_singleton] at present
+    rcases present with rfl | rfl
+    · exact (unevenCutA_source _ inA).elim
+    · change _ ∈ unevenCutKept (j.natAdd longSize)
+      rw [unevenCutKept, padded_right_row]
+      apply List.mem_map_of_mem
+      exact (trimShortSources_target_mem j _).mpr rfl
+  · intro i outside
+    obtain ⟨j,rfl⟩ := (unevenCutB_omits_iff i).mp outside
+    rw [unevenCutKept, padded_left_row, List.length_map]
+    exact List.length_ofFn
+  · intro v outside
+    obtain ⟨s,rfl⟩ := (unevenCutA_omits v).mp outside
+    change (occurrences (fun i => (unevenCutKept i).toFinset)
+      ((s.castAdd longSize).natAdd longSize)).card = unevenD
+    rw [unevenCutKept, padded_degree_right, trimShortSources_source_degree unevenDegree_bounds.2.2]
+  · intro i outsideRow v outsideLabel present
+    obtain ⟨j,rfl⟩ := (unevenCutB_omits_iff i).mp outsideRow
+    obtain ⟨s,rfl⟩ := (unevenCutA_omits v).mp outsideLabel
+    rw [unevenCutKept, padded_left_row] at present
+    obtain ⟨x,_,same⟩ := List.mem_map.mp present
+    exact castAdd_ne_natAdd x (s.castAdd longSize) same
+
+
+private theorem unevenCut_capacity :
+    incidenceSubrowCutCapacity unevenRows 96 unevenD unevenCutA unevenCutB =
+      105 * longSize + 9 * unevenD := by
+  unfold incidenceSubrowCutCapacity
+  rw [unevenCutA_omitted_card, unevenCutB_omitted_card, unevenCut_rectangle]
+  ring
+
+private theorem unevenCut_mass : (∑ i, (unevenCutKept i).length) = 105 * longSize + 9 * unevenD :=
+  (unevenCut_saturated.mass_eq_capacity (fun i => (unevenRows_full.2.1 i).2)
+    unevenCutKept_sublist).trans unevenCut_capacity
+
+private theorem unevenCut_minimizes (A : Finset (Fin unevenN)) (B : Finset (Fin unevenP)) :
+    incidenceSubrowCutCapacity unevenRows 96 unevenD unevenCutA unevenCutB ≤
+      incidenceSubrowCutCapacity unevenRows 96 unevenD A B := by
+  rw [unevenCut_capacity]
+  exact (exists_capped_subrows_iff_incidence_cuts unevenRows (fun i => (unevenRows_full.2.1 i).2)
+    96 unevenD (105 * longSize + 9 * unevenD)).mp
+    ⟨unevenCutKept, unevenCutKept_sublist, unevenCutKept_length, unevenCutKept_degree, unevenCut_mass⟩ A B
+
+private theorem unevenCut_global_margin_fails : ¬ frozenIncidenceCutMargin unevenN unevenP unevenM unevenRows := by
+  intro margin
+  have necessary := margin unevenCutA unevenCutB
+  simp only [Fintype.card_fin] at necessary
+  change (unevenM - 1) / (4 * unevenN) * unevenN + (unevenM - 1) / (4 * unevenP) * unevenP <
+    incidenceSubrowCutCapacity unevenRows (4 * unevenM / unevenP) unevenD unevenCutA unevenCutB at necessary
+  rw [unevenChargeVertex, unevenChargeRow, unevenWidth_nat, unevenCut_capacity] at necessary
+  have high := unevenDegree_bounds.2.1
+  have large := unevenLongSize_large
+  change 29 * (longSize + (9 + longSize)) + 5 * (longSize + 9 * longSize) <
+    105 * longSize + 9 * unevenD at necessary
+  omega
+
+private theorem unevenCut_omitted_row_margin :
+    (unevenM - 1) / (4 * unevenN) * unevenCutA.card +
+      (unevenM - 1) / (4 * unevenP) * unevenCutBᶜ.card <
+    96 * unevenCutBᶜ.card := by
+  rw [unevenChargeVertex, unevenChargeRow, unevenCutA_card, unevenCutB_omitted_card]
+  have large := unevenLongSize_large
+  omega
+
+/-- The uneven dense full-five-free system has an exact whole-support
+clipping optimum below the global peeling threshold. Its minimizing cut
+has a positive margin on the long-row side, using the original caps. -/
+theorem half_five_dense_minimum_cut_certifies_local_margin :
+    ∃ N : ℕ, 1736 ≤ N ∧
+      let n := N + (9 + N)
+      let p := N + 9 * N
+      let M := 240 * N
+      let D := 4 * M / n
+      ∃ rows : Fin p → List (Fin n),
+        Function.Injective rows ∧ (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧
+        BridgeFree (Before rows) 5 ∧ (∑ i, (rows i).length) = M ∧
+        8 * n ≤ M ∧ 8 * p ≤ M ∧ 4 * M / p = 96 ∧
+        ¬ frozenIncidenceCutMargin n p M rows ∧
+        ∃ (A : Finset (Fin n)) (B : Finset (Fin p)) (kept : Fin p → List (Fin n)),
+          A.card = 2 * N ∧ Aᶜ.card = 9 ∧ Bᶜ.card = N ∧
+          (∀ i, (kept i).Sublist (rows i)) ∧ (∀ i, (kept i).length ≤ 96) ∧
+          (∀ v, (occurrences (fun i => (kept i).toFinset) v).card ≤ D) ∧
+          IncidenceCutSaturation rows kept 96 D A B ∧
+          (∑ i, (kept i).length) = 105 * N + 9 * D ∧
+          incidenceSubrowCutCapacity rows 96 D A B = 105 * N + 9 * D ∧
+          (∀ A' B', incidenceSubrowCutCapacity rows 96 D A B ≤
+            incidenceSubrowCutCapacity rows 96 D A' B') ∧
+          ((M - 1) / (4 * n)) * A.card + ((M - 1) / (4 * p)) * Bᶜ.card < 96 * Bᶜ.card := by
+  have large := unevenLongSize_large
+  obtain ⟨distinct, well, free, mass⟩ := unevenRows_full
+  have dense : 8 * unevenN ≤ unevenM := by
+    change 8 * (longSize + (9 + longSize)) ≤ 240 * longSize
+    omega
+  have long : 8 * unevenP ≤ unevenM := by
+    change 8 * (longSize + 9 * longSize) ≤ 240 * longSize
+    omega
+  exact ⟨longSize, large, unevenRows, distinct, well, free, mass, dense, long, unevenWidth_nat,
+    unevenCut_global_margin_fails, unevenCutA, unevenCutB, unevenCutKept, unevenCutA_card,
+    unevenCutA_omitted_card, unevenCutB_omitted_card, unevenCutKept_sublist, unevenCutKept_length,
+    unevenCutKept_degree, unevenCut_saturated, unevenCut_mass, unevenCut_capacity, unevenCut_minimizes,
+    unevenCut_omitted_row_margin⟩
 
 end
 
