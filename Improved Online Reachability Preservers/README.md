@@ -2033,6 +2033,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L145)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSupport.lean#L196).
 
+  A family of $g$ gadgets sharing one terminal has $6g$ distinct
+  length-two rows, mass $12g$ and terminal degree $4g$. Each gadget is
+  a transitive triangle and directed cycle with four corners used
+  only by that gadget. The original family has unique pairwise
+  intersections and excludes half-bridges at every size.
+  For a prescribed width $D$ with $D+1\le2g$, each gadget forces
+  either a cut at one of two dedicated ranks at the terminal or a cut
+  at a corner used only by that gadget. If all three options are
+  absent, the width cap separates two copies of the terminal and the
+  directed cycle completes an earlier-final six-bridge. Thus any
+  consecutive split that preserves half-six exclusion while keeping
+  every incidence needs at least $g$ cuts in total. At width $g$ this
+  grows with $g$ while $M/D=12$. The starting-cut certificate also
+  requires at least $g$ seeds at the terminal. This lower bound applies
+  to the prescribed-width construction with all incidences retained.
+  The unrestricted existence question for a cleaned family remains open.
+  [Original half-bridge exclusion](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L304)
+  · [Unique intersections](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L358)
+  · [Seed lower bound](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L425)
+  · [Terminal-only lower bound](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L587)
+  · [Total lower bound](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L602).
+
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
   original-average witness of mass at least \(M/288\) if it retains
