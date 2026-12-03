@@ -27,7 +27,7 @@ The 22-vertex literal fixture preserves the paid bridge, the residual path
 cut, six consumed bits, and suffix 1010. The checked successful charge is
 46,592,838, the exhausted valid input records 43,620,033, and the
 malformed input records 35. A separate typed graph exercises the reached
-sorted fallback, with byte-equivalent observable result and charges
+sorted fallback, with an equal optional draw result and recorded charges
 35,837,322 for the earlier route and 39,746,597 with the checked reads.
 
 Complete structural addressed-machine bit time remains open.
