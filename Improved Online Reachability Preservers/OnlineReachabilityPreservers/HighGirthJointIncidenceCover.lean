@@ -117,22 +117,22 @@ theorem erasePieceIncidences_supportTemplateRows {n t u m : ℕ} (template : Fin
   apply not_congr
   simp [supportTemplateMask,label]
 
-/-- Purely local rectangles stay in one support, and absence of a local
-row triangle rules out all interval-triangle constraints after gluing. -/
-theorem halfSixJointIncidenceCover_supportTemplateRows {n t u m : ℕ} [Nonempty (Fin u)]
+/-- A joint cover of a simple template hits every rectangle after lifting
+the mask along supports of girth greater than four. -/
+theorem supportTemplateMask_hits_rectangles {n t u m : ℕ}
     (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
     (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
     (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
-    (absent : IsEmpty (DirectedRowTriangle template)) (covered : ∀ g x, embed g x∈supports g)
-    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
-    HalfSixJointIncidenceCover (supportTemplateRows template embed) (supportTemplateMask deleted embed) := by
+    (covered : ∀ g x, embed g x∈supports g)
+    (girth : (4:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∀ edge ∈ commonVertexPairRectangles (supportTemplateRows template embed),
+      (edge∩supportTemplateMask deleted embed).Nonempty := by
   classical
   let paths := supportTemplateRows template embed
   let mask := supportTemplateMask deleted embed
   let localKept := erasePieceIncidences template deleted
   let label : Fin (n*t) ≃ Fin n × Fin t := finProdFinEquiv.symm
   have localUnique := (halfSixJointIncidenceCover_erased_properties template simple deleted cover).1
-  have absentGlobal := supportTemplateRows_no_directed_triangle template embed supports simple absent covered girth
   have unique {i j x y} (different : i≠j) (xi : x∈erasePieceIncidences paths mask i)
       (xj : x∈erasePieceIncidences paths mask j) (yi : y∈erasePieceIncidences paths mask i)
       (yj : y∈erasePieceIncidences paths mask j) : x=y := by
@@ -154,30 +154,42 @@ theorem halfSixJointIncidenceCover_supportTemplateRows {n t u m : ℕ} [Nonempty
       have slots : (label i).2≠(label j).2 := fun same => different (label.injective (Prod.ext owners same))
       have ac : a=c := @localUnique (label i).2 (label j).2 a c slots ai (ab.symm ▸ bj) ci (cd.symm ▸ dj)
       exact ax.symm.trans ((congrArg (embed (label i).1) ac).trans cy)
-    · exact pathIncidenceGraph_unique_intersections_of_egirth (lt_trans (by norm_num : (4:ℕ∞)<6) girth)
+    · exact pathIncidenceGraph_unique_intersections_of_egirth girth
         owners (ax ▸ covered _ _) (bx ▸ covered _ _) (cy ▸ covered _ _) (dy ▸ covered _ _)
-  refine ⟨?_,⟨?_,?_⟩⟩
-  · intro edge on
-    obtain ⟨pair,paired,placement⟩ := mem_biUnion.mp on
-    obtain ⟨points,pointsOn,rfl⟩ := mem_image.mp placement
-    obtain ⟨subset,twoCount⟩ := mem_powersetCard.mp pointsOn
-    obtain ⟨x,y,apart,rfl⟩ := card_eq_two.mp twoCount
-    have ordered := (mem_filter.mp paired).2
-    have xOn := mem_inter.mp (subset (mem_insert_self _ _))
-    have yOn := mem_inter.mp (subset (mem_insert_of_mem (mem_singleton_self _)))
-    by_contra absentHit
-    have keep {i v} (onRow : i∈({pair.1,pair.2}:Finset (Fin (n*t))))
-        (onVertex : v∈({x,y}:Finset (Fin m))) (onPath : v∈paths i) :
-        v∈erasePieceIncidences paths mask i := by
-      refine mem_erasePieceIncidences.mpr ⟨onPath,fun gone => absentHit ?_⟩
-      exact ⟨(i,v),mem_inter.mpr ⟨mem_product.mpr ⟨onRow,onVertex⟩,gone⟩⟩
-    have first : pair.1∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_self _ _
-    have second : pair.2∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_of_mem (mem_singleton_self _)
-    have xIn : x∈({x,y}:Finset (Fin m)) := mem_insert_self _ _
-    have yIn : y∈({x,y}:Finset (Fin m)) := mem_insert_of_mem (mem_singleton_self _)
-    exact apart (unique ordered.ne
-      (keep first xIn (List.mem_toFinset.mp xOn.1)) (keep second xIn (List.mem_toFinset.mp xOn.2))
-      (keep first yIn (List.mem_toFinset.mp yOn.1)) (keep second yIn (List.mem_toFinset.mp yOn.2)))
+  intro edge on
+  obtain ⟨pair,paired,placement⟩ := mem_biUnion.mp on
+  obtain ⟨points,pointsOn,rfl⟩ := mem_image.mp placement
+  obtain ⟨subset,twoCount⟩ := mem_powersetCard.mp pointsOn
+  obtain ⟨x,y,apart,rfl⟩ := card_eq_two.mp twoCount
+  have ordered := (mem_filter.mp paired).2
+  have xOn := mem_inter.mp (subset (mem_insert_self _ _))
+  have yOn := mem_inter.mp (subset (mem_insert_of_mem (mem_singleton_self _)))
+  by_contra absentHit
+  have keep {i v} (onRow : i∈({pair.1,pair.2}:Finset (Fin (n*t))))
+      (onVertex : v∈({x,y}:Finset (Fin m))) (onPath : v∈paths i) :
+      v∈erasePieceIncidences paths mask i := by
+    refine mem_erasePieceIncidences.mpr ⟨onPath,fun gone => absentHit ?_⟩
+    exact ⟨(i,v),mem_inter.mpr ⟨mem_product.mpr ⟨onRow,onVertex⟩,gone⟩⟩
+  have first : pair.1∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_self _ _
+  have second : pair.2∈({pair.1,pair.2}:Finset (Fin (n*t))) := mem_insert_of_mem (mem_singleton_self _)
+  have xIn : x∈({x,y}:Finset (Fin m)) := mem_insert_self _ _
+  have yIn : y∈({x,y}:Finset (Fin m)) := mem_insert_of_mem (mem_singleton_self _)
+  exact apart (unique ordered.ne
+    (keep first xIn (List.mem_toFinset.mp xOn.1)) (keep second xIn (List.mem_toFinset.mp xOn.2))
+    (keep first yIn (List.mem_toFinset.mp yOn.1)) (keep second yIn (List.mem_toFinset.mp yOn.2)))
+
+/-- Purely local rectangles stay in one support, and absence of a local
+row triangle rules out all interval-triangle constraints after gluing. -/
+theorem halfSixJointIncidenceCover_supportTemplateRows {n t u m : ℕ} [Nonempty (Fin u)]
+    (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (supports : Fin n → List (Fin m))
+    (simple : ∀ i, (template i).Nodup) (cover : HalfSixJointIncidenceCover template deleted)
+    (absent : IsEmpty (DirectedRowTriangle template)) (covered : ∀ g x, embed g x∈supports g)
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    HalfSixJointIncidenceCover (supportTemplateRows template embed) (supportTemplateMask deleted embed) := by
+  have absentGlobal := supportTemplateRows_no_directed_triangle template embed supports simple absent covered girth
+  refine ⟨supportTemplateMask_hits_rectangles template deleted embed supports simple cover covered
+    (lt_trans (by norm_num : (4:ℕ∞)<6) girth),⟨?_,?_⟩⟩
   · intro v pattern _
     exact (absentGlobal.false (DirectedRowTriangle.ofTerminalPattern pattern)).elim
   · intro b cycle j _

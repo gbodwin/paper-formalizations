@@ -5484,7 +5484,24 @@ limitation of that sufficient criterion.
 [Dense separation and witness](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L304)
 · [Exact template masses](OnlineReachabilityPreservers/HalfSixDenseJointCover.lean#L250)
 · [Girth confines directed triangles](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L12)
-· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L122).
+· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthJointIncidenceCover.lean#L183).
+
+For a simple template of paths with a local joint cover, lift the
+same mask along supports of girth greater than six. Repeated
+intersections stay within a support. A three-bridge and a directed
+triangle sharing a row also lie within a single support, so the local
+return-interval check suffices for every shared row. The lifted mask
+is a cover exactly when the following condition holds in the erased
+template. If a rooted directed triangle on an earlier support shares
+its root with a three-bridge terminal on a later support, the first
+cycle row must be no later than the last. The two local orderings and
+the embeddings determine this test. Two copies of the benign
+six-row example glued at one vertex have an acyclic support graph.
+They remain half-bridge-free at all cutoffs, but their empty local
+masks fail to cover a backward cross-support terminal pattern.
+[Shared-row transfer](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L99)
+· [Exact terminal-role criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L313)
+· [Two-copy counterexample](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L375).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
