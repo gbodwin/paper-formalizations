@@ -63,6 +63,8 @@ The [sorted surplus guard](verification/SORTED_QUOTA_GUARD_20261202.md) reduces 
 
 The [measured sorted block preparation](verification/MEASURED_SORTED_BLOCK_20261202.md) applies the binary guard to original graph fields and produces the same normalized quota list for accepted blocks under an explicit recorded budget. The final-vertex lemma separately bounds compatible paths by class size minus one.
 
+The [automatic sorted original-input entry](verification/AUTOMATIC_SORTED_LABELS_20261202.md) derives weak components, tries earlier block preparation first and uses the binary sorted guard on its fallback. Its full optional result and unread tape agree with the checked sorted-label draw.
+
 The [automatic weak-component entry](verification/AUTOMATIC_WEAK_LABELS_20261202.md) derives the labels from the original graph, including zero-weight actual arcs, and runs the measured labeled sampler. Its bounded draw uses the supplied literal random tape, and the per-block surplus or below-unit guards still apply.
 
 The [original-input projection and residual-budget proofs](verification/ORIGINAL_PROJECTION_AND_RESIDUAL_BUDGET_20261201.md) join the addressed round projections to both original solvers and compute the final comparison dimensions from the literal source. They prove pointwise output equality, cut validity under the stated input and tape hypotheses, the finite fair-tape laws, and polynomial recorded work. For Theorem 33, the residual-budget test also gives the vertex-count edge horizon at the original factor when the remaining modified weight fits the original budget. A smaller residual gives a deterministic cut with unchanged tape. The covered subclasses and the runtime obligations are stated alongside the executable entries.
