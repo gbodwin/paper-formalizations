@@ -61,10 +61,12 @@ original vertex count. The original total sets one common horizon, so the
 aligned block cuts preserve the marginal bound without a padding loss.
 At slack one it suffices that each transformed block budget fits the
 original total. Their sum can exceed that total. More generally, a block
-with a reachable original-weight threshold demand can supply any certified
-rounding factor within the allowance. A block with no reachable threshold
+with a reachable threshold demand at the block's original weights can
+supply any certified rounding factor within the allowance. A block with no reachable threshold
 demand contributes empty cuts. Reintroducing the paid edges preserves the
-original demands.
+original demands. At slack one, a residual block with at most
+`8 * efg(n,W) + 1` vertices contributes empty cuts automatically. Only larger
+blocks need to pass the transformed budget check.
 
 The literal paid-residual sampler checks the actual transformed residual
 sum against the original total, with one exact-profile query for the
