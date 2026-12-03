@@ -1935,19 +1935,38 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   $D$ and it uses at most $A+2M/D$ labels, where $A$ is the original
   active vertex count and $M$ is the original mass.
   Use $D=\lfloor4M/n\rfloor$ for simple half-six-free input with
-  unique pairwise intersections, positive budgets, and the original
-  length cap already satisfied. If $DA+2M\le Dn$, the indexed cleaner
-  meets both budgets and all four original caps while retaining at
-  least $M/2$, provided $M\ge\max(n,p)$. The distinct nonempty variant
-  retains at least $M/8$ under distinct nonempty input and $M\ge n$.
+  unique pairwise intersections, positive budgets, and every row at
+  most $\lfloor4M/p\rfloor$ long. If every vertex above degree $D$
+  has fewer than $D$ forbidden offsets and $DA+2M\le Dn$, the indexed
+  cleaner meets both budgets and all four original caps while
+  retaining at least $M/2$, provided $M\ge\max(n,p)$. The distinct
+  nonempty variant retains at least $M/8$ under distinct nonempty
+  input and $M\ge n$.
   In the eight-path example a shift of three at the terminal alone
   works at width four. The resulting nine-label family retains all
   sixteen incidences within both original budgets and all four caps.
-  [Exact forbidden-offset test](OnlineReachabilityPreservers/ShiftedBlockBound.lean#L80)
+  [Exact forbidden-offset test](OnlineReachabilityPreservers/ShiftedBlockBound.lean#L124)
   · [Shifted split within the budget](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L253)
-  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L280)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L343)
-  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L383).
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L338)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L362)
+  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L402).
+
+  When every active vertex has an allowed shift, the budget test can
+  use the exact minimum among shifts that keep every designated pair
+  together. At a vertex of positive degree $d$, the minimum is
+  $\lfloor(d-1)/D\rfloor+1$ if an allowed
+  shift lies below $D-((d-1)\bmod D)$, and one more otherwise. Choose
+  the shifts independently and sum the actual active block counts.
+  The same indexed and distinct nonempty cleaning guarantees hold
+  when this minimum fits $n$, with the remaining hypotheses above.
+  On the eight-path fixture the minimum is nine at width four and
+  eight at width five. A twelve-label budget at width five fits the
+  exact count and fails the earlier support charge.
+  [Exact active-copy count](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L40)
+  · [Minimum over pair-keeping shifts](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L192)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L242)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L264)
+  · [Exact fixture budgets](OnlineReachabilityPreservers/HalfSixShiftedSupportExact.lean#L320).
 
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an

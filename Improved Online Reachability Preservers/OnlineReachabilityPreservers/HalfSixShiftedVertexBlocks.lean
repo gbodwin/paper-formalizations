@@ -275,20 +275,15 @@ end VertexBlocks
 
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- If the original length cap already holds, shifted vertex blocks that
-fit the vertex budget yield all four original caps by peeling. -/
-theorem regularization_list_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
-    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
-    (free : HalfBridgeFree (Before paths) 6)
-    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+/-- A half-six-free shifted family fitting the vertex budget gives all
+four original caps by peeling when the original length cap holds. -/
+theorem regularization_list_frozen_half_six_of_fitting_vertex_shift {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup) (shift : Fin n → ℕ)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
     (lengthCap : ∀ i, (paths i).length ≤ 4*(∑ j, (paths j).length)/p)
-    (room : let D := 4*(∑ i, (paths i).length)/n
-      ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
-        (backwardTerminalForbiddenShifts paths v D).card < D)
-    (budget : let M := ∑ i, (paths i).length
-      let D := 4*M/n
-      D * (univ.biUnion fun i => (paths i).toFinset).card + 2*M ≤ D*n) :
+    (safe : HalfBridgeFree (Before (shiftedListVertexPaths paths (4*(∑ i, (paths i).length)/n) shift)) 6)
+    (labels : (univ.biUnion fun i => (shiftedListVertexPaths paths (4*(∑ i, (paths i).length)/n)
+      shift i).toFinset).card ≤ n) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
@@ -297,10 +292,10 @@ theorem regularization_list_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
   let M := ∑ i, (paths i).length
   let D := 4*M/n
   have Dpos : 0 < D := Nat.div_pos (by dsimp [M] at *; omega) hn
-  obtain ⟨shift, simpleLength, degrees, labels, safe⟩ :=
-    exists_shiftedListVertexPaths_halfFree_six_within_budget
-      simple free (fun {_ _ _ _} => unique) Dpos room budget
   let copies := shiftedListVertexPaths paths D shift
+  have simpleLength (i : Fin p) : (copies i).Nodup ∧ (copies i).length = (paths i).length :=
+    ⟨(simple i).map (fun _ _ eq => congrArg Prod.fst eq), List.length_map _⟩
+  have degrees := shiftedListVertexPaths_degree_le paths D shift Dpos
   let A : Finset (Fin n × ℕ) := univ.biUnion fun i => (copies i).toFinset
   let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
   let unlabel (x : Fin A.card) : Fin n × ℕ := (code.symm x).val
@@ -337,6 +332,30 @@ theorem regularization_list_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
     (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
     (by decide) (by decide) le_rfl le_rfl (by simpa using labels) (by simp)
     (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by decide)
+
+/-- If the terminal shifts fit the support charge, keep the original
+length cap and peel within both budgets. -/
+theorem regularization_list_frozen_half_six_of_shifted_vertex_blocks {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (lengthCap : ∀ i, (paths i).length ≤ 4*(∑ j, (paths j).length)/p)
+    (room : let D := 4*(∑ i, (paths i).length)/n
+      ∀ v, D < (occurrences (fun i => (paths i).toFinset) v).card →
+        (backwardTerminalForbiddenShifts paths v D).card < D)
+    (budget : let M := ∑ i, (paths i).length
+      let D := 4*M/n
+      D * (univ.biUnion fun i => (paths i).toFinset).card + 2*M ≤ D*n) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 2*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  have Dpos : 0 < 4*(∑ i, (paths i).length)/n := Nat.div_pos (by omega) hn
+  obtain ⟨shift, _, _, labels, safe⟩ := exists_shiftedListVertexPaths_halfFree_six_within_budget
+    simple free (fun {_ _ _ _} => unique) Dpos room budget
+  exact regularization_list_frozen_half_six_of_fitting_vertex_shift
+    paths simple shift hn hp dense long lengthCap safe labels
 
 /-- The shifted-block criterion also gives a distinct nonempty witness
 for distinct nonempty input. -/

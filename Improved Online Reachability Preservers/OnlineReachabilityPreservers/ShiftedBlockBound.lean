@@ -27,7 +27,7 @@ theorem separating_shift_iff_boundary {D r a s : ℕ} (positive : 0 < D) :
       (show r+s < q*D by omega))
     exact (Nat.le_div_iff_mul_le positive).mpr (by omega)
 
-/-- The unique shift whose block boundary is at the given index for positive width. -/
+/-- The unique shift in `[0,D)` whose block boundary is at this index, for positive width. -/
 def shiftAtBoundary (D t : ℕ) : ℕ := (D - (t % D)) % D
 
 private theorem shiftAtBoundary_is_boundary {D t : ℕ} (positive : 0 < D) :
@@ -75,8 +75,52 @@ theorem card_separating_block_shifts_le (D r a : ℕ) (positive : 0 < D) :
     card_le_card_of_injOn cut (fun _ on => (cutData on).1) injective
   simpa only [Nat.card_Ioc] using bound
 
-/-- The union of all interval interiors determines the distinct forbidden
-shifts, so repeated positions are charged only once even across intervals. -/
+/-- A shift preserves every interval exactly when it misses their boundary offsets. -/
+theorem block_shift_keeps_intervals_iff {A : Type*} [DecidableEq A]
+    (intervals : Finset A) (lo hi : A → ℕ) {D : ℕ} (positive : 0 < D)
+    (ordered : ∀ i ∈ intervals, lo i ≤ hi i) {s : ℕ} (hs : s < D) :
+    (∀ i ∈ intervals, (lo i+s)/D = (hi i+s)/D) ↔
+      s ∉ ((intervals.biUnion fun i => Ioc (lo i) (hi i)).image (shiftAtBoundary D)) := by
+  classical
+  constructor
+  · intro eq on
+    obtain ⟨t, place, rfl⟩ := mem_image.mp on
+    obtain ⟨i, hiIn, onI⟩ := mem_biUnion.mp place
+    exact ((separating_shift_iff_boundary positive).mpr
+      ⟨t, onI, shiftAtBoundary_is_boundary positive⟩).ne (eq i hiIn)
+  · intro outside i hiIn
+    apply le_antisymm (Nat.div_le_div_right (Nat.add_le_add_right (ordered i hiIn) _))
+    apply le_of_not_gt
+    intro sep
+    obtain ⟨t, onI, divides⟩ := (separating_shift_iff_boundary positive).mp sep
+    exact outside (mem_image.mpr ⟨t, mem_biUnion.mpr ⟨i, hiIn, onI⟩,
+      (shift_eq_of_boundary positive hs divides).symm⟩)
+
+/-- Choose an allowable shift if the forbidden offsets do not fill the
+allowable set. Count overlaps in the union of boundary positions once. -/
+theorem exists_allowable_block_shift_iff {A : Type*} [DecidableEq A]
+    (intervals : Finset A) (lo hi : A → ℕ) {D : ℕ} (positive : 0 < D)
+    (allowed : Finset ℕ) (fits : allowed ⊆ range D)
+    (ordered : ∀ i ∈ intervals, lo i ≤ hi i) :
+    (∃ s ∈ allowed, ∀ i ∈ intervals, (lo i+s)/D = (hi i+s)/D) ↔
+      (allowed ∩ ((intervals.biUnion fun i => Ioc (lo i) (hi i)).image (shiftAtBoundary D))).card <
+        allowed.card := by
+  classical
+  let rejected := allowed ∩ ((intervals.biUnion fun i => Ioc (lo i) (hi i)).image (shiftAtBoundary D))
+  change (∃ s ∈ allowed, _) ↔ rejected.card < allowed.card
+  constructor
+  · rintro ⟨s, hs, eq⟩
+    have outside := (block_shift_keeps_intervals_iff intervals lo hi positive ordered
+      (mem_range.mp (fits hs))).mp eq
+    exact card_lt_card (Finset.ssubset_iff_subset_ne.mpr
+      ⟨inter_subset_left, fun same => outside (mem_inter.mp (same ▸ hs)).2⟩)
+  · intro count
+    obtain ⟨s, hs, outside⟩ := exists_mem_notMem_of_card_lt_card count
+    exact ⟨s, hs, (block_shift_keeps_intervals_iff intervals lo hi positive ordered
+      (mem_range.mp (fits hs))).mpr (fun on => outside (mem_inter.mpr ⟨hs,on⟩))⟩
+
+/-- The union of interval boundary positions determines the distinct
+forbidden shifts among all offsets of a block. -/
 theorem exists_block_shift_iff_boundary_image_small {A : Type*} [DecidableEq A]
     (intervals : Finset A) (lo hi : A → ℕ) {D : ℕ} (positive : 0 < D)
     (ordered : ∀ i ∈ intervals, lo i ≤ hi i) :
@@ -89,32 +133,10 @@ theorem exists_block_shift_iff_boundary_image_small {A : Type*} [DecidableEq A]
     intro s on
     obtain ⟨t, _, rfl⟩ := mem_image.mp on
     exact mem_range.mpr (Nat.mod_lt _ positive)
-  have eq_iff_outside {s : ℕ} (hs : s < D) :
-      (∀ i ∈ intervals, (lo i+s)/D = (hi i+s)/D) ↔ s ∉ forbidden := by
-    constructor
-    · intro eq on
-      obtain ⟨t, place, rfl⟩ := mem_image.mp on
-      obtain ⟨i, hiIn, onI⟩ := mem_biUnion.mp place
-      exact (lt_irrefl _)
-        ((separating_shift_iff_boundary positive).mpr
-          ⟨t, onI, shiftAtBoundary_is_boundary positive⟩ |>.trans_le (eq i hiIn).ge)
-    · intro outside i hiIn
-      apply le_antisymm (Nat.div_le_div_right (Nat.add_le_add_right (ordered i hiIn) _))
-      apply le_of_not_gt
-      intro sep
-      obtain ⟨t, onI, divides⟩ := (separating_shift_iff_boundary positive).mp sep
-      exact outside (mem_image.mpr ⟨t, mem_biUnion.mpr ⟨i, hiIn, onI⟩,
-        (shift_eq_of_boundary positive hs divides).symm⟩)
-  change (∃ s < D, ∀ i ∈ intervals, (lo i+s)/D = (hi i+s)/D) ↔ forbidden.card < D
-  constructor
-  · rintro ⟨s, hs, eq⟩
-    have proper : forbidden ⊂ range D := Finset.ssubset_iff_subset_ne.mpr
-      ⟨contained, fun same => (eq_iff_outside hs).mp eq (same ▸ mem_range.mpr hs)⟩
-    simpa only [card_range] using card_lt_card proper
-  · intro bound
-    have cardLess : forbidden.card < (range D).card := by simpa only [card_range] using bound
-    obtain ⟨s, hs, outside⟩ := exists_mem_notMem_of_card_lt_card cardLess
-    exact ⟨s, mem_range.mp hs, (eq_iff_outside (mem_range.mp hs)).mpr outside⟩
+  change _ ↔ forbidden.card < D
+  have choice := exists_allowable_block_shift_iff intervals lo hi positive (range D) (Subset.refl _) ordered
+  change _ ↔ (range D ∩ forbidden).card < (range D).card at choice
+  simpa only [mem_range, inter_eq_right.mpr contained, card_range] using choice
 
 /-- A collection of intervals whose total length is below the width has
 a common shift that keeps both endpoints of every interval together. -/
@@ -134,5 +156,32 @@ theorem exists_block_shift_of_short_intervals {A : Type*} [DecidableEq A]
   refine ⟨s, mem_range.mp on, fun i hiIn => ?_⟩
   apply le_antisymm (Nat.div_le_div_right (Nat.add_le_add_right (ordered i hiIn) _))
   exact le_of_not_gt fun sep => outside (mem_biUnion.mpr ⟨i, hiIn, mem_filter.mpr ⟨on, sep⟩⟩)
+
+/-- Offsets below the remaining space in the final block do not change
+the quotient of the last occurrence index. -/
+theorem shifted_last_block_eq_iff {D u s : ℕ} (positive : 0 < D) :
+    (u+s)/D = u/D ↔ s < D-u%D := by
+  have bound := Nat.mod_lt u positive
+  have add : u+s = (u%D+s)+D*(u/D) := by
+    have original := Nat.mod_add_div u D
+    omega
+  have zero : (u%D+s)/D + u/D = u/D ↔ (u%D+s)/D = 0 := by omega
+  rw [add, Nat.add_mul_div_left _ _ positive, zero, Nat.div_eq_zero_iff_lt positive]
+  omega
+
+/-- A residue shift adds exactly one final block when it crosses the
+remaining space. -/
+theorem shifted_last_block_count {D u s : ℕ} (positive : 0 < D) (fit : s < D) :
+    (u+s)/D = u/D + if s < D-u%D then 0 else 1 := by
+  split_ifs with small
+  · simpa only [Nat.add_zero] using (shifted_last_block_eq_iff positive).mpr small
+  · have bound := Nat.mod_lt u positive
+    have add : u+s = (u%D+s)+D*(u/D) := by
+      have original := Nat.mod_add_div u D
+      omega
+    have lower : 1 ≤ (u%D+s)/D := (Nat.le_div_iff_mul_le positive).mpr (by omega)
+    have upper : (u%D+s)/D < 2 := (Nat.div_lt_iff_lt_mul positive).mpr (by omega)
+    rw [add, Nat.add_mul_div_left _ _ positive]
+    omega
 
 end OnlineReachabilityPreservers
