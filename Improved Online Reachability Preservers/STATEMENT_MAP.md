@@ -6535,9 +6535,9 @@ uses \(r=2(2(R+C+K)+1)\) in the earlier retention factors. This test
 only needs a linear bound on the remaining matching.
 [Remaining support pairs](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L13)
 · [Empty remaining graph](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L21)
-· [Pair cover](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L44)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L105)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L125).
+· [Pair cover](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L129)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L146)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L166).
 
 Row and occurrence ranks can also be measured in selected subsequences.
 The interval obstructions and the mass \(M\) still come from the original
@@ -6549,11 +6549,23 @@ with \(r=2(2K+1)\). For simple input, if any selection retaining every
 corner satisfies the nearby-pair condition, then the selection of
 exactly those corners also satisfies it. A smaller selection may keep
 only a pair from each obstruction.
-[Pair bound for selected cells](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L25)
-· [Exact corner support](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L71)
-· [Equivalence for all-corner selections](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L190)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L207)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L226).
+[Pair bound for selected cells](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L37)
+· [Exact corner support](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L96)
+· [Equivalence for all-corner selections](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L215)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L232)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L251).
+
+The selected ranks can also cover part of the original obstruction
+family. Restrict the support graph to the obstructions containing no
+pair from the selection. If the remaining matching has size at most
+\(P\), a minimum bipartite cover supplies at most \(P\) additional cell
+pairs. The pair budget is then \((R+C)F+P\). If this is at most \(KM\),
+the same witnesses use \(r=2(2K+1)\).
+[Remaining support graph](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L44)
+· [Extend a supplied pair family](OnlineReachabilityPreservers/HalfSixResidualIntervalMatching.lean#L72)
+· [Combined pair count](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L54)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L270)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L290).
 
 | Source | Mathematical obligation |
 | --- | --- |

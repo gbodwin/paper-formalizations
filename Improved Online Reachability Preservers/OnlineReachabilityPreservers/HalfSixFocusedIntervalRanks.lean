@@ -1,5 +1,5 @@
 import Mathlib.Data.List.NodupEquivFin
-import OnlineReachabilityPreservers.HalfSixNearbyIntervalPairs
+import OnlineReachabilityPreservers.HalfSixResidualIntervalMatching
 
 /-! Ranks may be measured in selected subsequences without deleting
 the other cells from the input to the regularization proof. -/
@@ -13,6 +13,18 @@ private def focusCell {n p : ℕ} {paths focus : Fin p → List (Fin n)}
   toFun a := ⟨a.val, mem_pieceIncidences.mpr ⟨mem_univ _, (sub a.val.1).subset
     (mem_pieceIncidences.mp a.property).2⟩⟩
   inj' _ _ same := Subtype.ext (congrArg (fun a : OccupiedPathCell paths => a.val) same)
+
+/-- Lift the pairs measured in the selected rows into the original occupied cells. -/
+noncomputable def focusedNearbyOccupiedPairs {n p : ℕ}
+    (paths focus : Fin p → List (Fin n)) (sub : ∀ i, (focus i).Sublist (paths i))
+    (R C : ℕ) : Finset (Sym2 (OccupiedPathCell paths)) :=
+  (nearbyOccupiedPairs focus R C).image (Sym2.map (focusCell sub))
+
+theorem focusedNearbyOccupiedPairs_card_le {n p : ℕ}
+    (paths focus : Fin p → List (Fin n)) (sub : ∀ i, (focus i).Sublist (paths i))
+    (R C : ℕ) : (focusedNearbyOccupiedPairs paths focus sub R C).card ≤
+      (R + C) * (pieceIncidences focus univ).card :=
+  card_image_le.trans (nearbyOccupiedPairs_card_le focus R C)
 
 /-- Measure the row and vertex occurrence ranks in selected cell
 subsequences. The interval patterns are still those of the full input. -/
@@ -30,12 +42,25 @@ theorem exists_halfSixIntervalCellPairCover_of_focused_nearby {n p R C : ℕ}
       pairs.card ≤ (R + C) * (pieceIncidences focus univ).card := by
   classical
   let lift := focusCell sub
-  let pairs := (nearbyOccupiedPairs focus R C).image (Sym2.map lift)
-  refine ⟨pairs, ?_, card_image_le.trans (nearbyOccupiedPairs_card_le focus R C)⟩
+  refine ⟨focusedNearbyOccupiedPairs paths focus sub R C, ?_,
+    focusedNearbyOccupiedPairs_card_le paths focus sub R C⟩
   intro cells on
   obtain ⟨a,b,inA,inB,close⟩ := locality cells on
   exact ⟨lift a,lift b,inA,inB,fun eq => close.ne (lift.injective eq),
     mem_image_of_mem (Sym2.map lift) close.mem_nearbyOccupiedPairs⟩
+
+/-- Extend the pairs found in a selected rank order by a matching bound
+on the obstructions they leave uncovered. -/
+theorem exists_halfSixIntervalCellPairCover_of_focused_and_uncovered_matching {n p R C P : ℕ}
+    (paths focus : Fin p → List (Fin n)) (sub : ∀ i, (focus i).Sublist (paths i))
+    (bounded : ∀ chosen, BipartitePairMatching
+      (halfSixUncoveredIntervalRepairPairs paths (focusedNearbyOccupiedPairs paths focus sub R C)) chosen →
+      chosen.card ≤ P) :
+    ∃ pairs : Finset (Sym2 (OccupiedPathCell paths)), HalfSixIntervalCellPairCover paths pairs ∧
+      pairs.card ≤ (R + C) * (pieceIncidences focus univ).card + P := by
+  obtain ⟨pairs,cover,_,count⟩ := exists_halfSixIntervalCellPairCover_of_uncovered_matching
+    paths (focusedNearbyOccupiedPairs paths focus sub R C) bounded
+  exact ⟨pairs,cover,count.trans (Nat.add_le_add_right (focusedNearbyOccupiedPairs_card_le paths focus sub R C) _)⟩
 
 /-- The union of the occupied cells used by actual interval obstructions. -/
 noncomputable def halfSixIntervalCornerCells {n p : ℕ} (paths : Fin p → List (Fin n)) :
@@ -238,6 +263,47 @@ theorem regularization_literal_output_average_half_six_of_focused_nearby
       HalfBridgeFree (Before clean) 6 ∧ M ≤ (7056 * r) * (∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   obtain ⟨pairs, cover, bounded⟩ := exists_halfSixIntervalCellPairCover_of_focused_nearby paths focus sub locality
+  exact regularization_literal_output_average_half_six_of_linear_cell_pairs
+    paths distinct valid pairs cover (bounded.trans count) free hn hp dense
+
+/-- The combined focused and matching bound gives the indexed witness. -/
+theorem regularization_list_output_average_half_six_of_focused_and_uncovered_matching
+    {n p R C P K : ℕ} (paths focus : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (focus i).Sublist (paths i))
+    (bounded : ∀ chosen, BipartitePairMatching
+      (halfSixUncoveredIntervalRepairPairs paths (focusedNearbyOccupiedPairs paths focus sub R C)) chosen →
+      chosen.card ≤ P)
+    (count : (R + C) * (pieceIncidences focus univ).card + P ≤ K * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    let r := 2 * (2 * K + 1)
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (392 * r) * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      listOutputAverageCaps clean := by
+  obtain ⟨pairs, cover, bounded⟩ := exists_halfSixIntervalCellPairCover_of_focused_and_uncovered_matching paths focus sub bounded
+  exact regularization_list_output_average_half_six_of_linear_cell_pairs
+    paths simple pairs cover (bounded.trans count) free hn hp dense long
+
+/-- The combined focused and matching bound gives the distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_focused_and_uncovered_matching
+    {n p R C P K : ℕ} (paths focus : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (sub : ∀ i, (focus i).Sublist (paths i))
+    (bounded : ∀ chosen, BipartitePairMatching
+      (halfSixUncoveredIntervalRepairPairs paths (focusedNearbyOccupiedPairs paths focus sub R C)) chosen →
+      chosen.card ≤ P)
+    (count : (R + C) * (pieceIncidences focus univ).card + P ≤ K * (∑ i, (paths i).length))
+    (free : HalfBridgeFree (Before paths) 6) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    let r := 2 * (2 * K + 1)
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧ M ≤ (7056 * r) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨pairs, cover, bounded⟩ := exists_halfSixIntervalCellPairCover_of_focused_and_uncovered_matching paths focus sub bounded
   exact regularization_literal_output_average_half_six_of_linear_cell_pairs
     paths distinct valid pairs cover (bounded.trans count) free hn hp dense
 

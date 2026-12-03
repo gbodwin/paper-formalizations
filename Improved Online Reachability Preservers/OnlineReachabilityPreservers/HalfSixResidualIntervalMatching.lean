@@ -39,18 +39,46 @@ theorem halfSixIntervalNearbyPairs_iff_farPairs_empty {n p R C : ℕ}
       mem_filter.mpr ⟨original, missing⟩
     simp only [noFar, notMem_empty] at far
 
-/-- A small matching of the pairs left after the near pairs gives a
-cover of all interval obstructions by occupied pairs. -/
-theorem exists_halfSixIntervalCellPairCover_of_far_matching {n p R C K : ℕ}
-    (paths : Fin p → List (Fin n))
-    (bounded : ∀ chosen, BipartitePairMatching (halfSixFarIntervalRepairPairs paths R C) chosen →
-      chosen.card ≤ K * (pieceIncidences paths univ).card) :
-    ∃ edges : Finset (Sym2 (OccupiedPathCell paths)), HalfSixIntervalCellPairCover paths edges ∧
-      edges.card ≤ (R + C + K) * (pieceIncidences paths univ).card := by
+/-- The bridge-cycle support pairs whose union does not contain one
+of the specified occupied-cell pairs. -/
+noncomputable def halfSixUncoveredIntervalRepairPairs {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (initial : Finset (Sym2 (OccupiedPathCell paths))) :
+    Finset (Finset (Fin p × Fin n) × Finset (Fin p × Fin n)) := by
   classical
-  let far := halfSixFarIntervalRepairPairs paths R C
+  exact (halfSixIntervalRepairPairs paths).filter (fun e =>
+    ¬ ∃ a b : OccupiedPathCell paths,
+      a.val ∈ e.1 ∪ e.2 ∧ b.val ∈ e.1 ∪ e.2 ∧ a ≠ b ∧ s(a,b) ∈ initial)
+
+theorem halfSixFarIntervalRepairPairs_eq_uncovered {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (R C : ℕ) :
+    halfSixFarIntervalRepairPairs paths R C =
+      halfSixUncoveredIntervalRepairPairs paths (nearbyOccupiedPairs paths R C) := by
+  classical
+  ext pair
+  simp only [halfSixFarIntervalRepairPairs, halfSixUncoveredIntervalRepairPairs, mem_filter]
+  apply and_congr_right
+  intro _
+  apply not_congr
+  constructor
+  · rintro ⟨a,b,inA,inB,close⟩
+    exact ⟨a,b,inA,inB,close.ne,close.mem_nearbyOccupiedPairs⟩
+  · rintro ⟨a,b,inA,inB,_,paired⟩
+    rcases mem_nearbyOccupiedPairs_iff.mp paired with close | close
+    · exact ⟨a,b,inA,inB,close⟩
+    · exact ⟨b,a,inB,inA,close⟩
+
+/-- Extend a specified family of occupied cell pairs by one pair per vertex
+in a minimum cover of the remaining bipartite graph. -/
+theorem exists_halfSixIntervalCellPairCover_of_uncovered_matching {n p P : ℕ}
+    (paths : Fin p → List (Fin n)) (initial : Finset (Sym2 (OccupiedPathCell paths)))
+    (bounded : ∀ chosen, BipartitePairMatching (halfSixUncoveredIntervalRepairPairs paths initial) chosen →
+      chosen.card ≤ P) :
+    ∃ edges : Finset (Sym2 (OccupiedPathCell paths)), HalfSixIntervalCellPairCover paths edges ∧
+      initial ⊆ edges ∧ edges.card ≤ initial.card + P := by
+  classical
+  let uncovered := halfSixUncoveredIntervalRepairPairs paths initial
   obtain ⟨A, B, chosen, left, right, cover, matching, size⟩ :=
-    exists_bipartite_pair_cover_and_matching far
+    exists_bipartite_pair_cover_and_matching uncovered
   let support := A ∪ B
   have supported (s : support) : 2 ≤ s.val.card ∧ s.val ⊆ pieceIncidences paths univ := by
     rcases mem_union.mp s.property with onA | onB
@@ -70,33 +98,46 @@ theorem exists_halfSixIntervalCellPairCover_of_far_matching {n p R C K : ℕ}
   choose a b pair using existsPair
   let select (s : support) := s(a s,b s)
   let extra := (univ : Finset support).image select
-  refine ⟨nearbyOccupiedPairs paths R C ∪ extra, ?_, ?_⟩
+  refine ⟨initial ∪ extra, ?_, subset_union_left, ?_⟩
   · intro cells on
-    by_cases near : ∃ a b : OccupiedPathCell paths,
-        a.val ∈ cells ∧ b.val ∈ cells ∧ NearbyOccupiedCells R C a b
-    · obtain ⟨x,y,insideX,insideY,close⟩ := near
-      exact ⟨x,y,insideX,insideY,close.ne,mem_union_left _ close.mem_nearbyOccupiedPairs⟩
+    by_cases hit : ∃ a b : OccupiedPathCell paths,
+        a.val ∈ cells ∧ b.val ∈ cells ∧ a ≠ b ∧ s(a,b) ∈ initial
+    · obtain ⟨x,y,insideX,insideY,ne,paired⟩ := hit
+      exact ⟨x,y,insideX,insideY,ne,mem_union_left _ paired⟩
     · rw [halfSixIntervalRepairPatterns_eq_pair_unions] at on
       obtain ⟨obstruction, original, rfl⟩ := mem_image.mp on
-      have farObstruction : obstruction ∈ far := mem_filter.mpr ⟨original, near⟩
+      have remaining : obstruction ∈ uncovered := mem_filter.mpr ⟨original, hit⟩
       have add (s : support) (inCells : s.val ⊆ obstruction.1 ∪ obstruction.2) :
           ∃ x y : OccupiedPathCell paths, x.val ∈ obstruction.1 ∪ obstruction.2 ∧
             y.val ∈ obstruction.1 ∪ obstruction.2 ∧ x ≠ y ∧
-              s(x,y) ∈ nearbyOccupiedPairs paths R C ∪ extra :=
+              s(x,y) ∈ initial ∪ extra :=
         ⟨a s,b s,inCells (pair s).1,inCells (pair s).2.1,(pair s).2.2,
           mem_union_right _ (mem_image_of_mem select (mem_univ s))⟩
-      rcases cover obstruction farObstruction with onA | onB
+      rcases cover obstruction remaining with onA | onB
       · exact add ⟨obstruction.1,mem_union_left _ onA⟩ subset_union_left
       · exact add ⟨obstruction.2,mem_union_right _ onB⟩ subset_union_right
-  · have extraCount : extra.card ≤ K * (pieceIncidences paths univ).card := calc
+  · have extraCount : extra.card ≤ P := calc
       extra.card ≤ (univ : Finset support).card := card_image_le
       _ = support.card := by simp
       _ ≤ A.card + B.card := card_union_le _ _
       _ = chosen.card := size
       _ ≤ _ := bounded chosen matching
-    exact (card_union_le _ _).trans (by
-      rw [Nat.add_mul]
-      exact Nat.add_le_add (nearbyOccupiedPairs_card_le paths R C) extraCount)
+    exact (card_union_le _ _).trans (Nat.add_le_add_left extraCount _)
+
+/-- A small matching of the pairs left after the near pairs gives a
+cover of all interval obstructions by occupied pairs. -/
+theorem exists_halfSixIntervalCellPairCover_of_far_matching {n p R C K : ℕ}
+    (paths : Fin p → List (Fin n))
+    (bounded : ∀ chosen, BipartitePairMatching (halfSixFarIntervalRepairPairs paths R C) chosen →
+      chosen.card ≤ K * (pieceIncidences paths univ).card) :
+    ∃ edges : Finset (Sym2 (OccupiedPathCell paths)), HalfSixIntervalCellPairCover paths edges ∧
+      edges.card ≤ (R + C + K) * (pieceIncidences paths univ).card := by
+  rw [halfSixFarIntervalRepairPairs_eq_uncovered] at bounded
+  obtain ⟨edges,cover,_,count⟩ :=
+    exists_halfSixIntervalCellPairCover_of_uncovered_matching paths (nearbyOccupiedPairs paths R C) bounded
+  refine ⟨edges,cover,count.trans ?_⟩
+  rw [Nat.add_mul]
+  exact Nat.add_le_add_right (nearbyOccupiedPairs_card_le paths R C) _
 
 local notation "Before" => SourceAudit.BeforeIn
 
