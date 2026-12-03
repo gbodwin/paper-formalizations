@@ -11,7 +11,7 @@ open scoped Sigma.Lex
 
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem fittedBlock_eq {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V]
+theorem fittedBlock_eq {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V]
     {raw : I → List V} {D : ℕ} {v w : ListVertexBlockIndex raw D}
     (labels : v.fst=w.fst) (nums : v.snd.val=w.snd.val) : v=w := by
   rcases v with ⟨a,i⟩
@@ -196,6 +196,53 @@ private theorem FittedWidthConflict.partner {n p D L : ℕ} {paths : Fin p → L
 
 /-- An arbitrary cropped incidence support can use only the edges with
 both ends inside the crop to compute the exact minimum cover cost. -/
+theorem fittedWidth_subrelation_cover_and_matching {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 5) (D L : ℕ)
+    (B : Finset (ListBlockIndex paths L)) (support : Finset (ListBlockIndex paths L × Fin n))
+    (edge : (ListBlockIndex paths L × Fin n) → (ListBlockIndex paths L × Fin n) → Prop)
+    (subrelation : ∀ ⦃a b⦄, edge a b → FittedWidthConflict paths D L B a b) :
+    let raw := splitListPaths paths L
+    let outside := pieceIncidences raw univ \ support
+    ∃ deleted ⊆ support, ∃ matching,
+      deleted.card=matching.card ∧ CutMatching edge support matching ∧
+      (∀ ⦃a b⦄, edge a b → a∈deleted ∪ outside ∨ b∈deleted ∪ outside) ∧
+      ∀ other, (∀ ⦃a b⦄, edge a b →
+        a∈other ∪ outside ∨ b∈other ∪ outside) → deleted.card≤other.card := by
+  let raw := splitListPaths paths L
+  let outside := pieceIncidences raw univ \ support
+  have unique {a b c} (ab : edge a b)
+      (ac : edge a c) : b=c := by
+    have ab := subrelation ab
+    have ac := subrelation ac
+    have label := laterReversePartner_unique free (by decide) (ab.partner simple) (ac.partner simple)
+    have vertex := ab.endpoints.1.symm.trans ac.endpoints.1
+    have piece : b.1=c.1 := by
+      by_contra different
+      exact splitListPaths_disjoint different label ab.endpoints.2.2 (vertex.symm ▸ ac.endpoints.2.2)
+    exact Prod.ext piece vertex
+  obtain ⟨deleted,sub,matching,size,hits,matched⟩ := exists_cut_cover_and_matching
+    edge (fun a => a.1.fst.val)
+    (fun {_ _} e => ((subrelation e).partner simple).1) (fun {_ _ _} => unique) support
+  refine ⟨deleted,sub,matching,size,matched,?_,?_⟩
+  · intro a b edge
+    by_cases left : a∈support
+    · by_cases right : b∈support
+      · exact (hits a left b right edge).imp (mem_union_left _) (mem_union_left _)
+      · exact Or.inr (mem_union_right _ (mem_sdiff.mpr
+          ⟨mem_pieceIncidences.mpr ⟨mem_univ _,(subrelation edge).endpoints.2.2⟩,right⟩))
+    · exact Or.inl (mem_union_right _ (mem_sdiff.mpr
+        ⟨mem_pieceIncidences.mpr ⟨mem_univ _,(subrelation edge).endpoints.2.1⟩,left⟩))
+  · intro other covers
+    rw [size]
+    apply matched.card_le_cover other
+    intro a onA b onB edge
+    have inside {x} (on : x ∈ support) (hit : x∈other ∪ outside) : x∈other :=
+      (mem_union.mp hit).elim id (fun bad => ((mem_sdiff.mp bad).2 on).elim)
+    exact (covers edge).imp (inside onA) (inside onB)
+
+/-- An arbitrary cropped incidence support can use only the edges with
+both ends inside the crop to compute the exact minimum cover cost. -/
 theorem fittedWidth_cover_and_matching {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 5) (D L : ℕ)
@@ -206,36 +253,9 @@ theorem fittedWidth_cover_and_matching {n p : ℕ}
       deleted.card=matching.card ∧ CutMatching (FittedWidthConflict paths D L B) support matching ∧
       (∀ ⦃a b⦄, FittedWidthConflict paths D L B a b → a∈deleted ∪ outside ∨ b∈deleted ∪ outside) ∧
       ∀ other, (∀ ⦃a b⦄, FittedWidthConflict paths D L B a b →
-        a∈other ∪ outside ∨ b∈other ∪ outside) → deleted.card≤other.card := by
-  let raw := splitListPaths paths L
-  let outside := pieceIncidences raw univ \ support
-  have unique {a b c} (ab : FittedWidthConflict paths D L B a b)
-      (ac : FittedWidthConflict paths D L B a c) : b=c := by
-    have label := laterReversePartner_unique free (by decide) (ab.partner simple) (ac.partner simple)
-    have vertex := ab.endpoints.1.symm.trans ac.endpoints.1
-    have piece : b.1=c.1 := by
-      by_contra different
-      exact splitListPaths_disjoint different label ab.endpoints.2.2 (vertex.symm ▸ ac.endpoints.2.2)
-    exact Prod.ext piece vertex
-  obtain ⟨deleted,sub,matching,size,hits,matched⟩ := exists_cut_cover_and_matching
-    (FittedWidthConflict paths D L B) (fun a => a.1.fst.val)
-    (fun {_ _} e => (e.partner simple).1) (fun {_ _ _} => unique) support
-  refine ⟨deleted,sub,matching,size,matched,?_,?_⟩
-  · intro a b edge
-    by_cases left : a∈support
-    · by_cases right : b∈support
-      · exact (hits a left b right edge).imp (mem_union_left _) (mem_union_left _)
-      · exact Or.inr (mem_union_right _ (mem_sdiff.mpr
-          ⟨mem_pieceIncidences.mpr ⟨mem_univ _,edge.endpoints.2.2⟩,right⟩))
-    · exact Or.inl (mem_union_right _ (mem_sdiff.mpr
-        ⟨mem_pieceIncidences.mpr ⟨mem_univ _,edge.endpoints.2.1⟩,left⟩))
-  · intro other covers
-    rw [size]
-    apply matched.card_le_cover other
-    intro a onA b onB edge
-    have inside {x} (on : x ∈ support) (hit : x∈other ∪ outside) : x∈other :=
-      (mem_union.mp hit).elim id (fun bad => ((mem_sdiff.mp bad).2 on).elim)
-    exact (covers edge).imp (inside onA) (inside onB)
+        a∈other ∪ outside ∨ b∈other ∪ outside) → deleted.card≤other.card :=
+  fittedWidth_subrelation_cover_and_matching paths simple free D L B support _
+    (fun {_ _} edge => edge)
 
 /-- Taking a cover on the retained rectangle is sufficient for local
 half-five safety on the same fixed copies. -/
@@ -263,26 +283,45 @@ noncomputable def fittedWidthSupport {n p : ℕ} (paths : Fin p → List (Fin n)
 
 /-- A cropped pair of original-width supports whose matching charge
 leaves enough mass after peeling. -/
-def FittedWidthCleaningCertificate {n p : ℕ} (paths : Fin p → List (Fin n))
-    (retention : ℕ) : Prop :=
+def FittedWidthCleaningCertificateFor {n p : ℕ} (paths : Fin p → List (Fin n))
+    (retention : ℕ)
+    (edge : ∀ (_D L : ℕ), Finset (ListBlockIndex paths L) → Finset (ListBlockIndex paths L × Fin n) →
+      (ListBlockIndex paths L × Fin n) → (ListBlockIndex paths L × Fin n) → Prop) : Prop :=
   let M := ∑ i, (paths i).length
   let D := 4*M/n
   let L := 4*M/p
   ∃ (B : Finset (ListBlockIndex paths L))
     (A : Finset (ListVertexBlockIndex (fun j : B => splitListPaths paths L j.val) D)),
+    let support := fittedWidthSupport paths D L B A
     B.card≤p ∧ A.card≤n ∧
-    ∀ matching, CutMatching (FittedWidthConflict paths D L B) (fittedWidthSupport paths D L B A) matching →
-      (M:ℝ)/retention ≤ ((fittedWidthSupport paths D L B A).card:ℝ)-matching.card
+    ∀ matching, CutMatching (edge D L B support) support matching →
+      (M:ℝ)/retention ≤ (support.card:ℝ)-matching.card
         -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*B.card
 
+/-- The certificate charging every crossed reverse comparison. -/
+def FittedWidthCleaningCertificate {n p : ℕ} (paths : Fin p → List (Fin n))
+    (retention : ℕ) : Prop :=
+  FittedWidthCleaningCertificateFor paths retention (fun D L B _ => FittedWidthConflict paths D L B)
+
 set_option maxHeartbeats 3000000 in
-/-- Fit both supports before charging the matching. The subsequent
-peeling pays only for the actual selected vertex copies and path pieces. -/
-theorem regularization_list_frozen_half_five_of_fitted_width_cuts {n p retention : ℕ}
+/-- Fit both supports, then use any safe deletion mask on their occupied cells.
+Peeling pays only for the actual selected vertex copies and path pieces. -/
+theorem regularization_list_frozen_half_five_of_fitted_width_mask {n p retention : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
-    (free : HalfBridgeFree (Before paths) 5) (hn : 0<n) (hp : 0<p)
+    (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) (positive : 0<retention)
-    (certificate : FittedWidthCleaningCertificate paths retention) :
+    (certificate : let M := ∑ i, (paths i).length
+      let D := 4*M/n
+      let L := 4*M/p
+      ∃ (B : Finset (ListBlockIndex paths L))
+        (A : Finset (ListVertexBlockIndex (fun j : B => splitListPaths paths L j.val) D))
+        (deleted : Finset (ListBlockIndex paths L × Fin n)),
+        let support := fittedWidthSupport paths D L B A
+        let outside := pieceIncidences (splitListPaths paths L) univ \ support
+        B.card≤p ∧ A.card≤n ∧ deleted⊆support ∧
+        HalfBridgeFree (Before (frozenFittedWidthRows paths D L B (deleted ∪ outside))) 5 ∧
+        (M:ℝ)/retention ≤ (support.card:ℝ)-deleted.card
+          -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*B.card) :
     let M := ∑ i, (paths i).length
     ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -291,15 +330,13 @@ theorem regularization_list_frozen_half_five_of_fitted_width_cuts {n p retention
   let M := ∑ i, (paths i).length
   let D := 4*M/n
   let L := 4*M/p
-  obtain ⟨B,A,pathsFit,verticesFit,charge⟩ := certificate
+  obtain ⟨B,A,deleted,pathsFit,verticesFit,inside,allowed,enough⟩ := certificate
   let raw := splitListPaths paths L
   let chosen (i : B) := raw i.val
   let V := ListVertexBlockIndex chosen D
   let copies := splitListVertices chosen D
   let support := fittedWidthSupport paths D L B A
   let outside := pieceIncidences raw univ \ support
-  obtain ⟨deleted,inside,matching,size,matched,cover,_⟩ :=
-    fittedWidth_cover_and_matching paths simple free D L B support
   let rows := frozenFittedWidthRows paths D L B (deleted ∪ outside)
   let cells := pieceIncidences rows univ
   let project (cell : B × V) : ListBlockIndex paths L × Fin n := (cell.1.val,cell.2.fst)
@@ -356,14 +393,14 @@ theorem regularization_list_frozen_half_five_of_fitted_width_cuts {n p retention
       mem_pieceIncidences.mpr ⟨mem_univ _,(rowMem.mp on).1⟩
     have same : cell=(i,v) := injective inRaw original eq
     simpa only [same] using vertex
-  have massExact : (∑ i, (rows i).length)+matching.card=support.card := by
+  have massExact : (∑ i, (rows i).length)+deleted.card=support.card := by
     have inj : Set.InjOn project cells := injective.mono
       (fun _ cellOn => mem_pieceIncidences.mpr ⟨mem_univ _,(rowMem.mp (mem_pieceIncidences.mp cellOn).2).1⟩)
     have counted := card_image_of_injOn inj
     rw [survivors] at counted
     rw [← pieceIncidences_card rowSimple univ]
-    change cells.card+matching.card=support.card
-    rw [← counted,← size]
+    change cells.card+deleted.card=support.card
+    rw [← counted]
     exact card_sdiff_add_card_eq_card inside
   have capsLength (i : B) : (rows i).length≤L :=
     (rowSub i).length_le.trans ((splitListVertices_length chosen D i).le.trans
@@ -394,19 +431,40 @@ theorem regularization_list_frozen_half_five_of_fitted_width_cuts {n p retention
       exact card_eq_zero.mpr (eq_empty_iff_forall_notMem.mpr fun i on =>
         (mem_sdiff.mp notKept).2 (rowInA (List.mem_toFinset.mp ((mem_occurrences (marks := fun j : B => (rows j).toFinset)).mp on))))
     rw [zero,zero_add]
-  have allowed : HalfBridgeFree (Before rows) 5 :=
-    frozenFittedWidths_halfFive_of_graph_cover paths simple free D L B _ (fun {_ _} edge => cover edge)
   refine regularization_list_frozen_after_kept_vertices (half := true) (k := 5)
     rows rowSimple allowed hn hp dense long positive A verticesFit
     ((Fintype.card_coe B).le.trans pathsFit) capsLength capsDegree upper ?_
   change (M:ℝ)/retention ≤ ((∑ v ∈ A, (occurrences (fun i : B => (rows i).toFinset) v).card : ℕ):ℝ)
     -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*(Fintype.card B:ℝ)
   rw [keptMass,Fintype.card_coe]
-  have enough := charge matching matched
-  have realMass : ((∑ i, (rows i).length : ℕ):ℝ)+matching.card=support.card := by exact_mod_cast massExact
-  change (M:ℝ)/retention ≤ (support.card:ℝ)-matching.card
+  have realMass : ((∑ i, (rows i).length : ℕ):ℝ)+deleted.card=support.card := by exact_mod_cast massExact
+  change (M:ℝ)/retention ≤ (support.card:ℝ)-deleted.card
     -(M:ℝ)/(4*(n:ℝ))*A.card-(M:ℝ)/(4*(p:ℝ))*B.card at enough
   linarith only [enough,realMass]
+
+/-- Fit both supports before charging the matching. The subsequent
+peeling pays only for the actual selected vertex copies and path pieces. -/
+theorem regularization_list_frozen_half_five_of_fitted_width_cuts {n p retention : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 5) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) (positive : 0<retention)
+    (certificate : FittedWidthCleaningCertificate paths retention) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M≤retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (paths i).length
+  let D := 4*M/n
+  let L := 4*M/p
+  obtain ⟨B,A,pathsFit,verticesFit,charge⟩ := certificate
+  let support := fittedWidthSupport paths D L B A
+  obtain ⟨deleted,inside,matching,size,matched,cover,_⟩ :=
+    fittedWidth_cover_and_matching paths simple free D L B support
+  apply regularization_list_frozen_half_five_of_fitted_width_mask paths simple hn hp dense long positive
+  refine ⟨B,A,deleted,pathsFit,verticesFit,inside,?_,?_⟩
+  · exact frozenFittedWidths_halfFive_of_graph_cover paths simple free D L B _ (fun {_ _} e => cover e)
+  · simpa only [size] using charge matching matched
 
 /-- The fitted-width certificate also yields a distinct nonempty
 witness with the same retention for literal simple-path input. -/

@@ -1727,9 +1727,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   count toward the minimum deletion cost. The cleaning certificate charges
   peeling to the two selected support sizes and yields the stated retention
   with all four original-average caps.
-  [Exact matching certificate](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L199)
-  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L281)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L413).
+  [Exact matching certificate](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L246)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L447)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveFittedWidthCuts.lean#L471).
+- The matching charge can also require the other vertex of each reversal
+  to have both of its incidences in the selected support. A degree crossing
+  additionally requires that the two occurrences use the same fixed copy
+  of that vertex. Every previous fitted-width certificate still applies.
+  [Supported cover safety](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L78)
+  · [Certificate inclusion](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L169)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L183)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSupportedWidthCuts.lean#L208).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
