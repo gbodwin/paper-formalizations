@@ -2924,6 +2924,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   and all four original-average caps.
   A [finite rectangle](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L394)
   also shows why the paired moment criterion uses the mass after shortening.
+- For simple admissible input whose row and vertex parts agree on every
+  incidence, fix a reference mass \(M\) at least the input mass and both
+  positive original budgets. Suppose the input obeys the upper caps at
+  that reference and every part fits both budgets. An
+  [aggregate rounded charge](OnlineReachabilityPreservers/FrozenCappedComponents.lean#L11)
+  below the input mass gives an original-average witness retaining at
+  least \(M/8\). When \(M\) is the original mass, [shared partitions of
+  the original labels and rows](OnlineReachabilityPreservers/FrozenCappedComponents.lean#L68)
+  meet that charge condition if each total occupied copy count is at
+  most twice its original budget and the pieces obey the original upper
+  caps. A [distinct nonempty version](OnlineReachabilityPreservers/FrozenCappedComponents.lean#L134)
+  uses distinct nonempty simple input at cutoff at least two.
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and
