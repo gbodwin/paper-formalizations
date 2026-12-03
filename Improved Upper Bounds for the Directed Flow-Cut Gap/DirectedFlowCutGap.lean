@@ -1664,6 +1664,7 @@ import DirectedFlowCutGap.ShortcutContraction
 import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.ShortcutReachability
 import DirectedFlowCutGap.SmallWeightEdgeFactor
+import DirectedFlowCutGap.SortedHeavyResidual
 import DirectedFlowCutGap.SortedSurplusGuard
 import DirectedFlowCutGap.SortedTapeLaw
 import DirectedFlowCutGap.SourceFrameCompletion

@@ -1,9 +1,12 @@
 # Checked binary reads for sorted quota preparation
 
-The typed graph guard and block preparation have a checked binary variant.
-Each reached adjacency, weight, and mandatory-mask read uses
-`BinaryVectorAccess.readMatrix`. Its recorded charge includes encoding,
-checking, and decoding both indices.
+The typed sorted guard has a checked binary variant. Within that guard,
+the original-total scan, mandatory-mask inspection and count, and retained
+arc collection use `BinaryVectorAccess.readMatrix`. Its recorded charge
+includes encoding, checking, and decoding both indices, which are already
+typed `Fin` values. The optional block path calls this guard from the
+existing block assembly, normalization, and quota construction. Those
+outer operations use their existing work bounds.
 
 - `CheckedQuotaArcReads.run_spec` proves the exact ordered retained arc
   fields and bounds the reads by an ambient (n^2) scan. Weight reads occur
