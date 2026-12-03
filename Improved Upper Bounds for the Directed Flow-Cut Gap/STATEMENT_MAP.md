@@ -776,3 +776,16 @@ arc marginal bound. Polynomial recorded work includes the measured
 compaction, row reconstruction and actual marginal test. The literal
 source, draw and frame composition and full structural machine bit time
 remain separate from this typed bound.
+
+The [composed measured compact entry](DirectedFlowCutGap/MeasuredCompactOriginalWire.lean)
+runs from literal graph and allowance bits through one graph preparation,
+measured compact rows and marginal checks, the bounded binary draw, and the
+addressed frame writer. A successful decoded cut separates the original
+threshold demands. For the complete fair-trial tape, the decoded law has
+the exact bounded-rejection probability and original-factor marginals
+when the supplied allowance fits the original factor and the checks pass.
+The proof bounds recorded work on every literal graph bitstring and tape.
+The [measured linear branch](DirectedFlowCutGap/MeasuredCompactLinearWire.lean)
+also charges the distinct-support guard and certifies at most `2n` slots
+when it returns a frame. It declines when support exceeds `n`.
+Unrestricted dense support and full addressed-machine bit time remain open.

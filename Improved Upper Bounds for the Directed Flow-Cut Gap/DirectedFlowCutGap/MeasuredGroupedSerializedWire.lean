@@ -64,6 +64,32 @@ def run (source : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
 def decode (frame : Bits) : Option (Σ n, GroupedEdgeFairTape.Draw n) :=
   (MeasuredGroupedDrawFrame.decode frame).map observe
 
+/-- Write an already selected retained row with its complete tape outcome. -/
+def writeRowDraw {n : Nat} (draw : RowDraw n) : Bits × Nat :=
+  let payload := prepare draw
+  let encoded := MeasuredGroupedDrawFrame.encode ⟨n,payload.1⟩
+  (encoded.1,payload.2+encoded.2)
+
+theorem writeRowDraw_value {n : Nat} (draw : RowDraw n) :
+    decode (writeRowDraw draw).1 = some ⟨n,drawEdges draw⟩ := by
+  simp [writeRowDraw,decode,MeasuredGroupedDrawFrame.decode_encode,prepare_value]
+
+theorem writeRowDraw_paid {n vertices width : Nat} (draw : RowDraw n) (dimension : n ≤ vertices)
+    (fields : ∀ cut fee rest used, draw = some ((cut,fee),(rest,used)) →
+      fee.size ≤ width ∧ used.size ≤ width) :
+    (writeRowDraw draw).2 ≤ MeasuredGroupedCutMask.maskBudget vertices+
+      MeasuredGroupedDrawFrame.budget vertices width+4 := by
+  have prepared := (prepare_paid draw).trans
+    (Nat.add_le_add_right (MeasuredGroupedCutMask.maskBudget_mono dimension) 4)
+  have fits (cut : Option (PairFlags n)) (fee : Nat) (rest : Bits) (used : Nat)
+      (seen : (prepare draw).1 = some ((cut,fee),(rest,used))) :
+      fee.size ≤ width ∧ used.size ≤ width := by
+    obtain ⟨row,found⟩ := prepare_metadata draw seen
+    exact fields row fee rest used found
+  have encoded := MeasuredGroupedDrawFrame.encode_paid (frame := ⟨n,(prepare draw).1⟩) dimension fits
+  change (prepare draw).2+(MeasuredGroupedDrawFrame.encode ⟨n,(prepare draw).1⟩).2 ≤ _
+  omega
+
 theorem run_value (source : Bits) (trials : Nat) (tape : Bits) :
     (run source trials tape).1.bind decode = (MeasuredOrientedFamilyWire.drawOnSource source trials tape).1 := by
   rw [MeasuredOrientedFamilyWire.drawRowsOnSource_refines]

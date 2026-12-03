@@ -1793,6 +1793,7 @@ jobs:
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/ComputedGroupedAllowanceSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/CheckedCompactGroupedSupportSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredCheckedCompactionSmoke.lean"
+          timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredCompactOriginalSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/TotalPackedEdgeSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedReaderSmoke.lean"
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedEdgeSmoke.lean"
