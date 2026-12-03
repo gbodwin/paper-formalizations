@@ -1761,6 +1761,7 @@ jobs:
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredDirectDemandWireSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredDemandStorageSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/DirectDemandFirstEdgeSmoke.lean"
+          timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/FuelReservedDispatchSmoke.lean"
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/ReservedCollectorSmoke.lean"
       - name: Recheck source identity
         run: |

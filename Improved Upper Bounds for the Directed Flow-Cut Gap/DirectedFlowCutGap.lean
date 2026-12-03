@@ -822,6 +822,7 @@ import DirectedFlowCutGap.FramedVertexPackedLayout
 import DirectedFlowCutGap.FramedVertexStorage
 import DirectedFlowCutGap.FramedVertexTrials
 import DirectedFlowCutGap.FrozenEpochProbability
+import DirectedFlowCutGap.FuelReservedDispatch
 import DirectedFlowCutGap.FullPackedRom
 import DirectedFlowCutGap.FusedRecordCopies
 import DirectedFlowCutGap.GraphAdjacencyProgram

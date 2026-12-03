@@ -1,8 +1,10 @@
 import DirectedFlowCutGap.IndexedReservedProfile
+import DirectedFlowCutGap.FuelReservedDispatch
 import DirectedFlowCutGap.PaidIndexedPackedRom
 
 /-! Run the packed instruction stream with the typed collector at the
-original threshold and retain a conservative collection reservation. -/
+original threshold. The alternative reserves the dispatch ledger once
+from the fuel bound and uses the same checked typed state transitions. -/
 namespace DirectedFlowCutGap.ReservedPackedRom
 
 open BinaryArithmetic (Bits)
@@ -26,25 +28,43 @@ private theorem dispatch_eq (table : Vector (DispatchCore.Instruction 13384) 133
     IndexedCopiedDispatch.run_eq,CachedCopiedDispatch.run_eq,CopiedMemoryDispatch.run_value]
   rfl
 
-private def execute (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
+private abbrev PackedDispatch :=
+  Vector (DispatchCore.Instruction 13384) 13384 → Nat → Nat → Bits → Run 13384 × Nat
+
+private def dispatchWithFuelReservation : PackedDispatch :=
+  fun table threshold fuel input =>
+    FuelReservedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) input
+
+private theorem dispatchWithFuelReservation_eq (table : Vector (DispatchCore.Instruction 13384) 13384)
+    (threshold fuel : Nat) (input : Bits) :
+    (dispatchWithFuelReservation table threshold fuel input).1 =
+      (IndexedCopiedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) input).1 := by
+  rw [IndexedCopiedDispatch.run_eq,CachedCopiedDispatch.run_eq]
+  exact (FuelReservedDispatch.run_matches table threshold fuel _ input).trans
+    (ReservedTypedCollector.run_value table threshold fuel _ input)
+
+private def execute (driver : PackedDispatch) (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
     (reserve threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
   let reached := Read.bind loaded fun (table, _) =>
-    let dispatched := dispatch table threshold fuel input
+    let dispatched := driver table threshold fuel input
     (some dispatched.1,dispatched.2)
   (reached.1,reserve+reached.2)
 
 private theorem execute_value
+    (driver : PackedDispatch)
+    (driverValue : ∀ table threshold fuel input, (driver table threshold fuel input).1 =
+      (IndexedCopiedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) input).1)
     (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
     (reserve threshold fuel : Nat) (input : Bits)
     {table : Vector (DispatchCore.Instruction 13384) 13384} {tail : Bits}
     (available : loaded.1 = some (table,tail)) :
-    (execute loaded reserve threshold fuel input).1 =
+    (execute driver loaded reserve threshold fuel input).1 =
       some (CachedCopiedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) input).1 := by
   simp only [execute]
   change (loaded >>= fun packet =>
-      (some (dispatch packet.1 threshold fuel input).1,(dispatch packet.1 threshold fuel input).2)).1 = _
+      (some (driver packet.1 threshold fuel input).1,(driver packet.1 threshold fuel input).2)).1 = _
   rw [Read.bind_value,available]
-  exact congrArg some ((dispatch_eq table threshold fuel input).trans
+  exact congrArg some ((driverValue table threshold fuel input).trans
     (congrArg Prod.fst (IndexedCopiedDispatch.run_eq table threshold fuel
       (PhysicalSourceDispatch.parseLabel 48) input)))
 
@@ -57,15 +77,30 @@ private theorem bank_value : bank.1 = some (PhysicalCanonicalChecked.checkedInst
   exact CanonicalInstructionRom.load_spec.1
 
 def run (threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
-  execute bank 1820943 threshold fuel input
+  execute dispatch bank 1820943 threshold fuel input
+
+def runWithFuelReservation (threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
+  execute dispatchWithFuelReservation bank 1820943 threshold fuel input
 
 attribute [local irreducible] bank CanonicalInstructionRom.run in
-theorem run_value (threshold fuel : Nat) (input : Bits) :
-    (run threshold fuel input).1 = (CanonicalInstructionRom.run threshold fuel input).1 := by
-  have executed := execute_value bank 1820943 threshold fuel input bank_value
+private theorem execute_bank_value (driver : PackedDispatch)
+    (driverValue : ∀ table threshold fuel input, (driver table threshold fuel input).1 =
+      (IndexedCopiedDispatch.run table threshold fuel (PhysicalSourceDispatch.parseLabel 48) input).1)
+    (threshold fuel : Nat) (input : Bits) :
+    (execute driver bank 1820943 threshold fuel input).1 =
+      (CanonicalInstructionRom.run threshold fuel input).1 := by
+  have executed := execute_value driver driverValue bank 1820943 threshold fuel input bank_value
   have canonical := congrArg (fun result : Read (Run 13384) => result.1)
     (CanonicalInstructionRom.run_spec threshold fuel input)
   exact executed.trans canonical.symm
+
+theorem run_value (threshold fuel : Nat) (input : Bits) :
+    (run threshold fuel input).1 = (CanonicalInstructionRom.run threshold fuel input).1 :=
+  execute_bank_value dispatch dispatch_eq threshold fuel input
+
+theorem runWithFuelReservation_value (threshold fuel : Nat) (input : Bits) :
+    (runWithFuelReservation threshold fuel input).1 = (CanonicalInstructionRom.run threshold fuel input).1 :=
+  execute_bank_value dispatchWithFuelReservation dispatchWithFuelReservation_eq threshold fuel input
 
 private theorem dispatch_measured (table : Vector (DispatchCore.Instruction 13384) 13384)
     (threshold fuel : Nat) (input : Bits) :
@@ -77,13 +112,13 @@ private theorem dispatch_measured (table : Vector (DispatchCore.Instruction 1338
     CachedCopiedDispatch.ProgramBank.paid_eq]
   rw [BitProgramTable.install_value]
 
-private theorem execute_fee
+private theorem execute_fee (driver : PackedDispatch)
     (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
     (reserve threshold fuel : Nat) (input : Bits)
     {table : Vector (DispatchCore.Instruction 13384) 13384} {tail : Bits}
     (available : loaded.1 = some (table,tail)) :
-    (execute loaded reserve threshold fuel input).2 =
-      reserve + (loaded.2+(dispatch table threshold fuel input).2) := by
+    (execute driver loaded reserve threshold fuel input).2 =
+      reserve + (loaded.2+(driver table threshold fuel input).2) := by
   unfold execute Read.bind
   rw [available]
 
@@ -100,9 +135,31 @@ theorem run_paid {threshold : Nat} (positive : 0 < threshold) :
   refine ⟨Polynomial.C 1820943+(Polynomial.C (InstructionRom.readBudget 13384)+p),?_⟩
   intro fuel input
   unfold run
-  rw [execute_fee bank _ _ _ _ bank_value,dispatch_measured,Polynomial.eval_add,Polynomial.eval_add,
+  rw [execute_fee dispatch bank _ _ _ _ bank_value,dispatch_measured,Polynomial.eval_add,Polynomial.eval_add,
     Polynomial.eval_C,Polynomial.eval_C]
   exact Nat.add_le_add_left (Nat.add_le_add bank_paid (paid fuel (PhysicalSourceDispatch.parseLabel 48) input)) _
+
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions in
+theorem runWithFuelReservation_covers {threshold : Nat} (positive : 0 < threshold)
+    (fuel : Nat) (input : Bits) :
+    (run threshold fuel input).2 ≤ (runWithFuelReservation threshold fuel input).2 := by
+  unfold run runWithFuelReservation
+  rw [execute_fee dispatch bank _ _ _ _ bank_value,dispatch_measured,
+    execute_fee dispatchWithFuelReservation bank _ _ _ _ bank_value]
+  exact Nat.add_le_add_left (Nat.add_le_add_left
+    (FuelReservedDispatch.covers PhysicalCanonicalChecked.checkedInstructions positive
+      fuel (PhysicalSourceDispatch.parseLabel 48) input) _) _
+
+attribute [local irreducible] bank PhysicalCanonicalChecked.checkedInstructions in
+theorem runWithFuelReservation_paid (threshold : Nat) :
+    ∃ p : Polynomial Nat, ∀ fuel input, (runWithFuelReservation threshold fuel input).2 ≤ p.eval fuel := by
+  refine ⟨Polynomial.C 1820943+(Polynomial.C (InstructionRom.readBudget 13384)+
+    FuelReservedDispatch.budgetPolynomial 13384 threshold),?_⟩
+  intro fuel input
+  unfold runWithFuelReservation
+  rw [execute_fee dispatchWithFuelReservation bank _ _ _ _ bank_value,Polynomial.eval_add,
+    Polynomial.eval_add,Polynomial.eval_C,Polynomial.eval_C,FuelReservedDispatch.budget_eval]
+  exact Nat.add_le_add_left (Nat.add_le_add_right bank_paid _) _
 
 private def decoded (n fuel : Nat) (reached : Option (Run 13384)) : Option (Plan n) :=
   match reached with
@@ -149,6 +206,9 @@ private theorem plans_agree (d₁ d₂ : CheckedCanonicalValidated.RomDriver)
 def plan (n threshold : Nat) (input : Bits) : Read (Plan n) :=
   CheckedCanonicalValidated.fromVerifiedRomSource run n threshold input
 
+def planWithFuelReservation (n threshold : Nat) (input : Bits) : Read (Plan n) :=
+  CheckedCanonicalValidated.fromVerifiedRomSource runWithFuelReservation n threshold input
+
 private theorem noExtra (out : Read (Run 13384)) : out = (out.1,0+out.2) := by
   cases out
   simp only [Nat.zero_add]
@@ -156,22 +216,36 @@ private theorem noExtra (out : Read (Run 13384)) : out = (out.1,0+out.2) := by
 private theorem canonical_spec : CheckedCanonicalValidated.RomDriverSpec CanonicalInstructionRom.run 0 :=
   fun threshold fuel source => noExtra (CanonicalInstructionRom.run threshold fuel source)
 
-attribute [local irreducible] run CanonicalInstructionRom.run CheckedFuelNatural.make
+attribute [local irreducible] CanonicalInstructionRom.run CheckedFuelNatural.make
   BinaryFractionalGuesses.solveInput CheckedCanonicalValidated.fromVerifiedRomSource in
-theorem plan_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+private theorem plan_from_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (driver : CheckedCanonicalValidated.RomDriver)
+    (compares : ∀ fuel input, (driver threshold fuel input).1 = (CanonicalInstructionRom.run threshold fuel input).1)
     (positive : 0 < threshold) :
-    (plan n threshold (PhysicalSourceDispatch.input D)).1 =
+    (CheckedCanonicalValidated.fromVerifiedRomSource driver n threshold (PhysicalSourceDispatch.input D)).1 =
       some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
   have prior := CheckedCanonicalValidated.fromVerifiedRomSource_value CanonicalInstructionRom.run 0
     canonical_spec D positive
-  have same := plans_agree run CanonicalInstructionRom.run n threshold (PhysicalSourceDispatch.input D)
-    (run_value threshold _ (PhysicalSourceDispatch.input D))
+  have same := plans_agree driver CanonicalInstructionRom.run n threshold (PhysicalSourceDispatch.input D)
+    (compares _ (PhysicalSourceDispatch.input D))
   exact same.trans prior
 
+theorem plan_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (plan n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  plan_from_value D run (run_value threshold) positive
+
+theorem planWithFuelReservation_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (planWithFuelReservation n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  plan_from_value D runWithFuelReservation (runWithFuelReservation_value threshold) positive
+
 private theorem reached_fits {threshold fuel : Nat} {input : Bits} {out : Run 13384}
-    (positive : 0 < threshold) (reached : (run threshold fuel input).1 = some out) :
+    (positive : 0 < threshold) (reached : (CanonicalInstructionRom.run threshold fuel input).1 = some out) :
     RelocatedRecordRead.Fits out.state.heap fuel ∧ out.state.registers.d ≤ fuel := by
-  rw [run_value,CanonicalInstructionRom.run_spec,Option.some.injEq] at reached
+  rw [CanonicalInstructionRom.run_spec,Option.some.injEq] at reached
   rw [← reached,CachedCopiedDispatch.run_eq,CopiedMemoryDispatch.run_value]
   rw [PhysicalCanonicalChecked.checkedInstructions_value]
   let pc := PhysicalSourceDispatch.parseLabel 48
@@ -206,13 +280,16 @@ private theorem source_fee (driver : CheckedCanonicalValidated.RomDriver) (n thr
         (readReached n (CheckedFuelNatural.make source).1
           (driver threshold (CheckedFuelNatural.make source).1 source)).2 := rfl
 
-attribute [local irreducible] CheckedFuelNatural.make run readReached PhysicalSourceDispatch.input in
-theorem plan_paid {threshold : Nat} (positive : 0 < threshold) :
+attribute [local irreducible] CheckedFuelNatural.make readReached PhysicalSourceDispatch.input in
+private theorem plan_from_paid {threshold : Nat} (positive : 0 < threshold)
+    (driver : CheckedCanonicalValidated.RomDriver)
+    (compares : ∀ fuel input, (driver threshold fuel input).1 = (CanonicalInstructionRom.run threshold fuel input).1)
+    (measured : ∃ p : Polynomial Nat, ∀ fuel input, (driver threshold fuel input).2 ≤ p.eval fuel) :
     ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
-      (plan n threshold (PhysicalSourceDispatch.input D)).2 ≤
+      (CheckedCanonicalValidated.fromVerifiedRomSource driver n threshold (PhysicalSourceDispatch.input D)).2 ≤
         p.eval (PhysicalSourceDispatch.input D).length := by
   let cap := PhysicalSourceDispatch.instructionPolynomial+1
-  obtain ⟨p,dispatched⟩ := run_paid (threshold := threshold) positive
+  obtain ⟨p,dispatched⟩ := measured
   refine ⟨CheckedFuelNatural.budget+(p.comp cap+
     RelocatedReadPlan.copiedReadWork Polynomial.X cap cap+1),?_⟩
   intro n D
@@ -222,19 +299,31 @@ theorem plan_paid {threshold : Nat} (positive : 0 < threshold) :
   have dimensions : n ≤ width := by
     simpa only [width,source,PhysicalSourceDispatch.input,SourcePacking.encode] using
       (SourcePacking.input_metrics D.costs D.adjacency D.demands).1
-  have bound := readReached_paid n fuel (run threshold fuel source)
-    (fun _ reached => reached_fits positive reached)
+  have bound := readReached_paid n fuel (driver threshold fuel source)
+    (fun _ reached => reached_fits positive ((compares fuel source).symm.trans reached))
   have paid := dispatched fuel source
   have allowance : (CheckedFuelNatural.make source).2 ≤ CheckedFuelNatural.budget.eval width :=
     CheckedFuelNatural.make_work source
   have normalized : fuel = cap.eval width := CheckedFuelNatural.make_value source
   have readWork := RelocatedReadPlan.copiedReadWork_mono dimensions
     (le_rfl : fuel ≤ fuel) (le_rfl : fuel ≤ fuel)
-  unfold plan
   rw [source_fee]
-  change (CheckedFuelNatural.make source).2+(readReached n fuel (run threshold fuel source)).2 ≤
+  change (CheckedFuelNatural.make source).2+(readReached n fuel (driver threshold fuel source)).2 ≤
     (CheckedFuelNatural.budget+(p.comp cap+RelocatedReadPlan.copiedReadWork Polynomial.X cap cap+1)).eval width
   simp only [eval_add,eval_one,eval_comp,RelocatedReadPlan.copiedReadWork_eval,eval_X,← normalized]
   omega
+
+theorem plan_paid {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (plan n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length :=
+  plan_from_paid positive run (run_value threshold) (run_paid positive)
+
+theorem planWithFuelReservation_paid {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (planWithFuelReservation n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length :=
+  plan_from_paid positive runWithFuelReservation (runWithFuelReservation_value threshold)
+    (runWithFuelReservation_paid threshold)
 
 end DirectedFlowCutGap.ReservedPackedRom

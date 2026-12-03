@@ -460,3 +460,8 @@ runs the binary-plan solver on the entire original tape. Lean proves
 completeness with the existing tape bound and no increase in the probability
 of exceeding any price threshold on feasible inputs. The work bound covers
 the recorded charge, with a source-length bound on the shortcut branch.
+
+The [fuel-reserved packed edge solver](verification/FUEL_RESERVED_PACKED_EDGE_20261203.md)
+reserves the dispatch charge once and executes the same checked state
+transitions. It preserves the complete optional edge frame and unread tape.
+The reservation covers the prior dispatch ledger at positive thresholds.

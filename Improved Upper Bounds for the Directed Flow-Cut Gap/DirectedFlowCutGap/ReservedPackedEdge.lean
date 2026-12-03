@@ -1,7 +1,7 @@
 import DirectedFlowCutGap.ReservedPackedRom
 
 /-! Keep the input and output formats and the selected cut of the indexed
-packed edge solver, using the typed checked collector and its reservation. -/
+packed edge solver, using the typed checked collector with either reservation ledger. -/
 namespace DirectedFlowCutGap.ReservedPackedEdge
 
 open BinaryArithmetic (Bits)
@@ -22,40 +22,55 @@ private theorem applyPlan_value {n : Nat} (runner : Bits → Read (Plan n)) (fra
   unfold applyPlan
   rw [same]
 
-private def runner {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
-  applyPlan (ReservedPackedRom.plan n CheckedOriginalWires.threshold) (BinarySourceSerialization.run D)
+private structure PlanReader where
+  read : (n : Nat) → Bits → Read (Plan n)
+  correct : ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+    (read n (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1)
+  paid : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+    (read n (PhysicalSourceDispatch.input D)).2 ≤ p.eval (PhysicalSourceDispatch.input D).length
 
 private theorem threshold_pos : 0 < CheckedOriginalWires.threshold :=
   Nat.zero_lt_succ 1048575
 
+private def collectedPlan : PlanReader where
+  read := fun n => ReservedPackedRom.plan n CheckedOriginalWires.threshold
+  correct := fun D => ReservedPackedRom.plan_value D threshold_pos
+  paid := ReservedPackedRom.plan_paid threshold_pos
+
+private def reservedPlan : PlanReader where
+  read := fun n => ReservedPackedRom.planWithFuelReservation n CheckedOriginalWires.threshold
+  correct := fun D => ReservedPackedRom.planWithFuelReservation_value D threshold_pos
+  paid := ReservedPackedRom.planWithFuelReservation_paid threshold_pos
+
+private def runner (plan : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
+  applyPlan (plan.read n) (BinarySourceSerialization.run D)
+
 set_option maxRecDepth 4096 in
-attribute [local irreducible] ReservedPackedRom.plan BinarySourceSerialization.run
-  BinaryFractionalGuesses.solveInput in
-private theorem runner_value {n : Nat} (D : BinaryFractionalGuesses.Input n) :
-    (runner D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) := by
-  have exactRunner := applyPlan_value (ReservedPackedRom.plan n CheckedOriginalWires.threshold)
-    (BinarySourceSerialization.run D) (PhysicalSourceDispatch.input D) (BinarySourceSerialization.run_value D)
-  have planned := ReservedPackedRom.plan_value D threshold_pos
-  exact exactRunner.trans planned
+attribute [local irreducible] BinarySourceSerialization.run BinaryFractionalGuesses.solveInput in
+private theorem runner_value (plan : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) :
+    (runner plan D).1 = some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  (applyPlan_value (plan.read n) (BinarySourceSerialization.run D)
+    (PhysicalSourceDispatch.input D) (BinarySourceSerialization.run_value D)).trans (plan.correct D)
 
-private def entry (source : Bits) : Read (Σ n, EdgeData n) :=
-  AddressedFractionalEntry.edgeWithReader AddressedCompactSourceInput.edge runner source
+private def entry (plan : PlanReader) (source : Bits) : Read (Σ n, EdgeData n) :=
+  AddressedFractionalEntry.edgeWithReader AddressedCompactSourceInput.edge (runner plan) source
 
-private theorem entry_agrees (source : Bits) :
-    (entry source).1 = (AddressedBinaryPlanWires.edgeEntry source).1 :=
+private theorem entry_agrees (plan : PlanReader) (source : Bits) :
+    (entry plan source).1 = (AddressedBinaryPlanWires.edgeEntry source).1 :=
   (AddressedFractionalEntry.edgeWithReader_value AddressedCompactSourceInput.edge
-    AddressedCompactSourceInput.edge_value runner runner_value source).trans
+    AddressedCompactSourceInput.edge_value (runner plan) (runner_value plan) source).trans
       (AddressedBinaryPlanWires.edgeEntry_value source).symm
 
-private def typed (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
-  AddressedSampleFramePairedWires.edgeUsingSharedProjection entry entry_agrees confidence source tape
+private def typed (plan : PlanReader) (confidence : Nat) (source tape : Bits) : Read EdgeOutput :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection (entry plan) (entry_agrees plan) confidence source tape
 
-private theorem typed_eq (confidence : Nat) (source tape : Bits) :
-    (typed confidence source tape).1 =
+private theorem typed_eq (plan : PlanReader) (confidence : Nat) (source tape : Bits) :
+    (typed plan confidence source tape).1 =
       (ValidatedOriginalWires.edgeWithVerifiedRom PaidIndexedPackedRom.run 1820943
         PaidIndexedPackedRom.driverSpec confidence source tape).1 := by
   have joined :=
-    (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines entry entry_agrees
+    (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines (entry plan) (entry_agrees plan)
       confidence source tape).1.trans
         (AddressedSampleFramePairedWires.edgeWithSharedProjectionControls_value confidence source tape)
   have legacy := ValidatedOriginalWires.edgeWithVerifiedRom_value
@@ -68,55 +83,69 @@ private theorem typed_eq (confidence : Nat) (source tape : Bits) :
     (AddressedSharedPairedWires.edge_refines confidence source tape).1
   exact joined.trans (packed.trans addressed).symm
 
-def edge (confidence : Nat) (source tape : Bits) : Read Bits :=
-  let result := typed confidence source tape
+private def edgeWith (plan : PlanReader) (confidence : Nat) (source tape : Bits) : Read Bits :=
+  let result := typed plan confidence source tape
   match result.1 with
   | none => (none,result.2+4)
   | some out =>
     let frame := MeasuredPairedOutputCodec.edge out
     (some frame.1,result.2+frame.2+4)
 
-theorem edge_bits (confidence : Nat) (source tape : Bits) :
-    (edge confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 := by
-  change (edge confidence source tape).1 =
+def edge (confidence : Nat) (source tape : Bits) : Read Bits :=
+  edgeWith collectedPlan confidence source tape
+
+def edgeWithFuelReservation (confidence : Nat) (source tape : Bits) : Read Bits :=
+  edgeWith reservedPlan confidence source tape
+
+private theorem edgeWith_bits (plan : PlanReader) (confidence : Nat) (source tape : Bits) :
+    (edgeWith plan confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 := by
+  change (edgeWith plan confidence source tape).1 =
     (SerializedOriginalOutput.edgeWithVerifiedRom PaidIndexedPackedRom.run 1820943
       PaidIndexedPackedRom.driverSpec confidence source tape).1
-  simp only [edge,SerializedOriginalOutput.edgeWithVerifiedRom,typed_eq]
+  simp only [edgeWith,SerializedOriginalOutput.edgeWithVerifiedRom,typed_eq]
   generalize ValidatedOriginalWires.edgeWithVerifiedRom PaidIndexedPackedRom.run 1820943
     PaidIndexedPackedRom.driverSpec confidence source tape = prior
   obtain ⟨out,fee⟩ := prior
   cases out <;> rfl
 
-private theorem runner_paid : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
-    (runner D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
-  obtain ⟨p,paid⟩ := ReservedPackedRom.plan_paid threshold_pos
+theorem edge_bits (confidence : Nat) (source tape : Bits) :
+    (edge confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 :=
+  edgeWith_bits collectedPlan confidence source tape
+
+theorem edgeWithFuelReservation_bits (confidence : Nat) (source tape : Bits) :
+    (edgeWithFuelReservation confidence source tape).1 = (edge confidence source tape).1 :=
+  (edgeWith_bits reservedPlan confidence source tape).trans (edge_bits confidence source tape).symm
+
+private theorem runner_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+    (runner plan D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
+  obtain ⟨p,paid⟩ := plan.paid
   refine ⟨BinarySourceSerialization.budget X+p,?_⟩
   intro n D
   simp only [eval_add,BinarySourceSerialization.budget_eval,eval_X]
   have src := BinarySourceSerialization.run_paid D
   have measured :
-      (ReservedPackedRom.plan n CheckedOriginalWires.threshold (BinarySourceSerialization.run D).1).2 ≤
+      (plan.read n (BinarySourceSerialization.run D).1).2 ≤
         p.eval (PhysicalSourceDispatch.input D).length := by
     rw [BinarySourceSerialization.run_value]
     exact paid D
   exact Nat.add_le_add src measured
 
-private theorem entry_paid : ∃ p : Polynomial Nat, ∀ source, (entry source).2 ≤ p.eval source.length := by
+private theorem entry_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ source, (entry plan source).2 ≤ p.eval source.length := by
   unfold entry
   exact AddressedFractionalEntry.edgeWithReader_polynomial AddressedCompactSourceInput.edge
     AddressedCompactSourceInput.edge_value AddressedCompactSourceInput.validationPolynomial
     (fun source => by
       rw [AddressedCompactSourceInput.validationPolynomial_eval]
-      exact AddressedCompactSourceInput.edge_paid source) runner runner_paid
+      exact AddressedCompactSourceInput.edge_paid source) (runner plan) (runner_paid plan)
 
-private theorem typed_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
-    (typed confidence source tape).2 ≤ p.eval (source.length+confidence) :=
-  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial entry entry_agrees entry_paid
+private theorem typed_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (typed plan confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  AddressedSampleFramePairedWires.edgeUsingSharedProjection_polynomial (entry plan) (entry_agrees plan) (entry_paid plan)
 
-private theorem frame_size (confidence : Nat) (source tape : Bits) {result : EdgeOutput}
-    (observed : (typed confidence source tape).1 = some result) : result.1 ≤ source.length := by
+private theorem frame_size (plan : PlanReader) (confidence : Nat) (source tape : Bits) {result : EdgeOutput}
+    (observed : (typed plan confidence source tape).1 = some result) : result.1 ≤ source.length := by
   have agrees :=
-    (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines entry entry_agrees
+    (AddressedSampleFramePairedWires.edgeUsingSharedProjection_refines (entry plan) (entry_agrees plan)
       confidence source tape).1.trans
         (AddressedSampleFramePairedWires.edgeWithSharedProjectionControls_value confidence source tape)
   have whole := agrees.symm.trans observed
@@ -128,21 +157,29 @@ private theorem frame_size (confidence : Nat) (source tape : Bits) {result : Edg
   rw [← congrArg Sigma.fst same]
   exact dimension
 
-theorem edge_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
-    (edge confidence source tape).2 ≤ p.eval (source.length+confidence) := by
-  obtain ⟨p,work⟩ := typed_paid
+private theorem edgeWith_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWith plan confidence source tape).2 ≤ p.eval (source.length+confidence) := by
+  obtain ⟨p,work⟩ := typed_paid plan
   refine ⟨p + MeasuredPairedOutputCodec.budget X + 4, fun confidence source tape => ?_⟩
   have stage := work confidence source tape
   simp only [eval_add,MeasuredPairedOutputCodec.budget_eval,eval_X,eval_ofNat]
-  unfold edge
+  unfold edgeWith
   dsimp only
-  cases h : (typed confidence source tape).1 with
+  cases h : (typed plan confidence source tape).1 with
   | none => dsimp only; omega
   | some out =>
     have emit := (MeasuredPairedOutputCodec.edge_paid out).trans
       (MeasuredPairedOutputCodec.budget_mono
-        ((frame_size confidence source tape h).trans (Nat.le_add_right source.length confidence)))
+        ((frame_size plan confidence source tape h).trans (Nat.le_add_right source.length confidence)))
     dsimp only
     omega
+
+theorem edge_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edge confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  edgeWith_paid collectedPlan
+
+theorem edgeWithFuelReservation_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithFuelReservation confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  edgeWith_paid reservedPlan
 
 end DirectedFlowCutGap.ReservedPackedEdge
