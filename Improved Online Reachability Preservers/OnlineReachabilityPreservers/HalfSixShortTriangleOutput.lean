@@ -390,4 +390,210 @@ theorem regularization_literal_frozen_half_six_of_pruned_interval_row_cover {n p
           (Or.inl (by rwa [allActive])) hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
 
+/-- A backward terminal pattern must use a width-one row. A return
+interval can also use width three on its shared comparison row. -/
+def HalfSixIntervalPrefixWidths {n p : ℕ} (paths : Fin p → List (Fin n)) (width : Fin p → ℕ) : Prop :=
+  (∀ v (pattern : HalfSixTerminalPattern paths v), pattern.cycle 2 < pattern.cycle 0 →
+    ∃ i, width i ≤ 1 ∧ (pattern.triangle.UsesRow i ∨ ∃ j, pattern.cycle j = i)) ∧
+  (∀ (b : Bridge (Before paths) 1) (cycle : DirectedRowTriangle paths) (j : Fin 3),
+    b.UsesReturnInterval (cycle.row j) (cycle.vertex j) (cycle.vertex (j+1)) →
+    width (cycle.row j) ≤ 3 ∨ ∃ i, width i ≤ 1 ∧ (b.UsesRow i ∨ ∃ k, cycle.row k = i))
+
+/-- The prescribed prefixes eliminate every obstruction to the half-six interval split. -/
+theorem halfSixIntervalTrianglesSafe_of_prefix_widths {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (width : Fin p → ℕ) (cover : HalfSixIntervalPrefixWidths paths width) :
+    HalfSixIntervalTrianglesSafe (fun i => (paths i).take (width i)) := by
+  let kept (i : Fin p) := (paths i).take (width i)
+  have lift {i x y} (step : Before kept i x y) : Before paths i x y :=
+    listBefore_of_sublist (simple i) (List.take_sublist _ _) step
+  let oldBridge (b : Bridge (Before kept) 1) := b.mapPaths id Function.injective_id (fun _ _ _ step => lift step)
+  let oldCycle (c : DirectedRowTriangle kept) : DirectedRowTriangle paths :=
+    ⟨c.row,c.distinctRows,c.vertex,fun i => lift (c.step i)⟩
+  have noStep {i x y} (widthOne : width i ≤ 1) (step : Before kept i x y) : False := by
+    have bound := List.idxOf_lt_length_of_mem step.2.1
+    have widthBound : (kept i).length ≤ width i := List.length_take.trans_le (Nat.min_le_left _ _)
+    have forward := step.2.2
+    omega
+  have noSelectedComparison (b : Bridge (Before kept) 1) (cycle : DirectedRowTriangle kept)
+      (chosen : ∃ i, width i ≤ 1 ∧ ((oldBridge b).UsesRow i ∨ ∃ j, (oldCycle cycle).row j = i)) : False := by
+    rcases chosen with ⟨i,short,(river | ⟨j,arc⟩) | ⟨j,row⟩⟩
+    · exact noStep (river ▸ short) b.riverStep
+    · exact noStep (arc ▸ short) (b.arcStep j)
+    · exact noStep (row ▸ short) (cycle.step j)
+  constructor
+  · intro v pattern
+    by_contra! backward
+    let original : HalfSixTerminalPattern paths v :=
+      { pattern with triangle := oldBridge pattern.triangle
+                     outStep := lift pattern.outStep
+                     middleStep := lift pattern.middleStep
+                     inStep := lift pattern.inStep }
+    exact noSelectedComparison pattern.triangle (DirectedRowTriangle.ofTerminalPattern pattern)
+      (cover.1 v original backward)
+  · intro b cycle j obstruction
+    have original : (oldBridge b).UsesReturnInterval ((oldCycle cycle).row j)
+        ((oldCycle cycle).vertex j) ((oldCycle cycle).vertex (j+1)) := by
+      rcases obstruction with ⟨i,owned,left,right⟩ | ⟨owned,first,middle,last⟩
+      · exact Or.inl ⟨i,owned,lift left,lift right⟩
+      · exact Or.inr ⟨owned,lift first,lift middle,lift last⟩
+    rcases cover.2 (oldBridge b) (oldCycle cycle) j original with short | chosen
+    · have noFour {i x y z w} (widthThree : width i ≤ 3)
+          (first : Before kept i x y) (middle : Before kept i y z) (last : Before kept i z w) : False := by
+        have a := first.2.2
+        have c := middle.2.2
+        have d := last.2.2
+        have fit := List.idxOf_lt_length_of_mem last.2.1
+        have widthBound : (kept i).length ≤ width i := List.length_take.trans_le (Nat.min_le_left _ _)
+        omega
+      rcases obstruction with ⟨i,owned,left,right⟩ | ⟨_,first,middle,last⟩
+      · exact noFour short left (owned ▸ b.arcStep i) right
+      · exact noFour short first middle last
+    · exact noSelectedComparison b cycle chosen
+
+/-- The charged prefix erasure gives an output-average witness from any
+retained fraction certified after opposite pruning. -/
+theorem regularization_list_output_average_half_six_of_pruned_prefix_widths {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (width : Fin p → ℕ)
+    (cover : HalfSixIntervalPrefixWidths (removeOppositeIntersections paths) width)
+    (charge : let M := ∑ i, (paths i).length
+      let pruned := removeOppositeIntersections paths
+      M+r*(∑ i, ((pruned i).length-width i))≤r*(∑ i, (pruned i).length))
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(392*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  let pruned := removeOppositeIntersections paths
+  have prunedSimple (i : Fin p) := (removeOppositeIntersections_sublist paths i).nodup (simple i)
+  obtain ⟨deleted,retained,cost⟩ := exists_prefix_erasure_of_widths pruned prunedSimple width
+  have safe : HalfSixIntervalTrianglesSafe (erasePieceIncidences pruned deleted) := by
+    rw [funext retained]
+    exact halfSixIntervalTrianglesSafe_of_prefix_widths pruned prunedSimple width cover
+  have charged : (pieceIncidences pruned univ ∩ deleted).card ≤ ∑ i, ((pruned i).length-width i) :=
+    (card_le_card inter_subset_right).trans_eq cost
+  exact regularization_list_output_average_half_six_of_interval_safe_pruned_erasure paths simple free
+    hn hp dense long deleted safe ((Nat.add_le_add_left (Nat.mul_le_mul_left r charged) _).trans charge)
+
+/-- The same prefix certificate gives distinct nonempty output from distinct nonempty input. -/
+theorem regularization_literal_output_average_half_six_of_pruned_prefix_widths {n p r : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i≠[])
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6) (width : Fin p → ℕ)
+    (cover : HalfSixIntervalPrefixWidths (removeOppositeIntersections paths) width)
+    (charge : let M := ∑ i, (paths i).length
+      let pruned := removeOppositeIntersections paths
+      M+r*(∑ i, ((pruned i).length-width i))≤r*(∑ i, (pruned i).length))
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M≤(7056*r)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,valid,allowed,retain,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_with_retention (half := true) (retention := 392*r)
+      paths distinct nonempty simple free (by decide) hn hp dense (fun long =>
+        regularization_list_output_average_half_six_of_pruned_prefix_widths paths simple free width cover
+          charge hn hp dense long)
+  rw [show 18*(392*r)=7056*r by ring] at retain
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,valid i⟩,allowed,retain,upper,caps⟩
+
+namespace SourceAudit
+
+private def prefixIntervalExample (i : Fin 5) : List (Fin 10) :=
+  ![[0,4,6],[2,4,7],[1,0,2,3],[3,5,8],[5,1,9]] i
+
+set_option maxRecDepth 16384 in
+set_option synthInstance.maxSize 2048 in
+set_option maxHeartbeats 6000000 in
+private theorem prefixIntervalExample_halfFree (cutoff : ℕ) : HalfBridgeFree (Before prefixIntervalExample) cutoff := by
+  have endRows : ∀ (r a : Fin 5) (x y v : Fin 10), a < r →
+      Before prefixIntervalExample r x v → Before prefixIntervalExample a y v →
+      r=1 ∧ a=0 ∧ x=2 ∧ y=0 := by
+    unfold BeforeIn
+    decide +kernel
+  have startRow : ∀ (a : Fin 5) (v : Fin 10), a ≠ 1 → Before prefixIntervalExample a 2 v → a=2 := by
+    unfold BeforeIn
+    decide +kernel
+  have nextToLastRow : ∀ (a : Fin 5) (v : Fin 10), Before prefixIntervalExample a v 0 → a=2 := by
+    unfold BeforeIn
+    decide +kernel
+  intro d _ b earlier
+  have finish := b.arcStep (Fin.last d)
+  rw [Fin.succ_last] at finish
+  obtain ⟨river,last,start,beforeEnd⟩ := endRows _ _ _ _ _ earlier b.riverStep finish
+  have first := startRow _ _ (river ▸ (b.river_ne_arc 0).symm) (start ▸ b.arcStep 0)
+  have positive : 0<d := by
+    by_contra! zero
+    have only : Fin.last d=0 := Fin.ext (by simp; omega)
+    rw [only,first] at last
+    exact (by decide : (2 : Fin 5) ≠ 0) last
+  let penultimate : Fin (d+1) := ⟨d-1,by omega⟩
+  have endsHere : penultimate.succ=(Fin.last d).castSucc := Fin.ext (by simp [penultimate]; omega)
+  have penStep := b.arcStep penultimate
+  rw [endsHere,beforeEnd] at penStep
+  have penRow := nextToLastRow _ _ penStep
+  have same : penultimate=0 := b.distinctArcs (penRow.trans first.symm)
+  rw [same,first,Fin.castSucc_zero,start] at penStep
+  exact (by unfold BeforeIn; decide : ¬Before prefixIntervalExample 2 2 0) penStep
+
+/-- The width-three rule can trim one incidence where every tail-cover
+choice trims at least two, even with half exclusion at all sizes. -/
+theorem prefixIntervalExample_charge_gap :
+    ∃ paths : Fin 5 → List (Fin 10), (∀ i, (paths i).Nodup) ∧
+      (∀ cutoff, HalfBridgeFree (Before paths) cutoff) ∧ removeOppositeIntersections paths = paths ∧
+      HalfSixIntervalPrefixWidths paths (fun _ => 3) ∧ (∑ i, ((paths i).length-3))=1 ∧
+      ∀ selected, HalfSixIntervalTriangleRowCover paths selected →
+        2≤∑ i ∈ selected, ((paths i).length-1) := by
+  have simple : ∀ i, (prefixIntervalExample i).Nodup := by decide
+  have noOpposite : ∀ (i j : Fin 5), j < i → ∀ x y : Fin 10,
+      Before prefixIntervalExample i x y → ¬Before prefixIntervalExample j y x := by
+    unfold BeforeIn
+    decide +kernel
+  have unchanged : removeOppositeIntersections prefixIntervalExample = prefixIntervalExample := by
+    funext i
+    refine (removeOppositeIntersections_sublist _ i).eq_of_length_le ((simple i).length_le_of_subset ?_)
+    intro v onRow
+    refine (removeOppositeIntersections_mem _ _ _).mpr ⟨onRow,?_⟩
+    rintro ⟨j,earlier,u,outgoing,incoming⟩
+    exact noOpposite i j earlier v u outgoing (removeOppositeIntersections_before simple incoming)
+  refine ⟨prefixIntervalExample,simple,prefixIntervalExample_halfFree,unchanged,⟨?_,?_⟩,by decide,?_⟩
+  · intro _ pattern _
+    let cycleRows := univ.image pattern.cycle
+    let bridgeArcs := univ.image pattern.triangle.arc
+    have cycleCount : cycleRows.card=3 := by
+      simp [cycleRows,card_image_of_injective _ pattern.distinctCycleRows]
+    have arcCount : bridgeArcs.card=2 := by
+      simp [bridgeArcs,card_image_of_injective _ pattern.triangle.distinctArcs]
+    have separate : Disjoint cycleRows bridgeArcs := disjoint_left.mpr fun _ inCycle inBridge => by
+      obtain ⟨i,_,equal⟩ := mem_image.mp inCycle
+      obtain ⟨j,_,equal'⟩ := mem_image.mp inBridge
+      exact pattern.arc_ne_cycle j i (equal'.trans equal.symm)
+    have riverOutside : pattern.triangle.river ∉ cycleRows ∪ bridgeArcs := by
+      intro member
+      rcases mem_union.mp member with onCycle | onBridge
+      · obtain ⟨i,_,eq⟩ := mem_image.mp onCycle
+        exact pattern.river_ne_cycle i eq.symm
+      · obtain ⟨i,_,eq⟩ := mem_image.mp onBridge
+        exact pattern.triangle.river_ne_arc i eq.symm
+    have room := card_le_univ (insert pattern.triangle.river (cycleRows ∪ bridgeArcs))
+    rw [card_insert_of_notMem riverOutside,card_union_of_disjoint separate,cycleCount,arcCount] at room
+    simp at room
+  · exact fun _ _ _ _ => Or.inl (Nat.le_refl _)
+  · intro selected cover
+    have first : Before prefixIntervalExample 2 0 2 := by unfold BeforeIn; decide
+    have second : Before prefixIntervalExample 1 2 4 := by unfold BeforeIn; decide
+    have river : Before prefixIntervalExample 0 0 4 := by unfold BeforeIn; decide
+    let bridge := threeListBridge (by decide) (by decide) (by decide) first second river
+    let cycle : DirectedRowTriangle prefixIntervalExample := DirectedRowTriangle.ofSteps
+      (a := 2) (b := 3) (c := 4) (x := 1) (y := 3) (z := 5) (by decide) (by decide) (by decide)
+      (by unfold BeforeIn; decide) (by unfold BeforeIn; decide) (by unfold BeforeIn; decide)
+    have obstruction : bridge.UsesReturnInterval (cycle.row 0) (cycle.vertex 0) (cycle.vertex (0+1)) :=
+      Or.inl ⟨0,rfl,by change Before prefixIntervalExample 2 1 0; unfold BeforeIn; decide,
+        by change Before prefixIntervalExample 2 2 3; unfold BeforeIn; decide⟩
+    obtain ⟨i,chosen,_⟩ := cover.2 bridge cycle 0 obstruction
+    have lower : ∀ j, 2≤(prefixIntervalExample j).length-1 := by decide
+    exact (lower i).trans (single_le_sum (f := fun j => (prefixIntervalExample j).length-1)
+      (fun _ _ => Nat.zero_le _) chosen)
+
+end SourceAudit
+
 end OnlineReachabilityPreservers

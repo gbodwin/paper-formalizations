@@ -7,27 +7,39 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Erase the tail of each selected row at its exact incidence cost.
-No strict comparison remains on a selected row. -/
-theorem exists_tail_erasure_on_rows {n p : ℕ} (paths : Fin p → List (Fin n))
-    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p)) :
+/-- Erase the suffix beyond each row's chosen width and count the incidences. -/
+theorem exists_prefix_erasure_of_widths {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (width : Fin p → ℕ) :
     ∃ deleted : Finset (Fin p × Fin n),
-      (∀ i ∈ selected, ∀ x y, ¬Before (erasePieceIncidences paths deleted) i x y) ∧
-      deleted.card = ∑ i ∈ selected, ((paths i).length-1) := by
-  let deleted : Finset (Fin p × Fin n) := selected.biUnion fun i =>
-    ((paths i).drop 1).toFinset.image (i, ·)
-  let kept := erasePieceIncidences paths deleted
+      (∀ i, erasePieceIncidences paths deleted i = (paths i).take (width i)) ∧
+      deleted.card = ∑ i, ((paths i).length-width i) := by
+  let deleted : Finset (Fin p × Fin n) := univ.biUnion fun i =>
+    ((paths i).drop (width i)).toFinset.image (i, ·)
+  have deletedIff (i : Fin p) (v : Fin n) : (i,v) ∈ deleted ↔ v ∈ (paths i).drop (width i) := by
+    constructor
+    · intro member
+      obtain ⟨j,_,on⟩ := mem_biUnion.mp member
+      obtain ⟨w,present,equal⟩ := mem_image.mp on
+      cases equal
+      exact List.mem_toFinset.mp present
+    · intro member
+      exact mem_biUnion.mpr ⟨i,mem_univ _,mem_image.mpr ⟨v,List.mem_toFinset.mpr member,rfl⟩⟩
   refine ⟨deleted,?_,?_⟩
-  · intro i chosen x y step
-    have inHead {v} (h : v ∈ kept i) : v ∈ (paths i).take 1 := by
-      obtain ⟨present,fresh⟩ := mem_erasePieceIncidences.mp h
-      rw [← List.take_append_drop 1 (paths i),List.mem_append] at present
-      exact present.resolve_right fun inTail => fresh (mem_biUnion.mpr ⟨i,chosen,
-        mem_image.mpr ⟨v,List.mem_toFinset.mpr inTail,rfl⟩⟩)
-    have one : ((paths i).take 1).toFinset.card ≤ 1 :=
-      (List.toFinset_card_le _).trans (List.length_take.trans_le (Nat.min_le_left _ _))
-    exact listBefore_ne step (card_le_one_iff.mp one
-      (List.mem_toFinset.mpr (inHead step.1)) (List.mem_toFinset.mpr (inHead step.2.1)))
+  · intro i
+    have splitSimple : ((paths i).take (width i) ++ (paths i).drop (width i)).Nodup := by
+      simpa only [List.take_append_drop] using simple i
+    have disjoint := splitSimple.disjoint
+    rw [erasePieceIncidences]
+    conv_lhs => rw [← List.take_append_drop (width i) (paths i), List.filter_append]
+    conv_rhs => rw [← List.append_nil ((paths i).take (width i))]
+    congr 1
+    · apply List.filter_eq_self.mpr
+      intro v onHead
+      have outside : v ∉ (paths i).drop (width i) := fun onTail => disjoint onHead onTail
+      simpa [deletedIff] using outside
+    · apply List.filter_eq_nil_iff.mpr
+      intro v onTail
+      simp [deletedIff, onTail]
   · unfold deleted
     rw [card_biUnion]
     · apply sum_congr rfl
@@ -40,6 +52,31 @@ theorem exists_tail_erasure_on_rows {n p : ℕ} (paths : Fin p → List (Fin n))
       obtain ⟨_,_,eqA⟩ := mem_image.mp a
       obtain ⟨_,_,eqB⟩ := mem_image.mp b
       exact apart (congrArg Prod.fst (eqA.trans eqB.symm))
+
+/-- Erase the tail of each selected row at its exact incidence cost.
+No strict comparison remains on a selected row. -/
+theorem exists_tail_erasure_on_rows {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (selected : Finset (Fin p)) :
+    ∃ deleted : Finset (Fin p × Fin n),
+      (∀ i ∈ selected, ∀ x y, ¬Before (erasePieceIncidences paths deleted) i x y) ∧
+      deleted.card = ∑ i ∈ selected, ((paths i).length-1) := by
+  let width (i : Fin p) := if i ∈ selected then 1 else (paths i).length
+  obtain ⟨deleted,kept,cost⟩ := exists_prefix_erasure_of_widths paths simple width
+  refine ⟨deleted,?_,cost.trans ?_⟩
+  · intro i chosen x y step
+    have size : (erasePieceIncidences paths deleted i).length ≤ 1 := by
+      rw [kept, List.length_take]
+      simp [width, chosen]
+    have within := List.idxOf_lt_length_of_mem step.2.1
+    have strict := step.2.2
+    omega
+  · have filterSelected : (univ : Finset (Fin p)).filter (· ∈ selected) = selected := by
+      ext i
+      simp
+    rw [← filterSelected, sum_filter]
+    apply sum_congr rfl
+    intro i _
+    by_cases chosen : i ∈ selected <;> simp [width, chosen]
 
 /-- Keep at most the first vertex on each selected row. If those rows
 meet all directed triangles, the restriction has none. -/
