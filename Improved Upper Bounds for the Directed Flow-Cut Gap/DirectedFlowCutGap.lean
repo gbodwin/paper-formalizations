@@ -1068,6 +1068,7 @@ import DirectedFlowCutGap.MeasuredCostReplica
 import DirectedFlowCutGap.MeasuredCoverExtraWork
 import DirectedFlowCutGap.MeasuredCoverLengths
 import DirectedFlowCutGap.MeasuredCutSparsity
+import DirectedFlowCutGap.MeasuredDemandStorage
 import DirectedFlowCutGap.MeasuredDirectDemandClosure
 import DirectedFlowCutGap.MeasuredDirectDemandMask
 import DirectedFlowCutGap.MeasuredDirectDemandWire
@@ -1253,6 +1254,7 @@ import DirectedFlowCutGap.PackedBooleanConstructor
 import DirectedFlowCutGap.PackedBooleanRead
 import DirectedFlowCutGap.PackedCanonicalOriginalOutput
 import DirectedFlowCutGap.PackedOriginalStore
+import DirectedFlowCutGap.PackedResidualMask
 import DirectedFlowCutGap.PackedRomPart00
 import DirectedFlowCutGap.PackedRomPart01
 import DirectedFlowCutGap.PackedRomPart02

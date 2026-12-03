@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.CheckedCompactionLayout
+import DirectedFlowCutGap.AddressedClosedBooleanMatrix
 
 /-! Measure label comparisons and indexed table construction in the direct
 demand branch. The two resulting masks have the same directed arcs as the
@@ -69,22 +70,23 @@ private theorem findDemand_paid {n : Nat} (e : Edge n) (D : List (Edge n)) :
     simp only [List.length_cons,Nat.add_mul,Nat.one_mul]
     split <;> omega
 
-private def cell {n : Nat} (A : Adjacency n) (D : List (Edge n)) (s t : Fin n) :
-    Bool × Nat :=
-  let present := adjacent A s t
+private def tested {n : Nat} (present : Bool × Nat) (D : List (Edge n)) (s t : Fin n) : Bool × Nat :=
   let distinct := labelEq s t
   let demanded := findDemand (s,t) D
   (present.1 && !distinct.1 && demanded.1,present.2+distinct.2+demanded.2+6)
 
+private def cell {n : Nat} (A : Adjacency n) (D : List (Edge n)) (s t : Fin n) : Bool × Nat :=
+  tested (adjacent A s t) D s t
+
 private theorem cell_value {n : Nat} (A : Adjacency n) (D : List (Edge n)) (s t : Fin n) :
     (cell A D s t).1 = true ↔ (graph A).Adj s t ∧ (s,t) ∈ D ∧ s ≠ t := by
-  simp [cell,labelEq_value,findDemand_value,and_assoc,and_left_comm,and_comm]
+  simp [cell,tested,labelEq_value,findDemand_value,and_assoc,and_left_comm,and_comm]
 
 private theorem cell_paid {n : Nat} (A : Adjacency n) (D : List (Edge n)) (s t : Fin n) :
     (cell A D s t).2 ≤ D.length*(2*comparisonCap n+4)+comparisonCap n+25 := by
   have compare := labelEq_paid s t
   have scan := findDemand_paid (s,t) D
-  simp only [cell,adjacent,EncodedArrayStorage.readCallback]
+  simp only [cell,tested,adjacent,EncodedArrayStorage.readCallback]
   omega
 
 def table {n : Nat} (read : Fin n → Fin n → Bool × Nat) : PairFlags n × Nat :=
@@ -134,5 +136,45 @@ def forcedBudget {R : Type*} [Semiring R] (vertices demands : R) : R :=
 
 theorem forced_paid {n : Nat} (A : Adjacency n) (D : List (Edge n)) :
     (forced A D).2 ≤ forcedBudget n D.length := table_paid _ (cell_paid A D)
+
+def packed {n : Nat} (A : Adjacency n) (D : List (Edge n)) : PairFlags n × Nat :=
+  let adjacency := AddressedClosedBooleanMatrix.pack A []
+  let mask := table (fun s t => tested (AddressedClosedBooleanMatrix.read adjacency.1 s t) D s t)
+  (mask.1,adjacency.2+mask.2+4)
+
+theorem packed_value {n : Nat} (A : Adjacency n) (D : List (Edge n)) :
+    (packed A D).1 = (forced A D).1 := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  let s : Fin n := ⟨i,hi⟩
+  let t : Fin n := ⟨j,hj⟩
+  change _[s.val][t.val] = _
+  unfold packed forced
+  dsimp only
+  rw [table_cell,table_cell _ s t]
+  simp only [tested,cell,AddressedClosedBooleanMatrix.read_value,adjacent,EncodedArrayStorage.readCallback]
+
+def packedBudget {R : Type*} [Semiring R] (n d : R) : R :=
+  AddressedClosedBooleanMatrix.packBudget n+
+    tableBudget n (d*(2*comparisonCap n+4)+comparisonCap n+AddressedClosedBooleanMatrix.readBudget n+7)+4
+
+theorem packed_paid {n : Nat} (A : Adjacency n) (D : List (Edge n)) :
+    (packed A D).2 ≤ packedBudget n D.length := by
+  have pack := AddressedClosedBooleanMatrix.pack_paid A []
+  have callback (s t : Fin n) :
+      (tested (AddressedClosedBooleanMatrix.read (AddressedClosedBooleanMatrix.pack A []).1 s t) D s t).2 ≤
+        D.length*(2*comparisonCap n+4)+comparisonCap n+AddressedClosedBooleanMatrix.readBudget n+7 := by
+    have eq := labelEq_paid s t
+    have search := findDemand_paid (s,t) D
+    have lookup := AddressedClosedBooleanMatrix.read_paid A [] s t
+    unfold tested
+    dsimp only
+    omega
+  have traversed := table_paid _ callback
+  unfold packed packedBudget
+  dsimp only
+  omega
 
 end DirectedFlowCutGap.MeasuredDirectDemandMask

@@ -22,6 +22,10 @@ private def checkCut {n : Nat} (label : String) (D : EncodedEdgeInput.Input n)
     (expected : List (List Bool)) (tape : Bits) : IO Unit := do
   let source := EncodedEdgeInput.encode D
   let measured := MeasuredDirectDemandWire.run source tape
+  let packed := MeasuredDirectDemandWire.packedRun source tape
+  unless packed.1 == measured.1 && 0 < packed.2 do
+    throw (IO.userError s!"{label}: addressed frame disagrees or charge is zero")
+  IO.println s!"PASS {label}: addressed frame matches, charge {packed.2}"
   unless measured.1 == DirectDemandWire.run source tape && 0 < measured.2 do
     throw (IO.userError s!"{label}: measured frame disagrees or charge is zero")
   let some ⟨_,.cut mask,unread⟩ :=
@@ -57,6 +61,10 @@ def main : IO Unit := do
     ("malformed source",[])]
   for (label,source) in declined do
     let reached := MeasuredDirectDemandWire.run source tape
+    let packed := MeasuredDirectDemandWire.packedRun source tape
+    unless packed.1.isNone && 0 < packed.2 do
+      throw (IO.userError s!"{label}: unexpected addressed acceptance or unpaid decline")
+    IO.println s!"PASS {label}: addressed branch declined, charge {packed.2}"
     unless reached.1.isNone && (DirectDemandWire.run source tape).isNone && 0 < reached.2 do
       throw (IO.userError s!"{label}: unexpected acceptance or unpaid decline")
     IO.println s!"PASS {label} declined, charge {reached.2}"
