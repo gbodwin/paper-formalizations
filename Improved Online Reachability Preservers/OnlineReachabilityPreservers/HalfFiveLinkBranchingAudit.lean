@@ -1,30 +1,34 @@
+import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.HalfFiveBranchingCleaning
 import OnlineReachabilityPreservers.ReducedWordIncidenceGirth
 import OnlineReachabilityPreservers.ShortGraphWalkBridgeExclusion
 
-/-! Audit the joint scope of the few-link and sparse-branching cleaning
-conditions using fixed color sequences in a high-girth bipartite graph. -/
+/-! Test the few-link, sparse-branching, and rowwise width-clipping conditions
+using fixed color sequences in a high-girth bipartite graph. -/
 
 namespace OnlineReachabilityPreservers
 
 open Finset SimpleGraph
 local notation "Before" => SourceAudit.BeforeIn
 
-private abbrev AuditGroup := ReducedWordGroup 12 60
-private abbrev AuditVertex := AuditGroup ⊕ AuditGroup
-private abbrev auditGraph : SimpleGraph AuditVertex :=
-  pathIncidenceGraph (reducedWordSupport (size := 12) (limit := 60))
+-- A long row has m interior vertices and m + 1 distinct colors.
+variable (m : ℕ)
 
-private def auditColorMove (c : Fin 12) : AuditVertex ≃ AuditVertex :=
+private abbrev AuditGroup := ReducedWordGroup (m + 1) (5 * (m + 1))
+private abbrev AuditVertex := (AuditGroup m) ⊕ (AuditGroup m)
+private abbrev auditGraph : SimpleGraph (AuditVertex m) :=
+  pathIncidenceGraph (reducedWordSupport (size := (m + 1)) (limit := (5 * (m + 1))))
+
+private def auditColorMove (c : Fin (m + 1)) : (AuditVertex m) ≃ (AuditVertex m) :=
   (Equiv.sumCongr (Equiv.mulLeft (reducedWordPermutation c))
     (Equiv.mulLeft (reducedWordPermutation c))).trans (Equiv.sumComm _ _)
 
-private theorem auditColorMove_involutive (c : Fin 12) : Function.Involutive (auditColorMove c) := by
+private theorem auditColorMove_involutive (c : Fin (m + 1)) : Function.Involutive ((auditColorMove m) c) := by
   intro x
   cases x <;> simp [auditColorMove, ← mul_assoc, reducedWordPermutation_square]
 
-private theorem auditColorMove_adj (c : Fin 12) (x : AuditVertex) :
-    auditGraph.Adj x (auditColorMove c x) := by
+private theorem auditColorMove_adj (c : Fin (m + 1)) (x : (AuditVertex m)) :
+    (auditGraph m).Adj x ((auditColorMove m) c x) := by
   cases x with
   | inl g => exact List.mem_ofFn.mpr ⟨c, rfl⟩
   | inr g =>
@@ -33,41 +37,41 @@ private theorem auditColorMove_adj (c : Fin 12) (x : AuditVertex) :
     change reducedWordPermutation c * (reducedWordPermutation c * g) = g
     rw [← mul_assoc, reducedWordPermutation_square, one_mul]
 
-private theorem auditColorMove_color_injective (x : AuditVertex) :
-    Function.Injective (fun c => auditColorMove c x) := by
+private theorem auditColorMove_color_injective (x : (AuditVertex m)) :
+    Function.Injective (fun c => (auditColorMove m) c x) := by
   intro a b equal
   cases x with
   | inl g =>
     have e := Sum.inr.inj equal
-    exact reducedWordPermutation_injective (by decide) (mul_right_cancel e)
+    exact reducedWordPermutation_injective (by omega) (mul_right_cancel e)
   | inr g =>
     have e := Sum.inl.inj equal
-    exact reducedWordPermutation_injective (by decide) (mul_right_cancel e)
+    exact reducedWordPermutation_injective (by omega) (mul_right_cancel e)
 
-private def auditPrefixGroup (t : ℕ) : AuditGroup :=
-  (((List.finRange 12).take t).reverse.map reducedWordPermutation).prod
+private def auditPrefixGroup (t : ℕ) : (AuditGroup m) :=
+  (((List.finRange (m + 1)).take t).reverse.map reducedWordPermutation).prod
 
-private theorem auditPrefixGroup_succ (t : ℕ) (inside : t < 12) :
-    auditPrefixGroup (t + 1) = reducedWordPermutation ⟨t,inside⟩ * auditPrefixGroup t := by
-  have bound : t < (List.finRange 12).length := by simpa using inside
+private theorem auditPrefixGroup_succ (t : ℕ) (inside : t < (m + 1)) :
+    (auditPrefixGroup m) (t + 1) = reducedWordPermutation ⟨t,inside⟩ * (auditPrefixGroup m) t := by
+  have bound : t < (List.finRange (m + 1)).length := by simpa using inside
   simp [auditPrefixGroup, List.take_succ_eq_append_getElem bound]
 
-private def auditPrefix (t : ℕ) : AuditVertex ≃ AuditVertex :=
-  let base := Equiv.sumCongr (Equiv.mulLeft (auditPrefixGroup t)) (Equiv.mulLeft (auditPrefixGroup t))
+private def auditPrefix (t : ℕ) : (AuditVertex m) ≃ (AuditVertex m) :=
+  let base := Equiv.sumCongr (Equiv.mulLeft ((auditPrefixGroup m) t)) (Equiv.mulLeft ((auditPrefixGroup m) t))
   if t % 2 = 0 then base else base.trans (Equiv.sumComm _ _)
 
-private theorem auditPrefix_succ (x : AuditVertex) (t : ℕ) (inside : t < 12) :
-    auditPrefix (t + 1) x = auditColorMove ⟨t,inside⟩ (auditPrefix t x) := by
+private theorem auditPrefix_succ (x : (AuditVertex m)) (t : ℕ) (inside : t < (m + 1)) :
+    (auditPrefix m) (t + 1) x = (auditColorMove m) ⟨t,inside⟩ ((auditPrefix m) t x) := by
   have toggle : (t + 1) % 2 = 0 ↔ t % 2 ≠ 0 := by omega
   by_cases even : t % 2 = 0 <;> cases x <;>
-    simp [auditPrefix,auditColorMove,toggle,even,auditPrefixGroup_succ t inside,mul_assoc]
+    simp [auditPrefix,auditColorMove,toggle,even,auditPrefixGroup_succ m t inside,mul_assoc]
 
-private theorem auditPrefix_time_injective (x : AuditVertex) :
-    Function.Injective (fun t : Fin 13 => auditPrefix t.val x) := by
-  have distinct {a b : Fin 13} (lt : a < b) :
-      auditPrefix a.val x ≠ auditPrefix b.val x := by
+private theorem auditPrefix_time_injective (x : (AuditVertex m)) :
+    Function.Injective (fun t : Fin (m + 2) => (auditPrefix m) t.val x) := by
+  have distinct {a b : Fin (m + 2)} (lt : a < b) :
+      (auditPrefix m) a.val x ≠ (auditPrefix m) b.val x := by
     intro equal
-    let colors := List.finRange 12
+    let colors := List.finRange (m + 1)
     let initial := colors.take a.val
     let middle := (colors.take b.val).drop a.val
     have parts : colors.take b.val = initial ++ middle := by
@@ -81,25 +85,25 @@ private theorem auditPrefix_time_injective (x : AuditVertex) :
       have len := congrArg List.length empty
       have aMax := a.isLt
       have bMax := b.isLt
-      simp [middle, colors, List.length_take, min_eq_left (show b.val ≤ 12 by omega)] at len
+      simp [middle, colors, List.length_take, min_eq_left (show b.val ≤ (m + 1) by omega)] at len
       omega
-    have small : middle.reverse.length ≤ 60 := by
+    have small : middle.reverse.length ≤ (5 * (m + 1)) := by
       simp [middle, colors, List.length_take]
       omega
     have noRepeat : middle.reverse.Nodup :=
-      List.nodup_reverse.mpr ((List.nodup_finRange 12).take.drop)
+      List.nodup_reverse.mpr ((List.nodup_finRange (m + 1)).take.drop)
     have chain : middle.reverse.IsChain (· ≠ ·) := noRepeat.isChain
-    have split : auditPrefixGroup b.val =
-        (middle.reverse.map reducedWordPermutation).prod * auditPrefixGroup a.val := by
+    have split : (auditPrefixGroup m) b.val =
+        (middle.reverse.map reducedWordPermutation).prod * (auditPrefixGroup m) a.val := by
       change ((colors.take b.val).reverse.map reducedWordPermutation).prod = _
       rw [parts, List.reverse_append, List.map_append, List.prod_append]
       rfl
-    have projection : auditPrefixGroup a.val * Sum.elim id id x =
-        auditPrefixGroup b.val * Sum.elim id id x := by
+    have projection : (auditPrefixGroup m) a.val * Sum.elim id id x =
+        (auditPrefixGroup m) b.val * Sum.elim id id x := by
       have p := congrArg (Sum.elim id id) equal
       cases x <;> by_cases ea : a.val % 2 = 0 <;> by_cases eb : b.val % 2 = 0 <;>
         simpa [auditPrefix, ea, eb] using p
-    have identity : (middle.reverse.map (@reducedWordPermutation 12 60)).prod = 1 := by
+    have identity : (middle.reverse.map (@reducedWordPermutation (m + 1) (5 * (m + 1)))).prod = 1 := by
       have eq := mul_right_cancel projection
       rw [split] at eq
       exact mul_right_cancel (eq.symm.trans (one_mul _).symm)
@@ -112,353 +116,382 @@ private theorem auditPrefix_time_injective (x : AuditVertex) :
 
 noncomputable section
 
-local instance : Fintype AuditGroup := Fintype.ofFinite _
+local instance : Fintype (AuditGroup m) := Fintype.ofFinite _
 
-private abbrev auditGroupCount := Fintype.card AuditGroup
-private abbrev auditSize := auditGroupCount + auditGroupCount
+private abbrev auditGroupCount := Fintype.card (AuditGroup m)
+private abbrev auditSize := (auditGroupCount m) + (auditGroupCount m)
 
-private noncomputable def auditLabel : AuditVertex ≃ Fin auditSize :=
-  (Equiv.sumCongr (Fintype.equivFin AuditGroup) (Fintype.equivFin AuditGroup)).trans finSumFinEquiv
+private noncomputable def auditLabel : (AuditVertex m) ≃ Fin (auditSize m) :=
+  (Equiv.sumCongr (Fintype.equivFin (AuditGroup m)) (Fintype.equivFin (AuditGroup m))).trans finSumFinEquiv
 
-private theorem auditLabel_left_lt_right (g h : AuditGroup) :
-    auditLabel (.inl g) < auditLabel (.inr h) := by
-  change (finSumFinEquiv (Sum.inl (Fintype.equivFin AuditGroup g))).val <
-    (finSumFinEquiv (Sum.inr (Fintype.equivFin AuditGroup h))).val
+private theorem auditLabel_left_lt_right (g h : (AuditGroup m)) :
+    (auditLabel m) (.inl g) < (auditLabel m) (.inr h) := by
+  change (finSumFinEquiv (Sum.inl (Fintype.equivFin (AuditGroup m) g))).val <
+    (finSumFinEquiv (Sum.inr (Fintype.equivFin (AuditGroup m) h))).val
   rw [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right]
-  have bound := (Fintype.equivFin AuditGroup g).isLt
+  have bound := (Fintype.equivFin (AuditGroup m) g).isLt
   simp only [Fin.val_castAdd, Fin.val_natAdd]
   omega
 
-private noncomputable def auditPosition (i : Fin auditSize) (t : ℕ) : Fin auditSize :=
-  auditLabel (auditPrefix t (auditLabel.symm i))
+private noncomputable def auditPosition (i : Fin (auditSize m)) (t : ℕ) : Fin (auditSize m) :=
+  (auditLabel m) ((auditPrefix m) t ((auditLabel m).symm i))
 
 private theorem auditPosition_injective (t : ℕ) :
-    Function.Injective (fun i => auditPosition i t) :=
-  auditLabel.injective.comp ((auditPrefix t).injective.comp auditLabel.symm.injective)
+    Function.Injective (fun i => (auditPosition m) i t) :=
+  (auditLabel m).injective.comp (((auditPrefix m) t).injective.comp (auditLabel m).symm.injective)
 
-private noncomputable def indexedAuditRows (i : Fin auditSize) : List (Fin auditSize) :=
-  List.ofFn (fun t : Fin 13 => auditPosition i t.val)
+private noncomputable def indexedAuditRows (i : Fin (auditSize m)) : List (Fin (auditSize m)) :=
+  List.ofFn (fun t : Fin (m + 2) => (auditPosition m) i t.val)
 
-private theorem indexedAuditRows_length (i : Fin auditSize) : (indexedAuditRows i).length = 13 := by
+private theorem indexedAuditRows_length (i : Fin (auditSize m)) : ((indexedAuditRows m) i).length = (m + 2) := by
   simp [indexedAuditRows]
 
-private theorem indexedAuditRows_nodup (i : Fin auditSize) : (indexedAuditRows i).Nodup := by
+private theorem indexedAuditRows_nodup (i : Fin (auditSize m)) : ((indexedAuditRows m) i).Nodup := by
   apply List.nodup_ofFn.mpr
-  have inject := auditPrefix_time_injective (auditLabel.symm i)
-  exact fun _ _ same => inject (auditLabel.injective same)
+  have inject := (auditPrefix_time_injective m) ((auditLabel m).symm i)
+  exact fun _ _ same => inject ((auditLabel m).injective same)
 
-private noncomputable def indexedAuditGraph : SimpleGraph (Fin auditSize) :=
-  auditGraph.comap auditLabel.symm
+private noncomputable def indexedAuditGraph : SimpleGraph (Fin (auditSize m)) :=
+  (auditGraph m).comap (auditLabel m).symm
 
-private theorem indexedAuditGraph_girth : (60 : ℕ∞) < indexedAuditGraph.egirth := by
-  let iso : indexedAuditGraph ≃g auditGraph := SimpleGraph.Iso.comap auditLabel.symm auditGraph
-  exact (reducedWordSupport_egirth 12 60).trans_le (SimpleGraph.IsContained.egirth_le ⟨iso.toCopy⟩)
+private theorem indexedAuditGraph_girth : ((5 * (m + 1) : ℕ) : ℕ∞) < (indexedAuditGraph m).egirth := by
+  let iso : (indexedAuditGraph m) ≃g (auditGraph m) := SimpleGraph.Iso.comap (auditLabel m).symm (auditGraph m)
+  exact (reducedWordSupport_egirth (m + 1) (5 * (m + 1))).trans_le (SimpleGraph.IsContained.egirth_le ⟨iso.toCopy⟩)
 
-private theorem indexedAuditRows_chain (i : Fin auditSize) :
-    (indexedAuditRows i).IsChain indexedAuditGraph.Adj := by
+private theorem indexedAuditRows_chain (i : Fin (auditSize m)) :
+    ((indexedAuditRows m) i).IsChain (indexedAuditGraph m).Adj := by
   apply List.isChain_ofFn.mpr
   intro t bound
-  change auditGraph.Adj (auditLabel.symm (auditPosition i t))
-    (auditLabel.symm (auditPosition i (t + 1)))
+  change (auditGraph m).Adj ((auditLabel m).symm ((auditPosition m) i t))
+    ((auditLabel m).symm ((auditPosition m) i (t + 1)))
   simp only [auditPosition, Equiv.symm_apply_apply]
-  rw [auditPrefix_succ _ t (by omega)]
-  exact auditColorMove_adj _ _
+  rw [auditPrefix_succ m _ t (by omega)]
+  exact (auditColorMove_adj m) _ _
 
-private theorem indexedAuditRows_nonempty (i : Fin auditSize) : indexedAuditRows i ≠ [] := by
+private theorem indexedAuditRows_nonempty (i : Fin (auditSize m)) : (indexedAuditRows m) i ≠ [] := by
   simp [indexedAuditRows]
 
-private noncomputable def indexedAuditPath (i : Fin auditSize) :
-    indexedAuditGraph.Walk ((indexedAuditRows i).head (indexedAuditRows_nonempty i))
-      ((indexedAuditRows i).getLast (indexedAuditRows_nonempty i)) :=
-  Walk.ofSupport (indexedAuditRows i) (indexedAuditRows_nonempty i) (indexedAuditRows_chain i)
+private noncomputable def indexedAuditPath (i : Fin (auditSize m)) :
+    (indexedAuditGraph m).Walk (((indexedAuditRows m) i).head ((indexedAuditRows_nonempty m) i))
+      (((indexedAuditRows m) i).getLast ((indexedAuditRows_nonempty m) i)) :=
+  Walk.ofSupport ((indexedAuditRows m) i) ((indexedAuditRows_nonempty m) i) ((indexedAuditRows_chain m) i)
 
-private theorem indexedAuditPath_support (i : Fin auditSize) :
-    (indexedAuditPath i).support = indexedAuditRows i :=
+private theorem indexedAuditPath_support (i : Fin (auditSize m)) :
+    ((indexedAuditPath m) i).support = (indexedAuditRows m) i :=
   Walk.support_ofSupport _ _
 
-private theorem indexedAuditPath_length (i : Fin auditSize) : (indexedAuditPath i).length = 12 := by
+private theorem indexedAuditPath_length (i : Fin (auditSize m)) : ((indexedAuditPath m) i).length = (m + 1) := by
   simp [indexedAuditPath, indexedAuditRows_length]
 
-private theorem indexedAuditPath_simple (i : Fin auditSize) : (indexedAuditPath i).IsPath := by
+private theorem indexedAuditPath_simple (i : Fin (auditSize m)) : ((indexedAuditPath m) i).IsPath := by
   rw [Walk.isPath_def, indexedAuditPath_support]
-  exact indexedAuditRows_nodup i
+  exact (indexedAuditRows_nodup m) i
 
-private theorem indexedAuditPath_getVert (i : Fin auditSize) {t : ℕ} (within : t < 13) :
-    (indexedAuditPath i).getVert t = auditPosition i t := by
+private theorem indexedAuditPath_getVert (i : Fin (auditSize m)) {t : ℕ} (within : t < (m + 2)) :
+    ((indexedAuditPath m) i).getVert t = (auditPosition m) i t := by
   calc
-    _ = (indexedAuditPath i).support[t]'(by rw [indexedAuditPath_support, indexedAuditRows_length]; exact within) :=
-      (indexedAuditPath i).getVert_eq_support_getElem (by rw [indexedAuditPath_length]; omega)
-    _ = (indexedAuditRows i)[t]'(by rw [indexedAuditRows_length]; exact within) :=
-      getElem_congr (indexedAuditPath_support i) rfl
+    _ = ((indexedAuditPath m) i).support[t]'(by rw [indexedAuditPath_support, indexedAuditRows_length]; exact within) :=
+      ((indexedAuditPath m) i).getVert_eq_support_getElem (by rw [indexedAuditPath_length]; omega)
+    _ = ((indexedAuditRows m) i)[t]'(by rw [indexedAuditRows_length]; exact within) :=
+      getElem_congr ((indexedAuditPath_support m) i) rfl
         (by rw [indexedAuditPath_support, indexedAuditRows_length]; exact within)
     _ = _ := List.getElem_ofFn _
 
-private theorem indexedAuditDart_step {i : Fin auditSize} {d : indexedAuditGraph.Dart}
-    (on : d ∈ (indexedAuditPath i).darts) :
-    ∃ t : Fin 12, d.fst = auditPosition i t.val ∧ d.snd = auditPosition i (t.val + 1) := by
+private theorem indexedAuditDart_step {i : Fin (auditSize m)} {d : (indexedAuditGraph m).Dart}
+    (on : d ∈ ((indexedAuditPath m) i).darts) :
+    ∃ t : Fin (m + 1), d.fst = (auditPosition m) i t.val ∧ d.snd = (auditPosition m) i (t.val + 1) := by
   obtain ⟨t, inside, eq⟩ := List.mem_iff_getElem.mp on
-  have tSmall : t < 12 := by simpa only [Walk.length_darts, indexedAuditPath_length] using inside
+  have tSmall : t < (m + 1) := by simpa only [Walk.length_darts, indexedAuditPath_length] using inside
   rw [Walk.darts_getElem_eq_getVert] at eq
   refine ⟨⟨t,tSmall⟩, ?_, ?_⟩
   · rw [← eq]
-    exact indexedAuditPath_getVert i (by omega)
+    exact (indexedAuditPath_getVert m) i (by omega)
   · rw [← eq]
-    exact indexedAuditPath_getVert i (by omega)
+    exact (indexedAuditPath_getVert m) i (by omega)
 
-private theorem indexedAuditDart_unique {i j : Fin auditSize} {d : indexedAuditGraph.Dart}
-    (onI : d ∈ (indexedAuditPath i).darts) (onJ : d ∈ (indexedAuditPath j).darts) : i = j := by
-  obtain ⟨t, fromI, toI⟩ := indexedAuditDart_step onI
-  obtain ⟨u, fromJ, toJ⟩ := indexedAuditDart_step onJ
+private theorem indexedAuditDart_unique {i j : Fin (auditSize m)} {d : (indexedAuditGraph m).Dart}
+    (onI : d ∈ ((indexedAuditPath m) i).darts) (onJ : d ∈ ((indexedAuditPath m) j).darts) : i = j := by
+  obtain ⟨t, fromI, toI⟩ := (indexedAuditDart_step m) onI
+  obtain ⟨u, fromJ, toJ⟩ := (indexedAuditDart_step m) onJ
   have origins := fromI.symm.trans fromJ
   have destinations := toI.symm.trans toJ
-  have sameStart := auditLabel.injective origins
-  have sameEnd := auditLabel.injective destinations
-  rw [auditPrefix_succ _ _ t.isLt, auditPrefix_succ _ _ u.isLt, ← sameStart] at sameEnd
-  have same : t = u := auditColorMove_color_injective _ sameEnd
-  exact auditPosition_injective t.val (same ▸ origins)
+  have sameStart := (auditLabel m).injective origins
+  have sameEnd := (auditLabel m).injective destinations
+  rw [auditPrefix_succ m _ _ t.isLt, auditPrefix_succ m _ _ u.isLt, ← sameStart] at sameEnd
+  have same : t = u := (auditColorMove_color_injective m) _ sameEnd
+  exact (auditPosition_injective m) t.val (same ▸ origins)
 
-private theorem indexedAuditRows_full_five : BridgeFree (Before indexedAuditRows) 5 := by
-  apply bridgeFree_of_short_owned_graph_paths (L := 12)
-    (fun i d => d ∈ (indexedAuditPath i).darts)
-    (fun {_ _ _} h k => indexedAuditDart_unique h k)
+private theorem indexedAuditRows_full_five : BridgeFree (Before (indexedAuditRows m)) 5 := by
+  apply bridgeFree_of_short_owned_graph_paths (L := (m + 1))
+    (fun i d => d ∈ ((indexedAuditPath m) i).darts)
+    (fun {_ _ _} h k => (indexedAuditDart_unique m) h k)
   · intro i x y forward
-    have step : Before (fun _ : Unit => (indexedAuditPath i).support) () x y := by
+    have step : Before (fun _ : Unit => ((indexedAuditPath m) i).support) () x y := by
       simpa only [SourceAudit.BeforeIn,indexedAuditPath_support] using forward
-    obtain ⟨leg, sub⟩ := exists_graph_walk_segment_of_before (indexedAuditPath i) step
-    exact ⟨leg, Walk.isPath_of_isSubwalk sub (indexedAuditPath_simple i),
-      (Walk.length_le_of_isSubwalk sub).trans_eq (indexedAuditPath_length i), sub.darts_subset⟩
-  · exact indexedAuditGraph_girth
+    obtain ⟨leg, sub⟩ := exists_graph_walk_segment_of_before ((indexedAuditPath m) i) step
+    exact ⟨leg, Walk.isPath_of_isSubwalk sub ((indexedAuditPath_simple m) i),
+      (Walk.length_le_of_isSubwalk sub).trans_eq ((indexedAuditPath_length m) i), sub.darts_subset⟩
+  · exact (indexedAuditGraph_girth m)
 
 
-private theorem auditPosition_time_injective (i : Fin auditSize) :
-    Function.Injective (fun t : Fin 13 => auditPosition i t.val) :=
-  List.nodup_ofFn.mp (indexedAuditRows_nodup i)
+private theorem auditPosition_time_injective (i : Fin (auditSize m)) :
+    Function.Injective (fun t : Fin (m + 2) => (auditPosition m) i t.val) :=
+  List.nodup_ofFn.mp ((indexedAuditRows_nodup m) i)
 
-private theorem auditPosition_on (i : Fin auditSize) (t : Fin 13) :
-    auditPosition i t.val ∈ indexedAuditRows i :=
+private theorem auditPosition_on (i : Fin (auditSize m)) (t : Fin (m + 2)) :
+    (auditPosition m) i t.val ∈ (indexedAuditRows m) i :=
   List.mem_ofFn.mpr ⟨t, rfl⟩
 
-private theorem auditPosition_idxOf (i : Fin auditSize) (t : Fin 13) :
-    (indexedAuditRows i).idxOf (auditPosition i t.val) = t.val := by
-  have inside : t.val < (indexedAuditRows i).length := by
+private theorem auditPosition_idxOf (i : Fin (auditSize m)) (t : Fin (m + 2)) :
+    ((indexedAuditRows m) i).idxOf ((auditPosition m) i t.val) = t.val := by
+  have inside : t.val < ((indexedAuditRows m) i).length := by
     rw [indexedAuditRows_length]
     exact t.isLt
   simpa only [indexedAuditRows, List.getElem_ofFn] using
-    (indexedAuditRows_nodup i).idxOf_getElem t.val inside
+    ((indexedAuditRows_nodup m) i).idxOf_getElem t.val inside
 
-private theorem auditPosition_before (i : Fin auditSize) {a b : Fin 13} (earlier : a < b) :
-    Before indexedAuditRows i (auditPosition i a.val) (auditPosition i b.val) :=
-  ⟨auditPosition_on i a, auditPosition_on i b, by rwa [auditPosition_idxOf, auditPosition_idxOf]⟩
+private theorem auditPosition_before (i : Fin (auditSize m)) {a b : Fin (m + 2)} (earlier : a < b) :
+    Before (indexedAuditRows m) i ((auditPosition m) i a.val) ((auditPosition m) i b.val) :=
+  ⟨(auditPosition_on m) i a, (auditPosition_on m) i b, by rwa [(auditPosition_idxOf m), (auditPosition_idxOf m)]⟩
 
-private noncomputable def auditMate (i : Fin auditSize) (t : Fin 12) : Fin auditSize :=
-  auditLabel ((auditPrefix t.val).symm (auditColorMove t (auditPrefix t.val (auditLabel.symm i))))
+private noncomputable def auditMate (i : Fin (auditSize m)) (t : Fin (m + 1)) : Fin (auditSize m) :=
+  (auditLabel m) (((auditPrefix m) t.val).symm ((auditColorMove m) t ((auditPrefix m) t.val ((auditLabel m).symm i))))
 
-private theorem auditMate_start (i : Fin auditSize) (t : Fin 12) :
-    auditPosition (auditMate i t) t.val = auditPosition i (t.val + 1) := by
+private theorem auditMate_start (i : Fin (auditSize m)) (t : Fin (m + 1)) :
+    (auditPosition m) ((auditMate m) i t) t.val = (auditPosition m) i (t.val + 1) := by
   simp only [auditPosition,auditMate,Equiv.symm_apply_apply,Equiv.apply_symm_apply]
-  rw [auditPrefix_succ _ _ t.isLt]
+  rw [auditPrefix_succ m _ _ t.isLt]
 
-private theorem auditMate_finish (i : Fin auditSize) (t : Fin 12) :
-    auditPosition (auditMate i t) (t.val + 1) = auditPosition i t.val := by
+private theorem auditMate_finish (i : Fin (auditSize m)) (t : Fin (m + 1)) :
+    (auditPosition m) ((auditMate m) i t) (t.val + 1) = (auditPosition m) i t.val := by
   simp only [auditPosition,auditMate,Equiv.symm_apply_apply]
-  rw [auditPrefix_succ _ _ t.isLt, Equiv.apply_symm_apply, auditColorMove_involutive]
+  rw [auditPrefix_succ m _ _ t.isLt, Equiv.apply_symm_apply, auditColorMove_involutive]
 
-private theorem auditMate_right_of_left (g : AuditGroup) (t : Fin 12) :
-    ∃ h, auditMate (auditLabel (.inl g)) t = auditLabel (.inr h) := by
-  let start := (auditPrefix t.val).symm (auditColorMove t (auditPrefix t.val (.inl g)))
-  have endpoint : auditPrefix t.val start = auditColorMove t (auditPrefix t.val (.inl g)) :=
+private theorem auditMate_right_of_left (g : (AuditGroup m)) (t : Fin (m + 1)) :
+    ∃ h, (auditMate m) ((auditLabel m) (.inl g)) t = (auditLabel m) (.inr h) := by
+  let start := ((auditPrefix m) t.val).symm ((auditColorMove m) t ((auditPrefix m) t.val (.inl g)))
+  have endpoint : (auditPrefix m) t.val start = (auditColorMove m) t ((auditPrefix m) t.val (.inl g)) :=
     Equiv.apply_symm_apply _ _
-  have raw : auditMate (auditLabel (.inl g)) t = auditLabel start := by
+  have raw : (auditMate m) ((auditLabel m) (.inl g)) t = (auditLabel m) start := by
     simp only [auditMate, Equiv.symm_apply_apply, start]
   cases branch : start with
   | inl h =>
     rw [branch] at endpoint
     by_cases even : t.val % 2 = 0 <;> simp [auditPrefix, auditColorMove, even] at endpoint
-  | inr h => exact ⟨h, raw.trans (congrArg auditLabel branch)⟩
+  | inr h => exact ⟨h, raw.trans (congrArg (auditLabel m) branch)⟩
 
-private theorem auditMate_not_self (i : Fin auditSize) (t : Fin 12) : i ≠ auditMate i t := by
+private theorem auditMate_not_self (i : Fin (auditSize m)) (t : Fin (m + 1)) : i ≠ (auditMate m) i t := by
   intro same
-  have ordered : (t.castSucc : Fin 13) < t.succ := by
+  have ordered : (t.castSucc : Fin (m + 2)) < t.succ := by
     change t.val < t.val + 1
     omega
-  have coincides := auditMate_start i t
+  have coincides := (auditMate_start m) i t
   rw [← same] at coincides
-  exact ordered.ne (auditPosition_time_injective i coincides)
+  exact ordered.ne ((auditPosition_time_injective m) i coincides)
 
-private theorem auditMate_opposite (i : Fin auditSize) (t : Fin 12) :
-    OppositeNeighbors indexedAuditRows i (auditMate i t)
-      (auditPosition i t.val) (auditPosition i (t.val + 1)) := by
-  have earlier : (t.castSucc : Fin 13) < t.succ := by change t.val < t.val + 1; omega
-  have backward := auditPosition_before (auditMate i t) earlier
-  change Before indexedAuditRows (auditMate i t) (auditPosition (auditMate i t) t.val)
-    (auditPosition (auditMate i t) (t.val + 1)) at backward
+private theorem auditMate_opposite (i : Fin (auditSize m)) (t : Fin (m + 1)) :
+    OppositeNeighbors (indexedAuditRows m) i ((auditMate m) i t)
+      ((auditPosition m) i t.val) ((auditPosition m) i (t.val + 1)) := by
+  have earlier : (t.castSucc : Fin (m + 2)) < t.succ := by change t.val < t.val + 1; omega
+  have backward := (auditPosition_before m) ((auditMate m) i t) earlier
+  change Before (indexedAuditRows m) ((auditMate m) i t) ((auditPosition m) ((auditMate m) i t) t.val)
+    ((auditPosition m) ((auditMate m) i t) (t.val + 1)) at backward
   rw [auditMate_start, auditMate_finish] at backward
-  refine ⟨auditMate_not_self i t, auditPosition_before i earlier, backward, ?_⟩
+  refine ⟨(auditMate_not_self m) i t, (auditPosition_before m) i earlier, backward, ?_⟩
   rintro ⟨mid,left,right,_⟩
   have a := left.2.2
   have b := right.2.2
-  change (indexedAuditRows i).idxOf (auditPosition i t.castSucc.val) < _ at a
-  change _ < (indexedAuditRows i).idxOf (auditPosition i t.succ.val) at b
+  change ((indexedAuditRows m) i).idxOf ((auditPosition m) i t.castSucc.val) < _ at a
+  change _ < ((indexedAuditRows m) i).idxOf ((auditPosition m) i t.succ.val) at b
   rw [auditPosition_idxOf] at a b
   simp only [Fin.val_castSucc,Fin.val_succ] at a b
   omega
 
-private theorem auditMate_adjacent_ne (i : Fin auditSize) (t : Fin 11) :
-    auditMate i t.castSucc ≠ auditMate i t.succ := by
+private theorem auditMate_adjacent_ne (i : Fin (auditSize m)) (t : Fin m) :
+    (auditMate m) i t.castSucc ≠ (auditMate m) i t.succ := by
   intro same
-  have a := auditMate_finish i t.castSucc
-  have b := auditMate_start i t.succ
+  have a := (auditMate_finish m) i t.castSucc
+  have b := (auditMate_start m) i t.succ
   rw [same] at a
-  have samePosition : auditPosition i t.val = auditPosition i (t.val + 2) := a.symm.trans b
-  have coincides : (⟨t.val, by omega⟩ : Fin 13) = ⟨t.val + 2, by omega⟩ :=
-    auditPosition_time_injective i samePosition
+  have samePosition : (auditPosition m) i t.val = (auditPosition m) i (t.val + 2) := a.symm.trans b
+  have coincides : (⟨t.val, by omega⟩ : Fin (m + 2)) = ⟨t.val + 2, by omega⟩ :=
+    (auditPosition_time_injective m) i samePosition
   have values : t.val = t.val + 2 := congrArg Fin.val coincides
   omega
 
 
-private def auditRowAtPosition (x : Fin auditSize) (t : ℕ) : Fin auditSize :=
-  auditLabel ((auditPrefix t).symm (auditLabel.symm x))
+private def auditRowAtPosition (x : Fin (auditSize m)) (t : ℕ) : Fin (auditSize m) :=
+  (auditLabel m) (((auditPrefix m) t).symm ((auditLabel m).symm x))
 
-private theorem auditRowAtPosition_hit (x : Fin auditSize) (t : ℕ) :
-    auditPosition (auditRowAtPosition x t) t = x := by
+private theorem auditRowAtPosition_hit (x : Fin (auditSize m)) (t : ℕ) :
+    (auditPosition m) ((auditRowAtPosition m) x t) t = x := by
   simp [auditPosition,auditRowAtPosition]
 
-private theorem indexedAudit_degree (x : Fin auditSize) :
-    (occurrences (fun i => (indexedAuditRows i).toFinset) x).card = 13 := by
-  let rowsAtX := occurrences (fun i => (indexedAuditRows i).toFinset) x
-  let select (t : Fin 13) : rowsAtX := by
-    have on := auditPosition_on (auditRowAtPosition x t.val) t
+private def auditPrefixRows (w : ℕ) (i : Fin (auditSize m)) : List (Fin (auditSize m)) :=
+  List.ofFn (fun t : Fin w => auditPosition m i t.val)
+
+private theorem auditPrefixRows_sublist {w : ℕ} (width : w ≤ m + 2) (i : Fin (auditSize m)) :
+    (auditPrefixRows m w i).Sublist (indexedAuditRows m i) := by
+  rw [show auditPrefixRows m w i = (indexedAuditRows m i).take w by
+    apply List.ext_getElem
+    · simp [auditPrefixRows, indexedAuditRows_length, min_eq_left width]
+    · intro j shorter original
+      simp only [auditPrefixRows, indexedAuditRows, List.getElem_ofFn, List.getElem_take]]
+  exact List.take_sublist _ _
+
+private theorem auditPrefixRows_degree {w : ℕ} (width : w ≤ m + 2) (x : Fin (auditSize m)) :
+    (occurrences (fun i => ((auditPrefixRows m w) i).toFinset) x).card = (w) := by
+  let rowsAtX := occurrences (fun i => ((auditPrefixRows m w) i).toFinset) x
+  let select (t : Fin w) : rowsAtX := by
+    have on : auditPosition m (auditRowAtPosition m x t.val) t.val ∈
+        auditPrefixRows m w (auditRowAtPosition m x t.val) := List.mem_ofFn.mpr ⟨t, rfl⟩
     rw [auditRowAtPosition_hit] at on
-    exact ⟨auditRowAtPosition x t.val, mem_occurrences.mpr (List.mem_toFinset.mpr on)⟩
+    exact ⟨(auditRowAtPosition m) x t.val, mem_occurrences.mpr (List.mem_toFinset.mpr on)⟩
   have one : Function.Injective select := by
     intro a b same
-    have rowsSame : auditRowAtPosition x a.val = auditRowAtPosition x b.val := congrArg Subtype.val same
-    apply auditPosition_time_injective (auditRowAtPosition x a.val)
-    change auditPosition (auditRowAtPosition x a.val) a.val = auditPosition (auditRowAtPosition x a.val) b.val
+    have rowsSame : (auditRowAtPosition m) x a.val = (auditRowAtPosition m) x b.val := congrArg Subtype.val same
+    apply Fin.ext
+    suffices h : a.castLE width = b.castLE width by exact congrArg (fun t : Fin (m + 2) => t.val) h
+    apply (auditPosition_time_injective m) ((auditRowAtPosition m) x a.val)
+    change (auditPosition m) ((auditRowAtPosition m) x a.val) a.val = (auditPosition m) ((auditRowAtPosition m) x a.val) b.val
     calc
-      _ = x := auditRowAtPosition_hit x a.val
-      _ = auditPosition (auditRowAtPosition x b.val) b.val := (auditRowAtPosition_hit x b.val).symm
-      _ = _ := congrArg (fun row => auditPosition row b.val) rowsSame.symm
+      _ = x := (auditRowAtPosition_hit m) x a.val
+      _ = (auditPosition m) ((auditRowAtPosition m) x b.val) b.val := ((auditRowAtPosition_hit m) x b.val).symm
+      _ = _ := congrArg (fun row => (auditPosition m) row b.val) rowsSame.symm
   have onto : Function.Surjective select := by
     intro i
-    have on : x ∈ indexedAuditRows i.val :=
-      List.mem_toFinset.mp ((mem_occurrences (marks := fun i => (indexedAuditRows i).toFinset)).mp i.property)
+    have on : x ∈ (auditPrefixRows m w) i.val :=
+      List.mem_toFinset.mp ((mem_occurrences (marks := fun i => ((auditPrefixRows m w) i).toFinset)).mp i.property)
     obtain ⟨t, equal⟩ := List.mem_ofFn.mp on
     refine ⟨t, Subtype.ext ?_⟩
-    apply auditPosition_injective t.val
-    exact (auditRowAtPosition_hit x t.val).trans equal.symm
+    apply (auditPosition_injective m) t.val
+    exact ((auditRowAtPosition_hit m) x t.val).trans equal.symm
   have count := Fintype.card_congr (Equiv.ofBijective select ⟨one,onto⟩)
   simpa only [Fintype.card_fin, Fintype.card_coe, rowsAtX] using count.symm
 
-private theorem indexedAuditMass : (∑ i, (indexedAuditRows i).length) = 13 * auditSize := by
+private theorem indexedAudit_degree (x : Fin (auditSize m)) :
+    (occurrences (fun i => (indexedAuditRows m i).toFinset) x).card = m + 2 :=
+  auditPrefixRows_degree m le_rfl x
+
+private theorem auditPosition_zero (i : Fin (auditSize m)) : auditPosition m i 0 = i := by
+  simp [auditPosition, auditPrefix, auditPrefixGroup]
+
+private theorem indexedAuditRows_injective : Function.Injective (indexedAuditRows m) := by
+  intro i j same
+  have equal := congrArg List.head? same
+  simpa [indexedAuditRows, List.ofFn_succ, auditPosition_zero] using equal
+
+private theorem indexedAuditMass : (∑ i, ((indexedAuditRows m) i).length) = (m + 2) * (auditSize m) := by
   simp [indexedAuditRows_length,Nat.mul_comm]
 
-private theorem auditGroupCount_pos : 0 < auditGroupCount := Fintype.card_pos
+private theorem auditGroupCount_pos : 0 < (auditGroupCount m) := Fintype.card_pos
 
-private theorem indexedAuditCaps : frozenListCaps auditSize auditSize (13 * auditSize) indexedAuditRows := by
-  have pos : 0 < (auditSize:ℝ) := Nat.cast_pos.mpr (by
-    have := auditGroupCount_pos
-    change 0 < auditGroupCount + auditGroupCount
-    omega)
-  have lower : ((13 * auditSize : ℕ):ℝ) / (4 * (auditSize:ℝ)) ≤ (13:ℝ) := by
-    apply (div_le_iff₀ (by positivity)).mpr
-    push_cast
-    linarith
-  have upper : (13:ℝ) ≤ 4 * ((13 * auditSize : ℕ):ℝ) / (auditSize:ℝ) := by
-    apply (le_div_iff₀ pos).mpr
-    push_cast
-    linarith
-  exact ⟨fun v => by simpa only [indexedAudit_degree, Nat.cast_ofNat] using And.intro lower upper,
-    fun i => by simpa only [indexedAuditRows_length, Nat.cast_ofNat] using And.intro lower upper⟩
-
-private def auditBranchCells (i : Fin auditSize) : Finset (Fin auditSize) := by
+private def auditBranchCells (i : Fin (auditSize m)) : Finset (Fin (auditSize m)) := by
   classical
-  exact (indexedAuditRows i).toFinset.filter (fun x => MultipleLaterOppositePartners indexedAuditRows i x)
+  exact ((indexedAuditRows m) i).toFinset.filter (fun x => MultipleLaterOppositePartners (indexedAuditRows m) i x)
 
-private theorem audited_left_row_branching (g : AuditGroup) :
-    11 ≤ (auditBranchCells (auditLabel (.inl g))).card := by
+private theorem audited_left_row_branching (g : (AuditGroup m)) :
+    m ≤ ((auditBranchCells m) ((auditLabel m) (.inl g))).card := by
   classical
-  let i := auditLabel (.inl g)
-  let interior (t : Fin 11) := auditPosition i (t.val + 1)
+  let i := (auditLabel m) (.inl g)
+  let interior (t : Fin m) := (auditPosition m) i (t.val + 1)
   have noRepeat : Function.Injective interior := by
     intro t u same
-    have eq := auditPosition_time_injective i (a₁ := (t.succ.castSucc : Fin 13))
-      (a₂ := (u.succ.castSucc : Fin 13)) same
+    have eq := (auditPosition_time_injective m) i (a₁ := (t.succ.castSucc : Fin (m + 2)))
+      (a₂ := (u.succ.castSucc : Fin (m + 2))) same
     exact Fin.ext (by have h := congrArg Fin.val eq; simpa using h)
-  have included (t : Fin 11) : interior t ∈ auditBranchCells i := by
+  have included (t : Fin m) : interior t ∈ (auditBranchCells m) i := by
     unfold auditBranchCells
-    have left := auditMate_opposite i t.castSucc
-    have right := auditMate_opposite i t.succ
-    obtain ⟨j,jEq⟩ := auditMate_right_of_left g t.castSucc
-    obtain ⟨k,kEq⟩ := auditMate_right_of_left g t.succ
-    have jLater : i < auditMate i t.castSucc := by
+    have left := (auditMate_opposite m) i t.castSucc
+    have right := (auditMate_opposite m) i t.succ
+    obtain ⟨j,jEq⟩ := (auditMate_right_of_left m) g t.castSucc
+    obtain ⟨k,kEq⟩ := (auditMate_right_of_left m) g t.succ
+    have jLater : i < (auditMate m) i t.castSucc := by
       rw [jEq]
-      exact auditLabel_left_lt_right _ _
-    have kLater : i < auditMate i t.succ := by
+      exact (auditLabel_left_lt_right m) _ _
+    have kLater : i < (auditMate m) i t.succ := by
       rw [kEq]
-      exact auditLabel_left_lt_right _ _
-    refine mem_filter.mpr ⟨List.mem_toFinset.mpr (auditPosition_on i t.succ.castSucc), ?_⟩
-    exact ⟨_, _, auditMate_adjacent_ne i t, ⟨jLater, _, Or.inr ⟨left.2.2.1, left.2.1⟩⟩,
+      exact (auditLabel_left_lt_right m) _ _
+    refine mem_filter.mpr ⟨List.mem_toFinset.mpr ((auditPosition_on m) i t.succ.castSucc), ?_⟩
+    exact ⟨_, _, (auditMate_adjacent_ne m) i t, ⟨jLater, _, Or.inr ⟨left.2.2.1, left.2.1⟩⟩,
       ⟨kLater, _, Or.inl ⟨right.2.1, right.2.2.1⟩⟩⟩
-  have cap := card_le_card_of_injOn (s := (univ : Finset (Fin 11))) interior (fun t _ => included t) noRepeat.injOn
+  have cap := card_le_card_of_injOn (s := (univ : Finset (Fin m))) interior (fun t _ => included t) noRepeat.injOn
   simpa only [card_univ, Fintype.card_fin, i] using cap
 
 set_option maxHeartbeats 800000 in
 private theorem indexedAuditBranching_lower :
-    11 * auditGroupCount ≤ multipleLaterPartnerCount indexedAuditRows := by
+    m * (auditGroupCount m) ≤ multipleLaterPartnerCount (indexedAuditRows m) := by
   classical
-  let left : AuditGroup ↪ Fin auditSize := ⟨fun g => auditLabel (.inl g),
-    fun _ _ h => Sum.inl.inj (auditLabel.injective h)⟩
-  let leftRows := (univ : Finset AuditGroup).map left
-  let weight (i : Fin auditSize) := (auditBranchCells i).card
+  let left : (AuditGroup m) ↪ Fin (auditSize m) := ⟨fun g => (auditLabel m) (.inl g),
+    fun _ _ h => Sum.inl.inj ((auditLabel m).injective h)⟩
+  let leftRows := (univ : Finset (AuditGroup m)).map left
+  let weight (i : Fin (auditSize m)) := ((auditBranchCells m) i).card
   change _ ≤ ∑ i, weight i
   calc
-    _ = ∑ _ ∈ leftRows, 11 := by
+    _ = ∑ _ ∈ leftRows, m := by
       rw [sum_const, nsmul_eq_mul, card_map, card_univ]
       exact Nat.mul_comm _ _
     _ ≤ ∑ i ∈ leftRows, weight i := by
       apply sum_le_sum
       intro i on
       obtain ⟨g, _, rfl⟩ := mem_map.mp on
-      exact audited_left_row_branching g
+      exact (audited_left_row_branching m) g
     _ ≤ _ := sum_le_sum_of_subset (subset_univ _)
 
 private theorem indexedAuditOppositeLinks_lower
-    (free : HalfBridgeFree (Before indexedAuditRows) 2) :
-    12 * auditGroupCount ≤ Nat.card (oppositeLinkGraphOfHalfTwo indexedAuditRows free).edgeSet := by
+    (free : HalfBridgeFree (Before (indexedAuditRows m)) 2) :
+    (m + 1) * (auditGroupCount m) ≤ Nat.card (oppositeLinkGraphOfHalfTwo (indexedAuditRows m) free).edgeSet := by
   classical
-  let graph := oppositeLinkGraphOfHalfTwo indexedAuditRows free
-  let charge (input : Fin 12 × AuditGroup) : graph.edgeSet := by
+  let graph := oppositeLinkGraphOfHalfTwo (indexedAuditRows m) free
+  let charge (input : Fin (m + 1) × (AuditGroup m)) : graph.edgeSet := by
     let c := input.1
     let g := input.2
-    let x := auditLabel (.inl g)
-    let y := auditLabel (.inr (reducedWordPermutation c * g))
-    let i := auditRowAtPosition x c.val
-    have atX : auditPosition i c.val = x := auditRowAtPosition_hit x c.val
-    have atY : auditPosition i (c.val + 1) = y := by
-      have atStart : auditPrefix c.val (auditLabel.symm i) = Sum.inl g := by
-        have h := auditLabel.injective atX
+    let x := (auditLabel m) (.inl g)
+    let y := (auditLabel m) (.inr (reducedWordPermutation c * g))
+    let i := (auditRowAtPosition m) x c.val
+    have atX : (auditPosition m) i c.val = x := (auditRowAtPosition_hit m) x c.val
+    have atY : (auditPosition m) i (c.val + 1) = y := by
+      have atStart : (auditPrefix m) c.val ((auditLabel m).symm i) = Sum.inl g := by
+        have h := (auditLabel m).injective atX
         exact h
       simp only [auditPosition]
-      rw [auditPrefix_succ _ _ c.isLt, atStart]
+      rw [auditPrefix_succ m _ _ c.isLt, atStart]
       rfl
-    refine ⟨s(x,y), graph.mem_edgeSet.mpr ⟨i,auditMate i c,?_⟩⟩
-    have opposite := auditMate_opposite i c
+    refine ⟨s(x,y), graph.mem_edgeSet.mpr ⟨i,(auditMate m) i c,?_⟩⟩
+    have opposite := (auditMate_opposite m) i c
     rw [atX, atY] at opposite
     exact opposite
   have injective : Function.Injective charge := by
     intro a b eq
-    have values : s(auditLabel (.inl a.2),auditLabel (.inr (reducedWordPermutation a.1 * a.2))) =
-        s(auditLabel (.inl b.2),auditLabel (.inr (reducedWordPermutation b.1 * b.2))) :=
+    have values : s((auditLabel m) (.inl a.2),(auditLabel m) (.inr (reducedWordPermutation a.1 * a.2))) =
+        s((auditLabel m) (.inl b.2),(auditLabel m) (.inr (reducedWordPermutation b.1 * b.2))) :=
       congrArg Subtype.val eq
     rcases Sym2.eq_iff.mp values with ⟨left,right⟩ | ⟨cross,_⟩
-    · have starts := Sum.inl.inj (auditLabel.injective left)
-      have moves := Sum.inr.inj (auditLabel.injective right)
+    · have starts := Sum.inl.inj ((auditLabel m).injective left)
+      have moves := Sum.inr.inj ((auditLabel m).injective right)
       rw [← starts] at moves
-      exact Prod.ext (reducedWordPermutation_injective (by decide) (mul_right_cancel moves)) starts
-    · exact (Sum.inl_ne_inr (auditLabel.injective cross)).elim
+      exact Prod.ext (reducedWordPermutation_injective (by omega) (mul_right_cancel moves)) starts
+    · exact (Sum.inl_ne_inr ((auditLabel m).injective cross)).elim
   have bound := Nat.card_le_card_of_injective charge injective
   simpa only [Nat.card_eq_fintype_card,Fintype.card_prod,Fintype.card_fin,auditGroupCount] using bound
+
+
+private theorem indexedAuditCaps : frozenListCaps (auditSize 11) (auditSize 11) (13 * (auditSize 11)) (indexedAuditRows 11) := by
+  have pos : 0 < ((auditSize 11):ℝ) := Nat.cast_pos.mpr (by
+    have := (auditGroupCount_pos 11)
+    change 0 < (auditGroupCount 11) + (auditGroupCount 11)
+    omega)
+  have lower : ((13 * (auditSize 11) : ℕ):ℝ) / (4 * ((auditSize 11):ℝ)) ≤ (13:ℝ) := by
+    apply (div_le_iff₀ (by positivity)).mpr
+    push_cast
+    linarith
+  have upper : (13:ℝ) ≤ 4 * ((13 * (auditSize 11) : ℕ):ℝ) / ((auditSize 11):ℝ) := by
+    apply (le_div_iff₀ pos).mpr
+    push_cast
+    linarith
+  exact ⟨fun v => by simpa only [indexedAudit_degree, Nat.cast_ofNat, show 11 + 2 = (13 : ℕ) by decide] using And.intro lower upper,
+    fun i => by simpa only [indexedAuditRows_length, Nat.cast_ofNat, show 11 + 2 = (13 : ℕ) by decide] using And.intro lower upper⟩
+
 
 /-- Both the few-link and sparse-branching conditions fail on some
 dense full-five-free inputs that already satisfy all four caps. -/
@@ -471,21 +504,341 @@ theorem half_five_dense_counterexample_to_link_and_branching_thresholds :
       11 * M < 24 * Nat.card (oppositeLinkGraphOfHalfTwo rows
         (fun _ h => free.halfFree (h.trans (by decide)))).edgeSet ∧
       M < 10 * multipleLaterPartnerCount rows ∧ frozenListCaps n n M rows := by
-  have groupPos := auditGroupCount_pos
-  have nPos : 0 < auditSize := by
-    change 0 < auditGroupCount + auditGroupCount
+  have groupPos := (auditGroupCount_pos 11)
+  have nPos : 0 < (auditSize 11) := by
+    change 0 < (auditGroupCount 11) + (auditGroupCount 11)
     omega
-  refine ⟨auditSize,nPos,indexedAuditRows,indexedAuditRows_full_five,
-    indexedAuditRows_nodup,indexedAuditRows_length,?_⟩
+  refine ⟨(auditSize 11),nPos,(indexedAuditRows 11),(indexedAuditRows_full_five 11),
+    (indexedAuditRows_nodup 11),(indexedAuditRows_length 11),?_⟩
   dsimp only
-  have links := indexedAuditOppositeLinks_lower (fun _ h => indexedAuditRows_full_five.halfFree (h.trans (by decide)))
-  have branching := indexedAuditBranching_lower
+  have links := (indexedAuditOppositeLinks_lower 11) (fun _ h => (indexedAuditRows_full_five 11).halfFree (h.trans (by decide)))
+  have branching := (indexedAuditBranching_lower 11)
   rw [indexedAuditMass]
   refine ⟨by omega, ?_, ?_, indexedAuditCaps⟩
-  · change 11 * (13 * (auditGroupCount + auditGroupCount)) < _
+  · change 11 * (13 * ((auditGroupCount 11) + (auditGroupCount 11))) < _
     omega
-  · change 13 * (auditGroupCount + auditGroupCount) < _
+  · change 13 * ((auditGroupCount 11) + (auditGroupCount 11)) < _
     omega
+
+
+-- The short rows form a separate directed bipartite graph. There is
+-- one row per arc, and no two rows can concatenate.
+private def shortRows (n : ℕ) (i : Fin (9 * n)) : List (Fin (9 + n)) :=
+  let pair := finProdFinEquiv.symm i
+  [pair.1.castAdd n, pair.2.natAdd 9]
+
+private theorem shortRows_well (n : ℕ) (i : Fin (9 * n)) :
+    shortRows n i ≠ [] ∧ (shortRows n i).Nodup := by
+  have separate : (finProdFinEquiv.symm i).1.castAdd n ≠ (finProdFinEquiv.symm i).2.natAdd 9 := by
+    intro same
+    have values := congrArg Fin.val same
+    simp only [Fin.val_castAdd, Fin.val_natAdd] at values
+    have bound := (finProdFinEquiv.symm i).1.isLt
+    omega
+  exact ⟨by simp [shortRows], List.nodup_cons.mpr ⟨by simpa only [List.mem_singleton] using separate, by simp⟩⟩
+
+private theorem shortRows_distinct (n : ℕ) : Function.Injective (shortRows n) := by
+  intro i j same
+  simp only [shortRows, List.cons.injEq, and_true] at same
+  apply finProdFinEquiv.symm.injective
+  exact Prod.ext (Fin.castAdd_injective _ _ same.1) (Fin.natAdd_injective _ _ same.2)
+
+private theorem shortRows_step {n : ℕ} {i : Fin (9 * n)} {x y : Fin (9 + n)}
+    (step : Before (shortRows n) i x y) :
+    x = (finProdFinEquiv.symm i).1.castAdd n ∧ y = (finProdFinEquiv.symm i).2.natAdd 9 := by
+  have a := step.1
+  have b := step.2.1
+  simp only [shortRows, List.mem_cons, List.not_mem_nil, or_false] at a b
+  rcases a with rfl | rfl <;> rcases b with rfl | rfl
+  · exact (listBefore_ne step rfl).elim
+  · exact ⟨rfl, rfl⟩
+  · have ordered := step.2.2
+    simp [shortRows] at ordered
+  · exact (listBefore_ne step rfl).elim
+
+private theorem shortRows_full (n : ℕ) : BridgeFree (Before (shortRows n)) 5 := by
+  intro k _
+  refine ⟨fun b => ?_⟩
+  have initial := shortRows_step (b.arcStep 0)
+  cases k with
+  | zero =>
+    have river := shortRows_step b.riverStep
+    apply b.river_ne_arc 0
+    apply finProdFinEquiv.symm.injective
+    exact Prod.ext (Fin.castAdd_injective _ _ (river.1.symm.trans initial.1))
+      (Fin.natAdd_injective _ _ (river.2.symm.trans initial.2))
+  | succ k =>
+    have second := shortRows_step (b.arcStep 1)
+    have across := congrArg Fin.val (initial.2.symm.trans second.1)
+    simp only [Fin.val_castAdd, Fin.val_natAdd] at across
+    have bound := (finProdFinEquiv.symm (b.arc 1)).1.isLt
+    omega
+
+private theorem padded_left_row {n p v q : ℕ} (left : Fin p → List (Fin n))
+    (right : Fin q → List (Fin v)) (i : Fin p) :
+    finSumListRows left right (i.castAdd q) = (left i).map (Fin.castAdd v) := by
+  have decode := finSumFinEquiv.symm_apply_apply (Sum.inl i : Fin p ⊕ Fin q)
+  rw [finSumFinEquiv_apply_left] at decode
+  simp [finSumListRows, decode, sumListRows, List.map_map, Function.comp_def]
+
+private theorem padded_right_row {n p v q : ℕ} (left : Fin p → List (Fin n))
+    (right : Fin q → List (Fin v)) (i : Fin q) :
+    finSumListRows left right (i.natAdd p) = (right i).map (Fin.natAdd n) := by
+  have decode := finSumFinEquiv.symm_apply_apply (Sum.inr i : Fin p ⊕ Fin q)
+  rw [finSumFinEquiv_apply_right] at decode
+  simp [finSumListRows, decode, sumListRows, List.map_map, Function.comp_def]
+
+private theorem padded_left_before {n p v q : ℕ} {left : Fin p → List (Fin n)}
+    {right : Fin q → List (Fin v)} (simple : ∀ i, (left i).Nodup)
+    {i : Fin p} {x y : Fin n} :
+    Before (finSumListRows left right) (i.castAdd q) (x.castAdd v) (y.castAdd v) ↔
+      Before left i x y := by
+  have code := padded_left_row left right i
+  constructor
+  · intro step
+    have mapped : Before (fun j => (left j).map (Fin.castAdd v)) i (x.castAdd v) (y.castAdd v) := by
+      simpa only [SourceAudit.BeforeIn, code] using step
+    let project : Fin (n + v) → Fin n := Sum.elim id (fun _ => x) ∘ finSumFinEquiv.symm
+    have leftInverse : Function.LeftInverse project (Fin.castAdd v) := by
+      intro j
+      have same := finSumFinEquiv.symm_apply_apply (Sum.inl j : Fin n ⊕ Fin v)
+      rw [finSumFinEquiv_apply_left] at same
+      simp [project, same]
+    have restore : ((left i).map (Fin.castAdd v)).map project = left i := by
+      rw [List.map_map]
+      have cancel : project ∘ Fin.castAdd v = id := funext leftInverse
+      rw [cancel, List.map_id]
+    simpa only [SourceAudit.BeforeIn, restore, leftInverse x, leftInverse y] using
+      listBefore_map project (restore.symm ▸ simple i) mapped
+  · intro step
+    simpa only [SourceAudit.BeforeIn, code] using
+      listBefore_map (Fin.castAdd v) ((simple i).map (Fin.castAdd_injective _ _)) step
+
+private theorem padded_left_opposite {n p v q : ℕ} {left : Fin p → List (Fin n)}
+    {right : Fin q → List (Fin v)} (simple : ∀ i, (left i).Nodup)
+    {i j : Fin p} {x y : Fin n} (opposite : OppositeNeighbors left i j x y) :
+    OppositeNeighbors (finSumListRows left right) (i.castAdd q) (j.castAdd q)
+      (x.castAdd v) (y.castAdd v) := by
+  refine ⟨fun same => opposite.1 (Fin.castAdd_injective _ _ same),
+    (padded_left_before simple).mpr opposite.2.1,
+    (padded_left_before simple).mpr opposite.2.2.1, ?_⟩
+  rintro ⟨z, xz, zy, common⟩
+  rw [padded_left_row] at common
+  obtain ⟨w, on, rfl⟩ := List.mem_map.mp common
+  exact opposite.2.2.2 ⟨w, (padded_left_before simple).mp xz,
+    (padded_left_before simple).mp zy, on⟩
+
+private theorem padded_opposite_links {n p v q : ℕ} {left : Fin p → List (Fin n)}
+    {right : Fin q → List (Fin v)} (simple : ∀ i, (left i).Nodup)
+    (freeLeft : HalfBridgeFree (Before left) 2)
+    (freeUnion : HalfBridgeFree (Before (finSumListRows left right)) 2) :
+    Nat.card (oppositeLinkGraphOfHalfTwo left freeLeft).edgeSet ≤
+      Nat.card (oppositeLinkGraphOfHalfTwo (finSumListRows left right) freeUnion).edgeSet := by
+  let link : (oppositeLinkGraphOfHalfTwo left freeLeft).edgeSet →
+      (oppositeLinkGraphOfHalfTwo (finSumListRows left right) freeUnion).edgeSet :=
+    fun e => ⟨e.val.map (Fin.castAdd v), by
+      rcases e with ⟨⟨x,y⟩, on⟩
+      obtain ⟨i,j,opp⟩ := (oppositeLinkGraphOfHalfTwo left freeLeft).mem_edgeSet.mp on
+      exact (oppositeLinkGraphOfHalfTwo _ freeUnion).mem_edgeSet.mpr
+        ⟨_, _, padded_left_opposite simple opp⟩⟩
+  apply Nat.card_le_card_of_injective link
+  intro e f same
+  exact Subtype.ext (Sym2.map.injective (Fin.castAdd_injective _ _) (congrArg Subtype.val same))
+
+private theorem padded_branching {n p v q : ℕ} {left : Fin p → List (Fin n)}
+    {right : Fin q → List (Fin v)} (simple : ∀ i, (left i).Nodup) :
+    multipleLaterPartnerCount left ≤ multipleLaterPartnerCount (finSumListRows left right) := by
+  classical
+  let union := finSumListRows left right
+  let cells (i : Fin p) := (left i).toFinset.filter (MultipleLaterOppositePartners left i)
+  let paddedCells (i : Fin (p + q)) := (union i).toFinset.filter (MultipleLaterOppositePartners union i)
+  have count (i : Fin p) : (cells i).card ≤ (paddedCells (i.castAdd q)).card := by
+    apply card_le_card_of_injOn (Fin.castAdd v) _ (Fin.castAdd_injective _ _).injOn
+    intro x on
+    obtain ⟨member, j, k, diff, ⟨jl, a, jo⟩, ⟨kl, b, ko⟩⟩ := mem_filter.mp on
+    have move {j : Fin p} {y : Fin n}
+        (op : (Before left i x y ∧ Before left j y x) ∨
+          (Before left j x y ∧ Before left i y x)) :
+        (Before union (i.castAdd q) (x.castAdd v) (y.castAdd v) ∧
+          Before union (j.castAdd q) (y.castAdd v) (x.castAdd v)) ∨
+        (Before union (j.castAdd q) (x.castAdd v) (y.castAdd v) ∧
+          Before union (i.castAdd q) (y.castAdd v) (x.castAdd v)) := by
+      rcases op with ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩
+      · exact Or.inl ⟨(padded_left_before simple).mpr h₁, (padded_left_before simple).mpr h₂⟩
+      · exact Or.inr ⟨(padded_left_before simple).mpr h₁, (padded_left_before simple).mpr h₂⟩
+    apply mem_filter.mpr
+    refine ⟨?_, j.castAdd q, k.castAdd q, fun same => diff (Fin.castAdd_injective _ _ same),
+      ⟨jl, a.castAdd v, move jo⟩, ⟨kl, b.castAdd v, move ko⟩⟩
+    simpa only [union, padded_left_row, List.mem_toFinset] using
+      List.mem_map_of_mem (f := Fin.castAdd v) (List.mem_toFinset.mp member)
+  change ∑ i, (cells i).card ≤ ∑ i, (paddedCells i).card
+  rw [Fin.sum_univ_add]
+  exact (sum_le_sum fun i _ => count i).trans (Nat.le_add_right _ _)
+
+
+private abbrev longSize := auditSize 220
+
+private def unevenRows : Fin (longSize + 9 * longSize) → List (Fin (longSize + (9 + longSize))) :=
+  finSumListRows (indexedAuditRows 220) (shortRows longSize)
+
+private theorem unevenRows_full :
+    Function.Injective unevenRows ∧ (∀ i, unevenRows i ≠ [] ∧ (unevenRows i).Nodup) ∧
+      BridgeFree (Before unevenRows) 5 ∧ (∑ i, (unevenRows i).length) = 240 * longSize := by
+  obtain ⟨distinct, well, free, mass⟩ := finSumListRows_full
+    (indexedAuditRows 220) (shortRows longSize) (indexedAuditRows_injective 220)
+    (shortRows_distinct longSize)
+    (fun i => ⟨indexedAuditRows_nonempty 220 i, indexedAuditRows_nodup 220 i⟩)
+    (shortRows_well longSize) (indexedAuditRows_full_five 220) (shortRows_full longSize)
+  refine ⟨distinct, well, free, ?_⟩
+  change _ = _ at mass
+  rw [indexedAuditMass] at mass
+  simp only [shortRows, List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd,
+    sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at mass
+  have h : (∑ i, (unevenRows i).length) = 222 * longSize + (9 * longSize) * 2 := mass
+  omega
+
+private theorem unevenRows_width :
+    4 * ((240 * longSize : ℕ) : ℝ) / ((longSize + 9 * longSize : ℕ) : ℝ) = 96 := by
+  have nPos : 0 < (longSize : ℝ) := by
+    apply Nat.cast_pos.mpr
+    have := auditGroupCount_pos 220
+    change 0 < auditGroupCount 220 + auditGroupCount 220
+    omega
+  apply (div_eq_iff (by push_cast; positivity)).mpr
+  push_cast
+  ring
+
+private theorem unevenRows_clipping {cut : Fin (longSize + 9 * longSize) →
+    List (Fin (longSize + (9 + longSize)))}
+    (sub : ∀ i, (cut i).Sublist (unevenRows i))
+    (upper : ∀ i, ((cut i).length : ℝ) ≤ 4 * ((240 * longSize : ℕ) : ℝ) /
+        ((longSize + 9 * longSize : ℕ) : ℝ)) :
+    (∑ i, (cut i).length) ≤ 114 * longSize := by
+  rw [Fin.sum_univ_add]
+  have long : (∑ i : Fin longSize, (cut (i.castAdd (9 * longSize))).length) ≤ 96 * longSize := by
+    calc
+      _ ≤ ∑ _ : Fin longSize, 96 := sum_le_sum fun i _ => by
+        have cap := upper (i.castAdd (9 * longSize))
+        rw [unevenRows_width] at cap
+        exact_mod_cast cap
+      _ = _ := by simp [Nat.mul_comm]
+  have short : (∑ i : Fin (9 * longSize), (cut (i.natAdd longSize)).length) ≤ 18 * longSize := by
+    calc
+      _ ≤ ∑ _ : Fin (9 * longSize), 2 := sum_le_sum fun i _ => by
+        have bound := (sub (i.natAdd longSize)).length_le
+        simpa only [unevenRows, padded_right_row, List.length_map, shortRows, List.length_cons,
+          List.length_nil, Nat.zero_add, Nat.reduceAdd] using bound
+      _ = _ := by simp; omega
+  omega
+
+private theorem unevenRows_witness :
+    ∃ kept : Fin longSize → List (Fin longSize),
+      Function.Injective kept ∧ (∀ i, kept i ≠ [] ∧ (kept i).Nodup) ∧ BridgeFree (Before kept) 5 ∧
+      (∀ i, ((kept i).map (Fin.castAdd (9 + longSize))).Sublist
+        (unevenRows (i.castAdd (9 * longSize)))) ∧
+      frozenListCaps (longSize + (9 + longSize)) (longSize + 9 * longSize)
+        (240 * longSize) kept ∧ (∑ i, (kept i).length) = 96 * longSize := by
+  let kept := auditPrefixRows 220 96
+  have sub : ∀ i, (kept i).Sublist (indexedAuditRows 220 i) :=
+    auditPrefixRows_sublist 220 (by decide)
+  have length (i : Fin longSize) : (kept i).length = 96 := by simp only [kept, auditPrefixRows, List.length_ofFn]
+  have degree (x : Fin longSize) : (occurrences (fun i => (kept i).toFinset) x).card = 96 :=
+    auditPrefixRows_degree 220 (by decide) x
+  have nLarge : 2 ≤ (longSize : ℝ) := by
+    have h : 2 ≤ longSize := by
+      have := auditGroupCount_pos 220
+      change 2 ≤ auditGroupCount 220 + auditGroupCount 220
+      omega
+    exact_mod_cast h
+  change 2 ≤ ((auditGroupCount 220 + auditGroupCount 220 : ℕ) : ℝ) at nLarge
+  push_cast at nLarge
+  refine ⟨kept, ?_, ?_, ?_, ?_, ?_, by simp [length, Nat.mul_comm]⟩
+  · intro i j same
+    have first (r : Fin longSize) : (kept r).head? = some r := by
+      change (List.ofFn (fun t : Fin (95 + 1) => auditPosition 220 r t.val)).head? = some r
+      rw [List.ofFn_succ]
+      exact congrArg some (auditPosition_zero 220 r)
+    exact Option.some.inj ((first i).symm.trans ((congrArg List.head? same).trans (first j)))
+  · intro i
+    exact ⟨by intro empty; have := length i; simp [empty] at this, (sub i).nodup (indexedAuditRows_nodup 220 i)⟩
+  · intro d size
+    refine ⟨fun b => (indexedAuditRows_full_five 220 size).false ?_⟩
+    exact b.mapPaths id Function.injective_id (fun i _ _ h => listBefore_of_sublist (indexedAuditRows_nodup 220 i) (sub i) h)
+  · intro i
+    rw [unevenRows, padded_left_row]
+    exact (sub i).map _
+  · constructor
+    · intro x
+      rw [degree]
+      norm_num only [Nat.cast_ofNat]
+      constructor
+      · apply (div_le_iff₀ (by push_cast; positivity)).mpr
+        push_cast
+        linarith
+      · apply (le_div_iff₀ (by push_cast; positivity)).mpr
+        push_cast
+        linarith
+    · intro i
+      rw [length, unevenRows_width]
+      refine ⟨?_, le_rfl⟩
+      apply (div_le_iff₀ (by push_cast; positivity)).mpr
+      push_cast
+      linarith
+
+/-- The two opposite-incidence tests and the half-mass rowwise clipping test
+can all fail on a dense literal full-five-free system. Nevertheless a
+subfamily of row prefixes keeps two fifths of the input mass and satisfies
+the original-average caps within both original budgets. -/
+theorem half_five_dense_counterexample_to_both_counting_tests_and_half_clipping :
+    ∃ n p : ℕ, 0 < n ∧ 0 < p ∧ ∃ rows : Fin p → List (Fin n),
+      ∃ free : BridgeFree (Before rows) 5,
+      Function.Injective rows ∧ (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧
+      let M := ∑ i, (rows i).length
+      8 * n ≤ M ∧ 8 * p ≤ M ∧
+      11 * M < 24 * Nat.card (oppositeLinkGraphOfHalfTwo rows
+        (fun _ h => free.halfFree (h.trans (by decide)))).edgeSet ∧
+      M < 10 * multipleLaterPartnerCount rows ∧
+      (∀ cut : Fin p → List (Fin n), (∀ i, (cut i).Sublist (rows i)) →
+        (∀ i, ((cut i).length : ℝ) ≤ 4 * (M : ℝ) / (p : ℝ)) →
+        2 * (∑ i, (cut i).length) < M) ∧
+      ∃ q : ℕ, ∃ vn : q ≤ n, ∃ rp : q ≤ p, ∃ kept : Fin q → List (Fin q),
+        Function.Injective kept ∧ (∀ i, kept i ≠ [] ∧ (kept i).Nodup) ∧
+        BridgeFree (Before kept) 5 ∧
+        (∀ i, ((kept i).map (Fin.castLE vn)).Sublist (rows (i.castLE rp))) ∧
+        frozenListCaps n p M kept ∧ 5 * (∑ i, (kept i).length) = 2 * M := by
+  have gPos := auditGroupCount_pos 220
+  have nPos : 0 < longSize := by change 0 < auditGroupCount 220 + auditGroupCount 220; omega
+  obtain ⟨distinct, well, free, mass⟩ := unevenRows_full
+  refine ⟨longSize + (9 + longSize), longSize + 9 * longSize, by omega, by omega,
+    unevenRows, free, distinct, well, ?_⟩
+  dsimp only
+  rw [mass]
+  have leftHalf : HalfBridgeFree (Before (indexedAuditRows 220)) 2 :=
+    fun _ h => (indexedAuditRows_full_five 220).halfFree (h.trans (by decide))
+  have unionHalf : HalfBridgeFree (Before unevenRows) 2 :=
+    fun _ h => free.halfFree (h.trans (by decide))
+  have edges : 221 * auditGroupCount 220 ≤ Nat.card
+      (oppositeLinkGraphOfHalfTwo unevenRows unionHalf).edgeSet :=
+    (indexedAuditOppositeLinks_lower 220 leftHalf).trans
+      (padded_opposite_links (right := shortRows longSize) (indexedAuditRows_nodup 220) leftHalf unionHalf)
+  have branches : 220 * auditGroupCount 220 ≤ multipleLaterPartnerCount unevenRows :=
+    (indexedAuditBranching_lower 220).trans
+      (padded_branching (right := shortRows longSize) (indexedAuditRows_nodup 220))
+  have linksLarge : 11 * (240 * longSize) < 24 * Nat.card (oppositeLinkGraphOfHalfTwo
+      unevenRows unionHalf).edgeSet := by
+    change 11 * (240 * (auditGroupCount 220 + auditGroupCount 220)) < _
+    omega
+  have branchesLarge : 240 * longSize < 10 * multipleLaterPartnerCount unevenRows := by
+    change 240 * (auditGroupCount 220 + auditGroupCount 220) < _
+    omega
+  refine ⟨by omega, by omega, linksLarge, branchesLarge, ?_, ?_⟩
+  · intro cut sub upper
+    have bound := unevenRows_clipping sub upper
+    omega
+  · obtain ⟨kept, injective, valid, noBridge, sub, caps, keptMass⟩ := unevenRows_witness
+    refine ⟨longSize, by omega, by omega, kept, injective, valid, noBridge, ?_, caps, by omega⟩
+    intro i
+    exact sub i
 
 end
 
