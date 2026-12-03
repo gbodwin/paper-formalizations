@@ -2115,6 +2115,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   at least $M/(784r)$ inside both original budgets.
   [Retention from isolating layers](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L38) · [Half the locally retained mass on a support forest](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L138) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L175)
 
+  The support incidence graph can also contain cycles. Suppose
+  every set of owners $A$ uses at most $d|A|+|N(A)|$ incidences,
+  where $N(A)$ is the union of their supports. Hall’s theorem gives
+  $d+1$ layers, so at incidence girth greater than six the joint
+  repair retains at least $1/(d+1)$ of the locally retained mass.
+  Maximum support size $w$ and maximum number $b>0$ of owners per
+  vertex imply this density condition when $(b-1)w$ is at most $bd$.
+  For example, the incidence graph of four size-two supports
+  arranged in an eight-cycle meets the condition with $d=1$.
+  Under the same half-six-free input and local repair assumptions,
+  local retention of $M/r$ gives an indexed output-average witness
+  of mass at least $M/(392(d+1)r)$ within both original budgets.
+  [Isolating layers by Hall’s theorem](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L82) · [Density from degree bounds](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L139) · [Global retention bound](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L192) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L210)
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
