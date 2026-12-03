@@ -3417,6 +3417,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   nonempty original rows the
   [literal guarantee](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L417)
   also keeps the witness distinct and nonempty.
+- In a [width-six example](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L78),
+  the same cut has a crossed opposite step \(6\to5\) and an extendible
+  two-step return \(8\to12\to4\). The original rows exclude full bridges
+  at every size. A [shared trim](OnlineReachabilityPreservers/FullSevenJointPrefixAudit.lean#L95)
+  deletes just incidences 6 and 7 of the later block. It gives full
+  exclusion through seven and keeps the bare two-step return.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
