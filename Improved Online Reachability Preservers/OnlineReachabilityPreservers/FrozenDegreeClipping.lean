@@ -414,4 +414,36 @@ theorem localOrderExtremal_frozen_of_small_path_budget_all_cutoffs (n p k : ℕ)
         M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
   localOrderExtremal_frozen_of_small_budget_all_cutoffs n p k half two hn hp (Or.inr count)
 
+/-- At the original widths, the ordered-pair estimates bound even the
+sum of the two original excess terms by half the mass at these budgets. -/
+theorem list_clipping_loss_at_most_half_of_small_budget {n p k : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) k) (three : 3 ≤ k)
+    (hn : 0 < n) (hp : 0 < p) (count : n ≤ 160 ∨ p ≤ 159)
+    (vertexDensity : 8 * n ≤ ∑ i, (paths i).length)
+    (rowDensity : 8 * p ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    2 * (listLengthExcess paths (4 * M / p) + listDegreeExcess paths (4 * M / n)) ≤ M := by
+  let M := ∑ i, (paths i).length
+  let T := listLengthExcess paths (4 * M / p)
+  let Y := listDegreeExcess paths (4 * M / n)
+  obtain ⟨rowP,rowN,degreeP,degreeN⟩ :=
+    length_degree_clipping_loss_bounds paths simple free three hn hp vertexDensity rowDensity
+  change 488 * T ≤ M * p at rowP
+  change 504 * T ≤ M * n at rowN
+  change 1008 * Y ≤ (p + 16) * M at degreeP
+  change 976 * Y ≤ (n + 16) * M at degreeN
+  change 2 * (T + Y) ≤ M
+  rcases count with vertex | row
+  · have rowBound := rowN.trans (Nat.mul_le_mul_left M vertex)
+    have degreeBound := degreeN.trans (Nat.mul_le_mul_right M (show n + 16 ≤ 176 by omega))
+    have rowCharge := Nat.mul_le_mul_left 976 rowBound
+    have degreeCharge := Nat.mul_le_mul_left 504 degreeBound
+    omega
+  · have rowBound := rowP.trans (Nat.mul_le_mul_left M row)
+    have degreeBound := degreeP.trans (Nat.mul_le_mul_right M (show p + 16 ≤ 175 by omega))
+    have rowCharge := Nat.mul_le_mul_left 1008 rowBound
+    have degreeCharge := Nat.mul_le_mul_left 488 degreeBound
+    omega
+
 end OnlineReachabilityPreservers

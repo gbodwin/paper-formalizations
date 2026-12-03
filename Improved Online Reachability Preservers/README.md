@@ -2861,6 +2861,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   every full or half cutoff of at least two. In the dense branch at
   cutoff three or higher, both length and degree clipping use rowwise
   deletions, which preserve the original arrival order.
+- For simple input admissible at a full or half cutoff of at least three,
+  suppose \(n\le160\) or \(p\le159\) and both budgets are positive and
+  at most \(M\). Half-mass clipping gives \(M/8\) within both original
+  budgets and all four original-average caps. The indexed and feasible
+  literal extremal statements start from their respective exact-count maxima.
+  [Indexed cleaning theorem](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L111)
+  · [Literal cleaning theorem](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L150)
+  · [Indexed extremum](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L167)
+  · [Literal extremum](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L182).
 - For simple input in either bridge convention with both positive budgets
   at most \(M\), [capped subrows retaining half the input mass](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L13)
   give both original budgets, all four original-average caps, and

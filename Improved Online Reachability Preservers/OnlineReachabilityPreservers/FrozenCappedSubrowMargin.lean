@@ -104,4 +104,99 @@ theorem regularization_list_frozen_distinct_of_sequential_clipping_half_mass
     (fun long => regularization_list_frozen_of_sequential_clipping_half_mass paths
       (fun i => (valid i).2) allowed hn hp dense long loss)
 
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- The original-average guarantee with retention M/8 holds at all
+cutoffs of at least three when one budget is in the stated range. -/
+theorem regularization_list_frozen_of_small_budget_half_mass {half : Bool} {k n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (three : 3 ≤ k) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length) (count : n ≤ 160 ∨ p ≤ 159) :
+    let M := ∑ i, (paths i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let L := 4 * M / p
+  let D := 4 * M / n
+  have free : HalfBridgeFree (Before paths) k := by
+    cases half
+    · exact (show BridgeFree (Before paths) k from allowed).halfFree
+    · exact allowed
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨n', hn', p', hp', clean, cleanSimple, cleanFull, mass, upper, caps⟩ :=
+      regularization_list_frozen_low_mass paths simple free (by omega) hn hp dense long low
+    have legal : localOrderAdmissible half k clean := by cases half; exact cleanFull; exact cleanFull.halfFree
+    exact ⟨n', hn', p', hp', clean, cleanSimple, legal, mass, upper, caps⟩
+  have vDense : 8 * n ≤ M := by have sides := le_max_left n p; omega
+  have pDense : 8 * p ≤ M := by have sides := le_max_right n p; omega
+  have stale := list_clipping_loss_at_most_half_of_small_budget paths simple free three hn hp count vDense pDense
+  have degreeMonotone : listDegreeExcess (fun i => (paths i).take L) D ≤ listDegreeExcess paths D := by
+    unfold listDegreeExcess
+    apply sum_le_sum
+    intro v _
+    apply Nat.sub_le_sub_right _ D
+    apply card_le_card
+    intro i on
+    simp only [mem_occurrences,List.mem_toFinset] at *
+    exact List.mem_of_mem_take on
+  refine regularization_list_frozen_of_sequential_clipping_half_mass paths simple allowed hn hp dense long ?_
+  change 2 * (listLengthExcess paths L + listDegreeExcess paths D) ≤ M at stale
+  change 2 * (listLengthExcess paths L + listDegreeExcess (fun i => (paths i).take L) D) ≤ M
+  omega
+
+/-- The small-budget bound also gives distinct nonempty paths from
+distinct nonempty input, with the same cutoff and original caps. -/
+theorem regularization_list_frozen_distinct_of_small_budget_half_mass {half : Bool} {k n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (three : 3 ≤ k) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (paths i).length) (count : n ≤ 160 ∨ p ≤ 159) :
+    let M := ∑ i, (paths i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧
+      localOrderAdmissible half k clean ∧ M ≤ 8 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (retention := 8) paths distinct (fun i => (valid i).1)
+    (fun i => (valid i).2) allowed (by omega) hn hp dense (by decide)
+    (fun long => regularization_list_frozen_of_small_budget_half_mass paths
+      (fun i => (valid i).2) allowed three hn hp dense long count)
+
+/-- At these budgets the indexed extremum has an original-average witness
+with at least one eighth of its incidence count. -/
+theorem localOrderExtremal_frozen_of_small_budget_half_mass (n p k : ℕ) (half : Bool)
+    (three : 3 ≤ k) (hn : 0 < n) (hp : 0 < p) (count : n ≤ 160 ∨ p ≤ 159) :
+    ∃ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) ∧ localOrderAdmissible half k paths ∧
+      (∀ other : Fin p → List (Fin n), (∀ i, (other i).Nodup) → localOrderAdmissible half k other →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+        (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+        M ≤ 8 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨paths, simple, allowed, maximal, dense, long⟩ := localOrderExtremal_isDense n p k half hn hp
+  exact ⟨paths, simple, allowed, maximal,
+    regularization_list_frozen_of_small_budget_half_mass paths simple allowed three hn hp dense long count⟩
+
+/-- For feasible literal budgets, the same small-budget estimate
+compares to the exact-count distinct nonempty extremum. -/
+theorem localOrderDistinctExtremal_frozen_of_small_budget_half_mass {n p k : ℕ} (half : Bool)
+    (three : 3 ≤ k) (hn : 0 < n) (hp : 0 < p) (count : n ≤ 160 ∨ p ≤ 159)
+    (feasible : ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ localOrderAdmissible half k paths) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ localOrderAdmissible half k paths ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → localOrderAdmissible half k other →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+        Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧
+        localOrderAdmissible half k clean ∧ M ≤ 8 * (∑ i, (clean i).length) ∧
+        (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨paths, distinct, valid, allowed, maximal, dense, _⟩ :=
+    localOrderDistinctExtremal_isDense half hp feasible
+  exact ⟨paths, distinct, valid, allowed, maximal,
+    regularization_list_frozen_distinct_of_small_budget_half_mass paths distinct valid
+      allowed three hn hp dense count⟩
+
 end OnlineReachabilityPreservers
