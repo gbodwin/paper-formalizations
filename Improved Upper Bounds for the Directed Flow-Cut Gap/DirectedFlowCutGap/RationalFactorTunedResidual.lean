@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredEdgeBudgetLookup
 import DirectedFlowCutGap.MeasuredHeavyMask
 import DirectedFlowCutGap.MeasuredActualTunedBudget
 import DirectedFlowCutGap.HeavyResidualSurplusQuota
@@ -631,6 +632,42 @@ theorem singletonPaidBudgetWork_bound {n width : Nat}
   dsimp only [originalBelowUnit]
   rw [show n*n*(width+1)+1+1 = n*n*(width+1)+2 by omega] at compareFee
   omega
+
+/-- Query a supplied packed catalogue with the stored fraction directly.
+The fee includes its binary conversion and every reached table comparison. -/
+def lookupStoredFactor {m : Nat} (table : Vector MeasuredEdgeBudgetLookup.Entry m)
+    (total : BinaryRational.Fraction) : Nat × Nat :=
+  let raw := BinaryRawRational.decode total
+  let factor := MeasuredEdgeBudgetLookup.lookup table raw.1
+  (factor.1, raw.2 + factor.2 + 4)
+
+theorem lookupStoredFactor_value {n : Nat}
+    (table : Vector (Option RationalStrictBudget.Threshold) (n-1)) (total : BinaryRational.Fraction) :
+    (lookupStoredFactor (MeasuredEdgeBudgetLookup.pack table) total).1 =
+      UniversalEdgeBudgetProfile.lookup table (BinaryRational.decode total).value := by
+  simp only [lookupStoredFactor, MeasuredEdgeBudgetLookup.lookup_value, BinaryRawRational.decode_value]
+
+def storedFactorLookupBudget (entries totalWidth comparisonWidth : Nat) : Nat :=
+  40*(totalWidth+1)^2 + (1 + entries*(BinaryRawRational.budget comparisonWidth+3)) + 4
+
+theorem lookupStoredFactor_paid {m totalWidth comparisonWidth : Nat}
+    (table : Vector MeasuredEdgeBudgetLookup.Entry m) (total : BinaryRational.Fraction)
+    (fits : BinaryRational.StoredBounded total totalWidth) (width : totalWidth ≤ comparisonWidth)
+    (entries : ∀ i, (MeasuredEdgeBudgetLookup.selected table i).fits comparisonWidth) :
+    (lookupStoredFactor table total).2 ≤ storedFactorLookupBudget m totalWidth comparisonWidth := by
+  have rawFits : (BinaryRawRational.decode total).1.Bounded comparisonWidth := by
+    rw [BinaryRawRational.decode_value]
+    exact RawNonnegativeRational.Code.bounded_mono (BinaryFractionalRows.stored_raw_bound fits) width
+  have decodeFee := BinaryRawRational.decode_paid fits
+  have lookupFee := MeasuredEdgeBudgetLookup.lookup_paid table (BinaryRawRational.decode total).1 rawFits entries
+  exact Nat.add_le_add_right (Nat.add_le_add decodeFee lookupFee) 4
+
+theorem lookupOriginalStoredFactor_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (table : Vector (Option RationalStrictBudget.Threshold) (n-1)) :
+    (lookupStoredFactor (MeasuredEdgeBudgetLookup.pack table)
+      (MeasuredUnitBudgetPreparation.arcMass A w).1).1 =
+      UniversalEdgeBudgetProfile.lookup table (originalTotal A w) := by
+  rw [lookupStoredFactor_value, MeasuredUnitBudgetPreparation.arcMass_value]
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)

@@ -144,3 +144,10 @@ reached label comparisons and edge reads, with at most a cubic number of
 route checks. This entry gives a measured guard for subsequent use in the
 complete singleton ledger. The existing demand-work helper also shares a
 single original-total computation with its fallback.
+
+The stored-factor lookup takes the unreduced original budget and a supplied
+packed catalogue. Lean proves that it returns exactly the previous rational
+lookup result at that total. Its recorded work includes binary input
+conversion and the charged endpoint comparisons. The bound uses the
+stored fraction and supplied catalogue entry widths. Generating the
+catalogue and packing it for use remain separate obligations.

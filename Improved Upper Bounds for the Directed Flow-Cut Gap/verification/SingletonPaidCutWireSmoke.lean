@@ -164,3 +164,16 @@ def main : IO Unit := do
       missing.1 == RationalFactorTunedResidual.hasTwoHopCover pathGraph do
     throw (IO.userError "packed direct or missing reachability differed")
   IO.println s!"PASS packed guard checks diagonal, direct arcs and missing routes, work {direct.2}/{missing.2}"
+  let table : Vector (Option RationalStrictBudget.Threshold) 2 := #v[some ⟨1,true⟩,some ⟨1,false⟩]
+  let core := MeasuredEdgeBudgetLookup.pack table
+  let exact := (MeasuredUnitBudgetPreparation.arcMass pathGraph halfWeights).1
+  let lower := (MeasuredUnitBudgetPreparation.arcMass pathGraph quarterWeights).1
+  let equal := RationalFactorTunedResidual.lookupStoredFactor core exact
+  let below := RationalFactorTunedResidual.lookupStoredFactor core lower
+  let above := RationalFactorTunedResidual.lookupStoredFactor core (⟨[false,true],[true],by decide⟩ : BinaryRational.Fraction)
+  unless equal.1 == 1 && below.1 == 0 && above.1 == 2 &&
+      equal.1 == UniversalEdgeBudgetProfile.lookup (n := 3) table (BinaryRational.decode exact).value &&
+      equal.2 == (BinaryRawRational.decode exact).2 +
+        (MeasuredEdgeBudgetLookup.lookup core (BinaryRawRational.decode exact).1).2 + 4 do
+    throw (IO.userError "stored profile conversion or strict/inclusive endpoint changed")
+  IO.println s!"PASS packed profile distinguishes below, strict and inclusive endpoints, work {below.2}/{equal.2}/{above.2}"
