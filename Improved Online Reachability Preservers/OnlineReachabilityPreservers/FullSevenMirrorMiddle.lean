@@ -21,7 +21,7 @@ theorem list_idxOf_reverse_of_nodup {V : Type*} [DecidableEq V] {row : List V}
     simpa only [mirror] using atRank
   simpa only [atMirror] using (List.nodup_reverse.mpr simple).idxOf_getElem i fit
 
-/-- If a row has at most two blocks, a comparison crossing its cut can
+/-- If a row has at most two nonempty blocks, a comparison crossing its cut can
 appear in a single reverse block only through the overlap at the cut.
 That overlap is invariant in rank under reversing the row. -/
 theorem mirror_crossing_earlier_rank {V : Type*} [DecidableEq V] {row : List V}
@@ -67,7 +67,7 @@ noncomputable def mirrorMiddleMask {n p : ℕ} (paths : Fin p → List (Fin n)) 
 
 /-- When opposite comparisons come from a row and its exact reverse,
 one can repair both directions at the earlier endpoint. At most two
-blocks per such row suffice. The selection must hit every reverse pair. -/
+nonempty blocks per row suffice. The selection must hit every reverse pair. -/
 theorem crossedOppositeIncidenceCover_of_mirror_middle {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     {width : ℕ} (widthPos : 0 < width) (selected : Finset (Fin p))

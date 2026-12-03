@@ -1,6 +1,7 @@
 import OnlineReachabilityPreservers.FullSevenAdaptivePrefix
 import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.FullSevenMirrorMiddle
+import OnlineReachabilityPreservers.HighGirthJointIncidenceCover
 import OnlineReachabilityPreservers.RegularBridgeFreePaths
 
 /-! A dense family separating the per-block prefix rule from regularization. -/
@@ -139,9 +140,10 @@ private theorem opposingTemplate_full (cutoff : ℕ) : BridgeFree (Before opposi
 
 
 /-- At the original width, dense full-seven-free inputs can require more
-than one third of their mass under the fixed adaptive prefix rule. They
-still have distinct nonempty witnesses within the original caps. -/
-theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
+than one third of their mass under the fixed adaptive prefix rule.
+Erasing just the mirrored overlap pays the alternative first-stage
+charge and leaves no second-stage charge in the same family. -/
+theorem exists_dense_full_seven_with_mirror_middle_repair :
     ∃ N : ℕ, 0 < N ∧ ∃ paths : Fin (N*2+14*N) → List (Fin (N+14*N)),
       Function.Injective paths ∧ (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧
       BridgeFree (Before paths) 7 ∧
@@ -151,6 +153,11 @@ theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
       (∑ j, jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst j) ≥ 122*N ∧
       (∑ i, (paths i).length)/3 <
         ∑ j, jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst j ∧
+      (∃ deleted : Finset (ListBlockIndex paths 67 × Fin (N+14*N)),
+        deleted.card ≤ 6*N ∧
+        CrossedOppositeIncidenceCover paths (splitListPaths paths 67) Sigma.fst deleted ∧
+        groupedExtensionCharge paths (erasePieceIncidences (splitListPaths paths 67) deleted)
+          Sigma.fst Sigma.fst = 0) ∧
       ∃ clean : Fin N → List (Fin N), Function.Injective clean ∧
         (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
         (∑ i, (clean i).length) = 64*N ∧ frozenListCaps (N+14*N) (N*2+14*N) (270*N) clean := by
@@ -249,13 +256,13 @@ theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
   have width : 4*(∑ i, (paths i).length)/(N*2+14*N) = 67 := by
     rw [exactMass,show 4*(270*N) = 1080*N by omega,show N*2+14*N=16*N by omega,
       Nat.mul_div_mul_right _ _ positive]
+  let liftRow : Fin (N*2) ↪ Fin (N*2+14*N) :=
+    ⟨fun i => finSumFinEquiv (Sum.inl i), fun _ _ eq => Sum.inl_injective (finSumFinEquiv.injective eq)⟩
+  let liftVertex : Fin N → Fin (N+14*N) := fun v => finSumFinEquiv (Sum.inl v)
+  have mapRow (u : Fin (N*2)) : paths (liftRow u) = (paired u).map liftVertex := by
+    simp [paths,finSumListRows,liftRow, liftVertex, List.map_map,sumListRows,Function.comp_def]
+  have long (u : Fin (N*2)) : (paths (liftRow u)).length = 128 := by rw [mapRow,List.length_map,lengthPaired]
   have charge : 122*N ≤ ∑ j, jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst j := by
-    let liftRow : Fin (N*2) ↪ Fin (N*2+14*N) :=
-      ⟨fun i => finSumFinEquiv (Sum.inl i), fun _ _ eq => Sum.inl_injective (finSumFinEquiv.injective eq)⟩
-    let liftVertex : Fin N → Fin (N+14*N) := fun v => finSumFinEquiv (Sum.inl v)
-    have mapRow (u : Fin (N*2)) : paths (liftRow u) = (paired u).map liftVertex := by
-      simp [paths,finSumListRows,liftRow, liftVertex, List.map_map,sumListRows,Function.comp_def]
-    have long (u : Fin (N*2)) : (paths (liftRow u)).length = 128 := by rw [mapRow,List.length_map,lengthPaired]
     have reversePair (u : Fin (N*2)) :
         ∃ v : Fin (N*2), u ≠ v ∧ paths (liftRow v) = (paths (liftRow u)).reverse := by
       obtain ⟨⟨i,t⟩,rfl⟩ := index.surjective u
@@ -277,7 +284,109 @@ theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
       (f := fun _ => 61) (g := jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst)
       chosen injective.injOn (by simp) (fun u _ => (select u).choose_spec.2) (fun _ _ _ => Nat.zero_le _)
     simpa [sum_const,nsmul_eq_mul,mul_assoc,Nat.mul_comm 122 N] using charged
-  refine ⟨N,positive,paths,distinct,well,full,exactMass,dense,width,charge,?_,?_⟩
+  let owner (u : Fin (N*2)) := (index.symm u).1
+  have owns {u : Fin (N*2)} {x : Fin N} (on : x ∈ paired u) : x ∈ base (owner u) := by
+    obtain ⟨⟨i,t⟩,rfl⟩ := index.surjective u
+    simpa only [owner,index.symm_apply_apply] using (sameSupport i t x).mp on
+  have pairedNoCycle : IsEmpty (DirectedRowTriangle paired) := by
+    refine ⟨fun cycle => ?_⟩
+    have ownersEq := cycle.owners_eq_of_egirth owner (fun {_ _} h => owns h)
+      ((by decide : (6:ℕ∞) ≤ 18).trans_lt girth)
+    let slot (i : Fin 3) := (index.symm (cycle.row i)).2
+    have slotInj : Function.Injective slot := by
+      intro i j eq
+      apply cycle.distinctRows
+      apply index.symm.injective
+      exact Prod.ext ((ownersEq i).trans (ownersEq j).symm) eq
+    have few := Fintype.card_le_of_injective slot slotInj
+    simp at few
+  have coreRow {i x y} (step : Before paths i x y) : ∃ u, i = liftRow u := by
+    obtain ⟨tag,rfl⟩ := (finSumFinEquiv (m := N*2) (n := 14*N)).surjective i
+    rcases tag with u | u
+    · exact ⟨u,rfl⟩
+    · have singleton : paths (finSumFinEquiv (Sum.inr u)) = [finSumFinEquiv (Sum.inr u)] := by
+        simp [paths,finSumListRows,pads,sumListRows]
+      exact (listBefore_ne step ((List.mem_singleton.mp (singleton ▸ step.1)).trans
+        (List.mem_singleton.mp (singleton ▸ step.2.1)).symm)).elim
+  have liftVertexInj : Function.Injective liftVertex :=
+    fun _ _ eq => Sum.inl_injective (finSumFinEquiv.injective eq)
+  let _ : Nonempty (Fin N) := ⟨⟨0,positive⟩⟩
+  let project := Function.invFun liftVertex
+  have inverse (v : Fin N) : project (liftVertex v) = v :=
+    Function.leftInverse_invFun liftVertexInj v
+  have recovered (u : Fin (N*2)) : (paths (liftRow u)).map project = paired u := by
+    rw [mapRow,List.map_map,show project ∘ liftVertex = id from funext inverse,List.map_id_fun]
+    rfl
+  have decodeStep {u x y} (step : Before paths (liftRow u) x y) :
+      Before paired u (project x) (project y) := by
+    simpa only [SourceAudit.BeforeIn,recovered] using listBefore_map project
+      ((recovered u).symm ▸ (validPaired u).2) step
+  have noCycle : IsEmpty (DirectedRowTriangle paths) := by
+    refine ⟨fun cycle => ?_⟩
+    let decoded (i : Fin 3) := (coreRow (cycle.step i)).choose
+    have recoveredRow (i : Fin 3) : cycle.row i = liftRow (decoded i) :=
+      (coreRow (cycle.step i)).choose_spec
+    have decodedInj : Function.Injective decoded :=
+      fun i j eq => cycle.distinctRows ((recoveredRow i).trans
+        ((congrArg liftRow eq).trans (recoveredRow j).symm))
+    exact pairedNoCycle.false ⟨decoded,decodedInj,project ∘ cycle.vertex,fun i =>
+      decodeStep (show Before paths (liftRow (decoded i)) (cycle.vertex i) (cycle.vertex (i+1)) from
+        recoveredRow i ▸ cycle.step i)⟩
+  let firstOf (i : Fin N) : Fin (N*2+14*N) := liftRow (index (i,0))
+  have firstOfInj : Function.Injective firstOf := fun _ _ eq =>
+    congrArg Prod.fst (index.injective (liftRow.injective eq))
+  let selected := (univ : Finset (Fin N)).image firstOf
+  have selectedCard : selected.card = N := by
+    simp [selected,card_image_of_injective _ firstOfInj]
+  have sameLength : ∀ i ∈ selected, (paths i).length = 128 := by
+    intro i on
+    obtain ⟨u,_,rfl⟩ := mem_image.mp on
+    exact long (index (u,0))
+  have mirrors ⦃i q x y⦄ (apart : i ≠ q) (forward : Before paths i y x) (back : Before paths q x y) :
+      paths q = (paths i).reverse ∧ (paths i).length ≤ 2*67 ∧ (i ∈ selected ∨ q ∈ selected) := by
+    obtain ⟨u,rfl⟩ := coreRow forward
+    obtain ⟨v,rfl⟩ := coreRow back
+    obtain ⟨⟨a,t⟩,rfl⟩ := index.surjective u
+    obtain ⟨⟨b,s⟩,rfl⟩ := index.surjective v
+    have left := decodeStep forward
+    have right := decodeStep back
+    have same : a = b := by
+      by_contra diff
+      have equal := pathIncidenceGraph_unique_intersections_of_egirth shortGirth diff
+        ((sameSupport a t _).mp left.1) ((sameSupport b s _).mp right.2.1)
+        ((sameSupport a t _).mp left.2.1) ((sameSupport b s _).mp right.1)
+      exact listBefore_ne left equal
+    subst b
+    have firstChosen : firstOf a ∈ selected := mem_image_of_mem _ (mem_univ _)
+    refine ⟨?_,by rw [long]; decide,?_⟩ <;>
+      rcases orientation t with rfl | rfl <;> rcases orientation s with rfl | rfl
+    · exact (apart rfl).elim
+    · rw [mapRow,mapRow,atForward,atReverse,List.map_reverse]
+    · rw [mapRow,mapRow,atForward,atReverse,List.map_reverse,List.reverse_reverse]
+    · exact (apart rfl).elim
+    · exact (apart rfl).elim
+    · exact Or.inl firstChosen
+    · exact Or.inr firstChosen
+    · exact (apart rfl).elim
+  let deleted := mirrorMiddleMask paths 67 selected
+  have middleCover := crossedOppositeIncidenceCover_of_mirror_middle paths (fun i => (well i).2)
+    (by decide : 0 < 67) selected (fun {_ _ _ _} h f b => mirrors h f b)
+  have smallMask : deleted.card ≤ 6*N := by
+    simpa [selectedCard,Nat.mul_comm] using mirrorMiddleMask_card_le paths 67 128 selected sameLength
+  let kept := erasePieceIncidences (splitListPaths paths 67) deleted
+  have noPairs : extendibleCrossingPairs paths kept Sigma.fst = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    rintro ⟨⟨i,x⟩,⟨j,y⟩⟩ pair
+    simp only [extendibleCrossingPairs,mem_filter,mem_univ,true_and] at pair
+    obtain ⟨_,_,back,_,_,a,c,z,aOther,cOther,diff,first,last⟩ := pair
+    have originalStep {b u v} (step : Before kept b u v) : Before paths b.fst u v :=
+      splitPath_step (fun i => (well i).2) (listBefore_of_sublist
+        (List.filter_sublist.nodup (well b.fst).2) (erasePieceIncidences_sublist _ _ _) step)
+    exact noCycle.false (DirectedRowTriangle.ofSteps diff aOther.symm cOther.symm
+      (originalStep first) (originalStep last) back)
+  have noCharge : groupedExtensionCharge paths kept Sigma.fst Sigma.fst = 0 := by
+    simp [groupedExtensionCharge,noPairs,extensionPrefixLength,extensionSuffixLength]
+  refine ⟨N,positive,paths,distinct,well,full,exactMass,dense,width,charge,?_,⟨deleted,smallMask,middleCover,noCharge⟩,?_⟩
   · exact (show (∑ i, (paths i).length)/3 < 122*N by rw [exactMass]; omega).trans_le charge
   · let clean := fun i => (base i).take 64
     have cleanLength (i : Fin N) : (clean i).length = 64 := by simp [clean,length]
@@ -320,5 +429,25 @@ theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
           linarith
         · apply (le_div_iff₀ (by positivity)).2
           linarith
+
+/-- At the original width, dense full-seven-free inputs can require more
+than one third of their mass under the fixed adaptive prefix rule. They
+still have distinct nonempty witnesses within the original caps. -/
+theorem exists_dense_full_seven_exceeding_adaptive_prefix_budget :
+    ∃ N : ℕ, 0 < N ∧ ∃ paths : Fin (N*2+14*N) → List (Fin (N+14*N)),
+      Function.Injective paths ∧ (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧
+      BridgeFree (Before paths) 7 ∧
+      (∑ i, (paths i).length) = 270*N ∧
+      8*max (N+14*N) (N*2+14*N) < (∑ i, (paths i).length) ∧
+      4*(∑ i, (paths i).length)/(N*2+14*N) = 67 ∧
+      (∑ j, jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst j) ≥ 122*N ∧
+      (∑ i, (paths i).length)/3 <
+        ∑ j, jointExtensionPrefixLength paths (splitListPaths paths 67) Sigma.fst j ∧
+      ∃ clean : Fin N → List (Fin N), Function.Injective clean ∧
+        (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+        (∑ i, (clean i).length) = 64*N ∧ frozenListCaps (N+14*N) (N*2+14*N) (270*N) clean := by
+  obtain ⟨N,positive,paths,distinct,valid,free,mass,dense,width,charge,tooCostly,_,clean⟩ :=
+    exists_dense_full_seven_with_mirror_middle_repair
+  exact ⟨N,positive,paths,distinct,valid,free,mass,dense,width,charge,tooCostly,clean⟩
 
 end OnlineReachabilityPreservers
