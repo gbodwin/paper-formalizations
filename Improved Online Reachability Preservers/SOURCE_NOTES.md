@@ -609,7 +609,7 @@ depending on the finite cutoff. The low-mass construction covers
 excludes half-bridges through two and has \(M\ge n\), the output
 excludes full bridges through the prescribed cutoff, fits both original
 budgets and all four original-average caps, and keeps at least \(M/8\).
-[Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L125)
+[Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L147)
 · [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
 · [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L200)
 · [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
@@ -2456,7 +2456,7 @@ The single conflicting vertex has degree six, so its contribution to
 the per-vertex charge is three. The sharper floor \(M-3\) passes the
 width-margin test and yields an indexed half-six witness retaining at
 least \(M/8\) under the original averages and within the original budgets.
-[Regular high-girth filler](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L14)
+[Regular high-girth filler](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L134)
 · [Acyclicity of two supports](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L31)
 · [Width margin comparison](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L155)
 · [Dense instance and exact charge](OnlineReachabilityPreservers/HighGirthAdditiveDenseExample.lean#L676).

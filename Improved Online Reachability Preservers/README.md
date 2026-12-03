@@ -1433,7 +1433,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   excludes half-bridges through two and has mass \(M\ge n\). The witness
   has distinct nonempty simple rows, both original budgets, all four
   original-average caps and at least \(M/8\) incidences.
-  [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L125)
+  [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L147)
   · [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
 - At a prescribed finite cutoff, there is also a full-bridge-free
   family with any prescribed common vertex degree and any common row
@@ -2869,6 +2869,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A combined loss of at most \(M/2\) suffices. The literal theorem
   applies to distinct nonempty simple input at cutoffs of at least two.
   [Distinct nonempty witness](OnlineReachabilityPreservers/FrozenCappedSubrowMargin.lean#L87).
+- A [distinct nonempty example](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L279)
+  reaches the half-mass equality at the original widths. Counting
+  degree excess before shortening the rows overstates the remaining degree loss by one.
+  A [dense family at any prescribed full cutoff](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L147)
+  has mass \(135N\), exact widths 67, and a length loss of \(61N\).
+  The remaining degree excess is zero. Measured before truncation,
+  the degree excess is also \(61N\).
 - With positive budgets, [a squared-mass bound](OnlineReachabilityPreservers/FrozenUnbalancedBudgets.lean)
   gives a witness excluding full bridges at every size and keeping at
   least \(M/8\) of the unrestricted maximum, both original budgets, and

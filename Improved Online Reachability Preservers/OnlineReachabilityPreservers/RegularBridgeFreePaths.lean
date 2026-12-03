@@ -1,3 +1,4 @@
+import Mathlib.Data.Fin.Tuple.Take
 import Mathlib.Data.Fintype.Perm
 import OnlineReachabilityPreservers.HighGirthSupportTemplate
 import OnlineReachabilityPreservers.ReducedWordIncidenceGirth
@@ -10,13 +11,15 @@ open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
 /-- The regular construction also has a large ambient budget and
-incidence girth beyond twice the prescribed cutoff plus four. -/
-theorem exists_regular_fullFree_path_family_with_incidence_girth (width cutoff : ℕ) (large : 2≤width) :
+incidence girth beyond twice the prescribed cutoff plus four. Every
+prefix of length t has degree t at every vertex. -/
+theorem exists_regular_fullFree_path_family_with_regular_prefixes (width cutoff : ℕ) (large : 2≤width) :
     ∃ n : ℕ, 0<n ∧ Nat.factorial width≤n ∧ ∃ paths : Fin n → List (Fin n),
       Function.Injective paths ∧ (∀ i, paths i≠[] ∧ (paths i).Nodup) ∧
       BridgeFree (Before paths) cutoff ∧ (∀ i, (paths i).length=width) ∧
       (∀ v, (occurrences (fun i => (paths i).toFinset) v).card=width) ∧
-      ((2*cutoff+4:ℕ):ℕ∞)<(pathIncidenceGraph paths).egirth := by
+      ((2*cutoff+4:ℕ):ℕ∞)<(pathIncidenceGraph paths).egirth ∧
+      ∀ t ≤ width, ∀ v, (occurrences (fun i => ((paths i).take t).toFinset) v).card = t := by
   classical
   let radius := 2*cutoff+4
   have positive : 0<radius := by dsimp [radius]; omega
@@ -89,22 +92,6 @@ theorem exists_regular_fullFree_path_family_with_incidence_girth (width cutoff :
     change Before (fun j => supportTemplateRows template embed (label j)) i x y
     rw [show (fun j => supportTemplateRows template embed (label j))=paths from funext sameRows]
     exact step
-  have reverse (a b : P) (present : a∈reducedWordSupport b) : b∈reducedWordSupport a := by
-    obtain ⟨i,equal⟩ := List.mem_ofFn.mp present
-    refine List.mem_ofFn.mpr ⟨i,?_⟩
-    change reducedWordPermutation i*a=b
-    rw [← equal,← mul_assoc,reducedWordPermutation_square,one_mul]
-  have symmetric (i v : Fin n) (present : v∈paths i) : i∈paths v := by
-    obtain ⟨a,on,eq⟩ := List.mem_map.mp present
-    have labelEq : a=labels.symm v := by simpa only [Equiv.symm_apply_apply] using congrArg labels.symm eq
-    subst a
-    exact List.mem_map.mpr ⟨labels.symm i,reverse _ _ on,labels.apply_symm_apply _⟩
-  have regular (v : Fin n) : (occurrences (fun i => (paths i).toFinset) v).card=width := by
-    have equal : occurrences (fun i => (paths i).toFinset) v=(paths v).toFinset := by
-      ext i
-      simp only [mem_occurrences,List.mem_toFinset]
-      exact ⟨symmetric i v,symmetric v i⟩
-    rw [equal,List.toFinset_card_of_nodup (simple v),length]
   let singleton (i : Fin width) : ReducedWordBall width radius :=
     ⟨[i],by simpa using (Nat.succ_le_of_lt positive),by simp⟩
   have singleInjective : Function.Injective singleton := by
@@ -117,7 +104,42 @@ theorem exists_regular_fullFree_path_family_with_incidence_girth (width cutoff :
     change Nat.factorial width≤Fintype.card (Equiv.Perm (ReducedWordBall width radius))
     rw [Fintype.card_perm]
     exact Nat.factorial_le ballSize
-  exact ⟨n,nPos,enough,paths,distinct,valid,free,length,regular,girth⟩
+  have regularPrefixes : ∀ t ≤ width, ∀ v,
+      (occurrences (fun i => ((paths i).take t).toFinset) v).card = t := by
+    intro t fit v
+    have prefixEq (g : Fin n) : (paths g).take t =
+        List.ofFn (fun i : Fin t => labels (reducedWordPermutation (Fin.castLE fit i) * labels.symm g)) := by
+      simp only [paths,reducedWordSupport,List.map_ofFn,← Fin.ofFn_take_eq_take_ofFn fit]
+      rfl
+    have reversePrefix (g h : Fin n) (on : h ∈ (paths g).take t) : g ∈ (paths h).take t := by
+      obtain ⟨i,eq⟩ := List.mem_ofFn.mp (prefixEq g ▸ on)
+      have image : reducedWordPermutation (Fin.castLE fit i) * labels.symm g = labels.symm h := by
+        simpa only [Equiv.symm_apply_apply] using congrArg labels.symm eq
+      rw [prefixEq h]
+      refine List.mem_ofFn.mpr ⟨i,?_⟩
+      rw [← image,← mul_assoc,reducedWordPermutation_square,one_mul,Equiv.apply_symm_apply]
+    have fibers : occurrences (fun i => ((paths i).take t).toFinset) v = ((paths v).take t).toFinset := by
+      ext g
+      simp only [mem_occurrences,List.mem_toFinset]
+      exact ⟨reversePrefix g v,reversePrefix v g⟩
+    rw [fibers,List.toFinset_card_of_nodup (simple v).take,List.length_take,length,min_eq_left fit]
+  have regular (v : Fin n) : (occurrences (fun i => (paths i).toFinset) v).card = width := by
+    have identity (i : Fin n) : (paths i).take width = paths i :=
+      List.take_of_length_le (length i).le
+    simpa only [identity] using regularPrefixes width le_rfl v
+  exact ⟨n,nPos,enough,paths,distinct,valid,free,length,regular,girth,regularPrefixes⟩
+
+/-- The regular construction also has a large ambient budget and
+incidence girth beyond twice the prescribed cutoff plus four. -/
+theorem exists_regular_fullFree_path_family_with_incidence_girth (width cutoff : ℕ) (large : 2≤width) :
+    ∃ n : ℕ, 0<n ∧ Nat.factorial width≤n ∧ ∃ paths : Fin n → List (Fin n),
+      Function.Injective paths ∧ (∀ i, paths i≠[] ∧ (paths i).Nodup) ∧
+      BridgeFree (Before paths) cutoff ∧ (∀ i, (paths i).length=width) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card=width) ∧
+      ((2*cutoff+4:ℕ):ℕ∞)<(pathIncidenceGraph paths).egirth := by
+  obtain ⟨n,positive,enough,paths,distinct,valid,free,length,regular,girth,_⟩ :=
+    exists_regular_fullFree_path_family_with_regular_prefixes width cutoff large
+  exact ⟨n,positive,enough,paths,distinct,valid,free,length,regular,girth⟩
 
 /-- For any prescribed width at least two and any finite cutoff,
 there is a simple distinct nonempty family with equally many vertices
