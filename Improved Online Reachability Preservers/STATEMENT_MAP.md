@@ -6654,6 +6654,24 @@ branch contributes zero to this sum.
 · [Mass excess after a row cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L545)
 · [Mass excess after a vertex cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L556).
 
+Repeat proper cuts until each retained component has no further proper
+cut and has at least two rows and two vertices. Ordered restriction
+and relabeling preserve half-bridge exclusion at the given cutoff. The
+two debited budgets and signed excess telescope, so the dropped
+single-edge pieces leave retained mass at least \(M-n-p+1\).
+For a connected input of mass greater than \(97\max(n,p)\), there is
+a terminal piece within both original budgets with both means at least
+one ninth of the corresponding original means. Its mass exceeds
+\(10\) times its larger budget. A uniform output-average factor
+\(K\) for such dense terminal pieces gives a factor \(18K\) for
+connected dense cores by taking disjoint copies of the cleaned piece.
+The dense terminal bound remains open.
+[Proper-cut condition](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L18)
+· [Terminal decomposition](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L216)
+· [Block with both compatible means](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L335)
+· [Dense terminal bound](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L408)
+· [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L417).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
