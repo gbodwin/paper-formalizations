@@ -198,6 +198,48 @@ def selectAvoiding {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (avoid : Fins
     (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
   (candidates A D avoid).minOn? fun X => ∑ e ∈ X, c e
 
+private theorem sublists_starts_empty {α : Type*} (xs : List α) :
+    ∃ tail, xs.sublists = [] :: tail := by
+  induction xs with
+  | nil => exact ⟨[], List.sublists_nil⟩
+  | cons x xs ih =>
+    obtain ⟨tail, first⟩ := ih
+    rw [List.sublists_cons, first]
+    exact ⟨[x] :: tail.flatMap (fun ys => [ys, x :: ys]), rfl⟩
+
+private theorem selectAvoiding_eq_empty {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) (valid : checkCut A D ∅ = true) :
+    selectAvoiding A D avoid c = some ∅ := by
+  let fee (X : Finset (Edge n)) := ∑ e ∈ X, c e
+  obtain ⟨tail, first⟩ := sublists_starts_empty (allowedArcs A avoid)
+  have candidates_first : candidates A D avoid =
+      ∅ :: (tail.map List.toFinset).filter (checkCut A D) := by
+    simp [candidates, first, valid]
+  have minimum (xs : List (Finset (Edge n))) : xs.foldl (minOn fee) ∅ = ∅ := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      have cheapest : fee ∅ ≤ fee x := by simp [fee]
+      simpa only [List.foldl_cons, minOn_eq_left cheapest] using ih
+  change (candidates A D avoid).minOn? fee = some ∅
+  rw [candidates_first, List.minOn?_cons_eq_some_minOn]
+  exact congrArg some (minimum _)
+
+private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
+  if checkCutClosure A D ∅ then some ∅
+  else (candidates A D avoid).minOn? fun X => ∑ e ∈ X, c e
+
+/-- A feasible empty cut is the first zero-cost candidate, including when
+other feasible cuts also have zero cost. Return it before enumerating subsets. -/
+@[csimp] theorem selectAvoiding_compiler_eq : @selectAvoiding = @selectAvoidingEarly := by
+  funext n A D avoid c
+  unfold selectAvoidingEarly
+  split
+  · rename_i h
+    exact selectAvoiding_eq_empty A D avoid c (by simpa only [checkCut_compiler_eq] using h)
+  · rfl
+
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}
     (edges : Y ⊆ graphEdges (graph A)) (valid : IsIntegralEdgeCut (graph A) Y {e | e ∈ D})

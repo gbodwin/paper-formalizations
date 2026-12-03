@@ -49,7 +49,6 @@ sum against the original total, with one exact-profile query for the
 original factor. It inserts the paid edges in every output cut. On accepted
 inputs with at least two vertices, Lean verifies original threshold demands,
 the near-linear horizon in the supplied multiplier, the finite fair-tape
-law, and the exact unread suffix given sufficient tape. The graph-only parser
-can decline when the transformed budget is too large. It returns the empty
+law, and the exact unread suffix given sufficient tape. The sampler can decline after parsing when the transformed budget is too large. It returns the empty
 family member below unit total without consulting the profile. The measured
 binary sum has a separate recorded bound from the complete sampler.
