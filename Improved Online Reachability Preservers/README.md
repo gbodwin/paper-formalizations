@@ -3340,6 +3340,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L222)
   and [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionErasure.lean#L253)
   retain at least \(M/104\) within both budgets and all four original caps.
+- For two separated splits, the extension erasure can be checked
+  directly. In the first, every cover of both crossed returns must
+  erase [at least two incidences](OnlineReachabilityPreservers/FullSevenExtensionAudit.lean#L113).
+  [One predecessor deletion](OnlineReachabilityPreservers/FullSevenExtensionAudit.lean#L80)
+  suffices for the extension test and preserves full exclusion through
+  seven. The second split [creates a size-seven bridge](OnlineReachabilityPreservers/FullSevenExtensionAudit.lean#L182)
+  from an all-size full-free original. An
+  [exact one-deletion repair](OnlineReachabilityPreservers/FullSevenExtensionAudit.lean#L208)
+  removes every bridge through size seven while the crossed return
+  \(3\to4\to0\) survives.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
