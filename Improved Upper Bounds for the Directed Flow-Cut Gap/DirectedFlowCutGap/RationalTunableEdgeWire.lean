@@ -1,4 +1,6 @@
 import DirectedFlowCutGap.RationalTunableEdgeFamily
+import DirectedFlowCutGap.RationalFactorTunedWindows
+import DirectedFlowCutGap.MeasuredActualTunedBudget
 import DirectedFlowCutGap.RationalGuardedLargeBudgetEdgeWire
 
 /-! Decode the original graph and draw from the short rational family
@@ -209,5 +211,170 @@ theorem drawActual_law {source : Bits} {n k : Nat} {A : Adjacency n} {w : Weight
   have spec := (RationalTunableEdgeFamily.guardedActual_spec (k := k) vertices A w).2 H (by simp [selected])
   exact lawOfPrepared H trials (drawActual UniversalEdgeBudgetProfile.build k source trials) _
     (drawActual_prepared prepared trials) spec.1 spec.2.2.2
+
+/-- Use the profile once for both lookups. The processed weight is computed
+with the charged binary arithmetic, and the factor controls the horizon. -/
+def guardedFactorTunedUsing {n : Nat}
+    (profile : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
+    (multiplier : Nat) (A : Adjacency n) (w : Weights n) : Option (RationalWeakFamily.History (Edge n)) :=
+  let W := RationalEdgeDecomposition.originalTotal A w
+  if 0 < multiplier then
+    if W < 1 then some (RationalTunableEdgeFamily.family multiplier A w 0)
+    else
+      let table := profile ()
+      let before := UniversalEdgeBudgetProfile.lookup table W
+      let k := before * multiplier
+      let V := (MeasuredActualTunedBudget.run A w k).1.value
+      let after := UniversalEdgeBudgetProfile.lookup table V
+      if 0 < before ∧ after ≤ 2 * before then
+        some (RationalTunableEdgeFamily.factorTunedFamily k A w (max before after))
+      else none
+  else none
+
+theorem guardedFactorTuned_spec {n multiplier : Nat} (vertices : 2 ≤ n)
+    (A : Adjacency n) (w : Weights n) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let k := efg n W * multiplier
+    let V := totalEdgeWeight (graph A) (weights (processed k w))
+    let result := guardedFactorTunedUsing (fun _ => UniversalEdgeBudgetProfile.build n) multiplier A w
+    (result.isSome = true ↔ 0 < multiplier ∧ (W < 1 ∨ efg n V ≤ 2 * efg n W)) ∧
+    ∀ H ∈ result, 0 < H.cuts.length ∧
+      H.cuts.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (RationalEdgeDecomposition.originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ H.cuts, Good A w X) ∧ ∀ e,
+        (H.cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(H.cuts.length : ℝ) ≤
+          16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
+  dsimp only [guardedFactorTunedUsing]
+  simp only [UniversalEdgeBudgetProfile.lookup_build, MeasuredActualTunedBudget.run_value,
+    RationalTunableEdgeFamily.adjustedTotal_value, RationalTunableEdgeFamily.originalTotal_value]
+  set W := totalEdgeWeight (graph A) (weights w)
+  set V := totalEdgeWeight (graph A) (weights (processed (efg n W * multiplier) w))
+  have small : RationalEdgeDecomposition.originalTotal A w < 1 ↔ W < 1 := by
+    have casted := (NNRat.cast_lt (K := ℝ≥0) (p := RationalEdgeDecomposition.originalTotal A w) (q := 1)).symm
+    simpa only [NNRat.cast_one, RationalTunableEdgeFamily.originalTotal_value] using casted
+  by_cases positive : 0 < multiplier
+  · rw [ite_eq_left positive]
+    by_cases below : RationalEdgeDecomposition.originalTotal A w < 1
+    · rw [ite_eq_left below]
+      refine ⟨by simp [positive, small.mp below], ?_⟩
+      intro H member
+      have same : RationalTunableEdgeFamily.family multiplier A w 0 = H := by simpa using member
+      subst H
+      have good : Good A w ∅ := by
+        refine ⟨Finset.empty_subset _, fun s t demand => ?_⟩
+        exact TinyEdgePreprocessing.empty_cut_of_total_lt_one (graph A) (weights w)
+          (small.mp below) s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp demand)
+      refine ⟨by simp [RationalTunableEdgeFamily.family], ?_, by simp [RationalTunableEdgeFamily.family, good], ?_⟩
+      · change 1 ≤ _
+        omega
+      · intro e
+        simp [RationalTunableEdgeFamily.family]
+        positivity
+    · rw [ite_eq_right below]
+      have enough : 1 ≤ W := le_of_not_gt fun h => below (small.mpr h)
+      have active : 0 < efg n W := ExactFlowCutGap.efg_pos_of_big_budget vertices enough
+      by_cases stable : efg n V ≤ 2 * efg n W
+      · rw [ite_eq_left (show 0 < efg n W ∧ efg n V ≤ 2 * efg n W from ⟨active, stable⟩)]
+        refine ⟨by simp [positive, stable], ?_⟩
+        intro H member
+        have same : RationalTunableEdgeFamily.factorTunedFamily (efg n W * multiplier) A w
+            (max (efg n W) (efg n V)) = H := by simpa using member
+        subst H
+        exact RationalTunableEdgeFamily.factorTunedFamily_original vertices positive A w enough stable
+      · rw [ite_eq_right (show ¬ (0 < efg n W ∧ efg n V ≤ 2 * efg n W) from fun h => stable h.2)]
+        have large : ¬ W < 1 := not_lt_of_ge enough
+        simp [positive, large, stable]
+  · simp [positive]
+
+def prepareFactorTuned (catalogue : Catalogue) (multiplier : Nat) (source : Bits) :
+    Option (Σ n, RationalWeakFamily.History (Edge n)) :=
+  (MeasuredRescaleWire.unpack source).bind fun ⟨n,A,w⟩ =>
+    if 2 ≤ n then (guardedFactorTunedUsing (fun _ => catalogue n) multiplier A w).map (fun H => ⟨n,H⟩)
+    else none
+
+def drawFactorTuned (catalogue : Catalogue) (multiplier : Nat) (source : Bits) (trials : Nat) (tape : Bits) :
+    Option (Σ n, Draw n) :=
+  (prepareFactorTuned catalogue multiplier source).map fun ⟨n,H⟩ =>
+    ⟨n,EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape⟩
+
+theorem prepareFactorTuned_outside_windows {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (outside : ∀ level, 1 ≤ level → level ≤ (n-1).log2 →
+      totalEdgeWeight (graph A) (weights w) ∉
+        ExactFlowCutGap.criticalFactorWindow n (2^(level-1)*multiplier) level) :
+    (prepareFactorTuned UniversalEdgeBudgetProfile.build multiplier source).isSome = true := by
+  let W := totalEdgeWeight (graph A) (weights w)
+  let k := efg n W * multiplier
+  let V := totalEdgeWeight (graph A) (weights (processed k w))
+  simp only [prepareFactorTuned, decoded, Option.bind_some, ite_eq_left vertices, Option.isSome_map]
+  apply (guardedFactorTuned_spec (multiplier := multiplier) vertices A w).1.mpr
+  refine ⟨positive, ?_⟩
+  by_cases below : W < 1
+  · exact Or.inl below
+  · right
+    by_contra! fails
+    have upper : V ≤ ExactFlowCutGap.budgetScale k * W := by
+      dsimp only [V, W]
+      rw [RationalTunableEdgeFamily.processed_value]
+      exact ExactFlowCutGap.budgetReweight_total k (graph A) (weights w)
+    have threshold := fails.trans_le (ExactFlowCutGap.efg_mono_weight (by omega) upper)
+    obtain ⟨level, first, last, member⟩ :=
+      RationalTunableEdgeFamily.accelerated_exceptional_window vertices positive (le_of_not_gt below) threshold
+    exact outside level first last member
+
+private theorem drawFactorTuned_prepared {source : Bits} {catalogue : Catalogue} {n multiplier : Nat}
+    {H : RationalWeakFamily.History (Edge n)} (prepared : prepareFactorTuned catalogue multiplier source = some ⟨n,H⟩)
+    (trials : Nat) (tape : Bits) :
+    drawFactorTuned catalogue multiplier source trials tape =
+      some ⟨n,EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape⟩ := by
+  simp only [drawFactorTuned, prepared, Option.map_some]
+
+theorem drawFactorTuned_used {source : Bits} {catalogue : Catalogue} {n multiplier : Nat}
+    {H : RationalWeakFamily.History (Edge n)} (prepared : prepareFactorTuned catalogue multiplier source = some ⟨n,H⟩)
+    (trials : Nat) (tape : Bits) (enough : trials * FairBitWords.width H.cuts.length ≤ tape.length) :
+    ∃ cut paid used, drawFactorTuned catalogue multiplier source trials tape =
+      some ⟨n,some ((cut,paid),(tape.drop used,used))⟩ ∧ used ≤ trials * FairBitWords.width H.cuts.length := by
+  obtain ⟨cut,paid,used,result,bounded⟩ := BinaryFamilySampler.choose_used H.cuts trials tape enough
+  exact ⟨cut,paid,used,by rw [drawFactorTuned_prepared prepared,result],bounded⟩
+
+private theorem prepareFactorTuned_from_guard {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {H : RationalWeakFamily.History (Edge n)} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : guardedFactorTunedUsing (fun _ => UniversalEdgeBudgetProfile.build n) multiplier A w = some H) :
+    prepareFactorTuned UniversalEdgeBudgetProfile.build multiplier source = some ⟨n,H⟩ := by
+  simp only [prepareFactorTuned, decoded, Option.bind_some, ite_eq_left vertices, selected, Option.map_some]
+
+theorem drawFactorTuned_valid {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {H : RationalWeakFamily.History (Edge n)} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : guardedFactorTunedUsing (fun _ => UniversalEdgeBudgetProfile.build n) multiplier A w = some H)
+    {trials paid used : Nat} {tape rest : Bits} {cut : Finset (Edge n)}
+    (output : drawFactorTuned UniversalEdgeBudgetProfile.build multiplier source trials tape =
+      some ⟨n,some ((some cut,paid),(rest,used))⟩) : Good A w cut := by
+  rw [drawFactorTuned_prepared (prepareFactorTuned_from_guard vertices decoded selected)] at output
+  have observed : EncodedSolverBits.run (BinaryFamilySampler.choose H.cuts trials) tape =
+      some ((some cut,paid),(rest,used)) := eq_of_heq (Sigma.mk.inj_iff.mp (Option.some.inj output)).2
+  have supported := EncodedSolverBits.run_support (BinaryFamilySampler.choose_binary H.cuts trials) observed
+  have listed := (BinaryFamilySampler.choose_supported H.cuts trials supported).1 cut (by simp)
+  have spec := (guardedFactorTuned_spec (multiplier := multiplier) vertices A w).2 H (by simp [selected])
+  exact spec.2.2.1 cut listed
+
+theorem drawFactorTuned_law {source : Bits} {n multiplier : Nat} {A : Adjacency n} {w : Weights n}
+    {H : RationalWeakFamily.History (Edge n)} (vertices : 2 ≤ n)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (selected : guardedFactorTunedUsing (fun _ => UniversalEdgeBudgetProfile.build n) multiplier A w = some H)
+    (trials : Nat) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let q := trials * FairBitWords.width H.cuts.length
+    let p := (EncodedSolverBits.fairTape q).map
+      (fun tape => cutOutput n (drawFactorTuned UniversalEdgeBudgetProfile.build multiplier source trials tape))
+    p none = BoundedBitRejection.law H.cuts.length trials none ∧
+      ∀ e, FiniteAmplification.probability p (fun o => ∃ X ∈ o, e ∈ X) ≤
+        16 * (originalWeight A w e : ℝ) * (efg n W : ℝ) := by
+  have prepared := prepareFactorTuned_from_guard vertices decoded selected
+  have spec := (guardedFactorTuned_spec (multiplier := multiplier) vertices A w).2 H (by simp [selected])
+  exact lawOfPrepared H trials (drawFactorTuned UniversalEdgeBudgetProfile.build multiplier source trials) _
+    (drawFactorTuned_prepared prepared trials) spec.1 spec.2.2.2
 
 end DirectedFlowCutGap.RationalTunableEdgeWire

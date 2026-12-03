@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.RationalScaledEdgeHorizon
+import DirectedFlowCutGap.RationalFactorSensitiveHorizon
 import DirectedFlowCutGap.RationalExactEdgeOracle
 import DirectedFlowCutGap.UniversalEdgeBudgetProfile
 
@@ -108,6 +108,57 @@ theorem family_length {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (fac
   · simp only [runEdge_length, le_refl, and_true]
     exact RationalWeakFamily.edgeRounds_pos ..
 
+private theorem preparedRationalOracle {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+    (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ))
+    (c : Edge n → ℚ≥0) :
+    let X := RationalExactEdgeOracle.run A (processed k w) c
+    Good A w X ∧ (∑ e ∈ X,c e) ≤ (factor : ℚ≥0)*∑ e,c e*originalWeight A (processed k w) e := by
+  have typed : HasEdgeRoundingFactor (graph A) (weights (processed k w)) ((factor : ℚ≥0) : ℝ) := by
+    simpa only [NNRat.cast_natCast] using cert
+  have checked := RationalExactEdgeOracle.run_spec A (processed k w) c (factor : ℚ≥0) typed
+  exact ⟨good_original vertices precision A w checked.1,checked.2⟩
+
+private theorem preparedRealOracle {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+    (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ))
+    (c : Edge n → ℝ) (nonnegative : ∀ e, 0 ≤ c e) :
+    ∃ X : Finset (Edge n), Good A w X ∧ (∑ e ∈ X,c e) ≤ (factor : ℝ) *
+      mwPotential (fun e => (originalWeight A (processed k w) e : ℝ)) c := by
+  obtain ⟨X,⟨arcs,cuts⟩,price⟩ := cert.real_cost_round c nonnegative
+  refine ⟨X,good_original vertices precision A w ⟨arcs,fun s t demand => cuts s t
+    ((demands_iff A (processed k w) (s,t)).mp demand)⟩,?_⟩
+  have same (e : Edge n) : (originalWeight A (processed k w) e : ℝ) =
+      (actualEdgeWeight (graph A) (weights (processed k w)) e : ℝ) :=
+    congrArg (fun x : ℝ≥0 => (x : ℝ)) (originalWeight_eq A (processed k w) e)
+  simpa only [same] using price
+
+private theorem preparedWeights {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+    (A : Adjacency n) (w : Weights n) :
+    let a := originalWeight A (processed k w)
+    (∀ e, a e ≤ 2*originalWeight A w e) ∧
+      (∑ e,a e) ≤ 2*originalTotal A w ∧ ∀ e, 0 < a e → ((n*k : Nat) : ℚ≥0)⁻¹ ≤ a e := by
+  let a := originalWeight A (processed k w)
+  have le (e : Edge n) : a e ≤ 2*originalWeight A w e := by
+    dsimp only [a]
+    rw [processed_originalWeight]
+    exact adjusted_le (n := n) precision _
+  refine ⟨le,?_,?_⟩
+  · unfold originalTotal
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun e _ => le e
+  · intro e positive
+    rw [processed_originalWeight] at positive ⊢
+    exact adjusted_floor vertices precision _ positive
+
+private theorem edge_card_le_scaled {n k : Nat} (positive : 0 < k) :
+    Fintype.card (Edge n) ≤ (n*k)*(n*k) := by
+  have nle : n ≤ n*k := by
+    calc
+      n = n*1 := (Nat.mul_one n).symm
+      _ ≤ n*k := Nat.mul_le_mul_left n positive
+  simpa using Nat.mul_le_mul nle nle
+
 theorem family_spec {n k : Nat} (vertices : 0 < n) (precision : 0 < k) (A : Adjacency n) (w : Weights n)
     (factor : Nat) (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ)) :
     let cuts := (family k A w factor).cuts
@@ -115,46 +166,20 @@ theorem family_spec {n k : Nat} (vertices : 0 < n) (precision : 0 < k) (A : Adja
       8 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
   let a := originalWeight A (processed k w)
   let oracle := RationalExactEdgeOracle.run A (processed k w)
-  have hc : HasEdgeRoundingFactor (graph A) (weights (processed k w)) ((factor : ℚ≥0) : ℝ) := by
-    simpa only [NNRat.cast_natCast] using cert
-  have hOracle (c : Edge n → ℚ≥0) : Good A w (oracle c) ∧
-      (∑ e ∈ oracle c, c e) ≤ (factor : ℚ≥0) * ∑ e, c e * a e := by
-    have checked := RationalExactEdgeOracle.run_spec A (processed k w) c (factor : ℚ≥0) hc
-    exact ⟨good_original vertices precision A w checked.1, checked.2⟩
+  have hOracle := preparedRationalOracle vertices precision A w factor cert
   by_cases zero : factor = 0
   · obtain ⟨valid, price⟩ := hOracle (fun _ => 1)
     have count : ((oracle (fun _ => 1)).card : ℚ≥0) ≤ 0 := by simpa [zero, nsmul_eq_mul] using price
     have empty : oracle (fun _ => 1) = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (by exact_mod_cast count))
+    change Good A w (oracle (fun _ => 1)) at valid
     rw [empty] at valid
     simp [family, zero, valid]
   · have one : (1 : ℚ≥0) ≤ (factor : ℚ≥0) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr zero
-    have nle : n ≤ n * k := by
-      calc
-        n = n * 1 := (Nat.mul_one n).symm
-        _ ≤ n * k := Nat.mul_le_mul_left n precision
-    have card : Fintype.card (Edge n) ≤ (n * k) * (n * k) := by
-      simpa using Nat.mul_le_mul nle nle
-    have le (e : Edge n) : a e ≤ 2 * originalWeight A w e := by
-      dsimp only [a]
-      rw [processed_originalWeight]
-      exact adjusted_le (n := n) precision _
-    have total : (∑ e, a e) ≤ 2 * originalTotal A w := by
-      unfold originalTotal
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun e _ => le e
-    have floor (e : Edge n) (positive : 0 < a e) : ((n * k : Nat) : ℚ≥0)⁻¹ ≤ a e := by
-      dsimp only [a] at positive ⊢
-      rw [processed_originalWeight] at positive ⊢
-      exact adjusted_floor vertices precision _ positive
+    have card := edge_card_le_scaled (n := n) precision
+    obtain ⟨le,total,floor⟩ := preparedWeights vertices precision A w
     have realOracle (c : Edge n → ℝ) (nonnegative : ∀ e, 0 ≤ c e) : ∃ X : Finset (Edge n),
-        Good A w X ∧ (∑ e ∈ X, c e) ≤ ((factor : ℚ≥0) : ℝ) * mwPotential (fun e => (a e : ℝ)) c := by
-      obtain ⟨X, ⟨arcs, cuts⟩, price⟩ := hc.real_cost_round c nonnegative
-      refine ⟨X, good_original vertices precision A w ⟨arcs, fun s t demand => cuts s t
-        ((demands_iff A (processed k w) (s, t)).mp demand)⟩, ?_⟩
-      have same (e : Edge n) : (a e : ℝ) =
-          (actualEdgeWeight (graph A) (weights (processed k w)) e : ℝ) :=
-        congrArg (fun x : ℝ≥0 => (x : ℝ)) (originalWeight_eq A (processed k w) e)
-      simpa only [same] using price
+        Good A w X ∧ (∑ e ∈ X,c e) ≤ ((factor : ℚ≥0) : ℝ)*mwPotential (fun e => (a e : ℝ)) c := by
+      simpa only [NNRat.cast_natCast] using preparedRealOracle vertices precision A w factor cert c nonnegative
     obtain ⟨valid, marginal⟩ := RationalWeakFamily.runEdge_of_card_le (Nat.mul_pos vertices precision)
       card (originalTotal A w) (factor : ℚ≥0) a (Good A w) oracle one total floor hOracle realOracle
     rw [family, ite_eq_right zero]
@@ -369,5 +394,95 @@ theorem guardedActual_covers_stable {n k : Nat} (vertices : 0 < n) (A : Adjacenc
       exact ExactFlowCutGap.budgetReweight_total k (graph A) (weights w)
     exact (guardedActual_spec vertices A w).1.mpr
       ⟨positive,Or.inr ((ExactFlowCutGap.efg_mono_weight vertices actual).trans bound)⟩
+
+/-- Keep the original processed graph and cost oracle and take fewer
+rounds with the integer rounding factor in the learning rate. -/
+def factorTunedFamily {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) : History (Edge n) :=
+  RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor (originalWeight A (processed k w))
+    (RationalExactEdgeOracle.run A (processed k w))
+
+theorem factorTunedFamily_spec {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
+    (A : Adjacency n) (w : Weights n)
+    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ)) :
+    let cuts := (factorTunedFamily k A w factor).cuts
+    cuts.length = RationalWeakFamily.factorRounds (n*k) (originalTotal A w) factor ∧
+      (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          8*(originalWeight A w e : ℝ)*factor := by
+  let a := originalWeight A (processed k w)
+  let oracle := RationalExactEdgeOracle.run A (processed k w)
+  obtain ⟨le,total,floor⟩ := preparedWeights vertices precision A w
+  have length := RationalWeakFamily.runEdgeWithFactor_length (n*k) (originalTotal A w) factor a oracle
+  obtain ⟨valid,marginal⟩ := RationalWeakFamily.runEdgeWithFactor_spec
+    (Nat.mul_pos vertices precision) positive (edge_card_le_scaled (n := n) precision) (originalTotal A w) a
+    (Good A w) oracle total floor (preparedRationalOracle vertices precision A w factor cert)
+    (preparedRealOracle vertices precision A w factor cert)
+  refine ⟨length,fun X selected => (valid X selected).1,fun e => ?_⟩
+  change _ / ((RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor a oracle).cuts.length : ℝ) ≤ _
+  rw [length]
+  refine (marginal e).trans ?_
+  have bound : (a e : ℝ) ≤ 2*(originalWeight A w e : ℝ) := by exact_mod_cast le e
+  calc
+    _ ≤ 4*(2*(originalWeight A w e : ℝ))*factor := by gcongr
+    _ = _ := by ring
+
+/-- Precision can grow in proportion to the original factor. If the
+actual scaled budget passes the factor comparison, the factor cancels in
+the number of rounds and remains only in the ceiling's logarithmic term. -/
+theorem factorTunedFamily_original {n multiplier : Nat} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ totalEdgeWeight (graph A) (weights w))
+    (stable : let W := totalEdgeWeight (graph A) (weights w)
+      let k := efg n W * multiplier
+      efg n (totalEdgeWeight (graph A) (weights (processed k w))) ≤ 2*efg n W) :
+    let W := totalEdgeWeight (graph A) (weights w)
+    let original := efg n W
+    let k := original * multiplier
+    let after := efg n (totalEdgeWeight (graph A) (weights (processed k w)))
+    let cuts := (factorTunedFamily k A w (max original after)).cuts
+    0 < cuts.length ∧
+      cuts.length ≤ 2*(n*multiplier)*(⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          16*(originalWeight A w e : ℝ)*(efg n W : ℝ) := by
+  let W := totalEdgeWeight (graph A) (weights w)
+  let original := efg n W
+  let k := original*multiplier
+  let V := totalEdgeWeight (graph A) (weights (processed k w))
+  let after := efg n V
+  let factor := max original after
+  have active : 0 < original := ExactFlowCutGap.efg_pos_of_big_budget vertices unit
+  have chosen : 0 < factor := active.trans_le (le_max_left _ _)
+  have precision : 0 < k := Nat.mul_pos active positive
+  have cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ) := by
+    apply WeakDecomposition.edge_factor_mono (ExactFlowCutGap.efg_bound n V (graph A) (weights (processed k w)) rfl)
+    exact_mod_cast (le_max_right original after)
+  obtain ⟨length,valid,marginal⟩ := factorTunedFamily_spec (by omega) precision chosen A w cert
+  have factorBound : factor ≤ 2*original := max_le (by omega) stable
+  have fits : n*k ≤ (n*multiplier)*factor := by
+    dsimp only [k]
+    rw [mul_comm original multiplier,Nat.mul_assoc]
+    gcongr
+    exact le_max_left _ _
+  have cap : n*k ≤ n*(n*multiplier) := by
+    have small : original ≤ n := (ExactFlowCutGap.efg_le_path_length n W).trans (Nat.sub_le _ _)
+    exact Nat.mul_le_mul_left n (Nat.mul_le_mul_right multiplier small)
+  have logs : (⌈RationalWeakFamily.edgeMagnitude (n*k) (originalTotal A w)⌉₊).size ≤
+      (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size := by
+    apply Nat.size_le_size
+    apply Nat.ceil_le_ceil
+    unfold RationalWeakFamily.edgeMagnitude
+    gcongr
+  dsimp only
+  refine ⟨?_,?_,valid,fun e => (marginal e).trans ?_⟩
+  · rw [length]
+    unfold RationalWeakFamily.factorRounds
+    omega
+  · rw [length]
+    exact (RationalWeakFamily.factorRounds_le_of_floorScale chosen fits _).trans
+      (Nat.add_le_add_right (Nat.mul_le_mul_left _ logs) 1)
+  · have paid : (factor : ℝ) ≤ 2*(original : ℝ) := by exact_mod_cast factorBound
+    calc
+      _ ≤ 8*(originalWeight A w e : ℝ)*(2*(original : ℝ)) := mul_le_mul_of_nonneg_left paid (by positivity)
+      _ = _ := by ring
 
 end DirectedFlowCutGap.RationalTunableEdgeFamily
