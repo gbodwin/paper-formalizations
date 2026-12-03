@@ -67,6 +67,8 @@ The [automatic sorted original-input entry](verification/AUTOMATIC_SORTED_LABELS
 
 The [sparse sorted preparation](verification/SPARSE_SORTED_PREPARATION_20261202.md) omits absent pairs from binary sorting and skips label blocks with no arcs. It preserves the exact sorted guard, selected cut and fair-tape law.
 
+The [balanced sorting work bound](verification/LOG_SPARSE_SORT_WORK_20261202.md) accounts for each reached merge level. The binary graph guard can use the actual arc count for its sorting and top-quota summation bounds, with the ambient scan still charged.
+
 The [automatic weak-component entry](verification/AUTOMATIC_WEAK_LABELS_20261202.md) derives the labels from the original graph, including zero-weight actual arcs, and runs the measured labeled sampler. Its bounded draw uses the supplied literal random tape, and the per-block surplus or below-unit guards still apply.
 
 The [original-input projection and residual-budget proofs](verification/ORIGINAL_PROJECTION_AND_RESIDUAL_BUDGET_20261201.md) join the addressed round projections to both original solvers and compute the final comparison dimensions from the literal source. They prove pointwise output equality, cut validity under the stated input and tape hypotheses, the finite fair-tape laws, and polynomial recorded work. For Theorem 33, the residual-budget test also gives the vertex-count edge horizon at the original factor when the remaining modified weight fits the original budget. A smaller residual gives a deterministic cut with unchanged tape. The covered subclasses and the runtime obligations are stated alongside the executable entries.

@@ -1561,6 +1561,7 @@ import DirectedFlowCutGap.RawSourceFraming
 import DirectedFlowCutGap.RawWeightedMasses
 import DirectedFlowCutGap.RecordedMerge
 import DirectedFlowCutGap.RecordedSort
+import DirectedFlowCutGap.RecordedSortLogBudget
 import DirectedFlowCutGap.RecoveredEdgeProjection
 import DirectedFlowCutGap.ReferencePrefixMaterialization
 import DirectedFlowCutGap.ReferenceProgramInvocation

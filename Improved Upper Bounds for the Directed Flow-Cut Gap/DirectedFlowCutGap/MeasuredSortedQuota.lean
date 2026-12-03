@@ -85,18 +85,32 @@ def run {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
 
 private def comparisonWidth (n width : Nat) : Nat := massWidth n width + width + 3
 
-def budget (n width : Nat) : Nat :=
+private def budgetWith (n width quotaBudget : Nat) : Nat :=
   32*(width+1)^2 + BinaryFractionalRows.sumBound (n*n) width +
     MeasuredMandatoryMask.budget n width (massWidth n width) + PaidMaskCount.budget n +
-    64*(width+n*n+1) + RecordedSort.budget (n*n) (2048*(width+1)^2) +
-    BinaryFractionalRows.sumBound (n*n) width + 8*(n*n)+8 +
+    64*(width+n*n+1) + quotaBudget +
     33*(comparisonWidth n width+1) + 2048*(comparisonWidth n width+1)^2+layout n width
 
-theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
+private def listBudget (n width : Nat) : Nat :=
+  RecordedSort.budget (n*n) (2048*(width+1)^2) +
+    BinaryFractionalRows.sumBound (n*n) width + 8*(n*n)+8
+
+private def listArcLogBudget (arcs width : Nat) : Nat :=
+  RecordedSortLogBudget.budget arcs (2048*(width+1)^2) +
+    BinaryFractionalRows.sumBound arcs width + 8*arcs+8
+
+def budget (n width : Nat) : Nat := budgetWith n width (listBudget n width)
+
+def budgetArcLog (n arcs width : Nat) : Nat := budgetWith n width (listArcLogBudget arcs width)
+
+private theorem run_spec_with {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
     (limited : span ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
-    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) (quotaBudget : Nat)
+    (quotaPaid : ∀ (q : Nat) (entries : List (BinaryLargestQuota.Entry width)),
+      entries.length ≤ n*n → entries.length ≤ (arcSet A).card →
+        (BinaryLargestQuota.run q entries).2 ≤ quotaBudget) :
     ((run A w span positive fits).1 = true ↔ SortedSurplusGuard.admits A w span) ∧
-      (run A w span positive fits).2 ≤ budget n width := by
+      (run A w span positive fits).2 ≤ budgetWith n width quotaBudget := by
   let vertices := BinaryNaturalView.encode n
   let maximum := BinaryNaturalView.encode span
   let total := arcMass A w
@@ -147,12 +161,8 @@ theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
       omega
     have offLen : off.length ≤ n*n := collect_length A mask.1 w positive fits
     have taken : min (value quota.1) off.length ≤ n*n := (Nat.min_le_right _ _).trans offLen
-    have largestFee := (BinaryLargestQuota.spec (value quota.1) off).2
-    have sortFee : RecordedSort.budget off.length (2048*(width+1)^2) ≤
-        RecordedSort.budget (n*n) (2048*(width+1)^2) := by
-      unfold RecordedSort.budget
-      gcongr
-    have sumFee := BinaryFractionalWalkBounds.sumBound_mono (B := width) taken
+    have offArcs : off.length ≤ (arcSet A).card := collect_arc_bound A mask.1 w positive fits
+    have largestFee : largest.2 ≤ quotaBudget := quotaPaid (value quota.1) off offLen offArcs
     have largestFit := BinaryLargestQuota.stored (value quota.1) off
     have wideLargest : StoredBounded largest.1 B := by
       apply BinaryFractionalWalkBounds.stored_mono largestFit
@@ -185,8 +195,43 @@ theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
     change mask.2 ≤ MeasuredMandatoryMask.budget n width (massWidth n width) at maskFee
     change mandatoryCount.2 ≤ _ at mandatoryFee
     change largest.2 ≤ _ at largestFee
-    unfold budget
+    unfold budgetWith
     change _ ≤ _ + 33*(B+1)+2048*(B+1)^2+layout n width
     omega
+
+theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
+    (limited : span ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    ((run A w span positive fits).1 = true ↔ SortedSurplusGuard.admits A w span) ∧
+      (run A w span positive fits).2 ≤ budget n width := by
+  apply run_spec_with A w span limited positive dimension fits (listBudget n width)
+  intro q entries count _
+  have taken : min q entries.length ≤ n*n := (Nat.min_le_right _ _).trans count
+  have paid := (BinaryLargestQuota.spec q entries).2
+  have sortFee : RecordedSort.budget entries.length (2048*(width+1)^2) ≤
+      RecordedSort.budget (n*n) (2048*(width+1)^2) := by
+    unfold RecordedSort.budget
+    gcongr
+  have sumFee := BinaryFractionalWalkBounds.sumBound_mono (B := width) taken
+  unfold listBudget
+  omega
+
+theorem run_spec_arcLog {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
+    (limited : span ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    ((run A w span positive fits).1 = true ↔ SortedSurplusGuard.admits A w span) ∧
+      (run A w span positive fits).2 ≤ budgetArcLog n (arcSet A).card width := by
+  apply run_spec_with A w span limited positive dimension fits (listArcLogBudget (arcSet A).card width)
+  intro q entries _ count
+  have taken : min q entries.length ≤ (arcSet A).card := (Nat.min_le_right _ _).trans count
+  have paid := BinaryLargestQuota.paid_log q entries
+  have sortFee : RecordedSortLogBudget.budget entries.length (2048*(width+1)^2) ≤
+      RecordedSortLogBudget.budget (arcSet A).card (2048*(width+1)^2) := by
+    unfold RecordedSortLogBudget.budget
+    have size := Nat.add_le_add_right (Nat.size_le_size count) 1
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (max_le_max le_rfl count) size)
+  have sumFee := BinaryFractionalWalkBounds.sumBound_mono (B := width) taken
+  unfold listArcLogBudget
+  omega
 
 end DirectedFlowCutGap.MeasuredSortedQuota

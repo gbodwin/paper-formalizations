@@ -1,6 +1,6 @@
 import DirectedFlowCutGap.BinaryFractionalRows
 import DirectedFlowCutGap.OptimalQuotaCeiling
-import DirectedFlowCutGap.RecordedSort
+import DirectedFlowCutGap.RecordedSortLogBudget
 
 /-! Measure stable descending sort and top-quota summation on encoded fractions.
 Canonicalizing or replacing the caller's stored numerator and denominator is unnecessary. -/
@@ -89,5 +89,25 @@ theorem stored {width : Nat} (count : Nat) (entries : List (Entry width)) :
     exact BinaryFractionalRows.stored_raw_bound y.prop
   have result := BinaryFractionalRows.sum_stored_bound (selected.map Subtype.val) width fit
   simpa only [run, selected, List.length_map, length] using result
+
+theorem paid_log {width : Nat} (count : Nat) (entries : List (Entry width)) :
+    (run count entries).2 ≤ RecordedSortLogBudget.budget entries.length (2048*(width+1)^2) +
+      BinaryFractionalRows.sumBound (min count entries.length) width + 8*min count entries.length+8 := by
+  let top := (ordered entries).1.take count
+  have exactOrder := (ordered_spec entries).1
+  have rankedLength := congrArg List.length exactOrder
+  simp only [List.length_map, OptimalQuotaCeiling.ordered, List.length_mergeSort] at rankedLength
+  have topLength : top.length = min count entries.length := by
+    simp only [top, List.length_take, rankedLength]
+  have sortCost : (ordered entries).2 ≤ RecordedSortLogBudget.budget entries.length (2048*(width+1)^2) :=
+    RecordedSortLogBudget.sort_paid compare _ (fun a b => BinaryRational.le_charge b.prop a.prop) entries
+  have sumCost := BinaryFractionalRows.sum_charge (top.map Subtype.val) width (by
+    intro x member
+    obtain ⟨y, _, rfl⟩ := List.mem_map.mp member
+    exact y.prop)
+  rw [List.length_map, topLength] at sumCost
+  change (ordered entries).2 + (BinaryFractionalRows.sum (top.map Subtype.val)).2 + 8*top.length+8 ≤ _
+  rw [topLength]
+  omega
 
 end DirectedFlowCutGap.BinaryLargestQuota
