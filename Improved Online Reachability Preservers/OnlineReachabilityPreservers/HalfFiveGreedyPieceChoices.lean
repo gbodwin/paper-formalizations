@@ -5,9 +5,10 @@ import OnlineReachabilityPreservers.HalfFivePairPieceCover
 
 The first occupied piece pair in order removes its two coordinates
 from further matching choices. Each rejected shared copy has an
-earlier selected witness in exactly one of its two pieces. Thus the
-rejected copy's endpoints already form a supported path conflict.
-These edges and the supported degree conflicts share one cover.
+earlier selected witness in exactly one of its two pieces. The same
+earlier-witness condition characterizes the supported path conflicts
+on shared copies. These edges and the supported degree conflicts
+share one cover.
 -/
 
 namespace OnlineReachabilityPreservers
@@ -19,10 +20,12 @@ local notation "Before" => SourceAudit.BeforeIn
 
 variable {n p : ℕ}
 
-private def pieceCellOrder (c : ℕ × ℕ) : Lex (ℕ × ℕᵒᵈ) :=
+/-- Compare earlier piece indices in ascending order, then later
+piece indices in descending order. -/
+def pieceCellOrder (c : ℕ × ℕ) : Lex (ℕ × ℕᵒᵈ) :=
   toLex (c.1, OrderDual.toDual c.2)
 
-private theorem pieceCellOrder_injective : Function.Injective pieceCellOrder := by
+theorem pieceCellOrder_injective : Function.Injective pieceCellOrder := by
   intro a b equal
   apply Prod.ext
   · exact congrArg (fun k : Lex (ℕ × ℕᵒᵈ) => (ofLex k).1) equal
@@ -85,6 +88,98 @@ private theorem same_piece_iff_block {I V : Type*} [LinearOrder V]
   exact ⟨fun eq => hi.trans ((congrArg (fun p : ListBlockIndex rows L => p.snd.val) eq).trans hj.symm),
     fun eq => congrArg (Sigma.mk a) (Fin.ext (hi.symm.trans (eq.trans hj)))⟩
 
+/-- A shared degree copy has a supported path-cut conflict precisely
+when an earlier occupied cell uses one of its two pieces. -/
+theorem supportedDegreeFirstConflict_on_shared_copy_iff
+    {paths : Fin p → List (Fin n)} {D L : ℕ}
+    (simple : ∀ i, (paths i).Nodup) (two : HalfBridgeFree (Before paths) 2)
+    {support : Finset (ListBlockIndex (splitListVertices paths D) L × ListVertexBlockIndex paths D)}
+    (valid : support ⊆ pieceIncidences (listRegularizedPaths paths D L) univ)
+    {a b : ListBlockIndex (splitListVertices paths D) L × ListVertexBlockIndex paths D}
+    (left : a ∈ support) (right : b ∈ support) (rows : a.1.fst < b.1.fst) (same : a.2 = b.2) :
+    let cell := degreeFirstPairCell paths D L a.1.fst b.1.fst
+    SupportedDegreeFirstConflict paths D L support a b ↔
+      ∃ u ∈ (sharedDegreeCopies support a.1.fst b.1.fst).image cell,
+        pieceCellOrder u < pieceCellOrder (cell a.2) ∧
+        (u.1 = (cell a.2).1 ∨ u.2 = (cell a.2).2) := by
+  classical
+  rcases a with ⟨a,v⟩
+  rcases b with ⟨b,w⟩
+  change v = w at same
+  subst w
+  let copies := splitListVertices paths D
+  let raw := listRegularizedPaths paths D L
+  let I := ListBlockIndex copies L
+  let V := ListVertexBlockIndex paths D
+  let cell := degreeFirstPairCell paths D L a.fst b.fst
+  have rawOn {j : I} {x : V} (h : (j,x) ∈ support) : x ∈ raw j :=
+    (mem_pieceIncidences.mp (valid h)).2
+  have parentOn {j : I} {x : V} (h : (j,x) ∈ support) : x ∈ copies j.fst :=
+    (mem_localPathBlock.mp (rawOn h)).1
+  have firstEqual {q : I} {x : V} (qa : q.fst = a.fst) (qOn : (q,x) ∈ support) :
+      q = a ↔ (cell x).1 = (cell v).1 := by
+    have labels := same_piece_iff_block (rows := copies) (L := L) qa (rawOn qOn) (rawOn left)
+    rw [qa] at labels
+    exact labels
+  have lastEqual {r : I} {x : V} (rb : r.fst = b.fst) (rOn : (r,x) ∈ support) :
+      r = b ↔ (cell x).2 = (cell v).2 := by
+    have labels := same_piece_iff_block (rows := copies) (L := L) rb (rawOn rOn) (rawOn right)
+    rw [rb] at labels
+    exact labels
+  have inside {j : I} {x y : V} (step : Before copies j.fst x y)
+      (onX : x ∈ raw j) (onY : y ∈ raw j) : Before raw j x y := by
+    let parents (i : I) := copies i.fst
+    exact (listBefore_sublist_iff (paths := parents) (cut := raw) (i := j)
+      (splitListVertices_simple paths D j.fst (simple _)) List.filter_sublist onX onY).mpr step
+  constructor
+  · intro edge
+    obtain ⟨_,_,_,x,q,r,qa,rb,qOn,rOn,forward,_,kind⟩ := edge
+    have atX : x ∈ sharedDegreeCopies support a.fst b.fst :=
+      mem_sharedDegreeCopies.mpr ⟨⟨q,qa,qOn⟩,⟨r,rb,rOn⟩⟩
+    have coordinates := degreeFirstPairCell_monotone (L := L) simple two rows.ne forward
+      (rb ▸ parentOn rOn) (parentOn right)
+    have earlier : pieceCellOrder (cell x) ≤ pieceCellOrder (cell v) :=
+      pieceCellOrder_le coordinates.1 coordinates.2
+    have sameOne : ((cell x).1 = (cell v).1 ∨ (cell x).2 = (cell v).2) ∧ cell x ≠ cell v := by
+      rcases kind with ⟨_,different⟩ | ⟨_,⟨qDiff,back⟩ | ⟨rDiff,ahead⟩⟩
+      · exact (different rfl).elim
+      · have rSame : r = b := by
+          by_contra ne
+          exact splitListPaths_disjoint ne rb (rawOn rOn) back.2.1
+        exact ⟨Or.inr ((lastEqual rb rOn).mp rSame),
+          fun eq => qDiff ((firstEqual qa qOn).mpr (congrArg Prod.fst eq))⟩
+      · have qSame : q = a := by
+          by_contra ne
+          exact splitListPaths_disjoint ne qa (rawOn qOn) ahead.1
+        exact ⟨Or.inl ((firstEqual qa qOn).mp qSame),
+          fun eq => rDiff ((lastEqual rb rOn).mpr (congrArg Prod.snd eq))⟩
+    exact ⟨cell x,mem_image_of_mem cell atX,lt_of_le_of_ne earlier
+      (fun eq => sameOne.2 (pieceCellOrder_injective eq)),sameOne.1⟩
+  · rintro ⟨u,onU,earlier,overlap⟩
+    obtain ⟨x,atX,rfl⟩ := mem_image.mp onU
+    obtain ⟨⟨q,qa,qOn⟩,⟨r,rb,rOn⟩⟩ := mem_sharedDegreeCopies.mp atX
+    have distinct : x ≠ v := fun same => earlier.ne (congrArg (pieceCellOrder ∘ cell) same)
+    have xA : x ∈ copies a.fst := qa ▸ parentOn qOn
+    have xB : x ∈ copies b.fst := rb ▸ parentOn rOn
+    have forward : Before copies a.fst x v := by
+      rcases listBefore_total xA (parentOn left) distinct with forward | reverse
+      · exact forward
+      · have monotone := degreeFirstPairCell_monotone (L := L) simple two rows.ne reverse (parentOn right) xB
+        exact (earlier.not_ge (pieceCellOrder_le monotone.1 monotone.2)).elim
+    have backward : Before copies b.fst v x := by
+      rcases listBefore_total (parentOn right) xB distinct.symm with backward | forbidden
+      · exact backward
+      · exact (no_parallel_list_steps two le_rfl rows.ne (splitListVertices_step (simple _) forward)
+          (splitListVertices_step (simple _) forbidden)).elim
+    refine ⟨left,right,rows,x,q,r,qa,rb,qOn,rOn,forward,backward,Or.inr ⟨rfl,?_⟩⟩
+    rcases overlap with sameFirst | sameLast
+    · have qEq := (firstEqual qa qOn).mpr sameFirst
+      have rNe : r ≠ b := fun e => earlier.ne (congrArg pieceCellOrder (Prod.ext sameFirst ((lastEqual rb rOn).mp e)))
+      exact Or.inr ⟨rNe,inside forward (qEq ▸ rawOn qOn) (rawOn left)⟩
+    · have rEq := (lastEqual rb rOn).mpr sameLast
+      have qNe : q ≠ a := fun e => earlier.ne (congrArg pieceCellOrder (Prod.ext ((firstEqual qa qOn).mp e) sameLast))
+      exact Or.inl ⟨qNe,inside backward (rawOn right) (rEq ▸ rawOn rOn)⟩
+
 /-- There is a choice of occupied piece pairs whose rejected edges are
 already supported path conflicts, with an earlier selected witness. -/
 theorem exists_greedy_piece_pair_choices_with_supported_edges
@@ -97,60 +192,17 @@ theorem exists_greedy_piece_pair_choices_with_supported_edges
       (∀ a b, PiecePairMatching (selected a b)) ∧
       (∀ ⦃a b⦄, OppositeUnmatchedPieceCopy support selected a b → SupportedDegreeFirstConflict paths D L support a b) := by
   classical
-  let copies := splitListVertices paths D
-  let raw := listRegularizedPaths paths D L
-  let I := ListBlockIndex copies L
-  let V := ListVertexBlockIndex paths D
-  have rawOn {j : I} {x : V} (h : (j,x) ∈ support) : x ∈ raw j := (mem_pieceIncidences.mp (valid h)).2
-  have parentOn {j : I} {x : V} (h : (j,x) ∈ support) : x ∈ copies j.fst := (mem_localPathBlock.mp (rawOn h)).1
   choose selected subset matching blocked using fun a b =>
     exists_greedy_piece_pair_matching ((sharedDegreeCopies support a b).image (degreeFirstPairCell paths D L a b))
   refine ⟨selected,subset,matching,?_⟩
-  rintro ⟨a,v⟩ ⟨b,w⟩ ⟨left,right,rows,equal,rejected⟩
-  change v = w at equal
-  subst w
-  let cell := degreeFirstPairCell paths D L a.fst b.fst
-  have atBoth : v ∈ sharedDegreeCopies support a.fst b.fst := mem_sharedDegreeCopies.mpr
-    ⟨⟨a,rfl,left⟩,⟨b,rfl,right⟩⟩
-  obtain ⟨chosen,picked,earlier,overlap⟩ :=
-    blocked _ _ (cell v) (mem_image_of_mem cell atBoth) rejected
-  obtain ⟨x,atX,eq⟩ := mem_image.mp (subset _ _ picked)
-  subst chosen
-  obtain ⟨⟨q,qa,qOn⟩,⟨r,rb,rOn⟩⟩ := mem_sharedDegreeCopies.mp atX
-  have distinct : x ≠ v := fun same => earlier.ne (congrArg (pieceCellOrder ∘ cell) same)
-  have xA : x ∈ copies a.fst := qa ▸ parentOn qOn
-  have xB : x ∈ copies b.fst := rb ▸ parentOn rOn
-  have forward : Before copies a.fst x v := by
-    rcases listBefore_total xA (parentOn left) distinct with forward | reverse
-    · exact forward
-    · have monotone := degreeFirstPairCell_monotone (L := L) simple two rows.ne reverse (parentOn right) xB
-      exact (earlier.not_ge (pieceCellOrder_le monotone.1 monotone.2)).elim
-  have backward : Before copies b.fst v x := by
-    rcases listBefore_total (parentOn right) xB distinct.symm with backward | forbidden
-    · exact backward
-    · exact (no_parallel_list_steps two le_rfl rows.ne (splitListVertices_step (simple _) forward)
-        (splitListVertices_step (simple _) forbidden)).elim
-  have firstEqual : q = a ↔ (cell x).1 = (cell v).1 := by
-    have same := same_piece_iff_block (rows := copies) (L := L) qa (rawOn qOn) (rawOn left)
-    rw [qa] at same
-    exact same
-  have lastEqual : r = b ↔ (cell x).2 = (cell v).2 := by
-    have same := same_piece_iff_block (rows := copies) (L := L) rb (rawOn rOn) (rawOn right)
-    rw [rb] at same
-    exact same
-  refine ⟨left,right,rows,x,q,r,qa,rb,qOn,rOn,forward,backward,Or.inr ⟨rfl,?_⟩⟩
-  have inside {j : I} {u w : V} (h : Before copies j.fst u w) (hu : u ∈ raw j) (hw : w ∈ raw j) :
-      Before raw j u w := by
-    let parents (i : I) := copies i.fst
-    exact (listBefore_sublist_iff (paths := parents) (cut := raw) (i := j)
-      (splitListVertices_simple paths D j.fst (simple _)) List.filter_sublist hu hw).mpr h
-  rcases overlap with sameFirst | sameLast
-  · have qEq := firstEqual.mpr sameFirst
-    have rNe : r ≠ b := fun e => earlier.ne (congrArg pieceCellOrder (Prod.ext sameFirst (lastEqual.mp e)))
-    exact Or.inr ⟨rNe,inside forward (qEq ▸ rawOn qOn) (rawOn left)⟩
-  · have rEq := lastEqual.mpr sameLast
-    have qNe : q ≠ a := fun e => earlier.ne (congrArg pieceCellOrder (Prod.ext (firstEqual.mp e) sameLast))
-    exact Or.inl ⟨qNe,inside backward (rawOn right) (rEq ▸ rawOn rOn)⟩
+  intro a b reject
+  obtain ⟨left,right,rows,same,excluded⟩ := reject
+  let cell := degreeFirstPairCell paths D L a.1.fst b.1.fst
+  have shared : a.2 ∈ sharedDegreeCopies support a.1.fst b.1.fst :=
+    mem_sharedDegreeCopies.mpr ⟨⟨a.1,rfl,left⟩,⟨b.1,rfl,same.symm ▸ right⟩⟩
+  obtain ⟨u,on,earlier,shares⟩ := blocked _ _ (cell a.2) (mem_image_of_mem cell shared) excluded
+  exact (supportedDegreeFirstConflict_on_shared_copy_iff simple two valid left right rows same).mpr
+    ⟨u,subset _ _ on,earlier,shares⟩
 
 /-- Degree-split endpoint constraints can share a cover with the
 rejected path-piece pairs. Both branches are local to the same support. -/
@@ -229,7 +281,6 @@ theorem exists_selected_degree_first_cover_and_matching
     obtain ⟨a,b,h⟩ := matched.1 e on
     exact ⟨a,b,toSupported h⟩
   · exact no_supportedDegreeFirstConflict_after_selected_piece_cover valid selected fit (fun {_ _} => hits)
-
 
 /-- The greedy piece selection satisfies the supported-edge criterion,
 so a single cover suffices for both kinds of constraints. -/
@@ -316,7 +367,6 @@ theorem regularization_list_frozen_half_five_of_selected_matching_budget
   obtain ⟨cover,_,matching,count,_,matched,_,clear⟩ :=
     exists_selected_degree_first_cover_and_matching simple free Subset.rfl selected fit step
   exact ⟨cover,count.symm ▸ limit matching matched,clear⟩
-
 
 /-- An affected-incidence budget is enough when each matching edge
 uses two distinct affected incidences. -/

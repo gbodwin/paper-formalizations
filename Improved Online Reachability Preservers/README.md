@@ -1782,21 +1782,41 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   can use the same global budget.
   The [distinct nonempty form](OnlineReachabilityPreservers/HalfFivePairPieceCover.lean#L415)
   applies to the paper's literal path systems.
-- [Greedily matching occupied piece pairs](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L90)
+- [Greedily matching occupied piece pairs](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L185)
   on simple half-two-free input places every rejected path edge among
   the supported conflicts on the supplied split support. An earlier
   selected cell supplies
   the other corner in exactly one of the two endpoint pieces.
-  The [joint cover for degree conflicts and rejected path edges](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L236)
+  The [joint cover for degree conflicts and rejected path edges](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L287)
   has the size of a matching on half-five-free input. Its deletion
   clears every supported conflict in the rectangle.
   For simple half-five-free input of mass \(M\) with both positive
   budgets at most \(M\), use the full split at the original widths.
-  If the selected pairs have the supported-edge property, [a matching bound of \(23M/62\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L299)
+  If the selected pairs have the supported-edge property, [a matching bound of \(23M/62\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L350)
   suffices for retention \(M/8\), both original budgets, and all four
-  original caps. [An affected-incidence bound of \(23M/31\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L323)
+  original caps. [An affected-incidence bound of \(23M/31\)](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L373)
   gives the same result. These bounds concern the combined constraints
   after the piece selection.
+- In a simple half-two-free system, take a copy retained in two distinct
+  rows in arrival order. The two incidences form a [supported path conflict exactly when an earlier occupied pair shares a piece](OnlineReachabilityPreservers/HalfFiveGreedyPieceChoices.lean#L93).
+  A piece pair with no earlier such witness is forced in every selection
+  whose rejected edges are supported. The
+  [forced pairs themselves form a matching](OnlineReachabilityPreservers/HalfFiveForcedPieceChoices.lean#L24).
+  A [maximum-weight matching of occupied pairs subject to the forced pairs](OnlineReachabilityPreservers/HalfFiveForcedPieceChoices.lean#L114)
+  keeps as many shared copies as possible for each row pair in this class.
+  A [joint minimum cover over all such choices](OnlineReachabilityPreservers/HalfFiveForcedPieceChoices.lean#L143)
+  minimizes the number of deleted incidences covering these constraints
+  on a fixed split support. Its size equals that of a matching for its
+  chosen piece pairs, and it clears both kinds of supported conflict.
+- A [four-cell board](OnlineReachabilityPreservers/HalfFiveForcedPieceChoices.lean#L201)
+  has a supported choice retaining weight three, while the greedy
+  choice retains weight two. In a
+  [full-bridge-free example](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L41)
+  at its [original widths](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L74),
+  keeping the outer cells of a three-cell board
+  [clears the supported conflicts with one deletion](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L126).
+  [Covering the endpoints of every original supported conflict](OnlineReachabilityPreservers/HalfFiveGreedyPieceAudit.lean#L152)
+  takes at least two.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
