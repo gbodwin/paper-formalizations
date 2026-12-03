@@ -1978,6 +1978,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Integer peeling](OnlineReachabilityPreservers/FrozenRoundedWidthTrimming.lean#L12)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L138)
   · [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L234).
+  At half cutoff six, reverse-partner covers on the original rows and
+  an interval-triangle incidence cover on the opposite-pruned rows
+  give a lower bound on the mass left for cropping. When the strict
+  integer charge test passes, simple input with positive budgets at
+  most \(M\) gives a witness retaining at least \(M/8\), with both
+  original budgets and all four original caps.
+  [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
+  · [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L99)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L146).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

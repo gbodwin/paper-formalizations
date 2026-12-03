@@ -2241,6 +2241,24 @@ budgets and all four original-average caps.
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L138)
 · [Dense test instance](OnlineReachabilityPreservers/HalfSixIntervalFrozenCover.lean#L234).
 
+At half cutoff six, take simple input with positive budgets at most
+\(M\). Supply reverse-partner covers on the original rows of total
+size \(b\), and an interval-triangle incidence cover on the opposite-pruned
+rows whose actual erasure costs \(c\). Then \(L=\max(0,M-b-c)\)
+lower-bounds the remaining mass. Let \(A\)
+and \(B\) be the integer trim denominators \(4n\lfloor4M/n\rfloor\)
+and \(4p\lfloor4M/p\rfloor\), and let \(C\) be the lower-cap charge.
+The strict test \(CAB+L^2(A+B)<LAB\) pays both rounded crop losses
+and the exact lower-cap charge. Enough mass for a positive block
+suffices because disjoint copies retain at least \(M/8\), with both
+original budgets and all four original caps. The test also gives a
+distinct nonempty witness from distinct nonempty input. The general
+half-six cleaning statement remains open.
+[Charge from a lower mass bound](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L14)
+· [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
+· [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L99)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L146).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
