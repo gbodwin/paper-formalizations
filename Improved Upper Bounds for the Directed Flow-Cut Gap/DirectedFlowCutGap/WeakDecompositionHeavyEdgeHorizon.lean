@@ -191,5 +191,159 @@ theorem edge_uniform_factor_scaled_of_paid_weight {n multiplier : Nat}
   change (totalEdgeWeight H w : ℝ) ≤ ((W / budgetScale k : ℝ≥0) : ℝ)
   linarith [budgetScale_gap kPos W]
 
+/-- Check the actual transformed residual factor after paying every edge
+whose marginal cap is at least one. The factor slack affects the marginal
+cap without increasing the horizon. -/
+theorem edge_uniform_factor_scaled_of_actual_paid_residual {n multiplier slack : Nat}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier) (slackPositive : 0 < slack)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    (stable : let W := totalEdgeWeight G w
+      let a := efg n W
+      let H := edgeDeletedGraph G (heavyEdges G w (8 * (slack : ℝ) * (a : ℝ)))
+      efg n (totalEdgeWeight H (budgetReweight (a * multiplier) w)) ≤ slack * a) :
+    let W := totalEdgeWeight G w
+    let a := efg n W
+    ∃ T ≤ factorScaledEdgeHorizon n multiplier W, 0 < T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+          8 * (slack : ℝ) * (a : ℝ) * (w e : ℝ) := by
+  classical
+  let W := totalEdgeWeight G w
+  let a := efg n W
+  let loss : ℝ := 8 * (slack : ℝ) * (a : ℝ)
+  let H := edgeDeletedGraph G (heavyEdges G w loss)
+  let U := totalEdgeWeight H w
+  let q := budgetReweight (a * multiplier) w
+  let b := max a (efg n (totalEdgeWeight H q))
+  let T := factorScaledEdgeHorizon n multiplier U
+  have hn : 0 < n := by omega
+  have active : 0 < a := efg_pos_of_big_budget vertices unit
+  have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
+  have baseBound : a ≤ slack * a := by
+    simpa only [Nat.one_mul] using Nat.mul_le_mul_right a slackPositive
+  have bound : b ≤ slack * a := max_le baseBound stable
+  have oracle : HasEdgeRoundingFactor H q (b : ℝ) :=
+    WeakDecomposition.edge_factor_mono (efg_bound n _ H q rfl)
+      (by exact_mod_cast le_max_right a (efg n (totalEdgeWeight H q)))
+  obtain ⟨Y, valid, marginal⟩ :=
+    edge_uniform_of_certified_factor_scale hn positive active aLe (le_max_left a _) H w oracle
+  have boundR : (b : ℝ) ≤ (slack : ℝ) * (a : ℝ) := by exact_mod_cast bound
+  have paid (e : Fin n × Fin n) :
+      ((Finset.univ.filter fun i : Fin T => e ∈ Y i).card : ℝ) / (T : ℝ) ≤ loss * (w e : ℝ) :=
+    (marginal e).trans (by
+      dsimp only [loss]
+      calc
+        _ ≤ 8 * ((slack : ℝ) * (a : ℝ)) * (w e : ℝ) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left boundR (by norm_num)) (w e).coe_nonneg
+        _ = _ := by ring)
+  have residual : U ≤ W := Finset.sum_le_sum_of_subset fun e present =>
+    (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp present).1
+  have nonempty : 0 < T := factorScaledEdgeHorizon_pos n multiplier U
+  obtain ⟨lifted, liftedMarginal⟩ := restore_heavy_edges nonempty G w loss Y valid paid
+  exact ⟨T, factorScaledEdgeHorizon_mono hn positive residual, nonempty,
+    fun i => Y i ∪ heavyEdges G w loss, lifted, liftedMarginal⟩
+
+/-- The transformed residual total is the scale times the weight of exactly
+the arcs that are neither paid nor below the reweighting cutoff. -/
+theorem budgetReweight_paid_residual_total {n : Nat} (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (loss : ℝ) (k : Nat) :
+    let P := heavyEdges G w loss
+    let q := ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹
+    totalEdgeWeight (edgeDeletedGraph G P) (budgetReweight k w) =
+      budgetScale k * ∑ e ∈ (graphEdges G).filter (fun e => e ∉ P ∧ q < w e), w e := by
+  classical
+  let P := heavyEdges G w loss
+  let H := edgeDeletedGraph G P
+  let q := ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹
+  have residual : graphEdges H = (graphEdges G).filter (fun e => e ∉ P) := by
+    ext e
+    rw [Finset.mem_filter, mem_graphEdges, mem_graphEdges]
+    rfl
+  change (∑ e ∈ graphEdges H, budgetReweight k w e) =
+    budgetScale k * ∑ e ∈ (graphEdges G).filter (fun e => e ∉ P ∧ q < w e), w e
+  rw [residual, ← Finset.filter_filter, Finset.mul_sum]
+  simp only [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases paid : e ∈ P
+  · simp [paid]
+  · simp only [paid, not_false_eq_true, ite_true]
+    change (if w e ≤ q then 0 else budgetScale k * w e) =
+      (if q < w e then budgetScale k * w e else 0)
+    by_cases tiny : w e ≤ q
+    · rw [ite_eq_left tiny, ite_eq_right (not_lt_of_ge tiny)]
+    · rw [ite_eq_right tiny, ite_eq_left (lt_of_not_ge tiny)]
+
+/-- The budget guard counts the union of paid arcs and arcs dropped by the
+cutoff. Its threshold is the original total divided by the precision plus one. -/
+theorem paid_residual_budget_iff {n k : Nat} (positive : 0 < k)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (loss : ℝ) :
+    let P := heavyEdges G w loss
+    let cutoff := ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹
+    let W := totalEdgeWeight G w
+    totalEdgeWeight (edgeDeletedGraph G P) (budgetReweight k w) ≤ W ↔
+      W / ((k : ℝ≥0) + 1) ≤
+        ∑ e ∈ (graphEdges G).filter (fun e => e ∈ P ∨ w e ≤ cutoff), w e := by
+  classical
+  let P := heavyEdges G w loss
+  let cutoff := ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹
+  let W := totalEdgeWeight G w
+  let kept := (graphEdges G).filter (fun e => e ∉ P ∧ cutoff < w e)
+  let dropped := (graphEdges G).filter (fun e => e ∈ P ∨ w e ≤ cutoff)
+  have partition : (∑ e ∈ kept, w e) + (∑ e ∈ dropped, w e) = W := by
+    simpa only [kept, dropped, W, totalEdgeWeight, not_and_or, not_not, not_lt] using
+      Finset.sum_filter_add_sum_filter_not (graphEdges G) (fun e => e ∉ P ∧ cutoff < w e) w
+  have balance := congrArg ((↑) : ℝ≥0 → ℝ) partition
+  rw [NNReal.coe_add] at balance
+  have scalePos : 0 < budgetScale k := by
+    have kPos : 0 < (k : ℝ≥0) := by exact_mod_cast positive
+    unfold budgetScale
+    positivity
+  have gap : (W : ℝ) - ((W / budgetScale k : ℝ≥0) : ℝ) =
+      ((W / ((k : ℝ≥0) + 1) : ℝ≥0) : ℝ) := by
+    simpa only [NNReal.coe_div, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one] using
+      budgetScale_gap positive W
+  have actual : totalEdgeWeight (edgeDeletedGraph G P) (budgetReweight k w) =
+      budgetScale k * ∑ e ∈ kept, w e := budgetReweight_paid_residual_total G w loss k
+  change totalEdgeWeight (edgeDeletedGraph G P) (budgetReweight k w) ≤ W ↔
+    W / ((k : ℝ≥0) + 1) ≤ ∑ e ∈ dropped, w e
+  rw [actual, mul_comm (budgetScale k), ← le_div_iff₀ scalePos]
+  constructor <;> intro inequality <;> apply NNReal.coe_le_coe.mp <;>
+    linarith only [NNReal.coe_le_coe.mpr inequality, balance, gap]
+
+/-- Paid arcs and residual arcs dropped by the cutoff jointly free budget.
+Counting their union gives the original factor with marginal constant eight. -/
+theorem edge_uniform_factor_scaled_of_paid_or_tiny_weight {n multiplier : Nat}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (unit : 1 ≤ totalEdgeWeight G w)
+    (dropWeight : let W := totalEdgeWeight G w
+      let a := efg n W
+      let k := a * multiplier
+      let P := heavyEdges G w (8 * (a : ℝ))
+      let cutoff := ((n : ℝ≥0) * ((k : ℝ≥0) + 1))⁻¹
+      W / ((k : ℝ≥0) + 1) ≤
+        ∑ e ∈ (graphEdges G).filter (fun e => e ∈ P ∨ w e ≤ cutoff), w e) :
+    let W := totalEdgeWeight G w
+    let a := efg n W
+    ∃ T ≤ factorScaledEdgeHorizon n multiplier W, 0 < T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+          8 * (a : ℝ) * (w e : ℝ) := by
+  let W := totalEdgeWeight G w
+  let a := efg n W
+  let k := a * multiplier
+  let H := edgeDeletedGraph G (heavyEdges G w (8 * (a : ℝ)))
+  have kPos : 0 < k := Nat.mul_pos (efg_pos_of_big_budget vertices unit) positive
+  have budget : totalEdgeWeight H (budgetReweight k w) ≤ W :=
+    (paid_residual_budget_iff kPos G w (8 * (a : ℝ))).mpr dropWeight
+  have stable : efg n (totalEdgeWeight H (budgetReweight k w)) ≤ a :=
+    efg_mono_weight (by omega) budget
+  have guarded := edge_uniform_factor_scaled_of_actual_paid_residual
+    (slack := 1) vertices positive Nat.one_pos G w unit
+  simp only [Nat.cast_one, mul_one, Nat.one_mul] at guarded
+  exact guarded stable
+
 end
 end DirectedFlowCutGap.ExactFlowCutGap
