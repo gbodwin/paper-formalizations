@@ -12,6 +12,56 @@ local notation "Before" => SourceAudit.BeforeIn
 section
 variable {I J V : Type*} [DecidableEq J] [LinearOrder V]
 
+/-- Each actual crossed opposite comparison can be interrupted at either
+endpoint, on either its own piece or the piece providing the reverse step. -/
+def CrossedOppositeIncidenceCover (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) (deleted : Finset (J × V)) : Prop :=
+  ∀ ⦃i j q x y⦄, i ≠ j → parent i = parent j → parent i ≠ parent q →
+    x ∈ pieces i → y ∈ pieces j → Before paths (parent i) y x → Before pieces q x y →
+    (i,x) ∈ deleted ∨ (q,x) ∈ deleted ∨ (j,y) ∈ deleted ∨ (q,y) ∈ deleted
+
+omit [DecidableEq J] in
+/-- This four-incidence cover is equivalent to eliminating the crossed
+one-step returns. All comparisons on the original paths are held fixed. -/
+theorem noCrossedParentReturnUpTo_one_iff_incidence_cover
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (simple : ∀ j, (pieces j).Nodup) (deleted : Finset (J × V)) :
+    NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces deleted) parent 1 ↔
+      CrossedOppositeIncidenceCover paths pieces parent deleted := by
+  constructor
+  · intro noReturn i j q x y apart same other atStart atEnd back restart
+    by_contra! unmarked
+    obtain ⟨startClear,supportStartClear,endClear,supportEndClear⟩ := unmarked
+    have liveStart := mem_erasePieceIncidences.mpr ⟨atStart,startClear⟩
+    have liveEnd := mem_erasePieceIncidences.mpr ⟨atEnd,endClear⟩
+    have liveSupport := (listBefore_sublist_iff (simple q)
+      (erasePieceIncidences_sublist pieces deleted q)
+      (mem_erasePieceIncidences.mpr ⟨restart.1,supportStartClear⟩)
+      (mem_erasePieceIncidences.mpr ⟨restart.2.1,supportEndClear⟩)).mpr restart
+    refine noReturn apart same le_rfl ![x,y] ![q] ?_ ?_ liveStart liveEnd back ?_
+    · intro a
+      fin_cases a
+      exact other
+    · intro a b _
+      exact Subsingleton.elim a b
+    · intro a
+      fin_cases a
+      exact liveSupport
+  · intro covers i j d apart same small v arcs other _ first last back between
+    rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
+    · exact listBefore_ne back (congrArg v (Fin.ext rfl))
+    · have start := mem_erasePieceIncidences.mp first
+      have finish := mem_erasePieceIncidences.mp last
+      have supportStart := mem_erasePieceIncidences.mp (between 0).1
+      have supportEnd := mem_erasePieceIncidences.mp (between 0).2.1
+      have old := listBefore_of_sublist (simple (arcs 0)) (erasePieceIncidences_sublist
+        pieces deleted (arcs 0)) (between 0)
+      rcases covers apart same (other 0) start.1 finish.1 back old with marked | marked | marked | marked
+      · exact start.2 marked
+      · exact supportStart.2 marked
+      · exact finish.2 marked
+      · exact supportEnd.2 marked
+
 omit [DecidableEq J] in
 /-- The same-vertex cover used to repair opposite cuts rules out every
 crossed return of length one after erasure. -/
@@ -19,17 +69,11 @@ theorem noCrossedParentReturnUpTo_one_of_opposite_cut_cover
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (simple : ∀ j, (pieces j).Nodup) (deleted : Finset (J × V))
     (cover : ∀ ⦃a b⦄, CrossedOppositeConflict paths pieces parent a b → a ∈ deleted ∨ b ∈ deleted) :
-    NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces deleted) parent 1 := by
-  intro i j d apart same small v arcs other _ first last back between
-  rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
-  · exact listBefore_ne back (congrArg v (Fin.ext rfl))
-  · have start := mem_erasePieceIncidences.mp first
-    have finish := mem_erasePieceIncidences.mp last
-    have support := mem_erasePieceIncidences.mp (between 0).1
-    have edge : CrossedOppositeConflict paths pieces parent (i,v 0) (arcs 0,v 0) :=
-      ⟨rfl,j,v 1,apart.symm,same.symm,other 0,finish.1,start.1,back,
-        listBefore_of_sublist (simple (arcs 0)) (erasePieceIncidences_sublist _ _ _) (between 0)⟩
-    exact (cover edge).elim start.2 support.2
+    NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces deleted) parent 1 :=
+  (noCrossedParentReturnUpTo_one_iff_incidence_cover simple deleted).mpr
+    (fun {i j q x y} apart same other atStart atEnd back reverse =>
+      (cover (show CrossedOppositeConflict paths pieces parent (i,x) (q,x) from
+        ⟨rfl,j,y,apart.symm,same.symm,other,atEnd,atStart,back,reverse⟩)).imp id Or.inl)
 
 /-- Erasing two sets in sequence is erasing their union. -/
 theorem erasePieceIncidences_union (pieces : J → List V) (first second : Finset (J × V)) :
@@ -72,16 +116,16 @@ theorem sequentialExtensionErasure_cost [Fintype J] [Fintype V]
 
 end
 
-/-- Choose the cheaper residual extension side in each original row
-after repairing crossed opposite comparisons. -/
-theorem regularization_list_frozen_full_seven_of_sequential_opposite_cover {n p : ℕ}
+/-- Any first mask eliminating crossed opposite comparisons can be followed
+by choosing the cheaper residual extension side in each original row. -/
+theorem regularization_list_frozen_full_seven_of_sequential_opposite_erasure {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : BridgeFree (Before paths) 7) (hn : 0<n) (hp : 0<p)
     (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
     (budget : let M := ∑ i, (paths i).length
       let pieces := splitListPaths paths (4*M/p)
       ∃ first : Finset (_ × Fin n),
-        (∀ ⦃a b⦄, CrossedOppositeConflict paths pieces Sigma.fst a b → a ∈ first ∨ b ∈ first) ∧
+        NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces first) Sigma.fst 1 ∧
         (pieceIncidences pieces univ ∩ first).card +
           groupedExtensionCharge paths (erasePieceIncidences pieces first) Sigma.fst Sigma.fst ≤ M/3) :
     let M := ∑ i, (paths i).length
@@ -93,7 +137,7 @@ theorem regularization_list_frozen_full_seven_of_sequential_opposite_cover {n p 
   let J := ListBlockIndex paths L
   let pieces := splitListPaths paths L
   let parent (i : J) := i.fst
-  obtain ⟨first,covers,paid⟩ := budget
+  obtain ⟨first,opposite,paid⟩ := budget
   let remaining := erasePieceIncidences pieces first
   have simplePieces (i : J) : (pieces i).Nodup := List.filter_sublist.nodup (simple i.fst)
   have simpleRemaining (i : J) : (remaining i).Nodup :=
@@ -111,8 +155,6 @@ theorem regularization_list_frozen_full_seven_of_sequential_opposite_cover {n p 
     (listBlocks_ordered paths L apart same).imp
       (fun h {_ _} left right => h (containing left) (containing right))
       (fun h {_ _} left right => h (containing right) (containing left))
-  have opposite : NoCrossedParentReturnUpTo paths remaining parent 1 :=
-    noCrossedParentReturnUpTo_one_of_opposite_cut_cover simplePieces first (fun {_ _} h => covers h)
   obtain ⟨starts,ends,extensionCover,extensionCost⟩ :=
     exists_crossedTwoStepExtensionCover_of_grouped_charge paths remaining parent simpleRemaining parent (by
       intro e on
@@ -127,6 +169,47 @@ theorem regularization_list_frozen_full_seven_of_sequential_opposite_cover {n p 
   · exact erasePieceIncidences_union pieces first extra ▸ repaired
   · rw [sequentialExtensionErasure_cost pieces first starts ends,extensionCost]
     exact paid
+
+/-- A same-vertex opposite cut cover is one choice of first mask. -/
+theorem regularization_list_frozen_full_seven_of_sequential_opposite_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : BridgeFree (Before paths) 7) (hn : 0<n) (hp : 0<p)
+    (dense : n≤∑ i, (paths i).length) (long : p≤∑ i, (paths i).length)
+    (budget : let M := ∑ i, (paths i).length
+      let pieces := splitListPaths paths (4*M/p)
+      ∃ first : Finset (_ × Fin n),
+        (∀ ⦃a b⦄, CrossedOppositeConflict paths pieces Sigma.fst a b → a ∈ first ∨ b ∈ first) ∧
+        (pieceIncidences pieces univ ∩ first).card +
+          groupedExtensionCharge paths (erasePieceIncidences pieces first) Sigma.fst Sigma.fst ≤ M/3) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  refine regularization_list_frozen_full_seven_of_sequential_opposite_erasure
+    paths simple free hn hp dense long ?_
+  obtain ⟨first,covers,paid⟩ := budget
+  exact ⟨first,noCrossedParentReturnUpTo_one_of_opposite_cut_cover
+    (fun j => List.filter_sublist.nodup (simple j.fst)) first (fun {_ _} h => covers h),paid⟩
+
+/-- The sequential opposite and extension repair also gives a distinct
+nonempty witness in the literal model. -/
+theorem regularization_literal_frozen_full_seven_of_sequential_opposite_erasure {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths) (nonempty : ∀ i, paths i ≠ [])
+    (simple : ∀ i, (paths i).Nodup) (free : BridgeFree (Before paths) 7)
+    (hn : 0<n) (hp : 0<p) (dense : n≤∑ i, (paths i).length)
+    (budget : let M := ∑ i, (paths i).length
+      let pieces := splitListPaths paths (4*M/p)
+      ∃ first : Finset (_ × Fin n),
+        NoCrossedParentReturnUpTo paths (erasePieceIncidences pieces first) Sigma.fst 1 ∧
+        (pieceIncidences pieces univ ∩ first).card +
+          groupedExtensionCharge paths (erasePieceIncidences pieces first) Sigma.fst Sigma.fst ≤ M/3) :
+    let M := ∑ i, (paths i).length
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i≠[]) ∧ (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M≤104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
+    paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_seven_of_sequential_opposite_erasure paths simple free hn hp dense long budget
 
 /-- The sequential opposite and extension repair also gives a distinct
 nonempty witness in the literal model. -/
