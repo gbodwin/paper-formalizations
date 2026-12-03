@@ -23,21 +23,31 @@ noncomputable def sharedWidthDeletion {n p : ℕ} (paths : Fin p → List (Fin n
     Finset (ListBlockIndex paths L × Fin n) :=
   (sharedWidthAffected paths D L).filter fun x => reversePartnerColor paths x.2 x.1.fst = c
 
-/-- Selecting any arrival-ordered subset of the repaired path pieces
-before the degree split still preserves half-five exclusion. -/
-theorem sharedWidthRepair_onRows_halfFree {n p : ℕ} {J' : Type*}
+/-- A deletion covers each opposite comparison crossing a path cut and
+each original reverse-partner edge at an overfull vertex. -/
+def SharedWidthIncidenceCover {n p : ℕ} (paths : Fin p → List (Fin n)) (D L : ℕ)
+    (remove : Finset (ListBlockIndex paths L × Fin n)) : Prop :=
+  let raw := splitListPaths paths L
+  (∀ ⦃a b⦄, OppositeWidthConflict paths raw Sigma.fst a b → a∈remove ∨ b∈remove) ∧
+  (∀ ⦃i j : ListBlockIndex paths L⦄ ⦃v : Fin n⦄,
+    D < (occurrences (fun r => (paths r).toFinset) v).card →
+    v∈raw i → v∈raw j → LaterReversePartner paths v i.fst j.fst →
+    (i,v)∈remove ∨ (j,v)∈remove)
+
+/-- A deletion covering both kinds of conflict preserves half-five
+exclusion when any arrival-ordered subset of path pieces is retained. -/
+theorem sharedWidthRepair_onRows_halfFree_of_cover {n p : ℕ} {J' : Type*}
     [LinearOrder J'] [Fintype J']
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
-    (free : HalfBridgeFree (Before paths) 5) (D L : ℕ) (c : Bool)
+    (free : HalfBridgeFree (Before paths) 5) (D L : ℕ) (remove : Finset (ListBlockIndex paths L × Fin n))
+    (cover : SharedWidthIncidenceCover paths D L remove)
     (keep : J' → ListBlockIndex paths L) (keepOrder : StrictMono keep) :
     HalfBridgeFree (Before (splitListVertices
-      (fun j => erasePieceIncidences (splitListPaths paths L) (sharedWidthDeletion paths D L c) (keep j))
-      D)) 5 := by
+      (fun j => erasePieceIncidences (splitListPaths paths L) remove (keep j)) D)) 5 := by
   let J := ListBlockIndex paths L
   let raw := splitListPaths paths L
   let parent (j : J) := j.fst
   let marks := fun i => (paths i).toFinset
-  let remove := sharedWidthDeletion paths D L c
   let repaired := erasePieceIncidences raw remove
   have rawSimple (j : J) : (raw j).Nodup := List.filter_sublist.nodup (simple j.fst)
   have rawSub (j : J) : (raw j).Sublist (paths j.fst) := List.filter_sublist
@@ -46,15 +56,9 @@ theorem sharedWidthRepair_onRows_halfFree {n p : ℕ} {J' : Type*}
   have apart {j j' : J} {x : Fin n} :
       j ≠ j' → parent j = parent j' → x ∈ raw j → x ∈ raw j' → False := splitListPaths_disjoint
   have monotone : Monotone parent := block_parent_mono marks L
-  have cover {a b} (edge : OppositeWidthConflict paths raw parent a b) : a ∈ remove ∨ b ∈ remove := by
-    have included : oppositeWidthDeletion paths raw parent c ⊆ remove := by
-      intro x involved
-      obtain ⟨member,color⟩ := mem_filter.mp involved
-      exact mem_filter.mpr ⟨mem_union_left _ member,color⟩
-    exact (oppositeWidthDeletion_covers free (by decide) (fun {_ _ _} => originalStep) edge c).imp (fun hx => included hx) (fun hx => included hx)
   have repairedFree : HalfBridgeFree (Before repaired) 5 :=
     eraseOppositeWidthConflicts_halfFree free rawSimple monotone (fun {_ _ _} => originalStep)
-      (fun {_ _ _} => apart) remove (fun {_ _} => cover)
+      (fun {_ _ _} => apart) remove (fun {_ _} edge => cover.1 edge)
   let rows (j : J') := repaired (keep j)
   let rowParent (j : J') := parent (keep j)
   have rowFree : HalfBridgeFree (Before rows) 5 := by
@@ -77,20 +81,65 @@ theorem sharedWidthRepair_onRows_halfFree {n p : ℕ} {J' : Type*}
     · intro j hj k hk same
       by_contra different
       exact rowApart different same (membership hj) (membership hk)
-  have selected {x : Fin n} {i : J'} (heavy : D < (occurrences (fun j => (rows j).toFinset) x).card)
-      (onRow : x ∈ rows i) : reversePartnerColor paths x (rowParent i) = !c := by
+  have noReturn {x : Fin n} {i j : J'} (heavy : D < (occurrences (fun r => (rows r).toFinset) x).card)
+      (onI : x ∈ rows i) (onJ : x ∈ rows j) : ¬LaterReversePartner paths x (rowParent i) (rowParent j) := by
+    intro linked
     have high : D < (occurrences marks x).card := heavy.trans_le (noIncrease x)
-    have on : (keep i,x) ∈ pieceIncidences raw univ := mem_pieceIncidences.mpr ⟨mem_univ _,rawMem onRow⟩
-    have involved : (keep i,x) ∈ sharedWidthAffected paths D L := mem_union_right _ (mem_filter.mpr ⟨on,high⟩)
-    have different : reversePartnerColor paths x (rowParent i) ≠ c := by
-      intro equal
-      exact (mem_erasePieceIncidences.mp onRow).2 (mem_filter.mpr ⟨involved,equal⟩)
-    cases c <;> cases eq : reversePartnerColor paths x (rowParent i) <;> simp_all
-  refine splitListVertices_halfFive_of_original_colors paths rows rowParent free rowFree rowSimple
+    exact (cover.2 high (rawMem onI) (rawMem onJ) linked).elim
+      (mem_erasePieceIncidences.mp onI).2 (mem_erasePieceIncidences.mp onJ).2
+  refine splitListVertices_halfFive_of_no_original_returns paths rows rowParent rowFree rowSimple
     (monotone.comp keepOrder.monotone) ?_ (fun ne eq left right => rowApart ne eq left right) D
-    (fun _ => !c) (fun {_ _} => selected)
+    (fun {_ _ _} => noReturn)
   intro i x y step
   exact originalStep (listBefore_of_sublist (rawSimple (keep i)) (erasePieceIncidences_sublist raw remove (keep i)) step)
+
+/-- The deleted color may vary between reverse-partner components. -/
+theorem sharedWidthColorDeletion_covers {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 5) (D L : ℕ) (color : Fin n → Fin p → Bool)
+    (consistent : ∀ ⦃v i j⦄, LaterReversePartner paths v i j → color v i=color v j) :
+    SharedWidthIncidenceCover paths D L ((sharedWidthAffected paths D L).filter fun x =>
+      reversePartnerColor paths x.2 x.1.fst = color x.2 x.1.fst) := by
+  classical
+  let J := ListBlockIndex paths L
+  let raw := splitListPaths paths L
+  let affected := sharedWidthAffected paths D L
+  have hits {a b : J × Fin n} (same : a.2=b.2)
+      (edge : LaterReversePartner paths a.2 a.1.fst b.1.fst) (onA : a∈affected) (onB : b∈affected) :
+      a ∈ affected.filter (fun x => reversePartnerColor paths x.2 x.1.fst=color x.2 x.1.fst) ∨
+        b ∈ affected.filter (fun x => reversePartnerColor paths x.2 x.1.fst=color x.2 x.1.fst) := by
+    have different := reversePartnerColor_ne free (by decide) edge
+    have either : ∀ x y c : Bool, x≠y → x=c ∨ y=c := by decide
+    rcases either _ _ (color a.2 a.1.fst) different with selected | selected
+    · exact Or.inl (mem_filter.mpr ⟨onA,selected⟩)
+    · exact Or.inr (mem_filter.mpr ⟨onB,by rw [← same,← consistent edge]; exact selected⟩)
+  constructor
+  · intro a b edge
+    have steps {i : J} {x y : Fin n} (step : Before raw i x y) :
+        Before paths i.fst x y :=
+      listBefore_of_sublist (paths := fun j : J => paths j.fst) (simple i.fst) List.filter_sublist step
+    have onA : a ∈ oppositeWidthConflictIncidences paths raw Sigma.fst :=
+      mem_filter.mpr ⟨mem_univ _,Or.inl ⟨b,edge⟩⟩
+    have onB : b ∈ oppositeWidthConflictIncidences paths raw Sigma.fst :=
+      mem_filter.mpr ⟨mem_univ _,Or.inr ⟨a,edge⟩⟩
+    exact hits edge.1 (edge.partner (fun {_ _ _} => steps)) (mem_union_left _ onA) (mem_union_left _ onB)
+  · intro i j v heavy onI onJ edge
+    have included {i : J} (on : v∈raw i) : (i,v)∈affected :=
+      mem_union_right _ (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,on⟩,heavy⟩)
+    exact hits rfl edge (included onI) (included onJ)
+
+/-- Selecting any arrival-ordered subset of the repaired path pieces
+before the degree split still preserves half-five exclusion. -/
+theorem sharedWidthRepair_onRows_halfFree {n p : ℕ} {J' : Type*}
+    [LinearOrder J'] [Fintype J']
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 5) (D L : ℕ) (c : Bool)
+    (keep : J' → ListBlockIndex paths L) (keepOrder : StrictMono keep) :
+    HalfBridgeFree (Before (splitListVertices
+      (fun j => erasePieceIncidences (splitListPaths paths L) (sharedWidthDeletion paths D L c) (keep j))
+      D)) 5 :=
+  sharedWidthRepair_onRows_halfFree_of_cover paths simple free D L _
+    (sharedWidthColorDeletion_covers paths simple free D L (fun _ _ => c) (fun {_ _ _} _ => rfl)) keep keepOrder
 
 /-- A single color deletion suffices for both consecutive width splits
 through half cutoff five. -/

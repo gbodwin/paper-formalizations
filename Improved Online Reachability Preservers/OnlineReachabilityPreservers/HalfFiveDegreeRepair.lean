@@ -66,17 +66,17 @@ private theorem partnerCopy_width_lt {paths : I → List V} {width : ℕ}
     exact (Nat.not_lt_zero 0) (zero ▸ positive)
   exact floor.trans_lt before
 
-/-- A degree split preserves half-five exclusion when its overfull
-vertices use a common original reverse-partner color on the retained rows. -/
-theorem splitListVertices_halfFive_of_original_colors {p : ℕ}
+/-- A degree split preserves half-five exclusion if no overfull vertex
+retains both ends of an original reverse-partner edge. -/
+theorem splitListVertices_halfFive_of_no_original_returns {p : ℕ}
     (paths : Fin p → List V) (rows : I → List V) (parent : I → Fin p)
-    (originalFree : HalfBridgeFree (Before paths) 5) (free : HalfBridgeFree (Before rows) 5)
+    (free : HalfBridgeFree (Before rows) 5)
     (simple : ∀ i, (rows i).Nodup) (monotone : Monotone parent)
     (parentStep : ∀ {i x y}, Before rows i x y → Before paths (parent i) x y)
     (apart : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ rows i → x ∈ rows j → False)
-    (width : ℕ) (color : V → Bool)
-    (selected : ∀ {v i}, width < (occurrences (fun j => (rows j).toFinset) v).card →
-      v ∈ rows i → reversePartnerColor paths v (parent i) = color v) :
+    (width : ℕ)
+    (noReturn : ∀ {v i j}, width < (occurrences (fun r => (rows r).toFinset) v).card →
+      v ∈ rows i → v ∈ rows j → ¬LaterReversePartner paths v (parent i) (parent j)) :
     HalfBridgeFree (Before (splitListVertices rows width)) 5 := by
   let copies := splitListVertices rows width
   let project (v : ListVertexBlockIndex rows width) := v.fst
@@ -113,8 +113,23 @@ theorem splitListVertices_halfFive_of_original_colors {p : ℕ}
     fun eq => apart arrives.ne eq forward.1 backward.2.1
   have linked : LaterReversePartner paths corner (parent (b.arc 3)) (parent (b.arc 2)) :=
     ⟨lt_of_le_of_ne (monotone arrives.le) different,other,parentStep forward,parentStep backward⟩
-  exact reversePartnerColor_ne originalFree (by decide) linked
-    ((selected heavy forward.2.1).trans (selected heavy backward.1).symm)
+  exact noReturn heavy forward.2.1 backward.1 linked
+
+/-- A common color at an overfull vertex excludes every reverse-partner
+edge there, so degree splitting preserves half-five exclusion. -/
+theorem splitListVertices_halfFive_of_original_colors {p : ℕ}
+    (paths : Fin p → List V) (rows : I → List V) (parent : I → Fin p)
+    (originalFree : HalfBridgeFree (Before paths) 5) (free : HalfBridgeFree (Before rows) 5)
+    (simple : ∀ i, (rows i).Nodup) (monotone : Monotone parent)
+    (parentStep : ∀ {i x y}, Before rows i x y → Before paths (parent i) x y)
+    (apart : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ rows i → x ∈ rows j → False)
+    (width : ℕ) (color : V → Bool)
+    (selected : ∀ {v i}, width < (occurrences (fun j => (rows j).toFinset) v).card →
+      v ∈ rows i → reversePartnerColor paths v (parent i) = color v) :
+    HalfBridgeFree (Before (splitListVertices rows width)) 5 :=
+  splitListVertices_halfFive_of_no_original_returns paths rows parent free simple monotone
+    (fun {_ _ _} => parentStep) (fun {_ _ _} => apart) width (fun {_ _ _} heavy a b linked =>
+      reversePartnerColor_ne originalFree (by decide) linked ((selected heavy a).trans (selected heavy b).symm))
 
 end ArrivalBlocks
 

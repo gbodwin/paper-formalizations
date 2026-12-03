@@ -1711,6 +1711,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M/5000\) and satisfies both budgets and all four original caps.
   [Trimming the row pieces by their combined weight](OnlineReachabilityPreservers/HalfFiveWeightedWidthCleaning.lean)
   gives the same guarantees for a union of size at most \(22M/25\).
+- On a selected set of fitting row pieces, one matching certifies the
+  minimum number of occupied deletions that cover both path-cut conflicts
+  and original reverse-partner edges at overfull vertices. Conflicts with
+  a discarded row piece incur no additional charge. If the original-width
+  row pieces retain at least \(13M/24\) after that deletion, the resulting
+  half-five witness fits both budgets, meets all four original-average caps,
+  and retains at least \(M/64\).
+  [Exact matching certificate](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L60)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L122)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSharedWidthMatching.lean#L200).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
