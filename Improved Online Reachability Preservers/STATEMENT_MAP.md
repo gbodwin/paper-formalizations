@@ -5653,7 +5653,7 @@ caps and at least one eighth of the starting mass.
 · [Distinct nonempty original averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1014)
 · [Indexed output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1047)
 · [Distinct nonempty output averages](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1082)
-· [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
+· [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L192).
 
 Adding incidences to a joint deletion mask preserves coverage and
 weakly lowers the number of copies needed over each ambient vertex.
@@ -5681,8 +5681,8 @@ formula for the two masks.
 · [Charge monotonicity](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L69)
 · [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L169)
 · [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182)
-· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L293)
-· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L318).
+· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L322)
+· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L347).
 
 For the same high-girth construction, the sum of the largest surviving
 degree in each projection fiber bounds every section of the masked
@@ -5691,6 +5691,19 @@ the previous loss estimates on the same rows. One supported joint cover
 attains the exact maximum over all covers. The comparison is before the
 width and peeling caps and uses only ranked sections of this construction.
 [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Safe section attaining the bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L481) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
+
+If exactly one projection fiber has two labels and every other fiber
+has one, the exact mass lost is the smaller of the two surviving
+degrees. If there are no terminal conflicts, every incidence remaining
+after erasure survives the projection. In the six-row template the empty mask and
+the one-deletion mask both attain the exact optimum 22. In the padded
+template, the two-copy input excludes half-bridges at every size and
+has mass 28. Its one split fiber has degrees 3 and 5, so the empty
+mask attains 25. Deleting one local incidence in each copy costs two
+incidences and removes the conflict, attaining the global maximum
+26. This is an indexed example with repeated singleton rows across
+copies. The comparison is over ranked sections before regularization.
+[Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L237) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
 
 
 On the two sides of an opposite link, the two-step walks that continue

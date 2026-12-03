@@ -2055,18 +2055,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   labels. Its input degree is eight and its surviving degree is six.
   The charge drops from four to three, raising the certified mass
   floor from 20 to 21 out of the post-mask mass 24.
-  [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L590) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L187).
+  [Surviving-degree bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L590) · [Exact two-copy example](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L192).
   A larger cover can remove a conflict and improve the mass certificate
   even as it erases more incidences. A supported cover attains the
   maximum \(K-C\) over all covers, where \(K\) is the surviving mass
   and \(C\) the surviving-degree projection charge.
-  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L318).
+  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L347).
   For a fixed mask, the exact optimum among right-inverse sections of the
   masked ranked rows is the sum of the largest surviving degree in each
   projection fiber. A supported joint cover and one safe section attain
   the maximum of these scores before width and peeling under the same
   high-girth hypotheses.
   [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
+  In the padded two-copy example, the empty mask gives best ranked-section
+  mass 25. One local deletion in each copy eliminates a split vertex and
+  attains the global maximum 26. In the original six-row template, both
+  masks attain 22.
+  [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

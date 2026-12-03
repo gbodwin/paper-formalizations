@@ -1,6 +1,6 @@
-import OnlineReachabilityPreservers.HighGirthProjectedTerminalRepair
+import OnlineReachabilityPreservers.HighGirthRankedCoverOptimization
 
-/-! A nonempty mask improves the rank projection charge. -/
+/-! Exact and certified mass improvements in a padded two-copy template. -/
 
 namespace OnlineReachabilityPreservers.SourceAudit
 
@@ -41,10 +41,11 @@ private theorem singletonCoreRows_before : ∀ i x y, Before singletonPaddedRows
   unfold BeforeIn
   decide +kernel
 
-private theorem singletonKept_before {i x y} (step : Before (erasePieceIncidences singletonPaddedRows singletonMask) i x y) :
+private theorem singletonMasked_before {mask : Finset (Fin 8 × Fin 5)} {i x y}
+    (step : Before (erasePieceIncidences singletonPaddedRows mask) i x y) :
     i.val<6 ∧ Before benignHalfSixTriangleRows (singletonCoreRow i) x y :=
   singletonCoreRows_before i x y (listBefore_of_sublist (singletonPaddedSimple i)
-    (erasePieceIncidences_sublist singletonPaddedRows singletonMask i) step)
+    (erasePieceIncidences_sublist singletonPaddedRows mask i) step)
 
 private theorem singletonKept_lift : ∀ i x y, Before benignHalfSixTriangleRows i x y →
     Before singletonPaddedKeptRows (Fin.castAdd 2 i) x y := by
@@ -83,34 +84,35 @@ private theorem singletonPadded_halfFree (cutoff : ℕ) :
   have activeRiver := (singletonCoreRows_before _ _ _ b.riverStep).1
   exact singletonCoreRow_lt activeArc activeRiver earlier
 
-private theorem singletonPadded_disjoint :
-    TemplateTerminalRolesDisjoint (erasePieceIncidences singletonPaddedRows singletonMask) := by
+private theorem singletonPadded_disjoint (mask : Finset (Fin 8 × Fin 5)) :
+    TemplateTerminalRolesDisjoint (erasePieceIncidences singletonPaddedRows mask) := by
   intro b c earlier equal
-  let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonKept_before) b
-  let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonKept_before) c
+  let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonMasked_before) b
+  let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonMasked_before) c
   have terminal := (benignHalfSixBridge_fields coreBridge).2.2.2
   have root : coreCycle.vertex 0=2 := equal.symm.trans terminal
   have ordered := (benignHalfSixCycle_fields _ _ _ _ _ _
     (coreCycle.step 0) (coreCycle.step 1) (coreCycle.step 2)).2 root
-  have active0 := (singletonKept_before (c.step 0)).1
-  have active2 := (singletonKept_before (c.step 2)).1
+  have active0 := (singletonMasked_before (c.step 0)).1
+  have active2 := (singletonMasked_before (c.step 2)).1
   have reversed : coreCycle.row 2<coreCycle.row 0 := by
     exact singletonCoreRow_lt active2 active0 earlier
   rw [ordered.1,ordered.2] at reversed
   exact (by decide : ¬ (2 : Fin 6)<0) reversed
 
-private theorem singletonPadded_cover : HalfSixJointIncidenceCover singletonPaddedRows singletonMask := by
+private theorem singletonPadded_cover (mask : Finset (Fin 8 × Fin 5)) :
+    HalfSixJointIncidenceCover singletonPaddedRows mask := by
   have rectangles : commonVertexPairRectangles singletonPaddedRows=∅ := by decide +kernel
   refine ⟨fun edge on => ?_,?_⟩
   · simp [rectangles] at on
-  apply (halfSixIntervalTriangleIncidenceCover_iff_erase singletonPaddedRows singletonPaddedSimple singletonMask).mpr
+  apply (halfSixIntervalTriangleIncidenceCover_iff_erase singletonPaddedRows singletonPaddedSimple mask).mpr
   constructor
   · intro v p
     by_contra! earlier
-    exact singletonPadded_disjoint p.triangle (DirectedRowTriangle.ofTerminalPattern p) earlier p.terminal
+    exact singletonPadded_disjoint mask p.triangle (DirectedRowTriangle.ofTerminalPattern p) earlier p.terminal
   · intro b c i used
-    let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonKept_before) b
-    let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonKept_before) c
+    let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonMasked_before) b
+    let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonMasked_before) c
     have fields := benignHalfSixBridge_fields coreBridge
     have rows := (benignHalfSixCycle_fields _ _ _ _ _ _
       (coreCycle.step 0) (coreCycle.step 1) (coreCycle.step 2)).1
@@ -133,31 +135,34 @@ private theorem singletonPadded_cover : HalfSixJointIncidenceCover singletonPadd
           decide
       exact (not_lt_of_ge high) (same.symm ▸ low i)
 
-private theorem singletonPadded_conflict :
-    terminalCollisionLabels (erasePieceIncidences singletonPaddedRows singletonMask) crossTerminalEmbed={3} := by
+private theorem singletonPadded_conflict (mask : Finset (Fin 8 × Fin 5))
+    (lift : ∀ {i x y}, Before benignHalfSixTriangleRows i x y →
+      Before (erasePieceIncidences singletonPaddedRows mask) (Fin.castAdd 2 i) x y) :
+    terminalCollisionLabels (erasePieceIncidences singletonPaddedRows mask) crossTerminalEmbed={3} := by
   classical
-  let kept := erasePieceIncidences singletonPaddedRows singletonMask
   have base := benignHalfSixTriangleRows_cross_support_one_duplicate.1
   rw [← base]
   ext v
   simp only [terminalCollisionLabels,mem_filter,mem_univ,true_and]
   constructor
   · rintro ⟨early,late,earlier,b,c,reverse,ends,starts⟩
-    let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonKept_before) b
-    let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonKept_before) c
+    let coreBridge := singletonCoreBridge (fun {_ _ _} => singletonMasked_before) b
+    let coreCycle := singletonCoreCycle (fun {_ _ _} => singletonMasked_before) c
     refine ⟨early,late,earlier,coreBridge,coreCycle,?_,ends,starts⟩
-    have active0 := (singletonKept_before (c.step 0)).1
-    have active2 := (singletonKept_before (c.step 2)).1
+    have active0 := (singletonMasked_before (c.step 0)).1
+    have active2 := (singletonMasked_before (c.step 2)).1
     exact singletonCoreRow_lt active2 active0 reverse
   · rintro ⟨early,late,earlier,b,c,reverse,ends,starts⟩
-    have lift {i x y} (step : Before benignHalfSixTriangleRows i x y) :
-        Before kept (Fin.castAdd 2 i) x y := by
-      unfold kept
-      rw [singletonPaddedErased]
-      exact singletonKept_lift _ _ _ step
     let liftedBridge := b.mapPaths (Fin.castAdd 2) (Fin.castAdd_injective _ _) (fun _ _ _ => lift)
     let liftedCycle := c.project (Fin.castAdd 2) (Fin.castAdd_injective _ _) id (fun {_ _ _} => lift)
     exact ⟨early,late,earlier,liftedBridge,liftedCycle,reverse,ends,starts⟩
+
+private theorem singletonKept_conflict :
+    terminalCollisionLabels (erasePieceIncidences singletonPaddedRows singletonMask) crossTerminalEmbed={3} := by
+  apply singletonPadded_conflict
+  intro i x y step
+  rw [singletonPaddedErased]
+  exact singletonKept_lift i x y step
 
 private theorem singletonPadded_degree_at_conflict :
     (occurrences (fun i => (supportTemplateRows singletonPaddedRows crossTerminalEmbed i).toFinset) 3).card=8 := by
@@ -175,10 +180,10 @@ private theorem singletonPadded_charges :
     rankedSectionRetainedLossCharge singletonPaddedRows singletonMask crossTerminalEmbed=3 := by
   classical
   constructor
-  · rw [rankedSectionLossCharge_eq_of_disjoint _ _ _ singletonPadded_disjoint,
-      singletonPadded_conflict,sum_singleton,singletonPadded_degree_at_conflict]
-  · rw [rankedSectionRetainedLossCharge_eq_of_disjoint _ _ _ singletonPadded_disjoint,
-      singletonPadded_conflict,sum_singleton,singletonPaddedErased,singletonKept_degree_at_conflict]
+  · rw [rankedSectionLossCharge_eq_of_disjoint _ _ _ (singletonPadded_disjoint singletonMask),
+      singletonKept_conflict,sum_singleton,singletonPadded_degree_at_conflict]
+  · rw [rankedSectionRetainedLossCharge_eq_of_disjoint _ _ _ (singletonPadded_disjoint singletonMask),
+      singletonKept_conflict,sum_singleton,singletonPaddedErased,singletonKept_degree_at_conflict]
 
 /-- The local cover removes two singleton incidences from each copy.
 The unique remaining conflict has degree six after erasure and degree
@@ -215,11 +220,89 @@ theorem exists_halfSix_retained_charge_strict_example :
       (21:ℝ)^2/(4*(((4*28/9)*9:ℕ):ℝ))-(21:ℝ)^2/(4*(((4*28/16)*16:ℕ):ℝ)) := by
     norm_num [frozenLowerPeelCharge]
   have result := regularization_list_frozen_half_six_of_ranked_section_retained_charge
-    singletonPaddedRows singletonMask crossTerminalEmbed crossTerminalSupports singletonPaddedSimple singletonPadded_cover
+    singletonPaddedRows singletonMask crossTerminalEmbed crossTerminalSupports singletonPaddedSimple (singletonPadded_cover singletonMask)
     on (finiteGirth _) (free 6) (by decide) (by decide) (by rw [mass]; decide) (by rw [mass]; decide)
     floor (by dsimp only; rw [mass]; exact room)
   dsimp only at result
   rw [mass] at result
-  exact ⟨singletonPaddedRows,singletonMask,by decide,singletonPadded_cover,free,mass,after,older,newer,singletonPadded_conflict,result⟩
+  exact ⟨singletonPaddedRows,singletonMask,by decide,(singletonPadded_cover singletonMask),free,mass,after,older,newer,singletonKept_conflict,result⟩
+
+private theorem singletonPadded_unchanged :
+    erasePieceIncidences singletonPaddedRows ∅=singletonPaddedRows := by
+  funext i
+  simp [erasePieceIncidences]
+
+private theorem singletonPadded_lift : ∀ i x y, Before benignHalfSixTriangleRows i x y →
+    Before singletonPaddedRows (Fin.castAdd 2 i) x y := by
+  unfold BeforeIn
+  decide +kernel
+
+private def singletonPaddedTerminalMask : Finset (Fin 8 × Fin 5) := {(3,2)}
+
+private theorem singletonPaddedTerminal_no_bridge :
+    IsEmpty (Bridge (Before (erasePieceIncidences singletonPaddedRows singletonPaddedTerminalMask)) 1) := by
+  refine ⟨fun b => ?_⟩
+  let core := singletonCoreBridge (fun {_ _ _} => singletonMasked_before) b
+  have fields := benignHalfSixBridge_fields core
+  have river : b.river=3 :=
+    singletonCoreRow_inj (singletonMasked_before b.riverStep).1 (by decide) fields.2.2.1
+  have terminal : b.vertex 2=2 := fields.2.2.2
+  have on := b.riverStep.2.1
+  change b.vertex 2∈erasePieceIncidences singletonPaddedRows singletonPaddedTerminalMask b.river at on
+  rw [river,terminal] at on
+  exact (mem_erasePieceIncidences.mp on).2 (mem_singleton_self _)
+
+private def singletonPaddedTerminalRows : Fin 8 → List (Fin 5) :=
+  ![[2,3],[3,4],[4,2],[0],[0,1],[1,2],[2],[3]]
+
+private theorem singletonPaddedTerminal_eq :
+    erasePieceIncidences singletonPaddedRows singletonPaddedTerminalMask=singletonPaddedTerminalRows := by
+  funext i
+  fin_cases i <;> simp [erasePieceIncidences,singletonPaddedRows,singletonPaddedTerminalMask,singletonPaddedTerminalRows]
+
+/-- A legal extra deletion can strictly improve the actual ranked-section
+mass even though the supported empty mask is legal. -/
+theorem exists_ranked_cover_strict_exact_mass_increase :
+    ∃ (template : Fin 8 → List (Fin 5)) (mask : Finset (Fin 8 × Fin 5)),
+      mask.card=1 ∧ HalfSixJointIncidenceCover template ∅ ∧
+      HalfSixJointIncidenceCover template mask ∧
+      (∀ cutoff, HalfBridgeFree (Before (supportTemplateRows template crossTerminalEmbed)) cutoff) ∧
+      rankedSectionProjectionMass template ∅ crossTerminalEmbed=25 ∧
+      rankedSectionProjectionMass template mask crossTerminalEmbed=26 ∧
+      ∀ other, rankedSectionProjectionMass template other crossTerminalEmbed≤26 := by
+  classical
+  have before := rankedSectionProjectionMass_crossTerminal_of_one_conflict singletonPaddedRows ∅
+    singletonPaddedSimple (singletonPadded_disjoint ∅) (singletonPadded_conflict ∅ (by
+      intro i x y step
+      rw [singletonPadded_unchanged]
+      exact singletonPadded_lift i x y step))
+  dsimp only at before
+  rw [singletonPadded_unchanged] at before
+  have arithmetic :
+      min (occurrences (fun i => (singletonPaddedRows i).toFinset) 3).card
+        (occurrences (fun i => (singletonPaddedRows i).toFinset) 2).card=3 ∧
+      (∑ i, (singletonPaddedRows i).length)=14 := by decide +kernel
+  rw [arithmetic.1,arithmetic.2] at before
+  have exactEmpty : rankedSectionProjectionMass singletonPaddedRows ∅ crossTerminalEmbed=25 := by omega
+  have noCollision : terminalCollisionLabels
+      (erasePieceIncidences singletonPaddedRows singletonPaddedTerminalMask) crossTerminalEmbed=∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro v member
+    obtain ⟨_,_,_,bridge,_,_,_,_⟩ := (mem_filter.mp member).2
+    exact singletonPaddedTerminal_no_bridge.false bridge
+  have free (cutoff : ℕ) : HalfBridgeFree (Before (supportTemplateRows singletonPaddedRows crossTerminalEmbed)) cutoff := by
+    have girth := benignHalfSixTriangleRows_cross_support_empty_cover_fails.1
+    exact supportTemplateRows_halfFree _ _ _ singletonPaddedSimple (singletonPadded_halfFree cutoff)
+      (fun g v => List.mem_ofFn.mpr ⟨v,rfl⟩) (girth.symm ▸ ENat.natCast_lt_top _)
+  refine ⟨singletonPaddedRows,singletonPaddedTerminalMask,by decide,singletonPadded_cover ∅,
+    singletonPadded_cover singletonPaddedTerminalMask,free,exactEmpty,?_,?_⟩
+  · rw [rankedSectionProjectionMass_eq_kept_mass_of_no_collision _ _ _ singletonPaddedSimple noCollision,
+      singletonPaddedTerminal_eq]
+    decide +kernel
+  · intro other
+    have upper := rankedSectionProjectionMass_le_max_empty_and_one_deletion
+      singletonPaddedRows other crossTerminalEmbed singletonPaddedSimple
+    rw [exactEmpty,singletonPadded_local_mass] at upper
+    exact upper
 
 end OnlineReachabilityPreservers.SourceAudit

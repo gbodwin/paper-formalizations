@@ -1108,4 +1108,142 @@ theorem regularization_literal_output_average_half_six_of_ranked_section_retaine
   rw [Mval] at upper
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty' i,simple' i⟩,allowed,mass,upper,caps⟩
 
+/-- When only one owner uses a refined label, its degree is that owner's local degree. -/
+theorem supportTemplateRows_degree_of_exclusive_owner {n t u m : ℕ}
+    (template : Fin t → List (Fin u)) (embed : Fin n → Fin u ↪ Fin m)
+    (g : Fin n) (x : Fin u)
+    (exclusive : ∀ h y, embed h y=embed g x → h=g) :
+    (occurrences (fun i => (supportTemplateRows template embed i).toFinset) (embed g x)).card=
+      (occurrences (fun i => (template i).toFinset) x).card := by
+  let row : Fin t ↪ Fin (n*t) :=
+    ⟨fun j => finProdFinEquiv (g,j), fun j k h => congrArg Prod.snd (finProdFinEquiv.injective h)⟩
+  have eq : occurrences (fun i => (supportTemplateRows template embed i).toFinset) (embed g x)=
+      (occurrences (fun i => (template i).toFinset) x).map row := by
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset,mem_map]
+    constructor
+    · intro present
+      let pair := finProdFinEquiv.symm i
+      change embed g x ∈ (template pair.2).map (embed pair.1) at present
+      obtain ⟨y,on,same⟩ := List.mem_map.mp present
+      have owner := exclusive pair.1 y same
+      have localEq : y=x := (embed g).injective (by simpa only [owner] using same)
+      refine ⟨pair.2,localEq ▸ on,?_⟩
+      change finProdFinEquiv (g,pair.2)=i
+      rw [← owner]
+      exact finProdFinEquiv.apply_symm_apply i
+    · rintro ⟨j,on,rfl⟩
+      change embed g x ∈ (template (finProdFinEquiv.symm (finProdFinEquiv (g,j))).2).map
+        (embed (finProdFinEquiv.symm (finProdFinEquiv (g,j))).1)
+      rw [Equiv.symm_apply_apply]
+      exact List.mem_map.mpr ⟨x,on,rfl⟩
+  rw [eq,card_map]
+
+/-- Every term of the exact projection score is at most the total surviving degree at that vertex. -/
+theorem rankedSectionProjectionMass_le_kept_mass {n t u m : ℕ}
+    (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (simple : ∀ i, (template i).Nodup) :
+    rankedSectionProjectionMass template deleted embed≤
+      n*(∑ j, (erasePieceIncidences template deleted j).length) := by
+  let kept := erasePieceIncidences template deleted
+  let paths := supportTemplateRows kept embed
+  let weight (w : Fin (terminalRefinementVertexBudget kept embed)) :=
+    (occurrences (fun i => (supportTemplateRows kept (rankedTerminalEmbedding kept embed) i).toFinset) w).card
+  let fiber (v : Fin m) := univ.filter fun w => rankedTerminalProjection kept embed w=v
+  have nodup (i : Fin (n*t)) : (paths i).Nodup :=
+    ((erasePieceIncidences_sublist template deleted _).nodup
+      (simple (finProdFinEquiv.symm i).2)).map (embed (finProdFinEquiv.symm i).1).injective
+  have sumDegree : (∑ v, (occurrences (fun i => (paths i).toFinset) v).card)=
+      n*(∑ j, (kept j).length) := by
+    rw [sum_occurrences,← SourceAudit.supportTemplateRows_length_sum kept embed]
+    exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (nodup i)
+  change (∑ v, (fiber v).sup weight)≤_
+  rw [← sumDegree]
+  apply sum_le_sum
+  intro v _
+  rw [← rankedRetainedFiberDegree_eq template deleted embed simple v]
+  apply Finset.sup_le_iff.mpr
+  intro w member
+  exact single_le_sum (fun _ _ => Nat.zero_le _) member
+
+
+/-- If all but one projection fiber are singletons, the only mass lost by an
+optimal section is the smaller of the two degrees in the exceptional fiber. -/
+theorem projectSectionMaximumMass_add_min_of_one_double {I V W : Type*}
+    [Fintype I] [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    (kept : I → List W) (project : W → V) (v : V) (a b : W) (distinct : a ≠ b)
+    (double : univ.filter (fun w => project w=v)={a,b})
+    (other : ∀ u ≠ v, (univ.filter (fun w => project w=u)).card=1)
+    (simple : ∀ i, (kept i).Nodup) :
+    let weight (w : W) := (occurrences (fun i => (kept i).toFinset) w).card
+    projectSectionMaximumMass kept project+min (weight a) (weight b)=∑ i, (kept i).length := by
+  let weight (w : W) := (occurrences (fun i => (kept i).toFinset) w).card
+  let fiber (u : V) := univ.filter fun w => project w=u
+  let best (u : V) := (fiber u).sup weight
+  let total (u : V) := ∑ w ∈ fiber u, weight w
+  have loss : best v+min (weight a) (weight b)=total v := by
+    dsimp only [best,total,fiber]
+    rw [double,sup_insert,sup_singleton,sum_insert (by simpa using distinct),sum_singleton]
+    change max (weight a) (weight b)+min (weight a) (weight b)=weight a+weight b
+    omega
+  have same (u : V) (different : u ≠ v) : best u=total u := by
+    obtain ⟨w,one⟩ := card_eq_one.mp (other u different)
+    change fiber u={w} at one
+    simp [best,total,one]
+  have totalMass : (∑ u, total u)=∑ i, (kept i).length := by
+    calc
+      _ = ∑ w, weight w := sum_fiberwise_of_maps_to (g := project) (fun _ _ => mem_univ _) _
+      _ = _ := by
+        dsimp only [weight]
+        rw [sum_occurrences]
+        exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (simple i)
+  change (∑ u, best u)+min (weight a) (weight b)=_
+  rw [← totalMass,← sum_erase_add univ best (mem_univ v),← sum_erase_add univ total (mem_univ v),
+    Nat.add_assoc,loss]
+  exact congrArg (·+total v) (sum_congr rfl fun u mem => same u (mem_erase.mp mem).1)
+
+
+/-- No terminal conflict means every fiber has one label, so a ranked
+section retains every masked incidence. -/
+theorem rankedSectionProjectionMass_eq_kept_mass_of_no_collision {n t u m : ℕ}
+    (template : Fin t → List (Fin u)) (deleted : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (simple : ∀ i, (template i).Nodup)
+    (collision : terminalCollisionLabels (erasePieceIncidences template deleted) embed=∅) :
+    rankedSectionProjectionMass template deleted embed=
+      n*(∑ j, (erasePieceIncidences template deleted j).length) := by
+  classical
+  let kept := erasePieceIncidences template deleted
+  let paths := supportTemplateRows kept embed
+  let weight (w : Fin (terminalRefinementVertexBudget kept embed)) :=
+    (occurrences (fun i => (supportTemplateRows kept (rankedTerminalEmbedding kept embed) i).toFinset) w).card
+  let fiber (v : Fin m) := univ.filter fun w => rankedTerminalProjection kept embed w=v
+  have nodup (i : Fin (n*t)) : (paths i).Nodup :=
+    ((erasePieceIncidences_sublist template deleted _).nodup
+      (simple (finProdFinEquiv.symm i).2)).map (embed (finProdFinEquiv.symm i).1).injective
+  change (∑ v, (fiber v).sup weight)=n*(∑ j, (kept j).length)
+  rw [← SourceAudit.supportTemplateRows_length_sum kept embed]
+  calc
+    _ = ∑ v, (occurrences (fun i => (paths i).toFinset) v).card := by
+      apply sum_congr rfl
+      intro v _
+      have one : (fiber v).card=1 := by
+        change (univ.filter fun w => rankedTerminalProjection kept embed w=v).card=1
+        rw [rankedTerminalProjection_card_fiber]
+        unfold terminalRefinementCopiesAt terminalOwnerCopies
+        split
+        · rename_i conflict
+          obtain ⟨early,late,step,⟨cycle,reversed,atRoot⟩,bridge,atTerminal⟩ := conflict
+          have member : v∈terminalCollisionLabels kept embed :=
+            mem_filter.mpr ⟨mem_univ _,early,late,step,bridge,cycle,reversed,atTerminal,atRoot⟩
+          rw [show terminalCollisionLabels kept embed=∅ from collision] at member
+          exact (notMem_empty v member).elim
+        · rfl
+      obtain ⟨w,singleton⟩ := card_eq_one.mp one
+      rw [← rankedRetainedFiberDegree_eq template deleted embed simple v]
+      change (fiber v).sup weight=∑ w ∈ fiber v, weight w
+      simp [singleton]
+    _ = _ := by
+      rw [sum_occurrences]
+      exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (nodup i)
+
 end OnlineReachabilityPreservers

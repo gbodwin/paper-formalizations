@@ -232,6 +232,34 @@ theorem exists_halfSix_ranked_section_repair_with_maximum_mass {n t u m : ℕ}
   exact ⟨mask,supported,cover,repaired,sub,unique,safe,mass,
     fun other valid => (optimal other valid).trans_eq mass.symm,sectionWitness⟩
 
+/-- Masks that erase any incidence pay at least one incidence per copy.
+Masks with no supported entry give the same score as the empty mask. -/
+theorem rankedSectionProjectionMass_le_max_empty_and_one_deletion {n t u m : ℕ}
+    (template : Fin t → List (Fin u)) (mask : Finset (Fin t × Fin u))
+    (embed : Fin n → Fin u ↪ Fin m) (simple : ∀ i, (template i).Nodup) :
+    rankedSectionProjectionMass template mask embed≤
+      max (rankedSectionProjectionMass template ∅ embed) (n*((∑ i, (template i).length)-1)) := by
+  classical
+  let support := pieceIncidences template univ
+  by_cases none : mask ∩ support=∅
+  · have same : erasePieceIncidences template mask=erasePieceIncidences template ∅ := by
+      rw [← erasePieceIncidences_inter_pieceIncidences,show mask ∩ support=∅ from none]
+    have unchanged : rankedSectionProjectionMass template mask embed=
+        rankedSectionProjectionMass template ∅ embed := by
+      unfold rankedSectionProjectionMass
+      rw [same]
+    rw [unchanged]
+    exact le_max_left _ _
+  · have removed : 0<(mask ∩ support).card := card_pos.mpr (nonempty_iff_ne_empty.mpr none)
+    have balance := erasePieceIncidences_mass_add_loss simple univ mask
+    rw [inter_comm] at balance
+    change (∑ i, (erasePieceIncidences template mask i).length)+(mask ∩ support).card=
+      ∑ i, (template i).length at balance
+    have remaining : (∑ i, (erasePieceIncidences template mask i).length)≤
+        (∑ i, (template i).length)-1 := by omega
+    exact (rankedSectionProjectionMass_le_kept_mass template mask embed simple).trans
+      ((Nat.mul_le_mul_left n remaining).trans (le_max_right _ _))
+
 namespace SourceAudit
 
 private def removeRiverTerminal : Finset (Fin 6 × Fin 5) := {(3,2)}
@@ -274,19 +302,20 @@ private theorem benign_empty_charge :
     no_delete,benignHalfSixTriangleRows_cross_support_one_duplicate.1,sum_singleton]
   decide +kernel
 
+private theorem benign_terminal_no_collision :
+    terminalCollisionLabels (erasePieceIncidences benignHalfSixTriangleRows removeRiverTerminal)
+      crossTerminalEmbed=∅ := by
+  classical
+  apply eq_empty_iff_forall_notMem.mpr
+  intro v member
+  obtain ⟨_,_,_,bridge,_,_,_,_⟩ := (mem_filter.mp member).2
+  exact withoutTerminal_no_full_three.false bridge
+
 private theorem benign_terminal_charge :
     rankedSectionRetainedLossCharge benignHalfSixTriangleRows removeRiverTerminal crossTerminalEmbed=0 := by
   have disjoint : TemplateTerminalRolesDisjoint (erasePieceIncidences benignHalfSixTriangleRows removeRiverTerminal) :=
     fun b => (withoutTerminal_no_full_three.false b).elim
-  rw [rankedSectionRetainedLossCharge_eq_of_disjoint _ _ _ disjoint]
-  have noCollision :
-      terminalCollisionLabels (erasePieceIncidences benignHalfSixTriangleRows removeRiverTerminal) crossTerminalEmbed=∅ := by
-    classical
-    apply eq_empty_iff_forall_notMem.mpr
-    intro v member
-    obtain ⟨_,_,_,bridge,_,_,_,_⟩ := (mem_filter.mp member).2
-    exact withoutTerminal_no_full_three.false bridge
-  rw [noCollision,sum_empty]
+  rw [rankedSectionRetainedLossCharge_eq_of_disjoint _ _ _ disjoint,benign_terminal_no_collision,sum_empty]
 
 /-- Even when the empty cover is feasible, an extra deletion can
 improve the mass floor after projecting the ranked repair. -/
@@ -346,6 +375,128 @@ theorem benign_ranked_cover_optimal_floor :
       rw [mass,inter_comm] at balance
       change (∑ i, (erasePieceIncidences benignHalfSixTriangleRows other i).length)+(other ∩ ground).card=12 at balance
       exact (Nat.sub_le _ _).trans (by omega)
+
+/-- For the two supports with exactly one common original vertex and one
+conflict there, the exact score loses the smaller of the two local degrees. -/
+theorem rankedSectionProjectionMass_crossTerminal_of_one_conflict {t : ℕ}
+    (template : Fin t → List (Fin 5)) (deleted : Finset (Fin t × Fin 5))
+    (simple : ∀ i, (template i).Nodup)
+    (disjoint : TemplateTerminalRolesDisjoint (erasePieceIncidences template deleted))
+    (collision : terminalCollisionLabels (erasePieceIncidences template deleted) crossTerminalEmbed={3}) :
+    let kept := erasePieceIncidences template deleted
+    let degree (x : Fin 5) := (occurrences (fun i => (kept i).toFinset) x).card
+    rankedSectionProjectionMass template deleted crossTerminalEmbed+min (degree 3) (degree 2)=
+      2*(∑ i, (kept i).length) := by
+  classical
+  let kept := erasePieceIncidences template deleted
+  let refined := rankedTerminalEmbedding kept crossTerminalEmbed
+  let project := rankedTerminalProjection kept crossTerminalEmbed
+  let fiber (v : Fin 9) := univ.filter fun w => project w=v
+  let a := refined 0 3
+  let b := refined 1 2
+  have separate : a ≠ b := by
+    have member : (3:Fin 9) ∈ terminalCollisionLabels kept crossTerminalEmbed := by simp [kept,collision]
+    obtain ⟨g,h,earlier,bridge,cycle,reverse,atBridge,atCycle⟩ := (mem_filter.mp member).2
+    have g0 : g=0 := Fin.ext (by have le := h.isLt; have lt : g.val<h.val := earlier; omega)
+    have h1 : h=1 := Fin.ext (by have le := h.isLt; have lt : g.val<h.val := earlier; omega)
+    subst g
+    subst h
+    have root : cycle.vertex 0=3 := (crossTerminalEmbed 0).injective atCycle
+    have terminal : bridge.vertex 2=2 := (crossTerminalEmbed 1).injective atBridge
+    intro equal
+    have meets : refined 1 (bridge.vertex 2)=refined 0 (cycle.vertex 0) := by
+      rw [root,terminal]
+      exact equal.symm
+    exact (not_lt_of_ge
+      (rankedTerminalEmbedding_roles kept crossTerminalEmbed (by decide) bridge cycle meets)) reverse
+  have atA : project a=3 := rankedTerminalEmbedding_projects kept crossTerminalEmbed 0 3
+  have atB : project b=3 := rankedTerminalEmbedding_projects kept crossTerminalEmbed 1 2
+  have double : fiber 3={a,b} := by
+    symm
+    apply eq_of_subset_of_card_le
+    · intro w member
+      rcases mem_insert.mp member with eq | eq
+      · exact mem_filter.mpr ⟨mem_univ _,eq ▸ atA⟩
+      · exact mem_filter.mpr ⟨mem_univ _,mem_singleton.mp eq ▸ atB⟩
+    · rw [show (fiber 3).card=terminalRefinementCopiesAt kept crossTerminalEmbed 3 from
+        rankedTerminalProjection_card_fiber kept crossTerminalEmbed 3,
+        terminalRefinementCopiesAt_eq_of_disjoint kept crossTerminalEmbed 3 disjoint,
+        show terminalCollisionLabels kept crossTerminalEmbed={3} from collision,
+        ite_eq_left (mem_singleton_self 3),card_insert_of_notMem (by simpa using separate),card_singleton]
+  have single (v : Fin 9) (different : v ≠ 3) : (fiber v).card=1 := by
+    change (univ.filter fun w => rankedTerminalProjection kept crossTerminalEmbed w=v).card=1
+    rw [rankedTerminalProjection_card_fiber,terminalRefinementCopiesAt_eq_of_disjoint kept crossTerminalEmbed v disjoint,
+      show terminalCollisionLabels kept crossTerminalEmbed={3} from collision,
+      ite_eq_right (by simpa using different)]
+  have ownerOfA (g : Fin 2) (x : Fin 5) (equal : refined g x=a) : g=0 := by
+    have ambient : crossTerminalEmbed g x=3 :=
+      (rankedTerminalEmbedding_projects kept crossTerminalEmbed g x).symm.trans
+        ((congrArg project equal).trans atA)
+    fin_cases g
+    · rfl
+    · have x2 : x=2 := (crossTerminalEmbed 1).injective ambient
+      subst x
+      exact (separate equal.symm).elim
+  have ownerOfB (g : Fin 2) (x : Fin 5) (equal : refined g x=b) : g=1 := by
+    have ambient : crossTerminalEmbed g x=3 :=
+      (rankedTerminalEmbedding_projects kept crossTerminalEmbed g x).symm.trans
+        ((congrArg project equal).trans atB)
+    fin_cases g
+    · have x3 : x=3 := (crossTerminalEmbed 0).injective ambient
+      subst x
+      exact (separate equal).elim
+    · rfl
+  have nodup (i : Fin (2*t)) : (supportTemplateRows kept refined i).Nodup :=
+    ((erasePieceIncidences_sublist template deleted _).nodup
+      (simple (finProdFinEquiv.symm i).2)).map (refined (finProdFinEquiv.symm i).1).injective
+  have balance := projectSectionMaximumMass_add_min_of_one_double
+    (supportTemplateRows kept refined) project 3 a b separate double single nodup
+  dsimp only at balance
+  rw [supportTemplateRows_degree_of_exclusive_owner kept refined 0 3 ownerOfA,
+    supportTemplateRows_degree_of_exclusive_owner kept refined 1 2 ownerOfB,
+    supportTemplateRows_length_sum] at balance
+  exact balance
+
+theorem benign_ranked_cover_empty_exact_mass :
+    rankedSectionProjectionMass benignHalfSixTriangleRows ∅ crossTerminalEmbed=22 := by
+  have simple : ∀ i, (benignHalfSixTriangleRows i).Nodup := by decide
+  have balance := rankedSectionProjectionMass_crossTerminal_of_one_conflict benignHalfSixTriangleRows
+    ∅ simple (no_delete.symm ▸ benign_disjoint)
+    (no_delete.symm ▸ benignHalfSixTriangleRows_cross_support_one_duplicate.1)
+  dsimp only at balance
+  rw [no_delete] at balance
+  have arithmetic :
+      min (occurrences (fun i => (benignHalfSixTriangleRows i).toFinset) 3).card
+        (occurrences (fun i => (benignHalfSixTriangleRows i).toFinset) 2).card=2 ∧
+      2*(∑ i, (benignHalfSixTriangleRows i).length)=24 := by decide +kernel
+  rw [arithmetic.1,arithmetic.2] at balance
+  omega
+
+/-- The empty mask already attains the exact optimum. The one-deletion
+mask raises the certificate while keeping the same exact optimum. -/
+theorem benign_ranked_cover_exact_mass_comparison :
+    ∃ mask : Finset (Fin 6 × Fin 5), mask.card=1 ∧
+      HalfSixJointIncidenceCover benignHalfSixTriangleRows ∅ ∧
+      HalfSixJointIncidenceCover benignHalfSixTriangleRows mask ∧
+      rankedSectionProjectionMass benignHalfSixTriangleRows ∅ crossTerminalEmbed=22 ∧
+      rankedSectionProjectionMass benignHalfSixTriangleRows mask crossTerminalEmbed=22 ∧
+      ∀ other, rankedSectionProjectionMass benignHalfSixTriangleRows other crossTerminalEmbed≤22 := by
+  classical
+  let template := benignHalfSixTriangleRows
+  have simple : ∀ i, (template i).Nodup := by decide
+  have emptyCover := benignHalfSixTriangleRows_cross_support_empty_cover_fails.2.1
+  refine ⟨removeRiverTerminal,by decide,emptyCover,emptyCover.mono (empty_subset _),
+    benign_ranked_cover_empty_exact_mass,?_,?_⟩
+  · rw [rankedSectionProjectionMass_eq_kept_mass_of_no_collision template _ _ simple
+      benign_terminal_no_collision,removeRiverTerminal_exact]
+    decide +kernel
+  · intro other
+    have upper := rankedSectionProjectionMass_le_max_empty_and_one_deletion template other crossTerminalEmbed simple
+    have mass : (∑ i, (template i).length)=12 := by decide +kernel
+    change _≤max (rankedSectionProjectionMass benignHalfSixTriangleRows ∅ crossTerminalEmbed)
+      (2*((∑ i, (template i).length)-1)) at upper
+    rw [benign_ranked_cover_empty_exact_mass,mass] at upper
+    exact upper
 
 end SourceAudit
 
