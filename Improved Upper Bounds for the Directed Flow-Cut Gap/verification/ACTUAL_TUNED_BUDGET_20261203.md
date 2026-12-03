@@ -263,5 +263,9 @@ original left-biased price rule. Lean equates this result to exhaustive
 selection for every demand list, permitted arc set and nonnegative
 price function. The executable checks include sixteen strictly
 positive price assignments on the ordered reference and a 43-arc
-graph whose last-ordered bridge is mandatory. Worst-case runtime for
-the general positive-price search remains open.
+graph whose last-ordered bridge is mandatory. The pruned search can
+still explore exponentially many branches. For example, with a sole
+demand path on an isolated earliest arc and a separate dense component
+of later positive-price arcs, both guards leave both choices in play
+until the required arc is reached. Complete bit-time accounting
+remains open.
