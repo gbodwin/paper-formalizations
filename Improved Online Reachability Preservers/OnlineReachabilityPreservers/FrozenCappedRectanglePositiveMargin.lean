@@ -253,4 +253,38 @@ theorem regularization_list_frozen_of_half_three_clipping_budget {half : Bool} {
     exact (Nat.not_lt_of_ge (Nat.mul_le_mul_left G tooLarge)) charged
   exact regularization_list_frozen_after_length_degree_clipping_of_positive_margin paths simple allowed hn hp dense long loss
 
+/-- Once admissible split pieces have a positive integer surplus after
+both width losses and both lower charges, repetition keeps at least `M/8`. -/
+theorem regularization_list_frozen_after_positive_exact_width_charge {V I : Type*}
+    [LinearOrder V] [Fintype V] [LinearOrder I] [Fintype I] {half : Bool} {k n p M : ℕ}
+    (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k (listRegularizedPaths paths (4*M/n) (4*M/p)))
+    (hn : 0<n) (hp : 0<p) (dense : n≤M) (long : p≤M)
+    (vertices : Fintype.card V≤n) (rows : Fintype.card I≤p) (upper : ∑ i, (paths i).length≤M)
+    (room : let K := ∑ i, (paths i).length
+      quadraticWidthTrimCharge n p M K+frozenLowerPeelCharge n p M<K) :
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M≤8*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ frozenListCaps n p M clean := by
+  let D := 4*M/n
+  let L := 4*M/p
+  let pieces := listRegularizedPaths paths D L
+  let K := ∑ i, (paths i).length
+  have posD : 0<D := (four_average_width hn dense).1
+  have posL : 0<L := (four_average_width hp long).1
+  have pieceSimple := listRegularizedPaths_simple paths simple D L
+  obtain ⟨mass,length,degree⟩ := regularization_list_mass_caps paths simple D L posD posL
+  obtain ⟨A,fitA,B,fitB,trim⟩ :=
+    listRegularizedPaths_exists_rectangle_of_quadratic_width_charge paths simple hn hp dense long vertices rows upper
+  refine regularization_list_frozen_of_positive_rounded_capped_rectangle pieces pieceSimple allowed hn hp dense long
+    length degree (mass.trans_le upper) A B fitA fitB ?_
+  have fee : ((M-1)/(4*n))*A.card+((M-1)/(4*p))*B.card≤frozenLowerPeelCharge n p M := by
+    simpa only [frozenLowerPeelCharge,Nat.mul_comm n,Nat.mul_comm p] using
+      (Nat.add_le_add (Nat.mul_le_mul_left ((M-1)/(4*n)) fitA) (Nat.mul_le_mul_left ((M-1)/(4*p)) fitB))
+  change K≤(∑ i ∈ B, ((pieces i).toFinset∩A).card)+quadraticWidthTrimCharge n p M K at trim
+  change quadraticWidthTrimCharge n p M K+frozenLowerPeelCharge n p M<K at room
+  have margin : ((M-1)/(4*n))*A.card+((M-1)/(4*p))*B.card < (∑ i ∈ B, ((pieces i).toFinset∩A).card) := by
+    omega
+  exact margin
+
 end OnlineReachabilityPreservers

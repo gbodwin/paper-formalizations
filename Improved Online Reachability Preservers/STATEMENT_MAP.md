@@ -5430,10 +5430,10 @@ suffices because disjoint copies retain at least \(M/8\), with both
 original budgets and all four original caps. The test also gives a
 distinct nonempty witness from distinct nonempty input. The general
 half-six cleaning statement remains open.
-[Charge from a lower mass bound](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L14)
-· [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
-· [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L141)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L171).
+[Charge from a lower mass bound](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L15)
+· [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L56)
+· [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L132)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L162).
 
 The exact rounded charges can also be checked at only the lower
 mass \(L\) and its successor \(L+1\), using the successor only if
@@ -5446,10 +5446,28 @@ successor check matters. The continuous charge test implies both
 integer checks. With the same two covers at half cutoff six, the
 integer checks give at least \(M/8\) within both original budgets
 and all four original caps.
-[Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L214)
-· [Continuous test implies both checks](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L243)
-· [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L268)
-· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L296).
+[Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L205)
+· [Continuous test implies both checks](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L234)
+· [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L259)
+· [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L287).
+
+For simple half-six-free input, a single deletion set on the original
+paths can hit a corner of every four-incidence rectangle formed by
+rows sharing two vertices, and cover the interval-triangle conflicts.
+After erasure, any two rows share at most one vertex and the interval
+split tests hold. Each erased incidence is counted once. At half cutoff six,
+with positive original budgets at most \(M\), the exact positive
+trim and peeling margin gives retention at least \(M/8\) with the
+four original-average caps. If the joint erasure leaves at least
+\(M/r\), measuring caps at the witness's own averages instead gives
+retention at least \(M/(392r)\) for indexed rows and
+\(M/(7056r)\) for distinct nonempty rows. Both use the original budgets.
+[Joint incidence cover](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L14)
+· [Unique intersections and safe intervals](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L21)
+· [Original averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L46)
+· [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L101)
+· [Output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L79)
+· [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L122).
 
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints

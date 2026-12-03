@@ -1984,16 +1984,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   integer charge test passes, simple input with positive budgets at
   most \(M\) gives a witness retaining at least \(M/8\), with both
   original budgets and all four original caps.
-  [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L55)
-  · [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L141)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L171).
+  [Integer charge test](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L56)
+  · [Indexed combined-cover witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L132)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L162).
   The exact rounded trim charges also give a two-point test. Check the
   lower mass \(L\) and, if \(L<M\), the next mass \(L+1\). This pays
   the charge at every possible remaining mass and gives the same
   retention and original caps under the same cover assumptions.
-  [Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L214)
-  · [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L268)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L296).
+  [Exact two-mass criterion](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L205)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L259)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCombinedCoverCharge.lean#L287).
+  For simple half-six-free input, one erasure can hit a corner of
+  every four-incidence rectangle formed by rows sharing two vertices
+  and cover the interval-triangle conflicts. Each erased incidence
+  is charged once. A positive trim and peeling margin gives the
+  original-average witness, and a bound on the retained fraction
+  gives the output-average witness. Both use the original budgets.
+  [Joint incidence cover](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L14)
+  · [Distinct nonempty original averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L101)
+  · [Distinct nonempty output averages](OnlineReachabilityPreservers/HalfSixJointIncidenceCover.lean#L122).
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.

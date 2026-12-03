@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.FrozenCappedRectanglePositiveMargin
 import OnlineReachabilityPreservers.HalfSixIntervalFrozenCover
 import OnlineReachabilityPreservers.OppositePruningMatching
 
@@ -114,26 +115,16 @@ theorem regularization_list_frozen_half_six_of_positive_interval_cover_charge {n
   let pruned := removeOppositeIntersections paths
   let K := ∑ i, (pruned i).length
   let C := (pieceIncidences pruned univ ∩ deleted).card
-  have actual : quadraticWidthTrimCharge n p M (K-C)+frozenLowerPeelCharge n p M<K-C := room
-  have paid : HalfSixIntervalCoverPaysRoundedPeel paths deleted M := by
-    let cost := quadraticWidthTrimCharge n p M (K-C)+frozenLowerPeelCharge n p M
-    change M+M*cost≤M*(K-C)
-    calc
-      _ = M*(cost+1) := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ (Nat.succ_le_of_lt actual)
-  obtain ⟨v,vFits,q,qFits,block,blockSimple,blockAllowed,kept,blockUpper,blockCaps⟩ :=
-    regularization_list_frozen_half_six_of_interval_cover_rounded_peel paths simple free hn hp dense long
-      deleted interval paid
-  have massPos : 0 < ∑ i, (block i).length := by
-    by_contra! zero
-    rw [Nat.eq_zero_of_le_zero zero,Nat.mul_zero] at kept
-    exact (hn.trans_le dense).not_ge kept
-  obtain ⟨i,_,nonempty⟩ := exists_ne_zero_of_sum_ne_zero massPos.ne'
-  obtain ⟨x,_⟩ := List.exists_mem_of_ne_nil _ (List.length_pos_iff.mp (Nat.pos_of_ne_zero nonempty))
-  obtain ⟨v',v'Fit,q',q'Fit,clean,cleanSimple,cleanAllowed,retained,cleanUpper,cleanCaps,_,_⟩ :=
-    exists_frozen_caps_from_fitting_path_block (half := true) block blockSimple blockAllowed blockCaps
-      (Nat.zero_lt_of_lt x.isLt) (Nat.zero_lt_of_lt i.isLt) vFits qFits massPos blockUpper
-  exact ⟨v',v'Fit,q',q'Fit,clean,cleanSimple,cleanAllowed,retained,cleanUpper,cleanCaps⟩
+  let kept := erasePieceIncidences pruned deleted
+  obtain ⟨keptSimple,widths,mass,upper⟩ :=
+    halfSixIntervalCover_erased_widths paths simple free deleted interval (4*M/n) (4*M/p)
+  change (∑ i, (kept i).length)+C=K at mass
+  have count : (∑ i, (kept i).length)=K-C := by omega
+  apply regularization_list_frozen_after_positive_exact_width_charge (half := true)
+    kept keptSimple widths hn hp dense long (by simp) (by simp) upper
+  dsimp only
+  rw [count]
+  exact room
 
 /-- Pay for opposite pruning with reverse-partner covers, pay for the
 interval-triangle cover, and use the remaining mass at the two exact

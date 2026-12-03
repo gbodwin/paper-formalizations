@@ -18,8 +18,8 @@ def HalfSixIntervalCoverPaysWidthCharge {n p : ℕ} (paths : Fin p → List (Fin
   let K := ∑ i, (pruned i).length
   let C := (pieceIncidences pruned univ ∩ deleted).card
   (retention+2)*M+2*retention*quadraticWidthTrimCharge n p M (K-C)≤2*retention*(K-C)
-
-private theorem halfSixIntervalCover_erased_widths {n p : ℕ}
+/-- The interval cover supplies admissible widths and counts actual deletions. -/
+theorem halfSixIntervalCover_erased_widths {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (free : HalfBridgeFree (Before paths) 6) (deleted : Finset (Fin p×Fin n))
     (cover : HalfSixIntervalTriangleIncidenceCover (removeOppositeIntersections paths) deleted)
