@@ -76,4 +76,18 @@ theorem spec {width : Nat} (count : Nat) (entries : List (Entry width)) :
     rw [topLen]
     omega
 
+theorem stored {width : Nat} (count : Nat) (entries : List (Entry width)) :
+    StoredBounded (run count entries).1 (min count entries.length*(width+1)+1) := by
+  let selected := (ordered entries).1.take count
+  have length : selected.length = min count entries.length := by
+    have sorted := (ordered_spec entries).1
+    have lengths := congrArg List.length sorted
+    simp only [List.length_map, OptimalQuotaCeiling.ordered, List.length_mergeSort] at lengths
+    simp only [selected, List.length_take, lengths]
+  have fit (x : Fraction) (hx : x ∈ selected.map Subtype.val) : (decode x).Bounded width := by
+    obtain ⟨y, _, rfl⟩ := List.mem_map.mp hx
+    exact BinaryFractionalRows.stored_raw_bound y.prop
+  have result := BinaryFractionalRows.sum_stored_bound (selected.map Subtype.val) width fit
+  simpa only [run, selected, List.length_map, length] using result
+
 end DirectedFlowCutGap.BinaryLargestQuota

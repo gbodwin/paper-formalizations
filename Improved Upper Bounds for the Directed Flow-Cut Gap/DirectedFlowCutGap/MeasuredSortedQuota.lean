@@ -1,0 +1,173 @@
+import DirectedFlowCutGap.BinaryLargestQuota
+import DirectedFlowCutGap.PaidMaskCount
+import DirectedFlowCutGap.MeasuredMandatoryMask
+import DirectedFlowCutGap.SortedSurplusGuard
+
+/-! Measure the original-graph sorted surplus predicate. Its arithmetic
+uses the supplied binary fractions, including their stored padding. -/
+namespace DirectedFlowCutGap.MeasuredSortedQuota
+
+open scoped NNRat
+open BinaryArithmetic (value lessEqual lessEqual_spec compare_spec)
+open BinaryRational (Fraction StoredBounded decode)
+open BinaryFractionalWalkOracle (Adjacency)
+open RationalEdgeThresholds (Weights)
+open RationalExactEdgeOracle (Edge)
+open RationalEdgeDecomposition (originalWeight originalTotal)
+open RationalNearUnitEdgeFamily (mandatory)
+open MeasuredCommonArcs (maskSupport mem_maskSupport)
+open MeasuredCommonQuotaPreparation (massWidth)
+open MeasuredUnitBudgetPreparation (arcFraction arcFraction_stored arcFraction_value arcMass arcMass_bounds arcMass_value)
+
+private def collect {n width : Nat} (A mask : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    List (BinaryLargestQuota.Entry width) :=
+  ((RetainedTapeInput.allPairs n).filter fun e => !mask[e.1.val][e.2.val]).map
+    fun e => ⟨arcFraction A w e, arcFraction_stored A w e positive (fits e)⟩
+
+private theorem collect_length {n width : Nat} (A mask : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (collect A mask w positive fits).length ≤ n*n := by
+  rw [collect, List.length_map]
+  refine (List.length_filter_le _ _).trans ?_
+  simp [RetainedTapeInput.allPairs]
+
+private theorem collect_values {n width : Nat} (A mask : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width)
+    (support : maskSupport mask = mandatory A w) :
+    (collect A mask w positive fits).map BinaryLargestQuota.value =
+      ((RetainedTapeInput.allPairs n).filter fun e => decide (e ∉ mandatory A w)).map
+        (originalWeight A w) := by
+  have rank (e : Edge n) : (!mask[e.1.val][e.2.val]) = decide (e ∉ mandatory A w) := by
+    apply Bool.eq_iff_iff.mpr
+    rw [decide_eq_true_eq]
+    simp only [Bool.not_eq_true', ← Bool.not_eq_true, ← mem_maskSupport, support]
+  simp only [collect, List.map_map, Function.comp_def, BinaryLargestQuota.value,
+    arcFraction_value, rank]
+
+private def quarters : Fraction := ⟨[true,true], [false,false,true], by decide⟩
+
+private def layout (n width : Nat) : Nat := 16*n*n+12*n+16*(width+1)^2+16
+
+def run {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
+    (positive : 1 ≤ width) (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) : Bool × Nat :=
+  let vertices := BinaryNaturalView.encode n
+  let maximum := BinaryNaturalView.encode span
+  let total := arcMass A w
+  let mask := MeasuredMandatoryMask.scan A w total.1
+  let mandatoryCount := PaidMaskCount.run mask.1
+  let quota := BinaryDivision.sub maximum.1 mandatoryCount.1
+  let largest := BinaryLargestQuota.run (value quota.1) (collect A mask.1 w positive fits)
+  let openBand := BinaryArithmetic.compare total.1.den total.1.num
+  let enough := lessEqual [false,false,true] vertices.1
+  let within := BinaryRational.le largest.1 quarters
+  (enough.1 && openBand.less && within.1, vertices.2+maximum.2+total.2+mask.2+mandatoryCount.2+
+    quota.2+largest.2+openBand.steps+enough.2+within.2+layout n width)
+
+private def comparisonWidth (n width : Nat) : Nat := massWidth n width + width + 3
+
+def budget (n width : Nat) : Nat :=
+  32*(width+1)^2 + BinaryFractionalRows.sumBound (n*n) width +
+    MeasuredMandatoryMask.budget n width (massWidth n width) + PaidMaskCount.budget n +
+    64*(width+n*n+1) + RecordedSort.budget (n*n) (2048*(width+1)^2) +
+    BinaryFractionalRows.sumBound (n*n) width + 8*(n*n)+8 +
+    33*(comparisonWidth n width+1) + 2048*(comparisonWidth n width+1)^2+layout n width
+
+theorem run_spec {n width : Nat} (A : Adjacency n) (w : Weights n) (span : Nat)
+    (limited : span ≤ n) (positive : 1 ≤ width) (dimension : n.size ≤ width)
+    (fits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    ((run A w span positive fits).1 = true ↔ SortedSurplusGuard.admits A w span) ∧
+      (run A w span positive fits).2 ≤ budget n width := by
+  let vertices := BinaryNaturalView.encode n
+  let maximum := BinaryNaturalView.encode span
+  let total := arcMass A w
+  let mask := MeasuredMandatoryMask.scan A w total.1
+  let mandatoryCount := PaidMaskCount.run mask.1
+  let quota := BinaryDivision.sub maximum.1 mandatoryCount.1
+  let off := collect A mask.1 w positive fits
+  let largest := BinaryLargestQuota.run (value quota.1) off
+  let B := comparisonWidth n width
+  have largestValue := (BinaryLargestQuota.spec (value quota.1) off).1
+  have weight := arcMass_value A w
+  obtain ⟨totalWidth, totalFee⟩ := arcMass_bounds A w positive fits
+  obtain ⟨support, maskFee⟩ := MeasuredMandatoryMask.scan_spec A w total.1 weight positive fits totalWidth
+  obtain ⟨mandatoryValue, mandatoryFit, mandatoryFee⟩ := PaidMaskCount.run_spec mask.1
+  have quotaValue : value quota.1 = span - (mandatory A w).card := by
+    dsimp only [quota]
+    rw [(BinaryDivision.sub_spec _ _).1, BinaryNaturalView.encode_value, mandatoryValue, support]
+  have above : (BinaryArithmetic.compare total.1.den total.1.num).less = true ↔ 1 < originalTotal A w := by
+    rw [(compare_spec _ _).1, ← weight]
+    change _ ↔ (1 : ℚ≥0) < (value total.1.num : ℚ≥0) / (value total.1.den : ℚ≥0)
+    rw [lt_div_iff₀ (Nat.cast_pos.mpr total.1.den_pos), one_mul]
+    norm_cast
+  constructor
+  · change ((lessEqual [false,false,true] vertices.1).1 &&
+        (BinaryArithmetic.compare total.1.den total.1.num).less &&
+        (BinaryRational.le largest.1 quarters).1) = true ↔ _
+    have enough : (lessEqual [false,false,true] vertices.1).1 = true ↔ 4 ≤ n := by
+      rw [(lessEqual_spec _ _).1, BinaryNaturalView.encode_value]
+      rfl
+    simp only [Bool.and_eq_true, and_assoc, enough, above, BinaryRational.le_decode,
+      RawNonnegativeRational.Code.le_eq_true]
+    change (4 ≤ n ∧ 1 < originalTotal A w ∧ (decode largest.1).value ≤ 3/4) ↔ _
+    rw [largestValue, quotaValue, collect_values A mask.1 w positive fits support]
+    rfl
+  · have spanWidth := (Nat.size_le_size limited).trans dimension
+    have vertexBits : vertices.1.length ≤ width := by
+      simpa only [vertices, BinaryNaturalView.encode_bits, ← Nat.size_eq_bits_len] using dimension
+    have spanBits : maximum.1.length ≤ width := by
+      simpa only [maximum, BinaryNaturalView.encode_bits, ← Nat.size_eq_bits_len] using spanWidth
+    have vertexFee := (BinaryNaturalView.encode_paid n).trans
+      (show 16*(n.size+1)^2 ≤ 16*(width+1)^2 by gcongr)
+    have spanFee := (BinaryNaturalView.encode_paid span).trans
+      (show 16*(span.size+1)^2 ≤ 16*(width+1)^2 by gcongr)
+    have quotaFee := (BinaryDivision.sub_spec maximum.1 mandatoryCount.1).2.2
+    have quotaCap : quota.2 ≤ 64*(width+n*n+1) := by
+      change quota.2 ≤ _ at quotaFee
+      change mandatoryCount.1.length ≤ n*n at mandatoryFit
+      omega
+    have offLen : off.length ≤ n*n := collect_length A mask.1 w positive fits
+    have taken : min (value quota.1) off.length ≤ n*n := (Nat.min_le_right _ _).trans offLen
+    have largestFee := (BinaryLargestQuota.spec (value quota.1) off).2
+    have sortFee : RecordedSort.budget off.length (2048*(width+1)^2) ≤
+        RecordedSort.budget (n*n) (2048*(width+1)^2) := by
+      unfold RecordedSort.budget
+      gcongr
+    have sumFee := BinaryFractionalWalkBounds.sumBound_mono (B := width) taken
+    have largestFit := BinaryLargestQuota.stored (value quota.1) off
+    have wideLargest : StoredBounded largest.1 B := by
+      apply BinaryFractionalWalkBounds.stored_mono largestFit
+      have product := Nat.mul_le_mul_right (width+1) taken
+      unfold B comparisonWidth massWidth
+      omega
+    have wideTotal : StoredBounded total.1 B :=
+      BinaryFractionalWalkBounds.stored_mono totalWidth (by unfold B comparisonWidth massWidth; omega)
+    have wideCap : StoredBounded quarters B := by
+      have three : 3 ≤ B := by unfold B comparisonWidth; omega
+      constructor <;> simp [quarters] <;> omega
+    have withinFee := BinaryRational.le_charge wideLargest wideCap
+    have aboveFee := (compare_spec total.1.den total.1.num).2.2
+    have aboveCap : (BinaryArithmetic.compare total.1.den total.1.num).steps ≤ 16*(B+1) := by
+      have fits : max total.1.den.length total.1.num.length ≤ B := max_le wideTotal.2 wideTotal.1
+      omega
+    have enoughFee := (lessEqual_spec [false,false,true] vertices.1).2
+    have enoughCap : (lessEqual [false,false,true] vertices.1).2 ≤ 17*(B+1) := by
+      have fits : max [false,false,true].length vertices.1.length ≤ B := by
+        apply max_le
+        · simp; unfold B comparisonWidth; omega
+        · unfold B comparisonWidth; omega
+      omega
+    change vertices.2+maximum.2+total.2+mask.2+mandatoryCount.2+quota.2+largest.2+
+      (BinaryArithmetic.compare total.1.den total.1.num).steps+
+      (lessEqual [false,false,true] vertices.1).2+(BinaryRational.le largest.1 quarters).2+layout n width ≤ _
+    change vertices.2 ≤ _ at vertexFee
+    change maximum.2 ≤ _ at spanFee
+    change total.2 ≤ _ at totalFee
+    change mask.2 ≤ MeasuredMandatoryMask.budget n width (massWidth n width) at maskFee
+    change mandatoryCount.2 ≤ _ at mandatoryFee
+    change largest.2 ≤ _ at largestFee
+    unfold budget
+    change _ ≤ _ + 33*(B+1)+2048*(B+1)^2+layout n width
+    omega
+
+end DirectedFlowCutGap.MeasuredSortedQuota

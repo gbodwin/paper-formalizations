@@ -1099,6 +1099,8 @@ import DirectedFlowCutGap.MeasuredResidualPreparation
 import DirectedFlowCutGap.MeasuredResidualSelection
 import DirectedFlowCutGap.MeasuredResidualWire
 import DirectedFlowCutGap.MeasuredScaledInputWidths
+import DirectedFlowCutGap.MeasuredSortedBlock
+import DirectedFlowCutGap.MeasuredSortedQuota
 import DirectedFlowCutGap.MeasuredSparsestDistances
 import DirectedFlowCutGap.MeasuredSparsestTape
 import DirectedFlowCutGap.MeasuredSparsestThreshold
@@ -1709,6 +1711,7 @@ import DirectedFlowCutGap.SurplusExcessWire
 import DirectedFlowCutGap.TabulatedIntegralFlow
 import DirectedFlowCutGap.TerminalArrayAssembly
 import DirectedFlowCutGap.TerminalPorts
+import DirectedFlowCutGap.TightLabelSpan
 import DirectedFlowCutGap.TinyEdgePreprocessing
 import DirectedFlowCutGap.TotalAddressedExecution
 import DirectedFlowCutGap.TotalGuardedPackedExecution
