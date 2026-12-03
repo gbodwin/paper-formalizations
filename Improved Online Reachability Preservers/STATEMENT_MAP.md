@@ -4458,6 +4458,20 @@ The distinct nonempty version takes the simpler sufficient condition
 · [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
 
+Each odd sum of original degree and pruned start count strengthens
+the mass bound by one incidence in the doubled count. For simple
+indexed input at half-five with positive budgets and \(M\ge n,p\),
+let \(T\) be the sum of \(M\), the number of nonempty rows and the
+number of these odd sums. The test \(4T^2+124MC<62MT\) uses the
+exact integer peeling charge \(C\). Having at least \(3M/40\) odd
+original degrees gives a simpler input-only test, also for distinct
+nonempty output from distinct nonempty input. Both keep both original
+budgets, all four original caps, and mass at least \(M/8\).
+[Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
+· [Original odd degrees](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L63)
+· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
+· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
+
 A regular path family with any common integer degree and row
 length at least two can exclude full bridges at every prescribed
 finite cutoff. Disjoint copies preserve the exact regularity. When

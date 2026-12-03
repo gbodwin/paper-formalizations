@@ -1291,6 +1291,23 @@ holds throughout the mean-length intervals \([82/5,20]\) and
 · [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
 
+Let \(d(v)\) be the original degree, \(s(v)\) the number of pruned
+paths starting at \(v\), and \(k(v)\) the retained degree. The half-three
+pruning bound \(d(v)+s(v)\le 2k(v)\) can be rounded at every vertex.
+Thus \(2K\ge T=M+b+o\), with \(b\) the number of nonempty input rows
+and \(o\) the number of vertices for which \(d(v)+s(v)\) is odd.
+The sum \(b+o\) also bounds the number of odd original degrees. At
+half cutoff five, \(3M\le40(b+o)\) gives \(K\ge43M/80\). The crop
+score at that ratio pays both lower charges. With exact total
+lower-cap charge \(C\), the inequality \(4T^2+124MC<62MT\)
+also suffices. Both tests retain at least \(M/8\) within both original
+budgets and at all four original caps. The odd-degree test also gives
+distinct nonempty output from distinct nonempty input.
+[Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
+· [Original odd degrees](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L63)
+· [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
+· [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
+
 Output-average cleaning at half cutoff five also works for the feasible
 literal maximum over distinct nonempty paths. If every row of the indexed
 witness has length at least two, half-two exclusion already makes the rows

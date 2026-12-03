@@ -1398,6 +1398,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Positive crop margin](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L13)
   · [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
+- Rounding the pruning bound at each vertex also gives a half-five
+  witness if at least \(3M/40\) vertices have odd original degree.
+  The witness retains at least \(M/8\) with both original budgets
+  and all four original bounds. With positive indexed budgets at
+  most \(M\), a second test uses the exact integer peeling charges,
+  the number of nonempty input rows, and the number of vertices
+  whose original degree plus pruned start count is odd.
+  [Pruning with vertex parity](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L38)
+  · [Exact half-five charge test](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L137)
+  · [Distinct nonempty odd-degree witness](OnlineReachabilityPreservers/HalfFivePruningParity.lean#L174).
 - For each fixed finite cutoff, sufficiently large original budgets
   and both original averages at most 128 give a full-bridge-free
   witness through that cutoff. The distinct nonempty simple input
