@@ -2055,6 +2055,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Terminal-only lower bound](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L587)
   · [Total lower bound](OnlineReachabilityPreservers/HalfSixAdaptiveCutLowerBound.lean#L602).
 
+  Add a disjoint directed bipartite graph with $g$ vertices per side
+  and a row for every edge. All rows still have length two,
+  unique pairwise intersections, and half-bridge exclusion at
+  every size. The new budgets are $n=6g+1$ and $p=6g+g^2$, with
+  mass $M=12g+2g^2$. For $g\ge12$, the original degree cap
+  $D=\lfloor4M/n\rfloor$ lies in $[g,2g-1]$.
+  The shared terminal still has degree $4g$, so $d/D\le4$ there.
+  Every consecutive split that keeps all incidences, respects
+  this cap, and preserves half-six exclusion uses at least $g$ cuts
+  on the gadget vertices. If the gadget corners stay fixed, at least
+  $g$ cuts must be at the shared terminal. Keeping only the
+  bipartite rows retains at least two thirds of the mass,
+  meets both budgets and all four original caps, and excludes full
+  bridges at every size.
+  [Padded input half-bridge exclusion](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L368)
+  · [Reference width](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L373)
+  · [Cuts on gadget vertices](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L381)
+  · [Cuts at the shared terminal](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L391)
+  · [Terminal degree ratio](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L430)
+  · [Bipartite witness and caps](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L485)
+  · [Full exclusion for the witness](OnlineReachabilityPreservers/HalfSixAdaptiveCutReferenceWidth.lean#L172).
+
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
   original-average witness of mass at least \(M/288\) if it retains
