@@ -590,4 +590,194 @@ theorem rowReversalPaths_two_class_sum_loss {I : Type*} [LinearOrder I] [Fintype
       rowReversal_repair_block_bound wide sub classes (fun {_ _ _ _} => separated) e
     _ = _ := by simp
 
+open scoped Classical in
+/-- Every row in the complete reversal family has the same length. -/
+theorem rowReversalPaths_length_complete (copies : ℕ) (row : I) :
+    (rowReversalPaths (⊤ : SimpleGraph I) copies row).length = (Fintype.card I - 1) * copies := by
+  classical
+  let items := rowReversalItems (⊤ : SimpleGraph I) copies row
+  let targets := (univ.erase row) ×ˢ (univ : Finset (Fin copies))
+  let group (v : RowReversalVertex (⊤ : SimpleGraph I) copies) := rowReversalGroupOf v
+  let neighbor (v : RowReversalVertex (⊤ : SimpleGraph I) copies) :=
+    if row = (group v).1 then (group v).2 else (group v).1
+  let forward (v : RowReversalVertex (⊤ : SimpleGraph I) copies) : I × Fin copies :=
+    (neighbor v, (ofLex v).2)
+  have order (v : RowReversalVertex (⊤ : SimpleGraph I) copies) : (group v).1 < (group v).2 :=
+    (ofLex v).1.property.1
+  have groupNeighbors (v : RowReversalVertex (⊤ : SimpleGraph I) copies) (member : v ∈ items) :
+      neighbor v ≠ row ∧ group v = (min row (neighbor v), max row (neighbor v)) := by
+    rcases mem_rowReversalItems.mp member with first | second
+    · change row = (group v).1 at first
+      have less := first ▸ order v
+      have other : neighbor v = (group v).2 := by simp [neighbor, first]
+      rw [other, min_eq_left less.le, max_eq_right less.le]
+      exact ⟨less.ne', Prod.ext first.symm rfl⟩
+    · change row = (group v).2 at second
+      have less := second ▸ order v
+      have other : neighbor v = (group v).1 := by simp [neighbor, second, (order v).ne']
+      rw [other, min_eq_right less.le, max_eq_left less.le]
+      exact ⟨less.ne, Prod.ext rfl second.symm⟩
+  have equalCount : items.card = targets.card := by
+    apply card_nbij forward
+    · intro v member
+      exact mem_product.mpr ⟨mem_erase.mpr ⟨(groupNeighbors v member).1, mem_univ _⟩, mem_univ _⟩
+    · intro a ha b hb eq
+      have same : neighbor a = neighbor b := congrArg Prod.fst eq
+      have groups : group a = group b := by
+        rw [(groupNeighbors a ha).2, (groupNeighbors b hb).2, same]
+      have fstEq : (ofLex a).1 = (ofLex b).1 := Subtype.ext (congrArg toLex groups)
+      have sndEq : (ofLex a).2 = (ofLex b).2 := congrArg (fun pair : I × Fin copies => pair.2) eq
+      exact ofLex.injective (Prod.ext fstEq sndEq)
+    · intro t member
+      have different : t.1 ≠ row := (mem_erase.mp (mem_product.mp member).1).1
+      rcases lt_or_gt_of_ne different with below | above
+      · let edge : RowReversalGroup (⊤ : SimpleGraph I) :=
+          ⟨toLex (t.1, row), below, below.ne⟩
+        let v : RowReversalVertex (⊤ : SimpleGraph I) copies := toLex (edge, t.2)
+        refine ⟨v, mem_rowReversalItems.mpr (Or.inr rfl), ?_⟩
+        exact Prod.ext (ite_eq_right different.symm) rfl
+      · let edge : RowReversalGroup (⊤ : SimpleGraph I) :=
+          ⟨toLex (row, t.1), above, above.ne⟩
+        let v : RowReversalVertex (⊤ : SimpleGraph I) copies := toLex (edge, t.2)
+        refine ⟨v, mem_rowReversalItems.mpr (Or.inl rfl), ?_⟩
+        exact Prod.ext (ite_eq_left rfl) rfl
+  unfold rowReversalPaths
+  rw [List.length_map, length_sort]
+  change items.card = _
+  rw [equalCount]
+  change ((univ.erase row) ×ˢ (univ : Finset (Fin copies))).card = _
+  rw [card_product, card_erase_of_mem (mem_univ _)]
+  simp
+
+/-- A repair that keeps complete rows and leaves unique intersections
+can keep at most one row of the complete reversal family. -/
+theorem rowReversalPaths_complete_whole_row_bound (p : ℕ) (keep : Finset (Fin p))
+    (unique : ∀ ⦃i j x y⦄, i ∈ keep → j ∈ keep → i ≠ j →
+      x ∈ rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 i →
+      x ∈ rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 j →
+      y ∈ rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 i →
+      y ∈ rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 j → x = y) :
+    keep.card ≤ 1 ∧
+      p * (∑ i ∈ keep, (rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 i).length) ≤
+        ∑ i, (rowReversalPaths (⊤ : SimpleGraph (Fin p)) 2 i).length := by
+  have small : keep.card ≤ 1 := Finset.card_le_one_iff.mpr (by
+    intro i j hi hj
+    by_contra different
+    have edge : (⊤ : SimpleGraph (Fin p)).Adj i j := different
+    obtain ⟨x, y, xy, yx⟩ := (rowReversalPaths_reverse_iff (⊤ : SimpleGraph (Fin p))
+      (by decide : 2 ≤ 2) i j).mpr edge
+    exact listBefore_ne xy (unique hi hj different xy.1 yx.2.1 xy.2.1 yx.1))
+  refine ⟨small, ?_⟩
+  simp only [rowReversalPaths_length_complete, Fintype.card_fin, Finset.sum_const,
+    nsmul_eq_mul, Finset.card_univ]
+  calc
+    p * (keep.card * ((p - 1) * 2)) ≤ p * (1 * ((p - 1) * 2)) :=
+      Nat.mul_le_mul_left p (Nat.mul_le_mul_right _ small)
+    _ = p * ((p - 1) * 2) := by rw [Nat.one_mul]
+
+/-- Keep both copies of a reversed block on its lower row and one
+copy on its upper row. -/
+noncomputable def rowReversalRepairPaths (G : SimpleGraph I) (i : I) : List (RowReversalVertex G 2) :=
+  (rowReversalPaths G 2 i).filter (fun v =>
+    decide (i = (rowReversalGroupOf v).1 ∨ (ofLex v).2 = 0))
+
+theorem rowReversalRepairPaths_sublist (G : SimpleGraph I) (i : I) :
+    (rowReversalRepairPaths G i).Sublist (rowReversalPaths G 2 i) := List.filter_sublist
+
+theorem rowReversalRepairPaths_unique_intersections {G : SimpleGraph I}
+    {i j : I} {x y : RowReversalVertex G 2} (different : i ≠ j)
+    (xi : x ∈ rowReversalRepairPaths G i) (xj : x ∈ rowReversalRepairPaths G j)
+    (yi : y ∈ rowReversalRepairPaths G i) (yj : y ∈ rowReversalRepairPaths G j) : x = y := by
+  have block {a b : I} (earlier : a < b) {v : RowReversalVertex G 2}
+      (onA : v ∈ rowReversalRepairPaths G a) (onB : v ∈ rowReversalRepairPaths G b) :
+      rowReversalGroupOf v = (a, b) ∧ (ofLex v).2 = 0 := by
+    have ownersA := mem_rowReversalPaths.mp ((rowReversalRepairPaths_sublist G a).subset onA)
+    have ownersB := mem_rowReversalPaths.mp ((rowReversalRepairPaths_sublist G b).subset onB)
+    have sorted : (rowReversalGroupOf v).1 < (rowReversalGroupOf v).2 := (ofLex v).1.property.1
+    have pair : rowReversalGroupOf v = (a, b) := by
+      rcases ownersA with first | first <;> rcases ownersB with second | second
+      · exact (earlier.ne (first.trans second.symm)).elim
+      · exact Prod.ext first.symm second.symm
+      · rw [first, second] at earlier
+        exact (earlier.not_gt sorted).elim
+      · exact (earlier.ne (first.trans second.symm)).elim
+    have picked : b = (rowReversalGroupOf v).1 ∨ (ofLex v).2 = 0 :=
+      of_decide_eq_true (List.mem_filter.mp onB).2
+    exact ⟨pair, picked.resolve_left (fun same => earlier.ne' (same.trans (congrArg Prod.fst pair)))⟩
+  have h : rowReversalGroupOf x = rowReversalGroupOf y ∧ (ofLex x).2 = (ofLex y).2 := by
+    rcases lt_or_gt_of_ne different with earlier | earlier
+    · exact ⟨(block earlier xi xj).1.trans (block earlier yi yj).1.symm,
+        (block earlier xi xj).2.trans (block earlier yi yj).2.symm⟩
+    · exact ⟨(block earlier xj xi).1.trans (block earlier yj yi).1.symm,
+        (block earlier xj xi).2.trans (block earlier yj yi).2.symm⟩
+  exact ofLex.injective (Prod.ext (Subtype.ext (congrArg toLex h.1)) h.2)
+
+/-- Three cyclic comparisons on distinct rows cannot occur in reversal
+paths. The block order would put all three comparisons in one two-row block. -/
+theorem rowReversalPaths_no_directed_three_cycle {G : SimpleGraph I} {copies : ℕ}
+    {i j k : I} {x y z : RowReversalVertex G copies} (ij : i ≠ j) (jk : j ≠ k) (ik : i ≠ k)
+    (xy : Before (rowReversalPaths G copies) i x y)
+    (yz : Before (rowReversalPaths G copies) j y z)
+    (zx : Before (rowReversalPaths G copies) k z x) : False := by
+  have monotone {r u v} (step : Before (rowReversalPaths G copies) r u v) :
+      (ofLex u).1 ≤ (ofLex v).1 := by
+    have rank := rowReversalBefore_rank step
+    unfold rowReversalRank at rank
+    rcases Prod.Lex.toLex_lt_toLex.mp rank with before | ⟨same, _⟩
+    · exact before.le
+    · exact same.le
+  have groupY : (ofLex y).1 = (ofLex x).1 :=
+    le_antisymm ((monotone yz).trans (monotone zx)) (monotone xy)
+  have groupZ : (ofLex z).1 = (ofLex x).1 :=
+    le_antisymm (monotone zx) ((monotone xy).trans (monotone yz))
+  have groupY' : rowReversalGroupOf y = rowReversalGroupOf x :=
+    congrArg (fun g : RowReversalGroup G => ofLex g.val) groupY
+  have groupZ' : rowReversalGroupOf z = rowReversalGroupOf x :=
+    congrArg (fun g : RowReversalGroup G => ofLex g.val) groupZ
+  have ownsI := mem_rowReversalPaths.mp xy.1
+  have ownsJ := mem_rowReversalPaths.mp yz.1
+  have ownsK := mem_rowReversalPaths.mp zx.1
+  unfold rowReversalIncludes at ownsI ownsJ ownsK
+  rw [groupY'] at ownsJ
+  rw [groupZ'] at ownsK
+  rcases ownsI with hi | hi <;> rcases ownsJ with hj | hj <;> rcases ownsK with hk | hk <;>
+    first
+    | exact ij (hi.trans hj.symm)
+    | exact ik (hi.trans hk.symm)
+    | exact jk (hj.trans hk.symm)
+
+open scoped Classical in
+/-- The two-copy repair retains exactly three incidences per block,
+out of the original four. -/
+theorem rowReversalRepairPaths_mass (G : SimpleGraph I) [Fintype (RowReversalGroup G)] :
+    4 * (∑ i, (rowReversalRepairPaths G i).length) = 3 * ∑ i, (rowReversalPaths G 2 i).length := by
+  rw [rowReversal_mass_by_edges _ (fun i =>
+    (rowReversalRepairPaths_sublist G i).nodup (rowReversalPaths_simple G 2 i)),
+    rowReversal_mass_count]
+  have edgeMass (e : RowReversalGroup G) :
+      (∑ b : Fin 2, (occurrences (fun i => (rowReversalRepairPaths G i).toFinset) (toLex (e, b))).card) = 3 := by
+    rw [Fin.sum_univ_two, rowReversal_retained_degree (rowReversalRepairPaths_sublist G),
+      rowReversal_retained_degree (rowReversalRepairPaths_sublist G)]
+    simp [rowReversalRepairPaths, mem_rowReversalPaths, rowReversalIncludes, rowReversalGroupOf,
+      e.property.1.ne', e.property.1.ne]
+  simp [edgeMass]
+  omega
+
+open scoped Classical in
+/-- Three incidences per block is optimal among repairs by sublists with
+unique intersections. -/
+theorem rowReversalRepairPaths_mass_optimal (G : SimpleGraph I) [Fintype (RowReversalGroup G)]
+    (kept : I → List (RowReversalVertex G 2))
+    (sub : ∀ i, (kept i).Sublist (rowReversalPaths G 2 i))
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) :
+    (∑ i, (kept i).length) ≤ ∑ i, (rowReversalRepairPaths G i).length := by
+  have loss := rowReversalPaths_two_class_sum_loss (by decide : 1 ≤ 2) sub (fun _ => false)
+    (fun {_ _ _ _} different xy yx =>
+      (listBefore_ne xy (unique different xy.1 yx.2.1 xy.2.1 yx.1)).elim)
+  simp at loss
+  rw [rowReversal_mass_count] at loss
+  have mass := rowReversalRepairPaths_mass G
+  rw [rowReversal_mass_count] at mass
+  omega
+
 end OnlineReachabilityPreservers

@@ -2170,6 +2170,27 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   incidences.
   [Exact interval criterion](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L759) · [Finest owner partition](OnlineReachabilityPreservers/HighGirthIntervalJointCover.lean#L820) · [Safe layer choices](OnlineReachabilityPreservers/HighGirthLayeredRepair.lean#L46) · [Retention from conflict density](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L302) · [Indexed output-average witness](OnlineReachabilityPreservers/HighGirthSupportDensityRepair.lean#L372) · [Repair with a forced four-cycle](OnlineReachabilityPreservers/InterleavedTerminalColorExample.lean#L483)
 
+  Keeping an independent set in the graph of row configurations
+  gives a joint cover by deleting all other rows. With a proper
+  coloring using $l$ colors, the heaviest color class keeps at
+  least $M/l$ incidences. Components of size at most $l$ supply
+  such a coloring. For simple half-six-free input of mass $M$ and
+  positive budgets at most $M$, this gives an indexed
+  output-average witness of mass at least $M/(392l)$ within the
+  two original budgets.
+  [Joint cover from an independent set](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L25) · [Coloring from component size](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L92) · [Indexed output-average witness](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L121)
+
+  The construction with two shared vertices in each reversal block can
+  have a complete graph of row configurations on $p$ rows even
+  under half-bridge exclusion at every cutoff. For $p$ at least
+  two, retaining whole rows with unique intersections keeps at
+  most a $1/p$ fraction of the original mass. Deleting one
+  incidence within each reversal block instead gives unique
+  intersections and safe triangle intervals. This retains exactly
+  three quarters of the original mass and attains the largest
+  mass among sublist repairs with unique intersections.
+  [Unbounded color requirement](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L154) · [Whole-row retention limit](OnlineReachabilityPreservers/HalfBridgeReversalGraphs.lean#L654) · [Optimal within-row repair](OnlineReachabilityPreservers/HalfSixMotifColorRepair.lean#L171)
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
