@@ -2368,14 +2368,27 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   most $M$, the indexed cleaner retains at least $M/1568$. With
   distinct nonempty simple half-six-free input, positive budgets,
   and $M$ at least the vertex budget, the distinct nonempty cleaner
-  retains at least $M/28224$. Both cleaners stay within both budgets
-  and preserve half-six exclusion at the output averages.
+  retains at least $M/28224$. Both cleaners stay within both budgets,
+  preserve half-six exclusion, and meet the caps at their output averages.
   [Finite hitting bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L13)
   · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L275)
   · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L301)
   · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L315)
   · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L329)
   · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L346).
+
+  These pattern counts can grow quadratically even when a single
+  deletion meets both tests. Use the increasing row $(0,1,\ldots,m)$
+  followed by the rows $(j,0)$ in increasing order of $j=1,\ldots,m$.
+  This family has $3m+1$ incidences, excludes half-bridges at every
+  cutoff, and yields at least $\binom{m}{2}$ distinct rectangle unions.
+  Deleting the occurrence of $0$ on the increasing row meets every
+  union. The rows contain no directed triangle on three distinct
+  paths, so both triangle interval tests also hold. In particular,
+  no constant multiple of the input mass bounds the raw number of
+  patterns for all half-bridge-free inputs.
+  [The family and its one-deletion cover](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L201)
+  · [Unbounded pattern count per incidence](OnlineReachabilityPreservers/HalfSixJointPatternStars.lean#L224).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

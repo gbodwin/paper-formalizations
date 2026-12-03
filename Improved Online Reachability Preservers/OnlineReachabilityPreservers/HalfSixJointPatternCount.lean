@@ -359,4 +359,15 @@ theorem regularization_literal_output_average_half_six_of_sparse_joint_patterns
   exact regularization_literal_output_average_half_six_of_mixed_rectangle_and_triangle_cover
     paths distinct valid deleted mixed interval charge free hn hp dense
 
+/-- The union of two rectangles sharing one incidence is counted once by
+its occupied cells, independently of how the rectangles were listed. -/
+theorem mixedRectangleUnion_mem_jointRepairPatterns {n p : ℕ}
+    {paths : Fin p → List (Fin n)} {i j k : Fin p} {x y z : Fin n}
+    (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k) (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
+    (xi : x ∈ paths i) (xj : x ∈ paths j) (xk : x ∈ paths k)
+    (yi : y ∈ paths i) (yj : y ∈ paths j) (zi : z ∈ paths i) (zk : z ∈ paths k) :
+    commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z ∈ jointRepairPatterns paths :=
+  mem_jointRepairPatterns.mpr
+    (Or.inl ⟨i, j, k, x, y, z, ij, ik, jk, xy, xz, yz, xi, xj, xk, yi, yj, zi, zk, rfl⟩)
+
 end OnlineReachabilityPreservers
