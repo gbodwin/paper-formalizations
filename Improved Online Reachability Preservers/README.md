@@ -1737,6 +1737,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   meets every reverse return at the original degree width. The older test of
   [covering the separated endpoints](OnlineReachabilityPreservers/HalfFivePairThresholdRepair.lean#L458)
   requires at least four deletions in that example.
+- After the degree-threshold deletion, the
+  [supported conflicts from cutting the paths](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L167)
+  disappear exactly when the occupied piece pairs of each row pair
+  form a matching, for valid retained incidences of simple half-two-free
+  input. Shared copies occupy
+  [reverse-ordered piece pairs](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L262).
+  The [number of occupied pairs](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L283)
+  is at most the sum of the two shared-copy piece counts minus one
+  when at least one pair is occupied.
+  [Maximum-weight matching for each row pair](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L452)
+  minimizes the number of rejected shared copies for that pair.
+  The actual deletion union counts repeated incidences once and
+  is bounded by the sum of those pair losses.
+  [The indexed cleaning theorem](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L558)
+  and [the distinct nonempty form](OnlineReachabilityPreservers/HalfFivePairPieceRepair.lean#L593)
+  give \(M/8\) and all four original caps for simple half-five-free
+  input with a fitting rectangle whose repaired mass exceeds the
+  rounded peeling charges. At the original widths of a
+  [distinct half-bridge-free example](OnlineReachabilityPreservers/HalfFivePairPieceAudit.lean#L43),
+  [one shared-witness deletion](OnlineReachabilityPreservers/HalfFivePairPieceAudit.lean#L105)
+  clears all supported conflicts in a fitting rectangle, and
+  [covering the endpoints of those conflicts](OnlineReachabilityPreservers/HalfFivePairPieceAudit.lean#L173)
+  takes at least four deletions.
 - [Repairing both actual cuts in degree-first order](OnlineReachabilityPreservers/HalfFiveDegreeFirstCleaning.lean)
   also gives \(M/5000\), both original budgets, and all four original
   caps at half cutoff five. The union of the crossed degree comparisons
