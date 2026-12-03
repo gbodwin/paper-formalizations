@@ -11,7 +11,7 @@ open Finset
 
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem outputAverageCaps_of_uniform {V I : Type*} [DecidableEq V] [Fintype V] [Fintype I]
+theorem outputAverageCaps_of_uniform {V I : Type*} [DecidableEq V] [Fintype V] [Fintype I]
     (paths : I → List V) (simple : ∀ i, (paths i).Nodup) {d l : ℕ}
     (degree : ∀ v, (occurrences (fun i => (paths i).toFinset) v).card = d)
     (length : ∀ i, (paths i).length = l) : listOutputAverageCaps paths := by

@@ -189,7 +189,7 @@ section OrderedPaths
 
 variable {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V]
 
-private theorem projectionFiberCard_row (paths : I → List V) (i : I) :
+theorem projectionFiberCard_row (paths : I → List V) (i : I) :
     projectionFiberCard (pieceIncidences paths univ) Prod.fst i = (paths i).toFinset.card := by
   classical
   let embed : V ↪ I × V := ⟨fun v => (i,v),fun _ _ equal => congrArg Prod.snd equal⟩
@@ -206,7 +206,7 @@ private theorem projectionFiberCard_row (paths : I → List V) (i : I) :
   rw [projectionFiberCard,eq,card_map]
 
 omit [LinearOrder I] in
-private theorem projectionFiberCard_vertex (paths : I → List V) (v : V) :
+theorem projectionFiberCard_vertex (paths : I → List V) (v : V) :
     projectionFiberCard (pieceIncidences paths univ) Prod.snd v =
       (occurrences (fun i => (paths i).toFinset) v).card := by
   classical

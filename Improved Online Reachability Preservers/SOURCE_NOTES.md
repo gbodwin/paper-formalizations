@@ -1091,13 +1091,34 @@ Applied after the two-projection refinement, this yields a
 factor-four incidence subset of mass at least
 \(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\), or
 \(M\le102400(1+\lfloor\log_2 M\rfloor)^2\) times the size of
-one occupied input support. These results leave the path-witness
-transfer and the general constant-retention claim open.
+one occupied input support.
 [Residual rectangle](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L37)
 · [Removal cost](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L122)
 · [Disjoint extraction](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L192)
 · [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
 · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
+
+The incidence witness preserves exact mass and both caps after
+erasure and restriction to its occupied supports. These operations
+preserve the original half or full bridge exclusion through its
+cutoff. In the two low-mean alternatives, repeated singletons or one
+row on distinct vertices give the indexed witness. Both budgets fit.
+At any cutoff and positive input mass \(M\), the factor-four
+output-average witness therefore retains at least
+\(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\). With distinct nonempty
+input and a cutoff of at least two, the literal transfer costs
+another factor of 18. When \(M<n\), a single row on \(M\) vertices
+fits the literal budgets and keeps all the mass. These results apply
+at the unrestricted indexed maximum and at the feasible exact-budget
+distinct maximum for their own exclusion mode. General constant-fraction
+retention at the starting averages remains open, as does general
+constant-fraction retention at the output averages. Lemma 39's printed
+comparison with the half-bridge maximum also remains open in general.
+[Exact incidence transfer](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L12)
+· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L112)
+· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
+· [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
+· [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free

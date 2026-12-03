@@ -4874,11 +4874,27 @@ either obeys the bound \(102400(1+\lfloor\log_2 M\rfloor)^2\)
 times the size of one of its occupied supports or retains an incidence
 subset with both factor-four caps and mass at least
 \(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\).
-The transfer to the path-system statements and constant-retention
-cleaning remain open.
 [Disjoint extraction](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L192)
 · [Pooling](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L360)
 · [Incidence alternatives](OnlineReachabilityPreservers/DensityRectanglePacking.lean#L518).
+
+The factor-four incidence subset transfers to simple paths at its
+occupied row and vertex counts, with exact mass and the original
+cutoff and exclusion mode. Low-mean alternatives use one row or
+repeated singletons. The indexed cleaning theorem needs positive
+mass and retains \(M/[2^{35}(1+\lfloor\log_2 M\rfloor)^2]\)
+at factor four in both output means. The distinct theorem assumes
+positive budgets, distinct nonempty input and cutoff at least two.
+It pays one further factor of 18, with all the mass retained when
+\(M<n\). Both the unrestricted indexed and feasible exact-budget
+distinct extrema inherit the same conclusions in their own modes.
+The general constant-retention and half-to-full benchmark claims
+remain open.
+[Exact incidence transfer](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L12)
+· [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L112)
+· [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L165)
+· [Indexed maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L199)
+· [Feasible distinct maximum](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L215).
 
 The logarithmic-square loss of the factor-256 indexed witness has the
 correct order for fixed-factor subsequence deletion on full-bridge-free
