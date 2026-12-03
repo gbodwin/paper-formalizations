@@ -29,6 +29,13 @@ private def longWeights : RationalEdgeThresholds.Weights 11 :=
     if u == 10 then ⟨[true],[false,false,true,false,false,true,true],by decide⟩
     else ⟨[true],[true,false,false,true],by decide⟩
 
+private def connectedThree : Adjacency 3 := Vector.ofFn fun u => Vector.ofFn fun v => u != v
+
+private def mixedWeights : RationalEdgeThresholds.Weights 3 :=
+  Vector.ofFn fun u => Vector.ofFn fun v =>
+    if u == 0 && v == 1 then BinaryRational.one
+    else ⟨[true],[false,true,false,true],by decide⟩
+
 def main : IO Unit := do
   let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
   let source := MeasuredRescaleWire.encode pathGraph halfWeights
@@ -73,3 +80,15 @@ def main : IO Unit := do
       throw (IO.userError "the profile-backed fallback changed its paid cut or tape")
   | _ => throw (IO.userError "the profile-backed path was refused")
   IO.println "PASS a nine-edge demand path uses the supplied factor-two fallback and preserves the full tape"
+  let mixed := MeasuredRescaleWire.encode connectedThree mixedWeights
+  let paidUnit := RationalFactorTunedResidual.paidEdges connectedThree mixedWeights 1
+  let residual := HeavyResidualSurplusQuota.remove connectedThree paidUnit
+  unless paidUnit.card == 1 && !(residual[0][1]) && residual[0][2] && residual[2][1] &&
+      RationalFactorTunedResidual.hasTwoHopCover residual do
+    throw (IO.userError "the mixed graph did not require its certified two-hop route")
+  match RationalTunableEdgeWire.drawSingletonPaid inaccessible mixed tape with
+  | some ⟨3,(cut,rest)⟩ =>
+    unless cut == paidUnit && rest == tape do
+      throw (IO.userError "the structural shortcut changed its cut or unread tape")
+  | _ => throw (IO.userError "the two-hop certified singleton was refused")
+  IO.println "PASS the residual two-hop route certifies the factor-one paid cut without a profile or tape read"

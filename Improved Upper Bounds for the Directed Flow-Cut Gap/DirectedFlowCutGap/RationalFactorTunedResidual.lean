@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.MeasuredActualTunedBudget
 import DirectedFlowCutGap.HeavyResidualSurplusQuota
+import DirectedFlowCutGap.WeakDecompositionHeavyPathCut
 
 /-! Charge deterministic heavy arcs to their original marginal allowance,
 then sample a shorter factor-tuned family for the remaining graph. -/
@@ -8,7 +9,7 @@ namespace DirectedFlowCutGap.RationalFactorTunedResidual
 open scoped NNReal NNRat
 open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights)
-open RationalEdgeDecomposition (Good originalWeight originalTotal)
+open RationalEdgeDecomposition (Good originalWeight originalWeight_eq originalTotal)
 open RationalTunableEdgeFamily (factorTunedFamily processed adjustedTotal)
 open RationalExactEdgeOracle (Edge arcSet arcSet_value)
 open HeavyResidualSurplusQuota (remove join_good)
@@ -172,21 +173,100 @@ theorem guardedUsing_spec {n multiplier : Nat} (vertices : 2 ≤ n) (A : Adjacen
         simp [positive, not_lt_of_ge enough, fits]
   · simp [positive]
 
-/-- Try the empty cut and the paid edges at factor one before querying
-the exact factor. Successful checks avoid all price rounds. -/
+/-- Test whether each pair has a direct arc or a two-hop route. Equal
+endpoints already have the empty path. -/
+def hasTwoHopCover {n : Nat} (A : Adjacency n) : Bool :=
+  (List.finRange n).all fun s => (List.finRange n).all fun t =>
+    s == t || A[s.val][t.val] ||
+      (List.finRange n).any fun u => A[s.val][u.val] && A[u.val][t.val]
+
+private theorem hasTwoHopCover_paths {n : Nat} (A : Adjacency n) (cover : hasTwoHopCover A = true)
+    (s t : Fin n) : ∃ p : SimplePath (graph A) s t, p.edges.card ≤ 2 := by
+  have every := List.all_eq_true.mp cover s (List.mem_finRange s)
+  have pair := List.all_eq_true.mp every t (List.mem_finRange t)
+  simp only [Bool.or_eq_true, beq_iff_eq, List.any_eq_true, List.mem_finRange, true_and,
+    Bool.and_eq_true] at pair
+  rcases pair with (same | direct) | ⟨u,first,second⟩
+  · subst t
+    exact ⟨SimplePath.refl (graph A) s, by simp⟩
+  · exact ExactFlowCutGap.exists_simple_path_of_two_hops (graph A) (Or.inl direct)
+  · exact ExactFlowCutGap.exists_simple_path_of_two_hops (graph A) (Or.inr ⟨u,first,second⟩)
+
+theorem unitPaid_good_of_twoHopCover {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cover : hasTwoHopCover (remove A (paidEdges A w 1)) = true) : Good A w (paidEdges A w 1) := by
+  let paid := paidEdges A w 1
+  have same : paid = ExactFlowCutGap.heavyEdges (graph A) (weights w) 8 := by
+    ext e
+    change e ∈ paidEdges A w 1 ↔ e ∈ ExactFlowCutGap.heavyEdges (graph A) (weights w) 8
+    rw [ExactFlowCutGap.mem_heavyEdges, paidEdges, Finset.mem_filter, arcSet_value]
+    refine and_congr_right fun present => ?_
+    have counts := originalWeight_eq A w e
+    rw [actualEdgeWeight_of_adj (graph A) (weights w) ((mem_graphEdges _ _).mp present)] at counts
+    have countsR : (originalWeight A w e : ℝ) = (weights w e : ℝ) :=
+      congrArg ((↑) : ℝ≥0 → ℝ) counts
+    constructor
+    · intro cap
+      have casted : (1 : ℝ) ≤ 8 * (1 : ℝ) * (originalWeight A w e : ℝ) := by exact_mod_cast cap
+      simpa only [mul_one, countsR] using casted
+    · intro cap
+      have casted : (1 : ℝ) ≤ 8 * (1 : ℝ) * (originalWeight A w e : ℝ) := by
+        simpa only [mul_one, countsR] using cap
+      exact_mod_cast casted
+  have removed : graph (remove A paid) = edgeDeletedGraph (graph A) paid := by
+    ext u v
+    change (remove A paid)[u.val][v.val] = true ↔ A[u.val][v.val] = true ∧ (u,v) ∉ paid
+    simp [remove]
+  have cut := ExactFlowCutGap.heavyEdges_cut_of_short_residual_paths (graph A) (weights w) 8 (by norm_num)
+    (fun s t _ => by
+      rw [← same, ← removed]
+      obtain ⟨p,bound⟩ := hasTwoHopCover_paths (remove A paid) cover s t
+      exact ⟨p, by exact_mod_cast bound.trans (by decide : 2 ≤ 8)⟩)
+  refine ⟨?_, fun s t far => ?_⟩
+  · rw [← arcSet_value]
+    exact Finset.filter_subset _ _
+  · change EdgeCutsPair (graph A) paid s t
+    rw [same]
+    exact cut s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp far)
+
+private theorem unitPaid_at_original_factor {n : Nat} (A : Adjacency n) (w : Weights n)
+    (vertices : 2 ≤ n) (enough : 1 ≤ totalEdgeWeight (graph A) (weights w))
+    (good : Good A w (paidEdges A w 1)) :
+    let a := efg n (totalEdgeWeight (graph A) (weights w))
+    Good A w (paidEdges A w a) ∧
+      ∀ e ∈ paidEdges A w 1, 1 ≤ 8*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  let a := efg n (totalEdgeWeight (graph A) (weights w))
+  have baseFactor : 1 ≤ a := ExactFlowCutGap.efg_pos_of_big_budget vertices enough
+  have includes : paidEdges A w 1 ⊆ paidEdges A w a := by
+    intro e member
+    obtain ⟨actualEdge, cap⟩ := Finset.mem_filter.mp member
+    have compared : (1 : ℚ≥0) ≤ (a : ℚ≥0) := by exact_mod_cast baseFactor
+    refine Finset.mem_filter.mpr ⟨actualEdge, cap.trans ?_⟩
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left compared (by norm_num)) bot_le
+  have actual : paidEdges A w a ⊆ graphEdges (graph A) := by
+    rw [← arcSet_value]
+    exact Finset.filter_subset _ _
+  refine ⟨⟨actual, fun s t far => edgeCutsPair_mono includes (good.2 s t far)⟩, fun e selected => ?_⟩
+  have cap : (1 : ℚ≥0) ≤ 8*(a : ℚ≥0)*originalWeight A w e :=
+    (Finset.mem_filter.mp (includes selected)).2
+  exact_mod_cast cap
+
+/-- Try a two-hop certificate, then the empty and factor-one paid cuts
+before querying the exact factor. Successful checks avoid all price rounds. -/
 def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
   let W := originalTotal A w
   if W < 1 then some ∅
   else
-    let D := RationalEdgeThresholds.demands A w
-    if RationalExactEdgeOracle.checkDemandCut A D ∅ then some ∅
+    let unitPaid := paidEdges A w 1
+    if 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true then some unitPaid
     else
-      let unitPaid := paidEdges A w 1
-      if 2 ≤ n ∧ RationalExactEdgeOracle.checkDemandCut A D unitPaid = true then some unitPaid
+      let D := RationalEdgeThresholds.demands A w
+      if RationalExactEdgeOracle.checkDemandCut A D ∅ then some ∅
       else
-        let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
-        if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
+        if 2 ≤ n ∧ RationalExactEdgeOracle.checkDemandCut A D unitPaid = true then some unitPaid
+        else
+          let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
+          if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
@@ -217,6 +297,17 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       s t ((RationalEdgeThresholds.demands_iff A w (s,t)).mp far)
   · rw [ite_eq_right below]
     have enough : ¬ W < 1 := fun h => below (small.mpr h)
+    by_cases short : 2 ≤ n ∧ hasTwoHopCover (remove A unitPaid) = true
+    case pos =>
+      rw [ite_eq_left short]
+      have valid := unitPaid_good_of_twoHopCover A w short.2
+      obtain ⟨paidGood, cap⟩ := unitPaid_at_original_factor A w short.1 (le_of_not_gt enough) valid
+      refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
+      intro X member
+      have chosen : unitPaid = X := by simpa using member
+      subst X
+      exact ⟨valid, cap⟩
+    rw [ite_eq_right short]
     by_cases emptyGood : Good A w ∅
     case pos =>
       rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w ∅).mpr emptyGood)]
@@ -236,23 +327,12 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     by_cases unitGood : 2 ≤ n ∧ Good A w unitPaid
     case pos =>
       rw [ite_eq_left (unitTest.mpr unitGood)]
-      have baseFactor : 1 ≤ a := ExactFlowCutGap.efg_pos_of_big_budget unitGood.1 (le_of_not_gt enough)
-      have includes : unitPaid ⊆ paid := by
-        intro e member
-        obtain ⟨actualEdge, cap⟩ := Finset.mem_filter.mp member
-        have compared : (1 : ℚ≥0) ≤ (a : ℚ≥0) := by exact_mod_cast baseFactor
-        refine Finset.mem_filter.mpr ⟨actualEdge, cap.trans ?_⟩
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left compared (by norm_num)) bot_le
-      have paidGood : Good A w paid :=
-        ⟨actual, fun s t far => edgeCutsPair_mono includes (unitGood.2.2 s t far)⟩
+      obtain ⟨paidGood, cap⟩ := unitPaid_at_original_factor A w unitGood.1 (le_of_not_gt enough) unitGood.2
       refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
       intro X member
       have chosen : unitPaid = X := by simpa using member
       subst X
-      refine ⟨unitGood.2, fun e selected => ?_⟩
-      have cap : (1 : ℚ≥0) ≤ 8*(a : ℚ≥0)*originalWeight A w e :=
-        (Finset.mem_filter.mp (includes selected)).2
-      exact_mod_cast cap
+      exact ⟨unitGood.2, cap⟩
     rw [ite_eq_right (fun h => unitGood (unitTest.mp h))]
     by_cases good : Good A w paid
     · rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w paid).mpr good)]

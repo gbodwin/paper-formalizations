@@ -184,11 +184,10 @@ theorem edge_uniform_single_paid_cut_of_short_residual_paths {n : ℕ} (G : Digr
   · simpa [selected] using ((mem_heavyEdges G w loss e).mp selected).2
   · simpa [selected] using mul_nonneg nonnegative (w e).coe_nonneg
 
-/-- Intersect the certified out-neighbor and in-neighbor sets to get a
-two-hop route. A direct arc also suffices. -/
-private theorem short_path_of_neighbor_cover {n : ℕ} (H : Digraph (Fin n)) {s t : Fin n}
-    (near : H.Adj s t ∨ ∃ out incoming : Finset (Fin n),
-      (∀ u ∈ out, H.Adj s u) ∧ (∀ u ∈ incoming, H.Adj u t) ∧ n < out.card + incoming.card) :
+/-- A direct arc or a two-hop route gives a simple path of length at most two,
+including witnesses that coincide with an endpoint. -/
+theorem exists_simple_path_of_two_hops {n : ℕ} (H : Digraph (Fin n)) {s t : Fin n}
+    (near : H.Adj s t ∨ ∃ u, H.Adj s u ∧ H.Adj u t) :
     ∃ p : SimplePath H s t, p.edges.card ≤ 2 := by
   classical
   by_cases distinct : s = t
@@ -196,16 +195,8 @@ private theorem short_path_of_neighbor_cover {n : ℕ} (H : Digraph (Fin n)) {s 
     exact ⟨SimplePath.refl H s, by simp⟩
   have direct (st : H.Adj s t) : ∃ p : SimplePath H s t, p.edges.card ≤ 2 :=
     ⟨SimplePath.edge st distinct, by simp⟩
-  rcases near with st | ⟨out, incoming, forward, backward, count⟩
+  rcases near with st | ⟨u, su, ut⟩
   · exact direct st
-  have together := Finset.card_union_add_card_inter out incoming
-  have fits : (out ∪ incoming).card ≤ n := by
-    simpa only [Finset.card_univ, Fintype.card_fin] using Finset.card_le_univ (out ∪ incoming)
-  have common : (out ∩ incoming).Nonempty := Finset.card_pos.mp (by omega)
-  obtain ⟨u, both⟩ := common
-  obtain ⟨inOut,inIncoming⟩ := Finset.mem_inter.mp both
-  have su := forward u inOut
-  have ut := backward u inIncoming
   by_cases atSource : s = u
   · exact direct (atSource ▸ ut : H.Adj s t)
   by_cases atTarget : u = t
@@ -225,6 +216,24 @@ private theorem short_path_of_neighbor_cover {n : ℕ} (H : Digraph (Fin n)) {s 
         · exact su
         · exact ut }
   exact ⟨path, by rw [path.card_edges]⟩
+
+/-- Intersect the certified out-neighbor and in-neighbor sets to get a
+two-hop route. A direct arc also suffices. -/
+private theorem short_path_of_neighbor_cover {n : ℕ} (H : Digraph (Fin n)) {s t : Fin n}
+    (near : H.Adj s t ∨ ∃ out incoming : Finset (Fin n),
+      (∀ u ∈ out, H.Adj s u) ∧ (∀ u ∈ incoming, H.Adj u t) ∧ n < out.card + incoming.card) :
+    ∃ p : SimplePath H s t, p.edges.card ≤ 2 := by
+  classical
+  apply exists_simple_path_of_two_hops H
+  rcases near with st | ⟨out, incoming, forward, backward, count⟩
+  · exact Or.inl st
+  have together := Finset.card_union_add_card_inter out incoming
+  have fits : (out ∪ incoming).card ≤ n := by
+    simpa only [Finset.card_univ, Fintype.card_fin] using Finset.card_le_univ (out ∪ incoming)
+  have common : (out ∩ incoming).Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨u, both⟩ := common
+  obtain ⟨inOut,inIncoming⟩ := Finset.mem_inter.mp both
+  exact Or.inr ⟨u, forward u inOut, backward u inIncoming⟩
 
 /-- Dense residual graphs with a direct arc or enough common-neighbor
 capacity for each reachable pair admit a single paid cut at the original
