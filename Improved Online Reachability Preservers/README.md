@@ -3387,6 +3387,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   checks that overlapping length-three deletions on five vertices
   cost five incidences and that nominations of absent labels
   have no effect.
+- For simple rows split into consecutive pieces at a positive width
+  \(L\), the starts of extendible crossed returns occur only after the
+  first block of their parent. A
+  [prefix length bound of \(b\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L41)
+  on each start of an extendible crossed return guarantees a deletion
+  charge of at most \(b\lfloor M/L\rfloor\). A
+  [backward span of at most \(b+2\)](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L155)
+  in the original row at each such return implies the prefix bound.
+  At the original upper length cap with \(3b\le L\), this pays for
+  the one-third deletion allowance. For simple full-seven-free input
+  with positive budgets at most its mass, the pieces must also exclude
+  crossed opposite comparisons. This gives an
+  [indexed witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L210)
+  and, for distinct nonempty input, a
+  [distinct nonempty witness](OnlineReachabilityPreservers/FullSevenExtensionPrefixBudget.lean#L240)
+  retaining \(M/104\) within both original budgets and all four original caps.
 - In a checked seven-incidence family excluding full bridges at
   every size, the original path width is four. Every protected
   group fits. At vertex 0 of the long row, the protected group has
