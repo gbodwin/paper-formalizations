@@ -2517,10 +2517,10 @@ instance. These estimates compare the guarantees from the charge
 formula for the two masks.
 [Copy-count monotonicity](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L449)
 · [Charge monotonicity](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L69)
-· [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L169)
-· [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182)
-· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L322)
-· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L347).
+· [Optimal supported cover](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L176)
+· [Safe projection](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L189)
+· [One-incidence comparison](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L557)
+· [Exact maximum certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L582).
 
 For a fixed mask, choosing one representative in each projection fiber
 retains exactly its surviving degree, since masked ranked rows are
@@ -2531,7 +2531,7 @@ projection. Restriction to supported incidences preserves the score,
 so a supported joint cover and its section attain the exact maximum over
 all joint covers. This optimizes the mass before enforcing width and
 peeling caps in the repeated high-girth template construction.
-[Projection mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L455) · [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Safe section attaining the bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L481) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
+[Projection mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L455) · [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Safe section attaining the bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L481) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L210).
 
 If exactly one projection fiber has two labels and every other fiber
 has one, the exact mass lost is the smaller of the two surviving
@@ -2544,7 +2544,7 @@ mask attains 25. Deleting one local incidence in each copy costs two
 incidences and removes the conflict, attaining the global maximum
 26. This is an indexed example with repeated singleton rows across
 copies. The comparison is over ranked sections before regularization.
-[Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L237) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
+[Exact loss at one split vertex](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1172) · [No loss without collisions](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1208) · [One-deletion upper bound](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L244) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L712) · [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265).
 
 For simple rows contained in high-girth supports, the rank refinement
 also applies when each support has its own local rows. It takes
@@ -2570,6 +2570,19 @@ peeling margin at \(L\) is positive, the original-average witnesses
 retain at least \(M/8\).
 [Support girth is preserved](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L502) · [Ranked repair on unequal supports](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L645) · [Exact label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L591) · [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272) · [Output-average half-six witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1311).
 [Indexed original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1335) · [Distinct original-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1388) · [Distinct output-average witness](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1362).
+
+For the same high-girth supports with owner-ordered arrival and simple
+original rows, choose one supported incidence mask whose retained rows
+pass the local tests and maximize the mass of its ranked section. Each
+row can have its own set of deleted incidences. The resulting section
+is itself the erasure of a supported, globally valid joint mask on the
+original labels. A globally valid mask already has no cross-support
+terminal conflicts, so its ranked projection retains its entire mass.
+The two optima are equal on the fixed indexed row family before width,
+peeling and average caps. The final supported mask minimizes the number
+of original incidences erased, even when competing masks list unsupported
+entries.
+[Optimal section over local masks](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L320) · [Supported mask for a rowwise sublist](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L369) · [Full retention for globally safe rows](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L386) · [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L433) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L480).
 
 
 On the two sides of an opposite link, the two-step walks that continue

@@ -145,24 +145,31 @@ noncomputable def rankedSectionCertifiedMass {n t u m : ℕ} (template : Fin t �
     (mask : Finset (Fin t × Fin u)) (embed : Fin n → Fin u ↪ Fin m) : ℕ :=
   n*(∑ i, (erasePieceIncidences template mask i).length)-rankedSectionRetainedLossCharge template mask embed
 
+private theorem exists_supported_mask_max_of_invariant {A : Type*} [DecidableEq A]
+    (support : Finset A) (valid : Finset A → Prop) (score : Finset A → ℕ)
+    (fullValid : valid support) (restrict : ∀ mask, valid mask → valid (mask ∩ support))
+    (invariant : ∀ mask, score (mask ∩ support)=score mask) :
+    ∃ mask⊆support, valid mask ∧ ∀ other, valid other → score other≤score mask := by
+  classical
+  let options := support.powerset.filter valid
+  have present : support∈options := mem_filter.mpr ⟨mem_powerset.mpr (Subset.rfl),fullValid⟩
+  obtain ⟨mask,on,maximal⟩ := exists_max_image options score ⟨support,present⟩
+  obtain ⟨inPower,good⟩ := mem_filter.mp on
+  refine ⟨mask,mem_powerset.mp inPower,good,?_⟩
+  intro other allowed
+  have clipped : other ∩ support∈options :=
+    mem_filter.mpr ⟨mem_powerset.mpr inter_subset_right,restrict other allowed⟩
+  exact (invariant other) ▸ maximal _ clipped
+
 private theorem exists_jointCover_max_of_support_invariant {t u : ℕ}
     (template : Fin t → List (Fin u)) (simple : ∀ i, (template i).Nodup)
     (score : Finset (Fin t × Fin u) → ℕ)
     (invariant : ∀ mask, score (mask ∩ pieceIncidences template univ)=score mask) :
     ∃ mask⊆pieceIncidences template univ, HalfSixJointIncidenceCover template mask ∧
-      ∀ other, HalfSixJointIncidenceCover template other → score other≤score mask := by
-  classical
-  let support := pieceIncidences template univ
-  let options := support.powerset.filter (HalfSixJointIncidenceCover template)
-  have present : support∈options :=
-    mem_filter.mpr ⟨mem_powerset.mpr (Subset.rfl),halfSixJointIncidenceCover_all_incidences template⟩
-  obtain ⟨mask,on,maximal⟩ := exists_max_image options score ⟨support,present⟩
-  obtain ⟨inPower,good⟩ := mem_filter.mp on
-  refine ⟨mask,mem_powerset.mp inPower,good,?_⟩
-  intro other valid
-  have clipped : other ∩ support∈options :=
-    mem_filter.mpr ⟨mem_powerset.mpr inter_subset_right,valid.restrict_support simple⟩
-  exact (invariant other) ▸ maximal _ clipped
+      ∀ other, HalfSixJointIncidenceCover template other → score other≤score mask :=
+  exists_supported_mask_max_of_invariant (pieceIncidences template univ)
+    (HalfSixJointIncidenceCover template) score (halfSixJointIncidenceCover_all_incidences template)
+    (fun _ valid => valid.restrict_support simple) invariant
 
 /-- A supported joint cover attains the largest certified floor among all
 joint covers. -/
@@ -259,6 +266,234 @@ theorem rankedSectionProjectionMass_le_max_empty_and_one_deletion {n t u m : ℕ
         (∑ i, (template i).length)-1 := by omega
     exact (rankedSectionProjectionMass_le_kept_mass template mask embed simple).trans
       ((Nat.mul_le_mul_left n remaining).trans (le_max_right _ _))
+
+/-- Local tests on retained rows, with their actual arrival order. -/
+def OwnerLocalIntervalRepair {I J V : Type*} [LinearOrder I] [DecidableEq V]
+    (rows : I → List V) (owner : I → J) : Prop :=
+  (∀ ⦃i j x y⦄, owner i=owner j → i≠j →
+    x∈rows i → x∈rows j → y∈rows i → y∈rows j → x=y) ∧
+  ∀ g, HalfSixIntervalTrianglesSafe (fun i : {i : I // owner i=g} => rows i.val)
+
+/-- The ranked incidence score for a mask that can vary by row.
+On simple rows it equals the best mass among projection sections. -/
+noncomputable def ownerRankedProjectionMass {n p s : ℕ} (paths : Fin p → List (Fin n))
+    (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s) : ℕ :=
+  let kept := erasePieceIncidences paths mask
+  projectSectionMaximumMass (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst
+
+/-- There is a supported mask attaining the highest ranked incidence
+score among all masks satisfying the local tests. -/
+theorem exists_ownerRankedProjectionMass_maximum {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) :
+    ∃ mask⊆pieceIncidences paths univ, OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner ∧
+      ∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+        ownerRankedProjectionMass paths other owner≤ownerRankedProjectionMass paths mask owner := by
+  classical
+  let support := pieceIncidences paths univ
+  let score (mask : Finset (Fin p × Fin n)) := ownerRankedProjectionMass paths mask owner
+  have emptyRows : erasePieceIncidences paths support=fun _ => [] := by
+    funext i
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro v on
+    obtain ⟨present,allowed⟩ := mem_erasePieceIncidences.mp on
+    exact allowed (mem_pieceIncidences.mpr ⟨mem_univ _,present⟩)
+  have passes : OwnerLocalIntervalRepair (erasePieceIncidences paths support) owner := by
+    rw [emptyRows]
+    refine ⟨fun {_ _ _ _} _ _ present => (List.not_mem_nil present).elim,fun _ => ⟨?_,?_⟩⟩
+    · intro v pattern
+      exact (List.not_mem_nil pattern.outStep.1).elim
+    · intro bridge _ _ _
+      exact (List.not_mem_nil bridge.riverStep.1).elim
+  apply exists_supported_mask_max_of_invariant support
+    (fun mask => OwnerLocalIntervalRepair (erasePieceIncidences paths mask) owner) score passes
+  · intro mask allowed
+    rw [erasePieceIncidences_inter_pieceIncidences]
+    exact allowed
+  · intro mask
+    exact congrArg (fun (rows : Fin p → List (Fin n)) => projectSectionMaximumMass
+      (fun i => (rows i).map (ownerRankedEmbedding rows owner (owner i))) Sigma.fst)
+      (erasePieceIncidences_inter_pieceIncidences paths mask)
+
+/-- For owner-ordered high-girth supports, one supported mask and one
+section attain the global maximum over locally valid masks within the
+original row and vertex label budgets. -/
+theorem exists_ownerRankedSection_repair_with_maximum_mass {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∃ mask⊆pieceIncidences paths univ,
+      let kept := erasePieceIncidences paths mask
+      OwnerLocalIntervalRepair kept owner ∧
+      ∃ select : Fin n → OwnerRefinedVertex kept owner, Function.RightInverse select Sigma.fst ∧
+        let clean := projectSectionRows (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i)))
+          Sigma.fst select
+        (∀ i, (clean i).Sublist (paths i)) ∧
+        (∀ ⦃i j x y⦄, i≠j → x∈clean i → x∈clean j → y∈clean i → y∈clean j → x=y) ∧
+        HalfSixIntervalTrianglesSafe clean ∧
+        (∑ i, (clean i).length)=ownerRankedProjectionMass paths mask owner ∧
+        (∀ other, OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner →
+          ownerRankedProjectionMass paths other owner≤∑ i, (clean i).length) := by
+  obtain ⟨mask,support,valid,maximal⟩ := exists_ownerRankedProjectionMass_maximum paths owner
+  obtain ⟨select,inverse,sub,unique,safe,mass⟩ := exists_ownerRankedSection_repair_attaining_maximum
+    paths (erasePieceIncidences paths mask) owner ordered supports simple (erasePieceIncidences_sublist paths mask)
+    (fun {_ _} => on) girth (fun {i j x y} => @valid.1 i j x y) valid.2
+  exact ⟨mask,support,valid,select,inverse,sub,unique,safe,mass,
+    fun other allowed => (maximal other allowed).trans_eq mass.symm⟩
+
+
+/-- A sublist of a simple row is determined by its membership set. -/
+private theorem filter_mem_eq_of_nodup_sublist {V : Type*} [DecidableEq V]
+    {kept raw : List V} (sub : kept.Sublist raw) (simple : raw.Nodup) :
+    raw.filter (fun v => decide (v∈kept))=kept := by
+  induction sub with
+  | slnil => rfl
+  | @cons tail raw a sub ih =>
+    obtain ⟨notOn,simpleTail⟩ := List.nodup_cons.mp simple
+    have notKept : a∉tail := fun on => notOn (sub.subset on)
+    simp [notKept,ih simpleTail]
+  | @cons_cons tail raw a sub ih =>
+    obtain ⟨notOn,simpleTail⟩ := List.nodup_cons.mp simple
+    have eq : raw.filter (fun v => decide (v∈a::tail))=raw.filter (fun v => decide (v∈tail)) := by
+      apply List.filter_congr
+      intro v on
+      have ne : v≠a := fun h => notOn (h ▸ on)
+      simp [ne]
+    have chosen : decide (a∈a::tail)=true := decide_eq_true List.mem_cons_self
+    rw [List.filter_cons,chosen]
+    change a :: raw.filter (fun v => decide (v∈a::tail))=a::tail
+    rw [eq,ih simpleTail]
+
+/-- Any rowwise sublist family of a simple input is realized by a
+supported incidence mask. -/
+theorem exists_supported_erasePieceIncidences_eq_of_sublist {n p : ℕ}
+    (paths kept : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (paths i)) :
+    ∃ mask⊆pieceIncidences paths univ, erasePieceIncidences paths mask=kept := by
+  let mask := pieceIncidences paths univ \ pieceIncidences kept univ
+  refine ⟨mask,sdiff_subset,?_⟩
+  funext i
+  have erasure : erasePieceIncidences paths mask i=(paths i).filter (fun v => decide (v∈kept i)) := by
+    unfold erasePieceIncidences
+    apply List.filter_congr
+    intro v on
+    have atPath : (i,v)∈pieceIncidences paths univ := mem_pieceIncidences.mpr ⟨mem_univ _,on⟩
+    simp [mask,mem_sdiff,atPath,mem_pieceIncidences]
+  rw [erasure,filter_mem_eq_of_nodup_sublist (sub i) (simple i)]
+
+/-- If the retained rows already pass the global interval test, the
+ranked projection retains them in full. -/
+theorem ownerRankedProjectionMass_eq_kept_mass_of_erase_safe {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (mask : Finset (Fin p × Fin n)) (owner : Fin p → Fin s)
+    (ordered : Monotone owner) (supports : Fin s → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth)
+    (safe : HalfSixIntervalTrianglesSafe (erasePieceIncidences paths mask)) :
+    ownerRankedProjectionMass paths mask owner=(∑ i, (erasePieceIncidences paths mask i).length) := by
+  classical
+  let kept := erasePieceIncidences paths mask
+  let refined (i : Fin p) := (kept i).map (ownerRankedEmbedding kept owner (owner i))
+  have owners := (crossOwnerTerminalArrivals_iff_local_roles kept owner ordered supports
+    (fun {_ _} h => on (mem_erasePieceIncidences.mp h).1) girth).mp
+      (fun v pattern _ => safe.1 v pattern)
+  have one (v : Fin n) : ownerRefinementCopiesAt kept owner v=1 := by
+    unfold ownerRefinementCopiesAt terminalOwnerCopies
+    split
+    · rename_i conflict
+      obtain ⟨g,h,earlier,⟨cycle,reversed,root⟩,bridge,terminal⟩ := conflict
+      exact (reversed.not_ge (owners earlier bridge cycle (terminal.trans root.symm))).elim
+    · rfl
+  let select (v : Fin n) : OwnerRefinedVertex kept owner :=
+    ⟨v,⟨0,by rw [one]; decide⟩⟩
+  have left (w : OwnerRefinedVertex kept owner) : select w.fst=w := by
+    rcases w with ⟨v,rank⟩
+    change (⟨v,⟨0,_⟩⟩ : OwnerRefinedVertex kept owner)=⟨v,rank⟩
+    apply congrArg (Sigma.mk v)
+    apply Fin.ext
+    have bound : rank.val < 1 := rank.isLt.trans_le (one v).le
+    exact (Nat.lt_one_iff.mp bound).symm
+  have same (i : Fin p) : projectSectionRows refined Sigma.fst select i=kept i := by
+    unfold projectSectionRows
+    simp only [left,decide_true,List.filter_true,refined,List.map_map]
+    change (kept i).map id=kept i
+    simp
+  have nodup (i : Fin p) : (refined i).Nodup :=
+    ((erasePieceIncidences_sublist paths mask i).nodup (simple i)).map
+      (ownerRankedEmbedding kept owner (owner i)).injective
+  obtain ⟨chosen,inverse,mass⟩ := exists_projectSectionRows_attaining_maximum
+    refined nodup Sigma.fst (ownerRankedProjection_surjective kept owner)
+  have selected : chosen=select := by
+    funext v
+    exact (left (chosen v)).symm.trans (congrArg select (inverse v))
+  rw [selected] at mass
+  simpa only [same,ownerRankedProjectionMass] using mass.symm
+
+/-- The mask and section optimization also realizes the maximum among
+all globally safe supported incidence erasures on the original labels. -/
+theorem exists_ownerRankedProjection_global_joint_optimum {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∃ deleted⊆pieceIncidences paths univ, HalfSixJointIncidenceCover paths deleted ∧
+      (∀ other, HalfSixJointIncidenceCover paths other →
+        (∑ i, (erasePieceIncidences paths other i).length)≤∑ i, (erasePieceIncidences paths deleted i).length) ∧
+      ∃ mask⊆pieceIncidences paths univ,
+        let kept := erasePieceIncidences paths mask
+        OwnerLocalIntervalRepair kept owner ∧
+        ∃ select : Fin n → OwnerRefinedVertex kept owner, Function.RightInverse select Sigma.fst ∧
+          erasePieceIncidences paths deleted=
+            projectSectionRows (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst select ∧
+          (∑ i, (erasePieceIncidences paths deleted i).length)=ownerRankedProjectionMass paths mask owner ∧
+          (∀ mask', OwnerLocalIntervalRepair (erasePieceIncidences paths mask') owner →
+            ownerRankedProjectionMass paths mask' owner≤∑ i, (erasePieceIncidences paths deleted i).length) := by
+  obtain ⟨mask,supported,localPass,select,inverse,sub,unique,safe,mass,maximal⟩ :=
+    exists_ownerRankedSection_repair_with_maximum_mass paths owner ordered supports simple (fun {_ _} => on) girth
+  let kept := erasePieceIncidences paths mask
+  let clean := projectSectionRows (fun i => (kept i).map (ownerRankedEmbedding kept owner (owner i))) Sigma.fst select
+  obtain ⟨deleted,contained,same⟩ := exists_supported_erasePieceIncidences_eq_of_sublist paths clean simple sub
+  have valid : HalfSixJointIncidenceCover paths deleted := by
+    have iff := halfSixJointIncidenceCover_iff_erased_properties paths simple deleted
+    exact iff.mpr (same.symm ▸ ⟨fun {i j x y} => @unique i j x y,safe⟩)
+  refine ⟨deleted,contained,valid,?_,mask,supported,localPass,select,inverse,same,?_,?_⟩
+  · intro other globallyValid
+    have shared := (halfSixJointIncidenceCover_iff_erased_owner_properties paths simple other owner supports
+      (fun {_ _} => on) girth).mp globallyValid
+    have localValid : OwnerLocalIntervalRepair (erasePieceIncidences paths other) owner := by
+      refine ⟨?_,fun g => (shared.1 g).2⟩
+      intro i j x y g different xi xj yi yj
+      exact @(shared.1 (owner j)).1 ⟨i,g⟩ ⟨j,rfl⟩ x y
+        (fun eq => different (congrArg Subtype.val eq)) xi xj yi yj
+    have safeOther := (halfSixJointIncidenceCover_erased_properties paths simple other globallyValid).2
+    rw [same]
+    exact (ownerRankedProjectionMass_eq_kept_mass_of_erase_safe paths other owner ordered supports
+      simple (fun {_ _} => on) girth safeOther).symm.le.trans (maximal other localValid)
+  · rw [same]
+    exact mass
+  · intro other pass
+    rw [same]
+    exact maximal other pass
+
+
+/-- Among all joint covers, including ones listing unsupported entries,
+the optimal mask minimizes the number of original incidences erased. -/
+theorem exists_supported_halfSixJointIncidenceCover_min_erasure {n p s : ℕ}
+    (paths : Fin p → List (Fin n)) (owner : Fin p → Fin s) (ordered : Monotone owner)
+    (supports : Fin s → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (on : ∀ {i v}, v∈paths i → v∈supports (owner i))
+    (girth : (6:ℕ∞)<(pathIncidenceGraph supports).egirth) :
+    ∃ deleted⊆pieceIncidences paths univ, HalfSixJointIncidenceCover paths deleted ∧
+      ∀ other, HalfSixJointIncidenceCover paths other →
+        deleted.card≤(pieceIncidences paths univ∩other).card := by
+  obtain ⟨deleted,contained,valid,optimal,_⟩ := exists_ownerRankedProjection_global_joint_optimum
+    paths owner ordered supports simple (fun {_ _} => on) girth
+  refine ⟨deleted,contained,valid,?_⟩
+  intro other pass
+  have best := optimal other pass
+  have left := erasePieceIncidences_mass_add_loss simple univ deleted
+  have right := erasePieceIncidences_mass_add_loss simple univ other
+  rw [inter_eq_right.mpr contained] at left
+  omega
 
 namespace SourceAudit
 

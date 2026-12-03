@@ -2066,23 +2066,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   even as it erases more incidences. A supported cover attains the
   maximum \(K-C\) over all covers, where \(K\) is the surviving mass
   and \(C\) the surviving-degree projection charge.
-  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L182) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L347).
+  [Optimal certificate](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L189) · [Strict example](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L582).
   For a fixed mask, the exact optimum among right-inverse sections of the
   masked ranked rows is the sum of the largest surviving degree in each
   projection fiber. A supported joint cover and one safe section attain
   the maximum of these scores before width and peeling under the same
   high-girth hypotheses.
-  [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L203).
+  [Exact section upper bound](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L462) · [Exact optimum over joint covers](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L210).
   In the padded two-copy example, the empty mask gives best ranked-section
   mass 25. One local deletion in each copy eliminates a split vertex and
   attains the global maximum 26. In the original six-row template, both
   masks attain 22.
-  [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L477).
+  [Deletion raises the optimum to 26](OnlineReachabilityPreservers/HighGirthRetainedChargeExample.lean#L265) · [Both masks attain 22](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L712).
   The rank construction also works with different simple rows on each
   support when arrival order groups rows by support. Local repairs
   lift to a safe relabeling of minimum size in the onto projection model,
   and a section attains the exact mass among sections of that relabeling.
   [Minimum among safe onto relabelings](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L680) · [Section attaining the exact mass](OnlineReachabilityPreservers/HighGirthProjectedTerminalRepair.lean#L1272).
+  Over all locally admissible deletions, the optimal ranked section
+  also attains the best mass over globally valid joint deletions on this
+  fixed indexed row family, before width and peeling. The final mask
+  includes any further incidences removed by the section.
+  [Global joint-mask optimum](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L433) · [Minimum original incidences erased](OnlineReachabilityPreservers/HighGirthRankedCoverOptimization.lean#L480).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
