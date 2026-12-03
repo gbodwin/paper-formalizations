@@ -946,4 +946,67 @@ theorem runLinearWithStoredDistances_paid (source bound : Bits) (trials : Nat) (
   (runLinearWithStoredDistances_refines source bound trials tape).2.trans
     (Nat.add_le_add_right (runLinearWithFlatGraph_paid source bound trials tape) _)
 
+private def sharedFieldsPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  let ready := MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource source
+  match ready.1 with
+  | none => (none,ready.2+4)
+  | some ⟨n,data⟩ =>
+    let support := if linear then PhysicalCanonicalMask.distinct data.rows else (0,0)
+    if support.1 ≤ n then
+      let accepted := MeasuredChargedCompactCheck.runWithReadyFields data.fields data.rows bound
+      let finished := selectPayload accepted trials tape
+      (finished.1,ready.2+support.2+finished.2+4)
+    else (none,ready.2+support.2+4)
+
+private theorem sharedFieldsPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    (sharedFieldsPayload source bound trials tape linear).1 = (storedDistancePayload source bound trials tape linear).1 ∧
+    (sharedFieldsPayload source bound trials tape linear).2 ≤ (storedDistancePayload source bound trials tape linear).2 := by
+  unfold sharedFieldsPayload storedDistancePayload flatFieldsPayloadFrom
+  rw [← MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource_refines source]
+  dsimp only
+  cases (MeasuredOrientedFamilyWire.familyWithSharedFieldsOnSource source).1 with
+  | none => exact ⟨rfl,le_rfl⟩
+  | some item =>
+    obtain ⟨n,data⟩ := item
+    simp only [Option.map_some]
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct data.rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible,data.fields_eq]
+      obtain ⟨same,paid⟩ := MeasuredChargedCompactCheck.runWithReadyFields_refines data.graph.adjacency
+        data.graph.flat data.rows bound
+      obtain ⟨frame,fee⟩ := selectPayload_refines _ _ trials tape same paid
+      exact ⟨frame,Nat.add_le_add_right (Nat.add_le_add_left fee _) _⟩
+    · simp only [ite_eq_right eligible,true_and,le_rfl]
+
+/-- Reuse the graph-field bank from the distance table for the reached
+marginal test. The family, selection and optional frame are unchanged. -/
+def runWithSharedGraphFields (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  sharedFieldsPayload source bound trials tape false
+
+def runLinearWithSharedGraphFields (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  sharedFieldsPayload source bound trials tape true
+
+theorem runWithSharedGraphFields_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithSharedGraphFields source bound trials tape).1 = (runWithStoredDistances source bound trials tape).1 ∧
+      (runWithSharedGraphFields source bound trials tape).2 ≤ (runWithStoredDistances source bound trials tape).2 :=
+  sharedFieldsPayload_refines source bound trials tape false
+
+theorem runLinearWithSharedGraphFields_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithSharedGraphFields source bound trials tape).1 = (runLinearWithStoredDistances source bound trials tape).1 ∧
+      (runLinearWithSharedGraphFields source bound trials tape).2 ≤ (runLinearWithStoredDistances source bound trials tape).2 :=
+  sharedFieldsPayload_refines source bound trials tape true
+
+theorem runWithSharedGraphFields_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithSharedGraphFields source bound trials tape).2 ≤
+      storedGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runWithSharedGraphFields_refines source bound trials tape).2.trans (runWithStoredDistances_paid source bound trials tape)
+
+theorem runLinearWithSharedGraphFields_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithSharedGraphFields source bound trials tape).2 ≤
+      linearStoredGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runLinearWithSharedGraphFields_refines source bound trials tape).2.trans
+    (runLinearWithStoredDistances_paid source bound trials tape)
+
 end DirectedFlowCutGap.MeasuredChargedCompactWire

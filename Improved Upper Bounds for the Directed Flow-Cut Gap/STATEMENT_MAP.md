@@ -877,3 +877,11 @@ preserve the entire previous optional serialized frame with a separate
 recorded-work allowance in the graph source length. The marginal stage
 still prepares its own graph store. Host list and array layout and complete
 general addressed-machine bit time remain separate obligations.
+
+The [shared graph store sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+keeps the graph field bank installed for distance walks and uses it again
+for the reached marginal check. Its retained record identifies the same
+represented original flags and raw rational fields. Both compact entries
+preserve every optional serialized bit and spend at most the previous
+recorded work. This reuse covers graph fields. Threshold grouping and
+other host structural operations retain separate machine-time obligations.

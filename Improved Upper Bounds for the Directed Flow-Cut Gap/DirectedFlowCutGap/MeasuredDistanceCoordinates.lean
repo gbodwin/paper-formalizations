@@ -229,6 +229,41 @@ def prepareRetainedWithStoredDistances (source : Bits) :
     let prepared := retainWithStoredDistances data
     (some ⟨n,data,prepared.1⟩,parsed.2+prepared.2+12)
 
+structure SharedGraph (n : Nat) where
+  graph : MeasuredRescaleWire.RetainedLengths n
+  distances : Retained n
+  fields : PhysicalAllowanceFields.Store
+  fields_eq : fields = (PhysicalAllowanceFields.prepareFlat graph.adjacency graph.flat).1
+
+private def retainWithSharedFields {n : Nat} (graph : MeasuredRescaleWire.RetainedLengths n) : SharedGraph n × Nat :=
+  let binary := MeasuredPotentialPeriod.evaluate graph.matrix
+  let natural := BinaryNaturalView.decode binary.1
+  let cached := StoredDistanceTable.binaryTableFlatWithStore graph.adjacency graph.flat
+  let table := buildFromColumns (cached.1.1,cached.2) binary.1
+  let positive := (MeasuredPotentialPeriod.evaluate_value graph.matrix).symm ▸
+    RationalComputedPotential.period_positive graph.matrix
+  let data : Retained n := ⟨graph.adjacency,binary.1,natural.1,BinaryNaturalView.decode_value binary.1,positive,table.1⟩
+  (⟨graph,data,cached.1.2,(StoredDistanceTable.binaryTableFlatWithStore_refines graph.adjacency graph.flat).2⟩,
+    binary.2+natural.2+table.2)
+
+/-- Keep the graph store already installed for all shortest-walk targets. -/
+def prepareRetainedWithSharedFields (source : Bits) : Option (Σ n, SharedGraph n) × Nat :=
+  let parsed := MeasuredRescaleWire.unpackRetainedLengthsPaid source
+  match parsed.1 with
+  | none => (none,parsed.2+4)
+  | some ⟨n,graph⟩ =>
+    let prepared := retainWithSharedFields graph
+    (some ⟨n,prepared.1⟩,parsed.2+prepared.2+12)
+
+theorem prepareRetainedWithSharedFields_refines (source : Bits) :
+    ((prepareRetainedWithSharedFields source).1.map (fun ⟨n,ready⟩ => ⟨n,ready.graph,ready.distances⟩),
+      (prepareRetainedWithSharedFields source).2) = prepareRetainedWithStoredDistances source := by
+  unfold prepareRetainedWithSharedFields prepareRetainedWithStoredDistances
+  dsimp only
+  cases (MeasuredRescaleWire.unpackRetainedLengthsPaid source).1 with
+  | none => rfl
+  | some item => obtain ⟨n,graph⟩ := item; rfl
+
 theorem prepareRetainedWithStoredDistances_refines (source : Bits) :
     (prepareRetainedWithStoredDistances source).1 = (prepareRetainedWithFlat source).1 ∧
       (prepareRetainedWithStoredDistances source).2 ≤ (prepareRetainedWithFlat source).2+storedDistanceOverhead source.length := by

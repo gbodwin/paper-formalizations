@@ -80,6 +80,30 @@ theorem familyWithStoredDistancesOnSource_refines (source : Bits) :
   | none => exact ⟨rfl,by dsimp only; omega⟩
   | some item => obtain ⟨n,graph,data⟩ := item; exact ⟨rfl,by dsimp only; omega⟩
 
+structure SharedFamily (n : Nat) where
+  graph : MeasuredRescaleWire.RetainedLengths n
+  fields : PhysicalAllowanceFields.Store
+  fields_eq : fields = (PhysicalAllowanceFields.prepareFlat graph.adjacency graph.flat).1
+  rows : List (GroupedCutRows n)
+
+def familyWithSharedFieldsOnSource (source : Bits) : Option (Σ n, SharedFamily n) × Nat :=
+  let ready := MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source
+  match ready.1 with
+  | none => (none,ready.2+4+8)
+  | some ⟨n,data⟩ =>
+    let cuts := rowsFrom data.distances
+    (some ⟨n,⟨data.graph,data.fields,data.fields_eq,cuts.1⟩⟩,ready.2+cuts.2+4+8)
+
+theorem familyWithSharedFieldsOnSource_refines (source : Bits) :
+    ((familyWithSharedFieldsOnSource source).1.map (fun ⟨n,ready⟩ => ⟨n,ready.graph,ready.rows⟩),
+      (familyWithSharedFieldsOnSource source).2) = familyWithStoredDistancesOnSource source := by
+  unfold familyWithSharedFieldsOnSource familyWithStoredDistancesOnSource flatFamilyFrom
+  rw [← MeasuredDistanceCoordinates.prepareRetainedWithSharedFields_refines source]
+  dsimp only
+  cases (MeasuredDistanceCoordinates.prepareRetainedWithSharedFields source).1 with
+  | none => rfl
+  | some item => obtain ⟨n,data⟩ := item; rfl
+
 theorem familyWithFlatOnSource_refines (source : Bits) :
     ((familyWithFlatOnSource source).1.map (fun ⟨n,graph,rows⟩ => ⟨n,graph.adjacency,graph.matrix,rows⟩),
       (familyWithFlatOnSource source).2) = familyWithGraphOnSource source := by

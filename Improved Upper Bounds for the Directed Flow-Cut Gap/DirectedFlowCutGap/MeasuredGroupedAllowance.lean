@@ -461,6 +461,19 @@ def runWithFlatFields (A : Adjacency n) (w : Vector Fraction (n*n)) (cuts : List
     (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
   runPreparedFields (PhysicalAllowanceFields.prepareFlat A w) cuts positive b
 
+/-- Check marginals with a bank that has already been prepared and charged. -/
+def runWithReadyFields (store : PhysicalAllowanceFields.Store) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  runPreparedFields (store,0) cuts positive b
+
+theorem runWithReadyFields_refines (A : Adjacency n) (w : Vector Fraction (n*n)) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    let stored := PhysicalAllowanceFields.prepareFlat A w
+    (runWithReadyFields stored.1 cuts positive b).1 = (runWithFlatFields A w cuts positive b).1 ∧
+      (runWithReadyFields stored.1 cuts positive b).2+stored.2 = (runWithFlatFields A w cuts positive b).2 := by
+  simp only [runWithReadyFields,runWithFlatFields,runPreparedFields,true_and,Nat.zero_add]
+  omega
+
 theorem runWithFlatFields_refines (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
     (positive : 0 < cuts.length) (b : Bits) :
     (runWithFlatFields A w.flatten cuts positive b).1 = (runWithStoredFields A w cuts positive b).1 ∧

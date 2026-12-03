@@ -203,6 +203,28 @@ def runWithFlatFields (A : Adjacency n) (w : Vector BinaryRational.Fraction (n*n
   finishGraphFields (fun rows positive => MeasuredGroupedAllowance.runWithFlatFields A w rows positive bound)
     prepared.1 prepared.2
 
+def runWithReadyFields (store : PhysicalAllowanceFields.Store)
+    (source : List (GroupedCutRows n)) (bound : Bits) : Option (List (GroupedCutRows n)) × Nat :=
+  let prepared := MeasuredKeyedCutCompaction.runPhysical source
+  finishGraphFields (fun rows positive => MeasuredGroupedAllowance.runWithReadyFields store rows positive bound)
+    prepared.1 prepared.2
+
+theorem runWithReadyFields_refines (A : Adjacency n) (w : Vector BinaryRational.Fraction (n*n))
+    (source : List (GroupedCutRows n)) (bound : Bits) :
+    let store := (PhysicalAllowanceFields.prepareFlat A w).1
+    (runWithReadyFields store source bound).1 = (runWithFlatFields A w source bound).1 ∧
+      (runWithReadyFields store source bound).2 ≤ (runWithFlatFields A w source bound).2 := by
+  unfold runWithReadyFields runWithFlatFields finishGraphFields
+  dsimp only
+  by_cases positive : 0 < (MeasuredKeyedCutCompaction.runPhysical source).1.length
+  · simp only [dite_eq_left positive]
+    obtain ⟨same,paid⟩ := MeasuredGroupedAllowance.runWithReadyFields_refines A w _ positive bound
+    rw [same]
+    constructor
+    · rfl
+    · omega
+  · simp only [dite_eq_right positive,true_and,le_rfl]
+
 theorem runWithFlatFields_refines (A : Adjacency n) (w : Weights n)
     (source : List (GroupedCutRows n)) (bound : Bits) :
     (runWithFlatFields A w.flatten source bound).1 = (runWithStoredFields A w source bound).1 ∧

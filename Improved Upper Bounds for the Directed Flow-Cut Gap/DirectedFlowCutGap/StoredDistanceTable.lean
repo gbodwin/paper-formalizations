@@ -58,6 +58,18 @@ def binaryTable (A : Adjacency n) (w : Weights n) : Vector (Vector (Option Fract
 def binaryTableFlat (A : Adjacency n) (w : Vector Fraction (n*n)) : Vector (Vector (Option Fraction) n) n × Nat :=
   tableFromStore (PhysicalAllowanceFields.prepareFlat A w)
 
+/-- Retain the exact graph bank already used for the source distance table. -/
+def binaryTableFlatWithStore (A : Adjacency n) (w : Vector Fraction (n*n)) :
+    (Vector (Vector (Option Fraction) n) n × PhysicalAllowanceFields.Store) × Nat :=
+  let stored := PhysicalAllowanceFields.prepareFlat A w
+  let table := tableFromStore stored
+  ((table.1,stored.1),table.2)
+
+theorem binaryTableFlatWithStore_refines (A : Adjacency n) (w : Vector Fraction (n*n)) :
+    ((binaryTableFlatWithStore A w).1.1,(binaryTableFlatWithStore A w).2) = binaryTableFlat A w ∧
+      (binaryTableFlatWithStore A w).1.2 = (PhysicalAllowanceFields.prepareFlat A w).1 :=
+  ⟨rfl,rfl⟩
+
 theorem binaryTableFlat_compares (A : Adjacency n) (w : Weights n) :
     (binaryTableFlat A w.flatten).1 = (binaryTable A w).1 ∧
       (binaryTableFlat A w.flatten).2 ≤ (binaryTable A w).2 := by
