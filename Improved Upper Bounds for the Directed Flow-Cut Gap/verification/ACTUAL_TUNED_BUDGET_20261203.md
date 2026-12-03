@@ -216,8 +216,9 @@ The tail-budget certificate has a verified obstruction. If clipping
 saves no mass, each row has at most d positive clipped arcs of weight
 at most a quarter, the original total exceeds d, and the common floor
 forces a positive drop, the rescaling inequality fails for every
-threshold profile. Retaining path demands with an alternative
-certificate remains possible. A separate Lean witness checks the
+threshold profile meeting the common floor and the quarter-loss limit.
+The obstruction applies to this certificate, while a short family may
+follow from a different argument. A separate Lean witness checks the
 complete directed graph on four vertices with one weight 1/128 and
 eleven weights 1/2. No tail threshold profile meets this certificate at
 the original dimension-and-budget factor and horizon parameter four.
