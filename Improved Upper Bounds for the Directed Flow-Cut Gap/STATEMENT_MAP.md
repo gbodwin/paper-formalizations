@@ -508,3 +508,24 @@ tick increment and the exit decode. Its amortized bound uses 36 units per
 allowed advance plus initial and terminal terms. This result covers the
 internal dispatch counters. The surrounding original-input control and
 structural bit time remain separate obligations.
+
+
+The [computed potential entry](DirectedFlowCutGap/RationalComputedPotential.lean)
+takes the original rational graph without a supplied certificate. It clears
+the denominators, uses retained paths from the least vertex of each weak
+component, and checks every actual arc exactly. Acceptance is equivalent
+to the existence of a real potential whose increments are the actual arc
+lengths. For accepted instances it computes the least integer instance
+factor, supplies the short family and can draw directly from a finite tape.
+The product denominator has bit width bounded by the sum of its input
+denominator widths plus one. The separate path-search charge is polynomial
+in the vertex count and leaves arithmetic and data access as separate
+operations.
+
+The [packed edge entry with binary counters](DirectedFlowCutGap/ReservedPackedEdge.lean)
+uses the binary fuel and tick driver in the original-input packed solver.
+It preserves the full optional binary frame on every original source and
+tape, including the exact unread tape. The packed plan adds the separately
+checked counter charge to the existing reservation. This proves the
+recorded-charge bound through original framing, with whole structural
+bit time as a separate obligation.

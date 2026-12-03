@@ -43,6 +43,11 @@ private def reservedPlan : PlanReader where
   correct := fun D => ReservedPackedRom.planWithFuelReservation_value D threshold_pos
   paid := ReservedPackedRom.planWithFuelReservation_paid threshold_pos
 
+private def binaryCounterPlan : PlanReader where
+  read := fun n => ReservedPackedRom.planWithBinaryCounters n CheckedOriginalWires.threshold
+  correct := fun D => ReservedPackedRom.planWithBinaryCounters_value D threshold_pos
+  paid := ReservedPackedRom.planWithBinaryCounters_paid threshold_pos
+
 private def runner (plan : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
   applyPlan (plan.read n) (BinarySourceSerialization.run D)
 
@@ -97,6 +102,9 @@ def edge (confidence : Nat) (source tape : Bits) : Read Bits :=
 def edgeWithFuelReservation (confidence : Nat) (source tape : Bits) : Read Bits :=
   edgeWith reservedPlan confidence source tape
 
+def edgeWithBinaryCounters (confidence : Nat) (source tape : Bits) : Read Bits :=
+  edgeWith binaryCounterPlan confidence source tape
+
 private theorem edgeWith_bits (plan : PlanReader) (confidence : Nat) (source tape : Bits) :
     (edgeWith plan confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 := by
   change (edgeWith plan confidence source tape).1 =
@@ -115,6 +123,10 @@ theorem edge_bits (confidence : Nat) (source tape : Bits) :
 theorem edgeWithFuelReservation_bits (confidence : Nat) (source tape : Bits) :
     (edgeWithFuelReservation confidence source tape).1 = (edge confidence source tape).1 :=
   (edgeWith_bits reservedPlan confidence source tape).trans (edge_bits confidence source tape).symm
+
+theorem edgeWithBinaryCounters_bits (confidence : Nat) (source tape : Bits) :
+    (edgeWithBinaryCounters confidence source tape).1 = (edgeWithFuelReservation confidence source tape).1 :=
+  (edgeWith_bits binaryCounterPlan confidence source tape).trans (edgeWith_bits reservedPlan confidence source tape).symm
 
 private theorem runner_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
     (runner plan D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
@@ -181,5 +193,9 @@ theorem edge_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
 theorem edgeWithFuelReservation_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
     (edgeWithFuelReservation confidence source tape).2 ≤ p.eval (source.length+confidence) :=
   edgeWith_paid reservedPlan
+
+theorem edgeWithBinaryCounters_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithBinaryCounters confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  edgeWith_paid binaryCounterPlan
 
 end DirectedFlowCutGap.ReservedPackedEdge

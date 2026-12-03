@@ -580,6 +580,7 @@ import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompleteCacheTraffic
+import DirectedFlowCutGap.ComputedPotential
 import DirectedFlowCutGap.ConcreteExpressionBounds
 import DirectedFlowCutGap.ConcreteExpressionProgram
 import DirectedFlowCutGap.ConcurrentDuality
@@ -1517,6 +1518,7 @@ import DirectedFlowCutGap.RationalAdaptiveHorizonChoice
 import DirectedFlowCutGap.RationalBudgetProfile
 import DirectedFlowCutGap.RationalBudgetedRescaleEdgeFamily
 import DirectedFlowCutGap.RationalComparisonProgram
+import DirectedFlowCutGap.RationalComputedPotential
 import DirectedFlowCutGap.RationalCoordinateProjection
 import DirectedFlowCutGap.RationalCutPrices
 import DirectedFlowCutGap.RationalDerivedEdgeFamily

@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.IndexedReservedProfile
 import DirectedFlowCutGap.FuelReservedDispatch
 import DirectedFlowCutGap.PaidIndexedPackedRom
+import DirectedFlowCutGap.UnmeteredDispatchBitCounters
 
 /-! Run the packed instruction stream with the typed collector at the
 original threshold. The alternative reserves the dispatch ledger once
@@ -43,6 +44,11 @@ private theorem dispatchWithFuelReservation_eq (table : Vector (DispatchCore.Ins
   exact (FuelReservedDispatch.run_matches table threshold fuel _ input).trans
     (ReservedTypedCollector.run_value table threshold fuel _ input)
 
+private def dispatchWithBinaryCounters : PackedDispatch :=
+  fun table threshold fuel input =>
+    let executed := UnmeteredDispatchBitCounters.run table threshold (PhysicalSourceDispatch.parseLabel 48) input
+    (executed.1,FuelReservedDispatch.budget 13384 threshold fuel+executed.2)
+
 private def execute (driver : PackedDispatch) (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
     (reserve threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
   let reached := Read.bind loaded fun (table, _) =>
@@ -81,6 +87,29 @@ def run (threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
 
 def runWithFuelReservation (threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
   execute dispatchWithFuelReservation bank 1820943 threshold fuel input
+
+private def runWithBinaryCounters (threshold fuel : Nat) (input : Bits) : Read (Run 13384) :=
+  execute dispatchWithBinaryCounters bank 1820943 threshold fuel input
+
+private theorem execute_agrees_at
+    (d₁ d₂ : PackedDispatch) (loaded : Read (Vector (DispatchCore.Instruction 13384) 13384 × Bits))
+    (reserve threshold fuel : Nat) (input : Bits)
+    (agrees : ∀ table, (d₁ table threshold fuel input).1 = (d₂ table threshold fuel input).1) :
+    (execute d₁ loaded reserve threshold fuel input).1 = (execute d₂ loaded reserve threshold fuel input).1 := by
+  change (loaded >>= fun packet => (some (d₁ packet.1 threshold fuel input).1,(d₁ packet.1 threshold fuel input).2)).1 =
+    (loaded >>= fun packet => (some (d₂ packet.1 threshold fuel input).1,(d₂ packet.1 threshold fuel input).2)).1
+  simp only [Read.bind_value,agrees]
+
+set_option maxRecDepth 4096 in
+attribute [local irreducible] bank CheckedFuelNatural.make in
+theorem runWithBinaryCounters_value (threshold : Nat) (input : Bits) :
+    let fuel := (CheckedFuelNatural.make input).1
+    (runWithBinaryCounters threshold fuel input).1 = (runWithFuelReservation threshold fuel input).1 := by
+  dsimp only
+  unfold runWithBinaryCounters runWithFuelReservation
+  apply execute_agrees_at
+  exact fun table => UnmeteredDispatchBitCounters.run_value table threshold
+    (PhysicalSourceDispatch.parseLabel 48) input
 
 attribute [local irreducible] bank CanonicalInstructionRom.run in
 private theorem execute_bank_value (driver : PackedDispatch)
@@ -161,6 +190,15 @@ theorem runWithFuelReservation_paid (threshold : Nat) :
     Polynomial.eval_add,Polynomial.eval_C,Polynomial.eval_C,FuelReservedDispatch.budget_eval]
   exact Nat.add_le_add_left (Nat.add_le_add_right bank_paid _) _
 
+theorem runWithBinaryCounters_fee (threshold fuel : Nat) (input : Bits) :
+    (runWithBinaryCounters threshold fuel input).2 = (runWithFuelReservation threshold fuel input).2 +
+      (UnmeteredDispatchBitCounters.run PhysicalCanonicalChecked.checkedInstructions threshold
+        (PhysicalSourceDispatch.parseLabel 48) input).2 := by
+  unfold runWithBinaryCounters runWithFuelReservation
+  rw [execute_fee dispatchWithBinaryCounters bank _ _ _ _ bank_value,
+    execute_fee dispatchWithFuelReservation bank _ _ _ _ bank_value]
+  simp only [dispatchWithBinaryCounters,dispatchWithFuelReservation,FuelReservedDispatch.run,Nat.add_assoc]
+
 private def decoded (n fuel : Nat) (reached : Option (Run 13384)) : Option (Plan n) :=
   match reached with
   | none => none
@@ -208,6 +246,14 @@ def plan (n threshold : Nat) (input : Bits) : Read (Plan n) :=
 
 def planWithFuelReservation (n threshold : Nat) (input : Bits) : Read (Plan n) :=
   CheckedCanonicalValidated.fromVerifiedRomSource runWithFuelReservation n threshold input
+
+def planWithBinaryCounters (n threshold : Nat) (input : Bits) : Read (Plan n) :=
+  CheckedCanonicalValidated.fromVerifiedRomSource runWithBinaryCounters n threshold input
+
+theorem planWithBinaryCounters_matches (n threshold : Nat) (input : Bits) :
+    (planWithBinaryCounters n threshold input).1 = (planWithFuelReservation n threshold input).1 :=
+  plans_agree runWithBinaryCounters runWithFuelReservation n threshold input
+    (runWithBinaryCounters_value threshold input)
 
 private theorem noExtra (out : Read (Run 13384)) : out = (out.1,0+out.2) := by
   cases out
@@ -325,5 +371,45 @@ theorem planWithFuelReservation_paid {threshold : Nat} (positive : 0 < threshold
         p.eval (PhysicalSourceDispatch.input D).length :=
   plan_from_paid positive runWithFuelReservation (runWithFuelReservation_value threshold)
     (runWithFuelReservation_paid threshold)
+
+theorem planWithBinaryCounters_value {n threshold : Nat} (D : BinaryFractionalGuesses.Input n)
+    (positive : 0 < threshold) :
+    (planWithBinaryCounters n threshold (PhysicalSourceDispatch.input D)).1 =
+      some (PhysicalCoverReader.plan (BinaryFractionalGuesses.solveInput D).1) :=
+  (planWithBinaryCounters_matches n threshold (PhysicalSourceDispatch.input D)).trans
+    (planWithFuelReservation_value D positive)
+
+private theorem readReached_fee (n fuel : Nat) (out next : Read (Run 13384))
+    (same : out.1 = next.1) (extra : Nat) (paid : out.2 = next.2+extra) :
+    (readReached n fuel out).2 = (readReached n fuel next).2+extra := by
+  obtain ⟨arrived,work⟩ := out
+  obtain ⟨prior,fee⟩ := next
+  dsimp only at same paid
+  subst arrived work
+  cases prior with
+  | none => rfl
+  | some r =>
+    unfold readReached
+    dsimp only
+    split <;> omega
+
+theorem planWithBinaryCounters_fee (n threshold : Nat) (input : Bits) :
+    (planWithBinaryCounters n threshold input).2 = (planWithFuelReservation n threshold input).2 +
+      (UnmeteredDispatchBitCounters.run PhysicalCanonicalChecked.checkedInstructions threshold
+        (PhysicalSourceDispatch.parseLabel 48) input).2 := by
+  unfold planWithBinaryCounters planWithFuelReservation
+  rw [source_fee,source_fee,readReached_fee _ _ _ _ (runWithBinaryCounters_value threshold input) _
+    (runWithBinaryCounters_fee threshold _ input),Nat.add_assoc]
+
+theorem planWithBinaryCounters_paid {threshold : Nat} (positive : 0 < threshold) :
+    ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
+      (planWithBinaryCounters n threshold (PhysicalSourceDispatch.input D)).2 ≤
+        p.eval (PhysicalSourceDispatch.input D).length := by
+  obtain ⟨base,paid⟩ := planWithFuelReservation_paid positive
+  refine ⟨base+DispatchSourceCountersAmortized.controlPolynomial,?_⟩
+  intro n D
+  rw [planWithBinaryCounters_fee,eval_add]
+  exact Nat.add_le_add (paid D) (UnmeteredDispatchBitCounters.run_counters_paid
+    PhysicalCanonicalChecked.checkedInstructions threshold (PhysicalSourceDispatch.parseLabel 48) _)
 
 end DirectedFlowCutGap.ReservedPackedRom
