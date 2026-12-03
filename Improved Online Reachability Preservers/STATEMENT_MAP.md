@@ -6619,6 +6619,24 @@ preserved by identical copies.
 · [Connected dense core bound](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L261)
 · [Reduction from the full core](OnlineReachabilityPreservers/HalfSixIncidenceComponents.lean#L293).
 
+A cut at one row or vertex gives a finer partition of the occupied
+cells. After omitting the endpoint and finding the remaining incidence
+components, put the omitted endpoint back in each component containing
+a neighbor. A row cut assigns each cell to the component of its vertex,
+and a vertex cut assigns it to the component of its row. The original
+row order is retained, and simple rows give an exact partition of the
+incidence mass. The side opposite the cut keeps its total budget. On
+the cut side, deduct one from each positive branch size. The sum of
+the resulting sizes is at most the original size minus one. Each branch is
+connected, except that the isolated component of the omitted endpoint
+supplies no branch.
+[Exact cells after a row cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L86)
+· [Exact cells after a vertex cut](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L158)
+· [Row-cut accounting](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L112)
+· [Vertex-cut accounting](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L184)
+· [Row-cut branch connectivity](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L243)
+· [Vertex-cut branch connectivity](OnlineReachabilityPreservers/HalfSixIncidenceCuts.lean#L294).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |
