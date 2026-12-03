@@ -2340,6 +2340,26 @@ The two-copy example is repaired by increasing the vertex budget
 from nine to ten and keeps all paths and every finite half-bridge cutoff.
 [Refinement with one duplicate per conflict](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L199) · [Minimum vertex budget](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L167) · [One-label repair](OnlineReachabilityPreservers/HighGirthTerminalRefinement.lean#L228).
 
+The exact budget also allows a vertex of the erased template to play
+both roles. At an original vertex, draw a conflict from an earlier
+owner with a backward cycle rooted there to a later owner with a full
+three-bridge ending there. A vertex with no conflict keeps one label. Otherwise,
+the first root owner, the last terminal owner, and the owners with
+both an incoming and an outgoing conflict all need different labels.
+Ranking the internal owners in arrival order and reserving the first
+and last labels supplies exactly that many copies. Summing the label
+counts gives the least budget among refinements that project onto
+all original labels and lift the same local joint mask at support
+girth greater than six. With disjoint local roles the formula reduces
+to one extra label per conflicting vertex. For a simple local template
+that is half-bridge-free through cutoff \(k\), support girth greater
+than \(2k\) transfers that half-bridge exclusion to the refinement.
+[Label count](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L172)
+· [Lift the joint mask](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L275)
+· [Sharp budget](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L296)
+· [Disjoint roles](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L316)
+· [Preserve half-bridge exclusion](OnlineReachabilityPreservers/HighGirthRankedTerminalRefinement.lean#L349).
+
 On the two sides of an opposite link, the two-step walks that continue
 away from that link have distinct endpoints. All of these endpoints
 lie outside the two disjoint neighborhoods of the link endpoints.
