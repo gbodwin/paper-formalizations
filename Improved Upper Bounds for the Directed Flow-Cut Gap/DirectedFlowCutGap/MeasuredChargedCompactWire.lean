@@ -551,6 +551,30 @@ private theorem storedSelectionBudget_mono {n m l k width : Nat} (dim : n ≤ m)
   unfold storedSelectionBudget MeasuredChargedCompactCheck.physicalBudget
   gcongr
 
+private theorem selectPayload_of_prepared_paid {n : Nat} (A : Adjacency n) (w : Weights n)
+    (rows : List (GroupedCutRows n)) (bound : Bits) (trials : Nat) (tape : Bits)
+    (checked : Option (List (GroupedCutRows n)) × Nat) {prepBound : Nat}
+    (same : rows.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w)
+    (checkedRows : checked.1 = (MeasuredCheckedCompaction.run A w rows bound).1)
+    (prep : checked.2 ≤ prepBound) :
+    (selectPayload checked trials tape).2 ≤
+      prepBound+PhysicalCutSelection.budget n (2*rows.length) trials.size tape.length+4 := by
+  unfold selectPayload
+  cases returned : checked.1 with
+  | none =>
+    change checked.2+4 ≤ _
+    omega
+  | some family =>
+    have accepted : (MeasuredCheckedCompaction.run A w rows bound).1 = some family :=
+      checkedRows.symm.trans returned
+    have horizon := (MeasuredCheckedCompaction.run_spec A w rows bound same accepted).2.1
+    have short : family.length ≤ 2*rows.length := by
+      rw [← same] at horizon
+      exact horizon.trans (Nat.mul_le_mul_left _ ((List.dedup_sublist _).length_le.trans_eq (List.length_map ..)))
+    have paid := (PhysicalCutSelection.run_paid family trials tape).trans
+      (PhysicalCutSelection.budget_mono le_rfl short trials.size tape.length)
+    exact Nat.add_le_add_right (Nat.add_le_add prep paid) 4
+
 private theorem selectPayload_paid {n : Nat} (A : Adjacency n) (w : Weights n)
     (rows : List (GroupedCutRows n)) (bound : Bits) (trials : Nat) (tape : Bits) {width : Nat}
     (same : rows.map GroupedCutRows.edges = TwoSidedGroupedDistanceCover.family A w)
@@ -561,23 +585,10 @@ private theorem selectPayload_paid {n : Nat} (A : Adjacency n) (w : Weights n)
   let checked := MeasuredChargedCompactCheck.runPhysical A w rows bound
   have prep : checked.2 ≤ MeasuredChargedCompactCheck.physicalBudget n rows.length width :=
     MeasuredChargedCompactCheck.runPhysical_paid A w rows bound dimension slots word fields
-  change (selectPayload checked trials tape).2 ≤ _
-  unfold selectPayload
-  cases returned : checked.1 with
-  | none =>
-    change checked.2+4 ≤ _
-    unfold storedSelectionBudget
-    omega
-  | some family =>
-    have accepted : (MeasuredCheckedCompaction.run A w rows bound).1 = some family := by
-      simpa only [checked,MeasuredChargedCompactCheck.runPhysical_value,MeasuredChargedCompactCheck.run_value] using returned
-    have horizon := (MeasuredCheckedCompaction.run_spec A w rows bound same accepted).2.1
-    have short : family.length ≤ 2*rows.length := by
-      rw [← same] at horizon
-      exact horizon.trans (Nat.mul_le_mul_left _ ((List.dedup_sublist _).length_le.trans_eq (List.length_map ..)))
-    have paid := (PhysicalCutSelection.run_paid family trials tape).trans
-      (PhysicalCutSelection.budget_mono le_rfl short trials.size tape.length)
-    exact Nat.add_le_add_right (Nat.add_le_add prep paid) 4
+  have checkedRows : checked.1 = (MeasuredCheckedCompaction.run A w rows bound).1 :=
+    (MeasuredChargedCompactCheck.runPhysical_value A w rows bound).trans
+      (MeasuredChargedCompactCheck.run_value A w rows bound)
+  exact selectPayload_of_prepared_paid A w rows bound trials tape checked same checkedRows prep
 
 private def indexedPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
     Option Bits × Nat :=
@@ -675,6 +686,125 @@ theorem runLinearWithPhysicalSelection_paid (source bound : Bits) (trials : Nat)
     simp only [runWithPhysicalSelection,indexedPayload,ready,Bool.false_eq_true,ite_false,Nat.zero_le,ite_true,Nat.add_zero] at full
     simp only [runLinearWithPhysicalSelection,indexedPayload,ready,ite_true]
     unfold linearStoredTapeBudget
+    split <;> omega
+
+private def fieldsIndexedPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  let ready := familyWithGraphOnSource source
+  match ready.1 with
+  | none => (none,ready.2+4)
+  | some ⟨n,A,w,rows⟩ =>
+    let support := if linear then PhysicalCanonicalMask.distinct rows else (0,0)
+    if support.1 ≤ n then
+      let accepted := MeasuredChargedCompactCheck.runWithStoredFields A w rows bound
+      let finished := selectPayload accepted trials tape
+      (finished.1,ready.2+support.2+finished.2+4)
+    else (none,ready.2+support.2+4)
+
+def runWithStoredGraph (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  fieldsIndexedPayload source bound trials tape false
+
+def runLinearWithStoredGraph (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  fieldsIndexedPayload source bound trials tape true
+
+private theorem fieldsIndexedPayload_value (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    (fieldsIndexedPayload source bound trials tape linear).1 = (indexedPayload source bound trials tape linear).1 := by
+  unfold fieldsIndexedPayload indexedPayload
+  dsimp only
+  cases (familyWithGraphOnSource source).1 with
+  | none => rfl
+  | some item =>
+    obtain ⟨n,A,w,rows⟩ := item
+    dsimp only
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible]
+      rw [selectPayload_value,selectPayload_value]
+      exact write_value (MeasuredChargedCompactCheck.runWithStoredFields_value A w rows bound) trials tape
+    · simp only [ite_eq_right eligible]
+
+theorem runWithStoredGraph_value (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithStoredGraph source bound trials tape).1 = (runWithPhysicalSelection source bound trials tape).1 :=
+  fieldsIndexedPayload_value source bound trials tape false
+
+theorem runLinearWithStoredGraph_value (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithStoredGraph source bound trials tape).1 = (runLinearWithPhysicalSelection source bound trials tape).1 :=
+  fieldsIndexedPayload_value source bound trials tape true
+
+private def fieldSelectionBudget (n slots width trialWidth tapeLength : Nat) : Nat :=
+  MeasuredChargedCompactCheck.storedFieldsBudget n slots width+
+    PhysicalCutSelection.budget n (2*slots) trialWidth tapeLength+4
+
+private theorem fieldSelectionBudget_mono {n m l k width : Nat} (dim : n ≤ m) (slots : l ≤ k)
+    (trialWidth tapeLength : Nat) :
+    fieldSelectionBudget n l width trialWidth tapeLength ≤ fieldSelectionBudget m k width trialWidth tapeLength := by
+  have compact := MeasuredCompactBudgets.physicalKeyed_mono dim slots (Nat.le_refl width)
+  have checked := MeasuredGroupedAllowance.storedFieldsBudget_mono (width := 2*width+1) dim (Nat.mul_le_mul_left 2 slots)
+  have selected := PhysicalCutSelection.budget_mono dim (Nat.mul_le_mul_left 2 slots) trialWidth tapeLength
+  unfold fieldSelectionBudget MeasuredChargedCompactCheck.storedFieldsBudget
+  gcongr
+
+def storedGraphBudget (length allowanceWidth trialWidth tapeLength : Nat) : Nat :=
+  let slots := 2*(length*length+1)
+  let width := slots+length+allowanceWidth+1
+  MeasuredOrientedFamilyWire.familyBudget length+8+
+    fieldSelectionBudget length slots width trialWidth tapeLength+4
+
+def linearStoredGraphBudget (length allowanceWidth trialWidth tapeLength : Nat) : Nat :=
+  storedGraphBudget length allowanceWidth trialWidth tapeLength+
+    PhysicalCanonicalMask.distinctBudget length (2*(length*length+1))
+
+theorem runWithStoredGraph_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithStoredGraph source bound trials tape).2 ≤
+      storedGraphBudget source.length bound.length trials.size tape.length := by
+  have prep := MeasuredOrientedFamilyWire.familyWithGraphOnSource_paid source
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    simp only [runWithStoredGraph,fieldsIndexedPayload,MeasuredOrientedFamilyWire.familyWithGraphOnSource_none parsed]
+    unfold storedGraphBudget
+    dsimp only
+    omega
+  | some item =>
+    obtain ⟨n,A,w⟩ := item
+    obtain ⟨rows,ready,same⟩ := familyWithGraphOnSource_some parsed
+    obtain ⟨dim,slots⟩ := source_limits parsed same
+    obtain ⟨_,fields⟩ := MeasuredRescaleWire.unpack_fields parsed
+    let width := 2*(source.length*source.length+1)+source.length+bound.length+1
+    have sourceFits : source.length ≤ width := by unfold width; omega
+    have wordFits : bound.length ≤ width := by unfold width; omega
+    have slotFits : rows.length ≤ width := slots.trans (by unfold width; omega)
+    have dimension : n.size ≤ width := (BinaryNaturalOperations.size_le_self n).trans (dim.trans sourceFits)
+    have weights (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] width :=
+      ⟨(fields s t).1.trans sourceFits,(fields s t).2.trans sourceFits⟩
+    let accepted := MeasuredChargedCompactCheck.runWithStoredFields A w rows bound
+    have acceptedFee : accepted.2 ≤ MeasuredChargedCompactCheck.storedFieldsBudget n rows.length width :=
+      MeasuredChargedCompactCheck.runWithStoredFields_paid A w rows bound dimension slotFits wordFits weights
+    have acceptedRows : accepted.1 = (MeasuredCheckedCompaction.run A w rows bound).1 :=
+      (MeasuredChargedCompactCheck.runWithStoredFields_value A w rows bound).trans
+        ((MeasuredChargedCompactCheck.runPhysical_value A w rows bound).trans
+          (MeasuredChargedCompactCheck.run_value A w rows bound))
+    have selected := (selectPayload_of_prepared_paid A w rows bound trials tape accepted same acceptedRows acceptedFee).trans
+      (fieldSelectionBudget_mono (width := width) dim slots trials.size tape.length)
+    simpa [runWithStoredGraph,fieldsIndexedPayload,ready,storedGraphBudget,width,accepted] using
+      Nat.add_le_add_right (Nat.add_le_add prep selected) 4
+
+theorem runLinearWithStoredGraph_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithStoredGraph source bound trials tape).2 ≤
+      linearStoredGraphBudget source.length bound.length trials.size tape.length := by
+  have full := runWithStoredGraph_paid source bound trials tape
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    have missing := MeasuredOrientedFamilyWire.familyWithGraphOnSource_none parsed
+    simp only [runWithStoredGraph,fieldsIndexedPayload,missing] at full
+    simp only [runLinearWithStoredGraph,fieldsIndexedPayload,missing]
+    exact full.trans (Nat.le_add_right _ _)
+  | some item =>
+    obtain ⟨n,A,w⟩ := item
+    obtain ⟨rows,ready,same⟩ := familyWithGraphOnSource_some parsed
+    obtain ⟨dim,slots⟩ := source_limits parsed same
+    have support := (PhysicalCanonicalMask.distinct_paid rows).trans (MeasuredCompactBudgets.physicalDistinct_mono dim slots)
+    simp only [runWithStoredGraph,fieldsIndexedPayload,ready,Bool.false_eq_true,ite_false,Nat.zero_le,ite_true,Nat.add_zero] at full
+    simp only [runLinearWithStoredGraph,fieldsIndexedPayload,ready,ite_true]
+    unfold linearStoredGraphBudget
     split <;> omega
 
 end DirectedFlowCutGap.MeasuredChargedCompactWire

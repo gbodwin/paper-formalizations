@@ -829,10 +829,20 @@ structural operations are separate from the physical mask proof.
 The [addressed payload selector](DirectedFlowCutGap/PhysicalCutSelection.lean)
 uses the same sampled bounded index and stores the cut frame prefixes as
 literal words. The addressed read returns the selected word, including
-an empty stored payload when present. The frame writer appends the
-original draw metadata and unread tape. Both compact wire variants
+an empty stored payload when present. The frame writer prepends the
+original draw metadata and appends the unread tape. Both compact wire variants
 preserve every previous optional frame bit across selection, rejection,
 depletion and malformed or ineligible input. Work is bounded in source
 length, allowance length, trial bit width and supplied tape length.
 Graph and weight preparation and the remaining host structural
 operations still require their own addressed-machine bounds.
+
+The [original graph field store](DirectedFlowCutGap/PhysicalAllowanceFields.lean)
+packs the adjacency flags and the supplied numerator and denominator words
+once for the marginal test. Its addressed reads recover the original raw
+records, including unreduced fields. Both literal compact routes can use
+these reads and the physical mask and selected payload stores together.
+The complete frames are unchanged, and the recorded-work bounds still
+depend on source and allowance length, trial bit width and tape length.
+Building the graph tables, the preceding distance and grouping computation,
+and the remaining host structural operations require separate bounds.

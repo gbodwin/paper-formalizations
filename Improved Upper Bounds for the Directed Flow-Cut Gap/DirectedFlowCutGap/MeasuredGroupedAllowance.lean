@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.MeasuredCutFrequency
 import DirectedFlowCutGap.MeasuredGridIndexSplit
 import DirectedFlowCutGap.PhysicalCanonicalMask
+import DirectedFlowCutGap.PhysicalAllowanceFields
 import DirectedFlowCutGap.ActualGroupedMarginal
 
 /-! Check a supplied allowance with the unreduced input numerators and
@@ -361,6 +362,167 @@ theorem physicalBudget_mono {n m l k width : Nat} (vertices : n ≤ m) (cuts : l
   have packed := PhysicalCanonicalMask.prepareMasksBudget_mono vertices cuts
   have counted := PhysicalCanonicalMask.countBudget_mono vertices cuts
   unfold physicalBudget physicalArcBudget
+  gcongr
+
+private def storedArc (fields : PhysicalAllowanceFields.Store)
+    (masks : List (CachedReferenceExecution.FastState 1))
+    (b size : Bits) (positive : 0 < value size) (i : Fin (n*n)) : Bool × Nat :=
+  let actual := PhysicalAllowanceFields.flag fields i
+  if actual.1 then
+    let raw := PhysicalAllowanceFields.fraction fields i
+    match raw.1 with
+    | none => (false,actual.2+raw.2+4)
+    | some weight =>
+      let hits := PhysicalCanonicalMask.count masks i
+      let accepted := compare b size hits.1 positive weight
+      (accepted.1,actual.2+raw.2+hits.2+accepted.2+4)
+  else (true,actual.2+4)
+
+private theorem storedArc_value (A : Adjacency n) (w : Weights n)
+    (cuts : List (GroupedCutRows n)) (b size : Bits) (positive : 0 < value size) (i : Fin (n*n))
+    {width : Nat} (sizes : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    let e := finProdFinEquiv.symm i
+    (storedArc (PhysicalAllowanceFields.prepare A w).1 (PhysicalCanonicalMask.prepareMasks cuts).1
+      b size positive i).1 = true ↔
+      e ∈ graphEdges (graph A) →
+        (cuts.countP (fun row => decide (e ∈ row.edges)) : ℝ≥0) ≤
+          (value size : ℝ≥0)*(value b : ℝ≥0)*weights w e := by
+  let e : Fin n × Fin n := finProdFinEquiv.symm i
+  have edge : e ∈ graphEdges (graph A) ↔ A[e.1.val][e.2.val] = true := mem_graphEdges _ _
+  have flag : (PhysicalAllowanceFields.flag (PhysicalAllowanceFields.prepare A w).1 i).1 =
+      A[e.1.val][e.2.val] := (PhysicalAllowanceFields.flag_spec A w i).1
+  have payload : (PhysicalAllowanceFields.fraction (PhysicalAllowanceFields.prepare A w).1 i).1 =
+      some w[e.1.val][e.2.val] := (PhysicalAllowanceFields.fraction_spec A w i sizes).1
+  change _ ↔ e ∈ graphEdges (graph A) → _
+  simp only [storedArc,flag,edge,payload]
+  cases needed : A[e.1.val][e.2.val] with
+  | false => simp
+  | true =>
+    simp only [ite_true,true_implies]
+    rw [compare_value,(PhysicalCanonicalMask.count_spec cuts i).1]
+    rfl
+
+private def storedArcBudget (n length width : Nat) : Nat :=
+  PhysicalAllowanceFields.flagBudget n+PhysicalAllowanceFields.fractionBudget n width+
+    PhysicalCanonicalMask.countBudget n length+compareBudget width+4
+
+private theorem storedArc_paid (A : Adjacency n) (w : Weights n)
+    (cuts : List (GroupedCutRows n)) (b size : Bits) (positive : 0 < value size) (i : Fin (n*n))
+    {width : Nat} (word : b.length ≤ width) (one : 1 ≤ width) (slots : size.length ≤ width)
+    (rows : cuts.length ≤ width) (sizes : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (storedArc (PhysicalAllowanceFields.prepare A w).1 (PhysicalCanonicalMask.prepareMasks cuts).1
+      b size positive i).2 ≤ storedArcBudget n cuts.length width := by
+  let fields := (PhysicalAllowanceFields.prepare A w).1
+  let e : Fin n × Fin n := finProdFinEquiv.symm i
+  let weight := w[e.1.val][e.2.val]
+  let flag := PhysicalAllowanceFields.flag fields i
+  let raw := PhysicalAllowanceFields.fraction fields i
+  obtain ⟨_,flagPaid⟩ := PhysicalAllowanceFields.flag_spec A w i
+  obtain ⟨seen,rawPaid⟩ := PhysicalAllowanceFields.fraction_spec A w i sizes
+  change raw.1 = some weight at seen
+  change flag.2 ≤ _ at flagPaid
+  change raw.2 ≤ _ at rawPaid
+  let masks := (PhysicalCanonicalMask.prepareMasks cuts).1
+  change (storedArc fields masks b size positive i).2 ≤ _
+  unfold storedArc
+  dsimp only
+  split
+  · change (match raw.1 with
+      | none => (false,flag.2+raw.2+4)
+      | some q =>
+        let hits := PhysicalCanonicalMask.count masks i
+        let accepted := compare b size hits.1 positive q
+        (accepted.1,flag.2+raw.2+hits.2+accepted.2+4)).2 ≤ _
+    rw [seen]
+    obtain ⟨_,hits,hitFee⟩ := PhysicalCanonicalMask.count_spec cuts i
+    have checkFee := compare_paid positive word one slots (hits.trans rows) (sizes e.1 e.2)
+    change (PhysicalCanonicalMask.count masks i).2 ≤ _ at hitFee
+    change (compare b size (PhysicalCanonicalMask.count masks i).1 positive weight).2 ≤ _ at checkFee
+    unfold storedArcBudget
+    dsimp only
+    omega
+  · change flag.2+4 ≤ _
+    unfold storedArcBudget
+    omega
+
+def runWithStoredFields (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) : Bool × Nat :=
+  let fields := PhysicalAllowanceFields.prepare A w
+  let prepared := PhysicalCanonicalMask.prepareMasks cuts
+  let size := encode cuts.length
+  let accepts := List.ofFn fun i : Fin (n*n) =>
+    storedArc fields.1 prepared.1 b size.1 ((encode_value cuts.length).symm ▸ positive) i
+  (accepts.all Prod.fst,fields.2+prepared.2+size.2+(accepts.map Prod.snd).sum+8*n*n+4)
+
+private theorem finite_width (w : Weights n) :
+    ∃ width, ∀ s t : Fin n, StoredBounded w[s.val][t.val] width := by
+  let need (edge : Fin n × Fin n) :=
+    max w[edge.1.val][edge.2.val].num.length w[edge.1.val][edge.2.val].den.length
+  refine ⟨Finset.univ.sup need,fun s t => ?_⟩
+  have bound : need (s,t) ≤ (Finset.univ : Finset (Fin n × Fin n)).sup need :=
+    Finset.le_sup (f := need) (Finset.mem_univ (s,t))
+  exact ⟨(le_max_left _ _).trans bound,(le_max_right _ _).trans bound⟩
+
+theorem runWithStoredFields_value (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) :
+    (runWithStoredFields A w cuts positive b).1 = (run A w cuts positive b).1 := by
+  obtain ⟨_,sizes⟩ := finite_width w
+  apply Bool.eq_iff_iff.mpr
+  rw [run_value]
+  simp only [runWithStoredFields,List.all_eq_true]
+  constructor
+  · intro accepted e edge
+    let i : Fin (n*n) := finProdFinEquiv e
+    have checked := accepted _ (List.mem_ofFn.mpr ⟨i,rfl⟩)
+    have arcs := (storedArc_value A w cuts b (encode cuts.length).1
+      ((encode_value cuts.length).symm ▸ positive) i sizes).mp checked
+    simpa only [i,Equiv.symm_apply_apply,encode_value,List.countP_map,Function.comp_def] using arcs
+      (by simpa only [i,Equiv.symm_apply_apply] using edge)
+  · intro allowed item found
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp found
+    apply (storedArc_value A w cuts b (encode cuts.length).1
+      ((encode_value cuts.length).symm ▸ positive) i sizes).mpr
+    intro edge
+    simpa only [encode_value,List.countP_map,Function.comp_def] using allowed (finProdFinEquiv.symm i) edge
+
+def storedFieldsBudget (n length width : Nat) : Nat :=
+  PhysicalAllowanceFields.prepareBudget n width+PhysicalCanonicalMask.prepareMasksBudget n length+
+    16*(width+1)^2+n*n*storedArcBudget n length width+8*n*n+4
+
+theorem runWithStoredFields_paid (A : Adjacency n) (w : Weights n) (cuts : List (GroupedCutRows n))
+    (positive : 0 < cuts.length) (b : Bits) {width : Nat}
+    (dimension : n.size ≤ width) (word : b.length ≤ width) (one : 1 ≤ width)
+    (rows : cuts.length ≤ width) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (runWithStoredFields A w cuts positive b).2 ≤ storedFieldsBudget n cuts.length width := by
+  let size := encode cuts.length
+  have sizeWidth : size.1.length ≤ width := by
+    simpa only [size,encode_bits,Nat.size_eq_bits_len] using
+      (BinaryNaturalOperations.size_le_self cuts.length).trans rows
+  have sizeFee : size.2 ≤ 16*(width+1)^2 :=
+    (encode_paid cuts.length).trans (by gcongr; exact (BinaryNaturalOperations.size_le_self _).trans rows)
+  let accepts := List.ofFn fun i : Fin (n*n) =>
+    storedArc (PhysicalAllowanceFields.prepare A w).1 (PhysicalCanonicalMask.prepareMasks cuts).1 b size.1
+      ((encode_value cuts.length).symm ▸ positive) i
+  let fees := accepts.map Prod.snd
+  have each (fee : Nat) (member : fee ∈ fees) : fee ≤ storedArcBudget n cuts.length width := by
+    obtain ⟨checked,present,rfl⟩ := List.mem_map.mp member
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp present
+    exact storedArc_paid A w cuts b size.1 _ i word one sizeWidth rows fits
+  have total := List.sum_le_length_nsmul fees _ each
+  have amount : fees.length = n*n := by simp [fees,accepts]
+  rw [amount,nsmul_eq_mul] at total
+  exact Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (PhysicalAllowanceFields.prepare_paid A w dimension fits)
+      (PhysicalCanonicalMask.prepareMasks_paid cuts)) sizeFee) total) _) _
+
+theorem storedFieldsBudget_mono {n m l k width : Nat} (vertices : n ≤ m) (cuts : l ≤ k) :
+    storedFieldsBudget n l width ≤ storedFieldsBudget m k width := by
+  have prepared := PhysicalAllowanceFields.prepareBudget_mono vertices (le_refl width)
+  have flags := PhysicalAllowanceFields.flagBudget_mono vertices
+  have fields := PhysicalAllowanceFields.fractionBudget_mono vertices (le_refl width)
+  have masks := PhysicalCanonicalMask.prepareMasksBudget_mono vertices cuts
+  have count := PhysicalCanonicalMask.countBudget_mono vertices cuts
+  unfold storedFieldsBudget storedArcBudget
   gcongr
 
 end DirectedFlowCutGap.MeasuredGroupedAllowance
