@@ -118,6 +118,57 @@ private def sequentialSlots (base : Bits) : Bits → List Bits → SequentialSlo
     let address := keyWithOffset base offset
     ⟨(⟨address.1,word⟩::prior.numbered.1,address.2+prior.numbered.2+8),prior.extent⟩
 
+private structure SlotAccumulator where
+  offset : Bits
+  pending : List Slot
+  paid : Nat
+
+private def pushSlot (base : Bits) (state : SlotAccumulator) (word : Bits) : SlotAccumulator :=
+  let next := increment true state.offset
+  let address := keyWithOffset base state.offset
+  ⟨next.1, ⟨address.1,word⟩::state.pending, state.paid+address.2+8⟩
+
+private def finishSlots (state : SlotAccumulator) : SequentialSlots :=
+  ⟨(state.pending.reverse,state.paid+4),state.offset⟩
+
+private theorem foldSlots_refines (base : Bits) (words : List Bits) (state : SlotAccumulator) :
+    finishSlots (words.foldl (pushSlot base) state) =
+      let result := sequentialSlots base state.offset words
+      ⟨(state.pending.reverse ++ result.numbered.1,state.paid+result.numbered.2),result.extent⟩ := by
+  induction words generalizing state with
+  | nil => simp [finishSlots, sequentialSlots]
+  | cons word rest ih =>
+    simp only [List.foldl_cons, ih, pushSlot, sequentialSlots, List.reverse_cons, List.append_assoc,
+      List.singleton_append, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+
+private def sequentialSlotsArray {n : Nat} (base : Bits) (entries : Vector Bits n) : SequentialSlots :=
+  finishSlots (entries.foldl (pushSlot base) ⟨[],[],0⟩)
+
+/-- The direct vector fold preserves the ordered slots, final binary extent
+and exact charged result without materializing an input list. -/
+private theorem sequentialSlotsArray_refines {n : Nat} (base : Bits) (entries : Vector Bits n) :
+    sequentialSlotsArray base entries = sequentialSlots base [] entries.toList := by
+  simp [sequentialSlotsArray, ← Vector.foldl_toList, foldSlots_refines]
+
+/-- Charge the cursor carry, its width scan and list control at each slot.
+List control includes reading the next input and visiting its saved slot in
+the final reversal. -/
+def sequentialControlWork : Bits → List Bits → Nat
+  | _, [] => 4
+  | offset, _::rest =>
+    let next := increment true offset
+    next.2+offset.length+6+sequentialControlWork next.1 rest
+
+theorem sequentialControlWork_paid (base offset : Bits) (words : List Bits) :
+    sequentialControlWork offset words ≤ (sequentialSlots base offset words).numbered.2 := by
+  induction words generalizing offset with
+  | nil => rfl
+  | cons word rest ih =>
+    have here := sequentialOffset_paid offset
+    have later := ih (increment true offset).1
+    simp only [sequentialControlWork, sequentialSlots, keyWithOffset]
+    omega
+
 private theorem sequentialSlots_eq {n : ℕ} (base : Bits) (entries : Vector Bits n)
     (indices : List (Fin n)) (start : ℕ)
     (consecutive : indices.map Fin.val = List.range' start indices.length) :
@@ -148,7 +199,7 @@ private theorem list_entries {n : ℕ} (entries : Vector Bits n) :
 
 private def packSequential {C n : ℕ} (pc : Fin C) (base : Bits) (entries : Vector Bits n)
     (source : Bits) : BitState C × ℕ :=
-  let numbered := sequentialSlots base [] entries.toList
+  let numbered := sequentialSlotsArray base entries
   let extent := keyWithOffset base numbered.extent
   let stored := BinaryPayloadTrie.ofStorePaid ⟨extent.1,numbered.numbered.1⟩
   let heap := PreparedPayloadTrie.trieInto stored.1.tree PackedWordPairTable.empty
@@ -164,7 +215,7 @@ identical to the vector-indexed specification. -/
   rw [list_entries] at sequential
   rw [List.length_finRange,Nat.zero_add] at sequential
   change sequentialSlots base [] entries.toList = ⟨slots base entries (List.finRange n),n.bits⟩ at sequential
-  simp only [pack,packSequential,sequential,show keyWithOffset base n.bits = key base (Fin.last n) from rfl]
+  simp only [pack,packSequential,sequentialSlotsArray_refines,sequential,show keyWithOffset base n.bits = key base (Fin.last n) from rfl]
 
 def heapBudget {R : Type*} [Semiring R] (n B W : R) : R := 5*(n*(2*B+W+2))+1
 
