@@ -1971,13 +1971,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Consecutive blocks may also have individually chosen boundaries.
   For each backward terminal pattern, it suffices to cut either of
   the two joins at the terminal or keep the two repeated occurrences
-  together. If each interval between occupied ranks that are $D$
-  apart contains a boundary, every copy has degree at most $D$.
+  together. Every copy has degree at most $D=\lfloor4M/n\rfloor$
+  if $(r,r+D]$ contains a boundary whenever both ranks are occupied.
   The number of labels is at most the number of active vertices plus
-  the number of selected boundaries there. With this count within
-  the vertex budget, the same input hypotheses and length cap yield
-  indexed retention $M/2$ and distinct nonempty retention $M/8$ at
-  the original averages.
+  the number of selected boundaries there. Assume simple half-six-free
+  input with unique pairwise intersections, positive budgets, and
+  original length cap $\lfloor4M/p\rfloor$. If the label count fits $n$
+  and $M\ge\max(n,p)$, the indexed cleaner retains at least $M/2$
+  with both budgets and all four original-average caps. The distinct
+  nonempty cleaner retains $M/8$ and needs $M\ge n$.
   A twelve-path example has eight occurrences of a shared terminal.
   All four width-four shifts there fail when the other vertices
   are kept fixed. Adaptive blocks of sizes $(3,2,3)$ preserve
@@ -1990,6 +1992,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Four failed shifts](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L273)
   · [Adaptive blocks](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L286)
   · [All twenty-four incidences within the caps](OnlineReachabilityPreservers/HalfSixAdaptiveVertexBlocks.lean#L293).
+
+  Start with cuts that break terminal joins and a set of positions
+  where additional cuts are allowed. For each backward terminal
+  pattern, either a starting cut breaks a required join or the
+  allowed positions avoid the interval between its repeated
+  occurrences. If the allowed positions meet every required degree
+  window, the number of extra cuts at degree $d$ is at most the
+  smaller of $2\lfloor d/(D+1)\rfloor$ and the number of windows
+  left uncovered by the starting cuts. Each cut in a smallest
+  selection has a window hit by that cut alone. The starts of
+  alternate such windows are at least $D+1$ apart.
+  If the resulting label charge fits $n$, both cleaners keep their
+  original-average guarantees. In the twelve-path example, starting
+  cuts at ranks 1 and 3 break every backward terminal pattern but
+  leave one copy of degree five. Exactly one degree window remains
+  uncovered. Completing the cuts keeps all twenty-four incidences
+  within width four and uses at most twelve labels.
+  [Sparse interval selection](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L12)
+  · [Completion within the label budget](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L170)
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L194)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L221)
+  · [Single uncovered window](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L331)
+  · [Twelve-path completion](OnlineReachabilityPreservers/HalfSixAdaptiveCutSelection.lean#L337).
 
   With the same simple half-six-free inputs and budget hypotheses, a
   unique-intersection repair satisfying the triangle condition gives an
