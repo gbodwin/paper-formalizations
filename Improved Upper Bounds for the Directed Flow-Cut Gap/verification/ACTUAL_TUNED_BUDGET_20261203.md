@@ -185,7 +185,16 @@ horizon. The sum of the largest dropped weight at each tail bounds the
 loss on every simple path, and the theorem requires that loss to be at
 most one quarter and the retained clipped mass to fit the rescaled
 original budget. The resulting short family meets the original factor
-with allowance sixteen. A five-vertex witness at total `9/8` and exact
-factor two passes the tail-specific budget certificate at the same
+with allowance sixteen. A five-vertex witness at total `9/8` and universal
+dimension-and-budget factor two passes the tail-specific budget certificate at the same
 horizon parameter for which the uniform-cutoff budget certificate fails.
 The prior theorem is the constant-threshold specialization.
+
+The same certificate can be sought among a finite collection of
+threshold profiles. Each row needs at most one more candidate than
+the number of vertices. Lowering a threshold to the common floor or
+largest discarded actual clipped weight, whichever is larger, keeps
+every discarded weight and the total loss exactly the same. The
+finite criterion is equivalent to existence of the original
+certificate. Feasibility or efficient selection over the whole
+product of row candidate sets requires a separate argument.

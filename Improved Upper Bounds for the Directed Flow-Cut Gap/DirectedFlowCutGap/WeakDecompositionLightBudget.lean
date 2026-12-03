@@ -113,6 +113,100 @@ theorem edge_path_light_loss_le {n : ℕ} {G : Digraph (Fin n)} {s t : Fin n} (p
     p.edgeWeight (lightWeight G w cutoff) ≤ outgoingLightLoss G w cutoff :=
   edge_path_tail_light_loss_le p w (fun _ => cutoff)
 
+/-- Candidate thresholds are the required common floor and the actual
+lengths in this row. -/
+def tailCutoffCandidates {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (u : Fin n) : Finset ℝ≥0 :=
+  insert minimum (Finset.univ.image fun v => actualEdgeWeight G w (u,v))
+
+theorem tailCutoffCandidates_card {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (u : Fin n) : (tailCutoffCandidates G w minimum u).card ≤ n+1 := by
+  unfold tailCutoffCandidates
+  refine (Finset.card_insert_le _ _).trans ?_
+  exact Nat.add_le_add_right (Finset.card_image_le.trans (by simp)) 1
+
+/-- Lower each threshold to the common floor or the largest discarded
+actual length in its row, whichever is larger. -/
+def canonicalTailCutoff {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (cutoff : Fin n → ℝ≥0) (u : Fin n) : ℝ≥0 :=
+  max minimum (outgoingLightMax G w (cutoff u) u)
+
+theorem canonicalTailCutoff_mem {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (cutoff : Fin n → ℝ≥0) (u : Fin n) :
+    canonicalTailCutoff G w minimum cutoff u ∈ tailCutoffCandidates G w minimum u := by
+  by_cases floor : outgoingLightMax G w (cutoff u) u ≤ minimum
+  · simp [canonicalTailCutoff, tailCutoffCandidates, max_eq_left floor]
+  have positive : 0 < outgoingLightMax G w (cutoff u) u := bot_le.trans_lt (lt_of_not_ge floor)
+  obtain ⟨v,_,attained⟩ := Finset.exists_mem_eq_sup Finset.univ ⟨u,Finset.mem_univ u⟩
+    (fun v => lightWeight G w (cutoff u) (u,v))
+  change outgoingLightMax G w (cutoff u) u = lightWeight G w (cutoff u) (u,v) at attained
+  have dropped : actualEdgeWeight G w (u,v) ≤ cutoff u := by
+    by_contra retained
+    have isZero : outgoingLightMax G w (cutoff u) u = 0 := by
+      simpa [lightWeight, retained] using attained
+    exact (ne_of_gt positive) isZero
+  rw [canonicalTailCutoff, max_eq_right (le_of_lt (lt_of_not_ge floor)), attained]
+  simp only [lightWeight, dropped, ite_true, tailCutoffCandidates, Finset.mem_insert]
+  exact Or.inr (Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩)
+
+theorem tailLightWeight_canonicalTailCutoff {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (cutoff : Fin n → ℝ≥0) (floor : ∀ u, minimum ≤ cutoff u) :
+    tailLightWeight G w (canonicalTailCutoff G w minimum cutoff) = tailLightWeight G w cutoff := by
+  funext e
+  have decreases : canonicalTailCutoff G w minimum cutoff e.1 ≤ cutoff e.1 :=
+    max_le (floor e.1) (outgoingLightMax_le G w (cutoff e.1) e.1)
+  by_cases dropped : actualEdgeWeight G w e ≤ cutoff e.1
+  · have seen : lightWeight G w (cutoff e.1) e ≤ outgoingLightMax G w (cutoff e.1) e.1 :=
+      Finset.le_sup (f := fun v => lightWeight G w (cutoff e.1) (e.1,v)) (Finset.mem_univ e.2)
+    have remove : actualEdgeWeight G w e ≤ canonicalTailCutoff G w minimum cutoff e.1 :=
+      (by simpa [lightWeight, dropped] using seen : actualEdgeWeight G w e ≤ outgoingLightMax G w (cutoff e.1) e.1).trans
+        (le_max_right _ _)
+    simp [tailLightWeight, lightWeight, dropped, remove]
+  · have keep : ¬ actualEdgeWeight G w e ≤ canonicalTailCutoff G w minimum cutoff e.1 :=
+      fun smaller => dropped (smaller.trans decreases)
+    simp [tailLightWeight, lightWeight, dropped, keep]
+
+theorem tailLightLoss_canonicalTailCutoff {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (cutoff : Fin n → ℝ≥0) (floor : ∀ u, minimum ≤ cutoff u) :
+    tailLightLoss G w (canonicalTailCutoff G w minimum cutoff) = tailLightLoss G w cutoff := by
+  have same := tailLightWeight_canonicalTailCutoff G w minimum cutoff floor
+  unfold tailLightLoss
+  apply Finset.sum_congr rfl
+  intro u _
+  unfold outgoingLightMax
+  exact congrArg (fun f : Fin n → ℝ≥0 => Finset.univ.sup f)
+    (funext fun v => congrFun same (u,v))
+
+def TailBudgetCertificate {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) (cutoff : Fin n → ℝ≥0) : Prop :=
+  let capped e := min 1 (w e)
+  let loss := tailLightLoss G capped cutoff
+  (∀ u, minimum ≤ cutoff u) ∧ loss ≤ 1/4 ∧
+    totalEdgeWeight G capped ≤ (1-loss)*totalEdgeWeight G w + ∑ e, tailLightWeight G capped cutoff e
+
+/-- Whenever real thresholds give a valid budget certificate, one of
+the finite row profiles gives exactly the same removed lengths. -/
+theorem tailBudgetCertificate_finite {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (minimum : ℝ≥0) :
+    (∃ cutoff, TailBudgetCertificate G w minimum cutoff) ↔
+      ∃ cutoff, (∀ u, cutoff u ∈ tailCutoffCandidates G (fun e => min 1 (w e)) minimum u) ∧
+        TailBudgetCertificate G w minimum cutoff := by
+  constructor
+  · rintro ⟨cutoff, floor, loss, mass⟩
+    let capped e := min 1 (w e)
+    let snapped := canonicalTailCutoff G capped minimum cutoff
+    have exactWeights := tailLightWeight_canonicalTailCutoff G capped minimum cutoff floor
+    have exactLoss := tailLightLoss_canonicalTailCutoff G capped minimum cutoff floor
+    refine ⟨snapped, canonicalTailCutoff_mem G capped minimum cutoff, fun _ => le_max_left _ _, ?_, ?_⟩
+    · rw [exactLoss]
+      exact loss
+    · change totalEdgeWeight G capped ≤
+        (1-tailLightLoss G capped snapped)*totalEdgeWeight G w + ∑ e, tailLightWeight G capped snapped e
+      rw [exactLoss, exactWeights]
+      exact mass
+  · rintro ⟨cutoff, _, certificate⟩
+    exact ⟨cutoff, certificate⟩
+
 def originalLightCutoff (n factor : ℕ) : ℝ≥0 := (4*(factor : ℝ≥0)*(n : ℝ≥0))⁻¹
 
 theorem originalLightCutoff_bounds {n k factor : ℕ} (nk : n≤k) (hk : 0<k) (positive : 0<factor) :
