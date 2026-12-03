@@ -641,6 +641,9 @@ import DirectedFlowCutGap.DemandSelectionRefinement
 import DirectedFlowCutGap.DirectBinaryEdgeCost
 import DirectedFlowCutGap.DirectBinaryEdgeWire
 import DirectedFlowCutGap.DirectBinaryEdgeWireCost
+import DirectedFlowCutGap.DirectDemandCut
+import DirectedFlowCutGap.DirectDemandFactor
+import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.DirectNaturalView
 import DirectedFlowCutGap.DispatchCore
 import DirectedFlowCutGap.DispatchHeapBound

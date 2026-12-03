@@ -439,3 +439,10 @@ marginals at the original factor. A width-dependent ledger covers the two
 factor queries in the packed version. The surrounding deterministic bit time
 and the short-family guarantee for unrestricted dense graphs inside the
 critical windows remain open.
+
+The [direct-demand shortcut](verification/DIRECT_DEMAND_LEAST_CUT_20261203.md)
+recognizes precisely the instances with an inclusion-least feasible edge cut.
+Its original-input frame contains a minimum cut for every nonnegative price
+vector and leaves the entire tape unread. The threshold-weight entry gives a
+singleton uniform family at the original exact edge factor on its recognized
+class.
