@@ -1783,6 +1783,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Orientation under reversal](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L17)
   · [Path cut preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L123)
   · [Dense row-budget fit](OnlineReachabilityPreservers/HalfFiveCanonicalPathCuts.lean#L149).
+- When every opposite comparison comes from complete reverse rows,
+  group the paired pieces before splitting vertices. The construction
+  fits both original budgets and all four original-average caps,
+  retaining at least \(M/8\) at half cutoff five when the original
+  mass is at least both positive budgets. It also applies to distinct
+  nonempty rows and returns a witness with distinct nonempty rows.
+  [Vertex grouping preserves half-five exclusion](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L161)
+  · [Indexed witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L278)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveReverseClassCleaning.lean#L400).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
