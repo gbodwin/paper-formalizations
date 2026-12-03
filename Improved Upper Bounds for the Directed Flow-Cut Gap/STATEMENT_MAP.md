@@ -866,3 +866,14 @@ entries preserve every previous optional frame bit and spend at most the
 previous recorded work. The same recorded envelopes and conditional laws
 apply. Structural graph setup, distance walks, grouping, and host storage
 layout still require complete addressed-machine bounds.
+
+The [addressed shortest-walk reads](DirectedFlowCutGap/StoredGraphWalk.lean)
+use one represented graph store across the targets of the distance table.
+Each reached arc query charges its binary address, original adjacency
+flag, and original rational fields for actual edges. The recurrence keeps
+the same ordered candidates, tie-breaking, literal fraction words, and
+threshold coordinates. Both [literal compact entries](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
+preserve the entire previous optional serialized frame with a separate
+recorded-work allowance in the graph source length. The marginal stage
+still prepares its own graph store. Host list and array layout and complete
+general addressed-machine bit time remain separate obligations.

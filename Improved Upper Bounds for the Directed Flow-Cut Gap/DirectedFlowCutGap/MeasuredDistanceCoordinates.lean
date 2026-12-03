@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.MeasuredClippedCoordinate
 import DirectedFlowCutGap.CachedDistanceTable
 import DirectedFlowCutGap.MeasuredPotentialPeriod
+import DirectedFlowCutGap.StoredDistanceTable
 
 /-! A retained table can provide both the reachable-threshold flags and the
 clipped integer coordinates without normalizing any intermediate rational. -/
@@ -71,20 +72,36 @@ private theorem cell_paid {period : Bits} {input : Option Fraction} {width : Nat
     simp only [cell,cellWork]
     omega
 
+private def buildFromColumns {n : Nat} (cached : Vector (Vector (Option Fraction) n) n × Nat)
+    (period : Bits) : Vector (Vector Entry n) n × Nat :=
+  let rows := Vector.ofFn fun s : Fin n => Vector.ofFn fun t : Fin n =>
+    cell period ((cached.1.get t).get s)
+  (rows.map fun row => row.map Prod.fst, cached.2+(∑ s : Fin n, ∑ t : Fin n, ((rows.get s).get t).2)+n*n+n+1)
+
 /-- Each output stores reachability at threshold one, together with the
 coordinate obtained by scaling the clipped distance by the given period. -/
 def build {n : Nat} (A : Adjacency n) (w : Weights n) (period : Bits) :
     Vector (Vector Entry n) n × Nat :=
-  let cached := CachedDistanceTable.binaryTable A w
-  let rows := Vector.ofFn fun s : Fin n => Vector.ofFn fun t : Fin n =>
-    cell period ((cached.1.get t).get s)
-  (rows.map fun row => row.map Prod.fst, cached.2+(∑ s : Fin n, ∑ t : Fin n, ((rows.get s).get t).2)+n*n+n+1)
+  buildFromColumns (CachedDistanceTable.binaryTable A w) period
+
+def buildWithStoredGraph {n : Nat} (A : Adjacency n) (w : Vector Fraction (n*n)) (period : Bits) :
+    Vector (Vector Entry n) n × Nat :=
+  buildFromColumns (StoredDistanceTable.binaryTableFlat A w) period
+
+theorem buildWithStoredGraph_refines {n width : Nat} (A : Adjacency n) (w : Weights n) (period : Bits)
+    (dimension : n.size ≤ width) (sizes : ∀ a b : Fin n, StoredBounded ((w.get a).get b) width) :
+    (buildWithStoredGraph A w.flatten period).1 = (build A w period).1 ∧
+      (buildWithStoredGraph A w.flatten period).2 ≤ PhysicalAllowanceFields.prepareBudget n width+
+        (build A w period).2+n*StoredDistanceTable.columnReadBudget n width := by
+  obtain ⟨same,paid⟩ := StoredDistanceTable.binaryTableFlat_refines A w dimension sizes
+  simp only [buildWithStoredGraph,build,buildFromColumns,same,true_and]
+  omega
 
 theorem build_value {n : Nat} (A : Adjacency n) (w : Weights n) (period : Bits) (s t : Fin n) :
     ((build A w period).1.get s).get t =
       (decide (∃ r ∈ distance A w (s,t), 1 ≤ r),
         ⌊(value period : ℚ≥0)*clipped (distance A w (s,t))⌋₊) := by
-  simp only [build,Vector.get_map,Vector.get_ofFn,cell_value,CachedDistanceTable.binaryTable_value]
+  simp only [build,buildFromColumns,Vector.get_map,Vector.get_ofFn,cell_value,CachedDistanceTable.binaryTable_value]
 
 theorem build_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (period : Bits)
     (bounded : ∀ a b : Fin n, StoredBounded ((w.get a).get b) width) :
@@ -106,7 +123,7 @@ theorem build_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (period : B
       _ ≤ ∑ _s : Fin n, ∑ _t : Fin n, cellWork cap :=
         Finset.sum_le_sum (fun s _ => Finset.sum_le_sum (fun t _ => each s t))
       _ = _ := by simp [Nat.mul_assoc]
-  simp only [build,Vector.get_ofFn]
+  simp only [build,buildFromColumns,Vector.get_ofFn]
   simpa only [cap,limit,Nat.add_assoc] using Nat.add_le_add_right (Nat.add_le_add_right
     (Nat.add_le_add_right (Nat.add_le_add (CachedDistanceTable.binaryTable_paid A w bounded) rows) (n*n)) n) 1
 
@@ -127,6 +144,26 @@ private def retain {n : Nat} (A : Adjacency n) (w : Weights n) : Retained n × N
   let positive := (MeasuredPotentialPeriod.evaluate_value w).symm ▸ RationalComputedPotential.period_positive w
   (⟨A,binary.1,natural.1,BinaryNaturalView.decode_value binary.1,positive,table.1⟩,
     binary.2+natural.2+table.2)
+
+private def retainWithStoredDistances {n : Nat} (graph : MeasuredRescaleWire.RetainedLengths n) : Retained n × Nat :=
+  let binary := MeasuredPotentialPeriod.evaluate graph.matrix
+  let natural := BinaryNaturalView.decode binary.1
+  let table := buildWithStoredGraph graph.adjacency graph.flat binary.1
+  let positive := (MeasuredPotentialPeriod.evaluate_value graph.matrix).symm ▸
+    RationalComputedPotential.period_positive graph.matrix
+  (⟨graph.adjacency,binary.1,natural.1,BinaryNaturalView.decode_value binary.1,positive,table.1⟩,
+    binary.2+natural.2+table.2)
+
+private theorem retainWithStoredDistances_refines {n width : Nat} (graph : MeasuredRescaleWire.RetainedLengths n)
+    (dimension : n.size ≤ width) (sizes : ∀ a b : Fin n, StoredBounded ((graph.matrix.get a).get b) width) :
+    (retainWithStoredDistances graph).1 = (retain graph.adjacency graph.matrix).1 ∧
+      (retainWithStoredDistances graph).2 ≤ PhysicalAllowanceFields.prepareBudget n width+
+        (retain graph.adjacency graph.matrix).2+n*StoredDistanceTable.columnReadBudget n width := by
+  obtain ⟨same,paid⟩ := buildWithStoredGraph_refines graph.adjacency graph.matrix
+    (MeasuredPotentialPeriod.evaluate graph.matrix).1 dimension sizes
+  rw [graph.flat_eq] at same paid
+  simp only [retainWithStoredDistances,retain,same,true_and]
+  omega
 
 @[inline] private def prepareWith {OutputType : Nat → Type} (source : Bits)
     (project : (n : Nat) → Weights n → Retained n → OutputType n) : Option (Σ n, OutputType n) × Nat :=
@@ -177,6 +214,41 @@ theorem prepareRetainedWithFlat_adjacency {source : Bits} {n : Nat}
     simp only [seen] at reached
     cases reached
     rfl
+
+def storedDistanceOverhead (width : Nat) : Nat :=
+  PhysicalAllowanceFields.prepareBudget width width+width*StoredDistanceTable.columnReadBudget width width
+
+/-- Use physical addressed arc reads in every reached shortest-walk round,
+keeping the exact graph layout, periods, and threshold coordinates. -/
+def prepareRetainedWithStoredDistances (source : Bits) :
+    Option (Σ n, MeasuredRescaleWire.RetainedLengths n × Retained n) × Nat :=
+  let parsed := MeasuredRescaleWire.unpackRetainedLengthsPaid source
+  match parsed.1 with
+  | none => (none,parsed.2+4)
+  | some ⟨n,data⟩ =>
+    let prepared := retainWithStoredDistances data
+    (some ⟨n,data,prepared.1⟩,parsed.2+prepared.2+12)
+
+theorem prepareRetainedWithStoredDistances_refines (source : Bits) :
+    (prepareRetainedWithStoredDistances source).1 = (prepareRetainedWithFlat source).1 ∧
+      (prepareRetainedWithStoredDistances source).2 ≤ (prepareRetainedWithFlat source).2+storedDistanceOverhead source.length := by
+  have parser := congrArg Prod.fst (MeasuredRescaleWire.unpackRetainedLengthsPaid_refines source)
+  unfold prepareRetainedWithStoredDistances prepareRetainedWithFlat
+  dsimp only
+  cases seen : (MeasuredRescaleWire.unpackRetainedLengthsPaid source).1 with
+  | none => exact ⟨rfl,Nat.le_add_right _ _⟩
+  | some item =>
+    obtain ⟨n,graph⟩ := item
+    have parsed : MeasuredRescaleWire.unpack source = some ⟨n,graph.adjacency,graph.matrix⟩ := by
+      rw [← MeasuredRescaleWire.unpackPaid_value]
+      simpa only [seen,Option.map_some] using parser.symm
+    obtain ⟨dim,stored⟩ := MeasuredRescaleWire.unpack_fields parsed
+    have dimension : n.size ≤ source.length := (BinaryNaturalOperations.size_le_self n).trans dim
+    obtain ⟨same,paid⟩ := retainWithStoredDistances_refines graph dimension stored
+    have setup := PhysicalAllowanceFields.prepareBudget_mono dim (le_refl source.length)
+    have reads := Nat.mul_le_mul dim (StoredDistanceTable.columnReadBudget_mono dim (le_refl source.length))
+    simp only [same,true_and,storedDistanceOverhead]
+    omega
 
 theorem prepareRetainedWithWeights_refines (source : Bits) :
     ((prepareRetainedWithWeights source).1.map (fun ⟨n,_,data⟩ => ⟨n,data⟩),

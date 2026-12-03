@@ -817,9 +817,8 @@ private theorem selectPayload_refines {n : Nat} (left right : Option (List (Grou
   | none => exact ⟨rfl,Nat.add_le_add_right paid 4⟩
   | some rows => exact ⟨rfl,Nat.add_le_add_right (Nat.add_le_add_right paid _) 4⟩
 
-private def flatFieldsIndexedPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
-    Option Bits × Nat :=
-  let ready := MeasuredOrientedFamilyWire.familyWithFlatOnSource source
+private def flatFieldsPayloadFrom (ready : Option MeasuredOrientedFamilyWire.FlatFamily × Nat)
+    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) : Option Bits × Nat :=
   match ready.1 with
   | none => (none,ready.2+4)
   | some ⟨n,graph,rows⟩ =>
@@ -830,13 +829,17 @@ private def flatFieldsIndexedPayload (source bound : Bits) (trials : Nat) (tape 
       (finished.1,ready.2+support.2+finished.2+4)
     else (none,ready.2+support.2+4)
 
+private def flatFieldsIndexedPayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  flatFieldsPayloadFrom (MeasuredOrientedFamilyWire.familyWithFlatOnSource source) bound trials tape linear
+
 private theorem flatFieldsIndexedPayload_refines (source bound : Bits) (trials : Nat) (tape : Bits)
     (linear : Bool) :
     (flatFieldsIndexedPayload source bound trials tape linear).1 =
       (fieldsIndexedPayload source bound trials tape linear).1 ∧
     (flatFieldsIndexedPayload source bound trials tape linear).2 ≤
       (fieldsIndexedPayload source bound trials tape linear).2 := by
-  unfold flatFieldsIndexedPayload fieldsIndexedPayload
+  unfold flatFieldsIndexedPayload flatFieldsPayloadFrom fieldsIndexedPayload
   rw [← MeasuredOrientedFamilyWire.familyWithFlatOnSource_refines source]
   dsimp only
   cases (MeasuredOrientedFamilyWire.familyWithFlatOnSource source).1 with
@@ -878,5 +881,69 @@ theorem runLinearWithFlatGraph_paid (source bound : Bits) (trials : Nat) (tape :
     (runLinearWithFlatGraph source bound trials tape).2 ≤
       linearStoredGraphBudget source.length bound.length trials.size tape.length :=
   (runLinearWithFlatGraph_refines source bound trials tape).2.trans (runLinearWithStoredGraph_paid source bound trials tape)
+
+private theorem flatFieldsPayloadFrom_refines (left right : Option MeasuredOrientedFamilyWire.FlatFamily × Nat)
+    (bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) {extra : Nat}
+    (same : left.1 = right.1) (paid : left.2 ≤ right.2+extra) :
+    (flatFieldsPayloadFrom left bound trials tape linear).1 = (flatFieldsPayloadFrom right bound trials tape linear).1 ∧
+      (flatFieldsPayloadFrom left bound trials tape linear).2 ≤
+        (flatFieldsPayloadFrom right bound trials tape linear).2+extra := by
+  unfold flatFieldsPayloadFrom
+  rw [same]
+  cases right.1 with
+  | none => exact ⟨rfl,by dsimp only; omega⟩
+  | some item =>
+    obtain ⟨n,graph,rows⟩ := item
+    dsimp only
+    by_cases eligible : (if linear then PhysicalCanonicalMask.distinct rows else (0,0)).1 ≤ n
+    · simp only [ite_eq_left eligible,true_and]
+      omega
+    · simp only [ite_eq_right eligible,true_and]
+      omega
+
+private def storedDistancePayload (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    Option Bits × Nat :=
+  flatFieldsPayloadFrom (MeasuredOrientedFamilyWire.familyWithStoredDistancesOnSource source) bound trials tape linear
+
+private theorem storedDistancePayload_refines (source bound : Bits) (trials : Nat) (tape : Bits) (linear : Bool) :
+    (storedDistancePayload source bound trials tape linear).1 = (flatFieldsIndexedPayload source bound trials tape linear).1 ∧
+      (storedDistancePayload source bound trials tape linear).2 ≤ (flatFieldsIndexedPayload source bound trials tape linear).2+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length := by
+  obtain ⟨same,paid⟩ := MeasuredOrientedFamilyWire.familyWithStoredDistancesOnSource_refines source
+  exact flatFieldsPayloadFrom_refines _ _ bound trials tape linear same paid
+
+/-- Retain physical graph reads during the shortest-walk preparation and
+through marginal checking and selection in the compact literal sampler. -/
+def runWithStoredDistances (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  storedDistancePayload source bound trials tape false
+
+def runLinearWithStoredDistances (source bound : Bits) (trials : Nat) (tape : Bits) : Option Bits × Nat :=
+  storedDistancePayload source bound trials tape true
+
+theorem runWithStoredDistances_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithStoredDistances source bound trials tape).1 = (runWithFlatGraph source bound trials tape).1 ∧
+      (runWithStoredDistances source bound trials tape).2 ≤ (runWithFlatGraph source bound trials tape).2+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  storedDistancePayload_refines source bound trials tape false
+
+theorem runLinearWithStoredDistances_refines (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithStoredDistances source bound trials tape).1 = (runLinearWithFlatGraph source bound trials tape).1 ∧
+      (runLinearWithStoredDistances source bound trials tape).2 ≤ (runLinearWithFlatGraph source bound trials tape).2+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  storedDistancePayload_refines source bound trials tape true
+
+theorem runWithStoredDistances_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runWithStoredDistances source bound trials tape).2 ≤
+      storedGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runWithStoredDistances_refines source bound trials tape).2.trans
+    (Nat.add_le_add_right (runWithFlatGraph_paid source bound trials tape) _)
+
+theorem runLinearWithStoredDistances_paid (source bound : Bits) (trials : Nat) (tape : Bits) :
+    (runLinearWithStoredDistances source bound trials tape).2 ≤
+      linearStoredGraphBudget source.length bound.length trials.size tape.length+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length :=
+  (runLinearWithStoredDistances_refines source bound trials tape).2.trans
+    (Nat.add_le_add_right (runLinearWithFlatGraph_paid source bound trials tape) _)
 
 end DirectedFlowCutGap.MeasuredChargedCompactWire

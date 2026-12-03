@@ -50,21 +50,40 @@ def familyWithGraphOnSource (source : Bits) :
   let result := rowsWithGraph source
   (result.1,result.2+8)
 
-/-- Prepare the same ordered family while keeping the original row-major
-weights available to the physical marginal check. -/
-def familyWithFlatOnSource (source : Bits) :
-    Option (Σ n, MeasuredRescaleWire.RetainedLengths n × List (GroupedCutRows n)) × Nat :=
-  let ready := MeasuredDistanceCoordinates.prepareRetainedWithFlat source
+abbrev FlatFamily := Σ n, MeasuredRescaleWire.RetainedLengths n × List (GroupedCutRows n)
+
+private def flatFamilyFrom
+    (ready : Option (Σ n, MeasuredRescaleWire.RetainedLengths n × MeasuredDistanceCoordinates.Retained n) × Nat) :
+    Option FlatFamily × Nat :=
   match ready.1 with
   | none => (none,ready.2+4+8)
   | some ⟨n,graph,data⟩ =>
     let cuts := rowsFrom data
     (some ⟨n,graph,cuts.1⟩,ready.2+cuts.2+4+8)
 
+/-- Prepare the same ordered family while keeping the original row-major
+weights available to the physical marginal check. -/
+def familyWithFlatOnSource (source : Bits) : Option FlatFamily × Nat :=
+  flatFamilyFrom (MeasuredDistanceCoordinates.prepareRetainedWithFlat source)
+
+def familyWithStoredDistancesOnSource (source : Bits) : Option FlatFamily × Nat :=
+  flatFamilyFrom (MeasuredDistanceCoordinates.prepareRetainedWithStoredDistances source)
+
+theorem familyWithStoredDistancesOnSource_refines (source : Bits) :
+    (familyWithStoredDistancesOnSource source).1 = (familyWithFlatOnSource source).1 ∧
+      (familyWithStoredDistancesOnSource source).2 ≤ (familyWithFlatOnSource source).2+
+        MeasuredDistanceCoordinates.storedDistanceOverhead source.length := by
+  obtain ⟨same,paid⟩ := MeasuredDistanceCoordinates.prepareRetainedWithStoredDistances_refines source
+  unfold familyWithStoredDistancesOnSource familyWithFlatOnSource flatFamilyFrom
+  rw [same]
+  cases (MeasuredDistanceCoordinates.prepareRetainedWithFlat source).1 with
+  | none => exact ⟨rfl,by dsimp only; omega⟩
+  | some item => obtain ⟨n,graph,data⟩ := item; exact ⟨rfl,by dsimp only; omega⟩
+
 theorem familyWithFlatOnSource_refines (source : Bits) :
     ((familyWithFlatOnSource source).1.map (fun ⟨n,graph,rows⟩ => ⟨n,graph.adjacency,graph.matrix,rows⟩),
       (familyWithFlatOnSource source).2) = familyWithGraphOnSource source := by
-  unfold familyWithFlatOnSource familyWithGraphOnSource rowsWithGraph
+  unfold familyWithFlatOnSource flatFamilyFrom familyWithGraphOnSource rowsWithGraph
   rw [← MeasuredDistanceCoordinates.prepareRetainedWithFlat_refines source]
   dsimp only
   cases seen : (MeasuredDistanceCoordinates.prepareRetainedWithFlat source).1 with
