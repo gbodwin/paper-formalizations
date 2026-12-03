@@ -13,9 +13,6 @@ private def halfWeights : RationalEdgeThresholds.Weights 3 :=
 private def quarterWeights : RationalEdgeThresholds.Weights 3 :=
   Vector.ofFn fun _ => Vector.ofFn fun _ => ⟨[true],[false,false,true],by decide⟩
 
-private def threeVertexThresholds : RationalTunableEdgeWire.Catalogue := fun _ =>
-  Vector.ofFn fun index => if index.val = 0 then some ⟨1,true⟩ else some ⟨3/2,true⟩
-
 private def dense : Adjacency 6 := Vector.ofFn fun u => Vector.ofFn fun v => u != v
 
 private def lightWeights : RationalEdgeThresholds.Weights 6 :=
@@ -24,20 +21,28 @@ private def lightWeights : RationalEdgeThresholds.Weights 6 :=
 private def suppliedFactorTwo : RationalTunableEdgeWire.Catalogue := fun _ =>
   Vector.ofFn fun index => if index.val < 2 then some ⟨1,true⟩ else none
 
+private def longPath : Adjacency 11 := Vector.ofFn fun u => Vector.ofFn fun v =>
+  (decide (u.val < 9) && v.val == u.val + 1) || (u == 10 && v == 10)
+
+private def longWeights : RationalEdgeThresholds.Weights 11 :=
+  Vector.ofFn fun u => Vector.ofFn fun _ =>
+    if u == 10 then ⟨[true],[false,false,true,false,false,true,true],by decide⟩
+    else ⟨[true],[true,false,false,true],by decide⟩
+
 def main : IO Unit := do
+  let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
   let source := MeasuredRescaleWire.encode pathGraph halfWeights
   let tape : Bits := [true,false,true,false]
   let paid := RationalFactorTunedResidual.paidEdges pathGraph halfWeights 1
   let demands := RationalEdgeThresholds.demands pathGraph halfWeights
-  match RationalTunableEdgeWire.drawSingletonPaid threeVertexThresholds source tape with
+  match RationalTunableEdgeWire.drawSingletonPaid inaccessible source tape with
   | some ⟨3,(cut,rest)⟩ =>
     unless cut == paid && cut.card == 2 && rest == tape &&
         (MeasuredDirectDemandClosure.packedChecks pathGraph demands (DirectDemandWire.mask cut)).1 &&
         !(RationalExactEdgeOracle.checkDemandCut pathGraph demands ∅) do
       throw (IO.userError "the singleton path changed the original cut or read the tape")
   | _ => throw (IO.userError "the singleton path was refused")
-  IO.println "PASS two paid arcs form the exact original path cut and leave all four tape bits unread"
-  let inaccessible : RationalTunableEdgeWire.Catalogue := fun _ => panic! "unexpected singleton profile access"
+  IO.println "PASS two factor-one paid arcs meet the original path demand without querying the profile or reading tape"
   let small := MeasuredRescaleWire.encode pathGraph quarterWeights
   match RationalTunableEdgeWire.drawSingletonPaid inaccessible small [] with
   | some ⟨3,(cut,rest)⟩ =>
@@ -56,3 +61,15 @@ def main : IO Unit := do
       throw (IO.userError "the demand-free dense singleton changed its payload")
   | _ => throw (IO.userError "the demand-free dense singleton was refused")
   IO.println "PASS dense demand-free source skips the profile despite the separate supplied-factor budget refusal"
+  let pathSource := MeasuredRescaleWire.encode longPath longWeights
+  let pathDemands := RationalEdgeThresholds.demands longPath longWeights
+  let unitPaid := RationalFactorTunedResidual.paidEdges longPath longWeights 1
+  let factorPaid := RationalFactorTunedResidual.paidEdges longPath longWeights 2
+  unless unitPaid.card == 0 && !(RationalExactEdgeOracle.checkDemandCut longPath pathDemands unitPaid) do
+    throw (IO.userError "the long path did not require the supplied profile")
+  match RationalTunableEdgeWire.drawSingletonPaid suppliedFactorTwo pathSource tape with
+  | some ⟨11,(cut,rest)⟩ =>
+    unless cut == factorPaid && cut.card == 9 && rest == tape do
+      throw (IO.userError "the profile-backed fallback changed its paid cut or tape")
+  | _ => throw (IO.userError "the profile-backed path was refused")
+  IO.println "PASS a nine-edge demand path uses the supplied factor-two fallback and preserves the full tape"

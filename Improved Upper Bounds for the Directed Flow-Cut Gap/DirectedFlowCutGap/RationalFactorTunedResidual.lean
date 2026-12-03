@@ -172,8 +172,8 @@ theorem guardedUsing_spec {n multiplier : Nat} (vertices : 2 ≤ n) (A : Adjacen
         simp [positive, not_lt_of_ge enough, fits]
   · simp [positive]
 
-/-- Try the empty cut before querying the factor, then try the paid edges.
-A successful check avoids the transformed budget test and all price rounds. -/
+/-- Try the empty cut and the paid edges at factor one before querying
+the exact factor. Successful checks avoid all price rounds. -/
 def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrictBudget.Threshold) (n-1))
     (A : Adjacency n) (w : Weights n) : Option (Finset (Edge n)) :=
   let W := originalTotal A w
@@ -182,8 +182,11 @@ def singletonPaidUsing {n : Nat} (table : Unit → Vector (Option RationalStrict
     let D := RationalEdgeThresholds.demands A w
     if RationalExactEdgeOracle.checkDemandCut A D ∅ then some ∅
     else
-      let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
-      if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
+      let unitPaid := paidEdges A w 1
+      if 2 ≤ n ∧ RationalExactEdgeOracle.checkDemandCut A D unitPaid = true then some unitPaid
+      else
+        let paid := paidEdges A w (UniversalEdgeBudgetProfile.lookup (table ()) W)
+        if RationalExactEdgeOracle.checkDemandCut A D paid then some paid else none
 
 theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let W := totalEdgeWeight (graph A) (weights w)
@@ -196,6 +199,10 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
   let W := totalEdgeWeight (graph A) (weights w)
   let a := efg n W
   let paid := paidEdges A w a
+  let unitPaid := paidEdges A w 1
+  have actual : paid ⊆ graphEdges (graph A) := by
+    rw [← arcSet_value]
+    exact Finset.filter_subset _ _
   have small : originalTotal A w < 1 ↔ W < 1 := by
     have casted := (NNRat.cast_lt (K := ℝ≥0) (p := originalTotal A w) (q := 1)).symm
     simpa only [NNRat.cast_one, RationalTunableEdgeFamily.originalTotal_value] using casted
@@ -213,9 +220,6 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     by_cases emptyGood : Good A w ∅
     case pos =>
       rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w ∅).mpr emptyGood)]
-      have actual : paid ⊆ graphEdges (graph A) := by
-        rw [← arcSet_value]
-        exact Finset.filter_subset _ _
       have paidGood : Good A w paid :=
         ⟨actual, fun s t far => edgeCutsPair_mono (Finset.empty_subset _) (emptyGood.2 s t far)⟩
       refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
@@ -226,6 +230,30 @@ theorem singletonPaidUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     have notEmpty : ¬ RationalExactEdgeOracle.checkDemandCut A (RationalEdgeThresholds.demands A w) ∅ = true :=
       fun h => emptyGood ((RationalExactEdgeOracle.checkDemandCut_original_iff A w ∅).mp h)
     rw [ite_eq_right notEmpty]
+    have unitTest : (2 ≤ n ∧ RationalExactEdgeOracle.checkDemandCut A
+        (RationalEdgeThresholds.demands A w) unitPaid = true) ↔ 2 ≤ n ∧ Good A w unitPaid :=
+      and_congr_right fun _ => RationalExactEdgeOracle.checkDemandCut_original_iff A w unitPaid
+    by_cases unitGood : 2 ≤ n ∧ Good A w unitPaid
+    case pos =>
+      rw [ite_eq_left (unitTest.mpr unitGood)]
+      have baseFactor : 1 ≤ a := ExactFlowCutGap.efg_pos_of_big_budget unitGood.1 (le_of_not_gt enough)
+      have includes : unitPaid ⊆ paid := by
+        intro e member
+        obtain ⟨actualEdge, cap⟩ := Finset.mem_filter.mp member
+        have compared : (1 : ℚ≥0) ≤ (a : ℚ≥0) := by exact_mod_cast baseFactor
+        refine Finset.mem_filter.mpr ⟨actualEdge, cap.trans ?_⟩
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left compared (by norm_num)) bot_le
+      have paidGood : Good A w paid :=
+        ⟨actual, fun s t far => edgeCutsPair_mono includes (unitGood.2.2 s t far)⟩
+      refine ⟨⟨fun _ => Or.inr paidGood, fun _ => rfl⟩, ?_⟩
+      intro X member
+      have chosen : unitPaid = X := by simpa using member
+      subst X
+      refine ⟨unitGood.2, fun e selected => ?_⟩
+      have cap : (1 : ℚ≥0) ≤ 8*(a : ℚ≥0)*originalWeight A w e :=
+        (Finset.mem_filter.mp (includes selected)).2
+      exact_mod_cast cap
+    rw [ite_eq_right (fun h => unitGood (unitTest.mp h))]
     by_cases good : Good A w paid
     · rw [ite_eq_left ((RationalExactEdgeOracle.checkDemandCut_original_iff A w paid).mpr good)]
       refine ⟨⟨fun _ => Or.inr good, fun _ => rfl⟩, ?_⟩

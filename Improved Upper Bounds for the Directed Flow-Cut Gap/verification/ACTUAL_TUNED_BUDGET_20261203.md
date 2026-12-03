@@ -73,7 +73,7 @@ has some path with at most `8 * efg(n,W)` edges. In particular, for
 `n ≥ 2` and `W ≥ 1`, it suffices to have a direct residual arc or two
 certified neighbor sets for each reachable pair. The source's out-neighbor
 set and destination's in-neighbor set must have combined size greater
-than `n`, which gives a two-edge path through their intersection.
+than `n`, which gives a path of at most two edges through their intersection.
 The condition applies after deleting the paid edges.
 
 The literal paid-residual sampler checks the actual transformed residual
@@ -85,11 +85,15 @@ law, and the exact unread suffix given sufficient tape. The sampler can decline 
 family member below unit total without consulting the profile. The measured
 binary sum has a separate recorded bound from the complete sampler.
 
-The literal singleton entry first checks whether the empty cut meets the
-original demands. In that case it skips the factor profile. Otherwise it
-queries the original profile once and checks the paid edges as a cut using
-Boolean residual reachability. With the exact profile, an accepted input returns one valid cut with the
-factor-eight original marginals and preserves the entire tape.
+The literal singleton entry first tries the empty cut and then the arcs
+paid at factor one. Either successful check gives a valid original cut
+without querying the profile. At total at least one and with at least two
+vertices the original factor is at least one. A factor-one paid cut
+therefore meets the original allowance. If neither check succeeds, the
+entry queries the original profile once and checks the paid edges at its
+factor. The check uses Boolean residual reachability. With the exact
+profile, an accepted input returns one valid cut with the factor-eight
+original marginals and preserves the entire tape.
 This entry has its own acceptance guard and bypasses the transformed
 budget test and price rounds. The earlier paid-residual sampler keeps its
 existing behavior. General profile generation and end-to-end addressed
