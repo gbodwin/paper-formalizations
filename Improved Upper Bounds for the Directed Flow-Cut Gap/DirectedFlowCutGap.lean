@@ -920,6 +920,10 @@ import DirectedFlowCutGap.GuardedReferenceExecution
 import DirectedFlowCutGap.GuardedReferencePrefix
 import DirectedFlowCutGap.HeapFramedWordEmit
 import DirectedFlowCutGap.HeapPairEmit
+import DirectedFlowCutGap.HeapSizedFractionalPlan
+import DirectedFlowCutGap.HeapSizedFractionalReached
+import DirectedFlowCutGap.HeapSizedListRead
+import DirectedFlowCutGap.HeapSizedPlanRead
 import DirectedFlowCutGap.HeapWordEmit
 import DirectedFlowCutGap.HeapWordReverse
 import DirectedFlowCutGap.HeavyResidualSurplusQuota
@@ -1764,6 +1768,7 @@ import DirectedFlowCutGap.SurplusExcessWire
 import DirectedFlowCutGap.TabulatedIntegralFlow
 import DirectedFlowCutGap.TerminalArrayAssembly
 import DirectedFlowCutGap.TerminalPorts
+import DirectedFlowCutGap.TerminalTypedDispatch
 import DirectedFlowCutGap.TightLabelSpan
 import DirectedFlowCutGap.TinyEdgePreprocessing
 import DirectedFlowCutGap.TotalAddressedExecution

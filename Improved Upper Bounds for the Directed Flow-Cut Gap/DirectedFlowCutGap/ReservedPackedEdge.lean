@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.ReservedPackedRom
+import DirectedFlowCutGap.HeapSizedFractionalPlan
 
 /-! Keep the input and output formats and the selected cut of the indexed
 packed edge solver, using the typed checked collector with either reservation ledger. -/
@@ -43,6 +44,13 @@ private def totalPlan : PlanReader where
   correct := fun D => ReservedPackedRom.planWithProvedTermination_value D threshold_pos _ rfl
   paid := by
     obtain ⟨p,bound⟩ := ReservedPackedRom.planWithProvedTermination_paid threshold_pos
+    exact ⟨p,fun D => bound D _ rfl⟩
+
+private def heapSizedPlan : PlanReader where
+  read := fun _ D source isInput => HeapSizedFractionalPlan.paid D threshold_pos source isInput
+  correct := fun D => HeapSizedFractionalPlan.paid_value D threshold_pos _ rfl
+  paid := by
+    obtain ⟨p,bound⟩ := HeapSizedFractionalPlan.paid_polynomial threshold_pos
     exact ⟨p,fun D => bound D _ rfl⟩
 
 private def runner (reader : PlanReader) {n : Nat} (D : BinaryFractionalGuesses.Input n) : Read (Plan n) :=
@@ -110,6 +118,11 @@ def edgeWithBinaryCounters (confidence : Nat) (source tape : Bits) : Read Bits :
 def edgeWithProvedTermination (confidence : Nat) (source tape : Bits) : Read Bits :=
   edgeWith totalPlan confidence source tape
 
+/-- Use the terminal-only checked dispatcher and read the reached plan
+with the live heap extent as its traversal budget. -/
+def edgeWithHeapSizedTerminal (confidence : Nat) (source tape : Bits) : Read Bits :=
+  edgeWith heapSizedPlan confidence source tape
+
 private theorem edgeWith_bits (plan : PlanReader) (confidence : Nat) (source tape : Bits) :
     (edgeWith plan confidence source tape).1 = (PaidIndexedPackedRom.edge confidence source tape).1 := by
   change (edgeWith plan confidence source tape).1 =
@@ -136,6 +149,10 @@ theorem edgeWithBinaryCounters_bits (confidence : Nat) (source tape : Bits) :
 theorem edgeWithProvedTermination_bits (confidence : Nat) (source tape : Bits) :
     (edgeWithProvedTermination confidence source tape).1 = (edgeWithFuelReservation confidence source tape).1 :=
   (edgeWith_bits totalPlan confidence source tape).trans (edgeWith_bits reservedPlan confidence source tape).symm
+
+theorem edgeWithHeapSizedTerminal_bits (confidence : Nat) (source tape : Bits) :
+    (edgeWithHeapSizedTerminal confidence source tape).1 = (edgeWithProvedTermination confidence source tape).1 :=
+  (edgeWith_bits heapSizedPlan confidence source tape).trans (edgeWith_bits totalPlan confidence source tape).symm
 
 private theorem runner_paid (plan : PlanReader) : ∃ p : Polynomial Nat, ∀ {n : Nat} (D : BinaryFractionalGuesses.Input n),
     (runner plan D).2 ≤ p.eval (PhysicalSourceDispatch.input D).length := by
@@ -209,5 +226,9 @@ theorem edgeWithBinaryCounters_paid : ∃ p : Polynomial Nat, ∀ confidence sou
 theorem edgeWithProvedTermination_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
     (edgeWithProvedTermination confidence source tape).2 ≤ p.eval (source.length+confidence) :=
   edgeWith_paid totalPlan
+
+theorem edgeWithHeapSizedTerminal_paid : ∃ p : Polynomial Nat, ∀ confidence source tape,
+    (edgeWithHeapSizedTerminal confidence source tape).2 ≤ p.eval (source.length+confidence) :=
+  edgeWith_paid heapSizedPlan
 
 end DirectedFlowCutGap.ReservedPackedEdge

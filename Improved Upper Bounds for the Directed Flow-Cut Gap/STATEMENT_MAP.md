@@ -595,3 +595,16 @@ Zero such sources gives factor zero. With at most one such source,
 cuts and meets the exact original universal factor. The number of
 sources can grow with the graph, so the original-factor vertex horizon
 for unrestricted input remains open.
+
+The [terminal-only typed dispatcher](DirectedFlowCutGap/TerminalTypedDispatch.lean)
+uses the checked collector and the same fixed instructions. Its termination
+argument erases the numerical allowance and it carries only the state
+needed to determine the final state and stop reason. The original edge
+entry still records the established external reservation. The
+[heap-sized reader](DirectedFlowCutGap/HeapSizedPlanRead.lean) proves that
+every successful plan read fits the live heap extent, using distinct
+addresses along every successful list walk. The reached typed plan can
+therefore use that extent as its traversal limit. The original edge
+variant preserves the complete optional cut frame and the exact unread
+tape with a polynomial bound on its recorded fee. Full addressed-machine
+bit time still requires a structural bound for the surrounding work.
