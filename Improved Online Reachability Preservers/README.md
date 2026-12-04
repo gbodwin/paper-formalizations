@@ -1817,6 +1817,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Choose shifts and the endpoint cover](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L60)
   · [Indexed one-third triangle endpoint budget](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L118)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L138).
+- For each possible closing row and phase, take a set of labels meeting
+  one endpoint of each surviving triangle whose closing comparison crosses
+  that phase and whose two legs can fit at some phases. The conditional
+  charge is at most \(L^2\) times the size of this set. For \(M>8\max(n,p)\) and \(L=\lfloor4M/p\rfloor\),
+  the sum of the sizes across rows and phases can supply the orientation budget.
+  If that sum plus \(L|D|\) is at most \(LM/3\), the same
+  indexed frozen \(M/104\) guarantee follows. Partial sets can also
+  be charged at \(L^2\) per label plus the residual orientation charge.
+  For each row and phase, the residual uses the original ranks and width
+  and adds only the labels selected for that row and phase to its mask.
+  [Full endpoint cover](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L37)
+  · [Sum the phase bounds](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L85)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L104)
+  · [Partial endpoint cover](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L178)
+  · [Sum the partial phase bounds](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L247).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
