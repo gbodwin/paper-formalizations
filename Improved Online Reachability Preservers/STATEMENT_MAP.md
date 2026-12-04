@@ -9712,3 +9712,10 @@ of its component’s phases. The
 resulting mean retention is at least three fifths. For the other case,
 charged components choosing a reciprocal edge into a two-vertex component
 have distinct targets, since that component has only one edge. [Lifting local scores](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L16) · [Seven-cycle repair budget](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L45) · [Distinct charge targets](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L113).
+
+The coupled selection theorem combines the phase and charge bounds. It
+chooses one assignment, erases a pivot when its designated reciprocal edge
+is present in the initial masks, and keeps at least three fifths of the
+vertices. A retained vertex can have at most one retained incident edge
+whose reciprocal edge also survives. The theorem assumes the supplied local masks, pivot data,
+and reciprocal involution. [Phase data](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L22) · [Coupled selection](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L52).
