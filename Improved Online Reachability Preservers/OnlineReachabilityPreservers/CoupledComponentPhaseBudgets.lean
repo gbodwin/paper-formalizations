@@ -147,4 +147,65 @@ theorem reciprocal_component_charge_card_le (mate : G.Dart → G.Dart)
   rw [← imageSize]
   exact card_le_card contained
 
+
+omit [Fintype V] in
+/-- Distinct charged components can only charge disjoint selected edges
+of a fixed degree-one mask. Both endpoints of each charge therefore
+occupy distinct slots. -/
+theorem two_mul_reciprocal_charges_le_selected_card
+    (mate : G.Dart → G.Dart) (involution : Function.Involutive mate)
+    (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (charged : Finset G.ConnectedComponent) (dart : ↥charged → G.Dart)
+    (source : ∀ a, G.connectedComponentMk (dart a).fst = a.val)
+    (target : G.ConnectedComponent) (mask : Finset V) (safe : HasAtMostOneNeighbor G.Adj mask)
+    (occupies : ∀ a : ↥charged, G.connectedComponentMk (mate (dart a)).fst = target →
+      (mate (dart a)).fst ∈ mask ∧ (mate (dart a)).snd ∈ mask) :
+    2*(charged.attach.filter
+      (fun a => G.connectedComponentMk (mate (dart a)).fst = target)).card ≤ mask.card := by
+  let hits := charged.attach.filter fun a => G.connectedComponentMk (mate (dart a)).fst = target
+  let sourceDart (a : ↥hits) (front : Bool) := if front then dart a.val else (dart a.val).symm
+  let targetDart (a : ↥hits) (front : Bool) := mate (sourceDart a front)
+  have endpoints (a : ↥hits) (front : Bool) :
+      (targetDart a front).fst ∈ mask ∧ (targetDart a front).snd ∈ mask := by
+    have both := occupies a.val (mem_filter.mp a.property).2
+    cases front
+    · change (mate (dart a.val).symm).fst ∈ mask ∧ (mate (dart a.val).symm).snd ∈ mask
+      rw [reverses]
+      exact both.symm
+    · simpa only [targetDart,sourceDart,ite_true] using both
+  have sameSource (a : ↥hits) (front : Bool) :
+      G.connectedComponentMk (sourceDart a front).fst = a.val.val := by
+    cases front
+    · exact (ConnectedComponent.connectedComponentMk_eq_of_adj (dart a.val).adj.symm).trans
+        (source a.val)
+    · exact source a.val
+  let inject (a : ↥hits × Bool) : ↥mask := ⟨(targetDart a.1 a.2).fst,(endpoints a.1 a.2).1⟩
+  have unique : Function.Injective inject := by
+    rintro ⟨a,b⟩ ⟨c,d⟩ eq
+    have centers : (targetDart a b).fst = (targetDart c d).fst := congrArg Subtype.val eq
+    have leaves := safe (endpoints a b).1 (endpoints a b).2 (endpoints c d).2
+      (Or.inl (targetDart a b).adj) (Or.inl (centers.symm ▸ (targetDart c d).adj))
+    have sameDart : targetDart a b = targetDart c d := Dart.ext _ _ (Prod.ext centers leaves)
+    have sameSourceDart := involution.injective sameDart
+    have ac : a = c := by
+      apply Subtype.ext
+      apply Subtype.ext
+      exact (sameSource a b).symm.trans ((congrArg (fun e : G.Dart => G.connectedComponentMk e.fst)
+        sameSourceDart).trans (sameSource c d))
+    subst c
+    suffices bd : b = d by rw [bd]
+    cases b <;> cases d
+    · rfl
+    · exact ((dart a.val).symm_ne sameSourceDart).elim
+    · exact ((dart a.val).symm_ne sameSourceDart.symm).elim
+    · rfl
+  have bound := Fintype.card_le_of_injective inject unique
+  simpa only [Fintype.card_prod,Fintype.card_coe,Fintype.card_bool,Nat.mul_comm] using bound
+
+/-- Retaining at least two thirds of a fixed component leaves enough
+credit for one unit per selected matching edge charged to it. -/
+theorem fixed_component_credit_le (size retained credit : ℕ)
+    (density : 2*size ≤ 3*retained) (charge : 2*credit ≤ retained) :
+    3*size+credit ≤ 5*retained := by omega
+
 end OnlineReachabilityPreservers

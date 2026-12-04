@@ -46,13 +46,40 @@ structure ReciprocalComponentPhases (G : SimpleGraph V) (mate : G.Dart → G.Dar
   chargeSource : ∀ c h, G.connectedComponentMk (chargeDart c h).fst = c
   chargeTarget : ∀ c h, phaseComponentSize (G.connectedComponentMk (mate (chargeDart c h)).fst) = 2
 
+/-- Component masks with a variable surplus budget. The probability cap
+is needed only for the reciprocal edge of each designated soft port. -/
+structure BudgetedReciprocalComponentPhases (G : SimpleGraph V) (mate : G.Dart → G.Dart) where
+  choices : G.ConnectedComponent → ℕ
+  positive : ∀ c, 0 < choices c
+  mask : ∀ c, Fin (choices c) → Finset V
+  inside : ∀ c a x, x ∈ mask c a → G.connectedComponentMk x = c
+  soft : Finset G.ConnectedComponent
+  charged : Finset G.ConnectedComponent
+  port : ∀ c ∈ soft, Fin (choices c) → G.Dart
+  softSize : ∀ c ∈ soft, phaseComponentSize c = 7
+  five : ∀ c ∈ soft, ∀ a, (mask c a).card = 5
+  pivotInside : ∀ c h a, (port c h a).fst ∈ mask c a
+  credit : G.ConnectedComponent → ℕ
+  softCredit : ∀ c ∈ soft, credit c = 0
+  covered : charged.card ≤ ∑ c, credit c
+  passiveBudget : ∀ c ∉ soft,
+    (3*(choices c))*phaseComponentSize c +
+      (choices c)*credit c ≤
+      5*(∑ a, (mask c a).card) + (choices c)*(if c ∈ charged then 1 else 0)
+  softPortProbability : ∀ c h a, let d := mate (port c h a)
+    let q := G.connectedComponentMk d.fst
+    7*((univ : Finset (Fin (choices q))).filter
+      (fun b => d.fst ∈ mask q b ∧ d.snd ∈ mask q b)).card ≤ 3*(choices q)
+  conflict : ∀ c a (d e : G.Dart), d.fst = e.fst → d.snd ≠ e.snd →
+    d.fst ∈ mask c a → d.snd ∈ mask c a → e.snd ∈ mask c a →
+    ∃ h : c ∈ soft, port c h a = d ∨ port c h a = e
+
 /-- Assemble the local masks and remove marked pivots when their
 reciprocal edges survive the initial choices. Every remaining vertex
 has at most one retained edge with a retained reciprocal edge. -/
-theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
-    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+theorem exists_large_reciprocal_degree_one_selection_of_credits (mate : G.Dart → G.Dart)
     (separate : ∀ d, G.connectedComponentMk (mate d).fst ≠ G.connectedComponentMk d.fst)
-    (data : ReciprocalComponentPhases G mate) :
+    (data : BudgetedReciprocalComponentPhases G mate) :
     ∃ kept : Finset V, 3*Fintype.card V ≤ 5*kept.card ∧
       ∀ d e : G.Dart, d.fst = e.fst →
         d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
@@ -64,7 +91,7 @@ theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
   let Ω := ∀ c, A c
   let nonempty (c : C) : Nonempty (A c) := ⟨⟨0, data.positive c⟩⟩
   let N := Fintype.card Ω
-  let pair : Finset C := univ.filter fun c => phaseComponentSize c = 2
+  let deficit (c : C) := if c ∈ data.charged then 1 else 0
   let component (d : G.Dart) : C := G.connectedComponentMk d.fst
   let other (c : C) (h : c ∈ data.soft) (a : A c) := component (mate (data.port c h a))
   let good (c : C) (h : c ∈ data.soft) (a : A c) : Finset (A (other c h a)) :=
@@ -84,12 +111,11 @@ theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
       · exact erase_subset _ _
       · exact Subset.rfl
     · exact Subset.rfl
-  have injects : data.charged.card ≤ pair.card :=
-    reciprocal_component_charge_card_le mate involution reverses data.charged
-      data.chargeDart data.chargeSource data.chargeTarget
+  have covered : (∑ c, deficit c) ≤ ∑ c, data.credit c := by
+    simpa [deficit] using data.covered
   have budgets (c : C) :
-      (3*N)*phaseComponentSize c + (4*N)*(if c ∈ pair then 1 else 0) ≤
-        5*(∑ f, (keptAt c f).card) + N*(if c ∈ data.charged then 1 else 0) := by
+      (3*N)*phaseComponentSize c + N*data.credit c ≤
+        5*(∑ f, (keptAt c f).card) + N*deficit c := by
     by_cases soft : c ∈ data.soft
     · have seven := data.softSize c soft
       have apart (a : A c) : other c soft a ≠ c := by
@@ -98,14 +124,12 @@ theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
         exact separate _ (same.trans pivot.symm)
       have few (a : A c) : 7*(good c soft a).card ≤ 3*Fintype.card (A (other c soft a)) := by
         rw [Fintype.card_fin]
-        exact data.edgeProbability _ (data.softSeparate c soft a)
+        exact data.softPortProbability c soft a
       have localBudget := soft_seven_cycle_repair_budget c (other c soft) apart (good c soft) few
         (data.mask c) (fun a => (data.port c soft a).fst) (data.five c soft) (data.pivotInside c soft)
       have retention : (3*N)*7 ≤ 5*(∑ f, (keptAt c f).card) := by
         simpa only [keptAt,dite_eq_left soft] using localBudget
-      rw [seven]
-      have outsidePair : c ∉ pair := by simp [pair,seven]
-      rw [ite_eq_right outsidePair,mul_zero,add_zero]
+      rw [seven,data.softCredit c soft,mul_zero,add_zero]
       exact retention.trans (Nat.le_add_right _ _)
     · have eq : ∀ f : Ω, keptAt c f = data.mask c (f c) := fun f => dite_eq_right soft
       simp only [eq]
@@ -115,17 +139,16 @@ theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
         have cardA : Fintype.card (A c) = k := Fintype.card_fin _
         rw [← cardA]
         exact sum_coordinate_score_mul (A := A) c (fun a => (data.mask c a).card)
-      simp only [pair,mem_filter,mem_univ,true_and]
       apply Nat.le_of_mul_le_mul_right _ (data.positive c)
       calc
-        _ = N*((3*k)*phaseComponentSize c + (4*k)*(if phaseComponentSize c = 2 then 1 else 0)) := by ring
-        _ ≤ N*(5*(∑ a, (data.mask c a).card) + k*(if c ∈ data.charged then 1 else 0)) :=
+        _ = N*((3*k)*phaseComponentSize c + k*data.credit c) := by ring
+        _ ≤ N*(5*(∑ a, (data.mask c a).card) + k*deficit c) :=
           Nat.mul_le_mul_left _ localBudget
-        _ = (5*(∑ f : Ω, (data.mask c (f c)).card) + N*(if c ∈ data.charged then 1 else 0))*k := by
+        _ = (5*(∑ f : Ω, (data.mask c (f c)).card) + N*deficit c)*k := by
           rw [Nat.mul_add,← Nat.mul_assoc,Nat.mul_comm N 5,Nat.mul_assoc,← uniform]
           ring
-  obtain ⟨best,mass⟩ := exists_assignment_retains_three_fifths_of_charged_components
-    phaseComponentSize (fun c f => (keptAt c f).card) data.charged pair injects budgets
+  obtain ⟨best,mass⟩ := exists_assignment_retains_three_fifths_of_component_credits
+    phaseComponentSize (fun c f => (keptAt c f).card) data.credit deficit covered budgets
   let kept := (univ : Finset C).biUnion (fun c => keptAt c best)
   have membership (x : V) : x ∈ kept ↔ x ∈ keptAt (G.connectedComponentMk x) best := by
     constructor
@@ -181,5 +204,54 @@ theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
     exact (mem_erase.mp erased).1 (sourceEq.trans (congrArg (fun d : G.Dart => d.fst) portEq).symm)
   exact pick.elim (fun on => contradictionFrom d on mateFD mateSD rfl)
     (fun on => contradictionFrom e on mateFE mateSE same)
+
+/-- Assemble the local masks and remove marked pivots when their
+reciprocal edges survive the initial choices. Every remaining vertex
+has at most one retained edge with a retained reciprocal edge. -/
+theorem exists_large_reciprocal_degree_one_selection (mate : G.Dart → G.Dart)
+    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (separate : ∀ d, G.connectedComponentMk (mate d).fst ≠ G.connectedComponentMk d.fst)
+    (data : ReciprocalComponentPhases G mate) :
+    ∃ kept : Finset V, 3*Fintype.card V ≤ 5*kept.card ∧
+      ∀ d e : G.Dart, d.fst = e.fst →
+        d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
+        (mate d).fst ∈ kept → (mate d).snd ∈ kept →
+        (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd := by
+  classical
+  let pair : Finset G.ConnectedComponent := univ.filter fun c => phaseComponentSize c = 2
+  let credit (c : G.ConnectedComponent) := 4*(if phaseComponentSize c = 2 then 1 else 0)
+  have injects : data.charged.card ≤ pair.card :=
+    reciprocal_component_charge_card_le mate involution reverses data.charged
+      data.chargeDart data.chargeSource data.chargeTarget
+  have enough : data.charged.card ≤ ∑ c, credit c := by
+    have count : (∑ c, credit c) = 4*pair.card := by
+      rw [← mul_sum]
+      simp [pair]
+    omega
+  apply exists_large_reciprocal_degree_one_selection_of_credits mate separate
+  refine { choices := data.choices
+           positive := data.positive
+           mask := data.mask
+           inside := data.inside
+           soft := data.soft
+           charged := data.charged
+           port := data.port
+           softSize := data.softSize
+           five := data.five
+           pivotInside := data.pivotInside
+           credit := credit
+           softCredit := fun c on => by simp [credit,data.softSize c on]
+           covered := enough
+           passiveBudget := ?_
+           softPortProbability := fun c h a =>
+             data.edgeProbability _ (data.softSeparate c h a)
+           conflict := data.conflict }
+  intro c on
+  have rearrange : data.choices c * credit c =
+      (4 * data.choices c) * (if phaseComponentSize c = 2 then 1 else 0) := by
+    dsimp [credit]
+    ring
+  rw [rearrange]
+  exact data.passiveBudget c on
 
 end OnlineReachabilityPreservers

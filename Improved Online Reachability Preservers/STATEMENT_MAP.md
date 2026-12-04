@@ -9695,7 +9695,7 @@ units of scaled surplus. An injection of charged components into
 two-label components suffices to absorb the deficits. Summing the
 finite phase counts then certifies an assignment retaining at least
 three fifths of the total mass. This accounting assumes the stated
-local budgets. [Component mass accounting](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L126).
+local budgets. [Component mass accounting](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L157).
 
 Finite degree-two components now have exact path or cycle coordinates. The bijection
 identifies the full component support and preserves adjacency. A cycle model
@@ -9718,7 +9718,7 @@ chooses one assignment, erases a pivot when its designated reciprocal edge
 is present in the initial masks, and keeps at least three fifths of the
 vertices. A retained vertex can have at most one retained incident edge
 whose reciprocal edge also survives. The theorem assumes the supplied local masks, pivot data,
-and reciprocal involution. [Phase data](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L22) · [Coupled selection](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L52).
+and reciprocal involution. [Phase data](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L22) · [Coupled selection](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L211).
 
 In coordinates, keep paths of one or two vertices in full and use the
 three residue phases for longer paths. Ordinary cycles of length other
@@ -9745,8 +9745,8 @@ reversal. Thus the joint selection applies to these actual row incidences,
 including when residual seven-cycles occur. [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L61) · [Reciprocal involution](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L149) · [Selection on row incidences](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L206).
 
 **Degree-two residual rows including seven-cycles.** The joint
-selection keeps every marked incidence and at least three fifths of
-the original incidence mass on simple rows. If an opposite comparison
+selection on simple half-four-free rows with compatible marks keeps every
+marked incidence and at least three fifths of the original incidence mass. If an opposite comparison
 survives on both rows, its four eligible occurrences were selected, or
 it is already handled by a compatible mark. The resulting sublists
 have at most one opposite partner per occurrence. Under the half-five
@@ -9754,3 +9754,10 @@ hypothesis and the original mass assumptions, this gives all four
 frozen caps at the original vertex and path budgets and retains at
 least one two-hundred-fiftieth of the original mass. The maximum
 degree two condition on the residual row graphs is required. [Three-fifths sublists](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L15) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L180) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L213).
+
+The reciprocal selection now also accepts variable credits per component.
+The probability bound is needed at the reciprocal edge of each designated
+pivot port. Distinct charged components use disjoint edges of a fixed
+degree-one mask, so its retained vertex count is at least twice the number
+of charges it receives. A fixed mask that keeps two thirds of its component
+has sufficient surplus to cover one unit per such charge. [Variable component credits](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L124) · [Reciprocal selection with credits](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L80) · [Distinct edge slots](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L155) · [Fixed mask surplus](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L207).

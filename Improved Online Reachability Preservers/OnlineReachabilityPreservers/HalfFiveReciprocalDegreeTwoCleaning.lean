@@ -230,4 +230,3 @@ theorem regularization_literal_frozen_half_five_of_degree_two_rows {n p : ℕ}
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
 end OnlineReachabilityPreservers
-
