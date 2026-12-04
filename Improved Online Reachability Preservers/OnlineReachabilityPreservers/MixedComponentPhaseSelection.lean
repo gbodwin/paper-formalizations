@@ -19,7 +19,8 @@ structure FixedComponentMask (c : G.ConnectedComponent) where
   safe : HasAtMostOneNeighbor G.Adj kept
   dense : 2*phaseComponentSize c ≤ 3*kept.card
 
-private theorem fixedMask_of_acyclic_component [LinearOrder V] (c : G.ConnectedComponent)
+/-- An acyclic component supplies a two-thirds fixed mask. -/
+theorem fixedMask_of_acyclic_component [LinearOrder V] (c : G.ConnectedComponent)
     (forest : (G.induce c.supp).IsAcyclic) : Nonempty (FixedComponentMask c) := by
   classical
   let S := ↥c.supp
@@ -136,7 +137,7 @@ private noncomputable def mixedRotatingPhases {c : G.ConnectedComponent} {fixed 
 private noncomputable def mixedPhases_of_degreeTwo {c : G.ConnectedComponent}
     {fixed hit : Prop} {fixedMask : Finset V}
     (notFixed : ¬fixed) (model : DegreeTwoComponentModel G c)
-    (noSquare : ∀ {v} (walk : G.Walk v v), walk.IsCycle → walk.length ≠ 4) :
+    (noSquare : ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
     MixedComponentPhases c fixed hit fixedMask := by
   classical
   cases model with
@@ -146,8 +147,15 @@ private noncomputable def mixedPhases_of_degreeTwo {c : G.ConnectedComponent}
       False.elim False.elim
   | ring n loc edges closed =>
     have noFour : n+3 ≠ 4 := by
-      obtain ⟨v,walk,cycle,eq⟩ := closed
-      exact eq ▸ noSquare walk cycle
+      let embed : cycleGraph (n+3) →g G :=
+        ⟨fun x => (loc x).val,fun {a b} edge => (edges a b).mpr edge⟩
+      have inj : Function.Injective embed := fun _ _ eq =>
+        loc.injective (Subtype.ext eq)
+      let witness := (cycleGraph.cycle n).map embed
+      have cycle := cycleGraph.isCycle_cycle (n := n) |>.map inj
+      have start : embed 0 ∈ c.supp := (loc 0).property
+      have longer := noSquare witness cycle start
+      simpa only [witness,Walk.length_map,cycleGraph.length_cycle] using longer
     by_cases seven : n = 4
     · subst n
       let chart : DegreeTwoComponentModel G c := .ring 4 loc edges closed
@@ -174,14 +182,14 @@ private theorem zero_edge_retention {k : ℕ} (mask : Fin k → Finset V)
   rw [empty,card_empty,mul_zero]
   exact Nat.zero_le _
 
-/-- Construct component plans when every component is a forest or has
-maximum degree two. Fixed components may pay for a seven-cycle whenever
-one of its reciprocal edges survives the fixed mask. -/
-noncomputable def mixedReciprocalComponentPhases [LinearOrder V] (mate : G.Dart → G.Dart)
+/-- Construct the phases from certified fixed masks on arbitrary
+components and local degree bounds on the other components. -/
+noncomputable def mixedReciprocalComponentPhases_of_fixed_masks (mate : G.Dart → G.Dart)
     (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
-    (shape : ∀ c : G.ConnectedComponent, (G.induce c.supp).IsAcyclic ∨
+    (shape : ∀ c : G.ConnectedComponent, Nonempty (FixedComponentMask c) ∨
       ∀ v ∈ c.supp, G.degree v ≤ 2)
-    (noSquare : ∀ {v} (walk : G.Walk v v), walk.IsCycle → walk.length ≠ 4) :
+    (noSquare : ∀ c : G.ConnectedComponent, (∀ v ∈ c.supp, G.degree v ≤ 2) →
+      ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
     BudgetedReciprocalComponentPhases G mate := by
   classical
   let C := G.ConnectedComponent
@@ -196,8 +204,9 @@ noncomputable def mixedReciprocalComponentPhases [LinearOrder V] (mate : G.Dart 
     · rw [show fixedMask c = (Classical.choice yes).kept from dite_eq_left yes]
       exact mixedFixedPhases yes (Classical.choice yes)
     · have degree : ∀ v ∈ c.supp, G.degree v ≤ 2 :=
-        (shape c).resolve_left (fun forest => yes (fixedMask_of_acyclic_component c forest))
-      exact mixedPhases_of_degreeTwo yes (Classical.choice (degreeTwo_component_model_of_local_degree c degree)) noSquare
+        (shape c).resolve_left yes
+      exact mixedPhases_of_degreeTwo yes (Classical.choice (degreeTwo_component_model_of_local_degree c degree))
+        (noSquare c degree)
   let soft : Finset C := univ.filter fun c => (plan c).soft
   let charged : Finset C := univ.filter fun c => (plan c).charged
   have soft_iff (c : C) : c ∈ soft ↔ (plan c).soft := by simp [soft]
@@ -264,6 +273,35 @@ noncomputable def mixedReciprocalComponentPhases [LinearOrder V] (mate : G.Dart 
   · intro c a d e center different onD onDS onES
     obtain ⟨isSoft, choose⟩ := (plan c).conflict a d e center different onD onDS onES
     exact ⟨(soft_iff c).mpr isSoft,choose⟩
+
+/-- The construction with forests providing the fixed masks. -/
+noncomputable def mixedReciprocalComponentPhases [LinearOrder V] (mate : G.Dart → G.Dart)
+    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (shape : ∀ c : G.ConnectedComponent, (G.induce c.supp).IsAcyclic ∨
+      ∀ v ∈ c.supp, G.degree v ≤ 2)
+    (noSquare : ∀ {v} (walk : G.Walk v v), walk.IsCycle → walk.length ≠ 4) :
+    BudgetedReciprocalComponentPhases G mate :=
+  mixedReciprocalComponentPhases_of_fixed_masks mate involution reverses
+    (fun c => (shape c).imp (fixedMask_of_acyclic_component c) id)
+    (fun _ _ {_} walk cycle _ => noSquare walk cycle)
+
+/-- With suitable fixed masks, only the unhandled components need
+degree two and local square exclusion. -/
+theorem exists_large_reciprocal_degree_one_selection_of_fixed_masks
+    (mate : G.Dart → G.Dart)
+    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (separate : ∀ d, G.connectedComponentMk (mate d).fst ≠ G.connectedComponentMk d.fst)
+    (shape : ∀ c : G.ConnectedComponent, Nonempty (FixedComponentMask c) ∨
+      ∀ v ∈ c.supp, G.degree v ≤ 2)
+    (noSquare : ∀ c : G.ConnectedComponent, (∀ v ∈ c.supp, G.degree v ≤ 2) →
+      ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
+    ∃ kept : Finset V, 3*Fintype.card V ≤ 5*kept.card ∧
+      ∀ d e : G.Dart, d.fst = e.fst →
+        d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
+        (mate d).fst ∈ kept → (mate d).snd ∈ kept →
+        (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd :=
+  exists_large_reciprocal_degree_one_selection_of_credits mate separate
+    (mixedReciprocalComponentPhases_of_fixed_masks mate involution reverses shape noSquare)
 
 /-- A square-free graph whose components are forests or have maximum degree
 two admits a reciprocal degree-one selection keeping three fifths. -/

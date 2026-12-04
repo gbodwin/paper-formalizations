@@ -32,11 +32,27 @@ structure ComponentMaskPlan (c : G.ConnectedComponent) where
   conflict : ∀ a (d e : G.Dart), d.fst = e.fst → d.snd ≠ e.snd →
     d.fst ∈ mask a → d.snd ∈ mask a → e.snd ∈ mask a →
     ∃ h : soft, port h a = d ∨ port h a = e
-/-- A transported plan for the case in which only two-vertex components
-contribute surplus. -/
-structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponent)
-    extends ComponentMaskPlan c where
+/-- The local phase plan on the original graph. -/
+structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponent) where
+  count : ℕ
+  positive : 0 < count
+  mask : Fin count → Finset V
+  inside : ∀ a x, x ∈ mask a → G.connectedComponentMk x = c
+  soft : Prop
+  charged : Prop
+  port : soft → Fin count → G.Dart
+  softSize : soft → phaseComponentSize c = 7
+  five : soft → ∀ a, (mask a).card = 5
+  pivotInside : ∀ h a, (port h a).fst ∈ mask a
   softSeparate : ∀ h a, phaseComponentSize (G.connectedComponentMk (mate (port h a)).fst) ≠ 2
+  passive : ¬soft →
+    (3*count)*phaseComponentSize c+(4*count)*(if phaseComponentSize c=2 then 1 else 0) ≤
+      5*(∑ a, (mask a).card)+count*(if charged then 1 else 0)
+  edgeBound : ∀ (d : G.Dart), G.connectedComponentMk d.fst = c → phaseComponentSize c ≠ 2 →
+    7*((univ : Finset (Fin count)).filter (fun a => d.fst ∈ mask a ∧ d.snd ∈ mask a)).card ≤ 3*count
+  conflict : ∀ a (d e : G.Dart), d.fst = e.fst → d.snd ≠ e.snd →
+    d.fst ∈ mask a → d.snd ∈ mask a → e.snd ∈ mask a →
+    ∃ h : soft, port h a = d ∨ port h a = e
   chargeDart : charged → G.Dart
   chargeSource : ∀ h, G.connectedComponentMk (chargeDart h).fst = c
   chargeTarget : ∀ h, phaseComponentSize (G.connectedComponentMk (mate (chargeDart h)).fst) = 2
@@ -132,12 +148,25 @@ noncomputable def transportComponentPhasePlan (mate : G.Dart → G.Dart)
     (chooseDart : charged → G.Dart)
     (source : ∀ h, G.connectedComponentMk (chooseDart h).fst = c)
     (target : ∀ h, phaseComponentSize (G.connectedComponentMk (mate (chooseDart h)).fst) = 2) :
-    ComponentPhasePlan mate c where
-  toComponentMaskPlan := transportComponentMaskPlan model plan seven
-  softSeparate := separate
-  chargeDart := chooseDart
-  chargeSource := source
-  chargeTarget := target
+    ComponentPhasePlan mate c := by
+  let masks := transportComponentMaskPlan model plan seven
+  exact { count := masks.count
+          positive := masks.positive
+          mask := masks.mask
+          inside := masks.inside
+          soft := masks.soft
+          charged := masks.charged
+          port := masks.port
+          softSize := masks.softSize
+          five := masks.five
+          pivotInside := masks.pivotInside
+          softSeparate := separate
+          passive := masks.passive
+          edgeBound := masks.edgeBound
+          conflict := masks.conflict
+          chargeDart := chooseDart
+          chargeSource := source
+          chargeTarget := target }
 
 /-- Choose the phase plan supplied by the component's actual shape.
 A seven-cycle is charged exactly when one of its reciprocal edges lies in

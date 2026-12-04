@@ -7006,7 +7006,7 @@ square-free graph of maximum degree two whose oriented edges have an
 involutive reciprocal pairing in different components that commutes
 with orientation reversal. At least three fifths of all vertices survive,
 and at most one incident edge at each retained vertex has both its
-endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L126) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L183) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L223).
+endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L142) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L212) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L252).
 
 The residual incidence graph has one vertex for each occupied unmarked
 row-label pair. Components stay within their rows and inherit their degree
@@ -7037,12 +7037,19 @@ has sufficient surplus to cover one unit per such charge. [Variable component cr
 
 **Mixed residual components.** Components are treated separately within
 each row. A forest component can have arbitrary degree and supply a fixed
-degree-one mask retaining two thirds of its labels. Other components may
+degree-one mask retaining at least two thirds of its labels. Other components may
 have degree at most two, including seven-cycles. A seven-cycle whose
 reciprocal edge lies in a fixed mask can use the surplus of that mask,
 with different charges taking disjoint selected edges. The joint selection
 keeps at least three fifths of the original incidence mass and all marked
-incidences in the intermediate sublists. On half-five-free input with the
-original mass assumptions, the indexed and distinct nonempty witnesses
+incidences in the intermediate sublists. On simple half-five-free input
+with compatible marks and the original mass assumptions, the indexed and distinct nonempty witnesses
 satisfy the original budgets and all four caps, with at least one
-two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L270) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L87) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L106).
+two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L308) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L123) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L142).
+
+A component of arbitrary degree can use a fixed mask whenever it admits
+an induced degree-one selection retaining at least two thirds of its
+vertices. This includes cyclic components with such a certificate.
+Only the remaining components require maximum degree two. The same
+original-average caps and mass retention follow under the stated
+half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L290) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L177) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L196).
