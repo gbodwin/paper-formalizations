@@ -1285,6 +1285,18 @@ total cover size plus \(L|D|\) yields the indexed frozen \(M/104\) theorem.
 · [Hit every six-step repeat](OnlineReachabilityPreservers/FullSevenMaskedExtensionPhases.lean#L64)
 · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedExtensionPhases.lean#L87).
 
+The closest surviving forward and backward extensions suffice to test
+all masked closing phases. There must be a cut between their ranks
+\(a\) and \(b\), with both extensions still in their respective endpoint
+pieces. If either side has no surviving extension, the phase set is empty.
+For ordered endpoints it is also empty when \(b\le a\). When the original comparison
+spans at most one block width and \(a\le b\), the phase count on a row
+that needs cutting is exactly \(b-a\).
+[Exact phase set from the closest surviving ranks](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L53)
+· [No surviving extension on one side](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L132)
+· [Exact count for a short comparison](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L147)
+· [Overlapping extension spans](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L207).
+
 
 
 

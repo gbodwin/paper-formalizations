@@ -1858,6 +1858,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Phases with both surviving extensions](OnlineReachabilityPreservers/FullSevenMaskedExtensionPhases.lean#L13)
   · [Hit every six-step repeat](OnlineReachabilityPreservers/FullSevenMaskedExtensionPhases.lean#L64)
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedExtensionPhases.lean#L87).
+- The closest surviving forward and backward extensions suffice to test
+  all masked closing phases. There must be a cut between their ranks
+  \(a\) and \(b\), with both extensions still in their respective endpoint
+  pieces. If either side has no surviving extension, the phase set is empty.
+  For ordered endpoints it is also empty when \(b\le a\). When the original comparison
+  spans at most one block width and \(a\le b\), the phase count on a row
+  that needs cutting is exactly \(b-a\).
+  [Exact phase set from the closest surviving ranks](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L53)
+  · [No surviving extension on one side](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L132)
+  · [Exact count for a short comparison](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L147)
+  · [Overlapping extension spans](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L207).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
