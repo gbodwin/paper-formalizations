@@ -10,19 +10,25 @@ open scoped Classical
 
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Keep every marked incidence and at least three fifths of the original
-mass, with at most one surviving opposite partner at each incidence. -/
-theorem exists_local_opposite_partner_sublists_of_reciprocal_selection {V : Type*}
+/-- The incidences kept unconditionally by the compatible marks. -/
+noncomputable def protectedIncidenceCount {V : Type*} [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (marked : Fin p → V → Option (Fin p)) : ℕ :=
+  ∑ i, ((rows i).toFinset.filter fun x => marked i x ≠ none).card
+
+/-- Transfer the residual selection and its charged loss to the actual rows,
+while retaining every marked incidence. -/
+theorem exists_local_opposite_partner_sublists_of_reciprocal_selection_with_loss {V : Type*}
     [Fintype V] [LinearOrder V] {p : ℕ}
     (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 4)
     (marked : Fin p → V → Option (Fin p)) (compatible : MarkedOppositeCohorts rows marked)
+    (loss : ℕ)
     (selection :
       let two : HalfBridgeFree (Before rows) 2 := fun k h => free (h.trans (by decide))
       let mate := residualIncidenceMate two compatible
       let graph := residualIncidenceGraph rows marked
       ∃ kept : Finset (ResidualRowIncidence rows marked),
-        3*Fintype.card (ResidualRowIncidence rows marked) ≤ 5*kept.card ∧
+        3*Fintype.card (ResidualRowIncidence rows marked) ≤ 5*kept.card + 3*loss ∧
         ∀ d e : graph.Dart, d.fst = e.fst →
           d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
           (mate d).fst ∈ kept → (mate d).snd ∈ kept →
@@ -30,7 +36,8 @@ theorem exists_local_opposite_partner_sublists_of_reciprocal_selection {V : Type
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       (∀ i x, x ∈ rows i → marked i x ≠ none → x ∈ kept i) ∧
       UniqueOppositePartnersAtVertices kept ∧
-      3*(∑ i, (rows i).length) ≤ 5*(∑ i, (kept i).length) := by
+      3*(∑ i, (rows i).length) + 2*protectedIncidenceCount rows marked ≤
+        5*(∑ i, (kept i).length) + 3*loss := by
   classical
   let W := ResidualRowIncidence rows marked
   let G := residualIncidenceGraph rows marked
@@ -180,9 +187,43 @@ theorem exists_local_opposite_partner_sublists_of_reciprocal_selection {V : Type
       have disj : Disjoint (chosen i) (preserved i) := Finset.disjoint_left.mpr
         fun _ on other => (mem_filter.mp other).2 (chosenProp on).2
       rw [← List.toFinset_card_of_nodup ((sub i).nodup (simple i)),union,card_union_of_disjoint disj]
-    change 3*Fintype.card W ≤ 5*select.card at mass
+    change 3*Fintype.card W ≤ 5*select.card + 3*loss at mass
+    have protectedMass : protectedIncidenceCount rows marked = ∑ i, (preserved i).card := by
+      unfold protectedIncidenceCount
+      apply sum_congr rfl
+      intro i _
+      apply congrArg Finset.card
+      ext x
+      simp [preserved]
+    rw [protectedMass]
     simp only [originalSplit,keptSplit,sum_add_distrib,← originalCount,← chosenCount]
     omega
+
+/-- Keep every marked incidence and at least three fifths of the original
+mass, with at most one surviving opposite partner at each incidence. -/
+theorem exists_local_opposite_partner_sublists_of_reciprocal_selection {V : Type*}
+    [Fintype V] [LinearOrder V] {p : ℕ}
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 4)
+    (marked : Fin p → V → Option (Fin p)) (compatible : MarkedOppositeCohorts rows marked)
+    (selection :
+      let two : HalfBridgeFree (Before rows) 2 := fun k h => free (h.trans (by decide))
+      let mate := residualIncidenceMate two compatible
+      let graph := residualIncidenceGraph rows marked
+      ∃ kept : Finset (ResidualRowIncidence rows marked),
+        3*Fintype.card (ResidualRowIncidence rows marked) ≤ 5*kept.card ∧
+        ∀ d e : graph.Dart, d.fst = e.fst →
+          d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
+          (mate d).fst ∈ kept → (mate d).snd ∈ kept →
+          (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marked i x ≠ none → x ∈ kept i) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      3*(∑ i, (rows i).length) ≤ 5*(∑ i, (kept i).length) := by
+  obtain ⟨kept, sub, markedKept, unique, mass⟩ :=
+    exists_local_opposite_partner_sublists_of_reciprocal_selection_with_loss
+      rows simple free marked compatible 0 (by simpa using selection)
+  exact ⟨kept, sub, markedKept, unique, by omega⟩
 
 /-- Use the reciprocal masks when every residual row has maximum degree two. -/
 theorem exists_local_opposite_partner_sublists_of_degree_two_rows {V : Type*}
