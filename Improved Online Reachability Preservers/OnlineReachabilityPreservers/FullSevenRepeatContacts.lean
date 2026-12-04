@@ -47,6 +47,32 @@ structure SixStepRepeatContact (paths : I → List V) (pieces : J → List V)
   inOther : label ∈ paths other
   cycle : CyclicTriangleRowPair paths (parent piece) other
 
+omit [Fintype V] in
+/-- Two consecutive intervening steps and the closing comparison
+of a repeated row in a shortest walk form a cyclic triangle. -/
+theorem shortest_otherRowWalk_cyclic_core_of_repeat_three
+    {paths : I → List V} {omitted : I} {s t : V} {l : ℕ}
+    (w : OtherRowWalk paths omitted s t l)
+    (short : ∀ {q}, OtherRowWalk paths omitted s t q → l ≤ q)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    {a : ℕ} (room : a+3 < l) (same : w.row a = w.row (a+3)) :
+    w.row a ≠ w.row (a+1) ∧ w.row a ≠ w.row (a+2) ∧ w.row (a+1) ≠ w.row (a+2) ∧
+      Before paths (w.row a) (w.vertex (a+3)) (w.vertex (a+1)) := by
+  have gap {b c : ℕ} (order : b < c) (within : c < l) (next : c < b+3) :
+      w.row b ≠ w.row c := by
+    intro equal
+    exact (not_le_of_gt next) (shortest_otherRowWalk_repeat_gap w (fun walk => short walk)
+      (@unique) order within equal)
+  refine ⟨gap (by omega) (by omega) (by omega), gap (by omega) (by omega) (by omega),
+    gap (by omega) (by omega) (by omega), ?_⟩
+  have later := (w.step (a+3) room).2
+  rw [← same] at later
+  have earlier := (w.step a (by omega)).2
+  have back := (shortest_otherRowWalk w (fun walk => short walk)).2 a (a+3) (by omega) room same
+  rw [← same] at back
+  exact ⟨later.1, earlier.2.1, later.2.2.trans (back.2.2.trans earlier.2.2)⟩
+
 /-- The two intervening comparisons of a realized repeat charge two
 different ordered pairs of original rows. The closing comparison
 is separated by the cut between the two pieces. -/
@@ -69,29 +95,12 @@ theorem sixStepRepeatIncidenceSets_two_exposed_contacts {paths : I → List V} {
   have shortest {q} (walk : OtherRowWalk paths (parent river) x y q) : 6 ≤ q := by
     by_contra! shorter
     exact (noShort (by omega) riverOld).false walk
-  have beforeReturn : w.row a.val ≠ w.row (a.val+1) := by
-    intro equal
-    have gap := shortest_otherRowWalk_repeat_gap w (fun walk => shortest walk) (@unique)
-      (show a.val < a.val+1 by omega) (show a.val+1 < 6 by omega) equal
-    omega
+  obtain ⟨beforeReturn, beforeSecond, differentReturns, mainBack⟩ :=
+    shortest_otherRowWalk_cyclic_core_of_repeat_three w (fun walk => shortest walk)
+      (@unique) (by omega) same
   have afterReturn : w.row (a.val+2) ≠ w.row (a.val+3) := by
-    intro equal
-    have gap := shortest_otherRowWalk_repeat_gap w (fun walk => shortest walk) (@unique)
-      (show a.val+2 < a.val+3 by omega) (show a.val+3 < 6 by omega) equal
-    omega
-  have differentReturns : w.row (a.val+1) ≠ w.row (a.val+2) := by
-    intro equal
-    have gap := shortest_otherRowWalk_repeat_gap w (fun walk => shortest walk) (@unique)
-      (show a.val+1 < a.val+2 by omega) (show a.val+2 < 6 by omega) equal
-    omega
-  have mainBack : Before paths (w.row a.val) (w.vertex (a.val+3)) (w.vertex (a.val+1)) := by
-    have later := (w.step (a.val+3) (by omega)).2
-    rw [← same] at later
-    have earlier := (w.step a.val (by omega)).2
-    have back := (shortest_otherRowWalk w (fun walk => shortest walk)).2
-      a.val (a.val+3) (by omega) (by omega) same
-    rw [← same] at back
-    exact ⟨later.1, earlier.2.1, later.2.2.trans (back.2.2.trans earlier.2.2)⟩
+    rw [← same]
+    exact beforeSecond.symm
   have returnLeft := (w.step (a.val+1) (by omega)).2
   have returnRight := (w.step (a.val+2) (by omega)).2
   have earlyEnd : a.val+1+1 = a.val+2 := by omega

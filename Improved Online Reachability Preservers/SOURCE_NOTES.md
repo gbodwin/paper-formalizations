@@ -891,10 +891,10 @@ This gives the frozen \(M/104\) result for simple inputs that already
 exclude full bridges through seven, have unique intersections, and
 have mass at least both positive budgets. The literal version takes
 distinct nonempty input paths.
-[Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L153)
-· [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L323)
-· [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L392)
-· [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L419).
+[Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L162)
+· [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L332)
+· [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L401)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L428).
 
 Consecutive cuts can also be shifted independently on each long
 row. Rows of length at most \(L\) stay together, and pieces on longer
@@ -922,8 +922,8 @@ seven, with positive budgets \(n,p\) and \(M\ge n,p\). If \(5C\le LM\)
 whenever \(M>8\max(n,p)\), there is a frozen \(M/104\) witness. The
 result includes the elementary low-mass case and a distinct nonempty
 version for literal input paths.
-[Contacts exposed by the pieces](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L53)
-· [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L342)
+[Contacts exposed by the pieces](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L79)
+· [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L351)
 · [Shift selection by span](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L147)
 · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L207)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L234).
@@ -963,6 +963,26 @@ conclusion remains open.
 · [Local full bridge exclusion](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L191)
 · [Local cyclic comparisons](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L324)
 · [Dense counterexample to both budgets](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L663).
+
+A different repair counts original incidences shared by several
+triangles. A split cyclic triangle uses three distinct original
+rows. Its closing comparison spans two pieces, and the other two
+comparisons each stay in one piece. Deleting one of its six original
+endpoint incidences destroys that triangle. A cover of all such
+triangles hits every retained six-step repeat through cutoff seven.
+The lifted mask charges an original incidence at most once because
+pieces of a row are disjoint. Assume simple, unique-intersection
+inputs excluding full bridges through seven, positive budgets
+\(n,p\), \(M\ge n,p\), at most \(16p/31\) cuts, and piece lengths
+at most \(\lfloor4M/p\rfloor\). A cover of at most \(M/5\) incidences
+gives the indexed frozen \(M/104\) bound. Distinct nonempty inputs
+also give a distinct nonempty output at the same bound.
+[Split cyclic triangle](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L16)
+· [Incidence charge after splitting](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L58)
+· [Cover hits each six-step obstruction](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L86)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L154)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L189).
+
 
 
 
