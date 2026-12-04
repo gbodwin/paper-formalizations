@@ -350,6 +350,19 @@ threshold oracle for every positive integer factor. The original empty-cut
 check determines whether the least factor is zero. The residual evaluator
 can still enumerate cuts and price constraints.
 
+The [half-weight conflict evaluator](DirectedFlowCutGap/RationalHalfConflictFactor.lean)
+recognizes graphs with uniform half weights and no shortcut for any
+two-step walk between distinct endpoints. The exact factor is zero when
+there are no two-arc conflicts. Otherwise it is one if the conflict graph
+is two-colorable and two if it is not. A degree-price argument forces an
+all-cost factor-one cut to choose exactly one arc in every conflict.
+The executable recognizes this condition with one Boolean closure on
+doubled parity states. The paid-unit entry also applies to eligible
+residual graphs after removing unit-or-longer arcs. These accepted
+branches use no enumeration of candidate cuts or counterprices. The
+unrestricted factor search and a full addressed-machine cost bound
+remain open.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
