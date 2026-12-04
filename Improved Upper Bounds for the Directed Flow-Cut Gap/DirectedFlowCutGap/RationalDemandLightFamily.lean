@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
 import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalDemandLightLayerGuard
 import DirectedFlowCutGap.RationalWeightedLightBudget
@@ -1267,5 +1268,227 @@ theorem binaryCompleteDivisor_work_le (A : Adjacency n) (w : Weights n) (k facto
     binaryLightCutoffBudget cutoffWidth +
       ((n*n * (retainedCellBudget common + 1) + 1) + (binaryMaximalScaleWithWork A w k factor).2)
   exact Nat.add_le_add paid other
+
+private def rescaledCellWithWork (cell denom : BinaryRational.Fraction) : BinaryRational.Fraction × ℕ :=
+  let divided := BinaryRational.div cell denom
+  let comparison := BinaryRational.le divided.1 BinaryRational.one
+  let clipped := if comparison.1 then divided.1 else BinaryRational.one
+  let reduced := MeasuredBinaryRationalDecode.decode clipped
+  let encoded := BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat reduced.1)
+  (encoded.1, divided.2 + comparison.2 + reduced.2 + encoded.2 + 5)
+
+private theorem rescaledCell_value (cell denom : BinaryRational.Fraction) :
+    (rescaledCellWithWork cell denom).1 =
+      (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+        (min 1 ((BinaryRational.decode cell).value / (BinaryRational.decode denom).value)))).1 := by
+  let divided := BinaryRational.div cell denom
+  have value : (BinaryRational.decode divided.1).value =
+      (BinaryRational.decode cell).value / (BinaryRational.decode denom).value := by
+    simp only [divided, BinaryRational.div_decode, RawNonnegativeRational.Code.value_div]
+  have oneVal : (BinaryRational.decode BinaryRational.one).value = 1 :=
+    RawNonnegativeRational.Code.value_one
+  unfold rescaledCellWithWork
+  simp only [MeasuredBinaryRationalDecode.decode_value]
+  congr 2
+  apply congrArg RawNonnegativeRational.Code.ofNNRat
+  change (BinaryRational.decode (if (BinaryRational.le divided.1 BinaryRational.one).1 then
+      divided.1 else BinaryRational.one)).value = min 1 _
+  split
+  · rename_i inside
+    rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true, oneVal] at inside
+    rw [← value, min_eq_right inside]
+  · rename_i outside
+    rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true, oneVal] at outside
+    rw [← value, min_eq_left (le_of_not_ge outside), oneVal]
+
+/-- Rescale and encode the retained weights using a supplied binary divisor. -/
+def rescaleRetainedWithWork (q : Weights n) (denom : BinaryRational.Fraction) : Weights n × ℕ :=
+  let cells := Vector.ofFn fun s : Fin n => Vector.ofFn fun t : Fin n =>
+    rescaledCellWithWork ((q.get s).get t) denom
+  (cells.map (·.map Prod.fst), (∑ s : Fin n, ∑ t : Fin n, ((cells.get s).get t).2) + n*n + 1)
+
+theorem rescaleRetainedWithWork_value (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (divisor : BinaryRational.Fraction) :
+    (rescaleRetainedWithWork (retainedTable A w k factor) divisor).1 =
+      rescaledTable A w (floor k factor) (BinaryRational.decode divisor).value := by
+  ext s hs t ht
+  simp only [rescaleRetainedWithWork, Vector.getElem_map, Vector.getElem_ofFn, rescaledCell_value]
+  let e : Edge n := (⟨s,hs⟩,⟨t,ht⟩)
+  let q := originalWeight A (clippedTable A w) e
+  have clipped : q ≤ 1 := by
+    change originalWeight A (clippedTable A w) e ≤ 1
+    rw [clippedTable_weight]
+    exact min_le_left _ _
+  have retained : (BinaryRational.decode (((retainedTable A w k factor).get e.1).get e.2)).value =
+      if q ≤ floor k factor then 0 else q := by
+    unfold retainedTable rescaledTable weightTable
+    simp only [Vector.get_ofFn, BinaryRawRational.encode_value, RawNonnegativeRational.Code.value_ofNNRat,
+      div_one]
+    change (if q ≤ floor k factor then 0 else min 1 q) = _
+    rw [min_eq_right clipped]
+  change (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+    (min 1 ((BinaryRational.decode (((retainedTable A w k factor).get e.1).get e.2)).value /
+      (BinaryRational.decode divisor).value)))).1 = _
+  rw [retained]
+  unfold rescaledTable weightTable
+  simp only [Vector.getElem_ofFn]
+  change _ = (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+    (if q ≤ floor k factor then 0 else min 1 (q / (BinaryRational.decode divisor).value)))).1
+  split <;> simp
+
+def rescaledCellBudget (width : ℕ) : ℕ :=
+  2048 * (width+1)^2 + 2048 * (2*width+2)^2 +
+    MeasuredBinaryRationalDecode.budget (2*width+1) + 40 * (2*width+3)^2 + 5
+
+set_option maxHeartbeats 600000 in
+private theorem rescaledCell_bounds (cell denom : BinaryRational.Fraction) {width : ℕ}
+    (cellFit : BinaryRational.StoredBounded cell width) (denomFit : BinaryRational.StoredBounded denom width) :
+    BinaryRational.StoredBounded (rescaledCellWithWork cell denom).1 (2*width+2) ∧
+      (rescaledCellWithWork cell denom).2 ≤ rescaledCellBudget width := by
+  let divided := BinaryRational.div cell denom
+  let clipped := if (BinaryRational.le divided.1 BinaryRational.one).1 then divided.1 else BinaryRational.one
+  have dividedFit : BinaryRational.StoredBounded divided.1 (2*width+1) := by
+    simpa only [divided, two_mul] using BinaryRational.div_stored_bounded
+      (BinaryFractionalRows.stored_raw_bound cellFit) (BinaryFractionalRows.stored_raw_bound denomFit)
+  have oneLe : 1 ≤ 2*width+1 := by omega
+  have oneFit : BinaryRational.StoredBounded BinaryRational.one (2*width+1) := ⟨oneLe, oneLe⟩
+  have clippedFit : BinaryRational.StoredBounded clipped (2*width+1) := by
+    unfold clipped
+    split
+    · exact dividedFit
+    · exact oneFit
+  have normalizedFit : (RawNonnegativeRational.Code.ofNNRat
+      (MeasuredBinaryRationalDecode.decode clipped).1).Bounded (2*width+1) := by
+    rw [MeasuredBinaryRationalDecode.decode_value]
+    exact canonical_decoded_bounded clipped clippedFit
+  have normalizedWidth := BinaryRawRational.encode_width normalizedFit
+  change BinaryRational.StoredBounded
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+      (MeasuredBinaryRationalDecode.decode clipped).1)).1 (2*width+2) ∧ _
+  refine ⟨normalizedWidth, ?_⟩
+  have divisionPaid := BinaryRational.div_charge cellFit denomFit
+  have comparePaid := BinaryRational.le_charge dividedFit oneFit
+  rw [show 2*width+1+1 = 2*width+2 by omega] at comparePaid
+  have decodePaid := MeasuredBinaryRationalDecode.decode_paid clippedFit
+  have encodePaid := BinaryRawRational.encode_paid normalizedFit
+  change divided.2 + (BinaryRational.le divided.1 BinaryRational.one).2 +
+    (MeasuredBinaryRationalDecode.decode clipped).2 +
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+      (MeasuredBinaryRationalDecode.decode clipped).1)).2 + 5 ≤ _
+  change divided.2 ≤ _ at divisionPaid
+  unfold rescaledCellBudget
+  have encodeBound : 2 * width + 1 + 2 = 2 * width + 3 := by omega
+  rw [encodeBound] at encodePaid
+  omega
+
+theorem rescaleRetainedWithWork_bounds (q : Weights n) (denom : BinaryRational.Fraction) {width : ℕ}
+    (inputFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((q.get s).get t) width)
+    (denomFit : BinaryRational.StoredBounded denom width) :
+    (∀ s t : Fin n, BinaryRational.StoredBounded (((rescaleRetainedWithWork q denom).1.get s).get t)
+      (2*width+2)) ∧
+    (rescaleRetainedWithWork q denom).2 ≤ n*n * (rescaledCellBudget width + 1) + 1 := by
+  have bounds (s t : Fin n) := rescaledCell_bounds ((q.get s).get t) denom (inputFit s t) denomFit
+  refine ⟨?_, ?_⟩
+  · intro s t
+    simpa only [rescaleRetainedWithWork, Vector.get_map, Vector.get_ofFn] using (bounds s t).1
+  · have rows (s : Fin n) :
+        (∑ t : Fin n, (rescaledCellWithWork ((q.get s).get t) denom).2) ≤ n * rescaledCellBudget width :=
+      (Finset.sum_le_sum (fun t _ => (bounds s t).2)).trans_eq (by simp)
+    have total :
+        (∑ s : Fin n, ∑ t : Fin n, (rescaledCellWithWork ((q.get s).get t) denom).2) ≤
+          n*n * rescaledCellBudget width :=
+      (Finset.sum_le_sum (fun s _ => rows s)).trans_eq (by simp [mul_assoc])
+    simp only [rescaleRetainedWithWork, Vector.get_ofFn, Nat.mul_add, Nat.mul_one]
+    omega
+
+/-- Check the transformed budget using the existing measured arc sums. -/
+def originalBudgetWithWork (A : Adjacency n) (w q : Weights n) : Bool × ℕ :=
+  let original := MeasuredUnitBudgetPreparation.arcMass A w
+  let transformed := MeasuredUnitBudgetPreparation.arcMass A q
+  let compare := BinaryRational.le transformed.1 original.1
+  (compare.1, original.2 + transformed.2 + compare.2 + 3)
+
+theorem originalBudgetWithWork_value (A : Adjacency n) (w q : Weights n) :
+    (originalBudgetWithWork A w q).1 = true ↔ originalTotal A q ≤ originalTotal A w := by
+  simp only [originalBudgetWithWork, BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true,
+    MeasuredUnitBudgetPreparation.arcMass_value]
+
+theorem originalBudgetWithWork_paid (A : Adjacency n) (w q : Weights n) {width : ℕ}
+    (positive : 1 ≤ width)
+    (originalFit : ∀ e : Edge n, BinaryRational.StoredBounded w[e.1.val][e.2.val] width)
+    (adjustedFit : ∀ e : Edge n, BinaryRational.StoredBounded q[e.1.val][e.2.val] width) :
+    (originalBudgetWithWork A w q).2 ≤
+      2 * BinaryFractionalRows.sumBound (n*n) width + 2048 * (n*n*(width+1)+2)^2 + 3 := by
+  obtain ⟨originalWidth, originalPaid⟩ := MeasuredUnitBudgetPreparation.arcMass_bounds A w positive originalFit
+  obtain ⟨adjustedWidth, adjustedPaid⟩ := MeasuredUnitBudgetPreparation.arcMass_bounds A q positive adjustedFit
+  have comparePaid := BinaryRational.le_charge adjustedWidth originalWidth
+  rw [show n*n*(width+1)+1+1 = n*n*(width+1)+2 by omega] at comparePaid
+  unfold originalBudgetWithWork
+  dsimp only
+  omega
+
+/-- Prepare the adjusted weights and compare their total against the original
+budget. The caller supplies the binary divisor. -/
+def rescaleAndBudgetWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (divisor : BinaryRational.Fraction) : (Weights n × Bool) × ℕ :=
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  let adjusted := rescaleRetainedWithWork retained.1 divisor
+  let checked := originalBudgetWithWork A w adjusted.1
+  ((adjusted.1, checked.1), cutoff.2 + retained.2 + adjusted.2 + checked.2)
+
+theorem rescaleAndBudgetWithWork_value (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (divisor : BinaryRational.Fraction) :
+    let q := rescaledTable A w (floor k factor) (BinaryRational.decode divisor).value
+    let observed := rescaleAndBudgetWithWork A w k factor divisor
+    observed.1.1 = q ∧ (observed.1.2 = true ↔ originalTotal A q ≤ originalTotal A w) := by
+  unfold rescaleAndBudgetWithWork
+  dsimp only
+  rw [retainedTableWithWork_value A w k factor _ (binaryLightCutoff_value k factor),
+    rescaleRetainedWithWork_value]
+  exact ⟨rfl, originalBudgetWithWork_value _ _ _⟩
+
+theorem rescaleAndBudgetWithWork_paid (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (divisor : BinaryRational.Fraction) {width divisorWidth : ℕ}
+    (originalFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (divisorFit : BinaryRational.StoredBounded divisor divisorWidth) :
+    let c := cutoffInputWidth k factor
+    let tableWidth := max width (3*c+1)
+    let rescaleWidth := max (width+1) divisorWidth
+    let sumWidth := 2*rescaleWidth+2
+    (rescaleAndBudgetWithWork A w k factor divisor).2 ≤
+      binaryLightCutoffBudget c + (n*n * (retainedCellBudget tableWidth + 1) + 1) +
+        (n*n * (rescaledCellBudget rescaleWidth + 1) + 1) +
+        (2 * BinaryFractionalRows.sumBound (n*n) sumWidth + 2048 * (n*n*(sumWidth+1)+2)^2 + 3) := by
+  let c := cutoffInputWidth k factor
+  let tableWidth := max width (3*c+1)
+  let rescaleWidth := max (width+1) divisorWidth
+  let sumWidth := 2*rescaleWidth+2
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  let adjusted := rescaleRetainedWithWork retained.1 divisor
+  obtain ⟨cutoffFit, cutoffPaid⟩ := binaryLightCutoff_width_and_work k factor
+  have cLe : 3*c+1 ≤ tableWidth := le_max_right _ _
+  have tablePositive : 1 ≤ tableWidth := (show 1 ≤ 3*c+1 by omega).trans cLe
+  have retainedPaid : retained.2 ≤ n*n * (retainedCellBudget tableWidth + 1) + 1 :=
+    retainedTableWithWork_paid A w cutoff.1 tablePositive
+      (fun s t => BinaryFractionalWalkBounds.stored_mono (originalFit s t) (le_max_left _ _))
+      (BinaryFractionalWalkBounds.stored_mono cutoffFit cLe)
+  have keptWidth (s t : Fin n) : BinaryRational.StoredBounded ((retained.1.get s).get t) rescaleWidth := by
+    change BinaryRational.StoredBounded (((retainedTableWithWork A w cutoff.1).1.get s).get t) rescaleWidth
+    rw [retainedTableWithWork_value A w k factor _ (binaryLightCutoff_value k factor)]
+    exact BinaryFractionalWalkBounds.stored_mono (retainedTable_width A w k factor originalFit s t)
+      (le_max_left _ _)
+  obtain ⟨adjustedFit, adjustedPaid⟩ := rescaleRetainedWithWork_bounds retained.1 divisor keptWidth
+    (BinaryFractionalWalkBounds.stored_mono divisorFit (le_max_right _ _))
+  have sumFit : width ≤ sumWidth := by
+    have h : width+1 ≤ rescaleWidth := le_max_left _ _
+    unfold sumWidth
+    omega
+  have budgetPaid := originalBudgetWithWork_paid A w adjusted.1
+    (width:=sumWidth) (show 1 ≤ sumWidth by unfold sumWidth; omega)
+    (fun e => BinaryFractionalWalkBounds.stored_mono (originalFit e.1 e.2) sumFit)
+    (fun e => adjustedFit e.1 e.2)
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cutoffPaid retainedPaid) adjustedPaid) budgetPaid
 
 end DirectedFlowCutGap.RationalDemandLightFamily

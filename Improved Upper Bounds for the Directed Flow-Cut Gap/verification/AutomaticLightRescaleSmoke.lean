@@ -87,3 +87,11 @@ def main : IO Unit := do
   unless computedScale == scale && measuredWork + word.2 == totalWork do
     throw (IO.userError "the computed cutoff must preserve the divisor and add its recorded work")
   IO.println s!"PASS computed binary cutoff and divisor preparation record {totalWork} units"
+  let divisor := raw (33/34)
+  let success := RationalDemandLightFamily.rescaleAndBudgetWithWork A w 4 factor divisor
+  unless success.1.2 && RationalEdgeDecomposition.originalTotal A success.1.1 == 5 do
+    throw (IO.userError "binary rescaling and budget comparison should accept total five")
+  let refusal := RationalDemandLightFamily.rescaleAndBudgetWithWork twoPaths twoWeights 4 tightFactor divisor
+  unless !refusal.1.2 && RationalEdgeDecomposition.originalTotal twoPaths refusal.1.1 == 2 do
+    throw (IO.userError "binary rescaling and budget comparison should refuse total two")
+  IO.println s!"PASS binary rescaling and budget check record {success.2} units on acceptance and {refusal.2} on refusal"

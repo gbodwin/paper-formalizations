@@ -1263,3 +1263,15 @@ both positive and zero cutoff values and reports 126,779 recorded units.
 The final rescaling and budget test, cut construction and full structural
 addressed-machine work remain outside the ledger. The exact factor is a
 supplied integer.
+
+The [binary rescaling and budget entry](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+adds measured capped division, normalization and re-encoding of the
+retained weights. The adjusted table equals the existing rational table,
+and its stored cell widths are at most twice the common input width plus
+two. A measured comparison of the original and adjusted arc masses is
+equivalent to the exact original-budget inequality. The combined bound
+charges cutoff construction, retention, rescaling and the budget test.
+The fixture observes 69,281 units on acceptance and 61,616 on refusal.
+This entry takes the exact integer factor and its binary divisor as
+inputs. It leaves cut output and structural addressed-machine work to
+subsequent stages.
