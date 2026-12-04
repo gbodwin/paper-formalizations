@@ -13357,7 +13357,7 @@ removing cells with three or more partners first improves the bound to
 \((r+2)/(2r+3)\). This gives a four-sevenths intermediate repair for
 pairs sharing up to three labels.
 
-[Universal half-mass partner repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L278) · [Sharper retention for bounded overlaps](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L293).
+[Universal half-mass partner repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L286) · [Sharper retention for bounded overlaps](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L301).
 
 **Half-five cleaning with sufficient protected mass.**
 Apply the dynamic opposite-pair repair to the unmarked sublists, then
@@ -13370,4 +13370,20 @@ numerical test also covers other bounds on the overlap sizes. All four
 original-average caps hold within both budgets, retaining at least one
 two-thousandth of the original mass.
 
-[Half-mass repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L18) · [Bounded-overlap repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L37) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L97) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L125).
+[Half-mass repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L18) · [Bounded-overlap repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L37) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L119) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L138).
+
+**Half-five cleaning by total excess overlap.**
+For each opposite pair among the unmarked sublists, count its shared
+labels beyond the first two and sum these counts as \(E\). With original
+mass \(M\) and protected mass \(P\), the intermediate repair retains every
+protected incidence and at least \(3M/5+2P/5-E/10\) incidences. This
+bound uses the sum of the excesses without requiring a uniform upper
+bound on any single overlap. If \(20E\le M+80P\), simple half-five-free
+input with positive original budgets at most \(M\) admits a witness
+within both budgets, with all four original-average caps and retention
+at least \(M/2000\). The canonical compatible marking maximizes protected
+mass and minimizes both the excess and the individual unmarked overlap
+lengths, so either budget is feasible exactly when the canonical marking
+passes it.
+
+[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L162) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L182) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L198) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).

@@ -141,28 +141,36 @@ private theorem sum_survivingOppositeDegree (rows : Fin p → List V) (kept : Fi
     _ = _ := (mul_sum ..).symm
 
 omit [Fintype V] in
+private theorem active_common_mass_le_cells (rows : Fin p → List V) (kept : Finset (Cell p V))
+    (small : ∀ c ∈ kept, survivingOppositeDegree rows kept c < 3) :
+    (∑ a ∈ activeOppositePairs rows kept, (survivingCommon rows kept a).card) ≤ kept.card := by
+  have twice := sum_survivingOppositeDegree rows kept
+  have count : (∑ c ∈ kept, survivingOppositeDegree rows kept c) ≤ 2*kept.card := by
+    calc
+      _ ≤ ∑ _ ∈ kept, 2 := sum_le_sum fun c on => Nat.le_of_lt_succ (small c on)
+      _ = _ := by rw [sum_const,smul_eq_mul,Nat.mul_comm]
+  omega
+
+omit [Fintype V] in
+private theorem survivingOppositePotential_eq_active_sum (rows : Fin p → List V) (kept : Finset (Cell p V)) :
+    survivingOppositePotential rows kept =
+      ∑ a ∈ activeOppositePairs rows kept, ((survivingCommon rows kept a).card - 1) := by
+  rw [activeOppositePairs,survivingOppositePotential,← sum_filter_add_sum_filter_not (p := fun a => 2 ≤ (survivingCommon rows kept a).card)]
+  have empty : (∑ a ∈ (orderedOppositePairs rows).filter (fun a => ¬ 2 ≤ (survivingCommon rows kept a).card),
+      ((survivingCommon rows kept a).card - 1)) = 0 := by
+    apply sum_eq_zero
+    intro a on
+    have cap := (mem_filter.mp on).2
+    omega
+  rw [empty,add_zero]
+
+omit [Fintype V] in
 private theorem bounded_potential_at_degree_two (rows : Fin p → List V) (kept : Finset (Cell p V)) (r : ℕ)
     (short : ∀ a ∈ orderedOppositePairs rows, (originalCommon rows a).card ≤ r+1)
     (small : ∀ c ∈ kept, survivingOppositeDegree rows kept c < 3) :
     (r+1)*survivingOppositePotential rows kept ≤ r*kept.card := by
-  have sumBound : (∑ a ∈ activeOppositePairs rows kept, (survivingCommon rows kept a).card) ≤ kept.card := by
-    have twice := sum_survivingOppositeDegree rows kept
-    have count : (∑ c ∈ kept, survivingOppositeDegree rows kept c) ≤ 2*kept.card := by
-      calc
-        _ ≤ ∑ _ ∈ kept, 2 := sum_le_sum fun c on => Nat.le_of_lt_succ (small c on)
-        _ = _ := by rw [sum_const,smul_eq_mul,Nat.mul_comm]
-    omega
-  have activeSum : survivingOppositePotential rows kept =
-      ∑ a ∈ activeOppositePairs rows kept, ((survivingCommon rows kept a).card - 1) := by
-    rw [activeOppositePairs,survivingOppositePotential,← sum_filter_add_sum_filter_not (p := fun a => 2 ≤ (survivingCommon rows kept a).card)]
-    have empty : (∑ a ∈ (orderedOppositePairs rows).filter (fun a => ¬ 2 ≤ (survivingCommon rows kept a).card),
-        ((survivingCommon rows kept a).card - 1)) = 0 := by
-      apply sum_eq_zero
-      intro a on
-      have cap := (mem_filter.mp on).2
-      omega
-    rw [empty,add_zero]
-  rw [activeSum,mul_sum]
+  have sumBound := active_common_mass_le_cells rows kept small
+  rw [survivingOppositePotential_eq_active_sum,mul_sum]
   calc
     _ ≤ ∑ a ∈ activeOppositePairs rows kept, r*(survivingCommon rows kept a).card := by
       apply sum_le_sum
@@ -333,6 +341,49 @@ theorem exists_partner_repair_of_bounded_opposite_pairs (rows : Fin p → List V
   rw [Nat.mul_add] at times
   have split : (2*r+3)*M = (r+2)*M + (r+1)*M := by ring
   omega
+
+
+/-- Total shared-label excess beyond two over opposite row pairs. -/
+noncomputable def oppositePairOverlapExcess (rows : Fin p → List V) : ℕ :=
+  ∑ a ∈ orderedOppositePairs rows, (((rows a.1).toFinset ∩ (rows a.2).toFinset).card - 2)
+
+omit [Fintype V] in
+private theorem potential_at_degree_two_le_cells_add_excess (rows : Fin p → List V)
+    (kept : Finset (Cell p V)) (small : ∀ c ∈ kept, survivingOppositeDegree rows kept c < 3) :
+    2*survivingOppositePotential rows kept ≤ kept.card + oppositePairOverlapExcess rows := by
+  rw [survivingOppositePotential_eq_active_sum,mul_sum]
+  calc
+    _ ≤ ∑ a ∈ activeOppositePairs rows kept,
+        ((survivingCommon rows kept a).card + ((originalCommon rows a).card - 2)) := by
+      apply sum_le_sum
+      intro a on
+      have shared : (survivingCommon rows kept a).card ≤ (originalCommon rows a).card := card_filter_le _ _
+      have wide := (mem_filter.mp on).2
+      omega
+    _ = (∑ a ∈ activeOppositePairs rows kept, (survivingCommon rows kept a).card) +
+        ∑ a ∈ activeOppositePairs rows kept, ((originalCommon rows a).card - 2) := sum_add_distrib
+    _ ≤ _ := Nat.add_le_add (active_common_mass_le_cells rows kept small)
+      (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _))
+
+/-- The dynamic repair keeps three fifths of the original mass minus
+one tenth of the total overlap excess beyond two. This uses the entire
+sequence of surviving labels even for initially long overlaps. -/
+theorem exists_partner_repair_with_overlap_excess (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 3) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      6*(∑ i, (rows i).length) ≤ 10*(∑ i, (kept i).length) + oppositePairOverlapExcess rows := by
+  let occupied := pieceIncidences rows univ
+  obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
+  obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
+  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+    (secondSub.trans firstSub) secondDegree
+  have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
+  have firstLe := card_le_card firstSub
+  have secondLe := card_le_card secondSub
+  have initial := survivingOppositePotential_le_mass rows occupied free
+  have intermediate := potential_at_degree_two_le_cells_add_excess rows middle firstDegree
+  exact ⟨kept,sub,unique,by omega⟩
 
 end DynamicPotential
 

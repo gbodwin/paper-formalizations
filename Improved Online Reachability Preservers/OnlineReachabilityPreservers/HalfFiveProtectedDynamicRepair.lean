@@ -92,6 +92,28 @@ theorem exists_partner_repair_of_protected_mass (rows : Fin p → List V)
         _ = _ := by ring
     exact Nat.le_of_mul_le_mul_left (Nat.le_of_add_le_add_right scaled) (by omega)
 
+private theorem regularization_list_frozen_half_five_of_partner_mass {n : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ 119*(∑ i, (rows i).length) ≤ 200*(∑ i, (kept i).length))
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok bridge _ => (allowed ok).false bridge,by omega,upper,caps⟩
+  · obtain ⟨kept,sub,unique,mass⟩ := repair
+    have denseV : 8*n ≤ M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans (le_of_lt (not_le.mp low))
+    have denseP : 8*p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
+    exact regularization_list_frozen_half_five_of_dense_local_partner_mass_after_small_loss kept
+      (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
+      unique hn hp denseV denseP mass (sum_le_sum (fun i _ => (sub i).length_le))
+
 /-- Sufficient protected mass gives original-average half-five
 regularization, including when unmarked overlaps are unbounded. -/
 theorem regularization_list_frozen_half_five_of_protected_mass {n : ℕ}
@@ -107,19 +129,10 @@ theorem regularization_list_frozen_half_five_of_protected_mass {n : ℕ}
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  classical
-  let M := ∑ i, (rows i).length
-  by_cases low : M ≤ 8*max n p
-  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
-      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
-    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok bridge _ => (allowed ok).false bridge,by omega,upper,caps⟩
-  · obtain ⟨kept,sub,_,unique,mass⟩ := exists_partner_repair_of_protected_mass rows simple
-      (fun _ h => free (h.trans (by decide))) marks matched paid
-    have denseV : 8*n ≤ M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans (le_of_lt (not_le.mp low))
-    have denseP : 8*p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
-    exact regularization_list_frozen_half_five_of_dense_local_partner_mass_after_small_loss kept
-      (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
-      unique hn hp denseV denseP mass (sum_le_sum (fun i _ => (sub i).length_le))
+  apply regularization_list_frozen_half_five_of_partner_mass rows simple free _ hn hp dense long
+  obtain ⟨kept,sub,_,unique,mass⟩ := exists_partner_repair_of_protected_mass rows simple
+    (fun _ h => free (h.trans (by decide))) marks matched paid
+  exact ⟨kept,sub,unique,mass⟩
 
 /-- Sufficient protected mass also gives a literal distinct nonempty witness. -/
 theorem regularization_literal_frozen_half_five_of_protected_mass {n : ℕ}
@@ -140,6 +153,63 @@ theorem regularization_literal_frozen_half_five_of_protected_mass {n : ℕ}
     regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_protected_mass
+        rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
+
+
+/-- Charge the surviving excess beyond two only to unmarked pairs,
+while retaining every protected incidence. -/
+theorem exists_partner_repair_with_unmarked_overlap_excess (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      6*(∑ i, (rows i).length) + 4*protectedIncidenceCount rows marks ≤
+        10*(∑ i, (kept i).length) + oppositePairOverlapExcess (unmarkedOppositeRows rows marks) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have residualFree : HalfBridgeFree (Before residual) 3 :=
+    localOrderAdmissible_of_sublist (half := true) simple sub free
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_with_overlap_excess residual
+    (fun i => (sub i).nodup (simple i)) residualFree
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  simp only [residual] at mass
+  exact ⟨kept,keptSub,allMarked,partnerUnique,by omega⟩
+
+/-- A total overlap excess within the protected-mass budget suffices
+for original-average half-five cleaning, regardless of the largest pair. -/
+theorem regularization_list_frozen_half_five_of_overlap_excess {n : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : 20*oppositePairOverlapExcess (unmarkedOppositeRows rows marks) ≤
+      (∑ i, (rows i).length) + 80*protectedIncidenceCount rows marks)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_partner_mass rows simple free _ hn hp dense long
+  obtain ⟨kept,sub,_,unique,mass⟩ := exists_partner_repair_with_unmarked_overlap_excess rows simple
+    (fun _ h => free (h.trans (by decide))) marks matched
+  exact ⟨kept,sub,unique,by omega⟩
+
+/-- The overlap excess budget also gives a literal distinct nonempty witness. -/
+theorem regularization_literal_frozen_half_five_of_overlap_excess {n : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : 20*oppositePairOverlapExcess (unmarkedOppositeRows rows marks) ≤
+      (∑ i, (rows i).length) + 80*protectedIncidenceCount rows marks)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,simple,allowed,lower,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_overlap_excess
         rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
