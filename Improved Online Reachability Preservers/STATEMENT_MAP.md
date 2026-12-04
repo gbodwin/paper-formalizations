@@ -4236,7 +4236,7 @@ Testing the original row components instead also suffices because
 copied components only project inside original ones.
 For feasible literal distinct nonempty input, the witness can
 be distinct and nonempty with retention at least \(M/8\).
-[Packing theorem](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L289) · [Frozen witness on copied components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L195) · [Original component test](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
+[Packing theorem](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L320) · [Frozen witness on copied components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L195) · [Original component test](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
 
 The radius-two group condition also works after initial rowwise
 deletions. Keep the two original widths and charge the initial
@@ -8134,7 +8134,7 @@ one piece of length at most half the width per parent. Filtering each
 row by its group keeps the original order, every incidence and every
 vertex degree. It preserves the given full or half cutoff, with the
 pieces in parent arrival order in half mode.
-[Partition constraints](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L107) · [Minimum-size partition](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L89) · [Degree-preserving pieces](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L331).
+[Partition constraints](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L107) · [Minimum-size partition](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L89) · [Degree-preserving pieces](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L362).
 
 For simple input of mass \(M\) at least both positive budgets, apply
 the grouping to admissible standard degree copies at the original
@@ -8144,7 +8144,7 @@ width give quadratic loss bounds for the two support trims. Their
 individual losses are at most \(M/12\) and \(M/8\). After frozen peeling,
 the indexed witness has mass at least \(M/4\), both budgets, all four
 caps and the original full or half cutoff.
-[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L483).
+[Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L514).
 
 The two support trims also apply when the degree groups have varying
 sizes. Assume simple admissible copies of mass \(M\) at least both
@@ -9500,28 +9500,28 @@ incidences suffice for a cleaning with at least \(M/100\) mass, both
 original budgets, and all four original-average caps.
 [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
 · [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L273)
-· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L568).
+· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L599).
 
 The same bound allows longer original rows if the short-return
 components at cutoff five each fit the original upper length cap.
 The proof transports each component bound through the ordered row
 restriction and the relabelling into degree copies.
 [Projected component bound](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L160)
-· [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L549).
+· [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L580).
 
 The forest cleaning can also start after prior deletions. Use the
 original mass \(M\) for both widths. If the retained input has mass
 \(S\le M\), its branching count is \(T\), and \(3M+4T\le4S\),
 the same component-width premise gives a witness with at least \(M/100\)
 incidences and the original budgets and caps.
-[Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L531).
+[Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L562).
 
 At half cutoff five the path splitting step can protect just the
 direct opposite comparisons. Pack their two ends together in both
 parent rows. The forest guarantee then applies when each of these
 row components fits the original length width.
 [Packing the directly opposite endpoints](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L389)
-· [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L509).
+· [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L540).
 
 Only branching at vertices above the original degree width has to
 be charged. The proof leaves each lighter vertex in a single group.
@@ -9530,7 +9530,7 @@ test, with the same row-component cap and both original budgets.
 A checked nine-row input has mass 25 and seven branching incidences,
 all at vertices within the degree width. Its high-degree branching
 charge is zero.
-[Forest cleaning with degree-based branching](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L420)
+[Forest cleaning with degree-based branching](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L510)
 · [Whole-system branching count](OnlineReachabilityPreservers/HalfFiveHighBranchingAudit.lean#L45)
 · [Zero high-degree branching count](OnlineReachabilityPreservers/HalfFiveHighBranchingAudit.lean#L53).
 
@@ -9558,3 +9558,12 @@ original budgets and caps follow under the same quarter-mass guard.
 · [Distinct nonempty path-first with high-degree branching](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L194)
 · [Indexed high-degree branching-first](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L84)
 · [Distinct nonempty high-degree branching-first](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L212).
+
+**Half-five with selected partner pairs.** The row splitting can align marked
+pairs in synchronized width blocks while keeping each direct opposite component
+of an unmarked row intact. The component-width hypothesis then applies only to
+unmarked rows. A marked row can be prescribed its exact reverse in the original
+system, and its partner restriction survives ordered sublists and vertex
+copying. With the same high-degree branching and retained-mass guard, the
+conditional frozen conclusion retains at least one hundredth of the original
+benchmark mass within both original budgets. See [Exact reverse isolation](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L34) · [Mixed width splitting](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L86) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L200).

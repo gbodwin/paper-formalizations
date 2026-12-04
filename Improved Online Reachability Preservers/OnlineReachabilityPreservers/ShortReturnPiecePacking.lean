@@ -109,15 +109,16 @@ def HasCappedShortReturnPartition {I V : Type*} [Fintype I] [Fintype V] [Decidab
   ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset
     (fun x y => Before rows i x y ∧ y ∈ reachIn (listPiecePrecedenceGraph rows) x (cutoff - 3)) width groups
 
-/-- Pack linked endpoint groups while carrying any property proved from
-the pieces' simplicity, coverage, disjointness, and original comparisons. -/
-theorem split_of_capped_path_partitions_preserving {V : Type*} [LinearOrder V] [Fintype V]
+/-- The group-packing preservation proof may also use the width of
+each actual group. -/
+theorem split_of_capped_path_partitions_preserving_with_width {V : Type*} [LinearOrder V] [Fintype V]
     {p w : ℕ} {rows : Fin p → List V}
     (simple : ∀ i, (rows i).Nodup) (linked : Fin p → V → V → Prop)
     (canGroup : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups)
     (property : ∀ (sizes : Fin p → ℕ), ((Σₗ i : Fin p, Fin (sizes i)) → List V) → Prop)
     (preserve : ∀ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
       (∀ i, (pieces i).Nodup) →
+      (∀ i, (pieces i).length ≤ w) →
       (∀ {i x}, x ∈ pieces i → x ∈ rows i.fst) →
       (∀ {i x}, x ∈ rows i → ∃ j, j.fst = i ∧ x ∈ pieces j) →
       (∀ {i x y}, Before pieces i x y → Before rows i.fst x y) →
@@ -185,10 +186,12 @@ theorem split_of_capped_path_partitions_preserving {V : Type*} [LinearOrder V] [
     refine ⟨j, rfl, (occurs j x).mpr ?_⟩
     change x ∈ (label i ((label i).symm ⟨g, found⟩)).val
     simpa only [Equiv.apply_symm_apply, id_eq] using onG
-  have legal := preserve sizes pieces pieceSimple (fun {_ _} on => (remains _).subset on) (fun {_ _} h => covers h) (fun {_ _ _} h => step h)
+  have bounded (j : J) : (pieces j).length ≤ w :=
+    (length j).trans_le ((partition j.fst).fits _ (onGroup j))
+  have legal := preserve sizes pieces pieceSimple bounded (fun {_ _} on => (remains _).subset on) (fun {_ _} h => covers h) (fun {_ _ _} h => step h)
     (fun {_ _ _} apart parent left right => disjoint apart parent left right)
     (fun {_ _ _ _} parent left right link => together parent left right link)
-  refine ⟨sizes, pieces, pieceSimple, legal, fun j => (length j).trans_le ((partition j.fst).fits _ (onGroup j)),
+  refine ⟨sizes, pieces, pieceSimple, legal, bounded,
     ?_, ?_, ?_⟩
   · change (∑ j : (Σ i : Fin p, Fin (sizes i)), (pieces j).length) = _
     rw [Fintype.sum_sigma]
@@ -236,6 +239,34 @@ theorem split_of_capped_path_partitions_preserving {V : Type*} [LinearOrder V] [
       omega
     simpa only [card_univ, Fintype.card_fin] using count
 
+/-- Pack linked endpoint groups while carrying any property proved from
+the pieces' simplicity, coverage, disjointness, and original comparisons. -/
+theorem split_of_capped_path_partitions_preserving {V : Type*} [LinearOrder V] [Fintype V]
+    {p w : ℕ} {rows : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (linked : Fin p → V → V → Prop)
+    (canGroup : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups)
+    (property : ∀ (sizes : Fin p → ℕ), ((Σₗ i : Fin p, Fin (sizes i)) → List V) → Prop)
+    (preserve : ∀ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) →
+      (∀ {i x}, x ∈ pieces i → x ∈ rows i.fst) →
+      (∀ {i x}, x ∈ rows i → ∃ j, j.fst = i ∧ x ∈ pieces j) →
+      (∀ {i x y}, Before pieces i x y → Before rows i.fst x y) →
+      (∀ {i j x}, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) →
+      (∀ {i j x y}, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j → linked i.fst x y → i = j) →
+      property sizes pieces) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) ∧ property sizes pieces ∧
+      (∀ i, (pieces i).length ≤ w) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+        (occurrences (fun i => (rows i).toFinset) x).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p :=
+  split_of_capped_path_partitions_preserving_with_width simple linked canGroup property
+    (fun sizes pieces pieceSimple _ members covers steps apart together =>
+      preserve sizes pieces pieceSimple (fun {_ _} h => members h)
+        (fun {_ _} h => covers h) (fun {_ _ _} h => steps h)
+        (fun {_ _ _} a b c d => apart a b c d)
+        (fun {_ _ _ _} a b c d => together a b c d))
 
 /-- Pack width-bounded groups without separating linked endpoints. The
 preservation proof can use the original membership of every incidence. -/

@@ -415,18 +415,27 @@ theorem exists_capped_opposite_sublists_of_high_degree_branching_count
   rw [← discardHighDegreeBranching_mass rows simple B,Nat.mul_add]
   exact Nat.add_le_add_right paid _
 
-/-- Pay for branching only where the original upper degree width
-actually requires a split. -/
-theorem regularization_list_frozen_half_five_of_component_room_and_high_degree_branching
-    {n p M groupCutoff : ℕ}
+/-- Repair capped vertex groups, then apply a row packing that preserves
+the cutoff, width, mass, degrees, and light-piece count. -/
+theorem regularization_list_frozen_half_five_of_high_degree_branching_using
+    {n p M : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
     (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
-    (groupRadius : groupCutoff = 4 ∨ groupCutoff = 5)
-    (componentCap : ∀ i, ∀ x ∈ rows i,
-      (shortReturnRowComponent rows groupCutoff i x).card ≤ 4*M/p)
-    (room : 3*M + 4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length)) :
+    (room : 3*M + 4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length))
+    (pack : ∀ (sizes : Fin n → ℕ) (copies : Fin p → List (Σₗ v : Fin n, Fin (sizes v))),
+      (∀ i, (copies i).Nodup) → HalfBridgeFree (Before copies) 5 →
+      (∀ i, ((copies i).map Sigma.fst).Sublist (rows i)) →
+      ∃ (counts : Fin p → ℕ)
+        (pieces : (Σₗ i : Fin p, Fin (counts i)) → List (Σₗ v : Fin n, Fin (sizes v))),
+        (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+        (∀ i, (pieces i).length ≤ 4*M/p) ∧
+        (∑ i, (pieces i).length) = ∑ i, (copies i).length ∧
+        (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+          (occurrences (fun i => (copies i).toFinset) x).card) ∧
+        ({i ∈ univ | (pieces i).length ≤ (4*M/p)/2} :
+          Finset (Σₗ i : Fin p, Fin (counts i))).card ≤ p) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
@@ -467,19 +476,11 @@ theorem regularization_list_frozen_half_five_of_component_room_and_high_degree_b
   have lengthEq (i : Fin p) : (copies i).length = (kept i).length := by
     exact (List.length_map Sigma.fst).symm.trans (congrArg List.length (projection i))
   have massEq : (∑ i, (copies i).length) = K := sum_congr rfl (fun i _ => lengthEq i)
-  have rowRoom : HasCappedShortReturnPartition copies (4*M/p) groupCutoff := by
-    apply (hasCappedShortReturnPartition_iff_component_room _ _ _).mpr
-    intro i x on
-    have projectSub (j : Fin p) : ((copies j).map Sigma.fst).Sublist (rows j) :=
-      (projection j).symm ▸ sub j
-    have onRow := (projectSub i).subset (List.mem_map_of_mem (f := Sigma.fst) on)
-    exact (shortReturnRowComponent_card_le_project_sublist (W := Σₗ v : Fin n, Fin (sizes v)) Sigma.fst simple projectSub groupCutoff i x).trans
-      (componentCap i x.fst onRow)
-  apply regularization_list_frozen_after_grouped_width_splits_of_mass_using
-    (half := true) (k := 5) copies hn hp dense long (massEq.trans_le capped) degree light
-  · rcases groupRadius with rfl | rfl
-    · exact split_of_cappedShortReturnPartition_half_five_of_radius_one copySimple copyFree rowRoom
-    · exact split_of_cappedShortReturnPartition copySimple copyFree rowRoom
+  have projectSub (i : Fin p) : ((copies i).map Sigma.fst).Sublist (rows i) :=
+    (projection i).symm ▸ sub i
+  apply regularization_list_frozen_after_grouped_width_splits_of_mass_using (half := true) (k := 5)
+    copies hn hp dense long (massEq.trans_le capped) degree light
+  · exact pack sizes copies copySimple copyFree projectSub
   · dsimp only
     rw [massEq]
     intro R lostV lostI sumPay vert row
@@ -503,6 +504,36 @@ theorem regularization_list_frozen_half_five_of_component_room_and_high_degree_b
       push_cast at balance
       nlinarith only [curve,vCharge,rCharge,balance]
     exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+
+/-- Pay for branching only where the original upper degree width
+actually requires a split. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_high_degree_branching
+    {n p M groupCutoff : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (groupRadius : groupCutoff = 4 ∨ groupCutoff = 5)
+    (componentCap : ∀ i, ∀ x ∈ rows i,
+      (shortReturnRowComponent rows groupCutoff i x).card ≤ 4*M/p)
+    (room : 3*M + 4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_high_degree_branching_using rows simple free
+    hn hp dense long upper room
+  intro sizes copies copySimple copyFree projectSub
+  have rowRoom : HasCappedShortReturnPartition copies (4*M/p) groupCutoff := by
+    apply (hasCappedShortReturnPartition_iff_component_room _ _ _).mpr
+    intro i x on
+    have onRow := (projectSub i).subset (List.mem_map_of_mem (f := Sigma.fst) on)
+    exact (shortReturnRowComponent_card_le_project_sublist
+      (W := Σₗ v : Fin n, Fin (sizes v)) Sigma.fst simple projectSub groupCutoff i x).trans
+      (componentCap i x.fst onRow)
+  rcases groupRadius with rfl | rfl
+  · exact split_of_cappedShortReturnPartition_half_five_of_radius_one copySimple copyFree rowRoom
+  · exact split_of_cappedShortReturnPartition (half := true) (cutoff := 5) copySimple copyFree rowRoom
 
 /-- The branching and retained-mass test needs only the direct opposite
 row groups at cutoff five. -/
