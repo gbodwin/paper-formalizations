@@ -13160,9 +13160,16 @@ alongside fixed masks and degree-two components. One concrete case is a
 seven-cycle with a three-vertex pendant path. Its seven phases each
 retain six of the ten vertices. [Safe phases on the pendant path](OnlineReachabilityPreservers/SevenCycleThreePathPhases.lean#L67) · [Indexed bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L336) · [Distinct nonempty bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L355).
 
-**Seven-cycle with a leaf.** The example with one ascending row and nine
-rows in total is half-five-free. Its long residual row is a seven-cycle
+**Seven-cycle with a leaf.** The nine-row example is half-five-free. Its long residual row is a seven-cycle
 with a leaf, has maximum degree three, and an induced degree-one subset
 can keep at most five of its eight vertices. It therefore fails the
 two-thirds-or-degree-two criterion. The budgeted criterion applies to
 the actual unmarked system. [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L36) · [Earlier criterion fails](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L245) · [Budgeted criterion holds](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L226).
+
+An edge can be subdivided by three vertices when at least one of its
+endpoints is retained in every phase and each of the three nonempty
+endpoint patterns occurs in at most three sevenths of the phases. Add
+exactly two of the new vertices in each phase. The resulting masks still
+have induced maximum degree one, retain the three-fifths bound on average,
+and keep each edge in at most three sevenths of the phases. The four new
+edges inherit the same pattern bounds, so the subdivision can repeat. [Degree-one masks](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L77) · [Repeatable endpoint counts](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L261) · [Edge-frequency bound](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L280) · [Average mass](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L338).
