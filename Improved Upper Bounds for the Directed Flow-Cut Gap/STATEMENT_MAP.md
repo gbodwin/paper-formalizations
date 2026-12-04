@@ -325,8 +325,14 @@ builds the paid residual family on the accepted subgraph and lifts every
 cut using the same prepared route table. Its original-budget horizon
 uses the positive arc count of the residual corridor. The bounded draw
 verifies original cut validity, rejection probability, per-arc marginals,
-and the exact unread suffix. The check assumes a proposed subgraph and
-gives no general sparsity bound.
+and the exact unread suffix. The
+[greedy selector](DirectedFlowCutGap/RationalGreedyReplacementSubgraph.lean)
+constructs an accepted subgraph by testing each actual arc for a route
+of no greater length after deletion. Every accepted deletion preserves
+all directed distances, including unreachable ordered pairs. The family
+on the selected graph always passes the route check, and its horizon uses
+the positive residual-corridor arc count. Some dense graphs retain all
+arcs, and the selector gives no general sparsity bound.
 
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
