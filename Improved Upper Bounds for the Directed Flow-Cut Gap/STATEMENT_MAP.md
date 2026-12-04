@@ -1159,3 +1159,16 @@ checks both weight branches, agreement of computed and supplied factors,
 the zero-factor empty cut, and rejection for an insufficient light count.
 The unrestricted dense short-family theorem and the full machine-time bound
 remain open.
+
+The [weighted certificate](DirectedFlowCutGap/RationalWeightedLightBudget.lean)
+checks the sum of removed lengths on every demanded simple path by bounding
+walks at each length below the vertex count. The allowed loss is the fraction
+of the original total saved by clipping and removing light arcs, capped at
+one quarter. Acceptance then proves that rescaling fits the original budget.
+The [constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean) produces
+a valid nonempty list at the original horizon and marginal bound for an
+accepted input with a supplied positive exact factor.
+The [four-vertex fixture](verification/WeightedLightBudgetSmoke.lean) has
+large light mass, rejects every count parameter at scale four, and returns
+73 valid cuts under the weighted check at the same scale. Walks that repeat
+vertices may make the weighted test stricter than the simple-path condition.
