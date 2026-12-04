@@ -1523,6 +1523,20 @@ half-five cleaning assertion remains open.
 · [Dense original input](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L679)
 · [Original-width copy obstruction](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L708).
 
+The same dense input has an explicit cleaning. Retain each owner's
+center, skip the 37 layers without centers, and make one center
+copy per 37 remaining arrivals. Forgetting the copy indices gives
+subsequences of the original rows. The cleaned rows are distinct,
+nonempty, and exclude full bridges through five. Each row has
+length 16 and each copied center has degree 37. This uses \(352H\)
+labels and \(814H\) rows, satisfies all four original-average caps,
+and retains \(13024H\) incidences, more than half the original mass.
+[Projection to original rows](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L767)
+· [Full-bridge exclusion through five](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L823)
+· [Distinct rows](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L858)
+· [Exact copy degree](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L890)
+· [Both budgets and all four caps](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L920).
+
 
 
 

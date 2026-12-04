@@ -733,5 +733,224 @@ theorem denseRows_shifted_support_obstruction
     _ < (2*16*169)*Fintype.card DenseGroup := lt
     _ = _ := by ring
 
+abbrev DenseOwner := LayeredOwner 16 851 10
+abbrev CenterCleanRow := Fin 814 ×ₗ DenseGroup
+abbrev CenterCleanVertex := DenseOwner × Fin 22
+
+def centerLayer (c : Fin 814) : Fin 851 :=
+  ⟨if c.val < 148 then c.val else c.val+37,by split <;> omega⟩
+
+theorem centerLayer_injective : Function.Injective centerLayer := by
+  intro c d eq
+  have rank := congrArg Fin.val eq
+  have values : c.val = d.val := by dsimp [centerLayer] at rank; split at rank <;> split at rank <;> omega
+  exact Fin.ext values
+
+def centerCleanParent (i : CenterCleanRow) : DenseRow :=
+  toLex (centerLayer (ofLex i).1,(ofLex i).2)
+
+theorem centerCleanParent_injective : Function.Injective centerCleanParent :=
+  fun _ _ eq => ofLex.injective (Prod.ext
+    (centerLayer_injective (congrArg (fun j : DenseRow => (ofLex j).1) eq))
+    (congrArg (fun j : DenseRow => (ofLex j).2) eq))
+
+def centerBlock (c : Fin 814) : Fin 22 :=
+  ⟨c.val/37,by omega⟩
+
+/-- Keep the layers containing centers and give each owner's center a
+copy for each successive group of 37 retained layers. -/
+def centerCleanRows (i : CenterCleanRow) : List CenterCleanVertex :=
+  List.ofFn (fun a : Fin 16 => (rectangularOwner (centerCleanParent i) a, centerBlock (ofLex i).1))
+
+/-- Forgetting each copied center's block gives the corresponding
+subsequence of the original row. -/
+theorem centerCleanRows_project_sublist (i : CenterCleanRow) :
+    ((centerCleanRows i).map (fun v => (v.1,center 37))).Sublist
+      (denseRows (centerCleanParent i)) := by
+  let parent := centerCleanParent i
+  have centerOn : center 37 ∈ denseTile (ofLex parent).1 := by
+    apply center_mem.mpr
+    change (centerLayer (ofLex i).1).val < 4*37 ∨ 5*37 ≤ (centerLayer (ofLex i).1).val
+    unfold centerLayer
+    dsimp only
+    split <;> omega
+  change ((List.ofFn (fun a : Fin 16 => (rectangularOwner parent a,centerBlock (ofLex i).1))).map
+    (fun v : CenterCleanVertex => (v.1,center 37))).Sublist (rectangularLayeredRows denseTile parent)
+  rw [List.map_ofFn]
+  let f (a : Fin 16) := (rectangularOwner parent a, center 37)
+  change (List.ofFn f).Sublist (rectangularLayeredRows denseTile parent)
+  rw [show List.ofFn f = (List.finRange 16).map f by simp [List.finRange],
+    List.map_eq_flatMap]
+  apply List.Sublist.flatMap_right
+  intro a _
+  exact List.singleton_sublist.mpr (List.mem_map_of_mem centerOn)
+
+theorem centerCleanRows_nodup (i : CenterCleanRow) : (centerCleanRows i).Nodup := by
+  apply List.nodup_ofFn_ofInjective
+  exact fun _ _ same => congrArg (fun x : CenterCleanVertex => x.1.1) same
+
+private def centerCleanOwnerRow (owner : DenseOwner) (c : Fin 814) : CenterCleanRow :=
+  toLex (c,(ofLex (rectangularLayer owner (centerLayer c))).2)
+
+private theorem centerCleanParent_ownerRow (owner : DenseOwner) (c : Fin 814) :
+    centerCleanParent (centerCleanOwnerRow owner c) = rectangularLayer owner (centerLayer c) := by
+  apply ofLex.injective
+  exact Prod.ext rfl rfl
+
+private def centerCleanOwnerSupport (owner : DenseOwner) : List CenterCleanRow :=
+  List.ofFn (centerCleanOwnerRow owner)
+
+theorem centerCleanRows_ownerSupport {i : CenterCleanRow} {v : CenterCleanVertex}
+    (on : v ∈ centerCleanRows i) : i ∈ centerCleanOwnerSupport v.1 := by
+  obtain ⟨a,rfl⟩ := List.mem_ofFn.mp on
+  refine List.mem_ofFn.mpr ⟨(ofLex i).1,?_⟩
+  apply centerCleanParent_injective
+  rw [centerCleanParent_ownerRow]
+  exact rectangularLayer_owner (centerCleanParent i) a
+
+theorem centerCleanOwnerSupport_egirth :
+    (10 : ℕ∞) < (pathIncidenceGraph centerCleanOwnerSupport).egirth := by
+  refine (rectangularLayeredOwnerSupport_egirth (w := 16) (q := 851) (radius := 10) (by decide)).trans_le
+    (pathIncidenceGraph_egirth_le_of_embedding id centerCleanParent Function.injective_id
+      centerCleanParent_injective ?_)
+  intro owner i on
+  obtain ⟨c,rfl⟩ := List.mem_ofFn.mp on
+  rw [centerCleanParent_ownerRow]
+  exact rectangularLayeredOwnerSupport_mem.mpr rfl
+
+/-- Every bridge through size five would lie within one owner, whereas every row
+contains at most one copied center of any owner. -/
+theorem centerCleanRows_fullFree : BridgeFree (Before centerCleanRows) 5 := by
+  intro d bound
+  refine ⟨fun b => ?_⟩
+  have same := b.same_groups_of_high_girth_row_support Prod.fst centerCleanOwnerSupport
+    (fun {_ _} => centerCleanRows_ownerSupport) bound (by exact_mod_cast centerCleanOwnerSupport_egirth)
+  have second (v : CenterCleanVertex) (on : v ∈ centerCleanRows (b.arc 0)) :
+      v.2 = centerBlock (ofLex (b.arc 0)).1 := by
+    obtain ⟨a,rfl⟩ := List.mem_ofFn.mp on
+    rfl
+  have equal : b.vertex (0 : Fin (d+1)).succ = b.vertex 0 :=
+    Prod.ext (same _) ((second _ (b.arcStep 0).2.1).trans (second _ (b.arcStep 0).1).symm)
+  exact Fin.succ_ne_zero _ (b.distinctVertices equal)
+
+private theorem centerCleanOwnerRow_lex (owner : DenseOwner) (i : CenterCleanRow) :
+    centerCleanOwnerRow owner (ofLex i).1 = i ↔
+      rectangularLayer owner (centerLayer (ofLex i).1) = centerCleanParent i := by
+  constructor
+  · intro eq
+    rw [← centerCleanParent_ownerRow,eq]
+  · intro eq
+    apply centerCleanParent_injective
+    rwa [centerCleanParent_ownerRow]
+
+theorem centerCleanRows_mem {i : CenterCleanRow} {owner : DenseOwner} {b : Fin 22} :
+    (owner,b) ∈ centerCleanRows i ↔
+      centerCleanOwnerRow owner (ofLex i).1 = i ∧ centerBlock (ofLex i).1 = b := by
+  simp only [centerCleanRows,List.mem_ofFn,Prod.mk.injEq]
+  constructor
+  · rintro ⟨a,rfl,eq⟩
+    exact ⟨(centerCleanOwnerRow_lex _ _).mpr (rectangularLayer_owner _ _),eq⟩
+  · rintro ⟨atRow,eq⟩
+    have e := (centerCleanOwnerRow_lex owner i).mp atRow
+    have fromOwner : rectangularOwner (centerCleanParent i) owner.1 = owner := e ▸ rectangularOwner_layer _ _
+    exact ⟨owner.1,fromOwner,eq⟩
+
+theorem centerCleanRows_distinct : Function.Injective centerCleanRows := by
+  intro i j same
+  by_contra different
+  let a : Fin 16 := 0
+  let b : Fin 16 := 1
+  let u (c : Fin 16) := (rectangularOwner (centerCleanParent i) c,centerBlock (ofLex i).1)
+  have on (c : Fin 16) : u c ∈ centerCleanRows i := List.mem_ofFn.mpr ⟨c,rfl⟩
+  have hne : (u a).1 ≠ (u b).1 := by
+    intro eq
+    have colors := congrArg Prod.fst eq
+    exact (by decide : a ≠ b) colors
+  have girth : (4 : ℕ∞) < (pathIncidenceGraph centerCleanOwnerSupport).egirth :=
+    (by decide : (4 : ℕ∞) ≤ 10).trans_lt centerCleanOwnerSupport_egirth
+  exact different (pathIncidenceGraph_unique_intersections_of_egirth girth hne
+    (centerCleanRows_ownerSupport (on a)) (centerCleanRows_ownerSupport (on b))
+    (centerCleanRows_ownerSupport (same ▸ on a)) (centerCleanRows_ownerSupport (same ▸ on b)))
+
+private def centerLayerSlot (b : Fin 22) (a : Fin 37) : Fin 814 :=
+  ⟨37*b.val+a.val,by omega⟩
+
+private theorem centerLayerSlot_block (b : Fin 22) (a : Fin 37) :
+    centerBlock (centerLayerSlot b a) = b := by
+  apply Fin.ext
+  change (37*b.val+a.val)/37 = b.val
+  omega
+
+private def centerCleanDegreeEmbedding (v : CenterCleanVertex) : Fin 37 ↪ CenterCleanRow :=
+  ⟨fun a => centerCleanOwnerRow v.1 (centerLayerSlot v.2 a), fun a b same => by
+    have layers := congrArg (fun i : CenterCleanRow => (ofLex i).1.val) same
+    change 37*v.2.val+a.val = 37*v.2.val+b.val at layers
+    exact Fin.ext (by omega)⟩
+
+theorem centerCleanRows_degree (v : CenterCleanVertex) :
+    (occurrences (fun i => (centerCleanRows i).toFinset) v).card = 37 := by
+  classical
+  have occ : occurrences (fun i => (centerCleanRows i).toFinset) v =
+      (univ : Finset (Fin 37)).map (centerCleanDegreeEmbedding v) := by
+    obtain ⟨owner,b⟩ := v
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset,centerCleanRows_mem,mem_map,mem_univ,true_and]
+    constructor
+    · rintro ⟨row,eq⟩
+      let c := (ofLex i).1
+      let t : Fin 37 := ⟨c.val%37,by omega⟩
+      have bVal : c.val/37 = b.val := congrArg Fin.val eq
+      have e : centerLayerSlot b t = c := by
+        apply Fin.ext
+        change 37*b.val+c.val%37 = c.val
+        omega
+      refine ⟨t,?_⟩
+      change centerCleanOwnerRow owner (centerLayerSlot b t) = i
+      rwa [e]
+    · rintro ⟨t,rfl⟩
+      exact ⟨rfl,centerLayerSlot_block b t⟩
+  rw [occ,card_map,card_univ,Fintype.card_fin]
+
+theorem centerCleanRows_length (i : CenterCleanRow) : (centerCleanRows i).length = 16 :=
+  List.length_ofFn
+
+set_option maxRecDepth 10000 in
+/-- The center-only restriction and copying meet the four frozen caps
+and retain more than half the incidences of the dense example. -/
+theorem centerCleanRows_frozen :
+    let n := Fintype.card DenseVertex
+    let p := Fintype.card DenseRow
+    let M := ∑ i, (denseRows i).length
+    Fintype.card CenterCleanVertex ≤ n ∧ Fintype.card CenterCleanRow ≤ p ∧
+    M < 2*(∑ i, (centerCleanRows i).length) ∧ (∑ i, (centerCleanRows i).length) ≤ M ∧
+    frozenListCaps n p M centerCleanRows := by
+  let H := Fintype.card DenseGroup
+  have vertices : Fintype.card CenterCleanVertex = 352*H := by
+    simp only [CenterCleanVertex,DenseOwner,LayeredOwner,Fintype.card_prod,Fintype.card_fin]
+    change (16*H)*22 = 352*H
+    ring
+  have families : Fintype.card CenterCleanRow = 814*H := by
+    simpa only [Fintype.card_prod, Fintype.card_fin] using Fintype.card_congr (ofLex : CenterCleanRow ≃ Fin 814 × DenseGroup)
+  have mass : (∑ i, (centerCleanRows i).length) = 13024*H := by
+    rw [show (∑ i, (centerCleanRows i).length) = 16*Fintype.card CenterCleanRow by
+      simp [centerCleanRows_length, Nat.mul_comm], families]
+    ring
+  dsimp only
+  rw [dense_verts,dense_rows,dense_mass,vertices,families,mass]
+  refine ⟨Nat.mul_le_mul_right _ (by decide),Nat.mul_le_mul_right _ (by decide),?_,
+    Nat.mul_le_mul_right _ (by decide),?_⟩
+  · rw [← Nat.mul_assoc]
+    exact Nat.mul_lt_mul_of_pos_right (by decide) denseGroup_positive
+  · have realPos : 0 < (H : ℝ) := Nat.cast_pos.mpr denseGroup_positive
+    constructor
+    · intro v
+      rw [centerCleanRows_degree]
+      push_cast
+      constructor <;> (field_simp [realPos.ne']; nlinarith)
+    · intro i
+      rw [centerCleanRows_length]
+      push_cast
+      constructor <;> (field_simp [realPos.ne']; nlinarith)
+
 end SharedTerminalTile
 end OnlineReachabilityPreservers
