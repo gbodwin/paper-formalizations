@@ -666,6 +666,31 @@ private theorem incumbentCutWork_of_bound {α : Type*} [DecidableEq α] (accept 
     incumbentCutWork accept fee chosen incumbent arcs = ⟨incumbent,1,0⟩ := by
   cases arcs <;> simp [incumbentCutWork,bound]
 
+private theorem incumbentCutWork_required_last_of_prices {α : Type*} [DecidableEq α]
+    (required : α) (optional : List α) (fee : Finset α → ℚ≥0)
+    (price : ∀ a, fee {required} ≤ fee {a}) :
+    incumbentCutWork (fun X => decide (required ∈ X)) fee ∅ none (optional ++ [required]) =
+      ⟨some {required},2*optional.length+3,2*optional.length+4⟩ := by
+  induction optional with
+  | nil =>
+    simp [incumbentCutWork,incumbentBounds]
+  | cons a rest ih =>
+    have keep : incumbentCutWork (fun X => decide (required ∈ X)) fee
+        (insert a ∅) (some {required}) (rest ++ [required]) =
+        ⟨some {required},1,0⟩ := by
+      apply incumbentCutWork_of_bound
+      simpa [incumbentBounds] using price a
+    rw [List.cons_append,incumbentCutWork]
+    have reaches : decide (required ∈ ∅ ∪ (a :: (rest ++ [required])).toFinset) = true := by
+      simp
+    have initial : incumbentBounds fee ∅ none = false := rfl
+    have empty : decide (required ∈ (∅ : Finset α)) = false := by simp
+    simp only [initial, Bool.false_eq_true, ite_false, empty, reaches, ite_true, ih]
+    rw [keep]
+    simp only [List.length_cons]
+    congr 1 <;> omega
+
+
 /-- When one arc is the only required arc and all arc prices are one,
 the first-ordered required arc gives a linear visited-node bound even
 with arbitrarily many later irrelevant arcs. -/
@@ -674,25 +699,9 @@ theorem incumbentCutWork_required_last {α : Type*} [DecidableEq α] (required :
     incumbentCutWork (fun X => decide (required ∈ X)) (fun X => (X.card : ℚ≥0))
       ∅ none (optional ++ [required]) =
       ⟨some {required},2*optional.length+3,2*optional.length+4⟩ := by
-  induction optional with
-  | nil =>
-    simp [incumbentCutWork,incumbentBounds]
-  | cons a rest ih =>
-    have keep : incumbentCutWork (fun X => decide (required ∈ X)) (fun X => (X.card : ℚ≥0))
-        (insert a ∅) (some {required}) (rest ++ [required]) =
-        ⟨some {required},1,0⟩ := by
-      apply incumbentCutWork_of_bound
-      simp [incumbentBounds]
-    rw [List.cons_append,incumbentCutWork]
-    have reaches : decide (required ∈ ∅ ∪ (a :: (rest ++ [required])).toFinset) = true := by
-      simp
-    have initial : incumbentBounds (fun X : Finset α => (X.card : ℚ≥0)) ∅ none = false := rfl
-    have empty : decide (required ∈ (∅ : Finset α)) = false := by simp
-    simp only [initial, Bool.false_eq_true, ite_false, empty, reaches, ite_true, ih]
-    rw [keep]
-    simp only [List.length_cons]
-    congr 1 <;> omega
-
+  apply incumbentCutWork_required_last_of_prices
+  intro a
+  simp
 
 theorem selectAvoiding_eq_incumbent_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
@@ -757,6 +766,98 @@ theorem incumbentSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n
   simpa only [incumbentSearchWork,List.length_reverse] using
     incumbentCutWork_bounds (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
       (allowedArcs A avoid).reverse ∅ none
+
+/-- The recorded required-arc search uses the price of the union
+with the certified required set as its branch lower bound. -/
+def requiredCutWork {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (required chosen : Finset α) (incumbent : Option (Finset α))
+    (arcs : List α) : CutSearchWork α :=
+  incumbentCutWork accept (fun X => fee (X ∪ required)) chosen incumbent arcs
+
+private theorem incumbentCutWork_feasible {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α))
+    (valid : incumbent.all accept = true) :
+    (incumbentCutWork accept fee chosen incumbent arcs).result.all accept = true := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [incumbentCutWork]
+    split
+    · exact valid
+    · split <;> assumption
+  | cons a rest ih =>
+    simp only [incumbentCutWork]
+    split
+    · exact valid
+    · split
+      · assumption
+      · split
+        · exact ih _ _ (ih _ _ valid)
+        · exact valid
+
+theorem requiredCutWork_result {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (required : Finset α)
+    (allRequired : ∀ X, accept X = true → required ⊆ X)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) (valid : incumbent.all accept = true) :
+    (requiredCutWork accept fee required chosen incumbent arcs).result =
+      pruneCutTreeWithRequired accept fee required chosen incumbent arcs := by
+  let adjusted (X : Finset α) := fee (X ∪ required)
+  have bounds (given : Finset α) (prior : Option (Finset α)) (good : prior.all accept = true) :
+      incumbentBounds adjusted given prior = incumbentBounds fee (given ∪ required) prior := by
+    cases prior with
+    | none => rfl
+    | some cut =>
+      have exactCut : cut ∪ required = cut := Finset.union_eq_left.mpr (allRequired cut good)
+      simp [incumbentBounds,adjusted,exactCut]
+  unfold requiredCutWork
+  change (incumbentCutWork accept adjusted chosen incumbent arcs).result = _
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [incumbentCutWork,pruneCutTreeWithRequired,bounds chosen incumbent valid]
+    split <;> (try split) <;> rfl
+  | cons a rest ih =>
+    simp only [incumbentCutWork,pruneCutTreeWithRequired,bounds chosen incumbent valid]
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · have earlier := incumbentCutWork_feasible accept adjusted rest chosen incumbent valid
+          rw [ih (insert a chosen) _ earlier, ih chosen incumbent valid]
+        · rfl
+
+/-- The same mandatory-earliest case has linear visit and call counts for
+arbitrary monotone prices when the required price is included in the bound. -/
+theorem requiredCutWork_required_last {α : Type*} [DecidableEq α] (required : α)
+    (optional : List α) (fee : Finset α → ℚ≥0) (feeMono : Monotone fee) :
+    requiredCutWork (fun X => decide (required ∈ X)) fee {required} ∅ none
+      (optional ++ [required]) = ⟨some {required},2*optional.length+3,2*optional.length+4⟩ := by
+  unfold requiredCutWork
+  apply incumbentCutWork_required_last_of_prices
+  intro a
+  apply feeMono
+  simp
+
+/-- The count for the compiled direct-demand lower-bound search itself.
+Dispatch and constructing the mandatory set are separate. -/
+def requiredSearchWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : CutSearchWork (Edge n) :=
+  requiredCutWork (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+    (directDemandArcs A D) ∅ none (allowedArcs A avoid).reverse
+
+theorem requiredSearchWork_result {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (requiredSearchWork A D avoid c).result = selectAvoiding A D avoid c := by
+  unfold requiredSearchWork
+  rw [requiredCutWork_result (allRequired := directDemandArcs_subset_of_closed A D) (valid := rfl)]
+  exact (selectAvoiding_eq_required_tree A D avoid c).symm
+
+theorem requiredSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let run := requiredSearchWork A D avoid c
+    run.visits + 1 ≤ 2^((allowedArcs A avoid).length + 1) ∧ run.closureChecks ≤ 2*run.visits := by
+  simpa only [requiredSearchWork,requiredCutWork,List.length_reverse] using
+    incumbentCutWork_bounds (checkClosedDemands A D)
+      (fun X => ∑ e ∈ X ∪ directDemandArcs A D, c e) (allowedArcs A avoid).reverse ∅ none
 
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=

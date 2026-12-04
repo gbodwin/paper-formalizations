@@ -300,3 +300,14 @@ mandatory arc. The native example selects the earliest arc priced
 43 among 42 irrelevant arcs of unit price. The preceding recorded
 work bounds describe the chosen-arc price guard. The strengthened
 direct-demand guard has separate work accounting.
+
+The counted direct-demand search includes all required arcs in
+the price guard. Each incumbent is feasible and therefore already
+contains those arcs, so the adjusted price preserves every guard
+and the returned cut. The earliest sole-required-arc family now
+has exactly 2r+3 visited nodes and 2r+4 feasibility calls for any
+monotone price function. Native regression records 87 visits and
+88 calls with the mandatory arc priced 43. Forbidding that arc
+gives exact refusal in one visit and two calls. The general tree
+envelope still allows exponential visits, and the total machine
+cost of a visit or feasibility check is a separate question.
