@@ -556,6 +556,115 @@ private theorem pruneCutTreeWithIncumbent_eq_merge {α : Type*} [DecidableEq α]
         · rw [ite_eq_right possible, ite_eq_right possible]
           cases incumbent <;> rfl
 
+/-- A visit is one reached node of the ordered candidate tree. A closure
+check is an invocation of the feasibility predicate. -/
+structure CutSearchWork (α : Type*) where
+  result : Option (Finset α)
+  visits : Nat
+  closureChecks : Nat
+
+/-- Record the reached search tree and feasibility calls with the same
+incumbent tests as the compiled search. -/
+def incumbentCutWork {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    List α → CutSearchWork α
+  | [] =>
+    if incumbentBounds fee chosen incumbent then ⟨incumbent,1,0⟩
+    else if accept chosen then ⟨some chosen,1,1⟩ else ⟨incumbent,1,1⟩
+  | a :: rest =>
+    if incumbentBounds fee chosen incumbent then ⟨incumbent,1,0⟩
+    else if accept chosen then ⟨some chosen,1,1⟩
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      let earlier := incumbentCutWork accept fee chosen incumbent rest
+      let later := incumbentCutWork accept fee (insert a chosen) earlier.result rest
+      ⟨later.result,1+earlier.visits+later.visits,2+earlier.closureChecks+later.closureChecks⟩
+    else ⟨incumbent,1,2⟩
+
+theorem incumbentCutWork_result {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    (incumbentCutWork accept fee chosen incumbent arcs).result =
+      pruneCutTreeWithIncumbent accept fee chosen incumbent arcs := by
+  induction arcs generalizing chosen incumbent with
+  | nil => simp only [incumbentCutWork,pruneCutTreeWithIncumbent]; split <;> (try split) <;> rfl
+  | cons a rest ih =>
+    simp only [incumbentCutWork,pruneCutTreeWithIncumbent]
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · rw [ih, ih]
+        · rfl
+
+/-- An explicit worst-case envelope on the recorded search structure.
+The cost of each feasibility test and rational operation is separate. -/
+theorem incumbentCutWork_bounds {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    let run := incumbentCutWork accept fee chosen incumbent arcs
+    run.visits + 1 ≤ 2^(arcs.length + 1) ∧ run.closureChecks ≤ 2*run.visits := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [incumbentCutWork,List.length_nil,Nat.zero_add,pow_one]
+    split <;> (try split) <;> (dsimp only; omega)
+  | cons a rest ih =>
+    have power : 2 ≤ 2^(rest.length+1) := by
+      rw [pow_succ]
+      have p : 0 < (2:Nat)^rest.length := Nat.pow_pos (by decide)
+      omega
+    simp only [incumbentCutWork,List.length_cons,Nat.add_assoc,pow_succ _ (rest.length+1)]
+    split
+    · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 0 ≤ 2*1
+      omega
+    · split
+      · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 1 ≤ 2*1
+        omega
+      · split
+        · let earlier := incumbentCutWork accept fee chosen incumbent rest
+          let later := incumbentCutWork accept fee (insert a chosen) earlier.result rest
+          have left := ih chosen incumbent
+          have right := ih (insert a chosen) earlier.result
+          change 1+(earlier.visits+later.visits)+1 ≤ 2^(rest.length+1)*2 ∧
+            2+(earlier.closureChecks+later.closureChecks) ≤ 2*(1+(earlier.visits+later.visits))
+          change earlier.visits+1 ≤ 2^(rest.length+1) ∧ earlier.closureChecks ≤ 2*earlier.visits at left
+          change later.visits+1 ≤ 2^(rest.length+1) ∧ later.closureChecks ≤ 2*later.visits at right
+          omega
+        · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 2 ≤ 2*1
+          omega
+
+private theorem incumbentCutWork_of_bound {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee : Finset α → ℚ≥0) (chosen : Finset α) (incumbent : Option (Finset α)) (arcs : List α)
+    (bound : incumbentBounds fee chosen incumbent = true) :
+    incumbentCutWork accept fee chosen incumbent arcs = ⟨incumbent,1,0⟩ := by
+  cases arcs <;> simp [incumbentCutWork,bound]
+
+/-- When one arc is the only required arc and all arc prices are one,
+the first-ordered required arc gives a linear visited-node bound even
+with arbitrarily many later irrelevant arcs. -/
+theorem incumbentCutWork_required_last {α : Type*} [DecidableEq α] (required : α)
+    (optional : List α) :
+    incumbentCutWork (fun X => decide (required ∈ X)) (fun X => (X.card : ℚ≥0))
+      ∅ none (optional ++ [required]) =
+      ⟨some {required},2*optional.length+3,2*optional.length+4⟩ := by
+  induction optional with
+  | nil =>
+    simp [incumbentCutWork,incumbentBounds]
+  | cons a rest ih =>
+    have keep : incumbentCutWork (fun X => decide (required ∈ X)) (fun X => (X.card : ℚ≥0))
+        (insert a ∅) (some {required}) (rest ++ [required]) =
+        ⟨some {required},1,0⟩ := by
+      apply incumbentCutWork_of_bound
+      simp [incumbentBounds]
+    rw [List.cons_append,incumbentCutWork]
+    have reaches : decide (required ∈ ∅ ∪ (a :: (rest ++ [required])).toFinset) = true := by
+      simp
+    have initial : incumbentBounds (fun X : Finset α => (X.card : ℚ≥0)) ∅ none = false := rfl
+    have empty : decide (required ∈ (∅ : Finset α)) = false := by simp
+    simp only [initial, Bool.false_eq_true, ite_false, empty, reaches, ite_true, ih]
+    rw [keep]
+    simp only [List.length_cons]
+    congr 1 <;> omega
+
+
 theorem selectAvoiding_eq_incumbent_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
     selectAvoiding A D avoid c =
@@ -565,6 +674,27 @@ theorem selectAvoiding_eq_incumbent_tree {n : Nat} (A : Adjacency n) (D : List (
     (acceptMono := fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
     (feeMono := fun _ _ sub => Finset.sum_le_sum_of_subset sub)]
   simpa only [Option.merge_none_left] using selectAvoiding_eq_pruned_tree A D avoid c
+
+/-- The recorded work of the incumbent search itself, using the exact
+source order and closed-demand predicate. Dispatch checks are separate. -/
+def incumbentSearchWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : CutSearchWork (Edge n) :=
+  incumbentCutWork (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e) ∅ none (allowedArcs A avoid).reverse
+
+theorem incumbentSearchWork_result {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (incumbentSearchWork A D avoid c).result = selectAvoiding A D avoid c := by
+  unfold incumbentSearchWork
+  rw [incumbentCutWork_result]
+  exact (selectAvoiding_eq_incumbent_tree A D avoid c).symm
+
+theorem incumbentSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let run := incumbentSearchWork A D avoid c
+    run.visits + 1 ≤ 2^((allowedArcs A avoid).length + 1) ∧ run.closureChecks ≤ 2*run.visits := by
+  simpa only [incumbentSearchWork,List.length_reverse] using
+    incumbentCutWork_bounds (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      (allowedArcs A avoid).reverse ∅ none
 
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=

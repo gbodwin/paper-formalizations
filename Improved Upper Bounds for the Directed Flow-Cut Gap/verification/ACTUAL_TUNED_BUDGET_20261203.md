@@ -279,3 +279,15 @@ checks cover sixteen distinct prices on the four allowed diamond
 arcs, cheaper later cuts, equal-price ties, and the earlier mandatory
 arc in a graph with 42 irrelevant positive-price arcs. These checks
 give no general polynomial worst-case bound.
+
+The recorded counterpart of the incumbent search returns the same
+optional cut. With m allowed arcs it visits at most 2^(m+1)-1 nodes
+and invokes the feasibility predicate at most twice per visit. With
+unit prices and a sole required arc first in the original order,
+the same definition visits exactly 2r+3 nodes and makes 2r+4
+feasibility calls for r later optional arcs. The native graph
+fixture with r=42 records 87 visits and 88 calls, and the positive
+diamond selects the exact cut in 17 visits. These counts cover
+search and feasibility invocations. Dispatch, the internal costs
+of feasibility calls, and complete addressed-machine bit time
+have separate obligations.
