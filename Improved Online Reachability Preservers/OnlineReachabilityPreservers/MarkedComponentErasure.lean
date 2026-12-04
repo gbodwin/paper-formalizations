@@ -104,37 +104,75 @@ noncomputable def markedCycleComponentOverflowAt {n p : ℕ}
   (∑ v, packingComponentOverflow (markedDegreeGroupGraph paths k v) (degreeLimit v)) +
     (∑ i, packingComponentOverflow (markedRowGroupGraph paths k i) (rowLimit i))
 
-/-- Use one mask of occupied incidences to fit both families of marked
-components. The surviving graphs can split original components. -/
-theorem exists_erase_marked_cycle_component_overflow_at {n p : ℕ}
-    (paths : Fin p → List (Fin n)) (k : ℕ) (degreeLimit : Fin n → ℕ) (rowLimit : Fin p → ℕ) :
+/-- Map a graph into the induced graph of the surviving target vertices.
+Connectivity can decrease under the deletion, even if two original
+vertices are individually retained. -/
+private def componentHomToSurvivors {A B : Type*} [DecidableEq B] {G : SimpleGraph A} {H : SimpleGraph B}
+    (f : G →g H) (deleted : Finset B) (kept : ∀ a, f a ∉ deleted) :
+    G →g H.induce {x | x ∉ deleted} where
+  toFun a := ⟨f a, kept a⟩
+  map_rel' adj := f.map_rel adj
+
+/-- A surviving component is bounded by the component in the
+target graph induced by vertices outside the chosen deletion set. -/
+private theorem packingComponentVertices_card_le_of_survivor_hom
+    {A B : Type*} [Fintype A] [Fintype B] [DecidableEq B]
+    {G : SimpleGraph A} {H : SimpleGraph B} (f : G →g H) (inj : Function.Injective f)
+    (deleted : Finset B) (kept : ∀ a, f a ∉ deleted) (c : G.ConnectedComponent)
+    [Fintype {x : B // x ∉ deleted}] :
+    let g := componentHomToSurvivors f deleted kept
+    (packingComponentVertices G c).card ≤
+      (packingComponentVertices (H.induce {x | x ∉ deleted}) (c.map g)).card := by
+  let g := componentHomToSurvivors f deleted kept
+  have gInj : Function.Injective g := fun _ _ h => inj (congrArg Subtype.val h)
+  simpa only [sdiff_empty] using
+    packingComponentVertices_card_le_of_injective_hom_avoiding g gInj ∅
+      (fun _ => by simp) c
+
+
+private theorem packingComponentVertices_induce_survivors_card_le {A : Type*}
+    [Fintype A] [DecidableEq A] (G : SimpleGraph A) (deleted : Finset A)
+    (c : (G.induce {a | a ∉ deleted}).ConnectedComponent) :
+    ∃ d : G.ConnectedComponent,
+      (packingComponentVertices (G.induce {a | a ∉ deleted}) c).card ≤
+        ((packingComponentVertices G d) \ deleted).card := by
+  let inclusion := SimpleGraph.Embedding.induce (G := G) {a | a ∉ deleted}
+  exact ⟨c.map inclusion.toHom,
+    packingComponentVertices_card_le_of_injective_hom_avoiding
+      inclusion.toHom Subtype.val_injective deleted (fun a => a.property) c⟩
+
+/-- Combine row and vertex deletion sets into one mask of occupied
+incidences. Each actual surviving marked component maps into a component
+of the corresponding graph induced outside the local deletion set. -/
+theorem exists_erase_marked_cycle_of_component_separators {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (k : ℕ) (degreeLimit : Fin n → ℕ) (rowLimit : Fin p → ℕ)
+    (rowDrop : ∀ i, Finset ((paths i).toFinset))
+    (vertDrop : ∀ v, Finset (occurrences (fun i => (paths i).toFinset) v))
+    (rowRoom : ∀ i (c : ((markedRowGroupGraph paths k i).induce
+      {v | v ∉ rowDrop i}).ConnectedComponent),
+      (packingComponentVertices _ c).card ≤ rowLimit i)
+    (vertRoom : ∀ v (c : ((markedDegreeGroupGraph paths k v).induce
+      {i | i ∉ vertDrop v}).ConnectedComponent),
+      (packingComponentVertices _ c).card ≤ degreeLimit v) :
     ∃ deleted : Finset (Fin p × Fin n),
       deleted ⊆ pieceIncidences paths univ ∧
-      deleted.card ≤ markedCycleComponentOverflowAt paths k degreeLimit rowLimit ∧
+      deleted.card ≤ (∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card ∧
       (∀ v c, (packingComponentVertices
         (markedDegreeGroupGraph (erasePieceIncidences paths deleted) k v) c).card ≤ degreeLimit v) ∧
       (∀ i c, (packingComponentVertices
         (markedRowGroupGraph (erasePieceIncidences paths deleted) k i) c).card ≤ rowLimit i) := by
   classical
-  choose rowDrop rowLoss rowRoom using fun i : Fin p =>
-    exists_packingComponent_overflow_mask (markedRowGroupGraph paths k i) (rowLimit i)
-  choose vertDrop vertLoss vertRoom using fun v : Fin n =>
-    exists_packingComponent_overflow_mask (markedDegreeGroupGraph paths k v) (degreeLimit v)
   let byRow : Finset (Fin p × Fin n) := univ.biUnion fun i =>
     (rowDrop i).image (fun v => (i, v.val))
   let byVert : Finset (Fin p × Fin n) := univ.biUnion fun v =>
     (vertDrop v).image (fun i => (i.val, v))
   let deleted := byRow ∪ byVert
   let kept := erasePieceIncidences paths deleted
-  have count : deleted.card ≤ markedCycleComponentOverflowAt paths k degreeLimit rowLimit := calc
+  have count : deleted.card ≤ (∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card := calc
     _ ≤ byRow.card + byVert.card := card_union_le _ _
     _ ≤ (∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card :=
       Nat.add_le_add (card_biUnion_le.trans (sum_le_sum fun _ _ => card_image_le))
         (card_biUnion_le.trans (sum_le_sum fun _ _ => card_image_le))
-    _ ≤ (∑ i, packingComponentOverflow (markedRowGroupGraph paths k i) (rowLimit i)) +
-          ∑ v, packingComponentOverflow (markedDegreeGroupGraph paths k v) (degreeLimit v) :=
-      Nat.add_le_add (sum_le_sum fun i _ => rowLoss i) (sum_le_sum fun v _ => vertLoss v)
-    _ = _ := Nat.add_comm _ _
   have occupied : deleted ⊆ pieceIncidences paths univ := by
     intro a ha
     rcases mem_union.mp ha with h | h
@@ -157,8 +195,8 @@ theorem exists_erase_marked_cycle_component_overflow_at {n p : ℕ}
         ((mem_occurrences (marks := fun i => (kept i).toFinset)).mp j.property)
       apply (mem_erasePieceIncidences.mp on).2
       exact mem_union_right _ (mem_biUnion.mpr ⟨v, mem_univ _, mem_image.mpr ⟨f j, erased, rfl⟩⟩)
-    exact (packingComponentVertices_card_le_of_injective_hom_avoiding f inj _ avoid c).trans
-      (vertRoom v (c.map f))
+    exact (packingComponentVertices_card_le_of_survivor_hom f inj _ avoid c).trans
+      (vertRoom v (c.map (componentHomToSurvivors f _ avoid)))
   · intro i c
     let f := markedRowGroupGraph_sublist_hom sub k i
     have inj : Function.Injective f := fun _ _ eq =>
@@ -168,8 +206,39 @@ theorem exists_erase_marked_cycle_component_overflow_at {n p : ℕ}
       have on : v.val ∈ kept i := List.mem_toFinset.mp v.property
       apply (mem_erasePieceIncidences.mp on).2
       exact mem_union_left _ (mem_biUnion.mpr ⟨i, mem_univ _, mem_image.mpr ⟨f v, erased, rfl⟩⟩)
-    exact (packingComponentVertices_card_le_of_injective_hom_avoiding f inj _ avoid c).trans
-      (rowRoom i (c.map f))
+    exact (packingComponentVertices_card_le_of_survivor_hom f inj _ avoid c).trans
+      (rowRoom i (c.map (componentHomToSurvivors f _ avoid)))
+
+/-- Use one mask of occupied incidences to fit both families of marked
+components. The surviving graphs can split original components. -/
+theorem exists_erase_marked_cycle_component_overflow_at {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (k : ℕ) (degreeLimit : Fin n → ℕ) (rowLimit : Fin p → ℕ) :
+    ∃ deleted : Finset (Fin p × Fin n),
+      deleted ⊆ pieceIncidences paths univ ∧
+      deleted.card ≤ markedCycleComponentOverflowAt paths k degreeLimit rowLimit ∧
+      (∀ v c, (packingComponentVertices
+        (markedDegreeGroupGraph (erasePieceIncidences paths deleted) k v) c).card ≤ degreeLimit v) ∧
+      (∀ i c, (packingComponentVertices
+        (markedRowGroupGraph (erasePieceIncidences paths deleted) k i) c).card ≤ rowLimit i) := by
+  classical
+  choose rowDrop rowLoss rowRoom using fun i : Fin p =>
+    exists_packingComponent_overflow_mask (markedRowGroupGraph paths k i) (rowLimit i)
+  choose vertDrop vertLoss vertRoom using fun v : Fin n =>
+    exists_packingComponent_overflow_mask (markedDegreeGroupGraph paths k v) (degreeLimit v)
+  obtain ⟨deleted, occupied, loss, degreeFit, rowFit⟩ :=
+    exists_erase_marked_cycle_of_component_separators paths k degreeLimit rowLimit rowDrop vertDrop
+      (fun i c => by
+        obtain ⟨d, bound⟩ := packingComponentVertices_induce_survivors_card_le _ _ c
+        exact bound.trans (rowRoom i d))
+      (fun v c => by
+        obtain ⟨d, bound⟩ := packingComponentVertices_induce_survivors_card_le _ _ c
+        exact bound.trans (vertRoom v d))
+  refine ⟨deleted, occupied, loss.trans ?_, degreeFit, rowFit⟩
+  calc
+    _ ≤ (∑ i, packingComponentOverflow (markedRowGroupGraph paths k i) (rowLimit i)) +
+          ∑ v, packingComponentOverflow (markedDegreeGroupGraph paths k v) (degreeLimit v) :=
+      Nat.add_le_add (sum_le_sum fun i _ => rowLoss i) (sum_le_sum fun v _ => vertLoss v)
+    _ = _ := Nat.add_comm _ _
 
 /-- Charge the excess sizes of the local marked components on both sides.
 The limits are sizes of whole components, so they may be smaller than the
@@ -331,6 +400,42 @@ theorem exists_erase_marked_cycle_component_overlong_overflow {n p : ℕ}
       intro c
       simpa only [markedComponentLocalLimit, ite_eq_right fit] using rowFit i c
 
+/-- Use the exact cost of an occupied mask that makes the retained
+marked components fit at the original widths. -/
+theorem regularization_list_frozen_of_occupied_component_mask {n p k retention : ℕ} {half : Bool}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (deleted : Finset (Fin p × Fin n)) (occupied : deleted ⊆ pieceIncidences paths univ)
+    (degreeRoom : let M := ∑ i, (paths i).length
+      ∀ v, (occurrences (fun i => (erasePieceIncidences paths deleted i).toFinset) v).card ≤ 4*M/n ∨
+        ∀ c, (packingComponentVertices
+          (markedDegreeGroupGraph (erasePieceIncidences paths deleted) k v) c).card ≤ (4*M/n)/4)
+    (pathRoom : let M := ∑ i, (paths i).length
+      ∀ i, (erasePieceIncidences paths deleted i).toFinset.card ≤ 4*M/p ∨
+        ∀ c, (packingComponentVertices
+          (markedRowGroupGraph (erasePieceIncidences paths deleted) k i) c).card ≤ (4*M/p)/4)
+    (charge : let M := ∑ i, (paths i).length
+      8*(retention+2)*M + 9*retention*deleted.card ≤ 9*retention*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let kept := erasePieceIncidences paths deleted
+  have sub (i : Fin p) : (kept i).Sublist (paths i) := erasePieceIncidences_sublist paths deleted i
+  have keptSimple (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
+  have keptFree := localOrderAdmissible_of_sublist simple sub allowed
+  have mass : (∑ i, (kept i).length) + (pieceIncidences paths univ ∩ deleted).card = M :=
+    erasePieceIncidences_mass_add_loss simple univ deleted
+  rw [inter_eq_right.mpr occupied] at mass
+  change 8*(retention+2)*M + 9*retention*deleted.card ≤ 9*retention*M at charge
+  have scaledMass := congrArg (9*retention * ·) mass
+  rw [Nat.mul_add] at scaledMass
+  exact regularization_list_frozen_of_local_original_marked_component_room_of_mass (M := M) kept
+    keptSimple keptFree
+    hn hp dense long (by omega) (by omega) degreeRoom pathRoom
+
 /-- Charge the marked components at overlong endpoints against
 the retained-mass condition at the original input widths. -/
 theorem regularization_list_frozen_of_marked_component_overlong_overflow {n p k retention : ℕ} {half : Bool}
@@ -344,25 +449,11 @@ theorem regularization_list_frozen_of_marked_component_overlong_overflow {n p k 
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   let M := ∑ i, (paths i).length
-  let D := 4*M/n
-  let L := 4*M/p
   obtain ⟨deleted, occupied, loss, degreeRoom, pathRoom⟩ :=
-    exists_erase_marked_cycle_component_overlong_overflow paths k D L
-  let kept := erasePieceIncidences paths deleted
-  have sub (i : Fin p) : (kept i).Sublist (paths i) := erasePieceIncidences_sublist paths deleted i
-  have keptSimple (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
-  have keptFree := localOrderAdmissible_of_sublist simple sub allowed
-  have mass : (∑ i, (kept i).length) + (pieceIncidences paths univ ∩ deleted).card = M :=
-    erasePieceIncidences_mass_add_loss simple univ deleted
-  rw [inter_eq_right.mpr occupied] at mass
-  change 8*(retention+2)*M +
-    9*retention*markedCycleComponentOverlongOverflow paths k D L ≤ 9*retention*M at charge
-  have scaledMass := congrArg (9*retention * ·) mass
-  rw [Nat.mul_add] at scaledMass
-  have scaledLoss := Nat.mul_le_mul_left (9*retention) loss
-  exact regularization_list_frozen_of_local_original_marked_component_room_of_mass (M := M) kept
-    keptSimple keptFree
-    hn hp dense long (by omega) (by omega) degreeRoom pathRoom
+    exists_erase_marked_cycle_component_overlong_overflow paths k (4*M/n) (4*M/p)
+  refine regularization_list_frozen_of_occupied_component_mask paths simple allowed hn hp dense long
+    deleted occupied degreeRoom pathRoom ?_
+  exact (Nat.add_le_add_left (Nat.mul_le_mul_left (9*retention) loss) _).trans charge
 
 /-- A small charge at the overlong endpoints permits cleaning
 at those same averages. All deletions are charged before trimming. -/
@@ -401,5 +492,110 @@ theorem regularization_literal_frozen_of_small_marked_component_overlong_overflo
       (fun long => regularization_list_frozen_of_small_marked_component_overlong_overflow
         paths (fun i => (valid i).2) allowed hn hp dense long small)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨nonempty i,simple i⟩,free,retained,upper,caps⟩
+
+/-- The components after local separator deletion fit the sizes
+required for packing at the original degree and row widths. -/
+def markedComponentSeparatorsFit {n p : ℕ} (paths : Fin p → List (Fin n)) (k : ℕ)
+    (rowDrop : ∀ i, Finset ((paths i).toFinset))
+    (vertDrop : ∀ v, Finset (occurrences (fun i => (paths i).toFinset) v)) : Prop :=
+  let M := ∑ i, (paths i).length
+  (∀ i (c : ((markedRowGroupGraph paths k i).induce {v | v ∉ rowDrop i}).ConnectedComponent),
+      (packingComponentVertices _ c).card ≤
+        markedComponentLocalLimit (paths i).toFinset.card (4*M/p)) ∧
+    (∀ v (c : ((markedDegreeGroupGraph paths k v).induce {i | i ∉ vertDrop v}).ConnectedComponent),
+      (packingComponentVertices _ c).card ≤
+        markedComponentLocalLimit (occurrences (fun i => (paths i).toFinset) v).card (4*M/n))
+
+/-- Use bounded local separators to clean at the original input widths. -/
+theorem regularization_list_frozen_of_marked_component_separators {n p k retention : ℕ} {half : Bool}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (rowDrop : ∀ i, Finset ((paths i).toFinset))
+    (vertDrop : ∀ v, Finset (occurrences (fun i => (paths i).toFinset) v))
+    (fit : markedComponentSeparatorsFit paths k rowDrop vertDrop)
+    (charge : let M := ∑ i, (paths i).length
+      8*(retention+2)*M + 9*retention*((∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card) ≤ 9*retention*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let D := 4*M/n
+  let L := 4*M/p
+  obtain ⟨deleted, occupied, loss, degreeRoom, pathRoom⟩ :=
+    exists_erase_marked_cycle_of_component_separators paths k
+      (fun v => markedComponentLocalLimit (occurrences (fun i => (paths i).toFinset) v).card D)
+      (fun i => markedComponentLocalLimit (paths i).toFinset.card L) rowDrop vertDrop fit.1 fit.2
+  let kept := erasePieceIncidences paths deleted
+  have sub (i : Fin p) : (kept i).Sublist (paths i) := erasePieceIncidences_sublist paths deleted i
+  refine regularization_list_frozen_of_occupied_component_mask paths simple allowed
+    hn hp dense long deleted occupied ?_ ?_ ?_
+  · dsimp only
+    intro v
+    by_cases localFit : (occurrences (fun i => (paths i).toFinset) v).card ≤ D
+    · left
+      apply (card_le_card ?_).trans localFit
+      intro i hi
+      apply mem_occurrences.mpr
+      exact List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp
+        ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp hi)))
+    · right
+      intro c
+      simpa only [markedComponentLocalLimit, ite_eq_right localFit] using degreeRoom v c
+  · dsimp only
+    intro i
+    by_cases localFit : (paths i).toFinset.card ≤ L
+    · left
+      exact (card_le_card fun v hv => List.mem_toFinset.mpr
+        ((sub i).subset (List.mem_toFinset.mp hv))).trans localFit
+    · right
+      intro c
+      simpa only [markedComponentLocalLimit, ite_eq_right localFit] using pathRoom i c
+
+  · exact (Nat.add_le_add_left (Nat.mul_le_mul_left (9*retention) loss) _).trans charge
+
+/-- Charge both families of separators together to retain at least
+one thirty-second of the mass at the original averages. -/
+theorem regularization_list_frozen_of_small_marked_component_separators
+    {n p k : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (rowDrop : ∀ i, Finset ((paths i).toFinset))
+    (vertDrop : ∀ v, Finset (occurrences (fun i => (paths i).toFinset) v))
+    (fit : markedComponentSeparatorsFit paths k rowDrop vertDrop)
+    (small : 18*((∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card) ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 32*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  refine regularization_list_frozen_of_marked_component_separators paths simple allowed
+    hn hp dense long rowDrop vertDrop fit ?_
+  dsimp only
+  omega
+
+/-- The same separator bound gives a distinct nonempty witness
+for distinct nonempty simple input and cutoffs of at least two. -/
+theorem regularization_literal_frozen_of_small_marked_component_separators
+    {n p k : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
+    (distinct : Function.Injective paths)
+    (valid : ∀ i, paths i ≠ [] ∧ (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (two : 2 ≤ k)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length)
+    (rowDrop : ∀ i, Finset ((paths i).toFinset))
+    (vertDrop : ∀ v, Finset (occurrences (fun i => (paths i).toFinset) v))
+    (fit : markedComponentSeparatorsFit paths k rowDrop vertDrop)
+    (small : 18*((∑ i, (rowDrop i).card) + ∑ v, (vertDrop v).card) ≤ ∑ i, (paths i).length) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      localOrderAdmissible half k clean ∧
+      M ≤ 32*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, nonempty, simple, free, retained, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (retention := 32)
+      paths distinct (fun i => (valid i).1) (fun i => (valid i).2) allowed two hn hp dense (by decide)
+      (fun long => regularization_list_frozen_of_small_marked_component_separators
+        paths (fun i => (valid i).2) allowed hn hp dense long rowDrop vertDrop fit small)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨nonempty i, simple i⟩, free, retained, upper, caps⟩
 
 end OnlineReachabilityPreservers

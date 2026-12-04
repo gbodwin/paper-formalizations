@@ -534,20 +534,31 @@ With positive budgets at most \(M\), the indexed cleaning retains
 at least \(M/32\) when \(18E\le M\), preserving both budgets, the
 cutoff and all four original-average caps. The distinct nonempty
 version uses cutoff \(k\ge2\).
-[Component overflow](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L177)
-· [Shared deletion mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L183)
-· [Indexed cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L229)
-· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L245).
+[Component overflow](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L246)
+· [Shared deletion mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L252)
+· [Indexed cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L298)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L314).
 
 A row or vertex that already fits its width can stay in one bin.
 The refined charge counts component excess only at endpoints that
 exceed their width. It is at most the original charge \(E\), and
 the same bound \(M/32\) holds under the corresponding loss test.
 [Single-bin case](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L296)
-· [Charge comparison](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L277)
-· [Shared deletion mask at overlong endpoints](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L298)
-· [Indexed cleaning at the starting averages](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L369)
-· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L385).
+· [Charge comparison](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L346)
+· [Shared deletion mask at overlong endpoints](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L367)
+· [Indexed cleaning at the starting averages](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L460)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L476).
+
+Local separator deletions can split marked components before packing.
+Each induced component must fit the original full width if the endpoint already fits,
+or one quarter of that width rounded down otherwise.
+The union of the local deletions is an occupied mask with size at most their total.
+If eighteen times that total is at most \(M\), the same \(M/32\) guarantee holds
+within both budgets, at the starting averages and the original cutoff.
+[Shared mask from local separators](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L147)
+· [Cleaning from a supplied occupied mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L405)
+· [Indexed separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L560)
+· [Distinct nonempty separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L579).
 
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
