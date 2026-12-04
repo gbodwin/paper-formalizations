@@ -9727,3 +9727,10 @@ at length seven. An uncharged
 seven-cycle uses the five-label rotations and the designated port from the
 pivot to its next vertex. If both neighbors of the pivot survive, one
 has to be that next vertex. [Path phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L49) · [Ordinary cycle phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L104) · [Five-label cycle phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L166).
+
+The coordinate plans now yield a simultaneous selection for any finite
+square-free graph of maximum degree two whose oriented edges have an
+involutive reciprocal pairing in different components that commutes
+with orientation reversal. At least three fifths of all vertices survive,
+and at most one incident edge at each retained vertex has both its
+endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L56) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L171) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L211).
