@@ -373,6 +373,12 @@ reached cell scan under the closed-matrix storage model. Adjacency
 construction, host value operations, and unrestricted exact search
 remain outside that bound.
 
+The [binary half-weight check](DirectedFlowCutGap/HalfWeightScan.lean)
+compares the shifted stored numerator with the stored denominator. It
+handles padded and unreduced binary fields and stops on the first
+non-half weight. The separate guard charge covers the actual reached
+weight reads and bit comparisons after listing actual arcs.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

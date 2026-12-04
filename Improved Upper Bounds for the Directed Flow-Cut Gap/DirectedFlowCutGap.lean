@@ -935,6 +935,7 @@ import DirectedFlowCutGap.GuardedPackedArrayPlan
 import DirectedFlowCutGap.GuardedReferenceExecution
 import DirectedFlowCutGap.GuardedReferencePrefix
 import DirectedFlowCutGap.HalfConflictFactor
+import DirectedFlowCutGap.HalfWeightScan
 import DirectedFlowCutGap.HeapFramedWordEmit
 import DirectedFlowCutGap.HeapPairEmit
 import DirectedFlowCutGap.HeapSizedFractionalPlan
