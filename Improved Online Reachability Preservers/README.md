@@ -13322,3 +13322,15 @@ and outer widths, the repaired system satisfies all four caps measured
 against the unmodified family’s original averages.
 
 [One-cell tile restriction](OnlineReachabilityPreservers/HalfFiveDenseErasureRepair.lean#L126) · [All four original-average caps](OnlineReachabilityPreservers/HalfFiveDenseErasureRepair.lean#L262).
+
+**Half-five cleaning when opposite row pairs share at most two labels.**
+Each opposite row pair contributes four occupied cells. Half-three
+exclusion bounds the number of these sets by the incidence mass. Delete
+cells belonging to at least three surviving sets, then cells belonging
+to two. Counting surviving sets and their occupied cells together shows
+that at least three fifths of the mass can remain, with at most one
+opposite partner at every retained incidence. The half-five application
+keeps the two original budgets, all four original-average caps, and at
+least one 250th of the original mass.
+
+[Disjoint surviving quadruples](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L80) · [Three-fifths partner repair](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L213) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L266) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L279).
