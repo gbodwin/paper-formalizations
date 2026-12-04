@@ -13069,3 +13069,11 @@ is present in the initial masks, and keeps at least three fifths of the
 vertices. A retained vertex can have at most one retained incident edge
 whose reciprocal edge also survives. The theorem assumes the supplied local masks, pivot data,
 and reciprocal involution. [Phase data](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L22) · [Coupled selection](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L52).
+
+In coordinates, keep paths of one or two vertices in full and use the
+three residue phases for longer paths. Ordinary cycles of length other
+than four use rotations of the degree-one mask, with the single deficit
+at length seven. An uncharged
+seven-cycle uses the five-label rotations and the designated port from the
+pivot to its next vertex. If both neighbors of the pivot survive, one
+has to be that next vertex. [Path phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L49) · [Ordinary cycle phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L104) · [Five-label cycle phase plan](OnlineReachabilityPreservers/DegreeTwoLocalPhaseTemplates.lean#L166).
