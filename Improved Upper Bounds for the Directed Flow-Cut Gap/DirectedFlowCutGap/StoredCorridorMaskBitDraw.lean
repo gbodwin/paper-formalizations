@@ -101,4 +101,61 @@ theorem draw_write_paid {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape :
       cases drawn
       exact within
 
+def encodeCut {n : ℕ} (cut : Finset (Edge n)) : Mask n :=
+  Vector.ofFn (fun i => decide (finProdFinEquiv.symm i ∈ cut))
+
+theorem encodeCut_value {n : ℕ} (cut : Finset (Edge n)) : toCut (encodeCut cut) = cut := by
+  ext edge
+  simp only [StoredCorridorCutMask.mem_toCut, StoredCorridorCutMask.read, EncodedArrayStorage.readCallback,
+    encodeCut, Vector.getElem_ofFn, decide_eq_true_eq]
+  change finProdFinEquiv.symm (finProdFinEquiv edge) ∈ cut ↔ edge ∈ cut
+  rw [Equiv.symm_apply_apply]
+
+private def mapSelection {α β : Type} (f : α → β) :
+    (Option α × ℕ) × Tape → (Option β × ℕ) × Tape :=
+  fun sample => ((sample.1.1.map f, sample.1.2), sample.2)
+
+private def drawNaturalIndex (count trials : ℕ) (tape : Bits) :
+    Option ((Option ℕ × ℕ) × Tape) × ℕ :=
+  let indexed := MeasuredFamilySampler.drawIndex count trials tape
+  (indexed.1.map (mapSelection Fin.val), indexed.2)
+
+private theorem sample_naturalIndex {α : Type} (xs : List α) (trials : ℕ) (tape : Bits) :
+    MeasuredFamilySampler.draw xs trials tape =
+      let indexed := drawNaturalIndex xs.length trials tape
+      (indexed.1.map (fun sample => ((sample.1.1.bind (fun i => xs[i]?), sample.1.2), sample.2)), indexed.2) := by
+  have extent : xs.toArray.size = xs.length := List.size_toArray
+  rw [MeasuredFamilySampler.draw_through_index xs, ← extent]
+  simp only [drawNaturalIndex, Option.map_map, List.getElem?_toArray]
+  apply Prod.ext
+  · apply congrArg (fun project => (MeasuredFamilySampler.drawIndex xs.toArray.size trials tape).1.map project)
+    funext sample
+    simp only [Function.comp_def, mapSelection]
+    cases sample.1.1 <;> rfl
+  · rfl
+
+private theorem sample_map {α β : Type} (f : α → β) (xs : List α) (trials : ℕ) (tape : Bits) :
+    MeasuredFamilySampler.draw (xs.map f) trials tape =
+      let sampled := MeasuredFamilySampler.draw xs trials tape
+      (sampled.1.map (mapSelection f), sampled.2) := by
+  rw [sample_naturalIndex (xs.map f), sample_naturalIndex xs]
+  simp only [List.length_map, Option.map_map]
+  apply Prod.ext
+  · apply congrArg (fun project => (drawNaturalIndex xs.length trials tape).1.map project)
+    funext sample
+    simp only [Function.comp_def, mapSelection, List.getElem?_map]
+    cases sample.1.1 <;> rfl
+  · rfl
+
+/-- Select from the original entries and convert only the chosen entry. -/
+def drawMappedWithWork {α : Type} {n : ℕ} (toMask : α → Mask n) (items : List α)
+    (trials : ℕ) (tape : Bits) : Option Output × ℕ :=
+  let sampled := MeasuredFamilySampler.draw items trials tape
+  ((sampled.1.map (mapSelection toMask)).bind writeSelected, sampled.2)
+
+theorem drawMappedWithWork_eq {α : Type} {n : ℕ} (toMask : α → Mask n) (items : List α)
+    (trials : ℕ) (tape : Bits) :
+    drawMappedWithWork toMask items trials tape = drawWithWork (items.map toMask) trials tape := by
+  simp only [drawMappedWithWork, drawWithWork, sample_map]
+
 end DirectedFlowCutGap.StoredCorridorMaskBitDraw

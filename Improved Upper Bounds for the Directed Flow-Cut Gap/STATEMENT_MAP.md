@@ -1415,3 +1415,20 @@ unread suffix on a sufficiently long tape. The recorded bounds cover
 parsing, reached sampling and output writing. General factor search,
 fallback family construction and conversion of its cuts to masks have
 separate costs. The accepted family keeps its guarded horizon.
+
+The optimized computed-factor draw avoids a universal factor query when the
+static dimension guard already refuses. Its fallback encodes only the selected
+cut. Lean proves the earlier full draw, recorded fees and unread suffix agree.
+
+The [certified bit-output entry](DirectedFlowCutGap/CertifiedCorridorBitOutput.lean)
+tries a stored-mask family at a proved lower bound on the original universal
+factor. It checks the supplied slot cap, original demand closures and exact
+arc marginals before using that family. The measured certificate compares
+stored binary weights and counts masks through modeled indexed reads. The
+bounded recorded certificate charge is retained on tape depletion. A failed
+certificate uses the original-weight fallback and encodes only its selected
+cut. Lean proves original cut validity, the exact finite rejection law and
+factor-16 marginals for either branch, and the unread suffix when the tape
+suffices. The certificate itself skips universal factor evaluation. Fallback
+construction, original demand construction and complete addressed-machine
+bit time remain separate. A certificate may decline the requested slot cap.

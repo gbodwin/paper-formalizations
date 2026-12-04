@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
 import DirectedFlowCutGap.ComputedCorridorBitOutput
+import DirectedFlowCutGap.CertifiedCorridorBitOutput
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -282,6 +283,34 @@ private def checkComputedCorridorBits : IO Unit := do
     throw (IO.userError "computed-factor draw changed the cut, branch, charges, or unread tape")
   IO.println "PASS computed factor one selects the correct guarded and fallback cuts and preserves both suffixes"
 
+private def checkCertifiedCorridorBits : IO Unit := do
+  let graph : Adjacency 2 := #v[#v[false, true], #v[false, false]]
+  let zero := BinaryRational.zero
+  let weights : Weights 2 := #v[#v[zero, BinaryRational.one], #v[zero, zero]]
+  let source := MeasuredRescaleWire.encode graph weights
+  let suffix := [true, false, true]
+  let (candidate, fee) := CertifiedCorridorBitOutput.tryMasks graph weights 2 128
+  let some masks := candidate | throw (IO.userError "the measured candidate did not certify")
+  let used := FairBitWords.width masks.length
+  let (guarded, parser) := CertifiedCorridorBitOutput.drawOnSource 2 128 1 source (List.replicate used false ++ suffix)
+  let some ⟨2, ((some accepted, sampling), certificate)⟩ := guarded
+    | throw (IO.userError "the checked source did not finish bit output")
+  let (refused, fallbackParser) := CertifiedCorridorBitOutput.drawOnSource 2 0 1 source (List.replicate 3 false ++ suffix)
+  let some ⟨2, ((some fallback, fallbackSampling), fallbackCertificate)⟩ := refused
+    | throw (IO.userError "the capped source did not finish its fallback output")
+  let some ⟨2, ((depleted, reached), partialCertificate)⟩ := (CertifiedCorridorBitOutput.drawOnSource 2 128 1 source []).1
+    | throw (IO.userError "the depleted source did not decode")
+  let expected := some [false, true, false, false]
+  unless masks.length == 21 && 0 < fee && certificate == fee && fallbackCertificate == 0 &&
+      parser == 587 && fallbackParser == parser && accepted.bits == expected && fallback.bits == expected &&
+      accepted.remaining == (suffix, used) && fallback.remaining == (suffix, 3) &&
+      sampling == accepted.sampleUnits && fallbackSampling == fallback.sampleUnits &&
+      depleted.isNone && 0 < reached && partialCertificate == certificate &&
+      (CertifiedCorridorBitOutput.drawOnSource 2 128 1 [] []).1.isNone do
+    throw (IO.userError "the certified wire changed the output, branch, recorded work, or unread tape")
+  IO.println s!"PASS certified literal draw checks {masks.length} masks with {fee} units and retains that charge on depletion"
+
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -359,3 +388,4 @@ def main : IO Unit := do
   checkBitOutput
   checkReachedBitSampler
   checkComputedCorridorBits
+  checkCertifiedCorridorBits

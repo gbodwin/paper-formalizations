@@ -13,7 +13,7 @@ open ExactFlowCutGap (efg)
 open StoredCorridorCutMask (Mask toCut)
 open RationalDemandLightFamily (FlaggedBitDrawResult tryAutoMaskedPreparedCuts tryAutoMaskedPreparedCuts_sound
   tryAutoFlaggedBitDrawWithWork tryAutoFlaggedBitDrawWithWork_refines tryAutoFlaggedBitDrawWithWork_familySize)
-open StoredCorridorMaskBitDraw (observe)
+open StoredCorridorMaskBitDraw (observe encodeCut encodeCut_value)
 
 def factorFor {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
   RationalUniversalEdgeFactor.compute n (originalTotal A w)
@@ -21,16 +21,6 @@ def factorFor {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
 theorem factorFor_exact {n : ℕ} (A : Adjacency n) (w : Weights n) :
     factorFor A w = efg n (totalEdgeWeight (graph A) (weights w)) := by
   rw [factorFor, RationalUniversalEdgeFactor.compute_eq, RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast]
-
-private def encodeCut {n : ℕ} (cut : Finset (Edge n)) : Mask n :=
-  Vector.ofFn (fun i => decide (finProdFinEquiv.symm i ∈ cut))
-
-private theorem encodeCut_value {n : ℕ} (cut : Finset (Edge n)) : toCut (encodeCut cut) = cut := by
-  ext edge
-  simp only [StoredCorridorCutMask.mem_toCut, StoredCorridorCutMask.read, EncodedArrayStorage.readCallback,
-    encodeCut, Vector.getElem_ofFn, decide_eq_true_eq]
-  change finProdFinEquiv.symm (finProdFinEquiv edge) ∈ cut ↔ edge ∈ cut
-  rw [Equiv.symm_apply_apply]
 
 /-! The fallback keeps the original validity and marginal guarantee, with
 its own horizon. The general exact factor is computed by finite search. -/
@@ -56,16 +46,29 @@ theorem family_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ) :
     gcongr
     norm_num
 
+private def guardedDraw {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials : ℕ) (tape : Bits) :
+    FlaggedBitDrawResult :=
+  let factor := if 0 < n ∧ n ≤ k then factorFor A w else 0
+  tryAutoFlaggedBitDrawWithWork A w k factor trials tape
+
+private theorem guardedDraw_refines {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials : ℕ) (tape : Bits) :
+    guardedDraw A w k trials tape = tryAutoFlaggedBitDrawWithWork A w k (factorFor A w) trials tape := by
+  unfold guardedDraw
+  split
+  · rfl
+  · rename_i refused
+    exact (RationalDemandLightFamily.tryAutoFlaggedBitDrawWithWork_static A w (factorFor A w) trials tape refused).symm
+
 /-- Run the flagged draw with the exact computed original factor. Only an
 empty prepared family selects the fallback. Tape depletion preserves the
 chosen branch and its reached sampling charge. -/
 def drawOnGraph {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials : ℕ) (tape : Bits) :
     FlaggedBitDrawResult :=
-  let guarded := tryAutoFlaggedBitDrawWithWork A w k (factorFor A w) trials tape
+  let guarded := guardedDraw A w k trials tape
   if guarded.familySize = 0 then
-    let masks := (RationalOriginalEdgeSampler.cuts A w).map encodeCut
-    let sampled := StoredCorridorMaskBitDraw.drawWithWork masks trials tape
-    { guarded with drawn := sampled.1, samplerUnits := sampled.2, familySize := masks.length }
+    let cuts := RationalOriginalEdgeSampler.cuts A w
+    let sampled := StoredCorridorMaskBitDraw.drawMappedWithWork encodeCut cuts trials tape
+    { guarded with drawn := sampled.1, samplerUnits := sampled.2, familySize := cuts.length }
   else guarded
 
 theorem drawOnGraph_accepted {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials : ℕ)
@@ -81,7 +84,7 @@ theorem drawOnGraph_accepted {n : ℕ} (A : Adjacency n) (w : Weights n) (k tria
   have nonzero : (tryAutoFlaggedBitDrawWithWork A w k (factorFor A w) trials tape).familySize ≠ 0 := by
     rw [exactSize]
     exact positive.ne'
-  exact ⟨by simp only [drawOnGraph, ite_eq_right nonzero], bounded⟩
+  exact ⟨by simp only [drawOnGraph, guardedDraw_refines, ite_eq_right nonzero], bounded⟩
 
 theorem drawOnGraph_refines {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials : ℕ) (tape : Bits) :
     (drawOnGraph A w k trials tape).drawn.map (observe n) =
@@ -91,7 +94,8 @@ theorem drawOnGraph_refines {n : ℕ} (A : Adjacency n) (w : Weights n) (k trial
   | none =>
     have empty : (tryAutoFlaggedBitDrawWithWork A w k (factorFor A w) trials tape).familySize = 0 := by
       simpa only [accepted, Option.map_none, Option.getD_none] using size
-    simp only [drawOnGraph, family, ite_eq_left empty, accepted, StoredCorridorMaskBitDraw.drawWithWork_refines,
+    simp only [drawOnGraph, guardedDraw_refines, family, ite_eq_left empty, accepted, StoredCorridorMaskBitDraw.drawMappedWithWork_eq,
+      StoredCorridorMaskBitDraw.drawWithWork_refines,
       StoredCorridorMaskBitDraw.draw_refines, StoredCorridorMaskedSelected.drawMasks_refines]
     simp [List.map_map, Function.comp_def, encodeCut_value]
   | some cuts =>
@@ -106,19 +110,27 @@ theorem drawOnGraph_paid {n : ℕ} (A : Adjacency n) (w : Weights n) (k trials :
   let guarded := tryAutoFlaggedBitDrawWithWork A w k (factorFor A w) trials tape
   dsimp only
   by_cases empty : guarded.familySize = 0
-  · let masks := (RationalOriginalEdgeSampler.cuts A w).map encodeCut
-    let replayed := StoredCorridorMaskBitDraw.drawWithWork masks trials tape
+  · let cuts := RationalOriginalEdgeSampler.cuts A w
+    let replayed := StoredCorridorMaskBitDraw.drawMappedWithWork encodeCut cuts trials tape
     have classified : drawOnGraph A w k trials tape = { guarded with
         drawn := replayed.1
         samplerUnits := replayed.2
-        familySize := masks.length } := by
+        familySize := cuts.length } := by
+      unfold drawOnGraph
+      rw [guardedDraw_refines]
       change (if guarded.familySize = 0 then _ else guarded) = _
       rw [ite_eq_left empty]
     rw [classified]
-    refine ⟨StoredCorridorMaskBitDraw.drawWithWork_paid masks trials tape, fun output completed => ?_⟩
-    exact StoredCorridorMaskBitDraw.draw_write_paid masks trials tape
-      ((StoredCorridorMaskBitDraw.drawWithWork_refines masks trials tape).symm.trans completed)
+    have same := StoredCorridorMaskBitDraw.drawMappedWithWork_eq encodeCut cuts trials tape
+    change replayed = _ at same
+    rw [same]
+    refine ⟨by simpa only [List.length_map] using
+      StoredCorridorMaskBitDraw.drawWithWork_paid (cuts.map encodeCut) trials tape, fun output completed => ?_⟩
+    exact StoredCorridorMaskBitDraw.draw_write_paid (cuts.map encodeCut) trials tape
+      ((StoredCorridorMaskBitDraw.drawWithWork_refines (cuts.map encodeCut) trials tape).symm.trans completed)
   · have unchanged : drawOnGraph A w k trials tape = guarded := by
+      unfold drawOnGraph
+      rw [guardedDraw_refines]
       change (if guarded.familySize = 0 then _ else guarded) = guarded
       rw [ite_eq_right empty]
     rw [unchanged]

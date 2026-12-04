@@ -2386,4 +2386,24 @@ theorem tryAutoFlaggedBitDrawWithWork_familySize (A : Adjacency n) (w : Weights 
   | none => rfl
   | some masks => simp only [Option.map_some, Option.getD_some, List.length_map]
 
+/-- Dimensions that fail the guard need no factor query. The full refusal
+result and all of its recorded charges are independent of the supplied factor. -/
+theorem tryAutoFlaggedBitDrawWithWork_static {k : ℕ} (A : Adjacency n) (w : Weights n)
+    (factor trials : ℕ) (tape : BinaryArithmetic.Bits) (refused : ¬ (0 < n ∧ n ≤ k)) :
+    tryAutoFlaggedBitDrawWithWork A w k factor trials tape =
+      tryAutoFlaggedBitDrawWithWork A w k 0 trials tape := by
+  have invalid (f : ℕ) : ¬ (0 < n ∧ n ≤ k ∧ 0 < f) := fun ready => refused ⟨ready.1, ready.2.1⟩
+  simp only [tryAutoFlaggedBitDrawWithWork, prepareFlaggedDraw, acceptedPackedWeights,
+    ite_eq_right (invalid factor), ite_eq_right (invalid 0)]
+
+/-- Expose the prepared original-order masks before drawing or materializing a cut. -/
+def tryAutoFlaggedMasks (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    Option (List (StoredCorridorCutMask.Mask n)) :=
+  (prepareFlaggedDraw A w k factor).masks
+
+theorem tryAutoFlaggedMasks_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoFlaggedMasks A w k factor).map (List.map StoredCorridorCutMask.toCut) =
+      (tryAutoMaskedPreparedCuts A w k factor).cuts :=
+  prepareFlaggedDraw_cuts A w k factor
+
 end DirectedFlowCutGap.RationalDemandLightFamily
