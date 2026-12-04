@@ -12,12 +12,21 @@ local notation "Before" => SourceAudit.BeforeIn
 
 /-- Keep every marked incidence and at least three fifths of the original
 mass, with at most one surviving opposite partner at each incidence. -/
-theorem exists_local_opposite_partner_sublists_of_degree_two_rows {V : Type*}
+theorem exists_local_opposite_partner_sublists_of_reciprocal_selection {V : Type*}
     [Fintype V] [LinearOrder V] {p : ℕ}
     (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 4)
     (marked : Fin p → V → Option (Fin p)) (compatible : MarkedOppositeCohorts rows marked)
-    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2) :
+    (selection :
+      let two : HalfBridgeFree (Before rows) 2 := fun k h => free (h.trans (by decide))
+      let mate := residualIncidenceMate two compatible
+      let graph := residualIncidenceGraph rows marked
+      ∃ kept : Finset (ResidualRowIncidence rows marked),
+        3*Fintype.card (ResidualRowIncidence rows marked) ≤ 5*kept.card ∧
+        ∀ d e : graph.Dart, d.fst = e.fst →
+          d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
+          (mate d).fst ∈ kept → (mate d).snd ∈ kept →
+          (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       (∀ i x, x ∈ rows i → marked i x ≠ none → x ∈ kept i) ∧
       UniqueOppositePartnersAtVertices kept ∧
@@ -27,7 +36,7 @@ theorem exists_local_opposite_partner_sublists_of_degree_two_rows {V : Type*}
   let G := residualIncidenceGraph rows marked
   let two : HalfBridgeFree (Before rows) 2 := fun k h => free (h.trans (by decide))
   let mate := residualIncidenceMate two compatible
-  obtain ⟨select,mass,safe⟩ := residualIncidences_exist_large_reciprocal_degree_one_selection free compatible small
+  obtain ⟨select,mass,safe⟩ := selection
   let chosen (i : Fin p) := (select.filter fun a : W => a.val.1 = i).image (fun a : W => a.val.2)
   let original (i : Fin p) := (rows i).toFinset.filter (fun x => marked i x = none)
   let preserved (i : Fin p) := (rows i).toFinset.filter (fun x => marked i x ≠ none)
@@ -175,6 +184,53 @@ theorem exists_local_opposite_partner_sublists_of_degree_two_rows {V : Type*}
     simp only [originalSplit,keptSplit,sum_add_distrib,← originalCount,← chosenCount]
     omega
 
+/-- Use the reciprocal masks when every residual row has maximum degree two. -/
+theorem exists_local_opposite_partner_sublists_of_degree_two_rows {V : Type*}
+    [Fintype V] [LinearOrder V] {p : ℕ}
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 4)
+    (marked : Fin p → V → Option (Fin p)) (compatible : MarkedOppositeCohorts rows marked)
+    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marked i x ≠ none → x ∈ kept i) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      3*(∑ i, (rows i).length) ≤ 5*(∑ i, (kept i).length) :=
+  exists_local_opposite_partner_sublists_of_reciprocal_selection rows simple free marked compatible
+    (residualIncidences_exist_large_reciprocal_degree_one_selection free compatible small)
+
+/-- A three-fifths sublist repair gives all four caps at the original
+budgets. The standard low-mass case uses the direct fallback. -/
+theorem regularization_list_frozen_half_five_of_large_partner_sublists {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      3*(∑ i, (rows i).length) ≤ 5*(∑ i, (kept i).length))
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok b _ => (allowed ok).false b,by omega,upper,caps⟩
+  · obtain ⟨kept,sub,unique,large⟩ := repair
+    have upper : (∑ i, (kept i).length) ≤ M :=
+      sum_le_sum (fun i _ => (sub i).length_le)
+    have denseVertices : 8*n ≤ M := by
+      exact (Nat.mul_le_mul_left 8 (le_max_left n p)).trans (by omega)
+    have denseRows : 8*p ≤ M := by
+      exact (Nat.mul_le_mul_left 8 (le_max_right n p)).trans (by omega)
+    exact regularization_list_frozen_half_five_of_dense_local_partner_mass kept
+      (fun i => (sub i).nodup (simple i))
+      (localOrderAdmissible_of_sublist (half := true) (k := 5) simple sub free)
+      unique hn hp denseVertices denseRows large upper
+
 /-- Residual row graphs of maximum degree two permit frozen half-five
 cleaning including when there are residual seven-cycles. -/
 theorem regularization_list_frozen_half_five_of_degree_two_rows {n p : ℕ}
@@ -189,24 +245,11 @@ theorem regularization_list_frozen_half_five_of_degree_two_rows {n p : ℕ}
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
-  classical
-  let M := ∑ i, (rows i).length
-  by_cases low : M ≤ 8*max n p
-  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
-      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
-    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok b _ => (allowed ok).false b,by omega,upper,caps⟩
-  · obtain ⟨kept,sub,_,unique,large⟩ := exists_local_opposite_partner_sublists_of_degree_two_rows
-      rows simple (fun k ok => free (by omega)) mate matched degree
-    have upper : (∑ i, (kept i).length) ≤ M :=
-      sum_le_sum (fun i _ => (sub i).length_le)
-    have denseVertices : 8*n ≤ M := by
-      exact (Nat.mul_le_mul_left 8 (le_max_left n p)).trans (by omega)
-    have denseRows : 8*p ≤ M := by
-      exact (Nat.mul_le_mul_left 8 (le_max_right n p)).trans (by omega)
-    exact regularization_list_frozen_half_five_of_dense_local_partner_mass kept
-      (fun i => (sub i).nodup (simple i))
-      (localOrderAdmissible_of_sublist (half := true) (k := 5) simple sub free)
-      unique hn hp denseVertices denseRows large upper
+  have four : HalfBridgeFree (Before rows) 4 := fun _ h => free (h.trans (by decide))
+  obtain ⟨kept,sub,_,unique,large⟩ :=
+    exists_local_opposite_partner_sublists_of_degree_two_rows rows simple four mate matched degree
+  exact regularization_list_frozen_half_five_of_large_partner_sublists rows simple free
+    ⟨kept,sub,unique,large⟩ hn hp dense long
 
 open scoped Classical in
 /-- The degree-two row criterion for literal distinct nonempty systems. -/

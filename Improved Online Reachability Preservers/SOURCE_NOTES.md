@@ -7026,7 +7026,7 @@ have at most one opposite partner per occurrence. Under the half-five
 hypothesis and the original mass assumptions, this gives all four
 frozen caps at the original vertex and path budgets and retains at
 least one two-hundred-fiftieth of the original mass. The maximum
-degree two condition on the residual row graphs is required. [Three-fifths sublists](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L15) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L180) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L213).
+degree two condition on the residual row graphs is required. [Three-fifths sublists](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L188) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L236) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L256).
 
 The reciprocal selection now also accepts variable credits per component.
 The probability bound is needed at the reciprocal edge of each designated
@@ -7034,3 +7034,15 @@ pivot port. Distinct charged components use disjoint edges of a fixed
 degree-one mask, so its retained vertex count is at least twice the number
 of charges it receives. A fixed mask that keeps two thirds of its component
 has sufficient surplus to cover one unit per such charge. [Variable component credits](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L124) · [Reciprocal selection with credits](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L80) · [Distinct edge slots](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L155) · [Fixed mask surplus](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L207).
+
+**Mixed residual components.** Components are treated separately within
+each row. A forest component can have arbitrary degree and supply a fixed
+degree-one mask retaining two thirds of its labels. Other components may
+have degree at most two, including seven-cycles. A seven-cycle whose
+reciprocal edge lies in a fixed mask can use the surplus of that mask,
+with different charges taking disjoint selected edges. The joint selection
+keeps at least three fifths of the original incidence mass and all marked
+incidences in the intermediate sublists. On half-five-free input with the
+original mass assumptions, the indexed and distinct nonempty witnesses
+satisfy the original budgets and all four caps, with at least one
+two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L270) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L87) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L106).
