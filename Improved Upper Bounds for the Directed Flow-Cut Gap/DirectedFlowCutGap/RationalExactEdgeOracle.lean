@@ -1025,6 +1025,155 @@ theorem selectAvoiding_eq_twoHop_tree {n : Nat} (A : Adjacency n) (D : List (Edg
     (sound := fun _ _ sub valid => firstDemandPriceBound_le A D c sub valid)]
   simpa only [Option.merge_none_left] using selectAvoiding_eq_pruned_tree A D avoid c
 
+/-- These counters cover visits, feasibility calls and applications of
+the lower-bound function. They do not charge the cost inside a call. -/
+structure PriceBoundSearchWork (α : Type*) extends CutSearchWork α where
+  priceChecks : Nat
+
+def priceBoundCutWork {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent : Option (Finset α)) :
+    List α → PriceBoundSearchWork α
+  | [] =>
+    let checked := incumbent.isSome.toNat
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then ⟨⟨incumbent,1,0⟩,checked⟩
+    else if accept chosen then ⟨⟨incumbent.merge (minOn fee) (some chosen),1,1⟩,checked⟩
+    else ⟨⟨incumbent,1,1⟩,checked⟩
+  | a :: rest =>
+    let checked := incumbent.isSome.toNat
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then ⟨⟨incumbent,1,0⟩,checked⟩
+    else if accept chosen then ⟨⟨incumbent.merge (minOn fee) (some chosen),1,1⟩,checked⟩
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      let earlier := priceBoundCutWork accept fee lower chosen incumbent rest
+      let later := priceBoundCutWork accept fee lower (insert a chosen) earlier.result rest
+      ⟨⟨later.result,1+earlier.visits+later.visits,2+earlier.closureChecks+later.closureChecks⟩,
+        checked+earlier.priceChecks+later.priceChecks⟩
+    else ⟨⟨incumbent,1,2⟩,checked⟩
+
+private theorem priceBoundCutWork_result {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    (priceBoundCutWork accept fee lower chosen incumbent arcs).result =
+      pruneCutTreeWithPriceBound accept fee lower chosen incumbent arcs := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [priceBoundCutWork,pruneCutTreeWithPriceBound]
+    split <;> (try split) <;> rfl
+  | cons a rest ih =>
+    simp only [priceBoundCutWork,pruneCutTreeWithPriceBound]
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · rw [ih, ih]
+        · rfl
+
+private theorem priceBoundCutWork_bounds {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    let run := priceBoundCutWork accept fee lower chosen incumbent arcs
+    run.visits + 1 ≤ 2^(arcs.length + 1) ∧ run.closureChecks ≤ 2*run.visits ∧
+      run.priceChecks ≤ run.visits := by
+  have guard (best : Option (Finset α)) : best.isSome.toNat ≤ 1 := by cases best <;> simp
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    have checked := guard incumbent
+    simp only [priceBoundCutWork,List.length_nil,Nat.zero_add,pow_one]
+    split <;> (try split) <;> (dsimp only; omega)
+  | cons a rest ih =>
+    have checked := guard incumbent
+    have power : 2 ≤ 2^(rest.length+1) := by
+      rw [pow_succ]
+      have p : 0 < (2:Nat)^rest.length := Nat.pow_pos (by decide)
+      omega
+    simp only [priceBoundCutWork,List.length_cons,Nat.add_assoc,pow_succ _ (rest.length+1)]
+    split
+    · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 0 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+      omega
+    · split
+      · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 1 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+        omega
+      · split
+        · let earlier := priceBoundCutWork accept fee lower chosen incumbent rest
+          let later := priceBoundCutWork accept fee lower (insert a chosen) earlier.result rest
+          have left := ih chosen incumbent
+          have right := ih (insert a chosen) earlier.result
+          change 1+(earlier.visits+later.visits)+1 ≤ 2^(rest.length+1)*2 ∧
+            2+(earlier.closureChecks+later.closureChecks) ≤ 2*(1+(earlier.visits+later.visits)) ∧
+            incumbent.isSome.toNat+(earlier.priceChecks+later.priceChecks) ≤ 1+(earlier.visits+later.visits)
+          change earlier.visits+1 ≤ 2^(rest.length+1) ∧ earlier.closureChecks ≤ 2*earlier.visits ∧
+            earlier.priceChecks ≤ earlier.visits at left
+          change later.visits+1 ≤ 2^(rest.length+1) ∧ later.closureChecks ≤ 2*later.visits ∧
+            later.priceChecks ≤ later.visits at right
+          omega
+        · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 2 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+          omega
+
+/-- When either of two arcs suffices and the earlier one's price already
+is at most every branch lower bound, the ordered search visits
+exactly two additional nodes per optional arc. The lower-bound premise
+ensures an incumbent at that price prunes every later sibling. -/
+theorem priceBoundCutWork_two_alternatives {α : Type*} [DecidableEq α]
+    (first second : α) (optional : List α) (fee lower : Finset α → ℚ≥0)
+    (guard : ∀ X, fee {first} ≤ lower X) :
+    priceBoundCutWork (fun X => decide (first ∈ X ∨ second ∈ X)) fee lower ∅ none
+      (optional ++ [second,first]) =
+      ⟨⟨some {first},2*optional.length+5,2*optional.length+6⟩,optional.length+1⟩ := by
+  let accept : Finset α → Bool := fun X => decide (first ∈ X ∨ second ∈ X)
+  have skip (chosen : Finset α) (todo : List α) :
+      priceBoundCutWork accept fee lower chosen (some {first}) todo = ⟨⟨some {first},1,0⟩,1⟩ := by
+    cases todo <;> simp [priceBoundCutWork,priceBoundKeepsIncumbent,guard]
+  have acceptEmpty : accept ∅ = false := by simp [accept]
+  have acceptFirst : accept {first} = true := by simp [accept]
+  have maxAccept (pre : List α) : accept (pre ++ [first]).toFinset = true := by simp [accept]
+  have last :
+      priceBoundCutWork accept fee lower ∅ none [first] = ⟨⟨some {first},3,4⟩,0⟩ := by
+    simp [priceBoundCutWork,priceBoundKeepsIncumbent,acceptEmpty,acceptFirst]
+  change priceBoundCutWork accept fee lower ∅ none (optional ++ [second,first]) = _
+  induction optional with
+  | nil =>
+    have max := maxAccept [second]
+    simp only [List.nil_append,List.length_nil,Nat.mul_zero,Nat.zero_add]
+    rw [priceBoundCutWork]
+    simp only [priceBoundKeepsIncumbent,Option.any_none, Bool.false_eq_true, ite_false,
+      acceptEmpty,Finset.empty_union]
+    change (if accept ([second] ++ [first]).toFinset then _ else _) = _
+    rw [ite_eq_left (show accept ([second] ++ [first]).toFinset = true from max)]
+    simp [last,skip]
+  | cons a rest ih =>
+    simp only [List.cons_append,List.length_cons] at *
+    rw [priceBoundCutWork]
+    simp only [priceBoundKeepsIncumbent,Option.any_none, Bool.false_eq_true, ite_false,
+      acceptEmpty,Finset.empty_union]
+    have yes : accept (a :: (rest ++ [second,first])).toFinset = true := by simp [accept]
+    rw [ite_eq_left yes]
+    simp only [ih,skip,Option.isSome_none,Bool.toNat_false]
+    congr 2 <;> omega
+
+/-- Count the actual two-hop fallback. Empty-cut and free-cut dispatch,
+the mandatory-set computation and the costs inside a test are separate. -/
+def twoHopSearchWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : PriceBoundSearchWork (Edge n) :=
+  priceBoundCutWork (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+    (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none (allowedArcs A avoid).reverse
+
+theorem twoHopSearchWork_result {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (twoHopSearchWork A D avoid c).result = selectAvoiding A D avoid c := by
+  unfold twoHopSearchWork
+  rw [priceBoundCutWork_result]
+  exact (selectAvoiding_eq_twoHop_tree A D avoid c).symm
+
+theorem twoHopSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let run := twoHopSearchWork A D avoid c
+    run.visits + 1 ≤ 2^((allowedArcs A avoid).length + 1) ∧ run.closureChecks ≤ 2*run.visits ∧
+      run.priceChecks ≤ run.visits := by
+  simpa only [twoHopSearchWork,List.length_reverse] using
+    priceBoundCutWork_bounds (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      (firstDemandPriceBound A D (directDemandArcs A D) c) (allowedArcs A avoid).reverse ∅ none
+
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
   if checkCutClosure A D ∅ then some ∅

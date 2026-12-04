@@ -427,7 +427,7 @@ jobs:
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$module.lean"
             printf 'PASS strict elaboration of %s\n' "$module"
           done
-          for fixture in TerminalSourceWorkSmoke RationalExactEdgeOracleSmoke RationalCutClosureSmoke RationalEmptyCutSelectionSmoke RationalZeroPriceGreedySmoke RationalFullCutInfeasibleSmoke RationalPrunedPositiveCutSmoke RationalIncumbentCutSmoke RationalIncumbentCutWorkSmoke RationalRequiredCutSmoke RationalRequiredCutWorkSmoke RationalTwoHopPriceBoundSmoke; do
+          for fixture in TerminalSourceWorkSmoke RationalExactEdgeOracleSmoke RationalCutClosureSmoke RationalEmptyCutSelectionSmoke RationalZeroPriceGreedySmoke RationalFullCutInfeasibleSmoke RationalPrunedPositiveCutSmoke RationalIncumbentCutSmoke RationalIncumbentCutWorkSmoke RationalRequiredCutSmoke RationalRequiredCutWorkSmoke RationalTwoHopPriceBoundSmoke RationalTwoHopPriceWorkSmoke; do
             timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
           done
       - name: Check the original-factor rational family and bounded tape draw
