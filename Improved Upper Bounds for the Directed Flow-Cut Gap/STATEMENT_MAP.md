@@ -1199,3 +1199,14 @@ which the best admissible rescaling exceeds the original budget. The
 optimality is within common capped rescalings at the given cutoff. It
 does not imply the unrestricted near-linear family or an addressed-machine
 bit-time guarantee.
+
+The [cached exact distance rows](DirectedFlowCutGap/RationalClippedThresholdDistance.lean)
+compute one binary relaxation row per target when preparing the original
+threshold demands and one per target for the retained distances. A lookup
+reads the walk cost without reconstructing a simple path. Lean proves that
+every capped distance and the entire ordered demand list match the earlier
+queries. The automatic constructor therefore chooses the same divisor and
+returns the same result for every input. Executable checks include a
+subunit distance, a diagonal zero and the capped value one for an unreachable
+pair. The constructor still computes its adjusted demands when building an
+accepted family. The reuse result concerns divisor preparation.

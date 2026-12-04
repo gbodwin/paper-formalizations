@@ -775,11 +775,23 @@ private theorem rescaled_total_antitone (A : Adjacency n) (w : Weights n) (k fac
   rw [rescaled_weight_of_retained, rescaled_weight_of_retained]
   exact min_le_min_left _ (div_le_div_of_nonneg_left zero_le pos le)
 
+/-- Reuse a target row across all original and retained distance queries
+while choosing the common divisor. -/
+def cachedMaximalScale (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 :=
+  let rows := RationalClippedThresholdDistance.rows A (retainedTable A w k factor)
+  ((RationalClippedThresholdDistance.thresholdDemands A w).map fun e =>
+    RationalClippedThresholdDistance.read rows e.1 e.2).foldr min 1
+
+theorem cachedMaximalScale_eq (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    cachedMaximalScale A w k factor = maximalScale A w k factor := by
+  simp only [cachedMaximalScale, maximalScale, RationalClippedThresholdDistance.thresholdDemands_eq,
+    RationalClippedThresholdDistance.read_eq]
+
 /-- Choose the least-cost demand-preserving capped rescaling in the allowed
 range, then check the original budget and construct the cut list. -/
 def tryAutoScaledCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
     Option (List (Finset (Edge n))) :=
-  let scale := maximalScale A w k factor
+  let scale := cachedMaximalScale A w k factor
   if 0 < n ∧ n ≤ k ∧ 0 < factor ∧ (1/2 : ℚ≥0) ≤ scale ∧ scale ≤ 1 then
     let q := rescaledTable A w (floor k factor) scale
     if originalTotal A q ≤ originalTotal A w then some (build A q factor k).cuts else none
@@ -791,6 +803,7 @@ theorem tryAutoScaledCuts_eq (A : Adjacency n) (w : Weights n) (k factor : ℕ) 
     tryAutoScaledCuts A w k factor = tryScaledCuts A w k factor (maximalScale A w k factor) := by
   unfold tryAutoScaledCuts tryScaledCuts
   dsimp only
+  rw [cachedMaximalScale_eq]
   split
   · rename_i admissible
     have positive := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le admissible.2.2.2.1

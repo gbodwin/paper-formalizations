@@ -59,3 +59,9 @@ def main : IO Unit := do
   if (RationalDemandLightFamily.tryAutoScaledCuts twoPaths twoWeights 4 tightFactor).isSome then
     throw (IO.userError "the discarded weight cannot pay for both retained arcs")
   IO.println "PASS the tight divisor exceeds the original budget on the shared-light-arc graph"
+  let tables := RationalClippedThresholdDistance.rows A w
+  unless RationalClippedThresholdDistance.read tables 0 1 == (33/34 : ℚ≥0) &&
+      RationalClippedThresholdDistance.read tables 0 0 == 0 &&
+      RationalClippedThresholdDistance.read tables 0 3 == 1 do
+    throw (IO.userError "cached table must preserve subunit, diagonal, and unreachable distances")
+  IO.println "PASS shared target rows preserve subunit, diagonal, and unreachable distances"
