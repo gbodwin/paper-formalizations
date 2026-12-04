@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.StoredPreparedCutDraw
+import DirectedFlowCutGap.StoredCorridorMaskedDraw
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -140,6 +140,44 @@ private def checkPreparedCutDraw (factor tightFactor : ℕ)
     throw (IO.userError "refused input reached the new preparation stages")
   IO.println "PASS budget and static refusals record zero reached preparation, invalid source stops at parsing"
 
+private def checkMaskedPreparedCutDraw (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let width := FairBitWords.width expected.length
+  let suffix := [true, false, true, false]
+  let tape := List.replicate width false ++ suffix
+  let source := MeasuredRescaleWire.encode A w
+  let (selected, parsePaid) := StoredCorridorMaskedDraw.drawOnSource 4 factor 1 source tape
+  let some ⟨dimension, result, some ((some cut, drawPaid), (rest, used))⟩ := selected
+    | throw (IO.userError "the accepted masked sampler did not return a cut")
+  let some ordered := result.cuts
+    | throw (IO.userError "the accepted masked sampler did not retain its cut list")
+  unless rest == suffix && used == width && used == 7 && parsePaid == 2153 && drawPaid == 88668 do
+    throw (IO.userError "the masked sampler changed the literal draw or unread suffix")
+  if sameSize : dimension = 4 then
+    let returnedList : List (Finset (Fin 4 × Fin 4)) := sameSize ▸ ordered
+    let returnedCut : Finset (Fin 4 × Fin 4) := sameSize ▸ cut
+    let paid := result.searchWork
+    unless returnedList == expected && expected.head? == some returnedCut &&
+        checkDemandCut A (demands A w) returnedCut && result.guardUnits == 177451 &&
+        paid.visits == 511 && paid.closures == 657 && paid.priceChecks == 146 &&
+        result.setupUnits == 59961530 && result.updateUnits == 1127631 && paid.priceUnits == 109302045 &&
+        paid.closureUnits == 45170089404 && paid.maskUnits == 1328673 do
+      throw (IO.userError "masked preparation changed the ordered family, guard, visits, or work ledgers")
+    IO.println s!"PASS all {expected.length} ordered cuts, {paid.visits}/{paid.closures}/{paid.priceChecks} calls, unread suffix after {used} bits"
+    IO.println s!"PASS setup/update/price/closure/mask {result.setupUnits}/{result.updateUnits}/{paid.priceUnits}/{paid.closureUnits}/{paid.maskUnits}"
+  else throw (IO.userError "parser changed the dimension")
+  let noPreparation (result : RationalDemandLightFamily.MaskedPreparedCutResult 4) :=
+    let paid := result.searchWork
+    result.cuts.isNone && result.setupUnits == 0 && result.updateUnits == 0 &&
+      paid.visits == 0 && paid.closures == 0 && paid.priceChecks == 0 &&
+      paid.priceUnits == 0 && paid.closureUnits == 0 && paid.maskUnits == 0
+  let refused := RationalDemandLightFamily.tryAutoMaskedPreparedCuts twoPaths twoWeights 4 tightFactor
+  let invalid := RationalDemandLightFamily.tryAutoMaskedPreparedCuts A w 4 0
+  let malformed := StoredCorridorMaskedDraw.drawOnSource 4 factor 1 [] tape
+  unless noPreparation refused && noPreparation invalid && malformed.1.isNone && 0 < malformed.2 do
+    throw (IO.userError "a rejected input reached preparation or search")
+  IO.println "PASS budget and static refusal skip the masked search, malformed input stops at parsing"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -212,3 +250,4 @@ def main : IO Unit := do
   checkStoredPriceConstructor factor tightFactor automatic
   checkStoredOracleConstructor factor tightFactor
   checkPreparedCutDraw factor tightFactor automatic
+  checkMaskedPreparedCutDraw factor tightFactor automatic

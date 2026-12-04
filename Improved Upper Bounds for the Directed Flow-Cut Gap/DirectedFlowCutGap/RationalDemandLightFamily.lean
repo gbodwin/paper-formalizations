@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.StoredCorridorMaskedHistory
 import DirectedFlowCutGap.BinaryLightCorridorHistory
 import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
 import DirectedFlowCutGap.CountedLightFamilyBuilder
@@ -2069,5 +2070,45 @@ theorem tryAutoStoredPreparedCuts_paid (A : Adjacency n) (w : Weights n) (k fact
     intro s t
     rw [adjusted]
     exact prepareAutoRescaleWithWork_stored A w k factor fit s t
+
+structure MaskedPreparedCutResult (n : ℕ) where
+  cuts : Option (List (Finset (Edge n)))
+  guardUnits : ℕ
+  setupUnits : ℕ
+  updateUnits : ℕ
+  searchWork : StoredCorridorMaskedHistory.Work
+
+/-- Preserve the packed gate and postpone cut materialization until all binary
+price rounds have finished. The work fields expose the masked traversal. -/
+def tryAutoMaskedPreparedCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) : MaskedPreparedCutResult n :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ⟨none, accepted.2, 0, 0, ⟨0, 0, 0, 0, 0, 0⟩⟩
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let built := StoredCorridorMaskedHistory.build A q k factor cutoff.1 params.1.1 params.1.2
+    ⟨some built.history.cuts, accepted.2, built.setupUnits,
+      cutoff.2 + params.2 + built.updateUnits, built.searchWork⟩
+
+theorem tryAutoMaskedPreparedCuts_refines (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let masked := tryAutoMaskedPreparedCuts A w k factor
+    let previous := tryAutoStoredPreparedCuts A w k factor
+    masked.cuts = previous.cuts ∧ masked.guardUnits = previous.guardUnits := by
+  unfold tryAutoMaskedPreparedCuts tryAutoStoredPreparedCuts
+  dsimp only
+  split
+  · exact ⟨rfl, rfl⟩
+  · simp [StoredCorridorMaskedHistory.build_refines]
+
+theorem tryAutoMaskedPreparedCuts_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : (tryAutoMaskedPreparedCuts A w k factor).cuts = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  rw [(tryAutoMaskedPreparedCuts_refines A w k factor).1] at result
+  exact tryAutoStoredPreparedCuts_sound A w k factor exactFactor result
 
 end DirectedFlowCutGap.RationalDemandLightFamily

@@ -1357,3 +1357,20 @@ ledger includes the measured demand calculation, addressed corridor scan
 and reversal, and binary horizon arithmetic. The forbidden and direct arc
 sets, host membership and copies, general exact-factor evaluation and a
 complete addressed-machine bound remain separate.
+
+The [mask-backed corridor search](DirectedFlowCutGap/StoredCorridorMaskedSearch.lean)
+preserves the original candidate order, earliest minimum, optional cut and
+call counts. The [mask-backed price history](DirectedFlowCutGap/StoredCorridorMaskedHistory.lean)
+uses binary flags for selected and required arcs in each round and preserves
+the ordered cuts and all terminal rational prices. The separate ledgers bound
+recorded setup, price update, search price work, closure work and mask work.
+The visit cap still grows exponentially with the candidate count.
+
+The [mask-backed literal draw](DirectedFlowCutGap/StoredCorridorMaskedDraw.lean)
+preserves the prior guarded result and tape consumption. With an accepted input
+and the exact original factor, the same original cut validity, bounded
+rejection and factor-16 marginal bound apply. The fixture checks both guard
+refusals, malformed input, and all 73 accepted cuts in order. The forbidden-set
+scan and final conversion to finite edge sets still use host operations.
+The ledgers do not bound host indexing, allocation and copies or provide
+an efficient general exact-factor computation.
