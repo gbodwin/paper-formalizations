@@ -1142,9 +1142,10 @@ original-budget short-family theorem when the supplied factor is exact.
 The [cyclic fixture](verification/LightLayerGuardSmoke.lean) exercises
 both acceptance and rejection and proves the finite family for a directed
 three-cycle with arc weights `1/64, 1, 1`. This entry checks a sufficient
-condition for a short family. Efficient general exact-factor computation,
-unrestricted dense applicability, cut generation from the accepted guard,
-and addressed-machine bit time are separate obligations.
+condition for a short family. The constructor below uses the checked
+condition to generate cuts on accepted rational inputs. Efficient general
+exact-factor computation, unrestricted dense applicability and
+addressed-machine bit time remain open.
 
 The [checked rational cut constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean)
 builds a nonempty cut list whenever the light-count test accepts. It uses
