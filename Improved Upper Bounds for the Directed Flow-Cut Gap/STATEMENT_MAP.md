@@ -1172,3 +1172,12 @@ The [four-vertex fixture](verification/WeightedLightBudgetSmoke.lean) has
 large light mass, rejects every count parameter at scale four, and returns
 73 valid cuts under the weighted check at the same scale. Walks that repeat
 vertices may make the weighted test stricter than the simple-path condition.
+
+The [direct distance check](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+compares the threshold demands of the adjusted and original inputs in the
+large-light-mass case. The adjusted input keeps the same original budget
+and marginal bounds. Lean proves that each successful weighted test also
+permits the direct construction. A [large-light-mass fixture](verification/DirectLightBudgetSmoke.lean)
+declines the weighted test and returns 73 cuts under the direct check, each
+valid for the original demands. The executable takes a positive exact
+original factor, and acceptance still depends on the graph and horizon.
