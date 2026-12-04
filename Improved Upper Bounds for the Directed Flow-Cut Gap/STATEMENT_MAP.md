@@ -1389,3 +1389,13 @@ guard refusals skip those stages, and a depleted tape retains the preparation
 and search fees already incurred. The final finite-set conversion, complete
 addressed-machine bit time, and efficient general exact-factor evaluation
 remain separate.
+
+The [literal bit-output sampler](DirectedFlowCutGap/StoredCorridorBitOutputWire.lean)
+writes only the selected mask through an addressed table, with one bit per
+ordered pair. Decoding the returned bits gives the earlier guarded cut and
+preserves the exact draw fee and unread input tape. Rejection spends no
+output work, and a depleted tape returns no draw. The parser and addressed
+output each have a bound on their recorded work. With guard acceptance and
+the exact original factor, the decoded fair-tape output has the previous
+rejection law and factor-16 marginal bound. The full host simulation and
+efficient general factor evaluation remain open.

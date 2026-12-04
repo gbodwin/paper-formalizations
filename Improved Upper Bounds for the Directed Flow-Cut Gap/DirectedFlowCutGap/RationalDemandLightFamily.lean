@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.StoredCorridorMaskBitDraw
 import DirectedFlowCutGap.StoredCorridorFlaggedHistory
 import DirectedFlowCutGap.StoredCorridorMaskedBuildWork
 import DirectedFlowCutGap.StoredCorridorMaskedHistory
@@ -2180,10 +2181,15 @@ structure FlaggedDrawResult (n : ℕ) where
   updateUnits : ℕ
   searchWork : StoredCorridorMaskedHistory.Work
 
-/-- Build the forbidden flags once, retain the reached charges, and
-materialize only the selected mask. -/
-def tryAutoFlaggedDrawWithWork (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
-    (tape : BinaryArithmetic.Bits) : FlaggedDrawResult n :=
+private structure FlaggedPreparation (n : ℕ) where
+  masks : Option (List (StoredCorridorCutMask.Mask n))
+  guardUnits : ℕ
+  setupUnits : ℕ
+  updateUnits : ℕ
+  searchWork : StoredCorridorMaskedHistory.Work
+
+/-- Build the forbidden flags and retain all reached deterministic charges. -/
+private def prepareFlaggedDraw (A : Adjacency n) (w : Weights n) (k factor : ℕ) : FlaggedPreparation n :=
   let accepted := acceptedPackedWeights A w k factor
   match accepted.1 with
   | none => ⟨none, accepted.2, 0, 0, ⟨0, 0, 0, 0, 0, 0⟩⟩
@@ -2191,8 +2197,14 @@ def tryAutoFlaggedDrawWithWork (A : Adjacency n) (w : Weights n) (k factor trial
     let cutoff := binaryLightCutoffWithWork k factor
     let params := storedPriceParameters k factor
     let built := StoredCorridorFlaggedHistory.build A q k factor cutoff.1 params.1.1 params.1.2
-    let drawn := StoredCorridorMaskedSelected.drawMasks built.history.cuts trials tape
-    ⟨drawn, accepted.2, built.setupUnits, cutoff.2 + params.2 + built.updateUnits, built.history.searchWork⟩
+    ⟨some built.history.cuts, accepted.2, built.setupUnits, cutoff.2 + params.2 + built.updateUnits, built.history.searchWork⟩
+
+/-- Draw first and materialize only the selected mask as a finite cut. -/
+def tryAutoFlaggedDrawWithWork (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) : FlaggedDrawResult n :=
+  let prepared := prepareFlaggedDraw A w k factor
+  let drawn := prepared.masks.bind fun masks => StoredCorridorMaskedSelected.drawMasks masks trials tape
+  ⟨drawn, prepared.guardUnits, prepared.setupUnits, prepared.updateUnits, prepared.searchWork⟩
 
 def tryAutoFlaggedDraw (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
     (tape : BinaryArithmetic.Bits) :
@@ -2206,14 +2218,14 @@ theorem tryAutoFlaggedDraw_refines (A : Adjacency n) (w : Weights n) (k factor t
         EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape := by
   cases accepted : (acceptedPackedWeights A w k factor).1 with
   | none =>
-    simp only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork,
+    simp only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork, prepareFlaggedDraw,
       tryAutoMaskedPreparedCuts, accepted, Option.bind_none]
   | some q =>
     let cutoff := binaryLightCutoffWithWork k factor
     let params := storedPriceParameters k factor
     have drawEq := StoredCorridorFlaggedHistory.draw_eq A q k factor
       cutoff.1 params.1.1 params.1.2 (binaryLightCutoff_value k factor) trials tape
-    simpa only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork, tryAutoMaskedPreparedCuts,
+    simpa only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork, prepareFlaggedDraw, tryAutoMaskedPreparedCuts,
       accepted, Option.bind_some] using drawEq
 
 theorem tryAutoFlaggedDrawWithWork_paid (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
@@ -2245,7 +2257,7 @@ theorem tryAutoFlaggedDrawWithWork_paid (A : Adjacency n) (w : Weights n) (k fac
   obtain ⟨cutFit, cutFee⟩ := binaryLightCutoff_width_and_work k factor
   obtain ⟨rateFit, stepFit, paramFee⟩ := storedPriceParameters_bounds k factor
   cases accepted : (acceptedPackedWeights A w k factor).1 with
-  | none => simp [tryAutoFlaggedDrawWithWork, accepted]
+  | none => simp [tryAutoFlaggedDrawWithWork, prepareFlaggedDraw, accepted]
   | some q =>
     have weightsEq := acceptedStoredWeight_eq A w q k factor accepted
     have adjustedFit (s t : Fin n) : BinaryRational.StoredBounded q[s.val][t.val] storedWidth := by
@@ -2258,7 +2270,7 @@ theorem tryAutoFlaggedDrawWithWork_paid (A : Adjacency n) (w : Weights n) (k fac
         (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
         (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
         (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe)
-    simpa only [tryAutoFlaggedDrawWithWork, accepted] using
+    simpa only [tryAutoFlaggedDrawWithWork, prepareFlaggedDraw, accepted] using
       ⟨setup, Nat.add_le_add (Nat.add_le_add cutFee paramFee) update, searchPrice, closure, mask⟩
 
 
@@ -2269,10 +2281,38 @@ theorem tryAutoFlaggedDrawWithWork_guard_paid (A : Adjacency n) (w : Weights n) 
       (prepareAutoRescaleWithWork A w k factor).2 + 4096 * (n*(width+3)+3)^2 + 7 := by
   have same : (tryAutoFlaggedDrawWithWork A w k factor trials tape).guardUnits =
       (tryAutoMaskedPreparedCuts A w k factor).guardUnits := by
-    unfold tryAutoFlaggedDrawWithWork tryAutoMaskedPreparedCuts
+    unfold tryAutoFlaggedDrawWithWork prepareFlaggedDraw tryAutoMaskedPreparedCuts
     dsimp only
     split <;> rfl
   rw [same]
   exact tryAutoMaskedPreparedCuts_guard_paid A w k factor fit
+
+/-- Draw first and write only the selected mask as a literal bit word. -/
+def tryAutoFlaggedBitDraw (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) : Option StoredCorridorMaskBitDraw.Output :=
+  (prepareFlaggedDraw A w k factor).masks.bind fun masks => StoredCorridorMaskBitDraw.draw masks trials tape
+
+theorem tryAutoFlaggedBitDraw_refines (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    (tryAutoFlaggedBitDraw A w k factor trials tape).map (StoredCorridorMaskBitDraw.observe n) =
+      tryAutoFlaggedDraw A w k factor trials tape := by
+  let masks := (prepareFlaggedDraw A w k factor).masks
+  change ((masks.bind fun family => StoredCorridorMaskBitDraw.draw family trials tape).map
+    (StoredCorridorMaskBitDraw.observe n)) =
+    masks.bind fun family => StoredCorridorMaskedSelected.drawMasks family trials tape
+  cases masks with
+  | none => rfl
+  | some masks => exact StoredCorridorMaskBitDraw.draw_refines masks trials tape
+
+theorem tryAutoFlaggedBitDraw_write_paid (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) {result : StoredCorridorMaskBitDraw.Output}
+    (drawn : tryAutoFlaggedBitDraw A w k factor trials tape = some result) :
+    result.writeUnits ≤ MeasuredCorridorMaskOutput.budget n := by
+  unfold tryAutoFlaggedBitDraw at drawn
+  cases known : (prepareFlaggedDraw A w k factor).masks with
+  | none => simp [known] at drawn
+  | some masks =>
+    apply StoredCorridorMaskBitDraw.draw_write_paid masks trials tape
+    simpa only [known, Option.bind_some] using drawn
 
 end DirectedFlowCutGap.RationalDemandLightFamily

@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.StoredCorridorFlaggedWire
+import DirectedFlowCutGap.StoredCorridorBitOutputWire
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -209,6 +209,25 @@ private def checkFlaggedDraw (factor tightFactor : ℕ)
     throw (IO.userError "refusal or malformed input reached flagged preparation")
   IO.println "PASS both flagged guard refusals skip setup and search, malformed frames stop at parsing"
 
+private def checkBitOutput : IO Unit := do
+  let graph : Adjacency 2 := #v[#v[false, true], #v[false, false]]
+  let zero := BinaryRational.zero
+  let weights : Weights 2 := #v[#v[zero, BinaryRational.one], #v[zero, zero]]
+  let suffix := [true, false, true]
+  let tape := List.replicate 5 false ++ suffix
+  let source := MeasuredRescaleWire.encode graph weights
+  let (result, parserFee) := StoredCorridorBitOutputWire.drawOnSource 2 1 1 source tape
+  let some ⟨dimension, some drawn⟩ := result
+    | throw (IO.userError "the guarded bit-output draw did not produce a result")
+  let some ⟨_, depleted⟩ := (StoredCorridorBitOutputWire.drawOnSource 2 1 1 source []).1
+    | throw (IO.userError "depletion should be reported after parsing")
+  unless dimension == 2 && drawn.bits == some [false, true, false, false] &&
+      drawn.remaining == (suffix, 5) && parserFee == 587 &&
+      drawn.writeUnits == 201806 && depleted.isNone &&
+      (StoredCorridorBitOutputWire.drawOnSource 2 1 1 [] tape).1.isNone do
+    throw (IO.userError "the guarded bit output changed the frame, work or tape")
+  IO.println s!"PASS original edge frame writes {drawn.bits.getD []}, charges {drawn.writeUnits} output units and preserves the suffix"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -283,3 +302,4 @@ def main : IO Unit := do
   checkPreparedCutDraw factor tightFactor automatic
   checkMaskedPreparedCutDraw factor tightFactor automatic
   checkFlaggedDraw factor tightFactor automatic
+  checkBitOutput
