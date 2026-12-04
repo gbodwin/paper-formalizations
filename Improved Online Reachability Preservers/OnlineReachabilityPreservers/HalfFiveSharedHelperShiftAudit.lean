@@ -670,5 +670,406 @@ theorem denseHelperRows_no_safe_shift (shift : DenseHelperVertex → ℕ) :
     (rectangularLayeredRows_shifted_halfFree_local helperRows_nodup 51 (fun v => shift v%51)
       normalized owner)
 
+
+section PrefixCleaning
+
+private noncomputable abbrev PrefixInnerIndex := Fin (ownerCount*51)
+noncomputable abbrev HelperPrefixRow := PrefixInnerIndex ×ₗ DenseHelperGroup
+private noncomputable abbrev OuterOwner := LayeredOwner 16 (ownerCount*255) 10
+noncomputable abbrev HelperPrefixVertex := OuterOwner × (Fin 102 ×ₗ SharedGroup)
+
+private noncomputable def prefixInnerRow (i : PrefixInnerIndex) : HelperIndex :=
+  let pair : Fin ownerCount × Fin 51 := finProdFinEquiv.symm i
+  finProdFinEquiv (pair.1,prefixRow 0 pair.2)
+
+private theorem prefixInnerRow_strictMono : StrictMono prefixInnerRow := by
+  intro a b lt
+  obtain ⟨⟨owner,x⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 51 ≃ PrefixInnerIndex).surjective a
+  obtain ⟨⟨other,y⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 51 ≃ PrefixInnerIndex).surjective b
+  change x.val+51*owner.val < y.val+51*other.val at lt
+  simp only [prefixInnerRow,Equiv.symm_apply_apply]
+  change 204+x.val+255*owner.val < 204+y.val+255*other.val
+  omega
+
+private noncomputable def prefixParent (i : HelperPrefixRow) : DenseHelperRow :=
+  toLex (prefixInnerRow (ofLex i).1,(ofLex i).2)
+
+private theorem prefixParent_strictMono : StrictMono prefixParent := by
+  intro a b lt
+  have h : (ofLex a).1 < (ofLex b).1 ∨
+      (ofLex a).1 = (ofLex b).1 ∧ (ofLex a).2 < (ofLex b).2 := by
+    apply Prod.Lex.toLex_lt_toLex.mp
+    simpa only [toLex_ofLex] using lt
+  apply Prod.Lex.toLex_lt_toLex.mpr
+  exact h.imp (fun less => prefixInnerRow_strictMono less)
+    (fun ⟨eq,less⟩ => ⟨congrArg prefixInnerRow eq, less⟩)
+
+private def prefixHelperProjection (v : Fin 102 ×ₗ SharedGroup) : HelperVertex :=
+  toLex (⟨51+(ofLex v).1.val,by omega⟩,(ofLex v).2)
+
+private theorem prefixHelperProjection_injective : Function.Injective prefixHelperProjection := by
+  intro a b same
+  apply ofLex.injective
+  have left := congrArg (fun x : HelperVertex => (ofLex x).1.val) same
+  change 51+(ofLex a).1.val = 51+(ofLex b).1.val at left
+  exact Prod.ext (Fin.ext (by omega)) (congrArg (fun x : HelperVertex => (ofLex x).2) same)
+
+private theorem prefixHelperProjection_range (v : HelperVertex) (low : 51 ≤ (ofLex v).1.val)
+    (high : (ofLex v).1.val < 153) : v ∈ Set.range prefixHelperProjection := by
+  refine ⟨toLex (⟨(ofLex v).1.val-51,by omega⟩,(ofLex v).2),?_⟩
+  apply ofLex.injective
+  refine Prod.ext (Fin.ext ?_) rfl
+  change 51+((ofLex v).1.val-51) = (ofLex v).1.val
+  omega
+
+/-- Recover the original helper label from the smaller prefix alphabet. -/
+def helperPrefixProjection (v : HelperPrefixVertex) : DenseHelperVertex :=
+  (v.1,prefixHelperProjection v.2)
+
+private theorem helperPrefixProjection_injective : Function.Injective helperPrefixProjection :=
+  fun _ _ eq => Prod.ext (congrArg (fun v : DenseHelperVertex => v.1) eq)
+    (prefixHelperProjection_injective (congrArg (fun v : DenseHelperVertex => v.2) eq))
+
+private theorem prefixInner_at (g : Fin ownerCount) (j : Fin 51) :
+    helperRows (prefixInnerRow (finProdFinEquiv (g,j))) =
+      [helperLabel (ownerNumber.symm g) (start j),helperLabel (ownerNumber.symm g) (join j)] := by
+  have index : prefixInnerRow (finProdFinEquiv (g,j)) = petalArrival (ownerNumber.symm g) (prefixRow 0 j) := by
+    simp [prefixInnerRow,petalArrival]
+  rw [index,helperRows_at]
+  simp only [tile51,rows_prefix,List.map_cons,List.map_nil]
+
+private theorem prefixInner_members_range (i : PrefixInnerIndex) {x : HelperVertex}
+    (on : x ∈ helperRows (prefixInnerRow i)) : x ∈ Set.range prefixHelperProjection := by
+  obtain ⟨⟨g,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 51 ≃ PrefixInnerIndex).surjective i
+  rw [prefixInner_at] at on
+  rcases List.mem_cons.mp on with rfl | last
+  · apply prefixHelperProjection_range
+    · change 51 ≤ j.val+51
+      omega
+    · change j.val+51 < 153
+      omega
+  · obtain rfl := List.mem_singleton.mp last
+    apply prefixHelperProjection_range
+    · change 51 ≤ j.val+102
+      omega
+    · change j.val+102 < 153
+      omega
+
+private theorem helperPrefixRows_projection_range {i : HelperPrefixRow} {x : DenseHelperVertex}
+    (on : x ∈ denseHelperRows (prefixParent i)) : x ∈ Set.range helperPrefixProjection := by
+  obtain ⟨inner,owner⟩ := (rectangularLayeredRows_mem.mp on)
+  obtain ⟨v,eq⟩ := prefixInner_members_range (ofLex i).1 inner
+  exact ⟨(x.1,v),Prod.ext rfl eq⟩
+
+/-- Keep every row in a prefix layer, with its labels reindexed into the prefix alphabet. -/
+noncomputable def helperPrefixRows (i : HelperPrefixRow) : List HelperPrefixVertex :=
+  (denseHelperRows (prefixParent i)).map (Function.invFun helperPrefixProjection)
+
+theorem helperPrefixRows_project (i : HelperPrefixRow) :
+    (helperPrefixRows i).map helperPrefixProjection = denseHelperRows (prefixParent i) := by
+  rw [helperPrefixRows,List.map_map]
+  conv_rhs => rw [← List.map_id (denseHelperRows _)]
+  apply List.map_congr_left
+  intro v on
+  exact Function.invFun_eq (helperPrefixRows_projection_range on)
+
+theorem helperPrefixRows_length (i : HelperPrefixRow) : (helperPrefixRows i).length = 32 := by
+  simp only [helperPrefixRows,List.length_map,denseHelperRows_length]
+
+theorem helperPrefixRows_nodup (i : HelperPrefixRow) : (helperPrefixRows i).Nodup :=
+  List.Nodup.of_map helperPrefixProjection
+    ((helperPrefixRows_project i).symm ▸ (denseHelperRows_spec.2.2.2.2.1 _).1)
+
+theorem helperPrefixRows_distinct : Function.Injective helperPrefixRows := by
+  intro i j eq
+  have orig := congrArg (List.map helperPrefixProjection) eq
+  rw [helperPrefixRows_project,helperPrefixRows_project] at orig
+  exact prefixParent_strictMono.injective (denseHelperRows_spec.2.2.2.1 orig)
+
+private def prefixRole (v : Fin 102 ×ₗ SharedGroup) : Fin 3 × Fin 51 :=
+  let r : Fin 2 × Fin 51 := finProdFinEquiv.symm (ofLex v).1
+  (r.1.succ,r.2)
+
+private theorem prefixRole_color (v : Fin 102 ×ₗ SharedGroup) :
+    (ofLex (prefixHelperProjection v)).1 = helperColor (prefixRole v) := by
+  apply Fin.ext
+  let e : Fin 2 × Fin 51 ≃ Fin 102 := finProdFinEquiv
+  have eq := congrArg Fin.val (e.apply_symm_apply (ofLex v).1)
+  change (e.symm (ofLex v).1).2.val +
+      51*(e.symm (ofLex v).1).1.val = (ofLex v).1.val at eq
+  change 51+(ofLex v).1.val = (e.symm (ofLex v).1).2.val +
+      51*((e.symm (ofLex v).1).1.val+1)
+  omega
+
+private noncomputable def prefixArrival (v : Fin 102 ×ₗ SharedGroup) (a : Fin 4) :
+    PrefixInnerIndex :=
+  finProdFinEquiv (ownerNumber (rectangularOwner (prefixHelperProjection v) a), (prefixRole v).2)
+
+private theorem prefixArrival_injective (v : Fin 102 ×ₗ SharedGroup) :
+    Function.Injective (prefixArrival v) := by
+  intro a b eq
+  have owners := ownerNumber.injective (congrArg Prod.fst (finProdFinEquiv.injective eq))
+  exact congrArg Prod.fst owners
+
+private theorem prefixInner_mem (v : Fin 102 ×ₗ SharedGroup) (i : PrefixInnerIndex) :
+    prefixHelperProjection v ∈ helperRows (prefixInnerRow i) ↔
+      ∃ a : Fin 4, prefixArrival v a = i := by
+  obtain ⟨⟨g,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 51 ≃ PrefixInnerIndex).surjective i
+  rw [prefixInner_at]
+  let role := prefixRole v
+  let x := prefixHelperProjection v
+  let owner := ownerNumber.symm g
+  have color := prefixRole_color v
+  have inject : Function.Injective helperColor := fun _ _ eq =>
+    finProdFinEquiv.injective (Fin.ext (congrArg (fun i : Fin 157 => i.val) eq))
+  constructor
+  · intro on
+    have witness : ∃ t : Fin 3, helperLabel owner (some (t,j)) = x := by
+      rcases List.mem_cons.mp on with first | last
+      · exact ⟨1,first.symm⟩
+      · exact ⟨2,(List.mem_singleton.mp last).symm⟩
+    obtain ⟨t,eq⟩ := witness
+    have same : (t,j) = role := inject
+      ((congrArg (fun y : HelperVertex => (ofLex y).1) eq).trans color)
+    have jEq := congrArg Prod.snd same
+    have labelEq : helperLabel owner (some role) = x := by rwa [← same]
+    have ownerEq := (helperLabel_eq_helper_iff x role color owner).mp labelEq
+    refine ⟨owner.1,?_⟩
+    apply congrArg (fun y : Fin ownerCount × Fin 51 => finProdFinEquiv y)
+    exact Prod.ext (by rw [← ownerEq, Equiv.apply_symm_apply]) jEq.symm
+  · rintro ⟨a,eq⟩
+    have model := finProdFinEquiv.injective eq
+    have first := congrArg Prod.fst model
+    have second := congrArg Prod.snd model
+    change ownerNumber (rectangularOwner x a) = g at first
+    change role.2 = j at second
+    have ownerEq : owner = rectangularOwner x a := by
+      apply ownerNumber.injective
+      rw [Equiv.apply_symm_apply, first]
+    have labelEq := (helperLabel_eq_helper_iff x role color owner).mpr
+      (by rw [ownerEq]; rfl)
+    have roleVal : role.1 = 1 ∨ role.1 = 2 := by
+      have positive : 0 < role.1.val := by
+        let e : Fin 2 × Fin 51 ≃ Fin 102 := finProdFinEquiv
+        change 0 < (e.symm (ofLex v).1).1.val+1
+        omega
+      by_cases h : role.1.val = 1
+      · exact Or.inl (Fin.ext h)
+      · exact Or.inr (Fin.ext (by omega))
+    rcases roleVal with firstRole | secondRole
+    · apply List.mem_cons.mpr
+      left
+      change x = helperLabel owner (some (1,j))
+      rw [← labelEq]
+      exact congrArg (fun s : Fin 3 × Fin 51 => helperLabel owner (some s))
+        (Prod.ext firstRole second)
+    · apply List.mem_cons.mpr
+      right
+      apply List.mem_singleton.mpr
+      change x = helperLabel owner (some (2,j))
+      rw [← labelEq]
+      exact congrArg (fun s : Fin 3 × Fin 51 => helperLabel owner (some s))
+        (Prod.ext secondRole second)
+
+private noncomputable def helperPrefixOuter (owner : OuterOwner) (i : PrefixInnerIndex) :
+    HelperPrefixRow :=
+  toLex (i, (ofLex (rectangularLayer owner (prefixInnerRow i))).2)
+
+private theorem helperPrefixOuter_parent (owner : OuterOwner) (i : PrefixInnerIndex) :
+    prefixParent (helperPrefixOuter owner i) = rectangularLayer owner (prefixInnerRow i) := rfl
+
+private theorem helperPrefixRows_mem {owner : OuterOwner} {v : Fin 102 ×ₗ SharedGroup}
+    {i : HelperPrefixRow} :
+    (owner,v) ∈ helperPrefixRows i ↔
+      prefixHelperProjection v ∈ helperRows (prefixInnerRow (ofLex i).1) ∧
+      helperPrefixOuter owner (ofLex i).1 = i := by
+  rw [← List.mem_map_of_injective helperPrefixProjection_injective,helperPrefixRows_project]
+  change (owner,prefixHelperProjection v) ∈ denseHelperRows (prefixParent i) ↔ _
+  rw [denseHelperRows,rectangularLayeredRows_mem]
+  exact and_congr_right (fun _ => by
+    change rectangularLayer owner (prefixInnerRow (ofLex i).1) = prefixParent i ↔ _
+    rw [← helperPrefixOuter_parent]
+    exact prefixParent_strictMono.injective.eq_iff)
+
+private noncomputable def helperPrefixDegreeEmbedding (v : HelperPrefixVertex) :
+    Fin 4 ↪ HelperPrefixRow :=
+  ⟨fun a => helperPrefixOuter v.1 (prefixArrival v.2 a),
+    fun _ _ eq => prefixArrival_injective v.2
+      (congrArg (fun i : HelperPrefixRow => (ofLex i).1) eq)⟩
+
+/-- A retained helper occurs in one prefix row per inner owner color. -/
+theorem helperPrefixRows_degree (v : HelperPrefixVertex) :
+    (occurrences (fun i => (helperPrefixRows i).toFinset) v).card = 4 := by
+  classical
+  have occ : occurrences (fun i => (helperPrefixRows i).toFinset) v =
+      (univ : Finset (Fin 4)).map (helperPrefixDegreeEmbedding v) := by
+    obtain ⟨owner,w⟩ := v
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset,helperPrefixRows_mem,prefixInner_mem,
+      mem_map,mem_univ,true_and]
+    constructor
+    · rintro ⟨⟨a,eq⟩,row⟩
+      exact ⟨a, (congrArg (helperPrefixOuter owner) eq).trans row⟩
+    · rintro ⟨a,rfl⟩
+      exact ⟨⟨a,rfl⟩,rfl⟩
+  rw [occ,card_map,card_univ,Fintype.card_fin]
+
+
+set_option maxRecDepth 10000 in
+/-- Keeping just the prefix rows retains a fifth of the incidences
+while meeting both original budgets and the four original-average caps. -/
+theorem helperPrefixRows_frozen :
+    let n := Fintype.card DenseHelperVertex
+    let p := Fintype.card DenseHelperRow
+    let M := ∑ i, (denseHelperRows i).length
+    Fintype.card HelperPrefixVertex ≤ n ∧ Fintype.card HelperPrefixRow ≤ p ∧
+    5*(∑ i, (helperPrefixRows i).length) = M ∧ frozenListCaps n p M helperPrefixRows := by
+  have inner : Fintype.card (Fin 102 ×ₗ SharedGroup) = 102*Fintype.card SharedGroup := by
+    simpa only [Fintype.card_prod,Fintype.card_fin] using Fintype.card_congr
+      (ofLex : (Fin 102 ×ₗ SharedGroup) ≃ Fin 102 × SharedGroup)
+  have vertices : Fintype.card HelperPrefixVertex = 1632*helperScale := by
+    simp only [HelperPrefixVertex,OuterOwner,LayeredOwner,Fintype.card_prod,Fintype.card_fin,inner]
+    change _ = 1632*(Fintype.card SharedGroup*Fintype.card DenseHelperGroup)
+    ring
+  have families : Fintype.card HelperPrefixRow = 204*helperScale := by
+    have rows : Fintype.card HelperPrefixRow =
+        (ownerCount*51)*Fintype.card DenseHelperGroup := by
+      simpa only [Fintype.card_prod,Fintype.card_fin] using Fintype.card_congr
+        (ofLex : HelperPrefixRow ≃ Fin (ownerCount*51) × DenseHelperGroup)
+    rw [rows]
+    dsimp only [ownerCount,helperScale]
+    ring
+  have mass : (∑ i, (helperPrefixRows i).length) = 6528*helperScale := by
+    simp only [helperPrefixRows_length,sum_const,card_univ,smul_eq_mul,families]
+    ring
+  dsimp only
+  rw [denseHelper_vertex_count,denseHelper_row_count,denseHelper_mass,vertices,families,mass]
+  refine ⟨Nat.mul_le_mul_right _ (by decide),Nat.mul_le_mul_right _ (by decide),by ring,?_⟩
+  have realPos : 0 < (helperScale : ℝ) := Nat.cast_pos.mpr helperScale_pos
+  constructor
+  · intro v
+    rw [helperPrefixRows_degree]
+    push_cast
+    constructor <;> (field_simp [realPos.ne']; nlinarith)
+  · intro i
+    rw [helperPrefixRows_length]
+    push_cast
+    constructor <;> (field_simp [realPos.ne']; nlinarith)
+
+
+private theorem prefixTile_fullFree :
+    BridgeFree (Before (fun j : Fin 51 => [start j,join j])) 5 := by
+  have endpoints {j : Fin 51} {x y : Vertex 51}
+      (step : Before (fun j : Fin 51 => [start j,join j]) j x y) :
+      x = start j ∧ y = join j := by
+    rcases List.mem_cons.mp step.1 with first | last
+    · rcases List.mem_cons.mp step.2.1 with second | last
+      · exact (by simpa only [first,second,lt_self_iff_false] using step.2.2 : False).elim
+      · exact ⟨first,List.mem_singleton.mp last⟩
+    · have first := List.mem_singleton.mp last
+      rcases List.mem_cons.mp step.2.1 with second | last
+      · have ne : start j ≠ join j := by simp [start,join]
+        have impossible := step.2.2
+        rw [first,second] at impossible
+        simp [ne] at impossible
+      · have second := List.mem_singleton.mp last
+        exact (by simpa only [first,second,lt_self_iff_false] using step.2.2 : False).elim
+  intro d _
+  refine ⟨fun b => ?_⟩
+  cases d with
+  | zero =>
+    have arc := (endpoints (b.arcStep 0)).1
+    have river := (endpoints b.riverStep).1
+    apply b.river_ne_arc 0
+    have inject : Function.Injective (start (g := 51)) := fun _ _ e => by
+      simpa [start] using e
+    exact inject (river.symm.trans arc)
+  | succ d =>
+    let a : Fin (d+2) := 0
+    let c : Fin (d+2) := 1
+    have same : a.succ = c.castSucc := Fin.ext rfl
+    have first := (endpoints (b.arcStep a)).2
+    have second := (endpoints (b.arcStep c)).1
+    rw [same,second] at first
+    simp [start,join] at first
+
+private theorem prefixInner_fullFree :
+    BridgeFree (Before (fun i => helperRows (prefixInnerRow i))) 5 := by
+  have repr : (fun i => helperRows (prefixInnerRow i)) =
+      supportTemplateRows (fun j : Fin 51 => [start j,join j])
+        (fun g => helperLabelEmbedding (ownerNumber.symm g)) := by
+    funext i
+    obtain ⟨⟨g,j⟩,rfl⟩ :=
+      (finProdFinEquiv : Fin ownerCount × Fin 51 ≃ PrefixInnerIndex).surjective i
+    rw [prefixInner_at]
+    simp [supportTemplateRows,helperLabelEmbedding]
+  rw [repr]
+  refine supportTemplateRows_fullFree _ _ (fun g => rectangularLayeredOwnerSupport (ownerNumber.symm g))
+    (fun i => by simp [start,join]) prefixTile_fullFree
+    (fun g v => helperLabel_on_support (ownerNumber.symm g) v) ?_
+  have bound := rectangularLayeredOwnerSupport_egirth (w := 4) (q := 157) (radius := 10) (by decide)
+  simpa only using bound.trans_le (pathIncidenceGraph_egirth_le_of_embedding ownerNumber.symm
+    id ownerNumber.symm.injective Function.injective_id (fun {_ _} on => on))
+
+private noncomputable def helperPrefixOwnerSupport (owner : OuterOwner) : List HelperPrefixRow :=
+  List.ofFn (helperPrefixOuter owner)
+
+private theorem helperPrefixOwnerSupport_egirth :
+    (10 : ℕ∞) < (pathIncidenceGraph helperPrefixOwnerSupport).egirth := by
+  refine (rectangularLayeredOwnerSupport_egirth (w := 16) (q := ownerCount*255)
+    (radius := 10) (by decide)).trans_le
+    (pathIncidenceGraph_egirth_le_of_embedding id prefixParent Function.injective_id
+      prefixParent_strictMono.injective ?_)
+  intro owner i on
+  obtain ⟨j,rfl⟩ := List.mem_ofFn.mp on
+  rw [helperPrefixOuter_parent]
+  exact rectangularLayeredOwnerSupport_mem.mpr rfl
+
+set_option maxHeartbeats 1600000 in
+/-- The kept rows exclude full bridges through five. The outer support
+reduces a short bridge to one tile, whose prefix rows only go from starts to joins. -/
+theorem helperPrefixRows_fullFree : BridgeFree (Before helperPrefixRows) 5 := by
+  intro d fit
+  refine ⟨fun b => ?_⟩
+  let owner := (b.vertex 0).1
+  have onSupport {i : HelperPrefixRow} {v : HelperPrefixVertex}
+      (on : v ∈ helperPrefixRows i) : i ∈ helperPrefixOwnerSupport v.1 := by
+    obtain ⟨a,w⟩ := v
+    exact List.mem_ofFn.mpr ⟨(ofLex i).1,(helperPrefixRows_mem.mp on).2⟩
+  have same := b.same_groups_of_high_girth_row_support Prod.fst helperPrefixOwnerSupport
+    (fun {_ _} => onSupport) fit (by exact_mod_cast helperPrefixOwnerSupport_egirth)
+  let parent := fun i : HelperPrefixRow => (ofLex i).1
+  have row {i : HelperPrefixRow} {j : Fin (d+2)} (on : b.vertex j ∈ helperPrefixRows i) :
+      helperPrefixOuter owner (parent i) = i := by
+    change helperPrefixOuter (b.vertex 0).1 (parent i) = i
+    rw [← same j]
+    exact (helperPrefixRows_mem.mp on).2
+  have lift {i : HelperPrefixRow} {a z : Fin (d+2)}
+      (step : Before helperPrefixRows i (b.vertex a) (b.vertex z)) :
+      Before (fun j => helperRows (prefixInnerRow j)) (parent i)
+        (prefixHelperProjection (b.vertex a).2) (prefixHelperProjection (b.vertex z).2) := by
+    have mapped := listBefore_map helperPrefixProjection
+      ((helperPrefixRows_project i).symm ▸ (denseHelperRows_spec.2.2.2.2.1 _).1) step
+    rw [funext helperPrefixRows_project] at mapped
+    have pairs (u : Fin (d+2)) : helperPrefixProjection (b.vertex u) =
+        (owner,prefixHelperProjection (b.vertex u).2) := Prod.ext (same u) rfl
+    rw [pairs a,pairs z] at mapped
+    exact rectangularLayeredRows_step_of_same_owner (tile := helperRows)
+      (i := prefixParent i) helperRows_nodup mapped
+  have arcs (i : Fin (d+1)) := row (b.arcStep i).1
+  have river := row b.riverStep.1
+  let localBridge : Bridge (Before (fun j => helperRows (prefixInnerRow j))) d :=
+    ⟨(fun i => prefixHelperProjection (b.vertex i).2), parent ∘ b.arc, parent b.river,
+      (fun {i j} eq => b.distinctVertices (Prod.ext ((same i).trans (same j).symm)
+        (prefixHelperProjection_injective eq))),
+      (fun {i j} eq => b.distinctArcs ((arcs i).symm.trans
+        ((congrArg (helperPrefixOuter owner) eq).trans (arcs j)))),
+      (fun i eq => b.river_ne_arc i (river.symm.trans
+        ((congrArg (helperPrefixOuter owner) eq).trans (arcs i)))),
+      lift b.riverStep, fun i => lift (b.arcStep i)⟩
+  exact (prefixInner_fullFree fit).false localBridge
+
+end PrefixCleaning
+
 end SharedTerminalTile
 end OnlineReachabilityPreservers

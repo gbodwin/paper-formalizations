@@ -2113,6 +2113,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Counting obstruction at width 51](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L491)
   · [Dense original input and widths](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L596)
   · [No safe shift at the original degree width](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L659).
+
+  On this width-51 input, keeping the two-helper prefix layers gives a
+  distinct simple cleaning with degree four, row length 32 and exactly one
+  fifth of the original mass. It meets both original budgets and all four
+  original-average caps. Full bridges through size five are excluded because
+  the high-girth supports confine them to one tile, where every retained
+  comparison runs from a start helper to a join helper.
+  [Projection to original rows](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L768)
+  · [Distinct retained rows](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L783)
+  · [Exact degree four](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L901)
+  · [Both budgets, four caps, and one fifth of the mass](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L921)
+  · [Full bridge exclusion through five](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1031).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
