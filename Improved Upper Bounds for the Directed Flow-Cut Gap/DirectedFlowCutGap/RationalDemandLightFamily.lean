@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
+import DirectedFlowCutGap.CountedLightFamilyBuilder
 import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalDemandLightLayerGuard
 import DirectedFlowCutGap.RationalWeightedLightBudget
@@ -1686,5 +1687,56 @@ theorem tryAutoScaledCutsPacked_work_le (A : Adjacency n) (w : Weights n) (k fac
     omega
   · change 4 ≤ _
     omega
+
+private def acceptedPackedWeights (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    Option (Weights n) × ℕ :=
+  if 0 < n ∧ n ≤ k ∧ 0 < factor then
+    let prepared := prepareAutoRescaleWithWork A w k factor
+    let (divisor, q, withinBudget) := prepared.1
+    let admissible := binaryDivisorRange divisor
+    (if admissible.1 && withinBudget then some q else none, prepared.2 + admissible.2 + 4)
+  else (none, 4)
+
+private theorem acceptedPackedWeights_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let accepted := acceptedPackedWeights A w k factor
+    (accepted.1.map fun q => (build A q factor k).cuts, accepted.2) =
+      tryAutoScaledCutsPacked A w k factor := by
+  unfold acceptedPackedWeights tryAutoScaledCutsPacked
+  split
+  · dsimp only
+    split <;> rfl
+  · rfl
+
+/-- Run the alternative counted corridor selector only after the packed guard
+accepts. Carry the earlier preparation fee and report three search counters. -/
+def tryAutoCountedCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (Option (List (Finset (Edge n))) × ℕ) × (ℕ × ℕ × ℕ) :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ((none, accepted.2), 0, 0, 0)
+  | some q =>
+    let result := CountedLightFamilyBuilder.buildCounted A q factor k
+    ((some result.1.cuts, accepted.2), result.2)
+
+theorem tryAutoCountedCuts_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoCountedCuts A w k factor).1 = tryAutoScaledCutsPacked A w k factor := by
+  rw [← acceptedPackedWeights_value A w k factor]
+  unfold tryAutoCountedCuts
+  dsimp only
+  split
+  · rename_i _ rejected
+    simp only [rejected, Option.map_none]
+  · rename_i _ q accepted
+    simp only [accepted, Option.map_some, CountedLightFamilyBuilder.buildCounted_value]
+
+theorem tryAutoCountedCuts_bounds (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let observed := (tryAutoCountedCuts A w k factor).2
+    observed.2.1 ≤ 2*observed.1 ∧ observed.2.2 ≤ observed.1 := by
+  unfold tryAutoCountedCuts
+  dsimp only
+  split
+  · simp
+  · rename_i q accepted
+    exact (CountedLightFamilyBuilder.buildCounted_bounds A q factor k).2
 
 end DirectedFlowCutGap.RationalDemandLightFamily

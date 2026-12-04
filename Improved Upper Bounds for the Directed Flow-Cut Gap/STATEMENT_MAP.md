@@ -1297,3 +1297,17 @@ binary comparisons to the preparation cost. The native fixtures preserve
 all prior observations, emit 73 original-valid cuts on acceptance, and
 check both budget refusal and a factor-zero early exit. The cost inside
 the cut builder and addressed-machine structural operations remain separate.
+
+The [counted cut builder](DirectedFlowCutGap/CountedLightFamilyBuilder.lean)
+runs the exact corridor selector at each reached price vector. It
+returns the same complete rational history as the existing builder.
+Its bounds count tree visits, closure checks, and lower-bound calls.
+The visit cap is exponential in the corridor's candidate count. The
+price fields have a width bound in the number of rounds and the width
+of the update multiplier. The packed entry preserves the complete
+optional output and preparation fee, adding these counters only on
+successful preparation. The fixture matches all 73 cuts and records
+511 visits, 657 closure checks and 146 lower-bound calls, with zero
+search work recorded on both refusals. Arithmetic inside each call,
+corridor preparation, and addressed-machine structural time have
+separate obligations.

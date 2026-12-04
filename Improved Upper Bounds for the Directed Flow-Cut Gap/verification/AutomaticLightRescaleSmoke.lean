@@ -59,6 +59,21 @@ private def checkPackedCutConstruction (factor tightFactor : ℕ)
     throw (IO.userError "the packed constructor must retain the original optional cut result")
   IO.println s!"PASS packed constructor emits {expected.length} valid cuts and records preparation {acceptedWork}/{refusedWork}/{invalidWork}"
 
+private def checkCountedConstructor (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let (accepted, visits, closures, prices) := RationalDemandLightFamily.tryAutoCountedCuts A w 4 factor
+  let (refused, refusedVisits, refusedClosures, refusedPrices) :=
+    RationalDemandLightFamily.tryAutoCountedCuts twoPaths twoWeights 4 tightFactor
+  let (invalid, invalidVisits, invalidClosures, invalidPrices) :=
+    RationalDemandLightFamily.tryAutoCountedCuts A w 4 0
+  unless accepted == (some expected, (RationalDemandLightFamily.tryAutoScaledCutsPacked A w 4 factor).2) &&
+      0 < visits && closures ≤ 2 * visits && prices ≤ visits do
+    throw (IO.userError "the counted constructor must preserve accepted cuts and preparation")
+  unless refused.1.isNone && refusedVisits == 0 && refusedClosures == 0 && refusedPrices == 0 &&
+      invalid == (none, 4) && invalidVisits == 0 && invalidClosures == 0 && invalidPrices == 0 do
+    throw (IO.userError "refused preparations must make no counted search calls")
+  IO.println s!"PASS counted constructor preserves the cut sequence and records {visits} visits, {closures} closure calls and {prices} price-bound calls"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -127,3 +142,4 @@ def main : IO Unit := do
   IO.println s!"PASS binary rescaling and budget check record {success.2} units on acceptance and {refusal.2} on refusal"
   checkPackedPreparation factor scale tightFactor
   checkPackedCutConstruction factor tightFactor automatic
+  checkCountedConstructor factor tightFactor automatic
