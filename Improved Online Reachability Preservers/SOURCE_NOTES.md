@@ -907,7 +907,7 @@ count at most the sum of these truncated spans divided by \(L\).
 [Piece widths with shifted cuts](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L146)
 · [Cut count under frozen widths](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L188)
 · [Crossings of one interval](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L210)
-· [Independent offsets by row](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L278).
+· [Independent offsets by row](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L423).
 
 For specified pieces the mask only needs to count ordered cyclic row
 pairs that admit a closing comparison with endpoints in different
@@ -1035,9 +1035,9 @@ initial mask, the chosen widths and cut budget give a frozen
 literal version takes and returns distinct nonempty paths.
 [Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L17)
 · [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L69)
-· [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L115)
-· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L146)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L188).
+· [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L151)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L166)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L208).
 
 The final trim can use the actual cut count. If \(C\) cuts give
 \(p+C\) pieces, and deletion leaves mass \(K\), keeping the heaviest
@@ -1058,6 +1058,29 @@ The literal version takes and returns distinct nonempty paths.
 · [One-third deletion budget](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L80)
 · [Exact ordinary-cut mask](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L149)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L195).
+
+Each eligible internal boundary is cut at exactly one of the
+\(L\) offsets. Averaging therefore controls cuts and crossings
+together. After an initial mask \(D\), give cuts weight \(62M\)
+and the ordered pairs in surviving split triangles weight \(117p\).
+The chosen original-rank shifts pay for both the extra pieces and
+the repair. Let \(S\) be the truncated span sum over surviving
+triangle pairs, still using their original envelopes. At positive
+budgets \(n,p\) and mass \(M\ge n,p\), take simple rows with unique
+intersections and full-bridge exclusion through seven. If
+\(3(L|D|+S)\le LM\) in the dense case \(M>8\max(n,p)\), with
+\(L=\lfloor4M/p\rfloor\), the weighted selection gives a frozen
+\(M/104\) witness. The one-third test uses the averaged span charge.
+The actual deletion cost and chosen cut count satisfy a joint
+budget. The low-mass case uses the elementary witness, and the
+literal version takes and returns distinct nonempty paths.
+[One phase per eligible boundary](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L243)
+· [Average cuts and crossings together](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L358)
+· [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L115)
+· [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L230)
+· [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L287)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L349).
+
 
 
 

@@ -110,21 +110,25 @@ private theorem splitCyclicTriangleRowPairs_subset_exposed
     exact ⟨tri.secondDifferent, tri.closing, _, _, tri.firstDifferent.symm, tri.legsDifferent,
       Or.inr ⟨first,last⟩⟩
 
-/-- Average original-rank offsets over only the triangles that survive
-an initial original incidence mask. -/
-theorem exists_shifted_cuts_with_residual_triangle_pair_bound
+/-- Some independent shifts fit a weighted budget for cuts and
+surviving split-triangle row pairs together. -/
+theorem exists_shifted_residual_pairs_with_cut_budget
     {paths : I → List V} (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
     (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L)
-    (initial : Finset (I × V)) :
+    (cutWeight spanWeight : ℕ) (initial : Finset (I × V)) :
     ∃ offset : I → Fin L,
-      let pieces := packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
       let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
-      L*(splitCyclicTriangleRowPairs paths kept (·.fst)).card ≤ survivingTriangleSpanCharge paths L initial := by
+      L*(cutWeight*cuts.card+spanWeight*(splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤
+        cutWeight*(∑ i, (if L < (paths i).length then (paths i).length-1 else 0))+
+          spanWeight*survivingTriangleSpanCharge paths L initial := by
   classical
   let candidates := (cyclicTriangleOriginalRowPairs (erasePieceIncidences paths initial)).filter
     (fun pair => L < (paths pair.1).length)
-  obtain ⟨offset, bound⟩ := exists_row_offsets_with_crossing_bound positive candidates Prod.fst
+  obtain ⟨offset, bound⟩ := exists_shifted_row_offsets_with_weighted_cut_and_crossing_budget positive
+    (fun i => (paths i).length) cutWeight spanWeight candidates Prod.fst
     (cyclicTriangleRowLower paths) (cyclicTriangleRowUpper paths)
     (fun pair _ => cyclicTriangleRowLower_le_upper paths pair)
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
@@ -136,10 +140,26 @@ theorem exists_shifted_cuts_with_residual_triangle_pair_bound
   have erased := splitCyclicTriangleRowPairs_subset_erased_original contiguous simple initial
   have exposed := splitCyclicTriangleRowPairs_subset_exposed contiguous simple (erasePieceIncidences_sublist pieces dropped)
   have crossed := exposed_cyclic_triangle_rows_subset_crossed indexes ordered positive offset
-  refine ⟨offset, le_trans (Nat.mul_le_mul_left L (card_le_card ?_)) bound⟩
+  refine ⟨offset, le_trans (Nat.mul_le_mul_left L
+    (Nat.add_le_add_left (Nat.mul_le_mul_left spanWeight (card_le_card ?_)) _)) bound⟩
   intro pair inside
   obtain ⟨org, cut⟩ := mem_filter.mp (crossed (exposed inside))
   exact mem_filter.mpr ⟨mem_filter.mpr ⟨erased inside, (mem_filter.mp org).2⟩, cut⟩
+
+/-- Average original-rank offsets over only the triangles that survive
+an initial original incidence mask. -/
+theorem exists_shifted_cuts_with_residual_triangle_pair_bound
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L)
+    (initial : Finset (I × V)) :
+    ∃ offset : I → Fin L,
+      let pieces := packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      L*(splitCyclicTriangleRowPairs paths kept (·.fst)).card ≤ survivingTriangleSpanCharge paths L initial := by
+  obtain ⟨offset, bound⟩ :=
+    exists_shifted_residual_pairs_with_cut_budget indexes ordered simple positive 0 1 initial
+  exact ⟨offset, by simpa using bound⟩
 
 /-- Choose shifted cuts after charging an original mask and the
 old-rank spans of the surviving cyclic row pairs. -/
@@ -203,6 +223,147 @@ theorem regularization_literal_frozen_full_seven_of_surviving_span_charge {n p :
   regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
     paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
       regularization_list_frozen_full_seven_of_surviving_span_charge paths simple (@unique) free
+        hn hp dense long initial span
+
+/-- The actual number of cuts and the remaining split-triangle
+pairs can share one repair budget. -/
+theorem regularization_list_frozen_full_seven_of_weighted_residual_pair_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (enoughN : 8*n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (cuts : Finset (PackedBoundary paths))
+    (width : ∀ j : PackedBlockIndex cuts,
+      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts j).length ≤
+        4*(∑ i, (paths i).length)/p)
+    (pay : let M := ∑ i, (paths i).length
+      let pieces := packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      62*M*cuts.card + 117*p*(initial.card + (splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤ 55*p*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  let pieces := packedPathPiece indexes cuts
+  let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+  let Q := (splitCyclicTriangleRowPairs paths kept (·.fst)).card
+  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
+  obtain ⟨originalMask, _, covers, bound⟩ :=
+    exists_split_cyclic_triangle_cover_of_residual_row_pairs contiguous simple (@unique) initial
+  let deleted := liftOriginalIncidenceMask pieces (·.fst) originalMask
+  have hit := hitsSixStepRepeats_of_cover_split_cyclic_triangles contiguous simple (@unique)
+    free originalMask covers
+  have safe := (fullSeven_erase_contiguous_pieces_iff_hits_six_step_repeats
+    contiguous simple (@unique) free deleted).mpr hit
+  let loss := (pieceIncidences pieces univ ∩ deleted).card
+  let K := ∑ i, (erasePieceIncidences pieces deleted i).length
+  have lossBound : loss ≤ initial.card+Q :=
+    (card_le_card inter_subset_right).trans ((liftOriginalIncidenceMask_card_le contiguous originalMask).trans bound)
+  have count : K+loss=M :=
+    (erasePieceIncidences_mass_add_loss (packedPathPiece_simple simple indexes cuts) univ deleted).trans
+      (packedPathPiece_sum simple indexes cuts)
+  have beforeCancel : 62*M*(p+cuts.card)+117*p*loss ≤ 117*p*K+117*p*loss := by
+    calc
+      _ = 62*M*p+(62*M*cuts.card+117*p*loss) := by ring
+      _ ≤ 62*M*p+(62*M*cuts.card+117*p*(initial.card+Q)) :=
+        Nat.add_le_add_left (Nat.add_le_add_left (Nat.mul_le_mul_left _ lossBound) _) _
+      _ ≤ 62*M*p+55*p*M := Nat.add_le_add_left pay _
+      _ = 117*p*(K+loss) := by rw [count]; ring
+      _ = _ := by ring
+  have massPaid := Nat.le_of_add_le_add_right beforeCancel
+  have realPaid : (62:ℝ)/117*(M:ℝ)*(p+cuts.card:ℕ)≤p*(K:ℝ) := by
+    have paid' : (62:ℝ)*(M:ℝ)*(p+cuts.card:ℕ) ≤ 117*(p:ℝ)*(K:ℝ) := by exact_mod_cast massPaid
+    linarith only [paid']
+  exact regularization_list_frozen_full_of_repaired_packed_pieces_of_mass_ratio
+    (share := (62:ℝ)/117) paths simple hn hp enoughN long (by decide) indexes cuts
+    width deleted safe realPaid (by norm_num)
+
+/-- Jointly choosing shifted cuts and a residual repair can use a
+one-third budget for the initial mask and the averaged surviving span cost. -/
+theorem regularization_list_frozen_full_seven_of_surviving_span_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L*initial.card+survivingTriangleSpanCharge paths L initial) ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let L := 4*M/p
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,legal,cleanFree,keep,upper,caps⟩ :=
+      regularization_list_frozen_low_mass paths simple free.halfFree (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,legal,cleanFree,by omega,upper,caps⟩
+  have high := Nat.lt_of_not_ge low
+  have enoughP : 8*p ≤ M := by
+    have largest := Nat.le_max_right n p
+    omega
+  have enoughN : 8*n ≤ M := by
+    have largest := Nat.le_max_left n p
+    omega
+  have positive : 0 < L := (four_average_width hp long).1
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  obtain ⟨offset, avg⟩ := exists_shifted_residual_pairs_with_cut_budget indexes
+    (fun _ _ => rfl) simple positive (62*M) (117*p) initial
+  let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+  let pieces := packedPathPiece indexes cuts
+  let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+  let Q := (splitCyclicTriangleRowPairs paths kept (·.fst)).card
+  let C := survivingTriangleSpanCharge paths L initial
+  have cutAverage : (∑ i, (if L < (paths i).length then (paths i).length-1 else 0)) ≤ M := by
+    exact sum_le_sum (fun i _ => by split <;> omega)
+  have rawWeighted : L*(62*M*cuts.card+117*p*Q) ≤ 62*M*M+117*p*C :=
+    avg.trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ cutAverage) _)
+  have floor : 31*M ≤ 8*(L*p) := by
+    have wide := four_average_width_product hp (M := M)
+    change 31*M ≤ 8*((4*M/p)*p)
+    omega
+  have cutPay : 62*M*M ≤ 16*p*L*M := by
+    have scaled := Nat.mul_le_mul_right (2*M) floor
+    convert scaled using 1 <;> ring
+  have spanPay : 117*p*(L*initial.card+C) ≤ 39*p*L*M := by
+    have scaled := Nat.mul_le_mul_left (39*p) (span high)
+    convert scaled using 1 <;> ring
+  have budget : L*(62*M*cuts.card+117*p*(initial.card+Q)) ≤ L*(55*p*M) := by
+    calc
+      _ = L*(62*M*cuts.card+117*p*Q)+117*p*L*initial.card := by ring
+      _ ≤ (62*M*M+117*p*C)+117*p*L*initial.card := Nat.add_le_add_right rawWeighted _
+      _ = 62*M*M+117*p*(L*initial.card+C) := by ring
+      _ ≤ 16*p*L*M+39*p*L*M := Nat.add_le_add cutPay spanPay
+      _ = _ := by ring
+  have pay := Nat.le_of_mul_le_mul_left budget positive
+  exact regularization_list_frozen_full_seven_of_weighted_residual_pair_budget paths simple (@unique)
+    free hn hp enoughN long initial cuts (packedPathPiece_shifted_length simple indexes positive offset) pay
+
+/-- The weighted one-third budget also retains a distinct nonempty
+family at the starting averages. -/
+theorem regularization_literal_frozen_full_seven_of_surviving_span_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (nonempty : ∀ i, paths i ≠ []) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L*initial.card+survivingTriangleSpanCharge paths L initial) ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
+    paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_seven_of_surviving_span_third_budget paths simple (@unique) free
         hn hp dense long initial span
 
 end OnlineReachabilityPreservers

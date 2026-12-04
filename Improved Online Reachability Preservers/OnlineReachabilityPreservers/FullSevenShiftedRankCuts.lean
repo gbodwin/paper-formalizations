@@ -239,6 +239,174 @@ theorem shifted_div_cross_card {L a b : ℕ} (positive : 0 < L) (ordered : a ≤
   change bad.card ≤ b-a
   omega
 
+/-- An individual internal rank boundary is cut by exactly one offset. -/
+theorem shifted_boundary_offset_count {L : ℕ} (positive : 0 < L) (position : ℕ) :
+    ((univ : Finset (Fin L)).filter
+      (fun offset => (position+1+offset.val)%L = 0)).card = 1 := by
+  let r := (position+1)%L
+  let chosen : Fin L := ⟨if r=0 then 0 else L-r, by
+    have inside : r < L := Nat.mod_lt _ positive
+    split <;> omega⟩
+  have chosenGood : (position+1+chosen.val)%L = 0 := by
+    rw [Nat.add_mod, Nat.mod_eq_of_lt chosen.isLt]
+    change (r+chosen.val)%L = 0
+    have inside : r < L := Nat.mod_lt _ positive
+    by_cases zero : r = 0
+    · simp [chosen, zero]
+    · have addUp : r+chosen.val = L := by
+        change r+(if r=0 then 0 else L-r) = L
+        rw [ite_eq_right zero]
+        omega
+      rw [addUp, Nat.mod_self]
+  have one : ((univ : Finset (Fin L)).filter
+      (fun offset => (position+1+offset.val)%L = 0)) = {chosen} := by
+    ext t
+    simp only [mem_filter, mem_univ, true_and, mem_singleton]
+    constructor
+    · intro other
+      apply Fin.ext
+      have equal : position+1+t.val ≡ position+1+chosen.val [MOD L] :=
+        (show (position+1+t.val)%L = (position+1+chosen.val)%L by rw [other,chosenGood])
+      have sameResidue := equal.add_left_cancel'
+      simpa only [Nat.ModEq, Nat.mod_eq_of_lt t.isLt, Nat.mod_eq_of_lt chosen.isLt] using sameResidue
+    · rintro rfl
+      exact chosenGood
+  rw [one, card_singleton]
+
+/-- The sum of the cut counts of all offsets on one row equals the
+number of its eligible internal boundaries. -/
+theorem shifted_row_cut_card_sum {L : ℕ} (positive : 0 < L) (length : ℕ) :
+    ∑ offset : Fin L,
+      ((univ : Finset (Fin length)).filter (fun c =>
+        L < length ∧ c.val+1 < length ∧ (c.val+1+offset.val)%L = 0)).card =
+      (if L < length then length-1 else 0) := by
+  by_cases long : L < length
+  · let interior := (univ : Finset (Fin length)).filter (fun c => c.val+1 < length)
+    have count :
+        (∑ t : Fin L, (interior.filter (fun c => (c.val+1+t.val)%L = 0)).card) =
+          interior.card := by
+      simp only [card_eq_sum_ones]
+      simp only [sum_filter]
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro c _
+      rw [← sum_filter, ← card_eq_sum_ones, shifted_boundary_offset_count positive]
+    have size : interior.card = length-1 := by
+      let positions : Fin (length-1) ↪ Fin length :=
+        ⟨fun i => ⟨i.val,by omega⟩, fun _ _ eq => Fin.ext (congrArg (fun j : Fin length => j.val) eq)⟩
+      have mapped : (univ : Finset (Fin (length-1))).map positions = interior := by
+        ext c
+        simp only [mem_map, mem_univ, true_and, mem_filter, interior]
+        constructor
+        · rintro ⟨i,rfl⟩
+          have within := i.isLt
+          change i.val+1 < length
+          omega
+        · intro within
+          exact ⟨⟨c.val,by omega⟩,Fin.ext rfl⟩
+      rw [← mapped, card_map, card_univ, Fintype.card_fin]
+    rw [ite_eq_left long, ← size, ← count]
+    apply sum_congr rfl
+    intro t _
+    simp [interior,long,filter_filter]
+  · simp [long]
+
+/-- One offset balances the number of cuts and the number of crossed
+intervals with any two nonnegative integer weights. -/
+theorem exists_shifted_row_with_weighted_cut_and_crossing_budget {A : Type*} [DecidableEq A]
+    {L : ℕ} (positive : 0 < L) (length cutWeight spanWeight : ℕ)
+    (items : Finset A) (lo hi : A → ℕ) (ordered : ∀ a ∈ items, lo a ≤ hi a) :
+    ∃ t : Fin L,
+      L*(cutWeight*((univ : Finset (Fin length)).filter (fun c =>
+        L < length ∧ c.val+1 < length ∧ (c.val+1+t.val)%L = 0)).card +
+        spanWeight*(items.filter (fun a => (lo a+t.val)/L ≠ (hi a+t.val)/L)).card) ≤
+      cutWeight*(if L < length then length-1 else 0)+
+        spanWeight*(∑ a ∈ items, min L (hi a-lo a)) := by
+  classical
+  let cuts (t : Fin L) := ((univ : Finset (Fin length)).filter (fun c =>
+    L < length ∧ c.val+1 < length ∧ (c.val+1+t.val)%L = 0)).card
+  let crosses (t : Fin L) (a : A) := (lo a+t.val)/L ≠ (hi a+t.val)/L
+  let spans (t : Fin L) := (items.filter (crosses t)).card
+  let cost (t : Fin L) := cutWeight*cuts t + spanWeight*spans t
+  obtain ⟨t, _, least⟩ := exists_min_image (univ : Finset (Fin L)) cost ⟨⟨0, positive⟩, mem_univ _⟩
+  have allSpans : (∑ u : Fin L, spans u) ≤ ∑ a ∈ items, min L (hi a-lo a) := by
+    calc
+      _ = ∑ u : Fin L, ∑ a ∈ items, if crosses u a then (1:ℕ) else 0 := by
+        apply sum_congr rfl
+        intro u _
+        rw [← sum_filter]
+        simp [spans]
+      _ = ∑ a ∈ items, ∑ u : Fin L, if crosses u a then (1:ℕ) else 0 := sum_comm
+      _ ≤ _ := by
+        apply sum_le_sum
+        intro a present
+        rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one]
+        exact shifted_div_cross_card positive (ordered a present)
+  refine ⟨t, ?_⟩
+  change L*cost t ≤ _
+  calc
+    _ = ∑ u : Fin L, cost t := by simp
+    _ ≤ ∑ u : Fin L, cost u := sum_le_sum (fun u _ => least u (mem_univ _))
+    _ = cutWeight*(∑ u : Fin L, cuts u)+spanWeight*(∑ u : Fin L, spans u) := by
+      simp only [cost, sum_add_distrib, mul_sum]
+    _ ≤ _ := by
+      rw [show (∑ u : Fin L, cuts u) = _ from shifted_row_cut_card_sum positive length]
+      exact Nat.add_le_add_left (Nat.mul_le_mul_left spanWeight allSpans) _
+
+/-- Independent row offsets can balance the total counts of cuts
+and crossed spans against a single weighted budget. -/
+theorem exists_shifted_row_offsets_with_weighted_cut_and_crossing_budget {A I : Type*}
+    [Fintype I] [DecidableEq A] {L : ℕ} (positive : 0 < L) (len : I → ℕ)
+    (cutWeight spanWeight : ℕ) (items : Finset A) (row : A → I) (lo hi : A → ℕ)
+    (ordered : ∀ a ∈ items, lo a ≤ hi a) :
+    ∃ offset : I → Fin L,
+      L*(cutWeight*(shiftedRankCuts len offset).card +
+        spanWeight*(items.filter (fun a => (lo a+(offset (row a)).val)/L ≠
+          (hi a+(offset (row a)).val)/L)).card) ≤
+      cutWeight*(∑ i, (if L < len i then len i-1 else 0))+
+        spanWeight*(∑ a ∈ items, min L (hi a-lo a)) := by
+  classical
+  let inRow (i : I) := items.filter (fun a => row a = i)
+  have select (i : I) :=
+    exists_shifted_row_with_weighted_cut_and_crossing_budget positive (len i)
+      cutWeight spanWeight (inRow i) lo hi (fun a on => ordered a (mem_filter.mp on).1)
+  choose offset bounded using select
+  refine ⟨offset, ?_⟩
+  let cuts (i : I) := (univ : Finset (Fin (len i))).filter (fun c =>
+    L < len i ∧ c.val+1 < len i ∧ (c.val+1+(offset i).val)%L = 0)
+  let crosses (a : A) := (lo a+(offset (row a)).val)/L ≠ (hi a+(offset (row a)).val)/L
+  let crossedRow (i : I) :=
+    (inRow i).filter (fun a => (lo a+(offset i).val)/L ≠ (hi a+(offset i).val)/L)
+  have rowTally (i : I) : ((items.filter crosses).filter fun a => row a = i).card =
+      (crossedRow i).card := by
+    congr 1
+    ext a
+    simp only [inRow, mem_filter, crosses, crossedRow]
+    constructor
+    · rintro ⟨⟨on, cut⟩, h⟩
+      exact ⟨⟨on,h⟩, h ▸ cut⟩
+    · rintro ⟨⟨on,h⟩, cut⟩
+      exact ⟨⟨on, h.symm ▸ cut⟩, h⟩
+  have cutSet : shiftedRankCuts len offset = (univ : Finset I).sigma cuts := by
+    ext ⟨i,c⟩
+    simp [shiftedRankCuts, cuts, and_comm]
+  have cutTotal : (shiftedRankCuts len offset).card = ∑ i, (cuts i).card := by
+    rw [cutSet, card_sigma]
+  have spanTotal : (items.filter crosses).card = ∑ i, (crossedRow i).card := by
+    simp only [← rowTally, card_eq_sum_ones]
+    rw [sum_fiberwise_of_maps_to (g := row) (fun _ _ => mem_univ _)]
+  have spanPay : (∑ i : I, ∑ a ∈ inRow i, min L (hi a-lo a)) = ∑ a ∈ items, min L (hi a-lo a) :=
+    sum_fiberwise_of_maps_to (g := row) (fun _ _ => mem_univ _) _
+  change L*(cutWeight*(shiftedRankCuts len offset).card+spanWeight*(items.filter crosses).card) ≤ _
+  rw [cutTotal, spanTotal]
+  calc
+    _ = ∑ i : I, L*(cutWeight*(cuts i).card+spanWeight*(crossedRow i).card) := by
+      simp only [sum_add_distrib, ← mul_sum]
+    _ ≤ ∑ i : I, (cutWeight*(if L < len i then len i-1 else 0)+
+        spanWeight*(∑ a ∈ inRow i, min L (hi a-lo a))) :=
+      sum_le_sum (fun i _ => bounded i)
+    _ = _ := by simp only [sum_add_distrib, ← mul_sum, spanPay]
+
 /-- Some offset crosses no more intervals than the total truncated
 span divided by the width. The bound counts each labelled interval once. -/
 theorem exists_shifted_offset_with_crossing_bound {A : Type*} [DecidableEq A]
@@ -246,32 +414,9 @@ theorem exists_shifted_offset_with_crossing_bound {A : Type*} [DecidableEq A]
     (ordered : ∀ a ∈ items, lo a ≤ hi a) :
     ∃ t : Fin L, L*(items.filter (fun a => (lo a+t.val)/L ≠ (hi a+t.val)/L)).card ≤
       ∑ a ∈ items, min L (hi a-lo a) := by
-  classical
-  let crosses (t : Fin L) (a : A) := (lo a+t.val)/L ≠ (hi a+t.val)/L
-  let tally (t : Fin L) := (items.filter (crosses t)).card
-  obtain ⟨t, _, least⟩ := exists_min_image (univ : Finset (Fin L)) tally
-    ⟨⟨0, positive⟩, mem_univ _⟩
-  refine ⟨t, ?_⟩
-  have total : (∑ u : Fin L, tally u) = ∑ a ∈ items, ((univ : Finset (Fin L)).filter (fun u => crosses u a)).card := by
-    calc
-      _ = ∑ u : Fin L, ∑ a ∈ items, if crosses u a then (1:ℕ) else 0 := by
-        apply sum_congr rfl
-        intro u _
-        rw [← sum_filter]
-        simp [tally]
-      _ = ∑ a ∈ items, ∑ u : Fin L, if crosses u a then (1:ℕ) else 0 := sum_comm
-      _ = _ := by
-        apply sum_congr rfl
-        intro a _
-        rw [← sum_filter]
-        simp
-  change L*tally t ≤ _
-  calc
-    _ = ∑ u : Fin L, tally t := by simp
-    _ ≤ ∑ u : Fin L, tally u := sum_le_sum fun u _ => least u (mem_univ _)
-    _ ≤ _ := by
-      rw [total]
-      exact sum_le_sum fun a inItems => shifted_div_cross_card positive (ordered a inItems)
+  obtain ⟨offset, bound⟩ :=
+    exists_shifted_row_with_weighted_cut_and_crossing_budget positive 0 0 1 items lo hi ordered
+  exact ⟨offset, by simpa using bound⟩
 
 /-- Independent offsets for labelled rows preserve the same total
 crossing bound as in the single-row argument. -/
@@ -281,33 +426,8 @@ theorem exists_row_offsets_with_crossing_bound {A I : Type*} [Fintype I] [Decida
     ∃ offset : I → Fin L,
       L*(items.filter (fun a => (lo a+(offset (row a)).val)/L ≠
         (hi a+(offset (row a)).val)/L)).card ≤ ∑ a ∈ items, min L (hi a-lo a) := by
-  classical
-  let inRow (i : I) := items.filter fun a => row a = i
-  have rowChoice (i : I) :=
-    exists_shifted_offset_with_crossing_bound positive (inRow i) lo hi
-      (fun a on => ordered a (mem_filter.mp on).1)
-  choose offset bounded using rowChoice
-  refine ⟨offset, ?_⟩
-  let crosses (a : A) := (lo a+(offset (row a)).val)/L ≠ (hi a+(offset (row a)).val)/L
-  have rowTally (i : I) :
-      ((items.filter crosses).filter fun a => row a = i).card =
-      ((inRow i).filter fun a => (lo a+(offset i).val)/L ≠ (hi a+(offset i).val)/L).card := by
-    congr 1
-    ext a
-    simp only [inRow, mem_filter, crosses]
-    constructor
-    · rintro ⟨⟨on, cut⟩, h⟩
-      exact ⟨⟨on,h⟩, h ▸ cut⟩
-    · rintro ⟨⟨on,h⟩, cut⟩
-      exact ⟨⟨on, h.symm ▸ cut⟩, h⟩
-  change L*(items.filter crosses).card ≤ _
-  calc
-    _ = L*(∑ i : I, ((items.filter crosses).filter fun a => row a = i).card) := by
-      simp only [card_eq_sum_ones]
-      rw [sum_fiberwise_of_maps_to (g := row) (fun _ _ => mem_univ _)]
-    _ = ∑ i : I, L*((items.filter crosses).filter fun a => row a = i).card := by rw [mul_sum]
-    _ ≤ ∑ i : I, ∑ a ∈ inRow i, min L (hi a-lo a) :=
-      sum_le_sum fun i _ => rowTally i ▸ bounded i
-    _ = _ := sum_fiberwise_of_maps_to (g := row) (fun _ _ => mem_univ _) _
+  obtain ⟨offset, bound⟩ := exists_shifted_row_offsets_with_weighted_cut_and_crossing_budget
+    positive (fun (_ : I) => 0) 0 1 items row lo hi ordered
+  exact ⟨offset, by simpa using bound⟩
 
 end OnlineReachabilityPreservers
