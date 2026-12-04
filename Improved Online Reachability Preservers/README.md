@@ -1133,17 +1133,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   bridge mode. The distinct nonempty version uses cutoff at least two.
   [Degree component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L15)
   · [Row component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L24)
-  · [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L363)
-  · [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L396)
-  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L478)
-  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L562)
-  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L581).
+  · [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L372)
+  · [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L413)
+  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L495)
+  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L590)
+  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L609).
 - If supplied simple admissible rows retain mass \(K\le M\), the
   same component tests can use the widths determined by \(M\). Both
   original budgets and all four caps at the reference averages hold
   with retained mass at least \(M/R\) when \(8(R+2)M\le9RK\).
-  [Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L356)
-  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L546).
+  [Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L365)
+  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L574).
 - For a simple admissible input of mass \(M\), let \(E\) sum the excess
   sizes of the marked components on both axes above their respective
   quarter-width limits. One shared deletion mask removes at most \(E\)
@@ -1200,6 +1200,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Exact cycle-pair survival test](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L231)
   · [Indexed output-average cleaning](OnlineReachabilityPreservers/MarkedCycleTransversalOutputAverage.lean#L21)
   · [Distinct nonempty output-average cleaning](OnlineReachabilityPreservers/MarkedCycleTransversalOutputAverage.lean#L95).
+- On a quarter-sized rectangle of mass \(m\), use widths
+  \(\lfloor2m/n\rfloor\) and \(\lfloor2m/p\rfloor\). An endpoint can fit
+  in one bin or have marked components of size at most one quarter
+  of its width rounded down. Packing and peeling keep both budgets,
+  all four output-average caps, the original cutoff and at least \(m/12\).
+  For positive budgets at most \(M\) and supplied simple admissible rows
+  with retained mass \(M/2\le K\le M\), test every supported quarter-sized
+  rectangle of mass at least \(K/49\) in the dense case \(M>392\max(n,p)\).
+  The output keeps at least
+  \(M/1176\) indexed or \(M/21168\) for distinct nonempty inputs and
+  outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
+  in the distinct nonempty version.
+  [Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
+  · [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L131)
+  · [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L189)
+  · [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L256).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through
