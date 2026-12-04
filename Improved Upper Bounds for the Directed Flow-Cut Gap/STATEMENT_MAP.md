@@ -1145,3 +1145,16 @@ three-cycle with arc weights `1/64, 1, 1`. This entry checks a sufficient
 condition for a short family. Efficient general exact-factor computation,
 unrestricted dense applicability, cut generation from the accepted guard,
 and addressed-machine bit time are separate obligations.
+
+The [checked rational cut constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+builds a nonempty cut list whenever the light-count test accepts. It uses
+clipped weights when their light mass is small. Otherwise the removed weight
+pays for the rescaling within the original total, and the verified path-count
+bound preserves every original demand. The output horizon and marginals use
+the original budget and factor. A separate entry computes that factor with the
+existing exact evaluator, which uses boundary formulas and finite enumeration
+in the general case. The [executable fixture](verification/LightFamilySmoke.lean)
+checks both weight branches, agreement of computed and supplied factors,
+the zero-factor empty cut, and rejection for an insufficient light count.
+The unrestricted dense short-family theorem and the full machine-time bound
+remain open.

@@ -57,6 +57,44 @@ private theorem cutoff_eq (k factor : ℕ) :
   simp only [cutoff, originalLightCutoff, NNRat.cast_inv, NNRat.cast_mul,
     NNRat.cast_natCast, NNRat.cast_ofNat]
 
+/-- Acceptance supplies the original demand-path count bound and the size
+conditions for the original clipped weight budget. -/
+theorem accepts_path_count (A : Adjacency n) (w : Weights n) (k j factor : ℕ)
+    (accept : accepts A w k j factor = true) :
+    0 < n ∧ n ≤ k ∧ j ≤ k ∧
+      (j : ℝ≥0) * totalEdgeWeight (graph A) (fun a => min 1 (weights w a)) ≤ k ∧
+      ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+        ∀ p : SimplePath (graph A) s t,
+          (p.edges.filter fun e => 0 < lightWeight (graph A) (fun a => min 1 (weights w a))
+            (originalLightCutoff k factor) e).card ≤ j := by
+  obtain ⟨size, guard⟩ := Bool.and_eq_true_iff.mp accept
+  obtain ⟨hn, nk, jk, mass⟩ := of_decide_eq_true size
+  have clippedMass : (j : ℝ≥0) * totalEdgeWeight (graph A) (fun a => min 1 (weights w a)) ≤ k := by
+    simpa only [NNRat.cast_mul, NNRat.cast_natCast, clippedTotal_eq] using
+      (NNRat.cast_le (K := ℝ≥0)).mpr mass
+  refine ⟨hn, nk, jk, clippedMass, ?_⟩
+  intro s t far p
+  apply lightCount_of_guard p _ _ (fun e => A[e.1.val][e.2.val])
+    (fun e => (marks A w (cutoff k factor))[e.1.val][e.2.val]) (targets (demands A w))
+    (fun e he => (mem_graphEdges (graph A) e).mp he) ?_ ?_ guard
+  · intro e _ positive
+    have comparison : clipped A w e ≤ cutoff k factor ↔
+        actualEdgeWeight (graph A) (fun a => min 1 (weights w a)) e ≤ originalLightCutoff k factor := by
+      rw [← NNRat.cast_le (K := ℝ≥0), cutoff_eq, clipped_eq]
+    rw [lightWeight] at positive
+    have within := comparison.mpr (by
+      split at positive
+      · assumption
+      · exact (lt_irrefl _ positive).elim)
+    have positiveQ : 0 < clipped A w e := by
+      rw [← NNRat.cast_lt (K := ℝ≥0), NNRat.cast_zero, clipped_eq]
+      simpa [comparison.mp within] using positive
+    rcases e with ⟨u,v⟩
+    simp only [marks, Vector.getElem_ofFn, Fin.eta, decide_eq_true_eq]
+    exact ⟨positiveQ, within⟩
+  · apply List.mem_filterMap.mpr
+    exact ⟨(s,t), (demands_iff A w _).mpr far, by simp⟩
+
 /-- If the supplied factor is exact, acceptance certifies a short cut family
 at the original rational input's total weight. -/
 theorem accepts_sound (A : Adjacency n) (w : Weights n) (k j factor : ℕ)
@@ -70,34 +108,8 @@ theorem accepts_sound (A : Adjacency n) (w : Weights n) (k j factor : ℕ)
           IsIntegralEdgeCut (graph A) (X i) (edgeThresholdDemands (graph A) (weights w))) ∧
         ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
           16 * α * (weights w e : ℝ) := by
-  obtain ⟨size, guard⟩ := Bool.and_eq_true_iff.mp accept
-  obtain ⟨hn, nk, jk, mass⟩ := of_decide_eq_true size
-  have clippedMass : (j : ℝ≥0) * totalEdgeWeight (graph A) (fun a => min 1 (weights w a)) ≤ k := by
-    simpa only [NNRat.cast_mul, NNRat.cast_natCast, clippedTotal_eq] using
-      (NNRat.cast_le (K := ℝ≥0)).mpr mass
-  apply edge_uniform_of_checked_light_layers_at_scale hn nk jk (graph A) (weights w)
-    (fun e => A[e.1.val][e.2.val]) (fun e => (marks A w (cutoff k factor))[e.1.val][e.2.val])
-    (targets (demands A w)) clippedMass (fun e he => (mem_graphEdges (graph A) e).mp he) ?_ ?_ guard
-  · dsimp only
-    intro e _ positive
-    have comparison : clipped A w e ≤ cutoff k factor ↔
-        actualEdgeWeight (graph A) (fun a => min 1 (weights w a)) e ≤ originalLightCutoff k factor := by
-      rw [← NNRat.cast_le (K := ℝ≥0), cutoff_eq, clipped_eq]
-    change 0 < lightWeight (graph A) (fun a => min 1 (weights w a))
-      (originalLightCutoff k _) e at positive
-    rw [← exactFactor, lightWeight] at positive
-    have within := comparison.mpr (by
-      split at positive
-      · assumption
-      · exact (lt_irrefl _ positive).elim)
-    have positiveQ : 0 < clipped A w e := by
-      rw [← NNRat.cast_lt (K := ℝ≥0), NNRat.cast_zero, clipped_eq]
-      simpa [comparison.mp within] using positive
-    rcases e with ⟨u,v⟩
-    simp only [marks, Vector.getElem_ofFn, Fin.eta, decide_eq_true_eq]
-    exact ⟨positiveQ, within⟩
-  · intro s t far
-    apply List.mem_filterMap.mpr
-    exact ⟨(s,t), (demands_iff A w _).mpr far, by simp⟩
+  obtain ⟨hn, nk, jk, size, count⟩ := accepts_path_count A w k j factor accept
+  apply edge_uniform_of_demand_light_count_at_scale hn nk jk (graph A) (weights w) size
+  simpa only [← exactFactor] using count
 
 end DirectedFlowCutGap.RationalDemandLightLayerGuard

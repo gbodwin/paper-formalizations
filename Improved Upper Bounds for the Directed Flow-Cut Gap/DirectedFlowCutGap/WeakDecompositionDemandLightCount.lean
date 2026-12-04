@@ -11,7 +11,9 @@ open scoped NNReal ENNReal BigOperators
 open WeakDecomposition
 attribute [local instance] Classical.propDecidable
 
-private theorem light_path_weight_le {n j : ℕ} {G : Digraph (Fin n)} {s t : Fin n}
+/-- A simple path with at most `j` positive light arcs loses at most `j*d`
+when arcs of weight at most `d` are dropped. -/
+theorem light_path_weight_le {n j : ℕ} {G : Digraph (Fin n)} {s t : Fin n}
     (p : SimplePath G s t) (w : Fin n × Fin n → ℝ≥0) (d : ℝ≥0)
     (count : (p.edges.filter fun e => 0 < lightWeight G w d e).card ≤ j) :
     p.edgeWeight (lightWeight G w d) ≤ (j : ℝ≥0) * d := by

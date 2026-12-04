@@ -1,0 +1,468 @@
+import DirectedFlowCutGap.RationalDemandLightLayerGuard
+import DirectedFlowCutGap.RationalPrunedEdgeFamily
+import DirectedFlowCutGap.BinaryRawRational
+import DirectedFlowCutGap.RationalUniversalEdgeFactor
+
+/-! Build a uniform cut list after checking the clipped or rescaled rational
+instance at the original factor. -/
+
+namespace DirectedFlowCutGap.RationalDemandLightFamily
+
+open scoped NNReal NNRat BigOperators
+open BinaryFractionalWalkOracle (Adjacency graph)
+open RationalEdgeThresholds (Weights weights demands demands_iff)
+open RationalExactEdgeOracle (Edge)
+open RationalEdgeDecomposition (Good originalWeight originalTotal)
+open RationalOriginalEdgeFamily (floor lightMass horizon build build_length build_spec)
+open ExactFlowCutGap
+
+variable {n : ℕ}
+
+private def weightTable (f : Edge n → ℚ≥0) : Weights n :=
+  Vector.ofFn fun u => Vector.ofFn fun v =>
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (f (u,v)))).1
+
+/-- Clip actual weights at one while preserving their rational encoding. -/
+def clippedTable (A : Adjacency n) (w : Weights n) : Weights n :=
+  weightTable fun e => min 1 (originalWeight A w e)
+
+private def rescaledTable (A : Adjacency n) (w : Weights n) (d scale : ℚ≥0) : Weights n :=
+  let clipped := clippedTable A w
+  weightTable fun e =>
+    let q := originalWeight A clipped e
+    if q ≤ d then 0 else min 1 (q/scale)
+
+private def adjusted (A : Adjacency n) (w : Weights n) (k j factor : ℕ) : Weights n :=
+  let clipped := clippedTable A w
+  if lightMass A clipped factor k ≤ 1/4 then clipped
+  else rescaledTable A w (floor k factor) (1-(j : ℚ≥0)*floor k factor)
+
+private def ValidAdjustment (A : Adjacency n) (w q : Weights n) (k factor : ℕ) : Prop :=
+  originalTotal A q ≤ originalTotal A w ∧
+  lightMass A q factor k ≤ 1/4 ∧
+  demands A w ⊆ demands A q ∧
+  ∀ e, originalWeight A q e ≤ 2 * originalWeight A w e
+
+private theorem weightTable_actual (A : Adjacency n) (f : Edge n → ℚ≥0) (e : Edge n)
+    (arc : (graph A).Adj e.1 e.2) : originalWeight A (weightTable f) e = f e := by
+  rcases e with ⟨u,v⟩
+  have actual : A[u.val][v.val] = true := arc
+  simp [weightTable, RationalEdgeDecomposition.originalWeight, actual,
+    RationalEdgeDecomposition.weightQ, BinaryFractionalWalkOracle.decodeCost,
+    RationalEdgeThresholds.cost, BinaryRawRational.encode_eq]
+
+private theorem clippedTable_weight (A : Adjacency n) (w : Weights n) (e : Edge n) :
+    originalWeight A (clippedTable A w) e = min 1 (originalWeight A w e) := by
+  by_cases arc : (graph A).Adj e.1 e.2
+  · exact weightTable_actual A _ e arc
+  · have noArc : A[e.1.val][e.2.val] ≠ true := arc
+    simp [RationalEdgeDecomposition.originalWeight, noArc]
+
+private theorem clippedTable_value (A : Adjacency n) (w : Weights n) (e : Edge n)
+    (arc : (graph A).Adj e.1 e.2) : weights (clippedTable A w) e = min 1 (weights w e) := by
+  have casted := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) (clippedTable_weight A w e)
+  rw [NNRat.cast_min, NNRat.cast_one, RationalEdgeDecomposition.originalWeight_eq,
+    RationalEdgeDecomposition.originalWeight_eq, actualEdgeWeight_of_adj _ _ arc,
+    actualEdgeWeight_of_adj _ _ arc] at casted
+  exact casted
+
+private theorem total_cast (A : Adjacency n) (w : Weights n) :
+    (originalTotal A w : ℝ≥0) = totalEdgeWeight (graph A) (weights w) := by
+  simp only [originalTotal, NNRat.cast_sum, RationalEdgeDecomposition.originalWeight_eq]
+  exact_mod_cast WeakDecomposition.sum_actualEdgeWeight (graph A) (weights w)
+
+private theorem rescaledTable_weight (A : Adjacency n) (w : Weights n) (d scale : ℚ≥0)
+    (e : Edge n) :
+    let q := originalWeight A (clippedTable A w) e
+    originalWeight A (rescaledTable A w d scale) e = if q ≤ d then 0 else min 1 (q/scale) := by
+  by_cases arc : (graph A).Adj e.1 e.2
+  · exact weightTable_actual A
+      (fun a => if originalWeight A (clippedTable A w) a ≤ d then 0
+        else min 1 (originalWeight A (clippedTable A w) a / scale)) e arc
+  · have noArc : A[e.1.val][e.2.val] ≠ true := arc
+    simp [RationalEdgeDecomposition.originalWeight, noArc]
+
+private theorem rescaledTable_weight_le (A : Adjacency n) (w : Weights n) (d scale : ℚ≥0)
+    (lower : (1/2 : ℚ≥0) ≤ scale) (e : Edge n) :
+    originalWeight A (rescaledTable A w d scale) e ≤ 2 * originalWeight A w e := by
+  have positive : 0 < scale := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le lower
+  rw [rescaledTable_weight]
+  split
+  · exact zero_le
+  · apply (min_le_right _ _).trans
+    apply (div_le_iff₀ positive).mpr
+    have bound : originalWeight A (clippedTable A w) e ≤ originalWeight A w e :=
+      (clippedTable_weight A w e).le.trans (min_le_right _ _)
+    apply bound.trans
+    calc
+      _ = (2 * originalWeight A w e) * (1/2) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left lower zero_le
+
+private theorem rescaledTable_no_light (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) (positive : 0 < scale) (upper : scale ≤ 1) (short : floor k factor < 1) :
+    lightMass A (rescaledTable A w (floor k factor) scale) factor k = 0 := by
+  unfold lightMass
+  rw [Finset.sum_eq_zero, mul_zero]
+  intro e member
+  have tiny := (Finset.mem_filter.mp member).2
+  rw [rescaledTable_weight]
+  split
+  · rfl
+  · rename_i keep
+    let q := originalWeight A (clippedTable A w) e
+    have q_le : q ≤ q / scale := by
+      apply (le_div_iff₀ positive).mpr
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left upper (show 0 ≤ q from zero_le)
+    have big : floor k factor < min 1 (q/scale) :=
+      lt_min short ((lt_of_not_ge keep).trans_le q_le)
+    rw [rescaledTable_weight] at tiny
+    simp only [keep, ite_false] at tiny
+    exact (not_lt_of_ge big.le tiny).elim
+
+private theorem rescaledTable_total_le (A : Adjacency n) (w : Weights n) {k j factor : ℕ}
+    (hk : 0 < k) (positiveFactor : 0 < factor) (jk : j ≤ k)
+    (size : (j : ℚ≥0) * originalTotal A (clippedTable A w) ≤ k)
+    (large : ¬lightMass A (clippedTable A w) factor k ≤ 1/4) :
+    let d := floor k factor
+    let scale := 1-(j : ℚ≥0)*d
+    originalTotal A (rescaledTable A w d scale) ≤ originalTotal A w := by
+  classical
+  let d := floor k factor
+  let q := originalWeight A (clippedTable A w)
+  let C := originalTotal A (clippedTable A w)
+  let loss := (j : ℚ≥0) * d
+  let scale := 1-loss
+  let retained (e : Edge n) := if q e ≤ d then 0 else q e
+  let removed := ∑ e ∈ Finset.univ.filter (fun e => q e ≤ d), q e
+  have cutoffProps := originalLightCutoff_bounds jk hk positiveFactor
+  have d_cast : (d : ℝ) = (originalLightCutoff k factor : ℝ) := by
+    simp [d, floor, originalLightCutoff]
+  have lossReal : (loss : ℝ) ≤ 1/4 := by
+    simpa only [loss, NNRat.cast_mul, NNRat.cast_natCast, d_cast] using cutoffProps.2
+  have lossLe : loss ≤ 1 := by
+    apply (NNRat.cast_le (K := ℝ)).mp
+    simpa only [NNRat.cast_one] using lossReal.trans (by norm_num : (1/4 : ℝ) ≤ 1)
+  have scaleReal : (scale : ℝ) = 1-(loss : ℝ) := by
+    have paid : scale + loss = 1 := tsub_add_cancel_of_le lossLe
+    have casted := congrArg (fun a : ℚ≥0 => (a : ℝ)) paid
+    simp only [NNRat.cast_add, NNRat.cast_one] at casted
+    linarith
+  have scalePos : 0 < scale := by
+    apply (NNRat.cast_pos (K := ℝ)).mp
+    rw [scaleReal]
+    linarith
+  have strict_removed : lightMass A (clippedTable A w) factor k ≤ (factor : ℚ≥0) * removed := by
+    apply mul_le_mul_of_nonneg_left _ zero_le
+    exact Finset.sum_le_sum_of_subset (fun _ hx =>
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hx).2.le⟩)
+  have greater : (1/4 : ℚ≥0) < (factor : ℚ≥0) * removed :=
+    (lt_of_not_ge large).trans_le strict_removed
+  have enough : (k : ℝ)*(d : ℝ) ≤ (removed : ℝ) := by
+    have αpos : (0 : ℝ) < factor := by exact_mod_cast positiveFactor
+    have hquarter : (factor : ℝ) * ((k : ℝ)*(d : ℝ)) = 1/4 := by
+      simpa only [d_cast] using cutoffProps.1
+    have hgreater : (1/4 : ℝ) < (factor : ℝ) * (removed : ℝ) := by
+      simpa only [NNRat.cast_div, NNRat.cast_one, NNRat.cast_ofNat, NNRat.cast_mul,
+        NNRat.cast_natCast] using (NNRat.cast_lt (K := ℝ)).mpr greater
+    exact le_of_lt ((mul_lt_mul_iff_right₀ αpos).mp (hquarter.trans_lt hgreater))
+  have lossPaid : (C : ℝ)*(loss : ℝ) ≤ (removed : ℝ) := by
+    have sizeReal : (j : ℝ)*(C : ℝ) ≤ (k : ℝ) := by
+      simpa only [C, NNRat.cast_mul, NNRat.cast_natCast] using (NNRat.cast_le (K := ℝ)).mpr size
+    simpa only [loss, NNRat.cast_mul, NNRat.cast_natCast, mul_left_comm, mul_comm, mul_assoc] using
+      (mul_le_mul_of_nonneg_right sizeReal (NNRat.cast_nonneg d)).trans enough
+  have splitMass : (∑ e, retained e) + removed = C := by
+    rw [show removed = ∑ e, (if q e ≤ d then q e else 0) from Finset.sum_filter ..,
+      ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro e _
+    change retained e + (if q e ≤ d then q e else 0) = q e
+    by_cases light : q e ≤ d <;> simp [retained, light]
+  have usable : (∑ e, retained e) ≤ C * scale := by
+    apply (NNRat.cast_le (K := ℝ)).mp
+    have splitReal := congrArg (fun a : ℚ≥0 => (a : ℝ)) splitMass
+    simp only [NNRat.cast_add] at splitReal
+    rw [NNRat.cast_mul, scaleReal]
+    linarith [lossPaid]
+  have C_le : C ≤ originalTotal A w :=
+    Finset.sum_le_sum fun e _ => (clippedTable_weight A w e).le.trans (min_le_right _ _)
+  change originalTotal A (rescaledTable A w d scale) ≤ _
+  calc
+    _ ≤ ∑ e, retained e / scale := by
+      apply Finset.sum_le_sum
+      intro e _
+      rw [rescaledTable_weight]
+      by_cases light : q e ≤ d
+      · simp [q, retained, light]
+      · simp [q, retained, light]
+    _ = (∑ e, retained e) / scale := (Finset.sum_div ..).symm
+    _ ≤ C := (div_le_iff₀ scalePos).mpr usable
+    _ ≤ _ := C_le
+
+private theorem clippedTable_demands (A : Adjacency n) (w : Weights n) :
+    demands A w ⊆ demands A (clippedTable A w) := by
+  rintro ⟨s,t⟩ original
+  apply (demands_iff A _ _).mpr
+  apply (coe_le_edgeDistance_iff (graph A) _ s t 1).mpr
+  intro p
+  have same : p.edgeWeight (weights (clippedTable A w)) =
+      p.edgeWeight (fun e => min 1 (weights w e)) := by
+    apply Finset.sum_congr rfl
+    intro e member
+    exact clippedTable_value A w e (p.edge_adj member)
+  rw [same]
+  exact one_le_clamped_path p (weights w)
+    ((coe_le_edgeDistance_iff (graph A) (weights w) s t 1).mp ((demands_iff A w _).mp original) p)
+
+private theorem rescaledTable_demands (A : Adjacency n) (w : Weights n)
+    (d scale : ℚ≥0) (positive : 0 < scale) (loss : ℝ≥0)
+    (scale_eq : (scale : ℝ≥0) = 1-loss)
+    (paths : ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+      ∀ p : SimplePath (graph A) s t,
+        p.edgeWeight (lightWeight (graph A) (fun e => min 1 (weights w e)) (d : ℝ≥0)) ≤ loss) :
+    demands A w ⊆ demands A (rescaledTable A w d scale) := by
+  classical
+  let G := graph A
+  let capped (e : Edge n) := min 1 (weights w e)
+  let actual (e : Edge n) := actualEdgeWeight G capped e
+  let kept (e : Edge n) := if actual e ≤ (d : ℝ≥0) then 0 else actual e
+  let removed := lightWeight G capped (d : ℝ≥0)
+  have positiveReal : 0 < (scale : ℝ≥0) := (NNRat.cast_pos (K := ℝ≥0)).mpr positive
+  intro e demanded
+  obtain ⟨s,t⟩ := e
+  apply (demands_iff A _ _).mpr
+  apply (coe_le_edgeDistance_iff G _ s t 1).mpr
+  intro p
+  have demand := (demands_iff A w (s,t)).mp demanded
+  have original_length : 1 ≤ p.edgeWeight capped :=
+    one_le_clamped_path p (weights w) ((coe_le_edgeDistance_iff G _ s t 1).mp demand p)
+  have divided : p.edgeWeight capped = p.edgeWeight kept + p.edgeWeight removed := by
+    unfold SimplePath.edgeWeight
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro arc inside
+    have value : capped arc = actual arc := (actualEdgeWeight_of_adj G capped (p.edge_adj inside)).symm
+    rw [value]
+    change actual arc = (if actual arc ≤ (d : ℝ≥0) then 0 else actual arc) +
+      (if actual arc ≤ (d : ℝ≥0) then actual arc else 0)
+    split <;> simp
+  have enough : (scale : ℝ≥0) ≤ p.edgeWeight kept := by
+    rw [scale_eq]
+    apply tsub_le_iff_right.mpr
+    exact original_length.trans (divided.trans_le (add_le_add_right (paths s t demand p) _))
+  have rescaled : p.edgeWeight (weights (rescaledTable A w d scale)) =
+      p.edgeWeight (fun arc => min 1 (kept arc / (scale : ℝ≥0))) := by
+    apply Finset.sum_congr rfl
+    intro arc inside
+    have adj := p.edge_adj inside
+    let q := originalWeight A (clippedTable A w) arc
+    have value : (q : ℝ≥0) = actual arc := by
+      rw [show q = originalWeight A (clippedTable A w) arc from rfl,
+        RationalEdgeDecomposition.originalWeight_eq, actualEdgeWeight_of_adj _ _ adj,
+        clippedTable_value A w arc adj, show actual arc = capped arc from actualEdgeWeight_of_adj _ _ adj]
+    have normalized := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) (rescaledTable_weight A w d scale arc)
+    rw [RationalEdgeDecomposition.originalWeight_eq, actualEdgeWeight_of_adj _ _ adj] at normalized
+    rw [normalized]
+    change ((if q ≤ d then 0 else min 1 (q / scale) : ℚ≥0) : ℝ≥0) = _
+    by_cases light : q ≤ d
+    · have compare : actual arc ≤ (d : ℝ≥0) := by
+        rw [← value]
+        exact (NNRat.cast_le (K := ℝ≥0)).mpr light
+      simp [light, kept, compare]
+    · have compare : ¬actual arc ≤ (d : ℝ≥0) := by
+        rw [← value, NNRat.cast_le]
+        exact light
+      simp [light, kept, compare, NNRat.cast_min, NNRat.cast_div, value]
+  rw [rescaled]
+  apply one_le_clamped_path
+  rw [show p.edgeWeight (fun arc => kept arc / (scale : ℝ≥0)) =
+    p.edgeWeight kept / (scale : ℝ≥0) from (Finset.sum_div ..).symm]
+  exact (le_div_iff₀ positiveReal).mpr (by simpa only [one_mul] using enough)
+
+private theorem valid_clipped (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (small : lightMass A (clippedTable A w) factor k ≤ 1/4) :
+    ValidAdjustment A w (clippedTable A w) k factor := by
+  have tally : originalTotal A (clippedTable A w) ≤ originalTotal A w := by
+    unfold originalTotal
+    exact Finset.sum_le_sum fun e _ => (clippedTable_weight A w e).le.trans (min_le_right _ _)
+  refine ⟨tally, small, clippedTable_demands A w, fun e => ?_⟩
+  rw [clippedTable_weight]
+  calc
+    _ ≤ originalWeight A w e := min_le_right _ _
+    _ ≤ _ := by
+      rw [two_mul]
+      exact le_add_of_nonneg_right zero_le
+
+private theorem valid_rescaled (A : Adjacency n) (w : Weights n) (k j factor : ℕ)
+    (accepted : RationalDemandLightLayerGuard.accepts A w k j factor = true)
+    (positive : 0 < factor) (large : ¬lightMass A (clippedTable A w) factor k ≤ 1/4) :
+    let d := floor k factor
+    ValidAdjustment A w (rescaledTable A w d (1-(j : ℚ≥0)*d)) k factor := by
+  obtain ⟨hn, nk, jk, size, count⟩ := RationalDemandLightLayerGuard.accepts_path_count A w k j factor accepted
+  have hk := hn.trans_le nk
+  let d := floor k factor
+  let loss := (j : ℚ≥0)*d
+  let scale := 1-loss
+  let q := rescaledTable A w d scale
+  have casted : (d : ℝ≥0) = originalLightCutoff k factor := by
+    simp only [d, floor, originalLightCutoff, NNRat.cast_inv, NNRat.cast_mul,
+      NNRat.cast_natCast, NNRat.cast_ofNat]
+  have lossReal : (loss : ℝ) ≤ 1/4 := by
+    have dReal : (d : ℝ) = (originalLightCutoff k factor : ℝ) := by
+      simp [d, floor, originalLightCutoff]
+    simpa only [loss, NNRat.cast_mul, NNRat.cast_natCast, dReal] using
+      (originalLightCutoff_bounds jk hk positive).2
+  have loss_le : loss ≤ 1 := by
+    apply (NNRat.cast_le (K := ℝ)).mp
+    simpa only [NNRat.cast_one] using lossReal.trans (by norm_num : (1/4 : ℝ) ≤ 1)
+  have scaleNN : (scale : ℝ≥0) = 1-(loss : ℝ≥0) := by
+    have paid : scale + loss = 1 := tsub_add_cancel_of_le loss_le
+    have cast_paid : (scale : ℝ≥0) + (loss : ℝ≥0) = 1 := by
+      simpa only [NNRat.cast_add, NNRat.cast_one] using congrArg (fun a : ℚ≥0 => (a : ℝ≥0)) paid
+    have enough : (loss : ℝ≥0) ≤ 1 := by
+      simpa only [NNRat.cast_one] using (NNRat.cast_le (K := ℝ≥0)).mpr loss_le
+    exact add_right_cancel (cast_paid.trans (tsub_add_cancel_of_le enough).symm)
+  have half : (1/2 : ℚ≥0) ≤ scale := by
+    apply (NNRat.cast_le (K := ℝ)).mp
+    have paid : scale + loss = 1 := tsub_add_cancel_of_le loss_le
+    have cast_paid := congrArg (fun a : ℚ≥0 => (a : ℝ)) paid
+    simp only [NNRat.cast_add, NNRat.cast_one] at cast_paid
+    simp only [NNRat.cast_div, NNRat.cast_one, NNRat.cast_ofNat]
+    linarith
+  have scalePos := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le half
+  have short : d < 1 := by
+    apply (NNRat.cast_lt (K := ℝ)).mp
+    have dReal : (d : ℝ) = (originalLightCutoff k factor : ℝ) := by
+      simp [d, floor, originalLightCutoff]
+    rw [dReal, NNRat.cast_one]
+    have upper := (originalLightCutoff_bounds (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hk)) hk positive).2
+    push_cast at upper
+    linarith
+  have clipped_total : (originalTotal A (clippedTable A w) : ℝ≥0) =
+      totalEdgeWeight (graph A) (fun e => min 1 (weights w e)) := by
+    rw [total_cast]
+    apply Finset.sum_congr rfl
+    intro e member
+    exact clippedTable_value A w e ((mem_graphEdges _ _).mp member)
+  have sizeQ : (j : ℚ≥0) * originalTotal A (clippedTable A w) ≤ k := by
+    apply (NNRat.cast_le (K := ℝ≥0)).mp
+    simpa only [NNRat.cast_mul, NNRat.cast_natCast, clipped_total] using size
+  have total : originalTotal A q ≤ originalTotal A w :=
+    rescaledTable_total_le A w hk positive jk sizeQ large
+  have mass_zero : lightMass A q factor k = 0 :=
+    rescaledTable_no_light A w k factor scale scalePos tsub_le_self short
+  have inclusion : demands A w ⊆ demands A q := by
+    apply rescaledTable_demands A w d scale scalePos (loss : ℝ≥0) scaleNN
+    intro s t far p
+    rw [casted]
+    simpa only [loss, NNRat.cast_mul, NNRat.cast_natCast, casted] using
+      light_path_weight_le p (fun e => min 1 (weights w e)) (originalLightCutoff k factor) (count s t far p)
+  have mass : lightMass A q factor k ≤ 1/4 := by rw [mass_zero]; positivity
+  exact ⟨total, mass, inclusion, rescaledTable_weight_le A w d scale half⟩
+
+/-- For a successful original demand check, build the finite cut family using
+the clipped or rescaled weights and the supplied original factor. -/
+def tryCuts (A : Adjacency n) (w : Weights n) (k j factor : ℕ) : Option (List (Finset (Edge n))) :=
+  if RationalDemandLightLayerGuard.accepts A w k j factor then
+    if factor = 0 then some (RationalOriginalEdgeFamily.adaptive A w 0).cuts
+    else some (build A (adjusted A w k j factor) factor k).cuts
+  else none
+
+/-- The light-count test is the constructor's only acceptance condition. -/
+theorem tryCuts_acceptance (A : Adjacency n) (w : Weights n) (k j factor : ℕ) :
+    (tryCuts A w k j factor).isSome = RationalDemandLightLayerGuard.accepts A w k j factor := by
+  unfold tryCuts
+  split
+  · rename_i accepted
+    rw [accepted]
+    split <;> rfl
+  · rename_i rejected
+    simp [rejected]
+
+/-- Every returned list is a valid original cut family with a horizon
+computed at the original total weight and a marginal using the given exact
+factor. The exact factor is supplied to the executable. -/
+theorem tryCuts_sound (A : Adjacency n) (w : Weights n) (k j factor : ℕ)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : tryCuts A w k j factor = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  unfold tryCuts at result
+  split at result
+  · rename_i accepted
+    obtain ⟨sizeChecks, _⟩ := Bool.and_eq_true_iff.mp accepted
+    obtain ⟨hn, nk, _, _⟩ := of_decide_eq_true sizeChecks
+    split at result
+    · rename_i zero
+      obtain rfl := Option.some.inj result
+      have oracle : HasEdgeRoundingFactor (graph A) (weights w) 0 := by
+        simpa [← exactFactor, zero] using efg_round_atMost hn (graph A) (weights w) le_rfl
+      have valid := (RationalOriginalEdgeFamily.adaptive_spec_all hn A w 0 (by simpa using oracle)).1
+      have positive := RationalWeakFamily.edgeRounds_pos k (2 * (0 : ℚ≥0) * originalTotal A w + (n : ℚ≥0)^2)
+      refine ⟨?_, ?_, valid, fun e => ?_⟩
+      · simp [RationalOriginalEdgeFamily.adaptive]
+      · simpa [RationalOriginalEdgeFamily.adaptive, zero, horizon] using Nat.succ_le_of_lt positive
+      · simp [RationalOriginalEdgeFamily.adaptive, zero]
+    · rename_i positive
+      obtain rfl := Option.some.inj result
+      let q := adjusted A w k j factor
+      have adjusted_valid : ValidAdjustment A w q k factor := by
+        unfold q adjusted
+        dsimp only
+        split
+        · rename_i small
+          exact valid_clipped A w k factor small
+        · rename_i large
+          exact valid_rescaled A w k j factor accepted (Nat.pos_of_ne_zero positive) large
+      obtain ⟨total, small, included, bound⟩ := adjusted_valid
+      have hTotal : totalEdgeWeight (graph A) (weights q) ≤ totalEdgeWeight (graph A) (weights w) := by
+        rw [← total_cast A q, ← total_cast A w]
+        exact (NNRat.cast_le (K := ℝ≥0)).mpr total
+      have oracle : HasEdgeRoundingFactor (graph A) (weights q) ((factor : ℚ≥0) : ℝ) := by
+        simpa only [NNRat.cast_natCast, exactFactor] using efg_round_atMost hn (graph A) (weights q) hTotal
+      have positiveFactor : 0 < (factor : ℚ≥0) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero positive)
+      have valid := build_spec A q (factor : ℚ≥0) (hn.trans_le nk) positiveFactor small oracle
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [build_length]
+        exact RationalWeakFamily.edgeRounds_pos _ _
+      · rw [build_length]
+        unfold horizon RationalWeakFamily.edgeRounds RationalWeakFamily.edgeMagnitude
+        apply Nat.add_le_add_right
+        apply Nat.mul_le_mul_left
+        apply Nat.size_le_size
+        apply Nat.ceil_mono
+        gcongr
+      · intro X listed
+        obtain ⟨edges, cut⟩ := (valid.1 X listed).1
+        exact ⟨edges, fun s t demand => cut s t (included demand)⟩
+      · intro e
+        have wgt := (NNRat.cast_le (K := ℝ)).mpr (bound e)
+        simp only [NNRat.cast_mul, NNRat.cast_ofNat] at wgt
+        calc
+          _ ≤ 8 * (originalWeight A q e : ℝ) * (factor : ℝ) := by
+            simpa only [NNRat.cast_natCast] using valid.2 e
+          _ ≤ 8 * (2 * (originalWeight A w e : ℝ)) * (factor : ℝ) := by gcongr
+          _ = _ := by ring
+  · contradiction
+
+/-- Compute the original universal factor before checking and constructing the
+short family. The existing factor evaluator enumerates the general case. -/
+def tryCutsUsingExactFactor (A : Adjacency n) (w : Weights n) (k j : ℕ) :
+    Option (List (Finset (Edge n))) :=
+  tryCuts A w k j (RationalUniversalEdgeFactor.compute n (originalTotal A w))
+
+theorem tryCutsUsingExactFactor_sound (A : Adjacency n) (w : Weights n) (k j : ℕ)
+    {cuts : List (Finset (Edge n))}
+    (result : tryCutsUsingExactFactor A w k j = some cuts) :
+    let factor := efg n (totalEdgeWeight (graph A) (weights w))
+    0 < cuts.length ∧ cuts.length ≤ horizon A w (factor : ℚ≥0) k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  have exactFactor : RationalUniversalEdgeFactor.compute n (originalTotal A w) =
+      efg n (totalEdgeWeight (graph A) (weights w)) := by
+    rw [RationalUniversalEdgeFactor.compute_eq, total_cast]
+  simpa only [exactFactor] using tryCuts_sound A w k j _ exactFactor result
+
+end DirectedFlowCutGap.RationalDemandLightFamily

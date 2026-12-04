@@ -173,6 +173,38 @@ theorem edge_uniform_of_light_layers_at_scale {n k j : ℕ}
   exact_mod_cast (demand_light_count_le_layer_label p _ _ (label s) (start s) (step s)).trans
     (finish s t demand _ length)
 
+private theorem lightLabelRow_dominate {n : ℕ} {G : Digraph (Fin n)}
+    (w : Fin n × Fin n → ℝ≥0) (d : ℝ≥0) (adj light : Fin n × Fin n → Bool)
+    (actual : ∀ e ∈ graphEdges G, adj e = true)
+    (marked : ∀ e ∈ graphEdges G, 0 < lightWeight G w d e → light e = true)
+    (s : Fin n) (i : ℕ) (e : Fin n × Fin n) (member : e ∈ graphEdges G) :
+    (lightLabelRow adj light s i)[e.1.val] ≤ (lightLabelRow adj light s (i+1))[e.2.val] ∧
+      (0 < lightWeight G w d e →
+        (lightLabelRow adj light s i)[e.1.val] < (lightLabelRow adj light s (i+1))[e.2.val]) := by
+  have bound := lightLabelRow_step adj light s i e.1 e.2 (actual e member)
+  constructor
+  · split at bound <;> omega
+  · intro pos
+    simp only [marked e member pos, ite_true] at bound
+    omega
+
+/-- A checked target cell bounds the number of positive light arcs on every
+simple path for that source and target. -/
+theorem lightCount_of_guard {n j : ℕ} {G : Digraph (Fin n)} {s t : Fin n}
+    (p : SimplePath G s t) (w : Fin n × Fin n → ℝ≥0) (d : ℝ≥0)
+    (adj light : Fin n × Fin n → Bool) (targets : Fin n → List (Fin n))
+    (actual : ∀ e ∈ graphEdges G, adj e = true)
+    (marked : ∀ e ∈ graphEdges G, 0 < lightWeight G w d e → light e = true)
+    (listed : t ∈ targets s) (accepted : lightLabelGuard adj light targets j = true) :
+    (p.edges.filter fun e => 0 < lightWeight G w d e).card ≤ j := by
+  have length : p.edgeLength < n := by simpa using p.edgeLength_lt_card
+  have counted := demand_light_count_le_layer_label p w d
+    (fun i u => (lightLabelRow adj light s i)[u.val])
+    (le_of_eq (lightLabelRow_source adj light s).symm)
+    (fun i _ => lightLabelRow_dominate w d adj light actual marked s i)
+  have checked := (lightLabelGuard_spec adj light targets j).mp accepted s t listed p.edgeLength length
+  exact_mod_cast counted.trans checked
+
 /-- The computed rows always satisfy the local transition bounds. Checking
 the endpoints at all simple-path lengths suffices to use the original-budget
 horizon. The bits are supplied for the corresponding graph and cutoff. -/
@@ -198,12 +230,7 @@ theorem edge_uniform_of_computed_light_layers_at_scale {n k j : ℕ}
     exact le_of_eq (lightLabelRow_source adj light s).symm
   · dsimp only
     intro s i _ e member
-    have bound := lightLabelRow_step adj light s i e.1 e.2 (actual e member)
-    constructor
-    · split at bound <;> omega
-    · intro pos
-      simp only [marked e member pos, ite_true] at bound
-      omega
+    exact lightLabelRow_dominate _ _ adj light actual (by exact marked) s i e member
 
 /-- Acceptance of the computed row test suffices when the supplied targets
 cover the original threshold demands. Extra arcs, marks or demands may make
