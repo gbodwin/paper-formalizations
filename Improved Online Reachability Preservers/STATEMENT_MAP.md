@@ -8018,6 +8018,23 @@ comparison runs from a start helper to a join helper.
 · [Both budgets, four caps, and one fifth of the mass](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L921)
 · [Full bridge exclusion through five](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1031).
 
+A second cleaning of the same width-51 family keeps all rows and
+uses the original vertex budget exactly. Each center has four copies.
+Put the two incidences of each opposite comparison in the same
+copy at that center. Keeping their endpoint together preserves
+half-bridge exclusion through five even though the copy groups are
+nonconsecutive. Delete twelve middle-helper layers to pay for the
+extra copies. The resulting degrees are eight and 51, the distinct
+simple rows have lengths 16 or 32, and all four original-average caps
+hold. The retained mass is exactly \(81M/85\).
+[Pairs stay in one copy](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1083)
+· [Half-five exclusion in the packed core](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1264)
+· [Exact row projection](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1403)
+· [Dense half-five exclusion](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1414)
+· [Distinct retained rows](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1427)
+· [Degrees eight and 51](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1433)
+· [Exact mass and original caps](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L1457).
+
 
 
 

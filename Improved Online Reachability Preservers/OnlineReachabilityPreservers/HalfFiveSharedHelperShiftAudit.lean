@@ -1071,5 +1071,418 @@ theorem helperPrefixRows_fullFree : BridgeFree (Before helperPrefixRows) 5 := by
 
 end PrefixCleaning
 
+
+section PetalPacking
+
+/-- Pair each petal's incoming and outgoing center incidences, by petal number.
+The odd row positions enumerate the river and final singles in order. -/
+def petalCenterGroup (slot : Fin 255) : Fin 4 :=
+  if slot.val % 2 = 0 then ⟨(slot.val % 102)/26, by omega⟩
+  else ⟨min (slot.val/50) 3, by omega⟩
+
+theorem petalCenterGroup_pairs (j : Fin 51) :
+    petalCenterGroup (inRow 0 j) = petalCenterGroup (outRow 0 j) := by
+  revert j
+  decide +kernel
+
+theorem petalCenterGroup_count (a : Fin 4) :
+    ((univ : Finset (Fin 255)).filter (fun i => i.val < 204 ∧ petalCenterGroup i = a)).card = 51 := by
+  revert a
+  decide +kernel
+
+/-- Retain helpers on colors 12 through 152, and delete the first twelve
+middle-helper layers. The center stays with each surviving row. -/
+def packedPetalKeep : Vertex 51 → Bool
+  | none => true
+  | some (role, j) => if role.val = 0 then decide (12 ≤ j.val) else true
+
+abbrev PackedPetalVertex := (Fin 3 × Fin 51) ⊕ Fin 4
+
+def packedPetalLabel (i : Fin 255) : Vertex 51 → PackedPetalVertex
+  | none => Sum.inr (petalCenterGroup i)
+  | some role => Sum.inl role
+
+def packedPetalRows (i : Fin 255) : List PackedPetalVertex :=
+  ((rows 51 0 i).filter packedPetalKeep).map (packedPetalLabel i)
+
+theorem packedPetalRows_lower (i : Fin 255) : 1 ≤ (packedPetalRows i).length := by
+  revert i
+  decide +kernel
+
+theorem packedPetalRows_upper (i : Fin 255) : (packedPetalRows i).length ≤ 2 := by
+  revert i
+  decide +kernel
+
+theorem packedPetalRows_sum : (∑ i, (packedPetalRows i).length) = 486 := by
+  decide +kernel
+
+private theorem tileStep_fromCenter {g pad : ℕ} {i : Fin (5*g+pad)} {x y : Vertex g}
+    (step : TileStep i x y) (fromCenter : x = center g) :
+    ∃ j : Fin g, i = outRow pad j ∧ y = middle j := by
+  cases step
+  case out j => exact ⟨j,rfl,rfl⟩
+  all_goals simp [center,middle,start,join] at fromCenter
+
+private theorem tileStep_fromMiddle {g pad : ℕ} {i : Fin (5*g+pad)} {x y : Vertex g}
+    (step : TileStep i x y) {j : Fin g} (fromMiddle : x = middle j) : i = inRow pad j := by
+  cases step
+  case incoming k =>
+    have eq : k = j := by simpa [middle] using fromMiddle
+    rw [eq]
+  all_goals simp [center,middle,start,join] at fromMiddle
+
+private theorem tileCenterReturn {i j : Fin 255} {y : Vertex 51}
+    (inPair : TileStep (pad := 0) i (center 51) y)
+    (outPair : TileStep (pad := 0) j y (center 51)) :
+    petalCenterGroup i = petalCenterGroup j := by
+  obtain ⟨k,rfl,rfl⟩ := tileStep_fromCenter inPair rfl
+  rw [tileStep_fromMiddle outPair rfl]
+  exact (petalCenterGroup_pairs k).symm
+
+abbrev PackedHelperVertex := (Fin 141 ×ₗ SharedGroup) ⊕ (HelperOwner × Fin 4)
+
+private def packedAuxProjection (v : Fin 141 ×ₗ SharedGroup) : HelperVertex :=
+  toLex (⟨12+(ofLex v).1.val, by omega⟩, (ofLex v).2)
+
+private theorem packedAuxProjection_injective : Function.Injective packedAuxProjection := by
+  intro a b eq
+  apply ofLex.injective
+  have cols := congrArg (fun x : HelperVertex => (ofLex x).1.val) eq
+  have groups := congrArg (fun x : HelperVertex => (ofLex x).2) eq
+  change 12+(ofLex a).1.val = 12+(ofLex b).1.val at cols
+  exact Prod.ext (Fin.ext (by omega)) groups
+
+private def packAuxLabel (owner : HelperOwner) (role : Fin 3 × Fin 51) :
+    Fin 141 ×ₗ SharedGroup :=
+  let v := helperLabel owner (some role)
+  toLex (⟨(ofLex v).1.val-12, by
+      change (finProdFinEquiv role : Fin 153).val-12 < 141
+      have bound := (finProdFinEquiv role : Fin 153).isLt
+      omega⟩, (ofLex v).2)
+
+private def packedGlobalLabel (owner : HelperOwner) : PackedPetalVertex → PackedHelperVertex
+  | Sum.inl role => Sum.inl (packAuxLabel owner role)
+  | Sum.inr group => Sum.inr (owner,group)
+
+def packedHelperProjection : PackedHelperVertex → HelperVertex
+  | Sum.inl v => packedAuxProjection v
+  | Sum.inr v => helperLabel v.1 none
+
+noncomputable def packedHelperRows (i : HelperIndex) : List PackedHelperVertex :=
+  let (a,j) : Fin ownerCount × Fin 255 := finProdFinEquiv.symm i
+  (packedPetalRows j).map (packedGlobalLabel (ownerNumber.symm a))
+
+private theorem packedHelperRows_at (owner : HelperOwner) (i : Fin 255) :
+    packedHelperRows (petalArrival owner i) = (packedPetalRows i).map (packedGlobalLabel owner) := by
+  simp [packedHelperRows,petalArrival]
+
+private def keepHelper (v : HelperVertex) : Bool := decide (12 ≤ (ofLex v).1.val)
+
+private theorem keepHelper_label (owner : HelperOwner) (x : Vertex 51) :
+    keepHelper (helperLabel owner x) = packedPetalKeep x := by
+  cases x with
+  | none =>
+    change decide (12 ≤ 153+owner.1.val) = true
+    exact decide_eq_true (by omega)
+  | some role =>
+    change decide (12 ≤ (finProdFinEquiv role : Fin 153).val) =
+      if role.1.val = 0 then decide (12 ≤ role.2.val) else true
+    change decide (12 ≤ role.2.val+51*role.1.val) = _
+    split <;> simp_all
+    omega
+
+private theorem packedHelperProjection_label (owner : HelperOwner) (slot : Fin 255)
+    {v : Vertex 51} (keep : packedPetalKeep v = true) :
+    packedHelperProjection (packedGlobalLabel owner (packedPetalLabel slot v)) = helperLabel owner v := by
+  cases v with
+  | none => rfl
+  | some role =>
+    apply ofLex.injective
+    refine Prod.ext (Fin.ext ?_) rfl
+    have low : 12 ≤ (ofLex (helperLabel owner (some role))).1.val := by
+      simpa only [keepHelper,decide_eq_true_eq] using (keepHelper_label owner (some role)).trans keep
+    change 12+((ofLex (helperLabel owner (some role))).1.val-12) = _
+    omega
+
+/-- Each inner row projects to its original order after the fixed helper deletion. -/
+theorem packedHelperRows_project (i : HelperIndex) :
+    (packedHelperRows i).map packedHelperProjection = (helperRows i).filter keepHelper := by
+  obtain ⟨⟨a,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 255 ≃ HelperIndex).surjective i
+  let owner := ownerNumber.symm a
+  have eq : (finProdFinEquiv (a,j) : HelperIndex) = petalArrival owner j := by simp [petalArrival,owner]
+  rw [eq,packedHelperRows_at,helperRows_at,packedPetalRows,List.filter_map]
+  simp only [List.map_map]
+  have keep : keepHelper ∘ helperLabel owner = packedPetalKeep :=
+    funext (keepHelper_label owner)
+  rw [keep]
+  apply List.map_congr_left
+  intro v present
+  exact packedHelperProjection_label owner j ((List.mem_filter.mp present).2)
+
+theorem packedHelperRows_nodup (i : HelperIndex) : (packedHelperRows i).Nodup :=
+  List.Nodup.of_map packedHelperProjection
+    ((packedHelperRows_project i).symm ▸ (helperRows_nodup i).filter _)
+
+private theorem packedHelperRows_step {i x y} (h : Before packedHelperRows i x y) :
+    Before helperRows i (packedHelperProjection x) (packedHelperProjection y) := by
+  have mapped := listBefore_map packedHelperProjection
+    ((packedHelperRows_project i).symm ▸ (helperRows_nodup i).filter _) h
+  rw [funext packedHelperRows_project] at mapped
+  exact listBefore_of_sublist (helperRows_nodup i) List.filter_sublist mapped
+
+private theorem packedHelperRows_center_mem {owner : HelperOwner} {a : Fin 4} {i : HelperIndex}
+    (on : Sum.inr (owner,a) ∈ packedHelperRows i) :
+    ∃ j : Fin 255, petalArrival owner j = i ∧ none ∈ tile51 j ∧ petalCenterGroup j = a := by
+  obtain ⟨⟨g,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 255 ≃ HelperIndex).surjective i
+  let other := ownerNumber.symm g
+  have index : (finProdFinEquiv (g,j) : HelperIndex) = petalArrival other j := by simp [petalArrival,other]
+  rw [index,packedHelperRows_at,packedPetalRows,List.map_map] at on
+  obtain ⟨v,yes,same⟩ := List.mem_map.mp on
+  cases v with
+  | some role => cases same
+  | none =>
+    obtain ⟨eq, copy⟩ := Prod.mk.inj (Sum.inr.inj same)
+    subst owner
+    exact ⟨j,index.symm,(List.mem_filter.mp yes).1,copy⟩
+
+private theorem helperRows_before_at (owner : HelperOwner) {i : Fin 255} {x y : Vertex 51}
+    (on : Before helperRows (petalArrival owner i) (helperLabel owner x) (helperLabel owner y)) :
+    Before tile51 i x y := by
+  let inverse := Function.invFun (helperLabel owner)
+  have undo : Function.LeftInverse inverse (helperLabel owner) :=
+    Function.leftInverse_invFun (helperLabel_injective owner)
+  have row : (helperRows (petalArrival owner i)).map inverse = tile51 i := by
+    rw [helperRows_at,List.map_map,show inverse ∘ helperLabel owner = id from funext undo,List.map_id]
+  have lifted := listBefore_map inverse
+    (row.symm ▸ (rows_nodup (g := 51) (pad := 0) i)) on
+  unfold SourceAudit.BeforeIn at lifted ⊢
+  simpa only [row,undo x,undo y] using lifted
+
+set_option maxRecDepth 10000 in
+/-- Only copied centers can project to a repeated vertex. Their two
+opposite comparisons use the same petal and stay in the same copy. -/
+theorem packedHelperRows_halfFree : HalfBridgeFree (Before packedHelperRows) 5 := by
+  apply helperRows_halfFree.split_list_vertices_five_of_no_split_return packedHelperProjection
+    (fun {_ _ _} => packedHelperRows_step)
+  intro i j x y z first second eq
+  cases x with
+  | inl x =>
+    cases z with
+    | inl z => exact congrArg Sum.inl (packedAuxProjection_injective eq)
+    | inr z =>
+      have cols := congrArg (fun t : HelperVertex => (ofLex t).1.val) eq
+      change 12+(ofLex x).1.val = 153+z.1.1.val at cols
+      omega
+  | inr x =>
+    cases z with
+    | inl z =>
+      have cols := congrArg (fun t : HelperVertex => (ofLex t).1.val) eq
+      change 153+x.1.1.val = 12+(ofLex z).1.val at cols
+      omega
+    | inr z =>
+      obtain ⟨owner,a⟩ := x
+      obtain ⟨other,b⟩ := z
+      change helperLabel owner none = helperLabel other none at eq
+      have owners := (helper_center_is_private eq).1
+      subst other
+      obtain ⟨i₀,rfl,_,aEq⟩ := packedHelperRows_center_mem first.1
+      obtain ⟨j₀,rfl,_,bEq⟩ := packedHelperRows_center_mem second.2.1
+      have left := packedHelperRows_step first
+      have right := packedHelperRows_step second
+      have member := left.2.1
+      rw [helperRows_at] at member
+      obtain ⟨v,_,label⟩ := List.mem_map.mp member
+      have vLeft : Before tile51 i₀ (center 51) v := helperRows_before_at owner (by rwa [label])
+      have vRight : Before tile51 j₀ v (center 51) := helperRows_before_at owner (by rwa [label])
+      have paired := tileCenterReturn (tileStep_iff.mpr vLeft) (tileStep_iff.mpr vRight)
+      exact congrArg (fun s => Sum.inr (owner,s)) (aEq.symm.trans (paired.trans bEq))
+
+private theorem tile51_center_iff (j : Fin 255) : none ∈ tile51 j ↔ j.val < 204 := by
+  revert j
+  decide +kernel
+
+private theorem packedHelperRows_center_iff {owner : HelperOwner} {a : Fin 4} {i : HelperIndex} :
+    Sum.inr (owner,a) ∈ packedHelperRows i ↔
+      ∃ j : Fin 255, j.val < 204 ∧ petalCenterGroup j = a ∧ petalArrival owner j = i := by
+  constructor
+  · intro on
+    obtain ⟨j,row,center,group⟩ := packedHelperRows_center_mem on
+    exact ⟨j,(tile51_center_iff j).mp center,group,row⟩
+  · rintro ⟨j,bound,group,rfl⟩
+    rw [packedHelperRows_at,packedPetalRows,List.map_map]
+    exact List.mem_map.mpr ⟨none,List.mem_filter.mpr ⟨(tile51_center_iff j).mpr bound,rfl⟩,
+      congrArg (fun b => Sum.inr (owner,b)) group⟩
+
+private theorem packedHelperRows_center_degree (owner : HelperOwner) (a : Fin 4) :
+    (occurrences (fun i => (packedHelperRows i).toFinset) (Sum.inr (owner,a))).card = 51 := by
+  classical
+  have matched : occurrences (fun i => (packedHelperRows i).toFinset) (Sum.inr (owner,a)) =
+      ((univ : Finset (Fin 255)).filter (fun j => j.val < 204 ∧ petalCenterGroup j = a)).map
+        (petalArrivalEmbedding owner) := by
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset,packedHelperRows_center_iff,mem_map,
+      mem_filter,mem_univ,true_and,petalArrivalEmbedding,Function.Embedding.coeFn_mk]
+    exact exists_congr fun j => and_assoc.symm
+  rw [matched,card_map,petalCenterGroup_count]
+
+private theorem packedHelperRows_aux_mem (v : Fin 141 ×ₗ SharedGroup) (i : HelperIndex) :
+    Sum.inl v ∈ packedHelperRows i ↔ packedAuxProjection v ∈ helperRows i := by
+  constructor
+  · intro on
+    have mapped := List.mem_map_of_mem (f := packedHelperProjection) on
+    rw [packedHelperRows_project] at mapped
+    exact (List.mem_filter.mp mapped).1
+  · intro on
+    have kept : keepHelper (packedAuxProjection v) = true := by
+      change decide (12 ≤ 12+(ofLex v).1.val) = true
+      exact decide_eq_true (by omega)
+    have target := List.mem_filter.mpr ⟨on,kept⟩
+    rw [← packedHelperRows_project] at target
+    obtain ⟨x,member,eq⟩ := List.mem_map.mp target
+    cases x with
+    | inl w =>
+      obtain rfl := packedAuxProjection_injective eq
+      exact member
+    | inr w =>
+      have color := congrArg (fun t : HelperVertex => (ofLex t).1.val) eq
+      change 153+w.1.1.val = 12+(ofLex v).1.val at color
+      omega
+
+private theorem packedHelperRows_aux_degree (v : Fin 141 ×ₗ SharedGroup) :
+    (occurrences (fun i => (packedHelperRows i).toFinset) (Sum.inl v)).card = 8 := by
+  classical
+  let x := packedAuxProjection v
+  let c : Fin 153 := ⟨12+(ofLex v).1.val,by omega⟩
+  let role : Fin 3 × Fin 51 := finProdFinEquiv.symm c
+  have color : (ofLex x).1 = helperColor role := by
+    change (ofLex x).1 = Fin.castLE _ (finProdFinEquiv role)
+    rw [show (finProdFinEquiv role : Fin 153) = c from Equiv.apply_symm_apply _ _]
+    rfl
+  have matched : occurrences (fun i => (packedHelperRows i).toFinset) (Sum.inl v) =
+      (univ : Finset (Fin 8)).map (helperArrivalEmbedding x role) := by
+    ext i
+    simp only [mem_occurrences,List.mem_toFinset,packedHelperRows_aux_mem,
+      mem_map,mem_univ,true_and,helperArrivalEmbedding,Function.Embedding.coeFn_mk]
+    exact helperRows_helper_mem x role color i
+  rw [matched,card_map,card_univ,Fintype.card_fin]
+
+theorem packedHelperRows_degree (v : PackedHelperVertex) :
+    (occurrences (fun i => (packedHelperRows i).toFinset) v).card =
+      (match v with | Sum.inl _ => 8 | Sum.inr _ => 51) := by
+  rcases v with v | ⟨owner,a⟩
+  · exact packedHelperRows_aux_degree v
+  · exact packedHelperRows_center_degree owner a
+
+private theorem packedHelperRows_length (i : HelperIndex) :
+    1 ≤ (packedHelperRows i).length ∧ (packedHelperRows i).length ≤ 2 := by
+  obtain ⟨⟨g,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 255 ≃ HelperIndex).surjective i
+  simp only [packedHelperRows,Equiv.symm_apply_apply,List.length_map]
+  exact ⟨packedPetalRows_lower j,packedPetalRows_upper j⟩
+
+private theorem packedHelperRows_mass : (∑ i, (packedHelperRows i).length) = 1944*Fintype.card SharedGroup := by
+  calc
+    _ = ∑ s : Fin ownerCount × Fin 255, (packedPetalRows s.2).length :=
+      Fintype.sum_equiv finProdFinEquiv.symm _ _ (fun i => by
+        obtain ⟨⟨g,j⟩,rfl⟩ := (finProdFinEquiv : Fin ownerCount × Fin 255 ≃ HelperIndex).surjective i
+        simp only [packedHelperRows,Equiv.symm_apply_apply,List.length_map])
+    _ = _ := by
+      simp only [Fintype.sum_prod_type,packedPetalRows_sum,sum_const,card_univ,Fintype.card_fin,smul_eq_mul]
+      dsimp only [ownerCount]
+      ring
+
+noncomputable abbrev DensePackedHelperVertex := LayeredOwner 16 (ownerCount*255) 10 × PackedHelperVertex
+
+noncomputable local instance : DecidableEq DensePackedHelperVertex :=
+  @instDecidableEqProd OuterOwner PackedHelperVertex
+    (inferInstanceAs (DecidableEq OuterOwner)) (inferInstanceAs (DecidableEq PackedHelperVertex))
+
+noncomputable def densePackedHelperRows : DenseHelperRow → List DensePackedHelperVertex :=
+  rectangularLayeredRows packedHelperRows
+
+/-- Projection recovers the original row with just the selected middle helpers removed. -/
+theorem densePackedHelperRows_project (i : DenseHelperRow) :
+    (densePackedHelperRows i).map (fun v => (v.1,packedHelperProjection v.2)) =
+      (denseHelperRows i).filter (fun v => keepHelper v.2) := by
+  simp only [densePackedHelperRows,denseHelperRows,rectangularLayeredRows,
+    List.map_flatMap,List.filter_flatMap]
+  apply congrArg (List.flatMap · (List.finRange 16))
+  funext a
+  simpa only [List.map_map,List.filter_map,Function.comp_def] using
+    congrArg (List.map (fun v : HelperVertex => (rectangularOwner i a,v)))
+      (packedHelperRows_project (ofLex i).1)
+
+theorem densePackedHelperRows_halfFree : HalfBridgeFree (Before densePackedHelperRows) 5 :=
+  rectangularLayeredRows_halfFree (w := 16) (radius := 10)
+    packedHelperRows_nodup packedHelperRows_halfFree (by decide) (by decide)
+
+theorem densePackedHelperRows_length (i : DenseHelperRow) :
+    16 ≤ (densePackedHelperRows i).length ∧ (densePackedHelperRows i).length ≤ 32 := by
+  rw [densePackedHelperRows,rectangularLayeredRows_length]
+  obtain ⟨lo,hi⟩ := packedHelperRows_length (ofLex i).1
+  exact ⟨by omega,by omega⟩
+
+theorem densePackedHelperRows_nodup (i : DenseHelperRow) : (densePackedHelperRows i).Nodup :=
+  rectangularLayeredRows_simple packedHelperRows_nodup i
+
+theorem densePackedHelperRows_distinct : Function.Injective densePackedHelperRows :=
+  rectangularLayeredRows_distinct
+    (fun i empty => by have lo := (packedHelperRows_length i).1; rw [empty,List.length_nil] at lo; omega)
+    (by decide) (by decide)
+
+/-- The layered construction preserves the inner degree of each copied label. -/
+theorem densePackedHelperRows_degree (v : DensePackedHelperVertex) :
+    (occurrences (fun i => (densePackedHelperRows i).toFinset) v).card =
+      (match v.2 with | Sum.inl _ => 8 | Sum.inr _ => 51) := by
+  obtain ⟨owner,v⟩ := v
+  rw [densePackedHelperRows,rectangularLayeredRows_occurrences,card_map,packedHelperRows_degree]
+
+private theorem densePackedHelper_vertex_count :
+    Fintype.card DensePackedHelperVertex = 2512*helperScale := by
+  have inner : Fintype.card (Fin 141 ×ₗ SharedGroup) = 141*Fintype.card SharedGroup := by
+    simpa only [Fintype.card_prod,Fintype.card_fin] using Fintype.card_congr
+      (ofLex : (Fin 141 ×ₗ SharedGroup) ≃ Fin 141 × SharedGroup)
+  simp only [DensePackedHelperVertex,LayeredOwner,PackedHelperVertex,HelperOwner,
+    Fintype.card_prod,Fintype.card_sum,Fintype.card_fin,inner]
+  change _ = 2512*(Fintype.card SharedGroup * Fintype.card DenseHelperGroup)
+  ring
+
+private theorem densePackedHelper_mass : (∑ i, (densePackedHelperRows i).length) = 31104*helperScale := by
+  rw [densePackedHelperRows,rectangularLayeredRows_mass,packedHelperRows_mass]
+  dsimp only [helperScale]
+  ring
+
+set_option maxRecDepth 10000 in
+/-- Pairing opposite incidences in nonconsecutive degree blocks and deleting
+twelve helper layers keeps eighty-one eighty-fifths of the original mass. -/
+theorem densePackedHelperRows_frozen :
+    let n := Fintype.card DenseHelperVertex
+    let p := Fintype.card DenseHelperRow
+    let M := ∑ i, (denseHelperRows i).length
+    Fintype.card DensePackedHelperVertex = n ∧
+    85*(∑ i, (densePackedHelperRows i).length) = 81*M ∧
+    frozenListCaps n p M densePackedHelperRows := by
+  dsimp only
+  rw [denseHelper_vertex_count,densePackedHelper_vertex_count,denseHelper_row_count,
+    denseHelper_mass,densePackedHelper_mass]
+  refine ⟨rfl,by ring,?_⟩
+  have pos : 0 < (helperScale : ℝ) := Nat.cast_pos.mpr helperScale_pos
+  constructor
+  · intro v
+    rw [densePackedHelperRows_degree]
+    rcases v with ⟨owner,v | v⟩ <;> push_cast <;>
+      constructor <;> (field_simp [pos.ne']; nlinarith)
+  · intro i
+    obtain ⟨lo,hi⟩ := densePackedHelperRows_length i
+    have low : (16 : ℝ) ≤ (densePackedHelperRows i).length := by exact_mod_cast lo
+    have high : ((densePackedHelperRows i).length : ℝ) ≤ 32 := by exact_mod_cast hi
+    push_cast
+    have len1 : (32640*(helperScale : ℝ))/(4*(1020*(helperScale : ℝ))) = 8 := by field_simp [pos.ne']; ring
+    have len2 : (4*(32640*(helperScale : ℝ)))/(1020*(helperScale : ℝ)) = 128 := by field_simp [pos.ne']; ring
+    rw [Nat.cast_mul] at len1 len2
+    rw [len1,len2]
+    exact ⟨by linarith,by linarith⟩
+
+end PetalPacking
+
 end SharedTerminalTile
 end OnlineReachabilityPreservers
