@@ -321,42 +321,41 @@ theorem shortReturnRowComponent_card_le_project_sublist {I V W : Type*}
     · exact listBefore_ne (step reverse) equal.symm
 
 
-/-- Bounded short-return components can replace an upper length bound
-on the whole original row. Group the repaired vertex incidences first,
-then fit their projected short-return row groups at the original width. -/
-theorem regularization_list_frozen_half_five_of_row_components_and_branching_count {n p : ℕ}
+/-- Use the original benchmarks even when earlier deletions leave a smaller
+input. If its incidence mass is `S` and its branching count is `T`,
+the guard `3*M + 4*T ≤ 4*S` pays for forest repair and both trims. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass {n p M : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
     (hn : 0 < n) (hp : 0 < p)
-    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
     (componentCap : ∀ i, ∀ x ∈ rows i,
-      (shortReturnRowComponent rows 5 i x).card ≤ 4*(∑ j, (rows j).length)/p)
-    (branching : 4*multipleLaterPartnerCount rows ≤ ∑ i, (rows i).length) :
-    let M := ∑ i, (rows i).length
+      (shortReturnRowComponent rows 5 i x).card ≤ 4*M/p)
+    (room : 3*M + 4*multipleLaterPartnerCount rows ≤ 4*(∑ i, (rows i).length)) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
-  let M := ∑ i, (rows i).length
+  let S := ∑ i, (rows i).length
   let D := 4*M/n
   let debt := multipleLaterPartnerCount rows
   have dLarge : 4 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (Nat.mul_le_mul_left _ dense)
   obtain ⟨kept,sub,groups,paid⟩ := exists_capped_opposite_sublists_of_branching_count rows simple D
   let K := ∑ i, (kept i).length
-  have capped : K ≤ M := sum_le_sum (fun i _ => (sub i).length_le)
+  have capped : K ≤ M := (sum_le_sum (fun i _ => (sub i).length_le)).trans upper
   have keptSimple (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
   have keptFree : HalfBridgeFree (Before kept) 5 :=
     localOrderAdmissible_of_sublist (half := true) (k := 5) simple sub free
-  change D*M ≤ (D+1)*K + D*debt at paid
+  change D*S ≤ (D+1)*K + D*debt at paid
   have enoughK : 3*M ≤ 5*K := by
-    have charged : (3*D)*M + D*M ≤ 4*((D+1)*K) + D*M := calc
-      _ = 4*(D*M) := by ring
+    have charged : D*(3*M) + 4*D*debt ≤ 4*((D+1)*K) + 4*D*debt := calc
+      _ = D*(3*M+4*debt) := by ring
+      _ ≤ D*(4*S) := Nat.mul_le_mul_left _ room
+      _ = 4*(D*S) := by ring
       _ ≤ 4*((D+1)*K + D*debt) := Nat.mul_le_mul_left _ paid
-      _ = 4*((D+1)*K) + D*(4*debt) := by ring
-      _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_left _ branching) _
+      _ = _ := by ring
     have bound : D*(3*M) ≤ D*(5*K) := calc
-      _ = (3*D)*M := by ring
       _ ≤ 4*((D+1)*K) := Nat.le_of_add_le_add_right charged
       _ = (4*(D+1))*K := by ring
       _ ≤ (5*D)*K := Nat.mul_le_mul_right _ (by omega)
@@ -407,6 +406,26 @@ theorem regularization_list_frozen_half_five_of_row_components_and_branching_cou
     push_cast at balance
     nlinarith only [curve,vCharge,rCharge,balance]
   exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+
+/-- Bounded short-return components can replace an upper length bound
+on the whole original row. Group the repaired vertex incidences first,
+then fit their projected short-return row groups at the original width. -/
+theorem regularization_list_frozen_half_five_of_row_components_and_branching_count {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (componentCap : ∀ i, ∀ x ∈ rows i,
+      (shortReturnRowComponent rows 5 i x).card ≤ 4*(∑ j, (rows j).length)/p)
+    (branching : 4*multipleLaterPartnerCount rows ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_component_room_and_repair_mass
+    rows simple free hn hp dense long le_rfl componentCap
+  omega
 
 /-- For length-capped half-five families, a small number of branching
 incidences permits forest groups at the original degree width. -/
