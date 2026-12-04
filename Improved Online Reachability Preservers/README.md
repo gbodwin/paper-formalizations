@@ -1929,6 +1929,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare the minimized charges](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L101)
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L107)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L134).
+- Count the union of all eligible triangle events assigned to a contact
+  at a fixed closing-row phase. Put both supporting rows of each pattern
+  in the same group. The count is the size of the fixed-phase fiber
+  minus the product of the individual group avoidance counts.
+  Rounding up bounds the contact charge on its existing scale.
+  The new minimized charge is no larger than the sum-based charge.
+  For simple full-seven-free rows with unique pairwise intersections,
+  positive budgets \(n,p\), \(M>8\max(n,p)\), and \(L=\lfloor4M/p\rfloor\),
+  the supplied original-incidence mask \(D\) and new charge \(A\) give
+  a frozen \(M/104\) witness under \(3(L^3|D|+A)\le L^3M\).
+  [Exact group product](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L152)
+  · [Bound the realized contact](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L177)
+  · [Compare minimized charges](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L219)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L224)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L251).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
