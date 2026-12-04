@@ -12982,10 +12982,18 @@ two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](On
 
 **Per-row forest repair.** For each row, join two of its labels when another
 row orders them oppositely. If these graphs are acyclic after excluding
-the marked incidences, select at least two thirds of the unmarked labels
+coherently marked incidences, select at least two thirds of the unmarked labels
 and retain every marked incidence. The retained rows have at most one
 opposite partner at each occurrence. For unmarked occurrences, two
 distinct partners would require distinct witness labels by half-two
 exclusion, contradicting the degree-one selection within that row. The
-repair yields an original-average half-five witness retaining at least
-one two-hundred-fiftieth of the starting mass. See [Two-thirds forest selection](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L15) · [Marked-cohort repair](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L123) · [Indexed guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L225) · [Unmarked specialization](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L257) · [Distinct nonempty guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L273).
+repair yields an original-average witness for simple half-five-free
+rows meeting the original budget and mass assumptions. The witness
+retains at least one two-hundred-fiftieth of the starting mass. See [Two-thirds forest selection](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L16) · [Marked-cohort repair](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L124) · [Indexed guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L226) · [Unmarked specialization](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L258) · [Distinct nonempty guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L274).
+
+**Per-row forests after deletion.** Before the forest selection, one may
+delete up to one tenth of the original incidences to make the residual
+row graphs acyclic. The coherent marking can be computed on the retained
+rows. The forest selection then keeps at least three fifths of the
+original mass, sufficient for the same frozen half-five guarantee with
+the original two budgets and all four caps. See [Supplied marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L295) · [Automatic reciprocal marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L340).

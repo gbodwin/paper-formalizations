@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.FrozenHalfFourConflicts
 import OnlineReachabilityPreservers.HalfFiveBranchingCleaning
 import OnlineReachabilityPreservers.HalfFiveHybridOppositeCleaning
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -288,5 +289,68 @@ theorem regularization_literal_frozen_half_five_of_marked_acyclic_row_graphs {n 
       (fun long => regularization_list_frozen_half_five_of_marked_acyclic_row_graphs
         rows (fun i => (valid i).2) free mate matched acyclic hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
+
+/-- A small preliminary deletion can make the unmarked row graphs acyclic.
+Keeping two thirds of what remains then pays the original-width fits. -/
+theorem regularization_list_frozen_half_five_of_acyclic_after_erasure {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (removed : Finset (Fin p × Fin n))
+    (mate : Fin p → Fin n → Option (Fin p))
+    (matched : MarkedOppositeCohorts (erasePieceIncidences rows removed) mate)
+    (acyclic : ∀ i, (unmarkedRowOppositeGraph (erasePieceIncidences rows removed) mate i).IsAcyclic)
+    (few : 10*(pieceIncidences rows univ ∩ removed).card ≤ ∑ i, (rows i).length)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok b _ => (allowed ok).false b,by omega,upper,caps⟩
+  · let erased := erasePieceIncidences rows removed
+    let sub := erasePieceIncidences_sublist rows removed
+    have erasedSimple (i) := (sub i).nodup (simple i)
+    have erasedFree : HalfBridgeFree (Before erased) 2 :=
+      localOrderAdmissible_of_sublist (half := true) (k := 2) simple sub
+        (fun k ok => free (by omega))
+    obtain ⟨kept,keptSub,_,unique,large⟩ := exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs
+      erased erasedSimple erasedFree mate matched acyclic
+    have accounting := erasePieceIncidences_mass_add_loss simple univ removed
+    change (∑ i, (erased i).length) + (pieceIncidences rows univ ∩ removed).card = M at accounting
+    have keptOriginal (i) := (keptSub i).trans (sub i)
+    have upper : (∑ i, (kept i).length) ≤ M :=
+      sum_le_sum (fun i _ => (keptOriginal i).length_le)
+    have denseVertices : 8*n ≤ M :=
+      (Nat.mul_le_mul_left 8 (le_max_left n p)).trans (by omega)
+    have denseRows : 8*p ≤ M :=
+      (Nat.mul_le_mul_left 8 (le_max_right n p)).trans (by omega)
+    exact regularization_list_frozen_half_five_of_dense_local_partner_mass kept
+      (fun i => (keptOriginal i).nodup (simple i))
+      (localOrderAdmissible_of_sublist (half := true) (k := 5) simple keptOriginal free)
+      unique hn hp denseVertices denseRows (by omega) upper
+
+
+/-- Mark the reciprocal cohorts on the retained rows and test the residual
+forests, without requiring a supplied marking. -/
+theorem regularization_list_frozen_half_five_of_reciprocal_forests_after_erasure {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (removed : Finset (Fin p × Fin n))
+    (acyclic : let kept := erasePieceIncidences rows removed
+      ∀ i, (unmarkedRowOppositeGraph kept (markReciprocalOppositeCohorts kept) i).IsAcyclic)
+    (few : 10*(pieceIncidences rows univ ∩ removed).card ≤ ∑ i, (rows i).length)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean :=
+  regularization_list_frozen_half_five_of_acyclic_after_erasure rows simple free removed _
+    (markedOppositeCohorts_markReciprocalOppositeCohorts _) acyclic few hn hp dense long
 
 end OnlineReachabilityPreservers
