@@ -341,6 +341,15 @@ all valid rounding factors and the exact least integer factor on the
 automatically selected graph. The evaluator can still enumerate cuts
 and price constraints on that graph.
 
+[Paying for original arcs](DirectedFlowCutGap/PaidOriginalDemandFactor.lean)
+gives an exact all-cost residual equivalence at a fixed factor when every
+paid arc has full deletion allowance. The residual oracle serves the
+original demands. Deleting arcs of weight at least one also preserves the
+threshold demand relation, so the executable evaluator can use the residual
+threshold oracle for every positive integer factor. The original empty-cut
+check determines whether the least factor is zero. The residual evaluator
+can still enumerate cuts and price constraints.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
