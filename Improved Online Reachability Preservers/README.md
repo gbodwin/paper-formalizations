@@ -13302,3 +13302,13 @@ erased first, including under the canonical marking. The nested repair
 above still retains nine of every eleven cells.
 
 [Forced unmarking](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L52) · [Component loss lower bound](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L321) · [All compatible markings](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L367) · [Distinct half-five-free rows at arbitrary density](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L383) · [Canonical test failure](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L415).
+
+**Combined omission budget and direct repair.**
+On simple half-four-free rows, allowing arbitrary ordered sublists before
+applying the combined omission budget is equivalent to retaining at least
+119/200 of the original mass in sublists with at most one opposite partner
+per retained incidence. A sublist repair at that threshold itself gives
+a compatible marking of every retained incidence and zero additional
+component omissions.
+
+[Mark every incidence](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L19) · [Count the protected mass](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L37) · [Equivalence of the two tests](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L48).
