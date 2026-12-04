@@ -9594,4 +9594,12 @@ keeps marked incidences, charges precisely the excess in the unmarked
 components, and leaves those components within the original upper length cap.
 Adding the prior deletion loss and the recomputed high-degree branching
 count to this excess gives the same quarter-mass cost test and the same
-one-hundredth guarantee. See [Exact loss and residual width](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L38) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L98).
+one-hundredth guarantee. See [Exact loss and residual width](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L38) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L135).
+
+**Automatic marking of reciprocal components.** Any opposite comparison
+that a compatible marking can protect belongs to a pair of components that
+use only each other as opposite partners. Marking all such pairs is itself
+compatible. Compute this marking on the retained rows, then apply the
+quarter-mass test to the unmarked component excess and the high-degree
+branching that remains. This leaves an explicit cost to be bounded for
+components with several opposite partners. See [Compatibility of the automatic marking](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L561) · [Necessity of reciprocity](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L584) · [Frozen regularization without prescribed marks](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L154).

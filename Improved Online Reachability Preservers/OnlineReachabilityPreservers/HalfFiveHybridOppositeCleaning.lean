@@ -487,4 +487,120 @@ theorem MarkedOppositeCohorts.eq_of_component
 
 end
 
+section
+
+variable {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+variable {rows : Fin p → List V}
+
+private theorem own_opp_component {i : Fin p} {x : V} (on : x ∈ rows i) :
+    x ∈ shortReturnRowComponent rows 4 i x :=
+  mem_filter.mpr ⟨List.mem_toFinset.mpr on,rfl⟩
+
+/-- An opposite cohort is reciprocal when each component uses only
+the other row as an opposite partner. -/
+def ReciprocalOppositeCohort (rows : Fin p → List V) (i j : Fin p) (x : V) : Prop :=
+  OppositeAtVertex rows x i j ∧
+  (∀ ⦃u v k⦄, u ∈ shortReturnRowComponent rows 4 i x →
+    Before rows i u v → Before rows k v u → k = j) ∧
+  (∀ ⦃u v k⦄, u ∈ shortReturnRowComponent rows 4 j x →
+    Before rows j u v → Before rows k v u → k = i)
+
+private theorem reciprocalOppositeCohort_symm {i j : Fin p} {x : V}
+    (pair : ReciprocalOppositeCohort rows i j x) : ReciprocalOppositeCohort rows j i x :=
+  ⟨pair.1.symm, pair.2.2, pair.2.1⟩
+
+private theorem oppositeComponent_eq_of_edge {i : Fin p} {x y : V}
+    (edge : Edge (shortReturnRowGraph rows 4 i) x y) :
+    shortReturnRowComponent rows 4 i x = shortReturnRowComponent rows 4 i y := by
+  have same := oppositeRowLabel_eq_of_reach (Relation.ReflTransGen.single edge)
+  simp only [shortReturnRowComponent,linkedGroupComponent,same]
+
+private theorem reciprocalOppositeCohort_of_opposite {i j : Fin p} {x y : V}
+    (fwd : Before rows i x y) (bwd : Before rows j y x)
+    (pair : ReciprocalOppositeCohort rows i j x) : ReciprocalOppositeCohort rows i j y := by
+  have iEdge : Edge (shortReturnRowGraph rows 4 i) x y :=
+    shortReturnRowGraph_edge.mpr (Or.inl ⟨fwd,opposite_reaches_backward bwd⟩)
+  have jEdge : Edge (shortReturnRowGraph rows 4 j) y x :=
+    shortReturnRowGraph_edge.mpr (Or.inl ⟨bwd,opposite_reaches_backward fwd⟩)
+  have iC := oppositeComponent_eq_of_edge iEdge
+  have jC := (oppositeComponent_eq_of_edge jEdge).symm
+  refine ⟨⟨x,Or.inr ⟨bwd,fwd⟩⟩,?_,?_⟩
+  · exact iC ▸ pair.2.1
+  · exact jC ▸ pair.2.2
+
+/-- Automatically mark every reciprocal opposite component. -/
+noncomputable def markReciprocalOppositeCohorts (rows : Fin p → List V)
+    (i : Fin p) (x : V) : Option (Fin p) := by
+  classical
+  exact if h : ∃ j, ReciprocalOppositeCohort rows i j x then some (Classical.choose h) else none
+
+open Classical in
+private theorem markReciprocalOppositeCohorts_at_opposite {i j : Fin p} {x : V}
+    (edge : OppositeAtVertex rows x i j) :
+    markReciprocalOppositeCohorts rows i x =
+      (if ReciprocalOppositeCohort rows i j x then some j else none) := by
+  classical
+  have eq {k} (candidate : ReciprocalOppositeCohort rows i k x) : k = j :=
+    by
+      rcases edge with ⟨y,⟨fwd,bwd⟩ | ⟨bwd,fwd⟩⟩
+      · exact (candidate.2.1 (own_opp_component fwd.1) fwd bwd).symm
+      · have edge : Edge (shortReturnRowGraph rows 4 i) y x :=
+          shortReturnRowGraph_edge.mpr (Or.inl ⟨fwd,opposite_reaches_backward bwd⟩)
+        have on := oppositeComponent_eq_of_edge edge ▸ own_opp_component fwd.1
+        exact (candidate.2.1 on fwd bwd).symm
+  by_cases h : ∃ k, ReciprocalOppositeCohort rows i k x
+  · have chosen := Classical.choose_spec h
+    have same := eq chosen
+    have pair : ReciprocalOppositeCohort rows i j x := same ▸ chosen
+    simp [markReciprocalOppositeCohorts,h,same,pair]
+  · have rejected : ¬ ReciprocalOppositeCohort rows i j x := fun pair => h ⟨j,pair⟩
+    simp [markReciprocalOppositeCohorts,h,rejected]
+
+/-- The selected reciprocal cohorts satisfy the four-incidence
+compatibility required for aligned cuts. -/
+theorem markedOppositeCohorts_markReciprocalOppositeCohorts (rows : Fin p → List V) :
+    MarkedOppositeCohorts rows (markReciprocalOppositeCohorts rows) := by
+  classical
+  intro i j x y fwd bwd
+  have iX := markReciprocalOppositeCohorts_at_opposite (⟨y,Or.inl ⟨fwd,bwd⟩⟩ : OppositeAtVertex rows x i j)
+  have iY := markReciprocalOppositeCohorts_at_opposite (⟨x,Or.inr ⟨bwd,fwd⟩⟩ : OppositeAtVertex rows y i j)
+  have jX := markReciprocalOppositeCohorts_at_opposite (⟨y,Or.inr ⟨fwd,bwd⟩⟩ : OppositeAtVertex rows x j i)
+  have jY := markReciprocalOppositeCohorts_at_opposite (⟨x,Or.inl ⟨bwd,fwd⟩⟩ : OppositeAtVertex rows y j i)
+  by_cases h : ReciprocalOppositeCohort rows i j x
+  · have atY := reciprocalOppositeCohort_of_opposite fwd bwd h
+    exact Or.inr ⟨by simpa [h] using iX, by simpa [atY] using iY,
+      by simpa [reciprocalOppositeCohort_symm h] using jX,
+      by simpa [reciprocalOppositeCohort_symm atY] using jY⟩
+  · have noJX : ¬ ReciprocalOppositeCohort rows j i x := fun h' => h (reciprocalOppositeCohort_symm h')
+    have noJY : ¬ ReciprocalOppositeCohort rows j i y := fun h' =>
+      noJX (reciprocalOppositeCohort_of_opposite bwd fwd h')
+    have noIY : ¬ ReciprocalOppositeCohort rows i j y := fun h' => noJY (reciprocalOppositeCohort_symm h')
+    exact Or.inl ⟨by simpa [h] using iX,by simpa [noIY] using iY,
+      by simpa [noJX] using jX,by simpa [noJY] using jY⟩
+
+/-- Any compatible marking of an actual opposite pair is selected by
+the automatic rule. Hence its unmarked set omits only components that
+cannot be protected by this synchronization scheme, apart from isolated vertices. -/
+theorem MarkedOppositeCohorts.reciprocal_of_marked {mate : Fin p → V → Option (Fin p)}
+    (matched : MarkedOppositeCohorts rows mate) {i j : Fin p} {x y : V}
+    (fwd : Before rows i x y) (bwd : Before rows j y x) (marked : mate i x = some j) :
+    ReciprocalOppositeCohort rows i j x := by
+  have mJ : mate j x = some i := by
+    rcases matched fwd bwd with ⟨none,_,_,_⟩ | ⟨_,_,q,_⟩
+    · simp [none] at marked
+    · exact q
+  refine ⟨⟨y,Or.inl ⟨fwd,bwd⟩⟩,?_,?_⟩
+  · intro u v k on forward backward
+    have uMark := (matched.eq_of_component on).trans marked
+    rcases matched forward backward with ⟨none,_,_,_⟩ | ⟨some,_,_,_⟩
+    · simp [none] at uMark
+    · exact Option.some.inj (some.symm.trans uMark)
+  · intro u v k on forward backward
+    have uMark := (matched.eq_of_component on).trans mJ
+    rcases matched forward backward with ⟨none,_,_,_⟩ | ⟨some,_,_,_⟩
+    · simp [none] at uMark
+    · exact Option.some.inj (some.symm.trans uMark)
+
+end
+
 end OnlineReachabilityPreservers
