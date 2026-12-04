@@ -13093,3 +13093,14 @@ Half-two exclusion pairs each oriented edge with the same oriented endpoints
 on its unique opposite row. The pairing is involutive and commutes with
 reversal. Thus the joint selection applies to these actual row incidences,
 including when residual seven-cycles occur. [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L61) · [Reciprocal involution](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L149) · [Selection on row incidences](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L206).
+
+**Degree-two residual rows including seven-cycles.** The joint
+selection keeps every marked incidence and at least three fifths of
+the original incidence mass on simple rows. If an opposite comparison
+survives on both rows, its four eligible occurrences were selected, or
+it is already handled by a compatible mark. The resulting sublists
+have at most one opposite partner per occurrence. Under the half-five
+hypothesis and the original mass assumptions, this gives all four
+frozen caps at the original vertex and path budgets and retains at
+least one two-hundred-fiftieth of the original mass. The maximum
+degree two condition on the residual row graphs is required. [Three-fifths sublists](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L15) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L180) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/HalfFiveReciprocalDegreeTwoCleaning.lean#L213).
