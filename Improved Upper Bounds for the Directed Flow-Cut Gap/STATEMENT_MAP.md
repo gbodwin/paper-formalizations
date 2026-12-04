@@ -270,6 +270,16 @@ The [demand-path horizon](verification/DEMAND_PATH_EDGE_FAMILY_20261130.md) also
 
 The [exact rational edge oracle](DirectedFlowCutGap/RationalExactEdgeOracle.lean) checks each reached candidate against one Boolean closure of its residual graph. Lean proves equality to the per-demand rational checks, preserving feasibility, candidate order and the returned price-optimal cut. When the empty cut is feasible, the executable oracle returns it before enumeration. Lean proves that it is the first minimum even when other cuts have zero price. The remaining candidate enumeration and the general exact factor search remain exhaustive.
 
+The [demand-path support theorem](DirectedFlowCutGap/WeakDecompositionDemandPathSupport.lean)
+uses the original weight budget and universal edge factor, with a uniform
+horizon proportional up to a logarithm to the positive arcs retained by a
+cover of all original demand paths. The [rational corridor](DirectedFlowCutGap/RationalDemandPathCorridor.lean)
+computes such a cover using one shared reachability closure. It may retain
+walk detours. The [dense witness](verification/DemandPathSupportExample.lean)
+has just one arc on original demand paths despite an arbitrarily large
+separate complete component. The bound is vertex-near-linear when the
+retained positive count is near-linear in the vertex count.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
