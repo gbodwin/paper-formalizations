@@ -69,3 +69,7 @@ def main : IO Unit := do
   unless measuredScale == scale && 0 < distanceWork do
     throw (IO.userError "distance preparation must keep the exact divisor and record its work")
   IO.println s!"PASS reused binary distance tables record {distanceWork} units for the two preparations"
+  let (binaryScale, binaryWork) := RationalDemandLightFamily.binaryMaximalScaleWithWork A w 4 factor
+  unless binaryScale == scale && distanceWork ≤ binaryWork do
+    throw (IO.userError "binary threshold and divisor selection must keep the exact result")
+  IO.println s!"PASS binary table and divisor preparation records {binaryWork} units and preserves the divisor"

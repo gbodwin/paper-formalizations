@@ -1229,3 +1229,14 @@ field, and clipping or zeroing introduces only the constants one and zero.
 This gives a polynomial bound for the two recorded table preparations in
 the original input width and vertex count. It has the same work scope as
 the two-table bound above.
+
+The [binary divisor entry](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+tests threshold pairs and chooses the minimum retained distance using
+binary fraction comparisons. It normalizes the chosen word once. Lean
+proves that the divisor and complete optional cut result match the earlier
+entry. The recorded-work bound includes both distance table preparations,
+the threshold and minimum scans with their binary comparisons, and the
+final decode. The four-vertex executable fixture records 112,531 units for
+this scope and preserves all earlier observations. Retained-weight table
+encoding, the final rescaling and budget comparison, cut construction, and
+structural addressed-machine costs remain outside this ledger.

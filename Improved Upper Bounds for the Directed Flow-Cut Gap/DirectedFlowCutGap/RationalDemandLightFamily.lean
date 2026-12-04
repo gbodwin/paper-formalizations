@@ -807,11 +807,26 @@ theorem cachedMaximalScale_distance_work_le (A : Adjacency n) (w : Weights n) (k
   Nat.add_le_add (RationalClippedThresholdDistance.prepareRows_paid A w originalFit)
     (RationalClippedThresholdDistance.prepareRows_paid A (retainedTable A w k factor) retainedFit)
 
+/-- Prepare both binary tables, test original demands in binary, and
+normalize only the selected minimum divisor. -/
+def binaryMaximalScaleWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 × ℕ :=
+  let original := RationalClippedThresholdDistance.prepareRows A w
+  let retained := RationalClippedThresholdDistance.prepareRows A (retainedTable A w k factor)
+  let D := RationalClippedThresholdDistance.demandsPrepared original.1
+  let selected := RationalClippedThresholdDistance.minimumPrepared retained.1 D.1
+  (selected.1, original.2 + retained.2 + D.2 + selected.2)
+
+theorem binaryMaximalScale_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (binaryMaximalScaleWithWork A w k factor).1 = cachedMaximalScale A w k factor := by
+  simp only [binaryMaximalScaleWithWork, cachedMaximalScale, cachedMaximalScaleWithWork,
+    RationalClippedThresholdDistance.demandsPrepared_value,
+    RationalClippedThresholdDistance.minimumPrepared_value]
+
 /-- Choose the least-cost demand-preserving capped rescaling in the allowed
 range, then check the original budget and construct the cut list. -/
 def tryAutoScaledCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
     Option (List (Finset (Edge n))) :=
-  let scale := cachedMaximalScale A w k factor
+  let scale := (binaryMaximalScaleWithWork A w k factor).1
   if 0 < n ∧ n ≤ k ∧ 0 < factor ∧ (1/2 : ℚ≥0) ≤ scale ∧ scale ≤ 1 then
     let q := rescaledTable A w (floor k factor) scale
     if originalTotal A q ≤ originalTotal A w then some (build A q factor k).cuts else none
@@ -823,7 +838,7 @@ theorem tryAutoScaledCuts_eq (A : Adjacency n) (w : Weights n) (k factor : ℕ) 
     tryAutoScaledCuts A w k factor = tryScaledCuts A w k factor (maximalScale A w k factor) := by
   unfold tryAutoScaledCuts tryScaledCuts
   dsimp only
-  rw [cachedMaximalScale_eq]
+  rw [binaryMaximalScale_value, cachedMaximalScale_eq]
   split
   · rename_i admissible
     have positive := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le admissible.2.2.2.1
@@ -938,5 +953,35 @@ theorem cachedMaximalScale_input_width_work_le (A : Adjacency n) (w : Weights n)
       (n * CachedDistanceTable.columnWork n width + n + 1) +
         (n * CachedDistanceTable.columnWork n (width+1) + n + 1) :=
   cachedMaximalScale_distance_work_le A w k factor fit (retainedTable_width A w k factor fit)
+
+/-- Charge both table preparations, the reached binary threshold tests and
+minimum comparisons, and normalization of the selected divisor. -/
+theorem binaryMaximalScale_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let inputBits := n*(width+2)+1
+    let keptBits := n*(width+3)+1
+    (binaryMaximalScaleWithWork A w k factor).2 ≤
+      (n * CachedDistanceTable.columnWork n width + n + 1) +
+      (n * CachedDistanceTable.columnWork n (width+1) + n + 1) +
+      (n*n * (2048 * (inputBits+1)^2 + 7) + 1) +
+      (n*n * (2048 * (keptBits+1)^2 + 7) + 1 + MeasuredBinaryRationalDecode.budget keptBits) := by
+  dsimp only
+  let W := retainedTable A w k factor
+  let original := RationalClippedThresholdDistance.prepareRows A w
+  let kept := RationalClippedThresholdDistance.prepareRows A W
+  let D := RationalClippedThresholdDistance.demandsPrepared original.1
+  have originalPaid := RationalClippedThresholdDistance.prepareRows_paid A w fit
+  have keptFit := retainedTable_width A w k factor fit
+  have keptPaid := RationalClippedThresholdDistance.prepareRows_paid A W keptFit
+  have demandPaid := RationalClippedThresholdDistance.demandsPrepared_paid original.1
+    (width:=n*(width+2)+1) (by omega)
+    (RationalClippedThresholdDistance.preparedRows_width A w fit)
+  have minPaid := RationalClippedThresholdDistance.minimumPrepared_paid kept.1 D.1
+    (width:=n*(width+3)+1) (by omega)
+    (RationalClippedThresholdDistance.preparedRows_width A W keptFit)
+  have len := RationalClippedThresholdDistance.demandsPrepared_length_le original.1
+  have boundedMin := minPaid.trans (Nat.add_le_add_right
+    (Nat.add_le_add_right (Nat.mul_le_mul_right _ len) _) _)
+  exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add originalPaid keptPaid) demandPaid) boundedMin
 
 end DirectedFlowCutGap.RationalDemandLightFamily
