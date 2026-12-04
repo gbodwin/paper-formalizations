@@ -1901,6 +1901,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare with the earlier masked charge](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L146)
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L195)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L218).
+- Fix phases on a closing row and a supporting row shared by the
+  candidate triangles. Group the remaining triangle events by their
+  third row. For each such row, avoiding all events requires its phase
+  to lie outside the union of the allowed phases in the group.
+  The number of avoiding assignments is the product of those complement
+  sizes. Subtract from the size of the fixed phase set and sum over the
+  shared supporting row's phases to count all activations at the closing
+  phase. Rounding up on the earlier charge scale gives a safe cap no
+  larger than the shared-leg bound for the same pair and patterns.
+  [Exact number of avoiding assignments](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L76)
+  · [Exact count at a fixed closing phase](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L174)
+  · [Round the count to a safe charge](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L218)
+  · [Compare with the earlier shared-leg bound](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L226).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
