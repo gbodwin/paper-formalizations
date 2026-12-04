@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.RationalDemandLightFamily
+import DirectedFlowCutGap.StoredPreparedCutDraw
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -103,6 +103,43 @@ private def checkStoredOracleConstructor (factor tightFactor : ℕ) : IO Unit :=
     throw (IO.userError "a refused input reached priced search")
   IO.println s!"PASS binary price search preserves {(accepted.1.1.getD []).length} cuts and {visits}/{closures}/{prices} calls, search price work {paid.priceUnits}"
 
+
+private def checkPreparedCutDraw (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let width := FairBitWords.width expected.length
+  let suffix := [true, false, true, false]
+  let tape := List.replicate width false ++ suffix
+  let source := MeasuredRescaleWire.encode A w
+  let (outcome, parserFee) := StoredPreparedCutDraw.drawOnSource 4 factor 1 source tape
+  let some ⟨dimension, result, played⟩ := outcome
+    | throw (IO.userError "valid graph frame refused by the parser")
+  let some ((some cut, drawFee), (rest, used)) := played
+    | throw (IO.userError "zero index should draw the first accepted cut")
+  let some list := result.cuts
+    | throw (IO.userError "packed preparation refused the accepted fixture")
+  unless rest == suffix && used == width && 0 < drawFee && 0 < parserFee do
+    throw (IO.userError "literal prepared draw changed source fees, bit consumption or suffix")
+  if dimensionEq : dimension = 4 then
+    let returnedList : List (Finset (Fin 4 × Fin 4)) := dimensionEq ▸ list
+    let returnedCut : Finset (Fin 4 × Fin 4) := dimensionEq ▸ cut
+    unless returnedList == expected && expected.head? == some returnedCut &&
+        checkDemandCut A (demands A w) returnedCut && result.guardUnits == 177451 &&
+        result.priceUpdateUnits == 1119455 && result.search.priceUnits == 109204809 &&
+        result.search.visits == 511 && result.search.closureChecks == 657 &&
+        result.search.priceChecks == 146 && result.feasibilityUnits == 45170036844 &&
+        0 < result.setupUnits do
+      throw (IO.userError "literal preparation changed the full ordered result or its previously bound ledgers")
+    IO.println s!"PASS literal draw preserves {expected.length} cuts and exact suffix after {used} bits, setup work {result.setupUnits}, parser {parserFee}, draw {drawFee}"
+  else throw (IO.userError "parser changed the dimension")
+  let refused := RationalDemandLightFamily.tryAutoStoredPreparedCuts twoPaths twoWeights 4 tightFactor
+  let invalid := RationalDemandLightFamily.tryAutoStoredPreparedCuts A w 4 0
+  let broken := StoredPreparedCutDraw.drawOnSource 4 factor 1 [] tape
+  unless refused.cuts.isNone && refused.setupUnits == 0 && refused.feasibilityUnits == 0 &&
+      invalid.cuts.isNone && invalid.setupUnits == 0 && invalid.feasibilityUnits == 0 &&
+      broken.1.isNone && 0 < broken.2 do
+    throw (IO.userError "refused input reached the new preparation stages")
+  IO.println "PASS budget and static refusals record zero reached preparation, invalid source stops at parsing"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -174,3 +211,4 @@ def main : IO Unit := do
   checkCountedConstructor factor tightFactor automatic
   checkStoredPriceConstructor factor tightFactor automatic
   checkStoredOracleConstructor factor tightFactor
+  checkPreparedCutDraw factor tightFactor automatic

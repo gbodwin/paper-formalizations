@@ -1967,4 +1967,107 @@ theorem tryAutoStoredOracleCuts_calls_le (A : Adjacency n) (w : Weights n) (k fa
   · rename_i _ q accepted
     exact StoredPriceOracleHistory.buildRaised_calls_le A q factor k _ _ _
 
+
+/-- Also record the modeled packed residual, closure and demand lookup work
+at each reached feasibility call. Preserve all earlier output and ledgers. -/
+def tryAutoStoredPackedClosureCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (((Option (List (Finset (Edge n))) × ℕ) × ℕ) × StoredPriceOracleHistory.OracleWork) × ℕ :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ((((none, accepted.2), 0), ⟨0, 0, 0, 0⟩), 0)
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let result := StoredPriceOracleHistory.buildRaisedRecorded A q factor k cutoff.1 params.1.1 params.1.2
+    ((((some result.1.1.1.cuts, accepted.2), cutoff.2 + params.2 + result.1.1.2), result.1.2), result.2)
+
+theorem tryAutoStoredPackedClosureCuts_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoStoredPackedClosureCuts A w k factor).1 = tryAutoStoredOracleCuts A w k factor := by
+  unfold tryAutoStoredPackedClosureCuts tryAutoStoredOracleCuts
+  dsimp only
+  split
+  · rfl
+  · simp only [StoredPriceOracleHistory.buildRaisedRecorded_value]
+
+theorem tryAutoStoredPackedClosureCuts_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let guard := acceptedPackedWeights A w k factor
+    let result := tryAutoStoredPackedClosureCuts A w k factor
+    result.2 ≤ match guard.1 with
+      | none => 0
+      | some q => result.1.2.closureChecks * StoredCorridorClosure.checkBudget n (demands A q).length := by
+  unfold tryAutoStoredPackedClosureCuts
+  dsimp only
+  split
+  · exact le_rfl
+  · rename_i _ q accepted
+    exact StoredPriceOracleHistory.buildRaisedRecorded_paid A q factor k _ _ _
+
+
+
+structure PreparedCutResult (n : ℕ) where
+  cuts : Option (List (Finset (Edge n)))
+  guardUnits : ℕ
+  priceUpdateUnits : ℕ
+  search : StoredPriceOracleHistory.OracleWork
+  feasibilityUnits : ℕ
+  setupUnits : ℕ
+
+def PreparedCutResult.previous (r : PreparedCutResult n) :
+    (((Option (List (Finset (Edge n))) × ℕ) × ℕ) × StoredPriceOracleHistory.OracleWork) × ℕ :=
+  ((((r.cuts, r.guardUnits), r.priceUpdateUnits), r.search), r.feasibilityUnits)
+
+/-- Charge the reached demand, corridor and horizon preparation once per
+accepted input, with the guard, price and closure ledgers available separately. -/
+def tryAutoStoredPreparedCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) : PreparedCutResult n :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ⟨none, accepted.2, 0, ⟨0, 0, 0, 0⟩, 0, 0⟩
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let ⟨⟨⟨⟨history, priceUpdate⟩, search⟩, closure⟩, setup⟩ :=
+      StoredPriceOracleHistory.buildRaisedPrepared A q k factor cutoff.1 params.1.1 params.1.2
+    ⟨some history.cuts, accepted.2, cutoff.2 + params.2 + priceUpdate, search, closure, setup⟩
+
+theorem tryAutoStoredPreparedCuts_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoStoredPreparedCuts A w k factor).previous = tryAutoStoredPackedClosureCuts A w k factor := by
+  unfold PreparedCutResult.previous tryAutoStoredPreparedCuts tryAutoStoredPackedClosureCuts
+  dsimp only
+  split
+  · rfl
+  · simp only [StoredPriceOracleHistory.buildRaisedPrepared_value]
+
+theorem tryAutoStoredPreparedCuts_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : (tryAutoStoredPreparedCuts A w k factor).cuts = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  have observed : (tryAutoStoredPreparedCuts A w k factor).previous.1.1.1.1 = some cuts := result
+  rw [tryAutoStoredPreparedCuts_value, tryAutoStoredPackedClosureCuts_value,
+    tryAutoStoredOracleCuts_value, tryAutoStoredPriceCuts_value] at observed
+  exact tryAutoScaledCutsPacked_sound A w k factor exactFactor observed
+
+theorem tryAutoStoredPreparedCuts_paid (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let guard := acceptedPackedWeights A w k factor
+    let adjustedWidth := 2 * max (width+1) (n*(width+3)+1)+2
+    (tryAutoStoredPreparedCuts A w k factor).setupUnits ≤ match guard.1 with
+      | none => 0
+      | some q => StoredPriceOracleHistory.preparationBudget n k factor adjustedWidth (demands A q).length := by
+  unfold tryAutoStoredPreparedCuts
+  dsimp only
+  split
+  · exact le_rfl
+  · rename_i _ q accepted
+    have adjusted := acceptedStoredWeight_eq A w q k factor accepted
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    refine StoredPriceOracleHistory.buildRaisedPrepared_paid A q k factor cutoff.1
+      params.1.1 params.1.2 (by omega) ?_
+    intro s t
+    rw [adjusted]
+    exact prepareAutoRescaleWithWork_stored A w k factor fit s t
+
 end DirectedFlowCutGap.RationalDemandLightFamily

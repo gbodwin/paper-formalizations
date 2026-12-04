@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.StoredCorridorScore
+import DirectedFlowCutGap.StoredCorridorClosure
 
 namespace DirectedFlowCutGap.StoredCorridorTree
 
@@ -51,18 +52,63 @@ private theorem merge_value (fee : Metered E) (chosen : Finset E) (incumbent : O
   | some best =>
     simp [merge, Option.merge, minOn]
 
-def visit (accept : Finset E → Bool) (fee lower : Metered E)
+/-- Charge a closure only where the search actually calls its feasibility check. -/
+def visitMeasured {E : Type} [DecidableEq E] (accept : Finset E → Bool × ℕ) (fee lower : Metered E)
     (chosen : Finset E) (incumbent : Option (Finset E)) :
-    List E → PriceBoundSearchWork E × ℕ
+    List E → (PriceBoundSearchWork E × ℕ) × ℕ
   | [] =>
+    let kept := canKeep fee lower chosen incumbent
+    let checked := incumbent.isSome.toNat
+    if kept.1 then ((⟨⟨incumbent,1,0⟩,checked⟩, kept.2), 0)
+    else
+      let first := accept chosen
+      if first.1 then
+        let selected := merge fee chosen incumbent
+        ((⟨⟨selected.1,1,1⟩,checked⟩, kept.2 + selected.2), first.2)
+      else ((⟨⟨incumbent,1,1⟩,checked⟩, kept.2), first.2)
+  | a :: rest =>
+    let kept := canKeep fee lower chosen incumbent
+    let checked := incumbent.isSome.toNat
+    if kept.1 then ((⟨⟨incumbent,1,0⟩,checked⟩, kept.2), 0)
+    else
+      let first := accept chosen
+      if first.1 then
+        let selected := merge fee chosen incumbent
+        ((⟨⟨selected.1,1,1⟩,checked⟩, kept.2 + selected.2), first.2)
+      else
+        let last := accept (chosen ∪ (a :: rest).toFinset)
+        if last.1 then
+          let earlier := visitMeasured accept fee lower chosen incumbent rest
+          let later := visitMeasured accept fee lower (insert a chosen) earlier.1.1.result rest
+          ((⟨⟨later.1.1.result,1+earlier.1.1.visits+later.1.1.visits,
+              2+earlier.1.1.closureChecks+later.1.1.closureChecks⟩,
+            checked+earlier.1.1.priceChecks+later.1.1.priceChecks⟩, kept.2 + earlier.1.2 + later.1.2),
+            first.2 + last.2 + earlier.2 + later.2)
+        else ((⟨⟨incumbent,1,2⟩,checked⟩, kept.2), first.2 + last.2)
+
+def visit (accept : Finset E → Bool) (fee lower : Metered E) (chosen : Finset E)
+    (incumbent : Option (Finset E)) (arcs : List E) : PriceBoundSearchWork E × ℕ :=
+  (visitMeasured (fun X => (accept X, 0)) fee lower chosen incumbent arcs).1
+
+private theorem visit_nil (accept : Finset E → Bool) (fee lower : Metered E) (chosen : Finset E)
+    (incumbent : Option (Finset E)) :
+    visit accept fee lower chosen incumbent [] =
     let kept := canKeep fee lower chosen incumbent
     let checked := incumbent.isSome.toNat
     if kept.1 then (⟨⟨incumbent,1,0⟩,checked⟩, kept.2)
     else if accept chosen then
       let selected := merge fee chosen incumbent
       (⟨⟨selected.1,1,1⟩,checked⟩, kept.2 + selected.2)
-    else (⟨⟨incumbent,1,1⟩,checked⟩, kept.2)
-  | a :: rest =>
+    else (⟨⟨incumbent,1,1⟩,checked⟩, kept.2) := by
+  unfold visit
+  simp only [visitMeasured]
+  split
+  · rfl
+  · split <;> rfl
+
+private theorem visit_cons (accept : Finset E → Bool) (fee lower : Metered E) (chosen : Finset E)
+    (incumbent : Option (Finset E)) (a : E) (rest : List E) :
+    visit accept fee lower chosen incumbent (a :: rest) =
     let kept := canKeep fee lower chosen incumbent
     let checked := incumbent.isSome.toNat
     if kept.1 then (⟨⟨incumbent,1,0⟩,checked⟩, kept.2)
@@ -74,7 +120,14 @@ def visit (accept : Finset E → Bool) (fee lower : Metered E)
       let later := visit accept fee lower (insert a chosen) earlier.1.result rest
       (⟨⟨later.1.result,1+earlier.1.visits+later.1.visits,2+earlier.1.closureChecks+later.1.closureChecks⟩,
         checked+earlier.1.priceChecks+later.1.priceChecks⟩, kept.2 + earlier.2 + later.2)
-    else (⟨⟨incumbent,1,2⟩,checked⟩, kept.2)
+    else (⟨⟨incumbent,1,2⟩,checked⟩, kept.2) := by
+  unfold visit
+  simp only [visitMeasured]
+  split
+  · rfl
+  · split
+    · rfl
+    · split <;> rfl
 
 private theorem reference_nil (accept : Finset E → Bool) (fee lower : Metered E)
     (chosen : Finset E) (incumbent : Option (Finset E)) :
@@ -114,10 +167,10 @@ theorem visit_refines (accept : Finset E → Bool) (fee lower : Metered E)
         (fun x => (decode (lower x).1).value) chosen incumbent arcs := by
   induction arcs generalizing chosen incumbent with
   | nil =>
-    simp only [visit, reference_nil accept fee lower, merge_value]
+    simp only [visit_nil, reference_nil accept fee lower, merge_value]
     split <;> (try split) <;> rfl
   | cons a rest ih =>
-    simp only [visit, reference_cons accept fee lower, merge_value]
+    simp only [visit_cons, reference_cons accept fee lower, merge_value]
     split
     · rfl
     · split
@@ -174,14 +227,14 @@ theorem visit_price_work_le (accept : Finset E → Bool) (fee lower : Metered E)
     Nat.add_le_add (canKeep_bound fee lower cut best feeFit lowerFit) (merge_bound fee cut best feeFit)
   induction arcs generalizing chosen incumbent with
   | nil =>
-    simp only [visit]
+    simp only [visit_nil]
     split
     · simpa only [Nat.one_mul] using kBound chosen incumbent
     · split
       · simpa only [Nat.one_mul] using bothBound chosen incumbent
       · simpa only [Nat.one_mul] using kBound chosen incumbent
   | cons a rest ih =>
-    simp only [visit]
+    simp only [visit_cons]
     split
     · simpa only [Nat.one_mul] using kBound chosen incumbent
     · split
@@ -254,5 +307,72 @@ theorem execute_price_work_le (costs : Row (n*n)) (A : Adjacency n) (D : List (E
       nodeBudget (StoredCorridorScore.lowerWidth n width)
         (StoredCorridorScore.scoreBound n width) (StoredCorridorScore.lowerBound n width) :=
   corridor_price_work_le _ costs A D avoid pos fit
+
+
+theorem visitMeasured_price_value {E : Type} [DecidableEq E] (accept : Finset E → Bool × ℕ)
+    (fee lower : Metered E) (chosen : Finset E) (incumbent : Option (Finset E)) (arcs : List E) :
+    (visitMeasured accept fee lower chosen incumbent arcs).1 =
+      visit (fun cut => (accept cut).1) fee lower chosen incumbent arcs := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [visitMeasured, visit_nil]
+    split
+    · rfl
+    · split <;> rfl
+  | cons a rest ih =>
+    simp only [visitMeasured, visit_cons]
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · simp only [ih]
+        · rfl
+
+theorem visitMeasured_closure_paid {E : Type} [DecidableEq E] (accept : Finset E → Bool × ℕ)
+    (fee lower : Metered E) (budget : ℕ) (bounded : ∀ cut, (accept cut).2 ≤ budget)
+    (chosen : Finset E) (incumbent : Option (Finset E)) (arcs : List E) :
+    (visitMeasured accept fee lower chosen incumbent arcs).2 ≤
+      (visitMeasured accept fee lower chosen incumbent arcs).1.1.closureChecks * budget := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [visitMeasured]
+    split
+    · simp
+    · split <;> simpa only [Nat.one_mul] using bounded chosen
+  | cons a rest ih =>
+    simp only [visitMeasured]
+    split
+    · simp
+    · split
+      · simpa only [Nat.one_mul] using bounded chosen
+      · have first := bounded chosen
+        have last := bounded (chosen ∪ (a :: rest).toFinset)
+        split
+        · have earlier := ih chosen incumbent
+          have later := ih (insert a chosen) (visitMeasured accept fee lower chosen incumbent rest).1.1.result
+          simp only [Nat.add_mul, two_mul]
+          exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add first last) earlier) later
+        · simpa only [two_mul] using Nat.add_le_add first last
+
+def executePrepared (costs : Row (n*n)) (A : Adjacency n) (D : List (Edge n))
+    (required : Finset (Edge n)) (reversed : List (Edge n)) : (PriceBoundSearchWork (Edge n) × ℕ) × ℕ :=
+  visitMeasured (StoredCorridorClosure.check A D) (StoredCorridorScore.score costs)
+    (StoredCorridorScore.lower costs A D required) ∅ none reversed
+
+def executeMeasured (costs : Row (n*n)) (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) : (PriceBoundSearchWork (Edge n) × ℕ) × ℕ :=
+  executePrepared costs A D (directDemandArcs A D) (allowedCorridorArcs A D avoid).reverse
+
+theorem executeMeasured_price_value (costs : Row (n*n)) (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) :
+    (executeMeasured costs A D avoid).1 = execute costs A D avoid := by
+  simp only [executeMeasured, executePrepared, execute, corridor, visitMeasured_price_value, StoredCorridorClosure.check_value]
+
+theorem executeMeasured_closure_paid (costs : Row (n*n)) (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) :
+    let run := executeMeasured costs A D avoid
+    run.2 ≤ run.1.1.closureChecks * StoredCorridorClosure.checkBudget n D.length :=
+  visitMeasured_closure_paid _ _ _ _ (StoredCorridorClosure.check_paid A D) _ _ _
 
 end DirectedFlowCutGap.StoredCorridorTree

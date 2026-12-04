@@ -1339,3 +1339,21 @@ bounds accumulated price work by the total node visits and the maximum stored
 price width. Both refusal branches have zero search activity. Feasibility
 closure, corridor construction, horizon computation and addressed-machine
 costs remain separate obligations.
+
+The [prepared literal draw](DirectedFlowCutGap/StoredPreparedCutDraw.lean)
+parses the original graph and takes a supplied factor. When the guard accepts,
+the [prepared constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+preserves the whole ordered cut list and earlier ledgers. It computes the
+ordered threshold demands, candidate corridor in search order and binary
+horizon once. Each reached feasibility call uses the existing addressed
+residual and Boolean closure with a separate cumulative bound. Both guard
+refusals have zero search and setup charges.
+
+For an accepted input with the exact original-budget factor, Lean gives
+original cut validity, the guarded horizon, the factor-16 marginal bound,
+bounded rejection and the exact unread tape suffix when enough bits are
+supplied. The parser and successful draw have their own bounds. The setup
+ledger includes the measured demand calculation, addressed corridor scan
+and reversal, and binary horizon arithmetic. The forbidden and direct arc
+sets, host membership and copies, general exact-factor evaluation and a
+complete addressed-machine bound remain separate.

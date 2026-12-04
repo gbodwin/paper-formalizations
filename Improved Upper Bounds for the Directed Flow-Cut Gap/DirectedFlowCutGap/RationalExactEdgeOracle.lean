@@ -1408,6 +1408,11 @@ arcs by the corridor search. -/
 def corridorFeasible {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
   checkClosedDemands A D X
 
+theorem corridorFeasible_iff {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (X : Finset (Edge n)) :
+    corridorFeasible A D X = true ↔ IsIntegralEdgeCut (graph A) X {e | e ∈ D} :=
+  checkClosedDemands_iff A D X
+
 theorem corridorSearchWork_eq {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
     corridorSearchWork A D avoid c =
