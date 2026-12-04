@@ -1600,3 +1600,18 @@ probability, has only valid original cuts in its support, and meets
 factor-sixteen original marginals. The input-specific tape guarantee, the
 exact-factor computation complexity, and the full addressed-machine
 runtime have separate bounds or obligations.
+
+### Source-length tape budget and recorded default draw
+
+`AddressedResidualDefaultTapeBudget.tapeBudget` allocates fair bits from
+the literal input length before the cut family is built. Longer fair tapes
+induce the same cut law. The measured literal draw preserves the optional
+frame, default flag, original-order writer output and unread suffix on
+every tape.
+
+`MeasuredLiteralDefaultSourcePolynomial.drawSource_polynomial` bounds
+the recorded parser, reached singleton checks, rejection sampling, mask
+enumeration and writer by one source-length polynomial. Input rejection
+keeps the reached fees. The mask proof charges membership queries as
+primitive operations. Construction of the fallback family and complete
+addressed-machine bit time remain separate obligations.

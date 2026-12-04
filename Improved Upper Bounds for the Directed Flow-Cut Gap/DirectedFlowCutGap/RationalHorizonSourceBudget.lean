@@ -66,17 +66,15 @@ theorem sourcePolynomial_eval (length : Nat) :
   simp only [sourcePolynomial, budget, massWidth, totalWidth, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_X, Polynomial.eval_ofNat, Polynomial.eval_one]
 
-theorem horizon_le_source_budget {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
-    (vertices : 0 < n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n, (A, w)⟩) :
-    let α := efg n (totalEdgeWeight (graph A) (weights w))
-    horizon A w (α : ℚ≥0) (count A w) ≤ budget source.length := by
-  dsimp only
-  let α := efg n (totalEdgeWeight (graph A) (weights w))
+/-- The source envelope applies to any proved factor and candidate scale in the displayed ranges. -/
+theorem horizon_le_source_budget_at_scale {source : Bits} {n α scale : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n, (A, w)⟩)
+    (factorSmall : α ≤ n) (arcs : scale ≤ source.length * source.length) :
+    horizon A w (α : ℚ≥0) scale ≤ budget source.length := by
   let mass := (total A w).1
   let L := source.length
   let B := totalWidth n L
   let enlarged := ((Code.ofNat 2).mul (Code.ofNat α)).mul mass |>.add ((Code.ofNat n).mul (Code.ofNat n))
-  have factorSmall : α ≤ n := (ExactFlowCutGap.efg_le_path_length _ _).trans (Nat.sub_le _ _)
   have factorFit : (Code.ofNat α).Bounded n := Code.bounded_mono (natural_fits α) factorSmall
   obtain ⟨dim, fields⟩ := MeasuredRescaleWire.unpack_fields decoded
   have massFit : mass.Bounded B := MeasuredAdaptiveBudgetArithmetic.total_width A w fields
@@ -85,16 +83,23 @@ theorem horizon_le_source_budget {source : Bits} {n : Nat} {A : Adjacency n} {w 
       (Code.bounded_mul (natural_fits n) (natural_fits n))
   have enlargedValue : enlarged.value = 2 * (α : ℚ≥0) * originalTotal A w + (n : ℚ≥0)^2 := by
     simp [enlarged, mass, MeasuredAdaptiveBudgetArithmetic.total_value, pow_two]
-  change horizon A w (α : ℚ≥0) (count A w) ≤ _
   rw [horizon, ← enlargedValue]
-  refine (edgeRounds_width (count A w) (massWidth n B) enlarged fits).trans ?_
-  have arcs : count A w ≤ L*L := (count_bound vertices A w).trans (Nat.mul_le_mul dim dim)
+  refine (edgeRounds_width scale (massWidth n B) enlarged fits).trans ?_
   have widths : massWidth n B ≤ massWidth L (totalWidth L L) := by
     unfold massWidth B totalWidth
     gcongr
   unfold budget
   dsimp only
   gcongr
+
+theorem horizon_le_source_budget {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (vertices : 0 < n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n, (A, w)⟩) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    horizon A w (α : ℚ≥0) (count A w) ≤ budget source.length := by
+  have dimension := (MeasuredRescaleWire.unpack_fields decoded).1
+  exact horizon_le_source_budget_at_scale decoded
+    ((ExactFlowCutGap.efg_le_path_length _ _).trans (Nat.sub_le _ _))
+    ((count_bound vertices A w).trans (Nat.mul_le_mul dimension dimension))
 
 theorem prepare_length_bound {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
     (vertices : 0 < n) (decoded : MeasuredRescaleWire.unpack source = some ⟨n, (A, w)⟩) :

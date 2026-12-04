@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredLiteralDefaultSourcePolynomial
 import DirectedFlowCutGap.AddressedResidualDefaultReadback
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
 import DirectedFlowCutGap.ComputedCorridorBitOutput
@@ -645,6 +646,46 @@ private def checkOriginalDemandSingleton : IO Unit := do
     throw (IO.userError "the exact check accepted an unaffordable cut on the unit chain")
   IO.println "PASS the unit chain has an original demand and no affordable singleton at factor one"
 
+private def measuredDefaultChain (n : ℕ) : Adjacency n :=
+  Vector.ofFn fun s => Vector.ofFn fun t => decide (s.val + 1 = t.val)
+
+private def checkMeasuredLiteralDefault : IO Unit := do
+  let pending := [true,false,true,false]
+  let directWeights : Weights 2 := #v[#v[BinaryRational.zero,BinaryRational.one], #v[BinaryRational.zero,BinaryRational.zero]]
+  let directSource := MeasuredRescaleWire.encode (measuredDefaultChain 2) directWeights
+  let direct := MeasuredLiteralDefaultSampler.drawSource directSource pending
+  let some ⟨2,checked⟩ := direct.1 |
+    throw (IO.userError "the unit-arc input did not parse")
+  let some frame := checked.frame |
+    throw (IO.userError "the unit-arc shortcut did not return a cut")
+  unless frame.bits == [false,true,false,false] && frame.remaining == (pending,0) && checked.sampleWork == 0 do
+    throw (IO.userError "the measured shortcut changed the literal result or used tape")
+  IO.println s!"PASS recorded literal shortcut takes no tape, parser/setup/mask/write {direct.2}/{checked.setupWork}/{checked.maskWork}/{frame.writerWork}"
+  let unit : Weights 10 := Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s.val + 1 = t.val then raw (1/9) else BinaryRational.zero
+  let source := MeasuredRescaleWire.encode (measuredDefaultChain 10) unit
+  let fuel := AddressedResidualDefaultTapeBudget.tapeBudget source.length
+  let tape := List.replicate fuel true ++ pending
+  let exhausted := MeasuredLiteralDefaultSampler.drawSource source tape
+  let some ⟨10,reached⟩ := exhausted.1 |
+    throw (IO.userError "the unit-chain source did not parse")
+  let some out := reached.frame |
+    throw (IO.userError "the default did not produce a valid literal mask")
+  let decoded := exhausted.1.map (fun ⟨n,result⟩ => ⟨n,result.frame⟩)
+  unless out.defaulted && out.remaining == (tape.drop 25,25) &&
+      AddressedResidualDefaultReadback.decode 10 decoded == some {(0,1)} &&
+      decide (0 < reached.sampleWork ∧ 0 < reached.maskWork) do
+    throw (IO.userError "the recorded default changed the selected original cut, tape, or work")
+  IO.println s!"PASS recorded default reads 25 bits and emits the exact first cut, parser/setup/sample/mask/write {exhausted.2}/{reached.setupWork}/{reached.sampleWork}/{reached.maskWork}/{out.writerWork}"
+  let depleted := MeasuredLiteralDefaultSampler.drawSource source (List.replicate 24 true)
+  let some ⟨10,stopped⟩ := depleted.1 |
+    throw (IO.userError "the unit-chain source did not parse on a depleted tape")
+  let invalid := MeasuredLiteralDefaultSampler.drawSource [] pending
+  unless stopped.frame.isNone && stopped.maskWork == 0 && decide (0 < stopped.sampleWork) &&
+      invalid.1.isNone && MeasuredLiteralDefaultSampler.recordedTotal invalid == invalid.2 do
+    throw (IO.userError "the measured wrapper lost the reached depletion cost or ran after malformed input")
+  IO.println s!"PASS depleted default keeps the reached sampler fee {stopped.sampleWork}, malformed input stops at parsing"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -733,3 +774,4 @@ def main : IO Unit := do
   checkAddressedResidualSampler
   checkTotalDefaultTape
   checkOriginalDemandSingleton
+  checkMeasuredLiteralDefault
