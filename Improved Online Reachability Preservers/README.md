@@ -13237,3 +13237,13 @@ gives a four-clique component. Its maximum degree is three and each
 safe fixed or phase mask keeps at most two of its four vertices, so
 the local mask criterion fails for every compatible marking.
 [Half-bridge exclusion](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L30) · [Full size-three bridge](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L34) · [All compatible marks leave the tile unmarked](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L78) · [Middle-row phase masks](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L136) · [Obstruction to the local mask criterion](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L198).
+
+**Joint preliminary erasure and component omission.** For simple
+half-five-free input with positive original budgets at most the input
+mass M, charge an upper bound E on the incidences removed before
+checking component masks and the true mass L of the omitted residual
+components. The marks and mask certificates apply to the restricted
+rows. If P of their incidences have compatible marks and
+120(E + L) ≤ M + 80P, the repair retains at least M/2000 and satisfies
+both original budgets and all four original-average caps.
+[Indexed sublist theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L14) · [Distinct nonempty theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L59) · [Occupied-erasure theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L86).
