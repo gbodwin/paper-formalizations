@@ -1563,3 +1563,20 @@ recorded parser, preparation and writer fees by a polynomial of the literal
 source length on acceptance, structural refusal and malformed input.
 The native fixture also uses a graph with an original reverse threshold
 demand and checks separation, all 324 output bits and the unread tape.
+
+### Addressed hop check and literal original-weight sampler
+
+The unit-residual route builds the verified addressed graph-field bank,
+computes the exact distance table, and checks its stored distances against
+the binary hop limit. The addressed preparation yields the same optional
+paid flags as the integer guard. A zero certified factor stops after
+classification, before scanning paid arcs or preparing the table.
+
+The literal sampler emits the admitted singleton in original order and
+keeps the full tape. On refusal it runs the earlier certified sampler on
+the original graph from the same tape. Lean proves validity of decoded
+outputs, factor-sixteen original marginals, exact branch rejection, and
+exact unread suffix with sufficient tape. The additional recorded addressed
+work is bounded by one source-length polynomial, and the fallback retains
+its own recorded budget. General family construction and complete
+addressed-machine bit time remain separate.

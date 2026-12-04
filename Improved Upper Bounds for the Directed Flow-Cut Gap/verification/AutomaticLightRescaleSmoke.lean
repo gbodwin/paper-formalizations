@@ -7,6 +7,7 @@ import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
 import DirectedFlowCutGap.ResidualClusterCertifiedSampler
 import DirectedFlowCutGap.CertifiedResidualHopWire
+import DirectedFlowCutGap.AddressedResidualCertifiedSampler
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency graph)
@@ -507,6 +508,70 @@ private def checkCertifiedResidualHopDemand : IO Unit := do
     throw (IO.userError "Literal original-order mask or unread tape disagrees")
   IO.println s!"PASS real reverse threshold demand is separated, all 324 original-order bits match and tape stays unread, {preparation} preparation units"
 
+private def addressedSamplerDense : Adjacency 4 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+private def addressedSamplerHigh : Weights 4 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  if s = t ∨ (s = 0 ∧ t = 1) then BinaryRational.zero else BinaryRational.one
+private def addressedSamplerLow : Weights 4 := Vector.replicate 4 (Vector.replicate 4 BinaryRational.zero)
+
+private def checkAddressedResidualSampler : IO Unit := do
+  let accepted := AddressedPaidResidualHop.prepare addressedSamplerDense addressedSamplerHigh
+  let rejected := AddressedPaidResidualHop.prepare addressedSamplerDense addressedSamplerLow
+  unless accepted.1 == (CertifiedResidualHopGuard.tryMaskWithWork addressedSamplerDense addressedSamplerHigh).1 &&
+      accepted.1.map (Finset.card ∘ MeasuredCommonArcs.maskSupport) == some 11 && rejected.1.isNone do
+    throw (IO.userError "Addressed paid masks disagree with the certified guard")
+  unless decide (accepted.2 ≤ AddressedPaidResidualHop.budget 4 4 16 ∧
+      rejected.2 ≤ AddressedPaidResidualHop.budget 4 4 0) do
+    throw (IO.userError "Addressed paid preparation exceeded its recorded bounds")
+  IO.println s!"PASS addressed paid preparation matches all flags with 11 paid arcs, recorded {accepted.2}/{rejected.2}"
+  unless rejected.2 == (MeasuredCertifiedPaidFactor.prepare addressedSamplerDense addressedSamplerLow).2 + 4 do
+    throw (IO.userError "Zero-factor preparation reached the paid scan or addressed distances")
+  IO.println "PASS zero factor stops after classification and skips both follow-on stages"
+  let tape := [true, false, true, true, false]
+  let input := MeasuredRescaleWire.encode addressedSamplerDense addressedSamplerHigh
+  let addressed := AddressedResidualHopWire.drawSource input tape
+  let original := CertifiedResidualHopWire.drawSource input tape
+  let some ⟨n, (some output, preparation)⟩ := addressed.1 |
+    throw (IO.userError "Expected addressed literal acceptance")
+  let some ⟨m, (some reference, _)⟩ := original.1 |
+    throw (IO.userError "Expected baseline literal acceptance")
+  unless n == 4 && m == n && output.bits == reference.bits && output.bits.map List.length == some 16 &&
+      output.bits.map (List.countP id) == some 11 && output.remaining == (tape, 0) &&
+      output.sampleUnits == 0 && output.writeUnits == reference.writeUnits do
+    throw (IO.userError "Addressed output, writer or unread tape differs from the exact baseline")
+  let refused := AddressedResidualHopWire.drawSource (MeasuredRescaleWire.encode addressedSamplerDense addressedSamplerLow) tape
+  let some ⟨_, (none, refusedPreparation)⟩ := refused.1 |
+    throw (IO.userError "Expected addressed literal refusal with the reached fee")
+  unless refusedPreparation == rejected.2 && (AddressedResidualHopWire.drawSource [] tape).1.isNone do
+    throw (IO.userError "Refusal or malformed parsing ran the literal writer")
+  IO.println s!"PASS addressed literal emits the same 16-bit mask and exact unread tape, recorded {addressed.2}/{preparation}/{output.writeUnits}"
+  IO.println s!"PASS addressed literal refusal keeps {refusedPreparation} reached units and malformed source stops at parsing"
+  let some ⟨_, (direct, firstFee)⟩ := (AddressedResidualCertifiedSampler.drawSource 0 0 0 input tape).1 |
+    throw (IO.userError "Expected deterministic addressed sampling at zero trials")
+  let some directOutput := direct.output |
+    throw (IO.userError "Expected addressed singleton output")
+  unless directOutput.bits == some (List.ofFn fun i : Fin 16 =>
+        let e := (finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin 16).symm i
+        decide (e.1 ≠ e.2 ∧ e ≠ (0,1))) && directOutput.remaining == (tape, 0) &&
+      direct.residualWork == 0 && direct.samplerWork == 0 && direct.certificateWork == 0 &&
+      firstFee == preparation do
+    throw (IO.userError "The addressed sampler executed downstream work on its shortcut")
+  IO.println "PASS addressed sampler emits exact singleton bits at zero trials with no downstream work and all tape unread"
+  let lowInput := MeasuredRescaleWire.encode addressedSamplerDense addressedSamplerLow
+  let some ⟨_, (fallback, reached)⟩ := (AddressedResidualCertifiedSampler.drawSource 0 0 1 lowInput tape).1 |
+    throw (IO.userError "Expected addressed refusal to use the original weighted fallback")
+  let some ⟨_, expected⟩ := (ResidualClusterCertifiedSampler.drawSource 0 0 1 lowInput tape).1 |
+    throw (IO.userError "Expected a parsed original fallback")
+  let some fallbackOutput := fallback.output |
+    throw (IO.userError "Expected original fallback output")
+  let some expectedOutput := expected.output |
+    throw (IO.userError "Expected baseline output")
+  unless fallbackOutput.bits == expectedOutput.bits && fallbackOutput.remaining == expectedOutput.remaining &&
+      fallbackOutput.writeUnits == expectedOutput.writeUnits && fallback.residualWork == expected.residualWork &&
+      fallback.samplerWork == expected.samplerWork && fallback.certificateWork == expected.certificateWork &&
+      reached == rejected.2 && (AddressedResidualCertifiedSampler.drawSource 0 0 0 [] tape).1.isNone do
+    throw (IO.userError "Addressed refusal altered the original fallback or malformed handling")
+  IO.println "PASS addressed sampler refusal preserves original fallback bits, suffix and fees with parser-only malformed input"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -592,3 +657,4 @@ def main : IO Unit := do
   checkResidualClusterSampler
   checkCertifiedResidualHop
   checkCertifiedResidualHopDemand
+  checkAddressedResidualSampler

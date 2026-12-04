@@ -14,9 +14,8 @@ open StoredCorridorCutMask (Mask toCut)
 open StoredCorridorMaskBitDraw (Output)
 open ExactFlowCutGap (efg)
 
-/-- The optional shortcut leaves the tape alone and writes a mask only on acceptance. -/
-def draw {n : ℕ} (A : Adjacency n) (w : Weights n) (tape : Bits) : Option Output × ℕ :=
-  let reached := CertifiedResidualHopGuard.tryMaskWithWork A w
+/-- Emit an original-order mask after a reached check. A refusal keeps the reached fee. -/
+def emit {n : ℕ} (reached : Option (Adjacency n) × ℕ) (tape : Bits) : Option Output × ℕ :=
   match reached.1 with
   | none => (none, reached.2)
   | some paid =>
@@ -24,6 +23,24 @@ def draw {n : ℕ} (A : Adjacency n) (w : Weights n) (tape : Bits) : Option Outp
     let wrote := (MeasuredCorridorMaskOutput.write flat.1).map fun (bits, fee) =>
       ⟨some bits, 0, fee, (tape, 0)⟩
     (wrote, reached.2 + flat.2)
+
+theorem emit_value {n : ℕ} {a b : Option (Adjacency n) × ℕ} (same : a.1 = b.1) (tape : Bits) :
+    (emit a tape).1 = (emit b tape).1 := by
+  unfold emit
+  rw [same]
+  cases b.1 <;> rfl
+
+theorem emit_accepted {n : ℕ} {reached : Option (Adjacency n) × ℕ} {paid : Adjacency n}
+    (selected : reached.1 = some paid) (tape : Bits) :
+    let flat := MeasuredResidualClusterWire.flatten paid
+    ∃ written ≤ MeasuredCorridorMaskOutput.budget n,
+      emit reached tape = (some ⟨some flat.1.toList, 0, written, (tape, 0)⟩, reached.2 + flat.2) := by
+  obtain ⟨fee, bound, output⟩ := MeasuredCorridorMaskOutput.write_spec (MeasuredResidualClusterWire.flatten paid).1
+  exact ⟨fee, bound, by simp only [emit, selected, output, Option.map_some]⟩
+
+/-- The optional shortcut leaves the tape alone and writes a mask only on acceptance. -/
+def draw {n : ℕ} (A : Adjacency n) (w : Weights n) (tape : Bits) : Option Output × ℕ :=
+  emit (CertifiedResidualHopGuard.tryMaskWithWork A w) tape
 
 def budget (n width : ℕ) : ℕ :=
   CertifiedResidualHopGuard.budget n width + (n*n*14 + EncodedRoundingInput.arrayBound (n*n)) +
@@ -39,12 +56,10 @@ theorem draw_accepted {n width : ℕ} (A : Adjacency n) (w : Weights n) (tape : 
         8 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
   let mask := (MeasuredResidualClusterWire.flatten paid).1
   obtain ⟨valid, marginal⟩ := CertifiedResidualHopGuard.tryMaskWithWork_sound A w fits accepted
-  obtain ⟨written, within, wrote⟩ := MeasuredCorridorMaskOutput.write_spec mask
+  obtain ⟨written, within, wrote⟩ := emit_accepted accepted tape
   refine ⟨mask, written, ?_, ?_, ?_⟩
-  · simp only [draw, accepted]
-    change (MeasuredCorridorMaskOutput.write mask).map _ = _
-    simp only [wrote, Option.map_some]
-  · simp only [draw, accepted]
+  · simp only [draw, wrote, mask]
+  · simp only [draw, wrote]
     exact Nat.add_le_add (Nat.add_le_add (CertifiedResidualHopGuard.tryMaskWithWork_paid A w positive fits)
       (MeasuredResidualClusterWire.flatten_paid paid)) within
   · rw [show toCut mask = _ from MeasuredResidualClusterWire.flatten_value paid]
@@ -79,7 +94,7 @@ theorem drawSource_refused {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weig
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (tape : Bits)
     (refused : (CertifiedResidualHopGuard.tryMaskWithWork A w).1 = none) :
     (drawSource source tape).1 = some ⟨n, (none, (CertifiedResidualHopGuard.tryMaskWithWork A w).2)⟩ := by
-  simp only [drawSource, MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, draw, refused]
+  simp only [drawSource, MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, draw, emit, refused]
 
 theorem drawSource_invalid {source : Bits} (invalid : MeasuredRescaleWire.unpack source = none) (tape : Bits) :
     (drawSource source tape).1 = none ∧
