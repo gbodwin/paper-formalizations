@@ -7009,6 +7009,18 @@ within both budgets, at the starting averages and the original cutoff.
 · [Indexed separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L560)
 · [Distinct nonempty separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L579).
 
+An occupied mask can also break a marked pair by deleting an incidence
+anywhere on either of its two cycles. At each root still over its
+original width after erasure, hit every edge-disjoint pair of total length at most \(2k\).
+At cutoff five it suffices to hit the squares at those roots. For
+simple admissible input and positive budgets at most its mass \(M\),
+if eighteen times the mask size is at most \(M\), the cleaned system retains
+at least \(M/32\) with both budgets, the original cutoff, and all four starting-average caps.
+[Cycle-pair survival](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L53)
+· [Cutoff-five square test](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L103)
+· [Indexed cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L162)
+· [Distinct nonempty cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L180).
+
 A separate projection works for disjoint pieces that may interleave
 within their parent rows. Require each original comparison between
 different pieces of the same parent to have no projected return within

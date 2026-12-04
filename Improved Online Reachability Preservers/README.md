@@ -1175,6 +1175,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Cleaning from a supplied occupied mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L405)
   · [Indexed separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L560)
   · [Distinct nonempty separator cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L579).
+- An occupied mask can also break a marked pair by deleting an incidence
+  anywhere on either of its two cycles. At each root still over its
+  original width after erasure, hit every edge-disjoint pair of total length at most \(2k\).
+  At cutoff five it suffices to hit the squares at those roots. For
+  simple admissible input and positive budgets at most its mass \(M\),
+  if eighteen times the mask size is at most \(M\), the cleaned system retains
+  at least \(M/32\) with both budgets, the original cutoff, and all four starting-average caps.
+  [Cycle-pair survival](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L53)
+  · [Cutoff-five square test](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L103)
+  · [Indexed cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L162)
+  · [Distinct nonempty cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L180).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through
