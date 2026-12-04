@@ -1126,3 +1126,22 @@ or increase rank, every positive light arc must increase rank, and
 the rank difference at each demanded pair must be at most `j`.
 The theorem gives a conditional finite family. The unrestricted dense
 case and certificate generation are separate obligations.
+
+The [layered light-arc checker](DirectedFlowCutGap/WeakDecompositionDemandLightLayers.lean)
+can also certify graphs with a directed cycle containing a positive light arc.
+For each source it computes a row of integer labels at each of the first
+`n` walk lengths. Every marked arc adds one to its predecessor label.
+Each original demanded endpoint must have label at most `j` at every
+checked length. Telescoping along each simple path proves the required
+path-count bound. The checker passes one row at a time to its successor.
+
+The [rational entry](DirectedFlowCutGap/RationalDemandLightLayerGuard.lean)
+computes original threshold demands, clipped total weight and light bits
+from the original input and a supplied factor. Acceptance certifies the
+original-budget short-family theorem when the supplied factor is exact.
+The [cyclic fixture](verification/LightLayerGuardSmoke.lean) exercises
+both acceptance and rejection and proves the finite family for a directed
+three-cycle with arc weights `1/64, 1, 1`. This entry checks a sufficient
+condition for a short family. Efficient general exact-factor computation,
+unrestricted dense applicability, cut generation from the accepted guard,
+and addressed-machine bit time are separate obligations.
