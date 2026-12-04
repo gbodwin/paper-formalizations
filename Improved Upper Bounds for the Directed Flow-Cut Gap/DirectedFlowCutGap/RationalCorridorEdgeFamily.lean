@@ -28,7 +28,7 @@ theorem graph_restricted (A : Adjacency n) (w : Weights n) :
     A[s.val][t.val] = true ∧ (s,t) ∈ thresholdCorridor A w
   simp [restricted]
 
-private theorem weight_le (A : Adjacency n) (w : Weights n) (e : Edge n) :
+theorem restricted_weight_le (A : Adjacency n) (w : Weights n) (e : Edge n) :
     originalWeight (restricted A w) w e ≤ originalWeight A w e := by
   obtain ⟨s,t⟩ := e
   by_cases kept : (s,t) ∈ thresholdCorridor A w <;>
@@ -57,7 +57,7 @@ private theorem marginal_le (A : Adjacency n) (w : Weights n) (e : Edge n) :
         (efg n (totalEdgeWeight (graph (restricted A w)) (weights w)) : ℝ) ≤
       8*(originalWeight A w e : ℝ)*(efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
   have weight : (originalWeight (restricted A w) w e : ℝ) ≤ (originalWeight A w e : ℝ) :=
-    (NNRat.cast_le (K := ℝ)).mpr (weight_le A w e)
+    (NNRat.cast_le (K := ℝ)).mpr (restricted_weight_le A w e)
   have factor : (efg n (totalEdgeWeight (graph (restricted A w)) (weights w)) : ℝ) ≤
       (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := Nat.cast_le.mpr (factor_le A w)
   gcongr
@@ -98,7 +98,7 @@ theorem family_length_le (A : Adjacency n) (w : Weights n) :
     (family A w).cuts.length ≤ RationalOriginalEdgeFamily.horizon A w (α : ℚ≥0) k := by
   let H := restricted A w
   let k := RationalPositiveArcEdgeFamily.count H w
-  have budget : originalTotal H w ≤ originalTotal A w := Finset.sum_le_sum (fun e _ => weight_le A w e)
+  have budget : originalTotal H w ≤ originalTotal A w := Finset.sum_le_sum (fun e _ => restricted_weight_le A w e)
   have atMost : (efg n (totalEdgeWeight (graph H) (weights w)) : ℚ≥0) ≤
       (efg n (totalEdgeWeight (graph A) (weights w)) : ℚ≥0) :=
     Nat.cast_le.mpr (factor_le A w)

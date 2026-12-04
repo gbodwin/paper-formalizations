@@ -291,6 +291,14 @@ The cuts and bounded fair-tape draw satisfy the original graph's validity,
 marginal and unread-suffix guarantees. The restricted exact-factor search
 can still be exponential, and the horizon depends on the corridor size.
 
+The [paid corridor family](DirectedFlowCutGap/RationalPaidCorridorEdgeFamily.lean)
+first keeps the original demand corridor. When the original size and total
+weight certify factor at least one, it includes corridor arcs of weight
+at least one eighth in each cut. The residual family uses the retained
+positive count of its own corridor. The original budget bounds the
+horizon and the original factor bounds every marginal. The bounded
+fair-tape draw preserves valid original cuts and exact unread suffixes.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
