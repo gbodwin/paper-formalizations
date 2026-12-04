@@ -16,22 +16,21 @@ local notation "Before" => SourceAudit.BeforeIn
 noncomputable def unmarkedOppositeRows (rows : Fin p → List V) (marks : Fin p → V → Option (Fin p))
     (i : Fin p) : List V := (rows i).filter fun x => decide (marks i x = none)
 
-/-- Short unmarked opposite pairs suffice even in the presence of
-arbitrarily large protected opposite cohorts. -/
-theorem exists_partner_repair_of_small_unmarked_opposite_pairs (rows : Fin p → List V)
-    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
-    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
-    (short : ∀ a ∈ orderedOppositePairs (unmarkedOppositeRows rows marks),
-      (((unmarkedOppositeRows rows marks a.1).toFinset) ∩ (unmarkedOppositeRows rows marks a.2).toFinset).card ≤ 2) :
+omit [Fintype V] in
+/-- Reassemble an unmarked sublist repair with the protected incidences
+in their original orders, and give exact counts for each contribution. -/
+theorem merge_compatible_opposite_repair (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (marks : Fin p → V → Option (Fin p))
+    (matched : MarkedOppositeCohorts rows marks) (small : Fin p → List V)
+    (smallSub : ∀ i, (small i).Sublist (unmarkedOppositeRows rows marks i))
+    (unique : UniqueOppositePartnersAtVertices small) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
-      3*(∑ i, (rows i).length) + 2*protectedIncidenceCount rows marks ≤ 5*(∑ i, (kept i).length) := by
+      (∑ i, (rows i).length) = (∑ i, (unmarkedOppositeRows rows marks i).length) + protectedIncidenceCount rows marks ∧
+      (∑ i, (kept i).length) = (∑ i, (small i).length) + protectedIncidenceCount rows marks := by
   let residual := unmarkedOppositeRows rows marks
   have residualSub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
   have residualSimple (i : Fin p) := (residualSub i).nodup (simple i)
-  have residualFree : HalfBridgeFree (Before residual) 3 :=
-    localOrderAdmissible_of_sublist (half := true) simple residualSub free
-  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_of_small_opposite_pairs residual residualSimple residualFree short
   have inside (i : Fin p) := (smallSub i).trans (residualSub i)
   let kept (i : Fin p) := (rows i).filter fun x => decide (x ∈ small i ∨ marks i x ≠ none)
   have sub (i : Fin p) : (kept i).Sublist (rows i) := List.filter_sublist
@@ -87,9 +86,30 @@ theorem exists_partner_repair_of_small_unmarked_opposite_pairs (rows : Fin p →
     have clean : (∑ i, (kept i).length) = (∑ i, (small i).length) + ∑ i, (protectedSet i).card := by
       rw [← sum_add_distrib]
       exact sum_congr rfl (fun i _ => retained i)
-    change 3*(∑ i, (rows i).length) + 2*(∑ i, (protectedSet i).card) ≤ 5*(∑ i, (kept i).length)
-    rw [orig,clean]
-    omega
+    exact ⟨orig,clean⟩
+
+
+/-- Short unmarked opposite pairs suffice even in the presence of
+arbitrarily large protected opposite cohorts. -/
+theorem exists_partner_repair_of_small_unmarked_opposite_pairs (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (short : ∀ a ∈ orderedOppositePairs (unmarkedOppositeRows rows marks),
+      (((unmarkedOppositeRows rows marks a.1).toFinset) ∩ (unmarkedOppositeRows rows marks a.2).toFinset).card ≤ 2) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      3*(∑ i, (rows i).length) + 2*protectedIncidenceCount rows marks ≤ 5*(∑ i, (kept i).length) := by
+  let residual := unmarkedOppositeRows rows marks
+  have residualSub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have residualSimple (i : Fin p) := (residualSub i).nodup (simple i)
+  have residualFree : HalfBridgeFree (Before residual) 3 :=
+    localOrderAdmissible_of_sublist (half := true) simple residualSub free
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_of_small_opposite_pairs residual residualSimple residualFree short
+  obtain ⟨kept,sub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  refine ⟨kept,sub,allMarked,partnerUnique,?_⟩
+  simp only [residual] at mass
+  omega
 
 
 /-- A compatible marking permits long protected cohorts in the original

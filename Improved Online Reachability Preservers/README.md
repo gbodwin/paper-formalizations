@@ -13345,7 +13345,7 @@ unmarked comparisons. The original-average half-five theorem then
 gives all four caps and retains at least one 250th of the input mass
 within both original budgets.
 
-[Retain all protected cells and three fifths of unmarked mass](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L21) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L97) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L113).
+[Retain all protected cells and three fifths of unmarked mass](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L94) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L117) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L133).
 
 **Repair by counting surviving opposite pairs.**
 For simple half-three-free rows, charge each opposite pair one unit
@@ -13358,3 +13358,16 @@ removing cells with three or more partners first improves the bound to
 pairs sharing up to three labels.
 
 [Universal half-mass partner repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L278) · [Sharper retention for bounded overlaps](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L293).
+
+**Half-five cleaning with sufficient protected mass.**
+Apply the dynamic opposite-pair repair to the unmarked sublists, then
+restore the protected cells in their original order. The intermediate
+repair reaches the required incidence fraction when a compatible marking
+protects at least 19 percent of the original mass, with no bound on
+unmarked overlap sizes. If opposite pairs in the unmarked rows share
+at most three labels, 5.5 percent protected mass suffices. The stated
+numerical test also covers other bounds on the overlap sizes. All four
+original-average caps hold within both budgets, retaining at least one
+two-thousandth of the original mass.
+
+[Half-mass repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L18) · [Bounded-overlap repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L37) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L97) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L125).
