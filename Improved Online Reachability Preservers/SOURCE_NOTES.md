@@ -1454,6 +1454,17 @@ The distinct nonempty version takes distinct nonempty input rows.
 · [Indexed regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L325)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L353).
 
+At cutoff \(k\), join two vertex labels when a simple incidence
+cycle of length at most \(2k\) contains both. Group each simple row by
+the resulting components, retaining the relative order inside
+each component. Every candidate bridge through the cutoff lies
+inside one component, so both modes of bridge exclusion are
+preserved at their selected cutoff. Each regrouped row is a
+permutation of the original, preserving all incidence counts.
+[Preserve bridge exclusion](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L31)
+· [Preserve every row's incidence list up to permutation](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L114)
+· [Canonical short-cycle grouping](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L174).
+
 
 
 

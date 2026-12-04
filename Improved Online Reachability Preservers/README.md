@@ -2016,6 +2016,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare to the raw role count](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L260)
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L325)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L353).
+- At cutoff \(k\), join two vertex labels when a simple incidence
+  cycle of length at most \(2k\) contains both. Group each simple row by
+  the resulting components, retaining the relative order inside
+  each component. Every candidate bridge through the cutoff lies
+  inside one component, so both modes of bridge exclusion are
+  preserved at their selected cutoff. Each regrouped row is a
+  permutation of the original, preserving all incidence counts.
+  [Preserve bridge exclusion](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L31)
+  · [Preserve every row's incidence list up to permutation](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L114)
+  · [Canonical short-cycle grouping](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L174).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
