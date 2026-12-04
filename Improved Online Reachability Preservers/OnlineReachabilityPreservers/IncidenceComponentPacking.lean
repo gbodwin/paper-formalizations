@@ -269,4 +269,44 @@ theorem packedComponentIndex_eq_of_component_eq {A : Type*} [Fintype A] (G : Sim
   exact (packedComponentIndex_unique G width (toBin rfl)).trans
     (packedComponentIndex_unique G width (toBin same.symm)).symm
 
+
+/-- If all the groups fit together, greedy packing makes at most one bin. -/
+theorem packIncidenceGroups_length_le_one_of_total_le {A : Type*}
+    (width : ℕ) (groups : List (List A)) (fit : groups.flatten.length ≤ width) :
+    (packIncidenceGroups width groups).length ≤ 1 := by
+  induction groups with
+  | nil => simp [packIncidenceGroups]
+  | cons g rest ih =>
+    have total : g.length + rest.flatten.length ≤ width := by simpa using fit
+    have restFit : rest.flatten.length ≤ width := by omega
+    have packedFit := ih restFit
+    have mass := congrArg List.length (packIncidenceGroups_flatten width rest)
+    unfold packIncidenceGroups
+    cases packed : packIncidenceGroups width rest with
+    | nil => simp
+    | cons b bins =>
+      rw [packed] at packedFit mass
+      have binsEmpty : bins = [] := List.eq_nil_of_length_eq_zero (by simpa using packedFit)
+      subst bins
+      have size : b.length = rest.flatten.length := by simpa using mass
+      simp [show g.length + b.length ≤ width from size ▸ total]
+
+/-- A local graph can use the smaller component bound for the bin
+count, or fit all its vertices in a single bin. -/
+theorem packedComponentBins_width_and_count_of_local_room {A : Type*} [Fintype A]
+    (G : SimpleGraph A) {width bound : ℕ} (fit : bound ≤ width)
+    (room : Fintype.card A ≤ width ∨
+      ∀ c, (packingComponentVertices G c).card ≤ bound) :
+    (∀ b ∈ packedComponentBins G width, b.length ≤ width) ∧
+      (packedComponentBins G width).length ≤ 1 + Fintype.card A / (width - bound + 1) := by
+  rcases room with fitsAll | small
+  · have total : (packingComponentGroups G).flatten.length ≤ width :=
+      (packingComponentGroups_mass G).trans_le fitsAll
+    refine ⟨?_, (packIncidenceGroups_length_le_one_of_total_le _ _ total).trans (Nat.le_add_right _ _)⟩
+    intro bin member
+    have sub := List.sublist_flatten_of_mem member
+    exact sub.length_le.trans
+      ((congrArg List.length (packIncidenceGroups_flatten width (packingComponentGroups G))).trans_le total)
+  · exact packedComponentBins_width_and_count G fit small
+
 end OnlineReachabilityPreservers

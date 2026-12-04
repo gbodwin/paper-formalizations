@@ -513,18 +513,18 @@ budgets, all four starting-average caps and at least \(M/16\) in either
 bridge mode. The distinct nonempty version uses cutoff at least two.
 [Degree component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L15)
 · [Row component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L24)
-· [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L337)
-· [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L347)
-· [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L426)
-· [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L484)
-· [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L503).
+· [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L363)
+· [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L396)
+· [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L478)
+· [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L562)
+· [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L581).
 
 If supplied simple admissible rows retain mass \(K\le M\), the
 same component tests can use the widths determined by \(M\). Both
 original budgets and all four caps at the reference averages hold
 with retained mass at least \(M/R\) when \(8(R+2)M\le9RK\).
-[Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L316)
-· [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L465).
+[Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L356)
+· [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L546).
 
 For a simple admissible input of mass \(M\), let \(E\) sum the excess
 sizes of the marked components on both axes above their respective
@@ -534,10 +534,20 @@ With positive budgets at most \(M\), the indexed cleaning retains
 at least \(M/32\) when \(18E\le M\), preserving both budgets, the
 cutoff and all four original-average caps. The distinct nonempty
 version uses cutoff \(k\ge2\).
-[Component overflow](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L90)
-· [Shared deletion mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L97)
-· [Indexed cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L197)
-· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L213).
+[Component overflow](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L177)
+· [Shared deletion mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L183)
+· [Indexed cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L229)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L245).
+
+A row or vertex that already fits its width can stay in one bin.
+The refined charge counts component excess only at endpoints that
+exceed their width. It is at most the original charge \(E\), and
+the same bound \(M/32\) holds under the corresponding loss test.
+[Single-bin case](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L296)
+· [Charge comparison](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L277)
+· [Shared deletion mask at overlong endpoints](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L298)
+· [Indexed cleaning at the starting averages](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L369)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L385).
 
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
