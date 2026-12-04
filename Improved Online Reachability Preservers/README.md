@@ -13346,3 +13346,15 @@ gives all four caps and retains at least one 250th of the input mass
 within both original budgets.
 
 [Retain all protected cells and three fifths of unmarked mass](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L21) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L97) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L113).
+
+**Repair by counting surviving opposite pairs.**
+For simple half-three-free rows, charge each opposite pair one unit
+per surviving shared label beyond its first. Erasing a cell decreases
+this total by the number of its currently active opposite partners.
+Deleting cells with multiple partners therefore retains at least half
+the incidence mass. If opposite row pairs share at most \(r+1\) labels,
+removing cells with three or more partners first improves the bound to
+\((r+2)/(2r+3)\). This gives a four-sevenths intermediate repair for
+pairs sharing up to three labels.
+
+[Universal half-mass partner repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L278) · [Sharper retention for bounded overlaps](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L293).
