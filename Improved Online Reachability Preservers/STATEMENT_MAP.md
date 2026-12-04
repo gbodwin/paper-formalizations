@@ -7884,6 +7884,25 @@ original-average caps. The literal version takes distinct nonempty rows.
 · [Indexed regularization](OnlineReachabilityPreservers/FullSevenLongSupportBudget.lean#L74)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenLongSupportBudget.lean#L116).
 
+At each closing-row phase, keep only surviving triangles with both
+closing extensions available. Each supporting comparison must fit
+at some phase of its own row. The tagged support graph admits a
+vertex cover of the same size as a matching. Mapping the selected
+roles to closing labels gives a cover costing at most that matching size.
+For a supplied original-incidence mask \(D\), let \(B\) be the sum
+of these matching numbers across closing rows and phases at
+\(L=\lfloor4M/p\rfloor\). Assume simple full-seven-free input with
+unique pairwise intersections and positive budgets \(n,p\) at most \(M\).
+In the dense range \(M>8\max(n,p)\), the test \(3(L|D|+B)\le LM\)
+retains at least \(M/104\) within both original budgets and all four
+original-average caps.
+The distinct nonempty version takes distinct nonempty input rows.
+[Tagged cover and matching](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L119)
+· [Project the cover to labels](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L171)
+· [Compare to the raw role count](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L260)
+· [Indexed regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L325)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRoleMatchingBudget.lean#L353).
+
 
 
 
