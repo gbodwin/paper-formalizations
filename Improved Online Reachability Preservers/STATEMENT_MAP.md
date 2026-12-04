@@ -7466,6 +7466,29 @@ result. The literal version takes and returns distinct nonempty paths.
 · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L178)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L205).
 
+The cuts can also be chosen after fixing the initial mask. A split
+triangle surviving the mask projects to a directed triangle in the
+erased original rows. For each ordered row pair in those triangles
+whose first row was longer than \(L\), take the rank span over all
+its original closing comparisons, truncated at \(L\). A closing
+comparison can contribute to this span even if the mask removes it.
+Write \(C\) for the sum. There is a choice of shifts with at most
+\(C/L\) residual split-triangle
+pairs. The charge is zero if the mask eliminates all original
+directed triangles. For simple, unique-intersection input excluding
+full bridges through seven, take positive original budgets \(n,p\)
+with \(M\ge n,p\) and \(L=\lfloor4M/p\rfloor\). If
+\(5(L|D|+C)\le LM\) when \(M>8\max(n,p)\), where \(D\) is the
+initial mask, the chosen widths and cut budget give a frozen
+\(M/104\) witness. The low-mass branch needs no span test, and the
+literal version takes and returns distinct nonempty paths.
+[Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L17)
+· [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L69)
+· [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L115)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L146)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L188).
+
+
 
 
 
