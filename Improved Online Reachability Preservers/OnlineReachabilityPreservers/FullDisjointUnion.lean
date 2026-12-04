@@ -168,6 +168,32 @@ def finSumListRows {n₁ n₂ p₁ p₂ : ℕ}
     (i : Fin (p₁+p₂)) : List (Fin (n₁+n₂)) :=
   (sumListRows left right (finSumFinEquiv.symm i)).map finSumFinEquiv
 
+/-- The ordinal disjoint union preserves full exclusion for indexed
+simple rows, including empty or repeated rows. -/
+theorem finSumListRows_full_of_simple {n₁ n₂ p₁ p₂ cutoff : ℕ}
+    (left : Fin p₁ → List (Fin n₁)) (right : Fin p₂ → List (Fin n₂))
+    (simpleL : ∀ i, (left i).Nodup) (simpleR : ∀ i, (right i).Nodup)
+    (freeL : BridgeFree (Before left) cutoff) (freeR : BridgeFree (Before right) cutoff) :
+    BridgeFree (Before (finSumListRows left right)) cutoff := by
+  let label := finSumFinEquiv (m := p₁) (n := p₂)
+  let vertex := finSumFinEquiv (m := n₁) (n := n₂)
+  let rows := finSumListRows left right
+  have undo (i : Fin (p₁+p₂)) : (rows i).map vertex.symm = sumListRows left right (label.symm i) := by
+    simp [rows,finSumListRows,label,vertex,List.map_map]
+  have allSimple (i : Fin p₁ ⊕ Fin p₂) : (sumListRows left right i).Nodup := by
+    cases i with
+    | inl i => exact (simpleL i).map Sum.inl_injective
+    | inr i => exact (simpleR i).map Sum.inr_injective
+  intro d size
+  refine ⟨fun bridge => ?_⟩
+  change Bridge (Before rows) d at bridge
+  let moved : Bridge (Before (fun i => sumListRows left right (label.symm i))) d :=
+    bridge.mapVertices vertex.symm vertex.symm.injective (fun i _ _ step => by
+      simpa only [SourceAudit.BeforeIn,undo] using listBefore_map vertex.symm
+        ((undo i).symm ▸ allSimple (label.symm i)) step)
+  exact (sumListRows_full simpleL simpleR freeL freeR size).false
+    (moved.mapPaths label.symm label.symm.injective (fun _ _ _ step => step))
+
 /-- The explicit disjoint union preserves the cutoff and adds the masses. -/
 theorem finSumListRows_full {n₁ n₂ p₁ p₂ cutoff : ℕ}
     (left : Fin p₁ → List (Fin n₁)) (right : Fin p₂ → List (Fin n₂))
@@ -181,21 +207,12 @@ theorem finSumListRows_full {n₁ n₂ p₁ p₂ cutoff : ℕ}
   let label := finSumFinEquiv (m := p₁) (n := p₂)
   let vertex := finSumFinEquiv (m := n₁) (n := n₂)
   let rows := finSumListRows left right
-  have undo (i : Fin (p₁+p₂)) : (rows i).map vertex.symm = sumListRows left right (label.symm i) := by
-    simp [rows,finSumListRows,label,vertex,List.map_map]
   have well := sumListRows_valid wellL wellR
   have distinct : Function.Injective rows :=
     (List.map_injective_iff.mpr vertex.injective).comp
       ((sumListRows_distinct distinctL distinctR (fun i => (wellL i).1)).comp label.symm.injective)
-  have free : BridgeFree (Before rows) cutoff := by
-    intro d size
-    refine ⟨fun bridge => ?_⟩
-    let moved : Bridge (Before (fun i => sumListRows left right (label.symm i))) d :=
-      bridge.mapVertices vertex.symm vertex.symm.injective (fun i _ _ step => by
-        simpa only [SourceAudit.BeforeIn,undo] using listBefore_map vertex.symm
-          ((undo i).symm ▸ (well (label.symm i)).2) step)
-    exact (sumListRows_full (fun i => (wellL i).2) (fun i => (wellR i).2) freeL freeR size).false
-      (moved.mapPaths label.symm label.symm.injective (fun _ _ _ step => step))
+  have free := finSumListRows_full_of_simple left right (fun i => (wellL i).2)
+    (fun i => (wellR i).2) freeL freeR
   have mass : (∑ i, (rows i).length) = (∑ i, (left i).length)+(∑ j, (right j).length) := by
     simp only [rows,finSumListRows,List.length_map]
     rw [Equiv.sum_comp label.symm (fun i => (sumListRows left right i).length),Fintype.sum_sum_type]

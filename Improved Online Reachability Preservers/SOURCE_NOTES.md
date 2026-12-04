@@ -685,7 +685,7 @@ rectangle mass \(m\). The example concerns the charge of this fixed
 rectangle.
 [Complete marked graph for overlapping rows](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L62)
 · [Adjacent pairs after copying](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L200)
-· [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L375).
+· [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L394).
 
 Full exclusion is preserved under injective reindexing of the rows.
 A permutation can therefore be chosen before degree copying, with
@@ -719,6 +719,22 @@ then gives a witness of mass at least \(m/6\) with output-average caps.
 [Degree-copy tags of grouped rows](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L97)
 · [No short pairs after grouping](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L172)
 · [Both charges on the same family](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L225).
+
+Other fitting quarter rectangles have large copied-row charge in
+every order. If the vertices of one row already fit the degree width,
+copying leaves each of them in block zero. A containing partner row
+then still shares the whole copied support. Put reverse pairs of
+width \(w\) on regular high-girth supports and add a disjoint regular
+component of width \(6w\). The rectangle has \(2N\) labels, \(3N\)
+rows and mass \(m=8Nw\). At budgets \(8N,24N\), the degree width is
+\(2w\) and row width \(\lfloor2w/3\rfloor\). For \(w,k\ge4\), the
+family is full-free through \(k\) and already satisfies all four
+output-average caps. Its copied-row charge is at least \(5m/24\)
+after every row permutation. This controls the charge of the
+specified rectangle.
+[Containment after degree copying](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L14)
+· [Lower bound in every order](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L82)
+· [Full-free rectangle with large charge in every order](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L128).
 
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
@@ -5552,7 +5568,7 @@ local-order upper bound and recurrence of Theorem 43.
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
   [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
-  · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L208)
+  · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L225)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L15)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L120).
 

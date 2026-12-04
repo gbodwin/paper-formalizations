@@ -241,24 +241,24 @@ theorem splitListVertices_paired_supports {n : ℕ} {V : Type*} [LinearOrder V]
     exact ⟨⟨v.val,sameOriginal.symm ▸ v.property⟩,copies ⟨v.val,sameOriginal.symm ▸ v.property⟩⟩
 
 
-/-- Put each regular high-girth support in two opposite orders. The
-base support graph excludes short cycle pairs, and the doubled family
-itself already has all four output-average caps. -/
-theorem exists_regular_full_free_reversed_row_pairs (width k : ℕ) (large : 2 ≤ width) :
-    ∃ n : ℕ, 0 < n ∧ ∃ base : Fin n → List (Fin n), ∃ paths : Fin (n*2) → List (Fin n),
-      NoShortCyclePair (pathIncidenceGraph base) k ∧
-      (∀ v, (occurrences (fun i => (base i).toFinset) v).card = width) ∧
-      (∀ g side, (paths (consecutivePairRowIndex n (g,side))).toFinset = (base g).toFinset) ∧
+/-- Replace each simple regular support by two rows in opposite
+directions. High incidence girth confines each possible full bridge to
+one support, and row and degree regularity can be computed exactly. -/
+theorem regular_full_free_reversed_row_pairs_of_support {N width k : ℕ}
+    (supports : Fin N → List (Fin N)) (large : 2 ≤ width)
+    (supportSimple : ∀ g, (supports g).Nodup) (lengths : ∀ g, (supports g).length = width)
+    (regular : ∀ v, (occurrences (fun i => (supports i).toFinset) v).card = width)
+    (girth : ((2*k : ℕ) : ℕ∞) < (pathIncidenceGraph supports).egirth) :
+    ∃ paths : Fin (N*2) → List (Fin N),
+      (∀ g side, (paths (consecutivePairRowIndex N (g,side))).toFinset = (supports g).toFinset) ∧
       (∀ i, (paths i).Nodup) ∧ BridgeFree (SourceAudit.BeforeIn paths) k ∧
       (∀ i, (paths i).length = width) ∧
       (∀ v, (occurrences (fun i => (paths i).toFinset) v).card = 2*width) ∧ listOutputAverageCaps paths := by
   classical
-  obtain ⟨N, positive, _, supports, _, valid, _, lengths, regular, girth⟩ :=
-    exists_regular_fullFree_path_family_with_incidence_girth width k large
   let embed (g : Fin N) : Fin width ↪ Fin N :=
     ⟨fun i => (supports g).get (Fin.cast (lengths g).symm i), by
       intro i j eq
-      exact (Fin.cast_injective _ ((valid g).2.injective_get eq))⟩
+      exact (Fin.cast_injective _ ((supportSimple g).injective_get eq))⟩
   have covered g i : embed g i ∈ supports g := List.get_mem ..
   let Q := supportTemplateRows (oppositeRows width) embed
   let label := consecutivePairRowIndex N
@@ -267,7 +267,7 @@ theorem exists_regular_full_free_reversed_row_pairs (width k : ℕ) (large : 2 �
   have free : BridgeFree (SourceAudit.BeforeIn Q) k :=
     supportTemplateRows_fullFree (oppositeRows width) embed supports
       (oppositeRows_simple width) (oppositeRows_bridge_free width k) covered
-      ((show ((2*k : ℕ) : ℕ∞) ≤ ((2*k+4 : ℕ) : ℕ∞) by exact_mod_cast (show 2*k ≤ 2*k+4 by omega)).trans_lt girth)
+      girth
   have templateLen (i : Fin 2) : (oppositeRows width i).length = width := by
     by_cases first : i = 0 <;> simp [oppositeRows, first]
   have rowLength (i) : (Q i).length = width := by simp [Q, supportTemplateRows, templateLen]
@@ -305,10 +305,29 @@ theorem exists_regular_full_free_reversed_row_pairs (width k : ℕ) (large : 2 �
     · intro i
       rw [rowLength]
       constructor <;> linarith [show (0 : ℝ) ≤ width by positivity]
+  exact ⟨Q, support, simple, free, rowLength, degree, caps⟩
+
+/-- Put each regular high-girth support in two opposite orders. The
+base support graph excludes short cycle pairs, and the doubled family
+itself already has all four output-average caps. -/
+theorem exists_regular_full_free_reversed_row_pairs (width k : ℕ) (large : 2 ≤ width) :
+    ∃ n : ℕ, 0 < n ∧ ∃ base : Fin n → List (Fin n), ∃ paths : Fin (n*2) → List (Fin n),
+      NoShortCyclePair (pathIncidenceGraph base) k ∧
+      (∀ v, (occurrences (fun i => (base i).toFinset) v).card = width) ∧
+      (∀ g side, (paths (consecutivePairRowIndex n (g,side))).toFinset = (base g).toFinset) ∧
+      (∀ i, (paths i).Nodup) ∧ BridgeFree (SourceAudit.BeforeIn paths) k ∧
+      (∀ i, (paths i).length = width) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card = 2*width) ∧ listOutputAverageCaps paths := by
+  obtain ⟨N, positive, _, supports, _, valid, _, lengths, regular, girth⟩ :=
+    exists_regular_fullFree_path_family_with_incidence_girth width k large
+  have strong : ((2*k : ℕ) : ℕ∞) < (pathIncidenceGraph supports).egirth :=
+    (show ((2*k : ℕ) : ℕ∞) ≤ ((2*k+4 : ℕ) : ℕ∞) by exact_mod_cast (show 2*k ≤ 2*k+4 by omega)).trans_lt girth
   have baseFree : NoShortCyclePair (pathIncidenceGraph supports) k :=
     NoShortCyclePair.of_egirth
       ((show (k : ℕ∞) ≤ ((2*k+4 : ℕ) : ℕ∞) by exact_mod_cast (show k ≤ 2*k+4 by omega)).trans_lt girth)
-  exact ⟨N, positive, supports, Q, baseFree, regular, support, simple, free, rowLength, degree, caps⟩
+  obtain ⟨paths, support, simple, free, length, degree, caps⟩ :=
+    regular_full_free_reversed_row_pairs_of_support supports large (fun i => (valid i).2) lengths regular strong
+  exact ⟨N, positive, supports, paths, baseFree, regular, support, simple, free, length, degree, caps⟩
 
 /-- The marked component charge is large when regular rows have
 identical supports in adjacent pairs at an even copying width. -/
