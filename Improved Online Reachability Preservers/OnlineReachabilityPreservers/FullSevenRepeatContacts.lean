@@ -16,6 +16,24 @@ def CyclicTriangleRowPair (paths : I → List V) (i j : I) : Prop :=
   i ≠ j ∧ ∃ k : I, k ≠ i ∧ k ≠ j ∧ ∃ x y z : V, Before paths i x y ∧
     ((Before paths j y z ∧ Before paths k z x) ∨ (Before paths k y z ∧ Before paths j z x))
 
+/-- The comparison on row i of a cyclic triangle that also uses row j. -/
+def CyclicTriangleClosingStep (paths : I → List V) (i j : I) (x y : V) : Prop :=
+  i ≠ j ∧ Before paths i x y ∧ ∃ (k : I) (z : V), k ≠ i ∧ k ≠ j ∧
+    ((Before paths j y z ∧ Before paths k z x) ∨ (Before paths k y z ∧ Before paths j z x))
+
+omit [Fintype V] in
+theorem CyclicTriangleClosingStep.rowPair {paths : I → List V} {i j : I} {x y : V}
+    (h : CyclicTriangleClosingStep paths i j x y) : CyclicTriangleRowPair paths i j := by
+  obtain ⟨ne, step, k, z, a, b, rest⟩ := h
+  exact ⟨ne, k, a, b, x, y, z, step, rest⟩
+
+/-- A row pair is exposed when its closing comparison crosses a
+separation in the designated parent row. -/
+def ExposedCyclicTriangleRowPair (paths : I → List V) (pieces : J → List V) (parent : J → I)
+    (i j : I) : Prop :=
+  ∃ x y, CyclicTriangleClosingStep paths i j x y ∧
+    ∃ a b, a ≠ b ∧ parent a = i ∧ parent b = i ∧ x ∈ pieces a ∧ y ∈ pieces b
+
 /-- A contact charges the shared label in one used piece to an
 ordered pair of distinct original rows. -/
 structure SixStepRepeatContact (paths : I → List V) (pieces : J → List V)
@@ -30,8 +48,9 @@ structure SixStepRepeatContact (paths : I → List V) (pieces : J → List V)
   cycle : CyclicTriangleRowPair paths (parent piece) other
 
 /-- The two intervening comparisons of a realized repeat charge two
-different ordered pairs of original rows. -/
-theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces : J → List V}
+different ordered pairs of original rows. The closing comparison
+is separated by the cut between the two pieces. -/
+theorem sixStepRepeatIncidenceSets_two_exposed_contacts {paths : I → List V} {pieces : J → List V}
     {parent : J → I} (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
@@ -39,7 +58,9 @@ theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces :
     (free : BridgeFree (Before paths) 7) {cells : Finset (J × V)}
     (eligible : cells ∈ sixStepRepeatIncidenceSets paths pieces parent) :
     ∃ first last : SixStepRepeatContact paths pieces parent cells,
-      parent first.piece = parent last.piece ∧ first.other ≠ last.other ∧ first.piece ≠ last.piece := by
+      parent first.piece = parent last.piece ∧ first.other ≠ last.other ∧ first.piece ≠ last.piece ∧
+        ExposedCyclicTriangleRowPair paths pieces parent (parent first.piece) first.other ∧
+        ExposedCyclicTriangleRowPair paths pieces parent (parent last.piece) last.other := by
   classical
   obtain ⟨river, arc, x, y, w, a, same, riverStep, kept, rfl⟩ := (mem_filter.mp eligible).2
   have riverOld := contiguous.project simple riverStep
@@ -77,12 +98,14 @@ theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces :
   have lateEnd : a.val+2+1 = a.val+3 := by omega
   rw [earlyEnd] at returnLeft
   rw [lateEnd] at returnRight
-  have firstCycle : CyclicTriangleRowPair paths (w.row a.val) (w.row (a.val+1)) :=
-    ⟨beforeReturn, w.row (a.val+2), (same.symm ▸ afterReturn), differentReturns.symm,
-      _, _, _, mainBack, Or.inl ⟨returnLeft, returnRight⟩⟩
-  have lastCycle : CyclicTriangleRowPair paths (w.row (a.val+3)) (w.row (a.val+2)) :=
-    ⟨afterReturn.symm, w.row (a.val+1), same ▸ beforeReturn.symm, differentReturns,
-      _, _, _, same ▸ mainBack, Or.inr ⟨returnLeft, returnRight⟩⟩
+  have firstCycle : CyclicTriangleClosingStep paths (w.row a.val) (w.row (a.val+1))
+      (w.vertex (a.val+3)) (w.vertex (a.val+1)) :=
+    ⟨beforeReturn, mainBack, w.row (a.val+2), _, (same.symm ▸ afterReturn),
+      differentReturns.symm, Or.inl ⟨returnLeft, returnRight⟩⟩
+  have lastCycle : CyclicTriangleClosingStep paths (w.row (a.val+3)) (w.row (a.val+2))
+      (w.vertex (a.val+3)) (w.vertex (a.val+1)) :=
+    ⟨afterReturn.symm, same ▸ mainBack, w.row (a.val+1), _, same ▸ beforeReturn.symm,
+      differentReturns, Or.inr ⟨returnLeft, returnRight⟩⟩
   let i : Fin 6 := ⟨a.val, by omega⟩
   let j : Fin 6 := ⟨a.val+3, by omega⟩
   let first : SixStepRepeatContact paths pieces parent (sixStepRepeatIncidences arc w.vertex a) := {
@@ -96,7 +119,7 @@ theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces :
     inPiece := (kept i).2.2.1
     inParent := (contiguous.project simple (kept i).2).2.1
     inOther := (w.step (a.val+1) (by omega)).2.1
-    cycle := (kept i).1 ▸ firstCycle
+    cycle := (kept i).1 ▸ firstCycle.rowPair
   }
   let last : SixStepRepeatContact paths pieces parent (sixStepRepeatIncidences arc w.vertex a) := {
     piece := arc j
@@ -110,15 +133,35 @@ theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces :
     inPiece := (kept j).2.1
     inParent := (contiguous.project simple (kept j).2).1
     inOther := (w.step (a.val+2) (by omega)).2.2.1
-    cycle := (kept j).1 ▸ lastCycle
+    cycle := (kept j).1 ▸ lastCycle.rowPair
   }
-  refine ⟨first, last, ?_, differentReturns, ?_⟩
-  · change parent (arc i) = parent (arc j)
-    exact (kept i).1.trans (same.trans (kept j).1.symm)
-  · intro equal
+  have parents : parent (arc i) = parent (arc j) :=
+    (kept i).1.trans (same.trans (kept j).1.symm)
+  have separate : arc i ≠ arc j := by
+    intro equal
     have positions := congrArg Fin.val (arc.injective equal)
     change a.val = a.val+3 at positions
     omega
+  refine ⟨first, last, parents, differentReturns, separate, ?_, ?_⟩
+  · exact ⟨last.label, first.label, (kept i).1 ▸ firstCycle, last.piece, first.piece,
+      separate.symm, parents.symm, rfl, last.inPiece, first.inPiece⟩
+  · exact ⟨last.label, first.label, (kept j).1 ▸ lastCycle, last.piece, first.piece,
+      separate.symm, rfl, parents, last.inPiece, first.inPiece⟩
+
+/-- The two intervening comparisons of a realized repeat charge two
+different ordered pairs of original rows. -/
+theorem sixStepRepeatIncidenceSets_two_contacts {paths : I → List V} {pieces : J → List V}
+    {parent : J → I} (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) {cells : Finset (J × V)}
+    (eligible : cells ∈ sixStepRepeatIncidenceSets paths pieces parent) :
+    ∃ first last : SixStepRepeatContact paths pieces parent cells,
+      parent first.piece = parent last.piece ∧ first.other ≠ last.other ∧ first.piece ≠ last.piece := by
+  obtain ⟨first, last, same, different, separate, _, _⟩ :=
+    sixStepRepeatIncidenceSets_two_exposed_contacts contiguous simple (@unique) free eligible
+  exact ⟨first, last, same, different, separate⟩
 
 /-- Count each ordered pair of rows on a cyclic comparison triangle
 once, regardless of how many triangles use it. -/
@@ -126,24 +169,36 @@ noncomputable def cyclicTriangleOriginalRowPairs [Fintype I] (paths : I → List
   classical
   exact univ.filter fun pair => CyclicTriangleRowPair paths pair.1 pair.2
 
+noncomputable def exposedCyclicTriangleRowPairs [Fintype I]
+    (paths : I → List V) (pieces : J → List V) (parent : J → I) : Finset (I × I) := by
+  classical
+  exact (cyclicTriangleOriginalRowPairs paths).filter fun pair =>
+    ExposedCyclicTriangleRowPair paths pieces parent pair.1 pair.2
+
 omit [Fintype J] [Fintype V] in
-private theorem twice_disjoint_contact_packing_le_triangle_pairs [Fintype I]
+private theorem twice_disjoint_contact_packing_le_row_pairs
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
+    (rowPairs : Finset (I × I))
     (packing : Finset (Finset (J × V)))
     (disjoint : (packing : Set (Finset (J × V))).PairwiseDisjoint id)
     (choices : ∀ s : packing, ∃ first last : SixStepRepeatContact paths pieces parent s.val,
-      first.other ≠ last.other) :
-    2*packing.card ≤ (cyclicTriangleOriginalRowPairs paths).card := by
+      first.other ≠ last.other ∧
+      (parent first.piece, first.other) ∈ rowPairs ∧ (parent last.piece, last.other) ∈ rowPairs) :
+    2*packing.card ≤ rowPairs.card := by
   classical
-  choose first last otherDistinct using choices
+  choose first last certified using choices
   let contact (s : packing) (color : Bool) : SixStepRepeatContact paths pieces parent s.val :=
     if color then first s else last s
-  let charge (input : packing × Bool) : cyclicTriangleOriginalRowPairs paths :=
+  let charge (input : packing × Bool) : rowPairs :=
     let c := contact input.1 input.2
-    ⟨(parent c.piece, c.other), mem_filter.mpr ⟨mem_univ _, c.cycle⟩⟩
+    ⟨(parent c.piece, c.other), by
+      rcases input with ⟨s, color⟩
+      cases color
+      · exact (certified s).2.2
+      · exact (certified s).2.1⟩
   have injective : Function.Injective charge := by
     rintro ⟨a, ca⟩ ⟨b, cb⟩ equal
     let left := contact a ca
@@ -166,8 +221,8 @@ private theorem twice_disjoint_contact_packing_le_triangle_pairs [Fintype I]
     refine Prod.ext rfl ?_
     cases ca <;> cases cb
     · rfl
-    · exact ((otherDistinct a).symm otherEq).elim
-    · exact (otherDistinct a otherEq).elim
+    · exact (((certified a).1).symm otherEq).elim
+    · exact ((certified a).1 otherEq).elim
     · rfl
   have bound := Fintype.card_le_of_injective charge injective
   simpa only [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, Nat.mul_comm] using bound
@@ -184,11 +239,13 @@ theorem twice_repeat_packing_card_le_cyclic_triangle_row_pairs [Fintype I]
     (packing : Finset (Finset (J × V))) (eligible : packing ⊆ sixStepRepeatIncidenceSets paths pieces parent)
     (disjoint : (packing : Set (Finset (J × V))).PairwiseDisjoint id) :
     2*packing.card ≤ (cyclicTriangleOriginalRowPairs paths).card := by
-  apply twice_disjoint_contact_packing_le_triangle_pairs contiguous (@unique) packing disjoint
+  classical
+  apply twice_disjoint_contact_packing_le_row_pairs contiguous (@unique) _ packing disjoint
   intro s
   obtain ⟨first, last, _, different, _⟩ :=
     sixStepRepeatIncidenceSets_two_contacts contiguous simple (@unique) free (eligible s.property)
-  exact ⟨first, last, different⟩
+  exact ⟨first, last, different, mem_filter.mpr ⟨mem_univ _, first.cycle⟩,
+    mem_filter.mpr ⟨mem_univ _, last.cycle⟩⟩
 
 /-- A two-cell set chooses certified contacts in the two distinct
 pieces of one realized repeated row. -/
@@ -205,6 +262,62 @@ private def SixStepRepeatContact.restrict {paths : I → List V} {pieces : J →
     (included : (c.piece, c.label) ∈ new) : SixStepRepeatContact paths pieces parent new :=
   { c with inSet := included }
 
+private theorem exists_six_step_hit_mask_of_contact_row_pairs
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (rowPairs : Finset (I × I))
+    (contacts : ∀ s ∈ sixStepRepeatIncidenceSets paths pieces parent,
+      ∃ first last : SixStepRepeatContact paths pieces parent s,
+        first.other ≠ last.other ∧ first.piece ≠ last.piece ∧
+        (parent first.piece, first.other) ∈ rowPairs ∧ (parent last.piece, last.other) ∈ rowPairs) :
+    ∃ deleted ⊆ pieceIncidences pieces univ, HitsSixStepRepeats paths pieces parent deleted ∧
+      deleted.card ≤ rowPairs.card := by
+  classical
+  let family := (univ : Finset (Finset (J × V))).filter fun pair =>
+    ∃ footprint ∈ sixStepRepeatIncidenceSets paths pieces parent,
+      ∃ first last : SixStepRepeatContact paths pieces parent footprint,
+        first.other ≠ last.other ∧ first.piece ≠ last.piece ∧
+        (parent first.piece, first.other) ∈ rowPairs ∧ (parent last.piece, last.other) ∈ rowPairs ∧
+        pair = {(first.piece, first.label), (last.piece, last.label)}
+  have size (s : Finset (J × V)) (on : s ∈ family) : s.card = 2 := by
+    obtain ⟨_, _, first, last, _, distinct, _, _, rfl⟩ := (mem_filter.mp on).2
+    exact card_pair (fun eq => distinct (congrArg Prod.fst eq))
+  obtain ⟨packing, eligible, disjoint, _, hits, charge⟩ :=
+    exists_maximum_disjoint_pattern_packing family 2
+      (fun s on => card_pos.mp (by rw [size s on]; decide)) (fun s on => (size s on).le)
+  let deleted := packing.biUnion id
+  have bound : 2*packing.card ≤ rowPairs.card := by
+    apply twice_disjoint_contact_packing_le_row_pairs contiguous (@unique) rowPairs packing disjoint
+    intro s
+    obtain ⟨_, _, first, last, different, _, firstPair, lastPair, eq⟩ := (mem_filter.mp (eligible s.property)).2
+    have firstOn : (first.piece, first.label) ∈ s.val := by rw [eq]; simp
+    have lastOn : (last.piece, last.label) ∈ s.val := by rw [eq]; simp
+    exact ⟨first.restrict firstOn, last.restrict lastOn, different, firstPair, lastPair⟩
+  have occupied : deleted ⊆ pieceIncidences pieces univ := by
+    intro cell selected
+    obtain ⟨pair, packed, within⟩ := mem_biUnion.mp selected
+    obtain ⟨_, _, first, last, _, _, _, _, rfl⟩ := (mem_filter.mp (eligible packed)).2
+    rcases mem_insert.mp within with rfl | lastOn
+    · exact mem_pieceIncidences.mpr ⟨mem_univ _, first.inPiece⟩
+    · obtain rfl := mem_singleton.mp lastOn
+      exact mem_pieceIncidences.mpr ⟨mem_univ _, last.inPiece⟩
+  refine ⟨deleted, occupied, ?_, charge.trans bound⟩
+  apply hitsSixStepRepeats_of_hits_repeat_incidence_sets
+  intro s on
+  obtain ⟨first, last, different, distinct, firstPair, lastPair⟩ := contacts s on
+  let pair : Finset (J × V) := {(first.piece, first.label), (last.piece, last.label)}
+  have pairIn : pair ∈ family :=
+    mem_filter.mpr ⟨mem_univ _, s, on, first, last, different, distinct, firstPair, lastPair, rfl⟩
+  obtain ⟨cell, hit⟩ := hits pair pairIn
+  obtain ⟨inPair, chosen⟩ := mem_inter.mp hit
+  have inS : cell ∈ s := by
+    rcases mem_insert.mp inPair with eq | eq
+    · exact eq.symm ▸ first.inSet
+    · exact (mem_singleton.mp eq).symm ▸ last.inSet
+  exact ⟨cell, mem_inter.mpr ⟨inS, chosen⟩⟩
+
 /-- Hitting the two-cell sets costs at most one deletion per
 distinct ordered row pair on a cyclic comparison triangle. -/
 theorem exists_six_step_hit_mask_of_cyclic_triangle_row_pairs [Fintype I]
@@ -217,44 +330,32 @@ theorem exists_six_step_hit_mask_of_cyclic_triangle_row_pairs [Fintype I]
     ∃ deleted ⊆ pieceIncidences pieces univ, HitsSixStepRepeats paths pieces parent deleted ∧
       deleted.card ≤ (cyclicTriangleOriginalRowPairs paths).card := by
   classical
-  let family := sixStepContactPairs paths pieces parent
-  have size (s : Finset (J × V)) (on : s ∈ family) : s.card = 2 := by
-    obtain ⟨_, _, first, last, _, _, distinct, rfl⟩ := (mem_filter.mp on).2
-    exact card_pair (fun eq => distinct (congrArg Prod.fst eq))
-  obtain ⟨packing, eligible, disjoint, _, hits, charge⟩ :=
-    exists_maximum_disjoint_pattern_packing family 2
-      (fun s on => card_pos.mp (by rw [size s on]; decide)) (fun s on => (size s on).le)
-  let deleted := packing.biUnion id
-  have bound : 2*packing.card ≤ (cyclicTriangleOriginalRowPairs paths).card := by
-    apply twice_disjoint_contact_packing_le_triangle_pairs contiguous (@unique) packing disjoint
-    intro s
-    obtain ⟨_, _, first, last, _, different, _, eq⟩ := (mem_filter.mp (eligible s.property)).2
-    have firstOn : (first.piece, first.label) ∈ s.val := by rw [eq]; simp
-    have lastOn : (last.piece, last.label) ∈ s.val := by rw [eq]; simp
-    exact ⟨first.restrict firstOn, last.restrict lastOn, different⟩
-  have occupied : deleted ⊆ pieceIncidences pieces univ := by
-    intro cell selected
-    obtain ⟨pair, packed, within⟩ := mem_biUnion.mp selected
-    obtain ⟨_, _, first, last, _, _, _, rfl⟩ := (mem_filter.mp (eligible packed)).2
-    rcases mem_insert.mp within with rfl | lastOn
-    · exact mem_pieceIncidences.mpr ⟨mem_univ _, first.inPiece⟩
-    · obtain rfl := mem_singleton.mp lastOn
-      exact mem_pieceIncidences.mpr ⟨mem_univ _, last.inPiece⟩
-  refine ⟨deleted, occupied, ?_, charge.trans bound⟩
-  apply hitsSixStepRepeats_of_hits_repeat_incidence_sets
+  apply exists_six_step_hit_mask_of_contact_row_pairs contiguous (@unique)
   intro s on
-  obtain ⟨first, last, same, different, distinct⟩ :=
+  obtain ⟨first, last, _, different, distinct⟩ :=
     sixStepRepeatIncidenceSets_two_contacts contiguous simple (@unique) free on
-  let pair : Finset (J × V) := {(first.piece, first.label), (last.piece, last.label)}
-  have pairIn : pair ∈ family :=
-    mem_filter.mpr ⟨mem_univ _, s, on, first, last, same, different, distinct, rfl⟩
-  obtain ⟨cell, hit⟩ := hits pair pairIn
-  obtain ⟨inPair, chosen⟩ := mem_inter.mp hit
-  have inS : cell ∈ s := by
-    rcases mem_insert.mp inPair with eq | eq
-    · exact eq.symm ▸ first.inSet
-    · exact (mem_singleton.mp eq).symm ▸ last.inSet
-  exact ⟨cell, mem_inter.mpr ⟨inS, chosen⟩⟩
+  exact ⟨first, last, different, distinct, mem_filter.mpr ⟨mem_univ _, first.cycle⟩,
+    mem_filter.mpr ⟨mem_univ _, last.cycle⟩⟩
+
+/-- Only ordered row pairs exposed by the actual pieces are needed to
+charge the deletions. -/
+theorem exists_six_step_hit_mask_of_exposed_cyclic_triangle_row_pairs [Fintype I]
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) :
+    ∃ deleted ⊆ pieceIncidences pieces univ, HitsSixStepRepeats paths pieces parent deleted ∧
+      deleted.card ≤ (exposedCyclicTriangleRowPairs paths pieces parent).card := by
+  classical
+  apply exists_six_step_hit_mask_of_contact_row_pairs contiguous (@unique)
+  intro s on
+  obtain ⟨first, last, _, different, distinct, firstExposed, lastExposed⟩ :=
+    sixStepRepeatIncidenceSets_two_exposed_contacts contiguous simple (@unique) free on
+  exact ⟨first, last, different, distinct,
+    mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, first.cycle⟩, firstExposed⟩,
+    mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, last.cycle⟩, lastExposed⟩⟩
 
 /-- At most M/5 ordered row pairs on cyclic comparison triangles
 supply the cutoff-seven repair budget for any fitting consecutive cuts. -/

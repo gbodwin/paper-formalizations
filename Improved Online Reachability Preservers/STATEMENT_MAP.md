@@ -7340,10 +7340,10 @@ This gives the frozen \(M/104\) result for simple inputs that already
 exclude full bridges through seven, have unique intersections, and
 have mass at least both positive budgets. The literal version takes
 distinct nonempty input paths.
-[Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L34)
-· [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L210)
-· [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L291)
-· [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L318).
+[Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L153)
+· [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L323)
+· [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L392)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L419).
 
 Consecutive cuts can also be shifted independently on each long
 row. Rows of length at most \(L\) stay together, and pieces on longer
@@ -7357,6 +7357,26 @@ count at most the sum of these truncated spans divided by \(L\).
 · [Cut count under frozen widths](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L188)
 · [Crossings of one interval](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L210)
 · [Independent offsets by row](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L278).
+
+For specified pieces the mask only needs to count ordered cyclic row
+pairs that admit a closing comparison with endpoints in different
+pieces of the first row. Each realized repeat has two such contacts. For each pair
+whose first row is longer than \(L\), take the rank span containing all
+its possible closing comparisons and charge its length truncated at
+\(L\). Let \(C\) be the sum of these charges. With
+\(L=\lfloor4M/p\rfloor\), there are choices of row offsets for which
+\(L\) times the number of exposed pairs is at most \(C\).
+Take simple, unique-intersection inputs excluding full bridges through
+seven, with positive budgets \(n,p\) and \(M\ge n,p\). If \(5C\le LM\)
+whenever \(M>8\max(n,p)\), there is a frozen \(M/104\) witness. The
+result includes the elementary low-mass case and a distinct nonempty
+version for literal input paths.
+[Contacts exposed by the pieces](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L53)
+· [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L342)
+· [Shift selection by span](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L147)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L166)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L208).
+
 
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
