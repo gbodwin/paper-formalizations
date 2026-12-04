@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.CertifiedResidualHopGuard
 import DirectedFlowCutGap.MeasuredResidualClusterWire
+import DirectedFlowCutGap.ResidualClusterSourcePolynomial
 
 /-! Original-order output for the checked residual hop shortcut. -/
 namespace DirectedFlowCutGap.CertifiedResidualHopWire
@@ -86,5 +87,58 @@ theorem drawSource_invalid {source : Bits} (invalid : MeasuredRescaleWire.unpack
   have parser := MeasuredRescaleWire.unpackPaid_paid source
   simp only [MeasuredRescaleWire.unpackPaid_value, invalid, Option.map_none, Option.getD_none] at parser
   exact ⟨by simp only [drawSource, MeasuredRescaleWire.unpackPaid_value, invalid, Option.map_none], parser⟩
+
+/-- A polynomial for the recorded parser, paid scan, hop guard and output fees. -/
+noncomputable def sourcePolynomial : Polynomial ℕ :=
+  CertifiedPaidCorridorWire.sourceShortcutPolynomial +
+    Polynomial.X * (Polynomial.X + Polynomial.X * Polynomial.X * (3 * Polynomial.X + 2) +
+      Polynomial.X * (2 * Polynomial.X + 3) + 4) + 5
+
+theorem source_budget_le {n length : ℕ} (dimension : n ≤ length) :
+    MeasuredRescaleWire.unpackBudget n length + budget n (length+1) ≤ sourcePolynomial.eval length := by
+  have hopBound : n * CertifiedResidualHopGuard.targetBudget n ≤
+      length * CertifiedResidualHopGuard.targetBudget length := by
+    unfold CertifiedResidualHopGuard.targetBudget
+    gcongr
+  simp only [sourcePolynomial, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_ofNat,
+    CertifiedPaidCorridorWire.sourceShortcutPolynomial_eval]
+  calc
+    MeasuredRescaleWire.unpackBudget n length + budget n (length+1) =
+      CertifiedPaidCorridorWire.shortcutBudget n length (length+1) + n * CertifiedResidualHopGuard.targetBudget n + 5 := by
+      unfold budget CertifiedResidualHopGuard.budget CertifiedPaidCorridorWire.shortcutBudget
+      ring
+    _ ≤ _ := Nat.add_le_add_right (Nat.add_le_add
+      (CertifiedPaidCorridorWire.shortcutBudget_mono dimension length (length+1)) hopBound) 5
+
+/-- The source polynomial applies to acceptance, structural refusal and a malformed frame. -/
+theorem drawSource_total_polynomial (source tape : Bits) :
+    ResidualClusterSourcePolynomial.recordedTotal (drawSource source tape) ≤ sourcePolynomial.eval source.length := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none =>
+    obtain ⟨stopped, parsed⟩ := drawSource_invalid decoded tape
+    simp only [ResidualClusterSourcePolynomial.recordedTotal, stopped, Option.map_none, Option.getD_none,
+      Nat.add_zero]
+    exact parsed.trans ((Nat.le_add_right _ _).trans (source_budget_le (Nat.zero_le _)))
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    have dimension := (MeasuredRescaleWire.unpack_fields decoded).1
+    cases selected : (CertifiedResidualHopGuard.tryMaskWithWork A w).1 with
+    | none =>
+      have output := drawSource_refused decoded tape selected
+      have parsed := MeasuredRescaleWire.unpackPaid_paid source
+      simp only [MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, Option.getD_some] at parsed
+      have fit (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] (source.length+1) :=
+        BinaryFractionalWalkBounds.stored_mono ((MeasuredRescaleWire.unpack_fields decoded).2 s t) (Nat.le_succ _)
+      have preparation := CertifiedResidualHopGuard.tryMaskWithWork_paid A w (by omega) fit
+      have prepBound : (CertifiedResidualHopGuard.tryMaskWithWork A w).2 ≤ budget n (source.length+1) :=
+        preparation.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
+      simp only [ResidualClusterSourcePolynomial.recordedTotal, output, Option.map_some, Option.getD_some,
+        Option.map_none, Option.getD_none, Nat.add_zero]
+      exact (Nat.add_le_add parsed prepBound).trans (source_budget_le dimension)
+    | some paid =>
+      obtain ⟨_, _, _, output, work, _, _⟩ := drawSource_accepted decoded tape selected
+      simp only [ResidualClusterSourcePolynomial.recordedTotal, output, Option.map_some, Option.getD_some]
+      rw [← Nat.add_assoc]
+      exact work.trans (source_budget_le dimension)
 
 end DirectedFlowCutGap.CertifiedResidualHopWire

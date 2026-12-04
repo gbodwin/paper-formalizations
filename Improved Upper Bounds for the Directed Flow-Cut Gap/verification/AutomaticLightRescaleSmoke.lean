@@ -481,6 +481,32 @@ private def checkCertifiedResidualHop : IO Unit := do
     IO.println s!"PASS literal hop refusal preserves {preparation} reached units and malformed input stops at parsing"
   | _ => throw (IO.userError "Expected graph refusal rather than output on the encoded 17-hop residual")
 
+private def hopDemandPaid (s t : Fin 18) : Bool :=
+  decide ((s.val < 9 ∧ 9 ≤ t.val ∨ t.val < 9 ∧ 9 ≤ s.val) ∧ ¬(s = 0 ∧ t = 9))
+
+private def hopDemandLengths : Weights 18 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  if t.val < 9 ∧ 9 ≤ s.val then BinaryRational.one
+  else if hopDemandPaid s t then hopPaidWeight
+  else BinaryRational.zero
+
+private def checkCertifiedResidualHopDemand : IO Unit := do
+  let demand : Fin 18 × Fin 18 := (9, 0)
+  unless RationalEdgeThresholds.far hopDense hopDemandLengths demand do
+    throw (IO.userError "Expected an actual threshold demand in the original graph")
+  let some cut := CertifiedResidualHopGuard.tryCut hopDense hopDemandLengths |
+    throw (IO.userError "Expected the residual hop guard to accept the dense bridge")
+  unless RationalExactEdgeOracle.checkDemandCut hopDense [demand] cut do
+    throw (IO.userError "Expected the paid cut to separate the original threshold demand")
+  let frame := MeasuredRescaleWire.encode hopDense hopDemandLengths
+  let tape := [true, false, true, true, false]
+  let some ⟨n, (some output, preparation)⟩ := (CertifiedResidualHopWire.drawSource frame tape).1 |
+    throw (IO.userError "Expected the literal paid cut on the original graph")
+  let expected := (List.finRange 18).flatMap fun s => (List.finRange 18).map (hopDemandPaid s)
+  unless n == 18 && cut.card == 161 && output.bits == some expected &&
+      output.remaining == (tape, 0) && output.sampleUnits == 0 do
+    throw (IO.userError "Literal original-order mask or unread tape disagrees")
+  IO.println s!"PASS real reverse threshold demand is separated, all 324 original-order bits match and tape stays unread, {preparation} preparation units"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -565,3 +591,4 @@ def main : IO Unit := do
   checkMeteredResidualWire
   checkResidualClusterSampler
   checkCertifiedResidualHop
+  checkCertifiedResidualHopDemand

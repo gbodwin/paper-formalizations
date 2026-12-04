@@ -1555,3 +1555,11 @@ The accepted literal work theorem includes both charged bit preparation
 and output. Refusal keeps the reached fee, and malformed input charges
 only parsing. Full addressed-machine time and an unrestricted dense
 short-family guarantee remain separate.
+
+### Source polynomial for the optional hop wire
+
+`CertifiedResidualHopWire.drawSource_total_polynomial` bounds the combined
+recorded parser, preparation and writer fees by a polynomial of the literal
+source length on acceptance, structural refusal and malformed input.
+The native fixture also uses a graph with an original reverse threshold
+demand and checks separation, all 324 output bits and the unread tape.
