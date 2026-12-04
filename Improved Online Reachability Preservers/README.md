@@ -13198,3 +13198,11 @@ consecutive edge gives exactly the subdivided graph after relabeling.
 The first replacement edge inherits the balance conditions, and
 unchanged edges retain their endpoint counts.
 [Coordinate isomorphism](OnlineReachabilityPreservers/CycleTailSubdivisionCoordinates.lean#L73) · [Transported phases](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L104) · [Balance on the first new edge](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L115) · [Balance on old endpoints](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L125).
+
+Starting from the ten-vertex example, subdivide the cycle and then the
+tail. For all nonnegative integers a and b, the cycle of length
+7 + 3a with a tail on 3 + 3b additional vertices has seven safe phases.
+The phase certificate yields ordered sublists retaining at least three
+fifths of the original incidences, with at most one surviving opposite
+partner per retained row-label incidence.
+[The seven phases](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L183) · [The entire row system](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L190) · [Incidence retention and unique partners](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L206).
