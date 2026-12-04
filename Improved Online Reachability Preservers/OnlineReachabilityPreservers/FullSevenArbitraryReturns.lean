@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.FullRowRankSplitting
 import OnlineReachabilityPreservers.FullSevenInducedReturns
 import OnlineReachabilityPreservers.FullThreeLiteralFeasibility
 
@@ -80,49 +81,58 @@ private theorem privateReturnRows_leaves {i : Option (Fin m × Bool)} {e : Fin m
       cases h
       exact ⟨rfl, rfl⟩
 
-/-- Each returning row is the only way to enter or leave its private
-vertex. If the distinguished row is the river, the sum of endpoint
-ranks for a private vertex makes all other comparisons decrease. -/
+/-- On the main row use twice the vertex position, with each private
+vertex ranked by the sum of its two endpoints' positions. Each leg's rank
+uses the indicator of its private endpoint. -/
+theorem privateReturnRows_hasRowRanks (ordered : ∀ e, lo e < hi e) :
+    HasRowRanks (privateReturnRows lo hi) := by
+  let rank : Option (Fin m × Bool) → Fin n ⊕ Fin m → ℕ
+    | none => Sum.elim (fun v => 2*v.val) (fun e => (lo e).val + (hi e).val)
+    | some (e, false) => fun v => if v = Sum.inr e then 1 else 0
+    | some (e, true) => fun v => if v = Sum.inr e then 0 else 1
+  refine ⟨rank, ?_, ?_⟩
+  · intro i x y step
+    rcases i with _ | ⟨e, direction⟩
+    · obtain ⟨u, v, rfl, rfl, increasing⟩ := privateReturnRows_spine.mp step
+      have h : u.val < v.val := increasing
+      change 2*u.val < 2*v.val
+      omega
+    · cases direction
+      · obtain ⟨rfl, rfl⟩ := privateReturnRows_into.mp step
+        simp [rank]
+      · obtain ⟨rfl, rfl⟩ := privateReturnRows_out.mp step
+        simp [rank]
+  · intro i j x y distinct step
+    rcases i with _ | ⟨e, direction⟩
+    · rcases j with _ | ⟨f, other⟩
+      · exact (distinct rfl).elim
+      · have lt : (lo f).val < (hi f).val := ordered f
+        cases other
+        · obtain ⟨rfl, rfl⟩ := privateReturnRows_into.mp step
+          change (lo f).val + (hi f).val ≤ 2*(hi f).val
+          omega
+        · obtain ⟨rfl, rfl⟩ := privateReturnRows_out.mp step
+          change 2*(lo f).val ≤ (lo f).val + (hi f).val
+          omega
+    · cases direction
+      · have avoid : y ≠ Sum.inr e := by
+          rintro rfl
+          exact distinct (privateReturnRows_enters step).1
+        change (if y = Sum.inr e then 1 else 0) ≤ (if x = Sum.inr e then 1 else 0)
+        rw [ite_eq_right avoid]
+        exact Nat.zero_le _
+      · have avoid : x ≠ Sum.inr e := by
+          rintro rfl
+          exact distinct (privateReturnRows_leaves step).1
+        change (if y = Sum.inr e then 0 else 1) ≤ (if x = Sum.inr e then 0 else 1)
+        rw [ite_eq_right avoid]
+        split <;> decide
+
+/-- Each leg is the only comparison entering or leaving its private
+vertex. The row-dependent ranks forbid a full bridge of any size. -/
 theorem privateReturnRows_no_bridge (ordered : ∀ e, lo e < hi e) (d : ℕ) :
-    IsEmpty (Bridge (BeforeIn (privateReturnRows lo hi)) d) := by
-  refine ⟨fun bridge => ?_⟩
-  rcases river : bridge.river with _ | ⟨e, direction⟩
-  · let rank : Fin n ⊕ Fin m → ℕ :=
-      Sum.elim (fun v => 2*v.val) (fun e => (lo e).val + (hi e).val)
-    have decreases : StrictAnti (rank ∘ bridge.vertex) := by
-      apply Fin.strictAnti_iff_succ_lt.mpr
-      intro i
-      have step := bridge.arcStep i
-      rcases row : bridge.arc i with _ | ⟨e, direction⟩
-      · exact (bridge.river_ne_arc i (river.trans row.symm)).elim
-      rw [row] at step
-      cases direction
-      · obtain ⟨left, right⟩ := privateReturnRows_into.mp step
-        simp only [Function.comp_apply, left, right, rank, Sum.elim_inl, Sum.elim_inr]
-        have : (lo e).val < (hi e).val := ordered e
-        omega
-      · obtain ⟨left, right⟩ := privateReturnRows_out.mp step
-        simp only [Function.comp_apply, left, right, rank, Sum.elim_inl, Sum.elim_inr]
-        have : (lo e).val < (hi e).val := ordered e
-        omega
-    have step := bridge.riverStep
-    rw [river] at step
-    obtain ⟨u, v, first, last, ordered⟩ := privateReturnRows_spine.mp step
-    have backwards := decreases (show (0 : Fin (d+2)) < Fin.last (d+1) from Fin.last_pos')
-    simp only [Function.comp_apply, first, last, rank, Sum.elim_inl] at backwards
-    have : u.val < v.val := ordered
-    omega
-  · have step := bridge.riverStep
-    rw [river] at step
-    cases direction
-    · have last := (privateReturnRows_into.mp step).2
-      have terminal := bridge.arcStep (Fin.last d)
-      rw [Fin.succ_last, last] at terminal
-      exact bridge.river_ne_arc _ (river.trans (privateReturnRows_enters terminal).1.symm)
-    · have first := (privateReturnRows_out.mp step).1
-      have initial := bridge.arcStep 0
-      rw [Fin.castSucc_zero, first] at initial
-      exact bridge.river_ne_arc _ (river.trans (privateReturnRows_leaves initial).1.symm)
+    IsEmpty (Bridge (BeforeIn (privateReturnRows lo hi)) d) :=
+  (privateReturnRows_hasRowRanks ordered).fullFree (d+2) (Nat.le_refl _)
 
 /-- The designated forward pairs are exactly the protected links of
 the distinguished row, even with the induced-return requirement. -/

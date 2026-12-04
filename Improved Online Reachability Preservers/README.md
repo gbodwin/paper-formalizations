@@ -1375,6 +1375,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Zero charge at short cutoffs](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L137)
   · [Small-charge quarter cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L147)
   · [Indexed whole-input cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L165).
+- For full bridges, a separate ranking of the vertices for each row
+  can justify both ordinary width splits at every cutoff. That ranking
+  strictly increases along its own row and never increases along another
+  row. Such rankings exist exactly when no forward comparison of a row
+  has a matching walk using only other rows, including walks that revisit
+  a row. After consecutive splitting, a comparison within another piece
+  of the river's parent cannot cross the threshold set by the river's
+  starting vertex. Under this hypothesis the indexed cleaners keep
+  at least one thirty-second of the mass at the original averages
+  for cutoffs of at least two, and one 392nd at the output averages
+  at any cutoff. Both require simple input rows, positive budgets,
+  and mass at least both budgets. The family with independently chosen private returns
+  has these ranks even when the graph of protected pairs on its
+  distinguished row is arbitrary. The existing splitting counterexample
+  has a forward walk that uses one other row twice, so full-bridge
+  exclusion alone does not supply this certificate.
+  [Ranking characterization](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L23)
+  · [Both width splits](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L165)
+  · [Original averages](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L188)
+  · [Output averages](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L202)
+  · [Ranks for private returns](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L87)
+  · [Limit of the rank condition](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L223).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

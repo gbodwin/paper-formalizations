@@ -773,6 +773,29 @@ At lower reference mass an elementary witness gives that bound.
 · [Small-charge quarter cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L147)
 · [Indexed whole-input cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L165).
 
+For full bridges, a separate ranking of the vertices for each row
+can justify both ordinary width splits at every cutoff. That ranking
+strictly increases along its own row and never increases along another
+row. Such rankings exist exactly when no forward comparison of a row
+has a matching walk using only other rows, including walks that revisit
+a row. After consecutive splitting, a comparison within another piece
+of the river's parent cannot cross the threshold set by the river's
+starting vertex. Under this hypothesis the indexed cleaners keep
+at least one thirty-second of the mass at the original averages
+for cutoffs of at least two, and one 392nd at the output averages
+at any cutoff. Both require simple input rows, positive budgets,
+and mass at least both budgets. The family with independently chosen private returns
+has these ranks even when the graph of protected pairs on its
+distinguished row is arbitrary. The existing splitting counterexample
+has a forward walk that uses one other row twice, so full-bridge
+exclusion alone does not supply this certificate.
+[Ranking characterization](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L23)
+· [Both width splits](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L165)
+· [Original averages](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L188)
+· [Output averages](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L202)
+· [Ranks for private returns](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L87)
+· [Limit of the rank condition](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L223).
+
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
 charge each marked component in an overlong row for its size above
@@ -3401,7 +3424,7 @@ With \(n\) distinguished vertices and \(m\) specified pairs, the mass
 is \(n+4m\) on \(n+m\) vertices and \(2m+1\) rows. These systems are
 in the low-mass regime. The result rules out nested intervals as a
 consequence of full exclusion and unique intersections alone.
-[Arbitrary return links](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L243) · [Full exclusion](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L86).
+[Arbitrary return links](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L253) · [Full exclusion](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L133).
 
 For disjoint order-preserving pieces, protect each comparison
 with a direct reverse in the parent graph or a return through
