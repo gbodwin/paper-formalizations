@@ -7049,9 +7049,9 @@ The output keeps at least
 outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
 in the distinct nonempty version.
 [Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
-· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L158)
-· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L246)
-· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L305).
+· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L177)
+· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L265)
+· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L324).
 
 The rectangle test follows from a test on the retained system of mass \(K\).
 Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
@@ -7092,10 +7092,34 @@ budgets at most \(M\), including the low-mass branch gives \(M/392\)
 indexed and \(M/7056\) for distinct nonempty original input and output
 with a same-index sublist repair at cutoff \(k\ge2\). The cutoff,
 both budgets and all four output-average caps are preserved.
-[Full row-component rectangle](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L42)
-· [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L112)
-· [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L152)
-· [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171).
+[Full row-component rectangle](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L141)
+· [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171)
+· [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L211)
+· [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L230).
+
+Take a quarter rectangle of simple full-free paths with mass
+\(m\ge2n\) and positive budgets \(n,p\). After ordinary degree copying,
+a same-index sublist repair leaves mass \(K\ge m-E\). Each repaired
+row must fit the width \(L=\lfloor2m/p\rfloor\) or have marked
+components of size at most \(\lfloor L/4\rfloor\).
+The degree peel costs at most \(3m/8\) and the row peel at most
+\(m/8+K/3\). The result has mass \(X\) with \(m\le6X+4E\), obeys both
+original budgets and all four caps at its own averages, and preserves
+full exclusion at the supplied cutoff. If one fitting rectangle also
+satisfies \(M\le33m\), a copied-row component charge at most \(m/8\)
+gives \(X\ge M/396\). In the dense branch, exact quarter selection
+supplies the mass condition when the retained input carries at least
+\(M/2\). Bounding the charge on every fitting rectangle meeting this
+mass condition suffices. The indexed theorem uses the existing
+low-mass witness for \(M\le392\max(n,p)\). The distinct nonempty version
+gives \(M/7128\) with a same-index sublist of the original input and
+\(k\ge2\).
+[Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
+· [Additive quarter bound](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L42)
+· [Copied row-component charge](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L19)
+· [Exact quarter selection](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L87)
+· [Indexed output-average cleaning](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L105)
+· [Distinct nonempty output-average cleaning](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L124).
 
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
