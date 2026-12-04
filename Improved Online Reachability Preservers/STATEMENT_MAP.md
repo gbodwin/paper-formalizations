@@ -7408,10 +7408,10 @@ shifted cuts at width 35 exposes at least \(932N\) pairs. Both lower
 bounds exceed the respective sufficient budgets. This example concerns
 the two numerical tests for repair. The general regularization
 conclusion remains open.
-[Local template](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L31)
-· [Local full bridge exclusion](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L191)
-· [Local cyclic comparisons](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L324)
-· [Dense counterexample to both budgets](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L663).
+[Local template](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L33)
+· [Local full bridge exclusion](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L193)
+· [Local cyclic comparisons](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L326)
+· [Dense counterexample to both budgets](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L897).
 
 A different repair counts original incidences shared by several
 triangles. A split cyclic triangle uses three distinct original
@@ -7427,10 +7427,25 @@ at most \(\lfloor4M/p\rfloor\). A cover of at most \(M/5\) incidences
 gives the indexed frozen \(M/104\) bound. Distinct nonempty inputs
 also give a distinct nonempty output at the same bound.
 [Split cyclic triangle](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L16)
-· [Incidence charge after splitting](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L58)
-· [Cover hits each six-step obstruction](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L86)
-· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L154)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L189).
+· [Incidence charge after splitting](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L87)
+· [Cover hits each six-step obstruction](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L115)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L183)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L218).
+
+On the dense family with \(N\) supports above, the same mask of
+\(N\) original incidences works for every width-35 shift, even though
+both numerical pair budgets fail. Each local directed triangle uses
+both hubs and their shared label. Erasing that label's incidence on
+the first hub removes every local triangle. The high-girth supports
+keep triangles within a single support, so the global mask removes
+every directed triangle from the original rows. In any consecutive
+partition, a surviving split triangle would project to a surviving
+original triangle. Consequently the lifted mask hits every retained
+six-step obstruction at every shift.
+[Local erasure](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L742)
+· [From original erasure to a split-triangle cover](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L47)
+· [The same budget-sized mask works at every shift](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L842).
+
 
 
 

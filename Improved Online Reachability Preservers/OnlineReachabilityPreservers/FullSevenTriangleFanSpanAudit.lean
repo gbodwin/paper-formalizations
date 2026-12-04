@@ -1,5 +1,7 @@
 import OnlineReachabilityPreservers.FullSevenExactExposedSpans
 import OnlineReachabilityPreservers.RegularBridgeFreePaths
+import OnlineReachabilityPreservers.HighGirthJointIncidenceCover
+import OnlineReachabilityPreservers.FullSevenSplitTriangleCover
 
 /-! Two hubs and their satellites give dense examples where counting
 cyclic-pair spans or exposed pairs exceeds the repair budget. -/
@@ -657,6 +659,238 @@ private theorem triangleFanGlued_exposed_lower {N : ℕ} (embed : Fin N → Tria
   change (lo+shift)/35 ≠ (hi+shift)/35
   omega
 
+private theorem triangleFanTriangle_shares {k : ℕ}
+    (cycle : DirectedRowTriangle (triangleFanRows k)) {i j : Fin 3} (different : i ≠ j) :
+    ∃ v, v ∈ triangleFanRows k (cycle.row i) ∧ v ∈ triangleFanRows k (cycle.row j) := by
+  have neighbors : i+1 = j ∨ j+1 = i := by fin_cases i <;> fin_cases j <;> simp_all
+  rcases neighbors with next | prev
+  · exact ⟨cycle.vertex j, next ▸ (cycle.step i).2.1, (cycle.step j).1⟩
+  · exact ⟨cycle.vertex i, (cycle.step i).1, prev ▸ (cycle.step j).2.1⟩
+
+private theorem triangleFanTriangle_not_two_satellites {k : ℕ}
+    (cycle : DirectedRowTriangle (triangleFanRows k)) {i j : Fin 3} {a b : Fin k}
+    (different : i ≠ j) (ha : cycle.row i = satellite a) (hb : cycle.row j = satellite b) : False := by
+  obtain ⟨v, va, vb⟩ := triangleFanTriangle_shares cycle different
+  have without : satellite b ≠ satellite a := fun eq =>
+    different.symm (cycle.distinctRows (hb.trans (eq.trans ha.symm)))
+  rw [ha] at va
+  rw [hb] at vb
+  have either := triangleFanRows_satellite_contact without va vb
+  simp at either
+
+private def triangleFanTriangleHub {k : ℕ} (first : Bool) : TriangleFanRow k :=
+  if first then firstHub else lastHub
+
+private theorem triangleFanTriangle_has_hub {k : ℕ}
+    (cycle : DirectedRowTriangle (triangleFanRows k)) (first : Bool) :
+    ∃ i, cycle.row i = triangleFanTriangleHub first := by
+  classical
+  by_contra! absent
+  let other := triangleFanTriangleHub (k := k) (!first)
+  let tag (i : Fin 3) : Bool := decide (cycle.row i = other)
+  have satelliteOfNotOther {i : Fin 3} (notOther : cycle.row i ≠ other) :
+      ∃ a, cycle.row i = satellite a := by
+    have notHub := absent i
+    cases h : cycle.row i with
+    | firstHub => cases first <;> simp_all [other, triangleFanTriangleHub]
+    | lastHub => cases first <;> simp_all [other, triangleFanTriangleHub]
+    | satellite a => exact ⟨a,rfl⟩
+  have injective : Function.Injective tag := by
+    intro i j same
+    by_contra different
+    have iff : cycle.row i = other ↔ cycle.row j = other := by
+      simpa only [tag, decide_eq_decide] using same
+    by_cases on : cycle.row i = other
+    · exact different (cycle.distinctRows (on.trans (iff.mp on).symm))
+    · obtain ⟨a, ha⟩ := satelliteOfNotOther on
+      obtain ⟨b, hb⟩ := satelliteOfNotOther (on ∘ iff.mpr)
+      exact triangleFanTriangle_not_two_satellites cycle different ha hb
+  have impossible := Fintype.card_le_of_injective tag injective
+  simp at impossible
+
+/-- Every directed triangle uses the center incidence of the first hub. -/
+theorem triangleFanTriangle_covers_firstHub_center {k : ℕ}
+    (cycle : DirectedRowTriangle (triangleFanRows k)) :
+    ∃ i, cycle.row i = firstHub ∧ (cycle.vertex i = center ∨ cycle.vertex (i+1) = center) := by
+  obtain ⟨i, first⟩ := triangleFanTriangle_has_hub cycle true
+  obtain ⟨j, last⟩ := triangleFanTriangle_has_hub cycle false
+  change cycle.row i = firstHub at first
+  change cycle.row j = lastHub at last
+  have distinct : i ≠ j := by
+    intro eq
+    rw [eq, last] at first
+    cases first
+  have neighbors : i+1 = j ∨ j+1 = i := by fin_cases i <;> fin_cases j <;> simp_all
+  refine ⟨i, first, ?_⟩
+  rcases neighbors with next | prev
+  · right
+    have onFirst := (cycle.step i).2.1
+    have onLast : cycle.vertex (i+1) ∈ triangleFanRows k lastHub := by
+      rw [next, ← last]
+      exact (cycle.step j).1
+    rw [first] at onFirst
+    exact triangleFanRows_hubs_common onFirst onLast
+  · left
+    have onLast := (cycle.step j).2.1
+    have onFirst := (cycle.step i).1
+    rw [first] at onFirst
+    rw [last, prev] at onLast
+    exact triangleFanRows_hubs_common onFirst onLast
+
+/-- Erasing the center on the first hub removes all directed triangles
+from the local template. -/
+theorem triangleFanRows_no_triangle_after_center_erasure (k : ℕ) :
+    IsEmpty (DirectedRowTriangle
+      (erasePieceIncidences (triangleFanRows k) {(firstHub, center)})) := by
+  refine ⟨fun cycle => ?_⟩
+  let projected := cycle.project id Function.injective_id id
+    (fun {i x y} => listBefore_of_sublist (triangleFanRows_simple i)
+      (erasePieceIncidences_sublist (triangleFanRows k) {(firstHub, center)} i))
+  obtain ⟨i, row, vertex⟩ := triangleFanTriangle_covers_firstHub_center projected
+  change cycle.row i = firstHub at row
+  have absent (v : TriangleFanVertex k)
+      (present : v ∈ erasePieceIncidences (triangleFanRows k) {(firstHub, center)} (cycle.row i)) :
+      v ≠ center := by
+    intro equal
+    exact (mem_erasePieceIncidences.mp present).2 (by simp [row, equal])
+  rcases vertex with source | target
+  · exact absent _ (cycle.step i).1 source
+  · exact absent _ (cycle.step i).2.1 target
+
+
+private noncomputable def triangleFanCenterMask {N k : ℕ} (embed : Fin N → TriangleFanVertex k ↪ Fin N) :
+    Finset (Fin (N*(k+2)) × Fin N) :=
+  (Finset.univ : Finset (Fin N)).map
+    { toFun := fun g => (triangleFanGluedRow g (firstHub : TriangleFanRow k), embed g center)
+      inj' := by
+        intro g h same
+        have keys := triangleFanGluedRow_injective (a₁ := (g,firstHub)) (a₂ := (h,firstHub))
+          (congrArg Prod.fst same)
+        exact congrArg Prod.fst keys }
+
+private theorem triangleFanCenterMask_card {N k : ℕ} (embed : Fin N → TriangleFanVertex k ↪ Fin N) :
+    (triangleFanCenterMask embed).card = N := by
+  simp [triangleFanCenterMask]
+
+private theorem triangleFanCenterMask_iff {N k : ℕ} (embed : Fin N → TriangleFanVertex k ↪ Fin N)
+    (g : Fin N) (r : TriangleFanRow k) (x : TriangleFanVertex k) :
+    (triangleFanGluedRow g r, embed g x) ∈ triangleFanCenterMask embed ↔ r = firstHub ∧ x = center := by
+  classical
+  constructor
+  · intro inside
+    obtain ⟨h, _, eq⟩ := Finset.mem_map.mp inside
+    have keyEq : triangleFanGluedRow h (firstHub : TriangleFanRow k) = triangleFanGluedRow g r :=
+      congrArg Prod.fst eq
+    have key := triangleFanGluedRow_injective (a₁ := (h,firstHub)) (a₂ := (g,r)) keyEq
+    have same : h = g := congrArg Prod.fst key
+    have hub : r = firstHub := (congrArg Prod.snd key).symm
+    have labelEq : embed h center = embed g x := congrArg Prod.snd eq
+    rw [same] at labelEq
+    exact ⟨hub, ((embed g).injective labelEq).symm⟩
+  · rintro ⟨rfl, rfl⟩
+    exact Finset.mem_map.mpr ⟨g, Finset.mem_univ _, rfl⟩
+
+private noncomputable abbrev triangleFanErasedTemplate (k : ℕ) : Fin (k+2) → List (TriangleFanVertex k) :=
+  erasePieceIncidences (triangleFanRows k) {(firstHub,center)} ∘ (triangleFanRowIndex k).symm
+
+private theorem erase_triangleFanGlued_eq {N k : ℕ} (embed : Fin N → TriangleFanVertex k ↪ Fin N) :
+    erasePieceIncidences (triangleFanGlued embed) (triangleFanCenterMask embed) =
+      supportTemplateRows (triangleFanErasedTemplate k) embed := by
+  classical
+  funext q
+  let decoder := (finProdFinEquiv : Fin N × Fin (k+2) ≃ Fin (N*(k+2))).symm
+  obtain ⟨⟨g,i⟩, rfl⟩ := decoder.symm.surjective q
+  let r := (triangleFanRowIndex k).symm i
+  have code : finProdFinEquiv (g,i) = triangleFanGluedRow g r := by
+    unfold triangleFanGluedRow r
+    rw [Equiv.apply_symm_apply]
+  change erasePieceIncidences (triangleFanGlued embed) (triangleFanCenterMask embed)
+      (finProdFinEquiv (g,i)) =
+    supportTemplateRows (triangleFanErasedTemplate k) embed (finProdFinEquiv (g,i))
+  rw [code]
+  have erasedAt : supportTemplateRows (triangleFanErasedTemplate k) embed (triangleFanGluedRow g r) =
+      (erasePieceIncidences (triangleFanRows k) {(firstHub,center)} r).map (embed g) := by
+    unfold supportTemplateRows triangleFanGluedRow triangleFanErasedTemplate
+    change ((erasePieceIncidences (triangleFanRows k) {(firstHub,center)})
+      ((triangleFanRowIndex k).symm (finProdFinEquiv.symm (finProdFinEquiv (g,triangleFanRowIndex k r))).2)).map
+      (embed (finProdFinEquiv.symm (finProdFinEquiv (g,triangleFanRowIndex k r))).1) = _
+    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  rw [erasedAt, erasePieceIncidences, triangleFanGlued_at, erasePieceIncidences, List.filter_map]
+  congr 1
+  apply List.filter_congr
+  intro x _
+  apply Bool.eq_iff_iff.mpr
+  simp [triangleFanCenterMask_iff, Function.comp_apply]
+
+private theorem triangleFanGlued_no_triangle_after_center_erasure {N k : ℕ}
+    (embed : Fin N → TriangleFanVertex k ↪ Fin N) (support : Fin N → List (Fin N))
+    (covers : ∀ g x, embed g x ∈ support g)
+    (girth : (6:ℕ∞) < (pathIncidenceGraph support).egirth) :
+    IsEmpty (DirectedRowTriangle (erasePieceIncidences (triangleFanGlued embed) (triangleFanCenterMask embed))) := by
+  rw [erase_triangleFanGlued_eq]
+  let localNonempty : Nonempty (TriangleFanVertex k) := ⟨center⟩
+  apply supportTemplateRows_no_directed_triangle (triangleFanErasedTemplate k) embed support _ _ covers girth
+  · intro i
+    exact (erasePieceIncidences_sublist _ _ _).nodup (triangleFanRows_simple _)
+  · refine ⟨fun cycle => (triangleFanRows_no_triangle_after_center_erasure k).false ?_⟩
+    exact cycle.project (triangleFanRowIndex k).symm (triangleFanRowIndex k).symm.injective id
+      (fun comparison => comparison)
+
+/-- The dense family exceeds both numerical budgets at every shift.
+A mask of one center incidence per support nevertheless covers all
+directed triangles in the original rows. -/
+theorem exists_dense_full_seven_large_triangle_span_with_center_mask :
+    ∃ N, 0 < N ∧ ∃ paths : Fin (N*502) → List (Fin N),
+      Function.Injective paths ∧ (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧
+      BridgeFree (Before paths) 7 ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y) ∧
+      (∑ i, (paths i).length) = N*4502 ∧
+      8*max N (N*502) < (∑ i, (paths i).length) ∧
+      4*(∑ i, (paths i).length)/(N*502) = 35 ∧
+      35*(∑ i, (paths i).length) < 5*cyclicTriangleSpanCharge paths 35 ∧
+      (∀ (indexes : PackedPathRanks paths)
+        (_ : ∀ i (x : {x // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+        (offset : Fin (N*502) → Fin 35),
+        (∑ i, (paths i).length) < 5*(exposedCyclicTriangleRowPairs paths
+          (packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)) (·.fst)).card) ∧
+      ∃ deleted : Finset (Fin (N*502) × Fin N), deleted.card = N ∧
+        IsEmpty (DirectedRowTriangle (erasePieceIncidences paths deleted)) ∧
+        ∀ (indexes : PackedPathRanks paths)
+          (_ : ∀ i (x : {x // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+          (offset : Fin (N*502) → Fin 35),
+          let pieces := packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)
+          HitsSixStepRepeats paths pieces (·.fst) (liftOriginalIncidenceMask pieces (·.fst) deleted) := by
+  obtain ⟨N, positive, _, support, _, valid, _, length, _, girth⟩ :=
+    exists_regular_fullFree_path_family_with_incidence_girth 3501 7 (by decide)
+  let embed (g : Fin N) : TriangleFanVertex 500 ↪ Fin N :=
+    (triangleFanLabelIndex 500).toEmbedding.trans
+      { toFun := fun x => (support g)[x.val]'(by rw [length g]; exact x.isLt)
+        inj' := fun a b equal => Fin.ext ((valid g).2.getElem_inj_iff.mp equal) }
+  have covered (g : Fin N) (x : TriangleFanVertex 500) : embed g x ∈ support g := List.getElem_mem _
+  have narrow : (14:ℕ∞) < (pathIncidenceGraph support).egirth := (by decide : (14:ℕ∞) < 18).trans girth
+  obtain ⟨distinct, legal, free, unique, mass⟩ :=
+    triangleFanGlued_properties embed support (by decide) covered narrow
+  refine ⟨N, positive, triangleFanGlued embed, distinct, legal, free, @unique, mass, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [mass, max_eq_right (by omega)]; omega
+  · rw [mass, Nat.div_eq_iff (by omega : 0 < N*502)]
+    constructor <;> omega
+  · rw [mass]
+    have lower := triangleFanGlued_span_lower embed
+    omega
+  · intro indexes ordered offset
+    rw [mass]
+    exact lt_of_lt_of_le (by omega : N*4502 < 5*(N*932))
+      (Nat.mul_le_mul_left 5 (triangleFanGlued_exposed_lower embed (@unique) indexes ordered offset))
+  · have absent := triangleFanGlued_no_triangle_after_center_erasure embed support covered
+      ((by decide : (6:ℕ∞) < 14).trans narrow)
+    refine ⟨triangleFanCenterMask embed, triangleFanCenterMask_card embed, absent, ?_⟩
+    intro indexes ordered offset
+    let cuts := shiftedRankCuts (fun i => (triangleFanGlued embed i).length) offset
+    have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered cuts
+    exact hitsSixStepRepeats_of_cover_split_cyclic_triangles contiguous (fun i => (legal i).2)
+      (@unique) free _ (splitCyclicTriangle_originalIncidences_hit_of_no_directed_triangle contiguous
+        (fun i => (legal i).2) _ absent)
+
 /-- A dense family with unique intersections and full-bridge exclusion
 through seven can exceed both the span budget and the exposed-pair
 budget for every choice of shifted cuts. -/
@@ -674,26 +908,8 @@ theorem exists_dense_full_seven_large_triangle_span_and_exposure :
         (offset : Fin (N*502) → Fin 35),
         (∑ i, (paths i).length) < 5*(exposedCyclicTriangleRowPairs paths
           (packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)) (·.fst)).card := by
-  obtain ⟨N, positive, _, support, _, valid, _, length, _, girth⟩ :=
-    exists_regular_fullFree_path_family_with_incidence_girth 3501 7 (by decide)
-  let embed (g : Fin N) : TriangleFanVertex 500 ↪ Fin N :=
-    (triangleFanLabelIndex 500).toEmbedding.trans
-      { toFun := fun x => (support g)[x.val]'(by rw [length g]; exact x.isLt)
-        inj' := fun a b equal => Fin.ext ((valid g).2.getElem_inj_iff.mp equal) }
-  have covered (g : Fin N) (x : TriangleFanVertex 500) : embed g x ∈ support g := List.getElem_mem _
-  have narrow : (14:ℕ∞) < (pathIncidenceGraph support).egirth := (by decide : (14:ℕ∞) < 18).trans girth
-  obtain ⟨distinct, legal, free, unique, mass⟩ :=
-    triangleFanGlued_properties embed support (by decide) covered narrow
-  refine ⟨N, positive, triangleFanGlued embed, distinct, legal, free, @unique, mass, ?_, ?_, ?_, ?_⟩
-  · rw [mass, max_eq_right (by omega)]; omega
-  · rw [mass, Nat.div_eq_iff (by omega : 0 < N*502)]
-    constructor <;> omega
-  · rw [mass]
-    have lower := triangleFanGlued_span_lower embed
-    omega
-  · intro indexes ordered offset
-    rw [mass]
-    exact lt_of_lt_of_le (by omega : N*4502 < 5*(N*932))
-      (Nat.mul_le_mul_left 5 (triangleFanGlued_exposed_lower embed (@unique) indexes ordered offset))
+  obtain ⟨N, positive, paths, distinct, legal, free, unique, mass, dense, width, span, exposed, _⟩ :=
+    exists_dense_full_seven_large_triangle_span_with_center_mask
+  exact ⟨N, positive, paths, distinct, legal, free, @unique, mass, dense, width, span, exposed⟩
 
 end OnlineReachabilityPreservers

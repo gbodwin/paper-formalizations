@@ -159,7 +159,7 @@ def HitsSixStepRepeats (paths : I → List V) (pieces : J → List V) (parent : 
     (river, x) ∈ deleted ∨ (river, y) ∈ deleted ∨
       ∃ a : Fin 6, (arc a, walk.vertex a.val) ∈ deleted ∨ (arc a, walk.vertex (a.val+1)) ∈ deleted
 
-private theorem before_erase_iff_surviving_endpoints {pieces : J → List V} {deleted : Finset (J × V)}
+theorem before_erase_iff_surviving_endpoints {pieces : J → List V} {deleted : Finset (J × V)}
     {j : J} {x y : V} (simple : (pieces j).Nodup) :
     Before (erasePieceIncidences pieces deleted) j x y ↔
       Before pieces j x y ∧ (j, x) ∉ deleted ∧ (j, y) ∉ deleted := by

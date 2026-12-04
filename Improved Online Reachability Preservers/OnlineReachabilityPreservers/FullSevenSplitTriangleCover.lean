@@ -41,6 +41,35 @@ def SplitCyclicTriangle.originalIncidences {paths : I → List V} {pieces : J �
     (parent triangle.firstPiece, triangle.y), (parent triangle.firstPiece, triangle.z),
     (parent triangle.secondPiece, triangle.z), (parent triangle.secondPiece, triangle.x)}
 
+omit [DecidableEq J] [Fintype J] in
+/-- An original mask removing all directed triangles covers every
+split triangle in any disjoint consecutive partition. -/
+theorem splitCyclicTriangle_originalIncidences_hit_of_no_directed_triangle
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent) (simple : ∀ i, (paths i).Nodup)
+    (deleted : Finset (I × V))
+    (absent : IsEmpty (DirectedRowTriangle (erasePieceIncidences paths deleted)))
+    (triangle : SplitCyclicTriangle paths pieces parent) :
+    (triangle.originalIncidences ∩ deleted).Nonempty := by
+  by_contra none
+  have keep {row v} (on : (row,v) ∈ triangle.originalIncidences) : (row,v) ∉ deleted := by
+    intro hit
+    exact none ⟨(row,v), Finset.mem_inter.mpr ⟨on,hit⟩⟩
+  have survives {i x y} (h : Before paths i x y) (xKeep : (i,x) ∉ deleted) (yKeep : (i,y) ∉ deleted) :
+      Before (erasePieceIncidences paths deleted) i x y :=
+    (before_erase_iff_surviving_endpoints (simple i)).mpr ⟨h, xKeep, yKeep⟩
+  have closeFirst : (parent triangle.closingEndPiece,triangle.x) ∈ triangle.originalIncidences := by
+    simp [SplitCyclicTriangle.originalIncidences, triangle.sameClosingRow]
+  exact absent.false (DirectedRowTriangle.ofSteps triangle.firstDifferent triangle.secondDifferent
+    triangle.legsDifferent (survives triangle.closing (keep closeFirst)
+      (keep (by simp [SplitCyclicTriangle.originalIncidences])))
+    (survives (contiguous.project simple triangle.first)
+      (keep (by simp [SplitCyclicTriangle.originalIncidences]))
+      (keep (by simp [SplitCyclicTriangle.originalIncidences])))
+    (survives (contiguous.project simple triangle.second)
+      (keep (by simp [SplitCyclicTriangle.originalIncidences]))
+      (keep (by simp [SplitCyclicTriangle.originalIncidences]))))
+
 variable [Fintype V]
 
 /-- Delete an original incidence from the piece containing it. -/
