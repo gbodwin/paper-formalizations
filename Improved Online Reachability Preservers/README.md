@@ -13282,3 +13282,13 @@ sublists with at most one opposite partner per retained incidence therefore
 lifts through both constructions, with the same incidence retention ratio.
 
 [Layered comparison](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L41) · [Embedded support comparison](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L88) · [Nested repair and retention](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L163).
+
+**Dense systems built from the three-row reciprocal repair.**
+Place one tile in each high-girth inner support, then arrange the inner
+rows in chronological outer layers. The resulting distinct nonempty
+simple rows are half-five-free and both original averages can exceed
+any given bound. Together the local repairs keep exactly nine of every
+eleven original incidences, with at most one opposite partner at every
+retained incidence.
+
+[Arbitrary lower bounds on both original averages](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L132) · [Positive mass and exact retention](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L145) · [Distinct nonempty half-five-free family](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L161).
