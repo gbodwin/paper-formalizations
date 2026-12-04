@@ -6934,10 +6934,20 @@ in either bridge mode for simple admissible indexed input with
 positive budgets and \(M\ge\max(n,p)\). For distinct nonempty input,
 cutoff at least two suffices for a distinct nonempty witness.
 [Total marked overflow](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L13)
-· [One deletion fits both widths](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L35)
+· [One deletion mask fits both widths](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L35)
 · [Frozen caps with an explicit overflow charge](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L92)
 · [Indexed witness](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L124)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L140).
+
+Whole connected components of a finite incidence constraint graph
+can be packed consecutively, keeping all labels of each component
+in one bin. At capacity \(W\) and maximum component size \(b\le W\),
+each bin after the first has at least \(W-b+1\) labels. For original
+width \(W=\lfloor4M/n\rfloor\) with \(n>0\) and \(4b\le W\), the bound
+on the number of extra bins sums within the one-third budget allowance.
+[Width and number of component bins](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L208)
+· [A component stays in one bin](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L256)
+· [Quarter-width budget allowance](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L126).
 
 A separate projection works for disjoint pieces that may interleave
 within their parent rows. Require each original comparison between

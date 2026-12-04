@@ -30,7 +30,7 @@ private theorem exists_overflow_removal {X : Type*} [DecidableEq X] (s : Finset 
   rw [card_sdiff_of_subset sub,card]
   omega
 
-/-- A single incidence deletion reduces both marked supports to their
+/-- A shared deletion mask reduces both marked supports to their
 widths. Its size is bounded by the sum of the original overflows. -/
 theorem exists_erase_marked_cycle_support_overflow {n p : ℕ}
     (paths : Fin p → List (Fin n)) (k D L : ℕ) :
