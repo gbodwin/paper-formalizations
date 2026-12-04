@@ -1257,6 +1257,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L112)
   · [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L152)
   · [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171).
+- For cleaning at the original averages in full mode, ordinary degree
+  copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
+  charge each marked component in an overlong row for its size above
+  \(\lfloor L/4\rfloor\). A single occupied erasure mask makes the remaining
+  components fit and costs at most this sum. The row charge is at most the
+  previous charge on both axes. If eighteen times the row charge is at most
+  \(M\), the cleaned family retains at least \(M/32\) within both original
+  budgets and all four original-average caps at the same cutoff. The indexed
+  input is simple and full-free, with mass at least both positive budgets.
+  The distinct nonempty version uses \(k\ge2\). This is a sufficient
+  condition on the input.
+  [Retained row test](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L12)
+  · [Charge comparison](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L69)
+  · [Row erasure](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L79)
+  · [Indexed frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L139)
+  · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L156).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through

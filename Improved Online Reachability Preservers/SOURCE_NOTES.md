@@ -648,6 +648,23 @@ both budgets and all four output-average caps are preserved.
 · [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L152)
 · [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171).
 
+For cleaning at the original averages in full mode, ordinary degree
+copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
+charge each marked component in an overlong row for its size above
+\(\lfloor L/4\rfloor\). A single occupied erasure mask makes the remaining
+components fit and costs at most this sum. The row charge is at most the
+previous charge on both axes. If eighteen times the row charge is at most
+\(M\), the cleaned family retains at least \(M/32\) within both original
+budgets and all four original-average caps at the same cutoff. The indexed
+input is simple and full-free, with mass at least both positive budgets.
+The distinct nonempty version uses \(k\ge2\). This is a sufficient
+condition on the input.
+[Retained row test](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L12)
+· [Charge comparison](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L69)
+· [Row erasure](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L79)
+· [Indexed frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L139)
+· [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L156).
+
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
 vertices, so any label repeated before the incidence trail closes is a row.
