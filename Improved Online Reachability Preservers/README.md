@@ -1280,6 +1280,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact quarter selection](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L87)
   · [Indexed output-average cleaning](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L105)
   · [Distinct nonempty output-average cleaning](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L124).
+- The copied-row charge can be large even for a dense, regular
+  quarter rectangle that already satisfies all four output-average caps.
+  Take reverse-order pairs on regular high-girth supports with even
+  width \(w\ge8\). At cutoff \(k\ge4\) the family is full-free, each
+  row has length \(w\), and each vertex has degree \(2w\). With budgets
+  \(4n,8n\), copying at degree width \(w\) preserves the equal supports
+  of the two rows in each pair. Two edge-disjoint squares then link every
+  pair of occupied vertices in each copied row. At row width
+  \(\lfloor w/2\rfloor\), the summed charge is at least \(7m/8\) for
+  rectangle mass \(m\). The example concerns the charge of this fixed
+  rectangle.
+  [Complete marked graph for overlapping rows](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L62)
+  · [Adjacent pairs after copying](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L200)
+  · [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L247).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
