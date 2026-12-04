@@ -1,9 +1,11 @@
+import OnlineReachabilityPreservers.MarkedCyclePairTransport
 import OnlineReachabilityPreservers.ComponentSplitCleaning
 import OnlineReachabilityPreservers.HalfFiveTerminalRank
 import OnlineReachabilityPreservers.HalfFiveDegreeRepair
 import Mathlib.Data.Finset.Sort
 
-/-! Protected degree and length blocks for half-five patterns and short backward returns. -/
+/-! Protected degree and length blocks for collision constraints,
+short backward returns, and marked cycle pairs. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -88,60 +90,99 @@ private theorem packingOrder_block_card {R : Type*} [DecidableEq R] (order : Lis
         exact (List.idxOf_inj presentX).mp (show idx x = idx y by omega)
     _ = _ := card_range _
 
+private noncomputable def protectedVertexPackingOrder (paths : Fin p → List (Fin n))
+    (protect : Fin n → Finset (Fin p)) (v : Fin n) : List (Fin p) :=
+  protectedFirstPackingOrder (occurrences (fun i => (paths i).toFinset) v) (protect v)
+
+private noncomputable def protectedPackedCopy (paths : Fin p → List (Fin n))
+    (protect : Fin n → Finset (Fin p))
+    (contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v)
+    (D : ℕ) (i : Fin p) (v : {v // v ∈ paths i}) : ListVertexBlockIndex paths D :=
+  ⟨v.val,⟨(protectedVertexPackingOrder paths protect v.val).idxOf i / D,by
+    have member : i ∈ protectedVertexPackingOrder paths protect v.val :=
+      (protectedFirstPackingOrder_mem (contained v.val)).mpr
+        (mem_occurrences.mpr (List.mem_toFinset.mpr v.property))
+    have bounded := List.idxOf_lt_length_of_mem member
+    change (protectedFirstPackingOrder _ _).idxOf i < (protectedFirstPackingOrder _ _).length at bounded
+    rw [protectedFirstPackingOrder_length (contained v.val)] at bounded
+    exact Nat.lt_succ_of_le (Nat.div_le_div_right bounded.le)⟩⟩
+
+/-- Put each vertex's protected occurrences in the first positions of
+its packing order, while retaining the order within each original row. -/
+noncomputable def protectedPackedVertexPaths (paths : Fin p → List (Fin n))
+    (protect : Fin n → Finset (Fin p))
+    (contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v) (D : ℕ)
+    (i : Fin p) : List (ListVertexBlockIndex paths D) :=
+  (paths i).attach.map (protectedPackedCopy paths protect contained D i)
+
+theorem protectedPackedVertexPaths_project (paths : Fin p → List (Fin n))
+    (protect : Fin n → Finset (Fin p))
+    (contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v) (D : ℕ) (i : Fin p) :
+    ((protectedPackedVertexPaths paths protect contained D i).map fun v => v.fst) = paths i := by
+  unfold protectedPackedVertexPaths
+  rw [List.map_map]
+  exact List.attach_map_subtype_val _
+
+@[simp] theorem protectedPackedVertexPaths_length (paths : Fin p → List (Fin n))
+    (protect : Fin n → Finset (Fin p))
+    (contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v) (D : ℕ) (i : Fin p) :
+    (protectedPackedVertexPaths paths protect contained D i).length = (paths i).length := by
+  simpa only [List.length_map] using congrArg List.length
+    (protectedPackedVertexPaths_project paths protect contained D i)
+
+private theorem protectedPackedVertexPaths_mem {paths : Fin p → List (Fin n)}
+    {protect : Fin n → Finset (Fin p)}
+    {contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v}
+    {D : ℕ} {i : Fin p} {v : ListVertexBlockIndex paths D}
+    (on : v ∈ protectedPackedVertexPaths paths protect contained D i) :
+    v.fst ∈ paths i ∧ v.snd.val = (protectedVertexPackingOrder paths protect v.fst).idxOf i / D := by
+  obtain ⟨old,_,rfl⟩ := List.mem_map.mp on
+  exact ⟨old.property,rfl⟩
+
+/-- Each occupied copy uses at most its prescribed width. -/
+theorem protectedPackedVertexPaths_degree {paths : Fin p → List (Fin n)}
+    {protect : Fin n → Finset (Fin p)}
+    {contained : ∀ v, protect v ⊆ occurrences (fun i => (paths i).toFinset) v}
+    {D : ℕ} (positive : 0 < D) (v : ListVertexBlockIndex paths D) :
+    (occurrences (fun i => (protectedPackedVertexPaths paths protect contained D i).toFinset) v).card ≤ D := by
+  let order := protectedVertexPackingOrder paths protect v.fst
+  apply packingOrder_block_card order positive v.snd.val
+  intro i on
+  have present : v ∈ protectedPackedVertexPaths paths protect contained D i :=
+    List.mem_toFinset.mp ((mem_occurrences
+      (marks := fun i => (protectedPackedVertexPaths paths protect contained D i).toFinset)).mp on)
+  have copied := protectedPackedVertexPaths_mem present
+  exact ⟨(protectedFirstPackingOrder_mem (contained v.fst)).mpr
+    (mem_occurrences.mpr (List.mem_toFinset.mpr copied.1)),copied.2.symm⟩
+
 private noncomputable def collisionPackingOrder (paths : Fin p → List (Fin n)) (v : Fin n) : List (Fin p) :=
-  protectedFirstPackingOrder (occurrences (fun i => (paths i).toFinset) v) (halfFiveCollisionProtectedRows paths v)
-
-private theorem collisionPackingOrder_mem {paths : Fin p → List (Fin n)} {v : Fin n} {i : Fin p} :
-    i ∈ collisionPackingOrder paths v ↔ i ∈ occurrences (fun j => (paths j).toFinset) v :=
-  protectedFirstPackingOrder_mem (collisionProtected_subset paths v)
-
-private theorem collisionPackingOrder_length (paths : Fin p → List (Fin n)) (v : Fin n) :
-    (collisionPackingOrder paths v).length = (occurrences (fun j => (paths j).toFinset) v).card :=
-  protectedFirstPackingOrder_length (collisionProtected_subset paths v)
+  protectedVertexPackingOrder paths (halfFiveCollisionProtectedRows paths) v
 
 private theorem collisionPackingOrder_forced_position {paths : Fin p → List (Fin n)} {v : Fin n} {i : Fin p}
     (forced : i ∈ halfFiveCollisionProtectedRows paths v) :
     (collisionPackingOrder paths v).idxOf i < (halfFiveCollisionProtectedRows paths v).card :=
   protectedFirstPackingOrder_forced_position forced
 
-private noncomputable def collisionPackedCopy (paths : Fin p → List (Fin n)) (D : ℕ) (i : Fin p)
-    (v : {v // v ∈ paths i}) : ListVertexBlockIndex paths D :=
-  ⟨v.val,⟨(collisionPackingOrder paths v.val).idxOf i / D,by
-    have member : i ∈ collisionPackingOrder paths v.val := collisionPackingOrder_mem.mpr
-      (mem_occurrences.mpr (List.mem_toFinset.mpr v.property))
-    have bounded := List.idxOf_lt_length_of_mem member
-    rw [collisionPackingOrder_length] at bounded
-    exact Nat.lt_succ_of_le (Nat.div_le_div_right bounded.le)⟩⟩
-
 /-- Use the usual degree-block alphabet and put the constrained
 occurrences first in each vertex's packing order. -/
 noncomputable def halfFiveCollisionPackedPaths (paths : Fin p → List (Fin n)) (D : ℕ)
     (i : Fin p) : List (ListVertexBlockIndex paths D) :=
-  (paths i).attach.map (collisionPackedCopy paths D i)
+  protectedPackedVertexPaths paths (halfFiveCollisionProtectedRows paths) (collisionProtected_subset paths) D i
 
 theorem halfFiveCollisionPackedPaths_project (paths : Fin p → List (Fin n)) (D : ℕ) (i : Fin p) :
-    ((halfFiveCollisionPackedPaths paths D i).map fun v => v.fst) = paths i := by
-  unfold halfFiveCollisionPackedPaths
-  rw [List.map_map]
-  exact List.attach_map_subtype_val _
+    ((halfFiveCollisionPackedPaths paths D i).map fun v => v.fst) = paths i :=
+  protectedPackedVertexPaths_project paths _ _ D i
 
 private theorem collisionPackedPaths_mem {paths : Fin p → List (Fin n)} {D : ℕ} {i : Fin p}
     {v : ListVertexBlockIndex paths D} (on : v ∈ halfFiveCollisionPackedPaths paths D i) :
-    v.fst ∈ paths i ∧ v.snd.val = (collisionPackingOrder paths v.fst).idxOf i / D := by
-  obtain ⟨old,_,rfl⟩ := List.mem_map.mp on
-  exact ⟨old.property,rfl⟩
+    v.fst ∈ paths i ∧ v.snd.val = (collisionPackingOrder paths v.fst).idxOf i / D :=
+  protectedPackedVertexPaths_mem on
 
 /-- Each occupied degree block uses at most its prescribed width. -/
 theorem halfFiveCollisionPackedPaths_degree {paths : Fin p → List (Fin n)} {D : ℕ} (positive : 0 < D)
     (v : ListVertexBlockIndex paths D) :
-    (occurrences (fun i => (halfFiveCollisionPackedPaths paths D i).toFinset) v).card ≤ D := by
-  let order := collisionPackingOrder paths v.fst
-  apply packingOrder_block_card order positive v.snd.val
-  intro i on
-  have present : v ∈ halfFiveCollisionPackedPaths paths D i := List.mem_toFinset.mp
-    ((mem_occurrences (marks := fun j => (halfFiveCollisionPackedPaths paths D j).toFinset)).mp on)
-  have copied := collisionPackedPaths_mem present
-  exact ⟨collisionPackingOrder_mem.mpr (mem_occurrences.mpr (List.mem_toFinset.mpr copied.1)),copied.2.symm⟩
+    (occurrences (fun i => (halfFiveCollisionPackedPaths paths D i).toFinset) v).card ≤ D :=
+  protectedPackedVertexPaths_degree positive v
 
 /-- If the constrained rows at each vertex fit one degree block, the
 packing keeps every original comparison and preserves half-five exclusion. -/
@@ -397,6 +438,40 @@ end PathPacking
 
 /-- With the original path width, mass-preserving path packing expands
 the support by at most the allowance for the final trimming. -/
+theorem regularization_list_frozen_after_protected_path_packing_of_mass {V : Type*} [LinearOrder V] [Fintype V]
+    {n p k M retention : ℕ} {half : Bool} (rows : Fin p → List V) (protect : Fin p → Finset V)
+    (contained : ∀ i, protect i ⊆ (rows i).toFinset) (simple : ∀ i, (rows i).Nodup)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (vertexCap : 3*Fintype.card V ≤ 4*n)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4*M/n)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (lower : 8*(retention+2)*M ≤ 9*retention*(∑ i, (rows i).length))
+    (legal : localOrderAdmissible half k (protectedPackedPaths rows protect (4*M/p))) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let L := 4*M/p
+  let pieces := protectedPackedPaths rows protect L
+  obtain ⟨positive, room, _⟩ := four_average_width hp long
+  change 0 < L at positive
+  change 3*(M/L) ≤ p at room
+  have piecesSimple (i : ListBlockIndex rows L) : (pieces i).Nodup :=
+    (protectedPackedPaths_sublist rows protect L i).nodup (simple i.fst)
+  have families := blockIndex_card_precise (fun i => (rows i).toFinset) positive
+  simp only [Fintype.card_fin] at families
+  have marksMass : (∑ i, (rows i).toFinset.card) = ∑ i, (rows i).length :=
+    sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (simple i))
+  change Fintype.card (ListBlockIndex rows L) ≤ p + (∑ i, (rows i).toFinset.card)/L at families
+  rw [marksMass] at families
+  have divUpper : (∑ i, (rows i).length)/L ≤ M/L := Nat.div_le_div_right upper
+  have pathCap : 3*Fintype.card (ListBlockIndex rows L) ≤ 4*p := by omega
+  have packedMass : (∑ i, (pieces i).length) = ∑ i, (rows i).length :=
+    protectedPackedPaths_mass rows protect contained simple L
+  exact regularization_list_frozen_after_caps_with_room_of_mass pieces piecesSimple legal hn hp dense long
+    vertexCap pathCap (protectedPackedPaths_length contained simple positive)
+    (fun v => (protectedPackedPaths_degree rows protect L v).trans (degree v))
+    (packedMass.trans_le upper) (packedMass ▸ lower)
+
 theorem regularization_list_frozen_after_protected_path_packing {V : Type*} [LinearOrder V] [Fintype V]
     {n p k M : ℕ} {half : Bool} (rows : Fin p → List V) (protect : Fin p → Finset V)
     (contained : ∀ i, protect i ⊆ (rows i).toFinset) (simple : ∀ i, (rows i).Nodup)
@@ -408,24 +483,9 @@ theorem regularization_list_frozen_after_protected_path_packing {V : Type*} [Lin
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       M ≤ 16*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  let L := 4*M/p
-  let pieces := protectedPackedPaths rows protect L
-  obtain ⟨positive, room, _⟩ := four_average_width hp long
-  change 0 < L at positive
-  change 3*(M/L) ≤ p at room
-  have piecesSimple (i : ListBlockIndex rows L) : (pieces i).Nodup :=
-    (protectedPackedPaths_sublist rows protect L i).nodup (simple i.fst)
-  have families := blockIndex_card_precise (fun i => (rows i).toFinset) positive
-  simp only [Fintype.card_fin] at families
-  have marksMass : (∑ i, (rows i).toFinset.card) = M :=
-    (sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (simple i))).trans mass
-  change Fintype.card (ListBlockIndex rows L) ≤ p + (∑ i, (rows i).toFinset.card)/L at families
-  rw [marksMass] at families
-  have pathCap : 3*Fintype.card (ListBlockIndex rows L) ≤ 4*p := by omega
-  exact regularization_list_frozen_after_caps_with_room pieces piecesSimple legal hn hp dense long vertexCap pathCap
-    (protectedPackedPaths_length contained simple positive)
-    (fun v => (protectedPackedPaths_degree rows protect L v).trans (degree v))
-    ((protectedPackedPaths_mass rows protect contained simple L).trans mass)
+  apply regularization_list_frozen_after_protected_path_packing_of_mass rows protect contained simple
+    hn hp dense long vertexCap degree mass.le _ legal
+  rw [mass]
 
 /-- With enough room for the protected rows and the protected path
 vertices in their respective first blocks, both original-width packings
@@ -449,7 +509,8 @@ theorem regularization_list_frozen_half_five_of_small_collision_and_reverse_supp
   change 0 < D at dPos
   change 3*(M/D) ≤ n at dTrim
   have copyMass : (∑ i, (copies i).length) = M := sum_congr rfl
-    (fun i _ => by simp [copies, halfFiveCollisionPackedPaths])
+    (fun i _ => by
+      simpa only [List.length_map] using congrArg List.length (halfFiveCollisionPackedPaths_project paths D i))
   have copySimple (i : Fin p) : (copies i).Nodup := List.Nodup.of_map (fun v => v.fst)
     ((halfFiveCollisionPackedPaths_project paths D i).symm ▸ simple i)
   have vertices := (regularization_list_counts paths simple dPos lPos).1
@@ -555,5 +616,243 @@ theorem regularization_list_frozen_of_small_short_return_supports {n p k : ℕ} 
   exact regularization_list_frozen_after_protected_path_packing copies _
     (shortReturnProtectedVertices_subset copies (k - 3)) copySimple hn hp dense long vertexCap degree copyMass
     (shortReturnPackedPaths_admissible copySimple copyLegal room)
+
+/-- The row endpoints occurring in the edge marks of short rooted
+cycle pairs. -/
+noncomputable def markedCycleProtectedRowVertices {I V : Type*} [DecidableEq V]
+    (paths : I → List V) (k : ℕ) (i : I) : Finset V := by
+  classical
+  exact (paths i).toFinset.filter fun x => ∃ y,
+    RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inl i)
+      s(Sum.inl i,Sum.inr x) s(Sum.inl i,Sum.inr y)
+
+theorem mem_markedCycleProtectedRowVertices {I V : Type*} [DecidableEq V]
+    {paths : I → List V} {k : ℕ} {i : I} {x : V} :
+    x ∈ markedCycleProtectedRowVertices paths k i ↔ x ∈ paths i ∧ ∃ y,
+      RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inl i)
+        s(Sum.inl i,Sum.inr x) s(Sum.inl i,Sum.inr y) := by
+  classical
+  simp only [markedCycleProtectedRowVertices,mem_filter,List.mem_toFinset]
+
+theorem markedCycleProtectedRowVertices_subset {I V : Type*} [DecidableEq V]
+    (paths : I → List V) (k : ℕ) (i : I) :
+    markedCycleProtectedRowVertices paths k i ⊆ (paths i).toFinset :=
+  fun _ on => List.mem_toFinset.mpr (mem_markedCycleProtectedRowVertices.mp on).1
+
+theorem RootedCycleEdgePair.symm {A : Type*} {G : SimpleGraph A} {L : ℕ} {a : A}
+    {e f : Sym2 A} (pair : RootedCycleEdgePair G L a e f) :
+    RootedCycleEdgePair G L a f e := by
+  obtain ⟨x,y,xc,yc,h,length,ex,ey⟩ := pair
+  exact ⟨y,x,yc,xc,h.symm,by simpa only [Nat.add_comm] using length,ey,ex⟩
+
+/-- Pack just the endpoints of marked short cycle pairs together and
+retain the original order inside each piece. -/
+theorem markedCycleProtectedPackedPaths_admissible
+    {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V]
+    {paths : I → List V} {k L : ℕ} {half : Bool}
+    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
+    (room : ∀ i, (markedCycleProtectedRowVertices paths k i).card ≤ L) :
+    localOrderAdmissible half k (protectedPackedPaths paths (markedCycleProtectedRowVertices paths k) L) := by
+  classical
+  let protect := markedCycleProtectedRowVertices paths k
+  let pieces := protectedPackedPaths paths protect L
+  let parent : ListBlockIndex paths L → I := Sigma.fst
+  have sub (i : ListBlockIndex paths L) : (pieces i).Sublist (paths (parent i)) :=
+    protectedPackedPaths_sublist paths protect L i
+  have members {i x} (on : x ∈ pieces i) : x ∈ paths (parent i) := (sub i).subset on
+  have incidences {i j x y} (one : x ∈ pieces i) (two : y ∈ pieces j)
+      (row : parent i = parent j) (vertex : x = y) : i = j ∧ x = y := by
+    refine ⟨?_,vertex⟩
+    by_contra different
+    exact protectedPackedPaths_disjoint different row one (vertex.symm ▸ two)
+  apply localOrderAdmissible_of_marked_cycle_pair_projection allowed parent id
+    (block_parent_mono (fun i => (paths i).toFinset) L)
+    (fun {_ _} => members) (fun {_ _ _ _} => incidences)
+  · intro i x y step
+    exact listBefore_of_sublist (paths := fun j : ListBlockIndex paths L => paths (parent j))
+      (simple (parent i)) (sub i) step
+  · rintro (i|x) (j|y) a b root aEdge bEdge pair
+    · cases a with
+      | inl a => exact aEdge.elim
+      | inr a =>
+        cases b with
+        | inl b => exact bEdge.elim
+        | inr b =>
+          have same : i.fst = j.fst := Sum.inl.inj root
+          change a ∈ pieces i at aEdge
+          change b ∈ pieces j at bEdge
+          have pair' : RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inl i.fst)
+              s(Sum.inl i.fst,Sum.inr a) s(Sum.inl i.fst,Sum.inr b) := by
+            change RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inl i.fst)
+              s(Sum.inl i.fst,Sum.inr a) s(Sum.inl j.fst,Sum.inr b) at pair
+            rwa [← same] at pair
+          have aMark : a ∈ protect i.fst :=
+            mem_markedCycleProtectedRowVertices.mpr ⟨members aEdge,b,pair'⟩
+          have bMark : b ∈ protect i.fst :=
+            mem_markedCycleProtectedRowVertices.mpr ⟨same.symm ▸ members bEdge,a,pair'.symm⟩
+          exact congrArg Sum.inl (protectedPackedPaths_same_for_protected
+            (room _) same aMark bMark aEdge bEdge)
+    · cases root
+    · cases root
+    · exact congrArg Sum.inr (Sum.inr.inj root)
+
+/-- The occupied rows that contain a marked edge at this vertex. -/
+noncomputable def markedCycleProtectedVertexRows (paths : Fin p → List (Fin n))
+    (k : ℕ) (v : Fin n) : Finset (Fin p) := by
+  classical
+  exact (occurrences (fun i => (paths i).toFinset) v).filter fun i => ∃ j,
+    RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inr v)
+      s(Sum.inr v,Sum.inl i) s(Sum.inr v,Sum.inl j)
+
+theorem markedCycleProtectedVertexRows_subset (paths : Fin p → List (Fin n)) (k : ℕ)
+    (v : Fin n) : markedCycleProtectedVertexRows paths k v ⊆
+      occurrences (fun i => (paths i).toFinset) v := by
+  classical
+  exact filter_subset _ _
+
+/-- Degree packing with all marked occurrences in the first copy. -/
+noncomputable def markedCyclePackedVertexPaths (paths : Fin p → List (Fin n)) (k D : ℕ) :=
+  protectedPackedVertexPaths paths (markedCycleProtectedVertexRows paths k)
+    (markedCycleProtectedVertexRows_subset paths k) D
+
+/-- Keeping the marked occurrences in the first copy suffices when
+they fit. Short cycle pairs may still occur in the original graph. -/
+theorem markedCyclePackedVertexPaths_admissible {paths : Fin p → List (Fin n)}
+    {k D : ℕ} {half : Bool} (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (room : ∀ v, (markedCycleProtectedVertexRows paths k v).card ≤ D) :
+    localOrderAdmissible half k (markedCyclePackedVertexPaths paths k D) := by
+  classical
+  let protect := markedCycleProtectedVertexRows paths k
+  let copies := markedCyclePackedVertexPaths paths k D
+  let project : ListVertexBlockIndex paths D → Fin n := Sigma.fst
+  have shape (i : Fin p) : (copies i).map project = paths i :=
+    protectedPackedVertexPaths_project paths protect _ D i
+  have members {i x} (on : x ∈ copies i) : project x ∈ paths i := by
+    rw [← shape i]
+    exact List.mem_map_of_mem on
+  have incidences {i j x y} (one : x ∈ copies i) (two : y ∈ copies j)
+      (row : i = j) (vertex : project x = project y) : i = j ∧ x = y := by
+    subst j
+    exact ⟨rfl,List.inj_on_of_nodup_map ((shape i).symm ▸ simple i) one two vertex⟩
+  have first {i x} (on : x ∈ copies i) (selected : i ∈ protect (project x)) : x.snd.val = 0 := by
+    rw [(protectedPackedVertexPaths_mem on).2]
+    exact Nat.div_eq_of_lt ((protectedFirstPackingOrder_forced_position selected).trans_le (room _))
+  apply localOrderAdmissible_of_marked_cycle_pair_projection allowed id project monotone_id
+    (fun {_ _} => members) (fun {_ _ _ _} => incidences)
+  · intro i x y step
+    have before := listBefore_map project ((shape i).symm ▸ simple i) step
+    simpa only [SourceAudit.BeforeIn,shape] using before
+  · rintro (i|x) (j|y) a b root aEdge bEdge pair
+    · exact congrArg Sum.inl (Sum.inl.inj root)
+    · cases root
+    · cases root
+    · cases a with
+      | inr a => exact aEdge.elim
+      | inl a =>
+        cases b with
+        | inr b => exact bEdge.elim
+        | inl b =>
+          have same : project x = project y := Sum.inr.inj root
+          change x ∈ copies a at aEdge
+          change y ∈ copies b at bEdge
+          have pair' : RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inr (project x))
+              s(Sum.inr (project x),Sum.inl a) s(Sum.inr (project x),Sum.inl b) := by
+            change RootedCycleEdgePair (pathIncidenceGraph paths) (2*k) (.inr (project x))
+              s(Sum.inr (project x),Sum.inl a) s(Sum.inr (project y),Sum.inl b) at pair
+            rwa [← same] at pair
+          have aMark : a ∈ protect (project x) :=
+            mem_filter.mpr ⟨mem_occurrences.mpr (List.mem_toFinset.mpr (members aEdge)),b,pair'⟩
+          have bMark : b ∈ protect (project y) := by
+            refine mem_filter.mpr ⟨mem_occurrences.mpr (List.mem_toFinset.mpr (members bEdge)),a,?_⟩
+            exact same ▸ pair'.symm
+          exact congrArg Sum.inr (vertexBlock_eq_of_same_label same ((first aEdge aMark).trans
+            (first bEdge bMark).symm))
+
+/-- The marked vertices in a copied row inject into the marked vertices
+of its original row, even when a projected cycle must be shortened. -/
+theorem markedCycleProtectedRowVertices_degreePacking_card_le
+    {paths : Fin p → List (Fin n)} (simple : ∀ i, (paths i).Nodup) (k D : ℕ) (i : Fin p) :
+    (markedCycleProtectedRowVertices (markedCyclePackedVertexPaths paths k D) k i).card ≤
+      (markedCycleProtectedRowVertices paths k i).card := by
+  classical
+  let copies := markedCyclePackedVertexPaths paths k D
+  let project : ListVertexBlockIndex paths D → Fin n := Sigma.fst
+  have shape (j : Fin p) : (copies j).map project = paths j :=
+    protectedPackedVertexPaths_project paths _ _ D j
+  have members {j x} (on : x ∈ copies j) : project x ∈ paths j := by
+    rw [← shape j]
+    exact List.mem_map_of_mem on
+  let hom : pathIncidenceGraph copies →g pathIncidenceGraph paths :=
+    pathIncidenceGraph_hom id project (fun {_ _} => members)
+  have edgeInj : Set.InjOn (Sym2.map hom) (pathIncidenceGraph copies).edgeSet := by
+    refine pathIncidenceGraph_hom_edge_injective id project (fun {_ _} => members) ?_
+    intro a b x y one two same eq
+    change a = b at same
+    subst b
+    exact ⟨rfl,List.inj_on_of_nodup_map ((shape a).symm ▸ simple a) one two eq⟩
+  apply card_le_card_of_injOn project
+  · intro x on
+    obtain ⟨here,y,pair⟩ := mem_markedCycleProtectedRowVertices.mp on
+    exact mem_markedCycleProtectedRowVertices.mpr ⟨members here,
+      project y,pair.map_incident_of_edge_injective_hom hom edgeInj⟩
+  · intro x onX y onY eq
+    exact List.inj_on_of_nodup_map ((shape i).symm ▸ simple i)
+      (mem_markedCycleProtectedRowVertices.mp onX).1 (mem_markedCycleProtectedRowVertices.mp onY).1 eq
+
+/-- Pack retained incidences at the widths set by the reference mass
+and apply the frozen cap theorem with its retained-mass condition. -/
+theorem regularization_list_frozen_of_small_marked_supports_of_mass {paths : Fin p → List (Fin n)}
+    {k M retention : ℕ} {half : Bool} (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (paths i).length) ≤ M)
+    (lower : 8*(retention+2)*M ≤ 9*retention*(∑ i, (paths i).length))
+    (degreeRoom : ∀ v, (markedCycleProtectedVertexRows paths k v).card ≤ 4*M/n)
+    (pathRoom : ∀ i, (markedCycleProtectedRowVertices paths k i).card ≤ 4*M/p) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let D := 4*M/n
+  let copies := markedCyclePackedVertexPaths paths k D
+  obtain ⟨dPos, dTrim, _⟩ := four_average_width hn dense
+  obtain ⟨lPos, _, _⟩ := four_average_width hp long
+  change 0 < D at dPos
+  change 3*(M/D) ≤ n at dTrim
+  have copyMass : (∑ i, (copies i).length) = ∑ i, (paths i).length := sum_congr rfl
+    (fun i _ => protectedPackedVertexPaths_length paths _ _ D i)
+  have copySimple (i : Fin p) : (copies i).Nodup := List.Nodup.of_map (fun v => v.fst)
+    ((protectedPackedVertexPaths_project paths _ _ D i).symm ▸ simple i)
+  have vertices := (regularization_list_counts paths simple dPos lPos).1
+  simp only [Fintype.card_fin] at vertices
+  change Fintype.card (ListVertexBlockIndex paths D) ≤ n + (∑ i, (paths i).length)/D at vertices
+  have divUpper : (∑ i, (paths i).length)/D ≤ M/D := Nat.div_le_div_right upper
+  have vertexCap : 3*Fintype.card (ListVertexBlockIndex paths D) ≤ 4*n := by omega
+  have freeCopies := markedCyclePackedVertexPaths_admissible simple allowed degreeRoom
+  have copiedRoom (i : Fin p) : (markedCycleProtectedRowVertices copies k i).card ≤ 4*M/p :=
+    (markedCycleProtectedRowVertices_degreePacking_card_le simple k D i).trans (pathRoom i)
+  have freePieces := markedCycleProtectedPackedPaths_admissible copySimple freeCopies copiedRoom
+  exact regularization_list_frozen_after_protected_path_packing_of_mass copies _
+    (markedCycleProtectedRowVertices_subset copies k) copySimple hn hp dense long vertexCap
+    (protectedPackedVertexPaths_degree dPos) (copyMass.trans_le upper) (copyMass ▸ lower) freePieces
+
+/-- If the marked supports fit their protected blocks at the original
+widths, both packings preserve the cutoff and yield the four starting
+caps, both original budgets, and at least one sixteenth of the mass. -/
+theorem regularization_list_frozen_of_small_marked_supports {paths : Fin p → List (Fin n)}
+    {k : ℕ} {half : Bool} (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (degreeRoom : let M := ∑ i, (paths i).length
+      ∀ v, (markedCycleProtectedVertexRows paths k v).card ≤ 4*M/n)
+    (pathRoom : let M := ∑ i, (paths i).length
+      ∀ i, (markedCycleProtectedRowVertices paths k i).card ≤ 4*M/p) :
+    let M := ∑ i, (paths i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 16*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_of_small_marked_supports_of_mass simple allowed hn hp dense long
+    le_rfl (by omega) degreeRoom pathRoom
 
 end OnlineReachabilityPreservers

@@ -1069,8 +1069,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L246)
   · [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
   · [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
-- For the row test after degree copying, the marked pair can also be
-  tested in the original graph. Mapping a cycle may identify vertices.
+- For the row test after degree copying, it suffices to impose the
+  marked pair condition in the original graph. Mapping a cycle may identify vertices.
   Orient each short cycle with its root-incident marked edge first, so
   shortening the resulting circuit retains that edge. Edge injectivity
   keeps the two cycles disjoint, and their total length does not increase.
@@ -1078,6 +1078,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Marks under injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L10)
   · [Marks under edge-injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L90)
   · [Original graph test after degree copying](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L110).
+- The marked incidences may be packed into the first block at each
+  vertex and row. Projecting a copied row back to its original row
+  injects its marked vertices into the original marked vertices, so
+  both size hypotheses can be checked on the original system. For
+  simple admissible indexed input of mass \(M\ge\max(n,p)\) and positive
+  budgets, the marked sets must fit the original widths
+  \(\lfloor4M/n\rfloor\) and \(\lfloor4M/p\rfloor\). This gives both
+  budgets, all four starting-average caps and at least \(M/16\).
+  For surviving mass \(K\le M\), the fixed-width form gives
+  \(M/R\) under \(8(R+2)M\le9RK\) and the two marked support bounds
+  at the widths determined by \(M\).
+  [Marked rows at a vertex](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L700)
+  · [Marked vertices in a row](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L622)
+  · [Protected degree packing](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L720)
+  · [Protected row packing](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L650)
+  · [Bounding marks after degree packing](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L774)
+  · [Original widths and caps](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L843)
+  · [Retained mass at fixed widths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L805).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through
@@ -4222,7 +4240,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   into block zero and keep the row order within each piece. This
   keeps every incidence before trimming and yields the indexed
   \(M/16\) witness with the cutoff, both budgets and all four frozen caps.
-  [Protected vertices](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L471) · [Preservation through the cutoff](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L499) · [Frozen witness at both original widths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L528).
+  [Protected vertices](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L532) · [Preservation through the cutoff](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L560) · [Frozen witness at both original widths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L589).
 - For simple rows already admissible at the given cutoff, the protected
   endpoints can be placed in several groups per row. Assume a disjoint
   partition within the path width, with both endpoints of every tested
@@ -4609,7 +4627,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   half-five-free input of mass at least both positive budgets with path
   lengths already within the original cap, the construction gives an indexed
   witness of mass at least \(M/4\) with both budgets and all four frozen caps.
-  [Constrained rows](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L18) · [Degree cap](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L135) · [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L148) · [Frozen witness with capped path lengths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L174).
+  [Constrained rows](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L20) · [Degree cap](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L182) · [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L189) · [Frozen witness with capped path lengths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L215).
 - To handle long rows after degree packing, protect both endpoints of each
   comparison reversed on another copied row. Put the protected vertices
   first in the packing order, then keep the original order within each piece.
@@ -4619,7 +4637,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   restriction and peeling. For simple half-five-free input of mass at least
   both positive budgets, the indexed witness has both original budgets,
   all four frozen caps and mass at least \(M/16\).
-  [Protected path vertices](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L332) · [Half-five path splitting](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L375) · [Exact mass](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L362) · [Frozen cleaning with both packings](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L433).
+  [Protected path vertices](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L373) · [Half-five path splitting](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L416) · [Exact mass](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L403) · [Frozen cleaning with both packings](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L493).
 - The usual nested split example can be padded to six vertices and ten
   indexed rows with mass ten. Two extra vertices belong only to the
   long row and seven labels have empty rows. The original family excludes
