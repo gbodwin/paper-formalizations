@@ -7482,11 +7482,11 @@ with \(M\ge n,p\) and \(L=\lfloor4M/p\rfloor\). If
 initial mask, the chosen widths and cut budget give a frozen
 \(M/104\) witness. The low-mass branch needs no span test, and the
 literal version takes and returns distinct nonempty paths.
-[Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L17)
-· [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L69)
-· [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L151)
-· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L166)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L208).
+[Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L51)
+· [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L82)
+· [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L164)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L179)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L221).
 
 The final trim can use the actual cut count. If \(C\) cuts give
 \(p+C\) pieces, and deletion leaves mass \(K\), keeping the heaviest
@@ -7525,10 +7525,25 @@ budget. The low-mass case uses the elementary witness, and the
 literal version takes and returns distinct nonempty paths.
 [One phase per eligible boundary](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L243)
 · [Average cuts and crossings together](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L358)
-· [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L115)
-· [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L230)
-· [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L287)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L349).
+· [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L128)
+· [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L243)
+· [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L324)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L367).
+
+The surviving pairs can also use only the closing endpoints of
+triangles that remain after the initial mask. Positions are still
+measured in the original rows, where the shifted cuts are placed.
+For simple original rows, each surviving endpoint span is at most
+the previous span of that pair. The same one-third test and joint
+budget therefore also give the frozen \(M/104\) guarantee with this
+smaller charge, under the same input and count assumptions.
+[Project the surviving closing comparisons](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L16)
+· [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L438)
+· [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L465)
+· [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L485)
+· [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L548)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L591).
+
 
 
 
