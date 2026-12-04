@@ -328,11 +328,12 @@ separate obligations.
 The recorded two-hop fallback projects to the same exact cut.
 It counts at most two feasibility calls and one evaluated price
 bound per visited node. The generic envelope still allows
-2^(m+1)-1 visits for m allowed arcs. If either of two arcs suffices,
-the first arc occurs first in the original order, and its fee
-is at most the certified lower bound in every later branch,
-then r optional arcs give exactly 2r+5 visits, 2r+6 feasibility
-calls and r+1 price checks. The native price-43 path at r=42
+2^(m+1)-1 visits for m allowed arcs. If feasibility means choosing
+at least one of two specified arcs, those two arcs come first
+in the original order, and the first arc's fee is at most the
+certified lower bound for every chosen set, then r optional arcs
+give exactly 2r+5 visits, 2r+6 feasibility calls and r+1 price
+checks. The native price-43 path at r=42
 records 89, 90 and 43. The one-forbidden and both-forbidden
 cases preserve their exact outputs and record 87/88/42 and
 1/2/0. Dispatch, constructing the mandatory set and the costs
