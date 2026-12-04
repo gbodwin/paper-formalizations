@@ -74,6 +74,18 @@ private def checkCountedConstructor (factor tightFactor : ℕ)
     throw (IO.userError "refused preparations must make no counted search calls")
   IO.println s!"PASS counted constructor preserves the cut sequence and records {visits} visits, {closures} closure calls and {prices} price-bound calls"
 
+private def checkStoredPriceConstructor (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let (accepted, priceFee) := RationalDemandLightFamily.tryAutoStoredPriceCuts A w 4 factor
+  let (refused, refusedFee) := RationalDemandLightFamily.tryAutoStoredPriceCuts twoPaths twoWeights 4 tightFactor
+  let (invalid, invalidFee) := RationalDemandLightFamily.tryAutoStoredPriceCuts A w 4 0
+  unless accepted == (some expected, (RationalDemandLightFamily.tryAutoScaledCutsPacked A w 4 factor).2) &&
+      0 < priceFee do
+    throw (IO.userError "stored prices changed accepted cuts or the earlier preparation charge")
+  unless refused.1.isNone && refusedFee == 0 && invalid == (none, 4) && invalidFee == 0 do
+    throw (IO.userError "a refused input performed price arithmetic")
+  IO.println s!"PASS stored price constructor preserves {expected.length} cuts and the preparation fee, price work {priceFee}"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -143,3 +155,4 @@ def main : IO Unit := do
   checkPackedPreparation factor scale tightFactor
   checkPackedCutConstruction factor tightFactor automatic
   checkCountedConstructor factor tightFactor automatic
+  checkStoredPriceConstructor factor tightFactor automatic

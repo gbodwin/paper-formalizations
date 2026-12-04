@@ -354,6 +354,9 @@ import DirectedFlowCutGap.BinaryLabelRangeProgram
 import DirectedFlowCutGap.BinaryLabelRows
 import DirectedFlowCutGap.BinaryLargestQuota
 import DirectedFlowCutGap.BinaryLengthProgram
+import DirectedFlowCutGap.BinaryLightCorridorHistory
+import DirectedFlowCutGap.BinaryLightPriceHistory
+import DirectedFlowCutGap.BinaryLightPriceUpdate
 import DirectedFlowCutGap.BinaryLineLabels
 import DirectedFlowCutGap.BinaryMaskPrefix
 import DirectedFlowCutGap.BinaryMaskProjections

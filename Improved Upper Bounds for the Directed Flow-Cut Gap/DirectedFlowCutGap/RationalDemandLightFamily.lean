@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.BinaryLightCorridorHistory
 import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
 import DirectedFlowCutGap.CountedLightFamilyBuilder
 import DirectedFlowCutGap.RationalClippedThresholdDistance
@@ -1738,5 +1739,162 @@ theorem tryAutoCountedCuts_bounds (A : Adjacency n) (w : Weights n) (k factor : 
   · simp
   · rename_i q accepted
     exact (CountedLightFamilyBuilder.buildCounted_bounds A q factor k).2
+
+private def storedPriceParameters (k factor : ℕ) :
+    (BinaryRational.Fraction × BinaryRational.Fraction) × ℕ :=
+  let rate := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat 2)
+    (RawNonnegativeRational.Code.ofNat factor)
+  let denominator := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat 2)
+    (RawNonnegativeRational.Code.ofNat k)
+  let time := BinaryRawRational.div RawNonnegativeRational.Code.one denominator.1
+  let rateBits := BinaryRawRational.encode rate.1
+  let stepBits := BinaryRawRational.encode time.1
+  ((rateBits.1, stepBits.1), rate.2 + denominator.2 + time.2 + rateBits.2 + stepBits.2 + 8)
+
+private theorem storedPriceParameters_value (k factor : ℕ) :
+    (BinaryRational.decode (storedPriceParameters k factor).1.1).value = 2*(factor : ℚ≥0) ∧
+      (BinaryRational.decode (storedPriceParameters k factor).1.2).value = RationalOriginalEdgeFamily.scale k := by
+  simp only [storedPriceParameters, BinaryRawRational.encode_value, BinaryRawRational.mul_value,
+    BinaryRawRational.div_value, RawNonnegativeRational.Code.value_mul, RawNonnegativeRational.Code.value_div,
+    RawNonnegativeRational.Code.value_one, RawNonnegativeRational.Code.value_ofNat,
+    RationalOriginalEdgeFamily.scale, Nat.cast_ofNat, one_div, and_self]
+
+def storedPriceParameterBudget (width : ℕ) : ℕ :=
+  2 * BinaryRawRational.budget width + BinaryRawRational.budget (2*width) +
+    2 * (40*(2*width+2)^2) + 8
+
+theorem storedPriceParameters_bounds (k factor : ℕ) :
+    let width := cutoffInputWidth k factor
+    let params := storedPriceParameters k factor
+    BinaryRational.StoredBounded params.1.1 (2*width+1) ∧
+      BinaryRational.StoredBounded params.1.2 (2*width+1) ∧
+      params.2 ≤ storedPriceParameterBudget width := by
+  let width := cutoffInputWidth k factor
+  let two := RawNonnegativeRational.Code.ofNat 2
+  let rate := BinaryRawRational.mul two (RawNonnegativeRational.Code.ofNat factor)
+  let denominator := BinaryRawRational.mul two (RawNonnegativeRational.Code.ofNat k)
+  let time := BinaryRawRational.div RawNonnegativeRational.Code.one denominator.1
+  have naturalFit (m : ℕ) (fits : m.size ≤ width) :
+      (RawNonnegativeRational.Code.ofNat m).Bounded width :=
+    ⟨(Nat.lt_size_self m).le.trans (Nat.pow_le_pow_right (by decide) fits), Nat.one_le_two_pow⟩
+  have twoFit : two.Bounded width := naturalFit 2 ((show (2 : ℕ).size ≤ 2 by decide).trans (by dsimp [width, cutoffInputWidth]; omega))
+  have factorFit := naturalFit factor (by dsimp [width, cutoffInputWidth]; omega)
+  have kFit := naturalFit k (by dsimp [width, cutoffInputWidth]; omega)
+  have rateFit : rate.1.Bounded (2*width) := by
+    simpa only [rate, BinaryRawRational.mul_value, two_mul] using
+      RawNonnegativeRational.Code.bounded_mul twoFit factorFit
+  have denomFit : denominator.1.Bounded (2*width) := by
+    simpa only [denominator, BinaryRawRational.mul_value, two_mul] using
+      RawNonnegativeRational.Code.bounded_mul twoFit kFit
+  have oneFit : RawNonnegativeRational.Code.one.Bounded 0 := ⟨le_rfl, le_rfl⟩
+  have timeFit : time.1.Bounded (2*width) := by
+    simpa only [time, BinaryRawRational.div_value, Nat.zero_add] using
+      RawNonnegativeRational.Code.bounded_div oneFit denomFit
+  have rateFee : rate.2 ≤ BinaryRawRational.budget width := BinaryRawRational.mul_paid twoFit factorFit
+  have denomFee : denominator.2 ≤ BinaryRawRational.budget width := BinaryRawRational.mul_paid twoFit kFit
+  have timeFee : time.2 ≤ BinaryRawRational.budget (2*width) :=
+    BinaryRawRational.div_paid (RawNonnegativeRational.Code.bounded_mono oneFit (Nat.zero_le _)) denomFit
+  have rateBitsFee := BinaryRawRational.encode_paid rateFit
+  have timeBitsFee := BinaryRawRational.encode_paid timeFit
+  change BinaryRational.StoredBounded (BinaryRawRational.encode rate.1).1 (2*width+1) ∧
+    BinaryRational.StoredBounded (BinaryRawRational.encode time.1).1 (2*width+1) ∧
+    rate.2 + denominator.2 + time.2 + (BinaryRawRational.encode rate.1).2 +
+      (BinaryRawRational.encode time.1).2 + 8 ≤ storedPriceParameterBudget width
+  refine ⟨BinaryRawRational.encode_width rateFit, BinaryRawRational.encode_width timeFit, ?_⟩
+  unfold storedPriceParameterBudget
+  omega
+
+/-- After the packed guard accepts, construct the same cuts with stored
+binary prices. Return the preparation and price-arithmetic fees separately.
+The priced corridor oracle is still evaluated over exact rationals. -/
+def tryAutoStoredPriceCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (Option (List (Finset (Edge n))) × ℕ) × ℕ :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ((none, accepted.2), 0)
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let result := BinaryLightCorridorHistory.buildRaised A q factor k cutoff.1 params.1.1 params.1.2
+    ((some result.1.cuts, accepted.2), cutoff.2 + params.2 + result.2)
+
+theorem tryAutoStoredPriceCuts_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoStoredPriceCuts A w k factor).1 = tryAutoScaledCutsPacked A w k factor := by
+  rw [← acceptedPackedWeights_value A w k factor]
+  unfold tryAutoStoredPriceCuts
+  dsimp only
+  split
+  · rename_i _ rejected
+    simp only [rejected, Option.map_none]
+  · rename_i _ q accepted
+    obtain ⟨rate, step⟩ := storedPriceParameters_value k factor
+    rw [BinaryLightCorridorHistory.buildRaised_refines A q factor k _ _ _
+      (binaryLightCutoff_value k factor) rate step]
+    simp only [accepted, Option.map_some, CountedLightFamilyBuilder.buildCounted_value]
+
+theorem prepareAutoRescaleWithWork_stored (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) (s t : Fin n) :
+    BinaryRational.StoredBounded
+      ((((prepareAutoRescaleWithWork A w k factor).1.2.1).get s).get t)
+      (2 * max (width+1) (n*(width+3)+1)+2) := by
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  let chosen := packedScaleOn A w retained.1
+  have retainedEq : retained.1 = retainedTable A w k factor :=
+    retainedTableWithWork_value A w k factor cutoff.1 (binaryLightCutoff_value k factor)
+  have keptFit (a b : Fin n) : BinaryRational.StoredBounded ((retained.1.get a).get b) (width+1) := by
+    rw [retainedEq]
+    exact retainedTable_width A w k factor fit a b
+  have divisorFit : BinaryRational.StoredBounded chosen.1 (n*(width+3)+1) :=
+    (packedScaleOn_bounds A w retained.1 fit keptFit).1
+  exact (rescaleRetainedWithWork_bounds retained.1 chosen.1
+    (fun a b => BinaryFractionalWalkBounds.stored_mono (keptFit a b) (le_max_left _ _))
+    (BinaryFractionalWalkBounds.stored_mono divisorFit (le_max_right _ _))).1 s t
+
+private theorem acceptedStoredWeight_eq (A : Adjacency n) (w q : Weights n) (k factor : ℕ)
+    (accepted : (acceptedPackedWeights A w k factor).1 = some q) :
+    q = (prepareAutoRescaleWithWork A w k factor).1.2.1 := by
+  unfold acceptedPackedWeights at accepted
+  split at accepted
+  · dsimp only at accepted
+    split at accepted
+    · exact (Option.some.inj accepted).symm
+    · cases accepted
+  · cases accepted
+
+/-- Bound the price arithmetic on the reached adjusted instance. Refusal still
+does no price work. The price-oracle evaluation and address costs are separate. -/
+theorem tryAutoStoredPriceCuts_price_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let guard := acceptedPackedWeights A w k factor
+    let c := cutoffInputWidth k factor
+    let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+    (tryAutoStoredPriceCuts A w k factor).2 ≤
+      match guard.1 with
+      | none => 0
+      | some q => binaryLightCutoffBudget c + storedPriceParameterBudget c +
+          BinaryLightCorridorHistory.raisedPriceBudget n (horizon A q factor k) storedWidth := by
+  let c := cutoffInputWidth k factor
+  let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+  have cutLe : 3*c+1 ≤ storedWidth := le_max_right _ _
+  have parameterLe : 2*c+1 ≤ storedWidth := le_trans (by omega) cutLe
+  have positive : 1 ≤ storedWidth := le_trans (by omega) cutLe
+  obtain ⟨cutFit, cutFee⟩ := binaryLightCutoff_width_and_work k factor
+  obtain ⟨rateFit, stepFit, paramFee⟩ := storedPriceParameters_bounds k factor
+  unfold tryAutoStoredPriceCuts
+  dsimp only
+  split
+  · exact le_rfl
+  · rename_i _ q accepted
+    have weightEq := acceptedStoredWeight_eq A w q k factor accepted
+    have adjustedFit (e : Edge n) : BinaryRational.StoredBounded q[e.1.val][e.2.val] storedWidth := by
+      rw [weightEq]
+      exact BinaryFractionalWalkBounds.stored_mono
+        (prepareAutoRescaleWithWork_stored A w k factor fit e.1 e.2) (le_max_left _ _)
+    exact Nat.add_le_add (Nat.add_le_add cutFee paramFee)
+      (BinaryLightCorridorHistory.buildRaised_bounds A q factor k _ _ _ positive adjustedFit
+        (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
+        (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
+        (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe))
 
 end DirectedFlowCutGap.RationalDemandLightFamily

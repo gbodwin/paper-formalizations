@@ -1311,3 +1311,17 @@ successful preparation. The fixture matches all 73 cuts and records
 search work recorded on both refusals. Arithmetic inside each call,
 corridor preparation, and addressed-machine structural time have
 separate obligations.
+
+The [stored price constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+uses the same packed guard and preparation fee as the preceding entry.
+On acceptance it constructs the binary cutoff, rate and step, raises the
+stored adjusted weights, and keeps each updated price row as binary
+fractions. Lean proves equality of the complete optional cut result and
+preparation fee. The [corridor refinement](DirectedFlowCutGap/BinaryLightCorridorHistory.lean)
+also preserves every terminal rational price. The separate price ledger
+bounds parameter encoding, raised weight preparation, multiplier
+preparation and updates using the input word widths and counted horizon.
+The executable fixture preserves the earlier accepted cuts and checks
+zero additional price work for both refusals. Search internals, oracle
+price interpretation and structural addressed-machine bit time remain
+outside this ledger.
