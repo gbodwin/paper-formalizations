@@ -1537,6 +1537,26 @@ and retains \(13024H\) incidences, more than half the original mass.
 · [Exact copy degree](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L890)
 · [Both budgets and all four caps](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L920).
 
+A separate dense, distinct example rules out every shift of the
+consecutive degree blocks at the original width 51 that retains
+all incidences. In the shared auxiliary-vertex construction,
+each auxiliary vertex occurs in four pairs of adjacent arrival
+ranks, one pair per owner color. A shift can cut at most one of
+the four pairs. Each owner has 50 active petals requiring such
+a cut. If the inner support group has size \(H\), there are
+\(200H\) obligations and only \(153H\) auxiliary vertices.
+Chronological layering preserves this obstruction, gives rows
+of length 32, and raises the original length width to 128.
+Adding a multiple of the width to a vertex offset only relabels
+that vertex's copies, so arbitrary offsets give the same impossibility.
+The obstruction applies to shifted splitting with every incidence
+retained. The unrestricted half-five cleaning claim remains open.
+[Half-five exclusion in the shared core](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L94)
+· [Exact helper arrival ranks](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L285)
+· [Counting obstruction at width 51](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L491)
+· [Dense original input and widths](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L596)
+· [No safe shift at the original degree width](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L659).
+
 
 
 

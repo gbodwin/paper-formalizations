@@ -288,8 +288,8 @@ theorem rows_halfFree (g pad k : ℕ) : HalfBridgeFree (Before (rows g pad)) k :
   · exact noEarlyEnd (((four.2.1 ▸ firstStep).from_join).2.trans four.2.2.symm)
   · exact noLateStart (((five.2.2 ▸ finalStep).to_join).2.trans five.2.1.symm)
 
-
-private theorem middle_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
+/-- The return vertex occurs in the incoming and outgoing rows. -/
+theorem middle_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
     middle j ∈ rows g pad i ↔ i = inRow pad j ∨ i = outRow pad j := by
   constructor
   · intro on
@@ -303,8 +303,8 @@ private theorem middle_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
     · simp [middle,start,join] at on
     · simp [rows_pad beyond, middle,center] at on
   · rintro (rfl | rfl) <;> simp
-
-private theorem start_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
+/-- The source occurs in the river row and the first detour row. -/
+theorem start_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
     start j ∈ rows g pad i ↔ i = riverRow pad j ∨ i = prefixRow pad j := by
   constructor
   · intro on
@@ -318,8 +318,8 @@ private theorem start_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
       exact Or.inr (congrArg (prefixRow pad) eq.symm)
     · simp [rows_pad beyond, start,center] at on
   · rintro (rfl | rfl) <;> simp
-
-private theorem join_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
+/-- The prefix join occurs in both detour rows. -/
+theorem join_mem {g pad : ℕ} {i : Fin (5*g+pad)} (j : Fin g) :
     join j ∈ rows g pad i ↔ i = finalRow pad j ∨ i = prefixRow pad j := by
   constructor
   · intro on
