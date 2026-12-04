@@ -7245,6 +7245,27 @@ exclusion alone does not supply this certificate.
 · [Ranks for private returns](OnlineReachabilityPreservers/FullSevenArbitraryReturns.lean#L87)
 · [Limit of the rank condition](OnlineReachabilityPreservers/FullRowRankSplitting.lean#L223).
 
+For simple inputs there is an exact finite-cutoff test for preserving
+full exclusion under every consecutive partition of the rows. A
+forward comparison on one row must have no comparison walk of at
+most \(k-1\) steps that avoids that row. Other rows may be reused.
+A bridge after a split gives such a walk between consecutive visits
+to the river's original row that cross its starting position.
+Conversely, on a shortest competing walk a repeated row is used in
+strictly descending disjoint intervals. Keep those intervals as
+pieces and keep the compared endpoints on their common river.
+Any remaining incidences can be kept in singleton pieces.
+The ordinary width split is among the covered partitions, and
+ordinary vertex copying preserves the walk test by projection.
+This criterion concerns safety of all consecutive partitions.
+A bridge uses at most the cutoff number of pieces. A covering partition
+can require additional singletons. The criterion allows arbitrary
+widths and no prescribed total piece budget.
+[Walk recovered from a bridge](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L159)
+· [Bridge recovered from a shortest walk](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L252)
+· [All partitions preserving the incidences](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L368)
+· [Both ordinary width splits](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L479).
+
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
 charge each marked component in an overlong row for its size above
