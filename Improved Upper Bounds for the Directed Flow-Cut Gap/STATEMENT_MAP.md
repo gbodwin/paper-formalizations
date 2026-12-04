@@ -1506,3 +1506,20 @@ of recorded work for an accepted literal by one polynomial in its source
 length. This is the recorded-work model for the structural shortcut.
 A full addressed-machine bit-time bound, the cost of the general
 fallback, and acceptance for unrestricted dense graphs remain separate.
+
+### Residual singleton with the certified original-weight fallback
+
+`ResidualClusterCertifiedSampler.drawSource` uses the literal residual
+cut when its structural check succeeds. Otherwise it retains the reached
+residual preparation fee and runs the certified original-weight fallback
+on the unchanged tape. For a successfully decoded literal, Lean proves
+validity for every decoded emitted cut and factor-sixteen original-weight
+marginals for the branch-specific fair tape. The deterministic branch has
+zero rejection even with zero trials. The fallback has its exact bounded
+rejection law and preserves the unread suffix on sufficient tape.
+
+`ResidualClusterSourcePolynomial.drawSource_total_polynomial` bounds all
+recorded outcomes of the optional residual wire, including parser-only
+failure and structural refusal. The sampler's shortcut has the same
+polynomial budget and zero fallback work. General fallback runtime and
+the unrestricted dense short-family theorem remain separate.

@@ -78,6 +78,28 @@ open Polynomial in
 noncomputable def sourcePolynomial : Polynomial ℕ :=
   CertifiedPaidCorridorWire.sourceShortcutPolynomial + extraEnvelope X
 
+theorem source_budget_le {n length limit : ℕ} (dimension : n ≤ length) (small : limit ≤ 16) :
+    MeasuredRescaleWire.unpackBudget n length +
+      MeasuredResidualClusterWire.budget n (length+1) limit ≤ sourcePolynomial.eval length := by
+  have base := CertifiedPaidCorridorWire.shortcutBudget_mono dimension length (length+1)
+  have extra := extraEnvelope_bound dimension small
+  simp only [sourcePolynomial, Polynomial.eval_add, extraEnvelope_eval,
+    CertifiedPaidCorridorWire.sourceShortcutPolynomial_eval]
+  calc
+    MeasuredRescaleWire.unpackBudget n length + MeasuredResidualClusterWire.budget n (length+1) limit =
+      CertifiedPaidCorridorWire.shortcutBudget n length (length+1) +
+        (MeasuredResidualClusterPreparation.residualBudget n + AutomaticWeakLabels.budget n +
+          MeasuredResidualClusterCertificate.budget n limit + 3) := by
+        unfold MeasuredResidualClusterWire.budget MeasuredResidualClusterWire.prepareBudget
+          CertifiedPaidCorridorWire.shortcutBudget
+        ring
+    _ ≤ _ := Nat.add_le_add base extra
+
+private theorem limit_le {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w) ≤ 16 := by
+  unfold RationalCheckedCorridorFamily.lowerFactor
+  split <;> first | decide | (split <;> decide)
+
 theorem drawSource_polynomial {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (tape : Bits)
     (accepted : (MeasuredResidualClusterWire.prepare A w).1.2 = true) :
@@ -88,26 +110,49 @@ theorem drawSource_polynomial {source : Bits} {n : ℕ} {A : Adjacency n} {w : W
         8 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
   obtain ⟨mask,written,prep,output,work,valid,marginal⟩ :=
     MeasuredResidualClusterWire.drawSource_accepted decoded tape accepted
-  let limit := 8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w)
-  have small : limit ≤ 16 := by
-    change 8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w) ≤ 16
-    unfold RationalCheckedCorridorFamily.lowerFactor
-    split <;> first | decide | (split <;> decide)
-  have length := (MeasuredRescaleWire.unpack_fields decoded).1
-  have base := CertifiedPaidCorridorWire.shortcutBudget_mono length source.length (source.length+1)
-  have extra := extraEnvelope_bound length small
-  refine ⟨mask,written,prep,output,work.trans ?_,valid,marginal⟩
-  simp only [sourcePolynomial, Polynomial.eval_add, extraEnvelope_eval,
-    CertifiedPaidCorridorWire.sourceShortcutPolynomial_eval]
-  calc
-    MeasuredRescaleWire.unpackBudget n source.length +
-        MeasuredResidualClusterWire.budget n (source.length+1) limit =
-      CertifiedPaidCorridorWire.shortcutBudget n source.length (source.length+1) +
-        (MeasuredResidualClusterPreparation.residualBudget n + AutomaticWeakLabels.budget n +
-          MeasuredResidualClusterCertificate.budget n limit + 3) := by
-        unfold MeasuredResidualClusterWire.budget MeasuredResidualClusterWire.prepareBudget
-          CertifiedPaidCorridorWire.shortcutBudget
-        ring
-    _ ≤ _ := Nat.add_le_add base extra
+  exact ⟨mask,written,prep,output,
+    work.trans (source_budget_le (MeasuredRescaleWire.unpack_fields decoded).1 (limit_le A w)),valid,marginal⟩
+
+open StoredCorridorMaskBitDraw (Output) in
+/-- A readback of the three recorded fee fields on any literal outcome. -/
+def recordedTotal (result : Option (Σ _ : ℕ, Option Output × ℕ) × ℕ) : ℕ :=
+  result.2 + (result.1.map fun decoded =>
+    decoded.2.2 + (decoded.2.1.map Output.writeUnits).getD 0).getD 0
+
+theorem drawSource_total_polynomial (source tape : Bits) :
+    recordedTotal (drawSource source tape) ≤ sourcePolynomial.eval source.length := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none =>
+    have parsed := MeasuredRescaleWire.unpackPaid_paid source
+    simp only [MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_none, Option.getD_none] at parsed
+    have totalBound := source_budget_le (n := 0) (limit := 0) (Nat.zero_le source.length) (by decide)
+    have onlyParser : recordedTotal (drawSource source tape) = (MeasuredRescaleWire.unpackPaid source).2 := by
+      simp only [recordedTotal, drawSource, MeasuredRescaleWire.unpackPaid_value, decoded,
+        Option.map_none, Option.getD_none, Nat.add_zero]
+    rw [onlyParser]
+    exact parsed.trans ((Nat.le_add_right _ _).trans totalBound)
+  | some frame =>
+    obtain ⟨n,A,w⟩ := frame
+    cases accepted : (MeasuredResidualClusterWire.prepare A w).1.2 with
+    | false =>
+      have parsed := MeasuredRescaleWire.unpackPaid_paid source
+      simp only [MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, Option.getD_some] at parsed
+      have fit (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] (source.length+1) :=
+        BinaryFractionalWalkBounds.stored_mono ((MeasuredRescaleWire.unpack_fields decoded).2 s t) (Nat.le_succ _)
+      have prep := MeasuredResidualClusterWire.prepare_paid A w (by omega) fit
+      have setupBound : (MeasuredResidualClusterWire.prepare A w).2 ≤
+          MeasuredResidualClusterWire.budget n (source.length+1)
+            (8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w)) :=
+        prep.trans ((Nat.le_add_right _ _).trans (Nat.le_add_right _ _))
+      simp only [recordedTotal, drawSource, MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some,
+        Option.getD_some, MeasuredResidualClusterWire.draw_refused A w tape accepted, Option.map_none,
+        Option.getD_none, Nat.add_zero]
+      exact (Nat.add_le_add parsed setupBound).trans
+        (source_budget_le (MeasuredRescaleWire.unpack_fields decoded).1 (limit_le A w))
+    | true =>
+      obtain ⟨mask,written,prep,output,paid,_,_⟩ := drawSource_polynomial decoded tape accepted
+      simp only [recordedTotal, output, Option.map_some, Option.getD_some]
+      rw [← Nat.add_assoc]
+      exact paid
 
 end DirectedFlowCutGap.ResidualClusterSourcePolynomial

@@ -5,7 +5,7 @@ import DirectedFlowCutGap.CertifiedPaidCorridorWire
 import DirectedFlowCutGap.CertifiedDensePaidExample
 import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
-import DirectedFlowCutGap.ResidualClusterSourcePolynomial
+import DirectedFlowCutGap.ResidualClusterCertifiedSampler
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -391,6 +391,40 @@ private def checkMeteredResidualWire : IO Unit := do
     throw (IO.userError "the refusal or parser-only path changed")
   IO.println s!"PASS long residual refusal records {checked} modeled units before output, malformed input stops at parsing"
 
+private def checkResidualClusterSampler : IO Unit := do
+  let block (v : Fin 6) := decide (v.val < 3)
+  let adjacency : Adjacency 6 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+  let weights : Weights 6 := Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s = t then BinaryRational.zero else if block s = block t then raw (1/32) else BinaryRational.one
+  let fallbackAdjacency : Adjacency 2 := #v[#v[false,true],#v[false,false]]
+  let fallbackWeights : Weights 2 := #v[#v[BinaryRational.zero,raw (1/2)],
+    #v[BinaryRational.zero,BinaryRational.zero]]
+  let tape := [true,false,true]
+  let source := MeasuredRescaleWire.encode adjacency weights
+  let (found, parser) := ResidualClusterCertifiedSampler.drawSource 0 0 0 source tape
+  let some ⟨6, accepted⟩ := found | throw (IO.userError "the accepted source shape changed")
+  let some out := accepted.output | throw (IO.userError "zero-trial paid branch should still emit its cut")
+  let expected := (List.finRange (6*6)).map fun j =>
+    let e := (finProdFinEquiv : Fin 6 × Fin 6 ≃ Fin (6*6)).symm j
+    block e.1 != block e.2
+  unless out.bits == some expected && out.remaining == (tape,0) && 0 < parser &&
+      0 < accepted.residualWork && accepted.samplerWork == 0 && accepted.certificateWork == 0 do
+    throw (IO.userError "the accepted branch performed or lost fallback work")
+  IO.println "PASS accepted literal paid branch emits 36 bits with zero trials, no fallback work and exact tape"
+  let fallbackSource := MeasuredRescaleWire.encode fallbackAdjacency fallbackWeights
+  let fair := List.replicate 24 false
+  let (fallback, fallbackParser) := ResidualClusterCertifiedSampler.drawSource 0 0 1 fallbackSource fair
+  let some ⟨2, selected⟩ := fallback | throw (IO.userError "the fallback source shape changed")
+  let some out := selected.output | throw (IO.userError "the subunit fallback did not complete")
+  let general := CertifiedCorridorBitOutput.drawOnGraph fallbackAdjacency fallbackWeights 0 0 1 fair
+  unless out.bits == some (List.replicate 4 false) && 0 < fallbackParser && 0 < selected.residualWork &&
+      selected.output.map StoredCorridorMaskBitDraw.Output.remaining ==
+        general.1.1.map StoredCorridorMaskBitDraw.Output.remaining &&
+      selected.samplerWork == general.1.2 && selected.certificateWork == general.2 &&
+      (ResidualClusterCertifiedSampler.drawSource 0 0 1 [] fair).1.isNone do
+    throw (IO.userError "the fallback lost its original output, suffix or fees")
+  IO.println "PASS structural refusal retains the exact original fallback bits, suffix and fees"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -473,3 +507,4 @@ def main : IO Unit := do
   checkVertexHorizon
   checkAutomaticResidualClusters
   checkMeteredResidualWire
+  checkResidualClusterSampler
