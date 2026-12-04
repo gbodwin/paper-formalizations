@@ -7559,6 +7559,26 @@ frozen \(M/104\) witness under the same input and count assumptions.
 · [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L860)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L882).
 
+For each surviving directed triangle, distinguish its closing row
+and count phases that cut its closing comparison while keeping each
+of the other two comparisons whole in its own row. The rows are
+distinct, so the count is the product of three phase-set sizes.
+An overlong row has exactly \(\min(L,b-a)\) crossing phases for
+original ranks \(a\le b\), and a short row is uncut. Each surviving
+split triangle contributes at most two ordered row pairs. Let \(W\)
+be the sum of these products over surviving directed triangles with
+a distinguished closing row, and let \(D\) be the initial mask of
+original incidences. In the dense case \(M>8\max(n,p)\), the test
+\(3(L^3|D|+2W)\le L^3M\) pays for a frozen \(M/104\) witness under
+the same input and count assumptions.
+[Exact crossing phase count](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L36)
+· [Exact same-piece phase count](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L71)
+· [Count joint phase assignments](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L80)
+· [Weighted cut and triangle phase average](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L361)
+· [Indexed one-third joint phase budget](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L402)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L474).
+
+
 
 
 

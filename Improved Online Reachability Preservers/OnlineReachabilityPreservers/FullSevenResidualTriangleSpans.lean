@@ -13,7 +13,7 @@ local notation "Before" => SourceAudit.BeforeIn
 variable {I J V : Type*} [DecidableEq I] [DecidableEq V] [Fintype I] [Fintype J] [Fintype V]
 
 omit [Fintype I] in
-private theorem SplitCyclicTriangle.comparisons_in_erased_original
+theorem SplitCyclicTriangle.comparisons_in_erased_original
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup) (initial : Finset (I × V))
