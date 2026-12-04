@@ -305,14 +305,28 @@ from its tail. This preserves all weighted distances and separation by
 positive-only arc deletions. The original and reduced graphs have the
 same valid rounding factors and exact least integer instance factor.
 The paid residual corridor family on the reduced graph gives valid
-original cuts and preserves the bounded fair-tape guarantees. The
-original total upper-bounds its horizon, which depends on the retained
-positive corridor arcs. Its marginals obey the original universal factor.
+original cuts and preserves the bounded fair-tape guarantees. Its horizon is bounded by the formula evaluated at the original total
+and universal factor, using the retained positive corridor arc count.
+Its marginals obey the original universal factor.
 The [direct instance-factor test](DirectedFlowCutGap/RationalDirectInstanceFactor.lean)
 returns zero when the empty cut suffices and one when the nonempty
 compulsory demand arcs alone separate every threshold demand. The
 zero-bypass evaluator invokes this test on the reduced graph and uses
 exact finite enumeration when the test declines.
+
+The [checked replacement routes](DirectedFlowCutGap/RationalCheckedReplacementRoutes.lean)
+accept a proposed subgraph by computing and retaining shortest routes
+for every original arc. Each route must have length at most the original
+arc length. Lifting a cut then selects every original arc whose route
+meets that cut. Lean verifies original demand separation and the same
+per-weight marginal constant by summing the route edge marginals.
+The [checked replacement family](DirectedFlowCutGap/RationalCheckedReplacementFamily.lean)
+builds the paid residual family on the accepted subgraph and lifts every
+cut using the same prepared route table. Its original-budget horizon
+uses the positive arc count of the residual corridor. The bounded draw
+verifies original cut validity, rejection probability, per-arc marginals,
+and the exact unread suffix. The check assumes a proposed subgraph and
+gives no general sparsity bound.
 
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
