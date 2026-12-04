@@ -2026,6 +2026,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Preserve bridge exclusion](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L31)
   · [Preserve every row's incidence list up to permutation](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L114)
   · [Canonical short-cycle grouping](OnlineReachabilityPreservers/IncidenceCycleStableReorder.lean#L174).
+- Assign each vertex to an owner and record which rows meet each owner.
+  If this incidence support has girth greater than \(2k\), all corners
+  of a bridge through cutoff \(k\) belong to one owner. This gives a
+  packing rule that preserves either bridge exclusion. Keep the visits
+  to each owner from a given parent row on one piece and retain their
+  relative order. Order the pieces by their parents so that the half
+  mode retains the arrival order of distinct parents.
+  If the rows are simple and full-free through \(k\), both positive
+  budgets are at most the original mass \(M\), and every row's visits
+  to a single owner fit the width \(\lfloor4M/p\rfloor\), standard
+  degree copying and packing retain at least \(M/4\) within both
+  original budgets and all four original-average caps. For distinct
+  nonempty input at cutoff at least two, the literal witness keeps at least \(M/8\).
+  [Localize the bridge corners](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L18)
+  · [Preserve exclusion under packing](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L141)
+  · [Pack owner groups to width](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L193)
+  · [Indexed frozen witness](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L229)
+  · [Distinct nonempty frozen witness](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L278).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
