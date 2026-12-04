@@ -97,11 +97,13 @@ theorem budgetReweight_total {n : Nat} (k : Nat) (G : Digraph (Fin n)) (w : Fin 
 private def tunableHorizon (steps cap : Nat) (W : ℝ≥0) : Nat :=
   ⌈2 * (steps : ℝ) * Real.log ((cap : ℝ) * (2 * (W : ℝ) + cap))⌉₊ + 1
 
-private theorem family_of_tunable_floor_at_speed {n k steps cap : Nat} (vertices : 0 < n) (precision : 0 < k)
+private theorem family_of_tunable_floor_at_speed {n k steps cap : Nat} {Wmax : ℝ≥0}
+    (vertices : 0 < n) (precision : 0 < k)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (α speed : ℝ) (fast : 1 ≤ speed)
     (withinFactor : speed ≤ α) (enough : ((n * k : Nat) : ℝ) ≤ (steps : ℝ) * speed) (larger : n * k ≤ cap)
+    (totalBound : totalEdgeWeight G w ≤ Wmax)
     (rounds : HasEdgeRoundingFactor G (budgetReweight k w) α) :
-    let T := tunableHorizon steps cap (totalEdgeWeight G w)
+    let T := tunableHorizon steps cap Wmax
     ∃ X : Fin T → Finset (Fin n × Fin n),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤ 8 * α * (w e : ℝ) := by
@@ -110,8 +112,8 @@ private theorem family_of_tunable_floor_at_speed {n k steps cap : Nat} (vertices
   let a (e : Fin n × Fin n) : ℝ := actualEdgeWeight G q e
   let m : ℝ := ↑(n * k : Nat)
   let δ : ℝ := m⁻¹
-  let W : ℝ := totalEdgeWeight G w
-  let T := tunableHorizon steps cap (totalEdgeWeight G w)
+  let W : ℝ := Wmax
+  let T := tunableHorizon steps cap Wmax
   let eta := speed * ((2 * m)⁻¹ : ℝ)
   have mpos : 0 < m := by
     change 0 < ((n * k : Nat) : ℝ)
@@ -134,7 +136,8 @@ private theorem family_of_tunable_floor_at_speed {n k steps cap : Nat} (vertices
     rw [show (∑ e, a e) = (totalEdgeWeight G q : ℝ) from sum_actualEdgeWeight G q]
     have cap := (budgetReweight_total k G w).trans
       (mul_le_mul_of_nonneg_right (scale_upper precision) (show 0 ≤ totalEdgeWeight G w from bot_le))
-    exact_mod_cast cap
+    have cap' := cap.trans (mul_le_mul_of_nonneg_left totalBound (by norm_num))
+    exact_mod_cast cap'
   have n_le_m : (n : ℝ) ≤ m := by
     change (n : ℝ) ≤ ((n * k : Nat) : ℝ)
     exact_mod_cast Nat.le_mul_of_pos_right n precision
@@ -166,7 +169,7 @@ private theorem family_of_tunable_floor_at_speed {n k steps cap : Nat} (vertices
   have logNonneg : 0 ≤ Real.log C := by
     apply Real.log_nonneg
     dsimp only [C]
-    have wNonneg : 0 ≤ W := (totalEdgeWeight G w).coe_nonneg
+    have wNonneg : 0 ≤ W := Wmax.coe_nonneg
     nlinarith
   have ceil : 2 * (steps : ℝ) * Real.log C ≤ (T : ℝ) := by
     let x := 2 * (steps : ℝ) * Real.log C
@@ -209,7 +212,7 @@ private theorem family_of_tunable_floor {n k : Nat} (vertices : 0 < n) (precisio
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤ 8 * α * (w e : ℝ) := by
   exact family_of_tunable_floor_at_speed (steps := n*k) (cap := n*k) vertices precision G w α
-    1 le_rfl factor (by simp) le_rfl rounds
+    1 le_rfl factor (by simp) le_rfl le_rfl rounds
 
 /-- A horizon linear in the number of vertices times the multiplier, with
 the original rounding factor absorbed inside the logarithm. -/
@@ -235,14 +238,16 @@ theorem factorScaledEdgeHorizon_mono {n multiplier : Nat} (vertices : 0 < n)
   have magnitude : cap*(2*(U : ℝ)+cap) ≤ cap*(2*(W : ℝ)+cap) := by gcongr
   exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) magnitude) (by positivity)
 
-/-- The rounding factor used for the rate may dominate the factor that
-sets the precision. This lets a residual graph use its original bound. -/
-theorem edge_uniform_of_certified_factor_scale {n multiplier precisionFactor oracleFactor : Nat}
+/-- A certified factor and any upper bound on the graph weight allow a common
+horizon for graphs of different total weights. -/
+theorem edge_uniform_of_certified_factor_scale_atMost {n multiplier precisionFactor oracleFactor : Nat}
+    {W : ℝ≥0}
     (vertices : 0 < n) (positive : 0 < multiplier) (active : 0 < precisionFactor)
     (cardBound : precisionFactor ≤ n) (factorBound : precisionFactor ≤ oracleFactor)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (totalBound : totalEdgeWeight G w ≤ W)
     (oracle : HasEdgeRoundingFactor G (budgetReweight (precisionFactor * multiplier) w) (oracleFactor : ℝ)) :
-    let T := factorScaledEdgeHorizon n multiplier (totalEdgeWeight G w)
+    let T := factorScaledEdgeHorizon n multiplier W
     ∃ X : Fin T → Finset (Fin n × Fin n),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
@@ -256,7 +261,21 @@ theorem edge_uniform_of_certified_factor_scale {n multiplier precisionFactor ora
   have fit : ((n * (precisionFactor * multiplier) : Nat) : ℝ) ≤ ((n * multiplier : Nat) : ℝ) * (oracleFactor : ℝ) := by
     exact_mod_cast fitNat
   exact family_of_tunable_floor_at_speed (steps := n*multiplier) (cap := n*(n*multiplier)) vertices
-    (Nat.mul_pos active positive) G w (oracleFactor : ℝ) (oracleFactor : ℝ) one le_rfl fit cap oracle
+    (Nat.mul_pos active positive) G w (oracleFactor : ℝ) (oracleFactor : ℝ) one le_rfl fit cap totalBound oracle
+
+/-- The rounding factor used for the rate may dominate the factor that
+sets the precision. This lets a residual graph use its original bound. -/
+theorem edge_uniform_of_certified_factor_scale {n multiplier precisionFactor oracleFactor : Nat}
+    (vertices : 0 < n) (positive : 0 < multiplier) (active : 0 < precisionFactor)
+    (cardBound : precisionFactor ≤ n) (factorBound : precisionFactor ≤ oracleFactor)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (oracle : HasEdgeRoundingFactor G (budgetReweight (precisionFactor * multiplier) w) (oracleFactor : ℝ)) :
+    let T := factorScaledEdgeHorizon n multiplier (totalEdgeWeight G w)
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        8 * (oracleFactor : ℝ) * (w e : ℝ) :=
+  edge_uniform_of_certified_factor_scale_atMost vertices positive active cardBound factorBound G w le_rfl oracle
 
 /-- Use the factor at the actual transformed total. The accepted factor
 slack changes the marginals without enlarging the leading horizon. -/

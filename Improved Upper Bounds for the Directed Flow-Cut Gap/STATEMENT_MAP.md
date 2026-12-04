@@ -901,8 +901,9 @@ layout operations still require full addressed-machine bounds.
 
 The [stored-coordinate sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
 packs the retained threshold flags and clipped coordinates into an
-addressed word bank. Orientation reads only the reached flag, and each
-clipped-minimum step decodes its reached coordinate. The existing ordered
+addressed word bank. Orientation looks up the reached packed word and uses
+its leading flag without decoding the coordinate. Each clipped-minimum
+step decodes its reached coordinate. The existing ordered
 families and entire optional output frames remain exact. The original
 conditional validity and fair-tape claims apply by frame equality on each
 tape. Recorded work charges the addressed table preparation and each
