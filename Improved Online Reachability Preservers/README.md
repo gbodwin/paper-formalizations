@@ -12978,7 +12978,7 @@ bridges at every cutoff, and their opposite graph on the rows incident
 with vertex zero is a four-clique. An induced selection of these rows
 with at most one opposite neighbor per row therefore retains at most two
 of the four incidences at that vertex. This refutes a uniform pointwise
-two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L61) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L65) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L71).
+two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L72) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L76) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L82).
 
 **Per-row forest repair.** For each row, join two of its labels when another
 row orders them oppositely. If these graphs are acyclic after excluding
@@ -13003,15 +13003,24 @@ reciprocal marking leaves a subgraph of the residual graph of every
 compatible marking. Thus if any compatible marking leaves forests, the
 automatic marking does too. The four-clique fixture at vertex zero also
 has acyclic opposite graphs on its rows, where the forest selection
-keeps at least eleven of its sixteen incidences. See [Residual graph inclusion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L401) · [Equivalent forest tests](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L423) · [Forest repair of the four-clique fixture](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L98).
+keeps at least eleven of its sixteen incidences. See [Residual graph inclusion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L401) · [Equivalent forest tests](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L423) · [Forest repair of the four-clique fixture](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L109).
 
 **Rows with cyclic opposite graphs.** When the unmarked row graphs have
-maximum degree two, order each component along a spanning path. Choosing
-two consecutive vertices out of each three and omitting the closing edge
-gives a degree-one selection. In a cycle of length at least three the
+maximum degree two under compatible marks, order each component along a
+spanning path. Choose two consecutive vertices out of each three and skip
+the final vertex on a cycle, so the closing edge cannot join two selected
+vertices. In a cycle of length at least three the
 floor count meets the three-fifths target except at lengths four and
 seven. For residual row graphs, a square would have four consecutive
 opposite links and is forbidden already by half-four exclusion. If there
 are no seven-cycles, the selection gives the indexed and distinct-nonempty
 half-five caps at the original averages, retaining one two-hundred-fiftieth
 of the starting mass. See [Degree-two selection](OnlineReachabilityPreservers/DegreeTwoDissociation.lean#L195) · [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L81) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L119) · [Literal frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L144).
+
+**Seven-cycle obstruction to per-row selection.** The ascending row on
+seven vertices, the six descending adjacent pairs, and the descending
+last-to-first pair in the specified arrival order exclude half bridges
+through size five. All their per-row opposite graphs have maximum degree
+two. Reciprocal marking leaves a seven-cycle on the ascending row, and
+any induced degree-one choice within that row retains at most four labels,
+below the three-fifths target. See [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L39) · [Row degree bound](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L87) · [Residual seven-cycle](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L92) · [Four-label limit](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L101).

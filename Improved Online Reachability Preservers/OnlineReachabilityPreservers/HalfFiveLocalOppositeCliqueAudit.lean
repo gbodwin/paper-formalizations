@@ -8,18 +8,18 @@ namespace OnlineReachabilityPreservers.SourceAudit
 open Finset
 
 /-- A search of prefixes avoiding the river and its earlier final arc
-certifies half-bridge exclusion for every size. -/
-theorem halfFree_of_no_earlier_last_rainbow_prefix {V : Type*} [DecidableEq V] {p : ℕ}
-    (rows : Fin p → List V)
-    (checked : ∀ (fuel river last : Fin p) (x z y : V), last < river →
+certifies half-bridge exclusion through the specified cutoff. -/
+theorem halfFree_of_no_earlier_last_rainbow_prefix_through {V : Type*} [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (cutoff : ℕ)
+    (checked : ∀ (fuel : Fin (min p (cutoff-1))) (river last : Fin p) (x z y : V), last < river →
       BeforeIn rows river x y → BeforeIn rows last z y →
       rainbowSearch rows fuel.val ((List.finRange p).filter (fun i => decide (i ≠ river ∧ i ≠ last)))
-        x z = false) (cutoff : ℕ) : HalfBridgeFree (BeforeIn rows) cutoff := by
-  intro k _ bridge earlier
+        x z = false) : HalfBridgeFree (BeforeIn rows) cutoff := by
+  intro k allowedSize bridge earlier
   have cap := bridge_path_count_le bridge
   rw [Fintype.card_fin] at cap
   let a := bridge.arc (Fin.last k)
-  let fuel : Fin p := ⟨k,by omega⟩
+  let fuel : Fin (min p (cutoff-1)) := ⟨k,by omega⟩
   let allowed := (List.finRange p).filter (fun i => decide (i ≠ bridge.river ∧ i ≠ a))
   let v (i : Fin (k+1)) := bridge.vertex i.castSucc
   let arc (i : Fin k) := bridge.arc i.castSucc
@@ -37,6 +37,17 @@ theorem halfFree_of_no_earlier_last_rainbow_prefix {V : Type*} [DecidableEq V] {
   change rainbowSearch rows k allowed (v 0) (v (Fin.last k)) = false at negative
   rw [negative] at positive
   contradiction
+
+/-- A search of prefixes avoiding the river and its earlier final arc
+certifies half-bridge exclusion for every size. -/
+theorem halfFree_of_no_earlier_last_rainbow_prefix {V : Type*} [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V)
+    (checked : ∀ (fuel river last : Fin p) (x z y : V), last < river →
+      BeforeIn rows river x y → BeforeIn rows last z y →
+      rainbowSearch rows fuel.val ((List.finRange p).filter (fun i => decide (i ≠ river ∧ i ≠ last)))
+        x z = false) (cutoff : ℕ) : HalfBridgeFree (BeforeIn rows) cutoff :=
+  halfFree_of_no_earlier_last_rainbow_prefix_through rows cutoff
+    (fun fuel => checked ⟨fuel.val,fuel.isLt.trans_le (min_le_left _ _)⟩)
 
 /-- Four rows with pairwise opposite comparisons through the same vertex. -/
 def localOppositeCliqueRows : Fin 4 → List (Fin 7) :=
