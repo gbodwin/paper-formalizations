@@ -1,8 +1,8 @@
 import OnlineReachabilityPreservers.FullContiguousWalkNormalForms
 import OnlineReachabilityPreservers.FullSevenRealizedContactPhases
 
-/-! The rows supporting triangles across one cut have a leaf in every
-nonempty subfamily of support edges. -/
+/-! The two support roles of triangles on a closing row give a graph
+with a leaf in every nonempty edge subset. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -105,19 +105,36 @@ structure CutTriangleSupport (paths : I → List V) (h : I)
 
 variable {h : I} {earlier later : I → V} {corner : I → I → V} {edges : Finset (I × I)}
 
-private theorem CutTriangleSupport.first_ne_second
-    (s : CutTriangleSupport paths h earlier later corner edges)
-    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
-      v ∈ paths i → v ∈ paths j → u = v)
-    {a b c d : I} (first : (a, b) ∈ edges) (second : (c,d) ∈ edges) : a ≠ d := by
-  rintro rfl
-  have cross := s.crossed second first
-  have same := unique (s.different first).1 cross.1 (s.secondStep second).2.1
-    cross.2.1 (s.firstStep first).1
-  exact listBefore_ne cross same
+/-- Support rows are tagged by their roles in the two coordinates of
+an edge. A closing row may meet both roles at the same label. -/
+structure TriangleSupport (paths : I → List V) (h : I)
+    (earlier later : I → V) (corner : I → I → V) (edges : Finset (I × I)) : Prop where
+  different : ∀ ⦃a b⦄, (a, b) ∈ edges → h ≠ a ∧ h ≠ b ∧ a ≠ b
+  closes : ∀ ⦃a b⦄, (a, b) ∈ edges → Before paths h (earlier b) (later a)
+  firstStep : ∀ ⦃a b⦄, (a, b) ∈ edges → Before paths a (later a) (corner a b)
+  secondStep : ∀ ⦃a b⦄, (a, b) ∈ edges → Before paths b (corner a b) (earlier b)
 
-private theorem CutTriangleSupport.first_corners_ne
-    (s : CutTriangleSupport paths h earlier later corner edges)
+theorem CutTriangleSupport.toTriangleSupport
+    (s : CutTriangleSupport paths h earlier later corner edges) :
+    TriangleSupport paths h earlier later corner edges := by
+  constructor
+  · exact s.different
+  · intro a b on
+    exact s.crossed on on
+  · exact s.firstStep
+  · exact s.secondStep
+
+private theorem shortFour_of_shortFive (short : NoShortOtherRowWalk paths 5) :
+    NoShortOtherRowWalk paths 4 := by
+  intro i x y l bound step
+  exact short (by omega) step
+
+private theorem before_trans_at_row {i : I} {u v w : V}
+    (first : Before paths i u v) (second : Before paths i v w) : Before paths i u w :=
+  ⟨first.1, second.2.1, first.2.2.trans second.2.2⟩
+
+private theorem TriangleSupport.first_corners_ne
+    (s : TriangleSupport paths h earlier later corner edges)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (short : NoShortOtherRowWalk paths 5)
@@ -129,7 +146,7 @@ private theorem CutTriangleSupport.first_corners_ne
   by_cases equal : earlier b = earlier b'
   · have vertices := unique distinct step.1 step'.1 step.2.1 (equal ▸ step'.2.1)
     exact listBefore_ne step vertices
-  rcases listBefore_total (s.crossed one one).1 (s.crossed two two).1 equal with order | order
+  rcases listBefore_total (s.closes one).1 (s.closes two).1 equal with order | order
   · exact noCompetingWalk (v := ![corner a b, earlier b, earlier b']) (a := ![b, h]) short
       (by decide) step' (by intro i; fin_cases i; exact distinct; exact (s.different two).2.1)
       (by intro i; fin_cases i <;> assumption)
@@ -137,8 +154,8 @@ private theorem CutTriangleSupport.first_corners_ne
       (by decide) step (by intro i; fin_cases i; exact distinct.symm; exact (s.different one).2.1)
       (by intro i; fin_cases i <;> assumption)
 
-private theorem CutTriangleSupport.second_corners_ne
-    (s : CutTriangleSupport paths h earlier later corner edges)
+private theorem TriangleSupport.second_corners_ne
+    (s : TriangleSupport paths h earlier later corner edges)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (short : NoShortOtherRowWalk paths 5)
@@ -150,7 +167,7 @@ private theorem CutTriangleSupport.second_corners_ne
   by_cases equal : later a = later a'
   · have vertices := unique distinct step.1 (equal ▸ step'.1) step.2.1 step'.2.1
     exact listBefore_ne step vertices
-  rcases listBefore_total (s.crossed one one).2.1 (s.crossed two two).2.1 equal with order | order
+  rcases listBefore_total (s.closes one).2.1 (s.closes two).2.1 equal with order | order
   · exact noCompetingWalk (v := ![later a, later a', corner a b]) (a := ![h, a']) short
       (by decide) step (by intro i; fin_cases i; exact (s.different one).1; exact distinct.symm)
       (by intro i; fin_cases i <;> assumption)
@@ -160,8 +177,8 @@ private theorem CutTriangleSupport.second_corners_ne
 
 /-- An interior corner on the first leg can meet only a second leg
 with one support edge. -/
-theorem CutTriangleSupport.middle_first_corner_forces_second_leaf
-    (s : CutTriangleSupport paths h earlier later corner edges)
+theorem TriangleSupport.middle_first_corner_forces_second_leaf
+    (s : TriangleSupport paths h earlier later corner edges)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (free : BridgeFree (Before paths) 5)
@@ -175,17 +192,24 @@ theorem CutTriangleSupport.middle_first_corner_forces_second_leaf
   have different := s.second_corners_ne (@unique) short on on' (Ne.symm separate)
   rcases listBefore_total (s.secondStep on).1 (s.secondStep on').1 different with later | earlier
   · have hiOff : hi ≠ b := fun same => listBefore_ne after (by rw [same])
+    have forward := cut_triangle_second_leg_corner_before_contact (shortFour_of_shortFive short)
+      (Ne.symm separate) (s.different on').2.2.symm (s.different on').1 (s.closes on).2.1
+      (s.closes on').2.1 later (s.firstStep on) (s.firstStep on')
     exact cut_triangle_not_later_on_both_legs short (s.different on).2.1 (s.different on).2.2
-      (s.first_ne_second (@unique) on' on) hiOff (s.secondStep upper)
-      (s.crossed upper on') (s.firstStep on') after later
-  · exact cut_triangle_not_earlier_on_both_legs short (s.different on).1 (s.different on).2.2.symm
+      (s.different on').2.2 hiOff (s.secondStep upper)
+      (before_trans_at_row (s.closes upper) forward) (s.firstStep on') after later
+  · have loOff : lo ≠ b := fun same => listBefore_ne before (by rw [same])
+    have forward := cut_triangle_first_leg_corner_before_contact (shortFour_of_shortFive short)
+      (s.different lower).2.2 loOff.symm (s.different lower).2.1 (s.closes lower).1
+      (s.closes on).1 before (s.secondStep lower) (s.secondStep on)
+    exact cut_triangle_not_earlier_on_both_legs short (s.different on).1 (s.different on).2.2.symm
       separate (s.different lower).2.2.symm (s.secondStep lower)
-      (s.crossed lower on') (s.firstStep on') earlier before
+      (before_trans_at_row forward (s.closes on')) (s.firstStep on') earlier before
 
 /-- An interior corner on the second leg can meet only a first leg
 with one support edge. -/
-theorem CutTriangleSupport.middle_second_corner_forces_first_leaf
-    (s : CutTriangleSupport paths h earlier later corner edges)
+theorem TriangleSupport.middle_second_corner_forces_first_leaf
+    (s : TriangleSupport paths h earlier later corner edges)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (free : BridgeFree (Before paths) 5)
@@ -198,19 +222,26 @@ theorem CutTriangleSupport.middle_second_corner_forces_first_leaf
   let short := noShortOtherRowWalk_of_fullFree_unique_le_six paths (@unique) free (by decide)
   have different := s.first_corners_ne (@unique) short on on' (Ne.symm separate)
   rcases listBefore_total (s.firstStep on).2.1 (s.firstStep on').2.1 different with later | earlier
-  · exact cut_triangle_not_later_on_both_legs short (s.different on).2.1 (s.different on).2.2
+  · have hiOff : hi ≠ a := fun same => listBefore_ne after (by rw [same])
+    have forward := cut_triangle_second_leg_corner_before_contact (shortFour_of_shortFive short)
+      hiOff.symm (s.different upper).2.2.symm (s.different upper).1
+      (s.closes on).2.1 (s.closes upper).2.1 after (s.firstStep on) (s.firstStep upper)
+    exact cut_triangle_not_later_on_both_legs short (s.different on).2.1 (s.different on).2.2
       (s.different upper).2.2 separate (s.secondStep on')
-      (s.crossed on' upper) (s.firstStep upper) later after
+      (before_trans_at_row (s.closes on') forward) (s.firstStep upper) later after
   · have loOff : lo ≠ a := fun same => listBefore_ne before (by rw [same])
+    have forward := cut_triangle_first_leg_corner_before_contact (shortFour_of_shortFive short)
+      (s.different on').2.2 (Ne.symm separate) (s.different on').2.1 (s.closes on').1
+      (s.closes on).1 earlier (s.secondStep on') (s.secondStep on)
     exact cut_triangle_not_earlier_on_both_legs short (s.different on).1 (s.different on).2.2.symm
       loOff (s.different on').2.2.symm (s.secondStep on')
-      (s.crossed on' lower) (s.firstStep lower) before earlier
+      (before_trans_at_row forward (s.closes lower)) (s.firstStep lower) before earlier
 
-/-- Every nonempty family of triangle supports across a common cut has
-a supporting row of degree one. The same applies to every subset of
-its edges. -/
-theorem CutTriangleSupport.exists_leaf
-    (s : CutTriangleSupport paths h earlier later corner edges)
+/-- Every nonempty family of triangles on one closing row has a
+support role of degree one. The closing comparisons may overlap,
+nest or be disjoint. -/
+theorem TriangleSupport.exists_leaf
+    (s : TriangleSupport paths h earlier later corner edges)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (free : BridgeFree (Before paths) 5) (nonempty : edges.Nonempty) :
@@ -218,9 +249,7 @@ theorem CutTriangleSupport.exists_leaf
       ((∀ b', (a, b') ∈ edges → b' = b) ∨ (∀ a', (a', b) ∈ edges → a' = a)) := by
   classical
   let short := noShortOtherRowWalk_of_fullFree_unique_le_six paths (@unique) free (by decide)
-  have shortFour : NoShortOtherRowWalk paths 4 := by
-    intro i x y l bound step
-    exact short (by omega) step
+  let shortFour := shortFour_of_shortFive short
   obtain ⟨⟨a₀, b⟩, firstEdge, earliest⟩ :=
     exists_min_image edges (fun e => (paths h).idxOf (earlier e.2)) nonempty
   obtain ⟨⟨a, b₀⟩, atB, least⟩ := exists_min_image (edges.filter (fun e => e.2 = b))
@@ -241,7 +270,7 @@ theorem CutTriangleSupport.exists_leaf
       (s.first_corners_ne (@unique) short on sideA differentB.symm) with natural | backwards
     · exact natural
     · have order := cut_triangle_first_leg_corner_before_contact shortFour (s.different sideA).2.2
-        differentB.symm (s.different sideA).2.1 (s.crossed sideA sideA).1 (s.crossed on on).1
+        differentB.symm (s.different sideA).2.1 (s.closes sideA).1 (s.closes on).1
         backwards (s.secondStep sideA) (s.secondStep on)
       exact (order.2.2.not_ge (earliest (a, b') sideA)).elim
   have onB : Before paths b (corner a b) (corner a' b) := by
@@ -250,12 +279,46 @@ theorem CutTriangleSupport.exists_leaf
     · exact natural
     · have order := cut_triangle_second_leg_corner_before_contact shortFour differentA
         (s.different on).2.2.symm (s.different on).1
-        (s.crossed sideB sideB).2.1 (s.crossed on on).2.1 backwards
+        (s.closes sideB).2.1 (s.closes on).2.1 backwards
         (s.firstStep sideB) (s.firstStep on)
       exact (order.2.2.not_ge (least (a', b) (mem_filter.mpr ⟨sideB, rfl⟩))).elim
+  have earlierY := cut_triangle_second_leg_corner_before_contact shortFour differentA.symm
+    (s.different sideB).2.2.symm (s.different sideB).1 (s.closes on).2.1
+    (s.closes sideB).2.1 onB (s.firstStep on) (s.firstStep sideB)
   exact cut_triangle_not_later_on_both_legs short (s.different on).2.1 (s.different on).2.2
-    (s.first_ne_second (@unique) sideB on) differentB (s.secondStep sideA)
-    (s.crossed sideA sideB) (s.firstStep sideB) onA onB
+    (s.different sideB).2.2 differentB (s.secondStep sideA)
+    (before_trans_at_row (s.closes sideA) earlierY) (s.firstStep sideB) onA onB
+
+theorem CutTriangleSupport.middle_first_corner_forces_second_leaf
+    (s : CutTriangleSupport paths h earlier later corner edges)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (free : BridgeFree (Before paths) 5)
+    {a b lo hi : I} (on : (a, b) ∈ edges) (lower : (a, lo) ∈ edges) (upper : (a, hi) ∈ edges)
+    (before : Before paths a (corner a lo) (corner a b))
+    (after : Before paths a (corner a b) (corner a hi)) :
+    ∀ a', (a', b) ∈ edges → a' = a :=
+  s.toTriangleSupport.middle_first_corner_forces_second_leaf (@unique) free on lower upper before after
+
+theorem CutTriangleSupport.middle_second_corner_forces_first_leaf
+    (s : CutTriangleSupport paths h earlier later corner edges)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (free : BridgeFree (Before paths) 5)
+    {a b lo hi : I} (on : (a, b) ∈ edges) (lower : (lo, b) ∈ edges) (upper : (hi, b) ∈ edges)
+    (before : Before paths b (corner lo b) (corner a b))
+    (after : Before paths b (corner a b) (corner hi b)) :
+    ∀ b', (a, b') ∈ edges → b' = b :=
+  s.toTriangleSupport.middle_second_corner_forces_first_leaf (@unique) free on lower upper before after
+
+theorem CutTriangleSupport.exists_leaf
+    (s : CutTriangleSupport paths h earlier later corner edges)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (free : BridgeFree (Before paths) 5) (nonempty : edges.Nonempty) :
+    ∃ a b, (a, b) ∈ edges ∧
+      ((∀ b', (a, b') ∈ edges → b' = b) ∨ (∀ a', (a', b) ∈ edges → a' = a)) :=
+  s.toTriangleSupport.exists_leaf (@unique) free nonempty
 
 /-- Keeping a subset of the support edges preserves the cut conditions. -/
 theorem CutTriangleSupport.mono
@@ -272,19 +335,82 @@ theorem CutTriangleSupport.mono
   · intro a b on
     exact s.secondStep (inside on)
 
-/-- A single original-rank cut gives a support family for any nonempty
-set of surviving triangle patterns crossing that cut. -/
-theorem exists_cutTriangleSupport_of_patterns [LinearOrder I] [Fintype I] [Fintype V]
-    (paths : I → List V) (h : I) (cut : ℕ) (initial : Finset (I × V))
+/-- Keeping fewer edges preserves the tagged support conditions. -/
+theorem TriangleSupport.mono
+    (s : TriangleSupport paths h earlier later corner edges)
+    {kept : Finset (I × I)} (inside : kept ⊆ edges) :
+    TriangleSupport paths h earlier later corner kept := by
+  constructor
+  · intro a b on
+    exact s.different (inside on)
+  · intro a b on
+    exact s.closes (inside on)
+  · intro a b on
+    exact s.firstStep (inside on)
+  · intro a b on
+    exact s.secondStep (inside on)
+
+/-- A nonempty family has fewer edges than occupied support roles.
+A row in both roles is counted once for each role. -/
+theorem TriangleSupport.card_lt_support_roles [DecidableEq I]
+    (s : TriangleSupport paths h earlier later corner edges)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (free : BridgeFree (Before paths) 5) (nonempty : edges.Nonempty) :
+    edges.card < (edges.image Prod.fst).card + (edges.image Prod.snd).card := by
+  classical
+  induction edges using Finset.strongInduction with
+  | H edges ih =>
+    obtain ⟨a, b, on, leaf⟩ := s.exists_leaf (@unique) free nonempty
+    let rest := edges.erase (a, b)
+    have inside : rest ⊆ edges := erase_subset _ _
+    have drop : rest.card + 1 = edges.card := card_erase_add_one on
+    by_cases more : rest.Nonempty
+    · have smaller : rest ⊂ edges := lt_of_le_of_ne inside (fun same => (mem_erase.mp (same ▸ on)).1 rfl)
+      have restBound := ih rest smaller (s.mono inside) more
+      have firstSubset : rest.image Prod.fst ⊆ edges.image Prod.fst := image_subset_image inside
+      have secondSubset : rest.image Prod.snd ⊆ edges.image Prod.snd := image_subset_image inside
+      rcases leaf with firstLeaf | secondLeaf
+      · have firstStrict : (rest.image Prod.fst).card < (edges.image Prod.fst).card := by
+          apply card_lt_card (lt_of_le_of_ne firstSubset ?_)
+          intro same
+          have used : a ∈ rest.image Prod.fst := same ▸ mem_image_of_mem Prod.fst on
+          obtain ⟨⟨u, v⟩, remaining, eq⟩ := mem_image.mp used
+          dsimp only at eq
+          subst u
+          have vEq := firstLeaf v (inside remaining)
+          exact (mem_erase.mp remaining).1 (by rw [vEq])
+        have other := card_le_card secondSubset
+        omega
+      · have secondStrict : (rest.image Prod.snd).card < (edges.image Prod.snd).card := by
+          apply card_lt_card (lt_of_le_of_ne secondSubset ?_)
+          intro same
+          have used : b ∈ rest.image Prod.snd := same ▸ mem_image_of_mem Prod.snd on
+          obtain ⟨⟨u, v⟩, remaining, eq⟩ := mem_image.mp used
+          dsimp only at eq
+          subst v
+          have uEq := secondLeaf u (inside remaining)
+          exact (mem_erase.mp remaining).1 (by rw [uEq])
+        have other := card_le_card firstSubset
+        omega
+    · have zero : rest.card = 0 := card_eq_zero.mpr (not_nonempty_iff_eq_empty.mp more)
+      have firstPos : 0 < (edges.image Prod.fst).card := card_pos.mpr ⟨a, mem_image_of_mem Prod.fst on⟩
+      have secondPos : 0 < (edges.image Prod.snd).card := card_pos.mpr ⟨b, mem_image_of_mem Prod.snd on⟩
+      omega
+
+/-- Record all triangles on a fixed closing row as edges between
+their two supporting roles. -/
+theorem exists_triangleSupport_of_patterns [LinearOrder I] [Fintype I] [Fintype V]
+    (paths : I → List V) (h : I) (initial : Finset (I × V))
     (patterns : Finset (TriangleShiftPattern I V)) (nonempty : patterns.Nonempty)
     (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
       v ∈ paths i → v ∈ paths j → u = v)
     (kept : patterns ⊆ survivingTriangleShiftPatterns paths initial)
-    (crossing : ∀ t ∈ patterns, t.closing = h ∧
-      (paths h).idxOf t.x < cut ∧ cut ≤ (paths h).idxOf t.y) :
-    ∃ earlier later corner, CutTriangleSupport paths h earlier later corner
-        (patterns.image fun t => (t.first, t.second)) := by
+    (closes : ∀ t ∈ patterns, t.closing = h) :
+    ∃ earlier later corner, TriangleSupport paths h earlier later corner
+        (patterns.image fun t => (t.first, t.second)) ∧
+      ∀ t ∈ patterns, earlier t.second = t.x ∧ later t.first = t.y ∧ corner t.first t.second = t.z := by
   classical
   obtain ⟨t₀, _⟩ := nonempty
   let contact (i j : I) : V :=
@@ -300,27 +426,24 @@ theorem exists_cutTriangleSupport_of_patterns [LinearOrder I] [Fintype I] [Finty
     have lift {i : I} {x y : V} (step : Before (erasePieceIncidences paths initial) i x y) :
         Before paths i x y :=
       listBefore_of_sublist (simple i) (erasePieceIncidences_sublist paths initial i) step
-    rw [(crossing t on).1] at first second close
+    rw [closes t on] at first second close
     exact ⟨first, second, distinct, lift close, lift leg₁, lift leg₂⟩
   have labels {t : TriangleShiftPattern I V} (on : t ∈ patterns) :
       contact h t.second = t.x ∧ contact h t.first = t.y ∧ contact t.first t.second = t.z := by
     obtain ⟨first, second, distinct, close, leg₁, leg₂⟩ := patternData on
     exact ⟨shared second close.1 leg₂.2.1, shared first close.2.1 leg₁.1,
       shared distinct leg₁.2.1 leg₂.1⟩
-  refine ⟨contact h, contact h, contact, ?_⟩
+  refine ⟨contact h, contact h, contact, ?_, fun _ => labels⟩
   constructor
   · rintro a b on
     obtain ⟨t, listed, rows⟩ := mem_image.mp on
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows
     exact ⟨(patternData listed).1, (patternData listed).2.1, (patternData listed).2.2.1⟩
-  · intro a b a' b' first second
-    obtain ⟨t, listed, rows⟩ := mem_image.mp first
-    obtain ⟨t', listed', rows'⟩ := mem_image.mp second
+  · intro a b on
+    obtain ⟨t, listed, rows⟩ := mem_image.mp on
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows'
-    rw [(labels listed).1, (labels listed').2.1]
-    exact ⟨(patternData listed).2.2.2.1.1, (patternData listed').2.2.2.1.2.1,
-      lt_of_lt_of_le (crossing t listed).2.1 (crossing t' listed').2.2⟩
+    rw [(labels listed).1, (labels listed).2.1]
+    exact (patternData listed).2.2.2.1
   · intro a b on
     obtain ⟨t, listed, rows⟩ := mem_image.mp on
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows
@@ -331,6 +454,33 @@ theorem exists_cutTriangleSupport_of_patterns [LinearOrder I] [Fintype I] [Finty
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows
     rw [(labels listed).2.2, (labels listed).1]
     exact (patternData listed).2.2.2.2.2
+
+/-- A single original-rank cut gives a support family for any nonempty
+set of surviving triangle patterns crossing that cut. -/
+theorem exists_cutTriangleSupport_of_patterns [LinearOrder I] [Fintype I] [Fintype V]
+    (paths : I → List V) (h : I) (cut : ℕ) (initial : Finset (I × V))
+    (patterns : Finset (TriangleShiftPattern I V)) (nonempty : patterns.Nonempty)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (kept : patterns ⊆ survivingTriangleShiftPatterns paths initial)
+    (crossing : ∀ t ∈ patterns, t.closing = h ∧
+      (paths h).idxOf t.x < cut ∧ cut ≤ (paths h).idxOf t.y) :
+    ∃ earlier later corner, CutTriangleSupport paths h earlier later corner
+        (patterns.image fun t => (t.first, t.second)) := by
+  classical
+  obtain ⟨earlier, later, corner, support, labels⟩ :=
+    exists_triangleSupport_of_patterns paths h initial patterns nonempty simple (@unique) kept
+      (fun t on => (crossing t on).1)
+  refine ⟨earlier, later, corner, ⟨support.different, ?_, support.firstStep, support.secondStep⟩⟩
+  intro a b a' b' first second
+  obtain ⟨t, listed, rows⟩ := mem_image.mp first
+  obtain ⟨t', listed', rows'⟩ := mem_image.mp second
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj rows'
+  exact ⟨(support.closes first).1, (support.closes second).2.1, by
+    rw [(labels t listed).1, (labels t' listed').2.1]
+    exact lt_of_lt_of_le (crossing t listed).2.1 (crossing t' listed').2.2⟩
 
 /-- Every nonempty subset of the actual support pairs of a single-cut
 family has an edge with a degree-one support row. -/
@@ -351,5 +501,41 @@ theorem exists_leaf_in_cut_pattern_support [LinearOrder I] [Fintype I] [Fintype 
   obtain ⟨earlier, later, corner, cutSupport⟩ :=
     exists_cutTriangleSupport_of_patterns paths h cut initial patterns nonempty simple (@unique) kept crossing
   exact (cutSupport.mono inside).exists_leaf (@unique) free active
+
+/-- For one closing row, every nonempty set of actual patterns has
+strictly fewer patterns than distinct occupied supporting roles. -/
+theorem card_triangle_patterns_lt_occupied_support_roles [LinearOrder I] [Fintype I] [Fintype V]
+    (paths : I → List V) (h : I) (initial : Finset (I × V))
+    (patterns : Finset (TriangleShiftPattern I V)) (nonempty : patterns.Nonempty)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j u v⦄, i ≠ j → u ∈ paths i → u ∈ paths j →
+      v ∈ paths i → v ∈ paths j → u = v)
+    (free : BridgeFree (Before paths) 5)
+    (kept : patterns ⊆ survivingTriangleShiftPatterns paths initial)
+    (closes : ∀ t ∈ patterns, t.closing = h) :
+    patterns.card < (patterns.image TriangleShiftPattern.first).card +
+      (patterns.image TriangleShiftPattern.second).card := by
+  classical
+  obtain ⟨earlier, later, corner, support, labels⟩ :=
+    exists_triangleSupport_of_patterns paths h initial patterns nonempty simple (@unique) kept closes
+  let pair (t : TriangleShiftPattern I V) := (t.first, t.second)
+  have injective : Set.InjOn pair ↑patterns := by
+    intro t ht u hu same
+    have first : t.first = u.first := congrArg Prod.fst same
+    have second : t.second = u.second := congrArg Prod.snd same
+    have hEq := (closes t ht).trans (closes u hu).symm
+    obtain ⟨tx, ty, tz⟩ := labels t ht
+    obtain ⟨ux, uy, uz⟩ := labels u hu
+    have xEq := tx.symm.trans ((congrArg earlier second).trans ux)
+    have yEq := ty.symm.trans ((congrArg later first).trans uy)
+    have zEq : t.z = u.z := tz.symm.trans ((congrArg (fun r : I × I => corner r.1 r.2) same).trans uz)
+    cases t
+    cases u
+    simp_all
+  have size : (patterns.image pair).card = patterns.card := card_image_of_injOn injective
+  have nonemptyPairs : (patterns.image pair).Nonempty := nonempty.image _
+  have count := support.card_lt_support_roles (@unique) free nonemptyPairs
+  rw [size] at count
+  simpa only [image_image, Function.comp_def] using count
 
 end OnlineReachabilityPreservers

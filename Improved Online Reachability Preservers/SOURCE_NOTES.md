@@ -1388,9 +1388,9 @@ a corner has both an earlier and a later neighbor on its row, its
 opposite supporting row is a leaf.
 [Order on the first supporting row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L64)
 · [Order on the second supporting row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L81)
-· [Interior corner on the first row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L163)
-· [Interior corner on the second row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L187)
-· [Leaf in every nonempty subset](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L337).
+· [Interior corner on the first row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L292)
+· [Interior corner on the second row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L303)
+· [Leaf in every nonempty subset](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L487).
 
 At a single original closing contact, assume simple original rows,
 unique pairwise intersections, and full exclusion through three.
@@ -1414,6 +1414,26 @@ three to separate the supports of different pairs.
 [Grouped fractions](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L39)
 · [Exact pair product](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L215)
 · [Apply to masked patterns](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L259).
+
+For simple original rows with unique pairwise intersections and full
+exclusion through five, every nonempty family of triangles on a fixed
+closing row has fewer triangles than occupied supporting roles. Each
+supporting row counts separately in the two roles. The bound applies
+to families whose closing comparisons span different cuts.
+At width \(L=\lfloor4M/p\rfloor\), count the occupied supporting roles
+of triangles that survive the supplied original-incidence mask \(D\)
+and close on a row of original length greater than \(L\). Charge
+the role count minus one per such row, with zero charge if there
+are no surviving triangles.
+For full-seven-free input in the dense range \(M>8\max(n,p)\), if
+the total charge plus \(|D|\) is at most \(M/3\), cleaning retains
+at least \(M/104\) within both original budgets and all four
+original-average caps. The literal version takes distinct nonempty rows.
+[Role with one incident edge](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L243)
+· [Count occupied supporting roles](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L507)
+· [Support-role budget](OnlineReachabilityPreservers/FullSevenLongSupportBudget.lean#L20)
+· [Indexed regularization](OnlineReachabilityPreservers/FullSevenLongSupportBudget.lean#L74)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenLongSupportBudget.lean#L116).
 
 
 
