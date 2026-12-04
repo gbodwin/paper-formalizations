@@ -241,20 +241,20 @@ theorem splitListVertices_paired_supports {n : ℕ} {V : Type*} [LinearOrder V]
     exact ⟨⟨v.val,sameOriginal.symm ▸ v.property⟩,copies ⟨v.val,sameOriginal.symm ▸ v.property⟩⟩
 
 
-/-- An arbitrarily dense full-free quarter rectangle can have large
-unrepaired marked-row charge. Adjacent reverse rows keep equal
-copied supports at every positive even degree width. -/
-theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
-    (large : 8 ≤ width) (even : Even width) (cutoff : 4 ≤ k) :
-    ∃ n : ℕ, 0 < n ∧ ∃ paths : Fin (n*2) → List (Fin n),
+/-- Put each regular high-girth support in two opposite orders. The
+base support graph excludes short cycle pairs, and the doubled family
+itself already has all four output-average caps. -/
+theorem exists_regular_full_free_reversed_row_pairs (width k : ℕ) (large : 2 ≤ width) :
+    ∃ n : ℕ, 0 < n ∧ ∃ base : Fin n → List (Fin n), ∃ paths : Fin (n*2) → List (Fin n),
+      NoShortCyclePair (pathIncidenceGraph base) k ∧
+      (∀ v, (occurrences (fun i => (base i).toFinset) v).card = width) ∧
+      (∀ g side, (paths (consecutivePairRowIndex n (g,side))).toFinset = (base g).toFinset) ∧
       (∀ i, (paths i).Nodup) ∧ BridgeFree (SourceAudit.BeforeIn paths) k ∧
       (∀ i, (paths i).length = width) ∧
-      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card = 2*width) ∧
-      listOutputAverageCaps paths ∧
-      7*(∑ i, (paths i).length) ≤ 8*quarterCopiedRowCharge paths k (4*n) (8*n) := by
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card = 2*width) ∧ listOutputAverageCaps paths := by
   classical
   obtain ⟨N, positive, _, supports, _, valid, _, lengths, regular, girth⟩ :=
-    exists_regular_fullFree_path_family_with_incidence_girth width k (by omega)
+    exists_regular_fullFree_path_family_with_incidence_girth width k large
   let embed (g : Fin N) : Fin width ↪ Fin N :=
     ⟨fun i => (supports g).get (Fin.cast (lengths g).symm i), by
       intro i j eq
@@ -262,7 +262,7 @@ theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
   have covered g i : embed g i ∈ supports g := List.get_mem ..
   let Q := supportTemplateRows (oppositeRows width) embed
   let label := consecutivePairRowIndex N
-  have vertices : Nonempty (Fin width) := ⟨⟨0,by omega⟩⟩
+  have vertices : Nonempty (Fin width) := ⟨⟨0, by omega⟩⟩
   have simple (i) : (Q i).Nodup := (oppositeRows_simple width _).map (embed _).injective
   have free : BridgeFree (SourceAudit.BeforeIn Q) k :=
     supportTemplateRows_fullFree (oppositeRows width) embed supports
@@ -288,8 +288,6 @@ theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
     · intro on
       obtain ⟨i, eq⟩ := List.mem_iff_get.mp on
       exact ⟨Fin.cast (lengths g) i, by simpa [embed] using eq⟩
-  have same (g : Fin N) : (Q (label (g,0))).toFinset = (Q (label (g,1))).toFinset :=
-    (support g 0).trans (support g 1).symm
   have degree v : (occurrences (fun i => (Q i).toFinset) v).card = 2*width := by
     have arr : occurrences (fun i => (Q i).toFinset) v =
         ((occurrences (fun g => (supports g).toFinset) v) ×ˢ (univ : Finset (Fin 2))).map label.toEmbedding := by
@@ -307,7 +305,21 @@ theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
     · intro i
       rw [rowLength]
       constructor <;> linarith [show (0 : ℝ) ≤ width by positivity]
-  refine ⟨N, positive, Q, simple, free, rowLength, degree, caps, ?_⟩
+  have baseFree : NoShortCyclePair (pathIncidenceGraph supports) k :=
+    NoShortCyclePair.of_egirth
+      ((show (k : ℕ∞) ≤ ((2*k+4 : ℕ) : ℕ∞) by exact_mod_cast (show k ≤ 2*k+4 by omega)).trans_lt girth)
+  exact ⟨N, positive, supports, Q, baseFree, regular, support, simple, free, rowLength, degree, caps⟩
+
+/-- The marked component charge is large when regular rows have
+identical supports in adjacent pairs at an even copying width. -/
+theorem quarterCopiedRowCharge_ge_of_paired_supports {N width k : ℕ}
+    (Q : Fin (N*2) → List (Fin N)) (positive : 0 < N) (large : 8 ≤ width)
+    (even : Even width) (cutoff : 4 ≤ k)
+    (simple : ∀ i, (Q i).Nodup) (rowLength : ∀ i, (Q i).length = width)
+    (same : ∀ g, (Q (consecutivePairRowIndex N (g,0))).toFinset =
+      (Q (consecutivePairRowIndex N (g,1))).toFinset) :
+    7*(∑ i, (Q i).length) ≤ 8*quarterCopiedRowCharge Q k (4*N) (8*N) := by
+  let label := consecutivePairRowIndex N
   have mass : (∑ i, (Q i).length) = N*2*width := by simp [rowLength, Nat.mul_assoc]
   let C := splitListVertices Q width
   let L := width/2
@@ -356,5 +368,22 @@ theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
     _ ≤ (N*2)*(8*(width-L/4)) := Nat.mul_le_mul_left _ factor
     _ = 8*((N*2)*(width-L/4)) := by ring
     _ ≤ _ := Nat.mul_le_mul_left 8 chargeLower
+
+/-- An arbitrarily dense full-free quarter rectangle can have large
+unrepaired marked-row charge. Adjacent reverse rows keep equal
+copied supports at every positive even degree width. -/
+theorem exists_full_free_quarter_large_copied_row_charge (width k : ℕ)
+    (large : 8 ≤ width) (even : Even width) (cutoff : 4 ≤ k) :
+    ∃ n : ℕ, 0 < n ∧ ∃ paths : Fin (n*2) → List (Fin n),
+      (∀ i, (paths i).Nodup) ∧ BridgeFree (SourceAudit.BeforeIn paths) k ∧
+      (∀ i, (paths i).length = width) ∧
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card = 2*width) ∧
+      listOutputAverageCaps paths ∧
+      7*(∑ i, (paths i).length) ≤ 8*quarterCopiedRowCharge paths k (4*n) (8*n) := by
+  obtain ⟨N, pos, base, paths, _, _, support, simple, free, length, degree, caps⟩ :=
+    exists_regular_full_free_reversed_row_pairs width k (by omega)
+  exact ⟨N, pos, paths, simple, free, length, degree, caps,
+    quarterCopiedRowCharge_ge_of_paired_supports paths pos large even cutoff simple length
+      (fun g => (support g 0).trans (support g 1).symm)⟩
 
 end OnlineReachabilityPreservers

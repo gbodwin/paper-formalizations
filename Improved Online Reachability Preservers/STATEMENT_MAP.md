@@ -7134,7 +7134,7 @@ rectangle mass \(m\). The example concerns the charge of this fixed
 rectangle.
 [Complete marked graph for overlapping rows](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L62)
 · [Adjacent pairs after copying](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L200)
-· [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L247).
+· [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L375).
 
 Full exclusion is preserved under injective reindexing of the rows.
 A permutation can therefore be chosen before degree copying, with
@@ -7154,6 +7154,20 @@ output-average theorems.
 · [Frozen caps in a prescribed order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L42)
 · [Indexed cleaning with a chosen order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L66)
 · [Distinct nonempty cleaning with a chosen order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L89).
+
+For the regular reverse-pair example, one order has copied-row
+charge at least \(7m/8\) and another has zero. Place all first rows of
+the pairs before all second rows. Each vertex has \(w\) occurrences in
+each group, so copying at degree width \(w\) gives the groups separate
+copies. Each group's occupied incidences then project injectively
+to the original high-girth supports, which exclude short cycle pairs.
+The grouped order has no marked row edges and hence zero charge at
+row width \(\lfloor w/2\rfloor\). This is a change of order on the same
+rectangle with the same rows, lengths, and budgets. The quarter bound
+then gives a witness of mass at least \(m/6\) with output-average caps.
+[Degree-copy tags of grouped rows](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L97)
+· [No short pairs after grouping](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L172)
+· [Both charges on the same family](OnlineReachabilityPreservers/FullMarkedGroupedRowOrder.lean#L225).
 
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),

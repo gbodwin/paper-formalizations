@@ -75,7 +75,7 @@ theorem noShortCyclePairAt_erase_of_mask_hits {n p k : ℕ}
     by simpa only [Walk.edgeSet_mapLe_eq_edgeSet] using separate
   exact (hits (x.mapLe sub) (y.mapLe sub) (xc.mapLe sub) (yc.mapLe sub) apart lengths).elim (noHit x) (noHit y)
 
-private theorem component_card_le_one_of_no_edges {A : Type*} [Fintype A]
+theorem component_card_le_one_of_no_edges {A : Type*} [Fintype A]
     {G : SimpleGraph A} (empty : ∀ x y, ¬ G.Adj x y) (c : G.ConnectedComponent) :
     (packingComponentVertices G c).card ≤ 1 := by
   obtain rfl : G = ⊥ := by ext x y; exact ⟨fun h => (empty x y h).elim, False.elim⟩
