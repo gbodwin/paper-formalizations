@@ -155,8 +155,8 @@ opposite graph can violate the unique-successor condition. -/
 def MultipleLaterOppositePartners {V : Type*} [DecidableEq V] {p : ℕ}
     (rows : Fin p → List V) (i : Fin p) (x : V) : Prop :=
   ∃ j k, j ≠ k ∧ LaterOppositeAtVertex rows x i j ∧ LaterOppositeAtVertex rows x i k
-
-private noncomputable def discardMultipleLaterPartners {V : Type*} [DecidableEq V] {p : ℕ}
+/-- Remove each incidence with more than one later opposite partner. -/
+noncomputable def discardMultipleLaterPartners {V : Type*} [DecidableEq V] {p : ℕ}
     (rows : Fin p → List V) (i : Fin p) : List V := by
   classical
   exact (rows i).filter fun x => decide (¬ MultipleLaterOppositePartners rows i x)

@@ -2984,6 +2984,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Repair bound](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L186)
   · [Common-vertex charge](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L383)
   · [Three-fifths witness](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L401).
+- An ordered forest with at most one later successor at each occurrence
+  can be split into groups of at most \(B\) occurrences by deleting at most
+  one occurrence per \(B+1\) original occurrences. Each surviving edge lies
+  in one group. Apply this at each vertex after removing incidences with
+  multiple later opposite partners. For simple half-five-free rows with
+  positive budgets at most \(M\) and lengths within the original cap, at most \(M/4\) branching
+  incidences suffice for a cleaning with at least \(M/100\) mass, both
+  original budgets, and all four original-average caps.
+  [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
+  · [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
+  · [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
 - When at most one tenth of the incidences have several later
   opposite partners, the repair and two quadratic fits keep at least
   \(M/250\) at half cutoff five, within both original budgets and all

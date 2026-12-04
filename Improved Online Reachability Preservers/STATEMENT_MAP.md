@@ -9487,3 +9487,17 @@ and oriented arcs. Their offline sourcewise bound does not supply an online algo
 No existing Site in the owner's PaperLab listing matched the target title.
 The [publications entry](https://gregbodwin.com/publications/index.html) had an arXiv
 link and no Lean link at the start of this work.
+
+### Grouping bounded forests of opposite incidences
+
+An ordered forest with at most one later successor at each occurrence
+can be split into groups of at most \(B\) occurrences by deleting at most
+one occurrence per \(B+1\) original occurrences. Each surviving edge lies
+in one group. Apply this at each vertex after removing incidences with
+multiple later opposite partners. For simple half-five-free rows with
+positive budgets at most \(M\) and lengths within the original cap, at most \(M/4\) branching
+incidences suffice for a cleaning with at least \(M/100\) mass, both
+original budgets, and all four original-average caps.
+[Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
+· [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
+· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
