@@ -33,6 +33,53 @@ private theorem score_one_le_of_hit {X : Finset (Arc V)} {p : Conflict V}
   · simp [score, first]
   · simp [score, second]
 
+/-- Pair constraints that hold for every valid cut must be split by some
+cut whenever the graph admits an all-cost factor of one. -/
+theorem split_of_factor_one (G : Digraph V) (w : Arc V → ℝ≥0) (pairs : Finset (Conflict V))
+    (actual : ∀ p ∈ pairs, p.1 ∈ graphEdges G ∧ p.2 ∈ graphEdges G)
+    (half : ∀ e ∈ graphEdges G, w e = 1 / 2)
+    (valid_hits : ∀ X ⊆ graphEdges G, IsIntegralEdgeCut G X (edgeThresholdDemands G w) →
+      ∀ p ∈ pairs, p.1 ∈ X ∨ p.2 ∈ X)
+    (factor : HasEdgeRoundingFactor G w 1) :
+    ∃ X ⊆ graphEdges G, ∀ p ∈ pairs, p.1 ∈ X ↔ p.2 ∉ X := by
+  classical
+  let E := graphEdges G
+  obtain ⟨X, actualX, valid, bound⟩ := factor.round (degreePrice pairs)
+  have hit := valid_hits X actualX valid
+  have cap : (weightedEdgeCost G (degreePrice pairs) w : ℝ≥0) = ∑ p ∈ pairs, 1 := by
+    unfold weightedEdgeCost
+    calc
+      _ = ∑ e ∈ E, degreePrice pairs e * (1 / 2) := by
+        apply Finset.sum_congr rfl
+        intro e member
+        rw [half e member]
+      _ = (∑ p ∈ pairs, score E p) * (1 / 2) := by
+        rw [← Finset.sum_mul, sum_degreePrice]
+      _ = (∑ p ∈ pairs, (2 : ℝ≥0)) * (1 / 2) := by
+        congr 1
+        apply Finset.sum_congr rfl
+        intro p member
+        have first : p.1 ∈ E := (actual p member).1
+        have second : p.2 ∈ E := (actual p member).2
+        norm_num [score, first, second]
+      _ = _ := by rw [Finset.sum_mul]; norm_num
+  rw [one_mul, NNReal.coe_le_coe, edgeCutCost_eq_sum_of_subset _ _ actualX,
+    sum_degreePrice, cap] at bound
+  have exactScore (p : Conflict V) (member : p ∈ pairs) : score X p = 1 := by
+    apply le_antisymm _ (score_one_le_of_hit (hit p member))
+    by_contra! tooLarge
+    exact (not_lt_of_ge bound) (Finset.sum_lt_sum (fun q present => score_one_le_of_hit (hit q present))
+      ⟨p, member, tooLarge⟩)
+  refine ⟨X, actualX, fun p member => ?_⟩
+  have h := exactScore p member
+  by_cases first : p.1 ∈ X
+  · by_cases second : p.2 ∈ X
+    · norm_num [score, first, second] at h
+    · simp [first, second]
+  · by_cases second : p.2 ∈ X
+    · simp [first, second]
+    · norm_num [score, first, second] at h
+
 /-- On a half-weight graph whose valid cuts are exactly the sets meeting
 all listed pairs, an exact factor of one is equivalent to a split that
 separates the two arcs of every listed pair. -/
@@ -47,42 +94,7 @@ theorem factor_one_iff (G : Digraph V) (w : Arc V → ℝ≥0) (pairs : Finset (
   classical
   let E := graphEdges G
   constructor
-  · intro factor
-    obtain ⟨X, actualX, valid, bound⟩ := factor.round (degreePrice pairs)
-    have hit := (valid_iff X actualX).mp valid
-    have cap : (weightedEdgeCost G (degreePrice pairs) w : ℝ≥0) = ∑ p ∈ pairs, 1 := by
-      unfold weightedEdgeCost
-      calc
-        _ = ∑ e ∈ E, degreePrice pairs e * (1 / 2) := by
-          apply Finset.sum_congr rfl
-          intro e member
-          rw [half e member]
-        _ = (∑ p ∈ pairs, score E p) * (1 / 2) := by
-          rw [← Finset.sum_mul, sum_degreePrice]
-        _ = (∑ p ∈ pairs, (2 : ℝ≥0)) * (1 / 2) := by
-          congr 1
-          apply Finset.sum_congr rfl
-          intro p member
-          have first : p.1 ∈ E := (actual p member).1
-          have second : p.2 ∈ E := (actual p member).2
-          norm_num [score, first, second]
-        _ = _ := by rw [Finset.sum_mul]; norm_num
-    rw [one_mul, NNReal.coe_le_coe, edgeCutCost_eq_sum_of_subset _ _ actualX,
-      sum_degreePrice, cap] at bound
-    have exactScore (p : Conflict V) (member : p ∈ pairs) : score X p = 1 := by
-      apply le_antisymm _ (score_one_le_of_hit (hit p member))
-      by_contra! tooLarge
-      exact (not_lt_of_ge bound) (Finset.sum_lt_sum (fun q present => score_one_le_of_hit (hit q present))
-        ⟨p, member, tooLarge⟩)
-    refine ⟨X, actualX, fun p member => ?_⟩
-    have h := exactScore p member
-    by_cases first : p.1 ∈ X
-    · by_cases second : p.2 ∈ X
-      · norm_num [score, first, second] at h
-      · simp [first, second]
-    · by_cases second : p.2 ∈ X
-      · simp [first, second]
-      · norm_num [score, first, second] at h
+  · exact split_of_factor_one G w pairs actual half (fun X actualX => (valid_iff X actualX).mp)
   · rintro ⟨X, actualX, sides⟩
     let Y := E \ X
     have actualY : Y ⊆ E := Finset.sdiff_subset
@@ -195,6 +207,40 @@ theorem valid_iff_twoStep (G : Digraph V) (w : Arc V → ℝ≥0)
     rcases hits _ member with chosen | chosen
     · exact ⟨_,first,chosen⟩
     · exact ⟨_,second,chosen⟩
+
+/-- Demand-realizing two-arc walks, allowing shortcuts elsewhere. -/
+noncomputable def demandTwoStepConflicts (G : Digraph V) : Finset (Conflict V) :=
+  by classical exact (twoStepConflicts G).filter (fun p => ¬ G.Adj p.1.1 p.2.2)
+
+/-- Every original threshold cut must hit each two-arc walk between
+endpoints with distinct labels and no direct arc. -/
+theorem hits_demandTwoStep (G : Digraph V) (w : Arc V → ℝ≥0)
+    (half : ∀ e ∈ graphEdges G, w e = 1 / 2) (X : Finset (Arc V))
+    (valid : IsIntegralEdgeCut G X (edgeThresholdDemands G w)) :
+    ∀ p ∈ demandTwoStepConflicts G, p.1 ∈ X ∨ p.2 ∈ X := by
+  classical
+  rintro ⟨⟨s,u⟩,⟨v,t⟩⟩ member
+  obtain ⟨twoStep, noDirect⟩ := Finset.mem_filter.mp member
+  obtain ⟨actual, joins, distinct⟩ := Finset.mem_filter.mp twoStep
+  change u = v at joins
+  subst v
+  have both := Finset.mem_product.mp actual
+  have first := (mem_graphEdges G (s,u)).mp both.1
+  have second := (mem_graphEdges G (u,t)).mp both.2
+  have far := demand_of_no_direct half distinct noDirect
+  by_contra! misses
+  exact (edgeCutsPair_iff_no_deleted_walk _ _ _ _).mp (valid s t far)
+    ⟨.cons ⟨first, misses.1⟩ (.cons ⟨second, misses.2⟩ (.refl t))⟩
+
+/-- Even on graphs with shortcuts, a factor-one algorithm must split all
+of the demand-realizing two-arc conflicts. -/
+theorem split_demandTwoStep_of_factor_one (G : Digraph V) (w : Arc V → ℝ≥0)
+    (half : ∀ e ∈ graphEdges G, w e = 1 / 2) (factor : HasEdgeRoundingFactor G w 1) :
+    ∃ X ⊆ graphEdges G, ∀ p ∈ demandTwoStepConflicts G, p.1 ∈ X ↔ p.2 ∉ X := by
+  classical
+  refine split_of_factor_one G w (demandTwoStepConflicts G) (fun _ member => ?_) half
+    (fun X _ => hits_demandTwoStep G w half X) factor
+  exact Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_filter.mp member).1).1
 
 /-- When every genuine two-step walk has no direct shortcut, the associated
 pair constraints characterize all threshold cuts at uniform half weights. -/

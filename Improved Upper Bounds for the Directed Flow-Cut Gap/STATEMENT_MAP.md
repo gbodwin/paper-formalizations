@@ -379,6 +379,13 @@ handles padded and unreduced binary fields and stops on the first
 non-half weight. The separate guard charge covers the actual reached
 weight reads and bit comparisons after listing actual arcs.
 
+On a uniform half-weight graph with shortcuts, every valid cut still
+hits the two-arc walks whose distinct endpoints lack a direct arc. An
+odd cycle of those conflicts makes factor one impossible, so the exact
+factor is two. The extended evaluator uses this certificate when it
+applies. The total entry also tries the half-weight tests after paying
+unit-or-longer arcs and otherwise uses the existing exact finite search.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

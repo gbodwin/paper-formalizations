@@ -122,19 +122,24 @@ theorem conflictCount_le {n : ℕ} (A : Adjacency n) :
   rw [← pairs_eq]
   exact (List.toFinset_card_le _).trans ((conflicts_length_le A (arcs A)).trans_eq (congrArg (· * n) (arcs_card A)))
 
+private theorem half_of_guard {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (half : (weightGuardWithWork A w).1 = true) :
+    ∀ e ∈ graphEdges (graph A), weights w e = 1 / 2 := by
+  rw [weightGuardWithWork_iff] at half
+  intro e actual
+  have good : originalWeight A w e = 1 / 2 := half e (arcSet_value A ▸ actual)
+  have cast := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) good
+  rw [originalWeight_eq, actualEdgeWeight_of_adj _ _ ((mem_graphEdges _ _).mp actual)] at cast
+  norm_num at cast
+  exact cast
+
 private theorem checked_spec {n : ℕ} (A : Adjacency n) (w : Weights n)
     (half : (weightGuardWithWork A w).1 = true) (free : noShortcuts A (conflicts A (arcs A)) = true) :
     (∀ e ∈ graphEdges (graph A), weights w e = 1 / 2) ∧
     (∀ s u t, s ≠ t → (graph A).Adj s u → (graph A).Adj u t → ¬ (graph A).Adj s t) := by
-  rw [weightGuardWithWork_iff] at half
   simp only [noShortcuts, List.all_eq_true, Bool.not_eq_true'] at free
   constructor
-  · intro e actual
-    have good : originalWeight A w e = 1 / 2 := half e (arcSet_value A ▸ actual)
-    have cast := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) good
-    rw [originalWeight_eq, actualEdgeWeight_of_adj _ _ ((mem_graphEdges _ _).mp actual)] at cast
-    norm_num at cast
-    exact cast
+  · exact half_of_guard A w half
   · intro s u t different first second shortcut
     have member : ((s,u),(u,t)) ∈ conflicts A (arcs A) := (mem_conflicts A _).mpr ⟨
       (arcSet_value A).symm ▸ (mem_graphEdges _ _).mpr first,
@@ -146,6 +151,21 @@ private theorem checked_spec {n : ℕ} (A : Adjacency n) (w : Weights n)
 
 private def numberedPairs {n : ℕ} (P : Finset (Edge n × Edge n)) : Finset (ConflictParity.Pair (n*n)) :=
   P.image fun p => (finProdFinEquiv p.1,finProdFinEquiv p.2)
+
+private theorem colors_of_split {n : ℕ} {P : Finset (Edge n × Edge n)}
+    {X : Finset (Edge n)} (cuts : ∀ p ∈ P, p.1 ∈ X ↔ p.2 ∉ X) :
+    ∃ color : Fin (n * n) → Fin 2, ∀ p ∈ numberedPairs P, color p.1 ≠ color p.2 := by
+  classical
+  let color : Fin (n*n) → Fin 2 := fun i => if finProdFinEquiv.symm i ∈ X then 1 else 0
+  refine ⟨color, fun p member => ?_⟩
+  obtain ⟨q,conflict,rfl⟩ := Finset.mem_image.mp member
+  have split := cuts q conflict
+  simp only [color, finProdFinEquiv.symm_apply_apply]
+  by_cases first : q.1 ∈ X
+  · have second : q.2 ∉ X := split.mp first
+    simp [first,second]
+  · have second : q.2 ∈ X := by by_contra absent; exact first (split.mpr absent)
+    simp [first,second]
 
 private theorem factor_one_test {n : ℕ} (A : Adjacency n) (w : Weights n)
     (halfGood : (weightGuardWithWork A w).1 = true)
@@ -165,18 +185,8 @@ private theorem factor_one_test {n : ℕ} (A : Adjacency n) (w : Weights n)
       simp only [Finset.mem_filter, actual.1, actual.2.1, true_and] at ⊢
       simp only [Fin.ext_iff] at colors ⊢
       omega
-  · rintro ⟨X,actual,cuts⟩
-    classical
-    let color : Fin (n*n) → Fin 2 := fun i => if finProdFinEquiv.symm i ∈ X then 1 else 0
-    refine ⟨color, fun p member => ?_⟩
-    obtain ⟨q,conflict,rfl⟩ := Finset.mem_image.mp member
-    have split := cuts q conflict
-    simp only [color, finProdFinEquiv.symm_apply_apply]
-    by_cases first : q.1 ∈ X
-    · have second : q.2 ∉ X := split.mp first
-      simp [first,second]
-    · have second : q.2 ∈ X := by by_contra absent; exact first (split.mpr absent)
-      simp [first,second]
+  · rintro ⟨X,_,cuts⟩
+    exact colors_of_split cuts
 
 private theorem zero_test {n : ℕ} (A : Adjacency n) (w : Weights n)
     (halfGood : (weightGuardWithWork A w).1 = true)
@@ -301,5 +311,96 @@ theorem evaluateAfterUnitPayment_spec {n : ℕ} (A : Adjacency n) (w : Weights n
     simp only [PaidOriginalDemandFactor.evaluate, ite_eq_right requiresCut,
       RationalCheckedReplacementFactor.evaluate_eq, evaluate_spec _ _ found] at original
     exact original
+
+private def demandPairs {n : ℕ} (A : Adjacency n) : Finset (Edge n × Edge n) :=
+  ((conflicts A (arcs A)).filter fun p => !A[p.1.1.val][p.2.2.val]).toFinset
+
+private theorem demandPairs_eq {n : ℕ} (A : Adjacency n) :
+    demandPairs A = HalfConflictFactor.demandTwoStepConflicts (graph A) := by
+  classical
+  ext p
+  simp only [demandPairs, List.mem_toFinset, List.mem_filter, Bool.not_eq_true',
+    HalfConflictFactor.demandTwoStepConflicts, Finset.mem_filter]
+  rw [← pairs_eq]
+  simp only [pairs, List.mem_toFinset]
+  change _ ↔ _ ∧ ¬ A[p.1.1.val][p.2.2.val] = true
+  simp
+
+/-- Failure of the parity test on the demand-realizing two-step conflicts
+certifies exact factor two even when there are shortcuts elsewhere. -/
+theorem least_two_of_demandParity {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (half : (weightGuardWithWork A w).1 = true)
+    (obstruction : ConflictParity.accepts (numberedPairs (demandPairs A)) ≠ true) :
+    least A w = 2 := by
+  have uniform := half_of_guard A w half
+  have valid := least_valid A w
+  have upper := least_le_of_factor A w 2 (factor_two A w uniform)
+  have lower : ¬ least A w ≤ 1 := by
+    intro low
+    have one : HasEdgeRoundingFactor (graph A) (weights w) 1 := by
+      refine ⟨zero_le_one, fun c => ?_⟩
+      obtain ⟨X,actual,cut,price⟩ := valid.round c
+      have cap : (least A w : ℝ) ≤ 1 := by exact_mod_cast low
+      exact ⟨X,actual,cut,price.trans (mul_le_mul_of_nonneg_right cap (NNReal.coe_nonneg _))⟩
+    obtain ⟨X,_,split⟩ := HalfConflictFactor.split_demandTwoStep_of_factor_one _ _ uniform one
+    rw [← demandPairs_eq] at split
+    exact obstruction ((ConflictParity.accepts_iff _).mpr (colors_of_split split))
+  omega
+
+/-- Try the checked shortcut-free evaluator first. On other half-weight
+graphs the demand-conflict obstruction can still certify exact factor two. -/
+def evaluateWithOddObstruction {n : ℕ} (A : Adjacency n) (w : Weights n) : Option ℕ :=
+  match evaluate A w with
+  | some k => some k
+  | none =>
+    if (weightGuardWithWork A w).1 then
+      if (ConflictParity.acceptsWithClosureWork (numberedPairs (demandPairs A))).1 then none
+      else some 2
+    else none
+
+theorem evaluateWithOddObstruction_spec {n : ℕ} (A : Adjacency n) (w : Weights n) {k : ℕ}
+    (accepted : evaluateWithOddObstruction A w = some k) : least A w = k := by
+  unfold evaluateWithOddObstruction at accepted
+  split at accepted
+  · rename_i value result
+    cases accepted
+    exact evaluate_spec A w result
+  · split at accepted
+    · rename_i half
+      simp only [ConflictParity.acceptsWithClosureWork_value] at accepted
+      split at accepted
+      · cases accepted
+      · rename_i rejects
+        cases accepted
+        exact least_two_of_demandParity A w half rejects
+    · cases accepted
+
+/-- Use the checked half-weight branches before and after unit payment,
+with the existing exact finite evaluator as a total fallback. -/
+def evaluateExact {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
+  match evaluateWithOddObstruction A w with
+  | some k => k
+  | none =>
+      if RationalInstanceEdgeFactor.emptyCutAccepted A w then 0
+      else
+        let residual := PaidOriginalDemandFactor.unitResidual A w
+        match evaluateWithOddObstruction residual w with
+        | some k => max 1 k
+        | none => max 1 (RationalCheckedReplacementFactor.evaluate residual w)
+
+theorem evaluateExact_eq {n : ℕ} (A : Adjacency n) (w : Weights n) : evaluateExact A w = least A w := by
+  unfold evaluateExact
+  split
+  · rename_i result found
+    exact (evaluateWithOddObstruction_spec A w found).symm
+  · rw [← PaidOriginalDemandFactor.evaluate_eq]
+    unfold PaidOriginalDemandFactor.evaluate
+    split
+    · rfl
+    · dsimp only
+      split
+      · rename_i result found
+        rw [RationalCheckedReplacementFactor.evaluate_eq, evaluateWithOddObstruction_spec _ _ found]
+      · rfl
 
 end DirectedFlowCutGap.RationalHalfConflictFactor
