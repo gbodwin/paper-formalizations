@@ -9602,4 +9602,14 @@ use only each other as opposite partners. Marking all such pairs is itself
 compatible. Compute this marking on the retained rows, then apply the
 quarter-mass test to the unmarked component excess and the high-degree
 branching that remains. This leaves an explicit cost to be bounded for
-components with several opposite partners. See [Compatibility of the automatic marking](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L561) · [Necessity of reciprocity](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L584) · [Frozen regularization without prescribed marks](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L154).
+components that fail reciprocity, including those whose only partner
+has several partners. See [Compatibility of the automatic marking](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L561) · [Necessity of reciprocity](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L584) · [Frozen regularization without prescribed marks](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L154).
+
+**Junction deletion in overlong opposite components.** An occurrence is
+a junction when its row has two opposite partners at that vertex. Delete
+only junctions whose original direct-opposite component exceeds the
+original length cap. Every still-overlong component then has one
+opposite partner, so synchronized splitting can keep the surviving
+cohorts. Short components can retain branching. The exact deletion count
+plus the high-degree branching count on the retained rows may be
+charged to the same quarter-mass budget. See [Exact deletion count](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L36) · [One partner in each remaining overlong component](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L57) · [Indexed guarantee](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L83) · [Distinct nonempty guarantee](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L111).

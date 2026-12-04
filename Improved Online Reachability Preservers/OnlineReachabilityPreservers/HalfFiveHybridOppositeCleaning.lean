@@ -603,4 +603,51 @@ theorem MarkedOppositeCohorts.reciprocal_of_marked {mate : Fin p → V → Optio
 
 end
 
+
+private theorem oppositeRowGraph_edge_partner {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    {rows : Fin p → List V} {i : Fin p} {x y : V}
+    (edge : Edge (shortReturnRowGraph rows 4 i) x y) :
+    ∃ j, OppositeAtVertex rows x i j ∧ OppositeAtVertex rows y i j := by
+  rcases shortReturnRowGraph_edge.mp edge with ⟨forward,reverse⟩ | ⟨forward,reverse⟩
+  · obtain ⟨j,backward⟩ := opposite_of_reaches_backward forward reverse
+    exact ⟨j,⟨y,Or.inl ⟨forward,backward⟩⟩,⟨x,Or.inr ⟨backward,forward⟩⟩⟩
+  · obtain ⟨j,backward⟩ := opposite_of_reaches_backward forward reverse
+    exact ⟨j,⟨y,Or.inr ⟨backward,forward⟩⟩,⟨x,Or.inl ⟨forward,backward⟩⟩⟩
+
+/-- If no vertex in an overlong component has two opposite partners,
+the one partner is constant throughout that component. -/
+theorem singlePartnerLargeOppositeComponents_of_local_uniqueness
+    {V : Type*} [LinearOrder V] [Fintype V] {p w : ℕ} (rows : Fin p → List V)
+    (unique : ∀ i x, w < (shortReturnRowComponent rows 4 i x).card →
+      ∀ ⦃j k⦄, OppositeAtVertex rows x i j → OppositeAtVertex rows x i k → j = k) :
+    ∃ partner, SinglePartnerLargeOppositeComponents rows w partner := by
+  classical
+  let meets (i : Fin p) (label : V) (j : Fin p) := ∃ x,
+    componentLabel (shortReturnRowGraph rows 4 i) x = label ∧ OppositeAtVertex rows x i j
+  let partner (i : Fin p) (label : V) :=
+    if h : ∃ j, meets i label j then h.choose else i
+  refine ⟨partner, ?_⟩
+  intro i j x y forward backward large
+  let G := shortReturnRowGraph rows 4 i
+  let label := componentLabel G x
+  have start : OppositeAtVertex rows x i j := ⟨y,Or.inl ⟨forward,backward⟩⟩
+  have active : ∃ k, meets i label k := ⟨j,x,rfl,start⟩
+  have propagate {z : V} (path : Reach G x z) : OppositeAtVertex rows z i j := by
+    induction path with
+    | refl => exact start
+    | @tail u v path edge prev =>
+      have equal := oppositeRowLabel_eq_of_reach path
+      have wide : w < (shortReturnRowComponent rows 4 i u).card := by
+        simpa only [shortReturnRowComponent,linkedGroupComponent,← equal] using large
+      obtain ⟨k,left,right⟩ := oppositeRowGraph_edge_partner edge
+      have same := unique i _ wide prev left
+      exact same.symm ▸ right
+  obtain ⟨z,zLabel,zMate⟩ := active.choose_spec
+  have path : Reach G x z := (componentLabel_eq.mp zLabel.symm).1
+  have wide : w < (shortReturnRowComponent rows 4 i z).card := by
+    simpa only [shortReturnRowComponent,linkedGroupComponent,zLabel] using large
+  have eq := unique i z wide zMate (propagate path)
+  change partner i label = j
+  rwa [show partner i label = active.choose from dite_eq_left active]
+
 end OnlineReachabilityPreservers
