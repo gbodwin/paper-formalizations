@@ -572,6 +572,21 @@ at least \(M/32\) with both budgets, the original cutoff, and all four starting-
 · [Indexed cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L162)
 · [Distinct nonempty cleaning from a cycle-pair mask](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L180).
 
+For caps measured at the output averages, let \(K\) be the mass
+after an occupied mask of size at most \(M/2\) is erased.
+The mask must hit every original short cycle pair rooted at a retained
+row longer than \(\lfloor2K/(49p)\rfloor\) and, in half mode, at a
+retained vertex of degree above \(\lfloor2K/(49n)\rfloor\).
+These thresholds are bounded by the splitting widths of every
+rectangle used by the output-average proof. For simple admissible
+input and positive budgets at most \(M\), the indexed output retains
+at least \(M/392\). The distinct nonempty version starts with distinct
+nonempty paths at cutoff \(k\ge2\) and retains at least \(M/7056\).
+Both keep the budgets, the cutoff and all four output-average caps.
+[Exact cycle-pair survival test](OnlineReachabilityPreservers/MarkedCycleTransversal.lean#L231)
+· [Indexed output-average cleaning](OnlineReachabilityPreservers/MarkedCycleTransversalOutputAverage.lean#L21)
+· [Distinct nonempty output-average cleaning](OnlineReachabilityPreservers/MarkedCycleTransversalOutputAverage.lean#L95).
+
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
 vertices, so any label repeated before the incidence trail closes is a row.

@@ -198,4 +198,40 @@ theorem regularization_literal_frozen_of_small_incidence_cycle_pair_mask
         paths (fun i => (valid i).2) allowed hn hp dense long deleted occupied fits small)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨nonempty i, simple i⟩, free, retained, upper, caps⟩
 
+/-- An original cycle pair avoids the mask exactly when it can
+be transferred to the graph of the retained incidences. -/
+theorem incidenceCyclePairMaskHitsAt_of_noShortCyclePairAt_erase {n p k : ℕ}
+    {paths : Fin p → List (Fin n)} {deleted : Finset (Fin p × Fin n)} {a : Fin p ⊕ Fin n}
+    (free : NoShortCyclePairAt (pathIncidenceGraph (erasePieceIncidences paths deleted)) k a) :
+    incidenceCyclePairMaskHitsAt paths deleted k a := by
+  let kept := erasePieceIncidences paths deleted
+  have transfer {u v} (w : (pathIncidenceGraph paths).Walk u v)
+      (avoids : ¬ incidenceWalkHitsMask deleted w) :
+      ∀ e ∈ w.edges, e ∈ (pathIncidenceGraph kept).edgeSet := by
+    intro e
+    refine Sym2.inductionOn e ?_
+    intro x y edge
+    have original := (pathIncidenceGraph paths).mem_edgeSet.mp (w.edges_subset_edgeSet edge)
+    rcases x with i | x <;> rcases y with j | y
+    · exact original.elim
+    · exact (pathIncidenceGraph kept).mem_edgeSet.mpr
+        (mem_erasePieceIncidences.mpr ⟨original, fun hd => avoids ⟨i, y, hd, edge⟩⟩)
+    · exact (pathIncidenceGraph kept).mem_edgeSet.mpr
+        (mem_erasePieceIncidences.mpr ⟨original, fun hd => avoids ⟨j, x, hd, Sym2.eq_swap ▸ edge⟩⟩)
+    · exact original.elim
+  intro x y xc yc apart size
+  by_contra! avoids
+  have noX := transfer x avoids.1
+  have noY := transfer y avoids.2
+  have long := free (x.transfer _ noX) (y.transfer _ noY) (xc.transfer noX) (yc.transfer noY)
+    (by simpa only [Walk.edgeSet_transfer] using apart)
+  rw [Walk.length_transfer, Walk.length_transfer] at long
+  exact long.not_ge size
+
+theorem incidenceCyclePairMaskHitsAt_iff_noShortCyclePairAt_erase {n p k : ℕ}
+    {paths : Fin p → List (Fin n)} {deleted : Finset (Fin p × Fin n)} {a : Fin p ⊕ Fin n} :
+    incidenceCyclePairMaskHitsAt paths deleted k a ↔
+      NoShortCyclePairAt (pathIncidenceGraph (erasePieceIncidences paths deleted)) k a :=
+  ⟨noShortCyclePairAt_erase_of_mask_hits, incidenceCyclePairMaskHitsAt_of_noShortCyclePairAt_erase⟩
+
 end OnlineReachabilityPreservers
