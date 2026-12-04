@@ -78,3 +78,12 @@ def main : IO Unit := do
   unless withRetention == scale && binaryWork < measuredWork do
     throw (IO.userError "retained table encoding must preserve the exact divisor and add work")
   IO.println s!"PASS the supplied cutoff preserves the divisor and records {measuredWork} units with retained encoding"
+  let word := RationalDemandLightFamily.binaryLightCutoffWithWork 4 factor
+  let zeroWord := RationalDemandLightFamily.binaryLightCutoffWithWork 4 0
+  unless (BinaryRational.decode word.1).value == (1/32 : ℚ≥0) &&
+      (BinaryRational.decode zeroWord.1).value == 0 do
+    throw (IO.userError "the binary cutoff must agree on positive and zero factors")
+  let (computedScale, totalWork) := RationalDemandLightFamily.binaryCompleteDivisorWithWork A w 4 factor
+  unless computedScale == scale && measuredWork + word.2 == totalWork do
+    throw (IO.userError "the computed cutoff must preserve the divisor and add its recorded work")
+  IO.println s!"PASS computed binary cutoff and divisor preparation record {totalWork} units"

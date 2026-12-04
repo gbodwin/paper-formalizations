@@ -1160,4 +1160,112 @@ theorem binaryMaximalScaleWithRetention_work_le (A : Adjacency n) (w : Weights n
   rw [retainedTableWithWork_value A w k factor cutoff exact]
   exact Nat.add_le_add_right (retainedTableWithWork_paid A w cutoff positive inputFit cutoffFit) _
 
+/-- Construct the cutoff in binary, including the convention of zero for
+an inverse of zero. -/
+def binaryLightCutoffWithWork (k factor : ℕ) : BinaryRational.Fraction × ℕ :=
+  let product := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat factor)
+    (RawNonnegativeRational.Code.ofNat k)
+  let scaled := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat 4) product.1
+  let ratio := BinaryRawRational.div RawNonnegativeRational.Code.one scaled.1
+  let word := BinaryRawRational.encode ratio.1
+  (word.1, product.2 + scaled.2 + ratio.2 + word.2 + 6)
+
+theorem binaryLightCutoff_value (k factor : ℕ) :
+    (BinaryRational.decode (binaryLightCutoffWithWork k factor).1).value = floor k factor := by
+  simp only [binaryLightCutoffWithWork, BinaryRawRational.encode_value, BinaryRawRational.div_value,
+    BinaryRawRational.mul_value, RawNonnegativeRational.Code.value_div,
+    RawNonnegativeRational.Code.value_mul, RawNonnegativeRational.Code.value_one,
+    RawNonnegativeRational.Code.value_ofNat, floor, mul_assoc, one_div, Nat.cast_ofNat]
+
+def cutoffInputWidth (k factor : ℕ) : ℕ := k.size + factor.size + 2
+
+def binaryLightCutoffBudget (width : ℕ) : ℕ :=
+  BinaryRawRational.budget width + BinaryRawRational.budget (2*width) +
+    BinaryRawRational.budget (3*width) + 40 * (3*width+2)^2 + 6
+
+theorem binaryLightCutoff_width_and_work (k factor : ℕ) :
+    let width := cutoffInputWidth k factor
+    BinaryRational.StoredBounded (binaryLightCutoffWithWork k factor).1 (3*width+1) ∧
+    (binaryLightCutoffWithWork k factor).2 ≤ binaryLightCutoffBudget width := by
+  let width := cutoffInputWidth k factor
+  let product := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat factor)
+    (RawNonnegativeRational.Code.ofNat k)
+  let scaled := BinaryRawRational.mul (RawNonnegativeRational.Code.ofNat 4) product.1
+  let ratio := BinaryRawRational.div RawNonnegativeRational.Code.one scaled.1
+  have ofNatBound (m b : ℕ) (le : m ≤ 2^b) : (RawNonnegativeRational.Code.ofNat m).Bounded b :=
+    ⟨le, Nat.one_le_pow b 2 (by decide)⟩
+  have numBound (m : ℕ) (fits : m.size ≤ width) :
+      (RawNonnegativeRational.Code.ofNat m).Bounded width :=
+    ofNatBound m width ((Nat.lt_size_self m).le.trans (Nat.pow_le_pow_right (by decide) fits))
+  have wFour : (RawNonnegativeRational.Code.ofNat 4).Bounded width := by
+    have fourLe : (2 : ℕ)^2 ≤ 2^width :=
+      Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) (show 2 ≤ width by simp [width, cutoffInputWidth])
+    exact ofNatBound 4 width fourLe
+  have kBound := numBound k (by dsimp [width, cutoffInputWidth]; omega)
+  have factorBound := numBound factor (by dsimp [width, cutoffInputWidth]; omega)
+  have pooled : product.1.Bounded (2*width) := by
+    simpa only [product, BinaryRawRational.mul_value, two_mul] using
+      RawNonnegativeRational.Code.bounded_mul factorBound kBound
+  have widened : scaled.1.Bounded (3*width) := by
+    have holds := RawNonnegativeRational.Code.bounded_mul wFour pooled
+    rw [show width + 2*width = 3*width by omega] at holds
+    simpa only [scaled, BinaryRawRational.mul_value] using holds
+  have wOne : RawNonnegativeRational.Code.one.Bounded 0 := ⟨le_rfl, le_rfl⟩
+  have ratioFit : ratio.1.Bounded (3*width) := by
+    simpa only [ratio, BinaryRawRational.div_value, zero_add] using
+      RawNonnegativeRational.Code.bounded_div wOne widened
+  change BinaryRational.StoredBounded (BinaryRawRational.encode ratio.1).1 (3*width+1) ∧
+    product.2 + scaled.2 + ratio.2 + (BinaryRawRational.encode ratio.1).2 + 6 ≤ binaryLightCutoffBudget width
+  refine ⟨BinaryRawRational.encode_width ratioFit, ?_⟩
+  have productPaid : product.2 ≤ BinaryRawRational.budget width :=
+    BinaryRawRational.mul_paid factorBound kBound
+  have scaledPaid : scaled.2 ≤ BinaryRawRational.budget (2*width) :=
+    BinaryRawRational.mul_paid (RawNonnegativeRational.Code.bounded_mono wFour (by omega)) pooled
+  have ratioPaid : ratio.2 ≤ BinaryRawRational.budget (3*width) :=
+    BinaryRawRational.div_paid (RawNonnegativeRational.Code.bounded_mono wOne (by omega)) widened
+  have encodePaid := BinaryRawRational.encode_paid ratioFit
+  unfold binaryLightCutoffBudget
+  omega
+
+/-- Include cutoff construction and retained-weight encoding in divisor preparation. -/
+def binaryCompleteDivisorWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 × ℕ :=
+  let cutoff := binaryLightCutoffWithWork k factor
+  let prepared := binaryMaximalScaleWithRetentionWork A w cutoff.1
+  (prepared.1, cutoff.2 + prepared.2)
+
+set_option maxHeartbeats 600000 in
+theorem binaryCompleteDivisor_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (binaryCompleteDivisorWithWork A w k factor).1 = maximalScale A w k factor := by
+  unfold binaryCompleteDivisorWithWork
+  dsimp only
+  apply binaryMaximalScaleWithRetention_value A w k factor
+  exact binaryLightCutoff_value k factor
+
+set_option maxHeartbeats 600000 in
+theorem binaryCompleteDivisor_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (inputFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let cutoffWidth := cutoffInputWidth k factor
+    let common := max width (3*cutoffWidth+1)
+    (binaryCompleteDivisorWithWork A w k factor).2 ≤
+      binaryLightCutoffBudget cutoffWidth +
+        ((n*n * (retainedCellBudget common + 1) + 1) + (binaryMaximalScaleWithWork A w k factor).2) := by
+  let cutoffWidth := cutoffInputWidth k factor
+  let common := max width (3*cutoffWidth+1)
+  have widthLe : width ≤ common := le_max_left _ _
+  have cutoffLe : 3*cutoffWidth+1 ≤ common := le_max_right _ _
+  have positive : 1 ≤ common := (by omega : 1 ≤ 3*cutoffWidth+1).trans cutoffLe
+  obtain ⟨stored, paid⟩ := binaryLightCutoff_width_and_work k factor
+  have widenInput (s t : Fin n) : BinaryRational.StoredBounded ((w.get s).get t) common :=
+    ⟨(inputFit s t).1.trans widthLe, (inputFit s t).2.trans widthLe⟩
+  have widenCutoff : BinaryRational.StoredBounded (binaryLightCutoffWithWork k factor).1 common :=
+    ⟨stored.1.trans cutoffLe, stored.2.trans cutoffLe⟩
+  let binaryCutoff := (binaryLightCutoffWithWork k factor).1
+  have other := binaryMaximalScaleWithRetention_work_le A w k factor binaryCutoff
+    (binaryLightCutoff_value k factor) positive widenInput widenCutoff
+  change (binaryLightCutoffWithWork k factor).2 +
+    (binaryMaximalScaleWithRetentionWork A w binaryCutoff).2 ≤
+    binaryLightCutoffBudget cutoffWidth +
+      ((n*n * (retainedCellBudget common + 1) + 1) + (binaryMaximalScaleWithWork A w k factor).2)
+  exact Nat.add_le_add paid other
+
 end DirectedFlowCutGap.RationalDemandLightFamily

@@ -1252,3 +1252,14 @@ cutoff word. The sample observes 124,827 units, including the retained
 table. Constructing the cutoff word, the final rescaling and budget test,
 the cut-family builder and full structural addressed-machine work remain
 outside this ledger.
+
+The [computed cutoff entry](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+constructs and encodes the exact rational cutoff from the supplied scale
+parameter and factor, including the zero-factor inversion convention.
+Its work bound uses their binary sizes. Combining that charge with the
+retained-table and divisor charges preserves the exact divisor and adds a
+bound starting with the original stored input words. The fixture checks
+both positive and zero cutoff values and reports 126,779 recorded units.
+The final rescaling and budget test, cut construction and full structural
+addressed-machine work remain outside the ledger. The exact factor is a
+supplied integer.
