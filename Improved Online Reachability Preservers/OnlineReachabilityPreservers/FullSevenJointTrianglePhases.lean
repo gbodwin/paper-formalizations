@@ -263,7 +263,7 @@ theorem shiftedTogetherPhases_card {L len a b : ℕ} (positive : 0 < L) (ordered
   · simp [shiftedTogetherPhases, long]
 
 omit [Fintype V] in
-private theorem same_shifted_quotient_of_mem_shifted_piece {paths : I → List V}
+theorem same_shifted_quotient_of_mem_shifted_piece {paths : I → List V}
     (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
     {L : ℕ} (positive : 0 < L) (offset : I → Fin L)

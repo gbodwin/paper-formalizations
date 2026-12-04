@@ -32,6 +32,14 @@ structure SplitCyclicTriangle (paths : I → List V) (pieces : J → List V) (pa
   first : Before pieces firstPiece y z
   second : Before pieces secondPiece z x
 
+/-- For the split triangle to come from a repeated row, the earlier
+closing endpoint must extend forward and the later one backward in
+their own pieces. -/
+def SplitCyclicTriangle.HasClosingExtensions {paths : I → List V} {pieces : J → List V}
+    {parent : J → I} (triangle : SplitCyclicTriangle paths pieces parent) : Prop :=
+  (∃ w, Before pieces triangle.closingStartPiece triangle.x w) ∧
+  (∃ u, Before pieces triangle.closingEndPiece u triangle.y)
+
 variable [DecidableEq I] [DecidableEq J] [Fintype J]
 
 /-- The six original incidence cells of a split cyclic triangle. -/
@@ -110,16 +118,16 @@ theorem liftOriginalIncidenceMask_card_le {paths : I → List V} {pieces : J →
   simpa only [Fintype.card_coe] using Fintype.card_le_of_injective charge injective
 
 omit [DecidableEq J] in
-/-- Covering the split triangles by original incidences hits all
+/-- Only split triangles with both closing extensions are needed to hit
 actual six-step obstructions. -/
-theorem hitsSixStepRepeats_of_cover_split_cyclic_triangles
+theorem hitsSixStepRepeats_of_cover_extended_split_triangles
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     (free : BridgeFree (Before paths) 7) (deleted : Finset (I × V))
-    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent,
+    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent, triangle.HasClosingExtensions →
       (triangle.originalIncidences ∩ deleted).Nonempty) :
     HitsSixStepRepeats paths pieces parent (liftOriginalIncidenceMask pieces parent deleted) := by
   rintro river arc x y w ⟨a, small, same⟩ riverStep kept
@@ -163,7 +171,7 @@ theorem hitsSixStepRepeats_of_cover_split_cyclic_triangles
     first := firstCompare
     second := secondCompare
   }
-  obtain ⟨cell, hit⟩ := covers tri
+  obtain ⟨cell, hit⟩ := covers tri ⟨⟨_, (kept cStart).2⟩, ⟨_, (kept cEnd).2⟩⟩
   obtain ⟨inTriangle, chosen⟩ := mem_inter.mp hit
   right
   right
@@ -177,6 +185,21 @@ theorem hitsSixStepRepeats_of_cover_split_cyclic_triangles
   · exact ⟨second, Or.inl (mem_liftOriginalIncidenceMask.mpr ⟨tri.second.1, chosen⟩)⟩
   · have found := mem_liftOriginalIncidenceMask.mpr ⟨tri.second.2.1, chosen⟩
     exact ⟨second, Or.inr (by simpa [second, Nat.add_assoc, show 2+1=3 by decide] using found)⟩
+
+omit [DecidableEq J] in
+/-- A cover of all split triangles also covers those with both extensions. -/
+theorem hitsSixStepRepeats_of_cover_split_cyclic_triangles
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) (deleted : Finset (I × V))
+    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent,
+      (triangle.originalIncidences ∩ deleted).Nonempty) :
+    HitsSixStepRepeats paths pieces parent (liftOriginalIncidenceMask pieces parent deleted) :=
+  hitsSixStepRepeats_of_cover_extended_split_triangles contiguous simple (@unique) free deleted
+    (fun triangle _ => covers triangle)
 
 /-- An original incidence cover for split triangles costs at most its
 cardinality after fitting consecutive cuts and yields the frozen M/104 bound. -/

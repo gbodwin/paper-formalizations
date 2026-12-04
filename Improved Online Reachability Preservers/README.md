@@ -1569,10 +1569,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   gives the indexed frozen \(M/104\) bound. Distinct nonempty inputs
   also give a distinct nonempty output at the same bound.
   [Split cyclic triangle](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L16)
-  · [Incidence charge after splitting](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L87)
-  · [Cover hits each six-step obstruction](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L115)
-  · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L183)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L218).
+  · [Incidence charge after splitting](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L95)
+  · [Cover hits each six-step obstruction](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L191)
+  · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L206)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L241).
 - On the dense family with \(N\) supports above, the same mask of
   \(N\) original incidences works for every width-35 shift, even though
   both numerical pair budgets fail. Each local directed triangle uses
@@ -1584,7 +1584,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original triangle. Consequently the lifted mask hits every retained
   six-step obstruction at every shift.
   [Local erasure](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L742)
-  · [From original erasure to a split-triangle cover](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L47)
+  · [From original erasure to a split-triangle cover](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L55)
   · [The same budget-sized mask works at every shift](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L842).
 - An initial original-incidence mask can also leave some split
   triangles for a second repair. Count only ordered pairs formed by the
@@ -1663,9 +1663,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [One phase per eligible boundary](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L243)
   · [Average cuts and crossings together](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L358)
   · [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L139)
-  · [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L307)
-  · [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L364)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L407).
+  · [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L329)
+  · [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L386)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L429).
 - The surviving pairs can also use only the closing endpoints of
   triangles that remain after the initial mask. Positions are still
   measured in the original rows, where the shifted cuts are placed.
@@ -1674,11 +1674,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   budget therefore also give the frozen \(M/104\) guarantee with this
   smaller charge, under the same input and count assumptions.
   [Project the surviving closing comparisons](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L45)
-  · [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L497)
-  · [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L536)
-  · [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L626)
-  · [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L698)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L721).
+  · [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L519)
+  · [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L558)
+  · [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L648)
+  · [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L720)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L743).
 - At shifted width \(L\), each of a split triangle’s two comparisons
   outside its closing row lies within a single piece. Its endpoints therefore
   differ by less than the width \(L\) in the original row, even after
@@ -1686,13 +1686,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   triangles meeting both width bounds can only lower their charge.
   With this narrower charge, the same one-third span test gives a
   frozen \(M/104\) witness under the same input and count assumptions.
-  [Original rank gap in a single piece](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L744)
-  · [Project both comparisons with their width bounds](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L802)
-  · [Charge only triangles with two feasible legs](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L837)
-  · [Compare with the surviving endpoint charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L843)
-  · [Select cuts with the smaller charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L872)
-  · [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L890)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L912).
+  [Original rank gap in a single piece](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L766)
+  · [Project both comparisons with their width bounds](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L824)
+  · [Charge only triangles with two feasible legs](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L859)
+  · [Compare with the surviving endpoint charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L865)
+  · [Select cuts with the smaller charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L894)
+  · [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L912)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L934).
 - For each surviving directed triangle, distinguish its closing row
   and count phases that cut its closing comparison while keeping each
   of the other two comparisons whole in its own row. The rows are
@@ -1762,8 +1762,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare with the advance deletion charge](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L152)
   · [Cover every split triangle](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L225)
   · [Choose shifted cuts and a contact cover](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L316)
-  · [Indexed one-third realized-contact budget](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L427)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L447).
+  · [Indexed one-third realized-contact budget](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L458)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L478).
 - For each surviving split triangle, erasing either endpoint of its
   split closing comparison suffices. Before choosing shifts, fix the
   earlier or later side separately for each closing row. The pair events use
@@ -1832,6 +1832,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L104)
   · [Partial endpoint cover](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L178)
   · [Sum the partial phase bounds](OnlineReachabilityPreservers/FullSevenPhaseEndpointCover.lean#L247).
+- A split triangle used by a six-step repeat must extend forward from
+  the earlier closing endpoint and backward from the later one, each in
+  its own piece. The shifted cut must leave the neighboring ranks on those
+  sides in the same pieces as their endpoints. For closing rank gap \(g\),
+  there are at most \(\min(L,g-2)\) eligible phases, with no eligible phase
+  for gaps one and two. Endpoint sets need only cover these eligible
+  triangles when both other comparisons can fit. In the dense range
+  \(M>8\max(n,p)\) at width \(L=\lfloor4M/p\rfloor\), if their total size
+  over rows and phases plus \(L|D|\) is at most \(LM/3\), the indexed
+  witness retains \(M/104\) with the same original budgets and caps.
+  [Both extensions are necessary for a repeat](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L123)
+  · [Rank conditions for shifted pieces](OnlineReachabilityPreservers/FullSevenExtensionPhaseCovers.lean#L25)
+  · [Bound the eligible phases](OnlineReachabilityPreservers/FullSevenExtensionPhaseCovers.lean#L64)
+  · [Cover the extended split triangles](OnlineReachabilityPreservers/FullSevenExtensionPhaseCovers.lean#L163)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenExtensionPhaseCovers.lean#L194).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
