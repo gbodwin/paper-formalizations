@@ -460,4 +460,31 @@ theorem regularization_list_frozen_half_five_of_single_partner_large_components
   by_contra! large
   simp [markLargeOppositeComponents, large] at unmarked
 
+section
+
+variable {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+variable {rows : Fin p → List V} {mate : Fin p → V → Option (Fin p)}
+
+/-- The mark is constant on every direct-opposite component. -/
+theorem MarkedOppositeCohorts.eq_of_component
+    (matched : MarkedOppositeCohorts rows mate) {i : Fin p} {x y : V}
+    (on : x ∈ shortReturnRowComponent rows 4 i y) : mate i x = mate i y := by
+  have same {u v : V} (forward : Before rows i u v)
+      (backward : v ∈ reachIn (listPiecePrecedenceGraph rows) u 1) : mate i u = mate i v := by
+    obtain ⟨j,reverseStep⟩ := opposite_of_reaches_backward forward backward
+    rcases matched forward reverseStep with ⟨uMark,vMark,_,_⟩ | ⟨uMark,vMark,_,_⟩
+    · exact uMark.trans vMark.symm
+    · exact uMark.trans vMark.symm
+  have path : Reach (shortReturnRowGraph rows 4 i) x y :=
+    (componentLabel_eq.mp (mem_filter.mp on).2).1
+  clear on
+  induction path with
+  | refl => rfl
+  | tail _ edge previous =>
+    rcases shortReturnRowGraph_edge.mp edge with ⟨forward,backward⟩ | ⟨forward,backward⟩
+    · exact previous.trans (same forward backward)
+    · exact previous.trans (same forward backward).symm
+
+end
+
 end OnlineReachabilityPreservers

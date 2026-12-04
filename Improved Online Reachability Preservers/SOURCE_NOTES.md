@@ -6859,3 +6859,12 @@ the other row. Marking only the overlong components gives compatible
 synchronized cuts across the two rows. The same high-degree branching
 and retained-mass guard then gives the frozen budgets, four caps, and
 one-hundredth mass guarantee. See [Cohort width splitting](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L104) · [Marking the overlong components](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L415) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L446).
+
+**Clipping unmarked components inside a mixed row.** Protected cohorts can
+share an input row with unmarked components that need clipping. Compatibility
+makes the mark constant on each direct-opposite component. The clipping
+keeps marked incidences, charges precisely the excess in the unmarked
+components, and leaves those components within the original upper length cap.
+Adding the prior deletion loss and the recomputed high-degree branching
+count to this excess gives the same quarter-mass cost test and the same
+one-hundredth guarantee. See [Exact loss and residual width](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L38) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridCohortClipping.lean#L98).
