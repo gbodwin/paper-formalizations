@@ -370,10 +370,10 @@ half-mode arrival therefore transport with the projected labels.
 Forests satisfy the girth bound at every finite cutoff. With both
 positive budgets and enough mass, the same proof supplies indexed and
 literal witnesses at the original or the output averages.
-[Incidence graph](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L183)
-· [Bridge projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L509)
-· [Starting-average cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L757)
-· [Output-average cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L843).
+[Incidence graph](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L207)
+· [Bridge projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L533)
+· [Starting-average cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L781)
+· [Output-average cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L867).
 
 For the more general incidence condition, consider two edge-disjoint
 simple cycles based at any one row or vertex label. Require the sum of
@@ -386,9 +386,9 @@ closed trails. Restrictions to rectangles preserve the condition by
 injective graph homomorphisms. The starting- and output-average witnesses
 therefore keep the same constants and scopes as in the girth argument.
 [Cycle-pair condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L27)
-· [Trail equivalence](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L124)
-· [Starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L743)
-· [Output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L817).
+· [Trail equivalence](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L148)
+· [Starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L767)
+· [Output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L841).
 
 Checking each incidence cycle against the cutoff separately fails.
 Use the river \(0\to3\), the path \(0\to1\to2\to3\) built from three
@@ -420,9 +420,30 @@ and overdegree vertices. At the original factor-four widths these
 tests give the same starting-average witnesses in both modes and
 both path conventions.
 [Pointwise condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L16)
-· [Occupied labels](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L465)
-· [Original widths](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L617)
-· [Starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L722).
+· [Occupied labels](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L489)
+· [Original widths](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L641)
+· [Starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L746).
+
+A projection that identifies no occupied incidences sends a bridge to
+a closed trail of length at most \(2k\). If the trail revisits a label
+before closure, cut it at the two visits and shorten both circuits
+while keeping their first edges. The marked test keeps these edges
+with the same copy, so a bridge projects with distinct arc and river
+rows and distinct corners. Check the degree test on the original
+graph and the row test on the degree-copied graph.
+For simple admissible indexed input with positive budgets and
+\(M\ge\max(n,p)\), tests at the original widths give both budgets,
+all four starting caps and \(M/16\). For output-average caps the
+marked tests are at widths \(\lfloor 2m/n\rfloor\) and
+\(\lfloor 2m/p\rfloor\) in rectangles of mass \(m\) when
+\(M\le49m\) and \(M>392\max(n,p)\). This gives both budgets,
+all four output-average caps and \(M/392\).
+[Marked edges after a revisit](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L59)
+· [Short-cycle projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L20)
+· [Bridge projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L118)
+· [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L246)
+· [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
+· [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
 
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
@@ -434,10 +455,10 @@ to edge-disjoint circuits, and each contains a simple cycle through
 the projected row. Thus the pointwise bound on combined length
 transfers to the copies. Both tests give the same complete four
 starting caps within the original budgets.
-[Edge-injective transport](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L147)
-· [Copied row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L943)
-· [Original row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L956)
-· [Frozen cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L985).
+[Edge-injective transport](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L171)
+· [Copied row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L967)
+· [Original row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L980)
+· [Frozen cleaning](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1009).
 
 The same localized tests apply to output averages. Use a linear-mass
 witness for \(M\le392\max(n,p)\). Otherwise the selected rectangle
@@ -449,8 +470,8 @@ mode, original vertices of degree greater than sixteen. The full
 mode uses the unrestricted degree projection and the row-only test
 after the rectangle is chosen.
 [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
-· [Indexed witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1061)
-· [Literal witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1121).
+· [Indexed witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
+· [Literal witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
 
 Grouping by connected components of the incidence graph after a label
 is deleted gives a different sufficient condition for splitting. A
@@ -533,7 +554,7 @@ label, take the first return on a simple such path and remove its outer
 two edges. The interior meets the shorter connection test, so the
 supposed two copies coincide. A projection preserving incidences and
 comparisons with monotone parent order preserves the bridge cutoff.
-[Closed walk](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L310)
+[Closed walk](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L334)
 · [Bounded first-return proof](OnlineReachabilityPreservers/IncidenceComponentCleaning.lean#L29)
 · [Projection theorem](OnlineReachabilityPreservers/ShortIncidenceProjection.lean#L56).
 
@@ -2117,7 +2138,7 @@ through \(k\). With girth above four, two supports have at most one
 common vertex. An opposite comparison therefore comes from the same
 support. Induction on the global arrival index shows that the actual
 opposite pruning equals pruning the template first and then relabeling.
-[Support intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1257)
+[Support intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1281)
 · [Full exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
 · [Pruning equivalence](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
 

@@ -40,68 +40,92 @@ theorem NoShortCyclePair.of_egirth {A : Type*} {G : SimpleGraph A} {k : ℕ}
   have second := ENat.natCast_lt_natCast.mp (girth.trans_le yc.egirth_le_length)
   omega
 
+/-- The two specified edges belong to edge-disjoint cycles based at the same
+vertex, and the cycles fit together within the given length bound. -/
+def RootedCycleEdgePair {A : Type*} (G : SimpleGraph A) (L : ℕ) (a : A)
+    (e f : Sym2 A) : Prop :=
+  ∃ x y : G.Walk a a, x.IsCycle ∧ y.IsCycle ∧ Disjoint x.edgeSet y.edgeSet ∧
+    x.length + y.length ≤ L ∧ e ∈ x.edges ∧ f ∈ y.edges
+
+private theorem cycleBypass_first_edge {A : Type*} [DecidableEq A] {G : SimpleGraph A} {a : A}
+    (w : G.Walk a a) (pos : 0 < w.length) :
+    w.edges[0]'(by rwa [w.length_edges]) ∈ w.cycleBypass.edges := by
+  cases w with
+  | nil => simp at pos
+  | cons h w => simp [Walk.cycleBypass]
+
+/-- A revisit on a closed trail gives two edge-disjoint cycles at the
+repeated vertex, retaining the outgoing edge of the trail at each visit. -/
+theorem rootedCycleEdgePair_of_revisit {A : Type*} {G : SimpleGraph A}
+    {v : A} {w : G.Walk v v} (trail : w.IsTrail) {i j : ℕ}
+    (earlier : i < j) (inside : j < w.length) (same : w.getVert i = w.getVert j) :
+    RootedCycleEdgePair G w.length (w.getVert i)
+      (w.edges[i]'(by rw [w.length_edges]; omega)) (w.edges[j]'(by rwa [w.length_edges])) := by
+  classical
+  have atEnd : (w.drop i).getVert (j-i) = w.getVert i := by
+    rw [Walk.drop_getVert, Nat.add_sub_of_le earlier.le]
+    exact same.symm
+  let a := ((w.drop i).take (j-i)).copy rfl atEnd
+  let b := ((w.drop j).append (w.take i)).copy same.symm rfl
+  have aLength : a.length = j-i := by
+    simp only [a,Walk.length_copy,Walk.take_length,Walk.drop_length]
+    exact min_eq_left (Nat.sub_le_sub_right inside.le i)
+  have bLength : b.length = w.length-j+i := by
+    simp only [b,Walk.length_copy,Walk.length_append,Walk.drop_length,Walk.take_length]
+    rw [min_eq_left (earlier.le.trans inside.le)]
+  have aTrail : a.IsTrail := by
+    rw [Walk.isTrail_def]
+    simp only [a,Walk.edges_copy,Walk.edges_take,Walk.edges_drop]
+    exact (List.take_sublist _ _).nodup ((List.drop_sublist _ _).nodup trail.edges_nodup)
+  have bTrail : b.IsTrail := by
+    rw [Walk.isTrail_def]
+    simp only [b,Walk.edges_copy,Walk.edges_append,Walk.edges_take,Walk.edges_drop]
+    refine List.nodup_append.mpr ⟨(List.drop_sublist _ _).nodup trail.edges_nodup,
+      (List.take_sublist _ _).nodup trail.edges_nodup,?_⟩
+    intro x hx y hy eq
+    exact List.disjoint_take_drop trail.edges_nodup earlier.le hy (eq ▸ hx)
+  have aPositive : 0 < a.length := by omega
+  have bPositive : 0 < b.length := by omega
+  have supports : Disjoint a.edgeSet b.edgeSet := by
+    rw [Set.disjoint_left]
+    intro e ea eb
+    change e ∈ a.edges at ea
+    change e ∈ b.edges at eb
+    simp only [a,Walk.edges_copy,Walk.edges_take,Walk.edges_drop] at ea
+    simp only [b,Walk.edges_copy,Walk.edges_append,Walk.edges_take,Walk.edges_drop,List.mem_append] at eb
+    obtain tail | head := eb
+    · have shift : w.edges.drop j = (w.edges.drop i).drop (j-i) := by
+        rw [List.drop_drop, Nat.add_sub_of_le earlier.le]
+      have nodup := (List.drop_sublist i w.edges).nodup trail.edges_nodup
+      exact List.disjoint_take_drop nodup le_rfl ea (shift ▸ tail)
+    · exact List.disjoint_take_drop trail.edges_nodup le_rfl head (List.mem_of_mem_take ea)
+  have aCycle := aTrail.isCycle_cycleBypass (by intro nil; simp [nil] at aPositive)
+  have bCycle := bTrail.isCycle_cycleBypass (by intro nil; simp [nil] at bPositive)
+  have aFirst : a.edges[0]'(by rwa [a.length_edges]) = w.edges[i]'(by rw [w.length_edges]; omega) := by
+    simp [a,Walk.edges_copy,Walk.edges_take,Walk.edges_drop]
+  have bFirst : b.edges[0]'(by rwa [b.length_edges]) = w.edges[j]'(by rwa [w.length_edges]) := by
+    have start : 0 < (w.edges.drop j).length := by simp [w.length_edges]; omega
+    simp only [b,Walk.edges_copy,Walk.edges_append,Walk.edges_drop]
+    rw [List.getElem_append_left start, List.getElem_drop]
+    simp only [Nat.add_zero]
+  refine ⟨a.cycleBypass,b.cycleBypass,aCycle,bCycle,
+    supports.mono a.edges_cycleBypass_subset_edges b.edges_cycleBypass_subset_edges,
+    ?_, aFirst ▸ cycleBypass_first_edge a aPositive, bFirst ▸ cycleBypass_first_edge b bPositive⟩
+  have aShort := a.length_cycleBypass_le_length
+  have bShort := b.length_cycleBypass_le_length
+  omega
+
+
 private theorem short_circuit_injective_at_revisits {A : Type*} {G : SimpleGraph A}
     {v : A} {w : G.Walk v v} (trail : w.IsTrail) {k : ℕ}
     (free : ∀ {i j}, i < j → j < w.length → w.getVert i = w.getVert j →
       NoShortCyclePairAt G k (w.getVert i))
     (short : w.length ≤ 2*k) :
     Set.InjOn w.getVert {i | i < w.length} := by
-  classical
   have cannot {i j : ℕ} (earlier : i < j) (inside : j < w.length)
       (same : w.getVert i = w.getVert j) : False := by
-    have atEnd : (w.drop i).getVert (j-i) = w.getVert i := by
-      rw [Walk.drop_getVert, Nat.add_sub_of_le earlier.le]
-      exact same.symm
-    let a := ((w.drop i).take (j-i)).copy rfl atEnd
-    let b := ((w.drop j).append (w.take i)).copy same.symm rfl
-    have aLength : a.length = j-i := by
-      simp only [a,Walk.length_copy,Walk.take_length,Walk.drop_length]
-      exact min_eq_left (Nat.sub_le_sub_right inside.le i)
-    have bLength : b.length = w.length-j+i := by
-      simp only [b,Walk.length_copy,Walk.length_append,Walk.drop_length,Walk.take_length]
-      rw [min_eq_left (earlier.le.trans inside.le)]
-    have aTrail : a.IsTrail := by
-      rw [Walk.isTrail_def]
-      simp only [a,Walk.edges_copy,Walk.edges_take,Walk.edges_drop]
-      exact (List.take_sublist _ _).nodup ((List.drop_sublist _ _).nodup trail.edges_nodup)
-    have bTrail : b.IsTrail := by
-      rw [Walk.isTrail_def]
-      simp only [b,Walk.edges_copy,Walk.edges_append,Walk.edges_take,Walk.edges_drop]
-      refine List.nodup_append.mpr ⟨(List.drop_sublist _ _).nodup trail.edges_nodup,
-        (List.take_sublist _ _).nodup trail.edges_nodup,?_⟩
-      intro x hx y hy eq
-      exact List.disjoint_take_drop trail.edges_nodup earlier.le hy (eq ▸ hx)
-    have aNonempty : a ≠ .nil := by
-      intro nil
-      simp only [nil,Walk.length_nil] at aLength
-      omega
-    have bNonempty : b ≠ .nil := by
-      intro nil
-      simp only [nil,Walk.length_nil] at bLength
-      omega
-    have aCycle : a.IsCircuit := ⟨aTrail,aNonempty⟩
-    have bCycle : b.IsCircuit := ⟨bTrail,bNonempty⟩
-    have supports : Disjoint a.edgeSet b.edgeSet := by
-      rw [Set.disjoint_left]
-      intro e ea eb
-      change e ∈ a.edges at ea
-      change e ∈ b.edges at eb
-      simp only [a,Walk.edges_copy,Walk.edges_take,Walk.edges_drop] at ea
-      simp only [b,Walk.edges_copy,Walk.edges_append,Walk.edges_take,Walk.edges_drop,List.mem_append] at eb
-      obtain tail | head := eb
-      · have shift : w.edges.drop j = (w.edges.drop i).drop (j-i) := by
-          rw [List.drop_drop, Nat.add_sub_of_le earlier.le]
-        have nodup := (List.drop_sublist i w.edges).nodup trail.edges_nodup
-        exact List.disjoint_take_drop nodup le_rfl ea (shift ▸ tail)
-      · exact List.disjoint_take_drop trail.edges_nodup le_rfl head (List.mem_of_mem_take ea)
-    have cycles : Disjoint a.cycleBypass.edgeSet b.cycleBypass.edgeSet := by
-      apply Disjoint.mono _ _ supports
-      · exact a.edges_cycleBypass_subset_edges
-      · exact b.edges_cycleBypass_subset_edges
-    have long := free earlier inside same _ _ aCycle.isCycle_cycleBypass bCycle.isCycle_cycleBypass cycles
-    have aShort := a.length_cycleBypass_le_length
-    have bShort := b.length_cycleBypass_le_length
-    omega
+    obtain ⟨x,y,xc,yc,apart,len,_,_⟩ := rootedCycleEdgePair_of_revisit trail earlier inside same
+    exact (not_lt_of_ge (len.trans short)) (free earlier inside same x y xc yc apart)
   intro i hi j hj same
   change i < w.length at hi
   change j < w.length at hj
