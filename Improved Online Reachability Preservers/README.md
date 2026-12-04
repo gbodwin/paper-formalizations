@@ -13334,3 +13334,15 @@ keeps the two original budgets, all four original-average caps, and at
 least one 250th of the original mass.
 
 [Disjoint surviving quadruples](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L80) · [Three-fifths partner repair](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L213) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L266) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveOppositeQuartetRepair.lean#L279).
+
+**Short opposite pairs in the unmarked rows.**
+After a compatible marking, the four-cell deletion argument applies to
+the ordered sublists of unmarked labels if every opposite pair in those
+sublists shares at most two labels. Keep every protected cell and at
+least three fifths of the unmarked mass. Compatibility ensures that
+adding protected cells back creates no conflict with the retained
+unmarked comparisons. The original-average half-five theorem then
+gives all four caps and retains at least one 250th of the input mass
+within both original budgets.
+
+[Retain all protected cells and three fifths of unmarked mass](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L21) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L97) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveMarkedQuartetRepair.lean#L113).
