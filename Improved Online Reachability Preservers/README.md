@@ -13053,3 +13053,12 @@ also provides a cycle witness of its exact size. The ordinary cyclic mask
 keeps floor(2s/3) vertices on a cycle of size s, has induced degree at most
 one, and keeps any given edge in at most a third of its rotations. The
 three path residue masks also have induced degree at most one. [Component coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle mask size](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L177) · [Cycle mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L192) · [Cycle rotation edge bound](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L225) · [Path mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L212).
+
+A component’s local phase scores lift to the product of all choices. If a
+seven-cycle uses the five-label mask and erases its pivot when its
+designated reciprocal edge for that phase is selected in a different
+component, it suffices that each such edge survives at most three sevenths
+of its component’s phases. The
+resulting mean retention is at least three fifths. For the other case,
+charged components choosing a reciprocal edge into a two-vertex component
+have distinct targets, since that component has only one edge. [Lifting local scores](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L16) · [Seven-cycle repair budget](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L45) · [Distinct charge targets](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L113).
