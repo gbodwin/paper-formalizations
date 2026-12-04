@@ -119,22 +119,24 @@ def unmarkedRowOppositeGraph {V : Type*} [DecidableEq V] {p : ℕ}
     intro x h
     exact (rowOppositeGraph rows i).loopless.irrefl x h.1
 
-/-- Keep every marked incidence, and repair the unmarked incidences by
-selecting at least two thirds in each row's acyclic residual graph. -/
-theorem exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs {V : Type*}
-    [Fintype V] [LinearOrder V] {p : ℕ}
+/-- A degree-one selection in each unmarked row graph gives local opposite
+partners while keeping all marked incidences and the same mass fraction. -/
+theorem exists_local_opposite_partner_sublists_of_row_dissociation {V : Type*}
+    [Fintype V] [LinearOrder V] {p num den : ℕ}
     (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 2)
     (mate : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows mate)
-    (acyclic : ∀ i, (unmarkedRowOppositeGraph rows mate i).IsAcyclic) :
+    (fraction : num ≤ den)
+    (choices : ∀ i, let labels := (rows i).toFinset.filter (fun x => mate i x = none)
+      ∃ selected ⊆ labels, HasAtMostOneNeighbor (unmarkedRowOppositeGraph rows mate i).Adj selected ∧
+        num*labels.card ≤ den*selected.card) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       (∀ i x, x ∈ rows i → mate i x ≠ none → x ∈ kept i) ∧
       UniqueOppositePartnersAtVertices kept ∧
-      2*(∑ i, (rows i).length) ≤ 3*(∑ i, (kept i).length) := by
+      num*(∑ i, (rows i).length) ≤ den*(∑ i, (kept i).length) := by
   classical
   let eligible (i : Fin p) := (rows i).toFinset.filter (fun x => mate i x = none)
-  choose selected inside safe retain using
-    fun i => exists_large_induced_degree_one_of_acyclic (acyclic i) (eligible i)
+  choose selected inside safe retain using choices
   let kept (i : Fin p) := (rows i).filter fun x => decide (x ∈ selected i ∨ mate i x ≠ none)
   have sub (i) : (kept i).Sublist (rows i) := List.filter_sublist
   have present {i x} : x ∈ kept i ↔ x ∈ rows i ∧ (x ∈ selected i ∨ mate i x ≠ none) := by
@@ -175,7 +177,7 @@ theorem exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs {V :
     · simp [c.2.1] at pairedK
     · simp [e.2.1] at pairedJ
     · exact Option.some.inj (pairedJ.symm.trans pairedK)
-  · have rowCount (i : Fin p) : 2*(rows i).length ≤ 3*(kept i).length := by
+  · have rowCount (i : Fin p) : num*(rows i).length ≤ den*(kept i).length := by
       let marked := (rows i).toFinset.filter (fun x => mate i x ≠ none)
       have original : (eligible i).card + marked.card = (rows i).length := by
         rw [← List.toFinset_card_of_nodup (simple i)]
@@ -195,9 +197,26 @@ theorem exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs {V :
       rw [← List.toFinset_card_of_nodup ((sub i).nodup (simple i)),exactKept,
         card_union_of_disjoint different]
       have count := retain i
-      omega
+      change num*(eligible i).card ≤ den*(selected i).card at count
+      simpa only [← Nat.mul_add,original] using
+        Nat.add_le_add count (Nat.mul_le_mul_right marked.card fraction)
     simp only [mul_sum]
     exact sum_le_sum (fun i _ => rowCount i)
+
+/-- Keep every marked incidence, and repair the unmarked incidences by
+selecting at least two thirds in each row's acyclic residual graph. -/
+theorem exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs {V : Type*}
+    [Fintype V] [LinearOrder V] {p : ℕ}
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 2)
+    (mate : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows mate)
+    (acyclic : ∀ i, (unmarkedRowOppositeGraph rows mate i).IsAcyclic) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → mate i x ≠ none → x ∈ kept i) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      2*(∑ i, (rows i).length) ≤ 3*(∑ i, (kept i).length) :=
+  exists_local_opposite_partner_sublists_of_row_dissociation rows simple free mate matched
+    (by decide) (fun i => exists_large_induced_degree_one_of_acyclic (acyclic i) _)
 
 @[simp] private theorem unmarkedRowOppositeGraph_all_none {V : Type*} [DecidableEq V]
     {p : ℕ} (rows : Fin p → List V) (i : Fin p) :
@@ -221,6 +240,40 @@ theorem exists_local_opposite_partner_sublists_of_acyclic_row_graphs {V : Type*}
       (fun i => by simpa using acyclic i)
   exact ⟨kept,sub,unique,mass⟩
 
+/-- Degree-one selections retaining three fifths of the unmarked row
+labels suffice for the original half-five regularity caps. -/
+theorem regularization_list_frozen_half_five_of_marked_row_dissociation {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (mate : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows mate)
+    (choices : ∀ i, let labels := (rows i).toFinset.filter (fun x => mate i x = none)
+      ∃ selected ⊆ labels, HasAtMostOneNeighbor (unmarkedRowOppositeGraph rows mate i).Adj selected ∧
+        3*labels.card ≤ 5*selected.card)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok b _ => (allowed ok).false b,by omega,upper,caps⟩
+  · obtain ⟨kept,sub,_,unique,large⟩ := exists_local_opposite_partner_sublists_of_row_dissociation
+      rows simple (fun k ok => free (by omega)) mate matched (by decide) choices
+    have upper : (∑ i, (kept i).length) ≤ M :=
+      sum_le_sum (fun i _ => (sub i).length_le)
+    have denseVertices : 8*n ≤ M := by
+      exact (Nat.mul_le_mul_left 8 (le_max_left n p)).trans (by omega)
+    have denseRows : 8*p ≤ M := by
+      exact (Nat.mul_le_mul_left 8 (le_max_right n p)).trans (by omega)
+    exact regularization_list_frozen_half_five_of_dense_local_partner_mass kept
+      (fun i => (sub i).nodup (simple i))
+      (localOrderAdmissible_of_sublist (half := true) (k := 5) simple sub free)
+      unique hn hp denseVertices denseRows large upper
+
 /-- Acyclic residual row graphs suffice for frozen cleaning in the
 presence of marked opposite cohorts. -/
 theorem regularization_list_frozen_half_five_of_marked_acyclic_row_graphs {n p : ℕ}
@@ -235,23 +288,13 @@ theorem regularization_list_frozen_half_five_of_marked_acyclic_row_graphs {n p :
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 250*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
-  let M := ∑ i, (rows i).length
-  by_cases low : M ≤ 8*max n p
-  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
-      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
-    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok b _ => (allowed ok).false b,by omega,upper,caps⟩
-  · obtain ⟨kept,sub,_,unique,large⟩ := exists_local_opposite_partner_sublists_of_marked_acyclic_row_graphs
-      rows simple (fun k ok => free (by omega)) mate matched acyclic
-    have upper : (∑ i, (kept i).length) ≤ M :=
-      sum_le_sum (fun i _ => (sub i).length_le)
-    have denseVertices : 8*n ≤ M := by
-      exact (Nat.mul_le_mul_left 8 (le_max_left n p)).trans (by omega)
-    have denseRows : 8*p ≤ M := by
-      exact (Nat.mul_le_mul_left 8 (le_max_right n p)).trans (by omega)
-    exact regularization_list_frozen_half_five_of_dense_local_partner_mass kept
-      (fun i => (sub i).nodup (simple i))
-      (localOrderAdmissible_of_sublist (half := true) (k := 5) simple sub free)
-      unique hn hp denseVertices denseRows (by omega) upper
+  apply regularization_list_frozen_half_five_of_marked_row_dissociation rows simple free
+    mate matched _ hn hp dense long
+  intro i
+  let labels := (rows i).toFinset.filter (fun x => mate i x = none)
+  obtain ⟨selected,sub,safe,count⟩ :=
+    exists_large_induced_degree_one_of_acyclic (acyclic i) labels
+  exact ⟨selected,sub,safe,show 3*labels.card ≤ 5*selected.card by omega⟩
 
 /-- Acyclicity of each row's opposite graph suffices for frozen half-five
 cleaning, even with branching in the opposite graph of rows at a vertex. -/

@@ -9639,18 +9639,29 @@ distinct partners would require distinct witness labels by half-two
 exclusion, contradicting the degree-one selection within that row. The
 repair yields an original-average witness for simple half-five-free
 rows meeting the original budget and mass assumptions. The witness
-retains at least one two-hundred-fiftieth of the starting mass. See [Two-thirds forest selection](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L16) · [Marked-cohort repair](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L124) · [Indexed guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L226) · [Unmarked specialization](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L258) · [Distinct nonempty guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L274).
+retains at least one two-hundred-fiftieth of the starting mass. See [Two-thirds forest selection](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L16) · [Marked-cohort repair](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L208) · [Indexed guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L279) · [Unmarked specialization](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L301) · [Distinct nonempty guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L317).
 
 **Per-row forests after deletion.** Before the forest selection, one may
 delete up to one tenth of the original incidences to make the residual
 row graphs acyclic. The coherent marking can be computed on the retained
 rows. The forest selection then keeps at least three fifths of the
 original mass, sufficient for the same frozen half-five guarantee with
-the original two budgets and all four caps. See [Supplied marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L295) · [Automatic reciprocal marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L340).
+the original two budgets and all four caps. See [Supplied marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L338) · [Automatic reciprocal marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L383).
 
 **Automatic marks and the forest test.** On fixed retained rows, the
 reciprocal marking leaves a subgraph of the residual graph of every
 compatible marking. Thus if any compatible marking leaves forests, the
 automatic marking does too. The four-clique fixture at vertex zero also
 has acyclic opposite graphs on its rows, where the forest selection
-keeps at least eleven of its sixteen incidences. See [Residual graph inclusion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L358) · [Equivalent forest tests](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L380) · [Forest repair of the four-clique fixture](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L98).
+keeps at least eleven of its sixteen incidences. See [Residual graph inclusion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L401) · [Equivalent forest tests](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L423) · [Forest repair of the four-clique fixture](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L98).
+
+**Rows with cyclic opposite graphs.** When the unmarked row graphs have
+maximum degree two, order each component along a spanning path. Choosing
+two consecutive vertices out of each three and omitting the closing edge
+gives a degree-one selection. In a cycle of length at least three the
+floor count meets the three-fifths target except at lengths four and
+seven. For residual row graphs, a square would have four consecutive
+opposite links and is forbidden already by half-four exclusion. If there
+are no seven-cycles, the selection gives the indexed and distinct-nonempty
+half-five caps at the original averages, retaining one two-hundred-fiftieth
+of the starting mass. See [Degree-two selection](OnlineReachabilityPreservers/DegreeTwoDissociation.lean#L195) · [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L81) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L119) · [Literal frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L144).
