@@ -1468,3 +1468,23 @@ holds. The call emits every bit of the selected mask, consumes no randomness,
 and retains the whole tape. The polynomial bounds the recorded work of the
 proved branch. Full addressed-machine bit time and fallback runtime have
 separate obligations.
+
+### Residual labels and the paid singleton
+
+`CertifiedResidualClusterGuard` checks that residual arcs stay inside
+their label classes. Each class must fit the paid path-length allowance
+or have in- and out-degrees strictly above half of its size at every
+vertex. Lean proves a short path for every reachable residual pair.
+The accepted singleton meets every original demand and has factor-eight
+original marginals. The flag-based guard reads the retained paid flags
+directly and returns the same option as the finite-set reference. It
+constructs the returned cut only on acceptance.
+
+`AutomaticCertifiedResidualCluster` offers the same test with labels
+derived from the paid residual adjacency. The automatic label construction
+uses one checked Boolean weak closure with a separate recorded cost.
+The family is a singleton when the test accepts and otherwise uses the
+verified original-factor horizon family. The native 41-vertex fixture
+recovers two dense components and a residual singleton. It selects 880
+original crossing arcs. No general bound on exact factor computation,
+fallback construction, or complete addressed-machine time follows.

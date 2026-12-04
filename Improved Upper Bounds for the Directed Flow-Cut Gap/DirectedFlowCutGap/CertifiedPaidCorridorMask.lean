@@ -55,7 +55,7 @@ private theorem flatten_cut {n : ℕ} (flags : Adjacency n) :
   change peek ((finProdFinEquiv : Edge n ≃ Fin (n*n)).symm (finProdFinEquiv edge)) = true ↔ peek edge = true
   rw [Equiv.symm_apply_apply]
 
-private theorem paidEdges_eq_heavy {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ) :
+theorem paidEdges_eq_heavy {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ) :
     RationalFactorTunedResidual.paidEdges A w factor =
       ExactFlowCutGap.heavyEdges (graph A) (weights w) (8 * (factor : ℝ)) := by
   ext edge

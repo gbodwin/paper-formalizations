@@ -4,6 +4,7 @@ import DirectedFlowCutGap.CertifiedCorridorBitOutput
 import DirectedFlowCutGap.CertifiedPaidCorridorWire
 import DirectedFlowCutGap.CertifiedDensePaidExample
 import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
+import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -346,6 +347,21 @@ private def checkVertexHorizon : IO Unit := do
     throw (IO.userError "full allowance did not select the one-thirty-second arc and all actual arcs")
   IO.println "PASS dense 33-vertex input uses one original cut with 1056 arcs at the factor-16 allowance"
 
+private def checkAutomaticResidualClusters : IO Unit := do
+  let label (v : Fin 41) : Fin 41 := if v.val < 20 then 0 else if v.val < 40 then 1 else 2
+  let dense : Adjacency 41 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+  let tiny := raw (1/32)
+  let weights : Weights 41 := Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s = t then BinaryRational.zero else if label s = label t then tiny else BinaryRational.one
+  let [cut] := AutomaticCertifiedResidualCluster.cuts dense weights |
+    throw (IO.userError "automatic grouping should produce one original cut")
+  unless cut.card == 880 && decide ((0, 20) ∈ cut) && decide ((40, 1) ∈ cut) &&
+      decide ((0, 1) ∉ cut) do
+    throw (IO.userError "automatic cut should contain just the two-way crossing arcs")
+  unless CertifiedResidualClusterGuard.tryCutFlags dense weights label == some cut do
+    throw (IO.userError "automatic grouping should match the supplied block certificate")
+  IO.println "PASS automatic labels recover the two dense blocks and singleton, selecting exactly 880 original arcs"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -426,3 +442,4 @@ def main : IO Unit := do
   checkCertifiedCorridorBits
   checkMeasuredPaidCorridorWire
   checkVertexHorizon
+  checkAutomaticResidualClusters
