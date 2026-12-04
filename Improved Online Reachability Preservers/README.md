@@ -13130,3 +13130,10 @@ vertices. This includes cyclic components with such a certificate.
 Only the remaining components require maximum degree two. The same
 original-average caps and mass retention follow under the stated
 half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L290) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L177) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L196).
+
+In a residual row graph, an edge that fails the consecutive common-label
+test belongs to a triangle. An intermediate shared label is also unmarked
+by the compatibility condition, and it gives both other sides of the
+triangle on the same row. Thus on triangle-free residual rows every edge
+is a consecutive opposite link. Half-five exclusion then rules out cycles
+of length at most five in these rows without a degree bound. [Link or residual triangle](OnlineReachabilityPreservers/HalfFiveResidualTriangles.lean#L15) · [Short-cycle exclusion](OnlineReachabilityPreservers/HalfFiveResidualTriangles.lean#L51).
