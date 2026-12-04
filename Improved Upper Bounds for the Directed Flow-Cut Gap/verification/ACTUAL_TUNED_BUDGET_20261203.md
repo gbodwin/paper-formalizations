@@ -291,3 +291,12 @@ diamond selects the exact cut in 17 visits. These counts cover
 search and feasibility invocations. Dispatch, the internal costs
 of feasibility calls, and complete addressed-machine bit time
 have separate obligations.
+
+A direct demand arc is itself a path that each feasible cut must hit.
+The compiled positive-price branch now includes every such realized
+arc in the price lower bound, together with its chosen arcs. Lean
+proves the same first exact minimum, including ties and a forbidden
+mandatory arc. The native example selects the earliest arc priced
+43 among 42 irrelevant arcs of unit price. The preceding recorded
+work bounds describe the chosen-arc price guard. The strengthened
+direct-demand guard has separate work accounting.
