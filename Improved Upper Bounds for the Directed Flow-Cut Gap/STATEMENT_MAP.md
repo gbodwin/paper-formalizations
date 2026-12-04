@@ -1580,3 +1580,23 @@ exact unread suffix with sufficient tape. The additional recorded addressed
 work is bounded by one source-length polynomial, and the fallback retains
 its own recorded budget. General family construction and complete
 addressed-machine bit time remain separate.
+
+### Complete literal draw with a sufficient finite tape
+
+`OriginalDemandPaidSingleton.select_exists_iff` characterizes when a
+single valid cut fits the supplied edgewise allowance. Each eligible cut
+is contained in the set of all affordable original arcs. One Boolean
+residual closure checks whether that maximal set separates all original
+threshold demands. The executable certified entry uses a proved lower
+bound on the original factor and retains factor-eight marginals.
+
+`AddressedResidualDefaultSampler` tries the addressed residual hop guard
+first and checks actual demands on refusal. If both checks refuse, the
+original family sampler returns its first admissible cut after exhausting
+all rejection trials. Sufficient tape guarantees a valid cut and exact
+unread suffix. The literal reader recovers exactly that cut from the
+original-order mask. The induced finite fair-tape law has zero failure
+probability, has only valid original cuts in its support, and meets
+factor-sixteen original marginals. The input-specific tape guarantee, the
+exact-factor computation complexity, and the full addressed-machine
+runtime have separate bounds or obligations.

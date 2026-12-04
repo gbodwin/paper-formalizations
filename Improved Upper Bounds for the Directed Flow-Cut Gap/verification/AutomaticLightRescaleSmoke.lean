@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedResidualDefaultReadback
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
 import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.CertifiedCorridorBitOutput
@@ -572,6 +573,78 @@ private def checkAddressedResidualSampler : IO Unit := do
     throw (IO.userError "Addressed refusal altered the original fallback or malformed handling")
   IO.println "PASS addressed sampler refusal preserves original fallback bits, suffix and fees with parser-only malformed input"
 
+private def defaultTapeChain (n : ℕ) : Adjacency n :=
+  Vector.ofFn fun s => Vector.ofFn fun t => decide (s.val + 1 = t.val)
+
+private def defaultTapeUnitLengths : Weights 10 :=
+  Vector.ofFn fun s => Vector.ofFn fun t => if s.val + 1 = t.val then raw (1/9) else BinaryRational.zero
+
+private def checkTotalDefaultTape : IO Unit := do
+  let suffix : BinaryArithmetic.Bits := [true,false,true,false]
+  let single : Weights 2 := #v[#v[BinaryRational.zero,BinaryRational.one], #v[BinaryRational.zero,BinaryRational.zero]]
+  let shortcut := MeasuredRescaleWire.encode (defaultTapeChain 2) single
+  let some ⟨2,some immediate⟩ := AddressedResidualDefaultSampler.drawBits shortcut suffix |
+    throw (IO.userError "the singleton shortcut returned no literal mask")
+  unless immediate.bits == [false,true,false,false] && !immediate.defaulted &&
+      immediate.remaining == (suffix,0) do
+    throw (IO.userError "the singleton shortcut changed the mask or consumed tape")
+  IO.println "PASS singleton emits all four original-order bits and leaves the entire tape unread"
+  let A := defaultTapeChain 10
+  let source := MeasuredRescaleWire.encode A defaultTapeUnitLengths
+  let count := AddressedResidualDefaultSampler.sampleBits A defaultTapeUnitLengths
+  let rejects := List.replicate count true ++ suffix
+  let observed := AddressedResidualDefaultSampler.drawBits source rejects
+  let some ⟨10,some fallback⟩ := observed |
+    throw (IO.userError "the refused shortcut returned no valid default")
+  let some cut := AddressedResidualDefaultReadback.decode 10 observed |
+    throw (IO.userError "the fallback mask could not be read")
+  unless count == 25 && fallback.defaulted && fallback.remaining == (suffix,count) &&
+      fallback.bits.length == 100 && decide (cut = {(0,1)}) &&
+      checkDemandCut A (RationalEdgeThresholds.demands A defaultTapeUnitLengths) cut do
+    throw (IO.userError "trial exhaustion changed the first valid cut, mask, or unread suffix")
+  IO.println "PASS long residual path refuses the shortcut, all 25 bits reject and the first valid original cut is serialized"
+  let some ⟨10,some early⟩ := AddressedResidualDefaultSampler.drawBits source (List.replicate 5 false ++ suffix) |
+    throw (IO.userError "the first admissible word returned no mask")
+  unless early.bits == fallback.bits && !early.defaulted && early.remaining == (suffix,5) do
+    throw (IO.userError "the first admissible word changed the original mask or suffix")
+  let some ⟨10,none⟩ := AddressedResidualDefaultSampler.drawBits source (List.replicate 24 true) |
+    throw (IO.userError "the exhausted tape was treated as a completed default")
+  unless (AddressedResidualDefaultSampler.drawBits [] suffix).isNone do
+    throw (IO.userError "malformed source was accepted")
+  IO.println "PASS first admissible word leaves the suffix, depleted tape and malformed input produce no mask"
+
+private def originalDemandPaidCycle : Adjacency 18 :=
+  Vector.ofFn fun s => Vector.ofFn fun t => decide (s.val + 1 = t.val ∨ (s.val = 17 ∧ t.val = 0))
+
+private def originalDemandPaidCycleLengths : Weights 18 :=
+  Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s.val + 1 = t.val then raw (1/64) else if s.val = 17 ∧ t.val = 0 then BinaryRational.one else BinaryRational.zero
+
+private def checkOriginalDemandSingleton : IO Unit := do
+  unless (AddressedPaidResidualHop.prepare originalDemandPaidCycle originalDemandPaidCycleLengths).1.isNone do
+    throw (IO.userError "the 17-hop residual chain should exceed the structural cutoff")
+  let some selected := OriginalDemandPaidSingleton.selectCertified originalDemandPaidCycle originalDemandPaidCycleLengths |
+    throw (IO.userError "the actual-demand check refused a feasible singleton")
+  let thresholdPairs := demands originalDemandPaidCycle originalDemandPaidCycleLengths
+  unless thresholdPairs.contains (17,0) && decide (selected = {(17,0)}) &&
+      checkDemandCut originalDemandPaidCycle thresholdPairs selected do
+    throw (IO.userError "the paid arc failed to separate an original demand")
+  IO.println "PASS the 17-hop residual chain exceeds the hop cutoff and the paid reverse arc still cuts every original demand"
+  let source := MeasuredRescaleWire.encode originalDemandPaidCycle originalDemandPaidCycleLengths
+  let tape := [true,false,true]
+  let observed := AddressedResidualDefaultSampler.drawBits source tape
+  let some ⟨18,some serialized⟩ := observed |
+    throw (IO.userError "the actual-demand singleton did not reach the literal sampler")
+  let expected := (List.range (18*18)).map fun i => decide (i = 17*18)
+  unless serialized.bits == expected && serialized.remaining == (tape,0) && !serialized.defaulted &&
+      AddressedResidualDefaultReadback.decode 18 observed == some selected do
+    throw (IO.userError "the actual-demand singleton changed bits or consumed random tape")
+  IO.println "PASS the actual-demand singleton reaches the default-capable wire with all 324 exact bits and no tape reads"
+  unless (demands (defaultTapeChain 10) defaultTapeUnitLengths).contains (0,9) &&
+      (OriginalDemandPaidSingleton.select (defaultTapeChain 10) defaultTapeUnitLengths 1).isNone do
+    throw (IO.userError "the exact check accepted an unaffordable cut on the unit chain")
+  IO.println "PASS the unit chain has an original demand and no affordable singleton at factor one"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -658,3 +731,5 @@ def main : IO Unit := do
   checkCertifiedResidualHop
   checkCertifiedResidualHopDemand
   checkAddressedResidualSampler
+  checkTotalDefaultTape
+  checkOriginalDemandSingleton
