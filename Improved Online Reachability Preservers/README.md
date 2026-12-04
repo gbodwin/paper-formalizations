@@ -3013,6 +3013,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   row components fits the original length width.
   [Packing the directly opposite endpoints](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L389)
   · [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
+- At half cutoff five, the direct-opposite row components can be clipped
+  before or after removing branching incidences. In the path-first order,
+  add the initial deletion count, the original-width clipping loss and
+  the branching count after clipping. In the branching-first order, add
+  the original branching count and the clipping loss recomputed after
+  that deletion. For simple half-five-free input with positive budgets
+  at most the original mass \(M\), a total at most \(M/4\) in either
+  order gives \(M/100\) retention, both budgets and all four original-average
+  caps. For distinct nonempty input the distinct version also keeps those
+  conditions on the output.
+  [Indexed path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L66)
+  · [Distinct nonempty path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L126)
+  · [Indexed branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L99)
+  · [Distinct nonempty branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L145).
 - When at most one tenth of the incidences have several later
   opposite partners, the repair and two quadratic fits keep at least
   \(M/250\) at half cutoff five, within both original budgets and all
