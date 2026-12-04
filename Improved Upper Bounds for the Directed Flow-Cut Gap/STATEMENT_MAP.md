@@ -333,6 +333,13 @@ all directed distances, including unreachable ordered pairs. The family
 on the selected graph always passes the route check, and its horizon uses
 the positive residual-corridor arc count. Some dense graphs retain all
 arcs, and the selector gives no general sparsity bound.
+The [replacement factor proof](DirectedFlowCutGap/RationalCheckedReplacementFactor.lean)
+places each original price on the edges of its retained route. The
+transformed weighted price is bounded by the original weighted price.
+Together with cut restriction in the other direction, this preserves
+all valid rounding factors and the exact least integer factor on the
+automatically selected graph. The evaluator can still enumerate cuts
+and price constraints on that graph.
 
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
