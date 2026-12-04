@@ -9760,7 +9760,7 @@ The probability bound is needed at the reciprocal edge of each designated
 pivot port. Distinct charged components use disjoint edges of a fixed
 degree-one mask, so its retained vertex count is at least twice the number
 of charges it receives. A fixed mask that keeps two thirds of its component
-has sufficient surplus to cover one unit per such charge. [Variable component credits](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L124) · [Reciprocal selection with credits](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L80) · [Distinct edge slots](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L155) · [Fixed mask surplus](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L207).
+has sufficient surplus to cover one unit per such charge. [Variable component credits](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L124) · [Reciprocal selection with credits](OnlineReachabilityPreservers/CoupledComponentSelection.lean#L80) · [Distinct edge slots](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L214) · [Fixed mask surplus](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L230).
 
 **Mixed residual components.** Components are treated separately within
 each row. A forest component can have arbitrary degree and supply a fixed
@@ -9772,14 +9772,14 @@ keeps at least three fifths of the original incidence mass and all marked
 incidences in the intermediate sublists. On simple half-five-free input
 with compatible marks and the original mass assumptions, the indexed and distinct nonempty witnesses
 satisfy the original budgets and all four caps, with at least one
-two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L308) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L123) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L142).
+two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L358) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L149) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L168).
 
 A component of arbitrary degree can use a fixed mask whenever it admits
 an induced degree-one selection retaining at least two thirds of its
 vertices. This includes cyclic components with such a certificate.
 Only the remaining components require maximum degree two. The same
 original-average caps and mass retention follow under the stated
-half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L290) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L177) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L196).
+half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L340) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L203) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L222).
 
 In a residual row graph, an edge that fails the consecutive common-label
 test belongs to a triangle. An intermediate shared label is also unmarked
@@ -9787,3 +9787,11 @@ by the compatibility condition, and it gives both other sides of the
 triangle on the same row. Thus on triangle-free residual rows every edge
 is a consecutive opposite link. Half-five exclusion then rules out cycles
 of length at most five in these rows without a degree bound. [Link or residual triangle](OnlineReachabilityPreservers/HalfFiveResidualTriangles.lean#L15) · [Short-cycle exclusion](OnlineReachabilityPreservers/HalfFiveResidualTriangles.lean#L51).
+
+A fixed degree-one selection can pay for an opposite-edge charge only
+at a selected edge, so selected vertices with no selected neighbor do
+not need to reserve credit. If the component has \(s\) vertices, the
+selection keeps \(m\) of them, and \(a\) of those have a selected
+neighbor, the fixed selection suffices when \(6s+a\le10m\). The
+half-five bounds also apply when each residual component has such a mask
+or maximum degree two. [Occupied endpoint bound](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L159) · [Indexed half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L257) · [Distinct nonempty half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L276).

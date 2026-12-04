@@ -148,11 +148,15 @@ theorem reciprocal_component_charge_card_le (mate : G.Dart → G.Dart)
   exact card_le_card contained
 
 
+/-- The retained endpoints which still have a retained neighbor. -/
+noncomputable def occupiedMaskEndpoints (G : SimpleGraph V) (mask : Finset V) : Finset V :=
+  mask.filter fun x => ∃ y ∈ mask, G.Adj x y
+
 omit [Fintype V] in
 /-- Distinct charged components can only charge disjoint selected edges
 of a fixed degree-one mask. Both endpoints of each charge therefore
-occupy distinct slots. -/
-theorem two_mul_reciprocal_charges_le_selected_card
+occupy distinct slots among mask vertices that keep a neighbor. -/
+theorem two_mul_reciprocal_charges_le_occupied_endpoints
     (mate : G.Dart → G.Dart) (involution : Function.Involutive mate)
     (reverses : ∀ d, mate d.symm = (mate d).symm)
     (charged : Finset G.ConnectedComponent) (dart : ↥charged → G.Dart)
@@ -161,7 +165,8 @@ theorem two_mul_reciprocal_charges_le_selected_card
     (occupies : ∀ a : ↥charged, G.connectedComponentMk (mate (dart a)).fst = target →
       (mate (dart a)).fst ∈ mask ∧ (mate (dart a)).snd ∈ mask) :
     2*(charged.attach.filter
-      (fun a => G.connectedComponentMk (mate (dart a)).fst = target)).card ≤ mask.card := by
+      (fun a => G.connectedComponentMk (mate (dart a)).fst = target)).card ≤
+        (occupiedMaskEndpoints G mask).card := by
   let hits := charged.attach.filter fun a => G.connectedComponentMk (mate (dart a)).fst = target
   let sourceDart (a : ↥hits) (front : Bool) := if front then dart a.val else (dart a.val).symm
   let targetDart (a : ↥hits) (front : Bool) := mate (sourceDart a front)
@@ -179,7 +184,9 @@ theorem two_mul_reciprocal_charges_le_selected_card
     · exact (ConnectedComponent.connectedComponentMk_eq_of_adj (dart a.val).adj.symm).trans
         (source a.val)
     · exact source a.val
-  let inject (a : ↥hits × Bool) : ↥mask := ⟨(targetDart a.1 a.2).fst,(endpoints a.1 a.2).1⟩
+  let inject (a : ↥hits × Bool) : ↥(occupiedMaskEndpoints G mask) :=
+    ⟨(targetDart a.1 a.2).fst, mem_filter.mpr
+      ⟨(endpoints a.1 a.2).1, (targetDart a.1 a.2).snd, (endpoints a.1 a.2).2, (targetDart a.1 a.2).adj⟩⟩
   have unique : Function.Injective inject := by
     rintro ⟨a,b⟩ ⟨c,d⟩ eq
     have centers : (targetDart a b).fst = (targetDart c d).fst := congrArg Subtype.val eq
@@ -202,10 +209,31 @@ theorem two_mul_reciprocal_charges_le_selected_card
   have bound := Fintype.card_le_of_injective inject unique
   simpa only [Fintype.card_prod,Fintype.card_coe,Fintype.card_bool,Nat.mul_comm] using bound
 
+omit [Fintype V] in
+/-- A bound counting every vertex of the fixed mask as a slot. -/
+theorem two_mul_reciprocal_charges_le_selected_card
+    (mate : G.Dart → G.Dart) (involution : Function.Involutive mate)
+    (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (charged : Finset G.ConnectedComponent) (dart : ↥charged → G.Dart)
+    (source : ∀ a, G.connectedComponentMk (dart a).fst = a.val)
+    (target : G.ConnectedComponent) (mask : Finset V) (safe : HasAtMostOneNeighbor G.Adj mask)
+    (occupies : ∀ a : ↥charged, G.connectedComponentMk (mate (dart a)).fst = target →
+      (mate (dart a)).fst ∈ mask ∧ (mate (dart a)).snd ∈ mask) :
+    2*(charged.attach.filter
+      (fun a => G.connectedComponentMk (mate (dart a)).fst = target)).card ≤ mask.card :=
+  (two_mul_reciprocal_charges_le_occupied_endpoints mate involution reverses
+    charged dart source target mask safe occupies).trans
+      (card_le_card (filter_subset _ _))
+
 /-- Retaining at least two thirds of a fixed component leaves enough
 credit for one unit per selected matching edge charged to it. -/
 theorem fixed_component_credit_le (size retained credit : ℕ)
     (density : 2*size ≤ 3*retained) (charge : 2*credit ≤ retained) :
+    3*size+credit ≤ 5*retained := by omega
+
+/-- An occupied endpoint can pay for half a charge. -/
+theorem fixed_component_credit_of_occupied_endpoints (size retained occupied credit : ℕ)
+    (balance : 6*size+occupied ≤ 10*retained) (charge : 2*credit ≤ occupied) :
     3*size+credit ≤ 5*retained := by omega
 
 end OnlineReachabilityPreservers
