@@ -12972,3 +12972,10 @@ condition that those original components have no surviving junctions.
 One deleted partner incidence may hit forks from several junctions. The
 half-five cleaning guarantee uses the actual number of incidence deletions
 plus the high-degree branching count on the retained rows. See [Cover characterization](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L31) · [Single-partner components after deletion](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L93) · [Indexed guarantee](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L111) · [Distinct nonempty guarantee](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L139).
+
+**Local opposite graph obstruction.** Four ordered rows exclude half
+bridges at every cutoff, and their opposite graph on the rows incident
+with vertex zero is a four-clique. An induced selection of these rows
+with at most one opposite neighbor per row therefore retains at most two
+of the four incidences at that vertex. This refutes a uniform pointwise
+two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L59) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L63) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L69).
