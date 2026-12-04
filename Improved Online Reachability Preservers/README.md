@@ -1413,10 +1413,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A bridge uses at most the cutoff number of pieces. A covering partition
   can require additional singletons. The criterion allows arbitrary
   widths and no prescribed total piece budget.
-  [Walk recovered from a bridge](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L159)
-  · [Bridge recovered from a shortest walk](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L252)
-  · [All partitions preserving the incidences](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L368)
-  · [Both ordinary width splits](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L479).
+  [Walk recovered from a bridge](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L267)
+  · [Bridge recovered from a shortest walk](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L278)
+  · [All partitions preserving the incidences](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L394)
+  · [Both ordinary width splits](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L505).
 - When distinct rows meet at most once, a repeated row in a shortest
   competing walk needs at least two intervening comparisons and a
   total of at least two comparisons before its first or after its
@@ -1434,6 +1434,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact test at seven](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L171)
   · [Two repeated rows](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L204)
   · [Failure of the common length-two split](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L272).
+- For a prescribed consecutive partition of simple full-seven-free
+  rows with unique intersections, any new bridge through cutoff seven
+  has size seven. Its whole chain avoids the original river row. The
+  partition is safe exactly when no six-step competing walk with a
+  repeat at one of the three positions keeps its six comparisons on
+  distinct pieces and its river comparison on a single piece.
+  The same criterion applies after arbitrary incidence deletions within
+  the pieces. A deletion mask works exactly when each candidate before
+  erasure loses an endpoint incidence of the river or one of its six arcs.
+  [The whole chain avoids its original river](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L14)
+  · [Exact test after deleting from the pieces](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L64)
+  · [Exact incidence-mask test](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L180).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

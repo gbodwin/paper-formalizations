@@ -155,12 +155,14 @@ theorem DisjointContiguousPieces.project {J : Type*} {pieces : J → List V} {pa
     (eq.symm ▸ List.filter_sublist) cmp
 
 /-- A new bridge among disjoint consecutive pieces supplies a forward
-walk omitting its river's parent, with length at most the bridge arc count. -/
-theorem Bridge.exists_short_otherRowWalk {J : Type*} {pieces : J → List V} {parent : J → I}
+walk omitting its river's parent. At full arc count the entire bridge
+chain already avoids that parent. -/
+theorem Bridge.exists_short_otherRowWalk_and_parent_exclusion {J : Type*} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent) (simple : ∀ i, (paths i).Nodup)
     {d : ℕ} (bridge : Bridge (Before pieces) d) :
     ∃ x y q, q ≤ d+1 ∧ Before paths (parent bridge.river) x y ∧
-      Nonempty (OtherRowWalk paths (parent bridge.river) x y q) := by
+      Nonempty (OtherRowWalk paths (parent bridge.river) x y q) ∧
+      (q = d+1 → ∀ a, parent (bridge.arc a) ≠ parent bridge.river) := by
   classical
   let own := parent bridge.river
   let rank := (paths own).idxOf
@@ -194,58 +196,82 @@ theorem Bridge.exists_short_otherRowWalk {J : Type*} {pieces : J → List V} {pa
     exact above.not_ge (Nat.le_findGreatest (P := fun j => v j ∈ paths own) (by omega) on)
   let vertex q := v (lo+q)
   let row q := parent (bridge.arc ⟨min (lo+q) d, by omega⟩)
-  refine ⟨v lo, v hi, hi-lo, by have bound := hiProperties.1; omega,
-    ⟨loOn, hiProperties.2.1, lowRank.trans_lt hiProperties.2.2⟩, ⟨⟨vertex, row, ?_, ?_, ?_⟩⟩⟩
-  · simp [vertex]
-  · simp [vertex, Nat.add_sub_of_le loHi.le]
-  · intro q within
-    have pos : lo+q < hi := by omega
-    have qBound : lo+q ≤ d := by have bound := hiProperties.1; omega
-    let a : Fin (d+1) := ⟨lo+q, by omega⟩
-    have rowEq : row q = parent (bridge.arc a) := by simp [row, a, Nat.min_eq_left qBound]
-    have arcStart : vertex q = bridge.vertex a.castSucc := vAt a.castSucc
-    have arcEnd : vertex (q+1) = bridge.vertex a.succ := by
-      simpa only [vertex, a, Fin.val_succ, ← Nat.add_assoc] using vAt a.succ
-    have arcStep : Before pieces (bridge.arc a) (vertex q) (vertex (q+1)) := by
-      rw [arcStart, arcEnd]
-      exact bridge.arcStep a
-    rw [rowEq]
-    refine ⟨?_, contiguous.project simple arcStep⟩
-    intro same
-    change parent (bridge.arc a) = own at same
-    have sourceOn : vertex q ∈ paths own := by
-      rw [← same]
-      exact (contiguous.project simple arcStep).1
-    have targetOn : vertex (q+1) ∈ paths own := by
-      rw [← same]
-      exact (contiguous.project simple arcStep).2.1
-    have atLo : lo+q = lo := by
-      by_contra! unequal
-      exact gap (lo+q) (by omega) pos sourceOn
-    have atHi : lo+(q+1) = hi := by
-      by_contra! unequal
-      exact gap (lo+(q+1)) (by omega) (by omega) targetOn
-    obtain ⟨low, high, eq⟩ := contiguous.1 (bridge.arc a)
-    have arcX := arcStep.1
-    have arcY := arcStep.2.1
-    rw [eq] at arcX arcY
-    have pairStart := (mem_listIndexInterval.mp arcX).2.1
-    have pairEnd := (mem_listIndexInterval.mp arcY).2.2
-    have startInside : v 0 ∈ pieces (bridge.arc a) := by
-      rw [eq]
-      apply mem_listIndexInterval.mpr
-      refine ⟨?_, ?_, ?_⟩
-      · rw [same, first]
-        exact riverComparison.1
-      · dsimp only [vertex] at pairStart
-        rw [same, atLo] at pairStart
-        rw [same]
-        exact pairStart.trans lowRank
-      · dsimp only [vertex] at pairEnd
-        rw [same, atHi] at pairEnd
-        rw [same]
-        exact hiProperties.2.2.le.trans pairEnd
-    exact contiguous.2 (bridge.river_ne_arc a) same.symm (first.symm ▸ bridge.riverStep.1) startInside
+  let extracted : OtherRowWalk paths own (v lo) (v hi) (hi-lo) := by
+    refine ⟨vertex, row, ?_, ?_, ?_⟩
+    · simp [vertex]
+    · simp [vertex, Nat.add_sub_of_le loHi.le]
+    · intro q within
+      have pos : lo+q < hi := by omega
+      have qBound : lo+q ≤ d := by have bound := hiProperties.1; omega
+      let a : Fin (d+1) := ⟨lo+q, by omega⟩
+      have rowEq : row q = parent (bridge.arc a) := by simp [row, a, Nat.min_eq_left qBound]
+      have arcStart : vertex q = bridge.vertex a.castSucc := vAt a.castSucc
+      have arcEnd : vertex (q+1) = bridge.vertex a.succ := by
+        simpa only [vertex, a, Fin.val_succ, ← Nat.add_assoc] using vAt a.succ
+      have arcStep : Before pieces (bridge.arc a) (vertex q) (vertex (q+1)) := by
+        rw [arcStart, arcEnd]
+        exact bridge.arcStep a
+      rw [rowEq]
+      refine ⟨?_, contiguous.project simple arcStep⟩
+      intro same
+      change parent (bridge.arc a) = own at same
+      have sourceOn : vertex q ∈ paths own := by
+        rw [← same]
+        exact (contiguous.project simple arcStep).1
+      have targetOn : vertex (q+1) ∈ paths own := by
+        rw [← same]
+        exact (contiguous.project simple arcStep).2.1
+      have atLo : lo+q = lo := by
+        by_contra! unequal
+        exact gap (lo+q) (by omega) pos sourceOn
+      have atHi : lo+(q+1) = hi := by
+        by_contra! unequal
+        exact gap (lo+(q+1)) (by omega) (by omega) targetOn
+      obtain ⟨low, high, eq⟩ := contiguous.1 (bridge.arc a)
+      have arcX := arcStep.1
+      have arcY := arcStep.2.1
+      rw [eq] at arcX arcY
+      have pairStart := (mem_listIndexInterval.mp arcX).2.1
+      have pairEnd := (mem_listIndexInterval.mp arcY).2.2
+      have startInside : v 0 ∈ pieces (bridge.arc a) := by
+        rw [eq]
+        apply mem_listIndexInterval.mpr
+        refine ⟨?_, ?_, ?_⟩
+        · rw [same, first]
+          exact riverComparison.1
+        · dsimp only [vertex] at pairStart
+          rw [same, atLo] at pairStart
+          rw [same]
+          exact pairStart.trans lowRank
+        · dsimp only [vertex] at pairEnd
+          rw [same, atHi] at pairEnd
+          rw [same]
+          exact hiProperties.2.2.le.trans pairEnd
+      exact contiguous.2 (bridge.river_ne_arc a) same.symm (first.symm ▸ bridge.riverStep.1) startInside
+
+  have lengthBound : hi-lo ≤ d+1 := by have upper := hiProperties.1; omega
+  refine ⟨v lo, v hi, hi-lo, lengthBound,
+    ⟨loOn, hiProperties.2.1, lowRank.trans_lt hiProperties.2.2⟩, ⟨extracted⟩, ?_⟩
+  intro whole a
+  have atStart : lo = 0 := by have endBound := hiProperties.1; omega
+  have onWalk : a.val < hi-lo := by rw [whole]; exact a.isLt
+  have correctRow : extracted.row a.val = parent (bridge.arc a) := by
+    change row a.val = parent (bridge.arc a)
+    have bound : a.val ≤ d := by omega
+    simp [row, atStart, Nat.min_eq_left bound, Fin.eta]
+  rw [← correctRow]
+  exact (extracted.step a.val onWalk).1
+
+/-- A bridge among disjoint consecutive pieces gives a forward walk
+omitting its river's parent, of length at most the bridge arc count. -/
+theorem Bridge.exists_short_otherRowWalk {J : Type*} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent) (simple : ∀ i, (paths i).Nodup)
+    {d : ℕ} (bridge : Bridge (Before pieces) d) :
+    ∃ x y q, q ≤ d+1 ∧ Before paths (parent bridge.river) x y ∧
+      Nonempty (OtherRowWalk paths (parent bridge.river) x y q) := by
+  obtain ⟨x, y, l, bound, comparison, walk, _⟩ :=
+    bridge.exists_short_otherRowWalk_and_parent_exclusion contiguous simple
+  exact ⟨x, y, l, bound, comparison, walk⟩
 
 /-- A competing walk of length l can be made into a bridge with at
 most l arcs using disjoint consecutive pieces. -/
