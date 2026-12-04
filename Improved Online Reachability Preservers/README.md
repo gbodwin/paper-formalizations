@@ -1491,6 +1491,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L210)
   · [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L291)
   · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L318).
+- Consecutive cuts can also be shifted independently on each long
+  row. Rows of length at most \(L\) stay together, and pieces on longer
+  rows still have length at most \(L\). For \(p>0\), \(8p\le M\), and
+  \(L=\lfloor4M/p\rfloor\), every choice of offsets uses at most \(16p/31\)
+  cuts. On a long row, an interval of rank span \(b-a\) crosses a block
+  boundary for at most \(\min(L,b-a)\) offsets. For a fixed finite
+  family of labelled intervals, there are offsets with total crossing
+  count at most the sum of these truncated spans divided by \(L\).
+  [Piece widths with shifted cuts](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L146)
+  · [Cut count under frozen widths](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L188)
+  · [Crossings of one interval](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L210)
+  · [Independent offsets by row](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L278).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
