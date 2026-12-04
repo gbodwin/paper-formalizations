@@ -13166,6 +13166,14 @@ can keep at most five of its eight vertices. It therefore fails the
 two-thirds-or-degree-two criterion. The budgeted criterion applies to
 the actual unmarked system. [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L36) · [Earlier criterion fails](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L245) · [Budgeted criterion holds](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L226).
 
+**Seven-cycle with a three-vertex tail.** An eleven-row half-five-free
+system realizes this component among its unmarked incidences. Its central
+component has degree three at the attachment and no fixed degree-one
+selection meeting the occupied-endpoint budget. The local phase criterion
+applies to the entire system and yields all four original-average caps
+with the stated one two-hundred-fiftieth retention guarantee.
+[Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L38) · [Local phase criterion](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L118) · [Fixed budget obstruction](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L205) · [Literal regularization](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L224).
+
 An edge can be subdivided by three vertices when at least one of its
 endpoints is retained in every phase and each of the three nonempty
 endpoint patterns occurs in at most three sevenths of the phases. Add
