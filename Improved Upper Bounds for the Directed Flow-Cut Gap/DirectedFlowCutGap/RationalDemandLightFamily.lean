@@ -1,3 +1,5 @@
+import DirectedFlowCutGap.StoredCorridorFlaggedHistory
+import DirectedFlowCutGap.StoredCorridorMaskedBuildWork
 import DirectedFlowCutGap.StoredCorridorMaskedHistory
 import DirectedFlowCutGap.BinaryLightCorridorHistory
 import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
@@ -2110,5 +2112,167 @@ theorem tryAutoMaskedPreparedCuts_sound (A : Adjacency n) (w : Weights n) (k fac
         16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
   rw [(tryAutoMaskedPreparedCuts_refines A w k factor).1] at result
   exact tryAutoStoredPreparedCuts_sound A w k factor exactFactor result
+
+
+/-- The reached implementation bounds its five recorded work fields using
+the original weight width and exact stored preparation. Refusal has no
+reached setup, update, or search work. -/
+theorem tryAutoMaskedPreparedCuts_paid (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let output := tryAutoMaskedPreparedCuts A w k factor
+    let c := cutoffInputWidth k factor
+    let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+    match (acceptedPackedWeights A w k factor).1 with
+    | none => output.setupUnits = 0 ∧ output.updateUnits = 0 ∧ output.searchWork = ⟨0, 0, 0, 0, 0, 0⟩
+    | some q =>
+      let ds := demands A q
+      let rounds := horizon A q factor k
+      let allowed := RationalExactEdgeOracle.allowedCorridorArcs A ds (RationalOriginalEdgeFamily.light A q factor k)
+      output.setupUnits ≤ StoredCorridorMaskedOracle.prepareBudget n storedWidth ds.length allowed.length +
+        StoredCorridorHorizon.budget n k factor storedWidth ∧
+      output.updateUnits ≤ binaryLightCutoffBudget c + storedPriceParameterBudget c +
+        StoredCorridorMaskedBuildWork.updateBudgetFor n storedWidth rounds ∧
+      output.searchWork.priceUnits ≤ output.searchWork.visits * StoredCorridorMaskedSearch.priceNodeBudget n
+        (BinaryLightPriceHistory.priceWidth rounds (3*storedWidth+5)) ∧
+      output.searchWork.closureUnits ≤ output.searchWork.closures *
+        StoredCorridorMaskEvaluation.checkBudget n ds.length ∧
+      output.searchWork.maskUnits ≤ output.searchWork.visits * StoredCorridorMaskedSearch.maskNodeBudget n := by
+  let c := cutoffInputWidth k factor
+  let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+  have cutLe : 3*c+1 ≤ storedWidth := le_max_right _ _
+  have parameterLe : 2*c+1 ≤ storedWidth := le_trans (by omega) cutLe
+  have positive : 1 ≤ storedWidth := le_trans (by omega) cutLe
+  obtain ⟨cutFit, cutFee⟩ := binaryLightCutoff_width_and_work k factor
+  obtain ⟨rateFit, stepFit, paramFee⟩ := storedPriceParameters_bounds k factor
+  cases accepted : (acceptedPackedWeights A w k factor).1 with
+  | none => simp [tryAutoMaskedPreparedCuts, accepted]
+  | some q =>
+    have weightsEq := acceptedStoredWeight_eq A w q k factor accepted
+    have adjustedFit (s t : Fin n) : BinaryRational.StoredBounded q[s.val][t.val] storedWidth := by
+      rw [weightsEq]
+      exact BinaryFractionalWalkBounds.stored_mono
+        (prepareAutoRescaleWithWork_stored A w k factor fit s t) (le_max_left _ _)
+    obtain ⟨setup, update, searchPrice, closure, mask⟩ :=
+      StoredCorridorMaskedBuildWork.build_paid A q k factor _ _ _ positive adjustedFit
+        (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
+        (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
+        (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe)
+    simpa only [tryAutoMaskedPreparedCuts, accepted] using
+      ⟨setup, Nat.add_le_add (Nat.add_le_add cutFee paramFee) update, searchPrice, closure, mask⟩
+
+theorem tryAutoMaskedPreparedCuts_guard_paid (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    (tryAutoMaskedPreparedCuts A w k factor).guardUnits ≤
+      (prepareAutoRescaleWithWork A w k factor).2 + 4096 * (n*(width+3)+3)^2 + 7 := by
+  have projection : (tryAutoMaskedPreparedCuts A w k factor).guardUnits =
+      (acceptedPackedWeights A w k factor).2 := by
+    unfold tryAutoMaskedPreparedCuts
+    dsimp only
+    split <;> rfl
+  rw [projection, congrArg Prod.snd (acceptedPackedWeights_value A w k factor)]
+  exact tryAutoScaledCutsPacked_work_le A w k factor fit
+
+
+structure FlaggedDrawResult (n : ℕ) where
+  drawn : Option ((Option (Finset (Edge n)) × ℕ) × EncodedSolverBits.Tape)
+  guardUnits : ℕ
+  setupUnits : ℕ
+  updateUnits : ℕ
+  searchWork : StoredCorridorMaskedHistory.Work
+
+/-- Build the forbidden flags once, retain the reached charges, and
+materialize only the selected mask. -/
+def tryAutoFlaggedDrawWithWork (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) : FlaggedDrawResult n :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => ⟨none, accepted.2, 0, 0, ⟨0, 0, 0, 0, 0, 0⟩⟩
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let built := StoredCorridorFlaggedHistory.build A q k factor cutoff.1 params.1.1 params.1.2
+    let drawn := StoredCorridorMaskedSelected.drawMasks built.history.cuts trials tape
+    ⟨drawn, accepted.2, built.setupUnits, cutoff.2 + params.2 + built.updateUnits, built.history.searchWork⟩
+
+def tryAutoFlaggedDraw (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    Option ((Option (Finset (Edge n)) × ℕ) × EncodedSolverBits.Tape) :=
+  (tryAutoFlaggedDrawWithWork A w k factor trials tape).drawn
+
+theorem tryAutoFlaggedDraw_refines (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    tryAutoFlaggedDraw A w k factor trials tape =
+      (tryAutoMaskedPreparedCuts A w k factor).cuts.bind fun cuts =>
+        EncodedSolverBits.run (BinaryFamilySampler.choose cuts trials) tape := by
+  cases accepted : (acceptedPackedWeights A w k factor).1 with
+  | none =>
+    simp only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork,
+      tryAutoMaskedPreparedCuts, accepted, Option.bind_none]
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    have drawEq := StoredCorridorFlaggedHistory.draw_eq A q k factor
+      cutoff.1 params.1.1 params.1.2 (binaryLightCutoff_value k factor) trials tape
+    simpa only [tryAutoFlaggedDraw, tryAutoFlaggedDrawWithWork, tryAutoMaskedPreparedCuts,
+      accepted, Option.bind_some] using drawEq
+
+theorem tryAutoFlaggedDrawWithWork_paid (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let output := tryAutoFlaggedDrawWithWork A w k factor trials tape
+    let c := cutoffInputWidth k factor
+    let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+    match (acceptedPackedWeights A w k factor).1 with
+    | none => output.setupUnits = 0 ∧ output.updateUnits = 0 ∧ output.searchWork = ⟨0, 0, 0, 0, 0, 0⟩
+    | some q =>
+      let ds := demands A q
+      let rounds := horizon A q factor k
+      let allowed := RationalExactEdgeOracle.allowedCorridorArcs A ds (RationalOriginalEdgeFamily.light A q factor k)
+      output.setupUnits ≤ StoredCorridorMaskedOracle.prepareFlaggedBudget n storedWidth ds.length allowed.length +
+        StoredCorridorHorizon.budget n k factor storedWidth ∧
+      output.updateUnits ≤ binaryLightCutoffBudget c + storedPriceParameterBudget c +
+        StoredCorridorMaskedBuildWork.updateBudgetFor n storedWidth rounds ∧
+      output.searchWork.priceUnits ≤ output.searchWork.visits * StoredCorridorMaskedSearch.priceNodeBudget n
+        (BinaryLightPriceHistory.priceWidth rounds (3*storedWidth+5)) ∧
+      output.searchWork.closureUnits ≤ output.searchWork.closures *
+        StoredCorridorMaskEvaluation.checkBudget n ds.length ∧
+      output.searchWork.maskUnits ≤ output.searchWork.visits * StoredCorridorMaskedSearch.maskNodeBudget n := by
+  let c := cutoffInputWidth k factor
+  let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+  have cutLe : 3*c+1 ≤ storedWidth := le_max_right _ _
+  have parameterLe : 2*c+1 ≤ storedWidth := le_trans (by omega) cutLe
+  have positive : 1 ≤ storedWidth := le_trans (by omega) cutLe
+  obtain ⟨cutFit, cutFee⟩ := binaryLightCutoff_width_and_work k factor
+  obtain ⟨rateFit, stepFit, paramFee⟩ := storedPriceParameters_bounds k factor
+  cases accepted : (acceptedPackedWeights A w k factor).1 with
+  | none => simp [tryAutoFlaggedDrawWithWork, accepted]
+  | some q =>
+    have weightsEq := acceptedStoredWeight_eq A w q k factor accepted
+    have adjustedFit (s t : Fin n) : BinaryRational.StoredBounded q[s.val][t.val] storedWidth := by
+      rw [weightsEq]
+      exact BinaryFractionalWalkBounds.stored_mono
+        (prepareAutoRescaleWithWork_stored A w k factor fit s t) (le_max_left _ _)
+    obtain ⟨setup, update, searchPrice, closure, mask⟩ :=
+      StoredCorridorMaskedBuildWork.buildFlagged_paid A q k factor _ _ _
+        (binaryLightCutoff_value k factor) positive adjustedFit
+        (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
+        (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
+        (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe)
+    simpa only [tryAutoFlaggedDrawWithWork, accepted] using
+      ⟨setup, Nat.add_le_add (Nat.add_le_add cutFee paramFee) update, searchPrice, closure, mask⟩
+
+
+theorem tryAutoFlaggedDrawWithWork_guard_paid (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    (tryAutoFlaggedDrawWithWork A w k factor trials tape).guardUnits ≤
+      (prepareAutoRescaleWithWork A w k factor).2 + 4096 * (n*(width+3)+3)^2 + 7 := by
+  have same : (tryAutoFlaggedDrawWithWork A w k factor trials tape).guardUnits =
+      (tryAutoMaskedPreparedCuts A w k factor).guardUnits := by
+    unfold tryAutoFlaggedDrawWithWork tryAutoMaskedPreparedCuts
+    dsimp only
+    split <;> rfl
+  rw [same]
+  exact tryAutoMaskedPreparedCuts_guard_paid A w k factor fit
 
 end DirectedFlowCutGap.RationalDemandLightFamily

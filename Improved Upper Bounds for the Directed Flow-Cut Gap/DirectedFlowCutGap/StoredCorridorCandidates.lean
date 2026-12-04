@@ -100,34 +100,43 @@ private theorem select_work_le (eligible : Edge n → Bool × ℕ) (arcs : List 
     simp only [select, List.length_cons, Nat.add_mul, Nat.one_mul]
     omega
 
-private def eligible (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n))
+private def eligible (A : Adjacency n) (D : List (Edge n)) (allowed : Edge n → Bool × ℕ)
     (readPath : Fin n → Fin n → Bool × ℕ) (e : Edge n) : Bool × ℕ :=
   let actual := adjacent A e.1 e.2
-  if actual.1 && decide (e ∉ avoid) then
+  let permission := allowed e
+  if actual.1 && permission.1 then
     let covered := admitted readPath e D
-    (covered.1, actual.2 + covered.2 + 4)
-  else (false, actual.2 + 4)
+    (covered.1, actual.2 + permission.2 + covered.2 + 4)
+  else (false, actual.2 + permission.2 + 4)
 
-def build (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+private def buildWith (A : Adjacency n) (D : List (Edge n)) (allowed : Edge n → Bool × ℕ) :
     List (Edge n) × ℕ :=
   let reached := facts A
   let readPath := fun s t =>
     let same := labelEq s t
     let connected := read reached.1 s t
     (same.1 || connected.1, same.2 + connected.2 + 2)
-  let result := select (eligible A D avoid readPath) (allPairs n)
+  let result := select (eligible A D allowed readPath) (allPairs n)
   (result.1, reached.2 + result.2 + 2)
 
-theorem build_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
-    (build A D avoid).1 = RationalExactEdgeOracle.allowedCorridorArcs A D avoid := by
-  simp only [build, select_value]
-  change (allPairs n).filter (fun e => (eligible A D avoid (canReach A) e).1) =
+private def setPermission (avoid : Finset (Edge n)) (e : Edge n) : Bool × ℕ :=
+  (decide (e ∉ avoid), 0)
+
+def build (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    List (Edge n) × ℕ :=
+  buildWith A D (setPermission avoid)
+
+private theorem buildWith_value (A : Adjacency n) (D : List (Edge n)) (allowed : Edge n → Bool × ℕ)
+    (avoid : Finset (Edge n)) (value : ∀ e, (allowed e).1 = decide (e ∉ avoid)) :
+    (buildWith A D allowed).1 = RationalExactEdgeOracle.allowedCorridorArcs A D avoid := by
+  simp only [buildWith, select_value]
+  change (allPairs n).filter (fun e => (eligible A D allowed (canReach A) e).1) =
     (((allPairs n).filter fun e => A[e.1.val][e.2.val]).filter fun e => e ∉ avoid).filter
       (fun e => decide (e ∈ RationalDemandPathCorridor.corridor A D))
   simp only [List.filter_filter]
   apply congrArg (fun predicate => (allPairs n).filter predicate)
   funext e
-  simp only [eligible, adjacent, EncodedArrayStorage.readCallback,
+  simp only [eligible, value, adjacent, EncodedArrayStorage.readCallback,
     RationalDemandPathCorridor.corridor, Finset.mem_filter, Finset.mem_univ, true_and]
   rw [admitted_value]
   apply Bool.eq_iff_iff.mpr
@@ -141,38 +150,52 @@ theorem build_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge 
       decide (e.2 = b ∨ (e.2,b) ∈ (EdgeFactorSearchDomain.reachablePairs A).toFinset) = true
   simp only [decide_eq_true_eq, List.mem_toFinset]
 
-def budget (n demands : ℕ) : ℕ :=
+private def budgetWith (n demands allowance : ℕ) : ℕ :=
   let query := comparisonCap n + readBudget n + 2
   AddressedShortcutMatrix.addressedFlagsBudget n + packBudget n +
-    (n*n*(demands*(2*query+4)+32)+1) + 2
+    (n*n*(demands*(2*query+4)+(allowance+32))+1) + 2
 
-theorem build_paid (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
-    (build A D avoid).2 ≤ budget n D.length := by
+private theorem buildWith_paid (A : Adjacency n) (D : List (Edge n)) (allowed : Edge n → Bool × ℕ)
+    (allowance : ℕ) (permissionPaid : ∀ e, (allowed e).2 ≤ allowance) :
+    (buildWith A D allowed).2 ≤ budgetWith n D.length allowance := by
   let query := comparisonCap n + readBudget n + 2
   have reads (s t : Fin n) : (canReach A s t).2 ≤ query :=
     Nat.add_le_add_right (Nat.add_le_add (labelEq_paid s t) (read_paid _ [] s t)) 2
   have eligiblePaid (e : Edge n) :
-      (eligible A D avoid (canReach A) e).2 ≤ D.length*(2*query+4)+28 := by
+      (eligible A D allowed (canReach A) e).2 ≤ D.length*(2*query+4)+(allowance+28) := by
+    have permission := permissionPaid e
     have covered := admitted_work_le (canReach A) e D query reads
     simp only [eligible, adjacent, EncodedArrayStorage.readCallback]
-    by_cases handled : (A[e.1.val][e.2.val] && decide (e ∉ avoid)) = true
+    by_cases handled : (A[e.1.val][e.2.val] && (allowed e).1) = true
     · simp only [handled, ite_true]
       omega
-    · have notBoth : ¬ (A[e.1.val][e.2.val] = true ∧ e ∉ avoid) := by simpa using handled
-      simp [notBoth]
+    · simp only [handled, Bool.false_eq_true, ite_false]
+      omega
   have pairs : (allPairs n).length = n*n := by
     simp [allPairs]
-  have scan := select_work_le (eligible A D avoid (canReach A)) (allPairs n)
-    (D.length*(2*query+4)+28) eligiblePaid
+  have scan := select_work_le (eligible A D allowed (canReach A)) (allPairs n)
+    (D.length*(2*query+4)+(allowance+28)) eligiblePaid
   rw [pairs] at scan
   have prepared : (facts A).2 ≤ AddressedShortcutMatrix.addressedFlagsBudget n + packBudget n :=
     Nat.add_le_add (AddressedShortcutMatrix.runWithAddressedFlags_paid _) (AddressedClosedBooleanMatrix.pack_paid _ [])
-  change (facts A).2 + (select (eligible A D avoid (canReach A)) (allPairs n)).2 + 2 ≤ _
-  have scanBound : (select (eligible A D avoid (canReach A)) (allPairs n)).2 ≤
-      n*n*(D.length*(2*query+4)+32)+1 := by
-    simpa only [Nat.add_assoc, show 28 + 4 = 32 by decide] using scan
+  change (facts A).2 + (select (eligible A D allowed (canReach A)) (allPairs n)).2 + 2 ≤ _
+  have scanBound : (select (eligible A D allowed (canReach A)) (allPairs n)).2 ≤
+      n*n*(D.length*(2*query+4)+(allowance+32))+1 := by
+    have regroup : allowance + 28 + 4 = allowance + 32 := by omega
+    rw [Nat.add_assoc (D.length*(2*query+4)), regroup] at scan
+    exact scan
   exact Nat.add_le_add_right (Nat.add_le_add prepared scanBound) 2
 
+
+theorem build_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    (build A D avoid).1 = RationalExactEdgeOracle.allowedCorridorArcs A D avoid :=
+  buildWith_value A D (setPermission avoid) avoid (fun _ => rfl)
+
+def budget (n demands : ℕ) : ℕ := budgetWith n demands 0
+
+theorem build_paid (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    (build A D avoid).2 ≤ budget n D.length :=
+  buildWith_paid A D (setPermission avoid) 0 (fun _ => le_rfl)
 
 private def reverseAcc : List (Edge n) → List (Edge n) → List (Edge n) × ℕ
   | [], reversed => (reversed, 1)
@@ -192,9 +215,9 @@ private theorem reverseAcc_work (arcs reversed : List (Edge n)) :
   | nil => rfl
   | cons edge rest ih => simp [reverseAcc, ih]
 
-private theorem build_length_le (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
-    (build A D avoid).1.length ≤ n*n := by
-  simp only [build, select_value]
+private theorem buildWith_length_le (A : Adjacency n) (D : List (Edge n)) (allowed : Edge n → Bool × ℕ) :
+    (buildWith A D allowed).1.length ≤ n*n := by
+  simp only [buildWith, select_value]
   exact (List.length_filter_le _ _).trans_eq (by simp [allPairs])
 
 /-- Share the exact search order and charge each list step of its reversal. -/
@@ -213,6 +236,38 @@ def reversedBudget (n demands : ℕ) : ℕ := budget n demands + (n*n+1)
 theorem buildReversed_paid (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
     (buildReversed A D avoid).2 ≤ reversedBudget n D.length := by
   simp only [buildReversed, reverseAcc_work, reversedBudget]
-  exact Nat.add_le_add (build_paid A D avoid) (Nat.add_le_add_right (build_length_le A D avoid) 1)
+  exact Nat.add_le_add (build_paid A D avoid) (Nat.add_le_add_right (buildWith_length_le A D (setPermission avoid)) 1)
+
+private def maskPermission (forbidden : Adjacency n) (edge : Edge n) : Bool × ℕ :=
+  let observed := adjacent forbidden edge.1 edge.2
+  (!observed.1, observed.2)
+
+/-- Use addressed forbidden-arc flags and charge each read in the shared corridor scan. -/
+def buildReversedMasked (A : Adjacency n) (D : List (Edge n)) (forbidden : Adjacency n) :
+    List (Edge n) × ℕ :=
+  let selected := buildWith A D (maskPermission forbidden)
+  let reversed := reverseAcc selected.1 []
+  (reversed.1, selected.2 + reversed.2)
+
+theorem buildReversedMasked_value (A : Adjacency n) (D : List (Edge n))
+    (forbidden : Adjacency n) (avoid : Finset (Edge n))
+    (flags : ∀ s t : Fin n, forbidden[s.val][t.val] = decide ((s,t) ∈ avoid)) :
+    (buildReversedMasked A D forbidden).1 = (RationalExactEdgeOracle.allowedCorridorArcs A D avoid).reverse := by
+  have permission (e : Edge n) : (maskPermission forbidden e).1 = decide (e ∉ avoid) := by
+    obtain ⟨s,t⟩ := e
+    simp [maskPermission, adjacent, EncodedArrayStorage.readCallback, flags]
+  simp only [buildReversedMasked, reverseAcc_value, List.append_nil,
+    buildWith_value A D (maskPermission forbidden) avoid permission]
+
+def maskedReversedBudget (n demands : ℕ) : ℕ :=
+  budgetWith n demands 18 + (n*n+1)
+
+theorem buildReversedMasked_paid (A : Adjacency n) (D : List (Edge n)) (forbidden : Adjacency n) :
+    (buildReversedMasked A D forbidden).2 ≤ maskedReversedBudget n D.length := by
+  have payment (edge : Edge n) : (maskPermission forbidden edge).2 ≤ 18 := by
+    simp [maskPermission, adjacent, EncodedArrayStorage.readCallback]
+  simp only [buildReversedMasked, reverseAcc_work, maskedReversedBudget]
+  exact Nat.add_le_add (buildWith_paid A D (maskPermission forbidden) 18 payment)
+    (Nat.add_le_add_right (buildWith_length_le A D (maskPermission forbidden)) 1)
 
 end DirectedFlowCutGap.StoredCorridorCandidates

@@ -177,15 +177,26 @@ structure Built (n : ℕ) where
   updateUnits : ℕ
   searchWork : Work
 
-/-- Keep masks in the recurrence and materialize the ordered cuts at the boundary. -/
-def build (A : Adjacency n) (w : Weights n) (k factor : ℕ) (cutoff rate step : Fraction) : Built n :=
-  let setup := StoredCorridorMaskedOracle.prepare A w (light A w factor k)
+structure BuiltMasks (n : ℕ) where
+  history : History n
+  setupUnits : ℕ
+  updateUnits : ℕ
+
+/-- Share the stored-arithmetic rounds between the two corridor preparations. -/
+def buildMasks (A : Adjacency n) (w : Weights n) (k factor : ℕ) (cutoff rate step : Fraction)
+    (setup : Setup n × ℕ) : BuiltMasks n :=
   let rounds := StoredCorridorHorizon.build A w k factor
   let raised := BinaryLightCorridorHistory.raiseWeights A w cutoff
   let factors := BinaryLightPriceHistory.prepare raised.1 rate step
   let history := run A setup.1 factors.1 rounds.1
-  ⟨⟨fun e => (decode history.prices[(finProdFinEquiv e).val]).value, history.cuts.map toCut⟩,
-    setup.2 + rounds.2, raised.2 + factors.2 + history.updateUnits, history.searchWork⟩
+  ⟨history, setup.2 + rounds.2, raised.2 + factors.2 + history.updateUnits⟩
+
+/-- Keep masks in the recurrence and materialize the ordered cuts at the boundary. -/
+def build (A : Adjacency n) (w : Weights n) (k factor : ℕ) (cutoff rate step : Fraction) : Built n :=
+  let built := buildMasks A w k factor cutoff rate step
+    (StoredCorridorMaskedOracle.prepare A w (light A w factor k))
+  ⟨⟨fun e => (decode built.history.prices[(finProdFinEquiv e).val]).value, built.history.cuts.map toCut⟩,
+    built.setupUnits, built.updateUnits, built.history.searchWork⟩
 
 private theorem restoreCut (mask : Mask n) :
     (cutIndices mask).map (finProdFinEquiv.symm.toEmbedding) = toCut mask := by
@@ -206,7 +217,7 @@ theorem build_refines (A : Adjacency n) (w : Weights n) (k factor : ℕ) (cutoff
     (StoredPriceOracleHistory.corridorReference A (demands A w) avoid) rounds
   let alternate := run A (StoredCorridorMaskedOracle.prepare A w avoid).1 factors rounds
   obtain ⟨prices, cuts⟩ := run_refines A w avoid factors rounds
-  simp only [build, StoredCorridorHorizon.build_value]
+  simp only [build, buildMasks, StoredCorridorHorizon.build_value]
   change (⟨fun e => (decode alternate.prices[(finProdFinEquiv e).val]).value, alternate.cuts.map toCut⟩ :
     RationalWeakFamily.History (Edge n)) =
       ⟨fun e => (decode prior.prices[(finProdFinEquiv e).val]).value,

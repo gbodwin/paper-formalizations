@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.StoredCorridorMaskedDraw
+import DirectedFlowCutGap.StoredCorridorFlaggedWire
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -178,6 +178,37 @@ private def checkMaskedPreparedCutDraw (factor tightFactor : ℕ)
     throw (IO.userError "a rejected input reached preparation or search")
   IO.println "PASS budget and static refusal skip the masked search, malformed input stops at parsing"
 
+private def checkFlaggedDraw (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let suffix := [true, false, true, false]
+  let tape := List.replicate (FairBitWords.width expected.length) false ++ suffix
+  let source := MeasuredRescaleWire.encode A w
+  let (selected, parserFee) := StoredCorridorFlaggedWire.drawOnSourceWithWork 4 factor 1 source tape
+  let some ⟨dimension, result⟩ := selected | throw (IO.userError "the graph frame was rejected")
+  let some ((some cut, drawFee), (rest, used)) := result.drawn
+    | throw (IO.userError "the first mask did not produce a cut")
+  if sameSize : dimension = 4 then
+    let returned : Finset (Fin 4 × Fin 4) := sameSize ▸ cut
+    let work := result.searchWork
+    unless expected.length == 73 && expected.head? == some returned &&
+        checkDemandCut A (demands A w) returned && used == 7 && rest == suffix &&
+        parserFee == 2153 && drawFee == 88668 && result.guardUnits == 177451 &&
+        result.setupUnits == 59965940 && result.updateUnits == 1127631 &&
+        work.visits == 511 && work.closures == 657 && work.priceChecks == 146 &&
+        work.priceUnits == 109302045 && work.closureUnits == 45170089404 && work.maskUnits == 1328673 do
+      throw (IO.userError "flagged selection changed the first cut, tape or work ledgers")
+    IO.println s!"PASS flagged draw in the 73-cut family preserves the first cut, uses {used} bits and charges {result.setupUnits} setup units"
+  else throw (IO.userError "the parser changed the dimension")
+  let noSearch (r : RationalDemandLightFamily.FlaggedDrawResult 4) :=
+    r.drawn.isNone && r.setupUnits == 0 && r.updateUnits == 0 &&
+    r.searchWork.priceUnits == 0 && r.searchWork.closureUnits == 0 && r.searchWork.maskUnits == 0
+  let refused := RationalDemandLightFamily.tryAutoFlaggedDrawWithWork twoPaths twoWeights 4 tightFactor 1 tape
+  let invalid := RationalDemandLightFamily.tryAutoFlaggedDrawWithWork A w 4 0 1 tape
+  unless noSearch refused && noSearch invalid &&
+      (StoredCorridorFlaggedWire.drawOnSourceWithWork 4 factor 1 [] tape).1.isNone do
+    throw (IO.userError "refusal or malformed input reached flagged preparation")
+  IO.println "PASS both flagged guard refusals skip setup and search, malformed frames stop at parsing"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -251,3 +282,4 @@ def main : IO Unit := do
   checkStoredOracleConstructor factor tightFactor
   checkPreparedCutDraw factor tightFactor automatic
   checkMaskedPreparedCutDraw factor tightFactor automatic
+  checkFlaggedDraw factor tightFactor automatic

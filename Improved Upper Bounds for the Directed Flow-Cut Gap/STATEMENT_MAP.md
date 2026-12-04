@@ -1374,3 +1374,18 @@ refusals, malformed input, and all 73 accepted cuts in order. The forbidden-set
 scan and final conversion to finite edge sets still use host operations.
 The ledgers do not bound host indexing, allocation and copies or provide
 an efficient general exact-factor computation.
+
+The [flagged literal draw](DirectedFlowCutGap/StoredCorridorFlaggedWire.lean)
+builds and reads the forbidden-arc flags using binary cutoff comparisons and
+shares the stored price rounds with the earlier masked entry. It selects a mask
+before converting that single mask to a finite cut. Lean proves the complete
+draw, parser fee and unread tape agree with the earlier source entry after
+projecting out the earlier cut list. The original cut and marginal guarantees
+retain their acceptance and exact original-factor hypotheses.
+
+The guarded ledger bounds the measured preparation, updates and reached
+price, closure and mask costs from the original stored-field widths. Both
+guard refusals skip those stages, and a depleted tape retains the preparation
+and search fees already incurred. The final finite-set conversion, complete
+addressed-machine bit time, and efficient general exact-factor evaluation
+remain separate.
