@@ -526,6 +526,19 @@ with retained mass at least \(M/R\) when \(8(R+2)M\le9RK\).
 [Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L316)
 · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L465).
 
+For a simple admissible input of mass \(M\), let \(E\) sum the excess
+sizes of the marked components on both axes above their respective
+quarter-width limits. One shared deletion mask removes at most \(E\)
+occupied incidences and makes every surviving component fit.
+With positive budgets at most \(M\), the indexed cleaning retains
+at least \(M/32\) when \(18E\le M\), preserving both budgets, the
+cutoff and all four original-average caps. The distinct nonempty
+version uses cutoff \(k\ge2\).
+[Component overflow](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L90)
+· [Shared deletion mask](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L97)
+· [Indexed cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L197)
+· [Distinct nonempty cleaning](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L213).
+
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
 vertices, so any label repeated before the incidence trail closes is a row.
