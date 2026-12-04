@@ -7933,6 +7933,29 @@ nonempty input at cutoff at least two, the literal witness keeps at least \(M/8\
 · [Indexed frozen witness](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L229)
 · [Distinct nonempty frozen witness](OnlineReachabilityPreservers/HighGirthRowSupportPacking.lean#L278).
 
+A rectangular high-girth support can group several copies of a
+template path system into common arrival layers. Each owner uses
+one row per layer, and each global row meets one owner of each
+owner color. High girth localizes short bridges to an owner, where
+rows and corners project to the original template. A girth greater
+than four, at least two owners per row, and nonempty template rows
+make the glued rows distinct. Simplicity is inherited from the template.
+
+At each incidence, the glued row has the exact predecessor rank of
+its local row. Consequently any safe shift of the glued degree blocks
+induces a safe shift in each template copy. The occupied copy counts
+add over owners, so a local lower bound on the required support
+scales by the number of owners. The original degree width is
+unchanged, and the numerator of the path width is multiplied by
+the number of owners per row.
+[Rectangular high-girth support](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L73)
+· [Distinct rows](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L218)
+· [Half-bridge projection](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L261)
+· [Exact arrival ranks](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L330)
+· [Project a safe degree shift](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L374)
+· [Copy-budget lower bound](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L461)
+· [Original widths](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L480).
+
 
 
 

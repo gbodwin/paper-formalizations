@@ -113,8 +113,8 @@ private theorem occupiedCohortPieces_mem {J V C : Type*} [Fintype J] [DecidableE
     j ∈ occupiedCohortPieces pieces group owner ↔ ∃ v ∈ pieces j, group v = owner := by
   classical
   simp [occupiedCohortPieces]
-
-private theorem high_girth_of_edge_injective_support_map {A B : Type*} {G : SimpleGraph A}
+/-- An incidence map that is injective on edges preserves a lower bound on girth. -/
+theorem high_girth_of_edge_injective_support_map {A B : Type*} {G : SimpleGraph A}
     {H : SimpleGraph B} (f : G →g H) (injective : Set.InjOn (Sym2.map f) G.edgeSet)
     {T : ℕ} (girth : (T : ℕ∞) < H.egirth) : (T : ℕ∞) < G.egirth := by
   apply ENat.natCast_add_one_le_iff.mp
