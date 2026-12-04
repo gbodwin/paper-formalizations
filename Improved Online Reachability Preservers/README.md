@@ -13174,6 +13174,17 @@ applies to the entire system and yields all four original-average caps
 with the stated one two-hundred-fiftieth retention guarantee.
 [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L38) · [Local phase criterion](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L118) · [Fixed budget obstruction](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L205) · [Literal regularization](OnlineReachabilityPreservers/HalfFiveSevenCycleThreePathAudit.lean#L224).
 
+**Ordered rows for a cycle with a tail.** Use descending consecutive
+pairs, then the ascending row, then the pair from attachment label \(c\)
+to zero. When \(c\ge2\), the ascending row's opposite graph is a
+cycle of length \(c+1\) with a pendant path on any remaining labels. The first
+half-bridge has size \(c+1\). Any certified phase family for that
+central graph supplies the local mask criterion for the whole unmarked
+system. A spanning row with a connected opposite graph admits the same
+transport whenever all other rows have at most one opposite neighbor
+per label.
+[Half-bridge exclusion](OnlineReachabilityPreservers/HalfFiveCycleTailRows.lean#L80) · [Exact central graph](OnlineReachabilityPreservers/HalfFiveCycleTailRows.lean#L166) · [First half bridge](OnlineReachabilityPreservers/HalfFiveCycleTailRows.lean#L250) · [Spanning-row phase transport](OnlineReachabilityPreservers/CycleTailRowPhaseTransport.lean#L15) · [Phase transport for a cycle with a tail](OnlineReachabilityPreservers/CycleTailRowPhaseTransport.lean#L84).
+
 An edge can be subdivided by three vertices when at least one of its
 endpoints is retained in every phase and each of the three nonempty
 endpoint patterns occurs in at most three sevenths of the phases. Add
