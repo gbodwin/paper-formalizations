@@ -1135,15 +1135,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Row component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L24)
   · [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L372)
   · [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L413)
-  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L495)
-  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L590)
-  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L609).
+  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L530)
+  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L608)
+  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L627).
 - If supplied simple admissible rows retain mass \(K\le M\), the
   same component tests can use the widths determined by \(M\). Both
   original budgets and all four caps at the reference averages hold
   with retained mass at least \(M/R\) when \(8(R+2)M\le9RK\).
   [Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L365)
-  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L574).
+  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L592).
 - For a simple admissible input of mass \(M\), let \(E\) sum the excess
   sizes of the marked components on both axes above their respective
   quarter-width limits. One shared deletion mask removes at most \(E\)
@@ -1213,9 +1213,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
   in the distinct nonempty version.
   [Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
-  · [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L133)
-  · [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L221)
-  · [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L280).
+  · [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L158)
+  · [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L246)
+  · [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L305).
 - The rectangle test follows from a test on the retained system of mass \(K\).
   Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
   Each retained endpoint must fit its reference width or have marked
@@ -1224,9 +1224,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   splitting widths at least the reference widths. This supplies the
   same indexed and distinct nonempty output-average guarantees.
   [Original retained component test](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L48)
-  · [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L108)
-  · [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L119)
-  · [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L135).
+  · [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L127)
+  · [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L138)
+  · [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L154).
 - Exact rounded quarter budgets give a rectangle of mass at least
   \(t=\lceil K\lfloor n/4\rfloor\lfloor p/4\rfloor/(np)\rceil\).
   When \(M>392\max(n,p)\), test the retained endpoints at widths
@@ -1239,8 +1239,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Both budgets, the cutoff and all four output-average caps are retained.
   [Exact rectangle mass](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L11)
   · [Original-label test at exact fractions](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L107)
-  · [Indexed exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L114)
-  · [Distinct nonempty exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L176).
+  · [Indexed exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L180)
+  · [Distinct nonempty exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L215).
+- For full bridges, ordinary degree copying preserves the cutoff, and
+  the component test is needed only on retained rows. The degree charge
+  is at most \(3m/8\) and the packed row charge at most \(11m/24\).
+  The quarter rectangle keeps at least \(m/6\) when \(2n\le m\),
+  which holds in the dense case \(M>392\max(n,p)\). There the
+  retained rows are tested at \(\lfloor2t/p\rfloor\).
+  With simple full-free rows of mass between \(M/2\) and \(M\), the
+  dense indexed witness retains at least \(M/198\). For positive
+  budgets at most \(M\), including the low-mass branch gives \(M/392\)
+  indexed and \(M/7056\) for distinct nonempty original input and output
+  with a same-index sublist repair at cutoff \(k\ge2\). The cutoff,
+  both budgets and all four output-average caps are preserved.
+  [Full row-component rectangle](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L42)
+  · [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L112)
+  · [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L152)
+  · [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through

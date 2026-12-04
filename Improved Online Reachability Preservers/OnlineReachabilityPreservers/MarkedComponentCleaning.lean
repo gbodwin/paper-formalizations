@@ -490,19 +490,15 @@ theorem regularization_list_frozen_of_small_marked_components {n p k : ℕ} {hal
   regularization_list_frozen_of_small_marked_components_of_mass paths simple allowed
     hn hp dense long le_rfl (by omega) degreeRoom rowRoom
 
-/-- A component of a degree-copied row's marked graph injects into
-a component of the original row's marked graph. -/
-theorem markedComponentCopiedPaths_row_component_card_le {n p : ℕ}
-    {paths : Fin p → List (Fin n)} (simple : ∀ i, (paths i).Nodup)
-    (k D : ℕ) (i : Fin p)
-    (c : (markedRowGroupGraph (markedComponentCopiedPaths paths k D) k i).ConnectedComponent) :
+/-- The marked row component bounds transfer across any rowwise
+projection which recovers the original simple rows. -/
+theorem projectedMarkedRowComponent_card_le {I V W : Type*} [DecidableEq V] [DecidableEq W]
+    {paths : I → List V} {copied : I → List W} (project : W → V)
+    (simple : ∀ i, (paths i).Nodup) (shape : ∀ i, (copied i).map project = paths i)
+    (k : ℕ) (i : I) (c : (markedRowGroupGraph copied k i).ConnectedComponent) :
     ∃ d : (markedRowGroupGraph paths k i).ConnectedComponent,
-      (packingComponentVertices (markedRowGroupGraph (markedComponentCopiedPaths paths k D) k i) c).card ≤
+      (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤
         (packingComponentVertices (markedRowGroupGraph paths k i) d).card := by
-  let copied := markedComponentCopiedPaths paths k D
-  let project : MarkedComponentVertex paths k D → Fin n := Sigma.fst
-  have shape (j : Fin p) : (copied j).map project = paths j :=
-    markedComponentCopiedPaths_project paths k D j
   have members {j x} (on : x ∈ copied j) : project x ∈ paths j := by
     rw [← shape j]
     exact List.mem_map_of_mem on
@@ -529,6 +525,39 @@ theorem markedComponentCopiedPaths_row_component_card_le {n p : ℕ}
   have eq := congrArg (ConnectedComponent.map rowHom) (mem_packingComponentVertices.mp on)
   exact mem_packingComponentVertices.mpr (by simpa only [ConnectedComponent.map_mk] using eq)
 
+/-- A component of a degree-copied row's marked graph injects into
+a component of the original row's marked graph. -/
+theorem markedComponentCopiedPaths_row_component_card_le {n p : ℕ}
+    {paths : Fin p → List (Fin n)} (simple : ∀ i, (paths i).Nodup)
+    (k D : ℕ) (i : Fin p)
+    (c : (markedRowGroupGraph (markedComponentCopiedPaths paths k D) k i).ConnectedComponent) :
+    ∃ d : (markedRowGroupGraph paths k i).ConnectedComponent,
+      (packingComponentVertices (markedRowGroupGraph (markedComponentCopiedPaths paths k D) k i) c).card ≤
+        (packingComponentVertices (markedRowGroupGraph paths k i) d).card :=
+  projectedMarkedRowComponent_card_le (fun v => v.fst) simple
+    (markedComponentCopiedPaths_project paths k D) k i c
+
+/-- A rowwise projection recovering simple input preserves its
+occupancy and can only shrink each copied marked component. -/
+theorem projectedMarkedRowRoom {I V W : Type*} [DecidableEq V] [DecidableEq W]
+    {paths : I → List V} {copied : I → List W} (project : W → V)
+    (simple : ∀ i, (paths i).Nodup) (shape : ∀ i, (copied i).map project = paths i)
+    {k L b : ℕ} (room : ∀ i, (paths i).toFinset.card ≤ L ∨
+      ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ b) :
+    ∀ i, (copied i).toFinset.card ≤ L ∨
+      ∀ c, (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤ b := by
+  intro i
+  rcases room i with fits | small
+  · left
+    have copiedSimple := List.Nodup.of_map project ((shape i).symm ▸ simple i)
+    have lengths : (copied i).length = (paths i).length := by
+      simpa only [List.length_map] using congrArg List.length (shape i)
+    rwa [List.toFinset_card_of_nodup copiedSimple, lengths, ← List.toFinset_card_of_nodup (simple i)]
+  · right
+    intro c
+    obtain ⟨d, bound⟩ := projectedMarkedRowComponent_card_le project simple shape k i c
+    exact bound.trans (small d)
+
 /-- Degree copying preserves row occupancy and can only shrink
 marked components in each row. -/
 theorem markedComponentCopiedPaths_row_room {n p k D L b : ℕ}
@@ -537,20 +566,9 @@ theorem markedComponentCopiedPaths_row_room {n p k D L b : ℕ}
       ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ b) :
     let copied := markedComponentCopiedPaths paths k D
     ∀ i, (copied i).toFinset.card ≤ L ∨
-      ∀ c, (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤ b := by
-  intro copied i
-  rcases room i with fits | small
-  · left
-    have copiedSimple : (copied i).Nodup :=
-      List.Nodup.of_map (fun v => v.fst) ((markedComponentCopiedPaths_project paths k D i).symm ▸ simple i)
-    have lengths : (copied i).length = (paths i).length := by
-      simpa only [List.length_map] using
-        congrArg List.length (markedComponentCopiedPaths_project paths k D i)
-    rwa [List.toFinset_card_of_nodup copiedSimple, lengths, ← List.toFinset_card_of_nodup (simple i)]
-  · right
-    intro c
-    obtain ⟨d, bound⟩ := markedComponentCopiedPaths_row_component_card_le simple k D i c
-    exact bound.trans (small d)
+      ∀ c, (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤ b :=
+  projectedMarkedRowRoom (fun v => v.fst) simple
+    (markedComponentCopiedPaths_project paths k D) room
 
 /-- Both component bounds can be imposed on the retained paths before
 copying, with widths determined by the reference mass. -/

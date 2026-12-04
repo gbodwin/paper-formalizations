@@ -109,22 +109,14 @@ def markedComponentExactQuarterOutputRoom {n p : ℕ} (paths : Fin p → List (F
   let t := quarterProductLowerMass n p K
   markedComponentRoomAt paths k (2*t/n) (2*t/p)
 
-/-- Exact quarter fractions improve both the guaranteed reference widths
-and the mass retained after peeling. -/
-theorem regularization_list_output_average_of_retained_exact_quarters
-    {n p k M : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
-    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
-    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
-    (retained : M ≤ 2*(∑ i, (paths i).length)) (upper : (∑ i, (paths i).length) ≤ M)
-    (room : 392*max n p < M → markedComponentExactQuarterOutputRoom paths k) :
-    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
-      M ≤ 396*(∑ i, (clean i).length) ∧
-      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
-  by_cases low : M ≤ 392*max n p
-  · obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩ :=
-      regularization_list_output_average_of_linear_mass (k := k) half hn hp dense long low
-    exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, by omega, bound, caps⟩
+/-- A dense original family retaining at least half its mass has
+an exact-quarter rectangle with at least one thirty-third of the input mass. -/
+theorem restrictListPaths_quarter_exact_dense {n p M : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (retained : M ≤ 2*(∑ i, (paths i).length)) (high : 392*max n p < M) :
+    ∃ (A : Finset (Fin n)) (B : Finset (Fin p)), A.card ≤ n/4 ∧ B.card ≤ p/4 ∧
+      let m := ∑ i : B, (restrictListPaths paths A B i).length
+      (n/4)*(p/4)*(∑ i, (paths i).length) ≤ n*p*m ∧ M ≤ 33*m := by
   let K := ∑ i, (paths i).length
   have count (i : Fin p) : (paths i).length ≤ n := by
     rw [← List.toFinset_card_of_nodup (simple i)]
@@ -148,6 +140,60 @@ theorem regularization_list_output_average_of_retained_exact_quarters
       _ = _ := by ring
     omega
   obtain ⟨A, B, aFit, bFit, selected⟩ := restrictListPaths_quarter_exact paths simple
+  let m := ∑ i : B, (restrictListPaths paths A B i).length
+  have ratio := quarterProduct_retention_ratio largeN largeP
+  let P := (n/4)*(p/4)
+  let Q := n*p
+  have positive : 0 < P := Nat.mul_pos (by omega) (by omega)
+  have smallRatio : 2*Q ≤ 33*P := by
+    change 24*Q ≤ 396*P at ratio
+    omega
+  refine ⟨A, B, aFit, bFit, selected, ?_⟩
+  apply Nat.le_of_mul_le_mul_left (c := P) _ positive
+  calc
+    _ ≤ P*(2*K) := Nat.mul_le_mul_left _ retained
+    _ = 2*(P*K) := by ring
+    _ ≤ 2*(Q*m) := Nat.mul_le_mul_left _ selected
+    _ = (2*Q)*m := by ring
+    _ ≤ (33*P)*m := Nat.mul_le_mul_right _ smallRatio
+    _ = _ := by ring
+
+/-- Restriction to a supported rectangle cannot increase the total
+length of simple rows. -/
+theorem restrictListPaths_total_length_le {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (A : Finset (Fin n)) (B : Finset (Fin p)) :
+    (∑ i : B, (restrictListPaths paths A B i).length) ≤ ∑ i, (paths i).length := by
+  let quarter := restrictListPaths paths A B
+  have quarterSimple (i : B) : (quarter i).Nodup := restrictListPath_nodup (simple i.val) A
+  have mass : (∑ i : B, (quarter i).length) =
+      ∑ i : B, (rectanglePaths (fun j => (paths j).toFinset) A B i).card := by
+    apply sum_congr rfl
+    intro i _
+    rw [← List.toFinset_card_of_nodup (quarterSimple i), restrictListPaths_toFinset]
+  change (∑ i : B, (quarter i).length) ≤ _
+  rw [mass]
+  simpa only [List.toFinset_card_of_nodup (simple _)] using
+    rectanglePaths_mass_le (fun j => (paths j).toFinset) A B
+
+/-- Exact quarter fractions improve both the guaranteed reference widths
+and the mass retained after peeling. -/
+theorem regularization_list_output_average_of_retained_exact_quarters
+    {n p k M : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (retained : M ≤ 2*(∑ i, (paths i).length)) (upper : (∑ i, (paths i).length) ≤ M)
+    (room : 392*max n p < M → markedComponentExactQuarterOutputRoom paths k) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 396*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  by_cases low : M ≤ 392*max n p
+  · obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩ :=
+      regularization_list_output_average_of_linear_mass (k := k) half hn hp dense long low
+    exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, by omega, bound, caps⟩
+  let K := ∑ i, (paths i).length
+  obtain ⟨A, B, aFit, bFit, selected, lower⟩ :=
+    restrictListPaths_quarter_exact_dense paths simple retained (Nat.lt_of_not_ge low)
   let quarter := restrictListPaths paths A B
   let m := ∑ i : B, (quarter i).length
   have lowerMass : quarterProductLowerMass n p K ≤ m :=
@@ -155,20 +201,13 @@ theorem regularization_list_output_average_of_retained_exact_quarters
   have widths := Nat.mul_le_mul_left 2 lowerMass
   have onRectangle := markedComponentQuarterRoom_of_roomAt A B
     (room (Nat.lt_of_not_ge low)) (Nat.div_le_div_right widths) (Nat.div_le_div_right widths)
-  have upperQuarter : m ≤ M := by
-    have quarterSimple (i : B) : (quarter i).Nodup := restrictListPath_nodup (simple i.val) A
-    have mass : m = ∑ i : B, (rectanglePaths (fun j => (paths j).toFinset) A B i).card := by
-      apply sum_congr rfl
-      intro i _
-      rw [← List.toFinset_card_of_nodup (quarterSimple i), restrictListPaths_toFinset]
-    rw [mass]
-    exact (rectanglePaths_mass_le (fun j => (paths j).toFinset) A B).trans
-      (by simpa only [List.toFinset_card_of_nodup (simple _)] using upper)
+  have upperQuarter : m ≤ M := (restrictListPaths_total_length_le paths simple A B).trans upper
   obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩ :=
     regularization_list_output_average_of_marked_component_rectangle
       paths simple allowed hn hp A B aFit bFit onRectangle
-  exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed,
-    quarterProduct_retention_of_mass largeN largeP retained selected keep,
+  change m ≤ 12*(∑ i, (clean i).length) at keep
+  change M ≤ 33*m at lower
+  exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, by omega,
     bound.trans upperQuarter, caps⟩
 
 /-- The exact-quarter guarantee also gives distinct nonempty output

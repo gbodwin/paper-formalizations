@@ -49,14 +49,23 @@ def markedComponentRetainedOutputRoom {n p : ℕ} (paths : Fin p → List (Fin n
   let K := ∑ i, (paths i).length
   markedComponentRoomAt paths k ((2*K/49)/n) ((2*K/49)/p)
 
-/-- Restriction and ordinal relabeling transport the local room
-condition along lower bounds for the actual splitting widths. -/
-theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
-    {paths : Fin p → List (Fin n)} (A : Finset (Fin n)) (B : Finset (Fin p))
-    (fit : markedComponentRoomAt paths k D L)
-    (vWidth : D ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/n)
-    (rWidth : L ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/p) :
-    markedComponentQuarterRoom (relabelListPathsFin (restrictListPaths paths A B)) k n p := by
+/-- Ordinal relabeling does not change incidence mass. -/
+theorem relabelListPathsFin_mass {I V : Type*} [LinearOrder I] [Fintype I]
+    [LinearOrder V] [Fintype V] (paths : I → List V) :
+    (∑ i, (relabelListPathsFin paths i).length) = ∑ i, (paths i).length := by
+  let ordI : Fin (Fintype.card I) ≃o I := Fintype.orderIsoFinOfCardEq I rfl
+  simp only [relabelListPathsFin, List.length_map]
+  exact Equiv.sum_comp ordI.toEquiv (fun i => (paths i).length)
+
+/-- An incidence rectangle inherits either local room test independently
+when its actual splitting width is at least the reference width. -/
+theorem markedComponentQuarterRoom_transport {n p k : ℕ}
+    (paths : Fin p → List (Fin n)) (A : Finset (Fin n)) (B : Finset (Fin p)) :
+    let quarter := restrictListPaths paths A B
+    let small := relabelListPathsFin quarter
+    let m := ∑ i : B, (quarter i).length
+    (∀ D, D ≤ 2*m/n → markedDegreeRoomAt paths k D → markedDegreeRoomAt small k (2*m/n)) ∧
+    (∀ L, L ≤ 2*m/p → markedRowRoomAt paths k L → markedRowRoomAt small k (2*m/p)) := by
   let quarter := restrictListPaths paths A B
   let small := relabelListPathsFin quarter
   let m := ∑ i : B, (quarter i).length
@@ -71,18 +80,13 @@ theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
     obtain ⟨y, hy, equal⟩ := List.mem_map.mp on
     have yEq : y = ordV x := by simpa only [OrderIso.apply_symm_apply] using congrArg ordV equal
     exact mem_restrictListPath.mp (yEq ▸ hy)
-  have equalMass : (∑ i, (small i).length) = m := by
-    simp only [small, relabelListPathsFin, List.length_map]
-    exact Equiv.sum_comp ordI.toEquiv (fun i => (quarter i).length)
-  change markedComponentRoomAt small k (2*(∑ i, (small i).length)/n) (2*(∑ i, (small i).length)/p)
-  rw [equalMass]
   constructor
-  · intro v
+  · intro D vWidth fit v
     let f := quarterMarkedDegreeHom parent project (fun {_ _} h => present h) k v
     have inj : Function.Injective f := fun _ _ e =>
       Subtype.ext (parent.injective (congrArg (fun x :
         occurrences (fun i => (paths i).toFinset) (project v) => x.val) e))
-    rcases fit.1 (project v) with smallDegree | smallComponent
+    rcases fit (project v) with smallDegree | smallComponent
     · left
       have count := Fintype.card_le_of_injective f inj
       simp only [Fintype.card_coe] at count
@@ -90,11 +94,11 @@ theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
     · right
       exact fun c => (packingComponentVertices_card_le_of_injective_hom f inj c).trans
         ((smallComponent (c.map f)).trans (Nat.div_le_div_right vWidth))
-  · intro i
+  · intro L rWidth fit i
     let f := quarterMarkedRowHom parent project (fun {_ _} h => present h) k i
     have inj : Function.Injective f := fun _ _ e =>
       Subtype.ext (project.injective (congrArg (fun x : (paths (parent i)).toFinset => x.val) e))
-    rcases fit.2 (parent i) with smallRow | smallComponent
+    rcases fit (parent i) with smallRow | smallComponent
     · left
       have count := Fintype.card_le_of_injective f inj
       simp only [Fintype.card_coe] at count
@@ -102,6 +106,21 @@ theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
     · right
       exact fun c => (packingComponentVertices_card_le_of_injective_hom f inj c).trans
         ((smallComponent (c.map f)).trans (Nat.div_le_div_right rWidth))
+
+/-- Restriction and ordinal relabeling transport the local room
+condition along lower bounds for the actual splitting widths. -/
+theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
+    {paths : Fin p → List (Fin n)} (A : Finset (Fin n)) (B : Finset (Fin p))
+    (fit : markedComponentRoomAt paths k D L)
+    (vWidth : D ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/n)
+    (rWidth : L ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/p) :
+    markedComponentQuarterRoom (relabelListPathsFin (restrictListPaths paths A B)) k n p := by
+  have transport := markedComponentQuarterRoom_transport (k := k) paths A B
+  have equalMass := relabelListPathsFin_mass (restrictListPaths paths A B)
+  unfold markedComponentQuarterRoom
+  dsimp only
+  rw [equalMass]
+  exact ⟨transport.1 D vWidth fit.1, transport.2 L rWidth fit.2⟩
 
 /-- Restriction and ordinal relabeling preserve the original
 component bounds, and each eligible rectangle has sufficient width. -/

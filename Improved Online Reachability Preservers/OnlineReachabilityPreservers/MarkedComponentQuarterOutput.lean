@@ -52,29 +52,23 @@ theorem quarterComponentBinBudget {q m : ℕ} (positive : 0 < q) :
       have extra : 3*(W*(m/C)) ≤ 4*m := by simpa only [Nat.mul_assoc] using otherCharge
       omega
 
-/-- Peel below one quarter of each splitting width and retain at
-least one twelfth of the mass when the copy counts satisfy the charge bounds. -/
-theorem regularization_list_output_average_peel_component_packing {W J : Type*}
+/-- Peel after width-capping when the total charge allows the
+desired retention factor at the witness's own averages. -/
+theorem regularization_list_output_average_peel_after_caps {W J : Type*}
     [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
-    {k n p D L : ℕ} (after : J → List W)
+    {k n p D L retention : ℕ} (after : J → List W)
     (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
     (vSize : Fintype.card W ≤ n) (iSize : Fintype.card J ≤ p)
     (length : ∀ i, (after i).length ≤ L)
     (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D)
-    (lossV : 6*D*Fintype.card W ≤ 11*(∑ i, (after i).length))
-    (lossI : 6*L*Fintype.card J ≤ 11*(∑ i, (after i).length)) :
+    (loss : (retention : ℝ)*((D : ℝ)/4 * Fintype.card W + (L : ℝ)/4 * Fintype.card J) +
+      (∑ i, (after i).length : ℕ) ≤ (retention : ℝ)*(∑ i, (after i).length : ℕ)) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
-      (∑ i, (after i).length) ≤ 12*(∑ i, (clean i).length) ∧
+      (∑ i, (after i).length) ≤ retention*(∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
   let M := ∑ i, (after i).length
   let Z (i : J) := (after i).toFinset
-  have vLoss : (D : ℝ)/4 * Fintype.card W ≤ 11*(M : ℝ)/24 := by
-    have real : 6*(D : ℝ)*Fintype.card W ≤ 11*(M : ℝ) := by exact_mod_cast lossV
-    linarith only [real]
-  have iLoss : (L : ℝ)/4 * Fintype.card J ≤ 11*(M : ℝ)/24 := by
-    have real : 6*(L : ℝ)*Fintype.card J ≤ 11*(M : ℝ) := by exact_mod_cast lossI
-    linarith only [real]
   have total : (∑ i, (Z i).card) = M :=
     sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (afterSimple i))
   obtain ⟨A,_,B,_,keep,minDegree,minLength⟩ := rectanglePaths_prune Z (univ : Finset W) (univ : Finset J)
@@ -110,18 +104,49 @@ theorem regularization_list_output_average_peel_component_packing {W J : Type*}
   · simpa only [Fintype.card_coe] using (card_le_univ A).trans vSize
   · simpa only [Fintype.card_coe] using (card_le_univ B).trans iSize
   · rw [cleanMass, mass]
-    exact_mod_cast (show (M : ℝ) ≤ 12*((∑ i : B, (rectanglePaths Z A B i).card : ℕ) : ℝ) by
-      linarith only [vLoss, iLoss, keep])
+    have scaled := mul_le_mul_of_nonneg_left keep (show (0 : ℝ) ≤ retention by positivity)
+    exact_mod_cast (show (M : ℝ) ≤ (retention : ℝ)*((∑ i : B, (rectanglePaths Z A B i).card : ℕ) : ℝ) by
+      change (retention : ℝ)*((D : ℝ)/4 * Fintype.card W + (L : ℝ)/4 * Fintype.card J) +
+        (M : ℝ) ≤ (retention : ℝ)*(M : ℝ) at loss
+      nlinarith only [scaled, loss])
   · rw [cleanMass, mass]
     exact (rectanglePaths_mass_le Z A B).trans_eq total
 
-/-- Each endpoint fits in a single bin or has marked components no
-larger than one quarter of its corresponding width. -/
+/-- Peel below one quarter of each splitting width and retain at
+least one twelfth of the mass when the copy counts satisfy the charge bounds. -/
+theorem regularization_list_output_average_peel_component_packing {W J : Type*}
+    [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
+    {k n p D L : ℕ} (after : J → List W)
+    (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
+    (vSize : Fintype.card W ≤ n) (iSize : Fintype.card J ≤ p)
+    (length : ∀ i, (after i).length ≤ L)
+    (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D)
+    (lossV : 6*D*Fintype.card W ≤ 11*(∑ i, (after i).length))
+    (lossI : 6*L*Fintype.card J ≤ 11*(∑ i, (after i).length)) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      (∑ i, (after i).length) ≤ 12*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
+  have v : 6*(D : ℝ)*Fintype.card W ≤ 11*((∑ i, (after i).length : ℕ) : ℝ) := by
+    exact_mod_cast lossV
+  have r : 6*(L : ℝ)*Fintype.card J ≤ 11*((∑ i, (after i).length : ℕ) : ℝ) := by
+    exact_mod_cast lossI
+  exact regularization_list_output_average_peel_after_caps (retention := 12)
+    after afterSimple legalAfter vSize iSize length degree (by linarith only [v, r])
+
+/-- Every vertex fits in one bin or has small marked components. -/
+def markedDegreeRoomAt {a b : ℕ} (paths : Fin b → List (Fin a)) (k D : ℕ) : Prop :=
+  ∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D ∨
+    ∀ c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ D/4
+
+/-- Every row fits in one bin or has small marked components. -/
+def markedRowRoomAt {I V : Type*} [DecidableEq V] (paths : I → List V) (k L : ℕ) : Prop :=
+  ∀ i, (paths i).toFinset.card ≤ L ∨
+    ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ L/4
+
+/-- Test each axis at its own width. -/
 def markedComponentRoomAt {a b : ℕ} (paths : Fin b → List (Fin a)) (k D L : ℕ) : Prop :=
-  (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D ∨
-    ∀ c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ D/4) ∧
-  (∀ i, (paths i).toFinset.card ≤ L ∨
-    ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ L/4)
+  markedDegreeRoomAt paths k D ∧ markedRowRoomAt paths k L
 
 /-- Test both axes at the splitting widths of the chosen rectangle. -/
 def markedComponentQuarterRoom {a b : ℕ} (paths : Fin b → List (Fin a)) (k n p : ℕ) : Prop :=
