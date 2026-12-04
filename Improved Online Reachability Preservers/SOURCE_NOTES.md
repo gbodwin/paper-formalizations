@@ -687,6 +687,25 @@ rectangle.
 · [Adjacent pairs after copying](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L200)
 · [Regular full-free example](OnlineReachabilityPreservers/FullMarkedQuarterChargeAudit.lean#L247).
 
+Full exclusion is preserved under injective reindexing of the rows.
+A permutation can therefore be chosen before degree copying, with
+the original mass, budgets, and cutoff unchanged. For a simple full-free
+quarter with positive budgets and \(m\ge2n\), the additive bound
+\(m\le6X+4E\) holds with the charge \(E\) measured in the chosen order.
+A charge of at most \(M/18\) at the original widths after reordering
+gives a frozen witness of mass at least \(M/32\) for simple full-free
+input with \(M\) at least both positive budgets. For output-average
+cleaning, a dense family only needs one permutation with a fitting
+quarter of small charge. The indexed bound is \(M/396\) and the
+distinct nonempty bound at \(k\ge2\) is \(M/7128\) with a supplied
+same-index sublist. The low-mass witness remains part of both
+output-average theorems.
+[Full exclusion under reindexing](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L14)
+· [Quarter bound in a prescribed order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L23)
+· [Frozen caps in a prescribed order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L42)
+· [Indexed cleaning with a chosen order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L66)
+· [Distinct nonempty cleaning with a chosen order](OnlineReachabilityPreservers/FullMarkedRowOrder.lean#L89).
+
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
 charge each marked component in an overlong row for its size above
