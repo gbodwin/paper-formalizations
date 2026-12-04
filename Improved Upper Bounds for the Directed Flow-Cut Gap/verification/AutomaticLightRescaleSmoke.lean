@@ -86,6 +86,23 @@ private def checkStoredPriceConstructor (factor tightFactor : ℕ)
     throw (IO.userError "a refused input performed price arithmetic")
   IO.println s!"PASS stored price constructor preserves {expected.length} cuts and the preparation fee, price work {priceFee}"
 
+
+private def checkStoredOracleConstructor (factor tightFactor : ℕ) : IO Unit := do
+  let (accepted, paid) := RationalDemandLightFamily.tryAutoStoredOracleCuts A w 4 factor
+  let (refused, refusedPaid) := RationalDemandLightFamily.tryAutoStoredOracleCuts twoPaths twoWeights 4 tightFactor
+  let (invalid, invalidPaid) := RationalDemandLightFamily.tryAutoStoredOracleCuts A w 4 0
+  let (_, visits, closures, prices) := RationalDemandLightFamily.tryAutoCountedCuts A w 4 factor
+  let old := RationalDemandLightFamily.tryAutoStoredPriceCuts A w 4 factor
+  unless accepted == old && paid.visits == visits && paid.closureChecks == closures &&
+      paid.priceChecks == prices && 0 < paid.priceUnits do
+    throw (IO.userError "binary price search changed the stored constructor result or search counters")
+  let empty (p : StoredPriceOracleHistory.OracleWork) : Bool :=
+    p.priceUnits == 0 && p.visits == 0 && p.closureChecks == 0 && p.priceChecks == 0
+  unless refused.1.1.isNone && refused.2 == 0 && empty refusedPaid &&
+      invalid == ((none, 4), 0) && empty invalidPaid do
+    throw (IO.userError "a refused input reached priced search")
+  IO.println s!"PASS binary price search preserves {(accepted.1.1.getD []).length} cuts and {visits}/{closures}/{prices} calls, search price work {paid.priceUnits}"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -156,3 +173,4 @@ def main : IO Unit := do
   checkPackedCutConstruction factor tightFactor automatic
   checkCountedConstructor factor tightFactor automatic
   checkStoredPriceConstructor factor tightFactor automatic
+  checkStoredOracleConstructor factor tightFactor

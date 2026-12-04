@@ -1403,4 +1403,16 @@ theorem original_factor {n : ℕ} (A : Adjacency n) (w : Weights n) (c : Edge n 
   apply run_spec A w c (k : ℚ≥0)
   simpa only [NNRat.cast_natCast] using ExactFlowCutGap.efg_bound n W (graph A) (weights w) rfl
 
+/-- The demand-closure predicate used for candidates already restricted to actual
+arcs by the corridor search. -/
+def corridorFeasible {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
+  checkClosedDemands A D X
+
+theorem corridorSearchWork_eq {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    corridorSearchWork A D avoid c =
+      priceBoundCutWork (corridorFeasible A D) (fun X => ∑ e ∈ X, c e)
+        (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none
+        (allowedCorridorArcs A D avoid).reverse := rfl
+
 end DirectedFlowCutGap.RationalExactEdgeOracle

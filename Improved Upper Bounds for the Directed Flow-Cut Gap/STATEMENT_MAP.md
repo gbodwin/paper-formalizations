@@ -1325,3 +1325,17 @@ The executable fixture preserves the earlier accepted cuts and checks
 zero additional price work for both refusals. Search internals, oracle
 price interpretation and structural addressed-machine bit time remain
 outside this ledger.
+
+The guarded stored-price search in
+[RationalDemandLightFamily](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+also evaluates reached candidate sums, first-demand two-hop lower bounds and
+price comparisons on stored binary fractions. Its history theorem preserves
+the optional ordered cuts, earlier preparation fee and stored price-update fee.
+[StoredCorridorTree](DirectedFlowCutGap/StoredCorridorTree.lean) proves that each
+search returns the same cut and call counts as the original exact search, with
+a width-dependent arithmetic charge per visited node.
+[StoredPriceOracleHistory](DirectedFlowCutGap/StoredPriceOracleHistory.lean)
+bounds accumulated price work by the total node visits and the maximum stored
+price width. Both refusal branches have zero search activity. Feasibility
+closure, corridor construction, horizon computation and addressed-machine
+costs remain separate obligations.

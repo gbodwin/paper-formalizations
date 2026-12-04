@@ -7,6 +7,7 @@ import DirectedFlowCutGap.RationalWeightedLightBudget
 import DirectedFlowCutGap.RationalPrunedEdgeFamily
 import DirectedFlowCutGap.BinaryRawRational
 import DirectedFlowCutGap.RationalUniversalEdgeFactor
+import DirectedFlowCutGap.StoredPriceOracleHistory
 
 /-! Build a uniform cut list after checking the clipped or rescaled rational
 instance at the original factor. -/
@@ -1896,5 +1897,74 @@ theorem tryAutoStoredPriceCuts_price_work_le (A : Adjacency n) (w : Weights n) (
         (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
         (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
         (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe))
+
+
+/-- Execute the guarded cut constructor with binary sums and comparisons at
+the reached search nodes. Price work and search calls have separate ledgers. -/
+def tryAutoStoredOracleCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    ((Option (List (Finset (Edge n))) × ℕ) × ℕ) × StoredPriceOracleHistory.OracleWork :=
+  let accepted := acceptedPackedWeights A w k factor
+  match accepted.1 with
+  | none => (((none, accepted.2), 0), ⟨0, 0, 0, 0⟩)
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    let result := StoredPriceOracleHistory.buildRaised A q factor k cutoff.1 params.1.1 params.1.2
+    (((some result.1.1.cuts, accepted.2), cutoff.2 + params.2 + result.1.2), result.2)
+
+theorem tryAutoStoredOracleCuts_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoStoredOracleCuts A w k factor).1 = tryAutoStoredPriceCuts A w k factor := by
+  unfold tryAutoStoredOracleCuts tryAutoStoredPriceCuts
+  dsimp only
+  split
+  · rfl
+  · simp only [StoredPriceOracleHistory.buildRaised_value]
+
+theorem tryAutoStoredOracleCuts_oracle_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let guard := acceptedPackedWeights A w k factor
+    let c := cutoffInputWidth k factor
+    let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+    let work := (tryAutoStoredOracleCuts A w k factor).2
+    work.priceUnits ≤ match guard.1 with
+      | none => 0
+      | some q => work.visits * StoredPriceOracleHistory.corridorBudget n
+          (BinaryLightPriceHistory.priceWidth (horizon A q factor k) (3*storedWidth+5)) := by
+  let c := cutoffInputWidth k factor
+  let storedWidth := max (2 * max (width+1) (n*(width+3)+1)+2) (3*c+1)
+  have cutLe : 3*c+1 ≤ storedWidth := le_max_right _ _
+  have parameterLe : 2*c+1 ≤ storedWidth := le_trans (by omega) cutLe
+  have positive : 1 ≤ storedWidth := le_trans (by omega) cutLe
+  obtain ⟨cutFit, _⟩ := binaryLightCutoff_width_and_work k factor
+  obtain ⟨rateFit, stepFit, _⟩ := storedPriceParameters_bounds k factor
+  unfold tryAutoStoredOracleCuts
+  dsimp only
+  split
+  · exact le_rfl
+  · rename_i _ q accepted
+    have weightEq := acceptedStoredWeight_eq A w q k factor accepted
+    have adjustedFit (e : Edge n) : BinaryRational.StoredBounded q[e.1.val][e.2.val] storedWidth := by
+      rw [weightEq]
+      exact BinaryFractionalWalkBounds.stored_mono
+        (prepareAutoRescaleWithWork_stored A w k factor fit e.1 e.2) (le_max_left _ _)
+    exact StoredPriceOracleHistory.buildRaised_work_le A q factor k _ _ _ positive adjustedFit
+      (BinaryFractionalWalkBounds.stored_mono cutFit cutLe)
+      (BinaryFractionalWalkBounds.stored_mono rateFit parameterLe)
+      (BinaryFractionalWalkBounds.stored_mono stepFit parameterLe)
+
+theorem tryAutoStoredOracleCuts_calls_le (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let guard := acceptedPackedWeights A w k factor
+    let work := (tryAutoStoredOracleCuts A w k factor).2
+    work.visits ≤ (match guard.1 with
+      | none => 0
+      | some q => horizon A q factor k * StoredPriceOracleHistory.corridorVisitCap
+          A (demands A q) (RationalOriginalEdgeFamily.light A q factor k)) ∧
+      work.closureChecks ≤ 2 * work.visits ∧ work.priceChecks ≤ work.visits := by
+  unfold tryAutoStoredOracleCuts
+  dsimp only
+  split
+  · simp
+  · rename_i _ q accepted
+    exact StoredPriceOracleHistory.buildRaised_calls_le A q factor k _ _ _
 
 end DirectedFlowCutGap.RationalDemandLightFamily
