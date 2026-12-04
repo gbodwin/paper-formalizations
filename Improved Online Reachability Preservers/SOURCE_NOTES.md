@@ -947,6 +947,24 @@ and a distinct nonempty version for literal inputs.
 · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L177)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L202).
 
+The preceding cutoff-seven budgets are sufficient conditions. A dense
+family of two-hub templates embedded into regular high-girth supports
+has \(n=N\), \(p=502N\), \(M=4502N\), and \(L=35\). Its paths are
+distinct, simple, and nonempty, have unique intersections, and exclude
+full bridges through seven. The local template excludes full bridges
+at all cutoffs. Each support contributes at least 932 distinct ordered
+hub-satellite pairs whose closing span is at least 35. Consequently
+the total span charge is at least \(32620N\), and every choice of
+shifted cuts at width 35 exposes at least \(932N\) pairs. Both lower
+bounds exceed the respective sufficient budgets. This example concerns
+the two numerical tests for repair. The general regularization
+conclusion remains open.
+[Local template](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L31)
+· [Local full bridge exclusion](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L191)
+· [Local cyclic comparisons](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L324)
+· [Dense counterexample to both budgets](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L663).
+
+
 
 
 For cleaning at the original averages in full mode, ordinary degree
