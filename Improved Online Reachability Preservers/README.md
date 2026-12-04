@@ -2982,8 +2982,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   common vertices, branching incidences carry at most one tenth of the
   original mass and the repair keeps at least three fifths.
   [Repair bound](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L186)
-  · [Common-vertex charge](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L383)
-  · [Three-fifths witness](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L401).
+  · [Common-vertex charge](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L402)
+  · [Three-fifths witness](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L420).
 - An ordered forest with at most one later successor at each occurrence
   can be split into groups of at most \(B\) occurrences by deleting at most
   one occurrence per \(B+1\) original occurrences. Each surviving edge lies
@@ -13386,7 +13386,7 @@ mass and minimizes both the excess and the individual unmarked overlap
 lengths, so either budget is feasible exactly when the canonical marking
 passes it.
 
-[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
+[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L406) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
 
 **Half-five cleaning by connected blocks of opposite comparisons.**
 Join the four incidences supporting each opposite comparison and take
@@ -13409,3 +13409,18 @@ The sum of the separately rounded block estimates is at least the
 whole-family estimate. This also covers the maximum-overlap formula,
 whose unrounded guarantee improves when the bound on overlap decreases.
 [Canonical marking within a block](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L31) · [Unique owner of each opposite pair](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L110) · [Exact unmarked overlap-excess sum](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L212) · [Dominance of the blockwise retention bound](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L274).
+
+**Nonempty-row credit for dynamic half-five repair.**
+Each opposite-pair charge goes to a cell after the first in its earlier
+row. For a compatible marking, let \(T\) count the nonempty
+unmarked sublists before dynamic deletion. The intermediate repair
+keeps all protected cells and reaches \(6M+4P+3T\le10K+E\).
+For simple half-five-free input with positive original budgets at most
+the input mass, \(20E\le M+80P+60T\) suffices for both budgets, all
+four original-average caps, and retention \(M/2000\). The literal
+version assumes distinct nonempty original rows. The canonical
+blockwise version can choose this estimate separately in each block
+before adding its retention bounds. It gives the same caps when the
+sum reaches \(119M/200\).
+
+[Charge only cells after the first](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L324) · [Nonempty-row credit for dynamic repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Indexed original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L247) · [Distinct nonempty original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L264) · [Indexed blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L58) · [Distinct nonempty blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L73).

@@ -366,13 +366,13 @@ private theorem potential_at_degree_two_le_cells_add_excess (rows : Fin p → Li
       (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _))
 
 /-- The dynamic repair keeps three fifths of the original mass minus
-one tenth of the total overlap excess beyond two. This uses the entire
-sequence of surviving labels even for initially long overlaps. -/
-theorem exists_partner_repair_with_overlap_excess (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+one tenth of the total overlap excess beyond two, with credit of three
+tenths for each nonempty original row. -/
+theorem exists_partner_repair_with_overlap_excess_and_nonempty_credit (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 3) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       UniqueOppositePartnersAtVertices kept ∧
-      6*(∑ i, (rows i).length) ≤ 10*(∑ i, (kept i).length) + oppositePairOverlapExcess rows := by
+      6*(∑ i, (rows i).length) + 3*(∑ i, if rows i = [] then 0 else 1) ≤ 10*(∑ i, (kept i).length) + oppositePairOverlapExcess rows := by
   let occupied := pieceIncidences rows univ
   obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
   obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
@@ -381,9 +381,37 @@ theorem exists_partner_repair_with_overlap_excess (rows : Fin p → List V) (sim
   have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
   have firstLe := card_le_card firstSub
   have secondLe := card_le_card secondSub
-  have initial := survivingOppositePotential_le_mass rows occupied free
+  have tails : survivingOppositePotential rows occupied ≤ ∑ i, ((rows i).drop 1).length := by
+    calc
+      _ ≤ ∑ a ∈ orderedOppositePairs rows, ((originalCommon rows a).card - 1) := by
+        apply sum_le_sum
+        intro a _
+        exact Nat.sub_le_sub_right (card_filter_le _ _) _
+      _ ≤ _ := orderedOppositePairs_sum_common_sub_one_le_tail_mass rows free (by decide)
+  have total : (∑ i, ((rows i).drop 1).length) + (∑ i, if rows i = [] then 0 else 1) =
+      ∑ i, (rows i).length := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    cases rows i <;> simp
+  have initial : survivingOppositePotential rows occupied + (∑ i, if rows i = [] then 0 else 1) ≤
+      ∑ i, (rows i).length := by omega
   have intermediate := potential_at_degree_two_le_cells_add_excess rows middle firstDegree
   exact ⟨kept,sub,unique,by omega⟩
+
+
+/-- The dynamic repair keeps three fifths of the original mass minus
+one tenth of the total overlap excess beyond two. This uses the entire
+sequence of surviving labels even for initially long overlaps. -/
+theorem exists_partner_repair_with_overlap_excess (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 3) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      6*(∑ i, (rows i).length) ≤ 10*(∑ i, (kept i).length) + oppositePairOverlapExcess rows := by
+  obtain ⟨kept,sub,unique,mass⟩ :=
+    exists_partner_repair_with_overlap_excess_and_nonempty_credit rows simple free
+  exact ⟨kept,sub,unique,(Nat.le_add_right _ _).trans mass⟩
+
 
 end DynamicPotential
 

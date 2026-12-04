@@ -320,22 +320,31 @@ theorem multipleLaterPartnerCount_le_pairs {V : Type*} [Fintype V] [DecidableEq 
   rwa [Fintype.card_coe, Fintype.card_coe, card_sigma] at count
 
 /-- Every common vertex except the first in the earlier row charges
-a distinct input incidence, even across all opposite pairs. -/
-theorem orderedOppositePairs_sum_common_sub_one_le_mass {V : Type*} [Fintype V] [DecidableEq V]
+a distinct input incidence other than the first cell of its row. -/
+theorem orderedOppositePairs_sum_common_sub_one_le_tail_mass {V : Type*} [Fintype V] [DecidableEq V]
     {p k : ℕ} (rows : Fin p → List V) (free : HalfBridgeFree (Before rows) k) (three : 3 ≤ k) :
     (∑ a ∈ orderedOppositePairs rows, (((rows a.1).toFinset ∩ (rows a.2).toFinset).card - 1)) ≤
-      ∑ i, (rows i).length := by
+      ∑ i, ((rows i).drop 1).length := by
   classical
   let pairs := orderedOppositePairs rows
   let charges (a : Fin p × Fin p) := (univ : Finset V).filter (fun x => LaterReversePartner rows x a.1 a.2)
   let triples := pairs.sigma charges
-  let original := (univ : Finset (Fin p)).sigma (fun i => (rows i).toFinset)
+  let original := (univ : Finset (Fin p)).sigma (fun i => ((rows i).drop 1).toFinset)
   have bound : triples.card ≤ original.card := by
     apply card_le_card_of_injOn (fun z : Σ _ : Fin p × Fin p, V => (⟨z.1.1, z.2⟩ : Σ _ : Fin p, V))
     · intro z on
       have admitted := (mem_filter.mp (mem_sigma.mp on).2).2
       obtain ⟨_, _, before, _⟩ := admitted
-      exact mem_sigma.mpr ⟨mem_univ _, List.mem_toFinset.mpr before.2.1⟩
+      refine mem_sigma.mpr ⟨mem_univ _, List.mem_toFinset.mpr ?_⟩
+      cases hrow : rows z.1.1 with
+      | nil => exact (by simpa [hrow] using before.2.1 : False).elim
+      | cons head tail =>
+        have tailMem : z.2 ∈ head :: tail := by simpa only [hrow] using before.2.1
+        rcases List.mem_cons.mp tailMem with isHead | onTail
+        · have order := before.2.2
+          rw [hrow, isHead, List.idxOf_cons_self] at order
+          omega
+        · simpa only [hrow, List.drop_succ_cons, List.drop_zero] using onTail
     · rintro ⟨⟨i,j⟩,v⟩ first ⟨⟨i',j'⟩,v'⟩ second equal
       have parent : i = i' := congrArg Sigma.fst equal
       have vertex : v = v' := congrArg (fun z : Σ _ : Fin p, V => z.2) equal
@@ -376,6 +385,16 @@ theorem orderedOppositePairs_sum_common_sub_one_le_mass {V : Type*} [Fintype V] 
     _ ≤ _ := by
       rw [card_sigma]
       exact sum_le_sum (fun i _ => List.toFinset_card_le _)
+
+
+/-- Every common vertex except the first in the earlier row charges
+a distinct input incidence, even across all opposite pairs. -/
+theorem orderedOppositePairs_sum_common_sub_one_le_mass {V : Type*} [Fintype V] [DecidableEq V]
+    {p k : ℕ} (rows : Fin p → List V) (free : HalfBridgeFree (Before rows) k) (three : 3 ≤ k) :
+    (∑ a ∈ orderedOppositePairs rows, (((rows a.1).toFinset ∩ (rows a.2).toFinset).card - 1)) ≤
+      ∑ i, (rows i).length := by
+  exact (orderedOppositePairs_sum_common_sub_one_le_tail_mass rows free three).trans
+    (Finset.sum_le_sum fun i _ => (List.drop_sublist _ _).length_le)
 
 
 /-- If every opposite pair has at least t+1 common vertices,

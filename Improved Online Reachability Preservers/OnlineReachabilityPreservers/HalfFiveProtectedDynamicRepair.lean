@@ -215,4 +215,69 @@ theorem regularization_literal_frozen_half_five_of_overlap_excess {n : ℕ}
         rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
+
+/-- The number of rows with at least one unmarked incidence. -/
+noncomputable def unmarkedNonemptyRowCount (rows : Fin p → List V) (marks : Fin p → V → Option (Fin p)) : ℕ :=
+  ∑ i, if unmarkedOppositeRows rows marks i = [] then 0 else 1
+
+/-- Retain all protected cells and credit each nonempty unmarked row. -/
+theorem exists_partner_repair_with_unmarked_overlap_nonempty_credit (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      6*(∑ i, (rows i).length) + 4*protectedIncidenceCount rows marks +
+        3*unmarkedNonemptyRowCount rows marks ≤
+        10*(∑ i, (kept i).length) + oppositePairOverlapExcess (unmarkedOppositeRows rows marks) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have residualFree : HalfBridgeFree (Before residual) 3 :=
+    localOrderAdmissible_of_sublist (half := true) simple sub free
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_with_overlap_excess_and_nonempty_credit residual
+    (fun i => (sub i).nodup (simple i)) residualFree
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  change 6*(∑ i, (residual i).length) + 3*unmarkedNonemptyRowCount rows marks ≤
+    10*(∑ i, (small i).length) + oppositePairOverlapExcess (unmarkedOppositeRows rows marks) at mass
+  simp only [residual] at mass
+  exact ⟨kept,keptSub,allMarked,partnerUnique,by omega⟩
+
+/-- Credit the nonempty unmarked rows as well as protected mass
+in the overlap excess budget for original-average half-five cleaning. -/
+theorem regularization_list_frozen_half_five_of_nonempty_credit {n : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : 20*oppositePairOverlapExcess (unmarkedOppositeRows rows marks) ≤
+      (∑ i, (rows i).length) + 80*protectedIncidenceCount rows marks +
+        60*unmarkedNonemptyRowCount rows marks)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_partner_mass rows simple free _ hn hp dense long
+  obtain ⟨kept,sub,_,unique,mass⟩ := exists_partner_repair_with_unmarked_overlap_nonempty_credit rows simple
+    (fun _ h => free (h.trans (by decide))) marks matched
+  exact ⟨kept,sub,unique,by omega⟩
+
+/-- The nonempty-row credit gives a literal distinct nonempty witness. -/
+theorem regularization_literal_frozen_half_five_of_nonempty_credit {n : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : 20*oppositePairOverlapExcess (unmarkedOppositeRows rows marks) ≤
+      (∑ i, (rows i).length) + 80*protectedIncidenceCount rows marks +
+        60*unmarkedNonemptyRowCount rows marks)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,simple,allowed,lower,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_nonempty_credit
+        rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
+
 end OnlineReachabilityPreservers
