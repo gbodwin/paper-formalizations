@@ -1775,13 +1775,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(D\), the dense case \(M>8\max(n,p)\) uses the sufficient condition
   \(3(L^3|D|+A)\le L^3M\) for a frozen \(M/104\) witness at the same
   cutoff and under the same input and count assumptions.
-  [Cover via either closing endpoint](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L34)
-  · [Charge the cheaper side on each row](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L113)
-  · [Realize the individual row choices](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L133)
-  · [Compare with both-endpoint charges](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L151)
-  · [Choose cuts and the resulting contact cover](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L165)
-  · [Indexed one-third oriented contact budget](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L200)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L220).
+  [Cover via either closing endpoint](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L131)
+  · [Charge the cheaper side on each row](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L194)
+  · [Realize the individual row choices](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L214)
+  · [Compare with both-endpoint charges](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L232)
+  · [Choose cuts and the resulting contact cover](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L246)
+  · [Indexed one-third oriented contact budget](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L281)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L301).
 - The earlier or later side of a closing row can depend on that row’s
   shift. Fix one possible closing phase and charge the two other phases
   only for surviving events that can occur at it. Group their charges
@@ -1799,6 +1799,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Choose shifts and the phase-dependent cover](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L284)
   · [Indexed one-third phase-dependent budget](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L345)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L365).
+- After fixing a possible closing phase, choose a side separately
+  for each surviving directed triangle with a distinguished closing
+  row. The choices may differ between triangles on the same row.
+  Minimize the sum of the conditional contact charges over these
+  assignments and sum the minima over all rows and closing phases.
+  This sum \(A\) is at most the charge for assigning a common side
+  to all triangles on a row at a given phase. The selected endpoints
+  cover the surviving split triangles. Their union with the initial
+  original-incidence mask \(D\) covers every original split triangle.
+  The dense test
+  \(3(L^3|D|+A)\le L^3M\) for \(M>8\max(n,p)\) gives a frozen
+  \(M/104\) witness under the same input and count assumptions.
+  [Cover each triangle by its selected endpoint](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L27)
+  · [Minimize each row and phase over endpoint assignments](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L21)
+  · [Compare with one side per row and phase](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L47)
+  · [Choose shifts and the endpoint cover](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L60)
+  · [Indexed one-third triangle endpoint budget](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L118)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenComparisonOrientation.lean#L138).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

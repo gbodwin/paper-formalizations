@@ -6,9 +6,92 @@ original row before counting the resulting shifted contact cover. -/
 namespace OnlineReachabilityPreservers
 
 open Finset
+open scoped Sigma.Lex
 local notation "Before" => SourceAudit.BeforeIn
 
 variable {I J V : Type*} [DecidableEq V] [LinearOrder I] [Fintype I] [Fintype J] [Fintype V]
+
+def SplitCyclicTriangle.shiftPattern {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (tri : SplitCyclicTriangle paths pieces parent) : TriangleShiftPattern I V :=
+  ⟨parent tri.closingEndPiece, parent tri.firstPiece, parent tri.secondPiece, tri.x, tri.y, tri.z⟩
+
+/-- Select a side for each individual closing pattern, retaining only
+the ordered pair whose second row meets that side. -/
+noncomputable def patternOrientedSplitRowPairs (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) (startSide : TriangleShiftPattern I V → Bool) : Finset (I × I) := by
+  classical
+  exact univ.filter fun pair => ∃ tri : SplitCyclicTriangle paths pieces parent,
+    pair.1 = parent tri.closingEndPiece ∧
+      pair.2 = if startSide tri.shiftPattern then parent tri.secondPiece else parent tri.firstPiece
+
+theorem pattern_oriented_closing_cells_cover_split_triangles
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y) (initial : Finset (I × V))
+    (startSide : TriangleShiftPattern I V → Bool) :
+    let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces parent initial)
+    let active := patternOrientedSplitRowPairs paths kept parent startSide
+    ∀ tri : SplitCyclicTriangle paths pieces parent,
+      (tri.originalIncidences ∩ (initial ∪ activeClosingContactCells paths active)).Nonempty := by
+  classical
+  dsimp only
+  intro tri
+  by_cases prior : Disjoint tri.originalIncidences initial
+  · let survivor := tri.retain_of_disjoint_mask contiguous simple initial prior
+    obtain ⟨closing, first, second⟩ := survivor.comparisons_in_erased_original contiguous simple initial
+    let row := parent tri.closingEndPiece
+    by_cases earlier : startSide survivor.shiftPattern = true
+    · have contact := pairClosingContact_eq_of_shared (@unique) survivor.secondDifferent
+        (mem_erasePieceIncidences.mp closing.1).1 (mem_erasePieceIncidences.mp second.2.1).1
+      refine ⟨(row, tri.x), mem_inter.mpr ⟨?_, ?_⟩⟩
+      · simp [row, SplitCyclicTriangle.originalIncidences, tri.sameClosingRow]
+      · apply mem_union_right
+        apply mem_filter.mpr
+        refine ⟨mem_univ _, (row, parent tri.secondPiece), ?_, contact⟩
+        exact mem_filter.mpr ⟨mem_univ _, survivor, rfl, by rw [ite_eq_left earlier]; rfl⟩
+    · have contact := pairClosingContact_eq_of_shared (@unique) survivor.firstDifferent
+        (mem_erasePieceIncidences.mp closing.2.1).1 (mem_erasePieceIncidences.mp first.1).1
+      refine ⟨(row, tri.y), mem_inter.mpr ⟨?_, ?_⟩⟩
+      · simp [row, SplitCyclicTriangle.originalIncidences]
+      · apply mem_union_right
+        apply mem_filter.mpr
+        refine ⟨mem_univ _, (row, parent tri.firstPiece), ?_, contact⟩
+        exact mem_filter.mpr ⟨mem_univ _, survivor, rfl, by rw [ite_eq_right earlier]; rfl⟩
+  · obtain ⟨cell, on⟩ := not_disjoint_iff_nonempty_inter.mp prior
+    exact ⟨cell, mem_inter.mpr ⟨(mem_inter.mp on).1, mem_union_left _ (mem_inter.mp on).2⟩⟩
+
+/-- A selected-side event must both survive and match the prescribed side. -/
+noncomputable def patternOrientedPairShiftPatterns (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) (startSide : TriangleShiftPattern I V → Bool) (pair : I × I) :
+    Finset (TriangleShiftPattern I V) := by
+  classical
+  exact (survivingPairShiftPatterns paths L initial pair).filter fun t =>
+    pair.2 = if startSide t then t.second else t.first
+
+theorem pattern_oriented_shifted_pair_active_event {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L) (initial : Finset (I × V))
+    (startSide : TriangleShiftPattern I V → Bool) (offset : I → Fin L) (pair : I × I)
+    (inside : let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+              let pieces := packedPathPiece indexes cuts
+              let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+              pair ∈ patternOrientedSplitRowPairs paths kept (·.fst) startSide) :
+    ∃ t ∈ patternOrientedPairShiftPatterns paths L initial startSide pair,
+      offset t.closing ∈ t.closingPhases paths L ∧ offset t.first ∈ t.firstPhases paths L ∧
+        offset t.second ∈ t.secondPhases paths L := by
+  classical
+  obtain ⟨_, tri, row, side⟩ := mem_filter.mp inside
+  let t := tri.shiftPattern
+  obtain ⟨on, closes, first, last⟩ := mem_filter.mp
+    (tri.to_active_shift_pattern indexes ordered simple positive offset initial)
+  have carried : t.first = pair.2 ∨ t.second = pair.2 := by
+    change pair.2 = (if startSide t then t.second else t.first) at side
+    split_ifs at side
+    · exact Or.inr side.symm
+    · exact Or.inl side.symm
+  exact ⟨t, mem_filter.mpr ⟨mem_filter.mpr ⟨on,row.symm,carried,⟨_,first⟩,⟨_,last⟩⟩,side⟩, closes, first, last⟩
 
 /-- For each closing row, choose one endpoint of every split comparison
 on that row, and charge only the other row meeting that endpoint. -/
@@ -31,6 +114,20 @@ theorem orientedSplitCyclicTriangleRowPairs_subset (paths : I → List V) (piece
   · exact mem_filter.mpr ⟨mem_univ _, tri, row, Or.inr side⟩
   · exact mem_filter.mpr ⟨mem_univ _, tri, row, Or.inl side⟩
 
+omit [LinearOrder I] [Fintype J] [Fintype V] in
+private theorem orientedSplitCyclicTriangleRowPairs_eq_pattern (paths : I → List V) (pieces : J → List V)
+    (parent : J → I) (startSide : I → Bool) :
+    orientedSplitCyclicTriangleRowPairs paths pieces parent startSide =
+      patternOrientedSplitRowPairs paths pieces parent (fun t => startSide t.closing) := by
+  classical
+  ext pair
+  simp only [orientedSplitCyclicTriangleRowPairs, patternOrientedSplitRowPairs, mem_filter, mem_univ, true_and]
+  constructor <;> rintro ⟨tri,row,side⟩
+  · have eq := congrArg (fun i : I => if startSide i then parent tri.secondPiece else parent tri.firstPiece) row
+    exact ⟨tri,row,side.trans eq⟩
+  · have eq := congrArg (fun i : I => if startSide i then parent tri.secondPiece else parent tri.firstPiece) row
+    exact ⟨tri,row,side.trans eq.symm⟩
+
 theorem oriented_closing_contact_cells_cover_split_triangles
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
@@ -41,32 +138,10 @@ theorem oriented_closing_contact_cells_cover_split_triangles
     let active := orientedSplitCyclicTriangleRowPairs paths kept parent startSide
     ∀ tri : SplitCyclicTriangle paths pieces parent,
       (tri.originalIncidences ∩ (initial ∪ activeClosingContactCells paths active)).Nonempty := by
-  classical
   dsimp only
-  intro tri
-  by_cases prior : Disjoint tri.originalIncidences initial
-  · let survivor := tri.retain_of_disjoint_mask contiguous simple initial prior
-    obtain ⟨closing, first, second⟩ := survivor.comparisons_in_erased_original contiguous simple initial
-    let row := parent tri.closingEndPiece
-    by_cases earlier : startSide row = true
-    · have contact := pairClosingContact_eq_of_shared (@unique) survivor.secondDifferent
-        (mem_erasePieceIncidences.mp closing.1).1 (mem_erasePieceIncidences.mp second.2.1).1
-      refine ⟨(row, tri.x), mem_inter.mpr ⟨?_, ?_⟩⟩
-      · simp [row, SplitCyclicTriangle.originalIncidences, tri.sameClosingRow]
-      · apply mem_union_right
-        apply mem_filter.mpr
-        refine ⟨mem_univ _, (row, parent tri.secondPiece), ?_, contact⟩
-        exact mem_filter.mpr ⟨mem_univ _, survivor, rfl, by rw [ite_eq_left earlier]; rfl⟩
-    · have contact := pairClosingContact_eq_of_shared (@unique) survivor.firstDifferent
-        (mem_erasePieceIncidences.mp closing.2.1).1 (mem_erasePieceIncidences.mp first.1).1
-      refine ⟨(row, tri.y), mem_inter.mpr ⟨?_, ?_⟩⟩
-      · simp [row, SplitCyclicTriangle.originalIncidences]
-      · apply mem_union_right
-        apply mem_filter.mpr
-        refine ⟨mem_univ _, (row, parent tri.firstPiece), ?_, contact⟩
-        exact mem_filter.mpr ⟨mem_univ _, survivor, rfl, by rw [ite_eq_right earlier]; rfl⟩
-  · obtain ⟨cell, on⟩ := not_disjoint_iff_nonempty_inter.mp prior
-    exact ⟨cell, mem_inter.mpr ⟨(mem_inter.mp on).1, mem_union_left _ (mem_inter.mp on).2⟩⟩
+  rw [orientedSplitCyclicTriangleRowPairs_eq_pattern]
+  exact pattern_oriented_closing_cells_cover_split_triangles contiguous simple (@unique) initial
+    (fun t => startSide t.closing)
 
 /-- For a specified closing side, exclude triangles meeting the other
 row of the pair at the other endpoint. -/
@@ -77,6 +152,19 @@ noncomputable def orientedPairShiftPatterns (paths : I → List V) (L : ℕ)
     pair.2 = if startSide pair.1 then tri.second else tri.first
 
 open scoped Sigma.Lex
+
+private theorem orientedPairShiftPatterns_eq_pattern (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) (startSide : I → Bool) (pair : I × I) :
+    orientedPairShiftPatterns paths L initial startSide pair =
+      patternOrientedPairShiftPatterns paths L initial (fun t => startSide t.closing) pair := by
+  classical
+  ext t
+  simp only [orientedPairShiftPatterns, patternOrientedPairShiftPatterns, mem_filter]
+  constructor <;> rintro ⟨on,side⟩ <;> refine ⟨on, ?_⟩
+  · have row := (mem_filter.mp on).2.1
+    exact side.trans (congrArg (fun i : I => if startSide i then t.second else t.first) row).symm
+  · have row := (mem_filter.mp on).2.1
+    exact side.trans (congrArg (fun i : I => if startSide i then t.second else t.first) row)
 
 theorem oriented_shifted_residual_pair_active_event {paths : I → List V} (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
@@ -89,18 +177,11 @@ theorem oriented_shifted_residual_pair_active_event {paths : I → List V} (inde
     ∃ t ∈ orientedPairShiftPatterns paths L initial startSide pair,
       offset t.closing ∈ t.closingPhases paths L ∧ offset t.first ∈ t.firstPhases paths L ∧
         offset t.second ∈ t.secondPhases paths L := by
-  classical
-  obtain ⟨_, tri, row, side⟩ := mem_filter.mp inside
-  let t : TriangleShiftPattern I V :=
-    ⟨tri.closingEndPiece.fst, tri.firstPiece.fst, tri.secondPiece.fst, tri.x, tri.y, tri.z⟩
-  obtain ⟨on, closes, first, last⟩ := mem_filter.mp
-    (tri.to_active_shift_pattern indexes ordered simple positive offset initial)
-  have carried : t.first = pair.2 ∨ t.second = pair.2 := by
-    change pair.2 = (if startSide pair.1 then t.second else t.first) at side
-    split_ifs at side
-    · exact Or.inr side.symm
-    · exact Or.inl side.symm
-  exact ⟨t, mem_filter.mpr ⟨mem_filter.mpr ⟨on,row.symm,carried,⟨_,first⟩,⟨_,last⟩⟩,side⟩, closes, first, last⟩
+  dsimp only at inside
+  rw [orientedSplitCyclicTriangleRowPairs_eq_pattern] at inside
+  rw [orientedPairShiftPatterns_eq_pattern]
+  exact pattern_oriented_shifted_pair_active_event indexes ordered simple positive initial
+    (fun t => startSide t.closing) offset pair inside
 
 /-- Pay for the contacts on a row when one side is used for that row. -/
 noncomputable def orientedRowContactCharge (paths : I → List V) (L : ℕ)
