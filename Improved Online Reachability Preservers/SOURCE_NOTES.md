@@ -817,6 +817,24 @@ widths and no prescribed total piece budget.
 · [All partitions preserving the incidences](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L368)
 · [Both ordinary width splits](OnlineReachabilityPreservers/FullContiguousSplitWalks.lean#L479).
 
+When distinct rows meet at most once, a repeated row in a shortest
+competing walk needs at least two intervening comparisons and a
+total of at least two comparisons before its first or after its
+second selected appearance. With fewer extensions the input would
+already contain a full bridge of size three or violate unique
+intersections. For input already full-free at cutoff \(k\), the walk
+test is automatic when \(k\le6\). For input already full-seven-free,
+the test excludes exactly six-step walks with a repeat at positions \((0,3),(1,4),(2,5)\).
+Two such repeats in a shortest walk can only use the two outer pairs.
+The finite two-repeat example excludes full bridges at every size
+and has unique intersections. Its common length-two split creates
+a full bridge of size seven.
+[Minimum gaps and extensions](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L46)
+· [Automatic test through six](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L146)
+· [Exact test at seven](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L171)
+· [Two repeated rows](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L204)
+· [Failure of the common length-two split](OnlineReachabilityPreservers/FullContiguousWalkNormalForms.lean#L272).
+
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
 charge each marked component in an overlong row for its size above
