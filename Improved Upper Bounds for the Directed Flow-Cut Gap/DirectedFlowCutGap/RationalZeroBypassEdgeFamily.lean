@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.RationalDirectInstanceFactor
 import DirectedFlowCutGap.RationalZeroClasses
 import DirectedFlowCutGap.RationalPaidCorridorEdgeFamily
 
@@ -138,11 +139,11 @@ theorem roundingFactor_iff (A : Adjacency n) (w : Weights n) (α : ℝ) :
 
 /-- Evaluate the exact integer instance factor after zero-bypass pruning. -/
 def exactFactor (A : Adjacency n) (w : Weights n) : Nat :=
-  RationalInstanceEdgeFactor.leastSupported (pruneBypass A w) w
+  RationalDirectInstanceFactor.evaluate (pruneBypass A w) w
 
 theorem exactFactor_eq (A : Adjacency n) (w : Weights n) :
     exactFactor A w = RationalInstanceEdgeFactor.least A w := by
-  rw [exactFactor,RationalInstanceEdgeFactor.leastSupported_eq]
+  rw [exactFactor,RationalDirectInstanceFactor.evaluate_eq]
   apply le_antisymm
   · apply RationalInstanceEdgeFactor.least_le_of_factor
     exact (roundingFactor_iff A w _).mpr (RationalInstanceEdgeFactor.least_valid A w)
