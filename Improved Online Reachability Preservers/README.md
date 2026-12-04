@@ -1626,6 +1626,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L115)
   · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L146)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L188).
+- The final trim can use the actual cut count. If \(C\) cuts give
+  \(p+C\) pieces, and deletion leaves mass \(K\), keeping the heaviest
+  \(p\) pieces pays the row-trimming charge with at least
+  \(pK/(p+C)\) mass. For simple original rows with positive budgets
+  \(n,p\), \(8n\le M\), and \(p\le M\), assume \(31C\le8p\) and
+  pieces of length at most \(\lfloor4M/p\rfloor\). If the repaired
+  pieces are full-bridge-free at the requested cutoff, deleting up to a
+  third of the original mass still gives the frozen \(M/104\) witness.
+  For ordinary original-width cuts at cutoff seven, the exact
+  six-step mask supplies this repair for simple inputs with unique
+  intersections and full-bridge exclusion through seven, positive
+  original budgets \(n,p\), and \(M\ge n,p\). In the dense case
+  \(M>8\max(n,p)\), the mask must cost at most \(M/3\) occupied
+  incidences. In the low-mass case the elementary witness applies.
+  The literal version takes and returns distinct nonempty paths.
+  [Exact tradeoff between cut count and surviving mass](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L24)
+  · [One-third deletion budget](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L80)
+  · [Exact ordinary-cut mask](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L149)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L195).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
@@ -4440,8 +4459,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   full-free witness of mass at least \(M/104\) with all four original
   caps in either convention.
   [Actual crossed-return cover](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L12)
-  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L108)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L141).
+  · [Indexed witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L183)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullReturnErasure.lean#L216).
 - A cut can cover an endpoint of a crossed return by erasing a
   window of incidences immediately before that cut in packed rank
   order. If the windows meet all crossed returns through radius

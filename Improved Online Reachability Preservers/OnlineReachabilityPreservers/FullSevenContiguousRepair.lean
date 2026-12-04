@@ -144,5 +144,77 @@ theorem regularization_literal_frozen_full_seven_of_six_step_hit_mask {n p : ℕ
       regularization_list_frozen_full_seven_of_six_step_hit_mask paths simple (@unique) free hn hp dense long
         cuts cutCount width deleted hits budget
 
+/-- An exact cutoff-seven mask for ordinary original-width cuts can
+cost up to one third of the initial mass. -/
+theorem regularization_list_frozen_full_seven_of_base_cut_hit_mask_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (repair :
+      let M := ∑ i, (paths i).length
+      let cuts := baseRankCuts (fun i => (paths i).length) (4*M/p)
+      let pieces := packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts
+      8*max n p < M → ∃ deleted : Finset (PackedBlockIndex cuts × Fin n),
+        HitsSixStepRepeats paths pieces (·.fst) deleted ∧
+        (pieceIncidences pieces univ ∩ deleted).card ≤ M/3) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,legal,cleanFree,keep,upper,caps⟩ :=
+      regularization_list_frozen_low_mass paths simple free.halfFree (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,legal,cleanFree,by omega,upper,caps⟩
+  have high := Nat.lt_of_not_ge low
+  have enoughN : 8*n ≤ M := by
+    have larger := le_max_left n p
+    omega
+  have enoughP : 8*p ≤ M := by
+    have larger := le_max_right n p
+    omega
+  let L := 4*M/p
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  let cuts := baseRankCuts (fun i => (paths i).length) L
+  have positive : 0<L := (four_average_width hp long).1
+  have bound : cuts.card ≤ M/L := baseRankCuts_card (fun i => (paths i).length) positive
+  have cutCount := (Nat.mul_le_mul_left 31 bound).trans (large_average_width_budget hp enoughP)
+  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes
+    (fun _ _ => rfl) cuts
+  obtain ⟨deleted, hits, budget⟩ := repair high
+  have safe := (fullSeven_erase_contiguous_pieces_iff_hits_six_step_repeats
+    contiguous simple (@unique) free deleted).mpr hits
+  exact regularization_list_frozen_full_of_repaired_pieces_third_budget paths simple hn hp
+    enoughN long indexes cuts cutCount
+    (fun j => packedPathPiece_length simple _ cuts j positive (Subset.rfl)) deleted safe budget
+
+/-- The ordinary-cut one-third budget also gives a distinct nonempty
+witness at the starting averages. -/
+theorem regularization_literal_frozen_full_seven_of_base_cut_hit_mask_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (nonempty : ∀ i, paths i ≠ []) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length)
+    (repair :
+      let M := ∑ i, (paths i).length
+      let cuts := baseRankCuts (fun i => (paths i).length) (4*M/p)
+      let pieces := packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts
+      8*max n p < M → ∃ deleted : Finset (PackedBlockIndex cuts × Fin n),
+        HitsSixStepRepeats paths pieces (·.fst) deleted ∧
+        (pieceIncidences pieces univ ∩ deleted).card ≤ M/3) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
+    paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_seven_of_base_cut_hit_mask_third_budget
+        paths simple (@unique) free hn hp dense long repair
+
 end Packed
 end OnlineReachabilityPreservers
