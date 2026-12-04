@@ -119,4 +119,42 @@ theorem independent_chosen_coordinate_bound {I : Type*} [Fintype I] [DecidableEq
   simp only [mul_sum]
   exact sum_le_sum (fun v _ => bounds v)
 
+/-- A collection of finite choices has an assignment retaining at least
+three fifths of the input when the expected one-unit deficits of charged
+seven-cycles inject into the four-unit surpluses of two-label components.
+The inequalities use unnormalized sums over all assignments. -/
+theorem exists_assignment_retains_three_fifths_of_charged_components
+    {C Ω : Type*} [Fintype C] [Fintype Ω] [Nonempty Ω]
+    (size : C → ℕ) (retained : C → Ω → ℕ) (charged pair : Finset C)
+    (injects : charged.card ≤ pair.card)
+    (localBudget : ∀ c,
+      (3*Fintype.card Ω)*size c +
+        (4*Fintype.card Ω)*(if c ∈ pair then 1 else 0) ≤
+      5*(∑ phase, retained c phase) + Fintype.card Ω*(if c ∈ charged then 1 else 0)) :
+    ∃ phase, 3*(∑ c, size c) ≤ 5*(∑ c, retained c phase) := by
+  let N := Fintype.card Ω
+  have countIndicators (s : Finset C) : (∑ c : C, if c ∈ s then 1 else 0) = s.card := by
+    simp
+  have total := sum_le_sum (fun c (_ : c ∈ (univ : Finset C)) => localBudget c)
+  simp only [sum_add_distrib, ← mul_sum, countIndicators] at total
+  have save : N*charged.card ≤ (4*N)*pair.card := calc
+    _ ≤ N*pair.card := Nat.mul_le_mul_left _ injects
+    _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
+  have enough : (3*N)*(∑ c, size c) ≤ 5*(∑ c, ∑ phase, retained c phase) := by
+    change (3*N)*(∑ c, size c) + (4*N)*pair.card ≤
+      5*(∑ c, ∑ phase, retained c phase) + N*charged.card at total
+    omega
+  by_contra! fails
+  have localStrict (phase : Ω) : 5*(∑ c, retained c phase)+1 ≤ 3*(∑ c, size c) := by
+    have strict := fails phase
+    omega
+  have strict := sum_le_sum (fun phase (_ : phase ∈ (univ : Finset Ω)) => localStrict phase)
+  simp only [sum_add_distrib,← mul_sum,sum_const,card_univ,nsmul_eq_mul,mul_one] at strict
+  rw [sum_comm] at enough
+  have rewriteMass : 3*(N*(∑ c, size c)) = (3*N)*(∑ c, size c) := by ring
+  change 5*(∑ phase, ∑ c, retained c phase) + N ≤ 3*(N*(∑ c, size c)) at strict
+  rw [rewriteMass] at strict
+  have positive : 0 < N := Fintype.card_pos
+  omega
+
 end OnlineReachabilityPreservers

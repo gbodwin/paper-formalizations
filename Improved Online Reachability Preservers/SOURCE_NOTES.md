@@ -6954,9 +6954,18 @@ Rotations of a degree-one cycle template preserve the degree-one
 property and select each edge in at most one third of the phases.
 The five-label template on seven positions can have just one pivot with
 two selected neighbors, and selects each edge in exactly three of the
-seven phases. A residual edge has a unique opposite witness row,
-where its two endpoints are also unmarked. When its phase is chosen
-independently of the pivot's phase, the verified coordinate count bounds
-the share of assignments in which the partner edge survives. These
+seven phases. Under half-two exclusion and compatible marks, a residual
+edge has a unique opposite witness row where both endpoints are also
+unmarked. In the full phase product, fixing the pivot phase still allows
+the partner coordinate to range uniformly, which bounds the share of
+assignments in which the partner edge survives. These
 lemmas provide the phase counts and edge correspondence for correcting
 seven-cycle pivots. See [Path phase edge count](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L154) · [Cycle edge bound](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L60) · [Seven-cycle pivot](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L207) · [Seven-cycle edge count](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L196) · [Unique opposite edge](OnlineReachabilityPreservers/HalfFiveResidualOppositeEdges.lean#L31) · [Independent phase bound](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L73).
+
+**Averaging across components.** A component with two labels can pay the
+one-unit scaled deficit of a charged seven-cycle because it has four
+units of scaled surplus. An injection of charged components into
+two-label components suffices to absorb the deficits. Summing the
+finite phase counts then certifies an assignment retaining at least
+three fifths of the total mass. This accounting assumes the stated
+local budgets. [Component mass accounting](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L126).
