@@ -6886,3 +6886,12 @@ opposite partner, so synchronized splitting can keep the surviving
 cohorts. Short components can retain branching. The exact deletion count
 plus the high-degree branching count on the retained rows may be
 charged to the same quarter-mass budget. See [Exact deletion count](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L36) · [One partner in each remaining overlong component](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L57) · [Indexed guarantee](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L83) · [Distinct nonempty guarantee](OnlineReachabilityPreservers/HalfFiveWideJunctionCleaning.lean#L111).
+
+**Shared deletions for overlong opposite components.** A fork consists of
+two opposite comparisons through one vertex of the same row, using distinct
+partner rows. A deletion cover may hit any of the at most seven incidences
+of each fork in an original overlong component. This is exactly the
+condition that those original components have no surviving junctions.
+One deleted partner incidence may hit forks from several junctions. The
+half-five cleaning guarantee uses the actual number of incidence deletions
+plus the high-degree branching count on the retained rows. See [Cover characterization](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L31) · [Single-partner components after deletion](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L93) · [Indexed guarantee](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L111) · [Distinct nonempty guarantee](OnlineReachabilityPreservers/HalfFiveWideForkCover.lean#L139).
