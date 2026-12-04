@@ -2066,6 +2066,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Project a safe degree shift](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L374)
   · [Copy-budget lower bound](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L461)
   · [Original widths](OnlineReachabilityPreservers/ColoredRectangularOwnerSupport.lean#L480).
+- Layering the 37-petal example gives a dense, distinct half-five-free
+  input at its original widths 37 and 77. For a finite group of size
+  \(H\), it has \(1792H\) vertex labels, \(851H\) rows, and \(16576H\)
+  incidences. The rows already satisfy the length cap. Every permitted
+  offset at a center leaves 36 petals requiring a cut at a private
+  auxiliary label. Together with the occupied center copies, a
+  half-five-preserving shift of the full input requires at least
+  \(2704H\) labels, exceeding the three-halves allowance of \(2688H\).
+  This bounds the unchanged-incidence shift method. The general
+  half-five cleaning assertion remains open.
+  [Original template exclusion](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L248)
+  · [Active petals require an auxiliary cut](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L467)
+  · [Local copy lower bound](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L562)
+  · [Dense original input](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L679)
+  · [Original-width copy obstruction](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L708).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
