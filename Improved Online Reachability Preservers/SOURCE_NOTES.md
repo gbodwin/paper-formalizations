@@ -6773,4 +6773,11 @@ incidences suffice for a cleaning with at least \(M/100\) mass, both
 original budgets, and all four original-average caps.
 [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
 · [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
-· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
+· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L413).
+
+The same bound allows longer original rows if the short-return
+components at cutoff five each fit the original upper length cap.
+The proof transports each component bound through the ordered row
+restriction and the relabelling into degree copies.
+[Projected component bound](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289)
+· [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L327).

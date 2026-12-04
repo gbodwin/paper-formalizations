@@ -284,14 +284,53 @@ theorem exists_capped_opposite_sublists_of_branching_count {V : Type*} [Fintype 
   exact Nat.add_le_add_right paid _
 
 
-/-- For length-capped half-five families, a small number of branching
-incidences permits forest groups at the original degree width. -/
-theorem regularization_list_frozen_half_five_of_capped_rows_and_branching_count {n p : ℕ}
+/-- An ordered row restriction followed by relabelling cannot increase
+the short-return component of a retained point. -/
+theorem shortReturnRowComponent_card_le_project_sublist {I V W : Type*}
+    [Fintype I] [LinearOrder V] [Fintype V] [LinearOrder W] [Fintype W]
+    {rows : I → List V} {copies : I → List W} (project : W → V)
+    (simple : ∀ i, (rows i).Nodup)
+    (projects : ∀ i, ((copies i).map project).Sublist (rows i))
+    (cutoff : ℕ) (i : I) (x : W) :
+    (shortReturnRowComponent copies cutoff i x).card ≤
+      (shortReturnRowComponent rows cutoff i (project x)).card := by
+  have step ⦃j : I⦄ ⦃a b : W⦄ (before : Before copies j a b) :
+      Before rows j (project a) (project b) :=
+    listBefore_of_sublist (simple j) (projects j)
+      (listBefore_map project ((projects j).nodup (simple j)) before)
+  have comparisonEdge ⦃a b : W⦄ (edge : Edge (listPiecePrecedenceGraph copies) a b) :
+      Edge (listPiecePrecedenceGraph rows) (project a) (project b) := by
+    obtain ⟨j, comparison⟩ := listPiecePrecedenceGraph_edge.mp edge
+    exact listPiecePrecedenceGraph_edge.mpr ⟨j,step comparison⟩
+  have rowEdge ⦃a b : W⦄ (edge : Edge (shortReturnRowGraph copies cutoff i) a b) :
+      Edge (shortReturnRowGraph rows cutoff i) (project a) (project b) := by
+    have returnProjects ⦃a b : W⦄ (back : b ∈ reachIn (listPiecePrecedenceGraph copies) a (cutoff - 3)) :
+        project b ∈ reachIn (listPiecePrecedenceGraph rows) (project a) (cutoff - 3) :=
+      project_reachIn project (fun {_ _} edge => comparisonEdge edge) _ back
+    rcases shortReturnRowGraph_edge.mp edge with forward | reverse
+    · exact shortReturnRowGraph_edge.mpr (Or.inl ⟨step forward.1,returnProjects forward.2⟩)
+    · exact shortReturnRowGraph_edge.mpr (Or.inr ⟨step reverse.1,returnProjects reverse.2⟩)
+  refine linkedGroupComponent_card_le_project project ?_ ?_ (fun {_ _} edge => rowEdge edge) x
+  · intro y on
+    exact List.mem_toFinset.mpr ((projects i).subset
+      (List.mem_map_of_mem (f := project) (List.mem_toFinset.mp on)))
+  · intro a onA b onB equal
+    by_contra! apart
+    rcases listBefore_total (List.mem_toFinset.mp onA) (List.mem_toFinset.mp onB) apart with forward | reverse
+    · exact listBefore_ne (step forward) equal
+    · exact listBefore_ne (step reverse) equal.symm
+
+
+/-- Bounded short-return components can replace an upper length bound
+on the whole original row. Group the repaired vertex incidences first,
+then fit their projected short-return row groups at the original width. -/
+theorem regularization_list_frozen_half_five_of_row_components_and_branching_count {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
     (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
-    (lengthCap : ∀ i, (rows i).length ≤ 4*(∑ j, (rows j).length)/p)
+    (componentCap : ∀ i, ∀ x ∈ rows i,
+      (shortReturnRowComponent rows 5 i x).card ≤ 4*(∑ j, (rows j).length)/p)
     (branching : 4*multipleLaterPartnerCount rows ≤ ∑ i, (rows i).length) :
     let M := ∑ i, (rows i).length
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
@@ -335,13 +374,13 @@ theorem regularization_list_frozen_half_five_of_capped_rows_and_branching_count 
     exact (List.length_map Sigma.fst).symm.trans (congrArg List.length (projection i))
   have massEq : (∑ i, (copies i).length) = K := sum_congr rfl (fun i _ => lengthEq i)
   have rowRoom : HasCappedShortReturnPartition copies (4*M/p) 5 := by
-    intro i
-    apply CappedPathPartition.of_labels _ _ (fun _ => ()) _
-    · intro a
-      exact (card_filter_le _ _).trans ((List.toFinset_card_le _).trans
-        ((lengthEq i).le.trans ((sub i).length_le.trans (lengthCap i))))
-    · intro x y step
-      exact ⟨List.mem_toFinset.mpr step.1.1,List.mem_toFinset.mpr step.1.2.1,rfl⟩
+    apply (hasCappedShortReturnPartition_iff_component_room _ _ _).mpr
+    intro i x on
+    have projectSub (j : Fin p) : ((copies j).map Sigma.fst).Sublist (rows j) :=
+      (projection j).symm ▸ sub j
+    have onRow := (projectSub i).subset (List.mem_map_of_mem (f := Sigma.fst) on)
+    exact (shortReturnRowComponent_card_le_project_sublist (W := Σₗ v : Fin n, Fin (sizes v)) Sigma.fst simple projectSub 5 i x).trans
+      (componentCap i x.fst onRow)
   apply regularization_list_frozen_after_grouped_width_splits_of_mass
     (half := true) (k := 5) copies copySimple copyFree hn hp dense long
     (massEq.trans_le capped) degree light rowRoom
@@ -368,5 +407,24 @@ theorem regularization_list_frozen_half_five_of_capped_rows_and_branching_count 
     push_cast at balance
     nlinarith only [curve,vCharge,rCharge,balance]
   exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+
+/-- For length-capped half-five families, a small number of branching
+incidences permits forest groups at the original degree width. -/
+theorem regularization_list_frozen_half_five_of_capped_rows_and_branching_count {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (lengthCap : ∀ i, (rows i).length ≤ 4*(∑ j, (rows j).length)/p)
+    (branching : 4*multipleLaterPartnerCount rows ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_row_components_and_branching_count
+    rows simple free hn hp dense long _ branching
+  intro i x _
+  exact (card_filter_le _ _).trans ((List.toFinset_card_le _).trans (lengthCap i))
 
 end OnlineReachabilityPreservers

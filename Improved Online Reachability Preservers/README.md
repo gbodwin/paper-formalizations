@@ -2994,7 +2994,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original budgets, and all four original-average caps.
   [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
   · [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
-  · [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
+  · [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L413).
+- The same bound allows longer original rows if the short-return
+  components at cutoff five each fit the original upper length cap.
+  The proof transports each component bound through the ordered row
+  restriction and the relabelling into degree copies.
+  [Projected component bound](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289)
+  · [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L327).
 - When at most one tenth of the incidences have several later
   opposite partners, the repair and two quadratic fits keep at least
   \(M/250\) at half cutoff five, within both original budgets and all
