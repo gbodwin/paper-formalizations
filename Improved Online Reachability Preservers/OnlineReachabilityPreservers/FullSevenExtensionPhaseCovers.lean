@@ -160,6 +160,38 @@ def CoversExtendedClosingPhases (paths : I → List V) (initial : Finset (I × V
     (t.firstPhases paths L).Nonempty → (t.secondPhases paths L).Nonempty →
     t.x ∈ cover t.closing phase ∨ t.y ∈ cover t.closing phase
 
+theorem phase_selected_cells_cover_if {paths : I → List V}
+    (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L)
+    (offset : I → Fin L) (initial : Finset (I × V))
+    (cover : I → Fin L → Finset V)
+    (tri : SplitCyclicTriangle paths
+      (packedPathPiece indexes (shiftedRankCuts (fun i => (paths i).length) offset)) (·.fst))
+    (hits : let t := tri.shiftPattern; let phase := offset t.closing
+      t ∈ survivingTriangleShiftPatterns paths initial →
+      phase ∈ t.closingPhases paths L →
+      (t.firstPhases paths L).Nonempty → (t.secondPhases paths L).Nonempty →
+      t.x ∈ cover t.closing phase ∨ t.y ∈ cover t.closing phase) :
+    (tri.originalIncidences ∩ (initial ∪ phaseSelectedOriginalCells cover offset)).Nonempty := by
+  classical
+  let contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered
+    (shiftedRankCuts (fun i => (paths i).length) offset)
+  by_cases prior : Disjoint tri.originalIncidences initial
+  · let survivor := tri.retain_of_disjoint_mask contiguous simple initial prior
+    have phases := survivor.to_active_shift_pattern indexes ordered simple positive offset initial
+    obtain ⟨on, close, first, last⟩ := mem_filter.mp phases
+    have selected := hits on close ⟨_,first⟩ ⟨_,last⟩
+    rcases selected with selected | selected
+    · refine ⟨(tri.closingStartPiece.fst, tri.x), mem_inter.mpr ⟨?_, mem_union_right _ ?_⟩⟩
+      · simp [SplitCyclicTriangle.originalIncidences]
+      · exact mem_filter.mpr ⟨mem_univ _, tri.sameClosingRow.symm ▸ selected⟩
+    · refine ⟨(tri.closingEndPiece.fst, tri.y), mem_inter.mpr ⟨?_, mem_union_right _ ?_⟩⟩
+      · simp [SplitCyclicTriangle.originalIncidences]
+      · exact mem_filter.mpr ⟨mem_univ _, selected⟩
+  · obtain ⟨cell, on⟩ := not_disjoint_iff_nonempty_inter.mp prior
+    exact ⟨cell, mem_inter.mpr ⟨(mem_inter.mp on).1, mem_union_left _ (mem_inter.mp on).2⟩⟩
+
 theorem phase_selected_cells_cover_extended_triangles {paths : I → List V}
     (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
@@ -170,26 +202,11 @@ theorem phase_selected_cells_cover_extended_triangles {paths : I → List V}
     let pieces := packedPathPiece indexes cuts
     ∀ tri : SplitCyclicTriangle paths pieces (·.fst), tri.HasClosingExtensions →
       (tri.originalIncidences ∩ (initial ∪ phaseSelectedOriginalCells cover offset)).Nonempty := by
-  classical
   dsimp only
   intro tri extensions
-  let contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered
-    (shiftedRankCuts (fun i => (paths i).length) offset)
-  by_cases prior : Disjoint tri.originalIncidences initial
-  · let survivor := tri.retain_of_disjoint_mask contiguous simple initial prior
-    have phases := survivor.to_active_shift_pattern indexes ordered simple positive offset initial
-    obtain ⟨on, _, first, last⟩ := mem_filter.mp phases
-    have close := tri.mem_extendedClosingPhases_of_extensions indexes ordered simple positive offset extensions
-    have selected := hits tri.shiftPattern on _ close ⟨_,first⟩ ⟨_,last⟩
-    rcases selected with selected | selected
-    · refine ⟨(tri.closingStartPiece.fst, tri.x), mem_inter.mpr ⟨?_, mem_union_right _ ?_⟩⟩
-      · simp [SplitCyclicTriangle.originalIncidences]
-      · exact mem_filter.mpr ⟨mem_univ _, tri.sameClosingRow.symm ▸ selected⟩
-    · refine ⟨(tri.closingEndPiece.fst, tri.y), mem_inter.mpr ⟨?_, mem_union_right _ ?_⟩⟩
-      · simp [SplitCyclicTriangle.originalIncidences]
-      · exact mem_filter.mpr ⟨mem_univ _, selected⟩
-  · obtain ⟨cell, on⟩ := not_disjoint_iff_nonempty_inter.mp prior
-    exact ⟨cell, mem_inter.mpr ⟨(mem_inter.mp on).1, mem_union_left _ (mem_inter.mp on).2⟩⟩
+  have close := tri.mem_extendedClosingPhases_of_extensions indexes ordered simple positive offset extensions
+  exact phase_selected_cells_cover_if indexes ordered simple positive offset initial cover tri
+    (fun on _ first last => hits tri.shiftPattern on _ close first last)
 
 theorem regularization_list_frozen_full_seven_of_extended_phase_covers {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)

@@ -40,7 +40,20 @@ def SplitCyclicTriangle.HasClosingExtensions {paths : I → List V} {pieces : J 
   (∃ w, Before pieces triangle.closingStartPiece triangle.x w) ∧
   (∃ u, Before pieces triangle.closingEndPiece u triangle.y)
 
-variable [DecidableEq I] [DecidableEq J] [Fintype J]
+variable [DecidableEq I]
+
+/-- A chosen initial mask may already erase an extension of the triangle.
+The remaining test requires one surviving further endpoint in each
+closing piece. -/
+def SplitCyclicTriangle.HasClosingExtensionsOutside {paths : I → List V} {pieces : J → List V}
+    {parent : J → I} (triangle : SplitCyclicTriangle paths pieces parent)
+    (initial : Finset (I × V)) : Prop :=
+  (∃ w, Before pieces triangle.closingStartPiece triangle.x w ∧
+    (parent triangle.closingStartPiece, w) ∉ initial) ∧
+  (∃ u, Before pieces triangle.closingEndPiece u triangle.y ∧
+    (parent triangle.closingEndPiece, u) ∉ initial)
+
+variable [DecidableEq J] [Fintype J]
 
 /-- The six original incidence cells of a split cyclic triangle. -/
 def SplitCyclicTriangle.originalIncidences {paths : I → List V} {pieces : J → List V} {parent : J → I}
@@ -117,19 +130,21 @@ theorem liftOriginalIncidenceMask_card_le {paths : I → List V} {pieces : J →
     rfl
   simpa only [Fintype.card_coe] using Fintype.card_le_of_injective charge injective
 
+
 omit [DecidableEq J] in
-/-- Only split triangles with both closing extensions are needed to hit
-actual six-step obstructions. -/
-theorem hitsSixStepRepeats_of_cover_extended_split_triangles
+/-- Hit a six-step repeat either at an erased extension vertex or by
+covering its split triangle while both closing extensions survive. -/
+theorem hitsSixStepRepeats_of_cover_masked_extended_split_triangles
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
-    (free : BridgeFree (Before paths) 7) (deleted : Finset (I × V))
-    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent, triangle.HasClosingExtensions →
-      (triangle.originalIncidences ∩ deleted).Nonempty) :
-    HitsSixStepRepeats paths pieces parent (liftOriginalIncidenceMask pieces parent deleted) := by
+    (free : BridgeFree (Before paths) 7) (initial added : Finset (I × V))
+    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent, triangle.HasClosingExtensionsOutside initial →
+      (triangle.originalIncidences ∩ (initial ∪ added)).Nonempty) :
+    HitsSixStepRepeats paths pieces parent (liftOriginalIncidenceMask pieces parent (initial ∪ added)) := by
+  classical
   rintro river arc x y w ⟨a, small, same⟩ riverStep kept
   have riverOld := contiguous.project simple riverStep
   have freeSix : BridgeFree (Before paths) 6 := fun d bound => free (by omega)
@@ -171,7 +186,13 @@ theorem hitsSixStepRepeats_of_cover_extended_split_triangles
     first := firstCompare
     second := secondCompare
   }
-  obtain ⟨cell, hit⟩ := covers tri ⟨⟨_, (kept cStart).2⟩, ⟨_, (kept cEnd).2⟩⟩
+  by_cases startErased : (parent (arc cStart), w.vertex (cStart.val+1)) ∈ initial
+  · exact Or.inr (Or.inr ⟨cStart, Or.inr (mem_liftOriginalIncidenceMask.mpr
+      ⟨(kept cStart).2.2.1, mem_union_left _ startErased⟩)⟩)
+  by_cases endErased : (parent (arc cEnd), w.vertex cEnd.val) ∈ initial
+  · exact Or.inr (Or.inr ⟨cEnd, Or.inl (mem_liftOriginalIncidenceMask.mpr
+      ⟨(kept cEnd).2.1, mem_union_left _ endErased⟩)⟩)
+  obtain ⟨cell, hit⟩ := covers tri ⟨⟨_, (kept cStart).2, startErased⟩, ⟨_, (kept cEnd).2, endErased⟩⟩
   obtain ⟨inTriangle, chosen⟩ := mem_inter.mp hit
   right
   right
@@ -185,6 +206,26 @@ theorem hitsSixStepRepeats_of_cover_extended_split_triangles
   · exact ⟨second, Or.inl (mem_liftOriginalIncidenceMask.mpr ⟨tri.second.1, chosen⟩)⟩
   · have found := mem_liftOriginalIncidenceMask.mpr ⟨tri.second.2.1, chosen⟩
     exact ⟨second, Or.inr (by simpa [second, Nat.add_assoc, show 2+1=3 by decide] using found)⟩
+
+omit [DecidableEq J] in
+/-- Without an initial mask, the extension test is the original one. -/
+theorem hitsSixStepRepeats_of_cover_extended_split_triangles
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) (deleted : Finset (I × V))
+    (covers : ∀ triangle : SplitCyclicTriangle paths pieces parent, triangle.HasClosingExtensions →
+      (triangle.originalIncidences ∩ deleted).Nonempty) :
+    HitsSixStepRepeats paths pieces parent (liftOriginalIncidenceMask pieces parent deleted) := by
+  have covers' (triangle : SplitCyclicTriangle paths pieces parent)
+      (outside : triangle.HasClosingExtensionsOutside ∅) :
+      (triangle.originalIncidences ∩ (∅ ∪ deleted)).Nonempty := by
+    obtain ⟨⟨w, forward, _⟩, ⟨u, backward, _⟩⟩ := outside
+    simpa using covers triangle ⟨⟨w, forward⟩, ⟨u, backward⟩⟩
+  simpa using hitsSixStepRepeats_of_cover_masked_extended_split_triangles contiguous simple
+    (@unique) free ∅ deleted covers'
 
 omit [DecidableEq J] in
 /-- A cover of all split triangles also covers those with both extensions. -/

@@ -342,7 +342,7 @@ theorem exists_shifted_realized_contact_cover_with_weighted_budget
   exact ⟨offset, activeClosingContactCells paths (active offset),
     active_closing_contact_cells_cover_split_triangles contiguous simple (@unique) initial, bound⟩
 
-theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_phase_budget {n p : ℕ}
+theorem regularization_list_frozen_full_seven_of_weighted_repeat_phase_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
@@ -356,8 +356,8 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_phas
       ∃ offset : Fin p → Fin L, ∃ added : Finset (Fin p × Fin n),
         let cuts := shiftedRankCuts (fun i => (paths i).length) offset
         let pieces := packedPathPiece indexes cuts
-        (∀ tri : SplitCyclicTriangle paths pieces (·.fst), tri.HasClosingExtensions →
-          (tri.originalIncidences ∩ (initial ∪ added)).Nonempty) ∧
+        HitsSixStepRepeats paths pieces (·.fst)
+          (liftOriginalIncidenceMask pieces (·.fst) (initial ∪ added)) ∧
         L^3*(62*M*cuts.card+117*p*added.card) ≤
           L^2*(62*M*(∑ i, if L < (paths i).length then (paths i).length-1 else 0))+117*p*charge L)
     (span : let M := ∑ i, (paths i).length; let L := 4*M/p
@@ -393,7 +393,7 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_phas
     omega
   have positive : 0 < L := (four_average_width hp long).1
   let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
-  obtain ⟨offset, added, covers, avg⟩ := select positive three
+  obtain ⟨offset, added, hits, avg⟩ := select positive three
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
   let Q := added.card
   let W := charge L
@@ -421,9 +421,42 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_phas
   have pay := Nat.le_of_mul_le_mul_left budget (pow_pos positive 3)
   have totalPay : 62*M*cuts.card+117*p*(initial ∪ added).card ≤ 55*p*M :=
     (Nat.add_le_add_left (Nat.mul_le_mul_left _ (card_union_le initial added)) _).trans pay
-  exact regularization_list_frozen_full_seven_of_weighted_extended_triangle_cover paths simple (@unique)
+  exact regularization_list_frozen_full_seven_of_weighted_repeat_hits paths simple (@unique)
     free hn hp enoughN long (initial ∪ added) cuts (packedPathPiece_shifted_length simple indexes positive offset)
-    covers totalPay
+    hits totalPay
+
+theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_phase_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (charge : ℕ → ℕ)
+    (select : let M := ∑ i, (paths i).length; let L := 4*M/p
+      0 < L → 3 ≤ Fintype.card (Fin p) →
+      let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+      ∃ offset : Fin p → Fin L, ∃ added : Finset (Fin p × Fin n),
+        let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+        let pieces := packedPathPiece indexes cuts
+        (∀ tri : SplitCyclicTriangle paths pieces (·.fst), tri.HasClosingExtensions →
+          (tri.originalIncidences ∩ (initial ∪ added)).Nonempty) ∧
+        L^3*(62*M*cuts.card+117*p*added.card) ≤
+          L^2*(62*M*(∑ i, if L < (paths i).length then (paths i).length-1 else 0))+117*p*charge L)
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L^3*initial.card+charge L) ≤ L^3*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_full_seven_of_weighted_repeat_phase_budget paths simple (@unique)
+    free hn hp dense long initial charge (fun positive three => by
+      obtain ⟨offset, added, covers, pay⟩ := select positive three
+      let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+      have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes
+        (fun _ _ => rfl) (shiftedRankCuts (fun i => (paths i).length) offset)
+      exact ⟨offset, added, hitsSixStepRepeats_of_cover_extended_split_triangles contiguous simple
+        (@unique) free (initial ∪ added) covers, pay⟩) span
 
 theorem regularization_list_frozen_full_seven_of_weighted_contact_phase_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)

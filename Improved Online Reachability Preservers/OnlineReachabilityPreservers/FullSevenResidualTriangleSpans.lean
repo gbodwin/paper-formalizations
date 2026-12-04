@@ -249,9 +249,9 @@ theorem regularization_literal_frozen_full_seven_of_surviving_span_charge {n p :
       regularization_list_frozen_full_seven_of_surviving_span_charge paths simple (@unique) free
         hn hp dense long initial span
 
-/-- Use the actual weighted budget of any original incidence cover
-of the split cyclic triangles. -/
-theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_cover {n p : ℕ}
+/-- Use the actual weighted budget of an original incidence mask that
+hits every realized six-step repeat. -/
+theorem regularization_list_frozen_full_seven_of_weighted_repeat_hits {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
@@ -262,9 +262,8 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_cove
     (width : ∀ j : PackedBlockIndex cuts,
       (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts j).length ≤
         4*(∑ i, (paths i).length)/p)
-    (covers : ∀ tri : SplitCyclicTriangle paths
-      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts) (·.fst), tri.HasClosingExtensions →
-      (tri.originalIncidences ∩ initial).Nonempty)
+    (hits : let pieces := packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts
+      HitsSixStepRepeats paths pieces (·.fst) (liftOriginalIncidenceMask pieces (·.fst) initial))
     (pay : 62*(∑ i, (paths i).length)*cuts.card + 117*p*initial.card ≤ 55*p*(∑ i, (paths i).length)) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
@@ -275,10 +274,8 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_cove
   let pieces := packedPathPiece indexes cuts
   have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
   let deleted := liftOriginalIncidenceMask pieces (·.fst) initial
-  have hit := hitsSixStepRepeats_of_cover_extended_split_triangles contiguous simple (@unique)
-    free initial covers
   have safe := (fullSeven_erase_contiguous_pieces_iff_hits_six_step_repeats
-    contiguous simple (@unique) free deleted).mpr hit
+    contiguous simple (@unique) free deleted).mpr hits
   let loss := (pieceIncidences pieces univ ∩ deleted).card
   let K := ∑ i, (erasePieceIncidences pieces deleted i).length
   have lossBound : loss ≤ initial.card :=
@@ -301,6 +298,31 @@ theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_cove
   exact regularization_list_frozen_full_of_repaired_packed_pieces_of_mass_ratio
     (share := (62:ℝ)/117) paths simple hn hp enoughN long (by decide) indexes cuts
     width deleted safe realPaid (by norm_num)
+
+theorem regularization_list_frozen_full_seven_of_weighted_extended_triangle_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (enoughN : 8*n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (cuts : Finset (PackedBoundary paths))
+    (width : ∀ j : PackedBlockIndex cuts,
+      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts j).length ≤
+        4*(∑ i, (paths i).length)/p)
+    (covers : ∀ tri : SplitCyclicTriangle paths
+      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts) (·.fst), tri.HasClosingExtensions →
+      (tri.originalIncidences ∩ initial).Nonempty)
+    (pay : 62*(∑ i, (paths i).length)*cuts.card + 117*p*initial.card ≤ 55*p*(∑ i, (paths i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
+  exact regularization_list_frozen_full_seven_of_weighted_repeat_hits paths simple (@unique)
+    free hn hp enoughN long initial cuts width
+    (hitsSixStepRepeats_of_cover_extended_split_triangles contiguous simple (@unique) free initial covers) pay
 
 theorem regularization_list_frozen_full_seven_of_weighted_original_cover {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
