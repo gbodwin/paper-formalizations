@@ -80,6 +80,39 @@ theorem split_of_factor_one (G : Digraph V) (w : Arc V → ℝ≥0) (pairs : Fin
     · simp [first, second]
     · norm_num [score, first, second] at h
 
+/-- Two complementary valid cuts imply a factor of one at uniform half
+weights by selecting the cheaper cut for the given costs. -/
+theorem factor_one_of_complementary (G : Digraph V) (w : Arc V → ℝ≥0)
+    (half : ∀ e ∈ graphEdges G, w e = 1 / 2) (X : Finset (Arc V)) (actualX : X ⊆ graphEdges G)
+    (validX : IsIntegralEdgeCut G X (edgeThresholdDemands G w))
+    (validY : IsIntegralEdgeCut G (graphEdges G \ X) (edgeThresholdDemands G w)) :
+    HasEdgeRoundingFactor G w 1 := by
+  let E := graphEdges G
+  let Y := E \ X
+  have actualY : Y ⊆ E := Finset.sdiff_subset
+  refine ⟨zero_le_one, fun c => ?_⟩
+  have total : (edgeCutCost G c X : ℝ) + (edgeCutCost G c Y : ℝ) =
+      2 * (weightedEdgeCost G c w : ℝ) := by
+    rw [edgeCutCost_eq_sum_of_subset _ _ actualX, edgeCutCost_eq_sum_of_subset _ _ actualY]
+    have split := Finset.sum_sdiff actualX (f := c)
+    have cap : weightedEdgeCost G c w = (∑ e ∈ E, c e) * (1 / 2) := by
+      unfold weightedEdgeCost
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl (fun e member => by rw [half e member])
+    rw [cap, NNReal.coe_mul]
+    have summands : (↑(∑ e ∈ X, c e) : ℝ) + ↑(∑ e ∈ Y, c e) = ↑(∑ e ∈ E, c e) := by
+      have sumEq : (∑ e ∈ X, c e) + ∑ e ∈ Y, c e = ∑ e ∈ E, c e := by
+        rw [add_comm]
+        exact split
+      exact_mod_cast sumEq
+    rw [summands]
+    norm_num [NNReal.coe_div]
+    ring
+  by_cases useX : (edgeCutCost G c X : ℝ) ≤ weightedEdgeCost G c w
+  · exact ⟨X, actualX, validX, by simpa using useX⟩
+  · have useY : (edgeCutCost G c Y : ℝ) ≤ weightedEdgeCost G c w := by linarith
+    exact ⟨Y, actualY, validY, by simpa using useY⟩
+
 /-- On a half-weight graph whose valid cuts are exactly the sets meeting
 all listed pairs, an exact factor of one is equivalent to a split that
 separates the two arcs of every listed pair. -/
@@ -106,28 +139,8 @@ theorem factor_one_iff (G : Digraph V) (w : Arc V → ℝ≥0) (pairs : Finset (
       by_cases first : p.1 ∈ X
       · exact Or.inr (Finset.mem_sdiff.mpr ⟨(actual p member).2, (sides p member).mp first⟩)
       · exact Or.inl (Finset.mem_sdiff.mpr ⟨(actual p member).1, first⟩)
-    refine ⟨zero_le_one, fun c => ?_⟩
-    have total : (edgeCutCost G c X : ℝ) + (edgeCutCost G c Y : ℝ) =
-        2 * (weightedEdgeCost G c w : ℝ) := by
-      rw [edgeCutCost_eq_sum_of_subset _ _ actualX, edgeCutCost_eq_sum_of_subset _ _ actualY]
-      have split := Finset.sum_sdiff actualX (f := c)
-      have cap : weightedEdgeCost G c w = (∑ e ∈ E, c e) * (1 / 2) := by
-        unfold weightedEdgeCost
-        rw [Finset.sum_mul]
-        exact Finset.sum_congr rfl (fun e member => by rw [half e member])
-      rw [cap, NNReal.coe_mul]
-      have summands : (↑(∑ e ∈ X, c e) : ℝ) + ↑(∑ e ∈ Y, c e) = ↑(∑ e ∈ E, c e) := by
-        have sumEq : (∑ e ∈ X, c e) + ∑ e ∈ Y, c e = ∑ e ∈ E, c e := by
-          rw [add_comm]
-          exact split
-        exact_mod_cast sumEq
-      rw [summands]
-      norm_num [NNReal.coe_div]
-      ring
-    by_cases useX : (edgeCutCost G c X : ℝ) ≤ weightedEdgeCost G c w
-    · exact ⟨X, actualX, (valid_iff X actualX).mpr hitsX, by simpa using useX⟩
-    · have useY : (edgeCutCost G c Y : ℝ) ≤ weightedEdgeCost G c w := by linarith
-      exact ⟨Y, actualY, (valid_iff Y actualY).mpr hitsY, by simpa using useY⟩
+    exact factor_one_of_complementary G w half X actualX ((valid_iff X actualX).mpr hitsX)
+      ((valid_iff Y actualY).mpr hitsY)
 
 /-- Every composable pair of actual arcs with distinct endpoints. -/
 noncomputable def twoStepConflicts (G : Digraph V) : Finset (Conflict V) :=

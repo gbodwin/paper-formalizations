@@ -120,11 +120,12 @@ private theorem adjacent_classes {n : ℕ} {pairs : Finset (Pair n)} {u v : Fin 
   have second := (parityAdjacency_iff pairs (index v b) (index u a)).mpr (by simp [different.symm,member])
   exact ⟨⟨.cons first (.refl _)⟩, ⟨.cons second (.refl _)⟩⟩
 
-private theorem sound {n : ℕ} (pairs : Finset (Pair n)) (accepted : accepts pairs = true) :
-    ∃ colors : Fin n → Fin 2, ∀ p ∈ pairs, colors p.1 ≠ colors p.2 := by
+private def canonicalColors {n : ℕ} (table : Finset (Pair (n * 2))) (u : Fin n) : Fin 2 :=
+  if representative table (index u 0) < representative table (index u 1) then 0 else 1
+
+private theorem canonicalColors_sound {n : ℕ} (pairs : Finset (Pair n)) (accepted : accepts pairs = true) :
+    ∀ p ∈ pairs, canonicalColors (closed pairs) p.1 ≠ canonicalColors (closed pairs) p.2 := by
   let rep := representative (closed pairs)
-  let colors : Fin n → Fin 2 := fun u => if rep (index u 0) < rep (index u 1) then 0 else 1
-  refine ⟨colors,?_⟩
   rintro ⟨u,v⟩ member
   have first : rep (index u 0) = rep (index v 1) :=
     (representative_iff pairs _ _).mpr (adjacent_classes member 0 1 (by decide))
@@ -132,13 +133,13 @@ private theorem sound {n : ℕ} (pairs : Finset (Pair n)) (accepted : accepts pa
     (representative_iff pairs _ _).mpr (adjacent_classes member 1 0 (by decide))
   have distinct : rep (index u 0) ≠ rep (index u 1) := fun eq =>
     (accepts_same pairs).mp accepted u ((representative_iff pairs _ _).mp eq)
-  change colors u ≠ colors v
+  change canonicalColors (closed pairs) u ≠ canonicalColors (closed pairs) v
   rcases lt_or_gt_of_ne distinct with forward | backward
   · have notBack : ¬ rep (index v 0) < rep (index v 1) := by rw [← second,← first]; exact not_lt_of_ge forward.le
-    simp [colors, forward, notBack]
+    simp [canonicalColors, ← show rep = representative (closed pairs) from rfl, forward, notBack]
   · have notBack : ¬ rep (index u 0) < rep (index u 1) := not_lt_of_ge backward.le
     have forward : rep (index v 0) < rep (index v 1) := by rw [← second,← first]; exact backward
-    simp [colors, forward, notBack]
+    simp [canonicalColors, ← show rep = representative (closed pairs) from rfl, forward, notBack]
 
 private theorem color_invariant {n : ℕ} {pairs : Finset (Pair n)} {colors : Fin n → Fin 2}
     (proper : ∀ p ∈ pairs, colors p.1 ≠ colors p.2) {s t : State n}
@@ -158,7 +159,7 @@ private theorem color_invariant {n : ℕ} {pairs : Finset (Pair n)} {colors : Fi
 proper two-coloring, including isolated constraint vertices. -/
 theorem accepts_iff {n : ℕ} (pairs : Finset (Pair n)) : accepts pairs = true ↔
     ∃ colors : Fin n → Fin 2, ∀ p ∈ pairs, colors p.1 ≠ colors p.2 := by
-  refine ⟨sound pairs,?_⟩
+  refine ⟨fun accepted => ⟨canonicalColors (closed pairs), canonicalColors_sound pairs accepted⟩,?_⟩
   rintro ⟨colors,proper⟩
   apply (accepts_same pairs).mpr
   intro u contrary
@@ -168,6 +169,30 @@ theorem accepts_iff {n : ℕ} (pairs : Finset (Pair n)) : accepts pairs = true �
   simp only [decode_index] at sameColor
   simp only [Fin.ext_iff] at sameColor
   omega
+
+/-- Construct a canonical coloring from the same doubled closure used
+for the decision, when there is no odd conflict obstruction. -/
+def coloring {n : ℕ} (pairs : Finset (Pair n)) : Option (Fin n → Fin 2) :=
+  let table := closed pairs
+  if (List.finRange n).all (fun u => !(same table (index u 0) (index u 1))) then
+    some (canonicalColors table)
+  else none
+
+theorem coloring_spec {n : ℕ} {pairs : Finset (Pair n)} {color : Fin n → Fin 2}
+    (found : coloring pairs = some color) : ∀ p ∈ pairs, color p.1 ≠ color p.2 := by
+  unfold coloring at found
+  dsimp only at found
+  split at found
+  · rename_i yes
+    cases found
+    exact canonicalColors_sound pairs yes
+  · cases found
+
+theorem coloring_none_iff {n : ℕ} (pairs : Finset (Pair n)) :
+    coloring pairs = none ↔ accepts pairs ≠ true := by
+  unfold coloring accepts
+  dsimp only
+  split <;> simp_all
 
 private def fullInput {n : ℕ} (pairs : Finset (Pair n)) :
     EncodedShortcutReachability.Input (n * 2) :=

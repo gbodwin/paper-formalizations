@@ -386,6 +386,14 @@ factor is two. The extended evaluator uses this certificate when it
 applies. The total entry also tries the half-weight tests after paying
 unit-or-longer arcs and otherwise uses the existing exact finite search.
 
+When the demand conflicts admit a coloring, the evaluator can construct
+complementary candidate cuts from one parity closure. It certifies factor
+one only after both candidates pass exact checks against every original
+demand and the original empty cut fails. The colorable condition alone
+leaves the full demand check pending. On a path with two shortcuts this
+certifies factor one for a demand spanning three arcs. The total entry
+retains the exact finite search for unresolved cases.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

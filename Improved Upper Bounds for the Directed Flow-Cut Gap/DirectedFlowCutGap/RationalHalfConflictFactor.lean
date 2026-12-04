@@ -375,16 +375,81 @@ theorem evaluateWithOddObstruction_spec {n : ℕ} (A : Adjacency n) (w : Weights
         exact least_two_of_demandParity A w half rejects
     · cases accepted
 
+private def coloredCut {n : ℕ} (A : Adjacency n) (color : Fin (n * n) → Fin 2) : Finset (Edge n) :=
+  (arcSet A).filter fun e => color (finProdFinEquiv e) = 1
+
+private def checkComplementary {n : ℕ} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n)) : Bool :=
+  let D := RationalEdgeThresholds.demands A w
+  RationalExactEdgeOracle.checkDemandCut A D X &&
+    RationalExactEdgeOracle.checkDemandCut A D (arcSet A \ X)
+
+private theorem checkComplementary_factor {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (half : (weightGuardWithWork A w).1 = true) (X : Finset (Edge n))
+    (checked : checkComplementary A w X = true) : HasEdgeRoundingFactor (graph A) (weights w) 1 := by
+  simp only [checkComplementary, Bool.and_eq_true, RationalExactEdgeOracle.checkDemandCut_original_iff] at checked
+  have demandSet : {e | e ∈ RationalEdgeThresholds.demands A w} = edgeThresholdDemands (graph A) (weights w) := by
+    ext e
+    exact RationalEdgeThresholds.demands_iff A w e
+  obtain ⟨⟨actual, first⟩, ⟨_, second⟩⟩ := checked
+  rw [demandSet] at first second
+  rw [arcSet_value] at second
+  exact HalfConflictFactor.factor_one_of_complementary _ _ (half_of_guard A w half) X actual first second
+
+/-- Use a candidate parity coloring on half-weight graphs with shortcuts.
+Verify both complementary cuts against every original demand before
+returning factor one. An unverified candidate leaves the result optional. -/
+def evaluateWithComplementaryCertificate {n : ℕ} (A : Adjacency n) (w : Weights n) : Option ℕ :=
+  match evaluate A w with
+  | some k => some k
+  | none =>
+      if (weightGuardWithWork A w).1 then
+        if RationalInstanceEdgeFactor.emptyCutAccepted A w then some 0
+        else
+          match ConflictParity.coloring (numberedPairs (demandPairs A)) with
+          | none => some 2
+          | some colors => if checkComplementary A w (coloredCut A colors) then some 1 else none
+      else none
+
+theorem evaluateWithComplementaryCertificate_spec {n : ℕ} (A : Adjacency n) (w : Weights n) {k : ℕ}
+    (accepted : evaluateWithComplementaryCertificate A w = some k) : least A w = k := by
+  unfold evaluateWithComplementaryCertificate at accepted
+  split at accepted
+  · rename_i prior found
+    cases accepted
+    exact evaluate_spec A w found
+  · split at accepted
+    · rename_i half
+      split at accepted
+      · rename_i empty
+        cases accepted
+        exact (RationalInstanceEdgeFactor.emptyCutAccepted_zero A w).mp empty
+      · rename_i nonempty
+        split at accepted
+        · rename_i rejected
+          cases accepted
+          exact least_two_of_demandParity A w half ((ConflictParity.coloring_none_iff _).mp rejected)
+        · rename_i colors found
+          split at accepted
+          · rename_i valid
+            cases accepted
+            have positive : 1 ≤ least A w := Nat.one_le_iff_ne_zero.mpr fun zero =>
+              nonempty ((RationalInstanceEdgeFactor.emptyCutAccepted_zero A w).mpr zero)
+            have one : HasEdgeRoundingFactor (graph A) (weights w) (1 : ℕ) := by
+              simpa only [Nat.cast_one] using checkComplementary_factor A w half (coloredCut A colors) valid
+            exact le_antisymm (least_le_of_factor A w 1 one) positive
+          · cases accepted
+    · cases accepted
+
 /-- Use the checked half-weight branches before and after unit payment,
 with the existing exact finite evaluator as a total fallback. -/
 def evaluateExact {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
-  match evaluateWithOddObstruction A w with
+  match evaluateWithComplementaryCertificate A w with
   | some k => k
   | none =>
       if RationalInstanceEdgeFactor.emptyCutAccepted A w then 0
       else
         let residual := PaidOriginalDemandFactor.unitResidual A w
-        match evaluateWithOddObstruction residual w with
+        match evaluateWithComplementaryCertificate residual w with
         | some k => max 1 k
         | none => max 1 (RationalCheckedReplacementFactor.evaluate residual w)
 
@@ -392,7 +457,7 @@ theorem evaluateExact_eq {n : ℕ} (A : Adjacency n) (w : Weights n) : evaluateE
   unfold evaluateExact
   split
   · rename_i result found
-    exact (evaluateWithOddObstruction_spec A w found).symm
+    exact (evaluateWithComplementaryCertificate_spec A w found).symm
   · rw [← PaidOriginalDemandFactor.evaluate_eq]
     unfold PaidOriginalDemandFactor.evaluate
     split
@@ -400,7 +465,7 @@ theorem evaluateExact_eq {n : ℕ} (A : Adjacency n) (w : Weights n) : evaluateE
     · dsimp only
       split
       · rename_i result found
-        rw [RationalCheckedReplacementFactor.evaluate_eq, evaluateWithOddObstruction_spec _ _ found]
+        rw [RationalCheckedReplacementFactor.evaluate_eq, evaluateWithComplementaryCertificate_spec _ _ found]
       · rfl
 
 end DirectedFlowCutGap.RationalHalfConflictFactor
