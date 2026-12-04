@@ -37,35 +37,24 @@ private theorem standardQuarterBinBudget {q m : ℕ} (positive : 0 < q) (dense :
     omega
   omega
 
-/-- Full-mode cleaning permits a supplied same-index repair after ordinary
-degree copying. The row count accounts for the mass left by that repair. -/
-theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n p a b k E : ℕ}
-    (paths : Fin b → List (Fin a)) (simple : ∀ i, (paths i).Nodup)
-    (allowed : localOrderAdmissible false k paths)
-    (hn : 0 < n) (hp : 0 < p) (vertices : a ≤ n/4) (indices : b ≤ p/4)
-    (dense : 2*n ≤ ∑ i, (paths i).length)
-    (repair : let m := ∑ i, (paths i).length
-      let copied := splitListVertices paths (2*m/n)
-      ∃ kept : Fin b → List (ListVertexBlockIndex paths (2*m/n)),
-        (∀ i, (kept i).Sublist (copied i)) ∧
+/-- After degree capping, charge for the full copied alphabet and for
+row packing at the actual retained mass. -/
+theorem regularization_list_output_average_quarter_full_after_degree_caps
+    {V : Type*} [LinearOrder V] [Fintype V] {n p b k D m E : ℕ}
+    (copied : Fin b → List V) (copiedSimple : ∀ i, (copied i).Nodup)
+    (copiedAllowed : localOrderAdmissible false k copied)
+    (hp : 0 < p) (indices : b ≤ p/4) (vFit : Fintype.card V ≤ n)
+    (copiedMass : (∑ i, (copied i).length) = m)
+    (degree : ∀ v, (occurrences (fun i => (copied i).toFinset) v).card ≤ D)
+    (repair : ∃ kept : Fin b → List V,
+      (∀ i, (kept i).Sublist (copied i)) ∧
         m ≤ (∑ i, (kept i).length) + E ∧ markedRowRoomAt kept k (2*m/p)) :
-    let m := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible false k clean ∧
-      m ≤ 6*(∑ i, (clean i).length) + 4*E ∧
+      13*m ≤ 24*(∑ i, (clean i).length) + 16*E + 6*D*Fintype.card V ∧
       (∑ i, (clean i).length) ≤ m ∧ listOutputAverageCaps clean := by
-  let m := ∑ i, (paths i).length
-  let D := 2*m/n
-  let L := 2*m/p
-  let copied := splitListVertices paths D
-  obtain ⟨dWide, vBudget, vLoss⟩ := standardQuarterBinBudget hn dense
-  have dPos : 0 < D := by change 4 ≤ D at dWide; omega
-  have copiedMass : (∑ i, (copied i).length) = m :=
-    sum_congr rfl (fun i _ => splitListVertices_length paths D i)
-  have copiedSimple (i : Fin b) : (copied i).Nodup := splitListVertices_simple paths D i (simple i)
-  have copiedAllowed : localOrderAdmissible false k copied :=
-    allowed.split_list_vertices_any (·.fst) (fun {i _ _} step => splitListVertices_step (simple i) step)
   obtain ⟨kept, sub, retained, rowRoom⟩ := repair
+  let L := 2*m/p
   let K := ∑ i, (kept i).length
   let pieces := markedComponentPackedRows kept k L
   have keptSimple i := (sub i).nodup (copiedSimple i)
@@ -85,15 +74,9 @@ theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n 
       apply mem_occurrences.mpr
       have present := (mem_occurrences (marks := fun j : Fin b => (kept j).toFinset)).mp on
       exact List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp present))
-    apply (card_le_card mono).trans
-    change (occurrences (fun i => (splitListVertices paths D i).toFinset) v).card ≤ D
-    simp only [splitListVertices_toFinset]
-    exact splitVertices_degree _ dPos v
+    exact (card_le_card mono).trans (degree v)
   have pieceMass : (∑ i, (pieces i).length) = K :=
     markedComponentPackedRows_mass kept keptSimple k L
-  have vCount : Fintype.card (ListVertexBlockIndex paths D) ≤ n/4 + m/D := by
-    have first := (regularization_list_counts paths simple (D := D) (L := 1) dPos (by decide)).1
-    exact first.trans (Nat.add_le_add_right (by simpa only [Fintype.card_fin] using vertices) _)
   let C := L-L/4+1
   have iCount : Fintype.card (MarkedComponentRow kept k L) ≤ p/4 + K/C :=
     (markedComponentPackedRows_count_of_local_room keptSimple
@@ -101,8 +84,6 @@ theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n 
   have iCountUpper : Fintype.card (MarkedComponentRow kept k L) ≤ p/4 + m/C :=
     iCount.trans (Nat.add_le_add_left (Nat.div_le_div_right keptUpper) _)
   have iBudget : p/4 + m/C ≤ p := (quarterComponentBinBudget (m := m) hp).1
-  have vCharge : 2*D*Fintype.card (ListVertexBlockIndex paths D) ≤ 3*m :=
-    (Nat.mul_le_mul_left (2*D) vCount).trans vLoss
   have floor : 4*(p/4) ≤ p := by simpa only [Nat.mul_comm] using Nat.div_mul_le_self p 4
   have initial : 4*L*(p/4) ≤ 2*m := calc
     _ = L*(4*(p/4)) := by ring
@@ -118,10 +99,8 @@ theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n 
     _ ≤ 4*K := Nat.mul_le_mul_left 4 (Nat.div_mul_le_self K C)
   obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanFree, keep, bound, caps⟩ :=
     regularization_list_output_average_peel_charge_after_caps pieces pieceSimple pieceFree
-      (vCount.trans vBudget) (iCountUpper.trans iBudget) pieceLength pieceDegree
+      vFit (iCountUpper.trans iBudget) pieceLength pieceDegree
   rw [pieceMass] at keep bound
-  have vReal : 2*(D : ℝ)*Fintype.card (ListVertexBlockIndex paths D) ≤ 3*(m : ℝ) := by
-    exact_mod_cast vCharge
   have initialReal : 4*(L : ℝ)*(p/4 : ℕ) ≤ 2*(m : ℝ) := by
     exact_mod_cast initial
   have retainedReal : 3*(L : ℝ)*(K/C : ℕ) ≤ 4*(K : ℝ) := by
@@ -131,10 +110,55 @@ theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n 
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     exact_mod_cast iCount
   have repairReal : (m : ℝ) ≤ (K : ℝ) + E := by exact_mod_cast retained
-  have retainedClean : m ≤ 6*(∑ i, (clean i).length) + 4*E := by
-    exact_mod_cast (show (m : ℝ) ≤ 6*(∑ i, (clean i).length : ℕ) + 4*(E : ℝ) by
-      linarith only [keep, vReal, initialReal, retainedReal, rowReal, repairReal])
+  have retainedClean : 13*m ≤ 24*(∑ i, (clean i).length) + 16*E + 6*D*Fintype.card V := by
+    exact_mod_cast (show 13*(m : ℝ) ≤ 24*(∑ i, (clean i).length : ℕ) + 16*(E : ℝ) +
+      6*(D : ℝ)*Fintype.card V by
+        linarith only [keep, initialReal, retainedReal, rowReal, repairReal])
   exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanFree, retainedClean, bound.trans keptUpper, caps⟩
+
+/-- Full-mode cleaning permits a supplied same-index repair after ordinary
+degree copying. The row count accounts for the mass left by that repair. -/
+theorem regularization_list_output_average_quarter_full_of_copied_row_repair {n p a b k E : ℕ}
+    (paths : Fin b → List (Fin a)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible false k paths)
+    (hn : 0 < n) (hp : 0 < p) (vertices : a ≤ n/4) (indices : b ≤ p/4)
+    (dense : 2*n ≤ ∑ i, (paths i).length)
+    (repair : let m := ∑ i, (paths i).length
+      let copied := splitListVertices paths (2*m/n)
+      ∃ kept : Fin b → List (ListVertexBlockIndex paths (2*m/n)),
+        (∀ i, (kept i).Sublist (copied i)) ∧
+        m ≤ (∑ i, (kept i).length) + E ∧ markedRowRoomAt kept k (2*m/p)) :
+    let m := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible false k clean ∧
+      m ≤ 6*(∑ i, (clean i).length) + 4*E ∧
+      (∑ i, (clean i).length) ≤ m ∧ listOutputAverageCaps clean := by
+  let m := ∑ i, (paths i).length
+  let D := 2*m/n
+  let copied := splitListVertices paths D
+  obtain ⟨dWide, vBudget, vLoss⟩ := standardQuarterBinBudget hn dense
+  have dPos : 0 < D := by change 4 ≤ D at dWide; omega
+  have copiedMass : (∑ i, (copied i).length) = m :=
+    sum_congr rfl (fun i _ => splitListVertices_length paths D i)
+  have copiedSimple (i : Fin b) : (copied i).Nodup := splitListVertices_simple paths D i (simple i)
+  have copiedAllowed : localOrderAdmissible false k copied :=
+    allowed.split_list_vertices_any (·.fst) (fun {i _ _} step => splitListVertices_step (simple i) step)
+  have vCount : Fintype.card (ListVertexBlockIndex paths D) ≤ n/4 + m/D := by
+    have first := (regularization_list_counts paths simple (D := D) (L := 1) dPos (by decide)).1
+    exact first.trans (Nat.add_le_add_right (by simpa only [Fintype.card_fin] using vertices) _)
+  have vCharge : 2*D*Fintype.card (ListVertexBlockIndex paths D) ≤ 3*m :=
+    (Nat.mul_le_mul_left (2*D) vCount).trans vLoss
+  have degree v : (occurrences (fun i => (copied i).toFinset) v).card ≤ D := by
+    simp only [copied, splitListVertices_toFinset]
+    exact splitVertices_degree _ dPos v
+  obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanFree, keep, upper, caps⟩ :=
+    regularization_list_output_average_quarter_full_after_degree_caps copied copiedSimple copiedAllowed
+      hp indices (vCount.trans vBudget) copiedMass degree repair
+  have charge : 6*D*Fintype.card (ListVertexBlockIndex paths D) ≤ 9*m := by
+    have eq : 6*D*Fintype.card (ListVertexBlockIndex paths D) =
+        3*(2*D*Fintype.card (ListVertexBlockIndex paths D)) := by ring
+    omega
+  exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanFree, by omega, upper, caps⟩
 
 /-- Full-bridge exclusion needs marked component packing on rows only.
 Ordinary degree copying has a smaller peeling charge. -/

@@ -643,10 +643,10 @@ budgets at most \(M\), including the low-mass branch gives \(M/392\)
 indexed and \(M/7056\) for distinct nonempty original input and output
 with a same-index sublist repair at cutoff \(k\ge2\). The cutoff,
 both budgets and all four output-average caps are preserved.
-[Full row-component rectangle](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L141)
-· [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L171)
-· [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L211)
-· [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L230).
+[Full row-component rectangle](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L165)
+· [Dense full exact-quarter cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L195)
+· [Indexed full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L235)
+· [Distinct nonempty full retained-row cleaning](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L254).
 
 Take a quarter rectangle of simple full-free paths with mass
 \(m\ge2n\) and positive budgets \(n,p\). After ordinary degree copying,
@@ -666,7 +666,7 @@ low-mass witness for \(M\le392\max(n,p)\). The distinct nonempty version
 gives \(M/7128\) with a same-index sublist of the original input and
 \(k\ge2\).
 [Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
-· [Additive quarter bound](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L42)
+· [Additive quarter bound](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L121)
 · [Copied row-component charge](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L19)
 · [Exact quarter selection](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L87)
 · [Indexed output-average cleaning](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L105)
@@ -749,6 +749,29 @@ cutoff, which may be larger.
 · [Retention with one long row per support](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L48)
 · [No square from unique intersections](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L165)
 · [Half-mass selection with no short pairs through five](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L244).
+
+First give each quarter vertex up to two colors without erasing
+incidences. This separates reverse intersections when the full cutoff
+is at least three. For positive budgets \(n,p\) and positive mass \(m\),
+degree blocks of width \(\lceil 2m/n\rceil\) still fit the original
+vertex budget. The additive quarter bound at input mass \(m\) and
+output mass \(X\) is \(m\le24X+16E+3n\), where \(E\) is the marked-row
+charge after both vertex splits at length width \(\lfloor2m/p\rfloor\).
+The output preserves the full cutoff and satisfies both original
+count budgets and all four output-average caps. The copied graph has
+no short cycle pairs through five for input cutoff at least three.
+The charge is therefore zero at cutoffs three through five when the
+length width is at least four. At any cutoff, \(12n\le m\) and
+\(128E\le3m\) suffice to retain \(m/64\). For the whole input,
+when \(M>396\max(n,p)\), a quarter of mass at least \(M/33\) with
+the same charge bound gives a witness of mass at least \(M/2112\).
+At lower reference mass an elementary witness gives that bound.
+[Copied vertex budget](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L14)
+· [Additive loss after both splits](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L63)
+· [No short pairs through five](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L125)
+· [Zero charge at short cutoffs](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L137)
+· [Small-charge quarter cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L147)
+· [Indexed whole-input cleaner](OnlineReachabilityPreservers/FullSeparatedQuarterOutput.lean#L165).
 
 For cleaning at the original averages in full mode, ordinary degree
 copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
