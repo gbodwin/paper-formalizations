@@ -1216,6 +1216,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L131)
   · [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L189)
   · [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L256).
+- The rectangle test follows from a test on the retained system of mass \(K\).
+  Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
+  Each retained endpoint must fit its reference width or have marked
+  components no larger than its rounded-down quarter width. Restriction
+  and relabeling preserve these bounds, and eligible rectangles have
+  splitting widths at least the reference widths. This supplies the
+  same indexed and distinct nonempty output-average guarantees.
+  [Original retained component test](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L48)
+  · [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L59)
+  · [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L123)
+  · [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L139).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through

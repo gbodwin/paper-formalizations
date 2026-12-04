@@ -7053,6 +7053,18 @@ in the distinct nonempty version.
 · [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L189)
 · [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L256).
 
+The rectangle test follows from a test on the retained system of mass \(K\).
+Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
+Each retained endpoint must fit its reference width or have marked
+components no larger than its rounded-down quarter width. Restriction
+and relabeling preserve these bounds, and eligible rectangles have
+splitting widths at least the reference widths. This supplies the
+same indexed and distinct nonempty output-average guarantees.
+[Original retained component test](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L48)
+· [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L59)
+· [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L123)
+· [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L139).
+
 A separate projection works for disjoint pieces that may interleave
 within their parent rows. Require each original comparison between
 different pieces of the same parent to have no projected return within
