@@ -1621,11 +1621,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   initial mask, the chosen widths and cut budget give a frozen
   \(M/104\) witness. The low-mass branch needs no span test, and the
   literal version takes and returns distinct nonempty paths.
-  [Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L51)
-  · [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L82)
-  · [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L164)
-  · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L179)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L221).
+  [Project surviving split triangles](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L62)
+  · [Zero charge after triangle erasure](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L93)
+  · [Choose shifts by the surviving spans](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L175)
+  · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L190)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L232).
 - The final trim can use the actual cut count. If \(C\) cuts give
   \(p+C\) pieces, and deletion leaves mass \(K\), keeping the heaviest
   \(p\) pieces pays the row-trimming charge with at least
@@ -1662,10 +1662,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   literal version takes and returns distinct nonempty paths.
   [One phase per eligible boundary](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L243)
   · [Average cuts and crossings together](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L358)
-  · [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L128)
-  · [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L243)
-  · [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L324)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L367).
+  · [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L139)
+  · [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L254)
+  · [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L334)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L377).
 - The surviving pairs can also use only the closing endpoints of
   triangles that remain after the initial mask. Positions are still
   measured in the original rows, where the shifted cuts are placed.
@@ -1673,12 +1673,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   the previous span of that pair. The same one-third test and joint
   budget therefore also give the frozen \(M/104\) guarantee with this
   smaller charge, under the same input and count assumptions.
-  [Project the surviving closing comparisons](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L16)
-  · [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L438)
-  · [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L465)
-  · [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L485)
-  · [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L548)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L591).
+  [Project the surviving closing comparisons](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L45)
+  · [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L467)
+  · [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L506)
+  · [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L596)
+  · [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L668)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L691).
+- At shifted width \(L\), each of a split triangle’s two comparisons
+  outside its closing row lies within a single piece. Its endpoints therefore
+  differ by less than the width \(L\) in the original row, even after
+  incidence erasure. Restricting the surviving endpoint envelopes to
+  triangles meeting both width bounds can only lower their charge.
+  With this narrower charge, the same one-third span test gives a
+  frozen \(M/104\) witness under the same input and count assumptions.
+  [Original rank gap in a single piece](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L714)
+  · [Project both comparisons with their width bounds](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L772)
+  · [Charge only triangles with two feasible legs](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L807)
+  · [Compare with the surviving endpoint charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L813)
+  · [Select cuts with the smaller charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L842)
+  · [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L860)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L882).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

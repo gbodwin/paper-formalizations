@@ -13,15 +13,16 @@ local notation "Before" => SourceAudit.BeforeIn
 variable {I J V : Type*} [DecidableEq I] [DecidableEq V] [Fintype I] [Fintype J] [Fintype V]
 
 omit [Fintype I] in
-theorem SplitCyclicTriangle.closingSteps_in_erased_original
+private theorem SplitCyclicTriangle.comparisons_in_erased_original
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup) (initial : Finset (I × V))
     (tri : SplitCyclicTriangle paths
       (erasePieceIncidences pieces (liftOriginalIncidenceMask pieces parent initial)) parent) :
     let surviving := erasePieceIncidences paths initial
-    CyclicTriangleClosingStep surviving (parent tri.closingEndPiece) (parent tri.firstPiece) tri.x tri.y ∧
-      CyclicTriangleClosingStep surviving (parent tri.closingEndPiece) (parent tri.secondPiece) tri.x tri.y := by
+    Before surviving (parent tri.closingEndPiece) tri.x tri.y ∧
+      Before surviving (parent tri.firstPiece) tri.y tri.z ∧
+      Before surviving (parent tri.secondPiece) tri.z tri.x := by
   classical
   let dropped := liftOriginalIncidenceMask pieces parent initial
   let kept := erasePieceIncidences pieces dropped
@@ -38,13 +39,23 @@ theorem SplitCyclicTriangle.closingSteps_in_erased_original
   have closing : Before surviving (parent tri.closingEndPiece) tri.x tri.y :=
     (before_erase_iff_surviving_endpoints (simple (parent tri.closingEndPiece))).mpr
       ⟨tri.closing, tri.sameClosingRow ▸ alive tri.xInStart, alive tri.yInEnd⟩
-  have first := project tri.first
-  have last := project tri.second
+  exact ⟨closing, project tri.first, project tri.second⟩
+
+omit [Fintype I] in
+theorem SplitCyclicTriangle.closingSteps_in_erased_original
+    {paths : I → List V} {pieces : J → List V} {parent : J → I}
+    (contiguous : DisjointContiguousPieces paths pieces parent)
+    (simple : ∀ i, (paths i).Nodup) (initial : Finset (I × V))
+    (tri : SplitCyclicTriangle paths
+      (erasePieceIncidences pieces (liftOriginalIncidenceMask pieces parent initial)) parent) :
+    let surviving := erasePieceIncidences paths initial
+    CyclicTriangleClosingStep surviving (parent tri.closingEndPiece) (parent tri.firstPiece) tri.x tri.y ∧
+      CyclicTriangleClosingStep surviving (parent tri.closingEndPiece) (parent tri.secondPiece) tri.x tri.y := by
+  obtain ⟨closing, first, last⟩ := tri.comparisons_in_erased_original contiguous simple initial
   exact ⟨⟨tri.firstDifferent, closing, _, _, tri.secondDifferent.symm, tri.legsDifferent.symm,
        Or.inl ⟨first,last⟩⟩,
     ⟨tri.secondDifferent, closing, _, _, tri.firstDifferent.symm, tri.legsDifferent,
       Or.inr ⟨first,last⟩⟩⟩
-
 
 /-- A split triangle surviving an original mask is a directed
 triangle on the original rows after the same mask. -/
@@ -295,7 +306,6 @@ theorem regularization_list_frozen_full_seven_of_weighted_residual_pair_budget {
     (share := (62:ℝ)/117) paths simple hn hp enoughN long (by decide) indexes cuts
     width deleted safe realPaid (by norm_num)
 
-
 private theorem weighted_cut_payment_of_averaged_spans
     {M p L cuts initial pairs charge boundaries : ℕ}
     (positive : 0 < L) (floor : 31*M ≤ 8*(L*p)) (cutAverage : boundaries ≤ M)
@@ -386,60 +396,91 @@ theorem regularization_literal_frozen_full_seven_of_surviving_span_third_budget 
 
 /-- Retain only closing comparisons of triangles surviving the mask, but
 measure their endpoints in the original row used to place the cuts. -/
-noncomputable def survivingClosingRankPositions (paths : I → List V)
-    (initial : Finset (I × V)) (pair : I × I) : Finset ℕ := by
+private noncomputable def filteredClosingRankPositions (paths : I → List V)
+    (initial : Finset (I × V)) (closing : I → I → V → V → Prop) (pair : I × I) : Finset ℕ := by
   classical
   let kept := erasePieceIncidences paths initial
   exact ((kept pair.1).toFinset.filter fun v =>
-    ∃ x y, CyclicTriangleClosingStep kept pair.1 pair.2 x y ∧ (v = x ∨ v = y)).image
+    ∃ x y, closing pair.1 pair.2 x y ∧ (v = x ∨ v = y)).image
     (paths pair.1).idxOf
 
-noncomputable def survivingClosingRankLower (paths : I → List V)
-    (initial : Finset (I × V)) (pair : I × I) : ℕ := by
+private noncomputable def filteredClosingRankLower (paths : I → List V)
+    (initial : Finset (I × V)) (closing : I → I → V → V → Prop) (pair : I × I) : ℕ := by
   classical
-  let ranks := survivingClosingRankPositions paths initial pair
+  let ranks := filteredClosingRankPositions paths initial closing pair
   exact if nonempty : ranks.Nonempty then ranks.min' nonempty else 0
 
-noncomputable def survivingClosingRankUpper (paths : I → List V)
-    (initial : Finset (I × V)) (pair : I × I) : ℕ := by
+private noncomputable def filteredClosingRankUpper (paths : I → List V)
+    (initial : Finset (I × V)) (closing : I → I → V → V → Prop) (pair : I × I) : ℕ := by
   classical
-  let ranks := survivingClosingRankPositions paths initial pair
+  let ranks := filteredClosingRankPositions paths initial closing pair
   exact if nonempty : ranks.Nonempty then ranks.max' nonempty else 0
 
 omit [DecidableEq I] [Fintype I] [LinearOrder I] in
-theorem survivingClosingRankLower_le_upper (paths : I → List V)
-    (initial : Finset (I × V)) (pair : I × I) :
-    survivingClosingRankLower paths initial pair ≤ survivingClosingRankUpper paths initial pair := by
+private theorem filteredClosingRankLower_le_upper (paths : I → List V)
+    (initial : Finset (I × V)) (closing : I → I → V → V → Prop) (pair : I × I) :
+    filteredClosingRankLower paths initial closing pair ≤ filteredClosingRankUpper paths initial closing pair := by
   classical
-  unfold survivingClosingRankLower survivingClosingRankUpper
+  unfold filteredClosingRankLower filteredClosingRankUpper
   dsimp only
   split_ifs with nonempty
   · exact le_max' _ _ (min'_mem _ _)
   · exact le_rfl
 
 omit [DecidableEq I] [Fintype I] [LinearOrder I] in
-theorem survivingClosingStep_within_original_ranks {paths : I → List V}
-    {initial : Finset (I × V)} {i j : I} {x y : V}
-    (step : CyclicTriangleClosingStep (erasePieceIncidences paths initial) i j x y) :
-    survivingClosingRankLower paths initial (i,j) ≤ (paths i).idxOf x ∧
-      (paths i).idxOf y ≤ survivingClosingRankUpper paths initial (i,j) := by
+private theorem filteredClosingStep_within_original_ranks {paths : I → List V}
+    {initial : Finset (I × V)} {closing : I → I → V → V → Prop}
+    {i j : I} {x y : V} (step : closing i j x y)
+    (before : Before (erasePieceIncidences paths initial) i x y) :
+    filteredClosingRankLower paths initial closing (i,j) ≤ (paths i).idxOf x ∧
+      (paths i).idxOf y ≤ filteredClosingRankUpper paths initial closing (i,j) := by
   classical
-  have left : (paths i).idxOf x ∈ survivingClosingRankPositions paths initial (i,j) :=
-    mem_image.mpr ⟨x, mem_filter.mpr ⟨List.mem_toFinset.mpr step.2.1.1, x, y, step, Or.inl rfl⟩, rfl⟩
-  have right : (paths i).idxOf y ∈ survivingClosingRankPositions paths initial (i,j) :=
-    mem_image.mpr ⟨y, mem_filter.mpr ⟨List.mem_toFinset.mpr step.2.1.2.1, x, y, step, Or.inr rfl⟩, rfl⟩
-  have nonempty : (survivingClosingRankPositions paths initial (i,j)).Nonempty := ⟨_, left⟩
-  unfold survivingClosingRankLower survivingClosingRankUpper
+  have left : (paths i).idxOf x ∈ filteredClosingRankPositions paths initial closing (i,j) :=
+    mem_image.mpr ⟨x, mem_filter.mpr ⟨List.mem_toFinset.mpr before.1, x, y, step, Or.inl rfl⟩, rfl⟩
+  have right : (paths i).idxOf y ∈ filteredClosingRankPositions paths initial closing (i,j) :=
+    mem_image.mpr ⟨y, mem_filter.mpr ⟨List.mem_toFinset.mpr before.2.1, x, y, step, Or.inr rfl⟩, rfl⟩
+  have nonempty : (filteredClosingRankPositions paths initial closing (i,j)).Nonempty := ⟨_, left⟩
+  unfold filteredClosingRankLower filteredClosingRankUpper
   dsimp only
   rw [dite_eq_left nonempty, dite_eq_left nonempty]
   exact ⟨min'_le _ _ left, le_max' _ _ right⟩
 
-/-- The surviving comparisons control the span, retaining the rank scale of the original cuts. -/
-noncomputable def survivingClosingRankSpanCharge (paths : I → List V) (L : ℕ)
-    (initial : Finset (I × V)) : ℕ :=
+private noncomputable def filteredClosingRankSpanCharge (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) (closing : I → I → V → V → Prop) : ℕ :=
   ∑ pair ∈ (cyclicTriangleOriginalRowPairs (erasePieceIncidences paths initial)).filter
     (fun pair => L < (paths pair.1).length),
-    min L (survivingClosingRankUpper paths initial pair - survivingClosingRankLower paths initial pair)
+    min L (filteredClosingRankUpper paths initial closing pair - filteredClosingRankLower paths initial closing pair)
+
+noncomputable def survivingClosingRankPositions (paths : I → List V)
+    (initial : Finset (I × V)) (pair : I × I) : Finset ℕ :=
+  filteredClosingRankPositions paths initial (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) pair
+
+noncomputable def survivingClosingRankLower (paths : I → List V)
+    (initial : Finset (I × V)) (pair : I × I) : ℕ :=
+  filteredClosingRankLower paths initial (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) pair
+
+noncomputable def survivingClosingRankUpper (paths : I → List V)
+    (initial : Finset (I × V)) (pair : I × I) : ℕ :=
+  filteredClosingRankUpper paths initial (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) pair
+
+/-- The surviving comparisons control the span, retaining the original ranks. -/
+noncomputable def survivingClosingRankSpanCharge (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) : ℕ :=
+  filteredClosingRankSpanCharge paths L initial (CyclicTriangleClosingStep (erasePieceIncidences paths initial))
+
+omit [DecidableEq I] [Fintype I] [LinearOrder I] in
+theorem survivingClosingRankLower_le_upper (paths : I → List V)
+    (initial : Finset (I × V)) (pair : I × I) :
+    survivingClosingRankLower paths initial pair ≤ survivingClosingRankUpper paths initial pair :=
+  filteredClosingRankLower_le_upper paths initial (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) pair
+
+omit [DecidableEq I] [Fintype I] [LinearOrder I] in
+theorem survivingClosingStep_within_original_ranks {paths : I → List V}
+    {initial : Finset (I × V)} {i j : I} {x y : V}
+    (step : CyclicTriangleClosingStep (erasePieceIncidences paths initial) i j x y) :
+    survivingClosingRankLower paths initial (i,j) ≤ (paths i).idxOf x ∧
+      (paths i).idxOf y ≤ survivingClosingRankUpper paths initial (i,j) :=
+  filteredClosingStep_within_original_ranks step step.2.1
 
 omit [DecidableEq I] [Fintype I] [LinearOrder I] in
 theorem survivingClosingRankPositions_subset (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
@@ -447,7 +488,7 @@ theorem survivingClosingRankPositions_subset (paths : I → List V) (simple : �
     survivingClosingRankPositions paths initial pair ⊆ cyclicTriangleRowPositions paths pair.1 pair.2 := by
   classical
   intro rank inside
-  unfold survivingClosingRankPositions at inside
+  unfold survivingClosingRankPositions filteredClosingRankPositions at inside
   unfold cyclicTriangleRowPositions
   simp only [mem_image, mem_filter] at inside ⊢
   obtain ⟨v, ⟨on, x, y, step, endpoint⟩, eq⟩ := inside
@@ -466,21 +507,91 @@ theorem survivingClosingRankSpanCharge_le (paths : I → List V) (simple : ∀ i
     (L : ℕ) (initial : Finset (I × V)) :
     survivingClosingRankSpanCharge paths L initial ≤ survivingTriangleSpanCharge paths L initial := by
   classical
-  unfold survivingClosingRankSpanCharge survivingTriangleSpanCharge
+  unfold survivingClosingRankSpanCharge filteredClosingRankSpanCharge survivingTriangleSpanCharge
   apply sum_le_sum
   intro pair _
   apply min_le_min_left
   have subset := survivingClosingRankPositions_subset paths simple initial pair
-  by_cases nonempty : (survivingClosingRankPositions paths initial pair).Nonempty
+  by_cases nonempty : (filteredClosingRankPositions paths initial
+      (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) pair).Nonempty
   · have originalNonempty := nonempty.mono subset
-    unfold survivingClosingRankLower survivingClosingRankUpper cyclicTriangleRowLower cyclicTriangleRowUpper
+    unfold filteredClosingRankLower filteredClosingRankUpper cyclicTriangleRowLower cyclicTriangleRowUpper
     dsimp only
     rw [dite_eq_left nonempty, dite_eq_left nonempty, dite_eq_left originalNonempty, dite_eq_left originalNonempty]
     have upper := le_max' _ _ (subset (max'_mem _ nonempty))
     have lower := min'_le _ _ (subset (min'_mem _ nonempty))
     omega
-  · simp [survivingClosingRankLower, survivingClosingRankUpper, nonempty]
+  · simp [filteredClosingRankLower, filteredClosingRankUpper, nonempty]
 
+private theorem exists_shifted_residual_pairs_with_filtered_rank_cut_budget
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    {L : ℕ} (positive : 0 < L)
+    (cutWeight spanWeight : ℕ) (initial : Finset (I × V))
+    (closing : I → I → V → V → Prop)
+    (survives : ∀ {i j x y}, closing i j x y →
+      CyclicTriangleClosingStep (erasePieceIncidences paths initial) i j x y)
+    (project : ∀ (offset : I → Fin L),
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      ∀ tri : SplitCyclicTriangle paths kept (·.fst),
+      closing tri.closingEndPiece.fst tri.firstPiece.fst tri.x tri.y ∧
+        closing tri.closingEndPiece.fst tri.secondPiece.fst tri.x tri.y) :
+    ∃ offset : I → Fin L,
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      L*(cutWeight*cuts.card+spanWeight*(splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤
+        cutWeight*(∑ i, (if L < (paths i).length then (paths i).length-1 else 0))+
+          spanWeight*filteredClosingRankSpanCharge paths L initial closing := by
+  classical
+  let candidates := (cyclicTriangleOriginalRowPairs (erasePieceIncidences paths initial)).filter
+    (fun pair => L < (paths pair.1).length)
+  obtain ⟨offset, bound⟩ := exists_shifted_row_offsets_with_weighted_cut_and_crossing_budget positive
+    (fun i => (paths i).length) cutWeight spanWeight candidates Prod.fst
+    (filteredClosingRankLower paths initial closing) (filteredClosingRankUpper paths initial closing)
+    (fun pair _ => filteredClosingRankLower_le_upper paths initial closing pair)
+  let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+  let pieces := packedPathPiece indexes cuts
+  let parent (i : PackedBlockIndex cuts) := i.fst
+  let dropped := liftOriginalIncidenceMask pieces parent initial
+  let kept := erasePieceIncidences pieces dropped
+  have leCount : (splitCyclicTriangleRowPairs paths kept parent).card ≤
+      (candidates.filter (fun pair =>
+        (filteredClosingRankLower paths initial closing pair+(offset pair.1).val)/L ≠
+          (filteredClosingRankUpper paths initial closing pair+(offset pair.1).val)/L)).card := by
+    apply card_le_card
+    intro pair inside
+    obtain ⟨_, tri, row, other⟩ := mem_filter.mp inside
+    have steps := project offset tri
+    have step : closing pair.1 pair.2 tri.x tri.y := by
+      rcases other with h | h
+      · simpa only [row,h] using steps.1
+      · simpa only [row,h] using steps.2
+    have xOn : tri.x ∈ pieces tri.closingStartPiece := (erasePieceIncidences_sublist pieces dropped _).subset tri.xInStart
+    have yOn : tri.y ∈ pieces tri.closingEndPiece := (erasePieceIncidences_sublist pieces dropped _).subset tri.yInEnd
+    have start : tri.closingStartPiece.fst = pair.1 := tri.sameClosingRow.trans row.symm
+    have forward : Before paths tri.closingStartPiece.fst tri.x tri.y := by
+      rw [start, row]
+      exact tri.closing
+    obtain ⟨long, split⟩ := divided_rank_ne_of_distinct_shifted_pieces indexes ordered positive offset
+      tri.separated tri.sameClosingRow xOn yOn forward
+    refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, (survives step).rowPair⟩,
+      by simpa only [start] using long⟩, ?_⟩
+    have splitOnPair : ((paths pair.1).idxOf tri.x+(offset pair.1).val)/L ≠
+        ((paths pair.1).idxOf tri.y+(offset pair.1).val)/L := by
+      simpa only [start] using split
+    obtain ⟨low, high⟩ := filteredClosingStep_within_original_ranks step (survives step).2.1
+    have first := Nat.div_le_div_right (c := L) (Nat.add_le_add_right low (offset pair.1).val)
+    have middle := Nat.div_le_div_right (c := L)
+      (Nat.add_le_add_right (show (paths pair.1).idxOf tri.x ≤ (paths pair.1).idxOf tri.y by
+        rw [← start]; exact forward.2.2.le) (offset pair.1).val)
+    have last := Nat.div_le_div_right (c := L) (Nat.add_le_add_right high (offset pair.1).val)
+    intro equal
+    exact splitOnPair (Nat.le_antisymm middle (last.trans (equal.ge.trans first)))
+  exact ⟨offset, le_trans (Nat.mul_le_mul_left L
+    (Nat.add_le_add_left (Nat.mul_le_mul_left spanWeight leCount) _)) bound⟩
 
 theorem exists_shifted_residual_pairs_with_endpoint_cut_budget
     {paths : I → List V} (indexes : PackedPathRanks paths)
@@ -493,67 +604,32 @@ theorem exists_shifted_residual_pairs_with_endpoint_cut_budget
       let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
       L*(cutWeight*cuts.card+spanWeight*(splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤
         cutWeight*(∑ i, (if L < (paths i).length then (paths i).length-1 else 0))+
-          spanWeight*survivingClosingRankSpanCharge paths L initial := by
-  classical
-  let candidates := (cyclicTriangleOriginalRowPairs (erasePieceIncidences paths initial)).filter
-    (fun pair => L < (paths pair.1).length)
-  obtain ⟨offset, bound⟩ := exists_shifted_row_offsets_with_weighted_cut_and_crossing_budget positive
-    (fun i => (paths i).length) cutWeight spanWeight candidates Prod.fst
-    (survivingClosingRankLower paths initial) (survivingClosingRankUpper paths initial)
-    (fun pair _ => survivingClosingRankLower_le_upper paths initial pair)
-  let cuts := shiftedRankCuts (fun i => (paths i).length) offset
-  let pieces := packedPathPiece indexes cuts
-  let parent (i : PackedBlockIndex cuts) := i.fst
-  let dropped := liftOriginalIncidenceMask pieces parent initial
-  let kept := erasePieceIncidences pieces dropped
-  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered cuts
-  have leCount : (splitCyclicTriangleRowPairs paths kept parent).card ≤
-      (candidates.filter (fun pair =>
-        (survivingClosingRankLower paths initial pair+(offset pair.1).val)/L ≠
-          (survivingClosingRankUpper paths initial pair+(offset pair.1).val)/L)).card := by
-    apply card_le_card
-    intro pair inside
-    obtain ⟨_, tri, row, other⟩ := mem_filter.mp inside
-    have steps := tri.closingSteps_in_erased_original contiguous simple initial
-    have step : CyclicTriangleClosingStep (erasePieceIncidences paths initial) pair.1 pair.2 tri.x tri.y := by
-      rcases other with h | h
-      · simpa only [row,h] using steps.1
-      · simpa only [row,h] using steps.2
-    have xOn : tri.x ∈ pieces tri.closingStartPiece := (erasePieceIncidences_sublist pieces dropped _).subset tri.xInStart
-    have yOn : tri.y ∈ pieces tri.closingEndPiece := (erasePieceIncidences_sublist pieces dropped _).subset tri.yInEnd
-    have start : tri.closingStartPiece.fst = pair.1 := tri.sameClosingRow.trans row.symm
-    have forward : Before paths tri.closingStartPiece.fst tri.x tri.y := by
-      rw [start, row]
-      exact tri.closing
-    obtain ⟨long, split⟩ := divided_rank_ne_of_distinct_shifted_pieces indexes ordered positive offset
-      tri.separated tri.sameClosingRow xOn yOn forward
-    refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, step.rowPair⟩,
-      by simpa only [start] using long⟩, ?_⟩
-    have splitOnPair : ((paths pair.1).idxOf tri.x+(offset pair.1).val)/L ≠
-        ((paths pair.1).idxOf tri.y+(offset pair.1).val)/L := by
-      simpa only [start] using split
-    obtain ⟨low, high⟩ := survivingClosingStep_within_original_ranks step
-    have first := Nat.div_le_div_right (c := L) (Nat.add_le_add_right low (offset pair.1).val)
-    have middle := Nat.div_le_div_right (c := L)
-      (Nat.add_le_add_right (show (paths pair.1).idxOf tri.x ≤ (paths pair.1).idxOf tri.y by
-        rw [← start]; exact forward.2.2.le) (offset pair.1).val)
-    have last := Nat.div_le_div_right (c := L) (Nat.add_le_add_right high (offset pair.1).val)
-    intro equal
-    exact splitOnPair (Nat.le_antisymm middle (last.trans (equal.ge.trans first)))
-  exact ⟨offset, le_trans (Nat.mul_le_mul_left L
-    (Nat.add_le_add_left (Nat.mul_le_mul_left spanWeight leCount) _)) bound⟩
+          spanWeight*survivingClosingRankSpanCharge paths L initial :=
+  exists_shifted_residual_pairs_with_filtered_rank_cut_budget indexes ordered positive cutWeight spanWeight initial
+    (CyclicTriangleClosingStep (erasePieceIncidences paths initial)) (fun h => h)
+    fun _offset tri => tri.closingSteps_in_erased_original
+      (packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered _) simple initial
 
-/-- Use only the closing ranks of surviving triangles to choose cuts
-and obtain a frozen witness of mass at least one 104th of the input. -/
-theorem regularization_list_frozen_full_seven_of_surviving_endpoint_span_third_budget {n p : ℕ}
+private theorem regularization_list_frozen_full_seven_of_filtered_span_third_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     (free : BridgeFree (Before paths) 7)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
     (initial : Finset (Fin p × Fin n))
+    (closing : ℕ → Fin p → Fin p → Fin n → Fin n → Prop)
+    (survives : ∀ {L i j x y}, closing L i j x y →
+      CyclicTriangleClosingStep (erasePieceIncidences paths initial) i j x y)
+    (project : ∀ {L : ℕ}, 0 < L → ∀ (offset : Fin p → Fin L),
+      let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      ∀ tri : SplitCyclicTriangle paths kept (·.fst),
+        closing L tri.closingEndPiece.fst tri.firstPiece.fst tri.x tri.y ∧
+          closing L tri.closingEndPiece.fst tri.secondPiece.fst tri.x tri.y)
     (span : let M := ∑ i, (paths i).length; let L := 4*M/p
-      8*max n p < M → 3*(L*initial.card+survivingClosingRankSpanCharge paths L initial) ≤ L*M) :
+      8*max n p < M → 3*(L*initial.card+filteredClosingRankSpanCharge paths L initial (closing L)) ≤ L*M) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
@@ -573,8 +649,9 @@ theorem regularization_list_frozen_full_seven_of_surviving_endpoint_span_third_b
     omega
   have positive : 0 < L := (four_average_width hp long).1
   let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
-  obtain ⟨offset, avg⟩ := exists_shifted_residual_pairs_with_endpoint_cut_budget indexes
-    (fun _ _ => rfl) simple positive (62*M) (117*p) initial
+  obtain ⟨offset, avg⟩ := exists_shifted_residual_pairs_with_filtered_rank_cut_budget indexes
+    (fun _ _ => rfl) positive (62*M) (117*p) initial (closing L)
+    (fun h => survives h) (project positive)
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
   have cutAverage : (∑ i, (if L < (paths i).length then (paths i).length-1 else 0)) ≤ M := by
     exact sum_le_sum (fun i _ => by split <;> omega)
@@ -585,6 +662,29 @@ theorem regularization_list_frozen_full_seven_of_surviving_endpoint_span_third_b
   have pay := weighted_cut_payment_of_averaged_spans positive floor cutAverage avg (span high)
   exact regularization_list_frozen_full_seven_of_weighted_residual_pair_budget paths simple (@unique)
     free hn hp enoughN long initial cuts (packedPathPiece_shifted_length simple indexes positive offset) pay
+
+/-- Use only the closing ranks of surviving triangles to choose cuts
+and obtain a frozen witness of mass at least one 104th of the input. -/
+theorem regularization_list_frozen_full_seven_of_surviving_endpoint_span_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L*initial.card+survivingClosingRankSpanCharge paths L initial) ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_full_seven_of_filtered_span_third_budget paths simple (@unique)
+    free hn hp dense long initial (fun _ => CyclicTriangleClosingStep (erasePieceIncidences paths initial))
+    (fun h => h)
+    (fun {_} _ _offset tri => tri.closingSteps_in_erased_original
+      (packedPathPiece_disjointContiguousPieces_of_original_ranks
+        (originalPackedPathRanksOfUnique paths simple (@unique)) (fun _ _ => rfl) _)
+      simple initial) span
 
 /-- The surviving endpoint span guarantee also keeps paths distinct
 and nonempty. -/
@@ -606,6 +706,197 @@ theorem regularization_literal_frozen_full_seven_of_surviving_endpoint_span_thir
   regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
     paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
       regularization_list_frozen_full_seven_of_surviving_endpoint_span_third_budget paths simple (@unique) free
+        hn hp dense long initial span
+
+omit [DecidableEq I] [Fintype V] in
+/-- Endpoints in one shifted piece were fewer than one width apart
+in the original row, even after incidences are erased from the piece. -/
+theorem original_rank_gap_lt_of_mem_shifted_piece {paths : I → List V}
+    (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    {L : ℕ} (positive : 0 < L) (offset : I → Fin L)
+    {j : PackedBlockIndex (shiftedRankCuts (fun i => (paths i).length) offset)} {x y : V}
+    (xOn : x ∈ packedPathPiece indexes _ j) (yOn : y ∈ packedPathPiece indexes _ j)
+    (forward : Before paths j.fst x y) :
+    (paths j.fst).idxOf y - (paths j.fst).idxOf x < L := by
+  let i := j.fst
+  let len (i : I) := (paths i).length
+  let cuts := shiftedRankCuts len offset
+  obtain ⟨xOn, xTag⟩ := (mem_packedPathPiece indexes cuts j x).mp xOn
+  obtain ⟨yOn, yTag⟩ := (mem_packedPathPiece indexes cuts j y).mp yOn
+  by_cases long : L < len i
+  · rw [packedPathBlock_mem indexes cuts xOn] at xTag
+    rw [packedPathBlock_mem indexes cuts yOn] at yTag
+    let xPos := indexes.rank i ⟨x, xOn⟩
+    let yPos := indexes.rank i ⟨y, yOn⟩
+    have xBound : xPos ≤ yPos := by
+      change xPos.val ≤ yPos.val
+      simpa only [xPos, yPos, ordered] using forward.2.2.le
+    have same := (rankBlock_shifted_eq_iff_equal_div len positive offset long xBound).mp (xTag.trans yTag.symm)
+    have quotient : ((paths i).idxOf x+(offset i).val)/L = ((paths i).idxOf y+(offset i).val)/L := by
+      simpa only [xPos, yPos, ordered] using same
+    have xEq := Nat.div_add_mod ((paths i).idxOf x+(offset i).val) L
+    have yEq := Nat.div_add_mod ((paths i).idxOf y+(offset i).val) L
+    have yRem := Nat.mod_lt ((paths i).idxOf y+(offset i).val) positive
+    rw [quotient] at xEq
+    change (paths i).idxOf y - (paths i).idxOf x < L
+    omega
+  · have yBound := List.idxOf_lt_length_of_mem yOn
+    change (paths i).idxOf y < (paths i).length at yBound
+    change (paths i).idxOf y - (paths i).idxOf x < L
+    dsimp only [len] at long
+    omega
+
+/-- A surviving closing comparison whose other two original gaps fit
+within a width-`L` piece. -/
+def WidthFeasibleClosingStep (paths : I → List V) (initial : Finset (I × V))
+    (L : ℕ) (i j : I) (x y : V) : Prop :=
+  let rows := erasePieceIncidences paths initial
+  i ≠ j ∧ Before rows i x y ∧ ∃ (k : I) (z : V), k ≠ i ∧ k ≠ j ∧
+    ((Before rows j y z ∧ (paths j).idxOf z - (paths j).idxOf y < L ∧
+      Before rows k z x ∧ (paths k).idxOf x - (paths k).idxOf z < L) ∨
+     (Before rows k y z ∧ (paths k).idxOf z - (paths k).idxOf y < L ∧
+      Before rows j z x ∧ (paths j).idxOf x - (paths j).idxOf z < L))
+
+omit [DecidableEq I] [LinearOrder I] [Fintype I] [Fintype V] in
+theorem WidthFeasibleClosingStep.toClosingStep {paths : I → List V}
+    {initial : Finset (I × V)} {L : ℕ} {i j : I} {x y : V}
+    (step : WidthFeasibleClosingStep paths initial L i j x y) :
+    CyclicTriangleClosingStep (erasePieceIncidences paths initial) i j x y := by
+  obtain ⟨ne, close, k, z, distinct, other, legs⟩ := step
+  refine ⟨ne, close, k, z, distinct, other, ?_⟩
+  rcases legs with ⟨u,_,v,_⟩ | ⟨u,_,v,_⟩
+  · exact Or.inl ⟨u,v⟩
+  · exact Or.inr ⟨u,v⟩
+
+theorem SplitCyclicTriangle.closingSteps_with_feasible_legs
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L) (offset : I → Fin L)
+    (initial : Finset (I × V))
+    (tri : let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+           let pieces := packedPathPiece indexes cuts
+           SplitCyclicTriangle paths
+             (erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)) (·.fst)) :
+    WidthFeasibleClosingStep paths initial L tri.closingEndPiece.fst tri.firstPiece.fst tri.x tri.y ∧
+      WidthFeasibleClosingStep paths initial L tri.closingEndPiece.fst tri.secondPiece.fst tri.x tri.y := by
+  classical
+  let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+  let pieces := packedPathPiece indexes cuts
+  let parent (i : PackedBlockIndex cuts) := i.fst
+  let dropped := liftOriginalIncidenceMask pieces parent initial
+  let kept := erasePieceIncidences pieces dropped
+  let surviving := erasePieceIncidences paths initial
+  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered cuts
+  obtain ⟨closing, first, last⟩ := tri.comparisons_in_erased_original contiguous simple initial
+  have gap {j x y} (h : Before kept j x y) (step : Before surviving (parent j) x y) :
+      (paths (parent j)).idxOf y - (paths (parent j)).idxOf x < L := by
+    have original := listBefore_of_sublist (simple (parent j))
+      (erasePieceIncidences_sublist paths initial (parent j)) step
+    have sub := erasePieceIncidences_sublist pieces dropped j
+    exact original_rank_gap_lt_of_mem_shifted_piece indexes ordered positive offset
+      (sub.subset h.1) (sub.subset h.2.1) original
+  have firstGap := gap tri.first first
+  have lastGap := gap tri.second last
+  exact ⟨⟨tri.firstDifferent, closing, _, _, tri.secondDifferent.symm, tri.legsDifferent.symm,
+       Or.inl ⟨first, firstGap, last, lastGap⟩⟩,
+    ⟨tri.secondDifferent, closing, _, _, tri.firstDifferent.symm, tri.legsDifferent,
+      Or.inr ⟨first, firstGap, last, lastGap⟩⟩⟩
+
+/-- Charge only closing comparisons whose other two original rank gaps fit in a piece. -/
+noncomputable def widthFeasibleClosingRankSpanCharge (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) : ℕ :=
+  filteredClosingRankSpanCharge paths L initial (WidthFeasibleClosingStep paths initial L)
+
+omit [DecidableEq I] [LinearOrder I] in
+/-- Removing closing comparisons with infeasible legs can only decrease the span charge. -/
+theorem widthFeasibleClosingRankSpanCharge_le (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) :
+    widthFeasibleClosingRankSpanCharge paths L initial ≤ survivingClosingRankSpanCharge paths L initial := by
+  classical
+  unfold widthFeasibleClosingRankSpanCharge survivingClosingRankSpanCharge filteredClosingRankSpanCharge
+  apply sum_le_sum
+  intro pair _
+  apply min_le_min_left
+  let tight := WidthFeasibleClosingStep paths initial L
+  let wide := CyclicTriangleClosingStep (erasePieceIncidences paths initial)
+  have subset : filteredClosingRankPositions paths initial tight pair ⊆
+      filteredClosingRankPositions paths initial wide pair := by
+    intro rank inside
+    unfold filteredClosingRankPositions at inside ⊢
+    simp only [mem_image, mem_filter] at inside ⊢
+    obtain ⟨v, ⟨on, x, y, step, endpoint⟩, eq⟩ := inside
+    exact ⟨v, ⟨on, x, y, step.toClosingStep, endpoint⟩, eq⟩
+  change filteredClosingRankUpper paths initial tight pair - filteredClosingRankLower paths initial tight pair ≤
+    filteredClosingRankUpper paths initial wide pair - filteredClosingRankLower paths initial wide pair
+  by_cases nonempty : (filteredClosingRankPositions paths initial tight pair).Nonempty
+  · have widerNonempty := nonempty.mono subset
+    unfold filteredClosingRankLower filteredClosingRankUpper
+    dsimp only
+    rw [dite_eq_left nonempty, dite_eq_left nonempty, dite_eq_left widerNonempty, dite_eq_left widerNonempty]
+    have upper := le_max' _ _ (subset (max'_mem _ nonempty))
+    have lower := min'_le _ _ (subset (min'_mem _ nonempty))
+    omega
+  · simp [filteredClosingRankLower, filteredClosingRankUpper, nonempty]
+
+theorem exists_shifted_residual_pairs_with_width_feasible_cut_budget
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L)
+    (cutWeight spanWeight : ℕ) (initial : Finset (I × V)) :
+    ∃ offset : I → Fin L,
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+      L*(cutWeight*cuts.card+spanWeight*(splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤
+        cutWeight*(∑ i, (if L < (paths i).length then (paths i).length-1 else 0))+
+          spanWeight*widthFeasibleClosingRankSpanCharge paths L initial :=
+  exists_shifted_residual_pairs_with_filtered_rank_cut_budget indexes ordered positive cutWeight spanWeight initial
+    (WidthFeasibleClosingStep paths initial L) (fun h => h.toClosingStep)
+    fun offset tri => tri.closingSteps_with_feasible_legs indexes ordered simple positive offset initial
+
+/-- Exclude triangles with an overlong leg when choosing shifted cuts
+and obtain a frozen witness of mass at least one 104th of the input. -/
+theorem regularization_list_frozen_full_seven_of_width_feasible_span_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L*initial.card+widthFeasibleClosingRankSpanCharge paths L initial) ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_full_seven_of_filtered_span_third_budget paths simple (@unique)
+    free hn hp dense long initial (WidthFeasibleClosingStep paths initial)
+    (fun h => h.toClosingStep)
+    (fun {_} positive offset tri => tri.closingSteps_with_feasible_legs
+      (originalPackedPathRanksOfUnique paths simple (@unique)) (fun _ _ => rfl) simple positive offset initial)
+    span
+
+/-- The width-feasible span guarantee also keeps paths distinct
+and nonempty. -/
+theorem regularization_literal_frozen_full_seven_of_width_feasible_span_third_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)
+    (nonempty : ∀ i, paths i ≠ []) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L*initial.card+widthFeasibleClosingRankSpanCharge paths L initial) ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := false) (k := 7) (retention := 104)
+    paths distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_full_seven_of_width_feasible_span_third_budget paths simple (@unique) free
         hn hp dense long initial span
 
 end OnlineReachabilityPreservers
