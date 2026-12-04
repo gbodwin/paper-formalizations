@@ -600,9 +600,9 @@ The output keeps at least
 outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
 in the distinct nonempty version.
 [Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
-· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L131)
-· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L189)
-· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L256).
+· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L133)
+· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L221)
+· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L280).
 
 The rectangle test follows from a test on the retained system of mass \(K\).
 Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
@@ -612,9 +612,24 @@ and relabeling preserve these bounds, and eligible rectangles have
 splitting widths at least the reference widths. This supplies the
 same indexed and distinct nonempty output-average guarantees.
 [Original retained component test](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L48)
-· [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L59)
-· [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L123)
-· [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L139).
+· [Transport to the rectangle](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L108)
+· [Indexed original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L119)
+· [Distinct nonempty original-label cleaning](OnlineReachabilityPreservers/MarkedComponentRetainedOutput.lean#L135).
+
+Exact rounded quarter budgets give a rectangle of mass at least
+\(t=\lceil K\lfloor n/4\rfloor\lfloor p/4\rfloor/(np)\rceil\).
+When \(M>392\max(n,p)\), test the retained endpoints at widths
+\(\lfloor2t/n\rfloor\) and \(\lfloor2t/p\rfloor\), using the same
+one-bin or quarter-component condition. For positive budgets at most
+\(M\), simple admissible rows and retained mass between \(M/2\) and
+\(M\), the indexed output retains at least \(M/396\). The distinct
+nonempty version retains \(M/7128\) from distinct nonempty input
+after a repair by same-index sublists, at cutoff \(k\ge2\).
+Both budgets, the cutoff and all four output-average caps are retained.
+[Exact rectangle mass](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L11)
+· [Original-label test at exact fractions](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L107)
+· [Indexed exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L114)
+· [Distinct nonempty exact-quarter cleaning](OnlineReachabilityPreservers/MarkedComponentExactQuarterOutput.lean#L176).
 
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on

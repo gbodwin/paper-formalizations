@@ -47,22 +47,18 @@ private theorem packingComponentVertices_card_le_of_injective_hom {A B : Type*}
 widths of mass-retaining quarter rectangles. -/
 def markedComponentRetainedOutputRoom {n p : ℕ} (paths : Fin p → List (Fin n)) (k : ℕ) : Prop :=
   let K := ∑ i, (paths i).length
-  let D := (2*K/49)/n
-  let L := (2*K/49)/p
-  (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D ∨
-    ∀ c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ D/4) ∧
-  (∀ i, (paths i).toFinset.card ≤ L ∨
-    ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ L/4)
+  markedComponentRoomAt paths k ((2*K/49)/n) ((2*K/49)/p)
 
-/-- Restriction and ordinal relabeling preserve the original
-component bounds, and each eligible rectangle has sufficient width. -/
-theorem markedComponentRectanglesRoom_of_retained_room {n p k : ℕ}
-    {paths : Fin p → List (Fin n)} (fit : markedComponentRetainedOutputRoom paths k) :
-    markedComponentRectanglesRoom paths k := by
-  intro A B _ _ retained
+/-- Restriction and ordinal relabeling transport the local room
+condition along lower bounds for the actual splitting widths. -/
+theorem markedComponentQuarterRoom_of_roomAt {n p k D L : ℕ}
+    {paths : Fin p → List (Fin n)} (A : Finset (Fin n)) (B : Finset (Fin p))
+    (fit : markedComponentRoomAt paths k D L)
+    (vWidth : D ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/n)
+    (rWidth : L ≤ 2*(∑ i : B, (restrictListPaths paths A B i).length)/p) :
+    markedComponentQuarterRoom (relabelListPathsFin (restrictListPaths paths A B)) k n p := by
   let quarter := restrictListPaths paths A B
   let small := relabelListPathsFin quarter
-  let K := ∑ i, (paths i).length
   let m := ∑ i : B, (quarter i).length
   let ordV : Fin (Fintype.card A) ≃o A := Fintype.orderIsoFinOfCardEq A rfl
   let ordI : Fin (Fintype.card B) ≃o B := Fintype.orderIsoFinOfCardEq B rfl
@@ -78,18 +74,7 @@ theorem markedComponentRectanglesRoom_of_retained_room {n p k : ℕ}
   have equalMass : (∑ i, (small i).length) = m := by
     simp only [small, relabelListPathsFin, List.length_map]
     exact Equiv.sum_comp ordI.toEquiv (fun i => (quarter i).length)
-  change K ≤ 49*m at retained
-  have threshold : 2*K/49 ≤ 2*m := by omega
-  have vWidth : (2*K/49)/n ≤ 2*m/n := Nat.div_le_div_right threshold
-  have rWidth : (2*K/49)/p ≤ 2*m/p := Nat.div_le_div_right threshold
-  unfold markedComponentQuarterRoom
-  dsimp only
-  change (∀ v, (occurrences (fun i => (small i).toFinset) v).card ≤ 2*(∑ i, (small i).length)/n ∨
-    ∀ c, (packingComponentVertices (markedDegreeGroupGraph small k v) c).card ≤
-      (2*(∑ i, (small i).length)/n)/4) ∧
-    (∀ i, (small i).toFinset.card ≤ 2*(∑ i, (small i).length)/p ∨
-      ∀ c, (packingComponentVertices (markedRowGroupGraph small k i) c).card ≤
-        (2*(∑ i, (small i).length)/p)/4)
+  change markedComponentRoomAt small k (2*(∑ i, (small i).length)/n) (2*(∑ i, (small i).length)/p)
   rw [equalMass]
   constructor
   · intro v
@@ -117,6 +102,17 @@ theorem markedComponentRectanglesRoom_of_retained_room {n p k : ℕ}
     · right
       exact fun c => (packingComponentVertices_card_le_of_injective_hom f inj c).trans
         ((smallComponent (c.map f)).trans (Nat.div_le_div_right rWidth))
+
+/-- Restriction and ordinal relabeling preserve the original
+component bounds, and each eligible rectangle has sufficient width. -/
+theorem markedComponentRectanglesRoom_of_retained_room {n p k : ℕ}
+    {paths : Fin p → List (Fin n)} (fit : markedComponentRetainedOutputRoom paths k) :
+    markedComponentRectanglesRoom paths k := by
+  intro A B _ _ retained
+  have threshold : (2*(∑ i, (paths i).length))/49 ≤
+      2*(∑ i : B, (restrictListPaths paths A B i).length) := by omega
+  exact markedComponentQuarterRoom_of_roomAt A B fit
+    (Nat.div_le_div_right threshold) (Nat.div_le_div_right threshold)
 
 /-- The indexed output caps follow from component room measured on
 the supplied retained paths, before selecting a rectangle. -/

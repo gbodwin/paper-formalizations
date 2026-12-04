@@ -115,16 +115,18 @@ theorem regularization_list_output_average_peel_component_packing {W J : Type*}
   · rw [cleanMass, mass]
     exact (rectanglePaths_mass_le Z A B).trans_eq total
 
-/-- Every endpoint of a rectangle either fits in one bin or has
-marked components no larger than one quarter of its splitting width. -/
-def markedComponentQuarterRoom {a b : ℕ} (paths : Fin b → List (Fin a)) (k n p : ℕ) : Prop :=
-  let m := ∑ i, (paths i).length
-  let D := 2*m/n
-  let L := 2*m/p
+/-- Each endpoint fits in a single bin or has marked components no
+larger than one quarter of its corresponding width. -/
+def markedComponentRoomAt {a b : ℕ} (paths : Fin b → List (Fin a)) (k D L : ℕ) : Prop :=
   (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D ∨
     ∀ c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ D/4) ∧
   (∀ i, (paths i).toFinset.card ≤ L ∨
     ∀ c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ L/4)
+
+/-- Test both axes at the splitting widths of the chosen rectangle. -/
+def markedComponentQuarterRoom {a b : ℕ} (paths : Fin b → List (Fin a)) (k n p : ℕ) : Prop :=
+  let m := ∑ i, (paths i).length
+  markedComponentRoomAt paths k (2*m/n) (2*m/p)
 
 /-- Pack marked components at the actual widths of a quarter-sized
 rectangle and clean at the witness's own averages. -/
@@ -184,6 +186,36 @@ def markedComponentRectanglesRoom {n p : ℕ} (paths : Fin p → List (Fin n)) (
     (∑ i, (paths i).length) ≤ 49*(∑ i : B, (restrictListPaths paths A B i).length) →
     markedComponentQuarterRoom (relabelListPathsFin (restrictListPaths paths A B)) k n p
 
+/-- Relabel a chosen supported rectangle and apply its packing and
+peeling guarantee at the actual rectangle widths. -/
+theorem regularization_list_output_average_of_marked_component_rectangle
+    {n p k : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (A : Finset (Fin n)) (B : Finset (Fin p))
+    (aFit : A.card ≤ n/4) (bFit : B.card ≤ p/4)
+    (room : markedComponentQuarterRoom (relabelListPathsFin (restrictListPaths paths A B)) k n p) :
+    let m := ∑ i : B, (restrictListPaths paths A B i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      m ≤ 12*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ m ∧ listOutputAverageCaps clean := by
+  let quarter := restrictListPaths paths A B
+  let m := ∑ i : B, (quarter i).length
+  have quarterSimple (i : B) : (quarter i).Nodup := restrictListPath_nodup (simple i.val) A
+  have quarterAllowed : localOrderAdmissible half k quarter := by
+    cases half
+    · exact restrictListPaths_fullFree simple allowed A B
+    · exact restrictListPaths_halfFree simple allowed A B
+  obtain ⟨ordSimple, ordAllowed, ordMass, _, _⟩ :=
+    relabelListPathsFin_spec quarter quarterSimple quarterAllowed
+  obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩ :=
+    regularization_list_output_average_quarter_marked_components _ ordSimple ordAllowed hn hp
+      (by simpa only [Fintype.card_coe] using aFit)
+      (by simpa only [Fintype.card_coe] using bFit)
+      room
+  rw [ordMass] at keep bound
+  exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩
+
 /-- Check the component room on mass-retaining quarter rectangles of a
 supplied family with at least half the original mass. -/
 theorem regularization_list_output_average_of_retained_quarter_marked_components
@@ -233,20 +265,12 @@ theorem regularization_list_output_average_of_retained_quarter_marked_components
   have upperQuarter : m ≤ M := by
     rw [mass]
     exact (rectanglePaths_mass_le marks A B).trans (by simpa only [lengths] using upper)
-  have quarterAllowed : localOrderAdmissible half k quarter := by
-    cases half
-    · exact restrictListPaths_fullFree simple allowed A B
-    · exact restrictListPaths_halfFree simple allowed A B
   have aFit : A.card ≤ n/4 := by simpa only [Fintype.card_fin] using vBudget
   have bFit : B.card ≤ p/4 := by simpa only [Fintype.card_fin] using iBudget
-  obtain ⟨ordSimple, ordAllowed, ordMass, _, _⟩ :=
-    relabelListPathsFin_spec quarter quarterSimple quarterAllowed
   obtain ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, keep, bound, caps⟩ :=
-    regularization_list_output_average_quarter_marked_components _ ordSimple ordAllowed hn hp
-      (by simpa only [Fintype.card_coe] using aFit)
-      (by simpa only [Fintype.card_coe] using bFit)
-      (room (Nat.lt_of_not_ge low) A B aFit bFit kept)
-  rw [ordMass] at keep bound
+    regularization_list_output_average_of_marked_component_rectangle
+      paths simple allowed hn hp A B aFit bFit (room (Nat.lt_of_not_ge low) A B aFit bFit kept)
+  change m ≤ 12*(∑ i, (clean i).length) at keep
   have lower : M ≤ 98*m := by omega
   exact ⟨v, vFit, q, qFit, clean, cleanSimple, cleanAllowed, by omega,
     bound.trans upperQuarter, caps⟩
