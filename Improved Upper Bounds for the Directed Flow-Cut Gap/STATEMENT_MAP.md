@@ -1181,3 +1181,21 @@ permits the direct construction. A [large-light-mass fixture](verification/Direc
 declines the weighted test and returns 73 cuts under the direct check, each
 valid for the original demands. The executable takes a positive exact
 original factor, and acceptance still depends on the graph and horizon.
+
+The [automatic capped rescaling constructor](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+zeros the same positive light arcs and uses the smallest capped retained
+distance over all original threshold demands as the divisor. Unreachable
+pairs contribute one. For divisors between one half and one, Lean proves that
+the automatic entry succeeds exactly when some divisor with this fixed
+cutoff preserves all original demands and fits the original total. Larger
+admissible divisors only reduce the transformed total. The implementation
+checks the budget at the computed divisor and skips a second threshold
+distance check. With the supplied positive exact original factor, every
+returned cut meets the original demands, and the list satisfies the
+original horizon and marginal bound.
+The [native fixtures](verification/AutomaticLightRescaleSmoke.lean) check
+a case that needs the actual capped total and a shared-light-arc case in
+which the best admissible rescaling exceeds the original budget. The
+optimality is within common capped rescalings at the given cutoff. It
+does not imply the unrestricted near-linear family or an addressed-machine
+bit-time guarantee.

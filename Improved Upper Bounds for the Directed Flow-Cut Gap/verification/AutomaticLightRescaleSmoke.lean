@@ -1,0 +1,61 @@
+import DirectedFlowCutGap.RationalDemandLightFamily
+
+open DirectedFlowCutGap
+open BinaryFractionalWalkOracle (Adjacency)
+open RationalEdgeThresholds (Weights demands)
+open RationalExactEdgeOracle (checkDemandCut)
+open scoped NNRat
+
+private def A : Adjacency 4 :=
+  #v[#v[true,true,false,false], #v[false,true,true,false],
+     #v[true,true,true,false], #v[true,true,false,true]]
+
+private def raw (q : ℚ≥0) : BinaryRational.Fraction :=
+  (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat q)).1
+
+private def w : Weights 4 :=
+  let z := BinaryRational.zero
+  let unit := BinaryRational.one
+  let tiny := raw (1/34)
+  #v[#v[unit,raw (33/34),z,z], #v[z,unit,tiny,z],
+     #v[tiny,tiny,unit,z], #v[tiny,tiny,z,unit]]
+
+private def twoPaths : Adjacency 4 :=
+  #v[#v[false,false,true,false], #v[false,false,true,false],
+     #v[false,false,false,true], #v[false,false,false,false]]
+
+private def twoWeights : Weights 4 :=
+  let z := BinaryRational.zero
+  let long := raw (33/34)
+  #v[#v[z,z,long,z], #v[z,z,long,z], #v[z,z,z,raw (1/34)], #v[z,z,z,z]]
+
+def main : IO Unit := do
+  let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
+  unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
+    throw (IO.userError "expected factor two and large light mass")
+  if (RationalDemandLightFamily.tryDirectCuts A w 4 factor).isSome then
+    throw (IO.userError "the conservative rescaling should lose a threshold demand")
+  IO.println "PASS the conservative rescaling loses an original demand"
+  let some cuts := RationalDemandLightFamily.tryScaledCuts A w 4 factor (3/4) |
+    throw (IO.userError "the checked capped rescaling should preserve the demands within budget")
+  unless 0 < cuts.length && cuts.all (checkDemandCut A (demands A w)) do
+    throw (IO.userError "every returned cut must meet the original demands")
+  IO.println s!"PASS capped rescaling emits {cuts.length} valid original cuts"
+  if (RationalDemandLightFamily.tryScaledCuts A w 4 factor (1/4)).isSome then
+    throw (IO.userError "the divisor must be at least one half")
+  IO.println "PASS the divisor range is checked"
+  let scale := RationalDemandLightFamily.maximalScale A w 4 factor
+  unless scale == (33/34 : ℚ≥0) do
+    throw (IO.userError "expected the tight divisor 33/34")
+  let some automatic := RationalDemandLightFamily.tryAutoScaledCuts A w 4 factor |
+    throw (IO.userError "expected automatic rescaling to succeed")
+  unless automatic == cuts do
+    throw (IO.userError "automatic and manual capped rescaling should agree on this graph")
+  IO.println s!"PASS the automatic divisor is 33/34 and emits {automatic.length} valid original cuts"
+  let tightFactor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal twoPaths twoWeights)
+  unless tightFactor == 2 &&
+      RationalDemandLightFamily.maximalScale twoPaths twoWeights 4 tightFactor == (33/34 : ℚ≥0) do
+    throw (IO.userError "expected exact factor two and tight distance 33/34")
+  if (RationalDemandLightFamily.tryAutoScaledCuts twoPaths twoWeights 4 tightFactor).isSome then
+    throw (IO.userError "the discarded weight cannot pay for both retained arcs")
+  IO.println "PASS the tight divisor exceeds the original budget on the shared-light-arc graph"

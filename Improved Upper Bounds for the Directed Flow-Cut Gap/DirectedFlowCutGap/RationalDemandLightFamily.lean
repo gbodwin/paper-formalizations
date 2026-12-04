@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalDemandLightLayerGuard
 import DirectedFlowCutGap.RationalWeightedLightBudget
 import DirectedFlowCutGap.RationalPrunedEdgeFamily
@@ -626,5 +627,220 @@ theorem tryDirectCuts_of_weighted (A : Adjacency n) (w : Weights n) (k factor : 
     decide_eq_true included
   simp only [tryDirectCuts, hn, nk, pos, true_and, ite_true]
   split <;> rfl
+
+/-- Use a proposed capped rescaling after checking the actual total and all
+original threshold demands. The scale is the divisor for retained weights. -/
+def tryScaledCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) (scale : ℚ≥0) :
+    Option (List (Finset (Edge n))) :=
+  if 0 < n ∧ n ≤ k ∧ 0 < factor ∧ (1/2 : ℚ≥0) ≤ scale ∧ scale ≤ 1 then
+    let q := rescaledTable A w (floor k factor) scale
+    if originalTotal A q ≤ originalTotal A w ∧ preserves A w q = true then
+      some (build A q factor k).cuts
+    else none
+  else none
+
+theorem tryScaledCuts_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ) (scale : ℚ≥0)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : tryScaledCuts A w k factor scale = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
+  unfold tryScaledCuts at result
+  split at result
+  · rename_i admissible
+    obtain ⟨hn, nk, positive, lower, upper⟩ := admissible
+    have hk := hn.trans_le nk
+    have scalePos := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le lower
+    obtain ⟨_, _, short⟩ := rescale_setup hk positive 0 (by positivity)
+    dsimp only at result
+    split at result
+    · rename_i checked
+      obtain ⟨total, pass⟩ := checked
+      obtain rfl := Option.some.inj result
+      refine build_valid_adjustment A w _ k factor hn hk positive exactFactor
+        ⟨total, ?_, of_decide_eq_true pass, rescaledTable_weight_le A w _ _ lower⟩
+      rw [rescaledTable_no_light A w k factor scale scalePos upper short]
+      positivity
+    · contradiction
+  · contradiction
+
+private def retainedTable (A : Adjacency n) (w : Weights n) (k factor : ℕ) : Weights n :=
+  rescaledTable A w (floor k factor) 1
+
+private theorem rescaled_weight_of_retained (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) (e : Edge n) :
+    originalWeight A (rescaledTable A w (floor k factor) scale) e =
+      min 1 (originalWeight A (retainedTable A w k factor) e / scale) := by
+  unfold retainedTable
+  rw [rescaledTable_weight, rescaledTable_weight]
+  split
+  · simp
+  · have capped : originalWeight A (clippedTable A w) e ≤ 1 := by
+      rw [clippedTable_weight]
+      exact min_le_left _ _
+    rw [div_one, min_eq_right capped]
+
+private theorem rescaled_path_weight (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) {s t : Fin n} (p : SimplePath (graph A) s t) :
+    p.edgeWeight (weights (rescaledTable A w (floor k factor) scale)) =
+      p.edgeWeight (fun e => min 1 (weights (retainedTable A w k factor) e / (scale : ℝ≥0))) := by
+  apply Finset.sum_congr rfl
+  intro e member
+  have adj := p.edge_adj member
+  have eq := congrArg (fun a : ℚ≥0 => (a : ℝ≥0)) (rescaled_weight_of_retained A w k factor scale e)
+  simpa only [RationalEdgeDecomposition.originalWeight_eq, actualEdgeWeight_of_adj _ _ adj,
+    NNRat.cast_min, NNRat.cast_div, NNRat.cast_one] using eq
+
+private theorem rescaled_path_far_iff (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) (positive : 0 < scale) {s t : Fin n} (p : SimplePath (graph A) s t) :
+    1 ≤ p.edgeWeight (weights (rescaledTable A w (floor k factor) scale)) ↔
+      (scale : ℝ≥0) ≤ p.edgeWeight (weights (retainedTable A w k factor)) := by
+  have pos : (0 : ℝ≥0) < (scale : ℝ≥0) := by
+    simpa only [NNRat.cast_zero] using (NNRat.cast_lt (K := ℝ≥0)).mpr positive
+  let normalized := fun e => weights (retainedTable A w k factor) e / (scale : ℝ≥0)
+  have sum_div : p.edgeWeight normalized =
+      p.edgeWeight (weights (retainedTable A w k factor)) / (scale : ℝ≥0) :=
+    (Finset.sum_div ..).symm
+  rw [rescaled_path_weight]
+  change 1 ≤ p.edgeWeight (fun e => min 1 (normalized e)) ↔ _
+  constructor
+  · intro far
+    have compare : p.edgeWeight (fun e => min 1 (normalized e)) ≤ p.edgeWeight normalized :=
+      Finset.sum_le_sum fun _ _ => min_le_right _ _
+    have long := far.trans compare
+    rw [sum_div, le_div_iff₀ pos, one_mul] at long
+    exact long
+  · intro far
+    apply one_le_clamped_path p normalized
+    rwa [sum_div, le_div_iff₀ pos, one_mul]
+
+private theorem le_foldr_min {q : ℚ≥0} (xs : List ℚ≥0) :
+    q ≤ xs.foldr min 1 ↔ q ≤ 1 ∧ ∀ x ∈ xs, q ≤ x := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.foldr_cons, le_min_iff, ih, List.mem_cons]
+    constructor
+    · rintro ⟨hx, cap, rest⟩
+      refine ⟨cap, fun y hy => ?_⟩
+      rcases hy with rfl | hy
+      · exact hx
+      · exact rest y hy
+    · rintro ⟨cap, all⟩
+      exact ⟨all x (Or.inl rfl), cap, fun y hy => all y (Or.inr hy)⟩
+
+/-- The largest divisor at most one that can preserve the original demands
+after zeroing the light arcs. An unreachable pair gives no additional bound. -/
+def maximalScale (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 :=
+  let retained := retainedTable A w k factor
+  ((demands A w).map fun e =>
+    RationalClippedThresholdDistance.distance A retained e.1 e.2).foldr min 1
+
+theorem maximalScale_le_one (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    maximalScale A w k factor ≤ 1 :=
+  ((le_foldr_min _).mp le_rfl).1
+
+theorem preserves_rescaled_iff (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) (pos : 0 < scale) (cap : scale ≤ 1) :
+    preserves A w (rescaledTable A w (floor k factor) scale) = true ↔
+      scale ≤ maximalScale A w k factor := by
+  unfold maximalScale
+  rw [le_foldr_min, and_iff_right cap]
+  change decide (demands A w ⊆ demands A (rescaledTable A w (floor k factor) scale)) = true ↔ _
+  rw [decide_eq_true_eq]
+  have criterion (e : Edge n) :
+      e ∈ demands A (rescaledTable A w (floor k factor) scale) ↔
+        scale ≤ RationalClippedThresholdDistance.distance A (retainedTable A w k factor) e.1 e.2 := by
+    rw [demands_iff, show e ∈ edgeThresholdDemands (graph A)
+      (weights (rescaledTable A w (floor k factor) scale)) ↔
+      1 ≤ edgeDistance (graph A) (weights (rescaledTable A w (floor k factor) scale)) e.1 e.2 from Iff.rfl]
+    rw [← ENNReal.coe_one, coe_le_edgeDistance_iff,
+      RationalClippedThresholdDistance.le_distance_iff A _ _ _ scale cap]
+    exact forall_congr' (rescaled_path_far_iff A w k factor scale pos)
+  constructor
+  · intro included distance mem
+    obtain ⟨e, he, rfl⟩ := List.mem_map.mp mem
+    exact (criterion e).mp (included he)
+  · intro bound e he
+    exact (criterion e).mpr (bound _ (List.mem_map.mpr ⟨e, he, rfl⟩))
+
+private theorem rescaled_total_antitone (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {s t : ℚ≥0} (pos : 0 < s) (le : s ≤ t) :
+    originalTotal A (rescaledTable A w (floor k factor) t) ≤
+      originalTotal A (rescaledTable A w (floor k factor) s) := by
+  unfold originalTotal
+  apply Finset.sum_le_sum
+  intro e _
+  rw [rescaled_weight_of_retained, rescaled_weight_of_retained]
+  exact min_le_min_left _ (div_le_div_of_nonneg_left zero_le pos le)
+
+/-- Choose the least-cost demand-preserving capped rescaling in the allowed
+range, then check the original budget and construct the cut list. -/
+def tryAutoScaledCuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    Option (List (Finset (Edge n))) :=
+  let scale := maximalScale A w k factor
+  if 0 < n ∧ n ≤ k ∧ 0 < factor ∧ (1/2 : ℚ≥0) ≤ scale ∧ scale ≤ 1 then
+    let q := rescaledTable A w (floor k factor) scale
+    if originalTotal A q ≤ originalTotal A w then some (build A q factor k).cuts else none
+  else none
+
+/-- Checking the budget at the computed divisor suffices. The adjusted
+demands need not be recomputed. -/
+theorem tryAutoScaledCuts_eq (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    tryAutoScaledCuts A w k factor = tryScaledCuts A w k factor (maximalScale A w k factor) := by
+  unfold tryAutoScaledCuts tryScaledCuts
+  dsimp only
+  split
+  · rename_i admissible
+    have positive := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le admissible.2.2.2.1
+    have preserved := (preserves_rescaled_iff A w k factor _ positive admissible.2.2.2.2).mpr le_rfl
+    simp only [preserved, and_true]
+  · rfl
+
+private theorem tryScaledCuts_isSome (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (scale : ℚ≥0) :
+    (tryScaledCuts A w k factor scale).isSome = true ↔
+      (0 < n ∧ n ≤ k ∧ 0 < factor ∧ (1/2 : ℚ≥0) ≤ scale ∧ scale ≤ 1) ∧
+      (originalTotal A (rescaledTable A w (floor k factor) scale) ≤ originalTotal A w ∧
+        preserves A w (rescaledTable A w (floor k factor) scale) = true) := by
+  unfold tryScaledCuts
+  split
+  · rename_i admissible
+    dsimp only
+    split
+    · rename_i checked
+      exact ⟨fun _ => ⟨admissible, checked⟩, fun _ => rfl⟩
+    · rename_i rejected
+      exact ⟨fun impossible => by contradiction, fun yes => False.elim (rejected yes.2)⟩
+  · rename_i inadmissible
+    exact ⟨fun impossible => by contradiction, fun yes => False.elim (inadmissible yes.1)⟩
+
+theorem tryAutoScaledCuts_accepts_iff (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoScaledCuts A w k factor).isSome = true ↔
+      ∃ scale, (tryScaledCuts A w k factor scale).isSome = true := by
+  rw [tryAutoScaledCuts_eq]
+  constructor
+  · exact fun yes => ⟨maximalScale A w k factor, yes⟩
+  · rintro ⟨scale, yes⟩
+    obtain ⟨⟨hn, nk, factorPos, low, high⟩, budget, included⟩ := (tryScaledCuts_isSome A w k factor scale).mp yes
+    have pos := (by norm_num : (0 : ℚ≥0) < 1/2).trans_le low
+    have le := (preserves_rescaled_iff A w k factor scale pos high).mp included
+    have maxHigh := maximalScale_le_one A w k factor
+    have maxPos := pos.trans_le le
+    apply (tryScaledCuts_isSome A w k factor _).mpr
+    exact ⟨⟨hn, nk, factorPos, low.trans le, maxHigh⟩,
+      (rescaled_total_antitone A w k factor pos le).trans budget,
+      (preserves_rescaled_iff A w k factor _ maxPos maxHigh).mpr le_rfl⟩
+
+theorem tryAutoScaledCuts_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : tryAutoScaledCuts A w k factor = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) :=
+  tryScaledCuts_sound A w k factor _ exactFactor
+    (tryAutoScaledCuts_eq A w k factor ▸ result)
 
 end DirectedFlowCutGap.RationalDemandLightFamily
