@@ -161,16 +161,19 @@ theorem exists_shifted_cuts_with_exposed_count_le {paths : I → List V}
 
 end Packed
 
-/-- The shifted rank spans supply the deletion budget for frozen
-cutoff-seven regularization when five times the charge is at most LM. -/
-theorem regularization_list_frozen_full_seven_of_small_triangle_span_charge {n p : ℕ}
+/-- A choice of shifted cuts exposing at most M/5 cyclic row pairs
+supplies the occupied deletion budget for frozen regularization. -/
+theorem regularization_list_frozen_full_seven_of_shifted_exposed_pair_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     (free : BridgeFree (Before paths) 7)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
-    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
-      8*max n p < M → 5*cyclicTriangleSpanCharge paths L ≤ L*M) :
+    (small : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → ∃ offset : Fin p → Fin L,
+        5*(exposedCyclicTriangleRowPairs paths
+          (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique))
+            (shiftedRankCuts (fun i => (paths i).length) offset)) (·.fst)).card ≤ M) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
@@ -186,22 +189,45 @@ theorem regularization_list_frozen_full_seven_of_small_triangle_span_charge {n p
     omega
   have positive : 0 < L := (four_average_width hp long).1
   let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
-  obtain ⟨offset, count⟩ := exists_shifted_cuts_with_exposed_count_le indexes (fun _ _ => rfl) positive
+  obtain ⟨offset, count⟩ := small (Nat.lt_of_not_ge low)
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
   have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
   obtain ⟨deleted, occupied, hits, cost⟩ :=
     exists_six_step_hit_mask_of_exposed_cyclic_triangle_row_pairs contiguous simple (@unique) free
-  have scaled : L*(5*deleted.card) ≤ L*M := calc
-    _ = 5*(L*deleted.card) := by ring
-    _ ≤ 5*cyclicTriangleSpanCharge paths L := Nat.mul_le_mul_left 5 ((Nat.mul_le_mul_left L cost).trans count)
-    _ ≤ _ := span (Nat.lt_of_not_ge low)
   have budget : (pieceIncidences (packedPathPiece indexes cuts) univ ∩ deleted).card ≤ M/5 := by
     rw [inter_eq_right.mpr occupied]
     apply (Nat.le_div_iff_mul_le (by decide : 0 < 5)).mpr
-    simpa only [Nat.mul_comm] using Nat.le_of_mul_le_mul_left scaled positive
+    simpa only [Nat.mul_comm] using (Nat.mul_le_mul_left 5 cost).trans count
   exact regularization_list_frozen_full_seven_of_six_step_hit_mask paths simple (@unique) free hn hp dense long
     cuts (shiftedRankCuts_frozen_budget (fun i => (paths i).length) hp enough offset)
     (packedPathPiece_shifted_length simple indexes positive offset) deleted hits budget
+
+/-- The shifted rank spans supply the deletion budget for frozen
+cutoff-seven regularization when five times the charge is at most LM. -/
+theorem regularization_list_frozen_full_seven_of_small_triangle_span_charge {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 5*cyclicTriangleSpanCharge paths L ≤ L*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_full_seven_of_shifted_exposed_pair_budget
+    paths simple (@unique) free hn hp dense long
+  dsimp only
+  intro high
+  let M := ∑ i, (paths i).length
+  let L := 4*M/p
+  have positive : 0 < L := (four_average_width hp long).1
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  obtain ⟨offset, count⟩ := exists_shifted_cuts_with_exposed_count_le indexes (fun _ _ => rfl) positive
+  refine ⟨offset, Nat.le_of_mul_le_mul_left ?_ positive⟩
+  rw [← mul_assoc, Nat.mul_comm L 5, mul_assoc]
+  exact (Nat.mul_le_mul_left 5 count).trans (span high)
 
 /-- The same span charge gives a distinct nonempty witness at the
 original averages for literal input paths. -/

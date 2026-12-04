@@ -7374,8 +7374,28 @@ version for literal input paths.
 [Contacts exposed by the pieces](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L53)
 · [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L342)
 · [Shift selection by span](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L147)
-· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L166)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L208).
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L207)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L234).
+
+For an ordered cyclic pair, unique intersections give one shared
+label, which is an endpoint of every closing comparison for that
+pair. Thus on long rows the containing span crosses a shifted cut
+exactly when some closing comparison crosses one. One short rank
+interval per row can also protect every span it contains. Let
+\(L=\lfloor4M/p\rfloor\) and suppose each chosen interval has span
+less than \(L\). In the dense range \(M>8\max(n,p)\), all spans on
+long rows must fit their intervals except for at most \(M/5\) ordered
+pairs. Offsets can expose only those exceptional pairs. For simple,
+unique-intersection inputs excluding full bridges through seven, this
+gives the same frozen \(M/104\) guarantee with positive budgets
+\(n,p\) and \(M\ge n,p\), including an elementary low-mass case
+and a distinct nonempty version for literal inputs.
+[The shared label is a closing endpoint](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L14)
+· [Exact exposure test](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L110)
+· [Offsets protecting short intervals](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L136)
+· [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L177)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactExposedSpans.lean#L202).
+
 
 
 For cleaning at the original averages in full mode, ordinary degree
