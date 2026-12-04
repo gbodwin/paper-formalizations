@@ -302,13 +302,13 @@ def TriangleShiftPattern.secondPhases (t : TriangleShiftPattern I V) (paths : I 
     Finset (Fin L) :=
   shiftedTogetherPhases L (paths t.second).length ((paths t.second).idxOf t.z) ((paths t.second).idxOf t.x)
 
-private noncomputable def activeTriangleShiftPatterns (paths : I → List V) (initial : Finset (I × V))
+noncomputable def activeTriangleShiftPatterns (paths : I → List V) (initial : Finset (I × V))
     {L : ℕ} (offset : I → Fin L) : Finset (TriangleShiftPattern I V) :=
   (survivingTriangleShiftPatterns paths initial).filter fun t =>
     offset t.closing ∈ t.closingPhases paths L ∧ offset t.first ∈ t.firstPhases paths L ∧
       offset t.second ∈ t.secondPhases paths L
 
-private theorem SplitCyclicTriangle.to_active_shift_pattern
+theorem SplitCyclicTriangle.to_active_shift_pattern
     {paths : I → List V} (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
     (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L) (offset : I → Fin L)
@@ -399,15 +399,27 @@ theorem exists_shifted_residual_pairs_with_joint_triangle_budget
   rw [← Nat.mul_assoc] at multiply
   exact ⟨offset, (Nat.mul_le_mul_left _ (Nat.add_le_add_left multiply _)).trans bound⟩
 
-theorem regularization_list_frozen_full_seven_of_joint_triangle_budget {n p : ℕ}
+/-- Use any averaged residual-pair bound at the original width to pay for
+the same fixed cut and deletion budgets. -/
+theorem regularization_list_frozen_full_seven_of_scaled_pair_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     (free : BridgeFree (Before paths) 7)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
     (initial : Finset (Fin p × Fin n))
+    (charge : ℕ → ℕ)
+    (chooseOffsets : ∀ {L : ℕ}, 0 < L → 3 ≤ Fintype.card (Fin p) →
+      let M := ∑ i, (paths i).length
+      let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+      ∃ offset : Fin p → Fin L,
+        let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+        let pieces := packedPathPiece indexes cuts
+        let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
+        L^3*(62*M*cuts.card+117*p*(splitCyclicTriangleRowPairs paths kept (·.fst)).card) ≤
+          L^2*(62*M*(∑ i, if L < (paths i).length then (paths i).length-1 else 0))+117*p*charge L)
     (span : let M := ∑ i, (paths i).length; let L := 4*M/p
-      8*max n p < M → 3*(L^3*initial.card+2*survivingTriangleJointPhaseCharge paths L initial) ≤ L^3*M) :
+      8*max n p < M → 3*(L^3*initial.card+charge L) ≤ L^3*M) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
@@ -439,13 +451,12 @@ theorem regularization_list_frozen_full_seven_of_joint_triangle_budget {n p : �
     omega
   have positive : 0 < L := (four_average_width hp long).1
   let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
-  obtain ⟨offset, avg⟩ := exists_shifted_residual_pairs_with_joint_triangle_budget indexes
-    (fun _ _ => rfl) simple positive three (62*M) (117*p) initial
+  obtain ⟨offset, avg⟩ := chooseOffsets positive three
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
   let pieces := packedPathPiece indexes cuts
   let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
   let Q := (splitCyclicTriangleRowPairs paths kept (·.fst)).card
-  let W := survivingTriangleJointPhaseCharge paths L initial
+  let W := charge L
   have cutAverage : (∑ i, (if L < (paths i).length then (paths i).length-1 else 0)) ≤ M :=
     sum_le_sum (fun i _ => by split <;> omega)
   have floor : 31*M ≤ 8*(L*p) := by
@@ -455,21 +466,42 @@ theorem regularization_list_frozen_full_seven_of_joint_triangle_budget {n p : �
   have cutPay : L^2*(62*M*M) ≤ 16*p*L^3*M := by
     have scaled := Nat.mul_le_mul_right (2*M*L^2) floor
     convert scaled using 1 <;> ring
-  have spanPay : 117*p*(L^3*initial.card+2*W) ≤ 39*p*L^3*M := by
+  have spanPay : 117*p*(L^3*initial.card+W) ≤ 39*p*L^3*M := by
     have scaled := Nat.mul_le_mul_left (39*p) (span high)
     convert scaled using 1 <;> ring
   have budget : L^3*(62*M*cuts.card+117*p*(initial.card+Q)) ≤ L^3*(55*p*M) := by
     calc
       _ = L^3*(62*M*cuts.card+117*p*Q)+117*p*L^3*initial.card := by ring
-      _ ≤ (L^2*(62*M*M)+(117*p*2)*W)+117*p*L^3*initial.card :=
+      _ ≤ (L^2*(62*M*M)+117*p*W)+117*p*L^3*initial.card :=
         Nat.add_le_add_right (avg.trans (Nat.add_le_add_right
           (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ cutAverage)) _)) _
-      _ = L^2*(62*M*M)+117*p*(L^3*initial.card+2*W) := by ring
+      _ = L^2*(62*M*M)+117*p*(L^3*initial.card+W) := by ring
       _ ≤ 16*p*L^3*M+39*p*L^3*M := Nat.add_le_add cutPay spanPay
       _ = _ := by ring
   have pay := Nat.le_of_mul_le_mul_left budget (pow_pos positive 3)
   exact regularization_list_frozen_full_seven_of_weighted_residual_pair_budget paths simple (@unique)
     free hn hp enoughN long initial cuts (packedPathPiece_shifted_length simple indexes positive offset) pay
+
+theorem regularization_list_frozen_full_seven_of_joint_triangle_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L^3*initial.card+2*survivingTriangleJointPhaseCharge paths L initial) ≤ L^3*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_full_seven_of_scaled_pair_budget paths simple (@unique)
+    free hn hp dense long initial (fun L => 2*survivingTriangleJointPhaseCharge paths L initial)
+    (fun {_} positive three => by
+      simpa only [Nat.mul_assoc] using exists_shifted_residual_pairs_with_joint_triangle_budget
+        (originalPackedPathRanksOfUnique paths simple (@unique)) (fun _ _ => rfl) simple positive three
+        (62*(∑ i, (paths i).length)) (117*p) initial)
+    span
 
 theorem regularization_literal_frozen_full_seven_of_joint_triangle_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)

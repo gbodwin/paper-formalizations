@@ -899,4 +899,46 @@ theorem regularization_literal_frozen_full_seven_of_width_feasible_span_third_bu
       regularization_list_frozen_full_seven_of_width_feasible_span_third_budget paths simple (@unique) free
         hn hp dense long initial span
 
+omit [DecidableEq I] [LinearOrder I] in
+/-- Count any collection of shifts with realizable closing comparisons
+by the width-feasible original-rank intervals. -/
+theorem width_feasible_closing_phase_card_sum_le {paths : I → List V}
+    (simple : ∀ i, (paths i).Nodup) {L : ℕ} (positive : 0 < L)
+    (initial : Finset (I × V)) (phases : I × I → Finset (Fin L))
+    (witness : ∀ pair offset, offset ∈ phases pair → L < (paths pair.1).length ∧
+      ∃ x y, WidthFeasibleClosingStep paths initial L pair.1 pair.2 x y ∧
+        ((paths pair.1).idxOf x+offset.val)/L ≠ ((paths pair.1).idxOf y+offset.val)/L) :
+    (∑ pair, (phases pair).card) ≤ widthFeasibleClosingRankSpanCharge paths L initial := by
+  classical
+  let candidates := (cyclicTriangleOriginalRowPairs (erasePieceIncidences paths initial)).filter
+    (fun pair => L < (paths pair.1).length)
+  let closing := WidthFeasibleClosingStep paths initial L
+  change (∑ pair, (phases pair).card) ≤
+    ∑ pair ∈ candidates, min L
+      (filteredClosingRankUpper paths initial closing pair - filteredClosingRankLower paths initial closing pair)
+  have filtered : (univ : Finset (I × I)).filter (fun pair => pair ∈ candidates) = candidates := by
+    ext pair
+    simp
+  rw [← filtered, sum_filter]
+  apply sum_le_sum
+  intro pair _
+  split_ifs with on
+  · refine (card_le_card ?_).trans (shifted_div_cross_card positive
+      (filteredClosingRankLower_le_upper paths initial closing pair))
+    intro offset inside
+    obtain ⟨_, x, y, step, crosses⟩ := witness pair offset inside
+    obtain ⟨low, high⟩ := filteredClosingStep_within_original_ranks step step.toClosingStep.2.1
+    have forward := listBefore_of_sublist (simple pair.1) (erasePieceIncidences_sublist paths initial pair.1)
+      step.toClosingStep.2.1
+    have first := Nat.div_le_div_right (c := L) (Nat.add_le_add_right low offset.val)
+    have middle := Nat.div_le_div_right (c := L) (Nat.add_le_add_right forward.2.2.le offset.val)
+    have last := Nat.div_le_div_right (c := L) (Nat.add_le_add_right high offset.val)
+    exact mem_filter.mpr ⟨mem_univ _, fun equal =>
+      crosses (Nat.le_antisymm middle (last.trans (equal.ge.trans first)))⟩
+  · apply (card_eq_zero.mpr ?_).le
+    apply eq_empty_iff_forall_notMem.mpr
+    intro offset inside
+    obtain ⟨long, _, _, step, _⟩ := witness pair offset inside
+    exact on (mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, step.toClosingStep.rowPair⟩,long⟩)
+
 end OnlineReachabilityPreservers

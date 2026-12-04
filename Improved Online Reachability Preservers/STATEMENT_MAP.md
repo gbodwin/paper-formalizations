@@ -7575,8 +7575,28 @@ the same input and count assumptions.
 · [Exact same-piece phase count](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L71)
 · [Count joint phase assignments](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L80)
 · [Weighted cut and triangle phase average](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L361)
-· [Indexed one-third joint phase budget](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L402)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L474).
+· [Indexed one-third joint phase budget](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L485)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointTrianglePhases.lean#L506).
+
+For an ordered row pair, consider surviving triangles whose closing
+row is the first and whose other rows include the second. Both
+non-closing comparisons must be able to fit in a piece at some
+phase. The pair receives the smaller of two charges. One counts
+the union of its closing phases and multiplies by \(L^2\). The
+other sums the products of phase-set sizes over its triangles.
+The sum \(P\) of these pair charges is at most each of the two
+previous charges on the same \(L^3\) scale. In the dense case
+\(M>8\max(n,p)\), the test \(3(L^3|D|+P)\le L^3M\) gives a frozen
+\(M/104\) witness under the same input and count assumptions,
+where \(D\) is the initial original-incidence mask.
+[Closing phases for one ordered pair](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L131)
+· [Sum the caps over ordered pairs](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L137)
+· [Compare with the joint triangle sum](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L145)
+· [Compare with the width-feasible spans](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L188)
+· [Weighted cut and pair phase average](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L224)
+· [Indexed one-third pair phase budget](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L274)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L294).
+
 
 
 
