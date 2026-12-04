@@ -13228,3 +13228,12 @@ incidences in the omitted components, the condition 120L ≤ M + 80P
 gives all four original-average caps and retains at least 1/2000 of
 the original mass.
 [Reciprocal selection with an omission allowance](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L418) · [Row restriction with marked surplus](OnlineReachabilityPreservers/HalfFiveComponentOmission.lean#L17) · [Indexed original-average bounds](OnlineReachabilityPreservers/HalfFiveComponentOmission.lean#L45) · [Distinct nonempty original-average bounds](OnlineReachabilityPreservers/HalfFiveComponentOmission.lean#L85).
+
+**An unavoidable four-clique component.** The three rows in this
+example have no half bridge at any size, while a full bridge of size
+three exists. Every compatible marking leaves every incidence
+unmarked. The middle row has three safe phase masks, but the last row
+gives a four-clique component. Its maximum degree is three and each
+safe fixed or phase mask keeps at most two of its four vertices, so
+the local mask criterion fails for every compatible marking.
+[Half-bridge exclusion](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L30) · [Full size-three bridge](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L34) · [All compatible marks leave the tile unmarked](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L78) · [Middle-row phase masks](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L136) · [Obstruction to the local mask criterion](OnlineReachabilityPreservers/HalfFiveOmittedTileAudit.lean#L198).
