@@ -13272,3 +13272,13 @@ four original-average caps with M/250 final retention. In the
 three-row tile the joint mask keeps nine of eleven incidences and
 retains a conflict in the original middle-row graph.
 [Block selection](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L23) · [Indexed original-average theorem](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L116) · [Distinct nonempty theorem](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L138) · [Nine retained tile incidences](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L227) · [Conflict in the original middle-row graph](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L186).
+
+**Transporting a local opposite-partner repair through high-girth supports.**
+An opposite comparison in the chronological layering uses two labels from
+the same owner. In the embedded support construction, the comparison rows
+belong to the same template copy. The two restrictions preserve the exact
+opposite partner relation inside that copy. A repair given by ordered
+sublists with at most one opposite partner per retained incidence therefore
+lifts through both constructions, with the same incidence retention ratio.
+
+[Layered comparison](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L41) · [Embedded support comparison](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L88) · [Nested repair and retention](OnlineReachabilityPreservers/LayeredOppositePartnerRepair.lean#L163).
