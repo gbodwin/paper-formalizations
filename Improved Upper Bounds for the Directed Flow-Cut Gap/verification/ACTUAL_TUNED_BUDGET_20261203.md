@@ -338,3 +338,16 @@ records 89, 90 and 43. The one-forbidden and both-forbidden
 cases preserve their exact outputs and record 87/88/42 and
 1/2/0. Dispatch, constructing the mandatory set and the costs
 inside the counted calls remain separate.
+
+The exact positive-price fallback now searches only the allowed
+arcs in the demand corridor, in the original order. Every original
+demand path lies in the corridor. Adding a skipped arc cannot
+change feasibility or lower a cut's nonnegative price, and the
+earlier candidate retains equal-price ties. Lean proves the same
+optional minimum and bounds the recorded search by the retained
+arc count. Native checks compare 48 results with the exhaustive
+small reference. A three-arc route with 42 positive distractors
+keeps its ordered cut and refusal behavior under exclusions, and
+its counted fallback records seven visits, eight feasibility calls
+and two price checks. The bound concerns the fallback tree.
+Computing the corridor, dispatch and work inside tests are separate.
