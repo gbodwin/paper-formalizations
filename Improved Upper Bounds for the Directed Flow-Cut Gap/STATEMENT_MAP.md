@@ -277,8 +277,9 @@ cover of all original demand paths. The [rational corridor](DirectedFlowCutGap/R
 computes such a cover using one shared reachability closure. It may retain
 walk detours. The [dense witness](verification/DemandPathSupportExample.lean)
 has just one arc on original demand paths despite an arbitrarily large
-separate complete component. The bound is vertex-near-linear when the
-retained positive count is near-linear in the vertex count.
+separate complete component. The horizon is proportional to the
+retained positive count up to the displayed logarithm in that count,
+the vertex count and the original weight budget.
 
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
