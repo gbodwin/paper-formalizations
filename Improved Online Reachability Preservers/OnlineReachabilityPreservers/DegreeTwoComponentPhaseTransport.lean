@@ -12,8 +12,8 @@ open scoped Classical
 
 variable {V : Type*} [Fintype V] {G : SimpleGraph V}
 
-/-- The local phase plan on the original graph. -/
-structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponent) where
+/-- The phase masks and their local properties on the original graph. -/
+structure ComponentMaskPlan (c : G.ConnectedComponent) where
   count : ℕ
   positive : 0 < count
   mask : Fin count → Finset V
@@ -24,7 +24,6 @@ structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponen
   softSize : soft → phaseComponentSize c = 7
   five : soft → ∀ a, (mask a).card = 5
   pivotInside : ∀ h a, (port h a).fst ∈ mask a
-  softSeparate : ∀ h a, phaseComponentSize (G.connectedComponentMk (mate (port h a)).fst) ≠ 2
   passive : ¬soft →
     (3*count)*phaseComponentSize c+(4*count)*(if phaseComponentSize c=2 then 1 else 0) ≤
       5*(∑ a, (mask a).card)+count*(if charged then 1 else 0)
@@ -33,6 +32,11 @@ structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponen
   conflict : ∀ a (d e : G.Dart), d.fst = e.fst → d.snd ≠ e.snd →
     d.fst ∈ mask a → d.snd ∈ mask a → e.snd ∈ mask a →
     ∃ h : soft, port h a = d ∨ port h a = e
+/-- A transported plan for the case in which only two-vertex components
+contribute surplus. -/
+structure ComponentPhasePlan (mate : G.Dart → G.Dart) (c : G.ConnectedComponent)
+    extends ComponentMaskPlan c where
+  softSeparate : ∀ h a, phaseComponentSize (G.connectedComponentMk (mate (port h a)).fst) ≠ 2
   chargeDart : charged → G.Dart
   chargeSource : ∀ h, G.connectedComponentMk (chargeDart h).fst = c
   chargeTarget : ∀ h, phaseComponentSize (G.connectedComponentMk (mate (chargeDart h)).fst) = 2
@@ -53,16 +57,11 @@ end DegreeTwoComponentModel
 
 /-- The mask, score and safety statements are invariant under
 transport from exact coordinates to the original graph. -/
-noncomputable def transportComponentPhasePlan (mate : G.Dart → G.Dart)
+noncomputable def transportComponentMaskPlan
     (model : DegreeTwoComponentModel G c) {soft charged : Prop} [Decidable charged]
     (plan : CoordinatePhasePlan model.graph soft charged)
     (seven : soft → model.size = 7)
-    (separate : ∀ h a,
-      phaseComponentSize (G.connectedComponentMk (mate (model.transportDart (plan.port h a))).fst) ≠ 2)
-    (chooseDart : charged → G.Dart)
-    (source : ∀ h, G.connectedComponentMk (chooseDart h).fst = c)
-    (target : ∀ h, phaseComponentSize (G.connectedComponentMk (mate (chooseDart h)).fst) = 2) :
-    ComponentPhasePlan mate c := by
+    : ComponentMaskPlan c := by
   classical
   have size : phaseComponentSize c = model.size := model.size_eq_card.symm
   let emb := model.vertexEmbedding
@@ -86,13 +85,9 @@ noncomputable def transportComponentPhasePlan (mate : G.Dart → G.Dart)
            softSize := fun h => size.trans (seven h)
            five := fun h a => by rw [card_map,plan.five h a]
            pivotInside := fun h a => (mapped _ _).mpr (plan.portInside h a)
-           softSeparate := separate
            passive := ?_
            edgeBound := ?_
-           conflict := ?_
-           chargeDart := chooseDart
-           chargeSource := source
-           chargeTarget := target }
+           conflict := ?_ }
   · intro a x hit
     obtain ⟨y,_,rfl⟩ := mem_map.mp hit
     exact tracked y
@@ -126,6 +121,23 @@ noncomputable def transportComponentPhasePlan (mate : G.Dart → G.Dart)
     rcases second with left | right
     · exact Or.inl (Dart.ext _ _ (Prod.ext ((congrArg emb first).trans hx) ((congrArg emb left).trans hy)))
     · exact Or.inr (Dart.ext _ _ (Prod.ext ((congrArg emb first).trans hxE) ((congrArg emb right).trans hz)))
+
+/-- Extend the transported masks with the data for two-vertex charges. -/
+noncomputable def transportComponentPhasePlan (mate : G.Dart → G.Dart)
+    (model : DegreeTwoComponentModel G c) {soft charged : Prop} [Decidable charged]
+    (plan : CoordinatePhasePlan model.graph soft charged)
+    (seven : soft → model.size = 7)
+    (separate : ∀ h a,
+      phaseComponentSize (G.connectedComponentMk (mate (model.transportDart (plan.port h a))).fst) ≠ 2)
+    (chooseDart : charged → G.Dart)
+    (source : ∀ h, G.connectedComponentMk (chooseDart h).fst = c)
+    (target : ∀ h, phaseComponentSize (G.connectedComponentMk (mate (chooseDart h)).fst) = 2) :
+    ComponentPhasePlan mate c where
+  toComponentMaskPlan := transportComponentMaskPlan model plan seven
+  softSeparate := separate
+  chargeDart := chooseDart
+  chargeSource := source
+  chargeTarget := target
 
 /-- Choose the phase plan supplied by the component's actual shape.
 A seven-cycle is charged exactly when one of its reciprocal edges lies in

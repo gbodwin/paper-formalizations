@@ -42,10 +42,10 @@ private theorem residualIncidenceGraph_reachable_row {x y : ResidualRowIncidence
   | nil => rfl
   | cons edge _ rest => exact edge.1.trans rest
 
-theorem residualIncidenceGraph_degree_le
-    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2) :
-    ∀ x, (residualIncidenceGraph rows marked).degree x ≤ 2 := by
-  intro x
+/-- The degree of an eligible incidence is its degree in the residual row graph. -/
+theorem residualIncidenceGraph_degree_eq (x : ResidualRowIncidence rows marked) :
+    (residualIncidenceGraph rows marked).degree x =
+      (unmarkedRowOppositeGraph rows marked x.val.1).degree x.val.2 := by
   let toLabel (y : (residualIncidenceGraph rows marked).neighborSet x) :
       (unmarkedRowOppositeGraph rows marked x.val.1).neighborSet x.val.2 :=
     ⟨y.val.val.2,y.property.2⟩
@@ -54,15 +54,27 @@ theorem residualIncidenceGraph_degree_le
     apply Subtype.ext
     apply Subtype.ext
     exact Prod.ext (y.property.1.symm.trans z.property.1) (congrArg Subtype.val same)
+  have surjective : Function.Surjective toLabel := by
+    intro y
+    have listed : y.val ∈ rows x.val.1 := by
+      obtain ⟨j,fwd | rev⟩ := y.property.1
+      · exact fwd.1.2.1
+      · exact rev.2.1
+    refine ⟨⟨⟨(x.val.1,y.val),listed,y.property.2.2⟩,rfl,y.property⟩,?_⟩
+    rfl
   simpa only [card_neighborSet_eq_degree] using
-    (Fintype.card_le_of_injective toLabel injective).trans
-      (by simpa only [card_neighborSet_eq_degree] using small x.val.1 x.val.2)
+    Fintype.card_congr (Equiv.ofBijective toLabel ⟨injective,surjective⟩)
 
-theorem residualIncidenceGraph_no_four_cycle
+theorem residualIncidenceGraph_degree_le
+    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2) :
+    ∀ x, (residualIncidenceGraph rows marked).degree x ≤ 2 :=
+  fun x => (residualIncidenceGraph_degree_eq x).le.trans (small x.val.1 x.val.2)
+
+theorem residualIncidenceGraph_no_four_cycle_of_local_degree
     (free : HalfBridgeFree (Before rows) 4) (matched : MarkedOppositeCohorts rows marked)
-    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2)
     {u : ResidualRowIncidence rows marked} (w : (residualIncidenceGraph rows marked).Walk u u)
-    (cycle : w.IsCycle) : w.length ≠ 4 := by
+    (cycle : w.IsCycle) (small : ∀ x ∈ w.support, (residualIncidenceGraph rows marked).degree x ≤ 2) :
+    w.length ≠ 4 := by
   let graph := residualIncidenceGraph rows marked
   let i := u.val.1
   let slice : Set (ResidualRowIncidence rows marked) := fun x => x.val.1 = i
@@ -83,11 +95,32 @@ theorem residualIncidenceGraph_no_four_cycle
     apply Subtype.ext
     apply Subtype.ext
     exact Prod.ext (a.property.trans b.property.symm) same
-  have avoid := unmarkedRowOppositeGraph_no_four_cycle rows marked free matched i (small i)
-    (lifted.map rowProjection) (liftCycle.map projInj)
+  have rowSmall (v : V) (on : v ∈ (lifted.map rowProjection).support) :
+      (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2 := by
+    rw [Walk.support_map] at on
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp on
+    have point : a.val ∈ w.support := by
+      let includeRow := (SimpleGraph.Embedding.induce slice : graph.induce slice ↪g graph).toHom
+      have belongs : a.val ∈ lifted.support.map includeRow := List.mem_map.mpr ⟨a,ha,rfl⟩
+      have comesBack : (lifted.map includeRow).support = w.support :=
+        congrArg (fun walk : graph.Walk u u => walk.support) mappedBack
+      exact comesBack ▸ (Walk.support_map includeRow lifted).symm ▸ belongs
+    have bound := small a.val point
+    rw [residualIncidenceGraph_degree_eq,a.property] at bound
+    exact bound
+  have avoid := unmarkedRowOppositeGraph_no_four_cycle_of_local_degree rows marked free matched i
+    (lifted.map rowProjection) (liftCycle.map projInj) rowSmall
   have comesBack : lifted.length = w.length :=
     (Walk.length_map _ _).symm.trans (congrArg Walk.length mappedBack)
   rwa [Walk.length_map,comesBack] at avoid
+
+theorem residualIncidenceGraph_no_four_cycle
+    (free : HalfBridgeFree (Before rows) 4) (matched : MarkedOppositeCohorts rows marked)
+    (small : ∀ i v, (unmarkedRowOppositeGraph rows marked i).degree v ≤ 2)
+    {u : ResidualRowIncidence rows marked} (w : (residualIncidenceGraph rows marked).Walk u u)
+    (cycle : w.IsCycle) : w.length ≠ 4 :=
+  residualIncidenceGraph_no_four_cycle_of_local_degree free matched w cycle
+    (fun x _ => residualIncidenceGraph_degree_le small x)
 
 omit [Fintype V] in
 private theorem residualIncidenceGraph_dart_other

@@ -36,14 +36,14 @@ private theorem unmarkedRowOppositeGraph_square_side
     {rows : Fin p → List V} {mate : Fin p → V → Option (Fin p)}
     (free : HalfBridgeFree (Before rows) 2) (matched : MarkedOppositeCohorts rows mate)
     {i : Fin p} [DecidableRel (unmarkedRowOppositeGraph rows mate i).Adj]
-    (small : ∀ v, (unmarkedRowOppositeGraph rows mate i).degree v ≤ 2)
-    {x y a b : V} (apartA : y ≠ a) (apartB : x ≠ b) (apart : a ≠ b)
+    {x y a b : V} (smallX : (unmarkedRowOppositeGraph rows mate i).degree x ≤ 2)
+    (smallY : (unmarkedRowOppositeGraph rows mate i).degree y ≤ 2) (apartA : y ≠ a) (apartB : x ≠ b) (apart : a ≠ b)
     (xy : (unmarkedRowOppositeGraph rows mate i).Adj x y)
     (xa : (unmarkedRowOppositeGraph rows mate i).Adj x a)
     (yb : (unmarkedRowOppositeGraph rows mate i).Adj y b) :
     (oppositeLinkGraphOfHalfTwo rows free).Adj x y := by
   let G := unmarkedRowOppositeGraph rows mate i
-  have side {u v c d : V} (vne : v ≠ c) (une : u ≠ d) (sep : c ≠ d)
+  have side {u v c d : V} (smallU : G.degree u ≤ 2) (smallV : G.degree v ≤ 2) (vne : v ≠ c) (une : u ≠ d) (sep : c ≠ d)
       (edge : G.Adj u v) (left : G.Adj u c) (right : G.Adj v d)
       {j : Fin p} (forward : Before rows i u v) (backward : Before rows j v u) :
       OppositeNeighbors rows i j u v := by
@@ -68,22 +68,22 @@ private theorem unmarkedRowOppositeGraph_square_side
         contradiction
     have uzIn : G.Adj u z := ⟨⟨j,Or.inl ⟨uz,zu⟩⟩,edge.2.1,noZ⟩
     have zvIn : G.Adj z v := ⟨⟨j,Or.inl ⟨zv,vz⟩⟩,noZ,edge.2.2⟩
-    have eqC := degreeTwo_other_neighbor G (small u) vne (listBefore_ne zv).symm edge left uzIn
-    have eqD := degreeTwo_other_neighbor G (small v) une (listBefore_ne uz) edge.symm right zvIn.symm
+    have eqC := degreeTwo_other_neighbor G smallU vne (listBefore_ne zv).symm edge left uzIn
+    have eqD := degreeTwo_other_neighbor G smallV une (listBefore_ne uz) edge.symm right zvIn.symm
     exact sep (eqC.trans eqD.symm)
   obtain ⟨j,h | h⟩ := xy.1
-  · exact ⟨i,j,side apartA apartB apart xy xa yb h.1 h.2⟩
+  · exact ⟨i,j,side smallX smallY apartA apartB apart xy xa yb h.1 h.2⟩
   · exact ⟨j,i,oppositeNeighbors_swap_of_halfTwo free
-      (side apartB apartA apart.symm xy.symm yb xa h.2 h.1)⟩
+      (side smallY smallX apartB apartA apart.symm xy.symm yb xa h.2 h.1)⟩
 
-/-- No residual row graph of maximum degree two contains a four-cycle
-in a half-four-free system with compatible marks. -/
-theorem unmarkedRowOppositeGraph_no_four_cycle {V : Type*} [Fintype V] [LinearOrder V] {p : ℕ}
+/-- A residual four-cycle whose vertices all have degree at most two
+is excluded by half-four-freeness and compatible marks. -/
+theorem unmarkedRowOppositeGraph_no_four_cycle_of_local_degree {V : Type*} [Fintype V] [LinearOrder V] {p : ℕ}
     (rows : Fin p → List V) (mate : Fin p → V → Option (Fin p))
     (free : HalfBridgeFree (Before rows) 4) (matched : MarkedOppositeCohorts rows mate) (i : Fin p)
     [DecidableRel (unmarkedRowOppositeGraph rows mate i).Adj]
-    (small : ∀ v, (unmarkedRowOppositeGraph rows mate i).degree v ≤ 2)
-    {x : V} (walk : (unmarkedRowOppositeGraph rows mate i).Walk x x) (cycle : walk.IsCycle) :
+    {x : V} (walk : (unmarkedRowOppositeGraph rows mate i).Walk x x) (cycle : walk.IsCycle)
+    (small : ∀ v ∈ walk.support, (unmarkedRowOppositeGraph rows mate i).degree v ≤ 2) :
     walk.length ≠ 4 := by
   intro lengthFour
   let two : HalfBridgeFree (Before rows) 2 := fun _ h => free (h.trans (by decide))
@@ -101,16 +101,29 @@ theorem unmarkedRowOppositeGraph_no_four_cycle {V : Type*} [Fintype V] [LinearOr
     startEnd ▸ walk.adj_getVert_succ (i := 3) (by omega)
   have ac := different (a := 0) (b := 2) (by decide) (by decide) (by decide)
   have bd := different (a := 1) (b := 3) (by decide) (by decide) (by decide)
+  have localDegree (a : ℕ) := small (walk.getVert a) (walk.getVert_mem_support a)
   apply halfFour_oppositeLinkGraph_no_square free ac bd
-  · exact unmarkedRowOppositeGraph_square_side two matched small bd ac
+  · exact unmarkedRowOppositeGraph_square_side two matched (localDegree 0) (localDegree 1) bd ac
       (different (by decide) (by decide) (by decide)) ab da.symm bc
-  · exact unmarkedRowOppositeGraph_square_side two matched small ac.symm bd
+  · exact unmarkedRowOppositeGraph_square_side two matched (localDegree 1) (localDegree 2) ac.symm bd
       (different (by decide) (by decide) (by decide)) bc ab.symm cd
-  · exact unmarkedRowOppositeGraph_square_side two matched small bd.symm ac.symm
+  · exact unmarkedRowOppositeGraph_square_side two matched (localDegree 2) (localDegree 3) bd.symm ac.symm
       (different (by decide) (by decide) (by decide)) cd bc.symm da
-  · exact unmarkedRowOppositeGraph_square_side two matched small ac bd.symm
+  · exact unmarkedRowOppositeGraph_square_side two matched (localDegree 3) (localDegree 0) ac bd.symm
       (different (by decide) (by decide) (by decide)) da cd.symm ab
 
+
+/-- No residual row graph of maximum degree two contains a four-cycle
+in a half-four-free system with compatible marks. -/
+theorem unmarkedRowOppositeGraph_no_four_cycle {V : Type*} [Fintype V] [LinearOrder V] {p : ℕ}
+    (rows : Fin p → List V) (mate : Fin p → V → Option (Fin p))
+    (free : HalfBridgeFree (Before rows) 4) (matched : MarkedOppositeCohorts rows mate) (i : Fin p)
+    [DecidableRel (unmarkedRowOppositeGraph rows mate i).Adj]
+    (small : ∀ v, (unmarkedRowOppositeGraph rows mate i).degree v ≤ 2)
+    {x : V} (walk : (unmarkedRowOppositeGraph rows mate i).Walk x x) (cycle : walk.IsCycle) :
+    walk.length ≠ 4 :=
+  unmarkedRowOppositeGraph_no_four_cycle_of_local_degree rows mate free matched i walk cycle
+    (fun v _ => small v)
 
 open scoped Classical in
 /-- Residual row graphs of maximum degree two permit frozen half-five

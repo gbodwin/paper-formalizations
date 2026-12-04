@@ -6938,7 +6938,7 @@ seven. For residual row graphs, a square would have four consecutive
 opposite links and is forbidden already by half-four exclusion. If there
 are no seven-cycles, the selection gives the indexed and distinct-nonempty
 half-five caps at the original averages, retaining one two-hundred-fiftieth
-of the starting mass. See [Degree-two selection](OnlineReachabilityPreservers/DegreeTwoDissociation.lean#L195) · [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L81) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L119) · [Literal frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L144).
+of the starting mass. See [Degree-two selection](OnlineReachabilityPreservers/DegreeTwoDissociation.lean#L195) · [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L118) · [Indexed frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L132) · [Literal frozen caps](OnlineReachabilityPreservers/HalfFiveDegreeTwoRowOppositeCleaning.lean#L157).
 
 **Seven-cycle obstruction to per-row selection.** The ascending row on
 seven vertices, the six descending adjacent pairs, and the descending
@@ -6975,7 +6975,7 @@ identifies the full component support and preserves adjacency. A cycle model
 also provides a cycle witness of its exact size. The ordinary cyclic mask
 keeps floor(2s/3) vertices on a cycle of size s, has induced degree at most
 one, and keeps any given edge in at most a third of its rotations. The
-three path residue masks also have induced degree at most one. [Component coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle mask size](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L177) · [Cycle mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L192) · [Cycle rotation edge bound](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L225) · [Path mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L212).
+three path residue masks also have induced degree at most one. [Component coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L173) · [Cycle mask size](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L184) · [Cycle mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L199) · [Cycle rotation edge bound](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L232) · [Path mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L219).
 
 A component’s local phase scores lift to the product of all choices. If a
 seven-cycle uses the five-label mask and erases its pivot when its
@@ -7006,7 +7006,7 @@ square-free graph of maximum degree two whose oriented edges have an
 involutive reciprocal pairing in different components that commutes
 with orientation reversal. At least three fifths of all vertices survive,
 and at most one incident edge at each retained vertex has both its
-endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L56) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L171) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L211).
+endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L126) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L183) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L223).
 
 The residual incidence graph has one vertex for each occupied unmarked
 row-label pair. Components stay within their rows and inherit their degree
@@ -7015,7 +7015,7 @@ marks has no four-cycles in this graph.
 Half-two exclusion pairs each oriented edge with the same oriented endpoints
 on its unique opposite row. The pairing is involutive and commutes with
 reversal. Thus the joint selection applies to these actual row incidences,
-including when residual seven-cycles occur. [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L61) · [Reciprocal involution](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L149) · [Selection on row incidences](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L206).
+including when residual seven-cycles occur. [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L117) · [Reciprocal involution](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L182) · [Selection on row incidences](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L239).
 
 **Degree-two residual rows including seven-cycles.** The joint
 selection on simple half-four-free rows with compatible marks keeps every

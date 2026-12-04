@@ -87,10 +87,10 @@ open scoped Classical in
 /-- Construct the coordinate model from a spanning path. The only
 possible non-path edge is a genuine closing edge, with at least three
 vertices in its component. -/
-theorem degreeTwo_component_model {V : Type*} [Fintype V] {G : SimpleGraph V}
-    (degree : ∀ v, G.degree v ≤ 2) (c : G.ConnectedComponent) :
+theorem degreeTwo_component_model_of_local_degree {V : Type*} [Fintype V] {G : SimpleGraph V}
+    (c : G.ConnectedComponent) (degree : ∀ v ∈ c.supp, G.degree v ≤ 2) :
     Nonempty (DegreeTwoComponentModel G c) := by
-  obtain ⟨u,v,path,simple,span,edges⟩ := degreeTwo_component_path G degree c
+  obtain ⟨u,v,path,simple,span,edges⟩ := degreeTwo_component_path_of_local_degree G c degree
   let pos (a : Fin (path.length+1)) : ↥c.supp :=
     ⟨path.getVert a.val,(span _).mp (SimpleGraph.Walk.mem_support_iff_exists_getVert.mpr
       ⟨a.val,rfl,Nat.le_of_lt_succ a.isLt⟩)⟩
@@ -167,6 +167,13 @@ theorem degreeTwo_component_model {V : Type*} [Fintype V] {G : SimpleGraph V}
     · rintro (near | near)
       · exact adjacent near
       · exact (adjacent near).symm
+
+open scoped Classical in
+/-- Specialization to a graph whose whole vertex set has maximum degree two. -/
+theorem degreeTwo_component_model {V : Type*} [Fintype V] {G : SimpleGraph V}
+    (degree : ∀ v, G.degree v ≤ 2) (c : G.ConnectedComponent) :
+    Nonempty (DegreeTwoComponentModel G c) :=
+  degreeTwo_component_model_of_local_degree c (fun v _ => degree v)
 
 /-- Keep the first two positions of each consecutive block of three.
 Truncating to the floor count also omits the last position of the cycle. -/

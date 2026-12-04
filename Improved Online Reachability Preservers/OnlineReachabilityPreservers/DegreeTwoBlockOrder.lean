@@ -28,9 +28,8 @@ private theorem degreeTwo_neighbor_eq {v left right x : V} (degree : G.degree v 
   rw [← equal] at seen
   simpa only [mem_insert,mem_singleton] using seen
 
-private theorem degreeTwo_interior_neighbor (degree : ∀ v, G.degree v ≤ 2)
-    {u v : V} (path : G.Walk u v) (simple : path.IsPath) {i : ℕ}
-    (positive : 0 < i) (internal : i < path.length) {x : V} (adjacent : G.Adj (path.getVert i) x) :
+private theorem degreeTwo_interior_neighbor {u v : V} (path : G.Walk u v) (simple : path.IsPath) {i : ℕ}
+    (positive : 0 < i) (internal : i < path.length) (degree : G.degree (path.getVert i) ≤ 2) {x : V} (adjacent : G.Adj (path.getVert i) x) :
     x = path.getVert (i-1) ∨ x = path.getVert (i+1) := by
   have predecessor : G.Adj (path.getVert (i-1)) (path.getVert i) := by
     simpa only [show i-1+1 = i by omega] using path.adj_getVert_succ (i := i-1) (by omega)
@@ -40,7 +39,7 @@ private theorem degreeTwo_interior_neighbor (degree : ∀ v, G.degree v ≤ 2)
     have indices := simple.getVert_injOn (show i-1 ≤ path.length by omega)
       (show i+1 ≤ path.length by omega) same
     omega
-  exact degreeTwo_neighbor_eq G (degree _) distinct predecessor.symm successor adjacent
+  exact degreeTwo_neighbor_eq G degree distinct predecessor.symm successor adjacent
 
 omit [DecidableRel G.Adj] in
 private theorem longestComponentPath (c : G.ConnectedComponent) :
@@ -64,10 +63,11 @@ private theorem longestComponentPath (c : G.ConnectedComponent) :
   rw [exactLength]
   exact largest _ offered
 
-/-- A finite graph of maximum degree two has a spanning simple path in
-each component. Every component edge joins neighboring positions in
-that path, or its two endpoints. -/
-theorem degreeTwo_component_path (degree : ∀ v, G.degree v ≤ 2) (c : G.ConnectedComponent) :
+/-- A finite component of maximum degree two has a spanning simple path.
+Every component edge joins neighboring positions in that path, or its
+two endpoints. -/
+theorem degreeTwo_component_path_of_local_degree (c : G.ConnectedComponent)
+    (degree : ∀ v ∈ c.supp, G.degree v ≤ 2) :
     ∃ u v, ∃ path : G.Walk u v, path.IsPath ∧
       (∀ x, x ∈ path.support ↔ x ∈ c.supp) ∧
       ∀ i j, i ≤ path.length → j ≤ path.length → G.Adj (path.getVert i) (path.getVert j) →
@@ -91,6 +91,12 @@ theorem degreeTwo_component_path (degree : ∀ v, G.degree v ≤ 2) (c : G.Conne
       (reversed.cons reverseOutside)
     simp only [SimpleGraph.Walk.length_cons,SimpleGraph.Walk.length_reverse] at longer
     omega
+  have supportInside {x : V} (visible : x ∈ path.support) : x ∈ c.supp := by
+    obtain ⟨before,_,_⟩ := path.mem_support_iff_exists_append.mp visible
+    rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at starts ⊢
+    exact (SimpleGraph.ConnectedComponent.sound before.reachable).symm.trans starts
+  have degreeAt (i : ℕ) : G.degree (path.getVert i) ≤ 2 :=
+    degree _ (supportInside (path.getVert_mem_support i))
   have closed {y x : V} (visible : y ∈ path.support) (adjacent : G.Adj y x) : x ∈ path.support := by
     obtain ⟨i,rfl,bounded⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.mp visible
     by_cases start : i = 0
@@ -99,16 +105,13 @@ theorem degreeTwo_component_path (degree : ∀ v, G.degree v ≤ 2) (c : G.Conne
     by_cases finish : i = path.length
     · apply lastClosed
       simpa only [finish,SimpleGraph.Walk.getVert_length] using adjacent
-    rcases degreeTwo_interior_neighbor G degree path simple (by omega) (by omega) adjacent with rfl | rfl
+    rcases degreeTwo_interior_neighbor G path simple (by omega) (by omega) (degreeAt i) adjacent with rfl | rfl
     · exact path.getVert_mem_support _
     · exact path.getVert_mem_support _
   refine ⟨u,v,path,simple,?_,?_⟩
   · intro x
     constructor
-    · intro visible
-      obtain ⟨before,_,_⟩ := path.mem_support_iff_exists_append.mp visible
-      rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at starts ⊢
-      exact (SimpleGraph.ConnectedComponent.sound before.reachable).symm.trans starts
+    · exact supportInside
     · intro inside
       have reachable := (G.reachable_iff_reflTransGen u x).mp (c.reachable_of_mem_supp starts inside)
       clear inside
@@ -117,19 +120,27 @@ theorem degreeTwo_component_path (degree : ∀ v, G.degree v ≤ 2) (c : G.Conne
       | tail _ edge ih => exact closed ih edge
   · intro i j hi hj edge
     by_cases first : 0 < i ∧ i < path.length
-    · rcases degreeTwo_interior_neighbor G degree path simple first.1 first.2 edge with back | forward
+    · rcases degreeTwo_interior_neighbor G path simple first.1 first.2 (degreeAt i) edge with back | forward
       · have equal := simple.getVert_injOn hj (show i-1 ≤ path.length by omega) back
         omega
       · have equal := simple.getVert_injOn hj (show i+1 ≤ path.length by omega) forward
         omega
     by_cases second : 0 < j ∧ j < path.length
-    · rcases degreeTwo_interior_neighbor G degree path simple second.1 second.2 edge.symm with back | forward
+    · rcases degreeTwo_interior_neighbor G path simple second.1 second.2 (degreeAt j) edge.symm with back | forward
       · have equal := simple.getVert_injOn hi (show j-1 ≤ path.length by omega) back
         omega
       · have equal := simple.getVert_injOn hi (show j+1 ≤ path.length by omega) forward
         omega
     have apart : i ≠ j := fun equal => edge.ne (congrArg path.getVert equal)
     omega
+
+/-- Specialization to a graph whose whole vertex set has maximum degree two. -/
+theorem degreeTwo_component_path (degree : ∀ v, G.degree v ≤ 2) (c : G.ConnectedComponent) :
+    ∃ u v, ∃ path : G.Walk u v, path.IsPath ∧
+      (∀ x, x ∈ path.support ↔ x ∈ c.supp) ∧
+      ∀ i j, i ≤ path.length → j ≤ path.length → G.Adj (path.getVert i) (path.getVert j) →
+        i+1 = j ∨ j+1 = i ∨ (i = 0 ∧ j = path.length) ∨ (j = 0 ∧ i = path.length) :=
+  degreeTwo_component_path_of_local_degree G c (fun v _ => degree v)
 
 omit [Fintype V] in
 private theorem order_get_inside [DecidableEq V] {order front middle suffix : List V}
