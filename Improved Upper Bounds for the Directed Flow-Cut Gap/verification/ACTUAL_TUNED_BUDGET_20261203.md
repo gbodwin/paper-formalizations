@@ -311,3 +311,16 @@ monotone price function. Native regression records 87 visits and
 gives exact refusal in one visit and two calls. The general tree
 envelope still allows exponential visits, and the total machine
 cost of a visit or feasibility check is a separate question.
+
+The compiled price guard also uses two-edge routes for the first
+listed demand. Distinct internal vertices give edge-disjoint
+routes. Each route untouched by the chosen and mandatory arcs
+must have an arc in any feasible completion, at a price at least
+the lesser of its two arc prices. Lean proves the resulting
+lower bound and equality to the original first minimum-price
+choice, including ties. Native checks compare with the exhaustive
+diamond reference and exercise a price-43 two-edge path with
+42 irrelevant arcs and forbidden-arc cases. The preceding
+direct-demand counter applies to its stated search. General
+worst-case runtime and the cost of evaluating this guard are
+separate obligations.
