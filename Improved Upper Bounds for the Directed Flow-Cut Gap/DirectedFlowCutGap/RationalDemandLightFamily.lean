@@ -1491,4 +1491,98 @@ theorem rescaleAndBudgetWithWork_paid (A : Adjacency n) (w : Weights n) (k facto
     (fun e => adjustedFit e.1 e.2)
   exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add cutoffPaid retainedPaid) adjustedPaid) budgetPaid
 
+/-- Select the capped divisor from the two binary distance tables. -/
+private def packedScaleOn (A : Adjacency n) (w q : Weights n) : BinaryRational.Fraction × ℕ :=
+  let original := RationalClippedThresholdDistance.prepareRows A w
+  let retained := RationalClippedThresholdDistance.prepareRows A q
+  let demands := RationalClippedThresholdDistance.demandsPrepared original.1
+  let chosen := RationalClippedThresholdDistance.minimumPreparedBinary retained.1 demands.1
+  (chosen.1, original.2 + retained.2 + demands.2 + chosen.2)
+
+private theorem packedScaleOn_value (A : Adjacency n) (w q : Weights n) :
+    (BinaryRational.decode (packedScaleOn A w q).1).value = (binaryScaleOn A w q).1 := by
+  simp only [packedScaleOn, binaryScaleOn, RationalClippedThresholdDistance.minimumPreparedBinary_value]
+
+private def packedScaleBudget (n width : ℕ) : ℕ :=
+  let originalBits := n*(width+2)+1
+  let retainedBits := n*(width+3)+1
+  (n * CachedDistanceTable.columnWork n width + n + 1) +
+    (n * CachedDistanceTable.columnWork n (width+1) + n + 1) +
+    (n*n * (2048 * (originalBits+1)^2 + 7) + 1) +
+    (n*n * (2048 * (retainedBits+1)^2 + 7) + 1)
+
+private theorem packedScaleOn_bounds (A : Adjacency n) (w q : Weights n) {width : ℕ}
+    (originalFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (retainedFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((q.get s).get t) (width+1)) :
+    BinaryRational.StoredBounded (packedScaleOn A w q).1 (n*(width+3)+1) ∧
+      (packedScaleOn A w q).2 ≤ packedScaleBudget n width := by
+  let original := RationalClippedThresholdDistance.prepareRows A w
+  let retained := RationalClippedThresholdDistance.prepareRows A q
+  let demands := RationalClippedThresholdDistance.demandsPrepared original.1
+  have originalPaid := RationalClippedThresholdDistance.prepareRows_paid A w originalFit
+  have retainedPaid := RationalClippedThresholdDistance.prepareRows_paid A q retainedFit
+  have demandsPaid := RationalClippedThresholdDistance.demandsPrepared_paid original.1
+    (width:=n*(width+2)+1) (by omega)
+    (RationalClippedThresholdDistance.preparedRows_width A w originalFit)
+  obtain ⟨selectedFit, selectedPaid⟩ := RationalClippedThresholdDistance.minimumPreparedBinary_bounds
+    retained.1 demands.1 (width:=n*(width+3)+1) (by omega)
+    (RationalClippedThresholdDistance.preparedRows_width A q retainedFit)
+  have count := RationalClippedThresholdDistance.demandsPrepared_length_le original.1
+  have minPaid := selectedPaid.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ count) _)
+  exact ⟨selectedFit, Nat.add_le_add (Nat.add_le_add (Nat.add_le_add originalPaid retainedPaid)
+    demandsPaid) minPaid⟩
+
+/-- Prepare the exact automatic divisor, adjusted table and budget decision.
+The retained table is shared by divisor selection and rescaling. -/
+def prepareAutoRescaleWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (BinaryRational.Fraction × Weights n × Bool) × ℕ :=
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  let chosen := packedScaleOn A w retained.1
+  let adjusted := rescaleRetainedWithWork retained.1 chosen.1
+  let checked := originalBudgetWithWork A w adjusted.1
+  ((chosen.1, adjusted.1, checked.1), cutoff.2 + retained.2 + chosen.2 + adjusted.2 + checked.2)
+
+theorem prepareAutoRescaleWithWork_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    let observed := (prepareAutoRescaleWithWork A w k factor).1
+    let scale := maximalScale A w k factor
+    let q := rescaledTable A w (floor k factor) scale
+    (BinaryRational.decode observed.1).value = scale ∧ observed.2.1 = q ∧
+      (observed.2.2 = true ↔ originalTotal A q ≤ originalTotal A w) := by
+  unfold prepareAutoRescaleWithWork
+  dsimp only
+  rw [retainedTableWithWork_value A w k factor _ (binaryLightCutoff_value k factor)]
+  have divisor := packedScaleOn_value A w (retainedTable A w k factor)
+  change _ = (binaryMaximalScaleWithWork A w k factor).1 at divisor
+  rw [binaryMaximalScale_value, cachedMaximalScale_eq] at divisor
+  rw [rescaleRetainedWithWork_value, divisor]
+  exact ⟨rfl, rfl, originalBudgetWithWork_value _ _ _⟩
+
+set_option maxHeartbeats 600000 in
+theorem prepareAutoRescaleWithWork_paid (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    let c := cutoffInputWidth k factor
+    let tableWidth := max width (3*c+1)
+    let divisorWidth := n*(width+3)+1
+    let rescaleWidth := max (width+1) divisorWidth
+    let sumWidth := 2*rescaleWidth+2
+    (prepareAutoRescaleWithWork A w k factor).2 ≤
+      binaryLightCutoffBudget c + (n*n * (retainedCellBudget tableWidth + 1) + 1) +
+        (n*n * (rescaledCellBudget rescaleWidth + 1) + 1) +
+        (2 * BinaryFractionalRows.sumBound (n*n) sumWidth + 2048 * (n*n*(sumWidth+1)+2)^2 + 3) +
+        packedScaleBudget n width := by
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  let chosen := packedScaleOn A w retained.1
+  have retainedEq : retained.1 = retainedTable A w k factor :=
+    retainedTableWithWork_value A w k factor cutoff.1 (binaryLightCutoff_value k factor)
+  have keptFit (s t : Fin n) : BinaryRational.StoredBounded ((retained.1.get s).get t) (width+1) := by
+    rw [retainedEq]
+    exact retainedTable_width A w k factor fit s t
+  obtain ⟨selectedFit, selectedPaid⟩ := packedScaleOn_bounds A w retained.1 fit keptFit
+  have otherPaid := rescaleAndBudgetWithWork_paid A w k factor chosen.1 fit selectedFit
+  have paid := Nat.add_le_add otherPaid selectedPaid
+  exact le_trans (by simp only [prepareAutoRescaleWithWork, rescaleAndBudgetWithWork, cutoff, retained,
+    chosen, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]; exact le_rfl) paid
+
 end DirectedFlowCutGap.RationalDemandLightFamily

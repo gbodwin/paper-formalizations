@@ -259,4 +259,22 @@ theorem demandsPrepared_paid (tables : Rows n) {width : ℕ}
           (BinaryRational.le_charge ⟨oneFit, oneFit⟩ (fit e.1 e.2 f found)) 4
     omega
 
+/-- Keep the selected minimum in the binary representation for later arithmetic. -/
+def minimumPreparedBinary (tables : Rows n) (pairs : List (Fin n × Fin n)) :
+    BinaryRational.Fraction × ℕ :=
+  minimumRaw tables pairs
+
+theorem minimumPreparedBinary_value (tables : Rows n) (pairs : List (Fin n × Fin n)) :
+    (BinaryRational.decode (minimumPreparedBinary tables pairs).1).value =
+      (minimumPrepared tables pairs).1 := by
+  rw [minimumPrepared_value]
+  exact minimumRaw_value tables pairs
+
+theorem minimumPreparedBinary_bounds (tables : Rows n) (pairs : List (Fin n × Fin n)) {width : ℕ}
+    (oneFit : 1 ≤ width) (fit : ∀ s t : Fin n, ∀ f,
+      (tables.get t).get s = some f → BinaryRational.StoredBounded f width) :
+    BinaryRational.StoredBounded (minimumPreparedBinary tables pairs).1 width ∧
+      (minimumPreparedBinary tables pairs).2 ≤ pairs.length * (2048 * (width+1)^2 + 7) + 1 :=
+  minimumRaw_spec tables pairs oneFit fit
+
 end DirectedFlowCutGap.RationalClippedThresholdDistance

@@ -29,6 +29,26 @@ private def twoWeights : Weights 4 :=
   let long := raw (33/34)
   #v[#v[z,z,long,z], #v[z,z,long,z], #v[z,z,z,raw (1/34)], #v[z,z,z,z]]
 
+private def sameStoredWeights (before after : Weights 4) : Bool :=
+  (List.finRange 4).all fun s => (List.finRange 4).all fun t =>
+    let a : BinaryRational.Fraction := (before.get s).get t
+    let b : BinaryRational.Fraction := (after.get s).get t
+    a.num == b.num && a.den == b.den
+
+private def checkPackedPreparation (factor : ℕ) (scale : ℚ≥0) (tightFactor : ℕ) : IO Unit := do
+  let ((yesTable, yesBudget), yesCost) := RationalDemandLightFamily.rescaleAndBudgetWithWork A w 4 factor (raw scale)
+  let ((noTable, noBudget), noCost) :=
+    RationalDemandLightFamily.rescaleAndBudgetWithWork twoPaths twoWeights 4 tightFactor (raw (33/34))
+  let ((picked, adjusted, budget), recorded) := RationalDemandLightFamily.prepareAutoRescaleWithWork A w 4 factor
+  let ((pickedNo, adjustedNo, budgetNo), recordedNo) :=
+    RationalDemandLightFamily.prepareAutoRescaleWithWork twoPaths twoWeights 4 tightFactor
+  unless (BinaryRational.decode picked).value == scale && (BinaryRational.decode pickedNo).value == (33/34 : ℚ≥0) do
+    throw (IO.userError "the packed automatic preparation must choose the same exact divisor")
+  unless sameStoredWeights adjusted yesTable && sameStoredWeights adjustedNo noTable &&
+      budget == yesBudget && budgetNo == noBudget && yesCost < recorded && noCost < recordedNo do
+    throw (IO.userError "the packed automatic preparation must preserve the supplied-divisor outcomes")
+  IO.println s!"PASS packed divisor and original budget preparation record {recorded} units on acceptance and {recordedNo} on refusal"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -95,3 +115,4 @@ def main : IO Unit := do
   unless !refusal.1.2 && RationalEdgeDecomposition.originalTotal twoPaths refusal.1.1 == 2 do
     throw (IO.userError "binary rescaling and budget comparison should refuse total two")
   IO.println s!"PASS binary rescaling and budget check record {success.2} units on acceptance and {refusal.2} on refusal"
+  checkPackedPreparation factor scale tightFactor

@@ -1275,3 +1275,14 @@ The fixture observes 69,281 units on acceptance and 61,616 on refusal.
 This entry takes the exact integer factor and its binary divisor as
 inputs. It leaves cut output and structural addressed-machine work to
 subsequent stages.
+
+The [packed automatic preparation](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+shares the retained weight table between divisor selection and rescaling.
+The two distance tables and original-demand scan select the exact maximal
+divisor in binary form. Lean proves agreement with the earlier exact
+divisor, exact adjusted table and budget inequality. The recorded bound
+also covers the table preparations and both binary scans. Native fixtures
+check both acceptance and refusal, including the adjusted fraction fields,
+and record 176,751 and 86,724 units respectively. The supplied integer
+factor, admissible-range test, cut construction and addressed-machine
+structural operations are separate.
