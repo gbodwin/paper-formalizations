@@ -134,11 +134,16 @@ noncomputable def survivingPairClosingPhases (paths : I → List V) (L : ℕ)
 
 /-- Each pair is charged by the smaller of its closing phase support
 and the sum of the three-phase counts of its realizing triangles. -/
-noncomputable def survivingPairJointPhaseCharge (paths : I → List V) (L : ℕ)
-    (initial : Finset (I × V)) : ℕ :=
-  ∑ pair : I × I, min (L^2*(survivingPairClosingPhases paths L initial pair).card)
+noncomputable def survivingPairJointPhaseCost (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) (pair : I × I) : ℕ :=
+  min (L^2*(survivingPairClosingPhases paths L initial pair).card)
     (∑ t ∈ survivingPairShiftPatterns paths L initial pair,
       (t.closingPhases paths L).card*(t.firstPhases paths L).card*(t.secondPhases paths L).card)
+
+/-- Sum the separate phase caps of the ordered row pairs. -/
+noncomputable def survivingPairJointPhaseCharge (paths : I → List V) (L : ℕ)
+    (initial : Finset (I × V)) : ℕ :=
+  ∑ pair : I × I, survivingPairJointPhaseCost paths L initial pair
 
 /-- Dropping the individual caps and counting each triangle's two pairs
 recovers the preceding joint triangle charge. -/
@@ -239,9 +244,7 @@ theorem exists_shifted_residual_pairs_with_joint_pair_budget
     let pieces := packedPathPiece indexes cuts
     let kept := erasePieceIncidences pieces (liftOriginalIncidenceMask pieces (·.fst) initial)
     splitCyclicTriangleRowPairs paths kept (·.fst)
-  let cap (pair : I × I) := min (L^2*(survivingPairClosingPhases paths L initial pair).card)
-    (∑ t ∈ survivingPairShiftPatterns paths L initial pair,
-      (t.closingPhases paths L).card*(t.firstPhases paths L).card*(t.secondPhases paths L).card)
+  let cap := survivingPairJointPhaseCost paths L initial
   apply exists_shifted_offsets_with_pair_count_caps positive enough (fun i => (paths i).length)
     cutWeight pairWeight active cap
   intro pair

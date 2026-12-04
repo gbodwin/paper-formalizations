@@ -1141,12 +1141,30 @@ previous charges on the same \(L^3\) scale. In the dense case
 \(M/104\) witness under the same input and count assumptions,
 where \(D\) is the initial original-incidence mask.
 [Closing phases for one ordered pair](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L131)
-· [Sum the caps over ordered pairs](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L137)
-· [Compare with the joint triangle sum](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L145)
-· [Compare with the width-feasible spans](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L188)
-· [Weighted cut and pair phase average](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L224)
-· [Indexed one-third pair phase budget](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L274)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L294).
+· [Sum the caps over ordered pairs](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L144)
+· [Compare with the joint triangle sum](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L150)
+· [Compare with the width-feasible spans](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L193)
+· [Weighted cut and pair phase average](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L229)
+· [Indexed one-third pair phase budget](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L277)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenJointPairPhases.lean#L297).
+
+With unique intersections, each ordered pair with a surviving
+triangle has one shared label. Group the pair charges by the
+incidence of that label on the closing row. A group can pay its
+remaining pair charges, or erase that occupied incidence for a
+charge of \(L^3\). Erase the incidence when the group costs more.
+The smaller charges sum to \(B\), and the added mask and its
+remaining pair charge together cost at most \(B\) on top of the
+initial mask \(D\). For \(M>8\max(n,p)\), the test
+\(3(L^3|D|+B)\le L^3M\) therefore gives a frozen \(M/104\)
+witness at the same cutoff, under the same input and count assumptions.
+[Shared original closing-row contact](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L54)
+· [Charge at most one deletion per contact](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L104)
+· [Choose the extra occupied incidences](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L131)
+· [Compare with the per-pair phase charge](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L193)
+· [Indexed one-third contact budget](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L200)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L219).
+
 
 
 
