@@ -226,19 +226,21 @@ end VertexBlocks
 
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Upper-capped rows whose active labels fit the budget can be relabeled and
-peeled within the original budgets. -/
-theorem regularization_list_frozen_half_six_of_fitting_rows {W : Type*} [DecidableEq W] {n p : ℕ}
+/-- Upper-capped rows over arbitrary copy labels can be restricted and
+peeled once the occupied support satisfies the stated ratio. -/
+theorem regularization_list_frozen_half_of_copied_rows_ratio {W : Type*} [DecidableEq W] {n p k retention vNum vDen : ℕ}
     (copies : Fin p → List W) (simple : ∀ i, (copies i).Nodup)
-    (safe : HalfBridgeFree (Before copies) 6)
+    (safe : HalfBridgeFree (Before copies) k)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (copies i).length) (long : p ≤ ∑ i, (copies i).length)
     (lengthCap : ∀ i, (copies i).length ≤ 4*(∑ j, (copies j).length)/p)
     (degrees : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*(∑ i, (copies i).length)/n)
-    (labels : (univ.biUnion fun i => (copies i).toFinset).card ≤ n) :
+    (ratioPositive : 0 < vDen) (ratioOrder : vNum ≤ vDen)
+    (labels : vNum * (univ.biUnion fun i => (copies i).toFinset).card ≤ vDen * n)
+    (enough : vDen * (retention + 2) ≤ 2 * vNum * retention) :
     let M := ∑ i, (copies i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
-      M ≤ 2*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) k ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   classical
   let A : Finset W := univ.biUnion fun i => (copies i).toFinset
   let D := 4*(∑ i, (copies i).length)/n
@@ -265,18 +267,34 @@ theorem regularization_list_frozen_half_six_of_fitting_rows {W : Type*} [Decidab
     have inRow : unlabel x ∈ (relabel i).map unlabel := List.mem_map_of_mem xOn
     rw [project i] at inRow
     exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
-  have newSafe : HalfBridgeFree (Before relabel) 6 := by
-    intro k hk b early
+  have newSafe : HalfBridgeFree (Before relabel) k := by
+    intro j hj b early
     let old := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
       (fun i _ _ step => by
         have mapped := listBefore_map unlabel ((project i).symm ▸ simple i) step
         rw [funext project] at mapped
         exact mapped)
-    exact safe hk old early
-  exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := 6) (retention := 2)
-    (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
-    (by decide) (by decide) le_rfl le_rfl (by simpa using labels) (by simp)
-    (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by decide)
+    exact safe hj old early
+  exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := k) (retention := retention)
+    (vNum := vNum) (vDen := vDen) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
+    ratioPositive (by decide) ratioOrder le_rfl (by simpa using labels) (by simp)
+    (fun i => (newLength i).symm ▸ lengthCap i) newDegree (sum_congr rfl fun i _ => newLength i) (by simpa using enough)
+
+/-- The occupied-support peeling lemma at half cutoff six. -/
+theorem regularization_list_frozen_half_six_of_fitting_rows {W : Type*} [DecidableEq W] {n p : ℕ}
+    (copies : Fin p → List W) (simple : ∀ i, (copies i).Nodup)
+    (safe : HalfBridgeFree (Before copies) 6)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (copies i).length) (long : p ≤ ∑ i, (copies i).length)
+    (lengthCap : ∀ i, (copies i).length ≤ 4*(∑ j, (copies j).length)/p)
+    (degrees : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*(∑ i, (copies i).length)/n)
+    (labels : (univ.biUnion fun i => (copies i).toFinset).card ≤ n) :
+    let M := ∑ i, (copies i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 2*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_half_of_copied_rows_ratio copies simple safe hn hp dense long
+    lengthCap degrees (vNum := 1) (vDen := 1) (by decide) le_rfl
+    (by simpa using labels) (by decide)
 
 /-- A half-six-free shifted family fitting the vertex budget gives all
 four original caps by peeling when the original length cap holds. -/

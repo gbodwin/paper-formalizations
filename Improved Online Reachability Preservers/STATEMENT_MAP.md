@@ -8445,6 +8445,35 @@ realized pattern to a half-five bridge and recovers a realized pattern
 from each forbidden bridge among the copies.
 [Realized joins](OnlineReachabilityPreservers/HalfFiveTerminalRank.lean#L325) · [Lift to a forbidden half-five](OnlineReachabilityPreservers/HalfFiveTerminalRank.lean#L370) · [Exact copy criterion](OnlineReachabilityPreservers/HalfFiveTerminalRank.lean#L449).
 
+At half cutoff five, choose an offset independently at each vertex
+before splitting its incidences into consecutive arrival blocks. A
+projected terminal pattern threatens exclusion only if the river and
+last prefix arc land in different blocks and the two joins at the
+terminal both survive. Its forbidden offsets are the boundary offsets
+between the river and last prefix arc minus those that break either
+terminal join. Missing every such local collision suffices to preserve
+half-five exclusion. Other joins can also prevent the complete pattern
+from being realized.
+
+For simple half-five-free paths of mass \(M\) at least both positive budgets,
+assume the original length cap and a permitted offset at each overfull
+vertex at the original degree width \(D\). The shifted copies preserve all incidences before restriction. The
+occupied copy support exceeds the occupied original support by at
+most \(2M/(D+1)\). Selecting
+vertices and peeling give both original budgets, all four starting
+caps and at least \(M/6\) in the indexed model, or at least \(M/8\) for distinct
+nonempty inputs and outputs. If the minimum occupied copy support over
+the locally permitted offsets already fits the vertex budget, the
+indexed witness retains at least \(M/2\).
+[Boundary-offset formula](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L52)
+· [Preservation](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L104)
+· [Minimum occupied support](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L132)
+· [Copy count bound](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L244)
+· [Indexed original caps](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L268)
+· [Distinct nonempty original caps](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L349)
+· [Indexed half-mass witness](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L203)
+· [Distinct witness when support fits](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L322).
+
 At each vertex, put the rows involved in any projected collision constraint
 first in its degree packing order. If those rows fit into one block of
 the original width, all collision rank inequalities hold. Each copy degree
