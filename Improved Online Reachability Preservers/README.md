@@ -13192,3 +13192,9 @@ exactly two of the new vertices in each phase. The resulting masks still
 have induced maximum degree one, retain the three-fifths bound on average,
 and keep each edge in at most three sevenths of the phases. The four new
 edges inherit the same pattern bounds, so the subdivision can repeat. [Degree-one masks](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L77) · [Repeatable endpoint counts](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L261) · [Edge-frequency bound](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L280) · [Average mass](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L338).
+
+For the ordered cycle-and-tail family, inserting three positions into a
+consecutive edge gives exactly the subdivided graph after relabeling.
+The first replacement edge inherits the balance conditions, and
+unchanged edges retain their endpoint counts.
+[Coordinate isomorphism](OnlineReachabilityPreservers/CycleTailSubdivisionCoordinates.lean#L73) · [Transported phases](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L104) · [Balance on the first new edge](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L115) · [Balance on old endpoints](OnlineReachabilityPreservers/CycleTailPhaseSubdivision.lean#L125).
