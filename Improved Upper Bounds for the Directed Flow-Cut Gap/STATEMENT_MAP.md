@@ -1523,3 +1523,18 @@ recorded outcomes of the optional residual wire, including parser-only
 failure and structural refusal. The sampler's shortcut has the same
 polynomial budget and zero fallback work. General fallback runtime and
 the unrestricted dense short-family theorem remain separate.
+
+### Recorded dispatch work on every literal outcome
+
+`ResidualClusterCertifiedSampler.drawSource_residual_polynomial` bounds
+recorded parsing and residual preparation for every source and tape,
+including structural refusal followed by the original-weight fallback.
+`drawSource_recorded` bounds the sum of the recorded parser, certificate,
+residual preparation, sampler and output writer fees after a valid parse,
+including an exhausted tape. The bound uses the actual fallback family
+length, supplied tape length, trial width and decoded certificate width.
+`drawSource_invalid_recorded` bounds malformed input by the parser budget.
+
+The bound counts each fee once. The original demands, masked and fallback
+family construction, and physical addressed-machine time have separate
+runtime obligations.

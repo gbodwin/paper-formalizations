@@ -223,4 +223,142 @@ theorem drawSource_shortcut_polynomial {source tape : Bits} {n : ℕ} {A : Adjac
   refine ⟨mask,written,prep,?_,fee,valid,marginal⟩
   simp only [drawSource, MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, draw, selected]
 
+/-- Read back the parser fee and the part of the recorded ledger reached
+before deciding whether to use the original-weight fallback. -/
+def residualRecorded (result : Option (Σ _ : ℕ, Outcome) × ℕ) : ℕ :=
+  result.2 + (result.1.map fun frame => frame.2.residualWork).getD 0
+
+theorem drawSource_residual_polynomial (k slots trials : ℕ) (source tape : Bits) :
+    residualRecorded (drawSource k slots trials source tape) ≤
+      ResidualClusterSourcePolynomial.sourcePolynomial.eval source.length := by
+  refine le_trans ?_ (ResidualClusterSourcePolynomial.drawSource_total_polynomial source tape)
+  unfold drawSource MeasuredResidualClusterWire.drawSource residualRecorded
+    ResidualClusterSourcePolynomial.recordedTotal
+  cases checked : (MeasuredRescaleWire.unpackPaid source).1 with
+  | none => simp [checked]
+  | some frame =>
+    obtain ⟨n,A,w⟩ := frame
+    simp only [checked, Option.map_some, Option.getD_some]
+    let reached := MeasuredResidualClusterWire.draw A w tape
+    change (MeasuredRescaleWire.unpackPaid source).2 + (draw A w k slots trials tape).residualWork ≤
+      (MeasuredRescaleWire.unpackPaid source).2 +
+        (reached.2 + (reached.1.map Output.writeUnits).getD 0)
+    have same : (draw A w k slots trials tape).residualWork = reached.2 := by
+      unfold draw
+      change (match reached.1 with
+        | some output => (⟨some output, reached.2, 0, 0⟩ : Outcome)
+        | none =>
+          let fallback := CertifiedCorridorBitOutput.drawOnGraph A w k slots trials tape
+          ⟨fallback.1.1, reached.2, fallback.1.2, fallback.2⟩).residualWork = _
+      cases reached.1 <;> rfl
+    rw [same]
+    exact Nat.add_le_add_left (Nat.le_add_right _ _) _
+
+/-- Sum each recorded field once. The sampled output carries a copy of the sampler fee,
+which is already included in `samplerWork`. -/
+def recordedTotal (result : Option (Σ _ : ℕ, Outcome) × ℕ) : ℕ :=
+  result.2 + (result.1.map fun frame =>
+    frame.2.residualWork + frame.2.samplerWork + frame.2.certificateWork +
+      (frame.2.output.map Output.writeUnits).getD 0).getD 0
+
+private theorem fallback_fees {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (k slots trials : ℕ) (tape : Bits) :
+    let result := CertifiedCorridorBitOutput.drawOnGraph A w k slots trials tape
+    result.1.2 ≤ MeasuredFamilySampler.tapeBudget
+        (CertifiedCorridorBitOutput.family A w k slots).length trials.size tape.length ∧
+      (result.1.1.map Output.writeUnits).getD 0 ≤ MeasuredCorridorMaskOutput.budget n := by
+  let bound := MeasuredCorridorMaskOutput.budget n
+  have outputBound (masks : List (Mask n)) :
+      ((StoredCorridorMaskBitDraw.drawWithWork masks trials tape).1.map Output.writeUnits).getD 0 ≤
+        bound := by
+    cases found : (StoredCorridorMaskBitDraw.drawWithWork masks trials tape).1 with
+    | none => simp only [Option.map_none, Option.getD_none, Nat.zero_le]
+    | some output =>
+      rw [StoredCorridorMaskBitDraw.drawWithWork_refines] at found
+      exact StoredCorridorMaskBitDraw.draw_write_paid masks trials tape found
+  unfold CertifiedCorridorBitOutput.drawOnGraph CertifiedCorridorBitOutput.family
+  cases checked : (CertifiedCorridorBitOutput.tryMasks A w k slots).1 with
+  | none =>
+    simp only [checked, StoredCorridorMaskBitDraw.drawMappedWithWork_eq]
+    refine ⟨?_, outputBound _⟩
+    simpa only [List.length_map] using StoredCorridorMaskBitDraw.drawWithWork_paid
+      ((RationalOriginalEdgeSampler.cuts A w).map StoredCorridorMaskBitDraw.encodeCut) trials tape
+  | some masks =>
+    simp only [checked, List.length_map]
+    exact ⟨StoredCorridorMaskBitDraw.drawWithWork_paid masks trials tape, outputBound masks⟩
+
+/-- Bounds every recorded fee after a valid parse, including depleted tape. The family
+length is charged at its actual value, and construction costs outside the ledger are separate. -/
+theorem drawSource_recorded_bound {source tape : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (k slots trials : ℕ)
+    {width : ℕ} (positive : 1 ≤ width) (sourceFits : source.length ≤ width)
+    (slotsFit : slots.size ≤ width)
+    (allowanceFits : (16 * RationalCheckedCorridorFamily.lowerFactor n
+      (RationalEdgeDecomposition.originalTotal A w) * slots).size ≤ width) :
+    recordedTotal (drawSource k slots trials source tape) ≤
+      ResidualClusterSourcePolynomial.sourcePolynomial.eval source.length +
+      MeasuredFamilySampler.tapeBudget
+        (CertifiedCorridorBitOutput.family A w k slots).length trials.size tape.length +
+      MeasuredCorridorFamilyCertificate.budget n slots (RationalEdgeThresholds.demands A w).length width +
+      MeasuredCorridorMaskOutput.budget n := by
+  let parsed := (MeasuredRescaleWire.unpackPaid source).2
+  have sourceForm : drawSource k slots trials source tape =
+      (some ⟨n, draw A w k slots trials tape⟩, parsed) := by
+    simp only [drawSource, MeasuredRescaleWire.unpackPaid_value, decoded, Option.map_some, parsed]
+  have overhead := drawSource_residual_polynomial k slots trials source tape
+  rw [sourceForm] at overhead
+  change parsed + (draw A w k slots trials tape).residualWork ≤ _ at overhead
+  rw [sourceForm]
+  cases accepted : (MeasuredResidualClusterWire.prepare A w).1.2 with
+  | false =>
+    let fallback := CertifiedCorridorBitOutput.drawOnGraph A w k slots trials tape
+    have selected := draw_fallback A w k slots trials tape accepted
+    rw [selected] at overhead
+    have ⟨sampler, writer⟩ := fallback_fees A w k slots trials tape
+    have fields (s t : Fin n) : BinaryRational.StoredBounded w[s.val][t.val] width :=
+      BinaryFractionalWalkBounds.stored_mono ((MeasuredRescaleWire.unpack_fields decoded).2 s t) sourceFits
+    have cert := CertifiedCorridorBitOutput.tryMasks_certificate_paid A w k slots
+      positive slotsFit allowanceFits fields
+    change fallback.2 ≤ _ at cert
+    rw [show draw A w k slots trials tape =
+      ⟨fallback.1.1, (MeasuredResidualClusterWire.prepare A w).2, fallback.1.2, fallback.2⟩ from selected]
+    change parsed + ((MeasuredResidualClusterWire.prepare A w).2 + fallback.1.2 + fallback.2 +
+      (fallback.1.1.map Output.writeUnits).getD 0) ≤ _
+    change parsed + (MeasuredResidualClusterWire.prepare A w).2 ≤ _ at overhead
+    rw [← Nat.add_assoc, ← Nat.add_assoc, ← Nat.add_assoc]
+    exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add overhead sampler) cert) writer
+  | true =>
+    obtain ⟨mask, written, prep, selected, bound, _, _⟩ :=
+      drawSource_shortcut_polynomial (tape := tape) decoded k slots trials accepted
+    rw [sourceForm] at selected bound
+    simp only [Option.some.injEq, Sigma.mk.inj_iff, heq_eq_eq] at selected
+    obtain ⟨_, selected⟩ := selected
+    rw [selected]
+    change parsed + (prep + 0 + 0 + written) ≤ _
+    change parsed + prep + written ≤ _ at bound
+    omega
+
+theorem drawSource_invalid_recorded {source : Bits} (invalid : MeasuredRescaleWire.unpack source = none)
+    (k slots trials : ℕ) (tape : Bits) :
+    recordedTotal (drawSource k slots trials source tape) ≤ MeasuredRescaleWire.unpackBudget 0 source.length := by
+  obtain ⟨stopped, fee⟩ := drawSource_invalid invalid k slots trials tape
+  simpa only [recordedTotal, stopped, Option.map_none, Option.getD_none, Nat.add_zero] using fee
+
+def certificateWidth {n : ℕ} (A : Adjacency n) (w : Weights n) (slots sourceLength : ℕ) : ℕ :=
+  max (max 1 sourceLength) (max slots.size
+    (16 * RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal A w) * slots).size)
+
+theorem drawSource_recorded {source tape : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (k slots trials : ℕ) :
+    recordedTotal (drawSource k slots trials source tape) ≤
+      ResidualClusterSourcePolynomial.sourcePolynomial.eval source.length +
+      MeasuredFamilySampler.tapeBudget
+        (CertifiedCorridorBitOutput.family A w k slots).length trials.size tape.length +
+      MeasuredCorridorFamilyCertificate.budget n slots (RationalEdgeThresholds.demands A w).length
+        (certificateWidth A w slots source.length) + MeasuredCorridorMaskOutput.budget n := by
+  unfold certificateWidth
+  exact drawSource_recorded_bound decoded k slots trials
+    ((le_max_left _ _).trans (le_max_left _ _)) ((le_max_right _ _).trans (le_max_left _ _))
+    ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
+
 end DirectedFlowCutGap.ResidualClusterCertifiedSampler
