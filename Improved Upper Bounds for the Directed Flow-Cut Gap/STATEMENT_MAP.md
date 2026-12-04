@@ -1432,3 +1432,19 @@ factor-16 marginals for either branch, and the unread suffix when the tape
 suffices. The certificate itself skips universal factor evaluation. Fallback
 construction, original demand construction and complete addressed-machine
 bit time remain separate. A certificate may decline the requested slot cap.
+
+The [deterministic paid-mask entry](DirectedFlowCutGap/CertifiedPaidCorridorWire.lean)
+can bypass demand and marginal checks when the original total is below one or
+when the path-length bound fits eight times the certified lower factor. The
+second condition holds for every graph on at most 17 vertices with original
+total above one. The general paid-mask certificate also accepts when every
+reachable residual pair has a sufficiently short path.
+
+The literal shortcut derives stored weight widths from the decoded source.
+Its work bound covers the recorded parser, binary mass and factor comparisons,
+paid-mask scan, indexed mask layout and output writer. The returned singleton
+is a valid original cut with the factor-16 marginal allowance and leaves the
+entire tape unread. The concrete dense witness certifies the cut in Lean.
+The executable check writes all 16 bits and records 13,975 preparation units,
+including 10,234 for binary classification. The fallback certificate and the
+complete structural machine-time theorem have separate obligations.

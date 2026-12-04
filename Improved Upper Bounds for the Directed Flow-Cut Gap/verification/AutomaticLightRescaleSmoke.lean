@@ -1,6 +1,8 @@
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
 import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.CertifiedCorridorBitOutput
+import DirectedFlowCutGap.CertifiedPaidCorridorWire
+import DirectedFlowCutGap.CertifiedDensePaidExample
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -311,6 +313,27 @@ private def checkCertifiedCorridorBits : IO Unit := do
   IO.println s!"PASS certified literal draw checks {masks.length} masks with {fee} units and retains that charge on depletion"
 
 
+private def checkMeasuredPaidCorridorWire : IO Unit := do
+  let adjacency := CertifiedDensePaidExample.adjacency
+  let weights := CertifiedDensePaidExample.weights
+  let tape := [true, false, true, false, false]
+  let source := MeasuredRescaleWire.encode adjacency weights
+  let (reference, checkedFee) := CertifiedPaidCorridorMask.tryMask adjacency weights
+  let (selected, fee) := CertifiedPaidCorridorMask.tryMaskBinary adjacency weights
+  let some mask := selected | throw (IO.userError "metered selection did not find its certified cut")
+  let (returned, parser) := CertifiedPaidCorridorWire.drawBinaryOnSource source tape
+  let some ⟨4, (some output, charged)⟩ := returned
+    | throw (IO.userError "the binary-paid literal shortcut did not write its cut")
+  let ((factor, shortcut), classifier) := MeasuredCertifiedPaidFactor.prepare adjacency weights
+  unless reference == selected && factor == 2 && shortcut && 0 < classifier &&
+      (StoredCorridorCutMask.toCut mask).card == 11 && output.bits == some mask.toList &&
+      output.sampleUnits == 0 && output.remaining == (tape, 0) &&
+      0 < parser && classifier < fee && fee < checkedFee && charged == fee &&
+      (CertifiedPaidCorridorWire.drawBinaryOnSource [] tape).1.isNone do
+    throw (IO.userError "metered mass or deterministic bit output changed the certified result")
+  IO.println s!"PASS binary-classified dense singleton writes 16 bits without drawing, charges {fee} preparation units including {classifier} for classification"
+
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -389,3 +412,4 @@ def main : IO Unit := do
   checkReachedBitSampler
   checkComputedCorridorBits
   checkCertifiedCorridorBits
+  checkMeasuredPaidCorridorWire

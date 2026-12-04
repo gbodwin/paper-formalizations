@@ -38,6 +38,15 @@ private theorem allWithWork_sound {α : Type} (test : α → Bool × ℕ) (items
       · exact ih accepted y later
     · contradiction
 
+private theorem allWithWork_complete {α : Type} (test : α → Bool × ℕ) (items : List α)
+    (accepted : ∀ x ∈ items, (test x).1 = true) : (allWithWork test items).1 = true := by
+  induction items with
+  | nil => rfl
+  | cons x xs ih =>
+    have first := accepted x (List.mem_cons_self ..)
+    have rest := ih (fun y later => accepted y (List.mem_cons_of_mem _ later))
+    simp only [allWithWork, ite_eq_left first, rest]
+
 private theorem allWithWork_paid {α : Type} (test : α → Bool × ℕ) (items : List α) (cap : ℕ)
     (bounded : ∀ x ∈ items, (test x).2 ≤ cap) : (allWithWork test items).2 ≤ items.length * (cap + 2) := by
   induction items with
@@ -124,6 +133,34 @@ theorem check_sound {n : ℕ} (A : Adjacency n) (w : Weights n) (factor slots : 
       exact (RationalExactEdgeOracle.corridorFeasible_iff A (demands A w) (toCut mask)).mp found
   · rw [div_le_iff₀ (Nat.cast_pos.mpr positive : (0 : ℝ) < cuts.length)]
     exact_mod_cast bound e
+
+theorem check_complete {n : ℕ} (A : Adjacency n) (w : Weights n) (factor slots : ℕ) (masks : List (Mask n))
+    (positive : 0 < masks.length) (size : masks.length ≤ slots)
+    (valid : ∀ X ∈ masks.map toCut, Good A w X)
+    (marginal : ∀ e, (((masks.map toCut).countP (fun X => decide (e ∈ X))) : ℝ) / (masks.length : ℝ) ≤
+      16 * (originalWeight A w e : ℝ) * (factor : ℝ)) : (check A w factor slots masks).1 = true := by
+  let tested := StoredCorridorMaskEvaluation.check A (demands A w)
+  let allowed := BinaryNaturalView.encode (16 * factor * masks.length)
+  let compare e := StoredCorridorMarginalCount.check e masks allowed.1 (storedWeight A w e)
+  have closed : (allWithWork tested masks).1 = true := by
+    apply allWithWork_complete
+    intro mask member
+    have good := (valid (toCut mask) (List.mem_map.mpr ⟨mask, member, rfl⟩)).2
+    exact (StoredCorridorMaskEvaluation.check_value A (demands A w) mask).trans
+      ((RationalExactEdgeOracle.corridorFeasible_iff A (demands A w) (toCut mask)).mpr good)
+  have allMarginals : (allWithWork compare (RetainedTapeInput.allPairs n)).1 = true := by
+    apply allWithWork_complete
+    intro e _
+    apply (StoredCorridorMarginalCount.check_value e masks allowed.1 (storedWeight A w e)).mpr
+    rw [storedWeight_value]
+    have real := (div_le_iff₀ (Nat.cast_pos.mpr positive : (0 : ℝ) < masks.length)).mp (marginal e)
+    have numeric : (((masks.map toCut).countP (fun X => decide (e ∈ X))) : ℚ≥0) ≤
+        16 * (originalWeight A w e : ℚ≥0) * (factor : ℚ≥0) * (masks.length : ℚ≥0) := by
+      exact_mod_cast real
+    simpa only [allowed, BinaryNaturalView.encode_value, Nat.cast_mul, Nat.cast_ofNat,
+      mul_assoc, mul_left_comm, mul_comm] using numeric
+  exact (show (check A w factor slots masks).1 = true by
+    simp only [check, ite_eq_left (And.intro positive size), ite_eq_left closed, tested, allowed, compare, allMarginals])
 
 /-- Use the verified constant lower bound without evaluating the original factor. -/
 theorem check_original {n : ℕ} (A : Adjacency n) (w : Weights n) (slots : ℕ) (masks : List (Mask n))
