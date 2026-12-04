@@ -1473,6 +1473,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Mask from a packing bound](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L117)
   · [Adding bounds by original row](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L136)
   · [Frozen cleaning under the packing bound](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L174).
+- A count on the original rows can supply the cutoff-seven repair
+  budget before the cuts are chosen. Let \(Q\) count distinct ordered
+  pairs of original rows supporting comparisons on the same directed
+  triangle of three distinct rows. The two intervening comparisons in
+  a realized repeat give two distinct such pairs and two endpoint
+  incidences of the repeated row. In a disjoint packing of these
+  two-incidence sets, a pair of rows cannot be charged twice. The union
+  of a maximum packing therefore gives a successful mask of cost at most
+  \(Q\). When \(5Q\le M\), ordinary consecutive cuts at width
+  \(\lfloor4M/p\rfloor\) supply the path-count and length budgets.
+  This gives the frozen \(M/104\) result for simple inputs that already
+  exclude full bridges through seven, have unique intersections, and
+  have mass at least both positive budgets. The literal version takes
+  distinct nonempty input paths.
+  [Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L34)
+  · [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L210)
+  · [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L291)
+  · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L318).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
