@@ -1216,6 +1216,16 @@ The common-divisor entry adds its two recorded binary preparation charges.
 With bounds on the original and retained stored widths, Lean proves a
 polynomial bound on their sum using the existing column work theorem.
 The executable keeps the earlier divisor and cut output. The new fixture
-records 104,206 units for the two preparations. The charge excludes
-retained-weight encoding, rational normalization and lookups after
-preparation, comparisons, and cut construction.
+records 104,206 units for the two preparations, including the binary
+comparisons inside relaxation and table lookup. The charge excludes
+retained-weight encoding, later rational normalization and comparisons, and
+cut construction.
+
+The [retained width bound](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+removes the separate retained-width hypothesis on that preparation cost.
+With original stored width bounded by B, every re-encoded retained fraction
+has width at most B+1. Reducing an original fraction cannot increase either
+field, and clipping or zeroing introduces only the constants one and zero.
+This gives a polynomial bound for the two recorded table preparations in
+the original input width and vertex count. It has the same work scope as
+the two-table bound above.

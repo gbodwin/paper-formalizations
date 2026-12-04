@@ -876,4 +876,67 @@ theorem tryAutoScaledCuts_sound (A : Adjacency n) (w : Weights n) (k factor : �
   tryScaledCuts_sound A w k factor _ exactFactor
     (tryAutoScaledCuts_eq A w k factor ▸ result)
 
+private theorem canonical_decoded_bounded (q : BinaryRational.Fraction) {width : ℕ}
+    (fit : BinaryRational.StoredBounded q width) :
+    (RawNonnegativeRational.Code.ofNNRat (BinaryRational.decode q).value).Bounded width := by
+  let code := BinaryRational.decode q
+  have bound : code.Bounded width :=
+    ⟨(BinaryArithmetic.value_lt q.num).le.trans (Nat.pow_le_pow_right (by decide) fit.1),
+      (BinaryArithmetic.value_lt q.den).le.trans (Nat.pow_le_pow_right (by decide) fit.2)⟩
+  have rational : (code.value : ℚ) = Rat.divInt (code.num : ℤ) (code.den : ℤ) := by
+    simp [RawNonnegativeRational.Code.value, Rat.divInt_eq_div]
+  have numDivides : code.value.num ∣ code.num := by
+    have intDivides : (code.value.num : ℤ) ∣ (code.num : ℤ) := by
+      rw [← NNRat.num_coe, rational]
+      exact Rat.num_dvd (code.num : ℤ) (b := (code.den : ℤ)) (by exact_mod_cast code.positive_den.ne')
+    exact_mod_cast intDivides
+  have denDivides : code.value.den ∣ code.den := by
+    have intDivides : (code.value.den : ℤ) ∣ (code.den : ℤ) := by
+      rw [← NNRat.den_coe, rational]
+      exact Rat.den_dvd _ _
+    exact_mod_cast intDivides
+  refine ⟨?_, (Nat.le_of_dvd code.positive_den denDivides).trans bound.2⟩
+  change code.value.num ≤ 2 ^ width
+  by_cases zero : code.num = 0
+  · simp [(RawNonnegativeRational.Code.value_eq_zero code).mpr zero]
+  · exact (Nat.le_of_dvd (Nat.pos_of_ne_zero zero) numDivides).trans bound.1
+
+private theorem retainedValue_bounded (A : Adjacency n) (w : Weights n) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (e : Edge n) :
+    (RawNonnegativeRational.Code.ofNNRat (min 1 (originalWeight A w e))).Bounded width := by
+  have oneBound : (RawNonnegativeRational.Code.ofNNRat (1 : ℚ≥0)).Bounded width := by
+    change 1 ≤ 2 ^ width ∧ 1 ≤ 2 ^ width
+    have enough : 1 ≤ (2 : ℕ) ^ width := Nat.one_le_pow _ _ (by decide)
+    exact ⟨enough,enough⟩
+  rcases e with ⟨s,t⟩
+  unfold originalWeight
+  split
+  · by_cases clipped : RationalEdgeDecomposition.weightQ w (s,t) ≤ 1
+    · rw [min_eq_right clipped]
+      exact canonical_decoded_bounded ((w.get s).get t) (fit s t)
+    · rw [min_eq_left (le_of_not_ge clipped)]
+      exact oneBound
+  · rw [min_eq_right zero_le]
+    exact ⟨Nat.zero_le _, oneBound.2⟩
+
+theorem retainedTable_width (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (s t : Fin n) :
+    BinaryRational.StoredBounded (((retainedTable A w k factor).get s).get t) (width+1) := by
+  unfold retainedTable rescaledTable weightTable
+  simp only [Vector.get_ofFn, div_one, clippedTable_weight]
+  apply BinaryRawRational.encode_width
+  split
+  · exact ⟨Nat.zero_le _, Nat.one_le_pow _ _ (by decide)⟩
+  · rw [min_eq_right (min_le_left _ _)]
+    exact retainedValue_bounded A w fit (s,t)
+
+theorem cachedMaximalScale_input_width_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {width : ℕ} (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    (cachedMaximalScaleWithWork A w k factor).2 ≤
+      (n * CachedDistanceTable.columnWork n width + n + 1) +
+        (n * CachedDistanceTable.columnWork n (width+1) + n + 1) :=
+  cachedMaximalScale_distance_work_le A w k factor fit (retainedTable_width A w k factor fit)
+
 end DirectedFlowCutGap.RationalDemandLightFamily
