@@ -61,7 +61,7 @@ noncomputable def activeClosingContactCells (paths : I → List V)
   classical
   exact univ.filter fun cell => ∃ pair ∈ active, pairClosingContact paths pair = some cell
 
-private noncomputable def contactsPairGroup (paths : I → List V) (cell : I × V) : Finset (I × I) :=
+noncomputable def contactsPairGroup (paths : I → List V) (cell : I × V) : Finset (I × I) :=
   univ.filter fun pair => pairClosingContact paths pair = some cell
 
 /-- The possible phases of a closing row for one family of triangle events. -/
@@ -75,7 +75,7 @@ noncomputable def pairShiftEventCharge (paths : I → List V) (L : ℕ)
   min (L^2*(pairShiftEventPhases paths L patterns).card)
     (∑ t ∈ patterns, (t.closingPhases paths L).card*(t.firstPhases paths L).card*(t.secondPhases paths L).card)
 
-private noncomputable def contactPhaseEnvelopeFor (paths : I → List V) {L : ℕ}
+noncomputable def contactPhaseEnvelopeFor (paths : I → List V) {L : ℕ}
     (phases : I × I → Finset (Fin L)) (cell : I × V) : Finset (Fin L) :=
   (contactsPairGroup paths cell).biUnion phases
 

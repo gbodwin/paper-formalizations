@@ -1204,6 +1204,25 @@ cutoff and under the same input and count assumptions.
 · [Indexed one-third oriented contact budget](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L200)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L220).
 
+The earlier or later side of a closing row can depend on that row’s
+shift. Fix one possible closing phase and charge the two other phases
+only for surviving events that can occur at it. Group their charges
+by closing contact, then choose the cheaper side for that row and
+phase. Summing these minima over all rows and phases gives \(A\),
+which is at most the charge obtained by fixing one side per row
+before the shifts. For the initial original-incidence mask \(D\)
+and the dense case \(M>8\max(n,p)\), the condition
+\(3(L^3|D|+A)\le L^3M\) pays for a frozen \(M/104\) witness under
+the same input and count assumptions.
+[Fix one phase of an ordered pair](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L52)
+· [Bound a realized contact at a fixed phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L154)
+· [Charge the cheaper side at each phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L261)
+· [Compare with a side fixed before shifting](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L266)
+· [Choose shifts and the phase-dependent cover](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L284)
+· [Indexed one-third phase-dependent budget](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L345)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L365).
+
+
 
 
 
