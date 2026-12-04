@@ -155,6 +155,42 @@ theorem hasCappedShortReturnPartition_iff_component_room
   · intro room i
     exact (test i).mpr (fun x on => room i x (List.mem_toFinset.mp on))
 
+/-- An ordered row restriction followed by relabelling cannot increase
+the short-return component of a retained point. -/
+theorem shortReturnRowComponent_card_le_project_sublist {I V W : Type*}
+    [Fintype I] [LinearOrder V] [Fintype V] [LinearOrder W] [Fintype W]
+    {rows : I → List V} {copies : I → List W} (project : W → V)
+    (simple : ∀ i, (rows i).Nodup)
+    (projects : ∀ i, ((copies i).map project).Sublist (rows i))
+    (cutoff : ℕ) (i : I) (x : W) :
+    (shortReturnRowComponent copies cutoff i x).card ≤
+      (shortReturnRowComponent rows cutoff i (project x)).card := by
+  have step ⦃j : I⦄ ⦃a b : W⦄ (before : Before copies j a b) :
+      Before rows j (project a) (project b) :=
+    listBefore_of_sublist (simple j) (projects j)
+      (listBefore_map project ((projects j).nodup (simple j)) before)
+  have comparisonEdge ⦃a b : W⦄ (edge : Edge (listPiecePrecedenceGraph copies) a b) :
+      Edge (listPiecePrecedenceGraph rows) (project a) (project b) := by
+    obtain ⟨j, comparison⟩ := listPiecePrecedenceGraph_edge.mp edge
+    exact listPiecePrecedenceGraph_edge.mpr ⟨j,step comparison⟩
+  have rowEdge ⦃a b : W⦄ (edge : Edge (shortReturnRowGraph copies cutoff i) a b) :
+      Edge (shortReturnRowGraph rows cutoff i) (project a) (project b) := by
+    have returnProjects ⦃a b : W⦄ (back : b ∈ reachIn (listPiecePrecedenceGraph copies) a (cutoff - 3)) :
+        project b ∈ reachIn (listPiecePrecedenceGraph rows) (project a) (cutoff - 3) :=
+      project_reachIn project (fun {_ _} edge => comparisonEdge edge) _ back
+    rcases shortReturnRowGraph_edge.mp edge with forward | reverse
+    · exact shortReturnRowGraph_edge.mpr (Or.inl ⟨step forward.1,returnProjects forward.2⟩)
+    · exact shortReturnRowGraph_edge.mpr (Or.inr ⟨step reverse.1,returnProjects reverse.2⟩)
+  refine linkedGroupComponent_card_le_project project ?_ ?_ (fun {_ _} edge => rowEdge edge) x
+  · intro y on
+    exact List.mem_toFinset.mpr ((projects i).subset
+      (List.mem_map_of_mem (f := project) (List.mem_toFinset.mp on)))
+  · intro a onA b onB equal
+    by_contra! apart
+    rcases listBefore_total (List.mem_toFinset.mp onA) (List.mem_toFinset.mp onB) apart with forward | reverse
+    · exact listBefore_ne (step forward) equal
+    · exact listBefore_ne (step reverse) equal.symm
+
 /-- Under an exact row projection to simple paths, every short-return
 component has size at most the component of its projected center. -/
 theorem shortReturnRowComponent_card_le_project {W : Type*} [LinearOrder W] [Fintype W]
@@ -162,34 +198,9 @@ theorem shortReturnRowComponent_card_le_project {W : Type*} [LinearOrder W] [Fin
     (simple : ∀ i, (rows i).Nodup) (projects : ∀ i, (copies i).map project = rows i)
     (cutoff : ℕ) (i : I) (x : W) :
     (shortReturnRowComponent copies cutoff i x).card ≤
-      (shortReturnRowComponent rows cutoff i (project x)).card := by
-  have step ⦃j : I⦄ ⦃a b : W⦄ (before : Before copies j a b) :
-      Before rows j (project a) (project b) := by
-    have comparison := listBefore_map project ((projects j).symm ▸ simple j) before
-    have same : (fun j => (copies j).map project) = rows := funext projects
-    rwa [same] at comparison
-  have comparisonEdge ⦃a b : W⦄ (edge : Edge (listPiecePrecedenceGraph copies) a b) :
-      Edge (listPiecePrecedenceGraph rows) (project a) (project b) := by
-    obtain ⟨j, comparison⟩ := listPiecePrecedenceGraph_edge.mp edge
-    exact listPiecePrecedenceGraph_edge.mpr ⟨j, step comparison⟩
-  have rowEdge ⦃a b : W⦄ (edge : Edge (shortReturnRowGraph copies cutoff i) a b) :
-      Edge (shortReturnRowGraph rows cutoff i) (project a) (project b) := by
-    have returnProjects ⦃a b : W⦄ (back : b ∈ reachIn (listPiecePrecedenceGraph copies) a (cutoff - 3)) :
-        project b ∈ reachIn (listPiecePrecedenceGraph rows) (project a) (cutoff - 3) :=
-      project_reachIn project (fun {_ _} edge => comparisonEdge edge) _ back
-    rcases shortReturnRowGraph_edge.mp edge with forward | reverse
-    · exact shortReturnRowGraph_edge.mpr (Or.inl ⟨step forward.1, returnProjects forward.2⟩)
-    · exact shortReturnRowGraph_edge.mpr (Or.inr ⟨step reverse.1, returnProjects reverse.2⟩)
-  refine linkedGroupComponent_card_le_project project ?_ ?_ (fun {_ _} edge => rowEdge edge) x
-  · intro y on
-    have appears := List.mem_map_of_mem (f := project) (List.mem_toFinset.mp on)
-    rw [projects i] at appears
-    exact List.mem_toFinset.mpr appears
-  · intro a onA b onB equal
-    by_contra! apart
-    rcases listBefore_total (List.mem_toFinset.mp onA) (List.mem_toFinset.mp onB) apart with forward | reverse
-    · exact listBefore_ne (step forward) equal
-    · exact listBefore_ne (step reverse) equal.symm
+      (shortReturnRowComponent rows cutoff i (project x)).card :=
+  shortReturnRowComponent_card_le_project_sublist project simple
+    (fun i => (projects i).symm ▸ List.Sublist.refl _) cutoff i x
 
 end Components
 

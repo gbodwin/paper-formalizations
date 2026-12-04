@@ -161,19 +161,25 @@ theorem copies_of_cappedShortReturnCopyPartition {n p w cutoff : ℕ} {half : Bo
   exact localOrderAdmissible_of_short_return_compatible_copies (fun u : W => u.fst)
     free (fun {_ _ _} s => steps s) safe
 
-/-- Split short-return groups and apply both fixed-width trims when
-the rows carry at most the original incidence mass. -/
-theorem regularization_list_frozen_after_grouped_width_splits_of_mass_with_radius {V : Type*}
-    [LinearOrder V] [Fintype V] {n p k M retention groupCutoff : ℕ} {half : Bool}
-    (copies : Fin p → List V) (simple : ∀ i, (copies i).Nodup)
-    (free : localOrderAdmissible half k copies)
+/-- Finish the original-width trims using any admissible path packing
+with exact mass, exact vertex degrees and the light-piece allowance. -/
+theorem regularization_list_frozen_after_grouped_width_splits_of_mass_using {V : Type*}
+    [LinearOrder V] [Fintype V] {n p k M retention : ℕ} {half : Bool}
+    (copies : Fin p → List V)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
     (upper : (∑ i, (copies i).length) ≤ M)
     (degree : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*M/n)
     (lightV : ({v ∈ univ | (occurrences (fun i => (copies i).toFinset) v).card ≤ (4*M/n)/2} :
       Finset V).card ≤ n)
-    (pathRoom : HasCappedShortReturnPartition copies (4*M/p) groupCutoff)
-    (radius : groupCutoff = k ∨ groupCutoff = 5 ∧ half = false ∧ k ≤ 7)
+    (pathSplit : ∃ (sizes : Fin p → ℕ)
+      (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) ∧ localOrderAdmissible half k pieces ∧
+      (∀ i, (pieces i).length ≤ 4*M/p) ∧
+      (∑ i, (pieces i).length) = ∑ i, (copies i).length ∧
+      (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+        (occurrences (fun i => (copies i).toFinset) x).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ (4*M/p)/2} :
+        Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p)
     (enough : let K := ∑ i, (copies i).length
       ∀ R lostV lostI : ℕ, K ≤ R + (lostV + lostI) →
         4*(((4*M/n)/2 + 1)*n)*lostV ≤ K^2 →
@@ -186,7 +192,7 @@ theorem regularization_list_frozen_after_grouped_width_splits_of_mass_with_radiu
   let dMin := D/2 + 1
   let lMin := L/2 + 1
   obtain ⟨sizes, pieces, pieceSimple, legal, length, pieceMass, degrees, lightI⟩ :=
-    split_of_cappedShortReturnPartition_with_radius simple free pathRoom radius
+    pathSplit
   let J := Σₗ i : Fin p, Fin (sizes i)
   let rowSets := fun (i : J) => (pieces i).toFinset
   let fullV := (univ : Finset V).filter fun v => D/2 < (occurrences rowSets v).card
@@ -217,6 +223,30 @@ theorem regularization_list_frozen_after_grouped_width_splits_of_mass_with_radiu
   dsimp only
   rw [pieceMass]
   exact enough
+
+/-- Split short-return groups and apply both fixed-width trims when
+the rows carry at most the original incidence mass. -/
+theorem regularization_list_frozen_after_grouped_width_splits_of_mass_with_radius {V : Type*}
+    [LinearOrder V] [Fintype V] {n p k M retention groupCutoff : ℕ} {half : Bool}
+    (copies : Fin p → List V) (simple : ∀ i, (copies i).Nodup)
+    (free : localOrderAdmissible half k copies)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (copies i).length) ≤ M)
+    (degree : ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ 4*M/n)
+    (lightV : ({v ∈ univ | (occurrences (fun i => (copies i).toFinset) v).card ≤ (4*M/n)/2} :
+      Finset V).card ≤ n)
+    (pathRoom : HasCappedShortReturnPartition copies (4*M/p) groupCutoff)
+    (radius : groupCutoff = k ∨ groupCutoff = 5 ∧ half = false ∧ k ≤ 7)
+    (enough : let K := ∑ i, (copies i).length
+      ∀ R lostV lostI : ℕ, K ≤ R + (lostV + lostI) →
+        4*(((4*M/n)/2 + 1)*n)*lostV ≤ K^2 →
+        4*(((4*M/p)/2 + 1)*p)*lostI ≤ K^2 → (retention+2)*M ≤ 2*retention*R) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_after_grouped_width_splits_of_mass_using copies
+    hn hp dense long upper degree lightV
+    (split_of_cappedShortReturnPartition_with_radius simple free pathRoom radius) enough
 
 /-- The original return radius gives frozen cleaning on the grouped pieces. -/
 theorem regularization_list_frozen_after_grouped_width_splits_of_mass {V : Type*}

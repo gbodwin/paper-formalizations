@@ -284,53 +284,17 @@ theorem exists_capped_opposite_sublists_of_branching_count {V : Type*} [Fintype 
   exact Nat.add_le_add_right paid _
 
 
-/-- An ordered row restriction followed by relabelling cannot increase
-the short-return component of a retained point. -/
-theorem shortReturnRowComponent_card_le_project_sublist {I V W : Type*}
-    [Fintype I] [LinearOrder V] [Fintype V] [LinearOrder W] [Fintype W]
-    {rows : I → List V} {copies : I → List W} (project : W → V)
-    (simple : ∀ i, (rows i).Nodup)
-    (projects : ∀ i, ((copies i).map project).Sublist (rows i))
-    (cutoff : ℕ) (i : I) (x : W) :
-    (shortReturnRowComponent copies cutoff i x).card ≤
-      (shortReturnRowComponent rows cutoff i (project x)).card := by
-  have step ⦃j : I⦄ ⦃a b : W⦄ (before : Before copies j a b) :
-      Before rows j (project a) (project b) :=
-    listBefore_of_sublist (simple j) (projects j)
-      (listBefore_map project ((projects j).nodup (simple j)) before)
-  have comparisonEdge ⦃a b : W⦄ (edge : Edge (listPiecePrecedenceGraph copies) a b) :
-      Edge (listPiecePrecedenceGraph rows) (project a) (project b) := by
-    obtain ⟨j, comparison⟩ := listPiecePrecedenceGraph_edge.mp edge
-    exact listPiecePrecedenceGraph_edge.mpr ⟨j,step comparison⟩
-  have rowEdge ⦃a b : W⦄ (edge : Edge (shortReturnRowGraph copies cutoff i) a b) :
-      Edge (shortReturnRowGraph rows cutoff i) (project a) (project b) := by
-    have returnProjects ⦃a b : W⦄ (back : b ∈ reachIn (listPiecePrecedenceGraph copies) a (cutoff - 3)) :
-        project b ∈ reachIn (listPiecePrecedenceGraph rows) (project a) (cutoff - 3) :=
-      project_reachIn project (fun {_ _} edge => comparisonEdge edge) _ back
-    rcases shortReturnRowGraph_edge.mp edge with forward | reverse
-    · exact shortReturnRowGraph_edge.mpr (Or.inl ⟨step forward.1,returnProjects forward.2⟩)
-    · exact shortReturnRowGraph_edge.mpr (Or.inr ⟨step reverse.1,returnProjects reverse.2⟩)
-  refine linkedGroupComponent_card_le_project project ?_ ?_ (fun {_ _} edge => rowEdge edge) x
-  · intro y on
-    exact List.mem_toFinset.mpr ((projects i).subset
-      (List.mem_map_of_mem (f := project) (List.mem_toFinset.mp on)))
-  · intro a onA b onB equal
-    by_contra! apart
-    rcases listBefore_total (List.mem_toFinset.mp onA) (List.mem_toFinset.mp onB) apart with forward | reverse
-    · exact listBefore_ne (step forward) equal
-    · exact listBefore_ne (step reverse) equal.symm
-
-
-/-- Use the original benchmarks even when earlier deletions leave a smaller
-input. If its incidence mass is `S` and its branching count is `T`,
-the guard `3*M + 4*T ≤ 4*S` pays for forest repair and both trims. -/
-theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass {n p M : ℕ}
+/-- The branching and retained-mass test needs only the direct opposite
+row groups at cutoff five. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_with_path_cutoff
+    {n p M groupCutoff : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
     (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (groupRadius : groupCutoff = 4 ∨ groupCutoff = 5)
     (componentCap : ∀ i, ∀ x ∈ rows i,
-      (shortReturnRowComponent rows 5 i x).card ≤ 4*M/p)
+      (shortReturnRowComponent rows groupCutoff i x).card ≤ 4*M/p)
     (room : 3*M + 4*multipleLaterPartnerCount rows ≤ 4*(∑ i, (rows i).length)) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -372,40 +336,60 @@ theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass {
   have lengthEq (i : Fin p) : (copies i).length = (kept i).length := by
     exact (List.length_map Sigma.fst).symm.trans (congrArg List.length (projection i))
   have massEq : (∑ i, (copies i).length) = K := sum_congr rfl (fun i _ => lengthEq i)
-  have rowRoom : HasCappedShortReturnPartition copies (4*M/p) 5 := by
+  have rowRoom : HasCappedShortReturnPartition copies (4*M/p) groupCutoff := by
     apply (hasCappedShortReturnPartition_iff_component_room _ _ _).mpr
     intro i x on
     have projectSub (j : Fin p) : ((copies j).map Sigma.fst).Sublist (rows j) :=
       (projection j).symm ▸ sub j
     have onRow := (projectSub i).subset (List.mem_map_of_mem (f := Sigma.fst) on)
-    exact (shortReturnRowComponent_card_le_project_sublist (W := Σₗ v : Fin n, Fin (sizes v)) Sigma.fst simple projectSub 5 i x).trans
+    exact (shortReturnRowComponent_card_le_project_sublist (W := Σₗ v : Fin n, Fin (sizes v)) Sigma.fst simple projectSub groupCutoff i x).trans
       (componentCap i x.fst onRow)
-  apply regularization_list_frozen_after_grouped_width_splits_of_mass
-    (half := true) (k := 5) copies copySimple copyFree hn hp dense long
-    (massEq.trans_le capped) degree light rowRoom
-  dsimp only
-  rw [massEq]
-  intro R lostV lostI sumPay vert row
-  have positive : (0 : ℝ) < M := by exact_mod_cast hn.trans_le dense
-  have low : 3*(M:ℝ) ≤ 5*(K:ℝ) := by exact_mod_cast enoughK
-  have high : (K:ℝ) ≤ M := by exact_mod_cast capped
-  have pay : (K:ℝ) ≤ R + (lostV+lostI : ℕ) := by exact_mod_cast sumPay
-  have small {c loss : ℕ} (room : 2*M ≤ c) (charge : 4*c*loss ≤ K^2) :
-      8*(M:ℝ)*loss ≤ (K:ℝ)^2 := by
-    have scaled : 8*M*loss ≤ K^2 := calc
-      _ = (4*(2*M))*loss := by ring
-      _ ≤ 4*c*loss := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ room)
-      _ ≤ K^2 := charge
-    exact_mod_cast scaled
-  have vCharge := small (half_average_width_capacity hn) vert
-  have rCharge := small (half_average_width_capacity hp) row
-  have curve := mul_nonneg (sub_nonneg.mpr low) (show 0 ≤ 17*(M:ℝ)-5*(K:ℝ) by linarith)
-  have balance : (M:ℝ)*(K-R-(lostV+lostI : ℕ)) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos positive.le (by linarith)
-  have paidReal : (M:ℝ)*(102*M) ≤ (M:ℝ)*(200*R) := by
-    push_cast at balance
-    nlinarith only [curve,vCharge,rCharge,balance]
-  exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+  apply regularization_list_frozen_after_grouped_width_splits_of_mass_using
+    (half := true) (k := 5) copies hn hp dense long (massEq.trans_le capped) degree light
+  · rcases groupRadius with rfl | rfl
+    · exact split_of_cappedShortReturnPartition_half_five_of_radius_one copySimple copyFree rowRoom
+    · exact split_of_cappedShortReturnPartition copySimple copyFree rowRoom
+  · dsimp only
+    rw [massEq]
+    intro R lostV lostI sumPay vert row
+    have positive : (0 : ℝ) < M := by exact_mod_cast hn.trans_le dense
+    have low : 3*(M:ℝ) ≤ 5*(K:ℝ) := by exact_mod_cast enoughK
+    have high : (K:ℝ) ≤ M := by exact_mod_cast capped
+    have pay : (K:ℝ) ≤ R + (lostV+lostI : ℕ) := by exact_mod_cast sumPay
+    have small {c loss : ℕ} (room : 2*M ≤ c) (charge : 4*c*loss ≤ K^2) :
+        8*(M:ℝ)*loss ≤ (K:ℝ)^2 := by
+      have scaled : 8*M*loss ≤ K^2 := calc
+        _ = (4*(2*M))*loss := by ring
+        _ ≤ 4*c*loss := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ room)
+        _ ≤ K^2 := charge
+      exact_mod_cast scaled
+    have vCharge := small (half_average_width_capacity hn) vert
+    have rCharge := small (half_average_width_capacity hp) row
+    have curve := mul_nonneg (sub_nonneg.mpr low) (show 0 ≤ 17*(M:ℝ)-5*(K:ℝ) by linarith)
+    have balance : (M:ℝ)*(K-R-(lostV+lostI : ℕ)) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos positive.le (by linarith)
+    have paidReal : (M:ℝ)*(102*M) ≤ (M:ℝ)*(200*R) := by
+      push_cast at balance
+      nlinarith only [curve,vCharge,rCharge,balance]
+    exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+
+/-- Use the original benchmarks even when earlier deletions leave a smaller
+input. If its incidence mass is `S` and its branching count is `T`,
+the guard `3*M + 4*T ≤ 4*S` pays for forest repair and both trims. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass {n p M : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (componentCap : ∀ i, ∀ x ∈ rows i,
+      (shortReturnRowComponent rows 5 i x).card ≤ 4*M/p)
+    (room : 3*M + 4*multipleLaterPartnerCount rows ≤ 4*(∑ i, (rows i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean :=
+  regularization_list_frozen_half_five_of_component_room_and_repair_mass_with_path_cutoff
+    rows simple free hn hp dense long upper (Or.inr rfl) componentCap room
 
 /-- Bounded short-return components can replace an upper length bound
 on the whole original row. Group the repaired vertex incidences first,

@@ -383,4 +383,47 @@ theorem regularization_literal_frozen_half_five_of_bounded_local_partners {n p :
         (fun {_ _ _} opposite => bounded opposite))
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
+/-- Packing together the two ends of each direct opposite comparison
+preserves half-bridge exclusion through five. Two-step returns need no
+additional grouping at this cutoff. -/
+theorem split_of_cappedShortReturnPartition_half_five_of_radius_one
+    {V : Type*} [LinearOrder V] [Fintype V] {p w : ℕ} {rows : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (canGroup : HasCappedShortReturnPartition rows w 4) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      (∀ i, (pieces i).length ≤ w) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+        (occurrences (fun i => (rows i).toFinset) x).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  let linked (i : Fin p) (x y : V) := Before rows i x y ∧ y ∈ reachIn (listPiecePrecedenceGraph rows) x 1
+  refine split_of_capped_path_partitions_preserving simple linked canGroup
+    (fun _ pieces => HalfBridgeFree (Before pieces) 5) ?_
+  intro sizes pieces pieceSimple _ covers steps apart together
+  let J := Σₗ i : Fin p, Fin (sizes i)
+  have mono : Monotone (fun i : J => i.fst) := by
+    intro i j h
+    rcases Sigma.Lex.le_def.mp h with lt | ⟨eq,_⟩
+    · exact lt.le
+    · exact eq.le
+  have keptTogether {i j : Fin p} {x y : V}
+      (forward : Before rows i x y) (backward : Before rows j y x) :
+      ∃ a : J, a.fst = i ∧ x ∈ pieces a ∧ y ∈ pieces a := by
+    obtain ⟨a,atA,onA⟩ := covers forward.1
+    obtain ⟨b,atB,onB⟩ := covers forward.2.1
+    have backEdge : Edge (listPiecePrecedenceGraph rows) y x :=
+      listPiecePrecedenceGraph_edge.mpr ⟨j,backward⟩
+    have backReach : y ∈ reachIn (listPiecePrecedenceGraph rows) x 1 :=
+      reachIn_succ.mpr (Or.inr ⟨x,backEdge,target_mem_reachIn _ _ _⟩)
+    have same := together (atA.trans atB.symm) onA onB
+      (show linked a.fst x y from atA.symm ▸ And.intro forward backReach)
+    exact ⟨a,atA,onA,same.symm ▸ onB⟩
+  apply halfFive_of_alignedOppositePieces free pieceSimple mono (fun {_ _ _} h => steps h)
+    (fun {_ _ _} different eq left right => apart different eq left right)
+  intro i j x y forward backward
+  refine ⟨fun _ => ?_,fun _ => keptTogether forward backward⟩
+  obtain ⟨b,atB,onY,onX⟩ := keptTogether backward forward
+  exact ⟨b,atB,onX,onY⟩
+
 end OnlineReachabilityPreservers

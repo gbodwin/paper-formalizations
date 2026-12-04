@@ -2994,19 +2994,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original budgets, and all four original-average caps.
   [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
   · [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
-  · [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L432).
+  · [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L416).
 - The same bound allows longer original rows if the short-return
   components at cutoff five each fit the original upper length cap.
   The proof transports each component bound through the ordered row
   restriction and the relabelling into degree copies.
-  [Projected component bound](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289)
-  · [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L413).
+  [Projected component bound](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L160)
+  · [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L397).
 - The forest cleaning can also start after prior deletions. Use the
   original mass \(M\) for both widths. If the retained input has mass
   \(S\le M\), its branching count is \(T\), and \(3M+4T\le4S\),
   the same component-width premise gives a witness with at least \(M/100\)
   incidences and the original budgets and caps.
-  [Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L327).
+  [Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L379).
+- At half cutoff five the path splitting step can protect just the
+  direct opposite comparisons. Pack their two ends together in both
+  parent rows. The forest guarantee then applies when each of these
+  row components fits the original length width.
+  [Packing the directly opposite endpoints](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L389)
+  · [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
 - When at most one tenth of the incidences have several later
   opposite partners, the repair and two quadratic fits keep at least
   \(M/250\) at half cutoff five, within both original budgets and all
@@ -5367,7 +5373,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   path partition at the original path width, each support trim loses at
   most \(M/8\). The later peeling uses the two original lower caps and
   leaves a frozen witness of mass at least \(M/4\) within both budgets.
-  [Separate heavy-group thresholds](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L85) · [Frozen cleaning from both grouped profiles](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L246).
+  [Separate heavy-group thresholds](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L85) · [Frozen cleaning from both grouped profiles](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L276).
 - The path-group bound can be checked on the original rows. Exact row
   projection sends every copied return and its linked component to the
   original graph. Projection is injective on each copied row, so its
@@ -5376,14 +5382,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   degree width and original row components within the original path
   width give a frozen \(M/4\) witness outright. Both budgets, all four caps
   and the chosen cutoff hold in either exclusion mode.
-  [Component size does not increase under row copying](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L160) · [Frozen cleaning under both original-width tests](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L308).
+  [Component size does not increase under row copying](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L196) · [Frozen cleaning under both original-width tests](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L338).
 - The degree grouping premise has a finite component test too. For each
   original vertex, connect any two incident rows that start and end a
   tested short return there. A partition respecting those links exists
   at the degree width exactly when each component fits. If both the
   degree and path components fit their original widths, the on-input
   tests give the frozen indexed quarter-mass witness at the chosen cutoff.
-  [Components and bounded partitions](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L72) · [Graph of linked incident rows](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L334) · [Exact degree component criterion](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L356) · [Frozen witness from both finite tests](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L374).
+  [Components and bounded partitions](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L72) · [Graph of linked incident rows](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L364) · [Exact degree component criterion](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L386) · [Frozen witness from both finite tests](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L404).
 - For distinct nonempty simple inputs with positive budgets and mass
   \(M\) at least the vertex budget, the same tests apply at every
   admissible cutoff of at least two. The literal transfer gives
@@ -5405,12 +5411,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   mass at least \(M/18\) with both budgets, the chosen cutoff and all four
   frozen caps. In particular this applies when the original oversized
   components account for at most \(M/3\) deleted incidences.
-  [Grouped width trimming after earlier losses](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L222) · [Frozen witness from a two-thirds restriction](OnlineReachabilityPreservers/ShortReturnOverflow.lean#L158) · [Frozen witness from the overflow bound](OnlineReachabilityPreservers/ShortReturnOverflow.lean#L200).
+  [Grouped width trimming after earlier losses](OnlineReachabilityPreservers/ShortReturnVertexPacking.lean#L252) · [Frozen witness from a two-thirds restriction](OnlineReachabilityPreservers/ShortReturnOverflow.lean#L158) · [Frozen witness from the overflow bound](OnlineReachabilityPreservers/ShortReturnOverflow.lean#L200).
 - Within a connected component, keep the first elements in the finite
   order up to the prescribed width. Disjointness ensures that a component
   of size \(s\) keeps exactly \(\min(s,w)\) elements at width \(w\). The loss
   over all distinct components is the sum of their excesses above \(w\).
-  [Bounded selection from each component](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L233) · [Exact selection size per component](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L245) · [Mass lost to component excess](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L268).
+  [Bounded selection from each component](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L244) · [Exact selection size per component](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L256) · [Mass lost to component excess](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L279).
 - For simple rows, first clip each degree component to the vertex width
   by keeping a bounded number of its row labels. Compute the path
   components and clip them to the path width. Both component bounds
@@ -5594,7 +5600,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   valid partition. For admissible standard degree copies at the original
   width, this test at the original path width gives the same indexed
   \(M/4\) witness in either mode.
-  [Graph of linked endpoints](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L125) · [Exact component criterion](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L144) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L198).
+  [Graph of linked endpoints](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L125) · [Exact component criterion](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L144) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L209).
 - A six-vertex family with twelve indexed rows and mass twelve has one
   increasing row, three disjoint backward pairs and eight empty labels.
   The original degree and path widths are eight and four. At cutoff
