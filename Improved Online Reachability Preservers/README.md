@@ -13312,3 +13312,13 @@ a compatible marking of every retained incidence and zero additional
 component omissions.
 
 [Mark every incidence](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L19) · [Count the protected mass](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L37) · [Equivalence of the two tests](OnlineReachabilityPreservers/HalfFiveCombinedBudgetEquivalence.lean#L48).
+
+**One preliminary erasure per dense tile.**
+Delete the first label of the first row in every tile. The resulting
+ordered sublists retain ten of the eleven incidences per tile. Every
+retained cell can be compatibly marked, so this restriction passes the
+combined budget without any component omissions. For positive inner
+and outer widths, the repaired system satisfies all four caps measured
+against the unmodified family’s original averages.
+
+[One-cell tile restriction](OnlineReachabilityPreservers/HalfFiveDenseErasureRepair.lean#L126) · [All four original-average caps](OnlineReachabilityPreservers/HalfFiveDenseErasureRepair.lean#L262).
