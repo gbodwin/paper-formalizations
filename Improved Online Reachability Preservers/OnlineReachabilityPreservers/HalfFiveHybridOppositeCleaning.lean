@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.HalfFiveLocalPartnerCleaning
 import OnlineReachabilityPreservers.HalfFiveMatchedPartnerCleaning
 import OnlineReachabilityPreservers.HalfFivePartnerForestGroups
 import OnlineReachabilityPreservers.FullSevenMirrorMiddle
@@ -81,6 +82,179 @@ private theorem opposite_reaches_backward {I V : Type*} [Fintype I] [Fintype V] 
     y ∈ reachIn (listPiecePrecedenceGraph rows) x 1 :=
   reachIn_succ.mpr (Or.inr ⟨x,listPiecePrecedenceGraph_edge.mpr ⟨i,reverse⟩,target_mem_reachIn _ _ _⟩)
 
+/-- An opposite comparison is either unmarked at all four incidences or
+it links two prescribed partner cohorts. -/
+def MarkedOppositeCohorts {I V : Type*} [DecidableEq V] (rows : I → List V)
+    (mate : I → V → Option I) : Prop :=
+  ∀ ⦃i j x y⦄, Before rows i x y → Before rows j y x →
+    (mate i x = none ∧ mate i y = none ∧ mate j x = none ∧ mate j y = none) ∨
+    (mate i x = some j ∧ mate i y = some j ∧ mate j x = some i ∧ mate j y = some i)
+
+/-- Ordered projection transfers the quartet condition even if one
+cohort loses more of its labels than the other. -/
+theorem MarkedOppositeCohorts.of_project {I V W : Type*} [DecidableEq V] [DecidableEq W]
+    {rows : I → List V} {copies : I → List W} {mate : I → V → Option I}
+    (matched : MarkedOppositeCohorts rows mate) (project : W → V)
+    (step : ∀ ⦃i x y⦄, Before copies i x y → Before rows i (project x) (project y)) :
+    MarkedOppositeCohorts copies (fun i x => mate i (project x)) :=
+  fun {_ _ _ _} forward backward => matched (step forward) (step backward)
+
+/-- Synchronize each marked partner cohort independently. Only components
+containing an unmarked occurrence need to fit without a synchronized cut. -/
+theorem split_half_five_of_marked_opposite_cohorts {V : Type*} [LinearOrder V] [Fintype V]
+    {p w : ℕ} {rows : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5) (positive : 0 < w)
+    (mate : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows mate)
+    (room : ∀ i, ∀ x ∈ rows i, mate i x = none → (shortReturnRowComponent rows 4 i x).card ≤ w) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      (∀ i, (pieces i).length ≤ w) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+        (occurrences (fun i => (rows i).toFinset) x).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let cohort (i j : Fin p) := (rows i).filter fun x => decide (mate i x = some j)
+  let order (i j : Fin p) := pairedWidthRow (cohort i j) (cohort j i)
+  let block (i j : Fin p) (x : V) := (order i j).idxOf x/w
+  let graph (i : Fin p) := shortReturnRowGraph rows 4 i
+  let key (i : Fin p) (x : V) : (Fin p × ℕ) ⊕ V :=
+    match mate i x with
+    | some j => Sum.inl (j,block i j x)
+    | none => Sum.inr (componentLabel (graph i) x)
+  let linked (i : Fin p) (x y : V) := x ∈ rows i ∧ y ∈ rows i ∧ key i x = key i y
+  have onOrder {i j : Fin p} {x : V} :
+      x ∈ order i j ↔ x ∈ rows i ∧ mate i x = some j := by
+    simp [order,cohort]
+  have fixed (i j : Fin p) (k : ℕ) :
+      ((rows i).toFinset.filter (fun x => key i x = Sum.inl (j,k))) =
+        (localPathBlock (order i j) w k).toFinset := by
+    ext x
+    simp only [mem_filter,List.mem_toFinset,mem_localPathBlock,onOrder]
+    cases h : mate i x <;> simp (config := {contextual := true}) [key,h,block,and_assoc]
+  have boundedGroups (i : Fin p) :
+      ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups := by
+    apply CappedPathPartition.of_labels _ _ (key i) _
+    · intro a
+      rcases a with ⟨j,k⟩ | label
+      · rw [fixed]
+        exact (List.toFinset_card_le _).trans
+          (localPathBlock_length _ (pairedWidthRow_simple _ _) positive k)
+      · let fiber := (rows i).toFinset.filter (fun x => key i x = Sum.inr label)
+        change fiber.card ≤ w
+        by_cases empty : fiber = ∅
+        · simp [empty]
+        · have info {x : V} (on : x ∈ fiber) :
+              x ∈ rows i ∧ mate i x = none ∧ componentLabel (graph i) x = label := by
+            obtain ⟨listed,labeled⟩ := mem_filter.mp on
+            refine ⟨List.mem_toFinset.mp listed, ?_⟩
+            cases h : mate i x with
+            | none => exact ⟨rfl, by simpa [key,h] using labeled⟩
+            | some j => simp [key,h] at labeled
+          obtain ⟨x,on⟩ := nonempty_iff_ne_empty.mpr empty
+          have xInfo := info on
+          have incl : fiber ⊆ shortReturnRowComponent rows 4 i x := by
+            intro y there
+            have yInfo := info there
+            exact mem_filter.mpr ⟨List.mem_toFinset.mpr yInfo.1, yInfo.2.2.trans xInfo.2.2.symm⟩
+          exact (card_le_card incl).trans (room i x xInfo.1 xInfo.2.1)
+    · rintro x y ⟨left,right,same⟩
+      exact ⟨List.mem_toFinset.mpr left,List.mem_toFinset.mpr right,same⟩
+  refine split_of_capped_path_partitions_preserving_with_width simple linked boundedGroups
+    (fun _ pieces => HalfBridgeFree (Before pieces) 5) ?_
+  intro sizes pieces pieceSimple pieceWidth members covers steps apart together
+  let J := Σₗ i : Fin p, Fin (sizes i)
+  have mono : Monotone (fun i : J => i.fst) := by
+    intro i j h
+    rcases Sigma.Lex.le_def.mp h with lt | ⟨eq,_⟩
+    · exact lt.le
+    · exact eq.le
+  have rigid {i : J} {j : Fin p} {x y : V}
+      (markedX : mate i.fst x = some j) (markedY : mate i.fst y = some j)
+      (left : x ∈ pieces i) (right : y ∈ pieces i) : block i.fst j x = block i.fst j y := by
+    have earlier {u v : V} (onU : u ∈ pieces i) (onV : v ∈ pieces i)
+        (markU : mate i.fst u = some j) (markV : mate i.fst v = some j)
+        (lt : block i.fst j u < block i.fst j v) : False := by
+      have oldV : v ∈ order i.fst j := onOrder.mpr ⟨members onV,markV⟩
+      have lengthV := List.idxOf_lt_length_of_mem oldV
+      have blockCap : block i.fst j v ≤ (order i.fst j).length/w :=
+        Nat.div_le_div_right lengthV.le
+      let chunk := (localPathBlock (order i.fst j) w (block i.fst j u)).toFinset
+      have full : chunk.card = w :=
+        full_local_block_card _ (pairedWidthRow_simple _ _) positive (lt.trans_le blockCap)
+      have info {z : V} (on : z ∈ chunk) : z ∈ rows i.fst ∧
+          mate i.fst z = some j ∧ block i.fst j z = block i.fst j u := by
+        have ob := mem_localPathBlock.mp (List.mem_toFinset.mp on)
+        exact ⟨(onOrder.mp ob.1).1,(onOrder.mp ob.1).2,ob.2⟩
+      have eq : (pieces i).toFinset = chunk :=
+        packed_piece_eq_of_full_protected_subset linked
+          (fun {_ _} h => covers h) (fun {_ _ _ _} eq a b c => together eq a b c)
+          (pieceWidth i) full
+          (fun _ on => List.mem_toFinset.mpr (info on).1) (fun z on => by
+            obtain ⟨row,markedZ,rank⟩ := info on
+            exact ⟨members onU,row,by simp [key,markU,markedZ,rank]⟩) onU
+      exact lt.ne (info (eq ▸ List.mem_toFinset.mpr onV)).2.2.symm
+    rcases lt_trichotomy (block i.fst j x) (block i.fst j y) with less | eq | greater
+    · exact (earlier left right markedX markedY less).elim
+    · exact eq
+    · exact (earlier right left markedY markedX greater).elim
+  have align {i j : Fin p} {x y : V}
+      (forward : Before rows i x y) (backward : Before rows j y x)
+      (on : ∃ a : J, a.fst = i ∧ x ∈ pieces a ∧ y ∈ pieces a) :
+      ∃ b : J, b.fst = j ∧ y ∈ pieces b ∧ x ∈ pieces b := by
+    obtain ⟨a,atA,onX,onY⟩ := on
+    obtain ⟨b,atB,thereY⟩ := covers backward.1
+    obtain ⟨c,atC,thereX⟩ := covers backward.2.1
+    have labelEq : key j y = key j x := by
+      rcases matched forward backward with ⟨_,_,jX,jY⟩ | ⟨iX,iY,jX,jY⟩
+      · have contact : Before rows j y x ∧ x ∈ reachIn (listPiecePrecedenceGraph rows) y 1 :=
+          ⟨backward,opposite_reaches_backward forward⟩
+        have edge : Edge (graph j) y x := shortReturnRowGraph_edge.mpr (Or.inl contact)
+        have rev : Edge (graph j) x y := shortReturnRowGraph_edge.mpr (Or.inr contact)
+        have same : componentLabel (graph j) y = componentLabel (graph j) x :=
+          componentLabel_eq.mpr ⟨.tail .refl edge,.tail .refl rev⟩
+        simp [key,jX,jY,same]
+      · have sameX : block i j x = block j i x := by
+          apply congrArg (· / w)
+          exact pairedWidthRow_idxOf_eq (by simp [cohort,forward.1,iX])
+            (by simp [cohort,backward.2.1,jX])
+        have sameY : block i j y = block j i y := by
+          apply congrArg (· / w)
+          exact pairedWidthRow_idxOf_eq (by simp [cohort,forward.2.1,iY])
+            (by simp [cohort,backward.1,jY])
+        have eq : block i j x = block i j y :=
+          atA ▸ rigid (atA ▸ iX) (atA ▸ iY) onX onY
+        have equal : block j i y = block j i x := sameY.symm.trans (eq.symm.trans sameX)
+        simp [key,jX,jY,equal]
+    have contact : linked j y x := ⟨backward.1,backward.2.1,labelEq⟩
+    have same := together (atB.trans atC.symm) thereY thereX (atB.symm ▸ contact)
+    exact ⟨b,atB,thereY,same.symm ▸ thereX⟩
+  apply halfFive_of_alignedOppositePieces free pieceSimple mono (fun {_ _ _} h => steps h)
+    (fun {_ _ _} different eq left right => apart different eq left right)
+  intro i j x y forward backward
+  constructor
+  · intro inI
+    obtain ⟨b,atB,left,right⟩ := align forward backward inI
+    exact ⟨b,atB,right,left⟩
+  · rintro ⟨b,atB,left,right⟩
+    exact align backward forward ⟨b,atB,right,left⟩
+
+private def rowPartnerMark {I V : Type*} [DecidableEq I] (marked : Finset I) (mate : I → I)
+    (i : I) (_ : V) : Option I :=
+  if i ∈ marked then some (mate i) else none
+
+private theorem MarkedOppositePartners.to_cohorts {I V : Type*} [DecidableEq I] [DecidableEq V]
+    {rows : I → List V} {marked : Finset I} {mate : I → I}
+    (matched : MarkedOppositePartners rows marked mate) :
+    MarkedOppositeCohorts rows (rowPartnerMark marked mate) := by
+  intro i j x y forward backward
+  by_cases onI : i ∈ marked
+  · obtain ⟨iMate,onJ⟩ := matched onI forward backward
+    have jMate := (matched onJ backward forward).1
+    exact Or.inr (by simp [rowPartnerMark,onI,onJ,iMate,jMate])
+  · have onJ : j ∉ marked := fun h => onI (matched h backward forward).2
+    exact Or.inl (by simp [rowPartnerMark,onI,onJ])
+
 /-- Pack the marked partners using aligned common-label ranks. Only the
 unmarked rows require the direct-opposite component bound. -/
 theorem split_half_five_of_marked_opposite_partners {V : Type*} [LinearOrder V] [Fintype V]
@@ -96,104 +270,39 @@ theorem split_half_five_of_marked_opposite_partners {V : Type*} [LinearOrder V] 
       (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
         (occurrences (fun i => (rows i).toFinset) x).card) ∧
       ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
-  classical
-  let order (i : Fin p) := pairedWidthRow (rows i) (rows (mate i))
-  let block (i : Fin p) (x : V) := (order i).idxOf x/w
-  let direct (i : Fin p) (x y : V) := Before rows i x y ∧ y ∈ reachIn (listPiecePrecedenceGraph rows) x 1
-  let linked (i : Fin p) (x y : V) :=
-    if i ∈ marked then x ∈ rows i ∧ y ∈ rows i ∧ block i x = block i y else direct i x y
-  have fixed (i : Fin p) (k : ℕ) :
-      ((rows i).toFinset.filter (fun x => block i x = k)) = (localPathBlock (order i) w k).toFinset := by
-    ext x
-    simp only [mem_filter,List.mem_toFinset,mem_localPathBlock,order,pairedWidthRow_mem,block]
-  have boundedGroups (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups := by
-    by_cases chosen : i ∈ marked
-    · apply CappedPathPartition.of_labels _ _ (block i) _
-      · intro k
-        rw [fixed]
-        exact (List.toFinset_card_le _).trans
-          (localPathBlock_length _ (pairedWidthRow_simple _ _) positive k)
-      · intro x y h
-        simp only [linked,chosen,ite_eq_left] at h
-        exact ⟨List.mem_toFinset.mpr h.1,List.mem_toFinset.mpr h.2.1,h.2.2⟩
-    · have test := cappedPathPartition_iff_component_room (rows i).toFinset (direct i)
-        (shortReturnRowGraph rows 4 i) w (fun {_ _} => shortReturnRowGraph_edge)
-        (fun {_ _} ⟨forward,_⟩ => ⟨List.mem_toFinset.mpr forward.1,List.mem_toFinset.mpr forward.2.1⟩)
-      simpa [linked,chosen] using
-        test.mpr (fun x member => room i chosen x (List.mem_toFinset.mp member))
-  refine split_of_capped_path_partitions_preserving_with_width simple linked boundedGroups
-    (fun _ pieces => HalfBridgeFree (Before pieces) 5) ?_
-  intro sizes pieces pieceSimple pieceWidth members covers steps apart together
-  let J := Σₗ i : Fin p, Fin (sizes i)
-  have mono : Monotone (fun i : J => i.fst) := by
-    intro i j h
-    rcases Sigma.Lex.le_def.mp h with lt | ⟨eq,_⟩
-    · exact lt.le
-    · exact eq.le
-  have rigid {i : J} {x y : V} (markedI : i.fst ∈ marked)
-      (left : x ∈ pieces i) (right : y ∈ pieces i) : block i.fst x = block i.fst y := by
-    have earlier {u v : V} (onU : u ∈ pieces i) (onV : v ∈ pieces i)
-        (lt : block i.fst u < block i.fst v) : False := by
-      have oldV : v ∈ order i.fst := (pairedWidthRow_mem _ _ _).mpr (members onV)
-      have rank := List.idxOf_lt_length_of_mem oldV
-      have blockCap : block i.fst v ≤ (order i.fst).length/w :=
-        Nat.div_le_div_right rank.le
-      let chunk := (localPathBlock (order i.fst) w (block i.fst u)).toFinset
-      have full : chunk.card = w :=
-        full_local_block_card _ (pairedWidthRow_simple _ _) positive (lt.trans_le blockCap)
-      have sub : chunk ⊆ (pieces i).toFinset := by
-        intro z zOn
-        have ob := mem_localPathBlock.mp (List.mem_toFinset.mp zOn)
-        have zr : z ∈ rows i.fst := (pairedWidthRow_mem _ _ _).mp ob.1
-        obtain ⟨j,atJ,onJ⟩ := covers zr
-        have edge : linked i.fst u z := by
-          simp only [linked,markedI,ite_eq_left]
-          exact ⟨members onU,zr,ob.2.symm⟩
-        have eq := together atJ.symm onU onJ edge
-        exact List.mem_toFinset.mpr (eq.symm ▸ onJ)
-      have proper : chunk ⊂ (pieces i).toFinset := by
-        refine Finset.ssubset_iff_subset_ne.mpr ⟨sub,?_⟩
-        intro eq
-        have on := mem_localPathBlock.mp (List.mem_toFinset.mp (eq.symm ▸ List.mem_toFinset.mpr onV))
-        exact lt.ne on.2.symm
-      have overflow := card_lt_card proper
-      rw [full,List.toFinset_card_of_nodup (pieceSimple i)] at overflow
-      exact (not_lt_of_ge (pieceWidth i)) overflow
-    rcases lt_trichotomy (block i.fst x) (block i.fst y) with less | eq | greater
-    · exact (earlier left right less).elim
-    · exact eq
-    · exact (earlier right left greater).elim
-  have align {i j : Fin p} {x y : V}
-      (forward : Before rows i x y) (backward : Before rows j y x)
-      (on : ∃ a : J, a.fst = i ∧ x ∈ pieces a ∧ y ∈ pieces a) :
-      ∃ b : J, b.fst = j ∧ y ∈ pieces b ∧ x ∈ pieces b := by
-    obtain ⟨a,atA,onX,onY⟩ := on
-    obtain ⟨b,atB,thereY⟩ := covers backward.1
-    obtain ⟨c,atC,thereX⟩ := covers backward.2.1
-    have contact : linked j y x := by
-      by_cases selected : j ∈ marked
-      · obtain ⟨jMate, iMarked⟩ := matched selected backward forward
-        have iMate := (matched iMarked forward backward).1
-        have sameX : block i x = block j x := by
-          simp only [block,order,iMate,jMate,pairedWidthRow_idxOf_eq forward.1 backward.2.1]
-        have sameY : block i y = block j y := by
-          simp only [block,order,iMate,jMate,pairedWidthRow_idxOf_eq forward.2.1 backward.1]
-        have eq : block i x = block i y := atA ▸ rigid (atA ▸ iMarked) onX onY
-        simp only [linked,selected,ite_eq_left]
-        exact ⟨backward.1,backward.2.1,sameY.symm.trans (eq.symm.trans sameX)⟩
-      · simp [linked,selected]
-        exact ⟨backward,opposite_reaches_backward forward⟩
-    have same := together (atB.trans atC.symm) thereY thereX (atB.symm ▸ contact)
-    exact ⟨b,atB,thereY,same.symm ▸ thereX⟩
-  apply halfFive_of_alignedOppositePieces free pieceSimple mono (fun {_ _ _} h => steps h)
-    (fun {_ _ _} different eq left right => apart different eq left right)
-  intro i j x y forward backward
-  constructor
-  · intro inI
-    obtain ⟨b,atB,left,right⟩ := align forward backward inI
-    exact ⟨b,atB,right,left⟩
-  · rintro ⟨b,atB,left,right⟩
-    exact align backward forward ⟨b,atB,right,left⟩
+  apply split_half_five_of_marked_opposite_cohorts simple free positive
+    (rowPartnerMark marked mate) matched.to_cohorts
+  intro i x on unmarked
+  exact room i (by simpa [rowPartnerMark] using unmarked) x on
+
+/-- The high-degree branching score can use a packing that aligns
+marked cohorts and bounds the components of unmarked incidences. -/
+theorem regularization_list_frozen_half_five_of_marked_opposite_cohorts_and_high_degree_branching
+    {n p M : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (mate : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows mate)
+    (componentCap : ∀ i, ∀ x ∈ rows i, mate i x = none →
+      (shortReturnRowComponent rows 4 i x).card ≤ 4*M/p)
+    (room : 3*M+4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_high_degree_branching_using rows simple free
+    hn hp dense long upper room
+  intro sizes copies copySimple copyFree projectSub
+  let W := Σₗ v : Fin n, Fin (sizes v)
+  let project (v : W) := v.fst
+  have lifts {i : Fin p} {x y : W} (step : Before copies i x y) : Before rows i (project x) (project y) :=
+    listBefore_of_sublist (simple i) (projectSub i)
+      (listBefore_map project ((projectSub i).nodup (simple i)) step)
+  have copyMatched := matched.of_project project (fun {_ _ _} step => lifts step)
+  refine split_half_five_of_marked_opposite_cohorts copySimple copyFree
+    (four_average_width hp long).1 (fun i x => mate i (project x)) copyMatched ?_
+  intro i x on unmarked
+  have original := (projectSub i).subset (List.mem_map_of_mem (f := project) on)
+  exact (shortReturnRowComponent_card_le_project_sublist project simple projectSub 4 i x).trans
+    (componentCap i (project x) original unmarked)
 
 /-- The high-degree branching score can use a packing that aligns the
 marked rows and reserves the opposite-component bound for the rest. -/
@@ -208,20 +317,147 @@ theorem regularization_list_frozen_half_five_of_marked_opposite_partners_and_hig
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  apply regularization_list_frozen_half_five_of_high_degree_branching_using rows simple free
-    hn hp dense long upper room
-  intro sizes copies copySimple copyFree projectSub
-  let W := Σₗ v : Fin n, Fin (sizes v)
-  let project (v : W) := v.fst
-  have lifts {i : Fin p} {x y : W} (step : Before copies i x y) : Before rows i (project x) (project y) :=
-    listBefore_of_sublist (simple i) (projectSub i)
-      (listBefore_map project ((projectSub i).nodup (simple i)) step)
-  have copyMatched := matched.of_project project (fun {_ _ _} step => lifts step)
-  refine split_half_five_of_marked_opposite_partners copySimple copyFree
-    (four_average_width hp long).1 marked mate copyMatched ?_
-  intro i unmarked x on
-  have original := (projectSub i).subset (List.mem_map_of_mem (f := project) on)
-  exact (shortReturnRowComponent_card_le_project_sublist project simple projectSub 4 i x).trans
-    (componentCap i unmarked (project x) original)
+  apply regularization_list_frozen_half_five_of_marked_opposite_cohorts_and_high_degree_branching
+    rows simple free hn hp dense long upper (rowPartnerMark marked mate) matched.to_cohorts _ room
+  intro i x on unmarked
+  exact componentCap i (by simpa [rowPartnerMark] using unmarked) x on
+
+private theorem opposite_of_reaches_backward {I V : Type*} [Fintype I] [Fintype V] [DecidableEq V]
+    {rows : I → List V} {i : I} {x y : V} (forward : Before rows i x y)
+    (backward : y ∈ reachIn (listPiecePrecedenceGraph rows) x 1) :
+    ∃ j, Before rows j y x := by
+  rcases reachIn_succ.mp backward with stays | ⟨z,edge,stays⟩
+  · have eq : y = x := by simpa [reachIn] using stays
+    exact (forward.2.2.ne (congrArg (fun v => (rows i).idxOf v) eq.symm)).elim
+  · have eq : z = x := by simpa [reachIn] using stays
+    exact listPiecePrecedenceGraph_edge.mp (eq ▸ edge)
+
+private theorem oppositeRowGraph_symm {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    {rows : Fin p → List V} {i : Fin p} {x y : V}
+    (edge : Edge (shortReturnRowGraph rows 4 i) x y) :
+    Edge (shortReturnRowGraph rows 4 i) y x :=
+  shortReturnRowGraph_edge.mpr (shortReturnRowGraph_edge.mp edge).symm
+
+private theorem oppositeRowReach_symm {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    {rows : Fin p → List V} {i : Fin p} {x y : V}
+    (path : Reach (shortReturnRowGraph rows 4 i) x y) :
+    Reach (shortReturnRowGraph rows 4 i) y x := by
+  induction path with
+  | refl => exact .refl
+  | tail _ edge prev => exact (Relation.ReflTransGen.single (oppositeRowGraph_symm edge)).trans prev
+
+private theorem oppositeRowLabel_eq_of_reach {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    {rows : Fin p → List V} {i : Fin p} {x y : V}
+    (path : Reach (shortReturnRowGraph rows 4 i) x y) :
+    componentLabel (shortReturnRowGraph rows 4 i) x = componentLabel (shortReturnRowGraph rows 4 i) y :=
+  componentLabel_eq.mpr ⟨path,oppositeRowReach_symm path⟩
+
+/-- On one overlong component, all edges must use its prescribed opposite
+row. This condition only constrains the connected group, so the same input
+row can have several protected groups and also have unprotected branching. -/
+def SinglePartnerLargeOppositeComponents {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    (rows : Fin p → List V) (width : ℕ) (partner : Fin p → V → Fin p) : Prop :=
+  ∀ ⦃i j x y⦄, Before rows i x y → Before rows j y x →
+    width < (shortReturnRowComponent rows 4 i x).card →
+    partner i (componentLabel (shortReturnRowGraph rows 4 i) x) = j
+
+/-- Protect a component exactly when its size exceeds the width, using
+the prescribed partner of that component's label. -/
+noncomputable def markLargeOppositeComponents {V : Type*} [LinearOrder V] [Fintype V] {p : ℕ}
+    (rows : Fin p → List V) (width : ℕ) (partner : Fin p → V → Fin p)
+    (i : Fin p) (x : V) : Option (Fin p) :=
+  if width < (shortReturnRowComponent rows 4 i x).card then
+    some (partner i (componentLabel (shortReturnRowGraph rows 4 i) x)) else none
+
+private theorem opposite_component_subset_at_large_partner {V : Type*} [LinearOrder V] [Fintype V]
+    {p w : ℕ} {rows : Fin p → List V} {partner : Fin p → V → Fin p}
+    (pure : SinglePartnerLargeOppositeComponents rows w partner) {i j : Fin p} {x y : V}
+    (fwd : Before rows i x y) (bwd : Before rows j y x)
+    (large : w < (shortReturnRowComponent rows 4 i x).card) :
+    shortReturnRowComponent rows 4 i x ⊆ shortReturnRowComponent rows 4 j x := by
+  let G := shortReturnRowGraph rows 4 i
+  let H := shortReturnRowGraph rows 4 j
+  have chosen := pure fwd bwd large
+  have transfer {v : V} (path : Reach G x v) : v ∈ rows j ∧ Reach H x v := by
+    induction path with
+    | refl => exact ⟨bwd.2.1,.refl⟩
+    | @tail u v prev edge mapped =>
+      have uLabel : componentLabel (shortReturnRowGraph rows 4 i) x =
+          componentLabel (shortReturnRowGraph rows 4 i) u := oppositeRowLabel_eq_of_reach prev
+      have vLabel : componentLabel (shortReturnRowGraph rows 4 i) x =
+          componentLabel (shortReturnRowGraph rows 4 i) v :=
+        oppositeRowLabel_eq_of_reach (prev.tail edge)
+      rcases shortReturnRowGraph_edge.mp edge with ⟨forward,returnPath⟩ | ⟨forward,returnPath⟩
+      · obtain ⟨k, reverseStep⟩ := opposite_of_reaches_backward forward returnPath
+        have atU : w < (shortReturnRowComponent rows 4 i u).card := by
+          simpa only [shortReturnRowComponent,linkedGroupComponent,← uLabel] using large
+        have eq : k = j := (pure forward reverseStep atU).symm.trans (uLabel ▸ chosen)
+        have other : Before rows j v u := eq ▸ reverseStep
+        have shifted : Edge H u v := shortReturnRowGraph_edge.mpr
+          (Or.inr ⟨other,opposite_reaches_backward forward⟩)
+        exact ⟨other.1,mapped.2.tail shifted⟩
+      · obtain ⟨k, reverseStep⟩ := opposite_of_reaches_backward forward returnPath
+        have atV : w < (shortReturnRowComponent rows 4 i v).card := by
+          simpa only [shortReturnRowComponent,linkedGroupComponent,← vLabel] using large
+        have eq : k = j := (pure forward reverseStep atV).symm.trans (vLabel ▸ chosen)
+        have other : Before rows j u v := eq ▸ reverseStep
+        have shifted : Edge H u v := shortReturnRowGraph_edge.mpr
+          (Or.inl ⟨other,opposite_reaches_backward forward⟩)
+        exact ⟨other.2.1,mapped.2.tail shifted⟩
+  intro v on
+  have same : componentLabel G v = componentLabel G x := (mem_filter.mp on).2
+  have moved := transfer (componentLabel_eq.mp same).2
+  exact mem_filter.mpr ⟨List.mem_toFinset.mpr moved.1,(oppositeRowLabel_eq_of_reach moved.2).symm⟩
+
+/-- A large single-partner component appears at the same size on both
+sides. Thus marking just the large components synchronizes each opposite
+comparison, while unmarked incidences have width-bounded components. -/
+theorem markedOppositeCohorts_of_single_partner_large_components {V : Type*}
+    [LinearOrder V] [Fintype V] {p w : ℕ} {rows : Fin p → List V} {partner : Fin p → V → Fin p}
+    (pure : SinglePartnerLargeOppositeComponents rows w partner) :
+    MarkedOppositeCohorts rows (markLargeOppositeComponents rows w partner) := by
+  intro i j x y fwd bwd
+  let G := shortReturnRowGraph rows 4 i
+  let H := shortReturnRowGraph rows 4 j
+  have iEdge : Edge G x y := shortReturnRowGraph_edge.mpr
+    (Or.inl ⟨fwd,opposite_reaches_backward bwd⟩)
+  have jEdge : Edge H y x := shortReturnRowGraph_edge.mpr
+    (Or.inl ⟨bwd,opposite_reaches_backward fwd⟩)
+  have iLabel := oppositeRowLabel_eq_of_reach (Relation.ReflTransGen.single iEdge)
+  have jLabel := oppositeRowLabel_eq_of_reach (Relation.ReflTransGen.single jEdge)
+  have iC : shortReturnRowComponent rows 4 i x = shortReturnRowComponent rows 4 i y := by
+    simp only [shortReturnRowComponent,linkedGroupComponent,iLabel]
+  have jC : shortReturnRowComponent rows 4 j y = shortReturnRowComponent rows 4 j x := by
+    simp only [shortReturnRowComponent,linkedGroupComponent,jLabel]
+  by_cases hi : w < (shortReturnRowComponent rows 4 i x).card
+  · have hjX := hi.trans_le (card_le_card (opposite_component_subset_at_large_partner pure fwd bwd hi))
+    have hj : w < (shortReturnRowComponent rows 4 j y).card := jC.symm ▸ hjX
+    have iMate := pure fwd bwd hi
+    have jMate := pure bwd fwd hj
+    exact Or.inr (by simp [markLargeOppositeComponents,hi,hj,← iC,← jC,← iLabel,← jLabel,iMate,jMate])
+  · have hj : ¬ w < (shortReturnRowComponent rows 4 j y).card := by
+      intro big
+      have next := big.trans_le (card_le_card (opposite_component_subset_at_large_partner pure bwd fwd big))
+      exact hi (iC.symm ▸ next)
+    exact Or.inl (by simp [markLargeOppositeComponents,hi,hj,← iC,← jC])
+
+/-- It suffices to check that any component wider than the original length
+cap has a single opposite partner. Short components may have several. -/
+theorem regularization_list_frozen_half_five_of_single_partner_large_components
+    {n p M : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (partner : Fin p → Fin n → Fin p)
+    (pure : SinglePartnerLargeOppositeComponents rows (4*M/p) partner)
+    (room : 3*M+4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_marked_opposite_cohorts_and_high_degree_branching
+    rows simple free hn hp dense long upper (markLargeOppositeComponents rows (4*M/p) partner)
+    (markedOppositeCohorts_of_single_partner_large_components pure) _ room
+  intro i x _ unmarked
+  by_contra! large
+  simp [markLargeOppositeComponents, large] at unmarked
 
 end OnlineReachabilityPreservers

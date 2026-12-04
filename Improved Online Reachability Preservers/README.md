@@ -12916,7 +12916,7 @@ unmarked rows. A marked row can be prescribed its exact reverse in the original
 system, and its partner restriction survives ordered sublists and vertex
 copying. With the same high-degree branching and retained-mass guard, the
 conditional frozen conclusion retains at least one hundredth of the original
-benchmark mass within both original budgets. See [Exact reverse isolation](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L34) · [Mixed width splitting](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L86) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L200).
+benchmark mass within both original budgets. See [Exact reverse isolation](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L35) · [Mixed width splitting](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L260) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L309).
 
 **Clipping with selected partner pairs.** Keep the marked rows intact and
 clip direct-opposite components only in the other rows. The unmarked
@@ -12926,3 +12926,13 @@ If earlier deletions, this excess, and the high-degree branching count
 on the result together cost at most one quarter of the original mass,
 the conclusion retains at least one hundredth of that mass within both
 budgets and all four original-average caps. See [Exact clipping loss and remaining width](OnlineReachabilityPreservers/HalfFiveHybridResidualClipping.lean#L45) · [Indexed guarantee](OnlineReachabilityPreservers/HalfFiveHybridResidualClipping.lean#L81) · [Distinct nonempty guarantee](OnlineReachabilityPreservers/HalfFiveHybridResidualClipping.lean#L117).
+
+**Half-five with a single opposite partner per overlong component.**
+The synchronization can be chosen per incidence, so a row can contain
+several separate protected cohorts as well as short components with
+branching. If each component wider than the original length cap has just
+one opposite partner, its vertices belong to the matching component on
+the other row. Marking only the overlong components gives compatible
+synchronized cuts across the two rows. The same high-degree branching
+and retained-mass guard then gives the frozen budgets, four caps, and
+one-hundredth mass guarantee. See [Cohort width splitting](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L104) · [Marking the overlong components](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L415) · [Frozen regularization](OnlineReachabilityPreservers/HalfFiveHybridOppositeCleaning.lean#L446).
