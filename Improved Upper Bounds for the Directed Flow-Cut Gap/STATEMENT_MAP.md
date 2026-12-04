@@ -299,6 +299,21 @@ positive count of its own corridor. The original budget bounds the
 horizon and the original factor bounds every marginal. The bounded
 fair-tape draw preserves valid original cuts and exact unread suffixes.
 
+The [directed zero-bypass family](DirectedFlowCutGap/RationalZeroBypassEdgeFamily.lean)
+removes a positive arc when a directed zero-weight walk reaches its head
+from its tail. This preserves all weighted distances and separation by
+positive-only arc deletions. The original and reduced graphs have the
+same valid rounding factors and exact least integer instance factor.
+The paid residual corridor family on the reduced graph gives valid
+original cuts and preserves the bounded fair-tape guarantees. The
+original total upper-bounds its horizon, which depends on the retained
+positive corridor arcs. Its marginals obey the original universal factor.
+The [direct instance-factor test](DirectedFlowCutGap/RationalDirectInstanceFactor.lean)
+returns zero when the empty cut suffices and one when the nonempty
+compulsory demand arcs alone separate every threshold demand. The
+zero-bypass evaluator invokes this test on the reduced graph and uses
+exact finite enumeration when the test declines.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
