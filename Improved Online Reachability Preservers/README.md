@@ -13024,3 +13024,16 @@ through size five. All their per-row opposite graphs have maximum degree
 two. Reciprocal marking leaves a seven-cycle on the ascending row, and
 any induced degree-one choice within that row retains at most four labels,
 below the three-fifths target. See [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L39) · [Row degree bound](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L87) · [Residual seven-cycle](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L92) · [Four-label limit](OnlineReachabilityPreservers/HalfFiveSevenCycleRowAudit.lean#L101).
+
+**Phase masks for residual row graphs.** On a path, a vertex is selected
+in two of the three residue phases and a consecutive pair in one.
+Rotations of a degree-one cycle template preserve the degree-one
+property and select each edge in at most one third of the phases.
+The five-label template on seven positions can have just one pivot with
+two selected neighbors, and selects each edge in exactly three of the
+seven phases. A residual edge has a unique opposite witness row,
+where its two endpoints are also unmarked. When its phase is chosen
+independently of the pivot's phase, the verified coordinate count bounds
+the share of assignments in which the partner edge survives. These
+lemmas provide the phase counts and edge correspondence for correcting
+seven-cycle pivots. See [Path phase edge count](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L154) · [Cycle edge bound](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L60) · [Seven-cycle pivot](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L207) · [Seven-cycle edge count](OnlineReachabilityPreservers/CyclicPhaseSelection.lean#L196) · [Unique opposite edge](OnlineReachabilityPreservers/HalfFiveResidualOppositeEdges.lean#L31) · [Independent phase bound](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L73).
