@@ -3051,9 +3051,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M/250\) at half cutoff five, within both original budgets and all
   four original-average caps. The fits use the mass before repair
   for the width and peeling calculations.
-  [Indexed witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L136)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L161)
-  · [At least eleven common vertices per pair](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L182).
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L212)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L237)
+  · [At least eleven common vertices per pair](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L258).
 - The few-opposite-links and sparse-branching conditions can both
   fail on the same dense full-five-free input. The checked construction
   has equal budgets, length and degree 13 throughout, and already
@@ -13206,3 +13206,14 @@ The phase certificate yields ordered sublists retaining at least three
 fifths of the original incidences, with at most one surviving opposite
 partner per retained row-label incidence.
 [The seven phases](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L183) · [The entire row system](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L190) · [Incidence retention and unique partners](OnlineReachabilityPreservers/CycleTailPhaseFamilies.lean#L206).
+
+**Preliminary erasure before local phase repair.** Start with simple
+half-five-free rows and positive vertex and row budgets at most the
+input mass. If the sublists retain at least 119/120 of the original
+incidences, have compatible marks, and meet the local residual mask
+criterion, the reciprocal selection leaves at least 119/200 of the
+original mass. The two fitting charges and original lower-cap peeling
+then leave at least 1/2000 of the original mass, with both original
+budgets and all four original-average caps. The erasure form counts
+only removed incidences that occur in the input rows.
+[Remaining mass after both fits](OnlineReachabilityPreservers/HalfFiveBranchingCleaning.lean#L194) · [Indexed sublist criterion](OnlineReachabilityPreservers/HalfFivePreliminaryResidualRepair.lean#L14) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFivePreliminaryResidualRepair.lean#L56) · [Occupied erasure criterion](OnlineReachabilityPreservers/HalfFivePreliminaryResidualRepair.lean#L78).

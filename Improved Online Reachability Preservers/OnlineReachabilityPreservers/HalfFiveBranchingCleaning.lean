@@ -36,28 +36,30 @@ open scoped Sigma.Lex
 
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- At the original widths, a dense half-width path profile of mass
-at least three fifths pays both quadratic trims and the original
-lower-cap peeling costs. -/
-theorem regularization_list_frozen_half_five_of_dense_piece_mass {n p M : ℕ}
-    {J : Type*} [Fintype J] [LinearOrder J] (pieces : J → List (Fin n))
+/-- Fit rows and vertices at the original widths using a bound on the two
+quadratic fitting charges and the standard original-average peeling charge. -/
+theorem regularization_list_frozen_half_five_of_dense_piece_mass_of_charge {n p M : ℕ}
+    {J : Type*} [Fintype J] [LinearOrder J] {retention : ℕ}
+    (retentionPos : 0 < retention) (pieces : J → List (Fin n))
     (free : HalfBridgeFree (Before pieces) 5) (unique : UniqueOppositePartnersAtVertices pieces)
     (simple : ∀ i, (pieces i).Nodup) (hn : 0 < n) (hp : 0 < p)
     (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
-    (lower : 3 * M ≤ 5 * ∑ i, (pieces i).length) (upper : ∑ i, (pieces i).length ≤ M)
+    (upper : ∑ i, (pieces i).length ≤ M)
     (width : ∀ i, (pieces i).length ≤ 4 * M / p)
     (profile : ∃ full : Finset J, (∀ i ∈ full, (4 * M / p) / 2 ≤ (pieces i).length) ∧
-      (univ \ full).card ≤ p) :
+      (univ \ full).card ≤ p)
+    (pay : let K : ℝ := ((∑ i, (pieces i).length : ℕ) : ℝ)
+      ∀ a b : ℝ, 15 * (M : ℝ) * a ≤ 2 * K ^ 2 → 15 * (M : ℝ) * b ≤ 2 * K ^ 2 →
+        (M : ℝ) / retention ≤ K - a - b - M / 2) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 250 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
   let K := ∑ i, (pieces i).length
   let R := (4 * M / p) / 2
   have nLe : n ≤ M := by omega
   have pLe : p ≤ M := by omega
-  have Mpos : 0 < M := hn.trans_le nLe
   have floor := originalHalfWidth_capacity (M := M) hp
   change 4 * M < 2 * (R * p) + 2 * p at floor
   have fits : K ≤ R * p := by
@@ -90,31 +92,54 @@ theorem regularization_list_frozen_half_five_of_dense_piece_mass {n p M : ℕ}
   have cap : K' ≤ K := by omega
   refine regularization_list_frozen_half_five_of_fitted_local_partners_and_charge chosen
     (fun i => simple i.val) chosenFree chosenUnique hn hp nLe pLe
-    ((Fintype.card_coe B).le.trans budget) (fun i => width i.val) (by decide) (cap.trans upper) ?_
-  change ∀ loss : ℕ, _ → (M:ℝ) / 250 ≤ (K':ℝ) - loss - (M:ℝ) / 2
+    ((Fintype.card_coe B).le.trans budget) (fun i => width i.val) retentionPos (cap.trans upper) ?_
+  change ∀ loss : ℕ, _ → (M:ℝ) / retention ≤ (K':ℝ) - loss - (M:ℝ) / 2
   intro loss vertexQuad
   have vertexLoss : 15 * M * loss ≤ 2 * K ^ 2 :=
     (dense_half_width_loss hn denseVertices vertexQuad).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cap _))
-  have positive : 0 < (M:ℝ) := by exact_mod_cast Mpos
-  have enough : 3 * (M:ℝ) ≤ 5 * (K:ℝ) := by exact_mod_cast lower
-  have limit : (K:ℝ) ≤ M := by exact_mod_cast upper
   have rowLossReal : 15 * (M:ℝ) * omitted ≤ 2 * (K:ℝ)^2 := by exact_mod_cast rowLoss
   have vertexLossReal : 15 * (M:ℝ) * loss ≤ 2 * (K:ℝ)^2 := by exact_mod_cast vertexLoss
   have accountReal : (omitted:ℝ) + K' = K := by exact_mod_cast account
-  have left := dense_partner_repair_margin positive enough limit rowLossReal vertexLossReal
+  have left := pay omitted loss rowLossReal vertexLossReal
   linarith only [left, accountReal]
 
-/-- A repair with local opposite partners and sufficient mass can use
-the original reference widths even when it has removed many incidences. -/
-theorem regularization_list_frozen_half_five_of_dense_local_partner_mass {n p M : ℕ}
-    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
-    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
-    (hn : 0 < n) (hp : 0 < p) (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
-    (lower : 3 * M ≤ 5 * ∑ i, (rows i).length) (upper : ∑ i, (rows i).length ≤ M) :
+/-- At the original widths, a dense half-width path profile of mass
+at least three fifths pays both quadratic trims and the original
+lower-cap peeling costs. -/
+theorem regularization_list_frozen_half_five_of_dense_piece_mass {n p M : ℕ}
+    {J : Type*} [Fintype J] [LinearOrder J] (pieces : J → List (Fin n))
+    (free : HalfBridgeFree (Before pieces) 5) (unique : UniqueOppositePartnersAtVertices pieces)
+    (simple : ∀ i, (pieces i).Nodup) (hn : 0 < n) (hp : 0 < p)
+    (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
+    (lower : 3 * M ≤ 5 * ∑ i, (pieces i).length) (upper : ∑ i, (pieces i).length ≤ M)
+    (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (profile : ∃ full : Finset J, (∀ i ∈ full, (4 * M / p) / 2 ≤ (pieces i).length) ∧
+      (univ \ full).card ≤ p) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 250 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_dense_piece_mass_of_charge (by decide)
+    pieces free unique simple hn hp denseVertices denseRows upper width profile
+  dsimp only
+  intro a b rowCharge vertexCharge
+  exact dense_partner_repair_margin (by exact_mod_cast (show 0 < M by omega))
+    (by exact_mod_cast lower) (by exact_mod_cast upper) rowCharge vertexCharge
+
+/-- Split a locally repaired row system by the original width, then
+fit both budgets using the supplied bound on the fitting charges. -/
+theorem regularization_list_frozen_half_five_of_dense_local_partner_mass_of_charge {n p M retention : ℕ}
+    (retentionPos : 0 < retention) (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
+    (upper : ∑ i, (rows i).length ≤ M)
+    (pay : let K : ℝ := ((∑ i, (rows i).length : ℕ) : ℝ)
+      ∀ a b : ℝ, 15 * (M : ℝ) * a ≤ 2 * K ^ 2 → 15 * (M : ℝ) * b ≤ 2 * K ^ 2 →
+        (M : ℝ) / retention ≤ K - a - b - M / 2) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
   let L := 4 * M / p
@@ -127,9 +152,60 @@ theorem regularization_list_frozen_half_five_of_dense_local_partner_mass {n p M 
       ext i
       simp [full]
     rwa [same]
-  exact regularization_list_frozen_half_five_of_dense_piece_mass pieces pieceFree pieceUnique
-    pieceSimple hn hp denseVertices denseRows (mass ▸ lower) (mass ▸ upper) width
+  apply regularization_list_frozen_half_five_of_dense_piece_mass_of_charge retentionPos pieces
+    pieceFree pieceUnique pieceSimple hn hp denseVertices denseRows (mass ▸ upper) width
     ⟨full, fun i on => (mem_filter.mp on).2.le, rest⟩
+  simpa only [mass] using pay
+
+/-- A repair with local opposite partners and sufficient mass can use
+the original reference widths even when it has removed many incidences. -/
+theorem regularization_list_frozen_half_five_of_dense_local_partner_mass {n p M : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
+    (lower : 3 * M ≤ 5 * ∑ i, (rows i).length) (upper : ∑ i, (rows i).length ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 250 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_dense_local_partner_mass_of_charge (by decide)
+    rows simple free unique hn hp denseVertices denseRows upper
+  dsimp only
+  intro a b rowCharge vertexCharge
+  exact dense_partner_repair_margin (by exact_mod_cast (show 0 < M by omega))
+    (by exact_mod_cast lower) (by exact_mod_cast upper) rowCharge vertexCharge
+
+/-- With at least 119/200 of the original mass, both fits and the
+peeling still leave at least one two-thousandth. -/
+theorem dense_partner_repair_margin_after_small_loss {M K a b : ℝ}
+    (positive : 0 < M) (lower : 119 * M ≤ 200 * K) (upper : K ≤ M)
+    (rowCharge : 15 * M * a ≤ 2 * K ^ 2)
+    (vertexCharge : 15 * M * b ≤ 2 * K ^ 2) :
+    M / 2000 ≤ K - a - b - M / 2 := by
+  have product := mul_nonneg (sub_nonneg.mpr lower)
+    (show 0 ≤ 631 * M - 200 * K by linarith)
+  have squared := sq_nonneg M
+  have paid : 15 * M * (M / 2000) ≤ 15 * M * (K - a - b - M / 2) := by
+    nlinarith only [product, rowCharge, vertexCharge, squared]
+  exact le_of_mul_le_mul_left paid (by positivity)
+
+/-- A local opposite-partner repair retaining 119/200 suffices to meet
+all original-average caps while retaining at least one two-thousandth. -/
+theorem regularization_list_frozen_half_five_of_dense_local_partner_mass_after_small_loss
+    {n p M : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (denseVertices : 8 * n ≤ M) (denseRows : 8 * p ≤ M)
+    (lower : 119 * M ≤ 200 * ∑ i, (rows i).length) (upper : ∑ i, (rows i).length ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_dense_local_partner_mass_of_charge (by decide)
+    rows simple free unique hn hp denseVertices denseRows upper
+  dsimp only
+  intro a b rowCharge vertexCharge
+  exact dense_partner_repair_margin_after_small_loss (by exact_mod_cast (show 0 < M by omega))
+    (by exact_mod_cast lower) (by exact_mod_cast upper) rowCharge vertexCharge
 
 /-- A small number of branching incidences suffices for all four
 original-average caps at half cutoff five. -/
