@@ -500,6 +500,25 @@ on the number of extra bins sums within the one-third budget allowance.
 · [A component stays in one bin](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L256)
 · [Quarter-width budget allowance](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L126).
 
+Apply component packing to the graph of marked pairs on the
+incidences at each original row and vertex. If each component
+has at most a quarter of the applicable original width, both
+splits preserve the cutoff and all incidences. Each degree-copied row
+component injects into an original row component, so the size bounds
+can both be checked before splitting. Comparisons inside each piece
+keep their original direction, and the pieces follow the parent arrival order.
+For positive budgets, simple admissible indexed input and
+\(M\ge\max(n,p)\), the one-third allowances give both original
+budgets, all four starting-average caps and at least \(M/16\) in either
+bridge mode. The distinct nonempty version uses cutoff at least two.
+[Degree component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L15)
+· [Row component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L24)
+· [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L316)
+· [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L340)
+· [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L402)
+· [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L441)
+· [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L460).
+
 For the full mode, apply the unrestricted degree projection first.
 After copying, the path-piece projection has the identity map on
 vertices, so any label repeated before the incidence trail closes is a row.
