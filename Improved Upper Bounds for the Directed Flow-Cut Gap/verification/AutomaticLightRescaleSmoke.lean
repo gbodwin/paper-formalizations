@@ -3,6 +3,7 @@ import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.CertifiedCorridorBitOutput
 import DirectedFlowCutGap.CertifiedPaidCorridorWire
 import DirectedFlowCutGap.CertifiedDensePaidExample
+import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -334,6 +335,17 @@ private def checkMeasuredPaidCorridorWire : IO Unit := do
   IO.println s!"PASS binary-classified dense singleton writes 16 bits without drawing, charges {fee} preparation units including {classifier} for classification"
 
 
+private def checkVertexHorizon : IO Unit := do
+  let dense : Adjacency 33 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+  let tiny := raw (1/32)
+  let weights : Weights 33 := Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s = t then BinaryRational.zero else if s = 0 then BinaryRational.one else tiny
+  let [cut] := CertifiedVertexHorizonEdgeFamily.cuts dense weights |
+    throw (IO.userError "expected one cut on the 33-vertex dense input")
+  unless cut.card == 1056 && decide ((1, 2) ∈ cut) && decide ((0, 1) ∈ cut) do
+    throw (IO.userError "full allowance did not select the one-thirty-second arc and all actual arcs")
+  IO.println "PASS dense 33-vertex input uses one original cut with 1056 arcs at the factor-16 allowance"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -413,3 +425,4 @@ def main : IO Unit := do
   checkComputedCorridorBits
   checkCertifiedCorridorBits
   checkMeasuredPaidCorridorWire
+  checkVertexHorizon

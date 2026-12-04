@@ -1448,3 +1448,23 @@ entire tape unread. The concrete dense witness certifies the cut in Lean.
 The executable check writes all 16 bits and records 13,975 preparation units,
 including 10,234 for binary classification. The fallback certificate and the
 complete structural machine-time theorem have separate obligations.
+
+### Certified small-dimension families and the literal shortcut bound
+
+`CertifiedVertexHorizonEdgeFamily.cuts` spends the whole factor-sixteen
+marginal allowance on a singleton when the certified factor bounds the simple
+path length. Its fallback preserves the original graph and weights.
+`cuts_spec` proves a positive family of valid cuts and original-factor
+marginals. `cuts_short` gives size at most `max 1 (2*n)` through 33 vertices
+for every original budget and any arc density. Above unit total the family is
+a singleton in that range. At total weight at most one the size bound holds
+for every dimension. The general unrestricted dense near-linear bound
+remains open.
+
+`CertifiedPaidCorridorWire.drawBinaryOnSource_polynomial_shortcut` bounds the
+sum of recorded parser, preparation and writer work by a single polynomial
+in the literal source length when the original paid-mask shortcut hypothesis
+holds. The call emits every bit of the selected mask, consumes no randomness,
+and retains the whole tape. The polynomial bounds the recorded work of the
+proved branch. Full addressed-machine bit time and fallback runtime have
+separate obligations.

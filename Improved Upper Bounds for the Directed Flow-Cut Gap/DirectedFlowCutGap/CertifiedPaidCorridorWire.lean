@@ -100,4 +100,81 @@ theorem drawBinaryOnSource_shortcut {source : Bits} {n : ℕ} {A : Adjacency n} 
     (CertifiedPaidCorridorMask.tryMaskBinary A w).2⟩ : Σ _ : ℕ, Option Output × ℕ) = _
   rw [same, selected]
 
+theorem shortcutBudget_mono {n m : ℕ} (dimension : n ≤ m) (sourceLength width : ℕ) :
+    shortcutBudget n sourceLength width ≤ shortcutBudget m sourceLength width := by
+  have parser : MeasuredRescaleWire.unpackBudget n sourceLength ≤ MeasuredRescaleWire.unpackBudget m sourceLength := by
+    change ChargedSourceAssembly.parseBudget sourceLength + (20*n*n+12*n+8) + 5 ≤
+      ChargedSourceAssembly.parseBudget sourceLength + (20*m*m+12*m+8) + 5
+    gcongr
+  have classified : MeasuredCertifiedPaidFactor.budget n width ≤ MeasuredCertifiedPaidFactor.budget m width := by
+    unfold MeasuredCertifiedPaidFactor.budget BinaryFractionalRows.sumBound
+    gcongr
+  have heavy : MeasuredHeavyMask.budgetAt n width (n+3) ≤ MeasuredHeavyMask.budgetAt m width (m+3) := by
+    change n*n*(2048*(width+(n+3)+1)^2+5)+(28*n*n+16*n+10) ≤
+      m*m*(2048*(width+(m+3)+1)^2+5)+(28*m*m+16*m+10)
+    gcongr
+  have scanned : RationalFactorTunedResidual.paidMaskWorkBudget n width ≤
+      RationalFactorTunedResidual.paidMaskWorkBudget m width := by
+    unfold RationalFactorTunedResidual.paidMaskWorkBudget
+    gcongr
+  have flattened : n*n*14 + EncodedRoundingInput.arrayBound (n*n) ≤
+      m*m*14 + EncodedRoundingInput.arrayBound (m*m) := by
+    unfold EncodedRoundingInput.arrayBound
+    gcongr
+  have written : MeasuredCorridorMaskOutput.budget n ≤ MeasuredCorridorMaskOutput.budget m := by
+    unfold MeasuredCorridorMaskOutput.budget EncodedRoundingInput.arrayBound AddressedVectorSetup.readManyBudget
+      AddressedVectorSetup.packBudget AddressedVectorSetup.heapBudget AddressedVectorRead.budget
+      AddressedVectorRead.keyBudget
+    dsimp only
+    gcongr
+  exact Nat.add_le_add (Nat.add_le_add parser (Nat.add_le_add classified (Nat.add_le_add scanned flattened))) written
+
+/-- Give the recorded shortcut bound using only the literal source length. -/
+theorem drawBinaryOnSource_size_shortcut {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n, A, w⟩) (tape : Bits)
+    (guaranteed : originalTotal A w < 1 ∨ n-1 ≤ 8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w)) :
+    ∃ mask paid, (drawBinaryOnSource source tape).1 =
+      some ⟨n, (some ⟨some mask.toList, 0, paid, (tape, 0)⟩, (CertifiedPaidCorridorMask.tryMaskBinary A w).2)⟩ ∧
+      (drawBinaryOnSource source tape).2 + (CertifiedPaidCorridorMask.tryMaskBinary A w).2 + paid ≤
+        shortcutBudget source.length source.length (source.length+1) ∧ Good A w (toCut mask) ∧
+      ∀ e ∈ toCut mask, (1 : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
+  obtain ⟨mask, paid, chosen, bounded, valid, marginal⟩ := drawBinaryOnSource_shortcut decoded tape guaranteed
+  exact ⟨mask, paid, chosen, bounded.trans (shortcutBudget_mono (MeasuredRescaleWire.unpack_fields decoded).1 _ _),
+    valid, marginal⟩
+
+open Polynomial in
+/-- A one-variable polynomial for the recorded shortcut work. -/
+noncomputable def sourceShortcutPolynomial : Polynomial ℕ :=
+  let length : Polynomial ℕ := X
+  let cells := length * length
+  let width := length + 1
+  let parser := ChargedSourceAssembly.parsePolynomial + (20*length*length+12*length+8) + 5
+  let mass := cells * (2048*((cells+1)*(width+1)+1)^2+4)+1
+  let classifier := mass + 4096*(cells*(width+1)+2)^2 + 20*length*length + 12*length + 12
+  let scan := cells*(2048*(width+(length+3)+1)^2+5)+(28*length*length+16*length+10)
+  let paid := 16*(length+1)^2+8+scan+4+(6*length*length+8)
+  let table := cells^2 + 15*cells + 2
+  let writer := cells*9+table + AddressedVectorSetup.readManyBudget cells cells (cells+2) 1 + (2*cells+1)
+  parser + (classifier + (paid + (cells*14+table))) + writer
+
+open Polynomial in
+theorem sourceShortcutPolynomial_eval (length : ℕ) :
+    sourceShortcutPolynomial.eval length = shortcutBudget length length (length+1) := by
+  simp only [sourceShortcutPolynomial, AddressedVectorSetup.readManyBudget_eval, eval_add, eval_mul, eval_pow,
+    eval_ofNat, eval_X, eval_one, ChargedSourceAssembly.parsePolynomial_eval]
+  rfl
+
+theorem drawBinaryOnSource_polynomial_shortcut {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n, A, w⟩) (tape : Bits)
+    (guaranteed : originalTotal A w < 1 ∨ n-1 ≤ 8 * RationalCheckedCorridorFamily.lowerFactor n (originalTotal A w)) :
+    ∃ mask paid, (drawBinaryOnSource source tape).1 =
+      some ⟨n, (some ⟨some mask.toList, 0, paid, (tape, 0)⟩, (CertifiedPaidCorridorMask.tryMaskBinary A w).2)⟩ ∧
+      (drawBinaryOnSource source tape).2 + (CertifiedPaidCorridorMask.tryMaskBinary A w).2 + paid ≤
+        sourceShortcutPolynomial.eval source.length ∧ Good A w (toCut mask) ∧
+      ∀ e ∈ toCut mask, (1 : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) := by
+  rw [sourceShortcutPolynomial_eval]
+  exact drawBinaryOnSource_size_shortcut decoded tape guaranteed
+
 end DirectedFlowCutGap.CertifiedPaidCorridorWire
