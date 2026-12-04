@@ -13292,3 +13292,13 @@ eleven original incidences, with at most one opposite partner at every
 retained incidence.
 
 [Arbitrary lower bounds on both original averages](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L132) · [Positive mass and exact retention](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L145) · [Distinct nonempty half-five-free family](OnlineReachabilityPreservers/HalfFiveDenseNestedTileAudit.lean#L161).
+
+**Failure of the zero-erasure component omission test.**
+In the dense tiled family, every compatible marking leaves all occupied
+cells unmarked. Each tile contributes a distinct four-clique component
+with no permitted local certificate. With eleven original incidences
+per tile, omitting at least four exceeds the budget when no cells are
+erased first, including under the canonical marking. The nested repair
+above still retains nine of every eleven cells.
+
+[Forced unmarking](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L52) · [Component loss lower bound](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L321) · [All compatible markings](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L367) · [Distinct half-five-free rows at arbitrary density](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L383) · [Canonical test failure](OnlineReachabilityPreservers/HalfFiveDenseOmissionAudit.lean#L415).
