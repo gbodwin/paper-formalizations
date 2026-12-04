@@ -327,6 +327,74 @@ theorem highDegreeBranchingCount_le {V : Type*} [Fintype V] [DecidableEq V] {p :
   intro i _
   exact card_le_card (fun x on => mem_filter.mpr ⟨(mem_filter.mp on).1,(mem_filter.mp on).2.2⟩)
 
+/-- Delete a branching incidence only if its vertex still needs copying
+at the chosen degree width. -/
+noncomputable def discardHighDegreeBranching {V : Type*} [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (B : ℕ) (i : Fin p) : List V := by
+  classical
+  exact (rows i).filter fun x => decide (¬
+    (B < (occurrences (fun j => (rows j).toFinset) x).card ∧ MultipleLaterOppositePartners rows i x))
+
+theorem discardHighDegreeBranching_sublist {V : Type*} [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (B : ℕ) (i : Fin p) :
+    (discardHighDegreeBranching rows B i).Sublist (rows i) := List.filter_sublist
+
+theorem discardHighDegreeBranching_mass {V : Type*} [Fintype V] [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (B : ℕ) :
+    (∑ i, (discardHighDegreeBranching rows B i).length) + highDegreeBranchingCount rows B =
+      ∑ i, (rows i).length := by
+  classical
+  rw [highDegreeBranchingCount,← sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  let bad (x : V) :=
+    B < (occurrences (fun j => (rows j).toFinset) x).card ∧ MultipleLaterOppositePartners rows i x
+  have keptSimple := (discardHighDegreeBranching_sublist rows B i).nodup (simple i)
+  have eq : (discardHighDegreeBranching rows B i).toFinset =
+      (rows i).toFinset.filter (fun x => ¬ bad x) := by
+    ext x
+    simp only [discardHighDegreeBranching,bad,List.mem_toFinset,List.mem_filter,decide_eq_true_eq,mem_filter]
+  rw [← List.toFinset_card_of_nodup keptSimple,eq,
+    ← List.toFinset_card_of_nodup (simple i),add_comm]
+  exact card_filter_add_card_filter_not bad
+
+theorem not_high_degree_branching_after_pruning {V : Type*} [DecidableEq V] {p : ℕ}
+    {rows kept : Fin p → List V} {B : ℕ} (simple : ∀ i, (rows i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (discardHighDegreeBranching rows B i))
+    {i : Fin p} {x : V} (on : x ∈ kept i)
+    (high : B < (occurrences (fun j => (kept j).toFinset) x).card) :
+    ¬ MultipleLaterOppositePartners kept i x := by
+  intro branch
+  have original (j : Fin p) : (kept j).Sublist (rows j) :=
+    (sub j).trans (discardHighDegreeBranching_sublist rows B j)
+  have deg : (occurrences (fun j => (kept j).toFinset) x).card ≤
+      (occurrences (fun j => (rows j).toFinset) x).card := by
+    apply card_le_card
+    intro j seen
+    have old := (original j).subset (List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp seen))
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr old)
+  have keptPruned := (sub i).subset on
+  have notBad : ¬ (B < (occurrences (fun j => (rows j).toFinset) x).card ∧
+      MultipleLaterOppositePartners rows i x) := by
+    simpa only [discardHighDegreeBranching,List.mem_filter,decide_eq_true_eq] using
+      (List.mem_filter.mp keptPruned).2
+  exact notBad ⟨high.trans_le deg,branch.of_sublists simple original⟩
+
+theorem highDegreeBranchingCount_eq_zero_after_pruning {V : Type*} [Fintype V] [DecidableEq V]
+    {p : ℕ} {rows kept : Fin p → List V} {B : ℕ} (simple : ∀ i, (rows i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (discardHighDegreeBranching rows B i)) :
+    highDegreeBranchingCount kept B = 0 := by
+  classical
+  unfold highDegreeBranchingCount
+  apply sum_eq_zero
+  intro i _
+  apply card_eq_zero.mpr
+  apply eq_empty_iff_forall_notMem.mpr
+  intro v on
+  obtain ⟨present,high,branch⟩ := mem_filter.mp on
+  exact not_high_degree_branching_after_pruning simple sub (List.mem_toFinset.mp present) high branch
+
 /-- Delete branching incidences only at overfull vertices. At every
 other vertex keep the complete incidence group unchanged. -/
 theorem exists_capped_opposite_sublists_of_high_degree_branching_count
@@ -336,39 +404,15 @@ theorem exists_capped_opposite_sublists_of_high_degree_branching_count
       (∀ v, ∃ groups, CappedPathPartition (occurrences (fun i => (kept i).toFinset) v)
         (OppositeAtVertex kept v) B groups) ∧
       B*(∑ i, (rows i).length) ≤ (B+1)*(∑ i, (kept i).length) + B*highDegreeBranchingCount rows B := by
-  classical
-  let bad (i : Fin p) (x : V) :=
-    B < (occurrences (fun j => (rows j).toFinset) x).card ∧ MultipleLaterOppositePartners rows i x
-  let pruned (i : Fin p) := (rows i).filter fun x => decide (¬ bad i x)
-  have prunedSub (i : Fin p) : (pruned i).Sublist (rows i) := List.filter_sublist
+  let pruned := discardHighDegreeBranching rows B
+  have prunedSub (i : Fin p) : (pruned i).Sublist (rows i) :=
+    discardHighDegreeBranching_sublist rows B i
   have prunedSimple (i : Fin p) : (pruned i).Nodup := (prunedSub i).nodup (simple i)
-  have noBranch {i x} (high : B < (occurrences (fun j => (pruned j).toFinset) x).card)
-      (on : x ∈ pruned i) : ¬ MultipleLaterOppositePartners pruned i x := by
-    intro branch
-    have bound : (occurrences (fun j => (pruned j).toFinset) x).card ≤
-        (occurrences (fun j => (rows j).toFinset) x).card := by
-      apply card_le_card
-      intro j seen
-      exact mem_occurrences.mpr (List.mem_toFinset.mpr ((prunedSub j).subset
-        (List.mem_toFinset.mp (mem_occurrences (marks := fun j => (pruned j).toFinset) |>.mp seen))))
-    exact (of_decide_eq_true (List.mem_filter.mp on).2 : ¬bad i x)
-      ⟨high.trans_le bound,branch.of_sublists simple prunedSub⟩
-  have branchCharge : (∑ i, (pruned i).length) + highDegreeBranchingCount rows B =
-      ∑ i, (rows i).length := by
-    rw [highDegreeBranchingCount,← sum_add_distrib]
-    apply sum_congr rfl
-    intro i _
-    have eq : (pruned i).toFinset =
-        (rows i).toFinset.filter (fun x => ¬ bad i x) := by
-      ext x
-      simp [pruned]
-    rw [← List.toFinset_card_of_nodup (prunedSimple i),eq,
-      ← List.toFinset_card_of_nodup (simple i),add_comm]
-    exact card_filter_add_card_filter_not (bad i)
   obtain ⟨kept,sub,groups,paid⟩ := exists_capped_opposite_sublists_of_unique_later_at_high_degree
-    pruned prunedSimple B (fun {_ _} high on => noBranch high on)
+    pruned prunedSimple B (fun {_ _} high on =>
+      not_high_degree_branching_after_pruning simple (fun i => List.Sublist.refl _) on high)
   refine ⟨kept,fun i => (sub i).trans (prunedSub i),groups,?_⟩
-  rw [← branchCharge,Nat.mul_add]
+  rw [← discardHighDegreeBranching_mass rows simple B,Nat.mul_add]
   exact Nat.add_le_add_right paid _
 
 /-- Pay for branching only where the original upper degree width

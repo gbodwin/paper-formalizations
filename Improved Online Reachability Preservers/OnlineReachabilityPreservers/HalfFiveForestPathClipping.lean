@@ -46,17 +46,16 @@ theorem discardMultipleLaterPartners_mass {V : Type*} [Fintype V] [DecidableEq V
     ← List.toFinset_card_of_nodup (simple i),add_comm]
   exact card_filter_add_card_filter_not (fun x => MultipleLaterOppositePartners rows i x)
 
-/-- Clip each direct-opposite row component, then pay for branching
-only on the surviving system. The two charges share the budget with
-any earlier rowwise deletions. -/
-theorem regularization_list_frozen_half_five_of_opposite_path_excess_after_sublist {n p : ℕ}
+/-- After path clipping, charge just the branching cells still above
+the original upper degree width. -/
+theorem regularization_list_frozen_half_five_of_opposite_path_excess_and_high_degree_branching {n p : ℕ}
     (rows kept : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (sub : ∀ i, (kept i).Sublist (rows i))
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
     (paid : let M := ∑ i, (rows i).length
       let L := 4*M/p
       M - (∑ i, (kept i).length) + shortReturnPathExcessMass kept L 4 +
-        multipleLaterPartnerCount (clipShortReturnPathComponents kept L 4) ≤ M/4) :
+        highDegreeBranchingCount (clipShortReturnPathComponents kept L 4) (4*M/n) ≤ M/4) :
     let M := ∑ i, (rows i).length
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -76,9 +75,56 @@ theorem regularization_list_frozen_half_five_of_opposite_path_excess_after_subli
   have clippedFree : HalfBridgeFree (Before clipped) 5 :=
     localOrderAdmissible_of_sublist (half := true) (k := 5) simple toRows free
   have room := clipShortReturnPathComponents_room kept keptSimple L 4
-  change M-S+E+multipleLaterPartnerCount clipped ≤ M/4 at paid
-  exact regularization_list_frozen_half_five_of_component_room_and_repair_mass_with_path_cutoff
+  change M-S+E+highDegreeBranchingCount clipped (4*M/n) ≤ M/4 at paid
+  exact regularization_list_frozen_half_five_of_component_room_and_high_degree_branching
     (M := M) clipped clippedSimple clippedFree hn hp dense long (by omega) (Or.inl rfl) room (by omega)
+
+/-- Delete overfull branching cells first, then clip recomputed
+direct-opposite row components. -/
+theorem regularization_list_frozen_half_five_of_high_degree_branching_then_opposite_path_excess {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (paid : let M := ∑ i, (rows i).length
+      highDegreeBranchingCount rows (4*M/n) +
+        shortReturnPathExcessMass (discardHighDegreeBranching rows (4*M/n)) (4*M/p) 4 ≤ M/4) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  let L := 4*M/p
+  let kept := discardHighDegreeBranching rows (4*M/n)
+  let E := shortReturnPathExcessMass kept L 4
+  have mass : (∑ i, (kept i).length) + highDegreeBranchingCount rows (4*M/n) = M :=
+    discardHighDegreeBranching_mass rows simple (4*M/n)
+  have branchFree : highDegreeBranchingCount (clipShortReturnPathComponents kept L 4) (4*M/n) = 0 :=
+    highDegreeBranchingCount_eq_zero_after_pruning simple (clipShortReturnPathComponents_sublist kept L 4)
+  apply regularization_list_frozen_half_five_of_opposite_path_excess_and_high_degree_branching rows kept simple free
+    (fun _ => List.filter_sublist) hn hp dense long
+  change highDegreeBranchingCount rows (4*M/n)+E ≤ M/4 at paid
+  change M-(∑ i, (kept i).length)+E+highDegreeBranchingCount (clipShortReturnPathComponents kept L 4) (4*M/n) ≤ M/4
+  omega
+
+/-- Clip each direct-opposite row component, then pay for branching
+only on the surviving system. The two charges share the budget with
+any earlier rowwise deletions. -/
+theorem regularization_list_frozen_half_five_of_opposite_path_excess_after_sublist {n p : ℕ}
+    (rows kept : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (sub : ∀ i, (kept i).Sublist (rows i))
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (paid : let M := ∑ i, (rows i).length
+      let L := 4*M/p
+      M - (∑ i, (kept i).length) + shortReturnPathExcessMass kept L 4 +
+        multipleLaterPartnerCount (clipShortReturnPathComponents kept L 4) ≤ M/4) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_opposite_path_excess_and_high_degree_branching
+    rows kept simple free sub hn hp dense long
+  dsimp only at paid ⊢
+  exact (Nat.add_le_add_left (highDegreeBranchingCount_le _ _) _).trans paid
 
 /-- Erase branching incidences first, then use only the path-component
 excess still present in the recomputed rows. -/
@@ -143,6 +189,41 @@ theorem regularization_literal_frozen_half_five_of_branching_then_opposite_path_
   regularization_list_frozen_distinct_of_indexed (half := true) (k := 5) (retention := 100)
     rows distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
       regularization_list_frozen_half_five_of_branching_then_opposite_path_excess
+        rows simple free hn hp dense long paid
+
+theorem regularization_literal_frozen_half_five_of_opposite_path_excess_and_high_degree_branching {n p : ℕ}
+    (rows kept : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (nonempty : ∀ i, rows i ≠ []) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (sub : ∀ i, (kept i).Sublist (rows i))
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (paid : let M := ∑ i, (rows i).length
+      let L := 4*M/p
+      M - (∑ i, (kept i).length) + shortReturnPathExcessMass kept L 4 +
+        highDegreeBranchingCount (clipShortReturnPathComponents kept L 4) (4*M/n) ≤ M/4) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := true) (k := 5) (retention := 100)
+    rows distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_half_five_of_opposite_path_excess_and_high_degree_branching
+        rows kept simple free sub hn hp dense long paid
+
+theorem regularization_literal_frozen_half_five_of_high_degree_branching_then_opposite_path_excess {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (nonempty : ∀ i, rows i ≠ []) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (paid : let M := ∑ i, (rows i).length
+      highDegreeBranchingCount rows (4*M/n) +
+        shortReturnPathExcessMass (discardHighDegreeBranching rows (4*M/n)) (4*M/p) 4 ≤ M/4) :
+    let M := ∑ i, (rows i).length
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧ (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_distinct_of_indexed (half := true) (k := 5) (retention := 100)
+    rows distinct nonempty simple free (by decide) hn hp dense (by decide) fun long =>
+      regularization_list_frozen_half_five_of_high_degree_branching_then_opposite_path_excess
         rows simple free hn hp dense long paid
 
 end OnlineReachabilityPreservers
