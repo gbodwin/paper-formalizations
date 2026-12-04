@@ -1944,6 +1944,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare minimized charges](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L219)
   · [Indexed regularization](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L224)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactContactUnion.lean#L251).
+- Fix one original-rank cut on a closing row and take any family of
+  surviving triangles crossing it. Assume simple original rows, unique
+  pairwise intersections, and full exclusion through five. Connect the
+  two supporting rows of each triangle. Every nonempty subset of these
+  edges has a supporting row
+  incident to just one edge. Within a supporting row, the corners
+  follow the order of the opposite contacts on the closing row. If
+  a corner has both an earlier and a later neighbor on its row, its
+  opposite supporting row is a leaf.
+  [Order on the first supporting row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L64)
+  · [Order on the second supporting row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L81)
+  · [Interior corner on the first row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L163)
+  · [Interior corner on the second row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L187)
+  · [Leaf in every nonempty subset](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L337).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
