@@ -39,7 +39,7 @@ def HasRetainedSixStepRepeat (paths : I → List V) (pieces : J → List V) (par
     ∀ a : Fin 6, parent (arc a) = walk.row a.val ∧
       Before pieces (arc a) (walk.vertex a.val) (walk.vertex (a.val+1))
 
-private theorem DisjointContiguousPieces.simple_of_simple_source
+theorem DisjointContiguousPieces.simple_of_simple_source
     {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent) (simple : ∀ i, (paths i).Nodup)
     (j : J) : (pieces j).Nodup := by

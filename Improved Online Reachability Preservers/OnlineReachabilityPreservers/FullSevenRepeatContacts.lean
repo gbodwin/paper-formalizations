@@ -185,7 +185,9 @@ noncomputable def exposedCyclicTriangleRowPairs [Fintype I]
     ExposedCyclicTriangleRowPair paths pieces parent pair.1 pair.2
 
 omit [Fintype J] [Fintype V] in
-private theorem twice_disjoint_contact_packing_le_row_pairs
+/-- A pair of different contact charges per packed set needs two
+different ordered row pairs, by uniqueness of label intersections. -/
+theorem twice_disjoint_contact_packing_le_row_pairs
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →

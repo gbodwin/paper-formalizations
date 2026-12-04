@@ -1488,9 +1488,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   have mass at least both positive budgets. The literal version takes
   distinct nonempty input paths.
   [Both contacts on a cyclic triangle](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L162)
-  · [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L332)
-  · [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L401)
-  · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L428).
+  · [Mask cost at most the row-pair count](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L334)
+  · [Indexed cleaning with ordinary cuts](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L403)
+  · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L430).
 - Consecutive cuts can also be shifted independently on each long
   row. Rows of length at most \(L\) stay together, and pieces on longer
   rows still have length at most \(L\). For \(p>0\), \(8p\le M\), and
@@ -1517,7 +1517,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   result includes the elementary low-mass case and a distinct nonempty
   version for literal input paths.
   [Contacts exposed by the pieces](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L79)
-  · [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L351)
+  · [Deletion bound using exposed pairs](OnlineReachabilityPreservers/FullSevenRepeatContacts.lean#L353)
   · [Shift selection by span](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L147)
   · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L207)
   · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExposedTriangleSpans.lean#L234).
@@ -1586,6 +1586,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Local erasure](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L742)
   · [From original erasure to a split-triangle cover](OnlineReachabilityPreservers/FullSevenSplitTriangleCover.lean#L47)
   · [The same budget-sized mask works at every shift](OnlineReachabilityPreservers/FullSevenTriangleFanSpanAudit.lean#L842).
+- An initial original-incidence mask can also leave some split
+  triangles for a second repair. Count only ordered pairs formed by the
+  parent of a surviving split comparison and the parent of either of its
+  two surviving legs. Each surviving split triangle supplies a two-cell
+  set from the endpoints of its split comparison. A maximum disjoint
+  packing of these sets uses two distinct ordered pairs per packed
+  set. Its union therefore covers the remaining split triangles with
+  at most one additional original-incidence deletion per counted pair.
+  Take simple input rows with unique intersections and full-bridge
+  exclusion through seven, with mass \(M\) at least both positive
+  starting budgets and consecutive cuts meeting the width and cut-count
+  bounds. If five times the initial mask size plus five times the
+  residual pair count is at most \(M\), this gives the frozen \(M/104\)
+  result. The literal version takes and returns distinct nonempty paths.
+  [Surviving ordered row pairs](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L28)
+  · [Monotonicity under deleting incidences](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L38)
+  · [Combined incidence and pair cover](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L127)
+  · [Indexed frozen regularization](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L178)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTrianglePairs.lean#L205).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
