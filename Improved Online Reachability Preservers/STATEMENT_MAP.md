@@ -9629,3 +9629,13 @@ with vertex zero is a four-clique. An induced selection of these rows
 with at most one opposite neighbor per row therefore retains at most two
 of the four incidences at that vertex. This refutes a uniform pointwise
 two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L59) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L63) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L69).
+
+**Per-row forest repair.** For each row, join two of its labels when another
+row orders them oppositely. If these graphs are acyclic after excluding
+the marked incidences, select at least two thirds of the unmarked labels
+and retain every marked incidence. The retained rows have at most one
+opposite partner at each occurrence. For unmarked occurrences, two
+distinct partners would require distinct witness labels by half-two
+exclusion, contradicting the degree-one selection within that row. The
+repair yields an original-average half-five witness retaining at least
+one two-hundred-fiftieth of the starting mass. See [Two-thirds forest selection](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L15) · [Marked-cohort repair](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L123) · [Indexed guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L225) · [Unmarked specialization](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L257) · [Distinct nonempty guarantee with marks](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L273).
