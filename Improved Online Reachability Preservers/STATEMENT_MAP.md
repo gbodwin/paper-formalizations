@@ -8474,6 +8474,23 @@ indexed witness retains at least \(M/2\).
 · [Indexed half-mass witness](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L203)
 · [Distinct witness when support fits](OnlineReachabilityPreservers/HalfFiveShiftedTerminalBlocks.lean#L322).
 
+The degree shift can also break a join away from the terminal. Assign
+each projected pattern to one of four sites. These are its terminal,
+the common start, the first detour join, and the middle of the return. At the
+terminal, rule out a local collision. At an auxiliary site, separate
+the two ranks supporting that join. A safe shift within a given
+occupied-copy budget exists exactly when some assignment leaves a
+permitted offset at each occupied vertex and the resulting independent
+minimum support fits that budget. The criterion works on simple
+half-five-free input. When the original length cap holds, the
+minimum support can also be restricted and peeled under the stated
+ratio and retention inequality to obtain all four original-average
+caps inside both original budgets.
+[Four possible sites](OnlineReachabilityPreservers/HalfFiveShiftedBlockingSites.lean#L39)
+· [Permitted offsets at each vertex](OnlineReachabilityPreservers/HalfFiveShiftedBlockingSites.lean#L69)
+· [Equivalence with a bounded safe shift](OnlineReachabilityPreservers/HalfFiveShiftedBlockingSites.lean#L124)
+· [Original-average cleaning](OnlineReachabilityPreservers/HalfFiveShiftedBlockingSites.lean#L169).
+
 At each vertex, put the rows involved in any projected collision constraint
 first in its degree packing order. If those rows fit into one block of
 the original width, all collision rank inequalities hold. Each copy degree
