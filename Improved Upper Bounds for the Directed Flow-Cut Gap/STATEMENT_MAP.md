@@ -1111,3 +1111,18 @@ horizon at a fixed precision. The original-frame code proves cut
 validity, bounded fair-tape failure and marginals, and the exact unread
 suffix with enough bits. General profile preprocessing and the
 unrestricted near-linear family remain open.
+
+The [demand-path light-arc bound](DirectedFlowCutGap/WeakDecompositionDemandLightCount.lean)
+uses the original weight budget and exact factor. Let `W` be the original
+total edge weight, `α = efg n W`, and `C` the total after clipping each
+arc weight at one. For positive `α`, take the light cutoff
+`d = 1 / (4 α k)`, where `n ≤ k`. If every simple path for an original
+threshold demand contains at most `j ≤ k` arcs with positive clipped
+weight at most `d`, and `j C ≤ k`, the uniform family has horizon at
+most `smallMassHorizon n k W α` and marginal at most `16 α w(e)`.
+At factor zero a one-cut empty family suffices. The path-count
+hypothesis can be certified by vertex ranks. Every arc must preserve
+or increase rank, every positive light arc must increase rank, and
+the rank difference at each demanded pair must be at most `j`.
+The theorem gives a conditional finite family. The unrestricted dense
+case and certificate generation are separate obligations.

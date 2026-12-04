@@ -446,15 +446,19 @@ theorem originalLightCutoff_bounds {n k factor : ℕ} (nk : n≤k) (hk : 0<k) (p
     _=_ := eq
 
 set_option maxHeartbeats 1600000 in
-/-- A near-linear family at the exact original gap using per-tail removal thresholds. The common floor bounds the horizon, and the sum of removed row maxima bounds the path loss. -/
-theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : n≤k) (G : Digraph (Fin n))
+/-- Removing arcs preserves the original threshold demands after rescaling if
+the loss is bounded on every simple path for those demands. The budget
+condition pays for the rescaling from the original total weight. -/
+theorem edge_uniform_of_path_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : n≤k) (G : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (positive : 0 < efg n (totalEdgeWeight G w))
     (cutoff : Fin n → ℝ≥0)
     (floor : ∀ u, originalLightCutoff k (efg n (totalEdgeWeight G w)) ≤ cutoff u)
-    (boundedLoss : tailLightLoss G (fun e => min 1 (w e)) cutoff ≤ 1/4)
+    (loss : ℝ≥0) (boundedLoss : loss ≤ 1/4)
+    (pathLoss : ∀ s t, (s,t) ∈ edgeThresholdDemands G w → ∀ p : SimplePath G s t,
+      p.edgeWeight (tailLightWeight G (fun e => min 1 (w e)) cutoff) ≤ loss)
     (budget :
       let capped e := min 1 (w e)
-      totalEdgeWeight G capped ≤ (1-tailLightLoss G capped cutoff)*totalEdgeWeight G w+
+      totalEdgeWeight G capped ≤ (1-loss)*totalEdgeWeight G w+
         ∑ e, tailLightWeight G capped cutoff e) :
     let W := totalEdgeWeight G w
     let α : ℝ := efg n W
@@ -468,7 +472,6 @@ theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : 
   let α : ℝ := factor
   let capped (e : Fin n × Fin n) := min 1 (w e)
   let minimum := originalLightCutoff k factor
-  let loss := tailLightLoss G capped cutoff
   let scale : ℝ≥0 := 1-loss
   let actual := actualEdgeWeight G capped
   let kept (e : Fin n × Fin n) := if actual e ≤ cutoff e.1 then 0 else actual e
@@ -537,7 +540,7 @@ theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : 
       intro e member
       rw [split]
       exact (actualEdgeWeight_of_adj G capped (p.edge_adj member)).symm
-    have left := edge_path_tail_light_loss_le p capped cutoff
+    have left := pathLoss s t connected p
     have enough : scale≤p.edgeWeight kept := by
       apply tsub_le_iff_right.mpr
       exact order.trans (separated.trans_le (add_le_add_right left _))
@@ -574,6 +577,26 @@ theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : 
       _ ≤ 8*α*(adjusted e : ℝ) := probability e
       _ ≤ 8*α*(2*(w e : ℝ)) := mul_le_mul_of_nonneg_left compare (by positivity)
       _ = _ := by ring
+
+/-- A near-linear family at the exact original gap using per-tail removal thresholds. The common floor bounds the horizon, and the sum of removed row maxima bounds the path loss. -/
+theorem edge_uniform_of_tail_light_budget_at_scale {n k : ℕ} (hn : 0<n) (nk : n≤k) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (positive : 0 < efg n (totalEdgeWeight G w))
+    (cutoff : Fin n → ℝ≥0)
+    (floor : ∀ u, originalLightCutoff k (efg n (totalEdgeWeight G w)) ≤ cutoff u)
+    (boundedLoss : tailLightLoss G (fun e => min 1 (w e)) cutoff ≤ 1/4)
+    (budget :
+      let capped e := min 1 (w e)
+      totalEdgeWeight G capped ≤ (1-tailLightLoss G capped cutoff)*totalEdgeWeight G w+
+        ∑ e, tailLightWeight G capped cutoff e) :
+    let W := totalEdgeWeight G w
+    let α : ℝ := efg n W
+    ∃ T ≤ smallMassHorizon n k W α, 0<T ∧
+      ∃ X : Fin T → Finset (Fin n × Fin n),
+        (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+        ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ)/(T : ℝ) ≤ 16*α*(w e : ℝ) := by
+  exact edge_uniform_of_path_light_budget_at_scale hn nk G w positive cutoff floor
+    (tailLightLoss G (fun e => min 1 (w e)) cutoff) boundedLoss
+    (fun _ _ _ p => edge_path_tail_light_loss_le p (fun e => min 1 (w e)) cutoff) budget
 
 /-- A feasible profile in the finite threshold sets suffices for the
 original-budget short family. -/
