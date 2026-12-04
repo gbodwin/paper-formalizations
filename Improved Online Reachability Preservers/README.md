@@ -13400,3 +13400,12 @@ witness meets both budgets, all four original-average caps, and retains
 at least one two-thousandth of the original mass.
 
 [Combining block repairs](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L23) · [Canonical blocks from opposite comparisons](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L118) · [Best proved bound in each block](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L206) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L220) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L235).
+
+For simple rows with no half bridge through size two, each incidence
+has the same canonical marked or unmarked status in its block, and all shared labels of each opposite pair
+belong to one block. The total protected mass and unmarked overlap
+excess are therefore exact sums of their block contributions.
+The sum of the separately rounded block estimates is at least the
+whole-family estimate. This also covers the maximum-overlap formula,
+whose unrounded guarantee improves when the bound on overlap decreases.
+[Canonical marking within a block](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L31) · [Unique owner of each opposite pair](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L110) · [Exact unmarked overlap-excess sum](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L212) · [Dominance of the blockwise retention bound](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L274).
