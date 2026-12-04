@@ -64,31 +64,131 @@ noncomputable def activeClosingContactCells (paths : I → List V)
 private noncomputable def contactsPairGroup (paths : I → List V) (cell : I × V) : Finset (I × I) :=
   univ.filter fun pair => pairClosingContact paths pair = some cell
 
-private noncomputable def contactClosingPhaseEnvelope (paths : I → List V) (L : ℕ)
-    (initial : Finset (I × V)) (cell : I × V) : Finset (Fin L) :=
-  (contactsPairGroup paths cell).biUnion (survivingPairClosingPhases paths L initial)
+/-- The possible phases of a closing row for one family of triangle events. -/
+noncomputable def pairShiftEventPhases (paths : I → List V) (L : ℕ)
+    (patterns : Finset (TriangleShiftPattern I V)) : Finset (Fin L) :=
+  patterns.biUnion fun t => t.closingPhases paths L
+
+/-- Pay by a closing-row phase count or by the sum of the joint event counts. -/
+noncomputable def pairShiftEventCharge (paths : I → List V) (L : ℕ)
+    (patterns : Finset (TriangleShiftPattern I V)) : ℕ :=
+  min (L^2*(pairShiftEventPhases paths L patterns).card)
+    (∑ t ∈ patterns, (t.closingPhases paths L).card*(t.firstPhases paths L).card*(t.secondPhases paths L).card)
+
+private noncomputable def contactPhaseEnvelopeFor (paths : I → List V) {L : ℕ}
+    (phases : I × I → Finset (Fin L)) (cell : I × V) : Finset (Fin L) :=
+  (contactsPairGroup paths cell).biUnion phases
+
+/-- Cap a contact's charge by its phase union and the sum of its pair caps. -/
+noncomputable def contactPhaseCostFor (paths : I → List V) {L : ℕ}
+    (phases : I × I → Finset (Fin L)) (cap : I × I → ℕ) (cell : I × V) : ℕ :=
+  min (L^2*(contactPhaseEnvelopeFor paths phases cell).card)
+    (∑ pair ∈ contactsPairGroup paths cell, cap pair)
+
+/-- Sum the caps for original closing contacts across all rows. -/
+noncomputable def contactPhaseChargeFor (paths : I → List V) {L : ℕ}
+    (phases : I × I → Finset (Fin L)) (cap : I × I → ℕ) : ℕ :=
+  ∑ cell : I × V, contactPhaseCostFor paths phases cap cell
+
+omit [LinearOrder I] [Fintype I] [Fintype V] in
+theorem pairShiftEventPhases_mono (paths : I → List V) (L : ℕ)
+    {narrow wide : Finset (TriangleShiftPattern I V)} (subset : narrow ⊆ wide) :
+    pairShiftEventPhases paths L narrow ⊆ pairShiftEventPhases paths L wide := by
+  intro offset on
+  obtain ⟨t, member, phase⟩ := mem_biUnion.mp on
+  exact mem_biUnion.mpr ⟨t,subset member,phase⟩
+
+omit [LinearOrder I] [Fintype I] [Fintype V] in
+theorem pairShiftEventCharge_mono (paths : I → List V) (L : ℕ)
+    {narrow wide : Finset (TriangleShiftPattern I V)} (subset : narrow ⊆ wide) :
+    pairShiftEventCharge paths L narrow ≤ pairShiftEventCharge paths L wide := by
+  classical
+  unfold pairShiftEventCharge
+  exact min_le_min (Nat.mul_le_mul_left _ (card_le_card (pairShiftEventPhases_mono paths L subset)))
+    (sum_le_sum_of_subset_of_nonneg subset (fun _ _ _ => Nat.zero_le _))
+
+omit [Fintype V] in
+theorem contactPhaseCostFor_congr_row (paths : I → List V) {L : ℕ}
+    {left right : I × I → Finset (Fin L)} {costLeft costRight : I × I → ℕ}
+    (cell : I × V)
+    (phases : ∀ pair, pair.1 = cell.1 → left pair = right pair)
+    (caps : ∀ pair, pair.1 = cell.1 → costLeft pair = costRight pair) :
+    contactPhaseCostFor paths left costLeft cell = contactPhaseCostFor paths right costRight cell := by
+  classical
+  let group := contactsPairGroup paths cell
+  have envelope : group.biUnion left = group.biUnion right :=
+    biUnion_congr rfl (fun pair on => phases pair (pairClosingContact_fst (mem_filter.mp on).2))
+  have charge : ∑ pair ∈ group, costLeft pair = ∑ pair ∈ group, costRight pair :=
+    sum_congr rfl (fun pair on => caps pair (pairClosingContact_fst (mem_filter.mp on).2))
+  change min (L^2*(group.biUnion left).card) (∑ pair ∈ group, costLeft pair) =
+    min (L^2*(group.biUnion right).card) (∑ pair ∈ group, costRight pair)
+  rw [envelope, charge]
+
+omit [Fintype V] in
+theorem contactPhaseCostFor_mono (paths : I → List V) {L : ℕ}
+    {left right : I × I → Finset (Fin L)} {costLeft costRight : I × I → ℕ}
+    (phases : ∀ pair, left pair ⊆ right pair) (caps : ∀ pair, costLeft pair ≤ costRight pair)
+    (cell : I × V) :
+    contactPhaseCostFor paths left costLeft cell ≤ contactPhaseCostFor paths right costRight cell := by
+  classical
+  let group := contactsPairGroup paths cell
+  change min (L^2*(group.biUnion left).card) (∑ pair ∈ group, costLeft pair) ≤
+    min (L^2*(group.biUnion right).card) (∑ pair ∈ group, costRight pair)
+  have envelope : group.biUnion left ⊆ group.biUnion right := by
+    intro offset on
+    obtain ⟨pair, present, allowed⟩ := mem_biUnion.mp on
+    exact mem_biUnion.mpr ⟨pair,present,phases pair allowed⟩
+  exact min_le_min (Nat.mul_le_mul_left _ (card_le_card envelope)) (sum_le_sum (fun pair _ => caps pair))
 
 /-- For each contact, cap the chance of any of its ordered pairs
 appearing by the union of their allowed closing phases. -/
 noncomputable def activeContactJointPhaseCharge (paths : I → List V) (L : ℕ)
     (initial : Finset (I × V)) : ℕ :=
-  ∑ cell : I × V, min (L^2*(contactClosingPhaseEnvelope paths L initial cell).card)
-    (∑ pair ∈ contactsPairGroup paths cell, survivingPairJointPhaseCost paths L initial pair)
+  contactPhaseChargeFor paths (survivingPairClosingPhases paths L initial)
+    (survivingPairJointPhaseCost paths L initial)
 
 /-- The phase cap for a realized contact is bounded by the charge
 for choosing its deletion in advance. -/
 theorem activeContactJointPhaseCharge_le_capped (paths : I → List V) (L : ℕ)
     (initial : Finset (I × V)) :
     activeContactJointPhaseCharge paths L initial ≤ contactCappedJointPhaseCharge paths L initial := by
-  unfold activeContactJointPhaseCharge contactCappedJointPhaseCharge
+  unfold activeContactJointPhaseCharge contactPhaseChargeFor contactPhaseCostFor contactCappedJointPhaseCharge
   apply sum_le_sum
   intro cell _
-  have width : (contactClosingPhaseEnvelope paths L initial cell).card ≤ L :=
+  have width : (contactPhaseEnvelopeFor paths (survivingPairClosingPhases paths L initial) cell).card ≤ L :=
     (card_le_univ _).trans_eq (Fintype.card_fin _)
   refine min_le_min ?_ le_rfl
   calc
     _ ≤ L^2*L := Nat.mul_le_mul_left _ width
     _ = _ := by ring
+
+theorem exists_shifted_offsets_with_contact_bounds {paths : I → List V} {L : ℕ}
+    (positive : 0 < L) (enough : 3 ≤ Fintype.card I)
+    (phases : I × I → Finset (Fin L)) (cap : I × I → ℕ)
+    (active : (I → Fin L) → Finset (I × I)) (cutWeight contactWeight : ℕ)
+    (covered : ∀ offset pair, pair ∈ active offset →
+      offset pair.1 ∈ phases pair)
+    (bounds : ∀ pair, ((univ : Finset (I → Fin L)).filter (fun offset => pair ∈ active offset)).card ≤
+      L^(Fintype.card I-3)*cap pair) :
+    ∃ offset : I → Fin L,
+      L^3*(cutWeight*(shiftedRankCuts (fun i => (paths i).length) offset).card+
+        contactWeight*(activeClosingContactCells paths (active offset)).card) ≤
+      L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
+        contactWeight*contactPhaseChargeFor paths phases cap := by
+  classical
+  apply exists_shifted_offsets_with_pair_count_caps positive enough (fun i => (paths i).length)
+    cutWeight contactWeight (fun offset => activeClosingContactCells paths (active offset))
+  intro cell
+  refine (card_le_card ?_).trans (shifted_group_active_phase_count_le enough cell.1
+    (contactPhaseEnvelopeFor paths phases cell) (contactsPairGroup paths cell) active
+    cap ?_ (fun pair _ => bounds pair))
+  · intro offset on
+    obtain ⟨_, present⟩ := mem_filter.mp on
+    obtain ⟨_, pair, inside, assigned⟩ := mem_filter.mp present
+    exact mem_filter.mpr ⟨mem_univ _, pair, mem_filter.mpr ⟨mem_univ _, assigned⟩, inside⟩
+  · intro offset pair inGroup inside
+    have row := pairClosingContact_fst (mem_filter.mp inGroup).2
+    exact mem_biUnion.mpr ⟨pair,inGroup,row ▸ covered offset pair inside⟩
 
 theorem exists_shifted_offsets_with_closing_contact_budget {paths : I → List V} {L : ℕ}
     (positive : 0 < L) (enough : 3 ≤ Fintype.card I) (initial : Finset (I × V))
@@ -101,21 +201,9 @@ theorem exists_shifted_offsets_with_closing_contact_budget {paths : I → List V
       L^3*(cutWeight*(shiftedRankCuts (fun i => (paths i).length) offset).card+
         contactWeight*(activeClosingContactCells paths (active offset)).card) ≤
       L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
-        contactWeight*activeContactJointPhaseCharge paths L initial := by
-  classical
-  apply exists_shifted_offsets_with_pair_count_caps positive enough (fun i => (paths i).length)
-    cutWeight contactWeight (fun offset => activeClosingContactCells paths (active offset))
-  intro cell
-  refine (card_le_card ?_).trans (shifted_group_active_phase_count_le enough cell.1
-    (contactClosingPhaseEnvelope paths L initial cell) (contactsPairGroup paths cell) active
-    (survivingPairJointPhaseCost paths L initial) ?_ (fun pair _ => bounds pair))
-  · intro offset on
-    obtain ⟨_, present⟩ := mem_filter.mp on
-    obtain ⟨_, pair, inside, assigned⟩ := mem_filter.mp present
-    exact mem_filter.mpr ⟨mem_univ _, pair, mem_filter.mpr ⟨mem_univ _, assigned⟩, inside⟩
-  · intro offset pair inGroup inside
-    have row := pairClosingContact_fst (mem_filter.mp inGroup).2
-    exact mem_biUnion.mpr ⟨pair,inGroup,row ▸ covered offset pair inside⟩
+        contactWeight*activeContactJointPhaseCharge paths L initial :=
+  exists_shifted_offsets_with_contact_bounds positive enough (survivingPairClosingPhases paths L initial)
+    (survivingPairJointPhaseCost paths L initial) active cutWeight contactWeight covered bounds
 
 local notation "Before" => SourceAudit.BeforeIn
 
@@ -185,6 +273,46 @@ private theorem shifted_residual_pair_active_event {paths : I → List V} (index
     (fun h => Or.inl h.symm) (fun h => Or.inr h.symm)
   exact ⟨t, mem_filter.mpr ⟨on,row.symm,carried,⟨_,first⟩,⟨_,last⟩⟩, closes, first, last⟩
 
+/-- Choose shifted cuts using any sound family of triangle events for each
+ordered pair, and count the realized closing contacts. -/
+theorem exists_shifted_offsets_with_contact_patterns {paths : I → List V} {L : ℕ}
+    (positive : 0 < L) (enough : 3 ≤ Fintype.card I)
+    (patterns : I × I → Finset (TriangleShiftPattern I V))
+    (active : (I → Fin L) → Finset (I × I)) (cutWeight contactWeight : ℕ)
+    (permitted : ∀ pair t, t ∈ patterns pair → t.closing = pair.1 ∧
+      t.closing ≠ t.first ∧ t.closing ≠ t.second ∧ t.first ≠ t.second)
+    (events : ∀ offset pair, pair ∈ active offset →
+      ∃ t ∈ patterns pair, offset t.closing ∈ t.closingPhases paths L ∧
+        offset t.first ∈ t.firstPhases paths L ∧ offset t.second ∈ t.secondPhases paths L) :
+    ∃ offset : I → Fin L,
+      L^3*(cutWeight*(shiftedRankCuts (fun i => (paths i).length) offset).card+
+        contactWeight*(activeClosingContactCells paths (active offset)).card) ≤
+      L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
+        contactWeight*contactPhaseChargeFor paths (fun pair => pairShiftEventPhases paths L (patterns pair))
+          (fun pair => pairShiftEventCharge paths L (patterns pair)) := by
+  classical
+  have supported (pair : I × I) (t : TriangleShiftPattern I V) (on : t ∈ patterns pair)
+      (offset : I → Fin L) (h : offset t.closing ∈ t.closingPhases paths L) :
+      offset pair.1 ∈ pairShiftEventPhases paths L (patterns pair) := by
+    exact mem_biUnion.mpr ⟨t,on,(permitted pair t on).1 ▸ h⟩
+  have count (pair : I × I) : ((univ : Finset (I → Fin L)).filter (fun offset => pair ∈ active offset)).card ≤
+      L^(Fintype.card I-3)*pairShiftEventCharge paths L (patterns pair) := by
+    let family := patterns pair
+    refine (card_le_card ?_).trans (shifted_pair_active_phase_count_le enough pair.1
+      (pairShiftEventPhases paths L (patterns pair)) family TriangleShiftPattern.closing
+      TriangleShiftPattern.first TriangleShiftPattern.second (fun t => t.closingPhases paths L)
+      (fun t => t.firstPhases paths L) (fun t => t.secondPhases paths L) ?_
+      (fun t on offset h _ _ => supported pair t on offset h))
+    · intro offset inside
+      exact mem_filter.mpr ⟨mem_univ _, events offset pair (mem_filter.mp inside).2⟩
+    · intro t inside
+      exact (permitted pair t inside).2
+  exact exists_shifted_offsets_with_contact_bounds positive enough
+    (fun pair => pairShiftEventPhases paths L (patterns pair))
+    (fun pair => pairShiftEventCharge paths L (patterns pair)) active cutWeight contactWeight (fun offset pair inside => by
+      obtain ⟨t, on, h, _, _⟩ := events offset pair inside
+      exact supported pair t on offset h) count
+
 theorem exists_shifted_realized_contact_cover_with_weighted_budget
     {paths : I → List V} (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
@@ -203,41 +331,36 @@ theorem exists_shifted_realized_contact_cover_with_weighted_budget
   classical
   let active := shiftedResidualPairs paths indexes initial (L := L)
   have events := shifted_residual_pair_active_event indexes ordered simple positive initial
-  have supported (pair : I × I) (t : TriangleShiftPattern I V) (on : t ∈ survivingPairShiftPatterns paths L initial pair)
-      (offset : I → Fin L) (h : offset t.closing ∈ t.closingPhases paths L) :
-      offset pair.1 ∈ survivingPairClosingPhases paths L initial pair := by
-    exact mem_biUnion.mpr ⟨t,on,((mem_filter.mp on).2.1) ▸ h⟩
-  have count (pair : I × I) : ((univ : Finset (I → Fin L)).filter (fun offset => pair ∈ active offset)).card ≤
-      L^(Fintype.card I-3)*survivingPairJointPhaseCost paths L initial pair := by
-    let family := survivingPairShiftPatterns paths L initial pair
-    refine (card_le_card ?_).trans (shifted_pair_active_phase_count_le enough pair.1
-      (survivingPairClosingPhases paths L initial pair) family TriangleShiftPattern.closing
-      TriangleShiftPattern.first TriangleShiftPattern.second (fun t => t.closingPhases paths L)
-      (fun t => t.firstPhases paths L) (fun t => t.secondPhases paths L) ?_
-      (fun t on offset h _ _ => supported pair t on offset h))
-    · intro offset inside
-      exact mem_filter.mpr ⟨mem_univ _, events offset pair (mem_filter.mp inside).2⟩
-    · intro t inside
-      have h := (mem_filter.mp (mem_filter.mp inside).1).2
-      exact ⟨h.1,h.2.1,h.2.2.1⟩
-  obtain ⟨offset, bound⟩ := exists_shifted_offsets_with_closing_contact_budget positive enough initial
-    active cutWeight contactWeight (fun offset pair inside => by
-      obtain ⟨t, on, h, _, _⟩ := events offset pair inside
-      exact supported pair t on offset h) count
+  obtain ⟨offset, bound⟩ := exists_shifted_offsets_with_contact_patterns positive enough
+    (survivingPairShiftPatterns paths L initial) active cutWeight contactWeight
+    (fun pair t on => by
+      obtain ⟨pattern, row, _⟩ := mem_filter.mp on
+      have distinct := (mem_filter.mp pattern).2
+      exact ⟨row,distinct.1,distinct.2.1,distinct.2.2.1⟩) events
   let contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes ordered
     (shiftedRankCuts (fun i => (paths i).length) offset)
   exact ⟨offset, activeClosingContactCells paths (active offset),
     active_closing_contact_cells_cover_split_triangles contiguous simple (@unique) initial, bound⟩
 
-theorem regularization_list_frozen_full_seven_of_active_contact_phase_budget {n p : ℕ}
+theorem regularization_list_frozen_full_seven_of_weighted_contact_phase_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     (free : BridgeFree (Before paths) 7)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
     (initial : Finset (Fin p × Fin n))
+    (charge : ℕ → ℕ)
+    (select : ∀ {L : ℕ}, 0 < L → 3 ≤ Fintype.card (Fin p) →
+      let M := ∑ i, (paths i).length
+      let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+      ∃ offset : Fin p → Fin L, ∃ added : Finset (Fin p × Fin n),
+        let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+        let pieces := packedPathPiece indexes cuts
+        (∀ tri : SplitCyclicTriangle paths pieces (·.fst), (tri.originalIncidences ∩ (initial ∪ added)).Nonempty) ∧
+        L^3*(62*M*cuts.card+117*p*added.card) ≤
+          L^2*(62*M*(∑ i, if L < (paths i).length then (paths i).length-1 else 0))+117*p*charge L)
     (span : let M := ∑ i, (paths i).length; let L := 4*M/p
-      8*max n p < M → 3*(L^3*initial.card+activeContactJointPhaseCharge paths L initial) ≤ L^3*M) :
+      8*max n p < M → 3*(L^3*initial.card+charge L) ≤ L^3*M) :
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
@@ -269,11 +392,10 @@ theorem regularization_list_frozen_full_seven_of_active_contact_phase_budget {n 
     omega
   have positive : 0 < L := (four_average_width hp long).1
   let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
-  obtain ⟨offset, added, covers, avg⟩ := exists_shifted_realized_contact_cover_with_weighted_budget
-    indexes (fun _ _ => rfl) simple (@unique) positive three initial (62*M) (117*p)
+  obtain ⟨offset, added, covers, avg⟩ := select positive three
   let cuts := shiftedRankCuts (fun i => (paths i).length) offset
   let Q := added.card
-  let W := activeContactJointPhaseCharge paths L initial
+  let W := charge L
   have cutAverage : (∑ i, (if L < (paths i).length then (paths i).length-1 else 0)) ≤ M :=
     sum_le_sum (fun i _ => by split <;> omega)
   have floor : 31*M ≤ 8*(L*p) := by
@@ -301,6 +423,26 @@ theorem regularization_list_frozen_full_seven_of_active_contact_phase_budget {n 
   exact regularization_list_frozen_full_seven_of_weighted_original_cover paths simple (@unique)
     free hn hp enoughN long (initial ∪ added) cuts (packedPathPiece_shifted_length simple indexes positive offset)
     covers totalPay
+
+theorem regularization_list_frozen_full_seven_of_active_contact_phase_budget {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (span : let M := ∑ i, (paths i).length; let L := 4*M/p
+      8*max n p < M → 3*(L^3*initial.card+activeContactJointPhaseCharge paths L initial) ≤ L^3*M) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_full_seven_of_weighted_contact_phase_budget paths simple (@unique)
+    free hn hp dense long initial (fun L => activeContactJointPhaseCharge paths L initial)
+    (fun {_} positive three => exists_shifted_realized_contact_cover_with_weighted_budget
+      (originalPackedPathRanksOfUnique paths simple (@unique)) (fun _ _ => rfl) simple (@unique)
+      positive three initial (62*(∑ i, (paths i).length)) (117*p))
+    span
 
 theorem regularization_literal_frozen_full_seven_of_active_contact_phase_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (distinct : Function.Injective paths)

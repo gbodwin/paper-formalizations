@@ -7627,12 +7627,32 @@ advance. In the dense case \(M>8\max(n,p)\), the test
 \(3(L^3|D|+A)\le L^3M\) gives the frozen \(M/104\) witness under
 the same input and count assumptions.
 [Actual closing contact cells](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L59)
-· [Cap the phase count for each contact](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L73)
-· [Compare with the advance deletion charge](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L80)
-· [Cover every split triangle](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L137)
-· [Choose shifted cuts and a contact cover](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L188)
-· [Indexed one-third realized-contact budget](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L232)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L305).
+· [Cap the phase count for each contact](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L145)
+· [Compare with the advance deletion charge](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L152)
+· [Cover every split triangle](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L225)
+· [Choose shifted cuts and a contact cover](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L316)
+· [Indexed one-third realized-contact budget](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L427)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L447).
+
+For each surviving split triangle, erasing either endpoint of its
+split closing comparison suffices. Before choosing shifts, fix the
+earlier or later side separately for each closing row. The pair events use
+only the other row meeting that endpoint. The charge of a closing
+contact depends on the choice for its own row, so the earlier and
+later charges can be minimized separately on each row. Let \(A\)
+be the sum of those minima. It is at most the charge for collecting
+contacts at both endpoints. With the initial original-incidence mask
+\(D\), the dense case \(M>8\max(n,p)\) uses the sufficient condition
+\(3(L^3|D|+A)\le L^3M\) for a frozen \(M/104\) witness at the same
+cutoff and under the same input and count assumptions.
+[Cover via either closing endpoint](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L34)
+· [Charge the cheaper side on each row](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L113)
+· [Realize the individual row choices](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L133)
+· [Compare with both-endpoint charges](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L151)
+· [Choose cuts and the resulting contact cover](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L165)
+· [Indexed one-third oriented contact budget](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L200)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenOrientedContactPhases.lean#L220).
+
 
 
 
