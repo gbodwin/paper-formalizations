@@ -7007,3 +7007,12 @@ involutive reciprocal pairing in different components that commutes
 with orientation reversal. At least three fifths of all vertices survive,
 and at most one incident edge at each retained vertex has both its
 endpoints and both reciprocal endpoints retained. [Transport of masks and ports](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L56) · [Constructed phase data](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L171) · [Degree-two reciprocal selection](OnlineReachabilityPreservers/DegreeTwoComponentPhaseTransport.lean#L211).
+
+The residual incidence graph has one vertex for each occupied unmarked
+row-label pair. Components stay within their rows and inherit their degree
+bound. With maximum degree two, a half-four-free system with compatible
+marks has no four-cycles in this graph.
+Half-two exclusion pairs each oriented edge with the same oriented endpoints
+on its unique opposite row. The pairing is involutive and commutes with
+reversal. Thus the joint selection applies to these actual row incidences,
+including when residual seven-cycles occur. [Four-cycle exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L61) · [Reciprocal involution](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L149) · [Selection on row incidences](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L206).
