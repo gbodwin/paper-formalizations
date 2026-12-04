@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MeasuredFamilySampler
 import DirectedFlowCutGap.MeasuredCorridorMaskOutput
 import DirectedFlowCutGap.StoredCorridorMaskedSelected
 
@@ -14,14 +15,51 @@ structure Output where
   writeUnits : ℕ
   remaining : Tape
 
+private def writeSelected {n : ℕ} :
+    (Option (Mask n) × ℕ) × Tape → Option Output
+  | ((none, fee), remaining) => some ⟨none, fee, 0, remaining⟩
+  | ((some mask, fee), remaining) =>
+    (MeasuredCorridorMaskOutput.write mask).map
+      (fun (bits, paid) => ⟨some bits, fee, paid, remaining⟩)
+
 /-- Sample first, then write only the chosen mask into the literal output. -/
-def draw {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits) : Option Output := do
-  let ((selected, fee), remaining) ← EncodedSolverBits.run (BinaryFamilySampler.choose masks trials) tape
-  match selected with
-  | none => pure ⟨none, fee, 0, remaining⟩
-  | some mask =>
-    let (bits, paid) ← MeasuredCorridorMaskOutput.write mask
-    pure ⟨some bits, fee, paid, remaining⟩
+def draw {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits) : Option Output :=
+  (EncodedSolverBits.run (BinaryFamilySampler.choose masks trials) tape).bind writeSelected
+
+/-- Retain the reached sampling work even when the supplied tape runs out. -/
+def drawWithWork {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits) : Option Output × ℕ :=
+  let sampled := MeasuredFamilySampler.draw masks trials tape
+  (sampled.1.bind writeSelected, sampled.2)
+
+theorem drawWithWork_refines {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits) :
+    (drawWithWork masks trials tape).1 = draw masks trials tape := by
+  simp only [drawWithWork, draw, MeasuredFamilySampler.draw_eq]
+
+theorem drawWithWork_paid {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits) :
+    (drawWithWork masks trials tape).2 ≤
+      MeasuredFamilySampler.tapeBudget masks.length trials.size tape.length :=
+  MeasuredFamilySampler.draw_paid_by_tape masks trials tape
+
+theorem drawWithWork_complete_fee {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits)
+    {output : Output} (completed : (drawWithWork masks trials tape).1 = some output) :
+    (drawWithWork masks trials tape).2 = output.sampleUnits := by
+  change ((MeasuredFamilySampler.draw masks trials tape).1.bind writeSelected) = some output at completed
+  cases ran : (MeasuredFamilySampler.draw masks trials tape).1 with
+  | none => simp [ran] at completed
+  | some sampled =>
+    obtain ⟨⟨selected, fee⟩, remaining⟩ := sampled
+    have sameFee := MeasuredFamilySampler.draw_complete_fee masks trials tape ran
+    cases selected with
+    | none =>
+      rw [ran, Option.bind_some] at completed
+      change some (⟨none, fee, 0, remaining⟩ : Output) = some output at completed
+      cases completed
+      exact sameFee
+    | some mask =>
+      obtain ⟨paid, _, wrote⟩ := MeasuredCorridorMaskOutput.write_spec mask
+      rw [ran, Option.bind_some, writeSelected, wrote, Option.map_some] at completed
+      cases completed
+      exact sameFee
 
 def observe (n : ℕ) (result : Output) : (Option (Finset (Edge n)) × ℕ) × Tape :=
   let cut := result.bits.bind fun bits => (MeasuredCorridorMaskOutput.read n bits).map toCut
@@ -40,9 +78,7 @@ theorem draw_refines {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bi
     | some mask =>
       obtain ⟨paid, _, wrote⟩ := MeasuredCorridorMaskOutput.write_spec mask
       have decoded := MeasuredCorridorMaskOutput.read_write mask _ _ wrote
-      change ((MeasuredCorridorMaskOutput.write mask).bind fun out =>
-        some (⟨some out.1, fee, out.2, remaining⟩ : Output)).map (observe n) = _
-      simp only [wrote, Option.bind_some, Option.map_some, observe, decoded]
+      simp only [Option.bind_some, writeSelected, wrote, Option.map_some, observe, decoded]
 
 theorem draw_write_paid {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape : Bits)
     {result : Output} (drawn : draw masks trials tape = some result) :
@@ -61,9 +97,7 @@ theorem draw_write_paid {n : ℕ} (masks : List (Mask n)) (trials : ℕ) (tape :
     | some mask =>
       obtain ⟨paid, within, wrote⟩ := MeasuredCorridorMaskOutput.write_spec mask
       simp only [ran] at drawn
-      change ((MeasuredCorridorMaskOutput.write mask).bind fun out =>
-        some (⟨some out.1, fee, out.2, remaining⟩ : Output)) = some result at drawn
-      rw [wrote, Option.bind_some] at drawn
+      rw [Option.bind_some, writeSelected, wrote, Option.map_some] at drawn
       cases drawn
       exact within
 

@@ -593,6 +593,7 @@ import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactUniformSupport
 import DirectedFlowCutGap.CompleteCacheTraffic
+import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.ComputedGroupedAllowanceWire
 import DirectedFlowCutGap.ComputedPotential
 import DirectedFlowCutGap.ComputedPotentialWire

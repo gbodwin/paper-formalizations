@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
+import DirectedFlowCutGap.ComputedCorridorBitOutput
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -228,6 +229,59 @@ private def checkBitOutput : IO Unit := do
     throw (IO.userError "the guarded bit output changed the frame, work or tape")
   IO.println s!"PASS original edge frame writes {drawn.bits.getD []}, charges {drawn.writeUnits} output units and preserves the suffix"
 
+private def checkReachedBitSampler : IO Unit := do
+  let graph : Adjacency 2 := #v[#v[false, true], #v[false, false]]
+  let zero := BinaryRational.zero
+  let weights : Weights 2 := #v[#v[zero, BinaryRational.one], #v[zero, zero]]
+  let suffix := [true, false, true]
+  let tape := List.replicate 5 false ++ suffix
+  let source := MeasuredRescaleWire.encode graph weights
+  let (parsed, parserFee) := StoredCorridorBitOutputWire.drawOnSourceWithWork 2 1 1 source tape
+  let some ⟨dimension, completed⟩ := parsed
+    | throw (IO.userError "the complete input was not parsed")
+  let some output := completed.drawn
+    | throw (IO.userError "the complete input did not finish the draw")
+  let some ⟨_, depleted⟩ := (StoredCorridorBitOutputWire.drawOnSourceWithWork 2 1 1 source []).1
+    | throw (IO.userError "the depleted input was not parsed")
+  let some ⟨_, refused⟩ := (StoredCorridorBitOutputWire.drawOnSourceWithWork 2 0 1 source tape).1
+    | throw (IO.userError "the refused input was not parsed")
+  unless dimension == 2 && parserFee == 587 && output.bits == some [false, true, false, false] &&
+      output.remaining == (suffix, 5) && output.writeUnits == 201806 &&
+      completed.samplerUnits == output.sampleUnits && 0 < completed.familySize &&
+      depleted.drawn.isNone && 0 < depleted.samplerUnits && depleted.samplerUnits < completed.samplerUnits &&
+      depleted.setupUnits == completed.setupUnits && depleted.updateUnits == completed.updateUnits &&
+      depleted.familySize == completed.familySize &&
+      depleted.samplerUnits ≤ MeasuredFamilySampler.tapeBudget depleted.familySize 1 0 &&
+      refused.drawn.isNone && refused.familySize == 0 && refused.samplerUnits == 0 &&
+      (StoredCorridorBitOutputWire.drawOnSourceWithWork 2 1 1 [] tape).1.isNone do
+    throw (IO.userError "the measured literal draw lost or changed a reached charge")
+  IO.println s!"PASS literal sampler preserves both completed and depleted work, charges {completed.samplerUnits}/{depleted.samplerUnits}"
+
+private def checkComputedCorridorBits : IO Unit := do
+  let graph : Adjacency 2 := #v[#v[false, true], #v[false, false]]
+  let zero := BinaryRational.zero
+  let weights : Weights 2 := #v[#v[zero, BinaryRational.one], #v[zero, zero]]
+  let source := MeasuredRescaleWire.encode graph weights
+  let suffix := [true, false, true]
+  let (guarded, parserFee) := ComputedCorridorBitOutput.drawOnSource 2 1 source (List.replicate 5 false ++ suffix)
+  let some ⟨2, accepted⟩ := guarded | throw (IO.userError "accepted frame did not decode at dimension two")
+  let some chosen := accepted.drawn | throw (IO.userError "accepted frame did not finish sampling")
+  let (backstop, fallbackFee) := ComputedCorridorBitOutput.drawOnSource 0 1 source (List.replicate 3 false ++ suffix)
+  let some ⟨2, fallback⟩ := backstop | throw (IO.userError "fallback frame did not decode at dimension two")
+  let some selected := fallback.drawn | throw (IO.userError "fallback did not finish sampling")
+  let some ⟨_, depleted⟩ := (ComputedCorridorBitOutput.drawOnSource 2 1 source []).1
+    | throw (IO.userError "depleted frame did not decode")
+  let expected := some [false, true, false, false]
+  unless ComputedCorridorBitOutput.factorFor graph weights == 1 && parserFee == 587 && fallbackFee == parserFee &&
+      chosen.bits == expected && selected.bits == expected &&
+      chosen.remaining == (suffix, 5) && selected.remaining == (suffix, 3) &&
+      fallback.setupUnits == 0 && fallback.familySize == 4 && 0 < accepted.setupUnits &&
+      depleted.drawn.isNone && depleted.familySize == accepted.familySize &&
+      depleted.setupUnits == accepted.setupUnits && 0 < depleted.samplerUnits &&
+      (ComputedCorridorBitOutput.drawOnSource 2 1 [] []).1.isNone do
+    throw (IO.userError "computed-factor draw changed the cut, branch, charges, or unread tape")
+  IO.println "PASS computed factor one selects the correct guarded and fallback cuts and preserves both suffixes"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -303,3 +357,5 @@ def main : IO Unit := do
   checkMaskedPreparedCutDraw factor tightFactor automatic
   checkFlaggedDraw factor tightFactor automatic
   checkBitOutput
+  checkReachedBitSampler
+  checkComputedCorridorBits

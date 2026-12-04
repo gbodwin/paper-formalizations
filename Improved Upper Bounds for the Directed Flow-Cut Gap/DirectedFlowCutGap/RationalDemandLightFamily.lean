@@ -2315,4 +2315,75 @@ theorem tryAutoFlaggedBitDraw_write_paid (A : Adjacency n) (w : Weights n) (k fa
     apply StoredCorridorMaskBitDraw.draw_write_paid masks trials tape
     simpa only [known, Option.bind_some] using drawn
 
+
+structure FlaggedBitDrawResult where
+  drawn : Option StoredCorridorMaskBitDraw.Output
+  samplerUnits : ℕ
+  familySize : ℕ
+  guardUnits : ℕ
+  setupUnits : ℕ
+  updateUnits : ℕ
+  searchWork : StoredCorridorMaskedHistory.Work
+
+/-- Retain the guarded preparation and the sampler's reached work for every tape. -/
+def tryAutoFlaggedBitDrawWithWork (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) : FlaggedBitDrawResult :=
+  let prepared := prepareFlaggedDraw A w k factor
+  let played := match prepared.masks with
+  | none => ((none, 0), 0)
+  | some masks => (StoredCorridorMaskBitDraw.drawWithWork masks trials tape, masks.length)
+  ⟨played.1.1, played.1.2, played.2, prepared.guardUnits, prepared.setupUnits, prepared.updateUnits,
+    prepared.searchWork⟩
+
+theorem tryAutoFlaggedBitDrawWithWork_refines (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    (tryAutoFlaggedBitDrawWithWork A w k factor trials tape).drawn =
+      tryAutoFlaggedBitDraw A w k factor trials tape := by
+  simp only [tryAutoFlaggedBitDrawWithWork, tryAutoFlaggedBitDraw]
+  cases (prepareFlaggedDraw A w k factor).masks with
+  | none => rfl
+  | some masks => exact StoredCorridorMaskBitDraw.drawWithWork_refines masks trials tape
+
+theorem tryAutoFlaggedBitDrawWithWork_paid (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    let output := tryAutoFlaggedBitDrawWithWork A w k factor trials tape
+    output.samplerUnits ≤ MeasuredFamilySampler.tapeBudget output.familySize trials.size tape.length := by
+  simp only [tryAutoFlaggedBitDrawWithWork]
+  cases (prepareFlaggedDraw A w k factor).masks with
+  | none => exact Nat.zero_le _
+  | some masks => exact StoredCorridorMaskBitDraw.drawWithWork_paid masks trials tape
+
+theorem tryAutoFlaggedBitDrawWithWork_preparation_eq (A : Adjacency n) (w : Weights n)
+    (k factor trials : ℕ) (tape : BinaryArithmetic.Bits) :
+    let bits := tryAutoFlaggedBitDrawWithWork A w k factor trials tape
+    let typed := tryAutoFlaggedDrawWithWork A w k factor trials tape
+    (bits.guardUnits, bits.setupUnits, bits.updateUnits, bits.searchWork) =
+      (typed.guardUnits, typed.setupUnits, typed.updateUnits, typed.searchWork) := by
+  rfl
+
+
+private theorem prepareFlaggedDraw_cuts (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (prepareFlaggedDraw A w k factor).masks.map (List.map StoredCorridorCutMask.toCut) =
+      (tryAutoMaskedPreparedCuts A w k factor).cuts := by
+  cases accepted : (acceptedPackedWeights A w k factor).1 with
+  | none =>
+    simp only [prepareFlaggedDraw, tryAutoMaskedPreparedCuts, accepted, Option.map_none]
+  | some q =>
+    let cutoff := binaryLightCutoffWithWork k factor
+    let params := storedPriceParameters k factor
+    have same := StoredCorridorFlaggedHistory.cuts_eq A q k factor cutoff.1 params.1.1 params.1.2
+      (binaryLightCutoff_value k factor)
+    simp only [prepareFlaggedDraw, tryAutoMaskedPreparedCuts, accepted, Option.map_some]
+    simpa only [cutoff, params] using congrArg some same
+
+theorem tryAutoFlaggedBitDrawWithWork_familySize (A : Adjacency n) (w : Weights n) (k factor trials : ℕ)
+    (tape : BinaryArithmetic.Bits) :
+    (tryAutoFlaggedBitDrawWithWork A w k factor trials tape).familySize =
+      ((tryAutoMaskedPreparedCuts A w k factor).cuts.map List.length).getD 0 := by
+  rw [← prepareFlaggedDraw_cuts A w k factor]
+  simp only [tryAutoFlaggedBitDrawWithWork]
+  cases (prepareFlaggedDraw A w k factor).masks with
+  | none => rfl
+  | some masks => simp only [Option.map_some, Option.getD_some, List.length_map]
+
 end DirectedFlowCutGap.RationalDemandLightFamily

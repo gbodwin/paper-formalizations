@@ -11,7 +11,8 @@ open RationalExactEdgeOracle (Edge)
 open ExactFlowCutGap (efg)
 open RationalDemandLightFamily (tryAutoFlaggedBitDraw tryAutoFlaggedBitDraw_refines
   tryAutoFlaggedBitDraw_write_paid tryAutoFlaggedDraw tryAutoFlaggedDraw_refines
-  tryAutoMaskedPreparedCuts)
+  tryAutoMaskedPreparedCuts FlaggedBitDrawResult tryAutoFlaggedBitDrawWithWork
+  tryAutoFlaggedBitDrawWithWork_refines tryAutoFlaggedBitDrawWithWork_paid)
 open StoredCorridorMaskBitDraw (Output observe)
 
 theorem drawCut_refines {n : ℕ} (A : Adjacency n) (w : Weights n)
@@ -103,5 +104,41 @@ theorem drawCut_law {n : ℕ} (A : Adjacency n) (w : Weights n) (k factor : ℕ)
         16 * (originalWeight A w e : ℝ) * (factor : ℝ) := by
   simpa only [drawCut_refines] using
     StoredCorridorMaskedDraw.drawCut_law A w k factor exactFactor accepted trials
+
+
+/-- Return the same literal draw and keep the reached work on a depleted tape. -/
+def drawOnSourceWithWork (k factor trials : ℕ) (source tape : Bits) :
+    (Option (Σ _ : ℕ, FlaggedBitDrawResult)) × ℕ :=
+  let parsed := MeasuredRescaleWire.unpackPaid source
+  (parsed.1.map (fun ⟨n, adjacency, weights⟩ =>
+    ⟨n, tryAutoFlaggedBitDrawWithWork adjacency weights k factor trials tape⟩), parsed.2)
+
+theorem drawOnSourceWithWork_refines (k factor trials : ℕ) (source tape : Bits) :
+    let measured := drawOnSourceWithWork k factor trials source tape
+    (measured.1.map (fun ⟨n, output⟩ => ⟨n, output.drawn⟩), measured.2) =
+      drawOnSource k factor trials source tape := by
+  unfold drawOnSourceWithWork drawOnSource
+  dsimp only
+  cases (MeasuredRescaleWire.unpackPaid source).1 with
+  | none => rfl
+  | some frame =>
+    obtain ⟨n, adjacency, weights⟩ := frame
+    simp only [Option.map_some, tryAutoFlaggedBitDrawWithWork_refines]
+
+theorem drawOnSourceWithWork_sampler_paid (k factor trials : ℕ) (source tape : Bits)
+    {n : ℕ} {result : FlaggedBitDrawResult}
+    (parsed : (drawOnSourceWithWork k factor trials source tape).1 = some ⟨n, result⟩) :
+    result.samplerUnits ≤ MeasuredFamilySampler.tapeBudget result.familySize trials.size tape.length := by
+  unfold drawOnSourceWithWork at parsed
+  dsimp only at parsed
+  cases decoded : (MeasuredRescaleWire.unpackPaid source).1 with
+  | none => simp [decoded] at parsed
+  | some frame =>
+    obtain ⟨dimension, adjacency, weights⟩ := frame
+    simp only [decoded, Option.map_some, Option.some.injEq] at parsed
+    have matched : tryAutoFlaggedBitDrawWithWork adjacency weights k factor trials tape = result :=
+      congrArg (fun out : Σ _ : ℕ, FlaggedBitDrawResult => out.2) parsed
+    rw [← matched]
+    exact tryAutoFlaggedBitDrawWithWork_paid adjacency weights k factor trials tape
 
 end DirectedFlowCutGap.StoredCorridorBitOutputWire

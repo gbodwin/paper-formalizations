@@ -1399,3 +1399,19 @@ output each have a bound on their recorded work. With guard acceptance and
 the exact original factor, the decoded fair-tape output has the previous
 rejection law and factor-16 marginal bound. The full host simulation and
 efficient general factor evaluation remain open.
+
+The [measured bit-output entry](DirectedFlowCutGap/StoredCorridorBitOutputWire.lean)
+also returns the sampling work reached on a depleted tape. Its typed
+preparation ledger agrees with the flagged draw. The sampling bound uses
+the family length, the bit length of the trial count and the supplied tape
+length. The supplied-factor entry retains its existing guard hypotheses.
+
+The [computed-factor bit-output entry](DirectedFlowCutGap/ComputedCorridorBitOutput.lean)
+evaluates the exact original universal factor after parsing. If the guard
+returns no family, it uses the verified original-weight family. Tape
+depletion preserves the chosen branch. Lean proves decoded cut validity,
+the original-factor marginal and bounded-rejection laws, and the exact
+unread suffix on a sufficiently long tape. The recorded bounds cover
+parsing, reached sampling and output writing. General factor search,
+fallback family construction and conversion of its cuts to masks have
+separate costs. The accepted family keeps its guarded horizon.
