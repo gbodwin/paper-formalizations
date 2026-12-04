@@ -1488,3 +1488,21 @@ verified original-factor horizon family. The native 41-vertex fixture
 recovers two dense components and a residual singleton. It selects 880
 original crossing arcs. No general bound on exact factor computation,
 fallback construction, or complete addressed-machine time follows.
+
+### Literal residual singleton work
+
+`MeasuredResidualClusterCertificate` checks the same retained residual
+flags using binary comparisons and paid binary class and degree counts.
+`MeasuredResidualClusterWire.drawSource_accepted` covers literal parsing,
+factor classification, paid-mask preparation, residual layout, checked
+automatic labels, certification, and original-order mask layout and
+writing. An accepted call produces a valid cut with factor-eight
+marginals at the original total. It writes all bits, consumes no random
+bits and keeps the entire tape. Refusal of the structural guard records
+the reached setup and certificate work before output.
+
+`ResidualClusterSourcePolynomial.drawSource_polynomial` bounds the sum
+of recorded work for an accepted literal by one polynomial in its source
+length. This is the recorded-work model for the structural shortcut.
+A full addressed-machine bit-time bound, the cost of the general
+fallback, and acceptance for unrestricted dense graphs remain separate.

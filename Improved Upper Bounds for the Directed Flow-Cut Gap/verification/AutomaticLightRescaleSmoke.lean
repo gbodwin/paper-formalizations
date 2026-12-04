@@ -5,6 +5,7 @@ import DirectedFlowCutGap.CertifiedPaidCorridorWire
 import DirectedFlowCutGap.CertifiedDensePaidExample
 import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
+import DirectedFlowCutGap.ResidualClusterSourcePolynomial
 
 open DirectedFlowCutGap
 open BinaryFractionalWalkOracle (Adjacency)
@@ -362,6 +363,34 @@ private def checkAutomaticResidualClusters : IO Unit := do
     throw (IO.userError "automatic grouping should match the supplied block certificate")
   IO.println "PASS automatic labels recover the two dense blocks and singleton, selecting exactly 880 original arcs"
 
+private def checkMeteredResidualWire : IO Unit := do
+  let block (v : Fin 6) := decide (v.val < 3)
+  let adjacency : Adjacency 6 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+  let weights : Weights 6 := Vector.ofFn fun s => Vector.ofFn fun t =>
+    if s = t then BinaryRational.zero else if block s = block t then raw (1/32) else BinaryRational.one
+  let longPath : Adjacency 18 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s.val+1 = t.val)
+  let longWeights : Weights 18 := Vector.ofFn fun _ => Vector.replicate 18 (raw (3/50))
+  let tape := [true,false,true]
+  let source := MeasuredRescaleWire.encode adjacency weights
+  let (returned, parser) := MeasuredResidualClusterWire.drawSource source tape
+  let some ⟨6, (some output, completed)⟩ := returned |
+    throw (IO.userError "closed two-block input should write its cut")
+  let expected := (List.finRange (6*6)).map fun j =>
+    let e := (finProdFinEquiv : Fin 6 × Fin 6 ≃ Fin (6*6)).symm j
+    block e.1 != block e.2
+  unless output.bits == some expected && expected.length == 36 && expected.countP id == 18 &&
+      output.sampleUnits == 0 && output.remaining == (tape, 0) &&
+      0 < parser && 0 < completed && 0 < output.writeUnits do
+    throw (IO.userError "literal output, work or suffix changed")
+  IO.println s!"PASS residual certificate writes 36 bits with 18 crossing arcs, keeps tape, parser/setup/writer {parser}/{completed}/{output.writeUnits}"
+  let refusalSource := MeasuredRescaleWire.encode longPath longWeights
+  let (refusal, refusalParse) := MeasuredResidualClusterWire.drawSource refusalSource tape
+  let some ⟨18, (none, checked)⟩ := refusal |
+    throw (IO.userError "long thin residual block should be refused")
+  unless 0 < refusalParse && 0 < checked && (MeasuredResidualClusterWire.drawSource [] tape).1.isNone do
+    throw (IO.userError "the refusal or parser-only path changed")
+  IO.println s!"PASS long residual refusal records {checked} modeled units before output, malformed input stops at parsing"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -443,3 +472,4 @@ def main : IO Unit := do
   checkMeasuredPaidCorridorWire
   checkVertexHorizon
   checkAutomaticResidualClusters
+  checkMeteredResidualWire
