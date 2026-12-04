@@ -268,18 +268,36 @@ The [heavy-edge horizon](verification/HEAVY_EDGE_FAMILY_HORIZON_20261130.md) siz
 
 The [demand-path horizon](verification/DEMAND_PATH_EDGE_FAMILY_20261130.md) also discards residual arcs outside every simple path for the original threshold demands. The original factor holds with a horizon determined by the retained positive arcs and capped total weight.
 
-The [exact rational edge oracle](DirectedFlowCutGap/RationalExactEdgeOracle.lean) checks each reached candidate against one Boolean closure of its residual graph. Lean proves equality to the per-demand rational checks, preserving feasibility, candidate order and the returned price-optimal cut. When the empty cut is feasible, the executable oracle returns it before enumeration. Lean proves that it is the first minimum even when other cuts have zero price. The remaining candidate enumeration and the general exact factor search remain exhaustive.
+The [exact rational edge oracle](DirectedFlowCutGap/RationalExactEdgeOracle.lean) checks each reached candidate against one Boolean closure of its residual graph. Lean proves equality to the per-demand rational checks, preserving feasibility, candidate order and the returned price-optimal cut. When the empty cut is feasible, the executable oracle returns it before enumeration. Lean proves that it is the first minimum even when other cuts have zero price. The reference specifies the exhaustive ordered candidate list. The compiled selector prunes that search and retains the same first minimum. The general exact-factor evaluator still has an exhaustive worst case.
 
 The [demand-path support theorem](DirectedFlowCutGap/WeakDecompositionDemandPathSupport.lean)
 uses the original weight budget and universal edge factor, with a uniform
 horizon proportional up to a logarithm to the positive arcs retained by a
-cover of all original demand paths. The [rational corridor](DirectedFlowCutGap/RationalDemandPathCorridor.lean)
+cover of all original demand paths. It uses the original graph directly
+and gives an eight-times-factor marginal bound. The earlier dense-path
+horizon first includes eligible heavy arcs and has a separate capped
+residual bound. The [rational corridor](DirectedFlowCutGap/RationalDemandPathCorridor.lean)
 computes such a cover using one shared reachability closure. It may retain
 walk detours. The [dense witness](verification/DemandPathSupportExample.lean)
 has just one arc on original demand paths despite an arbitrarily large
 separate complete component. The horizon is proportional to the
 retained positive count up to the displayed logarithm in that count,
 the vertex count and the original weight budget.
+
+The [executable rational corridor family](DirectedFlowCutGap/RationalCorridorEdgeFamily.lean)
+computes the exact factor of the corridor restriction and bounds its family
+length by the original-budget horizon at the retained positive arc count.
+The cuts and bounded fair-tape draw satisfy the original graph's validity,
+marginal and unread-suffix guarantees. The restricted exact-factor search
+can still be exponential, and the horizon depends on the corridor size.
+
+The [paid corridor family](DirectedFlowCutGap/RationalPaidCorridorEdgeFamily.lean)
+first keeps the original demand corridor. When the original size and total
+weight certify factor at least one, it includes corridor arcs of weight
+at least one eighth in each cut. The residual family uses the retained
+positive count of its own corridor. The original budget bounds the
+horizon and the original factor bounds every marginal. The bounded
+fair-tape draw preserves valid original cuts and exact unread suffixes.
 
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
