@@ -7853,6 +7853,17 @@ centers, with one avoidance count for each independent group.
 · [Group by center](OnlineReachabilityPreservers/FullSevenContactStars.lean#L143)
 · [Exact count by centers](OnlineReachabilityPreservers/FullSevenContactStars.lean#L179).
 
+The fraction of phase assignments that activate a masked contact
+is one minus the product of the individual pairs' avoidance fractions.
+Each factor uses the exact count for its shared supporting row,
+divided by the number of assignments at the fixed closing phase.
+Inactive pairs contribute a factor of one. This formula uses
+simplicity, unique pairwise intersections, and full exclusion through
+three to separate the supports of different pairs.
+[Grouped fractions](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L39)
+· [Exact pair product](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L215)
+· [Apply to masked patterns](OnlineReachabilityPreservers/FullSevenContactProduct.lean#L259).
+
 
 
 
