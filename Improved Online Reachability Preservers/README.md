@@ -13122,14 +13122,14 @@ keeps at least three fifths of the original incidence mass and all marked
 incidences in the intermediate sublists. On simple half-five-free input
 with compatible marks and the original mass assumptions, the indexed and distinct nonempty witnesses
 satisfy the original budgets and all four caps, with at least one
-two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L358) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L149) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L168).
+two-hundred-fiftieth of the original mass. [Component-local coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle-local square exclusion](OnlineReachabilityPreservers/HalfFiveReciprocalIncidenceGraph.lean#L73) · [Mixed graph selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L425) · [Indexed mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L174) · [Distinct nonempty mixed component caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L193).
 
 A component of arbitrary degree can use a fixed mask whenever it admits
 an induced degree-one selection retaining at least two thirds of its
 vertices. This includes cyclic components with such a certificate.
 Only the remaining components require maximum degree two. The same
 original-average caps and mass retention follow under the stated
-half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L340) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L203) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L222).
+half-five, marking, and input hypotheses. [Fixed mask selection](OnlineReachabilityPreservers/MixedComponentPhaseSelection.lean#L407) · [Indexed fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L228) · [Distinct nonempty fixed mask caps](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L247).
 
 In a residual row graph, an edge that fails the consecutive common-label
 test belongs to a triangle. An intermediate shared label is also unmarked
@@ -13144,11 +13144,18 @@ not need to reserve credit. If the component has \(s\) vertices, the
 selection keeps \(m\) of them, and \(a\) of those have a selected
 neighbor, the fixed selection suffices when \(6s+a\le10m\). The
 half-five bounds also apply when each residual component has such a mask
-or maximum degree two. [Occupied endpoint bound](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L159) · [Indexed half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L257) · [Distinct nonempty half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L276).
+or maximum degree two. [Occupied endpoint bound](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L159) · [Indexed half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L282) · [Distinct nonempty half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L301).
 
 A cycle with one or more leaves at a single attachment vertex has a
 fixed degree-one mask that funds all its retained edges. Use blocks of
 three on the cycle, followed by an alternating block of size zero, two
 or four. The attachment vertex is omitted, so every leaf is retained
-without an occupied endpoint. The theorem transports this mask and its
+as an isolated vertex in the selection. The theorem transports this mask and its
 budget to any residual component with the stated coordinates. [Budget on cycle coordinates](OnlineReachabilityPreservers/CycleWithLeavesBudget.lean#L46) · [Transport to component](OnlineReachabilityPreservers/CycleWithLeavesBudget.lean#L220).
+
+A component can also use a finite family of degree-one masks retaining
+three fifths on average and keeping each edge in at most three sevenths
+of the phases. Such components participate in the reciprocal repair
+alongside fixed masks and degree-two components. One concrete case is a
+seven-cycle with a three-vertex pendant path. Its seven phases each
+retain six of the ten vertices. [Safe phases on the pendant path](OnlineReachabilityPreservers/SevenCycleThreePathPhases.lean#L67) · [Indexed bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L336) · [Distinct nonempty bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L355).

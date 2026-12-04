@@ -80,6 +80,19 @@ private theorem fixedMask_of_size_two (c : G.ConnectedComponent) (two : phaseCom
   · change 2*phaseComponentSize c ≤ 3*phaseComponentSize c
     omega
 
+/-- Safe phase masks that keep three fifths on average, and keep each
+edge in at most three sevenths of the phases. -/
+structure PassiveComponentMasks (c : G.ConnectedComponent) where
+  count : ℕ
+  positive : 0 < count
+  mask : Fin count → Finset V
+  inside : ∀ a x, x ∈ mask a → G.connectedComponentMk x = c
+  safe : ∀ a, HasAtMostOneNeighbor G.Adj (mask a)
+  mass : (3*count)*phaseComponentSize c ≤ 5*(∑ a, (mask a).card)
+  edgeBound : ∀ (d : G.Dart), G.connectedComponentMk d.fst = c →
+    7*((univ : Finset (Fin count)).filter
+      (fun a => d.fst ∈ mask a ∧ d.snd ∈ mask a)).card ≤ 3*count
+
 private structure MixedComponentPhases (c : G.ConnectedComponent)
     (fixed hit : Prop) (fixedMask : Finset V) where
   count : ℕ
@@ -129,6 +142,31 @@ private noncomputable def mixedFixedPhases {c : G.ConnectedComponent} {fixed hit
   conflict := by
     intro a d e center different onX onY onZ
     exact (different (data.safe onX onY onZ (Or.inl d.adj) (Or.inl (center.symm ▸ e.adj)))).elim
+
+private noncomputable def mixedPassivePhases {c : G.ConnectedComponent}
+    {fixed hit : Prop} {fixedMask : Finset V} (notFixed : ¬fixed)
+    (data : PassiveComponentMasks c) :
+    MixedComponentPhases c fixed hit fixedMask where
+  count := data.count
+  positive := data.positive
+  mask := data.mask
+  inside := data.inside
+  soft := False
+  charged := False
+  port := False.elim
+  softSize := False.elim
+  five := False.elim
+  pivotInside := fun h => h.elim
+  softUnfixed := False.elim
+  softClear := False.elim
+  chargeHit := False.elim
+  fixedCount := fun h => (notFixed h).elim
+  fixedAgrees := fun h => (notFixed h).elim
+  passive := fun _ _ => by simpa using data.mass
+  edgeBound := fun _ d loc _ => data.edgeBound d loc
+  conflict := by
+    intro a d e center different onX onY onZ
+    exact (different (data.safe a onX onY onZ (Or.inl d.adj) (Or.inl (center.symm ▸ e.adj)))).elim
 
 private noncomputable def mixedRotatingPhases {c : G.ConnectedComponent} {fixed hit : Prop} {fixedMask : Finset V}
     (notFixed : ¬fixed) (data : ComponentMaskPlan c)
@@ -201,12 +239,11 @@ private theorem zero_edge_retention {k : ℕ} (mask : Fin k → Finset V)
   rw [empty,card_empty,mul_zero]
   exact Nat.zero_le _
 
-/-- Construct the phases from certified fixed masks on arbitrary
-components and local degree bounds on the other components. -/
-noncomputable def mixedReciprocalComponentPhases_of_budgeted_masks (mate : G.Dart → G.Dart)
+/-- Assemble fixed, passive, and degree-two rotating component masks. -/
+noncomputable def mixedReciprocalComponentPhases_of_local_masks (mate : G.Dart → G.Dart)
     (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
     (shape : ∀ c : G.ConnectedComponent, Nonempty (BudgetedFixedComponentMask c) ∨
-      ∀ v ∈ c.supp, G.degree v ≤ 2)
+      Nonempty (PassiveComponentMasks c) ∨ ∀ v ∈ c.supp, G.degree v ≤ 2)
     (noSquare : ∀ c : G.ConnectedComponent, (∀ v ∈ c.supp, G.degree v ≤ 2) →
       ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
     BudgetedReciprocalComponentPhases G mate := by
@@ -222,10 +259,11 @@ noncomputable def mixedReciprocalComponentPhases_of_budgeted_masks (mate : G.Dar
     by_cases yes : fixed c
     · rw [show fixedMask c = (Classical.choice yes).kept from dite_eq_left yes]
       exact mixedFixedPhases yes (Classical.choice yes)
-    · have degree : ∀ v ∈ c.supp, G.degree v ≤ 2 :=
-        (shape c).resolve_left yes
-      exact mixedPhases_of_degreeTwo yes (Classical.choice (degreeTwo_component_model_of_local_degree c degree))
-        (noSquare c degree)
+    · by_cases passive : Nonempty (PassiveComponentMasks c)
+      · exact mixedPassivePhases yes (Classical.choice passive)
+      · have degree := ((shape c).resolve_left yes).resolve_left passive
+        exact mixedPhases_of_degreeTwo yes (Classical.choice (degreeTwo_component_model_of_local_degree c degree))
+          (noSquare c degree)
   let soft : Finset C := univ.filter fun c => (plan c).soft
   let charged : Finset C := univ.filter fun c => (plan c).charged
   have soft_iff (c : C) : c ∈ soft ↔ (plan c).soft := by simp [soft]
@@ -294,6 +332,17 @@ noncomputable def mixedReciprocalComponentPhases_of_budgeted_masks (mate : G.Dar
     obtain ⟨isSoft, choose⟩ := (plan c).conflict a d e center different onD onDS onES
     exact ⟨(soft_iff c).mpr isSoft,choose⟩
 
+/-- The construction when fixed and degree-two masks suffice. -/
+noncomputable def mixedReciprocalComponentPhases_of_budgeted_masks (mate : G.Dart → G.Dart)
+    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (shape : ∀ c : G.ConnectedComponent, Nonempty (BudgetedFixedComponentMask c) ∨
+      ∀ v ∈ c.supp, G.degree v ≤ 2)
+    (noSquare : ∀ c : G.ConnectedComponent, (∀ v ∈ c.supp, G.degree v ≤ 2) →
+      ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
+    BudgetedReciprocalComponentPhases G mate :=
+  mixedReciprocalComponentPhases_of_local_masks mate involution reverses
+    (fun c => (shape c).imp id Or.inr) noSquare
+
 /-- The same construction for fixed masks certified by their two-thirds
 retention bound. -/
 noncomputable def mixedReciprocalComponentPhases_of_fixed_masks (mate : G.Dart → G.Dart)
@@ -316,6 +365,24 @@ noncomputable def mixedReciprocalComponentPhases [LinearOrder V] (mate : G.Dart 
   mixedReciprocalComponentPhases_of_fixed_masks mate involution reverses
     (fun c => (shape c).imp (fixedMask_of_acyclic_component c) id)
     (fun _ _ {_} walk cycle _ => noSquare walk cycle)
+
+/-- Components may supply either their own fixed or safe phase masks.
+Otherwise use the rotating construction on a degree-two component. -/
+theorem exists_large_reciprocal_degree_one_selection_of_local_masks
+    (mate : G.Dart → G.Dart)
+    (involution : Function.Involutive mate) (reverses : ∀ d, mate d.symm = (mate d).symm)
+    (separate : ∀ d, G.connectedComponentMk (mate d).fst ≠ G.connectedComponentMk d.fst)
+    (shape : ∀ c : G.ConnectedComponent, Nonempty (BudgetedFixedComponentMask c) ∨
+      Nonempty (PassiveComponentMasks c) ∨ ∀ v ∈ c.supp, G.degree v ≤ 2)
+    (noSquare : ∀ c : G.ConnectedComponent, (∀ v ∈ c.supp, G.degree v ≤ 2) →
+      ∀ {v} (walk : G.Walk v v), walk.IsCycle → v ∈ c.supp → walk.length ≠ 4) :
+    ∃ kept : Finset V, 3*Fintype.card V ≤ 5*kept.card ∧
+      ∀ d e : G.Dart, d.fst = e.fst →
+        d.fst ∈ kept → d.snd ∈ kept → e.snd ∈ kept →
+        (mate d).fst ∈ kept → (mate d).snd ∈ kept →
+        (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd :=
+  exists_large_reciprocal_degree_one_selection_of_credits mate separate
+    (mixedReciprocalComponentPhases_of_local_masks mate involution reverses shape noSquare)
 
 /-- A fixed mask can be used whenever its surplus covers its occupied
 edges. Other components use the degree-two phase construction. -/
@@ -369,5 +436,53 @@ theorem mixed_exists_large_reciprocal_degree_one_selection [LinearOrder V]
         (mate e).fst ∈ kept → (mate e).snd ∈ kept → d.snd = e.snd :=
   exists_large_reciprocal_degree_one_selection_of_credits mate separate
     (mixedReciprocalComponentPhases mate involution reverses shape noSquare)
+
+/-- Safe sparse-edge phases on a coordinate graph transport to an
+adjacency-preserving copy of that graph on the component vertices. -/
+theorem passiveComponentMasks_of_component_coordinates {W : Type*} [Fintype W]
+    {H : SimpleGraph W} {c : G.ConnectedComponent}
+    (position : W ≃ ↥c.supp)
+    (adjacency : ∀ a b, G.Adj (position a).val (position b).val ↔ H.Adj a b)
+    (count : ℕ) (positive : 0 < count) (mask : Fin count → Finset W)
+    (safe : ∀ a, HasAtMostOneNeighbor H.Adj (mask a))
+    (mass : (3*count)*Fintype.card W ≤ 5*(∑ a, (mask a).card))
+    (edgeBound : ∀ {x y}, H.Adj x y →
+      7*((univ : Finset (Fin count)).filter (fun a => x ∈ mask a ∧ y ∈ mask a)).card ≤ 3*count) :
+    Nonempty (PassiveComponentMasks c) := by
+  let emb : W ↪ V := position.toEmbedding.trans ⟨Subtype.val,Subtype.val_injective⟩
+  let kept (a : Fin count) := (mask a).map emb
+  have exactSize : phaseComponentSize c = Fintype.card W := by
+    rw [Fintype.card_congr position,phaseComponentSize,Fintype.card_of_subtype]
+    intro x
+    simp
+  have lift {x y : W} (adj : G.Adj (emb x) (emb y)) : H.Adj x y := (adjacency _ _).mp adj
+  refine ⟨⟨count,positive,kept,?_,?_,?_,?_⟩⟩
+  · intro a x on
+    obtain ⟨b,_,rfl⟩ := mem_map.mp on
+    exact (position b).property
+  · intro a x y z onX onY onZ xy xz
+    obtain ⟨u,uOn,rfl⟩ := mem_map.mp onX
+    obtain ⟨v,vOn,rfl⟩ := mem_map.mp onY
+    obtain ⟨w,wOn,rfl⟩ := mem_map.mp onZ
+    exact congrArg emb (safe a uOn vOn wOn (xy.imp lift lift) (xz.imp lift lift))
+  · simpa only [exactSize,kept,card_map] using mass
+  · intro d on
+    have endOn : G.connectedComponentMk d.snd = c :=
+      (ConnectedComponent.connectedComponentMk_eq_of_adj d.adj.symm).trans on
+    let x : ↥c.supp := ⟨d.fst,on⟩
+    let y : ↥c.supp := ⟨d.snd,endOn⟩
+    let u := position.symm x
+    let v := position.symm y
+    have left : emb u = d.fst := congrArg Subtype.val (position.apply_symm_apply x)
+    have right : emb v = d.snd := congrArg Subtype.val (position.apply_symm_apply y)
+    have uv : H.Adj u v := lift (by rw [left,right]; exact d.adj)
+    have filters :
+        ((univ : Finset (Fin count)).filter (fun a => d.fst ∈ kept a ∧ d.snd ∈ kept a)) =
+          univ.filter (fun a => u ∈ mask a ∧ v ∈ mask a) := by
+      ext a
+      have mem (b : W) : emb b ∈ kept a ↔ b ∈ mask a := by simp [kept]
+      simp only [mem_filter,← left,← right,mem]
+    rw [filters]
+    exact edgeBound uv
 
 end OnlineReachabilityPreservers
