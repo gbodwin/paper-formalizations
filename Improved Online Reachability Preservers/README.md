@@ -13259,3 +13259,16 @@ that lack a budgeted fixed mask or a passive phase mask and have
 maximum degree above two. The choice of preliminary restriction
 remains a separate hypothesis.
 [Compatibility](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L22) · [Maximum marked mass](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L57) · [Equivalence of the budget tests](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L300) · [Original-average regularization](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L342).
+
+**Joint masks for groups of reciprocal components.** Partition the
+residual incidences into blocks closed under row edges and their
+reciprocal edges. A block may select across several components at
+once. If each block retains at least three fifths of its incidences
+and every retained incidence has at most one retained neighbor whose
+reciprocal edge also survives, the union satisfies the same retention
+and degree guarantee. For simple half-five-free rows, compatible marks,
+and positive original budgets at most the input mass, this yields the
+four original-average caps with M/250 final retention. In the
+three-row tile the joint mask keeps nine of eleven incidences and
+retains a conflict in the original middle-row graph.
+[Block selection](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L23) · [Indexed original-average theorem](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L116) · [Distinct nonempty theorem](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L138) · [Nine retained tile incidences](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L227) · [Conflict in the original middle-row graph](OnlineReachabilityPreservers/HalfFiveReciprocalBlockRepair.lean#L186).
