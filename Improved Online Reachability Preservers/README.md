@@ -1086,9 +1086,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   budgets, the marked sets must fit the original widths
   \(\lfloor4M/n\rfloor\) and \(\lfloor4M/p\rfloor\). This gives both
   budgets, all four starting-average caps and at least \(M/16\).
-  For surviving mass \(K\le M\), the fixed-width form gives
-  \(M/R\) under \(8(R+2)M\le9RK\) and the two marked support bounds
-  at the widths determined by \(M\).
+  For supplied simple admissible rows of mass \(K\le M\) on the same
+  budgets, the fixed-width form gives \(M/R\) under \(8(R+2)M\le9RK\)
+  when their marked supports fit at the widths determined by \(M\).
   [Marked rows at a vertex](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L700)
   · [Marked vertices in a row](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L622)
   · [Protected degree packing](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L720)
@@ -1096,6 +1096,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Bounding marks after degree packing](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L774)
   · [Original widths and caps](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L843)
   · [Retained mass at fixed widths](OnlineReachabilityPreservers/HalfFiveTerminalPacking.lean#L805).
+- There is a joint deletion when some marked support exceeds its
+  width. Select enough incidences to remove the excess on each side
+  and take their union. Each remaining marked pair was present before
+  deletion, so both surviving marked supports fit. If the sum of
+  the original overflows is at most \(M/18\), the protected packing
+  and trimming keep at least \(M/32\) with both original budgets and
+  all four starting-average caps. This works at any finite cutoff
+  in either bridge mode for simple admissible indexed input with
+  positive budgets and \(M\ge\max(n,p)\). For distinct nonempty input,
+  cutoff at least two suffices for a distinct nonempty witness.
+  [Total marked overflow](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L13)
+  · [One deletion fits both widths](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L35)
+  · [Frozen caps with an explicit overflow charge](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L92)
+  · [Indexed witness](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L124)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/MarkedCycleSupportErasure.lean#L140).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through
