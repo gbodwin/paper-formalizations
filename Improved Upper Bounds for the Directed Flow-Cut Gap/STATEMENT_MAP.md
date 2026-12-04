@@ -1286,3 +1286,14 @@ check both acceptance and refusal, including the adjusted fraction fields,
 and record 176,751 and 86,724 units respectively. The supplied integer
 factor, admissible-range test, cut construction and addressed-machine
 structural operations are separate.
+
+The [packed automatic cut entry](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+tests the binary divisor against one half and one, then uses the existing
+cut builder when the static conditions and budget check hold. Its complete
+optional cut list agrees with the earlier automatic entry on every input.
+With the exact original factor, successful lists satisfy the original
+demand, horizon and marginal theorems. The recorded bound adds both
+binary comparisons to the preparation cost. The native fixtures preserve
+all prior observations, emit 73 original-valid cuts on acceptance, and
+check both budget refusal and a factor-zero early exit. The cost inside
+the cut builder and addressed-machine structural operations remain separate.

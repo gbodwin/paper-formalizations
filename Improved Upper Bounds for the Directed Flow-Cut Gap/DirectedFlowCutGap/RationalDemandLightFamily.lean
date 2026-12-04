@@ -1585,4 +1585,106 @@ theorem prepareAutoRescaleWithWork_paid (A : Adjacency n) (w : Weights n) (k fac
   exact le_trans (by simp only [prepareAutoRescaleWithWork, rescaleAndBudgetWithWork, cutoff, retained,
     chosen, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]; exact le_rfl) paid
 
+private def halfWord : BinaryRational.Fraction := ⟨[true], [false, true], by decide⟩
+
+private def binaryDivisorRange (d : BinaryRational.Fraction) : Bool × ℕ :=
+  let lower := BinaryRational.le halfWord d
+  let upper := BinaryRational.le d BinaryRational.one
+  (lower.1 && upper.1, lower.2 + upper.2 + 3)
+
+private theorem binaryDivisorRange_value (d : BinaryRational.Fraction) :
+    (binaryDivisorRange d).1 = true ↔
+      (1/2 : ℚ≥0) ≤ (BinaryRational.decode d).value ∧ (BinaryRational.decode d).value ≤ 1 := by
+  have halfVal : (BinaryRational.decode halfWord).value = (1/2 : ℚ≥0) := by rfl
+  have oneVal : (BinaryRational.decode BinaryRational.one).value = 1 :=
+    RawNonnegativeRational.Code.value_one
+  simp only [binaryDivisorRange, Bool.and_eq_true, BinaryRational.le_decode,
+    RawNonnegativeRational.Code.le_eq_true, halfVal, oneVal]
+
+/-- Use the packed preparation and binary range check to construct the same
+optional original-demand cut list. Record the preparation and range fees.
+The cut builder has its own cost. -/
+def tryAutoScaledCutsPacked (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    Option (List (Finset (Edge n))) × ℕ :=
+  if 0 < n ∧ n ≤ k ∧ 0 < factor then
+    let prepared := prepareAutoRescaleWithWork A w k factor
+    let (divisor, q, withinBudget) := prepared.1
+    let admissible := binaryDivisorRange divisor
+    (if admissible.1 && withinBudget then some (build A q factor k).cuts else none,
+      prepared.2 + admissible.2 + 4)
+  else (none, 4)
+
+theorem tryAutoScaledCutsPacked_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
+    (tryAutoScaledCutsPacked A w k factor).1 = tryAutoScaledCuts A w k factor := by
+  have ⟨divisor, table, budget⟩ := prepareAutoRescaleWithWork_value A w k factor
+  unfold tryAutoScaledCutsPacked tryAutoScaledCuts
+  dsimp only at *
+  rw [binaryMaximalScale_value, cachedMaximalScale_eq]
+  split
+  · rename_i staticAllowed
+    simp only [Bool.and_eq_true, binaryDivisorRange_value, divisor, budget, table,
+      staticAllowed.1, staticAllowed.2.1, staticAllowed.2.2, true_and]
+    by_cases range : (1/2 : ℚ≥0) ≤ maximalScale A w k factor ∧ maximalScale A w k factor ≤ 1
+    · simp only [range, true_and, ↓reduceIte]
+    · simp only [range, false_and, ↓reduceIte]
+  · rename_i staticRejected
+    have rejected : ¬ (0 < n ∧ n ≤ k ∧ 0 < factor ∧
+        (1/2 : ℚ≥0) ≤ maximalScale A w k factor ∧ maximalScale A w k factor ≤ 1) :=
+      fun pass => staticRejected ⟨pass.1, pass.2.1, pass.2.2.1⟩
+    simp only [rejected, ↓reduceIte]
+
+theorem tryAutoScaledCutsPacked_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (exactFactor : factor = efg n (totalEdgeWeight (graph A) (weights w)))
+    {cuts : List (Finset (Edge n))} (result : (tryAutoScaledCutsPacked A w k factor).1 = some cuts) :
+    0 < cuts.length ∧ cuts.length ≤ horizon A w factor k ∧
+      (∀ X ∈ cuts, Good A w X) ∧
+      ∀ e, (cuts.countP (fun X => decide (e ∈ X)) : ℝ) / (cuts.length : ℝ) ≤
+        16 * (originalWeight A w e : ℝ) * (factor : ℝ) :=
+  tryAutoScaledCuts_sound A w k factor exactFactor (tryAutoScaledCutsPacked_value A w k factor ▸ result)
+
+private theorem preparedDivisor_fit (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    BinaryRational.StoredBounded (prepareAutoRescaleWithWork A w k factor).1.1 (n*(width+3)+1) := by
+  let cutoff := binaryLightCutoffWithWork k factor
+  let retained := retainedTableWithWork A w cutoff.1
+  have retainedEq : retained.1 = retainedTable A w k factor :=
+    retainedTableWithWork_value A w k factor cutoff.1 (binaryLightCutoff_value k factor)
+  have keptFit (s t : Fin n) : BinaryRational.StoredBounded ((retained.1.get s).get t) (width+1) := by
+    rw [retainedEq]
+    exact retainedTable_width A w k factor fit s t
+  exact (packedScaleOn_bounds A w retained.1 fit keptFit).1
+
+private theorem binaryDivisorRange_paid (d : BinaryRational.Fraction) {width : ℕ}
+    (positive : 2 ≤ width) (fit : BinaryRational.StoredBounded d width) :
+    (binaryDivisorRange d).2 ≤ 4096 * (width+1)^2 + 3 := by
+  have h : 1 ≤ width := (show 1 ≤ 2 by decide).trans positive
+  have halfFit : BinaryRational.StoredBounded halfWord width := ⟨h, positive⟩
+  have oneFit : BinaryRational.StoredBounded BinaryRational.one width := ⟨h, h⟩
+  have lower := BinaryRational.le_charge halfFit fit
+  have upper := BinaryRational.le_charge fit oneFit
+  unfold binaryDivisorRange
+  dsimp only
+  omega
+
+/-- On every input, the recorded preparation fee is bounded by the previous
+ledger plus the two binary comparisons and the modeled guard fee. -/
+theorem tryAutoScaledCutsPacked_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ) {width : ℕ}
+    (fit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width) :
+    (tryAutoScaledCutsPacked A w k factor).2 ≤
+      (prepareAutoRescaleWithWork A w k factor).2 + 4096 * (n*(width+3)+3)^2 + 7 := by
+  have divisorFit := preparedDivisor_fit A w k factor fit
+  have raised : n*(width+3)+1 ≤ n*(width+3)+2 := by omega
+  have paid := binaryDivisorRange_paid (prepareAutoRescaleWithWork A w k factor).1.1
+    (width:=n*(width+3)+2) (by omega) (BinaryFractionalWalkBounds.stored_mono divisorFit raised)
+  rw [show n*(width+3)+2+1 = n*(width+3)+3 by omega] at paid
+  unfold tryAutoScaledCutsPacked
+  split
+  · let prepared := prepareAutoRescaleWithWork A w k factor
+    change prepared.2 + (binaryDivisorRange prepared.1.1).2 + 4 ≤
+      prepared.2 + 4096 * (n*(width+3)+3)^2 + 7
+    change (binaryDivisorRange prepared.1.1).2 ≤ _ at paid
+    omega
+  · change 4 ≤ _
+    omega
+
 end DirectedFlowCutGap.RationalDemandLightFamily

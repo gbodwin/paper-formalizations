@@ -49,6 +49,16 @@ private def checkPackedPreparation (factor : ℕ) (scale : ℚ≥0) (tightFactor
     throw (IO.userError "the packed automatic preparation must preserve the supplied-divisor outcomes")
   IO.println s!"PASS packed divisor and original budget preparation record {recorded} units on acceptance and {recordedNo} on refusal"
 
+private def checkPackedCutConstruction (factor tightFactor : ℕ)
+    (expected : List (Finset (Fin 4 × Fin 4))) : IO Unit := do
+  let (accepted, acceptedWork) := RationalDemandLightFamily.tryAutoScaledCutsPacked A w 4 factor
+  let (refused, refusedWork) := RationalDemandLightFamily.tryAutoScaledCutsPacked twoPaths twoWeights 4 tightFactor
+  let (invalid, invalidWork) := RationalDemandLightFamily.tryAutoScaledCutsPacked A w 4 0
+  unless accepted == some expected && expected.all (checkDemandCut A (demands A w)) &&
+      refused.isNone && invalid.isNone && invalidWork == 4 do
+    throw (IO.userError "the packed constructor must retain the original optional cut result")
+  IO.println s!"PASS packed constructor emits {expected.length} valid cuts and records preparation {acceptedWork}/{refusedWork}/{invalidWork}"
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -116,3 +126,4 @@ def main : IO Unit := do
     throw (IO.userError "binary rescaling and budget comparison should refuse total two")
   IO.println s!"PASS binary rescaling and budget check record {success.2} units on acceptance and {refusal.2} on refusal"
   checkPackedPreparation factor scale tightFactor
+  checkPackedCutConstruction factor tightFactor automatic
