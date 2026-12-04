@@ -1446,6 +1446,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [The whole chain avoids its original river](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L14)
   · [Exact test after deleting from the pieces](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L64)
   · [Exact incidence-mask test](OnlineReachabilityPreservers/FullSevenRetainedWalk.lean#L180).
+- The exact six-step mask test also gives cleaning at the original
+  averages under a cut and deletion budget. For simple full-seven-free
+  rows with unique intersections, choose consecutive cuts in the
+  original row orders. If the cut count is at most \(16p/31\), each
+  piece has length at most \(4M/p\), and a mask hitting the retained
+  repeats costs at most \(M/5\) actual incidences, the cleaner
+  retains at least \(M/104\) with both original count budgets and
+  all four original-average caps. Positive budgets and \(M\ge n,p\)
+  suffice in the indexed version. The distinct nonempty version takes
+  distinct nonempty input, which supplies \(M\ge p\).
+  [Consecutive cut certificate](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L67)
+  · [Indexed cleaning with a supplied mask](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L85)
+  · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L122).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
