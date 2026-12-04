@@ -1327,9 +1327,9 @@ original width \(L=\lfloor4M/p\rfloor\), the same test
 version takes distinct nonempty input rows.
 [Bound each pair by its shared leg](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L44)
 · [Combine pairs meeting the same contact](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L91)
-· [Compare with the earlier masked charge](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L146)
-· [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L195)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L218).
+· [Compare with the earlier masked charge](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L180)
+· [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L253)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L276).
 
 Fix phases on a closing row and a supporting row shared by the
 candidate triangles. Group the remaining triangle events by their
@@ -1344,6 +1344,22 @@ larger than the shared-leg bound for the same pair and patterns.
 · [Exact count at a fixed closing phase](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L174)
 · [Round the count to a safe charge](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L218)
 · [Compare with the earlier shared-leg bound](OnlineReachabilityPreservers/FullSevenExactSharedLegUnion.lean#L226).
+
+Use the rounded exact activation count for each pair in the
+mask-aware repair. The sum across pairs is still an upper bound on
+their combined contact charge. Minimizing over endpoint choices at each
+closing phase gives a total \(A\) no larger than the shared-leg bound.
+The input rows are simple, have unique pairwise intersections, and
+are full-seven-free, with positive vertex and row budgets \(n,p\).
+For \(M>8\max(n,p)\) and width \(L=\lfloor4M/p\rfloor\), a supplied
+original-incidence mask \(D\) satisfying \(3(L^3|D|+A)\le L^3M\)
+gives a full-seven witness retaining at least
+\(M/104\) within the original budgets and caps. The distinct nonempty
+version takes distinct nonempty input rows.
+[Use exact pair counts to bound a contact](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L36)
+· [Compare the minimized charges](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L101)
+· [Indexed regularization](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L107)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenExactSharedLegContacts.lean#L134).
 
 
 

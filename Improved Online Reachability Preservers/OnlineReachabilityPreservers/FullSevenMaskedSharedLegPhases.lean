@@ -127,27 +127,61 @@ theorem conditional_contact_active_phase_count_le_with_shared_leg [Fintype V]
 
 variable [Fintype V]
 
-private noncomputable def maskedSharedLegRowCharge (paths : I → List V) {L : ℕ}
+private noncomputable def maskedRowChargeFor (paths : I → List V) {L : ℕ}
+    (cap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
     (initial : Finset (I × V)) (i : I) (phase : Fin L) (early : TriangleShiftPattern I V → Bool) : ℕ :=
-  ∑ v : V, conditionalSharedLegContactCharge paths
-    (maskedOrientedPairPatterns paths initial phase early) (i,v) phase
+  ∑ v : V, cap (maskedOrientedPairPatterns paths initial phase early) (i,v) phase
 
-private noncomputable def maskedSharedLegRowMinimum (paths : I → List V) {L : ℕ}
+private noncomputable def maskedRowMinimumFor (paths : I → List V) {L : ℕ}
+    (cap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
     (initial : Finset (I × V)) (i : I) (phase : Fin L) : ℕ := by
   classical
   let costs := (univ : Finset (TriangleShiftPattern I V → Bool)).image
-    (maskedSharedLegRowCharge paths initial i phase)
+    (maskedRowChargeFor paths cap initial i phase)
   exact costs.min' ⟨_,mem_image.mpr ⟨fun _ => false,mem_univ _,rfl⟩⟩
+
+noncomputable def maskedPhaseChargeFromContactCaps (paths : I → List V) {L : ℕ}
+    (cap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
+    (initial : Finset (I × V)) : ℕ :=
+  ∑ i, ∑ phase : Fin L, maskedRowMinimumFor paths cap initial i phase
+
+private theorem exists_maskedRowMinimumFor (paths : I → List V) {L : ℕ}
+    (cap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
+    (initial : Finset (I × V)) (i : I) (phase : Fin L) :
+    ∃ early, maskedRowChargeFor paths cap initial i phase early =
+      maskedRowMinimumFor paths cap initial i phase := by
+  classical
+  unfold maskedRowMinimumFor
+  exact (mem_image.mp (min'_mem _ _)).imp (fun _ h => h.2)
+
+theorem maskedPhaseChargeFromContactCaps_mono (paths : I → List V) {L : ℕ}
+    (lower upper : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
+    (initial : Finset (I × V))
+    (bounds : ∀ (i : I) (phase : Fin L) (early : TriangleShiftPattern I V → Bool) v,
+      lower (maskedOrientedPairPatterns paths initial phase early) (i,v) phase ≤
+        upper (maskedOrientedPairPatterns paths initial phase early) (i,v) phase) :
+    maskedPhaseChargeFromContactCaps paths lower initial ≤
+      maskedPhaseChargeFromContactCaps paths upper initial := by
+  classical
+  unfold maskedPhaseChargeFromContactCaps
+  apply sum_le_sum
+  intro i _
+  apply sum_le_sum
+  intro phase _
+  obtain ⟨early,minimum⟩ := exists_maskedRowMinimumFor paths upper initial i phase
+  rw [← minimum]
+  refine (min'_le _ _ (mem_image.mpr ⟨early,mem_univ _,rfl⟩)).trans ?_
+  exact sum_le_sum (fun v _ => bounds i phase early v)
 
 noncomputable def maskedSharedLegPhaseCharge (paths : I → List V) (L : ℕ)
     (initial : Finset (I × V)) : ℕ :=
-  ∑ i, ∑ phase : Fin L, maskedSharedLegRowMinimum paths initial i phase
+  maskedPhaseChargeFromContactCaps paths (conditionalSharedLegContactCharge (L := L) paths) initial
 
 theorem maskedSharedLegPhaseCharge_le_maskedPattern (paths : I → List V) (L : ℕ)
     (initial : Finset (I × V)) :
     maskedSharedLegPhaseCharge paths L initial ≤ maskedPatternPhaseContactCharge paths L initial := by
   classical
-  unfold maskedSharedLegPhaseCharge maskedPatternPhaseContactCharge
+  unfold maskedSharedLegPhaseCharge maskedPhaseChargeFromContactCaps maskedPatternPhaseContactCharge
   apply sum_le_sum
   intro i _
   apply sum_le_sum
@@ -156,6 +190,44 @@ theorem maskedSharedLegPhaseCharge_le_maskedPattern (paths : I → List V) (L : 
   rw [← minimum]
   refine (min'_le _ _ (mem_image.mpr ⟨early,mem_univ _,rfl⟩)).trans ?_
   exact sum_le_sum (fun v _ => conditionalSharedLegContactCharge_le paths _ (i,v) phase)
+
+theorem exists_shifted_masked_contacts_with_minimized_conditional_caps
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) {L : ℕ} (positive : 0 < L)
+    (enough : 3 ≤ Fintype.card I) (initial : Finset (I × V)) (cutWeight contactWeight : ℕ)
+    (contactCap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
+    (capSound : ∀ (cell : I × V) (phase : Fin L) (patterns : I × I → Finset (TriangleShiftPattern I V))
+      (active : (I → Fin L) → Finset (I × I)),
+      (∀ pair t, t ∈ patterns pair → t.closing = pair.1 ∧ t.closing ≠ t.first ∧
+        t.closing ≠ t.second ∧ t.first ≠ t.second ∧ (t.first = pair.2 ∨ t.second = pair.2)) →
+      (∀ offset : I → Fin L, offset cell.1 = phase → ∀ pair ∈ contactsPairGroup paths cell,
+        pair ∈ active offset → ∃ t ∈ patterns pair,
+          offset t.closing ∈ t.closingPhases paths L ∧
+          offset t.first ∈ t.firstPhases paths L ∧ offset t.second ∈ t.secondPhases paths L) →
+      (by classical exact ((univ : Finset (I → Fin L)).filter (fun offset =>
+        offset cell.1 = phase ∧ cell ∈ activeClosingContactCells paths (active offset))).card) ≤
+        L^(Fintype.card I-3) * contactCap patterns cell phase) :
+    ∃ offset : I → Fin L, ∃ added : Finset (I × V),
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      HitsSixStepRepeats paths pieces (·.fst)
+        (liftOriginalIncidenceMask pieces (·.fst) (initial ∪ added)) ∧
+      L^3*(cutWeight*cuts.card+contactWeight*added.card) ≤
+        L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
+          contactWeight*maskedPhaseChargeFromContactCaps paths contactCap initial := by
+  classical
+  choose early optimal using fun i (phase : Fin L) => exists_maskedRowMinimumFor paths contactCap initial i phase
+  obtain ⟨offset, added, hits, cost⟩ := exists_shifted_masked_pattern_contacts_of_conditional_caps
+    indexes ordered simple (@unique) free positive enough initial cutWeight contactWeight early contactCap capSound
+  have paid : (∑ i, ∑ phase : Fin L, ∑ v : V,
+      contactCap (maskedOrientedPairPatterns paths initial phase (early i phase)) (i,v) phase) =
+      maskedPhaseChargeFromContactCaps paths contactCap initial := by
+    exact sum_congr rfl (fun i _ => sum_congr rfl (fun phase _ => optimal i phase))
+  exact ⟨offset,added,hits,cost.trans_eq (congrArg (fun k => _ + contactWeight*k) paid)⟩
 
 theorem exists_shifted_masked_shared_leg_contacts_with_weighted_budget
     {paths : I → List V} (indexes : PackedPathRanks paths)
@@ -172,25 +244,11 @@ theorem exists_shifted_masked_shared_leg_contacts_with_weighted_budget
         (liftOriginalIncidenceMask pieces (·.fst) (initial ∪ added)) ∧
       L^3*(cutWeight*cuts.card+contactWeight*added.card) ≤
         L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
-          contactWeight*maskedSharedLegPhaseCharge paths L initial := by
-  classical
-  have chooseSide (i : I) (phase : Fin L) :
-      ∃ early, maskedSharedLegRowCharge paths initial i phase early =
-        maskedSharedLegRowMinimum paths initial i phase := by
-    unfold maskedSharedLegRowMinimum
-    exact (mem_image.mp (min'_mem _ _)).imp (fun _ h => h.2)
-  choose early optimal using chooseSide
-  obtain ⟨offset, added, hits, cost⟩ := exists_shifted_masked_pattern_contacts_of_conditional_caps
-    indexes ordered simple (@unique) free positive enough initial cutWeight contactWeight early
-    (conditionalSharedLegContactCharge paths)
+          contactWeight*maskedSharedLegPhaseCharge paths L initial :=
+  exists_shifted_masked_contacts_with_minimized_conditional_caps indexes ordered simple (@unique)
+    free positive enough initial cutWeight contactWeight (conditionalSharedLegContactCharge paths)
     (fun cell phase patterns active roles events =>
       conditional_contact_active_phase_count_le_with_shared_leg paths enough cell phase patterns active roles events)
-  have paid : (∑ i, ∑ phase : Fin L, ∑ v : V,
-      conditionalSharedLegContactCharge paths
-        (maskedOrientedPairPatterns paths initial phase (early i phase)) (i,v) phase) =
-      maskedSharedLegPhaseCharge paths L initial := by
-    exact sum_congr rfl (fun i _ => sum_congr rfl (fun phase _ => optimal i phase))
-  exact ⟨offset,added,hits,cost.trans_eq (congrArg (fun k => _ + contactWeight*k) paid)⟩
 
 theorem regularization_list_frozen_full_seven_of_masked_shared_leg_budget {n p : ℕ}
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
