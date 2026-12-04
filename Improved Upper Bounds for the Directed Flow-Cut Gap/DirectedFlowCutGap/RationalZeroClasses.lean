@@ -6,7 +6,7 @@ import DirectedFlowCutGap.ClosedShortcutMatrix
 reachability table is shared by all classes. -/
 namespace DirectedFlowCutGap.RationalZeroClasses
 
-open scoped NNReal NNRat
+open scoped NNReal NNRat ENNReal
 open BinaryFractionalWalkOracle (Adjacency graph decodeCost)
 open RationalEdgeThresholds (Weights weights cost)
 open EncodedShortcutReachability (Input)
@@ -129,5 +129,112 @@ def partition {n : ℕ} (A : Adjacency n) (w : Weights n) : Partition (graph A) 
   representative s := (representatives A w)[s.val]
   zeroWalk s t equal := (canonical (graph A) (weights w)).zeroWalk s t
     ((representatives_eq_iff A w s t).mp equal)
+
+/-- Remove a positive arc when its endpoints already have a directed
+zero-length walk. Compute and share the existing zero-closure table. -/
+def pruneBypass {n : Nat} (A : Adjacency n) (w : Weights n) : Adjacency n :=
+  let D := zeroGraph A w
+  let table := (ClosedShortcutMatrix.run D).1
+  Vector.ofFn fun s => Vector.ofFn fun t =>
+    A[s.val][t.val] && (D.adjacency[s.val][t.val] || !(reachable table s t))
+
+theorem pruneBypass_adj {n : Nat} (A : Adjacency n) (w : Weights n) (s t : Fin n) :
+    (graph (pruneBypass A w)).Adj s t ↔
+      (graph A).Adj s t ∧
+        (weights w (s,t) = 0 ∨ ¬ ∃ p : DirectedWalk (graph A) s t, p.edgeWeight (weights w) = 0) := by
+  change (pruneBypass A w)[s.val][t.val] = true ↔ _
+  simp only [pruneBypass,Vector.getElem_ofFn,Bool.and_eq_true,Bool.or_eq_true,Bool.not_eq_true']
+  change (graph A).Adj s t ∧ ((zeroGraph A w).graph.Adj s t ∨
+    reachable (ClosedShortcutMatrix.run (zeroGraph A w)).1 s t = false) ↔ _
+  rw [zero_arc,← Bool.not_eq_true,reachable_iff]
+  tauto
+
+private theorem lift_zero_walk {V : Type*} {G H : Digraph V} (w : V × V → ℝ≥0)
+    (lift : ∀ ⦃a b⦄, G.Adj a b → w (a,b) = 0 → H.Adj a b)
+    {s t : V} (p : DirectedWalk G s t) (zero : p.edgeWeight w = 0) :
+    ∃ q : DirectedWalk H s t, q.edgeWeight w = 0 := by
+  induction p with
+  | refl s => exact ⟨.refl s,rfl⟩
+  | @cons a b t h p ih =>
+    have sum : w (a,b) + p.edgeWeight w = 0 := zero
+    have first : w (a,b) = 0 := le_antisymm ((le_add_right le_rfl).trans_eq sum) zero_le
+    have last : p.edgeWeight w = 0 := le_antisymm ((le_add_left le_rfl).trans_eq sum) zero_le
+    obtain ⟨q,weight⟩ := ih last
+    exact ⟨.cons (lift h first) q,by simp only [DirectedWalk.edgeWeight,first,weight,add_zero]⟩
+
+private theorem replace_walk {V : Type*} {G H : Digraph V} (w : V × V → ℝ≥0)
+    (step : ∀ ⦃a b⦄, G.Adj a b → ∃ q : DirectedWalk H a b, q.edgeWeight w ≤ w (a,b))
+    {s t : V} (p : DirectedWalk G s t) :
+    ∃ q : DirectedWalk H s t, q.edgeWeight w ≤ p.edgeWeight w := by
+  induction p with
+  | refl s => exact ⟨.refl s,le_rfl⟩
+  | cons h p ih =>
+    obtain ⟨first,firstWeight⟩ := step h
+    obtain ⟨rest,restWeight⟩ := ih
+    exact ⟨first.append rest,by
+      rw [DirectedWalk.append_edgeWeight,DirectedWalk.edgeWeight]
+      exact add_le_add firstWeight restWeight⟩
+
+private theorem bypass_step {n : Nat} (A : Adjacency n) (w : Weights n) {s t : Fin n}
+    (adjacent : (graph A).Adj s t) (missing : ¬ (graph (pruneBypass A w)).Adj s t) :
+    ∃ p : DirectedWalk (graph A) s t, p.edgeWeight (weights w) = 0 := by
+  by_contra none
+  exact missing ((pruneBypass_adj A w s t).mpr ⟨adjacent,Or.inr none⟩)
+
+theorem pruneBypass_distance {n : Nat} (A : Adjacency n) (w : Weights n) (s t : Fin n) :
+    edgeDistance (graph (pruneBypass A w)) (weights w) s t =
+      edgeDistance (graph A) (weights w) s t := by
+  let H := graph (pruneBypass A w)
+  let W := weights w
+  apply le_antisymm
+  · apply (le_edgeDistance_iff_all_walks (graph A) W s t _).mpr
+    intro p
+    have step {a b : Fin n} (arc : (graph A).Adj a b) :
+        ∃ q : DirectedWalk H a b, q.edgeWeight W ≤ W (a,b) := by
+      by_cases present : H.Adj a b
+      · exact ⟨.cons present (.refl b),by simp [DirectedWalk.edgeWeight]⟩
+      · obtain ⟨z,zero⟩ := bypass_step A w arc present
+        have retained {u v : Fin n} (actual : (graph A).Adj u v) (free : W (u,v) = 0) :
+            H.Adj u v := (pruneBypass_adj A w u v).mpr ⟨actual,Or.inl free⟩
+        obtain ⟨q,weight⟩ := lift_zero_walk (G := graph A) (H := H) W (fun {u v} h free => retained (u := u) (v := v) h free) z zero
+        exact ⟨q,weight.le.trans zero_le⟩
+    obtain ⟨q,bound⟩ := replace_walk (G := graph A) (H := H) W (fun {a b} h => step (a := a) (b := b) h) p
+    exact (edgeDistance_le_walk_weight W q).trans (ENNReal.coe_le_coe.mpr bound)
+  · apply (le_edgeDistance_iff H W s t _).mpr
+    intro p
+    let lifted := p.changeGraph fun i =>
+      ((pruneBypass_adj A w _ _).mp (p.adjacent i)).1
+    exact edgeDistance_le_weight W lifted
+
+/-- The zero walks substituted for discarded arcs remain available
+after deleting a cut whose arcs all have positive length. -/
+theorem pruneBypass_cut {n : Nat} (A : Adjacency n) (w : Weights n)
+    (X : Finset (Fin n × Fin n)) (positive : ∀ e ∈ X, 0 < weights w e) (s t : Fin n) :
+    EdgeCutsPair (graph (pruneBypass A w)) X s t ↔ EdgeCutsPair (graph A) X s t := by
+  rw [edgeCutsPair_iff_no_deleted_walk,edgeCutsPair_iff_no_deleted_walk]
+  constructor
+  · intro cut ⟨p⟩
+    have step {a b : Fin n} (arc : (edgeDeletedGraph (graph A) X).Adj a b) :
+        ∃ q : DirectedWalk (edgeDeletedGraph (graph (pruneBypass A w)) X) a b,
+          q.edgeWeight (weights w) ≤ weights w (a,b) := by
+      by_cases present : (graph (pruneBypass A w)).Adj a b
+      · exact ⟨.cons ⟨present,arc.2⟩ (.refl b),by simp [DirectedWalk.edgeWeight]⟩
+      · obtain ⟨z,zero⟩ := bypass_step A w arc.1 present
+        have retained {u v : Fin n} (actual : (graph A).Adj u v) (free : weights w (u,v) = 0) :
+            (edgeDeletedGraph (graph (pruneBypass A w)) X).Adj u v := by
+          refine ⟨(pruneBypass_adj A w u v).mpr ⟨actual,Or.inl free⟩,?_⟩
+          intro inCut
+          exact (ne_of_gt (positive (u,v) inCut)) free
+        obtain ⟨q,weight⟩ := lift_zero_walk (G := graph A) (H := edgeDeletedGraph (graph (pruneBypass A w)) X)
+          (weights w) (fun {u v} h free => retained (u := u) (v := v) h free) z zero
+        exact ⟨q,weight.le.trans zero_le⟩
+    obtain ⟨q,_⟩ := replace_walk (G := edgeDeletedGraph (graph A) X)
+      (H := edgeDeletedGraph (graph (pruneBypass A w)) X) (weights w) (fun {a b} h => step (a := a) (b := b) h) p
+    exact cut ⟨q⟩
+  · intro cut ⟨p⟩
+    have keep (a b : Fin n) (h : (edgeDeletedGraph (graph (pruneBypass A w)) X).Adj a b) :
+        (edgeDeletedGraph (graph A) X).Adj a b :=
+      ⟨((pruneBypass_adj A w a b).mp h.1).1,h.2⟩
+    exact cut ⟨p.changeGraph keep⟩
 
 end DirectedFlowCutGap.RationalZeroClasses

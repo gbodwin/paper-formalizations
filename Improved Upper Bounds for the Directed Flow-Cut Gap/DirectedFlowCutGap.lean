@@ -1655,6 +1655,7 @@ import DirectedFlowCutGap.RationalUniversalEdgeFactor
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon
+import DirectedFlowCutGap.RationalZeroBypassEdgeFamily
 import DirectedFlowCutGap.RationalZeroClassFamily
 import DirectedFlowCutGap.RationalZeroClasses
 import DirectedFlowCutGap.RationalZeroContraction
