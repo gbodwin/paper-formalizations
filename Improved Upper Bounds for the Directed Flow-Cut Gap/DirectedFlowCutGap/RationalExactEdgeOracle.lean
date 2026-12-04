@@ -2,6 +2,7 @@ import DirectedFlowCutGap.RationalEdgeDecomposition
 import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.RetainedTapeInput
 import DirectedFlowCutGap.ShortcutInteriorReach
+import DirectedFlowCutGap.RationalDemandPathCorridor
 
 /-! An exhaustive exact rational cost oracle for the original edge demands.
 It reuses the verified threshold algorithm to check the indicator of each
@@ -859,6 +860,462 @@ theorem requiredSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n)
     incumbentCutWork_bounds (checkClosedDemands A D)
       (fun X => ∑ e ∈ X ∪ directDemandArcs A D, c e) (allowedArcs A avoid).reverse ∅ none
 
+/-- The two-edge routes with a common ordered endpoint pair and no arc
+already in the fixed cut. Distinct internal vertices yield edge-disjoint
+routes after excluding the endpoints. -/
+def uncoveredTwoHopMiddles {n : Nat} (A : Adjacency n) (fixed : Finset (Edge n))
+    (s t : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun u =>
+    s ≠ u ∧ u ≠ t ∧ A[s.val][u.val] = true ∧ A[u.val][t.val] = true ∧
+      (s,u) ∉ fixed ∧ (u,t) ∉ fixed
+
+set_option maxHeartbeats 600000 in
+/-- An admissible price lower bound for a branch with a fixed partial
+cut and one listed demand. The disjoint untouched two-edge paths
+contribute the minimum price of an arc in each path. -/
+theorem twoHopDemandPriceLower {n : Nat} (A : Adjacency n)
+    (s t : Fin n) (fixed X : Finset (Edge n)) (c : Edge n → ℚ≥0)
+    (includes : fixed ⊆ X) (feasible : EdgeCutsPair (graph A) X s t) :
+    (∑ e ∈ fixed, c e) +
+      (∑ u ∈ uncoveredTwoHopMiddles A fixed s t, min (c (s,u)) (c (u,t))) ≤ ∑ e ∈ X, c e := by
+  classical
+  let mids := uncoveredTwoHopMiddles A fixed s t
+  let witness (u : Fin n) : Edge n := if (s,u) ∈ X then (s,u) else (u,t)
+  have inside (u : Fin n) (hu : u ∈ mids) : witness u ∈ X := by
+    by_cases first : (s,u) ∈ X
+    · simp [witness,first]
+    · simp only [witness,first,ite_false]
+      by_contra second
+      obtain ⟨_,_,left,right,_,_⟩ := (Finset.mem_filter.mp hu).2
+      let walk : DirectedWalk (edgeDeletedGraph (graph A) X) s t :=
+        .cons ⟨left,first⟩ (.cons ⟨right,second⟩ (.refl t))
+      exact (edgeCutsPair_iff_no_deleted_walk _ _ _ _).mp feasible ⟨walk⟩
+  have outside (u : Fin n) (hu : u ∈ mids) : witness u ∉ fixed := by
+    obtain ⟨_,_,_,_,left,right⟩ := (Finset.mem_filter.mp hu).2
+    by_cases first : (s,u) ∈ X <;> simp [witness,first,left,right]
+  have distinct (u : Fin n) (hu : u ∈ mids) (v : Fin n) (hv : v ∈ mids)
+      (same : witness u = witness v) : u = v := by
+    have uNotT := (Finset.mem_filter.mp hu).2.2.1
+    have sNotU := (Finset.mem_filter.mp hu).2.1
+    by_cases left : (s,u) ∈ X <;> by_cases right : (s,v) ∈ X
+    · exact congrArg Prod.snd (by simpa [witness,left,right] using same : (s,u) = (s,v))
+    · exact False.elim (uNotT (congrArg Prod.snd (by simpa [witness,left,right] using same : (s,u) = (v,t))))
+    · exact False.elim (sNotU (congrArg Prod.fst (by simpa [witness,left,right] using same : (u,t) = (s,v))).symm)
+    · exact congrArg Prod.fst (by simpa [witness,left,right] using same : (u,t) = (v,t))
+  have selected : mids.image witness ⊆ X := by
+    intro e member
+    obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp member
+    exact inside u hu
+  have disjoint : Disjoint fixed (mids.image witness) := by
+    apply Finset.disjoint_left.mpr
+    intro e fixedMem selectedMem
+    obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp selectedMem
+    exact outside u hu fixedMem
+  have pathPrices : (∑ u ∈ mids, min (c (s,u)) (c (u,t))) ≤ ∑ e ∈ mids.image witness, c e := by
+    rw [Finset.sum_image distinct]
+    apply Finset.sum_le_sum
+    intro u _
+    by_cases first : (s,u) ∈ X
+    · simp [witness,first]
+    · simp [witness,first]
+  have total : (∑ e ∈ fixed, c e) + (∑ e ∈ mids.image witness, c e) ≤ ∑ e ∈ X, c e := by
+    rw [← Finset.sum_union disjoint]
+    exact Finset.sum_le_sum_of_subset (Finset.union_subset includes selected)
+  exact (add_le_add le_rfl pathPrices).trans total
+
+private def priceBoundKeepsIncumbent {α : Type*} (fee lower : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent : Option (Finset α)) : Bool :=
+  incumbent.any (fun best => decide (fee best ≤ lower chosen))
+
+private def pruneCutTreeWithPriceBound {α : Type*} [DecidableEq α] (accept : Finset α → Bool)
+    (fee lower : Finset α → ℚ≥0) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    List α → Option (Finset α)
+  | [] =>
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then incumbent
+    else if accept chosen then incumbent.merge (minOn fee) (some chosen) else incumbent
+  | a :: rest =>
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then incumbent
+    else if accept chosen then incumbent.merge (minOn fee) (some chosen)
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      let earlier := pruneCutTreeWithPriceBound accept fee lower chosen incumbent rest
+      pruneCutTreeWithPriceBound accept fee lower (insert a chosen) earlier rest
+    else incumbent
+
+private theorem merge_kept_by_priceBound {α : Type*} (fee lower : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent result : Option (Finset α))
+    (bound : priceBoundKeepsIncumbent fee lower chosen incumbent = true)
+    (lowerBound : ∀ cut, result = some cut → lower chosen ≤ fee cut) :
+    incumbent.merge (minOn fee) result = incumbent := by
+  cases incumbent with
+  | none => simp [priceBoundKeepsIncumbent] at bound
+  | some best =>
+    cases result with
+    | none => rfl
+    | some cut =>
+      have bestLe : fee best ≤ lower chosen := by simpa [priceBoundKeepsIncumbent] using bound
+      simp [Option.merge, minOn_eq_left (bestLe.trans (lowerBound cut rfl))]
+
+private theorem pruneCutTreeWithPriceBound_eq_merge {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee)
+    (sound : ∀ ⦃chosen X⦄, chosen ⊆ X → accept X = true → lower chosen ≤ fee X)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    pruneCutTreeWithPriceBound accept fee lower chosen incumbent arcs =
+      incumbent.merge (minOn fee) (pruneCutTree accept fee chosen arcs) := by
+  have prune (todo : List α) (fixed : Finset α) (best : Option (Finset α))
+      (bound : priceBoundKeepsIncumbent fee lower fixed best = true) :
+      best.merge (minOn fee) (pruneCutTree accept fee fixed todo) = best := by
+    apply merge_kept_by_priceBound fee lower fixed best _ bound
+    intro cut found
+    obtain ⟨includes, feasible⟩ := pruneCutTree_result_spec accept fee acceptMono feeMono todo fixed cut found
+    exact sound includes feasible
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    rw [pruneCutTreeWithPriceBound]
+    by_cases bound : priceBoundKeepsIncumbent fee lower chosen incumbent = true
+    · rw [ite_eq_left bound, prune [] chosen incumbent bound]
+    · rw [ite_eq_right bound, pruneCutTree]
+      by_cases valid : accept chosen = true
+      · rw [ite_eq_left valid, ite_eq_left valid]
+      · rw [ite_eq_right valid, ite_eq_right valid, Option.merge_none_right]
+  | cons a rest ih =>
+    rw [pruneCutTreeWithPriceBound]
+    by_cases bound : priceBoundKeepsIncumbent fee lower chosen incumbent = true
+    · rw [ite_eq_left bound, prune (a :: rest) chosen incumbent bound]
+    · rw [ite_eq_right bound, pruneCutTree]
+      by_cases valid : accept chosen = true
+      · rw [ite_eq_left valid, ite_eq_left valid]
+      · rw [ite_eq_right valid, ite_eq_right valid]
+        by_cases possible : accept (chosen ∪ (a :: rest).toFinset) = true
+        · rw [ite_eq_left possible, ite_eq_left possible, ih, ih, merge_minOn_assoc]
+        · rw [ite_eq_right possible, ite_eq_right possible, Option.merge_none_right]
+
+/-- Price lower bound using the required direct arcs and the uncovered
+two-edge routes for the first listed demand. -/
+def firstDemandPriceBound {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (required : Finset (Edge n)) (c : Edge n → ℚ≥0) (chosen : Finset (Edge n)) : ℚ≥0 :=
+  let fixed := chosen ∪ required
+  let remainder := match D with
+    | [] => 0
+    | (s,t) :: _ => ∑ u ∈ uncoveredTwoHopMiddles A fixed s t, min (c (s,u)) (c (u,t))
+  (∑ e ∈ fixed, c e) + remainder
+
+theorem firstDemandPriceBound_le {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (c : Edge n → ℚ≥0) {chosen X : Finset (Edge n)}
+    (includes : chosen ⊆ X) (accepts : checkClosedDemands A D X = true) :
+    firstDemandPriceBound A D (directDemandArcs A D) c chosen ≤ ∑ e ∈ X, c e := by
+  have fixed : chosen ∪ directDemandArcs A D ⊆ X :=
+    Finset.union_subset includes (directDemandArcs_subset_of_closed A D X accepts)
+  cases D with
+  | nil =>
+    simpa [firstDemandPriceBound] using Finset.sum_le_sum_of_subset (f := c) fixed
+  | cons first rest =>
+    obtain ⟨s,t⟩ := first
+    have cut := (checkClosedDemands_iff A ((s,t) :: rest) X).mp accepts s t (by simp)
+    exact twoHopDemandPriceLower A s t (chosen ∪ directDemandArcs A ((s,t) :: rest)) X c fixed cut
+
+theorem selectAvoiding_eq_twoHop_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    selectAvoiding A D avoid c =
+      pruneCutTreeWithPriceBound (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+        (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none (allowedArcs A avoid).reverse := by
+  rw [pruneCutTreeWithPriceBound_eq_merge
+    (acceptMono := fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
+    (feeMono := fun _ _ sub => Finset.sum_le_sum_of_subset sub)
+    (sound := fun _ _ sub valid => firstDemandPriceBound_le A D c sub valid)]
+  simpa only [Option.merge_none_left] using selectAvoiding_eq_pruned_tree A D avoid c
+
+/-- These counters cover visits, feasibility calls and applications of
+the lower-bound function. They do not charge the cost inside a call. -/
+structure PriceBoundSearchWork (α : Type*) extends CutSearchWork α where
+  priceChecks : Nat
+
+def priceBoundCutWork {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (chosen : Finset α) (incumbent : Option (Finset α)) :
+    List α → PriceBoundSearchWork α
+  | [] =>
+    let checked := incumbent.isSome.toNat
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then ⟨⟨incumbent,1,0⟩,checked⟩
+    else if accept chosen then ⟨⟨incumbent.merge (minOn fee) (some chosen),1,1⟩,checked⟩
+    else ⟨⟨incumbent,1,1⟩,checked⟩
+  | a :: rest =>
+    let checked := incumbent.isSome.toNat
+    if priceBoundKeepsIncumbent fee lower chosen incumbent then ⟨⟨incumbent,1,0⟩,checked⟩
+    else if accept chosen then ⟨⟨incumbent.merge (minOn fee) (some chosen),1,1⟩,checked⟩
+    else if accept (chosen ∪ (a :: rest).toFinset) then
+      let earlier := priceBoundCutWork accept fee lower chosen incumbent rest
+      let later := priceBoundCutWork accept fee lower (insert a chosen) earlier.result rest
+      ⟨⟨later.result,1+earlier.visits+later.visits,2+earlier.closureChecks+later.closureChecks⟩,
+        checked+earlier.priceChecks+later.priceChecks⟩
+    else ⟨⟨incumbent,1,2⟩,checked⟩
+
+private theorem priceBoundCutWork_result {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    (priceBoundCutWork accept fee lower chosen incumbent arcs).result =
+      pruneCutTreeWithPriceBound accept fee lower chosen incumbent arcs := by
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    simp only [priceBoundCutWork,pruneCutTreeWithPriceBound]
+    split <;> (try split) <;> rfl
+  | cons a rest ih =>
+    simp only [priceBoundCutWork,pruneCutTreeWithPriceBound]
+    split
+    · rfl
+    · split
+      · rfl
+      · split
+        · rw [ih, ih]
+        · rfl
+
+private theorem priceBoundCutWork_bounds {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee lower : Finset α → ℚ≥0)
+    (arcs : List α) (chosen : Finset α) (incumbent : Option (Finset α)) :
+    let run := priceBoundCutWork accept fee lower chosen incumbent arcs
+    run.visits + 1 ≤ 2^(arcs.length + 1) ∧ run.closureChecks ≤ 2*run.visits ∧
+      run.priceChecks ≤ run.visits := by
+  have guard (best : Option (Finset α)) : best.isSome.toNat ≤ 1 := by cases best <;> simp
+  induction arcs generalizing chosen incumbent with
+  | nil =>
+    have checked := guard incumbent
+    simp only [priceBoundCutWork,List.length_nil,Nat.zero_add,pow_one]
+    split <;> (try split) <;> (dsimp only; omega)
+  | cons a rest ih =>
+    have checked := guard incumbent
+    have power : 2 ≤ 2^(rest.length+1) := by
+      rw [pow_succ]
+      have p : 0 < (2:Nat)^rest.length := Nat.pow_pos (by decide)
+      omega
+    simp only [priceBoundCutWork,List.length_cons,Nat.add_assoc,pow_succ _ (rest.length+1)]
+    split
+    · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 0 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+      omega
+    · split
+      · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 1 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+        omega
+      · split
+        · let earlier := priceBoundCutWork accept fee lower chosen incumbent rest
+          let later := priceBoundCutWork accept fee lower (insert a chosen) earlier.result rest
+          have left := ih chosen incumbent
+          have right := ih (insert a chosen) earlier.result
+          change 1+(earlier.visits+later.visits)+1 ≤ 2^(rest.length+1)*2 ∧
+            2+(earlier.closureChecks+later.closureChecks) ≤ 2*(1+(earlier.visits+later.visits)) ∧
+            incumbent.isSome.toNat+(earlier.priceChecks+later.priceChecks) ≤ 1+(earlier.visits+later.visits)
+          change earlier.visits+1 ≤ 2^(rest.length+1) ∧ earlier.closureChecks ≤ 2*earlier.visits ∧
+            earlier.priceChecks ≤ earlier.visits at left
+          change later.visits+1 ≤ 2^(rest.length+1) ∧ later.closureChecks ≤ 2*later.visits ∧
+            later.priceChecks ≤ later.visits at right
+          omega
+        · change 1+1 ≤ 2^(rest.length+1)*2 ∧ 2 ≤ 2*1 ∧ incumbent.isSome.toNat ≤ 1
+          omega
+
+/-- When either of two arcs suffices and the earlier one's price already
+is at most every branch lower bound, the ordered search visits
+exactly two additional nodes per optional arc. The lower-bound premise
+ensures an incumbent at that price prunes every later sibling. -/
+theorem priceBoundCutWork_two_alternatives {α : Type*} [DecidableEq α]
+    (first second : α) (optional : List α) (fee lower : Finset α → ℚ≥0)
+    (guard : ∀ X, fee {first} ≤ lower X) :
+    priceBoundCutWork (fun X => decide (first ∈ X ∨ second ∈ X)) fee lower ∅ none
+      (optional ++ [second,first]) =
+      ⟨⟨some {first},2*optional.length+5,2*optional.length+6⟩,optional.length+1⟩ := by
+  let accept : Finset α → Bool := fun X => decide (first ∈ X ∨ second ∈ X)
+  have skip (chosen : Finset α) (todo : List α) :
+      priceBoundCutWork accept fee lower chosen (some {first}) todo = ⟨⟨some {first},1,0⟩,1⟩ := by
+    cases todo <;> simp [priceBoundCutWork,priceBoundKeepsIncumbent,guard]
+  have acceptEmpty : accept ∅ = false := by simp [accept]
+  have acceptFirst : accept {first} = true := by simp [accept]
+  have maxAccept (pre : List α) : accept (pre ++ [first]).toFinset = true := by simp [accept]
+  have last :
+      priceBoundCutWork accept fee lower ∅ none [first] = ⟨⟨some {first},3,4⟩,0⟩ := by
+    simp [priceBoundCutWork,priceBoundKeepsIncumbent,acceptEmpty,acceptFirst]
+  change priceBoundCutWork accept fee lower ∅ none (optional ++ [second,first]) = _
+  induction optional with
+  | nil =>
+    have max := maxAccept [second]
+    simp only [List.nil_append,List.length_nil,Nat.mul_zero,Nat.zero_add]
+    rw [priceBoundCutWork]
+    simp only [priceBoundKeepsIncumbent,Option.any_none, Bool.false_eq_true, ite_false,
+      acceptEmpty,Finset.empty_union]
+    change (if accept ([second] ++ [first]).toFinset then _ else _) = _
+    rw [ite_eq_left (show accept ([second] ++ [first]).toFinset = true from max)]
+    simp [last,skip]
+  | cons a rest ih =>
+    simp only [List.cons_append,List.length_cons] at *
+    rw [priceBoundCutWork]
+    simp only [priceBoundKeepsIncumbent,Option.any_none, Bool.false_eq_true, ite_false,
+      acceptEmpty,Finset.empty_union]
+    have yes : accept (a :: (rest ++ [second,first])).toFinset = true := by simp [accept]
+    rw [ite_eq_left yes]
+    simp only [ih,skip,Option.isSome_none,Bool.toNat_false]
+    congr 2 <;> omega
+
+/-- Count the two-hop tree on every allowed arc. Empty-cut and free-cut dispatch,
+the mandatory-set computation and the costs inside a test are separate. -/
+def twoHopSearchWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : PriceBoundSearchWork (Edge n) :=
+  priceBoundCutWork (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+    (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none (allowedArcs A avoid).reverse
+
+theorem twoHopSearchWork_result {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (twoHopSearchWork A D avoid c).result = selectAvoiding A D avoid c := by
+  unfold twoHopSearchWork
+  rw [priceBoundCutWork_result]
+  exact (selectAvoiding_eq_twoHop_tree A D avoid c).symm
+
+theorem twoHopSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let run := twoHopSearchWork A D avoid c
+    run.visits + 1 ≤ 2^((allowedArcs A avoid).length + 1) ∧ run.closureChecks ≤ 2*run.visits ∧
+      run.priceChecks ≤ run.visits := by
+  simpa only [twoHopSearchWork,List.length_reverse] using
+    priceBoundCutWork_bounds (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      (firstDemandPriceBound A D (directDemandArcs A D) c) (allowedArcs A avoid).reverse ∅ none
+
+private theorem pruneCutTree_split {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (a : α) (rest : List α) (chosen : Finset α) :
+    pruneCutTree accept fee chosen (a :: rest) =
+      (pruneCutTree accept fee chosen rest).merge (minOn fee)
+        (pruneCutTree accept fee (insert a chosen) rest) := by
+  rw [pruneCutTree_eq_minOn accept fee acceptMono feeMono (a :: rest) chosen,
+    pruneCutTree_eq_minOn accept fee acceptMono feeMono rest chosen,
+    pruneCutTree_eq_minOn accept fee acceptMono feeMono rest (insert a chosen)]
+  have appendLast (ys : List α) : chosen ∪ (ys ++ [a]).toFinset = insert a chosen ∪ ys.toFinset := by
+    ext e
+    simp [List.toFinset_append]
+  rw [List.reverse_cons,List.sublists_concat,List.map_append,List.filter_append,List.minOn?_append]
+  simp only [List.map_map,Function.comp_def,appendLast]
+
+private theorem minOn_merge_insert {α : Type*} [DecidableEq α]
+    (fee : Finset α → ℚ≥0) (feeMono : Monotone fee) (a : α) (xs : List (Finset α)) :
+    (xs.minOn? fee).merge (minOn fee) ((xs.map (insert a)).minOn? fee) = xs.minOn? fee := by
+  cases left : xs.minOn? fee with
+  | none =>
+    have empty : xs = [] := by
+      by_contra nonempty
+      have someLeft : (xs.minOn? fee).isSome := List.isSome_minOn?_iff.mpr nonempty
+      simp [left] at someLeft
+    simp [empty]
+  | some first =>
+    cases right : (xs.map (insert a)).minOn? fee with
+    | none => rfl
+    | some later =>
+      obtain ⟨preimage,onLeft,eq⟩ := List.mem_map.mp (List.minOn?_mem right)
+      have minimal : fee first ≤ fee preimage := by
+        rw [← List.minOn_eq_of_minOn?_eq_some left]
+        exact List.apply_minOn_le_of_mem (f := fee) onLeft
+      have order : fee first ≤ fee later := minimal.trans (eq ▸ feeMono (Finset.subset_insert a preimage))
+      simp [Option.merge,minOn_eq_left order]
+
+private theorem pruneCutTree_skip_invariant {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (a : α) (unchanged : ∀ X, accept (insert a X) = accept X)
+    (rest : List α) (chosen : Finset α) :
+    pruneCutTree accept fee chosen (a :: rest) = pruneCutTree accept fee chosen rest := by
+  rw [pruneCutTree_split accept fee acceptMono feeMono]
+  rw [pruneCutTree_eq_minOn accept fee acceptMono feeMono rest chosen,
+    pruneCutTree_eq_minOn accept fee acceptMono feeMono rest (insert a chosen)]
+  let xs := rest.reverse.sublists.map fun ys => chosen ∪ ys.toFinset
+  have mapInsert :
+      rest.reverse.sublists.map (fun ys => insert a chosen ∪ ys.toFinset) = xs.map (insert a) := by
+    simp only [xs,List.map_map,Function.comp_def,Finset.insert_union]
+  have filterInsert : (xs.map (insert a)).filter accept = (xs.filter accept).map (insert a) := by
+    rw [List.filter_map]
+    have same : accept ∘ insert a = accept := funext unchanged
+    rw [same]
+  rw [mapInsert,filterInsert]
+  exact minOn_merge_insert fee feeMono a (xs.filter accept)
+
+private theorem pruneCutTree_filter_invariant {α : Type*} [DecidableEq α]
+    (accept : Finset α → Bool) (fee : Finset α → ℚ≥0)
+    (acceptMono : ∀ ⦃X Y : Finset α⦄, X ⊆ Y → accept X = true → accept Y = true)
+    (feeMono : Monotone fee) (keep : α → Bool)
+    (unchanged : ∀ a, keep a = false → ∀ X, accept (insert a X) = accept X)
+    (arcs : List α) (chosen : Finset α) :
+    pruneCutTree accept fee chosen (arcs.filter keep) = pruneCutTree accept fee chosen arcs := by
+  induction arcs generalizing chosen with
+  | nil => rfl
+  | cons a rest ih =>
+    cases kept : keep a with
+    | false =>
+      rw [List.filter_cons_of_neg (by simp [kept]), ih,
+        pruneCutTree_skip_invariant accept fee acceptMono feeMono a (unchanged a kept)]
+    | true =>
+      rw [List.filter_cons_of_pos kept, pruneCutTree_split accept fee acceptMono feeMono,
+        pruneCutTree_split accept fee acceptMono feeMono, ih, ih]
+
+private theorem checkClosedDemands_insert_outside_corridor {n : Nat}
+    (A : Adjacency n) (D : List (Edge n)) (a : Edge n)
+    (outside : a ∉ RationalDemandPathCorridor.corridor A D) (X : Finset (Edge n)) :
+    checkClosedDemands A D (insert a X) = checkClosedDemands A D X := by
+  apply Bool.eq_iff_iff.mpr
+  rw [checkClosedDemands_iff,checkClosedDemands_iff]
+  constructor
+  · intro valid s t listed p
+    obtain ⟨e,onPath,hit⟩ := valid s t listed p
+    refine ⟨e,onPath,?_⟩
+    rcases Finset.mem_insert.mp hit with rfl | inside
+    · exact (outside (RationalDemandPathCorridor.corridor_covers A D listed p onPath)).elim
+    · exact inside
+  · intro valid s t listed
+    exact edgeCutsPair_mono (Finset.subset_insert a X) (valid s t listed)
+
+/-- Candidate arcs in their original order, restricted to the demand
+corridor and excluding avoided arcs. -/
+def allowedCorridorArcs {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) : List (Edge n) :=
+  let covered := RationalDemandPathCorridor.corridor A D
+  (allowedArcs A avoid).filter fun e => decide (e ∈ covered)
+
+/-- The corridor removes only arcs irrelevant to feasibility. With
+nonnegative prices, the earlier candidate without such an arc wins
+every tie with its extension. -/
+theorem selectAvoiding_eq_corridor_tree {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    selectAvoiding A D avoid c =
+      pruneCutTreeWithPriceBound (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+        (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none
+        (allowedCorridorArcs A D avoid).reverse := by
+  rw [pruneCutTreeWithPriceBound_eq_merge
+    (acceptMono := fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
+    (feeMono := fun _ _ sub => Finset.sum_le_sum_of_subset sub)
+    (sound := fun _ _ sub valid => firstDemandPriceBound_le A D c sub valid)]
+  simp only [Option.merge_none_left,allowedCorridorArcs,← List.filter_reverse]
+  rw [pruneCutTree_filter_invariant (acceptMono := fun _ _ sub valid => checkClosedDemands_mono A D sub valid)
+    (feeMono := fun _ _ sub => Finset.sum_le_sum_of_subset sub)
+    (unchanged := fun a absent X =>
+      checkClosedDemands_insert_outside_corridor A D a (by simpa using absent) X)]
+  exact selectAvoiding_eq_pruned_tree A D avoid c
+
+/-- Count the same corridor-restricted two-hop fallback used by the
+compiled selector. Dispatch and the corridor calculation are separate. -/
+def corridorSearchWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : PriceBoundSearchWork (Edge n) :=
+  priceBoundCutWork (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+    (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none (allowedCorridorArcs A D avoid).reverse
+
+theorem corridorSearchWork_result {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (corridorSearchWork A D avoid c).result = selectAvoiding A D avoid c := by
+  unfold corridorSearchWork
+  rw [priceBoundCutWork_result]
+  exact (selectAvoiding_eq_corridor_tree A D avoid c).symm
+
+theorem corridorSearchWork_bounds {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let run := corridorSearchWork A D avoid c
+    run.visits + 1 ≤ 2^((allowedCorridorArcs A D avoid).length + 1) ∧
+      run.closureChecks ≤ 2*run.visits ∧ run.priceChecks ≤ run.visits := by
+  simpa only [corridorSearchWork,List.length_reverse] using
+    priceBoundCutWork_bounds (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      (firstDemandPriceBound A D (directDemandArcs A D) c) (allowedCorridorArcs A D avoid).reverse ∅ none
+
 private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : Option (Finset (Edge n)) :=
   if checkCutClosure A D ∅ then some ∅
@@ -866,8 +1323,9 @@ private def selectAvoidingEarly {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     let free := zeroPriceArcs A avoid c
     if checkClosedDemands A D free.toFinset then
       some (greedyFirstCut (checkClosedDemands A D) ∅ free.reverse)
-    else pruneCutTreeWithRequired (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
-      (directDemandArcs A D) ∅ none (allowedArcs A avoid).reverse
+    else pruneCutTreeWithPriceBound (checkClosedDemands A D) (fun X => ∑ e ∈ X, c e)
+      (firstDemandPriceBound A D (directDemandArcs A D) c) ∅ none
+      (allowedCorridorArcs A D avoid).reverse
 
 /-- Check the empty cut first, then test whether the available zero-price
 arcs can cut all demands. Greedy pruning preserves the first zero-price
@@ -884,7 +1342,7 @@ possible price is no smaller than the earlier incumbent. -/
     split
     · rename_i valid
       exact selectAvoiding_eq_first_free_cut A D avoid c valid
-    · exact selectAvoiding_eq_required_tree A D avoid c
+    · exact selectAvoiding_eq_corridor_tree A D avoid c
 
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}

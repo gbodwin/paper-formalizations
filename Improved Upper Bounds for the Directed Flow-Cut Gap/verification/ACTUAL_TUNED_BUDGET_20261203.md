@@ -311,3 +311,43 @@ monotone price function. Native regression records 87 visits and
 gives exact refusal in one visit and two calls. The general tree
 envelope still allows exponential visits, and the total machine
 cost of a visit or feasibility check is a separate question.
+
+The compiled price guard also uses two-edge routes for the first
+listed demand. Distinct internal vertices give edge-disjoint
+routes. Each route untouched by the chosen and mandatory arcs
+must have an arc in any feasible completion, at a price at least
+the lesser of its two arc prices. Lean proves the resulting
+lower bound and equality to the original first minimum-price
+choice, including ties. Native checks compare with the exhaustive
+diamond reference and exercise a price-43 two-edge path with
+42 irrelevant arcs and forbidden-arc cases. The preceding
+direct-demand counter applies to its stated search. General
+worst-case runtime and the cost of evaluating this guard are
+separate obligations.
+
+The recorded two-hop fallback projects to the same exact cut.
+It counts at most two feasibility calls and one evaluated price
+bound per visited node. The generic envelope still allows
+2^(m+1)-1 visits for m allowed arcs. If feasibility means choosing
+at least one of two specified arcs, those two arcs come first
+in the original order, and the first arc's fee is at most the
+certified lower bound for every chosen set, then r optional arcs
+give exactly 2r+5 visits, 2r+6 feasibility calls and r+1 price
+checks. The native price-43 path at r=42
+records 89, 90 and 43. The one-forbidden and both-forbidden
+cases preserve their exact outputs and record 87/88/42 and
+1/2/0. Dispatch, constructing the mandatory set and the costs
+inside the counted calls remain separate.
+
+The exact positive-price fallback now searches only the allowed
+arcs in the demand corridor, in the original order. Every original
+demand path lies in the corridor. Adding a skipped arc cannot
+change feasibility or lower a cut's nonnegative price, and the
+earlier candidate retains equal-price ties. Lean proves the same
+optional minimum and bounds the recorded search by the retained
+arc count. Native checks compare 48 results with the exhaustive
+small reference. A three-arc route with 42 positive distractors
+keeps its ordered cut and refusal behavior under exclusions, and
+its counted fallback records seven visits, eight feasibility calls
+and two price checks. The bound concerns the fallback tree.
+Computing the corridor, dispatch and work inside tests are separate.
