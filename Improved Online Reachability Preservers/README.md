@@ -1958,6 +1958,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Interior corner on the first row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L163)
   · [Interior corner on the second row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L187)
   · [Leaf in every nonempty subset](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L337).
+- At a single original closing contact, assume simple original rows,
+  unique pairwise intersections, and full exclusion through three.
+  The supporting row at the contact is the center of a star, and the
+  supporting rows of distinct centers are disjoint. This remains true
+  when one center participates in both closing orientations.
+  Consequently the exact masked contact count factors by the supporting
+  centers, with one avoidance count for each independent group.
+  [Disjoint supports](OnlineReachabilityPreservers/FullSevenContactStars.lean#L61)
+  · [Project a masked pair](OnlineReachabilityPreservers/FullSevenContactStars.lean#L108)
+  · [Group by center](OnlineReachabilityPreservers/FullSevenContactStars.lean#L143)
+  · [Exact count by centers](OnlineReachabilityPreservers/FullSevenContactStars.lean#L179).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

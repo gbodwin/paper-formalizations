@@ -1392,6 +1392,18 @@ opposite supporting row is a leaf.
 · [Interior corner on the second row](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L187)
 · [Leaf in every nonempty subset](OnlineReachabilityPreservers/FullSevenCutTriangleSupport.lean#L337).
 
+At a single original closing contact, assume simple original rows,
+unique pairwise intersections, and full exclusion through three.
+The supporting row at the contact is the center of a star, and the
+supporting rows of distinct centers are disjoint. This remains true
+when one center participates in both closing orientations.
+Consequently the exact masked contact count factors by the supporting
+centers, with one avoidance count for each independent group.
+[Disjoint supports](OnlineReachabilityPreservers/FullSevenContactStars.lean#L61)
+· [Project a masked pair](OnlineReachabilityPreservers/FullSevenContactStars.lean#L108)
+· [Group by center](OnlineReachabilityPreservers/FullSevenContactStars.lean#L143)
+· [Exact count by centers](OnlineReachabilityPreservers/FullSevenContactStars.lean#L179).
+
 
 
 
