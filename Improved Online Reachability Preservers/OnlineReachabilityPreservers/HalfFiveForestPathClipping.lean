@@ -8,20 +8,6 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Branching in an ordered row restriction also occurs in the original rows. -/
-theorem MultipleLaterOppositePartners.of_sublists {V : Type*} [DecidableEq V] {p : ℕ}
-    {rows kept : Fin p → List V} (simple : ∀ i, (rows i).Nodup)
-    (sub : ∀ i, (kept i).Sublist (rows i)) {i : Fin p} {v : V}
-    (branch : MultipleLaterOppositePartners kept i v) : MultipleLaterOppositePartners rows i v := by
-  have step {i x y} (h : Before kept i x y) : Before rows i x y :=
-    listBefore_of_sublist (simple i) (sub i) h
-  have lift {x i j} (h : LaterOppositeAtVertex kept x i j) : LaterOppositeAtVertex rows x i j := by
-    obtain ⟨lt,y,ij | ji⟩ := h
-    · exact ⟨lt,y,Or.inl ⟨step ij.1,step ij.2⟩⟩
-    · exact ⟨lt,y,Or.inr ⟨step ji.1,step ji.2⟩⟩
-  obtain ⟨j,k,apart,left,right⟩ := branch
-  exact ⟨j,k,apart,lift left,lift right⟩
-
 /-- Any restriction of the branching-deleted rows has zero remaining branching cost. -/
 theorem multipleLaterPartnerCount_eq_zero_after_pruning {V : Type*} [Fintype V] [DecidableEq V]
     {p : ℕ} {rows kept : Fin p → List V} (simple : ∀ i, (rows i).Nodup)

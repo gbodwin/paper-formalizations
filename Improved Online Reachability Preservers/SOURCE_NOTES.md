@@ -6772,29 +6772,40 @@ positive budgets at most \(M\) and lengths within the original cap, at most \(M/
 incidences suffice for a cleaning with at least \(M/100\) mass, both
 original budgets, and all four original-average caps.
 [Bounded groups in an ordered forest](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L23)
-· [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L247)
-· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L416).
+· [Grouping after branching deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L273)
+· [Half-five cleaning for length-capped rows](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L524).
 
 The same bound allows longer original rows if the short-return
 components at cutoff five each fit the original upper length cap.
 The proof transports each component bound through the ordered row
 restriction and the relabelling into degree copies.
 [Projected component bound](OnlineReachabilityPreservers/ShortReturnPieceComponents.lean#L160)
-· [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L397).
+· [Half-five cleaning for bounded row components](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L505).
 
 The forest cleaning can also start after prior deletions. Use the
 original mass \(M\) for both widths. If the retained input has mass
 \(S\le M\), its branching count is \(T\), and \(3M+4T\le4S\),
 the same component-width premise gives a witness with at least \(M/100\)
 incidences and the original budgets and caps.
-[Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L379).
+[Cleaning after prior deletions](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L487).
 
 At half cutoff five the path splitting step can protect just the
 direct opposite comparisons. Pack their two ends together in both
 parent rows. The forest guarantee then applies when each of these
 row components fits the original length width.
 [Packing the directly opposite endpoints](OnlineReachabilityPreservers/HalfFiveBoundedLocalPartners.lean#L389)
-· [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L289).
+· [Forest cleaning at return radius one](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L465).
+
+Only branching at vertices above the original degree width has to
+be charged. The proof leaves each lighter vertex in a single group.
+Use the high-degree branching count as \(T\) in the same retained-mass
+test, with the same row-component cap and both original budgets.
+A checked nine-row input has mass 25 and seven branching incidences,
+all at vertices within the degree width. Its high-degree branching
+charge is zero.
+[Forest cleaning with degree-based branching](OnlineReachabilityPreservers/HalfFivePartnerForestGroups.lean#L376)
+· [Whole-system branching count](OnlineReachabilityPreservers/HalfFiveHighBranchingAudit.lean#L45)
+· [Zero high-degree branching count](OnlineReachabilityPreservers/HalfFiveHighBranchingAudit.lean#L53).
 
 At half cutoff five, the direct-opposite row components can be clipped
 before or after removing branching incidences. In the path-first order,
@@ -6806,7 +6817,7 @@ at most the original mass \(M\), a total at most \(M/4\) in either
 order gives \(M/100\) retention, both budgets and all four original-average
 caps. For distinct nonempty input the distinct version also keeps those
 conditions on the output.
-[Indexed path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L66)
-· [Distinct nonempty path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L126)
-· [Indexed branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L99)
-· [Distinct nonempty branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L145).
+[Indexed path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L52)
+· [Distinct nonempty path-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L112)
+· [Indexed branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L85)
+· [Distinct nonempty branching-first guarantee](OnlineReachabilityPreservers/HalfFiveForestPathClipping.lean#L131).

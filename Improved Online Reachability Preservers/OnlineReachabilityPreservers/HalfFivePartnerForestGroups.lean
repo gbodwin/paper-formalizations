@@ -188,11 +188,12 @@ theorem exists_small_blocks_of_unique_successor {I : Type*} [LinearOrder I]
       subst s
       exact ⟨∅,Subset.rfl,id,by simp,by simp,by simp,by simp⟩
 
-/-- Keep opposite comparisons within bounded incidence groups, at a cost
-of one occurrence per oversized-component charge. -/
-theorem exists_capped_opposite_sublists_of_unique_later {V : Type*} [Fintype V] [DecidableEq V]
+/-- Keep original incidence groups when the degree fits; otherwise
+cut the ordered forest of later opposite partners into groups. -/
+theorem exists_capped_opposite_sublists_of_unique_later_at_high_degree {V : Type*} [Fintype V] [DecidableEq V]
     {p : ℕ} (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (B : ℕ)
-    (noBranch : ∀ ⦃i x⦄, x ∈ rows i → ¬ MultipleLaterOppositePartners rows i x) :
+    (noBranch : ∀ ⦃i x⦄, B < (occurrences (fun j => (rows j).toFinset) x).card →
+      x ∈ rows i → ¬ MultipleLaterOppositePartners rows i x) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       (∀ v, ∃ groups, CappedPathPartition (occurrences (fun i => (kept i).toFinset) v)
         (OppositeAtVertex kept v) B groups) ∧
@@ -200,14 +201,27 @@ theorem exists_capped_opposite_sublists_of_unique_later {V : Type*} [Fintype V] 
   classical
   let marks (i : Fin p) := (rows i).toFinset
   let edge (x : V) (i j : Fin p) := i ∈ occurrences marks x ∧ LaterOppositeAtVertex rows x i j
-  have oneSuccessor (x : V) {i j k : Fin p} (ij : edge x i j) (ik : edge x i k) : j = k := by
+  have oneSuccessor (x : V) (high : B < (occurrences marks x).card) {i j k : Fin p} (ij : edge x i j) (ik : edge x i k) : j = k := by
     by_contra different
     have present : x ∈ rows i := List.mem_toFinset.mp ((mem_occurrences (marks := marks)).mp ij.1)
-    exact noBranch present ⟨j,k,different,ij.2,ik.2⟩
-  have setExists (x : V) :=
-    exists_small_blocks_of_unique_successor (edge x) (fun {_ _} e => e.2.1)
-      (fun {_ _ _} a b => oneSuccessor x a b) (occurrences marks x) B
-  choose retained contained group groupMem groupCap groupSafe retainedCount using setExists
+    exact noBranch high present ⟨j,k,different,ij.2,ik.2⟩
+  have setExists (x : V) : ∃ s ⊆ occurrences marks x, ∃ group : Fin p → Fin p,
+      (∀ a, (s.filter (fun i => group i = a)).card ≤ B) ∧
+      (∀ ⦃i j⦄, i ∈ s → j ∈ s → edge x i j → group i = group j) ∧
+      B*(occurrences marks x).card ≤ (B+1)*s.card := by
+    by_cases high : B < (occurrences marks x).card
+    · obtain ⟨s,sub,group,_,cap,consistent,count⟩ :=
+        exists_small_blocks_of_unique_successor (edge x) (fun {_ _} e => e.2.1)
+          (fun {_ _ _} a b => oneSuccessor x high a b) (occurrences marks x) B
+      exact ⟨s,sub,group,cap,consistent,count⟩
+    · by_cases occupied : (occurrences marks x).Nonempty
+      · exact ⟨occurrences marks x,Subset.rfl,fun _ => (occurrences marks x).min' occupied,
+          fun _ => (card_filter_le _ _).trans (Nat.le_of_not_gt high),
+          fun {_ _} _ _ _ => rfl,Nat.mul_le_mul_right _ (Nat.le_succ B)⟩
+      · have empty : occurrences marks x = ∅ := not_nonempty_iff_eq_empty.mp occupied
+        rw [empty]
+        exact ⟨∅,Subset.rfl,id,by simp,by simp,by simp⟩
+  choose retained contained group groupCap groupSafe retainedCount using setExists
   let kept (i : Fin p) := (rows i).filter fun x => decide (i ∈ retained x)
   have keptSub (i : Fin p) : (kept i).Sublist (rows i) := List.filter_sublist
   have keptSimple (i : Fin p) : (kept i).Nodup := (keptSub i).nodup (simple i)
@@ -241,6 +255,18 @@ theorem exists_capped_opposite_sublists_of_unique_later {V : Type*} [Fintype V] 
     rw [sum_occurrences] at sumBound
     simpa only [marks,List.toFinset_card_of_nodup (simple _),
       List.toFinset_card_of_nodup (keptSimple _)] using sumBound
+
+/-- Keep opposite comparisons within bounded incidence groups, at a cost
+of one occurrence per oversized-component charge. -/
+theorem exists_capped_opposite_sublists_of_unique_later {V : Type*} [Fintype V] [DecidableEq V]
+    {p : ℕ} (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (B : ℕ)
+    (noBranch : ∀ ⦃i x⦄, x ∈ rows i → ¬ MultipleLaterOppositePartners rows i x) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ v, ∃ groups, CappedPathPartition (occurrences (fun i => (kept i).toFinset) v)
+        (OppositeAtVertex kept v) B groups) ∧
+      B * (∑ i, (rows i).length) ≤ (B+1) * (∑ i, (kept i).length) :=
+  exists_capped_opposite_sublists_of_unique_later_at_high_degree rows simple B
+    (fun {_ _} _ on => noBranch on)
 
 /-- Discard the branching occurrences, then cut the remaining ordered
 opposite forests into groups at the given size. -/
@@ -284,9 +310,70 @@ theorem exists_capped_opposite_sublists_of_branching_count {V : Type*} [Fintype 
   exact Nat.add_le_add_right paid _
 
 
-/-- The branching and retained-mass test needs only the direct opposite
-row groups at cutoff five. -/
-theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_with_path_cutoff
+/-- Count branching cells only at vertices whose degree exceeds the
+width. A vertex already within the width needs no split. -/
+noncomputable def highDegreeBranchingCount {V : Type*} [Fintype V] [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (B : ℕ) : ℕ := by
+  classical
+  exact ∑ i, ((rows i).toFinset.filter (fun x =>
+    B < (occurrences (fun j => (rows j).toFinset) x).card ∧
+      MultipleLaterOppositePartners rows i x)).card
+
+theorem highDegreeBranchingCount_le {V : Type*} [Fintype V] [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (B : ℕ) :
+    highDegreeBranchingCount rows B ≤ multipleLaterPartnerCount rows := by
+  classical
+  apply sum_le_sum
+  intro i _
+  exact card_le_card (fun x on => mem_filter.mpr ⟨(mem_filter.mp on).1,(mem_filter.mp on).2.2⟩)
+
+/-- Delete branching incidences only at overfull vertices. At every
+other vertex keep the complete incidence group unchanged. -/
+theorem exists_capped_opposite_sublists_of_high_degree_branching_count
+    {V : Type*} [Fintype V] [DecidableEq V] {p : ℕ}
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (B : ℕ) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ v, ∃ groups, CappedPathPartition (occurrences (fun i => (kept i).toFinset) v)
+        (OppositeAtVertex kept v) B groups) ∧
+      B*(∑ i, (rows i).length) ≤ (B+1)*(∑ i, (kept i).length) + B*highDegreeBranchingCount rows B := by
+  classical
+  let bad (i : Fin p) (x : V) :=
+    B < (occurrences (fun j => (rows j).toFinset) x).card ∧ MultipleLaterOppositePartners rows i x
+  let pruned (i : Fin p) := (rows i).filter fun x => decide (¬ bad i x)
+  have prunedSub (i : Fin p) : (pruned i).Sublist (rows i) := List.filter_sublist
+  have prunedSimple (i : Fin p) : (pruned i).Nodup := (prunedSub i).nodup (simple i)
+  have noBranch {i x} (high : B < (occurrences (fun j => (pruned j).toFinset) x).card)
+      (on : x ∈ pruned i) : ¬ MultipleLaterOppositePartners pruned i x := by
+    intro branch
+    have bound : (occurrences (fun j => (pruned j).toFinset) x).card ≤
+        (occurrences (fun j => (rows j).toFinset) x).card := by
+      apply card_le_card
+      intro j seen
+      exact mem_occurrences.mpr (List.mem_toFinset.mpr ((prunedSub j).subset
+        (List.mem_toFinset.mp (mem_occurrences (marks := fun j => (pruned j).toFinset) |>.mp seen))))
+    exact (of_decide_eq_true (List.mem_filter.mp on).2 : ¬bad i x)
+      ⟨high.trans_le bound,branch.of_sublists simple prunedSub⟩
+  have branchCharge : (∑ i, (pruned i).length) + highDegreeBranchingCount rows B =
+      ∑ i, (rows i).length := by
+    rw [highDegreeBranchingCount,← sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    have eq : (pruned i).toFinset =
+        (rows i).toFinset.filter (fun x => ¬ bad i x) := by
+      ext x
+      simp [pruned]
+    rw [← List.toFinset_card_of_nodup (prunedSimple i),eq,
+      ← List.toFinset_card_of_nodup (simple i),add_comm]
+    exact card_filter_add_card_filter_not (bad i)
+  obtain ⟨kept,sub,groups,paid⟩ := exists_capped_opposite_sublists_of_unique_later_at_high_degree
+    pruned prunedSimple B (fun {_ _} high on => noBranch high on)
+  refine ⟨kept,fun i => (sub i).trans (prunedSub i),groups,?_⟩
+  rw [← branchCharge,Nat.mul_add]
+  exact Nat.add_le_add_right paid _
+
+/-- Pay for branching only where the original upper degree width
+actually requires a split. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_high_degree_branching
     {n p M groupCutoff : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
@@ -295,7 +382,7 @@ theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_w
     (groupRadius : groupCutoff = 4 ∨ groupCutoff = 5)
     (componentCap : ∀ i, ∀ x ∈ rows i,
       (shortReturnRowComponent rows groupCutoff i x).card ≤ 4*M/p)
-    (room : 3*M + 4*multipleLaterPartnerCount rows ≤ 4*(∑ i, (rows i).length)) :
+    (room : 3*M + 4*highDegreeBranchingCount rows (4*M/n) ≤ 4*(∑ i, (rows i).length)) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
@@ -303,9 +390,9 @@ theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_w
   classical
   let S := ∑ i, (rows i).length
   let D := 4*M/n
-  let debt := multipleLaterPartnerCount rows
+  let debt := highDegreeBranchingCount rows D
   have dLarge : 4 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (Nat.mul_le_mul_left _ dense)
-  obtain ⟨kept,sub,groups,paid⟩ := exists_capped_opposite_sublists_of_branching_count rows simple D
+  obtain ⟨kept,sub,groups,paid⟩ := exists_capped_opposite_sublists_of_high_degree_branching_count rows simple D
   let K := ∑ i, (kept i).length
   have capped : K ≤ M := (sum_le_sum (fun i _ => (sub i).length_le)).trans upper
   have keptSimple (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
@@ -372,6 +459,27 @@ theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_w
       push_cast at balance
       nlinarith only [curve,vCharge,rCharge,balance]
     exact_mod_cast (le_of_mul_le_mul_left paidReal positive)
+
+/-- The branching and retained-mass test needs only the direct opposite
+row groups at cutoff five. -/
+theorem regularization_list_frozen_half_five_of_component_room_and_repair_mass_with_path_cutoff
+    {n p M groupCutoff : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ M) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M)
+    (groupRadius : groupCutoff = 4 ∨ groupCutoff = 5)
+    (componentCap : ∀ i, ∀ x ∈ rows i,
+      (shortReturnRowComponent rows groupCutoff i x).card ≤ 4*M/p)
+    (room : 3*M + 4*multipleLaterPartnerCount rows ≤ 4*(∑ i, (rows i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 100*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean :=
+  regularization_list_frozen_half_five_of_component_room_and_high_degree_branching
+    rows simple free hn hp dense long upper groupRadius componentCap
+    ((Nat.add_le_add_left
+      (Nat.mul_le_mul_left _ (highDegreeBranchingCount_le rows (4*M/n))) _).trans room)
 
 /-- Use the original benchmarks even when earlier deletions leave a smaller
 input. If its incidence mass is `S` and its branching count is `T`,
