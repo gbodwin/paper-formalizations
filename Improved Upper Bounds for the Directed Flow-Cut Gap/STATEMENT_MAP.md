@@ -394,6 +394,16 @@ leaves the full demand check pending. On a path with two shortcuts this
 certifies factor one for a demand spanning three arcs. The total entry
 retains the exact finite search for unresolved cases.
 
+For the [directed three-cycle](DirectedFlowCutGap/RationalWeightedTriangleFactor.lean)
+with every actual weight in `[1/2, 1)`, the exact integer factor is one
+when the original total is at least two and two below that boundary.
+Below two, unit prices on the three arcs contradict factor one because
+all three pairs are mandatory conflicts. At or above two, keeping the
+most expensive single arc yields a valid complement cut at the required
+price. The executable reads the three rational weights and checks the
+interval and exact total. This evaluator is specific to the fixed
+three-cycle.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

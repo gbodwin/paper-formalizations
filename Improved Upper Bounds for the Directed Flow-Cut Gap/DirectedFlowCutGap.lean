@@ -1665,6 +1665,7 @@ import DirectedFlowCutGap.RationalUniversalEdgeFactor
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon
+import DirectedFlowCutGap.RationalWeightedTriangleFactor
 import DirectedFlowCutGap.RationalZeroBypassEdgeFamily
 import DirectedFlowCutGap.RationalZeroClassFamily
 import DirectedFlowCutGap.RationalZeroClasses
@@ -1911,6 +1912,7 @@ import DirectedFlowCutGap.WeakDecompositionWeightScaledHorizon
 import DirectedFlowCutGap.WeakDecompositionZeroContraction
 import DirectedFlowCutGap.WeightSelfReduction
 import DirectedFlowCutGap.WeightedPotentialSupport
+import DirectedFlowCutGap.WeightedTriangleConflict
 import DirectedFlowCutGap.WitnessPrefix
 import DirectedFlowCutGap.WitnessSystem
 import DirectedFlowCutGap.WitnessThinning
