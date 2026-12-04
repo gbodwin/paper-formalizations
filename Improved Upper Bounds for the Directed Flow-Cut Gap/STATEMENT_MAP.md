@@ -1240,3 +1240,15 @@ final decode. The four-vertex executable fixture records 112,531 units for
 this scope and preserves all earlier observations. Retained-weight table
 encoding, the final rescaling and budget comparison, cut construction, and
 structural addressed-machine costs remain outside this ledger.
+
+For a supplied binary word equal to the light cutoff, the
+[charged retained-table entry](DirectedFlowCutGap/RationalDemandLightFamily.lean)
+uses binary comparisons for clipping and removal, then normalizes and
+re-encodes the kept word. Lean proves cell-by-cell equality with the
+original retained table. The composed divisor entry adds that recorded
+work to the previous binary table and scan bound and returns the same
+divisor. The width premise covers the original words and the supplied
+cutoff word. The sample observes 124,827 units, including the retained
+table. Constructing the cutoff word, the final rescaling and budget test,
+the cut-family builder and full structural addressed-machine work remain
+outside this ledger.

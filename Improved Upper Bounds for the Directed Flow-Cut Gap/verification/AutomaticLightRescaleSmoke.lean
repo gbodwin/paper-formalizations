@@ -73,3 +73,8 @@ def main : IO Unit := do
   unless binaryScale == scale && distanceWork ≤ binaryWork do
     throw (IO.userError "binary threshold and divisor selection must keep the exact result")
   IO.println s!"PASS binary table and divisor preparation records {binaryWork} units and preserves the divisor"
+  let cutoff := raw (1/32)
+  let (withRetention, measuredWork) := RationalDemandLightFamily.binaryMaximalScaleWithRetentionWork A w cutoff
+  unless withRetention == scale && binaryWork < measuredWork do
+    throw (IO.userError "retained table encoding must preserve the exact divisor and add work")
+  IO.println s!"PASS the supplied cutoff preserves the divisor and records {measuredWork} units with retained encoding"

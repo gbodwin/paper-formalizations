@@ -807,18 +807,21 @@ theorem cachedMaximalScale_distance_work_le (A : Adjacency n) (w : Weights n) (k
   Nat.add_le_add (RationalClippedThresholdDistance.prepareRows_paid A w originalFit)
     (RationalClippedThresholdDistance.prepareRows_paid A (retainedTable A w k factor) retainedFit)
 
-/-- Prepare both binary tables, test original demands in binary, and
-normalize only the selected minimum divisor. -/
-def binaryMaximalScaleWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 × ℕ :=
+private def binaryScaleOn (A : Adjacency n) (w retainedWeights : Weights n) : ℚ≥0 × ℕ :=
   let original := RationalClippedThresholdDistance.prepareRows A w
-  let retained := RationalClippedThresholdDistance.prepareRows A (retainedTable A w k factor)
+  let retained := RationalClippedThresholdDistance.prepareRows A retainedWeights
   let D := RationalClippedThresholdDistance.demandsPrepared original.1
   let selected := RationalClippedThresholdDistance.minimumPrepared retained.1 D.1
   (selected.1, original.2 + retained.2 + D.2 + selected.2)
 
+/-- Prepare both binary tables, test original demands in binary, and
+normalize only the selected minimum divisor. -/
+def binaryMaximalScaleWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 × ℕ :=
+  binaryScaleOn A w (retainedTable A w k factor)
+
 theorem binaryMaximalScale_value (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
     (binaryMaximalScaleWithWork A w k factor).1 = cachedMaximalScale A w k factor := by
-  simp only [binaryMaximalScaleWithWork, cachedMaximalScale, cachedMaximalScaleWithWork,
+  simp only [binaryMaximalScaleWithWork, binaryScaleOn, cachedMaximalScale, cachedMaximalScaleWithWork,
     RationalClippedThresholdDistance.demandsPrepared_value,
     RationalClippedThresholdDistance.minimumPrepared_value]
 
@@ -983,5 +986,178 @@ theorem binaryMaximalScale_work_le (A : Adjacency n) (w : Weights n) (k factor :
   have boundedMin := minPaid.trans (Nat.add_le_add_right
     (Nat.add_le_add_right (Nat.mul_le_mul_right _ len) _) _)
   exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add originalPaid keptPaid) demandPaid) boundedMin
+
+private def retainedCellWithWork (A : Adjacency n) (w : Weights n) (cutoff : BinaryRational.Fraction)
+    (s t : Fin n) : BinaryRational.Fraction × ℕ :=
+  if A[s.val][t.val] then
+    let original := (w.get s).get t
+    let clipping := BinaryRational.le original BinaryRational.one
+    let clipped := if clipping.1 then original else BinaryRational.one
+    let removal := BinaryRational.le clipped cutoff
+    if removal.1 then
+      (BinaryRational.zero, clipping.2 + removal.2 + 8)
+    else
+      let reduced := MeasuredBinaryRationalDecode.decode clipped
+      let encoded := BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat reduced.1)
+      (encoded.1, clipping.2 + removal.2 + reduced.2 + encoded.2 + 8)
+  else (BinaryRational.zero, 4)
+
+private theorem encode_zero :
+    (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (0 : ℚ≥0))).1 =
+      BinaryRational.zero := by
+  rw [BinaryRawRational.encode_eq]
+  rfl
+
+private theorem retainedCell_value (A : Adjacency n) (w : Weights n)
+    (cutoff : BinaryRational.Fraction) (s t : Fin n) :
+    let clipped := min 1 (originalWeight A w (s,t))
+    (retainedCellWithWork A w cutoff s t).1 =
+      (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+        (if clipped ≤ (BinaryRational.decode cutoff).value then 0 else clipped))).1 := by
+  unfold retainedCellWithWork RationalEdgeDecomposition.originalWeight
+  dsimp only
+  by_cases arc : A[s.val][t.val] = true
+  · simp only [arc, ite_true]
+    let input := (w.get s).get t
+    let clipWord := if (BinaryRational.le input BinaryRational.one).1 then input else BinaryRational.one
+    have value : (BinaryRational.decode clipWord).value =
+        min 1 (RationalEdgeDecomposition.weightQ w (s,t)) := by
+      unfold clipWord
+      split
+      · rename_i yes
+        rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true] at yes
+        have le : RationalEdgeDecomposition.weightQ w (s,t) ≤ 1 := by
+          change (BinaryRational.decode input).value ≤ _
+          exact yes.trans_eq RawNonnegativeRational.Code.value_one
+        exact (min_eq_right le).symm
+      · rename_i no
+        rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true,
+          show (BinaryRational.decode BinaryRational.one).value = 1 from
+            RawNonnegativeRational.Code.value_one] at no
+        change ¬ RationalEdgeDecomposition.weightQ w (s,t) ≤ 1 at no
+        rw [min_eq_left (le_of_not_ge no)]
+        exact RawNonnegativeRational.Code.value_one
+    change ((if (BinaryRational.le clipWord cutoff).1 then (_, _)
+      else (_, _) : BinaryRational.Fraction × ℕ)).1 = _
+    by_cases removed : (BinaryRational.le clipWord cutoff).1 = true
+    · have le : min 1 (RationalEdgeDecomposition.weightQ w (s,t)) ≤ (BinaryRational.decode cutoff).value := by
+        rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true, value] at removed
+        exact removed
+      simp only [removed, le, ite_true, encode_zero]
+    · have le : ¬ min 1 (RationalEdgeDecomposition.weightQ w (s,t)) ≤ (BinaryRational.decode cutoff).value := by
+        rw [BinaryRational.le_decode, RawNonnegativeRational.Code.le_eq_true, value] at removed
+        exact removed
+      simp only [removed, Bool.false_eq_true, le, ite_false, MeasuredBinaryRationalDecode.decode_value]
+      change (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+        (BinaryRational.decode clipWord).value)).1 = _
+      rw [value]
+  · simp [arc, encode_zero]
+
+/-- Produce the same retained fraction cells and record the binary clipping,
+removal, normalization and re-encoding work. -/
+def retainedTableWithWork (A : Adjacency n) (w : Weights n)
+    (cutoff : BinaryRational.Fraction) : Weights n × ℕ :=
+  let cells := Vector.ofFn fun s : Fin n => Vector.ofFn fun t : Fin n => retainedCellWithWork A w cutoff s t
+  (cells.map (·.map Prod.fst), (∑ s : Fin n, ∑ t : Fin n, ((cells.get s).get t).2) + n*n + 1)
+
+theorem retainedTableWithWork_value (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (cutoff : BinaryRational.Fraction) (exact : (BinaryRational.decode cutoff).value = floor k factor) :
+    (retainedTableWithWork A w cutoff).1 = retainedTable A w k factor := by
+  ext s hs t ht
+  simp only [retainedTableWithWork, retainedTable, rescaledTable, weightTable, Vector.getElem_map,
+    Vector.getElem_ofFn, div_one, clippedTable_weight]
+  rw [retainedCell_value, exact]
+  split
+  · rfl
+  · rw [min_eq_right (min_le_left _ _)]
+
+def retainedCellBudget (width : ℕ) : ℕ :=
+  2 * (2048 * (width+1)^2) + MeasuredBinaryRationalDecode.budget width +
+    40 * (width+2)^2 + 8
+
+private theorem retainedCell_paid (A : Adjacency n) (w : Weights n)
+    (cutoff : BinaryRational.Fraction) (s t : Fin n) {width : ℕ}
+    (positive : 1 ≤ width) (inputFit : BinaryRational.StoredBounded ((w.get s).get t) width)
+    (cutoffFit : BinaryRational.StoredBounded cutoff width) :
+    (retainedCellWithWork A w cutoff s t).2 ≤ retainedCellBudget width := by
+  unfold retainedCellWithWork
+  by_cases arc : A[s.val][t.val] = true
+  · simp only [arc, ite_true]
+    let input := (w.get s).get t
+    let clipped := if (BinaryRational.le input BinaryRational.one).1 then input else BinaryRational.one
+    have oneFit : BinaryRational.StoredBounded BinaryRational.one width := ⟨positive, positive⟩
+    have clippedFit : BinaryRational.StoredBounded clipped width := by
+      unfold clipped
+      split
+      · exact inputFit
+      · exact oneFit
+    have clippingPaid := BinaryRational.le_charge inputFit oneFit
+    change (BinaryRational.le input BinaryRational.one).2 ≤ _ at clippingPaid
+    have removalPaid := BinaryRational.le_charge clippedFit cutoffFit
+    have decodePaid := MeasuredBinaryRationalDecode.decode_paid clippedFit
+    have reducedFit : (RawNonnegativeRational.Code.ofNNRat
+        (MeasuredBinaryRationalDecode.decode clipped).1).Bounded width := by
+      rw [MeasuredBinaryRationalDecode.decode_value]
+      exact canonical_decoded_bounded clipped clippedFit
+    have encodePaid := BinaryRawRational.encode_paid reducedFit
+    change ((if (BinaryRational.le clipped cutoff).1 then (_, _)
+      else (_, _) : BinaryRational.Fraction × ℕ)).2 ≤ _
+    unfold retainedCellBudget
+    split
+    · change (BinaryRational.le input BinaryRational.one).2 +
+        (BinaryRational.le clipped cutoff).2 + 8 ≤ _
+      omega
+    · change (BinaryRational.le input BinaryRational.one).2 +
+        (BinaryRational.le clipped cutoff).2 +
+        (MeasuredBinaryRationalDecode.decode clipped).2 +
+        (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat
+          (MeasuredBinaryRationalDecode.decode clipped).1)).2 + 8 ≤ _
+      omega
+  · simp only [arc, Bool.false_eq_true, ite_false]
+    unfold retainedCellBudget
+    omega
+
+theorem retainedTableWithWork_paid (A : Adjacency n) (w : Weights n)
+    (cutoff : BinaryRational.Fraction) {width : ℕ} (positive : 1 ≤ width)
+    (inputFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (cutoffFit : BinaryRational.StoredBounded cutoff width) :
+    (retainedTableWithWork A w cutoff).2 ≤ n*n * (retainedCellBudget width + 1) + 1 := by
+  have rows (s : Fin n) :
+      (∑ t : Fin n, (retainedCellWithWork A w cutoff s t).2) ≤ n * retainedCellBudget width :=
+    (Finset.sum_le_sum (fun t _ => retainedCell_paid A w cutoff s t positive (inputFit s t) cutoffFit)).trans_eq
+      (by simp)
+  have total :
+      (∑ s : Fin n, ∑ t : Fin n, (retainedCellWithWork A w cutoff s t).2) ≤ n*n * retainedCellBudget width :=
+    (Finset.sum_le_sum (fun s _ => rows s)).trans_eq (by simp [mul_assoc])
+  simp only [retainedTableWithWork, Vector.get_ofFn, Nat.mul_add, Nat.mul_one]
+  omega
+
+/-- Include the retained-weight preparation in the recorded divisor work.
+The caller supplies the binary cutoff word. -/
+def binaryMaximalScaleWithRetentionWork (A : Adjacency n) (w : Weights n)
+    (cutoff : BinaryRational.Fraction) : ℚ≥0 × ℕ :=
+  let retained := retainedTableWithWork A w cutoff
+  let result := binaryScaleOn A w retained.1
+  (result.1, retained.2 + result.2)
+
+theorem binaryMaximalScaleWithRetention_value (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (cutoff : BinaryRational.Fraction) (exact : (BinaryRational.decode cutoff).value = floor k factor) :
+    (binaryMaximalScaleWithRetentionWork A w cutoff).1 = maximalScale A w k factor := by
+  unfold binaryMaximalScaleWithRetentionWork
+  dsimp only
+  rw [retainedTableWithWork_value A w k factor cutoff exact]
+  exact (binaryMaximalScale_value A w k factor).trans (cachedMaximalScale_eq A w k factor)
+
+theorem binaryMaximalScaleWithRetention_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    (cutoff : BinaryRational.Fraction) (exact : (BinaryRational.decode cutoff).value = floor k factor)
+    {width : ℕ} (positive : 1 ≤ width)
+    (inputFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) width)
+    (cutoffFit : BinaryRational.StoredBounded cutoff width) :
+    (binaryMaximalScaleWithRetentionWork A w cutoff).2 ≤
+      (n*n * (retainedCellBudget width + 1) + 1) + (binaryMaximalScaleWithWork A w k factor).2 := by
+  unfold binaryMaximalScaleWithRetentionWork binaryMaximalScaleWithWork
+  dsimp only
+  rw [retainedTableWithWork_value A w k factor cutoff exact]
+  exact Nat.add_le_add_right (retainedTableWithWork_paid A w cutoff positive inputFit cutoffFit) _
 
 end DirectedFlowCutGap.RationalDemandLightFamily
