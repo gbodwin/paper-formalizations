@@ -65,3 +65,7 @@ def main : IO Unit := do
       RationalClippedThresholdDistance.read tables 0 3 == 1 do
     throw (IO.userError "cached table must preserve subunit, diagonal, and unreachable distances")
   IO.println "PASS shared target rows preserve subunit, diagonal, and unreachable distances"
+  let (measuredScale, distanceWork) := RationalDemandLightFamily.cachedMaximalScaleWithWork A w 4 factor
+  unless measuredScale == scale && 0 < distanceWork do
+    throw (IO.userError "distance preparation must keep the exact divisor and record its work")
+  IO.println s!"PASS reused binary distance tables record {distanceWork} units for the two preparations"

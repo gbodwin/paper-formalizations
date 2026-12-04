@@ -665,7 +665,7 @@ theorem tryScaledCuts_sound (A : Adjacency n) (w : Weights n) (k factor : ℕ) (
     · contradiction
   · contradiction
 
-private def retainedTable (A : Adjacency n) (w : Weights n) (k factor : ℕ) : Weights n :=
+def retainedTable (A : Adjacency n) (w : Weights n) (k factor : ℕ) : Weights n :=
   rescaledTable A w (floor k factor) 1
 
 private theorem rescaled_weight_of_retained (A : Adjacency n) (w : Weights n) (k factor : ℕ)
@@ -775,17 +775,37 @@ private theorem rescaled_total_antitone (A : Adjacency n) (w : Weights n) (k fac
   rw [rescaled_weight_of_retained, rescaled_weight_of_retained]
   exact min_le_min_left _ (div_le_div_of_nonneg_left zero_le pos le)
 
-/-- Reuse a target row across all original and retained distance queries
-while choosing the common divisor. -/
+/-- Compute the common divisor with the recorded work for the two binary
+distance-table preparations. The surrounding rational operations and cut
+construction are outside this charge. -/
+def cachedMaximalScaleWithWork (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 × ℕ :=
+  let original := RationalClippedThresholdDistance.prepareRows A w
+  let retained := RationalClippedThresholdDistance.prepareRows A (retainedTable A w k factor)
+  let D := RationalClippedThresholdDistance.demandsFromRows original.1
+  ((D.map fun e => RationalClippedThresholdDistance.read retained.1 e.1 e.2).foldr min 1,
+    original.2 + retained.2)
+
 def cachedMaximalScale (A : Adjacency n) (w : Weights n) (k factor : ℕ) : ℚ≥0 :=
-  let rows := RationalClippedThresholdDistance.rows A (retainedTable A w k factor)
-  ((RationalClippedThresholdDistance.thresholdDemands A w).map fun e =>
-    RationalClippedThresholdDistance.read rows e.1 e.2).foldr min 1
+  (cachedMaximalScaleWithWork A w k factor).1
 
 theorem cachedMaximalScale_eq (A : Adjacency n) (w : Weights n) (k factor : ℕ) :
     cachedMaximalScale A w k factor = maximalScale A w k factor := by
-  simp only [cachedMaximalScale, maximalScale, RationalClippedThresholdDistance.thresholdDemands_eq,
-    RationalClippedThresholdDistance.read_eq]
+  unfold cachedMaximalScale cachedMaximalScaleWithWork maximalScale
+  change ((RationalClippedThresholdDistance.thresholdDemands A w).map fun e =>
+    RationalClippedThresholdDistance.read
+      (RationalClippedThresholdDistance.rows A (retainedTable A w k factor)) e.1 e.2).foldr min 1 = _
+  simp only [RationalClippedThresholdDistance.thresholdDemands_eq, RationalClippedThresholdDistance.read_eq]
+
+theorem cachedMaximalScale_distance_work_le (A : Adjacency n) (w : Weights n) (k factor : ℕ)
+    {originalWidth retainedWidth : ℕ}
+    (originalFit : ∀ s t : Fin n, BinaryRational.StoredBounded ((w.get s).get t) originalWidth)
+    (retainedFit : ∀ s t : Fin n,
+      BinaryRational.StoredBounded (((retainedTable A w k factor).get s).get t) retainedWidth) :
+    (cachedMaximalScaleWithWork A w k factor).2 ≤
+      (n * CachedDistanceTable.columnWork n originalWidth + n + 1) +
+        (n * CachedDistanceTable.columnWork n retainedWidth + n + 1) :=
+  Nat.add_le_add (RationalClippedThresholdDistance.prepareRows_paid A w originalFit)
+    (RationalClippedThresholdDistance.prepareRows_paid A (retainedTable A w k factor) retainedFit)
 
 /-- Choose the least-cost demand-preserving capped rescaling in the allowed
 range, then check the original budget and construct the cut list. -/

@@ -1210,3 +1210,12 @@ returns the same result for every input. Executable checks include a
 subunit distance, a diagonal zero and the capped value one for an unreachable
 pair. The constructor still computes its adjusted demands when building an
 accepted family. The reuse result concerns divisor preparation.
+
+The capped-distance entry uses the existing verified binary distance table.
+The common-divisor entry adds its two recorded binary preparation charges.
+With bounds on the original and retained stored widths, Lean proves a
+polynomial bound on their sum using the existing column work theorem.
+The executable keeps the earlier divisor and cut output. The new fixture
+records 104,206 units for the two preparations. The charge excludes
+retained-weight encoding, rational normalization and lookups after
+preparation, comparisons, and cut construction.
