@@ -13247,3 +13247,15 @@ rows. If P of their incidences have compatible marks and
 120(E + L) ≤ M + 80P, the repair retains at least M/2000 and satisfies
 both original budgets and all four original-average caps.
 [Indexed sublist theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L14) · [Distinct nonempty theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L59) · [Occupied-erasure theorem](OnlineReachabilityPreservers/HalfFiveCombinedResidualRepair.lean#L86).
+
+**Canonical marks for a fixed restriction.** Use the reciprocal
+marking rule and also mark each incidence with no opposite comparison.
+This assignment contains every incidence that any compatible marking
+can protect. Each remaining component is unchanged in the residual
+incidence graph of any other compatible marking, so its local mask
+certificate transfers. Thus the joint loss test is feasible exactly
+when the canonical rule passes it while omitting only the components
+that lack a budgeted fixed mask or a passive phase mask and have
+maximum degree above two. The choice of preliminary restriction
+remains a separate hypothesis.
+[Compatibility](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L22) · [Maximum marked mass](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L57) · [Equivalence of the budget tests](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L300) · [Original-average regularization](OnlineReachabilityPreservers/HalfFiveMaximalOppositeMarks.lean#L342).
