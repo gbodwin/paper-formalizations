@@ -1340,6 +1340,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Containment after degree copying](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L14)
   · [Lower bound in every order](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L82)
   · [Full-free rectangle with large charge in every order](OnlineReachabilityPreservers/FullMarkedLowDegreePairAudit.lean#L128).
+- A simple family excluding half bridges of size two has at most two
+  rows on any support of size at least two. Choose one row on each
+  such support and keep every short row. All original supports remain
+  represented and the retained mass is at least half. If unequal
+  original supports meet in at most one label, the retained rows have
+  unique intersections. Their incidence graph has no square, so its
+  cycles have length at least six and there is no short cycle pair
+  through cutoff five. The sublists preserve the original half-bridge
+  cutoff, which may be larger.
+  [Multiplicity of long supports](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L13)
+  · [Retention with one long row per support](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L48)
+  · [No square from unique intersections](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L165)
+  · [Half-mass selection with no short pairs through five](OnlineReachabilityPreservers/SameSupportRowSelection.lean#L244).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
