@@ -1538,3 +1538,20 @@ length, supplied tape length, trial width and decoded certificate width.
 The bound counts each fee once. The original demands, masked and fallback
 family construction, and physical addressed-machine time have separate
 runtime obligations.
+
+### Exact short paths in the paid residual graph
+
+`CertifiedResidualHopGuard.check_iff` uses one reverse integer-distance
+column per reached target and checks the actual shortest-hop condition for
+every reachable residual pair. It accepts some instances with residual
+arcs crossing the dense labels. `tryMaskWithWork_sound` gives the original
+cut and factor-eight marginal bound on acceptance. The check uses only the paid residual graph.
+
+`tryMaskWithWork_paid` bounds binary factor classification, the paid scan
+and the recorded hop test. The hop counter is quartic in the number of
+vertices and counts the reached primitive calls. `CertifiedResidualHopWire`
+adds parsing and original-order bit output and leaves the tape untouched.
+The accepted literal work theorem includes both charged bit preparation
+and output. Refusal keeps the reached fee, and malformed input charges
+only parsing. Full addressed-machine time and an unrestricted dense
+short-family guarantee remain separate.

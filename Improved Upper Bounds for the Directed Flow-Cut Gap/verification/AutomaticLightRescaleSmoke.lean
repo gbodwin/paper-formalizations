@@ -6,9 +6,10 @@ import DirectedFlowCutGap.CertifiedDensePaidExample
 import DirectedFlowCutGap.CertifiedVertexHorizonEdgeFamily
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
 import DirectedFlowCutGap.ResidualClusterCertifiedSampler
+import DirectedFlowCutGap.CertifiedResidualHopWire
 
 open DirectedFlowCutGap
-open BinaryFractionalWalkOracle (Adjacency)
+open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights demands)
 open RationalExactEdgeOracle (checkDemandCut)
 open scoped NNRat
@@ -425,6 +426,61 @@ private def checkResidualClusterSampler : IO Unit := do
     throw (IO.userError "the fallback lost its original output, suffix or fees")
   IO.println "PASS structural refusal retains the exact original fallback bits, suffix and fees"
 
+private def hopDense : Adjacency 18 := Vector.ofFn fun s => Vector.ofFn fun t => decide (s ≠ t)
+
+private def hopPaidWeight : BinaryRational.Fraction :=
+  (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat (1/16 : ℚ≥0))).1
+
+private def hopConnectedBlocks : Weights 18 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  if (s.val < 9 ↔ t.val < 9) ∨ (s = 0 ∧ t = 9) then BinaryRational.zero else hopPaidWeight
+
+private def hopDirectedChain : Adjacency 18 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  decide (s.val + 1 = t.val)
+
+private def hopCycle : Adjacency 18 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  decide (s.val + 1 = t.val ∨ (s = 17 ∧ t = 0))
+
+private def hopClosingWeight : Weights 18 := Vector.ofFn fun s => Vector.ofFn fun t =>
+  if s = 17 ∧ t = 0 then (BinaryRawRational.encode (RawNonnegativeRational.Code.ofNNRat 2)).1
+  else BinaryRational.zero
+
+private def checkCertifiedResidualHop : IO Unit := do
+  let selected := CertifiedResidualHopGuard.tryCut hopDense hopConnectedBlocks
+  unless selected.map Finset.card == some 161 &&
+      (AutomaticCertifiedResidualCluster.tryCut hopDense hopConnectedBlocks).isNone do
+    throw (IO.userError "Expected exactly 161 paid arcs and refusal by the weak-cluster guard")
+  IO.println "PASS one-way residual bridge leaves two dense blocks and selects exactly 161 paid original arcs"
+  unless CertifiedResidualHopGuard.check (graph hopDirectedChain) 17 &&
+      !CertifiedResidualHopGuard.check (graph hopDirectedChain) 16 &&
+      (CertifiedResidualHopGuard.tryCut hopCycle hopClosingWeight).isNone do
+    throw (IO.userError "Expected the residual path of exactly 17 hops to distinguish the cutoffs")
+  IO.println "PASS reachable 17-hop path meets its exact cutoff and refuses the paid singleton at 16 hops"
+  let metered := CertifiedResidualHopGuard.tryMaskWithWork hopDense hopConnectedBlocks
+  let refused := CertifiedResidualHopGuard.tryMaskWithWork hopCycle hopClosingWeight
+  unless metered.1.map MeasuredCommonArcs.maskSupport == selected &&
+      decide (metered.2 ≤ CertifiedResidualHopGuard.budget 18 16) &&
+      refused.1.isNone && decide (0 < refused.2 ∧ refused.2 ≤ CertifiedResidualHopGuard.budget 18 16) do
+    throw (IO.userError "Recorded hop guard produced a different mask or exceeded its bound")
+  IO.println s!"PASS binary paid flags match the cut, with {metered.2}/{refused.2} recorded acceptance/refusal units"
+  let tape := [true, false, true, true, false]
+  let encoded := MeasuredRescaleWire.encode hopDense hopConnectedBlocks
+  let attempt := CertifiedResidualHopWire.drawSource encoded tape
+  match attempt.1 with
+  | some ⟨n, (some output, preparation)⟩ =>
+    unless n == 18 && output.bits.map List.length == some 324 &&
+        output.bits.map (List.countP id) == some 161 && output.remaining == (tape, 0) &&
+        output.sampleUnits == 0 do
+      throw (IO.userError "Expected original-order literal output and the complete tape suffix")
+    IO.println s!"PASS literal hop guard wrote 324 bits with 161 paid arcs and kept the whole tape, parser/setup/writer {attempt.2}/{preparation}/{output.writeUnits}"
+  | _ => throw (IO.userError "Expected acceptance of the encoded one-way residual bridge")
+  let refused := CertifiedResidualHopWire.drawSource (MeasuredRescaleWire.encode hopCycle hopClosingWeight) tape
+  match refused.1 with
+  | some ⟨n, (none, preparation)⟩ =>
+    unless n == 18 && decide (0 < preparation) && (CertifiedResidualHopWire.drawSource [] tape).1.isNone do
+      throw (IO.userError "Expected the reached refusal fee and parser-only malformed output")
+    IO.println s!"PASS literal hop refusal preserves {preparation} reached units and malformed input stops at parsing"
+  | _ => throw (IO.userError "Expected graph refusal rather than output on the encoded 17-hop residual")
+
 def main : IO Unit := do
   let factor := RationalUniversalEdgeFactor.compute 4 (RationalEdgeDecomposition.originalTotal A w)
   unless factor == 2 && decide ((1/4 : ℚ≥0) < RationalOriginalEdgeFamily.lightMass A w factor 4) do
@@ -508,3 +564,4 @@ def main : IO Unit := do
   checkAutomaticResidualClusters
   checkMeteredResidualWire
   checkResidualClusterSampler
+  checkCertifiedResidualHop

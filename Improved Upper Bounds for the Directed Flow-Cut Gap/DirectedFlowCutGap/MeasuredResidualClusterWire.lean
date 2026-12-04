@@ -64,14 +64,14 @@ theorem prepare_refines {n : ℕ} (A : Adjacency n) (w : Weights n) :
     AutomaticCertifiedResidualCluster.grouping, Bool.and_eq_true, decide_eq_true_eq]
   rfl
 
-private def flatten {n : ℕ} (paid : Adjacency n) : Mask n × ℕ :=
+def flatten {n : ℕ} (paid : Adjacency n) : Mask n × ℕ :=
   EncodedRoundingInput.tabulate fun j =>
     let e := (finProdFinEquiv : Edge n ≃ Fin (n*n)).symm j
     let row := EncodedArrayStorage.readCallback paid e.1
     let cell := EncodedArrayStorage.readCallback row.1 e.2
     (cell.1, row.2 + cell.2)
 
-private theorem flatten_value {n : ℕ} (paid : Adjacency n) :
+theorem flatten_value {n : ℕ} (paid : Adjacency n) :
     toCut (flatten paid).1 = MeasuredCommonArcs.maskSupport paid := by
   ext e
   simp only [StoredCorridorCutMask.mem_toCut, MeasuredCommonArcs.mem_maskSupport,
@@ -80,7 +80,7 @@ private theorem flatten_value {n : ℕ} (paid : Adjacency n) :
   change peek ((finProdFinEquiv : Edge n ≃ Fin (n*n)).symm (finProdFinEquiv e)) = true ↔ peek e = true
   rw [Equiv.symm_apply_apply]
 
-private theorem flatten_paid {n : ℕ} (paid : Adjacency n) :
+theorem flatten_paid {n : ℕ} (paid : Adjacency n) :
     (flatten paid).2 ≤ n*n*14 + EncodedRoundingInput.arrayBound (n*n) :=
   EncodedRoundingInput.tabulate_bound _ 14 (fun _ => le_rfl)
 
