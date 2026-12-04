@@ -490,15 +490,13 @@ theorem regularization_list_frozen_of_small_marked_components {n p k : ℕ} {hal
   regularization_list_frozen_of_small_marked_components_of_mass paths simple allowed
     hn hp dense long le_rfl (by omega) degreeRoom rowRoom
 
-/-- The marked row component bounds transfer across any rowwise
-projection which recovers the original simple rows. -/
-theorem projectedMarkedRowComponent_card_le {I V W : Type*} [DecidableEq V] [DecidableEq W]
+/-- A rowwise projection recovering simple original rows gives an
+injective homomorphism on each local marked row graph. -/
+theorem exists_projectedMarkedRowGraph_injective_hom {I V W : Type*} [DecidableEq V] [DecidableEq W]
     {paths : I → List V} {copied : I → List W} (project : W → V)
     (simple : ∀ i, (paths i).Nodup) (shape : ∀ i, (copied i).map project = paths i)
-    (k : ℕ) (i : I) (c : (markedRowGroupGraph copied k i).ConnectedComponent) :
-    ∃ d : (markedRowGroupGraph paths k i).ConnectedComponent,
-      (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤
-        (packingComponentVertices (markedRowGroupGraph paths k i) d).card := by
+    (k : ℕ) (i : I) :
+    ∃ f : markedRowGroupGraph copied k i →g markedRowGroupGraph paths k i, Function.Injective f := by
   have members {j x} (on : x ∈ copied j) : project x ∈ paths j := by
     rw [← shape j]
     exact List.mem_map_of_mem on
@@ -520,9 +518,21 @@ theorem projectedMarkedRowComponent_card_le {I V W : Type*} [DecidableEq V] [Dec
   let rowHom : markedRowGroupGraph copied k i →g markedRowGroupGraph paths k i :=
     { toFun := toOld
       map_rel' := fun h => ⟨fun eq => h.1 (inj eq),h.2.map_incident_of_edge_injective_hom hom edgeInj⟩ }
-  refine ⟨c.map rowHom,card_le_card_of_injOn rowHom ?_ (fun _ _ _ _ eq => inj eq)⟩
+  exact ⟨rowHom, inj⟩
+
+/-- The marked row component bounds transfer across any rowwise
+projection which recovers the original simple rows. -/
+theorem projectedMarkedRowComponent_card_le {I V W : Type*} [DecidableEq V] [DecidableEq W]
+    {paths : I → List V} {copied : I → List W} (project : W → V)
+    (simple : ∀ i, (paths i).Nodup) (shape : ∀ i, (copied i).map project = paths i)
+    (k : ℕ) (i : I) (c : (markedRowGroupGraph copied k i).ConnectedComponent) :
+    ∃ d : (markedRowGroupGraph paths k i).ConnectedComponent,
+      (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤
+        (packingComponentVertices (markedRowGroupGraph paths k i) d).card := by
+  obtain ⟨f, inj⟩ := exists_projectedMarkedRowGraph_injective_hom project simple shape k i
+  refine ⟨c.map f,card_le_card_of_injOn f ?_ (fun _ _ _ _ eq => inj eq)⟩
   intro x on
-  have eq := congrArg (ConnectedComponent.map rowHom) (mem_packingComponentVertices.mp on)
+  have eq := congrArg (ConnectedComponent.map f) (mem_packingComponentVertices.mp on)
   exact mem_packingComponentVertices.mpr (by simpa only [ConnectedComponent.map_mk] using eq)
 
 /-- A component of a degree-copied row's marked graph injects into

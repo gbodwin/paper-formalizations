@@ -1135,15 +1135,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Row component graph](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L24)
   · [Vertex copy budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L372)
   · [Row piece budget](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L413)
-  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L530)
-  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L608)
-  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L627).
+  · [Component size after degree copying](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L540)
+  · [Indexed component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L618)
+  · [Distinct nonempty component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L637).
 - If supplied simple admissible rows retain mass \(K\le M\), the
   same component tests can use the widths determined by \(M\). Both
   original budgets and all four caps at the reference averages hold
   with retained mass at least \(M/R\) when \(8(R+2)M\le9RK\).
   [Vertex copy budget at the reference width](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L365)
-  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L592).
+  · [Retained-mass component cleaning](OnlineReachabilityPreservers/MarkedComponentCleaning.lean#L602).
 - For a simple admissible input of mass \(M\), let \(E\) sum the excess
   sizes of the marked components on both axes above their respective
   quarter-width limits. One shared deletion mask removes at most \(E\)
@@ -1268,11 +1268,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   input is simple and full-free, with mass at least both positive budgets.
   The distinct nonempty version uses \(k\ge2\). This is a sufficient
   condition on the input.
-  [Retained row test](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L12)
-  · [Charge comparison](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L69)
-  · [Row erasure](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L79)
-  · [Indexed frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L139)
-  · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L156).
+  [Retained row test](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L41)
+  · [Charge comparison](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L90)
+  · [Row erasure](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L144)
+  · [Indexed frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L187)
+  · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/FullMarkedFrozen.lean#L204).
+- For full bridges the row charge can also be measured after ordinary
+  degree copying. Each copied row graph maps injectively into its original
+  marked row graph. If an original component breaks into several pieces,
+  the sum of those pieces' excess sizes is at most its original excess.
+  The copied-row charge is therefore at most the original-row charge.
+  With copied-row charge at most \(M/18\), the same \(M/32\) guarantee holds
+  at the original averages and cutoff within both original budgets. The
+  indexed theorem uses simple full-free paths and \(M\) at least both
+  positive budgets. The literal theorem takes and gives distinct nonempty
+  paths and uses \(k\ge2\). The copied-row bound is a sufficient condition.
+  [Overflow under injective homomorphisms](OnlineReachabilityPreservers/MarkedComponentErasure.lean#L613)
+  · [Charge after copying](OnlineReachabilityPreservers/FullMarkedCopiedRows.lean#L12)
+  · [General copied-row cleaning](OnlineReachabilityPreservers/FullMarkedCopiedRows.lean#L30)
+  · [Indexed copied-row bound](OnlineReachabilityPreservers/FullMarkedCopiedRows.lean#L87)
+  · [Distinct nonempty copied-row bound](OnlineReachabilityPreservers/FullMarkedCopiedRows.lean#L103).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through

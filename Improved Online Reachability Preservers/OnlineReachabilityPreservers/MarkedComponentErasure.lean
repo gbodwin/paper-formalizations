@@ -598,4 +598,45 @@ theorem regularization_literal_frozen_of_small_marked_component_separators
         paths (fun i => (valid i).2) allowed hn hp dense long rowDrop vertDrop fit small)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨nonempty i, simple i⟩, free, retained, upper, caps⟩
 
+private theorem component_sum_sub_le {A : Type*} (s : Finset A) (weight : A → ℕ)
+    (limit : ℕ) :
+    ∑ a ∈ s, (weight a - limit) ≤ (∑ a ∈ s, weight a) - limit := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s absent ih =>
+      rw [sum_insert absent, sum_insert absent]
+      omega
+
+/-- The total component overflow of the source is at most that of the target
+under an injective homomorphism, even when source components coalesce. -/
+theorem packingComponentOverflow_le_of_injective_hom {A B : Type*}
+    [Fintype A] [Fintype B] {G : SimpleGraph A} {H : SimpleGraph B}
+    (f : G →g H) (inj : Function.Injective f) (limit : ℕ) :
+    packingComponentOverflow G limit ≤ packingComponentOverflow H limit := by
+  classical
+  let mapping : G.ConnectedComponent → H.ConnectedComponent := ConnectedComponent.map f
+  let weight (c : G.ConnectedComponent) := (packingComponentVertices G c).card
+  have comparison (d : H.ConnectedComponent) :
+      (∑ c ∈ univ.filter (fun c => mapping c = d), weight c) ≤
+        (packingComponentVertices H d).card := by
+    let same := univ.filter (fun c => mapping c = d)
+    have disjoint : (same : Set G.ConnectedComponent).PairwiseDisjoint (packingComponentVertices G) := by
+      intro c hc c' hc' ne
+      apply Finset.disjoint_left.mpr
+      intro a ha ha'
+      exact ne ((mem_packingComponentVertices.mp ha).symm.trans (mem_packingComponentVertices.mp ha'))
+    rw [← Finset.card_biUnion disjoint]
+    refine card_le_card_of_injOn f ?_ (fun _ _ _ _ eq => inj eq)
+    intro a member
+    obtain ⟨c, hc, ha⟩ := mem_biUnion.mp member
+    have imageComponent := congrArg mapping (mem_packingComponentVertices.mp ha)
+    exact mem_packingComponentVertices.mpr
+      ((ConnectedComponent.map_mk f a).symm.trans
+        (imageComponent.trans (mem_filter.mp hc).2))
+  unfold packingComponentOverflow
+  change ∑ c, (weight c - limit) ≤ _
+  rw [← sum_fiberwise (s := (univ : Finset G.ConnectedComponent)) mapping (fun c => weight c - limit)]
+  exact sum_le_sum (fun d _ => (component_sum_sub_le _ _ _).trans (Nat.sub_le_sub_right (comparison d) limit))
+
 end OnlineReachabilityPreservers
