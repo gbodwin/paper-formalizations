@@ -1459,6 +1459,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Consecutive cut certificate](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L67)
   · [Indexed cleaning with a supplied mask](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L85)
   · [Distinct nonempty cleaning](OnlineReachabilityPreservers/FullSevenContiguousRepair.lean#L122).
+- A sufficient test records only the four endpoint incidences
+  of each repeated row in an actual six-step obstruction. The four
+  incidences are on two distinct pieces of one original row. Hitting
+  every such set breaks every obstruction. The union of a maximum
+  pairwise disjoint packing of the sets hits them all and costs four
+  incidences per packed set. Packing bounds for individual original
+  rows add. Under the same indexed input, cut, and width assumptions,
+  if every disjoint packing has size at most \(M/20\), this gives the required mask of
+  cost at most \(M/5\) and the indexed frozen \(M/104\) witness.
+  [One original row per set](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L54)
+  · [Four distinct endpoint incidences](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L71)
+  · [Mask from a packing bound](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L117)
+  · [Adding bounds by original row](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L136)
+  · [Frozen cleaning under the packing bound](OnlineReachabilityPreservers/FullSevenRepeatPacking.lean#L174).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
