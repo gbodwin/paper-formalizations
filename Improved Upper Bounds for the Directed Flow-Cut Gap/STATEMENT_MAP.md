@@ -363,6 +363,16 @@ branches use no enumeration of candidate cuts or counterprices. The
 unrestricted factor search and a full addressed-machine cost bound
 remain open.
 
+The same evaluator now checks weights on the list of actual arcs and
+checks possible second arcs row by row. The resulting conflicts are the
+same finite set and number at most the product of the actual arc count
+and the vertex count. The parity test reads opposite state cells directly
+from one encoded closure matrix and stops on the first incompatible pair.
+Its polynomial work bound covers the closure, result encoding, and the
+reached cell scan under the closed-matrix storage model. Adjacency
+construction, host value operations, and unrestricted exact search
+remain outside that bound.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.

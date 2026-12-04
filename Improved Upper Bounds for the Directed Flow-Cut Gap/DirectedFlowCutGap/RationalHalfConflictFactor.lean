@@ -13,34 +13,105 @@ open RationalExactEdgeOracle (Edge arcSet arcSet_value)
 open RationalEdgeDecomposition (originalWeight originalWeight_eq)
 open RationalInstanceEdgeFactor (least least_valid least_le_of_factor emptyCutAccepted_iff emptyCutAccepted_zero)
 
+private def arcs {n : ℕ} (A : Adjacency n) : List (Edge n) :=
+  RetainedTapeInput.activeList A
+
+private theorem mem_arcs {n : ℕ} (A : Adjacency n) (e : Edge n) :
+    e ∈ arcs A ↔ e ∈ arcSet A := by
+  rw [arcs, RetainedTapeInput.mem_activeList, RetainedGridState.mem_remainingSet,
+    arcSet_value, mem_graphEdges]
+  rfl
+
+private def followers {n : ℕ} (A : Adjacency n) (e : Edge n) : List (Fin n) :=
+  (List.finRange n).filter fun t => decide (e.1 ≠ t) && A[e.2.val][t.val]
+
+private def conflicts {n : ℕ} (A : Adjacency n) (edges : List (Edge n)) : List (Edge n × Edge n) :=
+  edges.flatMap fun e => (followers A e).map (fun t => (e, (e.2, t)))
+
+private theorem mem_conflicts {n : ℕ} (A : Adjacency n) (p : Edge n × Edge n) :
+    p ∈ conflicts A (arcs A) ↔
+      p.1 ∈ arcSet A ∧ p.2 ∈ arcSet A ∧ p.1.2 = p.2.1 ∧ p.1.1 ≠ p.2.2 := by
+  rcases p with ⟨⟨s,u⟩,⟨v,t⟩⟩
+  simp only [conflicts, List.mem_flatMap, List.mem_map, followers, List.mem_filter,
+    List.mem_finRange, true_and, Bool.and_eq_true, decide_eq_true_eq, mem_arcs, Prod.mk.injEq]
+  have secondArc : (v,t) ∈ arcSet A ↔ A[v.val][t.val] = true := by
+    rw [arcSet_value, mem_graphEdges]
+    rfl
+  rw [secondArc]
+  change (∃ e : Edge n, e ∈ arcSet A ∧ ∃ x : Fin n,
+    (e.1 ≠ x ∧ A[e.2.val][x.val] = true) ∧ e = (s,u) ∧ e.2 = v ∧ x = t) ↔ _
+  constructor
+  · rintro ⟨e, first, x, ⟨different, second⟩, rfl, rfl, rfl⟩
+    exact ⟨first, second, rfl, different⟩
+  · rintro ⟨first, second, rfl, different⟩
+    exact ⟨(s,u), first, t, ⟨different, second⟩, rfl, rfl, rfl⟩
+
 private def pairs {n : ℕ} (A : Adjacency n) : Finset (Edge n × Edge n) :=
-  (arcSet A ×ˢ arcSet A).filter (fun p => p.1.2 = p.2.1 ∧ p.1.1 ≠ p.2.2)
+  (conflicts A (arcs A)).toFinset
+
+private theorem mem_pairs {n : ℕ} (A : Adjacency n) (p : Edge n × Edge n) :
+    p ∈ pairs A ↔ p.1 ∈ arcSet A ∧ p.2 ∈ arcSet A ∧ p.1.2 = p.2.1 ∧ p.1.1 ≠ p.2.2 := by
+  rw [pairs, List.mem_toFinset, mem_conflicts]
 
 private theorem pairs_eq {n : ℕ} (A : Adjacency n) : pairs A = HalfConflictFactor.twoStepConflicts (graph A) := by
-  simp only [pairs, arcSet_value, HalfConflictFactor.twoStepConflicts]
+  ext p
+  simp [mem_pairs, HalfConflictFactor.twoStepConflicts, arcSet_value, and_assoc]
 
-private def checked {n : ℕ} (A : Adjacency n) (w : Weights n) (P : Finset (Edge n × Edge n)) : Bool :=
-  decide (∀ e ∈ arcSet A, originalWeight A w e = 1 / 2) &&
-    decide (∀ p ∈ P, A[p.1.1.val][p.2.2.val] = false)
+private def halfWeights {n : ℕ} (A : Adjacency n) (w : Weights n) (edges : List (Edge n)) : Bool :=
+  edges.all fun e => decide (originalWeight A w e = 1 / 2)
 
-private theorem checked_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (h : checked A w (pairs A) = true) :
+private def noShortcuts {n : ℕ} (A : Adjacency n) (P : List (Edge n × Edge n)) : Bool :=
+  P.all fun p => !A[p.1.1.val][p.2.2.val]
+
+private theorem halfWeights_iff {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    halfWeights A w (arcs A) = true ↔ ∀ e ∈ arcSet A, originalWeight A w e = 1 / 2 := by
+  simp only [halfWeights, List.all_eq_true, decide_eq_true_eq, mem_arcs]
+
+private theorem noShortcuts_iff {n : ℕ} (A : Adjacency n) :
+    noShortcuts A (conflicts A (arcs A)) = true ↔
+      ∀ p ∈ pairs A, A[p.1.1.val][p.2.2.val] = false := by
+  simp only [noShortcuts, List.all_eq_true, Bool.not_eq_true', pairs, List.mem_toFinset]
+
+private theorem conflicts_length_le {n : ℕ} (A : Adjacency n) (edges : List (Edge n)) :
+    (conflicts A edges).length ≤ edges.length * n := by
+  induction edges with
+  | nil => simp [conflicts]
+  | cons e rest ih =>
+    have row : (followers A e).length ≤ n :=
+      (List.length_filter_le _ _).trans_eq List.length_finRange
+    simp only [conflicts, List.flatMap_cons, List.length_append, List.length_map,
+      List.length_cons, Nat.add_mul, Nat.one_mul] at ih ⊢
+    omega
+
+/-- Each actual first arc inspects one row of possible followers. The
+materialized conflict count is at most this number of follower checks. -/
+theorem conflictCount_le {n : ℕ} (A : Adjacency n) :
+    (HalfConflictFactor.twoStepConflicts (graph A)).card ≤ (arcSet A).card * n := by
+  rw [← pairs_eq]
+  have arcs_card : (arcs A).length = (arcSet A).card := by
+    have arcs_set : (arcs A).toFinset = arcSet A := by ext e; simp only [List.mem_toFinset, mem_arcs]
+    rw [← arcs_set]
+    exact (List.toFinset_card_of_nodup (RetainedTapeInput.activeList_nodup A)).symm
+  exact (List.toFinset_card_le _).trans ((conflicts_length_le A (arcs A)).trans_eq (congrArg (· * n) arcs_card))
+
+private theorem checked_spec {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (half : halfWeights A w (arcs A) = true) (free : noShortcuts A (conflicts A (arcs A)) = true) :
     (∀ e ∈ graphEdges (graph A), weights w e = 1 / 2) ∧
     (∀ s u t, s ≠ t → (graph A).Adj s u → (graph A).Adj u t → ¬ (graph A).Adj s t) := by
-  simp only [checked, Bool.and_eq_true] at h
-  have isHalf : ∀ e ∈ arcSet A, originalWeight A w e = 1 / 2 := of_decide_eq_true h.1
-  have absent : ∀ p ∈ pairs A, A[p.1.1.val][p.2.2.val] = false := of_decide_eq_true h.2
+  simp only [halfWeights, List.all_eq_true, decide_eq_true_eq] at half
+  simp only [noShortcuts, List.all_eq_true, Bool.not_eq_true'] at free
   constructor
   · intro e actual
-    have half : originalWeight A w e = 1 / 2 := isHalf e (arcSet_value A ▸ actual)
-    have cast := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) half
+    have good : originalWeight A w e = 1 / 2 := half e ((mem_arcs A e).mpr (arcSet_value A ▸ actual))
+    have cast := congrArg (fun x : ℚ≥0 => (x : ℝ≥0)) good
     rw [originalWeight_eq, actualEdgeWeight_of_adj _ _ ((mem_graphEdges _ _).mp actual)] at cast
     norm_num at cast
     exact cast
   · intro s u t different first second shortcut
-    have member : ((s,u),(u,t)) ∈ pairs A := Finset.mem_filter.mpr ⟨
-      Finset.mem_product.mpr ⟨(arcSet_value A).symm ▸ (mem_graphEdges _ _).mpr first,
-        (arcSet_value A).symm ▸ (mem_graphEdges _ _).mpr second⟩, rfl, different⟩
-    have noShortcut := absent _ member
+    have member : ((s,u),(u,t)) ∈ conflicts A (arcs A) := (mem_conflicts A _).mpr ⟨
+      (arcSet_value A).symm ▸ (mem_graphEdges _ _).mpr first,
+      (arcSet_value A).symm ▸ (mem_graphEdges _ _).mpr second, rfl, different⟩
+    have noShortcut := free _ member
     have cell : A[s.val][t.val] = true := shortcut
     rw [cell] at noShortcut
     cases noShortcut
@@ -49,10 +120,11 @@ private def numberedPairs {n : ℕ} (P : Finset (Edge n × Edge n)) : Finset (Co
   P.image fun p => (finProdFinEquiv p.1,finProdFinEquiv p.2)
 
 private theorem factor_one_test {n : ℕ} (A : Adjacency n) (w : Weights n)
-    (h : checked A w (pairs A) = true) :
+    (halfGood : halfWeights A w (arcs A) = true)
+    (shortcutFree : noShortcuts A (conflicts A (arcs A)) = true) :
     ConflictParity.accepts (numberedPairs (pairs A)) = true ↔
       HasEdgeRoundingFactor (graph A) (weights w) 1 := by
-  obtain ⟨half,free⟩ := checked_spec A w h
+  obtain ⟨half,free⟩ := checked_spec A w halfGood shortcutFree
   rw [ConflictParity.accepts_iff, HalfConflictFactor.factor_one_iff_twoStep _ _ half free, ← pairs_eq]
   constructor
   · rintro ⟨color,proper⟩
@@ -60,9 +132,9 @@ private theorem factor_one_test {n : ℕ} (A : Adjacency n) (w : Weights n)
     · rw [← arcSet_value]
       exact Finset.filter_subset _ _
     · intro p member
-      have actual := Finset.mem_product.mp (Finset.mem_filter.mp member).1
+      have actual := (mem_pairs A p).mp member
       have colors := proper _ (Finset.mem_image_of_mem _ member)
-      simp only [Finset.mem_filter, actual.1, actual.2, true_and] at ⊢
+      simp only [Finset.mem_filter, actual.1, actual.2.1, true_and] at ⊢
       simp only [Fin.ext_iff] at colors ⊢
       omega
   · rintro ⟨X,actual,cuts⟩
@@ -79,8 +151,9 @@ private theorem factor_one_test {n : ℕ} (A : Adjacency n) (w : Weights n)
       simp [first,second]
 
 private theorem zero_test {n : ℕ} (A : Adjacency n) (w : Weights n)
-    (h : checked A w (pairs A) = true) : pairs A = ∅ ↔ least A w = 0 := by
-  obtain ⟨half,free⟩ := checked_spec A w h
+    (halfGood : halfWeights A w (arcs A) = true)
+    (shortcutFree : noShortcuts A (conflicts A (arcs A)) = true) : pairs A = ∅ ↔ least A w = 0 := by
+  obtain ⟨half,free⟩ := checked_spec A w halfGood shortcutFree
   rw [← emptyCutAccepted_zero, emptyCutAccepted_iff, HalfConflictFactor.valid_iff_twoStep _ _ half free, ← pairs_eq]
   simp [Finset.eq_empty_iff_forall_notMem]
 
@@ -114,39 +187,69 @@ private theorem factor_two {n : ℕ} (A : Adjacency n) (w : Weights n)
 /-- Recognize the shortcut-free uniform half-weight class and decide its
 least exact integer factor using one conflict-graph closure. -/
 def evaluate {n : ℕ} (A : Adjacency n) (w : Weights n) : Option ℕ :=
-  let P := pairs A
-  if checked A w P then
-    if P = ∅ then some 0
-    else if ConflictParity.accepts (numberedPairs P) then some 1 else some 2
+  let edges := arcs A
+  if halfWeights A w edges then
+    let P := conflicts A edges
+    if noShortcuts A P then
+      if P.isEmpty then some 0
+      else if (ConflictParity.acceptsWithClosureWork (numberedPairs P.toFinset)).1 then some 1 else some 2
+    else none
   else none
+
+/-- The actual-arc and follower scans preserve both acceptance and refusal
+of the two finite set conditions, as well as the exact returned factor. -/
+theorem evaluate_eq_finiteConditions {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    evaluate A w =
+      if (∀ e ∈ arcSet A, originalWeight A w e = 1 / 2) ∧
+          (∀ p ∈ pairs A, A[p.1.1.val][p.2.2.val] = false) then
+        if pairs A = ∅ then some 0
+        else if ConflictParity.accepts (numberedPairs (pairs A)) then some 1 else some 2
+      else none := by
+  have empty_iff : (conflicts A (arcs A)).isEmpty = true ↔ pairs A = ∅ := by simp [pairs]
+  unfold evaluate
+  dsimp only
+  simp only [ConflictParity.acceptsWithClosureWork_value, halfWeights_iff, noShortcuts_iff, empty_iff]
+  by_cases half : ∀ e ∈ arcSet A, originalWeight A w e = 1 / 2
+  · by_cases free : ∀ p ∈ pairs A, A[p.1.1.val][p.2.2.val] = false
+    · rw [ite_eq_left half, ite_eq_left free, ite_eq_left (And.intro half free)]
+      rfl
+    · rw [ite_eq_left half, ite_eq_right free, ite_eq_right (fun both => free both.2)]
+  · rw [ite_eq_right half, ite_eq_right (fun both => half both.1)]
 
 theorem evaluate_spec {n : ℕ} (A : Adjacency n) (w : Weights n) {k : ℕ}
     (accepted : evaluate A w = some k) : least A w = k := by
   unfold evaluate at accepted
   dsimp only at accepted
+  simp only [ConflictParity.acceptsWithClosureWork_value] at accepted
   split at accepted
-  · rename_i valid
-    by_cases empty : pairs A = ∅
-    · rw [ite_eq_left empty] at accepted
-      cases accepted
-      exact (zero_test A w valid).mp empty
-    · rw [ite_eq_right empty] at accepted
-      have positive : 1 ≤ least A w := Nat.one_le_iff_ne_zero.mpr fun zero => empty ((zero_test A w valid).mpr zero)
+  · rename_i halfGood
+    split at accepted
+    · rename_i shortcutFree
+      have empty_iff : (conflicts A (arcs A)).isEmpty = true ↔ pairs A = ∅ := by simp [pairs]
       split at accepted
-      · rename_i twoColors
+      · rename_i empty
         cases accepted
-        have one : HasEdgeRoundingFactor (graph A) (weights w) (1 : ℕ) := by
-          simpa only [Nat.cast_one] using (factor_one_test A w valid).mp twoColors
-        exact le_antisymm (least_le_of_factor A w 1 one) positive
-      · rename_i noColor
-        cases accepted
-        have upper : least A w ≤ 2 := least_le_of_factor A w 2 (factor_two A w (checked_spec A w valid).1)
-        have notOne : least A w ≠ 1 := by
-          intro eq
-          have factor := least_valid A w
-          rw [eq, Nat.cast_one] at factor
-          exact noColor ((factor_one_test A w valid).mpr factor)
-        omega
+        exact (zero_test A w halfGood shortcutFree).mp (empty_iff.mp empty)
+      · rename_i nonempty
+        have positive : 1 ≤ least A w := Nat.one_le_iff_ne_zero.mpr fun zero =>
+          nonempty (empty_iff.mpr ((zero_test A w halfGood shortcutFree).mpr zero))
+        split at accepted
+        · rename_i twoColors
+          cases accepted
+          have one : HasEdgeRoundingFactor (graph A) (weights w) (1 : ℕ) := by
+            simpa only [Nat.cast_one] using (factor_one_test A w halfGood shortcutFree).mp twoColors
+          exact le_antisymm (least_le_of_factor A w 1 one) positive
+        · rename_i noColor
+          cases accepted
+          have upper : least A w ≤ 2 := least_le_of_factor A w 2
+            (factor_two A w (checked_spec A w halfGood shortcutFree).1)
+          have notOne : least A w ≠ 1 := by
+            intro eq
+            have factor := least_valid A w
+            rw [eq, Nat.cast_one] at factor
+            exact noColor ((factor_one_test A w halfGood shortcutFree).mpr factor)
+          omega
+    · cases accepted
   · cases accepted
 
 /-- Pay for unit-or-longer arcs before checking the half-weight class.

@@ -169,4 +169,113 @@ theorem accepts_iff {n : ℕ} (pairs : Finset (Pair n)) : accepts pairs = true �
   simp only [Fin.ext_iff] at sameColor
   omega
 
+private def fullInput {n : ℕ} (pairs : Finset (Pair n)) :
+    EncodedShortcutReachability.Input (n * 2) :=
+  ⟨parityAdjacency pairs, Vector.replicate (n * 2) true⟩
+
+private theorem run_cell_iff {n : ℕ} (pairs : Finset (Pair n)) (s t : State n) :
+    (ClosedShortcutMatrix.run (fullInput pairs)).1[s.val][t.val] = true ↔ (s,t) ∈ closed pairs := by
+  let D := fullInput pairs
+  have all : D.removedSet = Finset.univ := by
+    ext v
+    simp only [D, EncodedShortcutReachability.Input.mem_removedSet, fullInput,
+      Vector.getElem_replicate, Finset.mem_univ]
+  have full : ShortcutReachability.restricted D.graph D.removedSet s t = D.graph := by
+    ext u v
+    simp [ShortcutReachability.restricted, all]
+  rw [ClosedShortcutMatrix.run_cell, EncodedShortcutReachability.Input.materialize_cell,
+    EncodedShortcutReachability.Input.shortcut_true]
+  change (s ≠ t ∧ Nonempty (SimplePath (ShortcutReachability.restricted D.graph D.removedSet s t) s t)) ↔ _
+  rw [full, closed, List.mem_toFinset, EdgeFactorSearchDomain.mem_reachablePairs]
+  rfl
+
+private theorem index_neq {n : ℕ} (u : Fin n) : index u 0 ≠ index u 1 := by
+  intro equal
+  have bits := congrArg (fun s => (decode s).2) equal
+  simp only [decode_index] at bits
+  exact (by decide : (0 : Fin 2) ≠ 1) bits
+
+open EncodedSequenceAccess (Value)
+open RetainedGridState (PairFlags)
+
+private def scanOpposite {n : ℕ} (stored : Value) : List (Fin n) → Bool × ℕ
+  | [] => (true, 4)
+  | u :: tail =>
+    let forward := ClosedBooleanMatrix.read stored (index u 0) (index u 1)
+    if forward.1 then
+      let backward := ClosedBooleanMatrix.read stored (index u 1) (index u 0)
+      if backward.1 then (false, forward.2 + backward.2 + 8)
+      else
+        let rest := scanOpposite stored tail
+        (rest.1, forward.2 + backward.2 + rest.2 + 8)
+    else
+      let rest := scanOpposite stored tail
+      (rest.1, forward.2 + rest.2 + 8)
+
+private theorem scanOpposite_value {n : ℕ} (matrix : PairFlags (n * 2)) (vertices : List (Fin n)) :
+    (scanOpposite (ClosedBooleanMatrix.encode matrix).1 vertices).1 = vertices.all (fun u =>
+      !(matrix[(index u 0).val][(index u 1).val] && matrix[(index u 1).val][(index u 0).val])) := by
+  induction vertices with
+  | nil => rfl
+  | cons u tail ih =>
+    simp only [scanOpposite, ClosedBooleanMatrix.read_value, List.all_cons]
+    cases matrix[(index u 0).val][(index u 1).val] <;>
+      cases matrix[(index u 1).val][(index u 0).val] <;> simp [ih]
+
+private theorem scanOpposite_paid {n : ℕ} (matrix : PairFlags (n * 2)) (vertices : List (Fin n)) :
+    (scanOpposite (ClosedBooleanMatrix.encode matrix).1 vertices).2 ≤
+      vertices.length * (2 * ClosedBooleanMatrix.readBudget (n * 2) + 8) + 4 := by
+  induction vertices with
+  | nil => simp [scanOpposite]
+  | cons u tail ih =>
+    have a := ClosedBooleanMatrix.read_paid matrix (index u 0) (index u 1)
+    have b := ClosedBooleanMatrix.read_paid matrix (index u 1) (index u 0)
+    simp only [scanOpposite, List.length_cons, Nat.add_mul, Nat.one_mul]
+    split
+    · split <;> omega
+    · omega
+
+/-- Close the parity matrix once, then read the two opposite cells for each
+vertex as needed. No intermediate list of reachable pairs is materialized.
+The recorded work covers closure, encoding its result, and the cell scan. -/
+def acceptsWithClosureWork {n : ℕ} (pairs : Finset (Pair n)) : Bool × ℕ :=
+  let closure := ClosedShortcutMatrix.run (fullInput pairs)
+  let packed := ClosedBooleanMatrix.encode closure.1
+  let answer := scanOpposite packed.1 (List.finRange n)
+  (answer.1, closure.2 + packed.2 + answer.2)
+
+theorem acceptsWithClosureWork_value {n : ℕ} (pairs : Finset (Pair n)) :
+    (acceptsWithClosureWork pairs).1 = accepts pairs := by
+  simp only [acceptsWithClosureWork, scanOpposite_value, accepts]
+  apply List.all_congr rfl
+  intro u
+  have relates (s t : State n) (ne : s ≠ t) :
+      (ClosedShortcutMatrix.run (fullInput pairs)).1[s.val][t.val] = reach (closed pairs) s t := by
+    apply Bool.eq_iff_iff.mpr
+    rw [run_cell_iff]
+    simp [reach, ne]
+  rw [relates _ _ (index_neq u), relates _ _ (index_neq u).symm]
+  rfl
+
+/-- A polynomial envelope for the recorded work after constructing the
+parity adjacency, in the existing closed matrix storage cost model. -/
+def closureWorkBudget {R : Type*} [Semiring R] (n : R) : R :=
+  ClosedShortcutMatrix.budget (n * 2) + ClosedBooleanMatrix.encodeBudget (n * 2) +
+    (n * (2 * ClosedBooleanMatrix.readBudget (n * 2) + 8) + 4)
+
+theorem acceptsWithClosureWork_paid {n : ℕ} (pairs : Finset (Pair n)) :
+    (acceptsWithClosureWork pairs).2 ≤ closureWorkBudget n := by
+  let closure := ClosedShortcutMatrix.run (fullInput pairs)
+  have close := ClosedShortcutMatrix.run_paid (fullInput pairs)
+  have pack := ClosedBooleanMatrix.encode_paid closure.1
+  have scan := scanOpposite_paid closure.1 (List.finRange n)
+  simp only [List.length_finRange] at scan
+  exact Nat.add_le_add (Nat.add_le_add close pack) scan
+
+theorem closureWorkBudget_eval (n : Polynomial ℕ) (x : ℕ) :
+    (closureWorkBudget n).eval x = closureWorkBudget (n.eval x) := by
+  simp only [closureWorkBudget, Polynomial.eval_add, Polynomial.eval_mul,
+    Polynomial.eval_ofNat, ClosedShortcutMatrix.budget_eval, ClosedBooleanMatrix.encodeBudget_eval,
+    ClosedBooleanMatrix.readBudget_eval]
+
 end DirectedFlowCutGap.ConflictParity
