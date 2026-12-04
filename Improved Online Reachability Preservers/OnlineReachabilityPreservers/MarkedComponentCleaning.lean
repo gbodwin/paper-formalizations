@@ -313,27 +313,34 @@ private theorem sum_component_bin_bounds {I : Type*} [Fintype I] {A : I → Type
 
 /-- The vertex copy alphabet fits the one-third allowance when each
 marked component fits in one quarter of the original degree width. -/
+theorem markedComponentCopiedPaths_budget_of_mass {n p k M : ℕ} {paths : Fin p → List (Fin n)}
+    (simple : ∀ i, (paths i).Nodup) (hn : 0 < n)
+    (upper : (∑ i, (paths i).length) ≤ M)
+    (room : ∀ v c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ (4*M/n)/4) :
+    3 * Fintype.card (MarkedComponentVertex paths k (4*M/n)) ≤ 4*n := by
+  let D := 4*M/n
+  let b := D/4
+  have marks : (∑ v, (occurrences (fun i => (paths i).toFinset) v).card) = ∑ i, (paths i).length := by
+    rw [sum_occurrences]
+    simp only [List.toFinset_card_of_nodup (simple _)]
+  have caps := sum_component_bin_bounds (markedDegreeGroupGraph paths k) (Nat.div_le_self D 4) room
+  simp only [Fintype.card_fin,Fintype.card_coe,marks] at caps
+  have upperDiv := Nat.div_le_div_right (c := D-b+1) upper
+  have floor := protected_group_floor_budget (M := M) (bound := b) hn (Nat.mul_comm _ _ ▸ Nat.div_mul_le_self D 4)
+  change 3*(M/(D-b+1)) ≤ n at floor
+  change (∑ i, (packedComponentBins (markedDegreeGroupGraph paths k i) D).length) ≤ n + (∑ i, (paths i).length)/(D-b+1) at caps
+  change 3 * Fintype.card (MarkedComponentVertex paths k D) ≤ 4*n
+  rw [Fintype.card_lex,Fintype.card_sigma]
+  simp only [Fintype.card_fin]
+  omega
+
 theorem markedComponentCopiedPaths_budget {n p k : ℕ} {paths : Fin p → List (Fin n)}
     (simple : ∀ i, (paths i).Nodup) (hn : 0 < n)
     (room : let M := ∑ i, (paths i).length
       ∀ v c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ (4*M/n)/4) :
     let M := ∑ i, (paths i).length
-    3 * Fintype.card (MarkedComponentVertex paths k (4*M/n)) ≤ 4*n := by
-  let M := ∑ i, (paths i).length
-  let D := 4*M/n
-  let b := D/4
-  have marks : (∑ v, (occurrences (fun i => (paths i).toFinset) v).card) = M := by
-    rw [sum_occurrences]
-    simp only [List.toFinset_card_of_nodup (simple _),M]
-  have caps := sum_component_bin_bounds (markedDegreeGroupGraph paths k) (Nat.div_le_self D 4) room
-  simp only [Fintype.card_fin,Fintype.card_coe,marks] at caps
-  have floor := protected_group_floor_budget (M := M) (bound := b) hn (Nat.mul_comm _ _ ▸ Nat.div_mul_le_self D 4)
-  change 3*(M/(D-b+1)) ≤ n at floor
-  change (∑ i, (packedComponentBins (markedDegreeGroupGraph paths k i) D).length) ≤ n + M/(D-b+1) at caps
-  change 3 * Fintype.card (MarkedComponentVertex paths k D) ≤ 4*n
-  rw [Fintype.card_lex,Fintype.card_sigma]
-  simp only [Fintype.card_fin]
-  omega
+    3 * Fintype.card (MarkedComponentVertex paths k (4*M/n)) ≤ 4*n :=
+  markedComponentCopiedPaths_budget_of_mass simple hn le_rfl room
 
 /-- The row copy alphabet fits the one-third allowance at the original
 length width when each row component fits in one quarter of that width. -/
@@ -358,6 +365,43 @@ theorem markedComponentPackedRows_budget {p k M : ℕ} {V : Type*} [DecidableEq 
   simp only [Fintype.card_fin]
   omega
 
+/-- Apply component packing to retained paths at the reference widths
+and use the retained mass condition of frozen trimming. -/
+theorem regularization_list_frozen_of_small_marked_components_of_mass {n p k M retention : ℕ} {half : Bool}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (paths i).length) ≤ M)
+    (lower : 8*(retention+2)*M ≤ 9*retention*(∑ i, (paths i).length))
+    (degreeRoom : ∀ v c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ (4*M/n)/4)
+    (rowRoom : let copied := markedComponentCopiedPaths paths k (4*M/n)
+      ∀ i c, (packingComponentVertices (markedRowGroupGraph copied k i) c).card ≤ (4*M/p)/4) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let D := 4*M/n
+  let L := 4*M/p
+  let copied := markedComponentCopiedPaths paths k D
+  let pieces := markedComponentPackedRows copied k L
+  have lengths (i : Fin p) : (copied i).length = (paths i).length := by
+    simpa only [List.length_map] using congrArg List.length (markedComponentCopiedPaths_project paths k D i)
+  have copiedMass : (∑ i, (copied i).length) = ∑ i, (paths i).length := sum_congr rfl (fun i _ => lengths i)
+  have copiedSimple (i : Fin p) : (copied i).Nodup :=
+    List.Nodup.of_map (fun v => v.fst) ((markedComponentCopiedPaths_project paths k D i).symm ▸ simple i)
+  have pieceSimple (i) : (pieces i).Nodup :=
+    (markedComponentPackedRows_sublist copied k L i).nodup (copiedSimple i.fst)
+  have pieceFree := markedComponentPackedRows_admissible (L := L) copiedSimple
+    (markedComponentCopiedPaths_admissible (D := D) simple allowed)
+  have pieceDegree v : (occurrences (fun i => (pieces i).toFinset) v).card ≤ D :=
+    (markedComponentPackedRows_degree copied k L v).trans
+      (markedComponentCopiedPaths_degree (Nat.div_le_self D 4) degreeRoom v)
+  have pieceMass := (markedComponentPackedRows_mass copied copiedSimple k L).trans copiedMass
+  exact regularization_list_frozen_after_caps_with_room_of_mass pieces pieceSimple pieceFree hn hp dense long
+    (markedComponentCopiedPaths_budget_of_mass simple hn upper degreeRoom)
+    (markedComponentPackedRows_budget copiedSimple hp (copiedMass.trans_le upper) rowRoom)
+    (markedComponentPackedRows_length copiedSimple (Nat.div_le_self L 4) rowRoom) pieceDegree
+    (pieceMass.trans_le upper) (pieceMass ▸ lower)
+
 /-- Component packing at the original widths yields both budgets,
 all four original-average caps and retention of at least one sixteenth
 of the mass when each component fits a quarter-width bin. -/
@@ -373,29 +417,9 @@ theorem regularization_list_frozen_of_small_marked_components {n p k : ℕ} {hal
     let M := ∑ i, (paths i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
-      M ≤ 16*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  let M := ∑ i, (paths i).length
-  let D := 4*M/n
-  let L := 4*M/p
-  let copied := markedComponentCopiedPaths paths k D
-  let pieces := markedComponentPackedRows copied k L
-  have lengths (i : Fin p) : (copied i).length = (paths i).length := by
-    simpa only [List.length_map] using congrArg List.length (markedComponentCopiedPaths_project paths k D i)
-  have copiedMass : (∑ i, (copied i).length) = M := sum_congr rfl (fun i _ => lengths i)
-  have copiedSimple (i : Fin p) : (copied i).Nodup :=
-    List.Nodup.of_map (fun v => v.fst) ((markedComponentCopiedPaths_project paths k D i).symm ▸ simple i)
-  have pieceSimple (i) : (pieces i).Nodup :=
-    (markedComponentPackedRows_sublist copied k L i).nodup (copiedSimple i.fst)
-  have pieceFree := markedComponentPackedRows_admissible (L := L) copiedSimple
-    (markedComponentCopiedPaths_admissible (D := D) simple allowed)
-  have pieceDegree v : (occurrences (fun i => (pieces i).toFinset) v).card ≤ D :=
-    (markedComponentPackedRows_degree copied k L v).trans
-      (markedComponentCopiedPaths_degree (Nat.div_le_self D 4) degreeRoom v)
-  exact regularization_list_frozen_after_caps_with_room pieces pieceSimple pieceFree hn hp dense long
-    (markedComponentCopiedPaths_budget simple hn degreeRoom)
-    (markedComponentPackedRows_budget copiedSimple hp copiedMass.le rowRoom)
-    (markedComponentPackedRows_length copiedSimple (Nat.div_le_self L 4) rowRoom) pieceDegree
-    ((markedComponentPackedRows_mass copied copiedSimple k L).trans copiedMass)
+      M ≤ 16*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean :=
+  regularization_list_frozen_of_small_marked_components_of_mass paths simple allowed
+    hn hp dense long le_rfl (by omega) degreeRoom rowRoom
 
 /-- A component of a degree-copied row's marked graph injects into
 a component of the original row's marked graph. -/
@@ -435,6 +459,25 @@ theorem markedComponentCopiedPaths_row_component_card_le {n p : ℕ}
   intro x on
   have eq := congrArg (ConnectedComponent.map rowHom) (mem_packingComponentVertices.mp on)
   exact mem_packingComponentVertices.mpr (by simpa only [ConnectedComponent.map_mk] using eq)
+
+/-- Both component bounds can be imposed on the retained paths before
+copying, with widths determined by the reference mass. -/
+theorem regularization_list_frozen_of_small_original_marked_components_of_mass
+    {n p k M retention : ℕ} {half : Bool} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (allowed : localOrderAdmissible half k paths)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (paths i).length) ≤ M)
+    (lower : 8*(retention+2)*M ≤ 9*retention*(∑ i, (paths i).length))
+    (degreeRoom : ∀ v c, (packingComponentVertices (markedDegreeGroupGraph paths k v) c).card ≤ (4*M/n)/4)
+    (rowRoom : ∀ i c, (packingComponentVertices (markedRowGroupGraph paths k i) c).card ≤ (4*M/p)/4) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  refine regularization_list_frozen_of_small_marked_components_of_mass paths simple allowed
+    hn hp dense long upper lower degreeRoom ?_
+  intro copied i c
+  obtain ⟨d,bound⟩ := markedComponentCopiedPaths_row_component_card_le simple k (4*M/n) i c
+  exact bound.trans (rowRoom i d)
 
 /-- Both quarter-width component tests may be imposed in the
 original incidence graph. -/
