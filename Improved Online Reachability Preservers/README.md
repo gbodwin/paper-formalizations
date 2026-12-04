@@ -13046,3 +13046,10 @@ two-label components suffices to absorb the deficits. Summing the
 finite phase counts then certifies an assignment retaining at least
 three fifths of the total mass. This accounting assumes the stated
 local budgets. [Component mass accounting](OnlineReachabilityPreservers/FiniteCoordinateAveraging.lean#L126).
+
+Finite degree-two components now have exact path or cycle coordinates. The bijection
+identifies the full component support and preserves adjacency. A cycle model
+also provides a cycle witness of its exact size. The ordinary cyclic mask
+keeps floor(2s/3) vertices on a cycle of size s, has induced degree at most
+one, and keeps any given edge in at most a third of its rotations. The
+three path residue masks also have induced degree at most one. [Component coordinates](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L90) · [Cycle mask size](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L177) · [Cycle mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L192) · [Cycle rotation edge bound](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L225) · [Path mask degree](OnlineReachabilityPreservers/DegreeTwoComponentModel.lean#L212).
