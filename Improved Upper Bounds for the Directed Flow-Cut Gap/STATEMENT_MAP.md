@@ -314,6 +314,14 @@ compulsory demand arcs alone separate every threshold demand. The
 zero-bypass evaluator invokes this test on the reduced graph and uses
 exact finite enumeration when the test declines.
 
+The [checked replacement routes](DirectedFlowCutGap/RationalCheckedReplacementRoutes.lean)
+accept a proposed subgraph by computing and retaining shortest routes
+for every original arc. Each route must have length at most the original
+arc length. Lifting a cut then selects every original arc whose route
+meets that cut. Lean verifies original demand separation and the same
+per-weight marginal constant by summing the route edge marginals.
+The test assumes a proposed subgraph and gives no general sparsity bound.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
