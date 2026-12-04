@@ -107,6 +107,67 @@ private theorem masked_oriented_active_cells_hit_repeats {paths : I → List V}
   · obtain ⟨cell, on⟩ := not_disjoint_iff_nonempty_inter.mp prior
     exact ⟨cell, mem_inter.mpr ⟨(mem_inter.mp on).1, mem_union_left _ (mem_inter.mp on).2⟩⟩
 
+/-- Average the chosen masked contacts with any sound conditional counts. -/
+theorem exists_shifted_masked_pattern_contacts_of_conditional_caps
+    {paths : I → List V} (indexes : PackedPathRanks paths)
+    (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
+    (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7) {L : ℕ} (positive : 0 < L)
+    (enough : 3 ≤ Fintype.card I) (initial : Finset (I × V))
+    (cutWeight contactWeight : ℕ)
+    (early : I → Fin L → TriangleShiftPattern I V → Bool)
+    (contactCap : (I × I → Finset (TriangleShiftPattern I V)) → (I × V) → Fin L → ℕ)
+    (capSound : ∀ (cell : I × V) (phase : Fin L) (patterns : I × I → Finset (TriangleShiftPattern I V))
+      (active : (I → Fin L) → Finset (I × I)),
+      (∀ pair t, t ∈ patterns pair → t.closing = pair.1 ∧ t.closing ≠ t.first ∧
+        t.closing ≠ t.second ∧ t.first ≠ t.second ∧ (t.first = pair.2 ∨ t.second = pair.2)) →
+      (∀ offset : I → Fin L, offset cell.1 = phase → ∀ pair ∈ contactsPairGroup paths cell,
+        pair ∈ active offset → ∃ t ∈ patterns pair,
+          offset t.closing ∈ t.closingPhases paths L ∧
+          offset t.first ∈ t.firstPhases paths L ∧ offset t.second ∈ t.secondPhases paths L) →
+      (by classical exact ((univ : Finset (I → Fin L)).filter (fun offset =>
+        offset cell.1 = phase ∧ cell ∈ activeClosingContactCells paths (active offset))).card) ≤
+        L^(Fintype.card I-3) * contactCap patterns cell phase) :
+    ∃ offset : I → Fin L, ∃ added : Finset (I × V),
+      let cuts := shiftedRankCuts (fun i => (paths i).length) offset
+      let pieces := packedPathPiece indexes cuts
+      HitsSixStepRepeats paths pieces (·.fst)
+        (liftOriginalIncidenceMask pieces (·.fst) (initial ∪ added)) ∧
+      L^3*(cutWeight*cuts.card+contactWeight*added.card) ≤
+        L^2*(cutWeight*(∑ i, if L < (paths i).length then (paths i).length-1 else 0)) +
+          contactWeight*(∑ i, ∑ phase : Fin L, ∑ v : V,
+            contactCap (maskedOrientedPairPatterns paths initial phase (early i phase)) (i,v) phase) := by
+  classical
+  let active := maskedOrientedActivePairs paths initial early
+  let patterns (i : I) (phase : Fin L) := maskedOrientedPairPatterns paths initial phase (early i phase)
+  let cap (cell : I × V) (phase : Fin L) := contactCap (patterns cell.1 phase) cell phase
+  have paid : (∑ cell : I × V, ∑ phase, cap cell phase) =
+      ∑ i, ∑ phase : Fin L, ∑ v : V, contactCap (patterns i phase) (i,v) phase := by
+    rw [Fintype.sum_prod_type]
+    apply sum_congr rfl
+    intro i _
+    exact sum_comm
+  have bound (cell : I × V) (phase : Fin L) :=
+    capSound cell phase (patterns cell.1 phase) active
+      (fun pair t on => by
+        have original := (mem_filter.mp (mem_filter.mp on).1).1
+        obtain ⟨triangle, row, leg, _, _⟩ := mem_filter.mp original
+        have distinct := (mem_filter.mp triangle).2
+        exact ⟨row, distinct.1, distinct.2.1, distinct.2.2.1, leg⟩)
+      (fun offset fixed pair assigned inside => by
+        have row := pairClosingContact_fst (mem_filter.mp assigned).2
+        obtain ⟨_, t, on, phases⟩ := mem_filter.mp inside
+        refine ⟨t, ?_, phases⟩
+        simpa only [patterns, row, fixed] using on)
+  obtain ⟨offset, score⟩ := exists_shifted_offsets_with_conditional_caps positive enough
+    (fun i => (paths i).length) cutWeight contactWeight
+    (fun offset => activeClosingContactCells paths (active offset)) Prod.fst cap bound
+  exact ⟨offset, activeClosingContactCells paths (active offset),
+    masked_oriented_active_cells_hit_repeats indexes ordered simple (@unique) free positive offset initial early,
+    score.trans_eq (congrArg (fun n => _ + contactWeight*n) paid)⟩
+
 theorem exists_shifted_masked_pattern_contacts_with_weighted_budget
     {paths : I → List V} (indexes : PackedPathRanks paths)
     (ordered : ∀ i (x : {x : V // x ∈ paths i}), (indexes.rank i x).val = (paths i).idxOf x.val)
@@ -126,34 +187,18 @@ theorem exists_shifted_masked_pattern_contacts_with_weighted_budget
           contactWeight*maskedPatternPhaseContactCharge paths L initial := by
   classical
   choose early optimal using fun i (phase : Fin L) => exists_maskedOrientedRowMinimum paths initial i phase
-  let active := maskedOrientedActivePairs paths initial early
-  let patterns (i : I) (phase : Fin L) := maskedOrientedPairPatterns paths initial phase (early i phase)
-  let cap (cell : I × V) (phase : Fin L) := conditionalContactShiftCharge paths (patterns cell.1 phase) cell phase
-  have paid : (∑ cell : I × V, ∑ phase, cap cell phase) = maskedPatternPhaseContactCharge paths L initial := by
+  obtain ⟨offset, added, hits, paid⟩ := exists_shifted_masked_pattern_contacts_of_conditional_caps
+    indexes ordered simple (@unique) free positive enough initial cutWeight contactWeight early
+    (conditionalContactShiftCharge paths)
+    (fun cell phase patterns active roles events =>
+      conditional_contact_active_phase_count_le paths enough cell phase patterns active
+        (fun pair t on => let h := roles pair t on; ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1⟩) events)
+  have same : (∑ i, ∑ phase : Fin L, ∑ v : V, conditionalContactShiftCharge paths
+        (maskedOrientedPairPatterns paths initial phase (early i phase)) (i,v) phase) =
+      maskedPatternPhaseContactCharge paths L initial := by
     unfold maskedPatternPhaseContactCharge
-    rw [Fintype.sum_prod_type]
-    apply sum_congr rfl
-    intro i _
-    rw [sum_comm]
-    exact sum_congr rfl (fun phase _ => optimal i phase)
-  have bound (cell : I × V) (phase : Fin L) :=
-    conditional_contact_active_phase_count_le paths enough cell phase (patterns cell.1 phase) active
-      (fun pair t on => by
-        have original := (mem_filter.mp (mem_filter.mp on).1).1
-        obtain ⟨triangle, row, _⟩ := mem_filter.mp original
-        have distinct := (mem_filter.mp triangle).2
-        exact ⟨row, distinct.1, distinct.2.1, distinct.2.2.1⟩)
-      (fun offset fixed pair assigned inside => by
-        have row := pairClosingContact_fst (mem_filter.mp assigned).2
-        obtain ⟨_, t, on, phases⟩ := mem_filter.mp inside
-        refine ⟨t, ?_, phases⟩
-        simpa only [patterns, row, fixed] using on)
-  obtain ⟨offset, score⟩ := exists_shifted_offsets_with_conditional_caps positive enough
-    (fun i => (paths i).length) cutWeight contactWeight
-    (fun offset => activeClosingContactCells paths (active offset)) Prod.fst cap bound
-  exact ⟨offset, activeClosingContactCells paths (active offset),
-    masked_oriented_active_cells_hit_repeats indexes ordered simple (@unique) free positive offset initial early,
-    score.trans_eq (congrArg (fun n => _ + contactWeight*n) paid)⟩
+    exact sum_congr rfl (fun i _ => sum_congr rfl (fun phase _ => optimal i phase))
+  exact ⟨offset, added, hits, paid.trans_eq (congrArg (fun k => _ + contactWeight*k) same)⟩
 
 omit [LinearOrder I] [Fintype I] [Fintype V] in
 private theorem conditional_pair_shift_charge_mono (paths : I → List V) {L : ℕ}

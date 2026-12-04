@@ -1793,12 +1793,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(3(L^3|D|+A)\le L^3M\) pays for a frozen \(M/104\) witness under
   the same input and count assumptions.
   [Fix one phase of an ordered pair](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L52)
-  · [Bound a realized contact at a fixed phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L154)
-  · [Charge the cheaper side at each phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L261)
-  · [Compare with a side fixed before shifting](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L266)
-  · [Choose shifts and the phase-dependent cover](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L284)
-  · [Indexed one-third phase-dependent budget](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L345)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L365).
+  · [Bound a realized contact at a fixed phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L226)
+  · [Charge the cheaper side at each phase](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L286)
+  · [Compare with a side fixed before shifting](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L291)
+  · [Choose shifts and the phase-dependent cover](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L309)
+  · [Indexed one-third phase-dependent budget](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L370)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenPhaseDependentOrientation.lean#L390).
 - After fixing a possible closing phase, choose a side separately
   for each surviving directed triangle with a distinguished closing
   row. The choices may differ between triangles on the same row.
@@ -1879,11 +1879,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness retaining at least \(M/104\) within the original budgets and
   average caps. The distinct nonempty version also takes distinct
   nonempty input rows.
-  [Average cuts and weighted endpoint contacts](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L110)
-  · [Compare with the unfiltered orientation charge](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L200)
-  · [Compare with complete endpoint covers](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L240)
-  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L273)
-  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L296).
+  [Average cuts and weighted endpoint contacts](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L171)
+  · [Compare with the unfiltered orientation charge](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L245)
+  · [Compare with complete endpoint covers](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L285)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L318)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L341).
+- For a chosen row pair \((i,j)\), each assigned triangle has a comparison
+  on row \(j\) that must fit in a shifted piece. At a fixed phase of the
+  closing row \(i\), take the union of the phases that fit those comparisons.
+  Its size times \(L\) is a second
+  upper bound for the pair charge. This can be smaller than the sum
+  of the individual triangle charges when they use overlapping phases.
+  Minimizing with this bound gives a charge \(A\) no larger than the
+  previous masked orientation charge. For \(M>8\max(n,p)\) at the
+  original width \(L=\lfloor4M/p\rfloor\), the same test
+  \(3(L^3|D|+A)\le L^3M\) yields an indexed witness retaining at least
+  \(M/104\) within the original budgets and caps. The distinct nonempty
+  version takes distinct nonempty input rows.
+  [Bound each pair by its shared leg](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L44)
+  · [Combine pairs meeting the same contact](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L91)
+  · [Compare with the earlier masked charge](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L146)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L195)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedSharedLegPhases.lean#L218).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above

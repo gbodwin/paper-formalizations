@@ -150,19 +150,25 @@ theorem sum_conditionalContactShiftCharge_le (paths : I → List V) (L : ℕ)
         rw [sum_comm]
         exact sum_le_sum (fun pair _ => sum_conditionalPairShiftCharge_le paths (patterns pair))
 
-/-- Count active contacts conditionally by unioning the pair events. -/
-theorem conditional_contact_active_phase_count_le (paths : I → List V) {L : ℕ}
+/-- Count realized contacts using a sound conditional cap for each pair. -/
+theorem conditional_contact_active_phase_count_le_of_pair_caps (paths : I → List V) {L : ℕ}
     (enough : 3 ≤ Fintype.card I) (cell : I × V) (phase : Fin L)
     (patterns : I × I → Finset (TriangleShiftPattern I V)) (active : (I → Fin L) → Finset (I × I))
-    (permitted : ∀ pair t, t ∈ patterns pair → t.closing = pair.1 ∧
-      t.closing ≠ t.first ∧ t.closing ≠ t.second ∧ t.first ≠ t.second)
+    (cap : I × I → ℕ)
+    (permitted : ∀ pair t, t ∈ patterns pair → t.closing = pair.1)
+    (pairBound : ∀ pair ∈ contactsPairGroup paths cell,
+      ((univ : Finset (I → Fin L)).filter (fun offset => offset cell.1 = phase ∧
+        pair ∈ active offset)).card ≤ L^(Fintype.card I-3)*cap pair)
     (events : ∀ offset : I → Fin L, offset cell.1 = phase → ∀ pair ∈ contactsPairGroup paths cell,
       pair ∈ active offset →
         ∃ t ∈ patterns pair, offset t.closing ∈ t.closingPhases paths L ∧
           offset t.first ∈ t.firstPhases paths L ∧ offset t.second ∈ t.secondPhases paths L) :
     (by classical exact ((univ : Finset (I → Fin L)).filter (fun offset =>
       offset cell.1 = phase ∧ cell ∈ activeClosingContactCells paths (active offset))).card) ≤
-      L^(Fintype.card I-3)*conditionalContactShiftCharge paths patterns cell phase := by
+      L^(Fintype.card I-3)*min
+        (if phase ∈ contactPhaseEnvelopeFor paths (fun pair => pairShiftEventPhases paths L (patterns pair)) cell
+          then L^2 else 0)
+        (∑ pair ∈ contactsPairGroup paths cell, cap pair) := by
   classical
   let group := contactsPairGroup paths cell
   let onPair (pair : I × I) := (univ : Finset (I → Fin L)).filter fun offset =>
@@ -182,7 +188,7 @@ theorem conditional_contact_active_phase_count_le (paths : I → List V) {L : �
       exact mem_filter.mpr ⟨mem_univ _, shifted, mem_filter.mpr ⟨mem_univ _, pair, contains, (mem_filter.mp label).2⟩⟩
   let power := L^(Fintype.card I-3)
   let payEnvelope := if phase ∈ conditionalContactClosingPhases paths patterns cell then L^2 else 0
-  let payPairs := ∑ pair ∈ group, conditionalPairShiftCharge paths (patterns pair) phase
+  let payPairs := ∑ pair ∈ group, cap pair
   have byEnvelope : selected.card ≤ power*payEnvelope := by
     by_cases allowed : phase ∈ conditionalContactClosingPhases paths patterns cell
     · have subset : selected ⊆ (univ : Finset (I → Fin L)).filter
@@ -202,7 +208,7 @@ theorem conditional_contact_active_phase_count_le (paths : I → List V) {L : �
         obtain ⟨_, pair, inPair, label⟩ := mem_filter.mp close
         have member : pair ∈ group := mem_filter.mpr ⟨mem_univ _,label⟩
         obtain ⟨t, present, phaseOn, _, _⟩ := events offset fixed pair member inPair
-        rw [(permitted pair t present).1, pairClosingContact_fst label, fixed] at phaseOn
+        rw [permitted pair t present, pairClosingContact_fst label, fixed] at phaseOn
         exact allowed (mem_biUnion.mpr ⟨pair,member,mem_biUnion.mpr ⟨t,present,phaseOn⟩⟩)
       simp [empty]
   have byPairs : selected.card ≤ power*payPairs := by
@@ -210,17 +216,36 @@ theorem conditional_contact_active_phase_count_le (paths : I → List V) {L : �
     dsimp only [payPairs]
     rw [mul_sum]
     refine card_biUnion_le.trans (sum_le_sum ?_)
-    intro pair assigned
-    have row := pairClosingContact_fst (mem_filter.mp assigned).2
-    refine (card_le_card ?_).trans (conditional_pair_active_phase_count_le paths enough cell.1 (patterns pair)
-      (fun t present => let h := permitted pair t present; ⟨h.1.trans row,h.2⟩) phase)
-    intro offset on
-    obtain ⟨_,fixed,inPair⟩ := mem_filter.mp on
-    exact mem_filter.mpr ⟨mem_univ _,fixed,events offset fixed pair assigned inPair⟩
+    exact pairBound
   change selected.card ≤ power*min payEnvelope payPairs
   rcases le_total payEnvelope payPairs with h | h
   · rwa [min_eq_left h]
   · rwa [min_eq_right h]
+
+/-- Count active contacts conditionally by unioning the pair events. -/
+theorem conditional_contact_active_phase_count_le (paths : I → List V) {L : ℕ}
+    (enough : 3 ≤ Fintype.card I) (cell : I × V) (phase : Fin L)
+    (patterns : I × I → Finset (TriangleShiftPattern I V)) (active : (I → Fin L) → Finset (I × I))
+    (permitted : ∀ pair t, t ∈ patterns pair → t.closing = pair.1 ∧
+      t.closing ≠ t.first ∧ t.closing ≠ t.second ∧ t.first ≠ t.second)
+    (events : ∀ offset : I → Fin L, offset cell.1 = phase → ∀ pair ∈ contactsPairGroup paths cell,
+      pair ∈ active offset →
+        ∃ t ∈ patterns pair, offset t.closing ∈ t.closingPhases paths L ∧
+          offset t.first ∈ t.firstPhases paths L ∧ offset t.second ∈ t.secondPhases paths L) :
+    (by classical exact ((univ : Finset (I → Fin L)).filter (fun offset =>
+      offset cell.1 = phase ∧ cell ∈ activeClosingContactCells paths (active offset))).card) ≤
+      L^(Fintype.card I-3)*conditionalContactShiftCharge paths patterns cell phase := by
+  classical
+  refine conditional_contact_active_phase_count_le_of_pair_caps paths enough cell phase patterns active
+    (fun pair => conditionalPairShiftCharge paths (patterns pair) phase) (fun pair t on => (permitted pair t on).1)
+    ?_ events
+  intro pair assigned
+  have row := pairClosingContact_fst (mem_filter.mp assigned).2
+  refine (card_le_card ?_).trans (conditional_pair_active_phase_count_le paths enough cell.1 (patterns pair)
+    (fun t on => let h := permitted pair t on; ⟨h.1.trans row,h.2⟩) phase)
+  intro offset on
+  obtain ⟨_,fixed,inPair⟩ := mem_filter.mp on
+  exact mem_filter.mpr ⟨mem_univ _,fixed,events offset fixed pair assigned inPair⟩
 
 /-- Partition the active assignments by one row's phase. -/
 theorem active_assignment_card_eq_sum_fixed_phase {L : ℕ} {A : Type*} [DecidableEq A]
