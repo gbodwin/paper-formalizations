@@ -1069,6 +1069,15 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L246)
   · [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
   · [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
+- For the row test after degree copying, the marked pair can also be
+  tested in the original graph. Mapping a cycle may identify vertices.
+  Orient each short cycle with its root-incident marked edge first, so
+  shortening the resulting circuit retains that edge. Edge injectivity
+  keeps the two cycles disjoint, and their total length does not increase.
+  The test still uses the incidences of the actual copied row pieces.
+  [Marks under injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L10)
+  · [Marks under edge-injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L90)
+  · [Original graph test after degree copying](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L110).
 - For full bridges, perform degree copying first. It preserves the
   input cutoff without a cycle-pair test. Test only the overlong rows
   in the resulting incidence graph. Simple full-free input through

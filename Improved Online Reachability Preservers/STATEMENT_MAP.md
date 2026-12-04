@@ -6894,6 +6894,16 @@ all four output-average caps and \(M/392\).
 · [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
 · [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
 
+For the row test after degree copying, the marked pair can also be
+tested in the original graph. Mapping a cycle may identify vertices.
+Orient each short cycle with its root-incident marked edge first, so
+shortening the resulting circuit retains that edge. Edge injectivity
+keeps the two cycles disjoint, and their total length does not increase.
+The test still uses the incidences of the actual copied row pieces.
+[Marks under injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L10)
+· [Marks under edge-injective projection](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L90)
+· [Original graph test after degree copying](OnlineReachabilityPreservers/MarkedCyclePairTransport.lean#L110).
+
 A separate projection works for disjoint pieces that may interleave
 within their parent rows. Require each original comparison between
 different pieces of the same parent to have no projected return within
