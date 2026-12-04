@@ -9809,3 +9809,10 @@ of the phases. Such components participate in the reciprocal repair
 alongside fixed masks and degree-two components. One concrete case is a
 seven-cycle with a three-vertex pendant path. Its seven phases each
 retain six of the ten vertices. [Safe phases on the pendant path](OnlineReachabilityPreservers/SevenCycleThreePathPhases.lean#L67) · [Indexed bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L336) · [Distinct nonempty bounds with local masks](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L355).
+
+**Seven-cycle with a leaf.** The example with one ascending row and nine
+rows in total is half-five-free. Its long residual row is a seven-cycle
+with a leaf, has maximum degree three, and an induced degree-one subset
+can keep at most five of its eight vertices. It therefore fails the
+two-thirds-or-degree-two criterion. The budgeted criterion applies to
+the actual unmarked system. [Half-five exclusion](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L36) · [Earlier criterion fails](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L245) · [Budgeted criterion holds](OnlineReachabilityPreservers/HalfFiveSevenCycleLeafAudit.lean#L226).
