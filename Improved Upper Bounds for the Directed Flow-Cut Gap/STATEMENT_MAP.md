@@ -284,6 +284,13 @@ separate complete component. The horizon is proportional to the
 retained positive count up to the displayed logarithm in that count,
 the vertex count and the original weight budget.
 
+The [executable rational corridor family](DirectedFlowCutGap/RationalCorridorEdgeFamily.lean)
+computes the exact factor of the corridor restriction and bounds its family
+length by the original-budget horizon at the retained positive arc count.
+The cuts and bounded fair-tape draw satisfy the original graph's validity,
+marginal and unread-suffix guarantees. The restricted exact-factor search
+can still be exponential, and the horizon depends on the corridor size.
+
 The [factor-tuned edge family](verification/ACTUAL_TUNED_BUDGET_20261203.md) gives a near-linear horizon at the original factor up to a constant for arbitrary real edge weights outside the level-scaled critical windows. The rational sampler uses the same comparison at the actual transformed budget and proves the original-demand, fair-tape, and unread-suffix guarantees on accepted inputs.
 
 The [clipped preprocessing family](verification/CLIPPED_MODIFIED_EDGE_FAMILY_20261130.md) keeps the vertex-near-linear horizon at the original total while using the exact factor at the clipped modified total. Original-factor transfer uses the corresponding weight or factor comparison.
