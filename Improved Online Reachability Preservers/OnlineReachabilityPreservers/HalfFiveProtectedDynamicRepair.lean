@@ -92,7 +92,9 @@ theorem exists_partner_repair_of_protected_mass (rows : Fin p → List V)
         _ = _ := by ring
     exact Nat.le_of_mul_le_mul_left (Nat.le_of_add_le_add_right scaled) (by omega)
 
-private theorem regularization_list_frozen_half_five_of_partner_mass {n : ℕ}
+/-- Fit a partner-unique ordered sublist retaining 119/200 of the original
+mass into both budgets with all four original-average caps. -/
+theorem regularization_list_frozen_half_five_of_partner_mass {n : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
     (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
       UniqueOppositePartnersAtVertices kept ∧ 119*(∑ i, (rows i).length) ≤ 200*(∑ i, (kept i).length))

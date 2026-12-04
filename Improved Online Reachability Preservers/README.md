@@ -13370,7 +13370,7 @@ numerical test also covers other bounds on the overlap sizes. All four
 original-average caps hold within both budgets, retaining at least one
 two-thousandth of the original mass.
 
-[Half-mass repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L18) · [Bounded-overlap repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L37) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L119) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L138).
+[Half-mass repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L18) · [Bounded-overlap repair with protected cells](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L37) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L121) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L140).
 
 **Half-five cleaning by total excess overlap.**
 For each opposite pair among the unmarked sublists, count its shared
@@ -13386,4 +13386,17 @@ mass and minimizes both the excess and the individual unmarked overlap
 lengths, so either budget is feasible exactly when the canonical marking
 passes it.
 
-[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L162) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L182) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L198) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
+[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
+
+**Half-five cleaning by connected blocks of opposite comparisons.**
+Join the four incidences supporting each opposite comparison and take
+connected components. In each block, compute the canonical protection
+and take the largest rounded retention bound from the half-mass,
+bounded-overlap, and total overlap excess repairs. Combining the chosen
+subsequences in their original order adds the per-block bounds. For
+simple half-five-free input with positive original budgets at most the
+input mass, if this sum reaches 119/200 of the original mass, the
+witness meets both budgets, all four original-average caps, and retains
+at least one two-thousandth of the original mass.
+
+[Combining block repairs](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L23) · [Canonical blocks from opposite comparisons](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L118) · [Best proved bound in each block](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L206) · [Indexed original-average regularization](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L220) · [Distinct nonempty original-average regularization](OnlineReachabilityPreservers/HalfFiveCanonicalOppositeBlocks.lean#L235).
