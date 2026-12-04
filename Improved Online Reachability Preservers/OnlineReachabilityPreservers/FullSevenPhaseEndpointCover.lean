@@ -12,7 +12,7 @@ variable {I V : Type*} [DecidableEq V] [LinearOrder I] [Fintype I] [Fintype V]
 
 /-- The contact selected by a triangle's endpoint decision is precisely
 that endpoint on the closing row. -/
-private theorem pattern_oriented_pair_contact {paths : I → List V}
+theorem pattern_oriented_pair_contact {paths : I → List V}
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
       y ∈ paths i → y ∈ paths j → x = y)
     {L : ℕ} {initial : Finset (I × V)} {startSide : TriangleShiftPattern I V → Bool}

@@ -1869,6 +1869,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [No surviving extension on one side](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L132)
   · [Exact count for a short comparison](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L147)
   · [Overlapping extension spans](OnlineReachabilityPreservers/FullSevenClosestExtensions.lean#L207).
+- At each closing phase, choose an endpoint separately for each triangle
+  with both remaining extensions. Count the two other rows' phase choices
+  and charge each selected contact at most once when it is realized.
+  The minimized total \(A\) is bounded by the earlier orientation
+  charge and by \(L^2\) times the sum of cover sizes for the eligible closing
+  edges that survive the mask. In the dense range \(M>8\max(n,p)\) at
+  \(L=\lfloor4M/p\rfloor\), the test \(3(L^3|D|+A)\le L^3M\) gives an indexed
+  witness retaining at least \(M/104\) within the original budgets and
+  average caps. The distinct nonempty version also takes distinct
+  nonempty input rows.
+  [Average cuts and weighted endpoint contacts](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L110)
+  · [Compare with the unfiltered orientation charge](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L200)
+  · [Compare with complete endpoint covers](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L240)
+  · [Indexed regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L273)
+  · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenMaskedContactOrientation.lean#L296).
 - For cleaning at the original averages in full mode, ordinary degree
   copying leaves only the rows to test. At width \(L=\lfloor4M/p\rfloor\),
   charge each marked component in an overlong row for its size above
