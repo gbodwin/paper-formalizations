@@ -88,4 +88,47 @@ theorem event_bound (support : Finset A) {period : Nat} (frequency : A → Nat)
     frequency).trans
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 (horizon support frequency periodPositive normal).1))
 
+private def expanded (support : Finset A) (slots period : Nat) (frequency : A → Nat) : List A :=
+  support.sort.flatMap fun a => List.replicate (quota slots period (frequency a)) a
+
+/-- Give each coordinate the same number of slots, preserving the factor-two
+event bound when its support fits that many slots. -/
+def fixed (support : Finset A) (slots period : Nat) (frequency : A → Nat) : List A :=
+  (expanded support slots period frequency).take slots
+
+theorem fixed_length (support : Finset A) {slots period : Nat} (frequency : A → Nat)
+    (fit : support.card ≤ slots) (positive : 0 < period)
+    (normal : (∑ a ∈ support, frequency a) = period) :
+    (fixed support slots period frequency).length = slots := by
+  have length : (expanded support slots period frequency).length =
+      ∑ a ∈ support, quota slots period (frequency a) := by
+    simp only [expanded, List.length_flatMap, List.length_replicate]
+    exact sum_sorted _ _
+  have lower := quotas_lower support (K := 2*slots) frequency positive
+  rw [normal, Nat.mul_comm (2*slots) period] at lower
+  have enough := Nat.le_of_mul_le_mul_left lower positive
+  rw [fixed, List.length_take, length]
+  unfold quota
+  omega
+
+theorem fixed_member {support : Finset A} {slots period : Nat} {frequency : A → Nat} {a : A}
+    (member : a ∈ fixed support slots period frequency) : a ∈ support := by
+  have within : a ∈ expanded support slots period frequency := List.mem_of_mem_take member
+  obtain ⟨b,hb,ha⟩ := List.mem_flatMap.mp within
+  have same := (List.mem_replicate.mp ha).2
+  exact (Finset.mem_sort (· ≤ ·)).mp (by simpa [same] using hb)
+
+theorem fixed_event_bound (support : Finset A) (slots period : Nat) (frequency : A → Nat) (event : A → Bool) :
+    period*(fixed support slots period frequency).countP event ≤
+      2*slots*(∑ a ∈ support.filter (fun a => event a = true), frequency a) := by
+  have count : (expanded support slots period frequency).countP event =
+      ∑ a ∈ support.filter (fun a => event a = true), quota slots period (frequency a) := by
+    simp only [expanded, List.countP_flatMap, List.countP_replicate, Function.comp_def]
+    rw [Finset.sum_filter]
+    exact sum_sorted _ _
+  have included : fixed support slots period frequency <+: expanded support slots period frequency :=
+    List.take_prefix ..
+  exact (Nat.mul_le_mul_left _ included.countP_le).trans
+    (by rw [count]; exact quotas_upper (support.filter (fun a => event a = true)) (K := 2*slots) frequency)
+
 end DirectedFlowCutGap.FloorFrequencyFamily

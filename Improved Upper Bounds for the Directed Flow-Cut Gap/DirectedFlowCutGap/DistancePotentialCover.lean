@@ -1,6 +1,8 @@
 import DirectedFlowCutGap.CachedDistanceTable
 import DirectedFlowCutGap.MeasuredDistanceCoordinates
 import DirectedFlowCutGap.MultiplePotentialBands
+import DirectedFlowCutGap.AlignedPotentialBandFamily
+import DirectedFlowCutGap.RationalCheckedCorridorFamily
 import Mathlib.Algebra.Order.Floor.Div
 import DirectedFlowCutGap.RationalSparsestEdgeDistances
 import DirectedFlowCutGap.RationalComputedPotential
@@ -259,6 +261,104 @@ theorem family_single_source (A : Adjacency n) (w : Weights n) (vertices : 4 ≤
   exact ⟨short.trans (Nat.mul_le_mul_left 2 (Nat.add_le_add_right fit 1)),
     family_original_factor A w (by omega)⟩
 
+/-- Each potential rounds its own breakpoints to the same vertex-sized index. -/
+def alignedFamily (A : Adjacency n) (w : Weights n) : List (Finset (Fin n × Fin n)) :=
+  let D := table A w
+  let P := potentials D (period w) (sources D)
+  AlignedPotentialBandFamily.family A P (period_positive w)
+
+theorem alignedFamily_spec (A : Adjacency n) (w : Weights n) :
+    (alignedFamily A w).length = n+1 ∧
+      (∀ X ∈ alignedFamily A w, X ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e ∈ graphEdges (graph A), ((alignedFamily A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(2*(sourceCount A w : ℝ≥0))*weights w e := by
+  let reached := sources (table A w)
+  let P := potentials (table A w) (period w) reached
+  have positive := period_positive w
+  refine ⟨AlignedPotentialBandFamily.family_length A P positive,
+    AlignedPotentialBandFamily.family_valid A P positive _ (covers A w), ?_⟩
+  rintro ⟨u,v⟩ actual
+  let m := sourceCount A w
+  have all : (∑ j : Fin reached.length, (P j v-P j u)) ≤ m*scaled w (u,v) := increment_sum A w (u,v) actual
+  have bounded : ((∑ j : Fin reached.length, (P j v-P j u) : Nat) : ℝ≥0) ≤
+      (period w : ℝ≥0)*((m : ℝ≥0)*weights w (u,v)) := by
+    have cast : ((∑ j : Fin reached.length, (P j v-P j u) : Nat) : ℝ≥0) ≤
+        (m : ℝ≥0)*(scaled w (u,v) : ℝ≥0) := by exact_mod_cast all
+    rw [scaled_value] at cast
+    exact cast.trans_eq (by ring)
+  exact (AlignedPotentialBandFamily.family_marginal A P positive u v _ bounded).trans_eq (by ring)
+
+theorem alignedFamily_at_original_factor (A : Adjacency n) (w : Weights n)
+    (fit : sourceCount A w ≤ 8*ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))) :
+    ∀ e ∈ graphEdges (graph A), ((alignedFamily A w).countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+      (n+1 : ℕ)*(16*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0))*weights w e := by
+  intro e actual
+  apply ((alignedFamily_spec A w).2.2 e actual).trans
+  have rate : 2*(sourceCount A w : ℝ≥0) ≤
+      16*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0) := by
+    have bound := Nat.mul_le_mul_left 2 fit
+    rw [← Nat.mul_assoc] at bound
+    exact_mod_cast bound
+  gcongr
+
+def guardedAlignedFamily (A : Adjacency n) (w : Weights n) : Option (List (Finset (Fin n × Fin n))) :=
+  let W := RationalEdgeDecomposition.originalTotal A w
+  if sourceCount A w ≤ 8*RationalCheckedCorridorFamily.lowerFactor n W then some (alignedFamily A w) else none
+
+theorem guardedAlignedFamily_sound (A : Adjacency n) (w : Weights n) {cuts : List (Finset (Fin n × Fin n))}
+    (chosen : guardedAlignedFamily A w = some cuts) : cuts.length = n+1 ∧
+      (∀ X ∈ cuts, X ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e ∈ graphEdges (graph A), (cuts.countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(16*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0))*weights w e := by
+  unfold guardedAlignedFamily at chosen
+  dsimp only at chosen
+  split at chosen
+  · rename_i accepted
+    obtain rfl := Option.some.inj chosen
+    have lower := RationalCheckedCorridorFamily.lowerFactor_le n (RationalEdgeDecomposition.originalTotal A w)
+    rw [RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast] at lower
+    exact ⟨(alignedFamily_spec A w).1,(alignedFamily_spec A w).2.1,
+      alignedFamily_at_original_factor A w (accepted.trans (Nat.mul_le_mul_left 8 lower))⟩
+  · contradiction
+
+private def originalArcQuota (A : Adjacency n) (w : Weights n) : (Fin n × Fin n) → Nat :=
+  let lower := RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal A w)
+  fun e => 4*lower*scaled w e
+
+private theorem originalArcQuota_le (A : Adjacency n) (w : Weights n) (e : Fin n × Fin n) :
+    (originalArcQuota A w e : ℝ≥0) ≤
+      (period w : ℝ≥0)*(4*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0)*weights w e) := by
+  have lower := RationalCheckedCorridorFamily.lowerFactor_le n (RationalEdgeDecomposition.originalTotal A w)
+  rw [RationalGuardedLargeBudgetEdgeFamily.originalTotal_cast] at lower
+  have cast : (RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal A w) : ℝ≥0) ≤
+      (ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0) := by exact_mod_cast lower
+  simp only [originalArcQuota, Nat.cast_mul, Nat.cast_ofNat, scaled_value]
+  calc
+    _ ≤ 4*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0)*
+        ((period w : ℝ≥0)*weights w e) := by gcongr
+    _ = _ := by ring
+
+/-- Test the sum of positive increments on each actual arc before materializing any cuts. -/
+def edgeCheckedAlignedFamily (A : Adjacency n) (w : Weights n) :
+    Option (List (Finset (Fin n × Fin n))) :=
+  let D := table A w
+  let P := potentials D (period w) (sources D)
+  AlignedPotentialBandFamily.checkedFamily A P (period_positive w) (originalArcQuota A w)
+
+theorem edgeCheckedAlignedFamily_sound (A : Adjacency n) (w : Weights n)
+    {cuts : List (Finset (Fin n × Fin n))} (chosen : edgeCheckedAlignedFamily A w = some cuts) :
+    cuts.length = n+1 ∧
+      (∀ X ∈ cuts, X ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e ∈ graphEdges (graph A), (cuts.countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(8*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0))*weights w e := by
+  let P := potentials (table A w) (period w) (sources (table A w))
+  obtain ⟨len, valid, marginal⟩ := AlignedPotentialBandFamily.checkedFamily_sound A P (period_positive w)
+    (originalArcQuota A w) _ (fun e _ => originalArcQuota_le A w e) _ (covers A w) chosen
+  exact ⟨len,valid,fun e actual => (marginal e actual).trans_eq (by ring)⟩
+
 namespace Grouped
 
 private def targets (D : DistanceTable n) (s : Fin n) : List (Fin n) :=
@@ -361,6 +461,25 @@ private theorem groups_cover (A : Adjacency n) (w : Weights n) :
   simpa only [left,Nat.zero_add] using right
 
 def groupCount (A : Adjacency n) (w : Weights n) : Nat := (groups (table A w)).length
+
+/-- Share coordinates for sources with identical reachable demand targets. -/
+def edgeCheckedAlignedFamily (A : Adjacency n) (w : Weights n) :
+    Option (List (Finset (Fin n × Fin n))) :=
+  let D := table A w
+  let P := groupPotentials D (period w)
+  AlignedPotentialBandFamily.checkedFamily A P (period_positive w) (originalArcQuota A w)
+
+theorem edgeCheckedAlignedFamily_sound (A : Adjacency n) (w : Weights n)
+    {cuts : List (Finset (Fin n × Fin n))} (chosen : edgeCheckedAlignedFamily A w = some cuts) :
+    cuts.length = n+1 ∧
+      (∀ X ∈ cuts, X ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧
+      ∀ e ∈ graphEdges (graph A), (cuts.countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(8*(ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ≥0))*weights w e := by
+  let P := groupPotentials (table A w) (period w)
+  obtain ⟨len, valid, marginal⟩ := AlignedPotentialBandFamily.checkedFamily_sound A P (period_positive w)
+    (originalArcQuota A w) _ (fun e _ => originalArcQuota_le A w e) _ (groups_cover A w) chosen
+  exact ⟨len,valid,fun e actual => (marginal e actual).trans_eq (by ring)⟩
 
 private theorem dedup_length_le {α : Type} [BEq α] (xs : List α) : xs.eraseDups.length ≤ xs.length := by
   cases xs with

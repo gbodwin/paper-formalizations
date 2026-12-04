@@ -1615,3 +1615,20 @@ enumeration and writer by one source-length polynomial. Input rejection
 keeps the reached fees. The mask proof charges membership queries as
 primitive operations. Construction of the fallback family and complete
 addressed-machine bit time remain separate obligations.
+
+### Vertex-sized aligned distance-potential families
+
+`AlignedPotentialBandFamily.family_valid` uses a common index with exactly
+`n+1` entries. Each coordinate rounds its own breakpoint frequencies.
+Every family member cuts all original reachable threshold demands when the
+coordinates cover them. The count bound uses the sum of positive coordinate
+increments on each arc.
+
+`DistancePotentialCover.Grouped.edgeCheckedAlignedFamily_sound` uses
+the minimum clipped distance over sources that share a reachable target
+set. Its executable guard checks an original per-arc allowance before
+constructing any cuts. On acceptance the uniform family has factor-eight
+marginals at the original total weight. `GroupedAlignedDefaultDraw` gives
+a valid finite-tape draw with factor-sixteen marginals, zero failure on
+sufficient fair tape and an exact unread suffix. The acceptance hypothesis
+and full machine runtime remain separate.
