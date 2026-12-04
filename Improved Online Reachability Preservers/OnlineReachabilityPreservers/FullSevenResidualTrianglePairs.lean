@@ -95,7 +95,7 @@ private theorem SplitCyclicTriangle.closing_contacts [Fintype I]
 
 variable [DecidableEq I] [Fintype J] [Fintype V]
 
-private noncomputable def SplitCyclicTriangle.retain_of_disjoint_mask
+noncomputable def SplitCyclicTriangle.retain_of_disjoint_mask
     {paths : I → List V} {pieces : J → List V} {parent : J → I}
     (contiguous : DisjointContiguousPieces paths pieces parent)
     (simple : ∀ i, (paths i).Nodup) (mask : Finset (I × V))

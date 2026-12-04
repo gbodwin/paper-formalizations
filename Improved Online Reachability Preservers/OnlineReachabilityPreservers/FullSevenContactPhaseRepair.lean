@@ -94,7 +94,7 @@ private theorem survivingPairJointPhaseCost_eq_zero_of_deleted_contact {paths : 
   have same := Option.some.inj (label.symm.trans contact)
   exact (mem_erasePieceIncidences.mp onFirst).2 (same ▸ deleted)
 
-private noncomputable def contactJointPhaseCost (paths : I → List V) (L : ℕ)
+noncomputable def contactJointPhaseCost (paths : I → List V) (L : ℕ)
     (initial : Finset (I × V)) (cell : I × V) : ℕ :=
   ∑ pair ∈ (univ : Finset (I × I)).filter (fun pair => pairClosingContact paths pair = some cell),
     survivingPairJointPhaseCost paths L initial pair

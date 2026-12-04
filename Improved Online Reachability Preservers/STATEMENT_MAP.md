@@ -7526,9 +7526,9 @@ literal version takes and returns distinct nonempty paths.
 [One phase per eligible boundary](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L243)
 · [Average cuts and crossings together](OnlineReachabilityPreservers/FullSevenShiftedRankCuts.lean#L358)
 · [Weighted shifted repair budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L139)
-· [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L254)
-· [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L334)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L377).
+· [Use the actual cut and pair counts](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L307)
+· [Indexed one-third span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L364)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L407).
 
 The surviving pairs can also use only the closing endpoints of
 triangles that remain after the initial mask. Positions are still
@@ -7538,11 +7538,11 @@ the previous span of that pair. The same one-third test and joint
 budget therefore also give the frozen \(M/104\) guarantee with this
 smaller charge, under the same input and count assumptions.
 [Project the surviving closing comparisons](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L45)
-· [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L467)
-· [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L506)
-· [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L596)
-· [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L668)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L691).
+· [Charge surviving endpoints in original ranks](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L497)
+· [Compare with the original envelopes](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L536)
+· [Choose shifts with the tighter charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L626)
+· [Indexed one-third endpoint span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L698)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L721).
 
 At shifted width \(L\), each of a split triangle’s two comparisons
 outside its closing row lies within a single piece. Its endpoints therefore
@@ -7551,13 +7551,13 @@ incidence erasure. Restricting the surviving endpoint envelopes to
 triangles meeting both width bounds can only lower their charge.
 With this narrower charge, the same one-third span test gives a
 frozen \(M/104\) witness under the same input and count assumptions.
-[Original rank gap in a single piece](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L714)
-· [Project both comparisons with their width bounds](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L772)
-· [Charge only triangles with two feasible legs](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L807)
-· [Compare with the surviving endpoint charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L813)
-· [Select cuts with the smaller charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L842)
-· [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L860)
-· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L882).
+[Original rank gap in a single piece](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L744)
+· [Project both comparisons with their width bounds](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L802)
+· [Charge only triangles with two feasible legs](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L837)
+· [Compare with the surviving endpoint charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L843)
+· [Select cuts with the smaller charge](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L872)
+· [Indexed one-third width-feasible span budget](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L890)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenResidualTriangleSpans.lean#L912).
 
 For each surviving directed triangle, distinguish its closing row
 and count phases that cut its closing comparison while keeping each
@@ -7613,6 +7613,27 @@ witness at the same cutoff, under the same input and count assumptions.
 · [Compare with the per-pair phase charge](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L193)
 · [Indexed one-third contact budget](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L200)
 · [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenContactPhaseRepair.lean#L219).
+
+The repair can also wait until the shifted cuts are chosen. After
+the initial original-incidence mask \(D\), collect the closing
+contacts of the remaining split triangles. Erasing the collected
+cells and \(D\) covers every split triangle. A contact is counted
+once if any of its ordered pairs is active. Before choosing shifts,
+cap its charge by the smaller of the sum of its eligible pair caps
+and \(L^2\) times the number of phases in the union of those pairs’
+closing-phase sets. The latter charge is at most \(L^3\), so the
+sum \(A\) of the caps is at most the previous charge for deciding deletions in
+advance. In the dense case \(M>8\max(n,p)\), the test
+\(3(L^3|D|+A)\le L^3M\) gives the frozen \(M/104\) witness under
+the same input and count assumptions.
+[Actual closing contact cells](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L59)
+· [Cap the phase count for each contact](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L73)
+· [Compare with the advance deletion charge](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L80)
+· [Cover every split triangle](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L137)
+· [Choose shifted cuts and a contact cover](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L188)
+· [Indexed one-third realized-contact budget](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L232)
+· [Distinct nonempty regularization](OnlineReachabilityPreservers/FullSevenRealizedContactPhases.lean#L305).
+
 
 
 

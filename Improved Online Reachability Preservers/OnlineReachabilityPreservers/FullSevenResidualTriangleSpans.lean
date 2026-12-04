@@ -249,6 +249,59 @@ theorem regularization_literal_frozen_full_seven_of_surviving_span_charge {n p :
       regularization_list_frozen_full_seven_of_surviving_span_charge paths simple (@unique) free
         hn hp dense long initial span
 
+/-- Use the actual weighted budget of any original incidence cover
+of the split cyclic triangles. -/
+theorem regularization_list_frozen_full_seven_of_weighted_original_cover {n p : ℕ}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ paths i → x ∈ paths j →
+      y ∈ paths i → y ∈ paths j → x = y)
+    (free : BridgeFree (Before paths) 7)
+    (hn : 0 < n) (hp : 0 < p) (enoughN : 8*n ≤ ∑ i, (paths i).length) (long : p ≤ ∑ i, (paths i).length)
+    (initial : Finset (Fin p × Fin n))
+    (cuts : Finset (PackedBoundary paths))
+    (width : ∀ j : PackedBlockIndex cuts,
+      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts j).length ≤
+        4*(∑ i, (paths i).length)/p)
+    (covers : ∀ tri : SplitCyclicTriangle paths
+      (packedPathPiece (originalPackedPathRanksOfUnique paths simple (@unique)) cuts) (·.fst),
+      (tri.originalIncidences ∩ initial).Nonempty)
+    (pay : 62*(∑ i, (paths i).length)*cuts.card + 117*p*initial.card ≤ 55*p*(∑ i, (paths i).length)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) 7 ∧
+      M ≤ 104*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (paths i).length
+  let indexes := originalPackedPathRanksOfUnique paths simple (@unique)
+  let pieces := packedPathPiece indexes cuts
+  have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
+  let deleted := liftOriginalIncidenceMask pieces (·.fst) initial
+  have hit := hitsSixStepRepeats_of_cover_split_cyclic_triangles contiguous simple (@unique)
+    free initial covers
+  have safe := (fullSeven_erase_contiguous_pieces_iff_hits_six_step_repeats
+    contiguous simple (@unique) free deleted).mpr hit
+  let loss := (pieceIncidences pieces univ ∩ deleted).card
+  let K := ∑ i, (erasePieceIncidences pieces deleted i).length
+  have lossBound : loss ≤ initial.card :=
+    (card_le_card inter_subset_right).trans (liftOriginalIncidenceMask_card_le contiguous initial)
+  have count : K+loss=M :=
+    (erasePieceIncidences_mass_add_loss (packedPathPiece_simple simple indexes cuts) univ deleted).trans
+      (packedPathPiece_sum simple indexes cuts)
+  have beforeCancel : 62*M*(p+cuts.card)+117*p*loss ≤ 117*p*K+117*p*loss := by
+    calc
+      _ = 62*M*p+(62*M*cuts.card+117*p*loss) := by ring
+      _ ≤ 62*M*p+(62*M*cuts.card+117*p*initial.card) :=
+        Nat.add_le_add_left (Nat.add_le_add_left (Nat.mul_le_mul_left _ lossBound) _) _
+      _ ≤ 62*M*p+55*p*M := Nat.add_le_add_left pay _
+      _ = 117*p*(K+loss) := by rw [count]; ring
+      _ = _ := by ring
+  have massPaid := Nat.le_of_add_le_add_right beforeCancel
+  have realPaid : (62:ℝ)/117*(M:ℝ)*(p+cuts.card:ℕ)≤p*(K:ℝ) := by
+    have paid' : (62:ℝ)*(M:ℝ)*(p+cuts.card:ℕ) ≤ 117*(p:ℝ)*(K:ℝ) := by exact_mod_cast massPaid
+    linarith only [paid']
+  exact regularization_list_frozen_full_of_repaired_packed_pieces_of_mass_ratio
+    (share := (62:ℝ)/117) paths simple hn hp enoughN long (by decide) indexes cuts
+    width deleted safe realPaid (by norm_num)
+
 /-- The actual number of cuts and the remaining split-triangle
 pairs can share one repair budget. -/
 theorem regularization_list_frozen_full_seven_of_weighted_residual_pair_budget {n p : ℕ}
@@ -278,33 +331,10 @@ theorem regularization_list_frozen_full_seven_of_weighted_residual_pair_budget {
   have contiguous := packedPathPiece_disjointContiguousPieces_of_original_ranks indexes (fun _ _ => rfl) cuts
   obtain ⟨originalMask, _, covers, bound⟩ :=
     exists_split_cyclic_triangle_cover_of_residual_row_pairs contiguous simple (@unique) initial
-  let deleted := liftOriginalIncidenceMask pieces (·.fst) originalMask
-  have hit := hitsSixStepRepeats_of_cover_split_cyclic_triangles contiguous simple (@unique)
-    free originalMask covers
-  have safe := (fullSeven_erase_contiguous_pieces_iff_hits_six_step_repeats
-    contiguous simple (@unique) free deleted).mpr hit
-  let loss := (pieceIncidences pieces univ ∩ deleted).card
-  let K := ∑ i, (erasePieceIncidences pieces deleted i).length
-  have lossBound : loss ≤ initial.card+Q :=
-    (card_le_card inter_subset_right).trans ((liftOriginalIncidenceMask_card_le contiguous originalMask).trans bound)
-  have count : K+loss=M :=
-    (erasePieceIncidences_mass_add_loss (packedPathPiece_simple simple indexes cuts) univ deleted).trans
-      (packedPathPiece_sum simple indexes cuts)
-  have beforeCancel : 62*M*(p+cuts.card)+117*p*loss ≤ 117*p*K+117*p*loss := by
-    calc
-      _ = 62*M*p+(62*M*cuts.card+117*p*loss) := by ring
-      _ ≤ 62*M*p+(62*M*cuts.card+117*p*(initial.card+Q)) :=
-        Nat.add_le_add_left (Nat.add_le_add_left (Nat.mul_le_mul_left _ lossBound) _) _
-      _ ≤ 62*M*p+55*p*M := Nat.add_le_add_left pay _
-      _ = 117*p*(K+loss) := by rw [count]; ring
-      _ = _ := by ring
-  have massPaid := Nat.le_of_add_le_add_right beforeCancel
-  have realPaid : (62:ℝ)/117*(M:ℝ)*(p+cuts.card:ℕ)≤p*(K:ℝ) := by
-    have paid' : (62:ℝ)*(M:ℝ)*(p+cuts.card:ℕ) ≤ 117*(p:ℝ)*(K:ℝ) := by exact_mod_cast massPaid
-    linarith only [paid']
-  exact regularization_list_frozen_full_of_repaired_packed_pieces_of_mass_ratio
-    (share := (62:ℝ)/117) paths simple hn hp enoughN long (by decide) indexes cuts
-    width deleted safe realPaid (by norm_num)
+  have paid : 62*M*cuts.card+117*p*originalMask.card ≤ 55*p*M :=
+    (Nat.add_le_add_left (Nat.mul_le_mul_left (117*p) bound) _).trans pay
+  exact regularization_list_frozen_full_seven_of_weighted_original_cover paths simple (@unique) free
+    hn hp enoughN long originalMask cuts width covers paid
 
 private theorem weighted_cut_payment_of_averaged_spans
     {M p L cuts initial pairs charge boundaries : ℕ}
