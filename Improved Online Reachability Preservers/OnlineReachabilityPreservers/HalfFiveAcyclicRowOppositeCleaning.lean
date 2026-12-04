@@ -353,4 +353,39 @@ theorem regularization_list_frozen_half_five_of_reciprocal_forests_after_erasure
   regularization_list_frozen_half_five_of_acyclic_after_erasure rows simple free removed _
     (markedOppositeCohorts_markReciprocalOppositeCohorts _) acyclic few hn hp dense long
 
+/-- On fixed rows, automatic reciprocal marking leaves a subgraph of
+the residual row graph of any compatible marking. -/
+theorem unmarkedRowOppositeGraph_reciprocal_le {V : Type*} [Fintype V] [LinearOrder V]
+    {p : ℕ} (rows : Fin p → List V) (mate : Fin p → V → Option (Fin p))
+    (matched : MarkedOppositeCohorts rows mate) (i : Fin p) :
+    unmarkedRowOppositeGraph rows (markReciprocalOppositeCohorts rows) i ≤
+      unmarkedRowOppositeGraph rows mate i := by
+  classical
+  intro x y h
+  obtain ⟨edge,autoX,autoY⟩ := h
+  obtain ⟨j,reverse | reverse⟩ := edge
+  · rcases matched reverse.1 reverse.2 with ⟨noX,noY,_,_⟩ | ⟨markX,_,_,_⟩
+    · exact ⟨⟨j,Or.inl reverse⟩,noX,noY⟩
+    · have reciprocal := matched.reciprocal_of_marked reverse.1 reverse.2 markX
+      have hasMate : ∃ k, ReciprocalOppositeCohort rows i k x := ⟨j,reciprocal⟩
+      simp [markReciprocalOppositeCohorts,hasMate] at autoX
+  · rcases matched reverse.2 reverse.1 with ⟨noY,noX,_,_⟩ | ⟨markY,_,_,_⟩
+    · exact ⟨⟨j,Or.inr reverse⟩,noX,noY⟩
+    · have reciprocal := matched.reciprocal_of_marked reverse.2 reverse.1 markY
+      have hasMate : ∃ k, ReciprocalOppositeCohort rows i k y := ⟨j,reciprocal⟩
+      simp [markReciprocalOppositeCohorts,hasMate] at autoY
+
+/-- There exists a compatible marking with acyclic residual row graphs
+exactly when the automatic reciprocal marking has that property. -/
+theorem exists_acyclic_residual_marking_iff_reciprocal {V : Type*} [Fintype V] [LinearOrder V]
+    {p : ℕ} (rows : Fin p → List V) :
+    (∃ mate, MarkedOppositeCohorts rows mate ∧
+      ∀ i, (unmarkedRowOppositeGraph rows mate i).IsAcyclic) ↔
+    ∀ i, (unmarkedRowOppositeGraph rows (markReciprocalOppositeCohorts rows) i).IsAcyclic := by
+  constructor
+  · rintro ⟨mate,matched,forest⟩ i
+    exact (forest i).anti (unmarkedRowOppositeGraph_reciprocal_le rows mate matched i)
+  · intro forest
+    exact ⟨_,markedOppositeCohorts_markReciprocalOppositeCohorts rows,forest⟩
+
 end OnlineReachabilityPreservers

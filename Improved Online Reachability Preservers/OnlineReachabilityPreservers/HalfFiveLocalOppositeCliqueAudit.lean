@@ -1,3 +1,5 @@
+import Mathlib.Combinatorics.SimpleGraph.Star
+import OnlineReachabilityPreservers.HalfFiveAcyclicRowOppositeCleaning
 import OnlineReachabilityPreservers.HalfFivePartnerForestRepair
 import OnlineReachabilityPreservers.RainbowListSearch
 
@@ -74,5 +76,32 @@ theorem localOppositeCliqueRows_retained_card (retained : Finset (Fin 4))
     decide +kernel
   apply bound
   simpa only [HasAtMostOneNeighbor,localOppositeCliqueRows_clique] using safe
+
+private theorem localOppositeCliqueRows_edge_endpoints :
+    ∀ (i j : Fin 4) (x y : Fin 7),
+      (BeforeIn localOppositeCliqueRows i x y ∧ BeforeIn localOppositeCliqueRows j y x ∨
+        BeforeIn localOppositeCliqueRows j x y ∧ BeforeIn localOppositeCliqueRows i y x) →
+      x ≠ y ∧ (x = 0 ∨ y = 0) := by
+  decide +kernel
+
+/-- The same family whose opposite graph at vertex zero is a four-clique
+has an acyclic opposite graph on every row's own labels. -/
+theorem localOppositeCliqueRows_acyclic_row_graph (i : Fin 4) :
+    (rowOppositeGraph localOppositeCliqueRows i).IsAcyclic := by
+  apply (SimpleGraph.isAcyclic_starGraph (0 : Fin 7)).anti
+  intro x y edge
+  obtain ⟨j,compares⟩ := edge
+  exact SimpleGraph.starGraph_adj.mpr (localOppositeCliqueRows_edge_endpoints i j x y compares)
+
+/-- The row-forest selection repairs the local four-clique example while
+keeping at least eleven of the sixteen original incidences. -/
+theorem localOppositeCliqueRows_forest_repair :
+    ∃ kept : Fin 4 → List (Fin 7), (∀ i, (kept i).Sublist (localOppositeCliqueRows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ 11 ≤ ∑ i, (kept i).length := by
+  obtain ⟨kept,sub,unique,mass⟩ := exists_local_opposite_partner_sublists_of_acyclic_row_graphs
+    localOppositeCliqueRows (by decide) (localOppositeCliqueRows_halfFree 2)
+    localOppositeCliqueRows_acyclic_row_graph
+  have original : (∑ i, (localOppositeCliqueRows i).length) = 16 := by decide +kernel
+  exact ⟨kept,sub,unique,by omega⟩
 
 end OnlineReachabilityPreservers.SourceAudit

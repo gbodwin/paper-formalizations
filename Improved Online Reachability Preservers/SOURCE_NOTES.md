@@ -6901,7 +6901,7 @@ bridges at every cutoff, and their opposite graph on the rows incident
 with vertex zero is a four-clique. An induced selection of these rows
 with at most one opposite neighbor per row therefore retains at most two
 of the four incidences at that vertex. This refutes a uniform pointwise
-two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L59) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L63) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L69).
+two-thirds bound for that selection rule. See [Rows and all-cutoff exclusion](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L61) · [Four-clique](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L65) · [Pointwise retention limit](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L71).
 
 **Per-row forest repair.** For each row, join two of its labels when another
 row orders them oppositely. If these graphs are acyclic after excluding
@@ -6920,3 +6920,10 @@ row graphs acyclic. The coherent marking can be computed on the retained
 rows. The forest selection then keeps at least three fifths of the
 original mass, sufficient for the same frozen half-five guarantee with
 the original two budgets and all four caps. See [Supplied marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L295) · [Automatic reciprocal marking after deletion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L340).
+
+**Automatic marks and the forest test.** On fixed retained rows, the
+reciprocal marking leaves a subgraph of the residual graph of every
+compatible marking. Thus if any compatible marking leaves forests, the
+automatic marking does too. The four-clique fixture at vertex zero also
+has acyclic opposite graphs on its rows, where the forest selection
+keeps at least eleven of its sixteen incidences. See [Residual graph inclusion](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L358) · [Equivalent forest tests](OnlineReachabilityPreservers/HalfFiveAcyclicRowOppositeCleaning.lean#L380) · [Forest repair of the four-clique fixture](OnlineReachabilityPreservers/HalfFiveLocalOppositeCliqueAudit.lean#L98).
