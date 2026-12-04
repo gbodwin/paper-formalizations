@@ -13145,3 +13145,10 @@ selection keeps \(m\) of them, and \(a\) of those have a selected
 neighbor, the fixed selection suffices when \(6s+a\le10m\). The
 half-five bounds also apply when each residual component has such a mask
 or maximum degree two. [Occupied endpoint bound](OnlineReachabilityPreservers/CoupledComponentPhaseBudgets.lean#L159) · [Indexed half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L257) · [Distinct nonempty half-five bounds](OnlineReachabilityPreservers/HalfFiveMixedResidualSelection.lean#L276).
+
+A cycle with one or more leaves at a single attachment vertex has a
+fixed degree-one mask that funds all its retained edges. Use blocks of
+three on the cycle, followed by an alternating block of size zero, two
+or four. The attachment vertex is omitted, so every leaf is retained
+without an occupied endpoint. The theorem transports this mask and its
+budget to any residual component with the stated coordinates. [Budget on cycle coordinates](OnlineReachabilityPreservers/CycleWithLeavesBudget.lean#L46) · [Transport to component](OnlineReachabilityPreservers/CycleWithLeavesBudget.lean#L220).
