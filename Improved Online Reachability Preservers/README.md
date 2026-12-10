@@ -13762,4 +13762,23 @@ the degree-only fit. The resulting indexed and distinct nonempty
 witnesses keep \(M/2000\), both original budgets, and all four caps
 at the original averages.
 
-[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L71) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L178).
+[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L167) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L201).
+
+**Repair seven-label overlaps in closed blocks at any mean row length.**
+When \(M\ge72p\), the path-trim denominator is at least \(281M/18\).
+A partner repair of mass at least \(7M/13\) leaves at least \(14M/27\)
+after the path trim. One way to obtain this repair is to treat closed
+blocks separately. In each block, either all opposite pairs share at
+most six labels or all share at least seven. The two block repairs
+retain at least \(7M/13\) in total.
+
+For nonempty simple half-five-free input in which every original pair
+of opposite rows shares at most seven labels, the short-mean and
+blockwise long-mean proofs give both original budgets, all four caps
+at the original averages, and retention \(M/2000\). The distinct
+nonempty version also keeps the output rows distinct and nonempty.
+An alternative long-mean repair follows from compatible marks with
+\(104F\le99M+39P\), where \(F\) is the unmarked overlap charge and \(P\)
+counts protected incidences.
+
+[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L245) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
