@@ -88,14 +88,15 @@ private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_p
     (by omega)
   simpa only [one_mul] using enough
 
-/-- Preserve every original vertex degree under aligned path splitting,
-then pay only for trimming the paths. -/
-theorem regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees {n p M w : ℕ}
+private theorem regularization_list_frozen_half_five_of_capped_bounded_partner_profile {n p M w : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M) (positive : 0 < w)
-    (cohortBudget : 4 * (w * p) ≤ 3 * M)
-    (lower : 12 * M ≤ 23 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M)
+    (cohortBudget : 4 * (w * p) ≤ 12 * M)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (margin : ∀ R loss cap : ℕ, R + loss = ∑ i, (rows i).length →
+      16 * M ≤ 4 * (cap * p) + 4 * (w * p) →
+      4 * (cap * p) * loss ≤ (∑ i, (rows i).length) ^ 2 → 2002 * M ≤ 4000 * R)
     (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * M / n)
     (bounded : ∀ ⦃i j x⦄, OppositeAtVertex rows x i j →
       ((rows i).toFinset ∩ (rows j).toFinset).card ≤ w) :
@@ -116,7 +117,7 @@ theorem regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees {
       ext i
       simp [full]
     rwa [same]
-  have capacity : 13 * M ≤ 4 * (threshold * p) := by
+  have capacity : 16 * M ≤ 4 * (threshold * p) + 4 * (w * p) := by
     have rounded := four_average_width_product hp (M := M)
     change 4 * M < L * p + p at rounded
     have widths : L + 1 = threshold + w := by dsimp only [threshold]; omega
@@ -133,8 +134,27 @@ theorem regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees {
     rest (piecesUpper.trans (by omega)) ?_
   intro R loss split trimmed
   rw [piecesMass] at split trimmed
-  exact near_full_path_only_margin (hn.trans_le dense) lower upper split
-    ((Nat.mul_le_mul_right loss capacity).trans trimmed)
+  exact margin _ _ _ split capacity trimmed
+
+/-- Preserve every original vertex degree under aligned path splitting,
+then pay only for trimming the paths. -/
+theorem regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees {n p M w : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M) (positive : 0 < w)
+    (cohortBudget : 4 * (w * p) ≤ 3 * M)
+    (lower : 12 * M ≤ 23 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * M / n)
+    (bounded : ∀ ⦃i j x⦄, OppositeAtVertex rows x i j →
+      ((rows i).toFinset ∩ (rows j).toFinset).card ≤ w) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_capped_bounded_partner_profile
+    rows simple free unique hn hp dense long positive (by omega) upper
+    (fun _ loss _ split capacity paid =>
+      near_full_path_only_margin (hn.trans_le dense) lower upper split
+        ((Nat.mul_le_mul_right loss (show 13 * M ≤ _ by omega)).trans paid)) degreeCap bounded
 
 /-- For degree-capped input, the twelve twenty-thirds repair fits both
 budgets if the opposite overlap bound is at most three fourths of the
@@ -307,6 +327,122 @@ theorem regularization_literal_frozen_half_five_of_capped_degrees_and_closed_ove
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_capped_degrees_and_closed_overlap_blocks
         rows (fun i => (valid i).2) free hn hp dense long degreeCap block closed width)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+private theorem eighteen_label_path_margin {x u y a : ℝ}
+    (lo : 1 / 24 ≤ x) (hi : x ≤ 1 / 8) (upper : u ≤ 1) (sum : y + a = u)
+    (repair : 38 + 19 * x ≤ 74 * u) (paid : (16 - 72 * x) * a ≤ u ^ 2) :
+    2002 / 4000 ≤ y := by
+  let k := (38 + 19 * x) / 74
+  let c := 16 - 72 * x
+  have lower : k ≤ u := by dsimp [k]; linarith
+  have cpos : 0 < c := by dsimp [c]; linarith
+  have positive : 0 ≤ c - u - k := by dsimp [c, k]; linarith
+  have comparison := mul_nonneg (sub_nonneg.mpr lower) positive
+  have interval := mul_nonneg (sub_nonneg.mpr lo) (sub_nonneg.mpr hi)
+  have endpoint : c * (2002 / 4000) ≤ c * k - k ^ 2 := by
+    dsimp [c, k]
+    nlinarith only [lo, hi, interval]
+  have kept : c * u = c * y + c * a := by rw [← sum]; ring
+  have enough : c * (2002 / 4000) ≤ c * y := by
+    change c * a ≤ u ^ 2 at paid
+    nlinarith only [comparison, endpoint, kept, paid]
+  exact le_of_mul_le_mul_left enough cpos
+
+private theorem eighteen_label_path_fit {p M K R loss cap : ℕ} (pos : 0 < M)
+    (density : 8 * p ≤ M) (bounded : M ≤ 24 * p)
+    (upper : K ≤ M) (split : R + loss = K) (repair : 38 * M + 19 * p ≤ 74 * K)
+    (capacity : 16 * M ≤ 4 * (cap * p) + 72 * p)
+    (paid : 4 * (cap * p) * loss ≤ K ^ 2) :
+    2002 * M ≤ 4000 * R := by
+  have mPos : 0 < (M : ℝ) := Nat.cast_pos.mpr pos
+  have mSquare : 0 < (M : ℝ)^2 := by positivity
+  have minRatio : (1 / 24 : ℝ) ≤ (p : ℝ) / M := by
+    have cast : (M : ℝ) ≤ 24 * (p : ℝ) := by exact_mod_cast bounded
+    exact (le_div_iff₀ mPos).mpr (by linarith)
+  have maxRatio : (p : ℝ) / M ≤ 1 / 8 := by
+    have cast : 8 * (p : ℝ) ≤ (M : ℝ) := by exact_mod_cast density
+    exact (div_le_iff₀ mPos).mpr (by linarith)
+  have kUpper : (K : ℝ) / M ≤ 1 := (div_le_one mPos).mpr (by exact_mod_cast upper)
+  have kSplit : (R : ℝ) / M + (loss : ℝ) / M = (K : ℝ) / M := by
+    rw [← add_div]
+    congr 1
+    exact_mod_cast split
+  have kLower : (38 : ℝ) + 19 * ((p : ℝ) / M) ≤ 74 * ((K : ℝ) / M) := by
+    have cast : (38 : ℝ) * M + 19 * (p : ℝ) ≤ 74 * (K : ℝ) := by exact_mod_cast repair
+    have normalized := (div_le_div_iff_of_pos_right mPos).mpr cast
+    convert normalized using 1 <;> field_simp [mPos.ne']
+  have castCap : (16 : ℝ) * M ≤ 4 * ((cap : ℝ) * p) + 72 * (p : ℝ) := by exact_mod_cast capacity
+  have castPaid : (4 : ℝ) * ((cap : ℝ) * p) * (loss : ℝ) ≤ (K : ℝ)^2 := by exact_mod_cast paid
+  have lossNonneg : 0 ≤ (loss : ℝ) := by positivity
+  have pay : ((16 : ℝ) * M - 72 * (p : ℝ)) * (loss : ℝ) ≤ (K : ℝ)^2 := by
+    exact (mul_le_mul_of_nonneg_right (by linarith : (16 : ℝ) * M - 72 * p ≤ 4 * ((cap : ℝ) * p))
+      lossNonneg).trans castPaid
+  have normalizedPaid : (16 - 72 * ((p : ℝ) / M)) * ((loss : ℝ) / M) ≤ ((K : ℝ) / M)^2 := by
+    have normalized := (div_le_div_iff_of_pos_right mSquare).mpr pay
+    convert normalized using 1 <;> field_simp [mPos.ne']
+  have retained := eighteen_label_path_margin minRatio maxRatio kUpper kSplit kLower normalizedPaid
+  have enough := (le_div_iff₀ mPos).mp retained
+  exact_mod_cast (show (2002 : ℝ) * M ≤ 4000 * (R : ℝ) by linarith)
+
+
+/-- With capped original degrees, bounded opposite overlaps up to eighteen
+can be packed at every original mean row length. -/
+theorem regularization_list_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (nonempty : ∀ i, rows i ≠ [])
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 18) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  have long : p ≤ M := by
+    calc
+      p = ∑ _ : Fin p, 1 := by simp
+      _ ≤ _ := sum_le_sum fun i _ => List.length_pos_iff.mpr (nonempty i)
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
+      by omega, upper, caps⟩
+  have pRoom : 8 * p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
+  by_cases longMean : 24 * p ≤ M
+  · exact regularization_list_frozen_half_five_of_capped_degrees rows simple free hn hp dense long
+      (show 0 < 18 by decide) (by omega) degreeCap bounded
+  · have three : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+    obtain ⟨kept, sub, unique, retained⟩ := exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit
+      rows simple three 17 bounded
+    have mass : 38 * M + 19 * p ≤ 74 * (∑ i, (kept i).length) := by
+      simpa [M, nonempty] using retained
+    have upper : (∑ i, (kept i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
+    exact regularization_list_frozen_half_five_of_capped_bounded_partner_profile kept
+      (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
+      unique hn hp dense long (show 0 < 18 by decide) (by omega) upper
+      (fun _ _ _ split cap paid => eighteen_label_path_fit (hn.trans_le dense) pRoom
+        (by omega) upper split mass (by omega) paid)
+      (fun v => (degree_count_le_of_sublist sub v).trans (degreeCap v))
+      (boundedOppositeOverlap_of_sublist simple sub bounded)
+
+/-- Eighteen-label packing for distinct nonempty original and cleaned rows. -/
+theorem regularization_literal_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 18) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun _ => regularization_list_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps
+        rows (fun i => (valid i).2) (fun i => (valid i).1) free hn hp dense degreeCap bounded)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers
