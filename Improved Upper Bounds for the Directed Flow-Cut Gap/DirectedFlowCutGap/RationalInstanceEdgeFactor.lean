@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.RationalExactEdgeOracle
 import DirectedFlowCutGap.RationalFourierMotzkin
+import DirectedFlowCutGap.MeasuredBinaryElimination
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Equiv.Fin.Basic
@@ -1050,5 +1051,121 @@ theorem supportedEliminationWitness_bounded {n a : Nat} (A : Adjacency n) (w : W
       (factorRowMagnitude a k)) (x i) :=
   RationalFourierMotzkin.solveCounted_bounded _ (factorRowMagnitude_pos positive) _
     (supportedRows_bounded A w positive weightsBound _ k) found
+
+private def binaryProbe {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cuts : List (Finset (Edge n))) (k : Nat) : Bool × Nat :=
+  let solved := MeasuredBinaryElimination.solveRational (supportDimension A w) (supportedRows A w cuts k)
+  (solved.1.isNone,solved.2)
+
+/-- The exact instance factor and call count, with the binary scalar work
+of converting and eliminating the reached prepared trial rows. -/
+def leastSupportedWithBinaryWork {n : Nat} (A : Adjacency n) (w : Weights n) : Nat × Nat × Nat :=
+  let hi := endpointCap A w
+  if hi = 0 then (0,0,0)
+  else if emptyCutAccepted A w then (0,0,0)
+  else if hi ≤ 2 then (1,0,0)
+  else bisectCounted (binaryProbe A w (supportedMinimalCutsLocal A w)) (hi.log2+1) 1 hi
+
+theorem leastSupportedWithBinaryWork_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let result := leastSupportedWithBinaryWork A w
+    (result.1,result.2.1) = leastSupportedWithCalls A w := by
+  unfold leastSupportedWithBinaryWork leastSupportedWithCalls
+  rw [supportedMinimalCutsLocal_eq]
+  dsimp only
+  split
+  · rfl
+  · split
+    · rfl
+    · split
+      · rfl
+      · simpa only [binaryProbe,MeasuredBinaryElimination.solveRational_value] using
+          bisectCounted_value (binaryProbe A w (supportedMinimalCuts A w)) ((endpointCap A w).log2+1) 1 (endpointCap A w)
+
+theorem binary_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (leastSupportedWithBinaryWork A w).1 = least A w := by
+  exact (congrArg Prod.fst (leastSupportedWithBinaryWork_value A w)).trans (leastSupportedWithCalls_spec A w).1
+
+private theorem bisectCounted_paidWithin (accept : Nat → Bool × Nat) (cap limit fuel lo hi : Nat)
+    (top : hi ≤ limit) (bound : ∀ k ≤ limit, (accept k).2 ≤ cap) :
+    (bisectCounted accept fuel lo hi).2.2 ≤ fuel*cap := by
+  induction fuel generalizing lo hi with
+  | zero => simp [bisectCounted]
+  | succ fuel ih =>
+    unfold bisectCounted
+    by_cases interval : lo < hi
+    · rw [ite_eq_left interval]
+      have mid : lo+(hi-lo)/2 ≤ hi := by omega
+      have cost := bound _ (mid.trans top)
+      by_cases hit : (accept (lo+(hi-lo)/2)).1 = true
+      · have tail := ih lo (lo+(hi-lo)/2) (mid.trans top)
+        simp only [hit,ite_true,Nat.add_mul,Nat.one_mul]
+        omega
+      · have tail := ih (lo+(hi-lo)/2+1) hi top
+        simp only [hit,Bool.false_eq_true,ite_false,Nat.add_mul,Nat.one_mul]
+        omega
+    · simp only [interval,ite_false,Nat.zero_le]
+
+private theorem factorRowMagnitude_mono {p q : Nat} (factor : p ≤ q) (a : Nat) :
+    factorRowMagnitude a p ≤ factorRowMagnitude a q := by
+  unfold factorRowMagnitude
+  gcongr
+
+/-- Scalar bit-operation budget after generating each exact trial system.
+It allows any support cut list of at most `2^(n*n)` entries. -/
+def binaryEliminationBudget {n : Nat} (A : Adjacency n) (w : Weights n) (a : Nat) : Nat :=
+  ((endpointCap A w).log2+1)*MeasuredBinaryElimination.rationalWorkBudget (supportDimension A w)
+    (supportDimension A w+2^(n*n)) (factorRowMagnitude a (endpointCap A w))
+
+theorem leastSupportedWithBinaryWork_paid {n a : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ a) (weightsBound : ∀ e, Bounded a (originalWeight A w e : ℚ)) :
+    (leastSupportedWithBinaryWork A w).2.2 ≤ binaryEliminationBudget A w a := by
+  let hi := endpointCap A w
+  let magnitude := factorRowMagnitude a hi
+  let cap := MeasuredBinaryElimination.rationalWorkBudget (supportDimension A w) (supportDimension A w+2^(n*n)) magnitude
+  have each (k : Nat) (kBound : k ≤ hi) : (binaryProbe A w (supportedMinimalCuts A w) k).2 ≤ cap := by
+    let rows := supportedRows A w (supportedMinimalCuts A w) k
+    have rowCount : rows.length ≤ supportDimension A w+2^(n*n) := by
+      simp only [rows,supportedRows,List.length_append,List.length_map,List.length_finRange]
+      exact Nat.add_le_add_left (supported_cut_count A w) _
+    have fit (r) (member : r ∈ rows) : r.Bounded magnitude := by
+      have prior := supportedRows_bounded A w positive weightsBound _ k r member
+      have le := factorRowMagnitude_mono kBound a
+      exact ⟨prior.1.mono le,fun i => (prior.2 i).mono le⟩
+    exact (MeasuredBinaryElimination.solveRational_paid _ (factorRowMagnitude_pos positive) rows fit).trans
+      (MeasuredBinaryElimination.rationalWorkBudget_mono rowCount _ _)
+  unfold leastSupportedWithBinaryWork binaryEliminationBudget
+  rw [supportedMinimalCutsLocal_eq]
+  dsimp only
+  split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · split
+      · exact Nat.zero_le _
+      · exact bisectCounted_paidWithin _ cap hi (hi.log2+1) 1 hi (le_refl _) each
+
+/-- A graph-independent bound on conversion and binary elimination, given
+only the vertex count and the input rational component magnitude. -/
+def binaryEliminationSizeBudget (n a : Nat) : Nat :=
+  (n.log2+1)*MeasuredBinaryElimination.rationalWorkBudget (n*n) (n*n+2^(n*n)) (factorRowMagnitude a n)
+
+private theorem logarithmicFuel_mono {n m : Nat} (vertices : n ≤ m) : n.log2+1 ≤ m.log2+1 := by
+  simpa only [Nat.log2_eq_log_two] using Nat.add_le_add_right (Nat.log_mono_right (b := 2) vertices) 1
+
+theorem binaryEliminationSizeBudget_mono {n m a b : Nat} (vertices : n ≤ m) (magnitude : a ≤ b) :
+    binaryEliminationSizeBudget n a ≤ binaryEliminationSizeBudget m b := by
+  have dim := Nat.mul_le_mul vertices vertices
+  have rows := Nat.add_le_add dim (Nat.pow_le_pow_right (by decide) dim : 2^(n*n) ≤ 2^(m*m))
+  have magnitudes : factorRowMagnitude a n ≤ factorRowMagnitude b m :=
+    (factorRowMagnitude_mono vertices a).trans (by unfold factorRowMagnitude; gcongr)
+  exact Nat.mul_le_mul (logarithmicFuel_mono vertices)
+    (MeasuredBinaryElimination.rationalWorkBudget_monotone dim rows magnitudes)
+
+theorem binaryEliminationBudget_le_size {n : Nat} (A : Adjacency n) (w : Weights n) (a : Nat) :
+    binaryEliminationBudget A w a ≤ binaryEliminationSizeBudget n a := by
+  have hi := endpointCap_le_vertices A w
+  have dim := supportDimension_le A w
+  exact Nat.mul_le_mul (logarithmicFuel_mono hi) (MeasuredBinaryElimination.rationalWorkBudget_monotone
+    dim (Nat.add_le_add_right dim _) (factorRowMagnitude_mono hi a))
 
 end DirectedFlowCutGap.RationalInstanceEdgeFactor

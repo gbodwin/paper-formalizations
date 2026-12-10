@@ -1719,9 +1719,21 @@ components of a price vector returned by an individual feasible trial.
 
 `MeasuredGuardedAlignedDraw.drawSourceWithEliminationWork` preserves the
 previous literal output and work counters. It adds the elimination fees from
-either reached exact-factor branch. Its source-length bound includes
-exponential cut enumeration and repeated squaring of the projected row
+either reached exact-factor branch. Its source-length bound uses the
+exponential candidate-count cap and repeated squaring of the projected row
 count. This checkpoint leaves the full cost of
 forming the candidate constraints and family, and the conversion of rational
 work to complete addressed-machine bit time, open. See the
 [exact fallback work record](verification/RATIONAL_ELIMINATION_WORK_20261210.md).
+
+### Binary arithmetic in the literal fallback
+
+The measured signed binary feasibility solver preserves the exact optional
+price vector, and the binary factor bisection preserves the exact integer
+factor and trial count. `drawSourceWithBinaryWork` preserves the literal
+frame and prior work counters. `drawSourceWithBinaryWork_source_paid` bounds
+its additional fee using only the literal source length. The additional fee
+covers conversion and scalar binary operations on prepared trial rows.
+Work to form those rows, find priced cuts, build the full cut history and
+run the entire addressed machine remains separate. See the
+[binary fallback obligations](verification/BINARY_FALLBACK_ELIMINATION_20261210.md).

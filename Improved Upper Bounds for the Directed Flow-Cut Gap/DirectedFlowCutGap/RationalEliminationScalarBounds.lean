@@ -37,6 +37,15 @@ private theorem normalized {num : Int} {den : Nat} (nz : den ≠ 0) :
   simp only [Rat.num_mkRat,Rat.den_mkRat,nz,ite_false]
   exact ⟨Int.natAbs_ediv_le_natAbs _ _,Nat.div_le_self _ _⟩
 
+/-- Converting a positive-denominator natural fraction to a normalized
+rational can only decrease its numerator and denominator magnitudes. -/
+theorem naturalQuotient {num den a : Nat} (positive : 0 < den) (numFit : num ≤ a) (denFit : den ≤ a) :
+    Bounded a ((num : ℚ)/(den : ℚ)) := by
+  change Bounded a (((Int.ofNat num : Int) : ℚ)/(den : ℚ))
+  rw [← Rat.mkRat_eq_div]
+  have reduced := normalized (num := Int.ofNat num) positive.ne'
+  exact ⟨reduced.1.trans numFit,reduced.2.trans denFit⟩
+
 theorem Bounded.neg {a : Nat} {q : ℚ} (h : Bounded a q) : Bounded a (-q) := by
   simpa only [Bounded,Rat.neg_num,Rat.neg_den,Int.natAbs_neg] using h
 

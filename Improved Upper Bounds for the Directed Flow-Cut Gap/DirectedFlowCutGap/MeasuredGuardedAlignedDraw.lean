@@ -229,71 +229,158 @@ noncomputable def literalLaw (n : Nat) (source : Bits) : PMF (Option (Finset (Ed
 theorem literalLaw_eq (n : Nat) (source : Bits) : literalLaw n source = GuardedAlignedDefaultDraw.literalLaw n source := by
   simp only [literalLaw,GuardedAlignedDefaultDraw.literalLaw,drawSource_value]
 
-private def completeWithElimination {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+private abbrev Fallback := ∀ {n : Nat}, Adjacency n → Weights n → List (Finset (Edge n)) × Nat
+
+private def completeWithWork (fallback : Fallback) {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
     (short : Option (List (Finset (Edge n)))) : List (Finset (Edge n)) × Nat :=
   match short with
-  | none => RationalEliminationFamilyDispatch.cuts data.adjacency w
+  | none => fallback data.adjacency w
   | some cuts => (cuts,0)
 
-private theorem completeWithElimination_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
-    (w : Weights n) (short : Option (List (Finset (Edge n)))) :
-    (completeWithElimination data w short).1 = complete data w short := by
+private theorem completeWithWork_value (fallback : Fallback) {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (short : Option (List (Finset (Edge n))))
+    (value : (fallback data.adjacency w).1 = RationalOriginalEdgeSampler.cuts data.adjacency w) :
+    (completeWithWork fallback data w short).1 = complete data w short := by
   cases short with
-  | none => exact RationalEliminationFamilyDispatch.cuts_value data.adjacency w
+  | none => exact value
   | some cuts => rfl
 
-private theorem completeWithElimination_paid {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
-    (w : Weights n) (short : Option (List (Finset (Edge n)))) :
-    (completeWithElimination data w short).2 ≤ RationalInstanceEdgeFactor.eliminationBudget n := by
+private theorem completeWithWork_paid (fallback : Fallback) {n cap : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (short : Option (List (Finset (Edge n)))) (fee : (fallback data.adjacency w).2 ≤ cap) :
+    (completeWithWork fallback data w short).2 ≤ cap := by
   cases short with
-  | none => exact RationalEliminationFamilyDispatch.cuts_elimination_paid data.adjacency w
+  | none => exact fee
   | some cuts => exact Nat.zero_le _
+
+private def drawWithWork (fallback : Fallback) {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (tape : Bits) : Run × Nat :=
+  let selected := MeasuredGuardedAlignedDispatch.select data w
+  let reached := completeWithWork fallback data w selected.1
+  (drawFamily reached.1 selected.2 tape,reached.2)
+
+private theorem drawWithWork_value (fallback : Fallback) {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (tape : Bits)
+    (value : (fallback data.adjacency w).1 = RationalOriginalEdgeSampler.cuts data.adjacency w) :
+    (drawWithWork fallback data w tape).1 = draw data w tape := by
+  simp only [drawWithWork,draw,completeWithWork_value fallback data w _ value]
 
 /-- Keep the literal draw and its original work counters. When the short
 guard refuses, add a separate counter for reached rational elimination. -/
 def drawWithEliminationWork {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
     (w : Weights n) (tape : Bits) : Run × Nat :=
-  let selected := MeasuredGuardedAlignedDispatch.select data w
-  let reached := completeWithElimination data w selected.1
-  (drawFamily reached.1 selected.2 tape,reached.2)
+  drawWithWork RationalEliminationFamilyDispatch.cuts data w tape
 
 theorem drawWithEliminationWork_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
-    (w : Weights n) (tape : Bits) : (drawWithEliminationWork data w tape).1 = draw data w tape := by
-  simp only [drawWithEliminationWork,draw,completeWithElimination_value]
+    (w : Weights n) (tape : Bits) : (drawWithEliminationWork data w tape).1 = draw data w tape :=
+  drawWithWork_value _ data w tape (RationalEliminationFamilyDispatch.cuts_value ..)
 
-/-- The additional counter covers elimination only. Oracle cut search,
-history generation and the physical arithmetic time are separate costs. -/
-def drawSourceWithEliminationWork (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
+private def drawSourceWithWork (fallback : Fallback) (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
   let prepared := MeasuredDistanceCoordinates.prepareRetainedWithWeights source
   match prepared.1 with
   | none => ((none,prepared.2),0)
   | some ⟨n,w,data⟩ =>
-    let reached := drawWithEliminationWork data w tape
+    let reached := drawWithWork fallback data w tape
     ((some ⟨n,reached.1⟩,prepared.2),reached.2)
 
-theorem drawSourceWithEliminationWork_value (source tape : Bits) :
-    (drawSourceWithEliminationWork source tape).1 = drawSource source tape := by
-  unfold drawSourceWithEliminationWork drawSource
+private theorem drawSourceWithWork_value (fallback : Fallback) (source tape : Bits)
+    (value : ∀ {n} (A : Adjacency n) (w : Weights n), (fallback A w).1 = RationalOriginalEdgeSampler.cuts A w) :
+    (drawSourceWithWork fallback source tape).1 = drawSource source tape := by
+  unfold drawSourceWithWork drawSource
   dsimp only
   cases decoded : (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 with
   | none => rfl
   | some frame =>
     obtain ⟨n,w,data⟩ := frame
-    simp only [Option.map_some,drawWithEliminationWork_value]
+    simp only [Option.map_some,drawWithWork_value fallback data w tape (value ..)]
+
+/-- The additional counter covers elimination only. Oracle cut search,
+history generation and physical arithmetic time are separate costs. -/
+def drawSourceWithEliminationWork (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
+  drawSourceWithWork RationalEliminationFamilyDispatch.cuts source tape
+
+theorem drawSourceWithEliminationWork_value (source tape : Bits) :
+    (drawSourceWithEliminationWork source tape).1 = drawSource source tape :=
+  drawSourceWithWork_value _ source tape RationalEliminationFamilyDispatch.cuts_value
 
 theorem drawSourceWithEliminationWork_paid (source tape : Bits) :
     (drawSourceWithEliminationWork source tape).2 ≤ RationalInstanceEdgeFactor.eliminationBudget source.length := by
-  unfold drawSourceWithEliminationWork
+  unfold drawSourceWithEliminationWork drawSourceWithWork
   dsimp only
   cases decoded : (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 with
   | none => simpa only [decoded] using Nat.zero_le (RationalInstanceEdgeFactor.eliminationBudget source.length)
   | some frame =>
     obtain ⟨n,w,data⟩ := frame
-    refine (completeWithElimination_paid data w (MeasuredGuardedAlignedDispatch.select data w).1).trans ?_
+    refine (completeWithWork_paid RationalEliminationFamilyDispatch.cuts data w
+      (MeasuredGuardedAlignedDispatch.select data w).1 (RationalEliminationFamilyDispatch.cuts_elimination_paid ..)).trans ?_
     rw [MeasuredDistanceCoordinates.prepareRetainedWithWeights_value] at decoded
     obtain ⟨original,unpacked,matching⟩ := Option.map_eq_some_iff.mp decoded
     obtain ⟨m,A,v⟩ := original
     cases matching
     exact RationalInstanceEdgeFactor.eliminationBudget_mono (MeasuredRescaleWire.unpack_fields unpacked).1
+
+/-- The added fee charges encoding and scalar binary operations in any
+reached factor query. Cut-oracle and family construction are separate. -/
+def drawSourceWithBinaryWork (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
+  drawSourceWithWork RationalEliminationFamilyDispatch.cutsWithBinaryWork source tape
+
+theorem drawSourceWithBinaryWork_value (source tape : Bits) :
+    (drawSourceWithBinaryWork source tape).1 = drawSource source tape :=
+  drawSourceWithWork_value _ source tape RationalEliminationFamilyDispatch.cutsWithBinaryWork_value
+
+theorem drawSourceWithBinaryWork_paid {source tape : Bits} {n a : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (positive : 1 ≤ a)
+    (fits : ∀ e, RationalEliminationScalarBounds.Bounded a (RationalEdgeDecomposition.originalWeight A w e : ℚ)) :
+    (drawSourceWithBinaryWork source tape).2 ≤ RationalEliminationFamilyDispatch.binaryCutsBudget A w a := by
+  have reached : ∃ data : MeasuredDistanceCoordinates.Retained n,
+      (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 = some ⟨n,w,data⟩ := by
+    rw [MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,decoded,Option.map_some]
+    exact ⟨_,rfl⟩
+  obtain ⟨data,prepared⟩ := reached
+  obtain ⟨adjacency,_,_⟩ := MeasuredDistanceCoordinates.prepareRetained_cells (retained prepared) decoded
+  unfold drawSourceWithBinaryWork drawSourceWithWork
+  dsimp only
+  rw [prepared]
+  apply completeWithWork_paid
+  rw [adjacency]
+  exact RationalEliminationFamilyDispatch.cutsWithBinaryWork_paid A w positive fits
+
+private theorem literal_weights_bound {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (e : Edge n) :
+    RationalEliminationScalarBounds.Bounded (2^source.length) (RationalEdgeDecomposition.originalWeight A w e : ℚ) := by
+  unfold RationalEdgeDecomposition.originalWeight
+  split
+  · let fraction := w[e.1.val][e.2.val]
+    have stored := (MeasuredRescaleWire.unpack_fields decoded).2 e.1 e.2
+    have numerator := (BinaryArithmetic.value_lt fraction.num).le.trans (Nat.pow_le_pow_right (by decide) stored.1)
+    have denominator := (BinaryArithmetic.value_lt fraction.den).le.trans (Nat.pow_le_pow_right (by decide) stored.2)
+    change RationalEliminationScalarBounds.Bounded _ ((BinaryRational.decode fraction).value : ℚ)
+    simp only [RawNonnegativeRational.Code.value,BinaryRational.decode,NNRat.cast_div,NNRat.cast_natCast]
+    exact RationalEliminationScalarBounds.naturalQuotient fraction.den_pos numerator denominator
+  · rw [NNRat.cast_zero]
+    exact RationalEliminationScalarBounds.zero (Nat.pow_pos (by decide))
+
+theorem drawSourceWithBinaryWork_literal_paid {source tape : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    (drawSourceWithBinaryWork source tape).2 ≤ RationalEliminationFamilyDispatch.binaryCutsBudget A w (2^source.length) :=
+  drawSourceWithBinaryWork_paid decoded (Nat.one_le_pow _ _ (by decide)) (literal_weights_bound decoded)
+
+theorem drawSourceWithBinaryWork_invalid {source tape : Bits} (invalid : MeasuredRescaleWire.unpack source = none) :
+    (drawSourceWithBinaryWork source tape).2 = 0 := by
+  simp only [drawSourceWithBinaryWork,drawSourceWithWork,MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,
+    invalid,Option.map_none]
+
+/-- A source-only bound on the added scalar binary fee. It allows the
+exhaustive fallback and imposes no graph or tape premise. -/
+def binaryEliminationSourceBudget (length : Nat) : Nat :=
+  RationalInstanceEdgeFactor.binaryEliminationSizeBudget length (2*2^length)
+
+theorem drawSourceWithBinaryWork_source_paid (source tape : Bits) :
+    (drawSourceWithBinaryWork source tape).2 ≤ binaryEliminationSourceBudget source.length := by
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none => rw [drawSourceWithBinaryWork_invalid parsed]; exact Nat.zero_le _
+  | some frame =>
+    obtain ⟨n,A,w⟩ := frame
+    exact ((drawSourceWithBinaryWork_literal_paid parsed).trans (RationalEliminationFamilyDispatch.binaryCutsBudget_le_size A w _)).trans
+      (RationalInstanceEdgeFactor.binaryEliminationSizeBudget_mono (MeasuredRescaleWire.unpack_fields parsed).1 (le_refl _))
 
 end DirectedFlowCutGap.MeasuredGuardedAlignedDraw

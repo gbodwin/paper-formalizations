@@ -20,13 +20,13 @@ def Row.eval {K : Type*} [Field K] {n : ℕ} (r : Row n) (x : Fin n → K) : K :
 def Satisfies {K : Type*} [Field K] [LE K] {n : ℕ} (rows : List (Row n)) (x : Fin n → K) : Prop :=
   ∀ r ∈ rows, 0 ≤ r.eval x
 
-private def Row.tail {n : ℕ} (r : Row (n+1)) : Row n :=
+def Row.tail {n : ℕ} (r : Row (n+1)) : Row n :=
   ⟨Fin.tail r.coeff,r.constant⟩
 
-private def Row.endpoint {n : ℕ} (r : Row (n+1)) : Row n :=
+def Row.endpoint {n : ℕ} (r : Row (n+1)) : Row n :=
   ⟨fun i => -r.tail.coeff i/r.coeff 0,-r.tail.constant/r.coeff 0⟩
 
-private def Row.sub {n : ℕ} (r s : Row n) : Row n :=
+def Row.sub {n : ℕ} (r s : Row n) : Row n :=
   ⟨fun i => r.coeff i-s.coeff i,r.constant-s.constant⟩
 
 /-- Materialize each projected row once so the next elimination cannot
@@ -79,9 +79,9 @@ private theorem upper_iff {K : Type*} [Field K] [LinearOrder K] [IsStrictOrdered
   rw [eval_cons,eval_endpoint,le_div_iff_of_neg neg,mul_comm a]
   constructor <;> intro h <;> linarith only [h]
 
-private def equalRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => r.coeff 0 = 0
-private def lowerRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => 0 < r.coeff 0
-private def upperRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => r.coeff 0 < 0
+def equalRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => r.coeff 0 = 0
+def lowerRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => 0 < r.coeff 0
+def upperRows {n : ℕ} (rows : List (Row (n+1))) := rows.filter fun r => r.coeff 0 < 0
 
 private theorem mem_equalRows {n : ℕ} {rows : List (Row (n+1))} {r : Row (n+1)} :
     r ∈ equalRows rows ↔ r ∈ rows ∧ r.coeff 0=0 := by simp [equalRows]
@@ -92,7 +92,7 @@ private theorem mem_lowerRows {n : ℕ} {rows : List (Row (n+1))} {r : Row (n+1)
 private theorem mem_upperRows {n : ℕ} {rows : List (Row (n+1))} {r : Row (n+1)} :
     r ∈ upperRows rows ↔ r ∈ rows ∧ r.coeff 0<0 := by simp [upperRows]
 
-private def reduce {n : ℕ} (rows : List (Row (n+1))) : List (Row n) :=
+def reduce {n : ℕ} (rows : List (Row (n+1))) : List (Row n) :=
   (equalRows rows).map (fun r => r.tail.store) ++ (lowerRows rows).flatMap fun l =>
     let low := l.endpoint.store
     (upperRows rows).map fun u => (u.endpoint.sub low).store
@@ -110,7 +110,7 @@ private theorem reduce_sound {K : Type*} [Field K] [LinearOrder K] [IsStrictOrde
     rw [eval_sub,sub_nonneg]
     exact ((lower_iff l pl a x).mp (h l hl)).trans ((upper_iff u pu a x).mp (h u hu))
 
-private def choose (lower upper : List ℚ) : ℚ :=
+def choose (lower upper : List ℚ) : ℚ :=
   lower.max?.getD (upper.min?.getD 0)
 
 private theorem choose_spec (lower upper : List ℚ)
@@ -129,7 +129,7 @@ private theorem choose_spec (lower upper : List ℚ)
       | none => simp [List.min?_eq_none_iff.mp hu]
       | some u => simpa only [choose,hl,hu,Option.getD_none,Option.getD_some] using (List.min?_eq_some_iff.mp hu).2
 
-private def extend {n : ℕ} (rows : List (Row (n+1))) (x : Fin n → ℚ) : Fin (n+1) → ℚ :=
+def extend {n : ℕ} (rows : List (Row (n+1))) (x : Fin n → ℚ) : Fin (n+1) → ℚ :=
   let lower := (lowerRows rows).map fun r => r.endpoint.eval x
   let upper := (upperRows rows).map fun r => r.endpoint.eval x
   Fin.cons (choose lower upper) x
@@ -178,6 +178,24 @@ private def solveStored : (n : ℕ) → List (Row n) → Option (Vector ℚ n)
 
 def solve (n : ℕ) (rows : List (Row n)) : Option (Fin n → ℚ) :=
   (solveStored n rows).map Vector.get
+
+theorem solve_zero (rows : List (Row 0)) :
+    solve 0 rows = if rows.all (fun r => 0 ≤ r.constant) then some Fin.elim0 else none := by
+  unfold solve solveStored
+  split
+  · simp only [Option.map_some,Option.some.injEq]
+    funext i
+    exact Fin.elim0 i
+  · rfl
+
+theorem solve_step {n : Nat} (rows : List (Row (n+1))) :
+    solve (n+1) rows = (solve n (reduce rows)).map (extend rows) := by
+  simp only [solve,solveStored,Option.map_map,Function.comp_def,extendStored_value]
+
+theorem reduce_unstored {n : Nat} (rows : List (Row (n+1))) :
+    reduce rows = (equalRows rows).map Row.tail ++ (lowerRows rows).flatMap fun l =>
+      (upperRows rows).map fun u => u.endpoint.sub l.endpoint := by
+  simp only [reduce,store_value]
 
 private theorem solveStored_sound {n : ℕ} (rows : List (Row n)) (x : Vector ℚ n)
     (h : solveStored n rows=some x) : Satisfies rows x.get := by
