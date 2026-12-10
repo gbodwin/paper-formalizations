@@ -3434,6 +3434,19 @@ successor itself into its class. The prime moment examples satisfy
 the cleaning caps already, so they establish a limit on this repair.
 [Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
 
+The full-three repair instead targets each full three-bridge. Once
+parallel comparisons have been removed, an erasure gives full
+three-bridge exclusion exactly when it hits one of the six endpoint
+incidences of every surviving candidate. A sufficient mask hits the
+two terminal incidences on the river and last arc. Their pair has
+size two because the rows are distinct. Taking the union of a
+maximum disjoint packing provides such a mask on occupied pruned
+cells. Counting the erased cells gives \(K-2B\) as a lower bound
+for retained mass when at most \(B\) pairs pack. The conditional
+repair also works with any supplied full-three-free sublist family
+that meets its mass requirement.
+[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Repair after full three-bridge removal](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L13) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

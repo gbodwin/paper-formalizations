@@ -5481,6 +5481,16 @@ any prescribed constant factor. This includes allowing a label to use
 itself as its successor. The examples isolate a limit of this repair.
 [Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
 
+Another half-six repair removes all full three-bridges after opposite
+pruning. A full three-bridge contributes a pair of terminal incidences,
+on the river and the last detour arc. A maximum disjoint packing of
+these pairs gives a cover of size at most \(2B\) when there are at most
+\(B\) pairs in any packing. If \(M+2rB\le rK\), with original mass \(M\)
+and pruned mass \(K\), the repair supplies indexed and distinct
+nonempty witnesses with factors \(392r\) and \(7056r\), respectively.
+The two original budgets and all four output-average caps apply.
+[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
+
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed
 pairs satisfies this arrival-sensitive test. A six-row half-free

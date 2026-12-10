@@ -3627,6 +3627,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(n+p\). Regular full-free examples at each fixed cutoff have arbitrarily
   large ratios of original mass to this bound.
   [Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
+
+  Half-six cleaning can also use a repair that removes all full
+  three-bridges. After opposite pruning, record two incidences of the
+  terminal of every full three-bridge, on its river and last arc. The
+  union of a maximum disjoint packing hits every pair. If the packing
+  has at most \(B\) pairs, removing at most \(2B\) incidences suffices.
+  For original mass \(M\) and pruned mass \(K\), the condition
+  \(M+2rB\le rK\) gives output-average retention \(M/(392r)\) for indexed
+  rows and \(M/(7056r)\) for distinct nonempty rows.
+  [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
