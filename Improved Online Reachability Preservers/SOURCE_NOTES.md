@@ -3502,6 +3502,17 @@ surviving mass is at least \(S/(QW)\). If \(QWM\le r S\), the
 indexed and distinct nonempty factors are \(392r\) and \(7056r\).
 [Weighted color selection](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L28) · [Indexed witness](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L153) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L200).
 
+After an initial occupied erasure on the pruned rows, form the actual
+pair graph again. Even a pair with both endpoints still present can
+disappear if every witnessing pattern loses a comparison. If the residual
+has \(K_0\) cells and at most \(D K_0\) distinct projected pairs, an
+independent set keeps at least \(K_0/(2D+1)\) cells. The two erasures
+compose into a cover on the pruned rows. If \(M\le c K_0\), the
+indexed and distinct nonempty output-average factors are
+\(392c(2D+1)\) and \(7056c(2D+1)\), within both original budgets.
+With an empty initial erasure, opposite pruning permits \(c=2\).
+[Projected pair count](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L15) · [Residual pair cover](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L31) · [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L64) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L104)
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any
