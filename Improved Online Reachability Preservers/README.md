@@ -13670,7 +13670,7 @@ caps and retains \(M/1000\). The indexed input is simple and
 half-five-free with positive original budgets at most \(M\).
 The literal form assumes distinct nonempty original rows.
 
-[Count the erased incidences](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L33) · [Combined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L79) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L221) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L240).
+[Count the erased incidences](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L33) · [Combined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L235) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L251) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L270).
 
 **Fit paths before fitting vertices.**
 If the initial partner repair retains mass \(K\), trimming the path
@@ -13682,7 +13682,18 @@ four original-average caps and retains at least \(M/2000\).
 
 For opposite pairs that share at most three labels or at least eight,
 this allows mixed-incidence erasure of size \(C\) whenever
-\(427C\le9M\). The result includes indexed simple rows with positive
-original budgets at most \(M\) and a distinct nonempty variant.
+\(427C\le9M\). The result applies to indexed simple half-five-free rows
+with positive original budgets at most \(M\) and has a distinct nonempty
+variant.
 
-[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L96) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L121) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L140).
+[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L96) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L142) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L182).
+
+**Count the erased incidences used by the long-pair charge.**
+Of the \(C\) erased incidences, let \(B\) count those with a later long
+reverse partner. The injection that charges the original long pairs
+can use only these erased incidences. The refined repair retains mass
+\(K\) with \(21K + 12C + 2B \ge 12M\). Sequential fitting then gives
+the same \(M/2000\) retention, both budgets, and all four original-average
+caps under \(366C+61B\le9M\).
+
+[Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L121) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L160).

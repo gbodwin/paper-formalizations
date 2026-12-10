@@ -34,11 +34,23 @@ noncomputable def mixedShortLongOppositeCells (rows : Fin p → List V) : Finset
   classical
   exact (longOppositeCells rows).filter fun z => hasShortOpposite rows z.1 z.2
 
+private noncomputable def longReverseChargeCells (rows : Fin p → List V) : Finset (Fin p × V) := by
+  classical
+  exact (longOppositeCells rows).filter fun z =>
+    ∃ j, LaterReversePartner rows z.2 z.1 j ∧ 8 ≤ overlapSize rows z.1 j
+
+/-- Erased incidences that were charged by a later long opposite partner. -/
+noncomputable def mixedShortLongChargedCells (rows : Fin p → List V) : Finset (Fin p × V) :=
+  longReverseChargeCells rows ∩ mixedShortLongOppositeCells rows
+
+theorem mixedShortLongChargedCells_subset (rows : Fin p → List V) :
+    mixedShortLongChargedCells rows ⊆ mixedShortLongOppositeCells rows := inter_subset_right
+
 /-- Count charges from only the long opposite pairs. Each is charged
-to a distinct incidence that participates in a long overlap. -/
-private theorem seven_mul_longPairs_le_card_longOppositeCells (rows : Fin p → List V)
+to a distinct incidence with a later long reverse partner. -/
+private theorem seven_mul_longPairs_le_card_longReverseChargeCells (rows : Fin p → List V)
     (free : HalfBridgeFree (Before rows) 3) :
-    7 * (longPairs rows).card ≤ (longOppositeCells rows).card := by
+    7 * (longPairs rows).card ≤ (longReverseChargeCells rows).card := by
   classical
   let pairs := longPairs rows
   let charges (a : Fin p × Fin p) := (univ : Finset V).filter (fun x => LaterReversePartner rows x a.1 a.2)
@@ -59,9 +71,9 @@ private theorem seven_mul_longPairs_le_card_longOppositeCells (rows : Fin p → 
   apply card_le_card_of_injOn (fun z : Σ _ : Fin p × Fin p, V => (z.1.1, z.2))
   · intro z on
     have long := (mem_filter.mp (mem_sigma.mp on).1).2
-    obtain ⟨_, y, left, right⟩ := (mem_filter.mp (mem_sigma.mp on).2).2
-    exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _, left.2.1⟩,
-      z.1.2, ⟨y, Or.inr ⟨right, left⟩⟩, long⟩
+    obtain ⟨early, y, left, right⟩ := (mem_filter.mp (mem_sigma.mp on).2).2
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _, left.2.1⟩,
+      z.1.2, ⟨y, Or.inr ⟨right, left⟩⟩, long⟩, z.1.2, ⟨early, y, left, right⟩, long⟩
   · rintro ⟨⟨i,j⟩,x⟩ one ⟨⟨i',j'⟩,x'⟩ two same
     have iEq : i = i' := congrArg Prod.fst same
     have xEq : x = x' := congrArg Prod.snd same
@@ -76,7 +88,7 @@ private theorem seven_mul_longPairs_le_card_longOppositeCells (rows : Fin p → 
 /-- Erase incidences shared by short and long opposite overlaps. The
 surviving long pairs are charged to their original incidences, even if
 the erasure shortens those pairs. -/
-theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List V)
+theorem exists_partner_repair_after_charged_mixed_overlap_erasure (rows : Fin p → List V)
     (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
     (width : ∀ a ∈ orderedOppositePairs rows,
       ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 3 ∨
@@ -84,7 +96,8 @@ theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       UniqueOppositePartnersAtVertices kept ∧
       12 * (∑ i, (rows i).length) ≤
-        21 * (∑ i, (kept i).length) + 14 * (mixedShortLongOppositeCells rows).card := by
+        21 * (∑ i, (kept i).length) + 12 * (mixedShortLongOppositeCells rows).card +
+          2 * (mixedShortLongChargedCells rows).card := by
   classical
   let deleted := mixedShortLongOppositeCells rows
   let clean := erasePieceIncidences rows deleted
@@ -170,7 +183,7 @@ theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List
     exists_local_opposite_partner_sublists_of_branching_count (side true) (sideSimple true)
   have count := (multipleLaterPartnerCount_le_pairs (side true) (sideFree true) (by decide)).trans
     (card_le_card longSize)
-  have cost := seven_mul_longPairs_le_card_longOppositeCells rows free
+  have cost := seven_mul_longPairs_le_card_longReverseChargeCells rows free
   have cardLong : (pieceIncidences (side true) univ) = longOppositeCells rows \ deleted := by
     ext z
     rcases z with ⟨i, x⟩
@@ -187,10 +200,11 @@ theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List
       simp only [side, oppositeBlockRows, List.mem_filter, decide_eq_true_eq]
       exact ⟨kept, decide_eq_true long⟩
   have mixedWithin : deleted ⊆ longOppositeCells rows := filter_subset _ _
-  have longMass :
-      (∑ i, (side true i).length) + deleted.card = (longOppositeCells rows).card := by
-    rw [← pieceIncidences_card (sideSimple true) univ, cardLong]
-    exact card_sdiff_add_card_eq_card mixedWithin
+  have longMass : (longReverseChargeCells rows).card ≤
+      (∑ i, (side true i).length) + (mixedShortLongChargedCells rows).card := by
+    rw [← pieceIncidences_card (sideSimple true) univ, cardLong,
+      ← card_sdiff_add_card_inter (longReverseChargeCells rows) deleted]
+    exact Nat.add_le_add_right (card_le_card (sdiff_subset_sdiff_left deleted (filter_subset _ _))) _
   have addClean := sum_oppositeBlockRows_mass clean cleanSimple block
   change (∑ b, ∑ i, (side b i).length) = _ at addClean
   rw [Fintype.sum_bool] at addClean
@@ -213,8 +227,24 @@ theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List
   rw [Fintype.sum_bool] at retained
   change (∑ i, (kept i).length) = (∑ i, (right i).length) + ∑ i, (left i).length at retained
   exact ⟨kept, fun i => (sub i).trans (cleanSub i), unique, by
-    change 12 * (∑ i, (rows i).length) ≤ 21 * (∑ i, (kept i).length) + 14 * deleted.card
+    change 12 * (∑ i, (rows i).length) ≤ 21 * (∑ i, (kept i).length) + 12 * deleted.card +
+      2 * (mixedShortLongChargedCells rows).card
     omega⟩
+
+/-- Erasure bound charging all mixed incidences in both repairs. -/
+theorem exists_partner_repair_after_mixed_overlap_erasure (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (width : ∀ a ∈ orderedOppositePairs rows,
+      ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 3 ∨
+        8 ≤ ((rows a.1).toFinset ∩ (rows a.2).toFinset).card) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      12 * (∑ i, (rows i).length) ≤
+        21 * (∑ i, (kept i).length) + 14 * (mixedShortLongOppositeCells rows).card := by
+  obtain ⟨kept, sub, unique, mass⟩ := exists_partner_repair_after_charged_mixed_overlap_erasure
+    rows simple free width
+  have charged := card_le_card (mixedShortLongChargedCells_subset rows)
+  exact ⟨kept, sub, unique, by omega⟩
 
 /-- Short and long opposite overlaps can coexist when few incidences
 participate in overlaps of both lengths. -/

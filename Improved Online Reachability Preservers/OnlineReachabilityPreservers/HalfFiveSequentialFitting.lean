@@ -116,8 +116,29 @@ theorem regularization_list_frozen_half_five_of_sequential_partner_mass {n p : �
       (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
       unique hn hp nRoom long mass (sum_le_sum fun i _ => (sub i).length_le)
 
-/-- Sequential fitting allows a larger erasure charge when short and
-long overlaps need separation. -/
+/-- Pay the extra long-overlap charge only when an erased incidence
+has a later long reverse partner. -/
+theorem regularization_list_frozen_half_five_of_sequential_charged_overlap_erasure {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (width : ∀ a ∈ orderedOppositePairs rows,
+      ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 3 ∨
+        8 ≤ ((rows a.1).toFinset ∩ (rows a.2).toFinset).card)
+    (credit : 366 * (mixedShortLongOppositeCells rows).card +
+      61 * (mixedShortLongChargedCells rows).card ≤ 9 * (∑ i, (rows i).length)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_sequential_partner_mass rows simple free hn hp dense long
+  have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+  obtain ⟨kept, sub, unique, mass⟩ :=
+    exists_partner_repair_after_charged_mixed_overlap_erasure rows simple freeThree width
+  exact ⟨kept, sub, unique, by omega⟩
+
+/-- Uniform erasure budget when the later-partner charge is unavailable. -/
 theorem regularization_list_frozen_half_five_of_sequential_mixed_overlap_erasure {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5)
@@ -131,10 +152,31 @@ theorem regularization_list_frozen_half_five_of_sequential_mixed_overlap_erasure
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 2000 * (∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  apply regularization_list_frozen_half_five_of_sequential_partner_mass rows simple free hn hp dense long
-  have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
-  obtain ⟨kept, sub, unique, mass⟩ := exists_partner_repair_after_mixed_overlap_erasure rows simple freeThree width
-  exact ⟨kept, sub, unique, by omega⟩
+  have charged := Finset.card_le_card (mixedShortLongChargedCells_subset rows)
+  exact regularization_list_frozen_half_five_of_sequential_charged_overlap_erasure rows simple
+    free hn hp dense long width (by omega)
+
+/-- The charged erasure budget for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_sequential_charged_overlap_erasure {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (width : ∀ a ∈ orderedOppositePairs rows,
+      ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 3 ∨
+        8 ≤ ((rows a.1).toFinset ∩ (rows a.2).toFinset).card)
+    (credit : 366 * (mixedShortLongOppositeCells rows).card +
+      61 * (mixedShortLongChargedCells rows).card ≤ 9 * (∑ i, (rows i).length)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_sequential_charged_overlap_erasure
+        rows (fun i => (valid i).2) free hn hp dense long width credit)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 /-- The sequential mixed-overlap criterion for distinct nonempty rows. -/
 theorem regularization_literal_frozen_half_five_of_sequential_mixed_overlap_erasure {n p : ℕ}
@@ -150,11 +192,8 @@ theorem regularization_literal_frozen_half_five_of_sequential_mixed_overlap_eras
       Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
       HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
-    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
-      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
-      (fun long => regularization_list_frozen_half_five_of_sequential_mixed_overlap_erasure
-        rows (fun i => (valid i).2) free hn hp dense long width credit)
-  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+  have charged := Finset.card_le_card (mixedShortLongChargedCells_subset rows)
+  exact regularization_literal_frozen_half_five_of_sequential_charged_overlap_erasure rows distinct
+    valid free hn hp dense width (by omega)
 
 end OnlineReachabilityPreservers
