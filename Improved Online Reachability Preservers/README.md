@@ -4404,21 +4404,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The score subtracts twice the total endpoint debit and weighted debits
   from each side. A proper single cut saves enough total debit to discard
   one-edge branches, and a pair cut preserves the total debit exactly.
+  When neither cut is available, deleting a low-degree row or label
+  preserves connectivity. The lower debit pays for the erased incidences.
   For a connected simple family of mass greater than \(20\max(n,p)\), this
   finds a connected block within both original budgets with no proper single
-  or pair cut. The block preserves the input half-bridge cutoff and each mean
-  is at least one ninth of the corresponding original mean. Every row and
-  label in the resulting block has at least three neighbors.
-  With the existing \(97\max(n,p)\) threshold for connected dense cores,
-  an output-average half-six cleaner of factor \(K\) on such blocks of mass
-  greater than \(10\max(n,p)\) gives factor \(18K\) on the cores. The
-  unrestricted half-six bound still requires this pair-terminal cleaner.
-  [Minimum row degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L432)
-  · [Minimum label degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L449)
-  · [Pair-terminal dimensions](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L470)
-  · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L492)
-  · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L554)
-  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L563).
+  or pair cut. The block preserves the input half-bridge cutoff. Every label
+  has degree at least \(\lfloor 2M/(5n)\rfloor+3\), and every row has
+  length at least \(\lfloor 2M/(5p)\rfloor+3\). Both means are at least
+  two fifths of their respective original means.
+  At the \(97\max(n,p)\) threshold for connected dense cores, both
+  degree floors in the selected block are at least 41. An output-average
+  half-six cleaner of factor \(K\) on these pair-terminal blocks of mass
+  greater than ten times their larger budget gives factor \(6K\) on the
+  cores. The unrestricted half-six bound requires this cleaner.
+  [Minimum row degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L328)
+  · [Minimum label degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L345)
+  · [Pair-terminal dimensions](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L366)
+  · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L607)
+  · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L624)
+  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L710).
+  [Floors at the original averages](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L537)
+  · [Dense minimum-degree bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L633)
+  · [Reduction with minimum degree 41](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L645).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

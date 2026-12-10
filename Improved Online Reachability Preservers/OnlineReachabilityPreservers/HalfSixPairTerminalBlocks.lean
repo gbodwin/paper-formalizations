@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.HalfSixTwoEndpointCuts
+import OnlineReachabilityPreservers.HalfSixLowIncidencePruning
 
 /-! Reduce a dense terminal-incidence problem to connected ordered support
 with neither a proper single-endpoint cut nor a proper pair cut. -/
@@ -286,10 +286,7 @@ private theorem restrictedCutMass_le {n p : ℕ} (paths : Fin p → List (Fin n)
     (simple : ∀ i, (paths i).Nodup) (A : Finset (Fin n)) (B : Finset (Fin p)) :
     (∑ i, (restrictListPaths paths A B i).length) ≤ ∑ i, (paths i).length := by
   classical
-  have branchSimple (i : B) : (restrictListPaths paths A B i).Nodup :=
-    restrictListPath_nodup (simple i.val) A
-  rw [← pieceIncidences_card branchSimple univ, ← pieceIncidences_card simple univ,
-    ← card_map (incidenceRectangleEmbedding A B), pieceIncidences_restrictListPaths_map]
+  rw [incidence_mass_restrict_rectangle paths simple A B, ← pieceIncidences_card simple univ]
   exact card_filter_le _ _
 
 private theorem positive_cut_score_dimensions {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) {n p m : ℕ}
@@ -302,107 +299,6 @@ private theorem positive_cut_score_dimensions {a b : ℤ} (ha : 0 ≤ a) (hb : 0
     have nonnegP : 0 ≤ b * ((p - 2 : ℕ) : ℤ) := mul_nonneg hb (by positivity)
     unfold paidCutScore at positive
     omega
-
-/-- Restrict a positive-score system to a terminal block with the same positive
-score criterion and no proper two-endpoint cut. -/
-private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
-    {k : ℕ} {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
-    (connected : (pathIncidenceGraph F.paths).Connected)
-    (positive : 0 < terminalCutScore a b F.vertices F.rows F.mass) :
-    ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
-      J.vertices ≤ F.vertices ∧ J.rows ≤ F.rows ∧ J.mass ≤ F.mass ∧
-      0 < terminalCutScore a b J.vertices J.rows J.mass := by
-  classical
-  let Result (G : OrderedIncidenceFamily) :=
-    ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
-      J.vertices ≤ G.vertices ∧ J.rows ≤ G.rows ∧ J.mass ≤ G.mass ∧
-      0 < terminalCutScore a b J.vertices J.rows J.mass
-  change Result F
-  induction F using (measure fun G : OrderedIncidenceFamily => G.vertices + G.rows + G.mass).wf.induction with
-  | h F ih =>
-    have descend (A : Finset (Fin F.vertices)) (B : Finset (Fin F.rows))
-        (branchConnected : (pathIncidenceGraph (restrictListPaths F.paths A B)).Connected)
-        (less : A.card + B.card + (∑ i, (restrictListPaths F.paths A B i).length) <
-          F.vertices + F.rows + F.mass)
-        (pos : 0 < terminalCutScore a b A.card B.card (∑ i, (restrictListPaths F.paths A B i).length)) : Result F := by
-      let rows := restrictListPaths F.paths A B
-      let G := relabelIncidenceFamily rows
-      have boundsN : A.card ≤ F.vertices := by simpa using card_le_univ A
-      have boundsP : B.card ≤ F.rows := by simpa using card_le_univ B
-      have boundMass : (∑ i, (rows i).length) ≤ F.mass := restrictedCutMass_le F.paths simple A B
-      obtain ⟨mass, simple', free'⟩ := relabelIncidenceFamily_spec rows
-        (fun i => restrictListPath_nodup (simple i.val) A) (restrictListPaths_halfFree simple free A B)
-      have dimsN : G.vertices = A.card := Fintype.card_coe _
-      have dimsP : G.rows = B.card := Fintype.card_coe _
-      have less' : G.vertices + G.rows + G.mass < F.vertices + F.rows + F.mass := by
-        rwa [dimsN, dimsP, mass]
-      have pos' : 0 < terminalCutScore a b G.vertices G.rows G.mass := by
-        rwa [dimsN, dimsP, mass]
-      obtain ⟨J, term, cut, vn, rn, mn, score⟩ := ih G less' simple' free'
-        (pathIncidenceGraph_relabelListPathsFin_connected branchConnected) pos'
-      exact ⟨J, term, cut, vn.trans (dimsN ▸ boundsN), rn.trans (dimsP ▸ boundsP),
-        mn.trans (mass ▸ boundMass), score⟩
-    by_cases single : HasProperIncidenceCut F.paths
-    · rcases single with row | vertex
-      · obtain ⟨r, cuts⟩ := row
-        obtain ⟨c, cp, score⟩ := exists_positive_incidenceRowCutBranch simple connected r ha hb positive cuts
-        let A := incidenceComponentVertices (omitIncidenceRow F.paths r) c
-        let B := incidenceRowCutBranchRows F.paths r c
-        have nv : A.card ≤ F.vertices := by simpa using card_le_univ A
-        have np : B.card ≤ F.rows := by simpa using card_le_univ B
-        obtain ⟨x, y, different, hx, hy⟩ := cuts
-        have lm : (∑ i, (incidenceRowCutBranchPaths F.paths r c i).length) < F.mass := by
-          by_cases eq : x = c
-          · exact incidenceRowCutBranch_mass_lt F.paths simple connected r c y
-              (fun same => different (eq.trans same.symm)) hy
-          · exact incidenceRowCutBranch_mass_lt F.paths simple connected r c x eq hx
-        exact descend A B (incidenceRowCutBranchPaths_connected F.paths r c
-          (incidenceRowCutBranch_outside F.paths r c cp)) (by
-            change A.card + B.card + (∑ i, (incidenceRowCutBranchPaths F.paths r c i).length) < _
-            omega) score
-      · obtain ⟨v, cuts⟩ := vertex
-        obtain ⟨c, cp, score⟩ := exists_positive_incidenceVertexCutBranch simple connected v ha hb positive cuts
-        let A := incidenceVertexCutBranchVertices F.paths v c
-        let B := incidenceComponentRows (omitIncidenceVertex F.paths v) c
-        have nv : A.card ≤ F.vertices := by simpa using card_le_univ A
-        have np : B.card ≤ F.rows := by simpa using card_le_univ B
-        obtain ⟨x, y, different, hx, hy⟩ := cuts
-        have lm : (∑ i, (incidenceVertexCutBranchPaths F.paths v c i).length) < F.mass := by
-          by_cases eq : x = c
-          · exact incidenceVertexCutBranch_mass_lt F.paths simple connected v c y
-              (fun same => different (eq.trans same.symm)) hy
-          · exact incidenceVertexCutBranch_mass_lt F.paths simple connected v c x eq hx
-        exact descend A B (incidenceVertexCutBranchPaths_connected F.paths v c
-          (incidenceVertexCutBranch_outside F.paths v c cp)) (by
-            change A.card + B.card + (∑ i, (incidenceVertexCutBranchPaths F.paths v c i).length) < _
-            omega) score
-    by_cases double : HasProperIncidencePairCut F.paths
-    · obtain ⟨u, v, uv, proper⟩ := double
-      have massEq : (pieceIncidences F.paths univ).card = F.mass := pieceIncidences_card simple univ
-      have cs : 0 < terminalCutScore a b F.vertices F.rows (pieceIncidences F.paths univ).card := by
-        rwa [massEq]
-      obtain ⟨c, hc, score⟩ := exists_positive_incidencePairBranch F.paths ha hb uv proper cs
-      let A := incidencePairBranchVertices F.paths u v c
-      let B := incidencePairBranchRows F.paths u v c
-      obtain ⟨x, hx, y, hy, diff⟩ := one_lt_card.mp proper
-      have strict : B.card + A.card < F.rows + F.vertices := by
-        by_cases eq : x = c
-        · exact incidencePairBranch_endpoint_count_lt F.paths u v hy (fun same => diff (eq.trans same.symm))
-        · exact incidencePairBranch_endpoint_count_lt F.paths u v hx eq
-      have leMass : (∑ i, (restrictListPaths F.paths A B i).length) ≤ F.mass :=
-        restrictedCutMass_le F.paths simple A B
-      have eqMass : (pieceIncidences (incidencePairBranchPaths F.paths u v c) univ).card =
-          ∑ i, (restrictListPaths F.paths A B i).length :=
-        pieceIncidences_card (fun (i : B) => restrictListPath_nodup (simple i.val) A) univ
-      rw [eqMass] at score
-      exact descend A B (incidencePairBranch_connected single uv hc) (by omega) score
-    obtain ⟨large, massPos⟩ := positive_cut_score_dimensions ha hb positive
-    obtain ⟨hasN, hasP⟩ := cutMass_dims (paths := F.paths) massPos
-    simp only [Fintype.card_fin] at hasN hasP
-    obtain small | ⟨twoN, twoP⟩ := incidenceCutFree_dimensions F.paths hasN hasP single
-    · omega
-    · exact ⟨F, ⟨twoN, twoP, simple, free, connected, single⟩, double, le_rfl, le_rfl, le_rfl, positive⟩
 
 private theorem exists_pair_cover_of_card_at_most_two {A : Type*} [DecidableEq A] [Nontrivial A]
     (s : Finset A) (small : s.card ≤ 2) : ∃ a b, a ≠ b ∧ s ⊆ {a, b} := by
@@ -479,37 +375,184 @@ theorem OrderedIncidenceFamily.IsPairTerminal.dimensions {F : OrderedIncidenceFa
   exact ⟨(card_path_ge_three_of_no_proper_incidence_pair_cut nTwo pTwo terminal.2 i).trans nCap,
     (card_incident_rows_ge_three_of_no_proper_incidence_pair_cut nTwo pTwo terminal.2 j).trans pCap⟩
 
-private theorem div_weight_ledger (M q : ℕ) (qPos : 0 < q) (dense : 15 * q ≤ M) :
-    5 * q * (2 * M / (5 * q)) ≤ 2 * M ∧ M ≤ 3 * q * (2 * M / (5 * q)) := by
-  have upper : 5 * q * (2 * M / (5 * q)) ≤ 2 * M := Nat.mul_div_le _ _
-  have floor : 2 * M < 5 * q * (2 * M / (5 * q) + 1) := by
-    have := (Nat.div_lt_iff_lt_mul (by omega : 0 < 5 * q)).mp (Nat.lt_succ_self (2 * M / (5 * q)))
-    simpa [Nat.mul_comm] using this
-  exact ⟨upper, by nlinarith only [floor, dense]⟩
+private theorem positive_cut_score_erase_label {a b : ℤ} {n p m m' degree : ℕ}
+    (hn : 3 ≤ n) (hp : 2 ≤ p) (loss : m' + degree = m) (low : (degree : ℤ) ≤ a + 2)
+    (positive : 0 < terminalCutScore a b n p m) : 0 < terminalCutScore a b (n - 1) p m' := by
+  unfold terminalCutScore at positive ⊢
+  simp only [show ¬ n + p ≤ 2 by omega, show ¬ n - 1 + p ≤ 2 by omega, ↓reduceIte] at positive ⊢
+  unfold paidCutScore at positive ⊢
+  have debit : (((n - 1) - 2 : ℕ) : ℤ) = ((n - 2 : ℕ) : ℤ) - 1 := by omega
+  rw [debit, Nat.cast_sub (by omega : 1 ≤ n)]
+  have mass : (m' : ℤ) + (degree : ℤ) = (m : ℤ) := by exact_mod_cast loss
+  push_cast
+  linarith only [low, positive, mass]
 
-/-- A sufficiently dense connected input has a pair-terminal block fitting
-both budgets and preserving each mean within a factor of nine. -/
-theorem exists_compatible_pair_terminal_incidence_family (F : OrderedIncidenceFamily) {k : ℕ}
+private theorem positive_cut_score_erase_row {a b : ℤ} {n p m m' degree : ℕ}
+    (hn : 2 ≤ n) (hp : 3 ≤ p) (loss : m' + degree = m) (low : (degree : ℤ) ≤ b + 2)
+    (positive : 0 < terminalCutScore a b n p m) : 0 < terminalCutScore a b n (p - 1) m' := by
+  have swapped (n p m : ℕ) : terminalCutScore a b n p m = terminalCutScore b a p n m := by
+    unfold terminalCutScore paidCutScore
+    rw [Nat.add_comm n p]
+    split <;> ring
+  rw [swapped] at positive ⊢
+  exact positive_cut_score_erase_label hp hn loss low positive
+
+/-- Restrict to a pair-terminal block preserving the cut score and attaining
+both degree floors. -/
+private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
+    {k : ℕ} {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
+    (connected : (pathIncidenceGraph F.paths).Connected)
+    (positive : 0 < terminalCutScore a b F.vertices F.rows F.mass) :
+    ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
+      J.vertices ≤ F.vertices ∧ J.rows ≤ F.rows ∧ J.mass ≤ F.mass ∧
+      0 < terminalCutScore a b J.vertices J.rows J.mass ∧
+      (∀ v : Fin J.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
+      (∀ i : Fin J.rows, b + 3 ≤ ((J.paths i).length : ℤ)) := by
+  classical
+  let Result (G : OrderedIncidenceFamily) :=
+    ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
+      J.vertices ≤ G.vertices ∧ J.rows ≤ G.rows ∧ J.mass ≤ G.mass ∧
+      0 < terminalCutScore a b J.vertices J.rows J.mass ∧
+      (∀ v : Fin J.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
+      (∀ i : Fin J.rows, b + 3 ≤ ((J.paths i).length : ℤ))
+  change Result F
+  induction F using (measure fun G : OrderedIncidenceFamily => G.vertices + G.rows + G.mass).wf.induction with
+  | h F ih =>
+    have descend (A : Finset (Fin F.vertices)) (B : Finset (Fin F.rows))
+        (branchConnected : (pathIncidenceGraph (restrictListPaths F.paths A B)).Connected)
+        (less : A.card + B.card + (∑ i, (restrictListPaths F.paths A B i).length) <
+          F.vertices + F.rows + F.mass)
+        (pos : 0 < terminalCutScore a b A.card B.card (∑ i, (restrictListPaths F.paths A B i).length)) : Result F := by
+      let rows := restrictListPaths F.paths A B
+      let G := relabelIncidenceFamily rows
+      have boundsN : A.card ≤ F.vertices := by simpa using card_le_univ A
+      have boundsP : B.card ≤ F.rows := by simpa using card_le_univ B
+      have boundMass : (∑ i, (rows i).length) ≤ F.mass := restrictedCutMass_le F.paths simple A B
+      obtain ⟨mass, simple', free'⟩ := relabelIncidenceFamily_spec rows
+        (fun i => restrictListPath_nodup (simple i.val) A) (restrictListPaths_halfFree simple free A B)
+      have dimsN : G.vertices = A.card := Fintype.card_coe _
+      have dimsP : G.rows = B.card := Fintype.card_coe _
+      have less' : G.vertices + G.rows + G.mass < F.vertices + F.rows + F.mass := by
+        rwa [dimsN, dimsP, mass]
+      have pos' : 0 < terminalCutScore a b G.vertices G.rows G.mass := by
+        rwa [dimsN, dimsP, mass]
+      obtain ⟨J, term, cut, vn, rn, mn, score, labelFloor, rowFloor⟩ := ih G less' simple' free'
+        (pathIncidenceGraph_relabelListPathsFin_connected branchConnected) pos'
+      exact ⟨J, term, cut, vn.trans (dimsN ▸ boundsN), rn.trans (dimsP ▸ boundsP),
+        mn.trans (mass ▸ boundMass), score, labelFloor, rowFloor⟩
+    by_cases single : HasProperIncidenceCut F.paths
+    · rcases single with row | vertex
+      · obtain ⟨r, cuts⟩ := row
+        obtain ⟨c, cp, score⟩ := exists_positive_incidenceRowCutBranch simple connected r ha hb positive cuts
+        let A := incidenceComponentVertices (omitIncidenceRow F.paths r) c
+        let B := incidenceRowCutBranchRows F.paths r c
+        have nv : A.card ≤ F.vertices := by simpa using card_le_univ A
+        have np : B.card ≤ F.rows := by simpa using card_le_univ B
+        obtain ⟨x, y, different, hx, hy⟩ := cuts
+        have lm : (∑ i, (incidenceRowCutBranchPaths F.paths r c i).length) < F.mass := by
+          by_cases eq : x = c
+          · exact incidenceRowCutBranch_mass_lt F.paths simple connected r c y
+              (fun same => different (eq.trans same.symm)) hy
+          · exact incidenceRowCutBranch_mass_lt F.paths simple connected r c x eq hx
+        exact descend A B (incidenceRowCutBranchPaths_connected F.paths r c
+          (incidenceRowCutBranch_outside F.paths r c cp)) (by
+            change A.card + B.card + (∑ i, (incidenceRowCutBranchPaths F.paths r c i).length) < _
+            omega) score
+      · obtain ⟨v, cuts⟩ := vertex
+        obtain ⟨c, cp, score⟩ := exists_positive_incidenceVertexCutBranch simple connected v ha hb positive cuts
+        let A := incidenceVertexCutBranchVertices F.paths v c
+        let B := incidenceComponentRows (omitIncidenceVertex F.paths v) c
+        have nv : A.card ≤ F.vertices := by simpa using card_le_univ A
+        have np : B.card ≤ F.rows := by simpa using card_le_univ B
+        obtain ⟨x, y, different, hx, hy⟩ := cuts
+        have lm : (∑ i, (incidenceVertexCutBranchPaths F.paths v c i).length) < F.mass := by
+          by_cases eq : x = c
+          · exact incidenceVertexCutBranch_mass_lt F.paths simple connected v c y
+              (fun same => different (eq.trans same.symm)) hy
+          · exact incidenceVertexCutBranch_mass_lt F.paths simple connected v c x eq hx
+        exact descend A B (incidenceVertexCutBranchPaths_connected F.paths v c
+          (incidenceVertexCutBranch_outside F.paths v c cp)) (by
+            change A.card + B.card + (∑ i, (incidenceVertexCutBranchPaths F.paths v c i).length) < _
+            omega) score
+    by_cases double : HasProperIncidencePairCut F.paths
+    · obtain ⟨u, v, uv, proper⟩ := double
+      have massEq : (pieceIncidences F.paths univ).card = F.mass := pieceIncidences_card simple univ
+      have cs : 0 < terminalCutScore a b F.vertices F.rows (pieceIncidences F.paths univ).card := by
+        rwa [massEq]
+      obtain ⟨c, hc, score⟩ := exists_positive_incidencePairBranch F.paths ha hb uv proper cs
+      let A := incidencePairBranchVertices F.paths u v c
+      let B := incidencePairBranchRows F.paths u v c
+      obtain ⟨x, hx, y, hy, diff⟩ := one_lt_card.mp proper
+      have strict : B.card + A.card < F.rows + F.vertices := by
+        by_cases eq : x = c
+        · exact incidencePairBranch_endpoint_count_lt F.paths u v hy (fun same => diff (eq.trans same.symm))
+        · exact incidencePairBranch_endpoint_count_lt F.paths u v hx eq
+      have leMass : (∑ i, (restrictListPaths F.paths A B i).length) ≤ F.mass :=
+        restrictedCutMass_le F.paths simple A B
+      have eqMass : (pieceIncidences (incidencePairBranchPaths F.paths u v c) univ).card =
+          ∑ i, (restrictListPaths F.paths A B i).length :=
+        pieceIncidences_card (fun (i : B) => restrictListPath_nodup (simple i.val) A) univ
+      rw [eqMass] at score
+      exact descend A B (incidencePairBranch_connected single uv hc) (by omega) score
+    obtain ⟨large, massPos⟩ := positive_cut_score_dimensions ha hb positive
+    obtain ⟨hasN, hasP⟩ := cutMass_dims (paths := F.paths) massPos
+    simp only [Fintype.card_fin] at hasN hasP
+    obtain small | ⟨twoN, twoP⟩ := incidenceCutFree_dimensions F.paths hasN hasP single
+    · omega
+    have terminal : F.IsTerminal k := ⟨twoN, twoP, simple, free, connected, single⟩
+    obtain ⟨threeN, threeP⟩ := OrderedIncidenceFamily.IsPairTerminal.dimensions (And.intro terminal double)
+    by_cases labelFloor : ∀ v : Fin F.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ F.paths i).card : ℤ)
+    swap
+    · push Not at labelFloor
+      obtain ⟨v, low⟩ := labelFloor
+      let A := univ.erase v
+      let B : Finset (Fin F.rows) := univ
+      have nDrop : A.card = F.vertices - 1 := by simp [A, card_erase_of_mem]
+      have pKeep : B.card = F.rows := by simp [B]
+      have loss := incidence_mass_after_removing_label F.paths simple v
+      change (∑ i, (restrictListPaths F.paths A B i).length) +
+        (univ.filter fun i => v ∈ F.paths i).card = F.mass at loss
+      apply descend A B (incidence_connected_after_removing_label hasP single v)
+      · omega
+      · rw [nDrop, pKeep]
+        exact positive_cut_score_erase_label threeN twoP loss (by omega) positive
+    by_cases rowFloor : ∀ i : Fin F.rows, b + 3 ≤ ((F.paths i).length : ℤ)
+    · exact ⟨F, terminal, double, le_rfl, le_rfl, le_rfl, positive, labelFloor, rowFloor⟩
+    · push Not at rowFloor
+      obtain ⟨r, low⟩ := rowFloor
+      let A : Finset (Fin F.vertices) := univ
+      let B := univ.erase r
+      have nKeep : A.card = F.vertices := by simp [A]
+      have pDrop : B.card = F.rows - 1 := by simp [B, card_erase_of_mem]
+      have loss := incidence_mass_after_removing_row F.paths simple r
+      change (∑ i, (restrictListPaths F.paths A B i).length) + (F.paths r).length = F.mass at loss
+      apply descend A B (incidence_connected_after_removing_row hasN single r)
+      · omega
+      · rw [nKeep, pDrop]
+        exact positive_cut_score_erase_row twoN threeP loss (by omega) positive
+
+/-- A dense connected input has a pair-terminal block with degree floors
+set by its two original averages. -/
+theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F : OrderedIncidenceFamily) {k : ℕ}
     (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
     (connected : (pathIncidenceGraph F.paths).Connected)
     (dense : 20 * max F.vertices F.rows < F.mass) :
     ∃ G : OrderedIncidenceFamily, G.IsPairTerminal k ∧
       G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧ 0 < G.mass ∧ G.mass ≤ F.mass ∧
-      F.mass * G.vertices ≤ 9 * G.mass * F.vertices ∧
-      F.mass * G.rows ≤ 9 * G.mass * F.rows := by
+      2 * F.mass * G.vertices ≤ 5 * G.mass * F.vertices ∧
+      2 * F.mass * G.rows ≤ 5 * G.mass * F.rows ∧
+      (∀ v : Fin G.vertices, 2 * F.mass / (5 * F.vertices) + 3 ≤ (univ.filter fun i => v ∈ G.paths i).card) ∧
+      (∀ i : Fin G.rows, 2 * F.mass / (5 * F.rows) + 3 ≤ (G.paths i).length) := by
   have massPos : 0 < F.mass := by omega
   obtain ⟨nPos, pPos⟩ := cutMass_dims (paths := F.paths) massPos
   simp only [Fintype.card_fin] at nPos pPos
-  have dn := (Nat.mul_le_mul_left 20 (le_max_left F.vertices F.rows)).trans_lt dense
-  have dp := (Nat.mul_le_mul_left 20 (le_max_right F.vertices F.rows)).trans_lt dense
   let a := 2 * F.mass / (5 * F.vertices)
   let b := 2 * F.mass / (5 * F.rows)
-  have aBounds : 5 * F.vertices * a ≤ 2 * F.mass ∧ F.mass ≤ 3 * F.vertices * a :=
-    div_weight_ledger F.mass F.vertices nPos (by omega)
-  have bBounds : 5 * F.rows * b ≤ 2 * F.mass ∧ F.mass ≤ 3 * F.rows * b :=
-    div_weight_ledger F.mass F.rows pPos (by omega)
-  have aCast : 5 * (F.vertices : ℤ) * (a : ℤ) ≤ 2 * (F.mass : ℤ) := by exact_mod_cast aBounds.1
-  have bCast : 5 * (F.rows : ℤ) * (b : ℤ) ≤ 2 * (F.mass : ℤ) := by exact_mod_cast bBounds.1
+  have aCast : 5 * (F.vertices : ℤ) * (a : ℤ) ≤ 2 * (F.mass : ℤ) := by
+    exact_mod_cast (Nat.mul_div_le (2 * F.mass) (5 * F.vertices))
+  have bCast : 5 * (F.rows : ℤ) * (b : ℤ) ≤ 2 * (F.mass : ℤ) := by
+    exact_mod_cast (Nat.mul_div_le (2 * F.mass) (5 * F.rows))
   have maxCast : 20 * ((max F.vertices F.rows : ℕ) : ℤ) < (F.mass : ℤ) := by exact_mod_cast dense
   have sumCast : (F.vertices : ℤ) + F.rows ≤ 2 * ((max F.vertices F.rows : ℕ) : ℤ) := by
     exact_mod_cast (show F.vertices + F.rows ≤ 2 * max F.vertices F.rows by omega)
@@ -527,28 +570,55 @@ theorem exists_compatible_pair_terminal_incidence_family (F : OrderedIncidenceFa
     have aCost := mul_le_mul_of_nonneg_left nTrim (Int.natCast_nonneg a)
     have bCost := mul_le_mul_of_nonneg_left pTrim (Int.natCast_nonneg b)
     nlinarith only [aCost, bCost, aCast, bCast, maxCast, sumCast]
-  obtain ⟨G, terminal, pair, nFit, pFit, upper, score⟩ :=
+  obtain ⟨G, terminal, pair, nFit, pFit, upper, score, labelFloor, rowFloor⟩ :=
     exists_positive_score_pair_terminal F (Int.natCast_nonneg a) (Int.natCast_nonneg b) simple free connected posScore
-  have pairTerminal : G.IsPairTerminal k := ⟨terminal, pair⟩
-  obtain ⟨nThree, pThree⟩ := pairTerminal.dimensions
+  have labels (v : Fin G.vertices) : a + 3 ≤ (univ.filter fun i => v ∈ G.paths i).card := by
+    exact_mod_cast labelFloor v
+  have rows (i : Fin G.rows) : b + 3 ≤ (G.paths i).length := by exact_mod_cast rowFloor i
+  have labelMass : (a + 3) * G.vertices ≤ G.mass := by
+    calc
+      _ = ∑ _ : Fin G.vertices, (a + 3) := by simp [Nat.mul_comm]
+      _ ≤ ∑ v : Fin G.vertices, (occurrences (fun i => (G.paths i).toFinset) v).card :=
+        sum_le_sum fun v _ => by simpa [occurrences] using labels v
+      _ = G.mass := by
+        rw [sum_occurrences]
+        exact sum_congr rfl fun i _ => List.toFinset_card_of_nodup (terminal.2.2.1 i)
+  have rowMass : (b + 3) * G.rows ≤ G.mass := by
+    calc
+      _ = ∑ _ : Fin G.rows, (b + 3) := by simp [Nat.mul_comm]
+      _ ≤ ∑ i, (G.paths i).length := sum_le_sum fun i _ => rows i
+      _ = G.mass := rfl
+  have mean {q w : ℕ} (qPos : 0 < q)
+      (enough : (2 * F.mass / (5 * q) + 3) * w ≤ G.mass) :
+      2 * F.mass * w ≤ 5 * G.mass * q := by
+    have whole : 2 * F.mass ≤ 5 * q * (2 * F.mass / (5 * q) + 3) := by
+      have bound := (Nat.div_lt_iff_lt_mul (show 0 < 5 * q by omega)).mp
+        (show 2 * F.mass / (5 * q) < 2 * F.mass / (5 * q) + 3 by omega)
+      simpa [Nat.mul_comm] using bound.le
+    calc
+      _ ≤ (5 * q * (2 * F.mass / (5 * q) + 3)) * w := Nat.mul_le_mul_right _ whole
+      _ = 5 * ((2 * F.mass / (5 * q) + 3) * w) * q := by ring
+      _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ enough)
   have gPos := (positive_cut_score_dimensions (Int.natCast_nonneg a) (Int.natCast_nonneg b) score).2
-  unfold terminalCutScore paidCutScore at score
-  simp only [show ¬ G.vertices + G.rows ≤ 2 by omega, ↓reduceIte] at score
-  have nNonneg : 0 ≤ (a : ℤ) * ((G.vertices - 2 : ℕ) : ℤ) := by positivity
-  have pNonneg : 0 ≤ (b : ℤ) * ((G.rows - 2 : ℕ) : ℤ) := by positivity
-  have gEndpoints : (2 : ℤ) ≤ (G.vertices : ℤ) + G.rows := by omega
-  have aMass : a * (G.vertices - 2) ≤ G.mass := by
-    have le : (a : ℤ) * ((G.vertices - 2 : ℕ) : ℤ) ≤ (G.mass : ℤ) := by linarith
-    exact_mod_cast le
-  have bMass : b * (G.rows - 2) ≤ G.mass := by
-    have le : (b : ℤ) * ((G.rows - 2 : ℕ) : ℤ) ≤ (G.mass : ℤ) := by linarith
-    exact_mod_cast le
-  have lift {w q c : ℕ} (three : 3 ≤ w) (bound : F.mass ≤ 3 * q * c) (paid : c * (w - 2) ≤ G.mass) :
-      F.mass * w ≤ 9 * G.mass * q := calc
-    _ ≤ (3 * q * c) * (3 * (w - 2)) := Nat.mul_le_mul bound (by omega)
-    _ = 9 * (c * (w - 2)) * q := by ring
-    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ paid)
-  exact ⟨G, pairTerminal, nFit, pFit, gPos, upper, lift nThree aBounds.2 aMass, lift pThree bBounds.2 bMass⟩
+  exact ⟨G, ⟨terminal, pair⟩, nFit, pFit, gPos, upper, mean nPos labelMass, mean pPos rowMass, labels, rows⟩
+
+/-- A sufficiently dense connected input has a pair-terminal block fitting
+both budgets and preserving each mean within a factor of nine. -/
+theorem exists_compatible_pair_terminal_incidence_family (F : OrderedIncidenceFamily) {k : ℕ}
+    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
+    (connected : (pathIncidenceGraph F.paths).Connected)
+    (dense : 20 * max F.vertices F.rows < F.mass) :
+    ∃ G : OrderedIncidenceFamily, G.IsPairTerminal k ∧
+      G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧ 0 < G.mass ∧ G.mass ≤ F.mass ∧
+      F.mass * G.vertices ≤ 9 * G.mass * F.vertices ∧
+      F.mass * G.rows ≤ 9 * G.mass * F.rows := by
+  obtain ⟨G, terminal, nFit, pFit, positive, massFit, nMean, pMean, _, _⟩ :=
+    exists_compatible_pair_terminal_incidence_family_with_degree_floors F simple free connected dense
+  refine ⟨G, terminal, nFit, pFit, positive, massFit, ?_, ?_⟩
+  · simp only [Nat.mul_assoc] at nMean ⊢
+    omega
+  · simp only [Nat.mul_assoc] at pMean ⊢
+    omega
 
 /-- The output-average bound restricted to dense pair-terminal blocks. -/
 def DensePairTerminalHalfSixOutputBound (K : ℕ) : Prop :=
@@ -558,21 +628,39 @@ def DensePairTerminalHalfSixOutputBound (K : ℕ) : Prop :=
       (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
       F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
 
-/-- It suffices to clean dense pair-terminal blocks. The copy count pays
-for the loss in both means and the final integer rounding. -/
-theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal {K : ℕ}
-    (onPairTerminal : DensePairTerminalHalfSixOutputBound K) :
-    ConnectedDenseIncidenceCoreHalfSixOutputBound (18 * K) := by
-  intro n p _ _ paths simple free _ connected dense
+/-- The output-average bound on dense pair-terminal blocks with at least
+41 incidences at each row and label. -/
+def DensePairTerminalMinDegreeHalfSixOutputBound (K : ℕ) : Prop :=
+  ∀ F : OrderedIncidenceFamily, F.IsPairTerminal 6 →
+    10 * max F.vertices F.rows < F.mass →
+    (∀ v : Fin F.vertices, 41 ≤ (univ.filter fun i => v ∈ F.paths i).card) →
+    (∀ i : Fin F.rows, 41 ≤ (F.paths i).length) →
+    ∃ G : OrderedIncidenceFamily, G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧
+      (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
+      F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
+
+/-- A cleaner for dense pair-terminal blocks with minimum degree 41
+suffices for connected dense incidence cores, at most tripling the
+mean comparison before the disjoint-copy rounding. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_min_degree {K : ℕ}
+    (onPairTerminal : DensePairTerminalMinDegreeHalfSixOutputBound K) :
+    ConnectedDenseIncidenceCoreHalfSixOutputBound (6 * K) := by
+  intro n p hn hp paths simple free _ connected dense
   let F : OrderedIncidenceFamily := ⟨n,p,paths⟩
   change 97 * max F.vertices F.rows < F.mass at dense
-  obtain ⟨G,terminal,nFit,pFit,gPos,gUpper,nMean,pMean⟩ :=
-    exists_compatible_pair_terminal_incidence_family F simple free connected (by omega)
+  obtain ⟨G,terminal,nFit,pFit,gPos,gUpper,nMean,pMean,labelFloor,rowFloor⟩ :=
+    exists_compatible_pair_terminal_incidence_family_with_degree_floors F simple free connected (by omega)
+  have nMeanThree : F.mass * G.vertices ≤ 3 * G.mass * F.vertices := by
+    simp only [Nat.mul_assoc] at nMean ⊢
+    omega
+  have pMeanThree : F.mass * G.rows ≤ 3 * G.mass * F.rows := by
+    simp only [Nat.mul_assoc] at pMean ⊢
+    omega
   have denseSide {w ambient : ℕ} (wPos : 0 < w)
-      (aDense : 97 * ambient < F.mass) (mean : F.mass * w ≤ 9 * G.mass * ambient) :
+      (aDense : 97 * ambient < F.mass) (mean : F.mass * w ≤ 3 * G.mass * ambient) :
       10 * w < G.mass := by
-    have compare : (9 * (10 * w)) * ambient < (9 * G.mass) * ambient := calc
-      _ = (90 * ambient) * w := by ring
+    have compare : (3 * (10 * w)) * ambient < (3 * G.mass) * ambient := calc
+      _ = (30 * ambient) * w := by ring
       _ ≤ (97 * ambient) * w :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by decide))
       _ < F.mass * w := Nat.mul_lt_mul_of_pos_right aDense wPos
@@ -583,29 +671,53 @@ theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal {K : ℕ}
     rw [mul_max]
     exact max_lt
       (denseSide (by have := terminal.dimensions.1; omega)
-        ((Nat.mul_le_mul_left 97 (le_max_left _ _)).trans_lt dense) nMean)
+        ((Nat.mul_le_mul_left 97 (le_max_left _ _)).trans_lt dense) nMeanThree)
       (denseSide (by have := terminal.dimensions.2; omega)
-        ((Nat.mul_le_mul_left 97 (le_max_right _ _)).trans_lt dense) pMean)
-  obtain ⟨H,vFit,qFit,cleanSimple,cleanFree,retained,hUpper,caps⟩ := onPairTerminal G terminal gDense
+        ((Nat.mul_le_mul_left 97 (le_max_right _ _)).trans_lt dense) pMeanThree)
+  have floor {q : ℕ} (pos : 0 < q) (bound : q ≤ max F.vertices F.rows) :
+      41 ≤ 2 * F.mass / (5 * q) + 3 := by
+    have scale : 97 * q < F.mass := (Nat.mul_le_mul_left 97 bound).trans_lt dense
+    have enough : 38 ≤ 2 * F.mass / (5 * q) :=
+      (Nat.le_div_iff_mul_le (by omega : 0 < 5 * q)).mpr (by omega)
+    omega
+  have labels (v : Fin G.vertices) : 41 ≤ (univ.filter fun i => v ∈ G.paths i).card :=
+    (floor hn (le_max_left _ _)).trans (labelFloor v)
+  have rows (i : Fin G.rows) : 41 ≤ (G.paths i).length :=
+    (floor hp (le_max_right _ _)).trans (rowFloor i)
+  obtain ⟨H,vFit,qFit,cleanSimple,cleanFree,retained,hUpper,caps⟩ := onPairTerminal G terminal gDense labels rows
   have productPos : 0 < K * H.mass := gPos.trans_le retained
   obtain ⟨vPos,qPos⟩ := cutMass_dims (paths := H.paths) (Nat.pos_of_mul_pos_left productPos)
   simp only [Fintype.card_fin] at vPos qPos
   have lift {small clean ambient : ℕ} (fit : clean ≤ small)
-      (mean : F.mass * small ≤ 9 * G.mass * ambient) :
-      F.mass * clean ≤ (9 * K) * H.mass * ambient := calc
+      (mean : F.mass * small ≤ 3 * G.mass * ambient) :
+      F.mass * clean ≤ (3 * K) * H.mass * ambient := calc
     _ ≤ F.mass * small := Nat.mul_le_mul_left _ fit
     _ ≤ _ := mean.trans <| by
-      rw [Nat.mul_assoc 9 K H.mass]
+      rw [Nat.mul_assoc 3 K H.mass]
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ retained)
   obtain ⟨v,vFit',q,qFit',out,outSimple,outFree,lower,upper,outCaps,_⟩ :=
-    exists_output_caps_from_compatible_path_block (half := true) (C := 9 * K)
+    exists_output_caps_from_compatible_path_block (half := true) (C := 3 * K)
       H.paths cleanSimple cleanFree caps vPos qPos (Nat.mul_pos (by decide) (Nat.pos_of_mul_pos_right productPos))
       (vFit.trans nFit) (qFit.trans pFit) (Nat.pos_of_mul_pos_left productPos) (hUpper.trans gUpper)
-      (lift vFit nMean) (lift qFit pMean)
+      (lift vFit nMeanThree) (lift qFit pMeanThree)
   exact ⟨v,vFit',q,qFit',out,outSimple,outFree,
     by
       change F.mass ≤ _
       simpa only [← Nat.mul_assoc] using lower,upper,outCaps⟩
+
+/-- It suffices to clean dense pair-terminal blocks. The copy count pays
+for the loss in both means and the final integer rounding. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal {K : ℕ}
+    (onPairTerminal : DensePairTerminalHalfSixOutputBound K) :
+    ConnectedDenseIncidenceCoreHalfSixOutputBound (18 * K) := by
+  have restricted : DensePairTerminalMinDegreeHalfSixOutputBound K := fun F terminal dense _ _ =>
+    onPairTerminal F terminal dense
+  intro n p hn hp paths simple free neighbors connected dense
+  obtain ⟨v,vFit,q,qFit,out,outSimple,outFree,lower,upper,outCaps⟩ :=
+    connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_min_degree restricted
+      n p hn hp paths simple free neighbors connected dense
+  exact ⟨v,vFit,q,qFit,out,outSimple,outFree,
+    lower.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right K (by decide))),upper,outCaps⟩
 
 
 end OnlineReachabilityPreservers
