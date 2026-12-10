@@ -3463,6 +3463,17 @@ unions have an intersection of size \(J\) satisfying \(rK<2M+rJ\).
 The common incidences serve as both bridge terminals and cycle starts.
 [Cycle-start cover](OnlineReachabilityPreservers/HalfSixRelevantCycleStarts.lean#L91) · [Common-incidence bound](OnlineReachabilityPreservers/HalfSixRelevantCycleStarts.lean#L111).
 
+For any fixed interval witness pair in a unique-intersection family,
+the terminal pair and the three cycle-start incidences are disjoint.
+The backward terminal pattern uses separate rows. For the shared
+return-interval pattern, a common terminal-start incidence would
+exclude a shared return interval between that bridge and that cycle.
+The resulting five-incidence sets give a cover of size at most
+\(5B\) when every disjoint packing of them has at most \(B\) sets.
+The post-pruning condition \(M+5rB\le rK\) then gives the same
+indexed and distinct nonempty output-average guarantees.
+[Disjoint projections](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L110) · [Five-incidence sets](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L141) · [Projected packing cover](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L181) · [Indexed witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L211) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L233).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any
