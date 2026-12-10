@@ -13652,3 +13652,22 @@ first-or-latest count within the unmarked sublists. In particular,
 \(176P+128U\ge15M\) pays for both trims even when rows still need fitting.
 
 [Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L15) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L43) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L62) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L73) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L99) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L209) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L236).
+
+**Repair after separating short and long overlaps.**
+Suppose each opposite pair shares at most three labels or at least eight.
+Erase the \(C\) incidences that participate in both kinds of overlap.
+The remaining short and long comparisons lie in separate blocks, so
+their partner repairs can be merged. The short side retains at least
+four sevenths of its mass. On the long side, charge surviving opposite
+partners to the original long pairs. Each original long pair accounts
+for at least seven distinct contact incidences, so the count remains
+adequate even when a surviving pair becomes shorter after erasure.
+
+The merged repair retains mass \(K\) with \(21K+14C\ge12M\). If
+\(224C\le3M\), this gives the \(9M/16\) needed for the half-five fitter,
+which preserves both original budgets and all four original-average
+caps and retains \(M/1000\). The indexed input is simple and
+half-five-free with positive original budgets at most \(M\).
+The literal form assumes distinct nonempty original rows.
+
+[Count the erased incidences](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L33) · [Combined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L79) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L221) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L240).
