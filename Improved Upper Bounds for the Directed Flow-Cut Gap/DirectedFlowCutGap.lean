@@ -953,6 +953,7 @@ import DirectedFlowCutGap.GroupedAlignedDefaultDraw
 import DirectedFlowCutGap.GroupedCutRows
 import DirectedFlowCutGap.GroupedDrawTransfer
 import DirectedFlowCutGap.GroupedEdgeFairTape
+import DirectedFlowCutGap.GuardedAlignedEdgeFamily
 import DirectedFlowCutGap.GuardedCutoffWork
 import DirectedFlowCutGap.GuardedFuelFreeRounding
 import DirectedFlowCutGap.GuardedIntegerRoundingPolynomial
@@ -1509,6 +1510,7 @@ import DirectedFlowCutGap.PaidGuardedExecution
 import DirectedFlowCutGap.PaidIndexedPackedRom
 import DirectedFlowCutGap.PaidMaskCount
 import DirectedFlowCutGap.PaidOriginalDemandFactor
+import DirectedFlowCutGap.PaidResidualAlignedFamily
 import DirectedFlowCutGap.PaidTotalGuardedExecution
 import DirectedFlowCutGap.PaidTotalRawGraphExecution
 import DirectedFlowCutGap.PaidVertexAmplification

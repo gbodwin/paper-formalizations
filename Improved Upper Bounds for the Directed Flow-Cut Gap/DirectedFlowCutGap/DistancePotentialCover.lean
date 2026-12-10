@@ -481,6 +481,26 @@ theorem edgeCheckedAlignedFamily_sound (A : Adjacency n) (w : Weights n)
     (originalArcQuota A w) _ (fun e _ => originalArcQuota_le A w e) _ (groups_cover A w) chosen
   exact ⟨len,valid,fun e actual => (marginal e actual).trans_eq (by ring)⟩
 
+/-- Form the groups on the retained graph and use the original graph's certified allowance. -/
+def checkedAlignedAtOriginal (retained original : Adjacency n) (w : Weights n) :
+    Option (List (Finset (Fin n × Fin n))) :=
+  let D := table retained w
+  let P := groupPotentials D (period w)
+  AlignedPotentialBandFamily.checkedFamily retained P (period_positive w) (originalArcQuota original w)
+
+theorem checkedAlignedAtOriginal_sound (retained original : Adjacency n) (w : Weights n)
+    {cuts : List (Finset (Fin n × Fin n))} (chosen : checkedAlignedAtOriginal retained original w = some cuts) :
+    cuts.length = n+1 ∧ (∀ X ∈ cuts, RationalEdgeDecomposition.Good retained w X) ∧
+      ∀ e ∈ graphEdges (graph retained), (cuts.countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(8*(ExactFlowCutGap.efg n (totalEdgeWeight (graph original) (weights w)) : ℝ≥0))*weights w e := by
+  let P := groupPotentials (table retained w) (period w)
+  obtain ⟨len, valid, marginal⟩ := AlignedPotentialBandFamily.checkedFamily_sound retained P (period_positive w)
+    (originalArcQuota original w) _ (fun e _ => originalArcQuota_le original w e) _ (groups_cover retained w) chosen
+  refine ⟨len, ?_, fun e actual => (marginal e actual).trans_eq (by ring)⟩
+  intro X listed
+  obtain ⟨actual, separates⟩ := valid X listed
+  exact ⟨actual,fun s t demand => separates s t ((RationalEdgeThresholds.demands_iff retained w (s,t)).mp demand)⟩
+
 private theorem dedup_length_le {α : Type} [BEq α] (xs : List α) : xs.eraseDups.length ≤ xs.length := by
   cases xs with
   | nil => rfl
@@ -911,4 +931,151 @@ theorem checkedAlignedFamily_fromEntries (A : Adjacency n) (w : Weights n) (peri
     (fun P p => AlignedPotentialBandFamily.checkedFamily A P p (originalArcQuota A w))
 
 end Grouped
+
+namespace Compatible
+
+private def allows (D : DistanceTable n) (H : Nat) (s r : Fin n) : Bool :=
+  ((Grouped.targets D s).all fun t => decide (H ≤ coordinate D H r t)) &&
+    ((Grouped.targets D r).all fun t => decide (H ≤ coordinate D H s t))
+
+private def place (D : DistanceTable n) (H : Nat) (s : Fin n) :
+    List (List (Fin n)) → List (List (Fin n))
+  | [] => [[s]]
+  | g::gs => if g.all (allows D H s) then (s::g)::gs else g::place D H s gs
+
+private def merge (D : DistanceTable n) (H : Nat) : List (Fin n) → List (List (Fin n))
+  | [] => []
+  | s::ss => place D H s (merge D H ss)
+
+private def fits (D : DistanceTable n) (H : Nat) (g : List (Fin n)) : Prop :=
+  ∀ s ∈ g, ∀ r ∈ g, ∀ t ∈ Grouped.targets D s, H ≤ coordinate D H r t
+
+private theorem self (A : Adjacency n) (w : Weights n) (s : Fin n)
+    (t : Fin n) (target : t ∈ Grouped.targets (table A w) s) :
+    period w ≤ coordinate (table A w) (period w) s t :=
+  (Nat.le_add_left _ _).trans (separates (Grouped.mem_targets.mp target).1)
+
+private theorem place_fits (D : DistanceTable n) (H : Nat) (s : Fin n)
+    (selfFit : ∀ t ∈ Grouped.targets D s, H ≤ coordinate D H s t)
+    (groups : List (List (Fin n))) (prior : ∀ g ∈ groups, fits D H g) :
+    ∀ g ∈ place D H s groups, fits D H g := by
+  induction groups with
+  | nil =>
+    intro g member
+    have same : g = [s] := by simpa [place] using member
+    subst g
+    simpa [fits] using selfFit
+  | cons g gs ih =>
+    have oldHead := prior g List.mem_cons_self
+    have oldTail : ∀ k ∈ gs, fits D H k := fun k mem => prior k (List.mem_cons_of_mem _ mem)
+    simp only [place]
+    split
+    · rename_i joined
+      intro k member
+      rcases List.mem_cons.mp member with rfl | tail
+      · intro u uMember v vMember t target
+        rcases List.mem_cons.mp uMember with rfl | uOld <;>
+          rcases List.mem_cons.mp vMember with rfl | vOld
+        · exact selfFit t target
+        · have check := List.all_eq_true.mp joined v vOld
+          have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp check).1 t target
+          exact of_decide_eq_true test
+        · have check := List.all_eq_true.mp joined u uOld
+          have test := List.all_eq_true.mp (Bool.and_eq_true_iff.mp check).2 t target
+          exact of_decide_eq_true test
+        · exact oldHead u uOld v vOld t target
+      · exact oldTail k tail
+    · intro k member
+      rcases List.mem_cons.mp member with rfl | later
+      · exact oldHead
+      · exact ih oldTail k later
+
+private theorem place_covers (D : DistanceTable n) (H : Nat) (s : Fin n)
+    (groups : List (List (Fin n))) (v : Fin n)
+    (listed : v = s ∨ ∃ g ∈ groups, v ∈ g) :
+    ∃ g ∈ place D H s groups, v ∈ g := by
+  induction groups with
+  | nil =>
+    have same : v = s := by simpa using listed
+    subst v
+    exact ⟨[s], by simp [place], by simp⟩
+  | cons g gs ih =>
+    simp only [place]
+    split
+    · rcases listed with rfl | ⟨k, present, inside⟩
+      · exact ⟨v::g, List.mem_cons_self, List.mem_cons_self⟩
+      · rcases List.mem_cons.mp present with rfl | later
+        · exact ⟨s::k, List.mem_cons_self, List.mem_cons_of_mem _ inside⟩
+        · exact ⟨k, List.mem_cons_of_mem _ later, inside⟩
+    · rcases listed with rfl | ⟨k, present, inside⟩
+      · obtain ⟨k, found, member⟩ := ih (Or.inl rfl)
+        exact ⟨k, List.mem_cons_of_mem _ found, member⟩
+      · rcases List.mem_cons.mp present with rfl | later
+        · exact ⟨k, List.mem_cons_self, inside⟩
+        · obtain ⟨j, found, member⟩ := ih (Or.inr ⟨k, later, inside⟩)
+          exact ⟨j, List.mem_cons_of_mem _ found, member⟩
+
+private theorem merge_fits (A : Adjacency n) (w : Weights n) (rows : List (Fin n)) :
+    ∀ g ∈ merge (table A w) (period w) rows, fits (table A w) (period w) g := by
+  induction rows with
+  | nil => simp [merge]
+  | cons s ss ih => exact place_fits _ _ s (self A w s) _ ih
+
+private theorem merge_covers (D : DistanceTable n) (H : Nat) (rows : List (Fin n))
+    (s : Fin n) (listed : s ∈ rows) : ∃ g ∈ merge D H rows, s ∈ g := by
+  induction rows with
+  | nil => simp at listed
+  | cons r rs ih =>
+    apply place_covers
+    exact (List.mem_cons.mp listed).imp_right ih
+
+private def groups (D : DistanceTable n) (H : Nat) := merge D H (sources D)
+
+private def potentials (D : DistanceTable n) (H : Nat) : Fin (groups D H).length → Fin n → Nat :=
+  let chosen := groups D H
+  fun j v => Grouped.nearest H (coordinate D H) v (chosen.get j)
+
+private theorem covers (A : Adjacency n) (w : Weights n) :
+    let P := potentials (table A w) (period w)
+    ∀ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) →
+      Nonempty (SimplePath (graph A) s t) → ∃ j, P j s+period w ≤ P j t := by
+  intro P s t demand reached
+  obtain ⟨group, present, member⟩ :=
+    merge_covers (table A w) (period w) (sources (table A w)) s (reachable_source demand reached)
+  obtain ⟨j, groupEq⟩ := List.mem_iff_get.mp present
+  have zero : coordinate (table A w) (period w) s s = 0 := by
+    simp [coordinate_clip, edgeDistance_self]
+  have left : Grouped.nearest (period w) (coordinate (table A w) (period w)) s group = 0 :=
+    Nat.le_zero.mp (zero ▸ Grouped.nearest_le member)
+  have right : period w ≤ Grouped.nearest (period w) (coordinate (table A w) (period w)) t group :=
+    Grouped.le_nearest (fun r found => merge_fits A w _ group present s member r found t
+      (Grouped.mem_targets.mpr ⟨demand, reached⟩))
+  refine ⟨j, ?_⟩
+  change Grouped.nearest (period w) (coordinate (table A w) (period w)) s
+      ((groups (table A w) (period w)).get j) + period w ≤
+    Grouped.nearest (period w) (coordinate (table A w) (period w)) t
+      ((groups (table A w) (period w)).get j)
+  rw [show (groups (table A w) (period w)).get j = group from groupEq, left, Nat.zero_add]
+  exact right
+
+/-- Merge sources when every distance to the other source's demand targets is at least one. -/
+def checkedAlignedAtOriginal (retained original : Adjacency n) (w : Weights n) :
+    Option (List (Finset (Fin n × Fin n))) :=
+  AlignedPotentialBandFamily.checkedFamily retained (potentials (table retained w) (period w))
+    (period_positive w) (originalArcQuota original w)
+
+theorem checkedAlignedAtOriginal_sound (retained original : Adjacency n) (w : Weights n)
+    {cuts : List (Finset (Fin n × Fin n))} (chosen : checkedAlignedAtOriginal retained original w = some cuts) :
+    cuts.length = n+1 ∧ (∀ X ∈ cuts, RationalEdgeDecomposition.Good retained w X) ∧
+      ∀ e ∈ graphEdges (graph retained), (cuts.countP (fun X => decide (e ∈ X)) : ℝ≥0) ≤
+        (n+1 : ℕ)*(8*(ExactFlowCutGap.efg n (totalEdgeWeight (graph original) (weights w)) : ℝ≥0))*weights w e := by
+  let P := potentials (table retained w) (period w)
+  obtain ⟨len, valid, marginal⟩ := AlignedPotentialBandFamily.checkedFamily_sound retained P (period_positive w)
+    (originalArcQuota original w) _ (fun e _ => originalArcQuota_le original w e) _ (covers retained w) chosen
+  refine ⟨len, ?_, fun e actual => (marginal e actual).trans_eq (by ring)⟩
+  intro X listed
+  obtain ⟨actual, separates⟩ := valid X listed
+  exact ⟨actual,fun s t demand => separates s t ((RationalEdgeThresholds.demands_iff retained w (s,t)).mp demand)⟩
+
+end Compatible
 end DirectedFlowCutGap.DistancePotentialCover

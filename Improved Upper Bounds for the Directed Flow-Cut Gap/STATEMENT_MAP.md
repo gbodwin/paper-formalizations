@@ -1647,3 +1647,22 @@ factor classification, grouping, quota calculation and checks, and reached
 cut construction by an explicit budget in the literal source length.
 The original per-arc acceptance condition and the full addressed-machine
 time obligation remain separate.
+
+### Compatible source groups and paid residual alignment
+
+`DistancePotentialCover.Compatible.checkedAlignedAtOriginal_sound` allows
+different reachable threshold target lists in a single group. Every group
+member must be at clipped distance one from the other members' demand
+targets. The resulting minimum potential covers all retained demands. On
+arc-guard acceptance the uniform family has exactly `n+1` entries and its
+factor-eight bound uses the original total edge weight.
+
+`PaidResidualAlignedFamily.build_sound` checks the grouped guard after
+removing arcs that the original allowance can pay in every cut. It unions
+those arcs into each accepted retained cut and verifies every original
+demand at that same factor. `GuardedAlignedEdgeFamily.cuts_spec` keeps an
+admitted original grouped result, then tries the two additional guards,
+and uses the existing total sampler family if all short guards refuse.
+The uniform factor-eight bound applies to the whole dispatcher.
+`GuardedAlignedEdgeFamily.cuts_short` gives `n+1` entries on short admission.
+The unrestricted short-family and complete bit-time obligations remain open.
