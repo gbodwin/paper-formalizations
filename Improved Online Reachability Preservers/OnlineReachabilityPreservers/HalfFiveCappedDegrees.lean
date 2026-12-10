@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.ActiveRemainderTrim
 import OnlineReachabilityPreservers.HalfFiveFittedRowRepair
 import OnlineReachabilityPreservers.HalfFivePackedRowCohorts
 import OnlineReachabilityPreservers.HalfFiveSevenLabelBlockRepair
@@ -42,8 +43,8 @@ private theorem near_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
   have cancelled := le_of_mul_le_mul_left margin (show 0 < 13 * (M : ℝ) by positivity)
   exact_mod_cast (show (2002 : ℝ) * (M : ℝ) ≤ 4000 * (R : ℝ) by linarith only [cancelled])
 
-private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
-    {n p M threshold : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
+private theorem regularization_list_frozen_half_five_of_capped_degrees_and_active_row_profile
+    {n p M threshold active : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
     (pieces : I → List (Fin n)) (pieceSimple : ∀ i, (pieces i).Nodup)
     (pieceFree : HalfBridgeFree (Before pieces) 5)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
@@ -51,17 +52,17 @@ private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_p
     (degreeCap : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4 * M / n)
     (piecesUpper : (∑ i, (pieces i).length) ≤ M)
     (full : Finset I) (thresholdPositive : 0 < threshold)
-    (filled : ∀ i ∈ full, threshold ≤ (pieces i).length) (rest : (univ \ full).card ≤ p)
+    (filled : ∀ i ∈ full, threshold ≤ (pieces i).length) (rest : (univ \ full).card ≤ active) (activeFit : active ≤ p)
     (pathRoom : (∑ i, (pieces i).length) ≤ threshold * p)
     (margin : ∀ R loss : ℕ, R + loss = ∑ i, (pieces i).length →
-      4 * (threshold * p) * loss ≤ (∑ i, (pieces i).length) ^ 2 → 2002 * M ≤ 4000 * R) :
+      4 * threshold * p ^ 2 * loss ≤ active * (∑ i, (pieces i).length) ^ 2 → 2002 * M ≤ 4000 * R) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
-  obtain ⟨kept, fits, trimmed⟩ := trim_full_weight_blocks_quadratic_of_lower_bound
-    (fun i => (pieces i).length) full thresholdPositive filled rest pathRoom
+  obtain ⟨kept, fits, _, trimmed⟩ := trim_full_weight_blocks_quadratic_of_active_remainders
+    (fun i => (pieces i).length) full thresholdPositive activeFit filled rest pathRoom
   let selected (i : kept) := pieces i.val
   have selectedFree : HalfBridgeFree (Before selected) 5 := by
     intro k limit b earlier
@@ -88,6 +89,76 @@ private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_p
     (by omega)
   simpa only [one_mul] using enough
 
+private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
+    {n p M threshold : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
+    (pieces : I → List (Fin n)) (pieceSimple : ∀ i, (pieces i).Nodup)
+    (pieceFree : HalfBridgeFree (Before pieces) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (degreeCap : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4 * M / n)
+    (piecesUpper : (∑ i, (pieces i).length) ≤ M)
+    (full : Finset I) (thresholdPositive : 0 < threshold)
+    (filled : ∀ i ∈ full, threshold ≤ (pieces i).length) (rest : (univ \ full).card ≤ p)
+    (pathRoom : (∑ i, (pieces i).length) ≤ threshold * p)
+    (margin : ∀ R loss : ℕ, R + loss = ∑ i, (pieces i).length →
+      4 * (threshold * p) * loss ≤ (∑ i, (pieces i).length) ^ 2 → 2002 * M ≤ 4000 * R) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_capped_degrees_and_active_row_profile
+    pieces pieceSimple pieceFree hn hp dense long width degreeCap piecesUpper full thresholdPositive
+    filled rest (le_refl p) pathRoom (fun R loss split paid =>
+      margin R loss split (Nat.le_of_mul_le_mul_left (by convert paid using 1; ring) hp))
+
+private theorem regularization_list_frozen_half_five_of_capped_bounded_active_partner_profile {n p r M w : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M) (positive : 0 < w) (rowCount : r ≤ p)
+    (cohortBudget : 4 * (w * p) ≤ 12 * M)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (margin : ∀ R loss cap : ℕ, R + loss = ∑ i, (rows i).length →
+      16 * M ≤ 4 * (cap * p) + 4 * (w * p) →
+      4 * cap * p ^ 2 * loss ≤ r * (∑ i, (rows i).length) ^ 2 → 2002 * M ≤ 4000 * R)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * M / n)
+    (bounded : ∀ ⦃i j x⦄, OppositeAtVertex rows x i j →
+      ((rows i).toFinset ∩ (rows j).toFinset).card ≤ w) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let L := 4 * M / p
+  let threshold := L - w + 1
+  have wide : w ≤ L := (Nat.le_div_iff_mul_le hp).mpr (by omega)
+  obtain ⟨sizes, pieces, pieceSimple, pieceFree, _, width, piecesMass, degreeEq, remainder⟩ :=
+    split_half_five_of_bounded_partner_cohorts_with_degrees rows simple free unique positive wide
+      (fun {_ _ _} h => bounded h)
+  let J := Σₗ i : Fin r, Fin (sizes i)
+  let full : Finset J := univ.filter fun i => threshold ≤ (pieces i).length
+  have rest : (univ \ full).card ≤ r := by
+    have same : univ \ full = univ.filter fun i => (pieces i).length < threshold := by
+      ext i
+      simp [full]
+    rwa [same]
+  have capacity : 16 * M ≤ 4 * (threshold * p) + 4 * (w * p) := by
+    have rounded := four_average_width_product hp (M := M)
+    change 4 * M < L * p + p at rounded
+    have widths : L + 1 = threshold + w := by dsimp only [threshold]; omega
+    have shift : L * p + p = threshold * p + w * p := by
+      calc
+        _ = (L + 1) * p := by ring
+        _ = _ := by rw [widths, Nat.add_mul]
+    omega
+  have piecesUpper : (∑ i : J, (pieces i).length) ≤ M := piecesMass.trans_le upper
+  refine regularization_list_frozen_half_five_of_capped_degrees_and_active_row_profile
+    pieces pieceSimple pieceFree hn hp dense long width
+    (fun v => (degreeEq v).trans_le (degreeCap v)) piecesUpper full
+    (show 0 < threshold by dsimp only [threshold]; omega) (fun i on => (mem_filter.mp on).2)
+    rest rowCount (piecesUpper.trans (by omega)) ?_
+  intro R loss split trimmed
+  rw [piecesMass] at split trimmed
+  exact margin _ _ _ split capacity trimmed
+
 private theorem regularization_list_frozen_half_five_of_capped_bounded_partner_profile {n p M w : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
@@ -103,38 +174,11 @@ private theorem regularization_list_frozen_half_five_of_capped_bounded_partner_p
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  classical
-  let L := 4 * M / p
-  let threshold := L - w + 1
-  have wide : w ≤ L := (Nat.le_div_iff_mul_le hp).mpr (by omega)
-  obtain ⟨sizes, pieces, pieceSimple, pieceFree, _, width, piecesMass, degreeEq, remainder⟩ :=
-    split_half_five_of_bounded_partner_cohorts_with_degrees rows simple free unique positive wide
-      (fun {_ _ _} h => bounded h)
-  let J := Σₗ i : Fin p, Fin (sizes i)
-  let full : Finset J := univ.filter fun i => threshold ≤ (pieces i).length
-  have rest : (univ \ full).card ≤ p := by
-    have same : univ \ full = univ.filter fun i => (pieces i).length < threshold := by
-      ext i
-      simp [full]
-    rwa [same]
-  have capacity : 16 * M ≤ 4 * (threshold * p) + 4 * (w * p) := by
-    have rounded := four_average_width_product hp (M := M)
-    change 4 * M < L * p + p at rounded
-    have widths : L + 1 = threshold + w := by dsimp only [threshold]; omega
-    have shift : L * p + p = threshold * p + w * p := by
-      calc
-        _ = (L + 1) * p := by ring
-        _ = _ := by rw [widths, Nat.add_mul]
-    omega
-  have piecesUpper : (∑ i : J, (pieces i).length) ≤ M := piecesMass.trans_le upper
-  refine regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
-    pieces pieceSimple pieceFree hn hp dense long width
-    (fun v => (degreeEq v).trans_le (degreeCap v)) piecesUpper full
-    (show 0 < threshold by dsimp only [threshold]; omega) (fun i on => (mem_filter.mp on).2)
-    rest (piecesUpper.trans (by omega)) ?_
-  intro R loss split trimmed
-  rw [piecesMass] at split trimmed
-  exact margin _ _ _ split capacity trimmed
+  exact regularization_list_frozen_half_five_of_capped_bounded_active_partner_profile
+    rows simple free unique hn hp dense long positive (le_refl p) cohortBudget upper
+    (fun R loss cap split capacity paid =>
+      margin R loss cap split capacity (Nat.le_of_mul_le_mul_left (by convert paid using 1; ring) hp))
+    degreeCap bounded
 
 /-- Preserve every original vertex degree under aligned path splitting,
 then pay only for trimming the paths. -/
@@ -329,62 +373,180 @@ theorem regularization_literal_frozen_half_five_of_capped_degrees_and_closed_ove
         rows (fun i => (valid i).2) free hn hp dense long degreeCap block closed width)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
-private theorem eighteen_label_path_margin {x u y a : ℝ}
-    (lo : 1 / 24 ≤ x) (hi : x ≤ 1 / 8) (upper : u ≤ 1) (sum : y + a = u)
-    (repair : 38 + 19 * x ≤ 74 * u) (paid : (16 - 72 * x) * a ≤ u ^ 2) :
+private theorem eighteen_label_remainder_margin {x h u y a : ℝ}
+    (lo : 1 / 24 ≤ x) (hi : x ≤ 1 / 8) (hNonnegative : 0 ≤ h) (hBound : h ≤ 1)
+    (upper : u ≤ 1) (sum : y + a = u)
+    (repair : 38 + 19 * (h * x) ≤ 74 * u) (paid : (16 - 72 * x) * a ≤ h * u ^ 2) :
     2002 / 4000 ≤ y := by
-  let k := (38 + 19 * x) / 74
+  let k := (38 + 19 * (h * x)) / 74
+  let kFull := (38 + 19 * x) / 74
   let c := 16 - 72 * x
   have lower : k ≤ u := by dsimp [k]; linarith
   have cpos : 0 < c := by dsimp [c]; linarith
-  have positive : 0 ≤ c - u - k := by dsimp [c, k]; linarith
+  have kNonnegative : 0 ≤ k := by
+    dsimp [k]
+    positivity
+  have kUpper : k ≤ 1 := lower.trans upper
+  have positive : 0 ≤ c - h * (u + k) := by
+    have sumUpper : u + k ≤ 2 := by linarith
+    have scaled : h * (u + k) ≤ 2 := (mul_le_mul_of_nonneg_left sumUpper hNonnegative).trans (by linarith)
+    dsimp [c]
+    linarith
   have comparison := mul_nonneg (sub_nonneg.mpr lower) positive
   have interval := mul_nonneg (sub_nonneg.mpr lo) (sub_nonneg.mpr hi)
-  have endpoint : c * (2002 / 4000) ≤ c * k - k ^ 2 := by
-    dsimp [c, k]
+  have endpoint : c * (2002 / 4000) ≤ c * kFull - kFull ^ 2 := by
+    dsimp [c, kFull]
     nlinarith only [lo, hi, interval]
+  have kFullBound : k ≤ kFull := by
+    have xNonnegative : 0 ≤ x := by linarith
+    have scaled := mul_le_mul_of_nonneg_right hBound xNonnegative
+    dsimp [k, kFull]
+    linarith
+  have square := mul_self_le_mul_self kNonnegative kFullBound
+  have lossBound : h * k ^ 2 ≤ h * kFull ^ 2 := by
+    simpa only [pow_two] using mul_le_mul_of_nonneg_left square hNonnegative
+  have threshold : c * (2002 / 4000) ≤ c * k - h * k ^ 2 := by
+    have start := mul_le_mul_of_nonneg_left
+      (show (2002 / 4000 : ℝ) ≤ 38 / 74 by norm_num) cpos.le
+    have startWeighted := mul_le_mul_of_nonneg_left start (sub_nonneg.mpr hBound)
+    have endWeighted := mul_le_mul_of_nonneg_left endpoint hNonnegative
+    have blend : c * k = (1 - h) * (c * (38 / 74)) + h * (c * kFull) := by
+      dsimp [k, kFull]
+      ring
+    nlinarith only [startWeighted, endWeighted, blend, lossBound]
   have kept : c * u = c * y + c * a := by rw [← sum]; ring
   have enough : c * (2002 / 4000) ≤ c * y := by
-    change c * a ≤ u ^ 2 at paid
-    nlinarith only [comparison, endpoint, kept, paid]
+    change c * a ≤ h * u ^ 2 at paid
+    nlinarith only [comparison, threshold, kept, paid]
   exact le_of_mul_le_mul_left enough cpos
 
-private theorem eighteen_label_path_fit {p M K R loss cap : ℕ} (pos : 0 < M)
-    (density : 8 * p ≤ M) (bounded : M ≤ 24 * p)
-    (upper : K ≤ M) (split : R + loss = K) (repair : 38 * M + 19 * p ≤ 74 * K)
+
+private theorem eighteen_label_remainder_path_fit {p M T K R loss cap : ℕ} (pos : 0 < M) (pPos : 0 < p)
+    (density : 8 * p ≤ M) (bounded : M ≤ 24 * p) (live : T ≤ p)
+    (upper : K ≤ M) (split : R + loss = K) (repair : 38 * M + 19 * T ≤ 74 * K)
     (capacity : 16 * M ≤ 4 * (cap * p) + 72 * p)
-    (paid : 4 * (cap * p) * loss ≤ K ^ 2) :
-    2002 * M ≤ 4000 * R := by
+    (paid : 4 * cap * p ^ 2 * loss ≤ T * K ^ 2) : 2002 * M ≤ 4000 * R := by
   have mPos : 0 < (M : ℝ) := Nat.cast_pos.mpr pos
-  have mSquare : 0 < (M : ℝ)^2 := by positivity
+  have pPositive : 0 < (p : ℝ) := Nat.cast_pos.mpr pPos
+  have mSquare : 0 < (p : ℝ) * (M : ℝ)^2 := by positivity
   have minRatio : (1 / 24 : ℝ) ≤ (p : ℝ) / M := by
     have cast : (M : ℝ) ≤ 24 * (p : ℝ) := by exact_mod_cast bounded
     exact (le_div_iff₀ mPos).mpr (by linarith)
   have maxRatio : (p : ℝ) / M ≤ 1 / 8 := by
     have cast : 8 * (p : ℝ) ≤ (M : ℝ) := by exact_mod_cast density
     exact (div_le_iff₀ mPos).mpr (by linarith)
+  have hNonnegative : 0 ≤ (T : ℝ) / p := by positivity
+  have hBound : (T : ℝ) / p ≤ 1 := (div_le_one pPositive).mpr (by exact_mod_cast live)
   have kUpper : (K : ℝ) / M ≤ 1 := (div_le_one mPos).mpr (by exact_mod_cast upper)
   have kSplit : (R : ℝ) / M + (loss : ℝ) / M = (K : ℝ) / M := by
     rw [← add_div]
     congr 1
     exact_mod_cast split
-  have kLower : (38 : ℝ) + 19 * ((p : ℝ) / M) ≤ 74 * ((K : ℝ) / M) := by
-    have cast : (38 : ℝ) * M + 19 * (p : ℝ) ≤ 74 * (K : ℝ) := by exact_mod_cast repair
+  have kLower : (38 : ℝ) + 19 * ((T : ℝ) / p * ((p : ℝ) / M)) ≤ 74 * ((K : ℝ) / M) := by
+    have cast : (38 : ℝ) * M + 19 * (T : ℝ) ≤ 74 * (K : ℝ) := by exact_mod_cast repair
     have normalized := (div_le_div_iff_of_pos_right mPos).mpr cast
-    convert normalized using 1 <;> field_simp [mPos.ne']
+    convert normalized using 1 <;> field_simp [mPos.ne', pPositive.ne']
   have castCap : (16 : ℝ) * M ≤ 4 * ((cap : ℝ) * p) + 72 * (p : ℝ) := by exact_mod_cast capacity
-  have castPaid : (4 : ℝ) * ((cap : ℝ) * p) * (loss : ℝ) ≤ (K : ℝ)^2 := by exact_mod_cast paid
-  have lossNonneg : 0 ≤ (loss : ℝ) := by positivity
-  have pay : ((16 : ℝ) * M - 72 * (p : ℝ)) * (loss : ℝ) ≤ (K : ℝ)^2 := by
-    exact (mul_le_mul_of_nonneg_right (by linarith : (16 : ℝ) * M - 72 * p ≤ 4 * ((cap : ℝ) * p))
-      lossNonneg).trans castPaid
-  have normalizedPaid : (16 - 72 * ((p : ℝ) / M)) * ((loss : ℝ) / M) ≤ ((K : ℝ) / M)^2 := by
+  have castPaid : (4 : ℝ) * (cap : ℝ) * (p : ℝ)^2 * (loss : ℝ) ≤ (T : ℝ) * (K : ℝ)^2 := by
+    exact_mod_cast paid
+  have pay : ((16 : ℝ) * M - 72 * (p : ℝ)) * (p : ℝ) * (loss : ℝ) ≤ (T : ℝ) * (K : ℝ)^2 := by
+    have shape : (4 : ℝ) * ((cap : ℝ) * p) * (p : ℝ) * loss =
+        4 * (cap : ℝ) * (p : ℝ)^2 * loss := by ring
+    rw [← shape] at castPaid
+    exact (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (by linarith : (16 : ℝ) * M - 72 * p ≤ 4 * ((cap : ℝ) * p))
+        pPositive.le) (by positivity)).trans castPaid
+  have normalizedPaid : (16 - 72 * ((p : ℝ) / M)) * ((loss : ℝ) / M) ≤
+      ((T : ℝ) / p) * ((K : ℝ) / M)^2 := by
     have normalized := (div_le_div_iff_of_pos_right mSquare).mpr pay
-    convert normalized using 1 <;> field_simp [mPos.ne']
-  have retained := eighteen_label_path_margin minRatio maxRatio kUpper kSplit kLower normalizedPaid
+    convert normalized using 1 <;> field_simp [mPos.ne', pPositive.ne']
+  have retained := eighteen_label_remainder_margin minRatio maxRatio hNonnegative hBound
+    kUpper kSplit kLower normalizedPaid
   have enough := (le_div_iff₀ mPos).mp retained
   exact_mod_cast (show (2002 : ℝ) * M ≤ 4000 * (R : ℝ) by linarith)
 
+/-- The capped-degree eighteen-label bound with possibly empty input rows.
+Short pieces are counted using the original nonempty rows. -/
+theorem regularization_list_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps_indexed {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 18) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
+      by omega, upper, caps⟩
+  have pRoom : 8 * p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
+  by_cases longMean : 24 * p ≤ M
+  · exact regularization_list_frozen_half_five_of_capped_degrees rows simple free hn hp dense long
+      (show 0 < 18 by decide) (by omega) degreeCap bounded
+  · classical
+    let active := (univ : Finset (Fin p)).filter fun i => rows i ≠ []
+    let T := active.card
+    let order : Fin T ≃o active := Fintype.orderIsoFinOfCardEq _ (Fintype.card_coe _)
+    let original (i : Fin T) := (order i).val
+    have originalInjective : Function.Injective original := Subtype.val_injective.comp order.injective
+    have tFit : T ≤ p := by simpa only [Fintype.card_fin] using card_le_univ active
+    have countActive : T = ∑ i : Fin p, if rows i = [] then 0 else 1 := by
+      change (univ.filter fun i => rows i ≠ []).card = _
+      rw [card_filter]
+      apply sum_congr rfl
+      intro i _
+      by_cases empty : rows i = [] <;> simp [empty]
+    have three : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+    obtain ⟨kept, sub, unique, retained⟩ := exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit
+      rows simple three 17 bounded
+    let live (i : Fin T) := kept (original i)
+    have keptFree := localOrderAdmissible_of_sublist (half := true) simple sub free
+    have liveSimple (i : Fin T) : (live i).Nodup := (sub (original i)).nodup (simple (original i))
+    have liveFree : HalfBridgeFree (Before live) 5 := by
+      intro k limit b earlier
+      exact keptFree limit (b.mapPaths original originalInjective (fun _ _ _ h => h))
+        (order.strictMono earlier)
+    have liveUnique : UniqueOppositePartnersAtVertices live := by
+      intro x i j k first second
+      exact originalInjective (unique first second)
+    have liveMass : (∑ i, (live i).length) = ∑ i, (kept i).length := by
+      change (∑ i, (kept (order.toEquiv i).val).length) = _
+      rw [Equiv.sum_comp order.toEquiv (fun i : active => (kept i.val).length)]
+      apply (sum_attach active (fun i => (kept i).length)).trans
+      apply sum_subset (subset_univ active)
+      intro i _ outside
+      have empty : rows i = [] := by
+        by_contra nonempty
+        exact outside (mem_filter.mpr ⟨mem_univ i, nonempty⟩)
+      simpa [empty] using (sub i).length_le
+    have liveBounded : ∀ ⦃i j x⦄, OppositeAtVertex live x i j →
+        ((live i).toFinset ∩ (live j).toFinset).card ≤ 18 := by
+      intro i j x opp
+      exact boundedOppositeOverlap_of_sublist simple sub bounded
+        (show OppositeAtVertex kept x (original i) (original j) from opp)
+    have liveDegree (v : Fin n) : (occurrences (fun i => (live i).toFinset) v).card ≤ 4 * M / n := by
+      have restrict : (occurrences (fun i => (live i).toFinset) v).card ≤
+          (occurrences (fun i => (kept i).toFinset) v).card := by
+        apply card_le_card_of_injOn original _ originalInjective.injOn
+        intro i on
+        exact (mem_occurrences (marks := fun j => (kept j).toFinset)).mpr
+          ((mem_occurrences (marks := fun j => (live j).toFinset)).mp on)
+      exact restrict.trans ((degree_count_le_of_sublist sub v).trans (degreeCap v))
+    have lower : 38 * M + 19 * T ≤ 74 * (∑ i, (live i).length) := by
+      rw [← countActive, ← liveMass] at retained
+      exact retained
+    have upper : (∑ i, (live i).length) ≤ M := by
+      rw [liveMass]
+      exact sum_le_sum fun i _ => (sub i).length_le
+    exact regularization_list_frozen_half_five_of_capped_bounded_active_partner_profile live
+      liveSimple liveFree liveUnique hn hp dense long (show 0 < 18 by decide) tFit (by omega) upper
+      (fun _ _ _ split cap paid => eighteen_label_remainder_path_fit (hn.trans_le dense) hp pRoom
+        (by omega) tFit upper split lower (by omega) paid)
+      liveDegree liveBounded
 
 /-- With capped original degrees, bounded opposite overlaps up to eighteen
 can be packed at every original mean row length. -/
@@ -398,33 +560,12 @@ theorem regularization_list_frozen_half_five_of_capped_degrees_and_eighteen_labe
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  let M := ∑ i, (rows i).length
-  have long : p ≤ M := by
+  have long : p ≤ ∑ i, (rows i).length := by
     calc
       p = ∑ _ : Fin p, 1 := by simp
       _ ≤ _ := sum_le_sum fun i _ => List.length_pos_iff.mpr (nonempty i)
-  by_cases low : M ≤ 8 * max n p
-  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
-      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
-    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
-      by omega, upper, caps⟩
-  have pRoom : 8 * p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
-  by_cases longMean : 24 * p ≤ M
-  · exact regularization_list_frozen_half_five_of_capped_degrees rows simple free hn hp dense long
-      (show 0 < 18 by decide) (by omega) degreeCap bounded
-  · have three : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
-    obtain ⟨kept, sub, unique, retained⟩ := exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit
-      rows simple three 17 bounded
-    have mass : 38 * M + 19 * p ≤ 74 * (∑ i, (kept i).length) := by
-      simpa [M, nonempty] using retained
-    have upper : (∑ i, (kept i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
-    exact regularization_list_frozen_half_five_of_capped_bounded_partner_profile kept
-      (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
-      unique hn hp dense long (show 0 < 18 by decide) (by omega) upper
-      (fun _ _ _ split cap paid => eighteen_label_path_fit (hn.trans_le dense) pRoom
-        (by omega) upper split mass (by omega) paid)
-      (fun v => (degree_count_le_of_sublist sub v).trans (degreeCap v))
-      (boundedOppositeOverlap_of_sublist simple sub bounded)
+  exact regularization_list_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps_indexed
+    rows simple free hn hp dense long degreeCap bounded
 
 /-- Eighteen-label packing for distinct nonempty original and cleaned rows. -/
 theorem regularization_literal_frozen_half_five_of_capped_degrees_and_eighteen_label_overlaps {n p : ℕ}

@@ -13797,7 +13797,7 @@ The indexed and distinct nonempty witnesses therefore meet both original
 budgets and all four original-average caps and retain \(M/2000\) from
 simple half-five-free input with positive original budgets at most \(M\).
 
-[Preserve occurrence counts](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Path-only fitting](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L141) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L162) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L182).
+[Preserve occurrence counts](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Path-only fitting](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L185) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L206) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L226).
 
 **Fit degree-capped rows with unbounded long overlaps.**
 Aligned splitting also preserves vertex occurrence counts when an
@@ -13816,7 +13816,7 @@ protected overlap-charge condition \(104F\le99M+39P\) gives another
 indexed witness with the same caps and retention and without a block
 partition premise.
 
-[Occurrence counts across pieces](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L232) · [Fit from seven thirteenths](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L225) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L271) · [Indexed overlap-charge witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L292) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L309).
+[Occurrence counts across pieces](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L232) · [Fit from seven thirteenths](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L269) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L315) · [Indexed overlap-charge witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L336) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L353).
 
 **Use only the labels occupied by the repaired rows.**
 If simple rows of total mass \(K\) occupy \(S\) vertex labels and have at
@@ -13925,4 +13925,18 @@ twenty-four and the low-mass witness applies in the sparse case. Together
 these give at least \(M/2000\) within both original budgets and all four
 original-average caps. The short and long overlaps may share incidences.
 
-[Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L391) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L430).
+[Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L553) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L571).
+
+
+**Count the short remainders.** For total weight \(K\), slot budget \(p\),
+at most \(T\le p\) short pieces, and full pieces of weight at least \(c\),
+assume \(K\le cp\). The trim fits the original slots with loss \(A\)
+satisfying \(4cTA\le(K-(p-T)c)_+^2\) and
+\(4cp^2A\le TK^2\). In the eighteen-label proof, an empty row earns
+no repair credit and also contributes no short piece. Counting the
+original nonempty rows for both terms gives a witness of mass at least
+\(M/2000\) for indexed input with possible empty rows, positive budgets
+at most \(M\), simplicity, half-five exclusion, and capped original
+degrees. It retains both original budgets and all four caps.
+
+[Quadratic trim with fewer remainders](OnlineReachabilityPreservers/ActiveRemainderTrim.lean#L13) · [Indexed witness allowing empty rows](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L470).
