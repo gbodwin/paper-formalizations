@@ -1661,7 +1661,7 @@ It suffices to test original rows longer than sixteen and, in half
 mode, original vertices of degree greater than sixteen. The full
 mode uses the unrestricted degree projection and the row-only test
 after the rectangle is chosen.
-[Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
+[Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L324)
 · [Indexed witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
 · [Literal witness](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
 

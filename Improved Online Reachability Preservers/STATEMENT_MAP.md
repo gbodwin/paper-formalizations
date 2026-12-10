@@ -3621,7 +3621,7 @@ assumptions, the indexed and literal witnesses have the same cutoff,
 both budgets, and all four own-average caps, retaining \(M/392\) or
 \(M/7056\), respectively. Literal input and output are distinct and
 nonempty, with cutoff at least two.
-[Rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
+[Rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L324)
 · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
 · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
 
@@ -6689,11 +6689,24 @@ endpoints, has minimum degree and minimum row length at least 47, and
 satisfies the joint lower bound at its own averages. A factor-\(K\)
 cleaner for this class gives factor \(5K\) on connected dense cores.
 The cleaner on this class is still an open proof obligation.
-[Finite-separator selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L431)
-· [Restricted cleaning statement](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L543)
-· [Connected-core reduction](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L553)
-· [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L592)
-· [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L609).
+[Finite-separator selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L628)
+· [Restricted cleaning statement](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L726)
+· [Connected-core reduction](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L736)
+· [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L751)
+· [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L768).
+
+The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs below
+the new density threshold, a single spanning row or singleton rows
+retain the larger original budget in mass. Thus any fixed \(t\ge2\)
+and admissible \(C\) give a reduction to blocks with no separator of
+size at most \(t\), the joint degree bound, and minimum degree and row
+length at least \(C+39\). A factor-\(K\) cleaner on those blocks gives
+factor \(\max(10C,5K)\) on connected dense cores. At \(t=5,C=9\), the
+original density threshold alone suffices, with minimum 48 and factor
+\(5K\). The cleaner on the restricted class remains open.
+[Sharper block selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L475)
+· [Arbitrary fixed separator limit](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L699)
+· [Five-endpoint reduction](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L743).
 
 | Source | Mathematical obligation |
 | --- | --- |

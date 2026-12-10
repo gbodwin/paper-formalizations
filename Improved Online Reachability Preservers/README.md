@@ -2192,7 +2192,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness keeps the cutoff and both budgets. The indexed version
   retains at least \(M/392\). The literal version takes and gives
   distinct nonempty paths for \(k\ge2\) and retains \(M/7056\).
-  [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L315)
+  [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L324)
   · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
   · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
 - Delete each copied row label from the incidence graph in turn and
@@ -4456,13 +4456,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Residual components reconnect](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L336)
   · [Branch budget debits](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L289)
   · [Branch mass coverage](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L311)
-  · [Finite-cut terminal selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L431)
-  · [Reduction through four-endpoint cuts](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L553).
+  · [Finite-cut terminal selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L628)
+  · [Reduction through four-endpoint cuts](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L736).
   The existing incidence-core and connected-component transfers compose
   this restricted cleaner with the full indexed and distinct nonempty
   half-six output-average statements.
-  [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L592)
-  · [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L609).
+  [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L751)
+  · [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L768).
+
+  The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs below
+  the new density threshold, a single spanning row or singleton rows
+  retain the larger original budget in mass. Thus any fixed \(t\ge2\)
+  and admissible \(C\) give a reduction to blocks with no separator of
+  size at most \(t\), the joint degree bound, and minimum degree and row
+  length at least \(C+39\). A factor-\(K\) cleaner on those blocks gives
+  factor \(\max(10C,5K)\) on connected dense cores. At \(t=5,C=9\), the
+  original density threshold alone suffices, with minimum 48 and factor
+  \(5K\). The cleaner on the restricted class remains open.
+  [Sharper block selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L475)
+  · [Arbitrary fixed separator limit](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L699)
+  · [Five-endpoint reduction](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L743).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

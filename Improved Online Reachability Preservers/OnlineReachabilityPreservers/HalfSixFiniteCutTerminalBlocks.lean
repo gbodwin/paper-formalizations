@@ -26,38 +26,97 @@ private theorem sum_truncated_sizes_with_small_charge {I : Type*} (s : Finset I)
     split <;> omega
   omega
 
-private theorem next_square_le_eight_quarter_square {t : ℕ} (large : 3 ≤ t) :
-    (t + 1) * (t + 1) ≤ 8 * (t * t / 4) := by
-  by_cases small : t = 3
-  · subst t
-    decide
-  have four : 4 ≤ t := by omega
-  have growth := Nat.mul_le_mul_left t four
-  have shifted : (t + 1) * (t + 1) + 6 ≤ 2 * (t * t) := by nlinarith only [growth, four]
-  have rounded : t * t ≤ 4 * (t * t / 4) + 3 := by omega
-  omega
+private theorem quarter_square_partition (t : ℕ) :
+    t * t / 4 = (t / 2) * (t - t / 2) := by
+  let l := t / 2
+  change t * t / 4 = l * (t - l)
+  have parity : t = 2 * l ∨ t = 2 * l + 1 := by dsimp [l]; omega
+  rcases parity with even | odd
+  · have tl : t - l = l := by omega
+    rw [tl]
+    apply Nat.div_eq_of_lt_le <;> nlinarith only [even]
+  · have tl : t - l = l + 1 := by omega
+    rw [tl]
+    apply Nat.div_eq_of_lt_le <;> nlinarith only [odd]
 
-private theorem near_square_le {t N : ℕ} (one : 0 < t) (large : t < N) (near : N ≤ 2 * t) :
-    N * N ≤ (N - t) * ((t + 1) * (t + 1)) := by
+private theorem next_quarter_square_partition (t : ℕ) :
+    (t + 1) * (t + 1) / 4 = (t / 2 + 1) * (t - t / 2) := by
+  let l := t / 2
+  change (t + 1) * (t + 1) / 4 = (l + 1) * (t - l)
+  have parity : t = 2 * l ∨ t = 2 * l + 1 := by dsimp [l]; omega
+  rcases parity with even | odd
+  · have tl : t - l = l := by omega
+    rw [tl]
+    apply Nat.div_eq_of_lt_le <;> nlinarith only [even]
+  · have tl : t - l = l + 1 := by omega
+    rw [tl]
+    apply Nat.div_eq_of_lt_le <;> nlinarith only [odd]
+
+/-- The slightly larger parent square pays all tiny branches even with a
+quadratic cost of just the next quarter-square. -/
+theorem all_small_branch_mass_le_next_quarter_square {t N M : ℕ} (two : 2 ≤ t) (large : t < N)
+    (parent : 4 * M ≤ N * N) (children : M ≤ N * (t * t / 4)) :
+    M ≤ ((t + 1) * (t + 1) / 4) * (N - t) := by
   let r := N - t
-  have rPos : 1 ≤ r := by dsimp [r]; omega
-  have rLe : r ≤ t := by dsimp [r]; omega
-  have square : r ≤ t * t := rLe.trans (Nat.le_mul_of_pos_right _ one)
+  let l := t / 2
+  let q := t - l
+  let C := (t + 1) * (t + 1) / 4
   have nEq : N = t + r := by dsimp [r]; omega
-  have rPos' : (1 : ℤ) ≤ r := by exact_mod_cast rPos
-  have square' : (r : ℤ) ≤ (t : ℤ) * t := by exact_mod_cast square
-  have nonneg := mul_nonneg (sub_nonneg.mpr rPos') (sub_nonneg.mpr square')
-  have result : (t + r) * (t + r) ≤ r * ((t + 1) * (t + 1)) := by
-    have bound : ((t : ℤ) + r) * ((t : ℤ) + r) ≤ (r : ℤ) * (((t : ℤ) + 1) * ((t : ℤ) + 1)) := by
-      nlinarith only [nonneg]
-    exact_mod_cast bound
-  simpa only [← nEq] using result
+  have one : 1 ≤ r := by dsimp [r]; omega
+  have cap : t * t / 4 = l * q := quarter_square_partition t
+  have cost : C = (l + 1) * q := next_quarter_square_partition t
+  change M ≤ C * r
+  by_cases far : t*l ≤ r
+  · have expand : (t + r) * (l * q) = (t*l + r*l) * q := by ring
+    calc
+      _ ≤ N * (t * t / 4) := children
+      _ = (t*l + r*l) * q := by rw [nEq, cap, expand]
+      _ ≤ (r + r*l) * q := Nat.mul_le_mul_right _ (Nat.add_le_add_right far _)
+      _ = _ := by rw [cost]; ring
+  by_cases rOne : r = 1
+  · rw [rOne, mul_one]
+    exact (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr (by rw [nEq, rOne] at parent; simpa [Nat.mul_comm] using parent)
+  · have rTwo : 2 ≤ r := by omega
+    have twiceL : 2 * l ≤ t := by dsimp [l]; omega
+    have scale : 2 * r < t * t := calc
+      _ < 2 * (t*l) := Nat.mul_lt_mul_of_pos_left (lt_of_not_ge far) (by decide)
+      _ = t * (2*l) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left _ twiceL
+    have prod : (r:ℤ) ≤ ((r:ℤ) - 1) * ((t:ℤ)*t - r) := by
+      have scale' : 2 * (r:ℤ) < (t:ℤ)*t := by exact_mod_cast scale
+      have first : 1 ≤ (r:ℤ) - 1 := by omega
+      have second : (r:ℤ) ≤ (t:ℤ)*t-r := by omega
+      nlinarith only [mul_le_mul first second (by positivity : 0 ≤ (r:ℤ)) (by omega : 0 ≤ (r:ℤ)-1)]
+    have square : N * N ≤ r * ((t+1)*(t+1)) - r := by
+      have bound : (N:ℤ)*(N:ℤ) + r ≤ (r:ℤ)*(((t:ℤ)+1)*((t:ℤ)+1)) := by
+        rw [nEq, Nat.cast_add]
+        nlinarith only [prod]
+      have asNat : N*N + r ≤ r*((t+1)*(t+1)) := by exact_mod_cast bound
+      omega
+    have round : ((t+1)*(t+1)) - 1 ≤ 4*C := by
+      have parity : t = 2*l ∨ t = 2*l+1 := by dsimp [l]; omega
+      rcases parity with even | odd
+      · have eqQ : q = l := by dsimp [q]; omega
+        rw [cost, eqQ]
+        have identity : (t+1)*(t+1) = 4*((l+1)*l)+1 := by nlinarith only [even]
+        omega
+      · have eqQ : q = l+1 := by dsimp [q]; omega
+        rw [cost, eqQ]
+        have identity : (t+1)*(t+1) = 4*((l+1)*(l+1)) := by nlinarith only [odd]
+        omega
+    apply Nat.le_of_mul_le_mul_left _ (by decide : 0 < 4)
+    calc
+      _ ≤ N*N := parent
+      _ ≤ r * ((t+1)*(t+1)) - r := square
+      _ = r * (((t+1)*(t+1)) - 1) := by rw [Nat.mul_sub_left_distrib, mul_one]
+      _ ≤ r * (4*C) := Nat.mul_le_mul_left _ round
+      _ = _ := by ring
 
 /-- In a split restoring `d` endpoints, residual sizes are charged above `t-d`.
 If no large branch pays the specified score, the split cannot cover a positive parent score. -/
-theorem exists_positive_branch_after_bounded_incidence_cut {I : Type*}
+theorem exists_positive_branch_after_bounded_incidence_cut_of_sharp_cost {I : Type*}
     (parts : Finset I) (sizes mass fees : I → ℕ) {d t N M F cost : ℕ}
-    (two : 2 ≤ t) (cutSmall : d ≤ t) (parentLarge : t < N) (costLarge : 2 * (t * t / 4) ≤ cost)
+    (two : 2 ≤ t) (cutSmall : d ≤ t) (parentLarge : t < N) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost)
     (parentMassBound : 4 * M ≤ N * N)
     (residual : (∑ i ∈ parts, sizes i) ≤ N - d)
     (positive : ∀ i ∈ parts, 0 < sizes i)
@@ -69,7 +128,8 @@ theorem exists_positive_branch_after_bounded_incidence_cut {I : Type*}
   classical
   let base := t - d
   let cap := t * t / 4
-  have smallCost : cap ≤ cost := (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans costLarge
+  have smallCost : cap ≤ cost :=
+    (Nat.div_le_div_right (c := 4) (Nat.mul_le_mul (Nat.le_succ _) (Nat.le_succ _))).trans costLarge
   have baseFit : N - d - base = N - t := by dsimp [base]; omega
   by_contra! noBranch
   by_cases someLarge : ∃ j ∈ parts, base < sizes j
@@ -96,29 +156,13 @@ theorem exists_positive_branch_after_bounded_incidence_cut {I : Type*}
       _ ≤ ∑ _i ∈ parts, cap := sum_le_sum fun i on => smallMass i on (by
         exact Nat.le_of_not_gt (fun big => someLarge ⟨i,on,big⟩))
       _ = _ := by simp
-    have total : M ≤ cost * (N - t) := by
-      by_cases far : 2 * t ≤ N
-      · have cardLe : parts.card ≤ ∑ i ∈ parts, sizes i := by
-          simpa using (sum_le_sum (fun i on => positive i on) : (∑ _i ∈ parts, 1) ≤ ∑ i ∈ parts, sizes i)
-        calc
-          _ ≤ parts.card * cap := allSmallMass
-          _ ≤ (2 * (N - t)) * cap := Nat.mul_le_mul_right _ ((cardLe.trans residual).trans (by omega))
-          _ = (2 * cap) * (N - t) := by ring
-          _ ≤ _ := Nat.mul_le_mul_right _ costLarge
-      · by_cases exactTwo : t = 2
-        · subst t
-          have nThree : N = 3 := by omega
-          rw [nThree] at parentMassBound ⊢
-          have minCost : 2 ≤ cost := by simpa using costLarge
-          simpa using (show M ≤ cost by omega)
-        · have large : 3 ≤ t := by omega
-          have scaled : 4 * M ≤ 4 * (cost * (N - t)) := calc
-            _ ≤ N * N := parentMassBound
-            _ ≤ (N - t) * ((t + 1) * (t + 1)) := near_square_le (by omega) parentLarge (by omega)
-            _ ≤ (N - t) * (8 * cap) := Nat.mul_le_mul_left _ (next_square_le_eight_quarter_square large)
-            _ = 4 * ((2 * cap) * (N - t)) := by ring
-            _ ≤ _ := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ costLarge)
-          exact Nat.le_of_mul_le_mul_left scaled (by decide)
+    have cardLe : parts.card ≤ ∑ i ∈ parts, sizes i := by
+      simpa using (sum_le_sum (fun i on => positive i on) : (∑ _i ∈ parts, 1) ≤ ∑ i ∈ parts, sizes i)
+    have children : M ≤ N * cap :=
+      allSmallMass.trans (Nat.mul_le_mul_right cap (cardLe.trans (residual.trans (Nat.sub_le _ _))))
+    have total : M ≤ cost * (N - t) :=
+      (all_small_branch_mass_le_next_quarter_square two parentLarge parentMassBound children).trans
+        (Nat.mul_le_mul_right _ costLarge)
     exact (not_lt_of_ge (total.trans (Nat.le_add_right _ _))) parentScore
 
 /-- Weighted support charges for a block after allowing `t` restored endpoints. -/
@@ -138,10 +182,10 @@ private theorem simple_rows_mass_le {A I : Type*} [Fintype A] [Fintype I]
 
 /-- A positive score on the parent is inherited by a branch of any proper
 separator of size at most `t`. Branches with at most `t` endpoints are discarded. -/
-theorem finiteIncidenceBranch_inherits_score {n p t cost a b : ℕ} (paths : Fin p → List (Fin n))
+theorem finiteIncidenceBranch_inherits_score_of_sharp_cost {n p t cost a b : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) (cut : Finset (Fin p ⊕ Fin n))
     (proper : IsIncidenceSeparator (pathIncidenceGraph paths) cut) (small : cut.card ≤ t)
-    (twoEndpoints : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost) (parentLarge : t < n + p)
+    (twoEndpoints : 2 ≤ t) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost) (parentLarge : t < n + p)
     (parent : finiteCutCost t cost a b n p < ∑ i, (paths i).length) :
     ∃ c ∈ finiteCutResidualComponents (pathIncidenceGraph paths) cut,
       t < (finiteIncidenceBranchLabels paths cut c).card + (finiteIncidenceBranchRows paths cut c).card ∧
@@ -190,7 +234,7 @@ theorem finiteIncidenceBranch_inherits_score {n p t cost a b : ℕ} (paths : Fin
     calc
       _ ≤ 4 * (n * p) := Nat.mul_le_mul_left _ massCap
       _ ≤ _ := by simpa only [Nat.mul_assoc, pow_two] using four_mul_le_sq_add n p
-  obtain ⟨c, hc, large, trial⟩ := exists_positive_branch_after_bounded_incidence_cut parts sizes mass fees
+  obtain ⟨c, hc, large, trial⟩ := exists_positive_branch_after_bounded_incidence_cut_of_sharp_cost parts sizes mass fees
     twoEndpoints small parentLarge costLarge parentMassBound totalFit (fun c hc => Nat.sub_pos_of_lt (more c hc))
     (finiteIncidenceBranch_mass_cover paths simple cut nonempty) feesFit smallMass parent
   have eq : sizes c - (t - cut.card) = labels c + rows c - t := by
@@ -310,8 +354,8 @@ private theorem finiteCutCost_erase_row {t cost a b n p : ℕ} (enough : t < p) 
 
 /-- Positive-score restriction and separation down to an ordered block with
 no small separator. Within the block the score also pays the degree floors. -/
-theorem exists_scored_finite_cut_terminal (F : OrderedIncidenceFamily)
-    {k t cost a b : ℕ} (two : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost)
+theorem exists_scored_finite_cut_terminal_of_sharp_cost (F : OrderedIncidenceFamily)
+    {k t cost a b : ℕ} (two : 2 ≤ t) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost)
     (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
     (connected : (pathIncidenceGraph F.paths).Connected)
     (large : t < F.vertices + F.rows) (positive : finiteCutCost t cost a b F.vertices F.rows < F.mass) :
@@ -356,7 +400,7 @@ theorem exists_scored_finite_cut_terminal (F : OrderedIncidenceFamily)
     by_cases separator : ∃ cut : Finset (Fin F.rows ⊕ Fin F.vertices), cut.card ≤ t ∧
         IsIncidenceSeparator (pathIncidenceGraph F.paths) cut
     · obtain ⟨cut, fits, proper, minimum⟩ := exists_minimum_incidenceSeparator separator
-      obtain ⟨c, hc, large', score⟩ := finiteIncidenceBranch_inherits_score F.paths simple cut proper fits two costLarge large positive
+      obtain ⟨c, hc, large', score⟩ := finiteIncidenceBranch_inherits_score_of_sharp_cost F.paths simple cut proper fits two costLarge large positive
       let A := finiteIncidenceBranchLabels F.paths cut c
       let B := finiteIncidenceBranchRows F.paths cut c
       obtain ⟨x, hx, y, hy, diff⟩ := one_lt_card.mp (two_le_finiteCutResidualComponents_of_separator proper)
@@ -428,8 +472,8 @@ theorem OrderedIncidenceFamily.IsFiniteCutTerminal.dimensions {F : OrderedIncide
 /-- Above the stated density threshold there is a connected ordered block
 with no separator of size at most `t`, the same half-bridge cutoff, both
 compatible means, and the joint lower bound at its own averages. -/
-theorem exists_compatible_finite_cut_terminal_incidence_family (F : OrderedIncidenceFamily)
-    {k t cost : ℕ} (two : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost)
+theorem exists_compatible_finite_cut_terminal_incidence_family_of_sharp_cost (F : OrderedIncidenceFamily)
+    {k t cost : ℕ} (two : 2 ≤ t) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost)
     (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
     (connected : (pathIncidenceGraph F.paths).Connected)
     (dense : 10 * cost * max F.vertices F.rows < F.mass) :
@@ -447,13 +491,9 @@ theorem exists_compatible_finite_cut_terminal_incidence_family (F : OrderedIncid
   have nPos := Nat.pos_of_mul_pos_right (massPos.trans_le product)
   have pPos := Nat.pos_of_mul_pos_left (massPos.trans_le product)
   have leCost : t ≤ cost := by
-    by_cases small : t ≤ 3
-    · interval_cases t
-      · exact costLarge
-      · exact (show 3 ≤ 2 * (3 * 3 / 4) by decide).trans costLarge
-    · have growth := Nat.mul_le_mul_left t (show 4 ≤ t by omega)
-      have cap : t ≤ t * t / 4 := (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr growth
-      exact cap.trans ((Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans costLarge)
+    have square : 4 * t ≤ (t + 1) * (t + 1) := by
+      simpa only [Nat.mul_one, pow_two] using four_mul_le_sq_add t (1 : ℕ)
+    exact ((Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr (by simpa only [Nat.mul_comm] using square)).trans costLarge
   have large : t < F.vertices + F.rows := by
     by_contra! tiny
     have contradict : F.mass ≤ 10 * cost * max F.vertices F.rows := calc
@@ -480,7 +520,7 @@ theorem exists_compatible_finite_cut_terminal_incidence_family (F : OrderedIncid
       omega
     exact Nat.lt_of_mul_lt_mul_left sumFee
   obtain ⟨G, term, nFit, pFit, upper, score, labelFloor, rowFloor⟩ :=
-    exists_scored_finite_cut_terminal F two costLarge simple free connected large positive
+    exists_scored_finite_cut_terminal_of_sharp_cost F two costLarge simple free connected large positive
   let s := G.mass - finiteCutCost t cost a b G.vertices G.rows
   have sPos : 0 < s := Nat.sub_pos_of_lt score
   have labels v : a + cost + 1 ≤ (univ.filter fun i => v ∈ G.paths i).card := by
@@ -538,35 +578,100 @@ theorem exists_compatible_finite_cut_terminal_incidence_family (F : OrderedIncid
   exact ⟨G, term, nFit, pFit, (Nat.zero_le _).trans_lt score, upper, mean nPos labelMass, mean pPos rowMass,
     labels, rows, combined⟩
 
-/-- The half-six cleaning problem restricted to blocks with no separator
-of at most four endpoints, both degree floors 47, and the joint bound. -/
-def FourCutTerminalHalfSixOutputBound (K : ℕ) : Prop :=
-  ∀ F : OrderedIncidenceFamily, F.IsFiniteCutTerminal 6 4 →
-    (∀ v : Fin F.vertices, 47 ≤ (univ.filter fun i => v ∈ F.paths i).card) →
-    (∀ i : Fin F.rows, 47 ≤ (F.paths i).length) → F.CombinedDegreeLowerBound →
+private theorem sharper_cost_le_twice_quarter_square {t : ℕ} (two : 2 ≤ t) :
+    (t + 1) * (t + 1) / 4 ≤ 2 * (t * t / 4) := by
+  rw [next_quarter_square_partition, quarter_square_partition t]
+  have one : 1 ≤ t / 2 := by omega
+  calc
+    _ ≤ (2 * (t / 2)) * (t - t / 2) := Nat.mul_le_mul_right _ (by omega)
+    _ = _ := by ring
+
+theorem exists_positive_branch_after_bounded_incidence_cut {I : Type*}
+    (parts : Finset I) (sizes mass fees : I → ℕ) {d t N M F cost : ℕ}
+    (two : 2 ≤ t) (cutSmall : d ≤ t) (parentLarge : t < N) (costLarge : 2 * (t * t / 4) ≤ cost)
+    (parentMassBound : 4 * M ≤ N * N)
+    (residual : (∑ i ∈ parts, sizes i) ≤ N - d)
+    (positive : ∀ i ∈ parts, 0 < sizes i)
+    (covered : M ≤ ∑ i ∈ parts, mass i)
+    (feesFit : (∑ i ∈ parts, fees i) ≤ F)
+    (smallMass : ∀ i ∈ parts, sizes i ≤ t - d → mass i ≤ t * t / 4)
+    (parentScore : cost * (N - t) + F < M) :
+    ∃ i ∈ parts, t - d < sizes i ∧ cost * (sizes i - (t - d)) + fees i < mass i :=
+  exists_positive_branch_after_bounded_incidence_cut_of_sharp_cost parts sizes mass fees two cutSmall parentLarge (sharper_cost_le_twice_quarter_square two |>.trans costLarge)
+    parentMassBound residual positive covered feesFit smallMass parentScore
+
+theorem finiteIncidenceBranch_inherits_score {n p t cost a b : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (cut : Finset (Fin p ⊕ Fin n))
+    (proper : IsIncidenceSeparator (pathIncidenceGraph paths) cut) (small : cut.card ≤ t)
+    (twoEndpoints : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost) (parentLarge : t < n + p)
+    (parent : finiteCutCost t cost a b n p < ∑ i, (paths i).length) :
+    ∃ c ∈ finiteCutResidualComponents (pathIncidenceGraph paths) cut,
+      t < (finiteIncidenceBranchLabels paths cut c).card + (finiteIncidenceBranchRows paths cut c).card ∧
+      finiteCutCost t cost a b (finiteIncidenceBranchLabels paths cut c).card
+        (finiteIncidenceBranchRows paths cut c).card < ∑ i, (finiteIncidenceBranchPaths paths cut c i).length :=
+  finiteIncidenceBranch_inherits_score_of_sharp_cost paths simple cut proper small twoEndpoints (sharper_cost_le_twice_quarter_square twoEndpoints |>.trans costLarge)
+    parentLarge parent
+
+theorem exists_scored_finite_cut_terminal (F : OrderedIncidenceFamily)
+    {k t cost a b : ℕ} (two : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost)
+    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
+    (connected : (pathIncidenceGraph F.paths).Connected)
+    (large : t < F.vertices + F.rows) (positive : finiteCutCost t cost a b F.vertices F.rows < F.mass) :
+    ∃ J : OrderedIncidenceFamily, J.IsFiniteCutTerminal k t ∧
+      J.vertices ≤ F.vertices ∧ J.rows ≤ F.rows ∧ J.mass ≤ F.mass ∧
+      finiteCutCost t cost a b J.vertices J.rows < J.mass ∧
+      (∀ v : Fin J.vertices, a + cost + (J.mass - finiteCutCost t cost a b J.vertices J.rows) ≤
+        (univ.filter fun i => v ∈ J.paths i).card) ∧
+      (∀ i : Fin J.rows, b + cost + (J.mass - finiteCutCost t cost a b J.vertices J.rows) ≤ (J.paths i).length) :=
+  exists_scored_finite_cut_terminal_of_sharp_cost F two (sharper_cost_le_twice_quarter_square two |>.trans costLarge) simple free connected large positive
+
+theorem exists_compatible_finite_cut_terminal_incidence_family (F : OrderedIncidenceFamily)
+    {k t cost : ℕ} (two : 2 ≤ t) (costLarge : 2 * (t * t / 4) ≤ cost)
+    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
+    (connected : (pathIncidenceGraph F.paths).Connected)
+    (dense : 10 * cost * max F.vertices F.rows < F.mass) :
+    ∃ G : OrderedIncidenceFamily, G.IsFiniteCutTerminal k t ∧
+      G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧ 0 < G.mass ∧ G.mass ≤ F.mass ∧
+      2 * F.mass * G.vertices ≤ 5 * G.mass * F.vertices ∧
+      2 * F.mass * G.rows ≤ 5 * G.mass * F.rows ∧
+      (∀ v : Fin G.vertices, 2 * F.mass / (5 * F.vertices) + cost + 1 ≤ (univ.filter fun i => v ∈ G.paths i).card) ∧
+      (∀ i : Fin G.rows, 2 * F.mass / (5 * F.rows) + cost + 1 ≤ (G.paths i).length) ∧
+      G.CombinedDegreeLowerBound :=
+  exists_compatible_finite_cut_terminal_incidence_family_of_sharp_cost F two (sharper_cost_le_twice_quarter_square two |>.trans costLarge) simple free connected dense
+
+/-- The half-six cleaning problem with a fixed separator limit and fixed minimum degree. -/
+def FiniteCutTerminalHalfSixOutputBound (t minimum K : ℕ) : Prop :=
+  ∀ F : OrderedIncidenceFamily, F.IsFiniteCutTerminal 6 t →
+    (∀ v : Fin F.vertices, minimum ≤ (univ.filter fun i => v ∈ F.paths i).card) →
+    (∀ i : Fin F.rows, minimum ≤ (F.paths i).length) → F.CombinedDegreeLowerBound →
     ∃ G : OrderedIncidenceFamily, G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧
       (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
       F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
 
-/-- At the original connected-core density threshold, it suffices to
-clean terminal blocks with no separator of at most four endpoints. -/
-theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_four_cut_terminal {K : ℕ}
-    (onTerminal : FourCutTerminalHalfSixOutputBound K) : ConnectedDenseIncidenceCoreHalfSixOutputBound (5 * K) := by
-  intro n p hn hp paths simple free _ connected dense
+private theorem clean_connected_finite_cut_core {n p K t cost : ℕ}
+    (two : 2 ≤ t) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost)
+    (paths : Fin p → List (Fin n)) (hn : 0 < n) (hp : 0 < p) (simple : ∀ i, (paths i).Nodup)
+    (free : HalfBridgeFree (Before paths) 6) (connected : (pathIncidenceGraph paths).Connected)
+    (dense : 97 * max n p < ∑ i, (paths i).length)
+    (enough : 10 * cost * max n p < ∑ i, (paths i).length)
+    (onTerminal : FiniteCutTerminalHalfSixOutputBound t (cost + 39) K) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      (∑ i, (paths i).length) ≤ (5 * K) * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ (∑ i, (paths i).length) ∧ listOutputAverageCaps clean := by
   let F : OrderedIncidenceFamily := ⟨n, p, paths⟩
   change 97 * max F.vertices F.rows < F.mass at dense
   obtain ⟨G, terminal, nFit, pFit, gPos, gUpper, nMean, pMean, labelFloor, rowFloor, combined⟩ :=
-    exists_compatible_finite_cut_terminal_incidence_family F (t := 4) (cost := 8)
-      (by decide) (by decide) simple free connected (by omega)
+    exists_compatible_finite_cut_terminal_incidence_family_of_sharp_cost F two costLarge simple free connected enough
   have floor {q : ℕ} (pos : 0 < q) (bound : q ≤ max F.vertices F.rows) :
-      47 ≤ 2 * F.mass / (5 * q) + 8 + 1 := by
+      cost + 39 ≤ 2 * F.mass / (5 * q) + cost + 1 := by
     have scale : 97 * q < F.mass := (Nat.mul_le_mul_left 97 bound).trans_lt dense
     have enough : 38 ≤ 2 * F.mass / (5 * q) :=
       (Nat.le_div_iff_mul_le (by omega : 0 < 5 * q)).mpr (by omega)
     omega
-  have labels (v : Fin G.vertices) : 47 ≤ (univ.filter fun i => v ∈ G.paths i).card :=
+  have labels (v : Fin G.vertices) : cost + 39 ≤ (univ.filter fun i => v ∈ G.paths i).card :=
     (floor hn (le_max_left _ _)).trans (labelFloor v)
-  have rows (i : Fin G.rows) : 47 ≤ (G.paths i).length :=
+  have rows (i : Fin G.rows) : cost + 39 ≤ (G.paths i).length :=
     (floor hp (le_max_right _ _)).trans (rowFloor i)
   obtain ⟨H,vFit,qFit,cleanSimple,cleanFree,retained,hUpper,caps⟩ := onTerminal G terminal labels rows combined
   have productPos : 0 < K * H.mass := gPos.trans_le retained
@@ -582,10 +687,64 @@ theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_four_cut_terminal {K : 
     _ ≤ _ := mean.trans <| by
       rw [Nat.mul_assoc 5 K H.mass]
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ retained)
-  exact exists_output_caps_from_doubled_path_block (half := true) H.paths cleanSimple cleanFree caps nClean pClean
+  obtain ⟨v,vFit',q,qFit',out,outSimple,outFree,lower,upper,outCaps⟩ :=
+    exists_output_caps_from_doubled_path_block (half := true) H.paths cleanSimple cleanFree caps nClean pClean
     (vFit.trans nFit) (qFit.trans pFit) cleanPos (hUpper.trans gUpper)
     (by have := Nat.pos_of_mul_pos_right productPos; omega : 2 ≤ 5 * K)
     (lift vFit nMean) (lift qFit pMean)
+  exact ⟨v,vFit',q,qFit',out,outSimple,outFree,lower,upper,outCaps⟩
+
+/-- A fixed cut size is enough for a uniform reduction. The lower-density
+branch uses a single path or singleton rows, within the original budgets. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_finite_cut_terminal {K t cost : ℕ}
+    (two : 2 ≤ t) (costLarge : (t + 1) * (t + 1) / 4 ≤ cost)
+    (onTerminal : FiniteCutTerminalHalfSixOutputBound t (cost + 39) K) :
+    ConnectedDenseIncidenceCoreHalfSixOutputBound (max (10 * cost) (5 * K)) := by
+  intro n p hn hp paths simple free _ connected dense
+  let F : OrderedIncidenceFamily := ⟨n, p, paths⟩
+  change 97 * max F.vertices F.rows < F.mass at dense
+  by_cases low : F.mass ≤ 10 * cost * max F.vertices F.rows
+  · have nLarge : n ≤ F.mass := by
+      have := le_max_left F.vertices F.rows
+      change F.vertices ≤ F.mass
+      omega
+    have pLarge : p ≤ F.mass := by
+      have := le_max_right F.vertices F.rows
+      change F.rows ≤ F.mass
+      omega
+    obtain ⟨v,vFit,q,qFit,out,outSimple,outFree,lower,upper,caps⟩ :=
+      regularization_list_output_average_of_linear_mass_with_factor (k := 6) true hn hp nLarge pLarge low
+    exact ⟨v,vFit,q,qFit,out,outSimple,outFree,
+      lower.trans (Nat.mul_le_mul_right _ (le_max_left _ _)),upper,caps⟩
+  obtain ⟨v,vFit,q,qFit,out,outSimple,outFree,lower,upper,outCaps⟩ :=
+    clean_connected_finite_cut_core two costLarge paths hn hp simple free connected dense (Nat.lt_of_not_ge low) onTerminal
+  exact ⟨v,vFit,q,qFit,out,outSimple,outFree,
+    lower.trans (Nat.mul_le_mul_right _ (le_max_right _ _)),upper,outCaps⟩
+
+/-- The half-six cleaning problem restricted to blocks with no separator
+of at most four endpoints, both degree floors 47, and the joint bound. -/
+def FourCutTerminalHalfSixOutputBound (K : ℕ) : Prop :=
+  ∀ F : OrderedIncidenceFamily, F.IsFiniteCutTerminal 6 4 →
+    (∀ v : Fin F.vertices, 47 ≤ (univ.filter fun i => v ∈ F.paths i).card) →
+    (∀ i : Fin F.rows, 47 ≤ (F.paths i).length) → F.CombinedDegreeLowerBound →
+    ∃ G : OrderedIncidenceFamily, G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧
+      (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
+      F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
+
+/-- At the original connected-core density threshold, it suffices to
+clean terminal blocks with no separator of at most four endpoints. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_four_cut_terminal {K : ℕ}
+    (onTerminal : FourCutTerminalHalfSixOutputBound K) : ConnectedDenseIncidenceCoreHalfSixOutputBound (5 * K) := by
+  intro n p hn hp paths simple free _ connected dense
+  exact clean_connected_finite_cut_core (t := 4) (cost := 8) (by decide) (by decide)
+    paths hn hp simple free connected dense (by omega) onTerminal
+
+/-- A five-endpoint separator reduction at the existing density threshold. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_five_cut_terminal {K : ℕ}
+    (onTerminal : FiniteCutTerminalHalfSixOutputBound 5 48 K) : ConnectedDenseIncidenceCoreHalfSixOutputBound (5 * K) := by
+  intro n p hn hp paths simple free _ connected dense
+  exact clean_connected_finite_cut_core (t := 5) (cost := 9) (by decide) (by decide)
+    paths hn hp simple free connected dense (by omega) onTerminal
 
 /-- The restricted four-cut cleaner suffices for all indexed simple
 half-six-free families at their output averages. -/

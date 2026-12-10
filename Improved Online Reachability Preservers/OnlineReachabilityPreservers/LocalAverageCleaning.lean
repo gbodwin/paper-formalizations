@@ -265,12 +265,12 @@ private theorem clean_quarter_support {V I : Type*}
     exact (rectanglePaths_mass_le Z A B).trans_eq total
 
 /-- A single spanning path or singleton paths give output-average caps
-when the original mass is at most 392 times the larger budget. -/
-theorem regularization_list_output_average_of_linear_mass {n p M k : ℕ} (half : Bool) (hn : 0 < n) (hp : 0 < p)
-    (dense : n ≤ M) (long : p ≤ M) (mass : M ≤ 392 * max n p) :
+when the original mass is at most the specified multiple of the larger budget. -/
+theorem regularization_list_output_average_of_linear_mass_with_factor {n p M k factor : ℕ} (half : Bool) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ M) (long : p ≤ M) (mass : M ≤ factor * max n p) :
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
-      M ≤ 392*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+      M ≤ factor*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   by_cases nle : n ≤ p
   · let clean : Fin p → List (Fin 1) := fun _ => [0]
     have free : BridgeFree (ListBefore clean) k := by
@@ -308,6 +308,15 @@ theorem regularization_list_output_average_of_linear_mass {n p M k : ℕ} (half 
         change (n : ℝ)/4 ≤ ((List.finRange n).length : ℝ) ∧ _
         rw [List.length_finRange]
         exact ⟨by linarith only [Nat.cast_nonneg (α := ℝ) n], le_rfl⟩
+
+/-- A single spanning path or singleton paths give output-average caps
+when the original mass is at most 392 times the larger budget. -/
+theorem regularization_list_output_average_of_linear_mass {n p M k : ℕ} (half : Bool) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ M) (long : p ≤ M) (mass : M ≤ 392 * max n p) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ 392*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean :=
+  regularization_list_output_average_of_linear_mass_with_factor half hn hp dense long mass
 
 /-- In the dense case, the selected rectangle retains at least one
 forty-ninth of the supplied rows' mass. Only its actual widths need
