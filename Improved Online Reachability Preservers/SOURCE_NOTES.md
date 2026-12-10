@@ -3423,6 +3423,17 @@ at least \(17M/18\), the checked width and degree fitting rule gives an
 · [No precedence cycles](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L129)
 · [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
 
+The successor-class method cannot alone give the unrestricted mass
+guarantee. If two labels in a row both precede an assigned successor
+outside that row, their two witness rows and the comparison in the
+original row form a full three-bridge. In rows that contain the
+successor, every other retained label is counted at most once by
+unique intersections. At most one successor incidence per row is
+left to count on those rows. The bound \(n+p\) then applies even if one allows the
+successor itself into its class. The prime moment examples satisfy
+the cleaning caps already, so they establish a limit on this repair.
+[Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

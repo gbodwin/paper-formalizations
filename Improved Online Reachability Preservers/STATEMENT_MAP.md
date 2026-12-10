@@ -5468,6 +5468,19 @@ least \(17M/18\) gives a starting-average witness retaining at least
 · [Distinct nonempty successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L107)
 · [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
 
+The one-class-per-row repair has an upper bound of \(n+p\) on any
+full-three-free family with unique row intersections. For each retained
+label different from its assigned successor, at most one row containing
+that successor can retain the label. A row omitting its successor can
+retain at most one label, since two create a full three-bridge.
+Counting those rows and the incidences at the successors gives the
+bound. Prime moment rows give examples with arbitrarily high density
+at every fixed cutoff of at least three. They already have the four
+output-average caps and yet fail the successor-class mass condition for
+any prescribed constant factor. This includes allowing a label to use
+itself as its successor. The examples isolate a limit of this repair.
+[Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
+
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed
 pairs satisfies this arrival-sensitive test. A six-row half-free

@@ -3619,6 +3619,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original mass also gives a starting-average witness of mass at least
   \(M/32\) in either bridge mode.
   [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
+  The successor-class condition cannot certify a uniform fraction on all
+  inputs. With full-three exclusion and unique intersections, each
+  nonterminal label contributes at most one incidence among rows containing
+  its chosen successor. All other retained incidences, including a successor
+  kept in its own class, number at most one per row. The total is at most
+  \(n+p\). Regular full-free examples at each fixed cutoff have arbitrarily
+  large ratios of original mass to this bound.
+  [Incidence cap](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L15) · [Dense regular examples](OnlineReachabilityPreservers/SuccessorClassCapacity.lean#L110).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
