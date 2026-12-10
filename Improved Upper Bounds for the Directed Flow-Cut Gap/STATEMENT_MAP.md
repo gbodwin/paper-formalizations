@@ -1752,3 +1752,14 @@ The draw ledger omits adjusted-table construction, zero-support computation
 and host calculation of the rational floor, rate and step before encoding.
 Subset materialization, trial coefficient construction and full addressed bit time
 remain open. See the [fallback history scope](verification/MEASURED_FALLBACK_HISTORY_20261210.md).
+
+### Measured fallback construction from literal input
+
+`MeasuredFallbackConstruction` connects stored table conversion, the shared
+support scan, measured mask enumeration and restoration, signed trial-row
+construction and the two fallback histories. The factor and bisection count
+agree with the exact reference. `drawSource_value` preserves the literal
+output and `drawSource_paid` uses widths derived from the decoded source to
+bound the added recorded work. The bound retains the instance horizon and
+cut inventory size. Host preparation and full addressed bit time remain
+open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONSTRUCTION_20261210.md).

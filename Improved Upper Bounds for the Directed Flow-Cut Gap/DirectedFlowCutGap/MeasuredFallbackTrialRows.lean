@@ -1,0 +1,208 @@
+import DirectedFlowCutGap.MeasuredBinaryElimination
+import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
+import DirectedFlowCutGap.StoredCorridorCutMask
+
+/-! Build signed trial rows from stored edge weights. Scale each support
+coordinate once per trial and reuse that product for every cut. -/
+namespace DirectedFlowCutGap.MeasuredFallbackTrialRows
+
+open scoped NNRat
+open BinaryFractionalWalkOracle (Adjacency)
+open RationalEdgeThresholds (Weights)
+open RationalExactEdgeOracle (Edge)
+open RationalEdgeDecomposition (originalWeight)
+open BinaryRational (Fraction StoredBounded)
+open MeasuredSignedRational (SignedFraction)
+open MeasuredRationalRows (Row)
+open RawNonnegativeRational (Code)
+
+private def positive (a : Fraction) : SignedFraction := ⟨false,a⟩
+
+private theorem positive_value (a : Fraction) :
+    MeasuredSignedRational.decode (positive a) = ((BinaryRational.decode a).value : ℚ) := by
+  simp [positive,MeasuredSignedRational.decode,BinarySigned.decode,Code.value,BinaryRational.decode,NNRat.cast_div]
+
+private def one : SignedFraction := positive BinaryRational.one
+
+private theorem one_value : MeasuredSignedRational.decode one = 1 := by
+  rw [one,positive_value,BinaryRational.decode_one,Code.value_one,NNRat.cast_one]
+
+private def bit (flag : Bool) : SignedFraction := if flag then one else MeasuredSignedRational.zero
+
+private theorem bit_value (flag : Bool) : MeasuredSignedRational.decode (bit flag) = if flag then 1 else 0 := by
+  cases flag <;> simp [bit,one_value,MeasuredSignedRational.zero_value]
+
+private def nonnegative {m : Nat} (i : Fin m) : Row m :=
+  ⟨Vector.ofFn fun j => bit (decide (j=i)),MeasuredSignedRational.zero⟩
+
+private theorem nonnegative_value {m : Nat} (i : Fin m) :
+    (nonnegative i).decode = ⟨fun j => if j=i then 1 else 0,0⟩ := by
+  simp [nonnegative,Row.decode,bit_value,MeasuredSignedRational.zero_value]
+
+private def fees {m : Nat} {α : Type} (slots : Vector (α × Nat) m) : Nat := (slots.toList.map Prod.snd).sum
+
+private theorem fees_paid {m cap : Nat} {α : Type} (f : Fin m → α × Nat) (fit : ∀ i, (f i).2 ≤ cap) :
+    fees (Vector.ofFn f) ≤ m*cap := by
+  let xs := (List.ofFn f).map Prod.snd
+  have each : ∀ fee ∈ xs, fee ≤ cap := by
+    intro fee member
+    obtain ⟨slot,seen,rfl⟩ := List.mem_map.mp member
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp seen
+    exact fit i
+  simpa only [fees,Vector.toList_ofFn,xs,List.length_map,List.length_ofFn,nsmul_eq_mul,Nat.cast_id] using
+    List.sum_le_length_nsmul xs cap each
+
+private theorem mapped_get {m : Nat} {α : Type} (f : Fin m → α × Nat) (i : Fin m) :
+    ((Vector.ofFn f).map Prod.fst).get i = (f i).1 := by
+  change ((Vector.ofFn f).map Prod.fst)[i.val] = _
+  rw [Vector.getElem_map,Vector.getElem_ofFn]
+
+private def entry (flag : Bool × Nat) (scaled : SignedFraction) : SignedFraction × Nat :=
+  let cost := MeasuredSignedRational.sub (bit flag.1) scaled
+  (cost.1,flag.2+cost.2)
+
+private def trialRow {n m : Nat} (coordinates : Fin m → Edge n) (scaled : Vector SignedFraction m)
+    (lookup : Edge n → Bool × Nat) : Row m × Nat :=
+  let costs := Vector.ofFn fun i => entry (lookup (coordinates i)) (scaled.get i)
+  (⟨costs.map Prod.fst,MeasuredSignedRational.negate one⟩,fees costs)
+
+private theorem trialRow_value {n m : Nat} (coordinates : Fin m → Edge n) (scaled : Vector SignedFraction m)
+    (lookup : Edge n → Bool × Nat) : (trialRow coordinates scaled lookup).1.decode =
+    ⟨fun i => (if (lookup (coordinates i)).1 then 1 else 0)-MeasuredSignedRational.decode (scaled.get i),-1⟩ := by
+  simp only [trialRow,Row.decode,mapped_get,entry,MeasuredSignedRational.sub_value,
+    bit_value,MeasuredSignedRational.negate_value,one_value]
+
+private def factorWord (factor : Nat) := BinaryRawRational.encode (Code.ofNat factor)
+
+private def scaledWeights {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (factor : SignedFraction) : Vector (SignedFraction × Nat) m :=
+  Vector.ofFn fun i => MeasuredSignedRational.mul factor
+    (positive (MeasuredUnitBudgetPreparation.arcFraction A w (coordinates i)))
+
+private def buildUsing {n m : Nat} {Cut : Type} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (lookup : Cut → Edge n → Bool × Nat) (cuts : List Cut) (factor : Nat) : List (Row m) × Nat :=
+  let encoded := factorWord factor
+  let weights := scaledWeights A w coordinates (positive encoded.1)
+  let violated := cuts.map (fun cut => trialRow coordinates (weights.map Prod.fst) (lookup cut))
+  ((List.finRange m).map nonnegative ++ violated.map Prod.fst,encoded.2+fees weights+(violated.map Prod.snd).sum)
+
+def build {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (Finset (Edge n))) (factor : Nat) : List (Row m) × Nat :=
+  buildUsing A w coordinates (fun cut e => (decide (e ∈ cut),0)) cuts factor
+
+def buildMasks {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (StoredCorridorCutMask.Mask n)) (factor : Nat) : List (Row m) × Nat :=
+  buildUsing A w coordinates StoredCorridorCutMask.read cuts factor
+
+private theorem buildUsing_value {n m : Nat} {Cut : Type} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (lookup : Cut → Edge n → Bool × Nat) (cuts : List Cut) (factor : Nat) :
+    (buildUsing A w coordinates lookup cuts factor).1.map Row.decode =
+    ((List.finRange m).map fun i => (⟨fun j => if j=i then 1 else 0,0⟩ : RationalFourierMotzkin.Row m)) ++
+    cuts.map (fun X => ⟨fun j => (if (lookup X (coordinates j)).1 then 1 else 0)-
+      (factor : ℚ)*(originalWeight A w (coordinates j) : ℚ),-1⟩) := by
+  simp only [buildUsing,List.map_append,List.map_map,Function.comp_def,nonnegative_value,trialRow_value,scaledWeights,
+    mapped_get,MeasuredSignedRational.mul_value,positive_value,factorWord,
+    BinaryRawRational.encode_value,Code.value_ofNat,NNRat.cast_natCast,MeasuredUnitBudgetPreparation.arcFraction_value]
+
+theorem build_value {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (Finset (Edge n))) (factor : Nat) :
+    (build A w coordinates cuts factor).1.map Row.decode =
+    ((List.finRange m).map fun i => (⟨fun j => if j=i then 1 else 0,0⟩ : RationalFourierMotzkin.Row m)) ++
+    cuts.map (fun X => ⟨fun j => (if coordinates j ∈ X then 1 else 0)-
+      (factor : ℚ)*(originalWeight A w (coordinates j) : ℚ),-1⟩) := by
+  simp only [build,buildUsing_value,decide_eq_true_eq]
+
+theorem buildMasks_value {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (StoredCorridorCutMask.Mask n)) (factor : Nat) :
+    (buildMasks A w coordinates cuts factor).1.map Row.decode =
+      (build A w coordinates (cuts.map StoredCorridorCutMask.toCut) factor).1.map Row.decode := by
+  simp only [buildMasks,buildUsing_value,build_value,List.map_map,Function.comp_def,StoredCorridorCutMask.mem_toCut]
+
+theorem build_length {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (Finset (Edge n))) (factor : Nat) : (build A w coordinates cuts factor).1.length = m+cuts.length := by
+  simp [build,buildUsing]
+
+theorem buildMasks_length {n m : Nat} (A : Adjacency n) (w : Weights n) (coordinates : Fin m → Edge n)
+    (cuts : List (StoredCorridorCutMask.Mask n)) (factor : Nat) : (buildMasks A w coordinates cuts factor).1.length =
+      m+cuts.length := by simp [buildMasks,buildUsing]
+
+private theorem bit_width (flag : Bool) {B : Nat} (positiveWidth : 1 ≤ B) : StoredBounded (bit flag).fields B := by
+  cases flag
+  · exact BinaryFractionalWalkBounds.stored_mono BinaryFractionalWalkBounds.zero_stored positiveWidth
+  · constructor <;> simpa [bit,one,positive,BinaryRational.one] using positiveWidth
+
+private theorem paid_trial {n m B R : Nat} (coords : Fin m → Edge n) (scaled : Vector SignedFraction m)
+    (lookup : Edge n → Bool × Nat) (Bpos : 1 ≤ B) (fields : ∀ i, StoredBounded (scaled.get i).fields B)
+    (lookupPaid : ∀ e, (lookup e).2 ≤ R) :
+    (trialRow coords scaled lookup).1.Fits (3*B+2) ∧
+      (trialRow coords scaled lookup).2 ≤ m*(R+MeasuredSignedRational.stepBudget B) := by
+  let cell := fun i => entry (lookup (coords i)) (scaled.get i)
+  have localBounds (i) := MeasuredSignedRational.sub_bounds (bit_width (lookup (coords i)).1 Bpos) (fields i)
+  have oneFit : StoredBounded one.fields (3*B+2) := bit_width true (by omega)
+  refine ⟨⟨oneFit,?_⟩,fees_paid cell (fun i => Nat.add_le_add (lookupPaid _) (localBounds i).2)⟩
+  intro i
+  simpa only [trialRow,mapped_get,entry] using (localBounds i).1
+
+def outputWidth (width : Nat) : Nat := 3*(3*(width+1)+2)+2
+
+def budgetUsing (m cuts width readFee : Nat) : Nat :=
+  40*(width+2)^2+m*MeasuredSignedRational.stepBudget (width+1)+
+    cuts*(m*(readFee+MeasuredSignedRational.stepBudget (3*(width+1)+2)))
+
+def budget (m cuts width : Nat) : Nat := budgetUsing m cuts width 0
+
+private theorem buildUsing_paid {n m width readFee : Nat} {Cut : Type} (A : Adjacency n) (w : Weights n) (coords : Fin m → Edge n)
+    (lookup : Cut → Edge n → Bool × Nat) (cuts : List Cut) (factor : Nat) (Bpos : 1 ≤ width) (factorFits : factor ≤ 2^width)
+    (lookupPaid : ∀ cut e, (lookup cut e).2 ≤ readFee)
+    (fit : ∀ i, StoredBounded w[(coords i).1.val][(coords i).2.val] width) :
+    (∀ row ∈ (buildUsing A w coords lookup cuts factor).1, row.Fits (outputWidth width)) ∧
+      (buildUsing A w coords lookup cuts factor).2 ≤ budgetUsing m cuts.length width readFee := by
+  let encoded := factorWord factor
+  let scaled := scaledWeights A w coords (positive encoded.1)
+  let allocated := cuts.map (fun cut => trialRow coords (scaled.map Prod.fst) (lookup cut))
+  have code : (Code.ofNat factor).Bounded width := ⟨factorFits,Nat.one_le_two_pow⟩
+  have factorFit : StoredBounded (positive encoded.1).fields (width+1) := BinaryRawRational.encode_width code
+  have factorWork : encoded.2 ≤ 40*(width+2)^2 := BinaryRawRational.encode_paid code
+  have cell (i) := MeasuredSignedRational.mul_bounds factorFit (b := positive (MeasuredUnitBudgetPreparation.arcFraction A w (coords i)))
+    (BinaryFractionalWalkBounds.stored_mono (MeasuredUnitBudgetPreparation.arcFraction_stored A w (coords i) Bpos (fit i)) (Nat.le_succ _))
+  have scaledFit (i : Fin m) : StoredBounded ((scaled.map Prod.fst).get i).fields (3*(width+1)+2) := by
+    simpa only [scaled,scaledWeights,mapped_get] using (cell i).1
+  have summed : fees scaled ≤ m*MeasuredSignedRational.stepBudget (width+1) :=
+    fees_paid _ (fun i => (cell i).2)
+  have row (X : Cut) := paid_trial coords (scaled.map Prod.fst) (lookup X) (by omega) scaledFit (lookupPaid X)
+  refine ⟨?_,?_⟩
+  · intro r member
+    simp only [buildUsing,List.mem_append,List.mem_map] at member
+    rcases member with ⟨i,_,rfl⟩ | ⟨_,⟨X,_,rfl⟩,rfl⟩
+    · refine ⟨BinaryFractionalWalkBounds.stored_mono BinaryFractionalWalkBounds.zero_stored (by unfold outputWidth; omega),?_⟩
+      intro j
+      change StoredBounded ((Vector.ofFn (fun j : Fin m => bit (decide (j=i))))[j.val]).fields (outputWidth width)
+      rw [Vector.getElem_ofFn]
+      exact bit_width (decide (j=i)) (show 1 ≤ outputWidth width by unfold outputWidth; omega)
+    · exact (row X).1
+  · let cutsFees := allocated.map Prod.snd
+    have length : cutsFees.length=cuts.length := by simp [cutsFees,allocated]
+    have each : ∀ fee ∈ cutsFees, fee ≤ m*(readFee+MeasuredSignedRational.stepBudget (3*(width+1)+2)) := by
+      intro fee seen
+      obtain ⟨part,listed,rfl⟩ := List.mem_map.mp seen
+      obtain ⟨X,_,rfl⟩ := List.mem_map.mp listed
+      exact (row X).2
+    have total := List.sum_le_length_nsmul _ _ each
+    rw [length,nsmul_eq_mul] at total
+    exact Nat.add_le_add (Nat.add_le_add factorWork summed) total
+
+theorem build_paid {n m width : Nat} (A : Adjacency n) (w : Weights n) (coords : Fin m → Edge n)
+    (cuts : List (Finset (Edge n))) (factor : Nat) (Bpos : 1 ≤ width) (factorFits : factor ≤ 2^width)
+    (fit : ∀ i, StoredBounded w[(coords i).1.val][(coords i).2.val] width) :
+    (∀ row ∈ (build A w coords cuts factor).1, row.Fits (outputWidth width)) ∧
+      (build A w coords cuts factor).2 ≤ budget m cuts.length width :=
+  buildUsing_paid A w coords _ cuts factor Bpos factorFits (fun _ _ => le_rfl) fit
+
+theorem buildMasks_paid {n m width : Nat} (A : Adjacency n) (w : Weights n) (coords : Fin m → Edge n)
+    (cuts : List (StoredCorridorCutMask.Mask n)) (factor : Nat) (Bpos : 1 ≤ width) (factorFits : factor ≤ 2^width)
+    (fit : ∀ i, StoredBounded w[(coords i).1.val][(coords i).2.val] width) :
+    (∀ row ∈ (buildMasks A w coords cuts factor).1, row.Fits (outputWidth width)) ∧
+      (buildMasks A w coords cuts factor).2 ≤ budgetUsing m cuts.length width 7 :=
+  buildUsing_paid A w coords StoredCorridorCutMask.read cuts factor Bpos factorFits (fun _ _ => le_rfl) fit
+
+end DirectedFlowCutGap.MeasuredFallbackTrialRows

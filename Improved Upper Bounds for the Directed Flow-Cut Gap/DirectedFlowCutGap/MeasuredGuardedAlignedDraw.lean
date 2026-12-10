@@ -293,6 +293,22 @@ theorem drawSourceWithWork_value (fallback : Fallback) (source tape : Bits)
     obtain ⟨n,w,data⟩ := frame
     simp only [Option.map_some,drawWithWork_value fallback data w tape (value ..)]
 
+theorem drawSourceWithWork_onDecoded_paid (fallback : Fallback) {source tape : Bits} {n cap : Nat}
+    {A : Adjacency n} {w : Weights n} (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (paid : (fallback A w).2 ≤ cap) : (drawSourceWithWork fallback source tape).2 ≤ cap := by
+  have reached : ∃ data : MeasuredDistanceCoordinates.Retained n,
+      (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 = some ⟨n,w,data⟩ := by
+    rw [MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,decoded,Option.map_some]
+    exact ⟨_,rfl⟩
+  obtain ⟨data,prepared⟩ := reached
+  obtain ⟨adjacency,_,_⟩ := MeasuredDistanceCoordinates.prepareRetained_cells (retained prepared) decoded
+  unfold drawSourceWithWork drawWithWork
+  dsimp only
+  rw [prepared]
+  apply completeWithWork_paid
+  rw [adjacency]
+  exact paid
+
 /-- The additional counter covers elimination only. Oracle cut search,
 history generation and physical arithmetic time are separate costs. -/
 def drawSourceWithEliminationWork (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=

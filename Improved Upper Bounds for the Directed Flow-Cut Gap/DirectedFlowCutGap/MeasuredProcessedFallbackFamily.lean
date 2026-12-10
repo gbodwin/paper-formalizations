@@ -54,11 +54,13 @@ private theorem horizon_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (
     BinaryFractionalRows.sumBound (n*n) width+40*(B+1)^2+BinaryEdgeFamilyControls.budget n B
   exact Nat.add_le_add (Nat.add_le_add summed rawCost) control
 
-private def prepared {n : Nat} (A : Adjacency n) (w : Weights n) :=
-  let modified := RationalLargeBudgetEdgeFamily.processed w
+private def preparedFor {n : Nat} (A : Adjacency n) (modified : Weights n) (avoid : Finset (Edge n)) :=
   let listed := ChargedEdgeThresholdDemands.demands A modified
-  let oracle := StoredPriceOracleHistory.prepare A listed.1 (RationalProcessedCutSupport.zeroSupport A w)
+  let oracle := StoredPriceOracleHistory.prepare A listed.1 avoid
   (oracle.1,listed.2+oracle.2)
+
+private def prepared {n : Nat} (A : Adjacency n) (w : Weights n) :=
+  preparedFor A (RationalLargeBudgetEdgeFamily.processed w) (RationalProcessedCutSupport.zeroSupport A w)
 
 private def reference {n : Nat} (A : Adjacency n) (w : Weights n) (c : Edge n → ℚ≥0) : Finset (Edge n) :=
   (selectAvoidingWithWork A (demands A (RationalLargeBudgetEdgeFamily.processed w))
@@ -67,7 +69,7 @@ private def reference {n : Nat} (A : Adjacency n) (w : Weights n) (c : Edge n �
 private theorem prepared_value {n : Nat} (A : Adjacency n) (w : Weights n) (prices : BinaryLightPriceHistory.Row (n*n)) :
     ((prepared A w).1 prices).1.1 = BinaryLightCorridorHistory.indexedOracle finProdFinEquiv (reference A w)
       (fun i => (decode prices[i.val]).value) := by
-  simp only [prepared,ChargedEdgeThresholdDemands.demands_value,StoredPriceOracleHistory.prepare_value,
+  simp only [prepared,preparedFor,ChargedEdgeThresholdDemands.demands_value,StoredPriceOracleHistory.prepare_value,
     StoredPriceOracleHistory.corridorRecorded_value,StoredPriceOracleHistory.corridor_value,
     StoredPriceOracleHistory.corridorReference,RationalExactEdgeOracle.corridorSearchWork_result,
     BinaryLightCorridorHistory.indexedOracle,reference,RationalExactEdgeOracle.selectAvoidingWithWork_value]
@@ -94,27 +96,38 @@ theorem Work.recorded_le {work : Work} {setup updates visits price closure : Nat
 /-- Measure the original horizon, prepare the adjusted-demand corridor once,
 and retain separate update, tree and closure counters. Conversion of the
 adjusted weight matrix and initial zero-support classification are separate. -/
+private def buildNonzero {n : Nat} (A : Adjacency n) (w modified : Weights n) (avoid : Finset (Edge n)) (α : ℚ≥0) :
+    RationalWeakFamily.History (Edge n) × Work :=
+  let cutoff := word ((n : ℚ≥0)⁻¹)
+  let rate := word α
+  let step := word ((2*(n : ℚ≥0))⁻¹)
+  let inputs := preparedFor A modified avoid
+  let rounds := horizon A w
+  let measured := StoredPriceOracleHistory.raiseWith A modified rounds.1 cutoff.1 rate.1 step.1 inputs.1
+  (measured.1.1.1,⟨cutoff.2+rate.2+step.2+inputs.2+rounds.2,measured.1.1.2,measured.1.2,measured.2⟩)
+
+private def empty {n : Nat} : RationalWeakFamily.History (Edge n) × Work :=
+  (⟨fun _ => 1,[∅]⟩,⟨0,0,⟨0,0,0,0⟩,0⟩)
+
+def buildWithSupport {n : Nat} (A : Adjacency n) (w modified : Weights n) (avoid : Finset (Edge n)) (α : ℚ≥0) :
+    RationalWeakFamily.History (Edge n) × Work :=
+  if α=0 then empty else buildNonzero A w modified avoid α
+
 def build {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ≥0) : RationalWeakFamily.History (Edge n) × Work :=
-  if α=0 then (⟨fun _ => 1,[∅]⟩,⟨0,0,⟨0,0,0,0⟩,0⟩)
-  else
-    let modified := RationalLargeBudgetEdgeFamily.processed w
-    let cutoff := word ((n : ℚ≥0)⁻¹)
-    let rate := word α
-    let step := word ((2*(n : ℚ≥0))⁻¹)
-    let inputs := prepared A w
-    let rounds := horizon A w
-    let measured := StoredPriceOracleHistory.raiseWith A modified rounds.1 cutoff.1 rate.1 step.1 inputs.1
-    (measured.1.1.1,⟨cutoff.2+rate.2+step.2+inputs.2+rounds.2,measured.1.1.2,measured.1.2,measured.2⟩)
+  if α=0 then empty
+  else buildNonzero A w (RationalLargeBudgetEdgeFamily.processed w) (RationalProcessedCutSupport.zeroSupport A w) α
 
 theorem build_value {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
     (valid : HasEdgeRoundingFactor (graph A) (weights (RationalLargeBudgetEdgeFamily.processed w)) (α : ℝ)) :
     (build A w α).1 = (RationalReachedFamilyWork.processed A w α).1 := by
   rw [← RationalProcessedCutSupport.build_value A w α valid]
-  unfold build RationalProcessedCutSupport.build
+  unfold build buildNonzero RationalProcessedCutSupport.build
   dsimp only
   split
   · rfl
-  · rw [StoredPriceOracleHistory.raiseWith_refines _ _ _ _ _ _ _ (reference A w) (prepared_value A w),
+  · have prepare_eq : (preparedFor A (RationalLargeBudgetEdgeFamily.processed w)
+        (RationalProcessedCutSupport.zeroSupport A w)).1 = (prepared A w).1 := rfl
+    rw [prepare_eq,StoredPriceOracleHistory.raiseWith_refines _ _ _ _ _ _ _ (reference A w) (prepared_value A w),
       RationalReachedFamilyWork.run_value,horizon_value]
     simp only [word_value,RationalLargeBudgetEdgeFamily.processed_originalWeight]
     rfl
@@ -126,7 +139,7 @@ theorem build_updates_paid {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ
     (rate : StoredBounded (word α).1 width) (step : StoredBounded (word ((2*(n : ℚ≥0))⁻¹)).1 width) :
     (build A w α).2.updates ≤ BinaryLightCorridorHistory.raisedPriceBudget n
       (RationalWeakFamily.edgeRounds n (originalTotal A w)) width := by
-  simp only [build,horizon_value]
+  simp only [build,buildNonzero,horizon_value]
   split
   · exact Nat.zero_le _
   · exact StoredPriceOracleHistory.raiseWith_update_paid A (RationalLargeBudgetEdgeFamily.processed w) _ _ _ _
@@ -147,13 +160,13 @@ theorem build_oracle_paid {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ�
       work.priceChecks ≤ work.visits ∧ work.priceUnits ≤ work.visits*StoredPriceOracleHistory.corridorBudget n
         (BinaryLightPriceHistory.priceWidth rounds (3*width+5)) ∧
       result.closures ≤ work.closureChecks*StoredCorridorClosure.checkBudget n D.length := by
-  dsimp only [build]
+  dsimp only [build,buildNonzero]
   split
-  · simp
+  · simp [empty]
   · have measured := StoredPriceOracleHistory.raiseWith_prepared_paid A (RationalLargeBudgetEdgeFamily.processed w)
       (demands A (RationalLargeBudgetEdgeFamily.processed w)) (RationalProcessedCutSupport.zeroSupport A w)
       (RationalWeakFamily.edgeRounds n (originalTotal A w)) _ _ _ positive adjusted cutoff rate step
-    simpa only [prepared,ChargedEdgeThresholdDemands.demands_value,horizon_value] using measured
+    simpa only [preparedFor,ChargedEdgeThresholdDemands.demands_value,horizon_value] using measured
 
 def setupBudget (n width demands : Nat) : Nat :=
   3*(40*(width+2)^2)+
@@ -174,7 +187,7 @@ theorem build_setup_paid {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ�
       StoredCorridorCandidates.reversedBudget n (demands A v).length := Nat.add_le_add listed candidates
   have controls := horizon_paid A w positive original
   have clocks := Nat.add_le_add (Nat.add_le_add (word_paid cutoff) (word_paid rate)) (word_paid step)
-  dsimp only [build]
+  dsimp only [build,buildNonzero]
   split
   · exact Nat.zero_le _
   · exact Nat.add_le_add (Nat.add_le_add (clocks.trans_eq (by ring)) preparedFee) controls

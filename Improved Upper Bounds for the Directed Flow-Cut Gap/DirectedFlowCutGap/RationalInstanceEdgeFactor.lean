@@ -426,13 +426,18 @@ private theorem supported_candidates_iff {n : ℕ} (A : Adjacency n) (w : Weight
   rw [mem_candidates,mem_candidates]
   simp [Finset.disjoint_left,zeroArcs,and_assoc]
 
+/-- The ordered positive-weight coordinates used by each exact trial. -/
+def supportCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) :
+    Fin (supportDimension A w) → Edge n :=
+  fun i => (index n).symm (supportIso A w i).val
+
 private def supportedViolation {n : ℕ} (A : Adjacency n) (w : Weights n)
     (k : ℕ) (X : Finset (Edge n)) : Row (supportDimension A w) :=
   let full := violation A w k X
   let coord := supportIso A w
   ⟨fun i => full.coeff (coord i).val,full.constant⟩
 
-private def supportedRows {n : ℕ} (A : Adjacency n) (w : Weights n) (cuts : List (Finset (Edge n))) (k : ℕ) :
+def supportedRows {n : ℕ} (A : Adjacency n) (w : Weights n) (cuts : List (Finset (Edge n))) (k : ℕ) :
     List (Row (supportDimension A w)) :=
   (List.finRange (supportDimension A w)).map nonnegative ++ cuts.map (supportedViolation A w k)
 
@@ -881,7 +886,7 @@ theorem leastSupported_eq {n : ℕ} (A : Adjacency n) (w : Weights n) :
     leastSupported A w = least A w :=
   (leastSupportedWithCalls_spec A w).1
 
-private def bisectCounted (accept : ℕ → Bool × Nat) : ℕ → ℕ → ℕ → ℕ × ℕ × ℕ
+def bisectCounted (accept : ℕ → Bool × Nat) : ℕ → ℕ → ℕ → ℕ × ℕ × ℕ
   | 0,lo,_ => (lo,0,0)
   | fuel+1,lo,hi =>
     if lo < hi then
@@ -892,7 +897,7 @@ private def bisectCounted (accept : ℕ → Bool × Nat) : ℕ → ℕ → ℕ �
       (result.1,result.2.1+1,inspected.2+result.2.2)
     else (lo,0,0)
 
-private theorem bisectCounted_value (accept : Nat → Bool × Nat) (fuel lo hi : Nat) :
+theorem bisectCounted_value (accept : Nat → Bool × Nat) (fuel lo hi : Nat) :
     ((bisectCounted accept fuel lo hi).1,(bisectCounted accept fuel lo hi).2.1) =
       bisectFactor (fun k => (accept k).1) fuel lo hi := by
   induction fuel generalizing lo hi with
@@ -1052,7 +1057,7 @@ theorem supportedEliminationWitness_bounded {n a : Nat} (A : Adjacency n) (w : W
   RationalFourierMotzkin.solveCounted_bounded _ (factorRowMagnitude_pos positive) _
     (supportedRows_bounded A w positive weightsBound _ k) found
 
-private def binaryProbe {n : Nat} (A : Adjacency n) (w : Weights n)
+def binaryProbe {n : Nat} (A : Adjacency n) (w : Weights n)
     (cuts : List (Finset (Edge n))) (k : Nat) : Bool × Nat :=
   let solved := MeasuredBinaryElimination.solveRational (supportDimension A w) (supportedRows A w cuts k)
   (solved.1.isNone,solved.2)
@@ -1085,7 +1090,7 @@ theorem binary_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
     (leastSupportedWithBinaryWork A w).1 = least A w := by
   exact (congrArg Prod.fst (leastSupportedWithBinaryWork_value A w)).trans (leastSupportedWithCalls_spec A w).1
 
-private theorem bisectCounted_paidWithin (accept : Nat → Bool × Nat) (cap limit fuel lo hi : Nat)
+theorem bisectCounted_paidWithin (accept : Nat → Bool × Nat) (cap limit fuel lo hi : Nat)
     (top : hi ≤ limit) (bound : ∀ k ≤ limit, (accept k).2 ≤ cap) :
     (bisectCounted accept fuel lo hi).2.2 ≤ fuel*cap := by
   induction fuel generalizing lo hi with

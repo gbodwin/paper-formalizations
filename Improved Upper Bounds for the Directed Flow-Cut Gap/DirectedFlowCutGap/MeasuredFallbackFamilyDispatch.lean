@@ -204,41 +204,50 @@ private theorem unprocessed_value {n : Nat} (A : Adjacency n) (w : Weights n) :
   simp only [unprocessed,original_value,RationalInstanceEdgeFactor.binary_factor_exact,
     RationalDerivedEdgeFamily.family,RationalDerivedEdgeFamily.factor]
 
-def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
+def select {n : Nat} {α : Type} (A : Adjacency n) (w : Weights n)
+    (short : List (Finset (Edge n)) → α) (adjusted original : Unit → α) : α :=
   let total := originalTotal A w
-  if 2 ≤ n ∧ total = 1 then ⟨RationalUnitBudgetEdgeFamily.cuts A w,0,none⟩
-  else if 2 ≤ n ∧ NearBudget n total then ⟨RationalNearUnitEdgeFamily.cuts A w,0,none⟩
+  if 2 ≤ n ∧ total = 1 then short (RationalUnitBudgetEdgeFamily.cuts A w)
+  else if 2 ≤ n ∧ NearBudget n total then short (RationalNearUnitEdgeFamily.cuts A w)
   else match RationalResidualGuardedEdgeFamily.singleton A w with
-  | some X => ⟨[X],0,none⟩
+  | some X => short [X]
   | none =>
-    if RationalResidualGuardedEdgeFamily.useResidualBudget A w then processed A w
-    else if RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w then processed A w
-    else unprocessed A w
+    if RationalResidualGuardedEdgeFamily.useResidualBudget A w then adjusted ()
+    else if RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w then adjusted ()
+    else original ()
 
-theorem cuts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
-    (cuts A w).cuts = RationalOriginalEdgeSampler.cuts A w := by
-  unfold cuts RationalOriginalEdgeSampler.cuts RationalResidualGuardedEdgeFamily.cuts
+theorem select_value {n : Nat} {α : Type} (A : Adjacency n) (w : Weights n)
+    (short : List (Finset (Edge n)) → α) (adjusted original : Unit → α)
+    (value : α → List (Finset (Edge n))) (shortExact : ∀ C, value (short C)=C)
+    (adjustedExact : value (adjusted ())=(RationalLargeBudgetEdgeFamily.family A w).cuts)
+    (originalExact : value (original ())=(RationalDerivedEdgeFamily.family A w).cuts) :
+    value (select A w short adjusted original) = RationalOriginalEdgeSampler.cuts A w := by
+  unfold select RationalOriginalEdgeSampler.cuts RationalResidualGuardedEdgeFamily.cuts
     RationalGuardedLargeBudgetEdgeFamily.family
   dsimp only
   split
-  · rfl
+  · exact shortExact _
   · split
-    · rfl
+    · exact shortExact _
     · cases RationalResidualGuardedEdgeFamily.singleton A w with
-      | some X => rfl
+      | some X => exact shortExact _
       | none =>
         by_cases residual : RationalResidualGuardedEdgeFamily.useResidualBudget A w = true
-        · simpa only [residual,ite_true] using (show (processed A w).cuts =
-              (RationalLargeBudgetEdgeFamily.family A w).cuts from processed_value A w)
+        · simpa only [residual,ite_true] using adjustedExact
         · by_cases large : RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w = true
-          · simpa only [residual,large,Bool.false_eq_true,ite_false,ite_true] using (show (processed A w).cuts =
-                (RationalLargeBudgetEdgeFamily.family A w).cuts from processed_value A w)
-          · simpa only [residual,large,Bool.false_eq_true,ite_false] using (show (unprocessed A w).cuts =
-                (RationalDerivedEdgeFamily.family A w).cuts from unprocessed_value A w)
+          · simpa only [residual,large,Bool.false_eq_true,ite_false,ite_true] using adjustedExact
+          · simpa only [residual,large,Bool.false_eq_true,ite_false] using originalExact
+
+def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
+  select A w (fun cuts => ⟨cuts,0,none⟩) (fun _ => processed A w) (fun _ => unprocessed A w)
+
+theorem cuts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (cuts A w).cuts = RationalOriginalEdgeSampler.cuts A w :=
+  select_value A w _ _ _ Result.cuts (fun _ => rfl) (processed_value A w) (unprocessed_value A w)
 
 theorem cuts_factorWork {n : Nat} (A : Adjacency n) (w : Weights n) :
     (cuts A w).factorWork = (RationalEliminationFamilyDispatch.cutsWithBinaryWork A w).2 := by
-  unfold cuts RationalEliminationFamilyDispatch.cutsWithBinaryWork
+  unfold cuts select RationalEliminationFamilyDispatch.cutsWithBinaryWork
     RationalEliminationFamilyDispatch.cutsViaFactor
   dsimp only
   split
