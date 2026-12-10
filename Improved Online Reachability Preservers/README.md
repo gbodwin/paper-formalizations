@@ -13587,3 +13587,22 @@ both original budgets, all four original-average caps, and retention
 the literal version assumes distinct nonempty original rows.
 
 [Fit the six-label pieces](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L413) · [Indexed six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L534) · [Distinct nonempty six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L573).
+
+**Count later reverse contacts directly.**
+For two rows in a half-two-free system, all their common labels except the
+first one in the earlier row contribute a later reverse contact to that
+row. Under half-three exclusion, an incidence can contribute to at most
+one later row. Thus the overlap charge \(F\) is exactly the number of
+incidences that contribute a contact. The first incidence of a row and
+the latest incidence of a label contribute none. Count the union of these
+two sets so that an incidence satisfying both conditions is counted once.
+
+When \(F\le 7M/8\), the overlap repair retains at least \(9M/16\),
+enough for the packed-vertex fitting theorem. It therefore suffices
+that the union of first and latest incidences has size at least \(M/8\).
+These conditions give the original budgets, four original-average caps,
+and retention \(M/1000\) for simple half-five-free rows with positive
+original budgets at most \(M\). The literal first-or-latest criterion
+also assumes distinct nonempty input rows.
+
+[Contacts of a pair](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L17) · [Exact charge](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L56) · [First-or-latest bound](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L103) · [Exact charge criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L130) · [Indexed first-or-latest criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L149) · [Distinct nonempty first-or-latest criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L167).
