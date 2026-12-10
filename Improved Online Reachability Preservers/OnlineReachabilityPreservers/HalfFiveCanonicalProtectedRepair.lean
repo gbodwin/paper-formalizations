@@ -124,4 +124,75 @@ theorem exists_unmarked_overlap_excess_budget_iff_maximal_marks (rows : Fin p �
   · intro paid
     exact ⟨_,maximalCompatibleOppositeMarks_compatible rows,paid⟩
 
+omit [Fintype V] in
+/-- When a row loses its last unmarked cell, the newly protected mass
+on that row is enough to replace its nonempty-row credit. -/
+theorem nonemptyCredit_le_of_more_marks (rows : Fin p → List V)
+    (old new : Fin p → V → Option (Fin p))
+    (more : ∀ i x, new i x = none → old i x = none) :
+    4*protectedIncidenceCount rows old+3*unmarkedNonemptyRowCount rows old ≤
+      4*protectedIncidenceCount rows new+3*unmarkedNonemptyRowCount rows new := by
+  unfold protectedIncidenceCount unmarkedNonemptyRowCount
+  rw [mul_sum,mul_sum,mul_sum,mul_sum,← sum_add_distrib,← sum_add_distrib]
+  apply sum_le_sum
+  intro i _
+  let protectedHere (m : Fin p → V → Option (Fin p)) := (rows i).toFinset.filter fun x => m i x ≠ none
+  have sub : protectedHere old ⊆ protectedHere new := by
+    intro x on
+    obtain ⟨mem,mark⟩ := mem_filter.mp on
+    exact mem_filter.mpr ⟨mem,fun absent => mark (more i x absent)⟩
+  have cardLe := card_le_card sub
+  have live (m : Fin p → V → Option (Fin p)) :
+      unmarkedOppositeRows rows m i ≠ [] ↔ ∃ x ∈ rows i, m i x = none := by
+    have member (x : V) : x ∈ unmarkedOppositeRows rows m i ↔ x ∈ rows i ∧ m i x = none := by
+      simp [unmarkedOppositeRows]
+    constructor
+    · intro nonempty
+      cases h : unmarkedOppositeRows rows m i with
+      | nil => exact (nonempty h).elim
+      | cons x xs =>
+        have on := (member x).mp (h.symm ▸ List.mem_cons_self)
+        exact ⟨x,on.1,on.2⟩
+    · rintro ⟨x,on,absent⟩ h
+      have present := (member x).mpr ⟨on,absent⟩
+      simp only [h,List.not_mem_nil] at present
+  by_cases oldLive : unmarkedOppositeRows rows old i = [] <;>
+    by_cases newLive : unmarkedOppositeRows rows new i = []
+  · simp only [oldLive,newLive,ite_true,mul_zero,add_zero]
+    exact Nat.mul_le_mul_left _ cardLe
+  · simp only [oldLive,newLive,ite_true,ite_false,mul_zero,mul_one,add_zero]
+    exact (Nat.mul_le_mul_left _ cardLe).trans (Nat.le_add_right _ _)
+  · obtain ⟨x,on,absent⟩ := (live old).mp oldLive
+    have next : x ∈ protectedHere new := mem_filter.mpr ⟨List.mem_toFinset.mpr on,
+      fun no => ((live new).mpr ⟨x,on,no⟩) newLive⟩
+    have prior : x ∉ protectedHere old := fun h => (mem_filter.mp h).2 absent
+    have strict := card_lt_card (ssubset_of_subset_of_ne sub (fun h => prior (h.symm ▸ next)))
+    simp only [oldLive,newLive,ite_true,ite_false,mul_zero,mul_one,add_zero]
+    change 4*(protectedHere old).card+3 ≤ 4*(protectedHere new).card
+    omega
+  · simp only [oldLive,newLive,ite_false,mul_one]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_left _ cardLe) _
+
+/-- The canonical marks pay the nonempty-row credit budget whenever a
+compatible marking pays it. -/
+theorem exists_nonempty_credit_budget_iff_maximal_marks (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) :
+    let M := ∑ i, (rows i).length
+    let pays := fun marks : Fin p → V → Option (Fin p) =>
+      20*oppositePairOverlapExcess (unmarkedOppositeRows rows marks) ≤
+        M+80*protectedIncidenceCount rows marks+60*unmarkedNonemptyRowCount rows marks
+    (∃ marks, MarkedOppositeCohorts rows marks ∧ pays marks) ↔ pays (maximalCompatibleOppositeMarks rows) := by
+  dsimp only
+  constructor
+  · rintro ⟨marks,matched,paid⟩
+    have residualSimple (i : Fin p) : (unmarkedOppositeRows rows marks i).Nodup :=
+      List.filter_sublist.nodup (simple i)
+    have less := oppositePairOverlapExcess_le_of_sublist residualSimple (unmarkedOppositeRows_maximal_sublist matched)
+    have more := nonemptyCredit_le_of_more_marks rows marks (maximalCompatibleOppositeMarks rows)
+      (fun i x none => by_contra fun present => maximalCompatibleOppositeMarks_marks_of_compatible matched present none)
+    have comparison := Nat.mul_le_mul_left 20 more
+    omega
+  · intro paid
+    exact ⟨_,maximalCompatibleOppositeMarks_compatible rows,paid⟩
+
 end OnlineReachabilityPreservers

@@ -151,7 +151,7 @@ noncomputable def oppositePartnerRepairBound (rows : Fin p → List V) : ℕ :=
   max ((M+P+1)/2) (max ((6*M+4*P-E+9)/10) (((q+3)*M+(q+2)*P+(2*q+4))/(2*q+5)))
 
 omit [Fintype V] in
-private theorem exists_partner_repair_of_max (rows : Fin p → List V) {a b : ℕ}
+theorem exists_partner_repair_of_max (rows : Fin p → List V) {a b : ℕ}
     (first : ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
       UniqueOppositePartnersAtVertices kept ∧ a ≤ ∑ i, (kept i).length)
     (second : ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧

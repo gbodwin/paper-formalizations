@@ -13386,7 +13386,7 @@ mass and minimizes both the excess and the individual unmarked overlap
 lengths, so either budget is feasible exactly when the canonical marking
 passes it.
 
-[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L406) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
+[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L412) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
 
 **Half-five cleaning by connected blocks of opposite comparisons.**
 Join the four incidences supporting each opposite comparison and take
@@ -13423,4 +13423,23 @@ blockwise version can choose this estimate separately in each block
 before adding its retention bounds. It gives the same caps when the
 sum reaches \(119M/200\).
 
-[Charge only cells after the first](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L324) · [Nonempty-row credit for dynamic repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L371) · [Indexed original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L247) · [Distinct nonempty original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L264) · [Indexed blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L58) · [Distinct nonempty blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L73).
+[Charge only cells after the first](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L324) · [Nonempty-row credit for dynamic repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L391) · [Indexed original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L247) · [Distinct nonempty original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L264) · [Indexed blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L77) · [Distinct nonempty blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L92).
+
+**Nonempty-row credit in all three block estimates.**
+With the same \(M,P,T,E\), the half-mass estimate gives \(M+P+T\le2K\).
+If each opposite pair in the unmarked rows shares at most \(r+1\)
+labels, the bounded estimate gives
+\(2(r+2)M+2(r+1)P+(r+2)T\le2(2r+3)K\).
+Each estimate keeps every protected incidence. The block bound can
+use the largest of the three rounded estimates separately in each
+block. Its sum is at least the corresponding whole-family bound.
+A row meeting more than one block can contribute to the nonempty-row
+credit in each of those blocks. The original-average result uses
+the same \(119M/200\) threshold.
+
+For the excess estimate, the canonical compatible marking pays the
+budget whenever any compatible marking pays it. Protecting the final
+unmarked incidence of a row loses three units of row credit and gains
+at least four units of protected-incidence credit.
+
+[Half-mass credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L284) · [Bounded-overlap credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L304) · [Canonical marking test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L178) · [Nonempty-row count across blocks](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L115) · [Dominance of credited block estimates](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L160).

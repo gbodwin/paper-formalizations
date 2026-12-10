@@ -365,6 +365,26 @@ private theorem potential_at_degree_two_le_cells_add_excess (rows : Fin p → Li
     _ ≤ _ := Nat.add_le_add (active_common_mass_le_cells rows kept small)
       (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _))
 
+/-- No charge for an opposite pair reaches the first cell of its earlier row. -/
+private theorem survivingOppositePotential_add_nonempty_le_mass (rows : Fin p → List V)
+    (kept : Finset (Cell p V)) (free : HalfBridgeFree (Before rows) 3) :
+    survivingOppositePotential rows kept + (∑ i, if rows i = [] then 0 else 1) ≤
+      ∑ i, (rows i).length := by
+  have tails : survivingOppositePotential rows kept ≤ ∑ i, ((rows i).drop 1).length := by
+    calc
+      _ ≤ ∑ a ∈ orderedOppositePairs rows, ((originalCommon rows a).card - 1) := by
+        apply sum_le_sum
+        intro a _
+        exact Nat.sub_le_sub_right (card_filter_le _ _) _
+      _ ≤ _ := orderedOppositePairs_sum_common_sub_one_le_tail_mass rows free (by decide)
+  have total : (∑ i, ((rows i).drop 1).length) + (∑ i, if rows i = [] then 0 else 1) =
+      ∑ i, (rows i).length := by
+    rw [← sum_add_distrib]
+    apply sum_congr rfl
+    intro i _
+    cases rows i <;> simp
+  omega
+
 /-- The dynamic repair keeps three fifths of the original mass minus
 one tenth of the total overlap excess beyond two, with credit of three
 tenths for each nonempty original row. -/
@@ -381,21 +401,7 @@ theorem exists_partner_repair_with_overlap_excess_and_nonempty_credit (rows : Fi
   have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
   have firstLe := card_le_card firstSub
   have secondLe := card_le_card secondSub
-  have tails : survivingOppositePotential rows occupied ≤ ∑ i, ((rows i).drop 1).length := by
-    calc
-      _ ≤ ∑ a ∈ orderedOppositePairs rows, ((originalCommon rows a).card - 1) := by
-        apply sum_le_sum
-        intro a _
-        exact Nat.sub_le_sub_right (card_filter_le _ _) _
-      _ ≤ _ := orderedOppositePairs_sum_common_sub_one_le_tail_mass rows free (by decide)
-  have total : (∑ i, ((rows i).drop 1).length) + (∑ i, if rows i = [] then 0 else 1) =
-      ∑ i, (rows i).length := by
-    rw [← sum_add_distrib]
-    apply sum_congr rfl
-    intro i _
-    cases rows i <;> simp
-  have initial : survivingOppositePotential rows occupied + (∑ i, if rows i = [] then 0 else 1) ≤
-      ∑ i, (rows i).length := by omega
+  have initial := survivingOppositePotential_add_nonempty_le_mass rows occupied free
   have intermediate := potential_at_degree_two_le_cells_add_excess rows middle firstDegree
   exact ⟨kept,sub,unique,by omega⟩
 
@@ -411,6 +417,66 @@ theorem exists_partner_repair_with_overlap_excess (rows : Fin p → List V) (sim
   obtain ⟨kept,sub,unique,mass⟩ :=
     exists_partner_repair_with_overlap_excess_and_nonempty_credit rows simple free
   exact ⟨kept,sub,unique,(Nat.le_add_right _ _).trans mass⟩
+
+
+/-- The half-mass repair also earns one extra half per nonempty row. -/
+theorem exists_half_mass_partner_repair_with_nonempty_credit (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 3) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ (∑ i, (rows i).length) + (∑ i, if rows i = [] then 0 else 1) ≤ 2*(∑ i, (kept i).length) := by
+  let occupied := pieceIncidences rows univ
+  obtain ⟨cells,within,degree,budget⟩ := exists_subset_with_small_opposite_degree rows occupied 2
+  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells within degree
+  refine ⟨kept,sub,unique,?_⟩
+  have cardLe := card_le_card within
+  have paid := survivingOppositePotential_add_nonempty_le_mass rows occupied free
+  have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
+  omega
+
+/-- The bounded-overlap repair earns additional credit for each nonempty row. -/
+theorem exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 3) (r : ℕ)
+    (short : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ r+1) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ (2*(r+2))*(∑ i, (rows i).length) + (r+2)*(∑ i, if rows i = [] then 0 else 1) ≤
+        (2*(2*r+3))*(∑ i, (kept i).length) := by
+  let occupied := pieceIncidences rows univ
+  obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
+  obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
+  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+    (secondSub.trans firstSub) secondDegree
+  refine ⟨kept,sub,unique,?_⟩
+  let M := ∑ i, (rows i).length
+  let T : ℕ := ∑ i, if rows i = [] then 0 else 1
+  let a := occupied.card - middle.card
+  let b := middle.card - cells.card
+  have original : occupied.card = M := pieceIncidences_card simple univ
+  have one := card_le_card firstSub
+  have two := card_le_card secondSub
+  have pot := survivingOppositePotential_add_nonempty_le_mass rows occupied free
+  have budget1 : 3*a + 2*b + T ≤ M := by omega
+  have budget2 : r*a + 2*(r+1)*b ≤ r*M := by
+    have middleBound := bounded_potential_at_degree_two rows middle r short firstDegree
+    have twoB : 2*b ≤ survivingOppositePotential rows middle := by omega
+    have charge : 2*(r+1)*b ≤ (r+1)*survivingOppositePotential rows middle := by
+      calc
+        _ = (r+1)*(2*b) := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ twoB
+    have count : a + middle.card = M := by omega
+    calc
+      _ ≤ r*a + r*middle.card := Nat.add_le_add_left (charge.trans middleBound) _
+      _ = r*M := by rw [← Nat.mul_add,count]
+  have factor : (r+2)*(3*a+2*b+T) + (r*a+2*(r+1)*b) = 2*(2*r+3)*(a+b)+(r+2)*T := by ring
+  have ledger := Nat.add_le_add (Nat.mul_le_mul_left (r+2) budget1) budget2
+  rw [factor] at ledger
+  have rhs : (r+2)*M+r*M = 2*(r+1)*M := by ring
+  rw [rhs] at ledger
+  have full : M = (∑ i, (kept i).length)+(a+b) := by omega
+  have times := congrArg ((2*(2*r+3))* ·) full
+  rw [Nat.mul_add (2*(2*r+3)) (∑ i, (kept i).length) (a+b)] at times
+  have split : (2*(2*r+3))*M = (2*(r+2))*M+2*(r+1)*M := by ring
+  change (2*(r+2))*M+(r+2)*T ≤ _
+  omega
 
 
 end DynamicPotential

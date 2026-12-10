@@ -280,4 +280,59 @@ theorem regularization_literal_frozen_half_five_of_nonempty_credit {n : ℕ}
         rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
+/-- The nonempty unmarked rows contribute to the protected half-mass bound. -/
+theorem exists_half_mass_partner_repair_with_protected_cells_and_nonempty_credit
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      (∑ i, (rows i).length)+protectedIncidenceCount rows marks+unmarkedNonemptyRowCount rows marks ≤
+        2*(∑ i, (kept i).length) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have residualFree : HalfBridgeFree (Before residual) 3 :=
+    localOrderAdmissible_of_sublist (half := true) simple sub free
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_half_mass_partner_repair_with_nonempty_credit residual
+    (fun i => (sub i).nodup (simple i)) residualFree
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  change (∑ i, (residual i).length)+unmarkedNonemptyRowCount rows marks ≤ 2*(∑ i, (small i).length) at mass
+  simp only [residual] at mass
+  exact ⟨kept,keptSub,allMarked,partnerUnique,by omega⟩
+
+/-- The bounded-overlap estimate also credits each nonempty unmarked row. -/
+theorem exists_bounded_partner_repair_with_protected_cells_and_nonempty_credit
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 3)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) (r : ℕ)
+    (short : ∀ a ∈ orderedOppositePairs (unmarkedOppositeRows rows marks),
+      ((unmarkedOppositeRows rows marks a.1).toFinset ∩ (unmarkedOppositeRows rows marks a.2).toFinset).card ≤ r+1) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      (2*(r+2))*(∑ i, (rows i).length)+(2*(r+1))*protectedIncidenceCount rows marks+
+        (r+2)*unmarkedNonemptyRowCount rows marks ≤ (2*(2*r+3))*(∑ i, (kept i).length) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have residualFree : HalfBridgeFree (Before residual) 3 :=
+    localOrderAdmissible_of_sublist (half := true) simple sub free
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit residual
+    (fun i => (sub i).nodup (simple i)) residualFree r short
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  let M := ∑ i, (rows i).length
+  let A := ∑ i, (residual i).length
+  let P := protectedIncidenceCount rows marks
+  let T := unmarkedNonemptyRowCount rows marks
+  let K := ∑ i, (kept i).length
+  let U := ∑ i, (small i).length
+  change (2*(r+2))*A+(r+2)*T ≤ (2*(2*r+3))*U at mass
+  have hM : M = A+P := original
+  have hK : K = U+P := retained
+  refine ⟨kept,keptSub,allMarked,partnerUnique,?_⟩
+  change (2*(r+2))*M+(2*(r+1))*P+(r+2)*T ≤ (2*(2*r+3))*K
+  rw [hM,hK]
+  calc
+    _ = (2*(r+2))*A+(r+2)*T+(2*(2*r+3))*P := by ring
+    _ ≤ (2*(2*r+3))*U+(2*(2*r+3))*P := Nat.add_le_add_right mass _
+    _ = _ := (Nat.mul_add ..).symm
+
 end OnlineReachabilityPreservers
