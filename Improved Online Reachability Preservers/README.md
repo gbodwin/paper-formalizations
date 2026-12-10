@@ -13483,3 +13483,26 @@ original-average caps, both budgets, and retention \(M/2000\).
 The literal version assumes distinct nonempty rows.
 
 [Attain the rounded bound in one block](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L28) · [Combine the exact block repairs](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L67) · [Compare with the nonempty-row credit](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L103) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L130) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L144) · [Compare the sum against the whole-family estimate](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L187).
+
+
+**Protect matched rows by retaining their common labels.**
+Choose disjoint pairs of rows and restrict the two rows of each pair to
+their common labels, keeping their original orders. Half-two exclusion
+ensures a comparison on two retained labels of a matched row can only
+have its reverse in its matched partner. This makes all retained
+incidences of each pair a compatible protected cohort. The clipping cost
+\(C\) counts only removed incidences, and the remaining unmarked overlap
+charges are precisely those of pairs whose rows were both unmatched.
+The protected mass \(P\) counts the common labels at each matched
+endpoint.
+
+For simple half-five-free rows of original mass \(M\) and both positive
+original budgets at most \(M\), let \(F\) and \(E\) be the initial
+unmarked overlap charge and overlap excess after clipping. Either
+\(200C+100F\le81M\) or \(180C+60F+20E\le61M+20P\)
+suffices for all four original-average caps, both budgets, and retention
+\(M/2000\). The literal theorem assumes distinct nonempty original rows.
+In closed blocks, one can instead compare the rounded bounds before
+and after clipping separately, then merge the stronger repairs.
+
+[Compatibility of the clipped pairs](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L57) · [Compute overlap sums on unmatched rows](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L88) · [Exact clipping cost](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L130) · [Exact protected mass](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L150) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L167) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L201) · [Choose between clipping and leaving each block alone](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L228).
