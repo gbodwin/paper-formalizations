@@ -13733,3 +13733,21 @@ nonempty witnesses preserve both budgets and all four original-average
 caps.
 
 [Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
+
+**Keep every aligned piece when the retained rows leave room.**
+For a partner-unique restriction of mass \(K\) on \(r\) original rows,
+the aligned split leaves at most \(r\) short pieces. Each other piece
+has length at least \(2M/p\). Thus \(pK+2Mr\le2Mp\) places every piece
+in the original row budget. The vertex-only trim then suffices when
+\(27K\ge14M\) and \(8n\le M\).
+
+If at most two thirds of the original rows contain at least \(161M/162\)
+incidences, the twelve twenty-thirds repair gives enough partner-unique
+mass on those rows. In the dense case, erasing down to exactly
+\(\lceil14M/27\rceil\) leaves room for the long pieces as well. The witnesses for simple
+half-five-free input with positive budgets at most \(M\) allow all
+overlap sizes. They preserve both budgets and all four original-average
+caps and retain \(M/2000\). The distinct nonempty variant preserves
+distinctness and nonemptiness of the output rows.
+
+[Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L15) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L91) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L145).
