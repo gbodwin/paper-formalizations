@@ -4916,7 +4916,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   input must have positive budgets and mass at least both budgets.
   For feasible distinct nonempty input, the original-row test also
   gives a distinct nonempty witness with at least \(M/8\).
-  [Packing at the certified radius](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L320) · [Copied components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L195) · [Original components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
+  [Packing at the certified radius](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L353) · [Copied components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L195) · [Original components](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L215) · [Literal witness](OnlineReachabilityPreservers/ShortReturnStandardCleaning.lean#L230).
 - For the same full cutoff, retain rowwise sublists and compute their
   radius-two path excess at the original length width. When the initial
   loss plus this excess is at most \(\lfloor M/3\rfloor\), clipping
@@ -5388,7 +5388,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   row by its group keeps the original order, every incidence and every
   vertex degree. It preserves the given full or half cutoff, with the
   pieces in parent arrival order in half mode.
-  [Partition constraints](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L107) · [Minimum-size partition](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L89) · [Degree-preserving pieces](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L362).
+  [Partition constraints](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L107) · [Minimum-size partition](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L89) · [Degree-preserving pieces](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L395).
 - For simple input of mass \(M\) at least both positive budgets, apply
   the grouping to admissible standard degree copies at the original
   width. If each copied row admits the partition at the original path
@@ -5397,7 +5397,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   individual losses are at most \(M/12\) and \(M/8\). After frozen peeling,
   the indexed witness has mass at least \(M/4\), both budgets, all four
   caps and the original full or half cutoff.
-  [Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L514).
+  [Two support trims](OnlineReachabilityPreservers/FrozenQuadraticTrimming.lean#L154) · [Frozen quarter-mass witness](OnlineReachabilityPreservers/ShortReturnPiecePacking.lean#L547).
 - The two support trims also apply when the degree groups have varying
   sizes. Assume simple admissible copies of mass \(M\) at least both
   positive budgets, with all degrees within the original width. At most
@@ -13538,7 +13538,7 @@ at a vertex consists of pairs and isolated rows. Pack these groups whole
 into degree bins of width \(D=\lfloor 4M/n\rfloor\), counting their actual
 incidences. Each completed bin has at least \(D-1\) incidences and each
 original vertex leaves at most one remainder. Keeping each pair in one
-bin prevents the split returns that could create a half-bridge.
+bin prevents the split returns that could create a half-bridge through size five.
 
 The path and vertex fitting charges now suffice if a partner-unique
 sublist retains at least \(9M/16\), below the prior sufficient
@@ -13548,6 +13548,28 @@ using the four-sevenths deletion bound. They also follow when the total
 overlap excess \(\sum_{\{i,j\}}\max(|\pi_i\cap\pi_j|-2,0)\), summed over
 opposite pairs, is at most \(3M/8\). Both conditions give all four caps
 at the original averages, both original budgets, and retention
-\(M/1000\) under the stated input hypotheses.
+\(M/1000\) for simple half-five-free rows with positive original budgets
+at most \(M\). The literal theorem assumes distinct nonempty original rows.
 
-[Completed component bins](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L313) · [Opposite graph components](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L29) · [Preservation at half cutoff five](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L99) · [Exact degree of a copy](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L123) · [Degree profile](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L142) · [Nine-sixteenths fitting](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L269) · [Indexed overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L294) · [Distinct nonempty overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L316).
+[Completed component bins](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L313) · [Opposite graph components](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L29) · [Preservation at half cutoff five](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L99) · [Exact degree of a copy](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L123) · [Degree profile](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L142) · [Nine-sixteenths fitting](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L296) · [Indexed overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L321) · [Distinct nonempty overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L343).
+
+**Pack bounded opposite cohorts in both rows and vertices.**
+In a partner-unique system, the endpoints of every comparison with a
+reverse comparison can be kept in the same row piece. If every opposite
+pair shares at most five labels, the groups enforcing this have size at
+most five. Packing them whole gives completed row pieces of length at
+least \(\lfloor4M/p\rfloor-4\), with at most one shorter piece per
+original row. Each opposite comparison survives on both sides, so the
+cuts preserve half-five exclusion. Packing the opposite vertex pairs by
+their sizes then gives the same \(D-1\) degree profile.
+
+The two profiles suffice with \(6M/11\) in the partner-unique sublist.
+The bounded-opposite-overlap repair already retains this much when
+each opposite pair shares at most five labels. Consequently, the
+indexed and distinct nonempty witnesses under that hypothesis have
+both original budgets, all four original-average caps, and retention
+\(M/1000\). The original rows are simple and half-five-free, with
+positive original budgets at most \(M\). The literal theorem also assumes
+distinct nonempty original rows.
+
+[Row cohort size](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L101) · [Aligned row pieces and near-full profile](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Fit from six elevenths](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L211) · [Indexed five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L263) · [Distinct nonempty five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L304).

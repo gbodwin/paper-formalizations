@@ -202,6 +202,48 @@ private theorem packed_vertex_fit_margin {M K R a b : ℕ} (positive : 0 < M)
   have cancelled := le_of_mul_le_mul_left margin (show 0 < 120*(M:ℝ) by positivity)
   exact_mod_cast (show (1002:ℝ)*(M:ℝ) ≤ 2000*(R:ℝ) by linarith only [cancelled])
 
+/-- Finish half-five fitting from a path profile and the actual weights
+of the opposite vertex cohorts. -/
+theorem regularization_list_frozen_half_five_of_packed_vertex_and_row_profile {n p M threshold : ℕ}
+    {J : Type*} [Fintype J] [LinearOrder J] (pieces : J → List (Fin n))
+    (pieceSimple : ∀ i, (pieces i).Nodup) (pieceFree : HalfBridgeFree (Before pieces) 5)
+    (pieceUnique : UniqueOppositePartnersAtVertices pieces)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (Dwide : 2 ≤ 4*M/n) (positive : 0 < threshold)
+    (upper : (∑ i, (pieces i).length) ≤ M)
+    (width : ∀ i, (pieces i).length ≤ 4*M/p)
+    (fullI : Finset J) (filledI : ∀ i ∈ fullI, threshold ≤ (pieces i).length)
+    (restI : (univ \ fullI).card ≤ p)
+    (vertexRoom : (∑ i, (pieces i).length) ≤ (4*M/n-1)*n)
+    (pathRoom : (∑ i, (pieces i).length) ≤ threshold*p)
+    (paid : let K := ∑ i, (pieces i).length
+      ∀ R a b : ℕ, K ≤ R+(a+b) → 4*((4*M/n-1)*n)*a ≤ K^2 → 4*(threshold*p)*b ≤ K^2 →
+        (1000+2)*M ≤ 2*1000*R) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 1000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let D := 4*M/n
+  let copies := oppositeCohortCopiedRows pieces D
+  have copySimple (i : J) : (copies i).Nodup :=
+    List.Nodup.of_map Sigma.fst ((oppositeCohortCopiedRows_project pieces D i).symm ▸ pieceSimple i)
+  have copyLength (i : J) : (copies i).length = (pieces i).length := by
+    simpa only [List.length_map] using congrArg List.length (oppositeCohortCopiedRows_project pieces D i)
+  have copyMass : ∑ i : J, (copies i).length = ∑ i, (pieces i).length :=
+    sum_congr rfl (fun i _ => copyLength i)
+  have copyFree := oppositeCohortCopiedRows_halfFive D pieceSimple pieceFree
+  obtain ⟨degree,fullV,filledV,restV⟩ := oppositeCohortCopiedRows_profile D Dwide pieceUnique
+  refine regularization_list_frozen_after_threshold_profile_trim_of_loss (half := true) (k := 5)
+    (retention := 1000) (degreeThreshold := D-1) (pathThreshold := threshold) copies copySimple copyFree
+    hn hp dense long (fun i => (copyLength i).trans_le (width i)) degree (copyMass.trans_le upper)
+    fullV fullI (show 0 < D-1 by omega) positive filledV ?_ (fun i on => (copyLength i).trans_ge (filledI i on))
+    restI (copyMass.trans_le vertexRoom) (copyMass.trans_le pathRoom) ?_
+  · convert restV using 2
+    · ext v
+      simp only [mem_sdiff]
+    · exact (Fintype.card_fin n).symm
+  · simpa only [copyMass] using paid
+
 /-- Weighting the two-row cohorts by their number of incidences fills each
 completed degree bin to within one incidence of its width. With the existing
 path profile, a partner-unique repair of nine sixteenths suffices. -/
@@ -224,15 +266,6 @@ theorem regularization_list_frozen_half_five_of_dense_packed_vertex_cohorts {n p
   obtain ⟨sizes,pieces,pieceSimple,pieceFree,pieceUnique,width,mass,remainder⟩ :=
     split_of_local_opposite_partners_with_profile rows simple free unique Lpos
   let J := Σₗ i : Fin p, Fin (sizes i)
-  let copies := oppositeCohortCopiedRows pieces D
-  have copySimple (i : J) : (copies i).Nodup :=
-    List.Nodup.of_map Sigma.fst ((oppositeCohortCopiedRows_project pieces D i).symm ▸ pieceSimple i)
-  have copyLength (i : J) : (copies i).length = (pieces i).length := by
-    simpa only [List.length_map] using congrArg List.length (oppositeCohortCopiedRows_project pieces D i)
-  have copyMass : ∑ i : J, (copies i).length = ∑ i, (rows i).length :=
-    (sum_congr rfl (fun i _ => copyLength i)).trans mass
-  have copyFree := oppositeCohortCopiedRows_halfFive D pieceSimple pieceFree
-  obtain ⟨degree,fullV,filledV,restV⟩ := oppositeCohortCopiedRows_profile D Dwide pieceUnique
   let fullI : Finset J := univ.filter fun i => L/2 < (pieces i).length
   have restI : (univ \ fullI).card ≤ p := by
     have same : univ \ fullI = univ.filter (fun i => (pieces i).length ≤ L/2) := by
@@ -241,28 +274,22 @@ theorem regularization_list_frozen_half_five_of_dense_packed_vertex_cohorts {n p
     rwa [same]
   have capacityV : 15*M ≤ 4*((D-1)*n) := denseCohortDegree_capacity hn denseVertices
   have capacityI : 2*M ≤ (L/2+1)*p := half_average_width_capacity hp
-  refine regularization_list_frozen_after_threshold_profile_trim_of_loss (half := true) (k := 5)
-    (retention := 1000) (degreeThreshold := D-1) (pathThreshold := L/2+1) copies copySimple copyFree hn hp nFit pFit (fun i => (copyLength i).trans_le (width i))
-    degree (copyMass.trans_le upper) fullV fullI (show 0 < D-1 by omega) (Nat.succ_pos _)
-    filledV ?_ (fun i on => ?_) restI
-    (by rw [copyMass]; omega) (by rw [copyMass]; omega) ?_
-  · convert restV using 2
-    · ext v
-      simp only [mem_sdiff]
-    · exact (Fintype.card_fin n).symm
-  · rw [copyLength]
-    exact Nat.succ_le_of_lt (mem_filter.mp on).2
-  · dsimp only
-    intro R a b captured lostV lostI
-    have vertex : 15*M*a ≤ (∑ i : J, (copies i).length)^2 :=
-      (Nat.mul_le_mul_right a capacityV).trans lostV
-    have path : 8*M*b ≤ (∑ i : J, (copies i).length)^2 := by
-      calc
-        _ = 4*(2*M)*b := by ring
-        _ ≤ 4*((L/2+1)*p)*b := Nat.mul_le_mul_right b (Nat.mul_le_mul_left _ capacityI)
-        _ ≤ _ := lostI
-    rw [copyMass] at captured vertex path
-    exact packed_vertex_fit_margin (hn.trans_le nFit) lower upper captured vertex path
+  have pieceUpper := mass.trans_le upper
+  refine regularization_list_frozen_half_five_of_packed_vertex_and_row_profile (threshold := L/2+1) pieces pieceSimple pieceFree
+    pieceUnique hn hp nFit pFit Dwide (Nat.succ_pos _) pieceUpper width fullI
+    (fun i on => Nat.succ_le_of_lt (mem_filter.mp on).2) restI (pieceUpper.trans (show M ≤ (D-1)*n by omega)) (pieceUpper.trans (show M ≤ (L/2+1)*p by omega)) ?_
+  dsimp only
+  intro R a b captured lostV lostI
+  have vertex : 15*M*a ≤ (∑ i : J, (pieces i).length)^2 :=
+    (Nat.mul_le_mul_right a capacityV).trans lostV
+  have path : 8*M*b ≤ (∑ i : J, (pieces i).length)^2 := by
+    calc
+      _ = 4*(2*M)*b := by ring
+      _ ≤ 4*((L/2+1)*p)*b := Nat.mul_le_mul_right b (Nat.mul_le_mul_left _ capacityI)
+      _ ≤ _ := lostI
+  rw [mass] at captured vertex path
+  exact packed_vertex_fit_margin (hn.trans_le nFit) lower upper captured vertex path
+
 
 /-- Fit within the original budgets and all four original-average caps
 when a partner-unique sublist keeps nine sixteenths of the incidences. -/

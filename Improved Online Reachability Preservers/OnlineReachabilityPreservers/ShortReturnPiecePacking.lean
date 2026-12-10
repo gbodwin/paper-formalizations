@@ -109,12 +109,12 @@ def HasCappedShortReturnPartition {I V : Type*} [Fintype I] [Fintype V] [Decidab
   ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset
     (fun x y => Before rows i x y ∧ y ∈ reachIn (listPiecePrecedenceGraph rows) x (cutoff - 3)) width groups
 
-/-- The group-packing preservation proof may also use the width of
-each actual group. -/
-theorem split_of_capped_path_partitions_preserving_with_width {V : Type*} [LinearOrder V] [Fintype V]
-    {p w : ℕ} {rows : Fin p → List V}
+/-- Turn capped partitions with one small group per row into ordered pieces of the same profile. -/
+theorem split_of_profiled_capped_path_partitions {V : Type*} [LinearOrder V] [Fintype V]
+    {p w threshold : ℕ} {rows : Fin p → List V}
     (simple : ∀ i, (rows i).Nodup) (linked : Fin p → V → V → Prop)
-    (canGroup : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups)
+    (canGroup : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups ∧
+      ∀ a ∈ groups, ∀ b ∈ groups, a.card < threshold → b.card < threshold → a = b)
     (property : ∀ (sizes : Fin p → ℕ), ((Σₗ i : Fin p, Fin (sizes i)) → List V) → Prop)
     (preserve : ∀ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
       (∀ i, (pieces i).Nodup) →
@@ -131,10 +131,9 @@ theorem split_of_capped_path_partitions_preserving_with_width {V : Type*} [Linea
       (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
       (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
         (occurrences (fun i => (rows i).toFinset) x).card) ∧
-      ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+      ({i ∈ univ | (pieces i).length < threshold} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
   classical
-  have existence (i : Fin p) := cappedPathPartition_of_pairwise_large (rows i).toFinset (linked i) w (canGroup i)
-  choose groups partition large using existence
+  choose groups partition oneRemainder using canGroup
   let sizes (i : Fin p) := (groups i).card
   let label (i : Fin p) : Fin (sizes i) ≃ ↥(groups i) :=
     (Fintype.equivFinOfCardEq (Fintype.card_coe (groups i))).symm
@@ -225,19 +224,53 @@ theorem split_of_capped_path_partitions_preserving_with_width {V : Type*} [Linea
       refine ⟨j, mem_occurrences.mpr (List.mem_toFinset.mpr ((occurs j x).mpr ?_)), rfl⟩
       change x ∈ (label i ((label i).symm ⟨part, inGroups⟩)).val
       simpa only [Equiv.apply_symm_apply, id_eq] using onPart
-  · have count : ({i ∈ univ | (pieces i).length ≤ w/2} : Finset J).card ≤
+  · have count : ({i ∈ univ | (pieces i).length < threshold} : Finset J).card ≤
         (univ : Finset (Fin p)).card := by
       apply card_le_card_of_injOn (fun j : J => j.fst) (fun _ _ => mem_univ _)
       intro i onI j onJ parent
       change i.fst = j.fst at parent
       by_contra! apart
-      have tooLarge := large i.fst (onGroup i) (parent ▸ onGroup j) (different parent apart)
       have left := (mem_filter.mp onI).2
       have right := (mem_filter.mp onJ).2
       rw [length i] at left
       rw [length j] at right
-      omega
+      exact different parent apart
+        (oneRemainder i.fst (group i) (onGroup i) (group j) (parent ▸ onGroup j) left right)
     simpa only [card_univ, Fintype.card_fin] using count
+
+/-- The group-packing preservation proof may also use the width of
+each actual group. -/
+theorem split_of_capped_path_partitions_preserving_with_width {V : Type*} [LinearOrder V] [Fintype V]
+    {p w : ℕ} {rows : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (linked : Fin p → V → V → Prop)
+    (canGroup : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups)
+    (property : ∀ (sizes : Fin p → ℕ), ((Σₗ i : Fin p, Fin (sizes i)) → List V) → Prop)
+    (preserve : ∀ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) →
+      (∀ i, (pieces i).length ≤ w) →
+      (∀ {i x}, x ∈ pieces i → x ∈ rows i.fst) →
+      (∀ {i x}, x ∈ rows i → ∃ j, j.fst = i ∧ x ∈ pieces j) →
+      (∀ {i x y}, Before pieces i x y → Before rows i.fst x y) →
+      (∀ {i j x}, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) →
+      (∀ {i j x y}, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j → linked i.fst x y → i = j) →
+      property sizes pieces) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List V),
+      (∀ i, (pieces i).Nodup) ∧ property sizes pieces ∧
+      (∀ i, (pieces i).length ≤ w) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ x, (occurrences (fun i => (pieces i).toFinset) x).card =
+        (occurrences (fun i => (rows i).toFinset) x).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ w/2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  have profiled (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (linked i) w groups ∧
+      ∀ a ∈ groups, ∀ b ∈ groups, a.card < w/2+1 → b.card < w/2+1 → a = b := by
+    obtain ⟨groups,partition,large⟩ := cappedPathPartition_of_pairwise_large _ _ _ (canGroup i)
+    refine ⟨groups,partition,?_⟩
+    intro a ha b hb smallA smallB
+    by_contra distinct
+    have tooLarge := large ha hb distinct
+    omega
+  simpa only [Nat.lt_succ_iff] using
+    split_of_profiled_capped_path_partitions simple linked profiled property preserve
 
 /-- Pack linked endpoint groups while carrying any property proved from
 the pieces' simplicity, coverage, disjointness, and original comparisons. -/
