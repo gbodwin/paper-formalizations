@@ -13671,3 +13671,18 @@ half-five-free with positive original budgets at most \(M\).
 The literal form assumes distinct nonempty original rows.
 
 [Count the erased incidences](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L33) · [Combined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L79) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L221) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L240).
+
+**Fit paths before fitting vertices.**
+If the initial partner repair retains mass \(K\), trimming the path
+pieces to the original count budget loses at most \(K^2/(8M)\).
+The degree trim then pays only for the mass of those fitted pieces.
+An initial repair of \(34M/61\) leaves the \(14M/27\) required by the
+degree-only fitter. The output respects both original budgets and all
+four original-average caps and retains at least \(M/2000\).
+
+For opposite pairs that share at most three labels or at least eight,
+this allows mixed-incidence erasure of size \(C\) whenever
+\(427C\le9M\). The result includes indexed simple rows with positive
+original budgets at most \(M\) and a distinct nonempty variant.
+
+[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L96) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L121) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L140).
