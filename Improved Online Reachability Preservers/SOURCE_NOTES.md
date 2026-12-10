@@ -3408,6 +3408,21 @@ unrestricted constant-fraction existence claim remains open.
 · [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255)
 · [Comparison density and degree floor](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L284).
 
+A strict rank protects any half-bridge size against both prescribed splits.
+Each detour would project to a strictly increasing sequence of ranks,
+so no two projected labels coincide. Contiguous pieces on the same parent
+are strictly separated by rank, so the existing shortening lemma keeps
+the parent of the last arc. This gives the output-average repair for
+successor classes at any half cutoff of at least three. A strict rank
+also rules out every directed precedence cycle. If the repair retained
+at least \(17M/18\), the checked width and degree fitting rule gives an
+\(M/32\) witness with the starting averages in either mode.
+[Preservation under both splits](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L14)
+· [Indexed successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L77)
+· [Distinct nonempty successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L107)
+· [No precedence cycles](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L129)
+· [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

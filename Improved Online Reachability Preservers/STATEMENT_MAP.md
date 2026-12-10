@@ -5452,6 +5452,22 @@ half-six input.
 · [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255)
 · [Comparison density and degree floor](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L284).
 
+A strict comparison rank on a supplied repair protects both vertex splitting
+and contiguous row splitting at every half-bridge cutoff. The projection
+is injective along the detour, and separation by rank preserves the last
+arc's arrival comparison. Hence an increasing repair retaining at least
+\(M/r\) gives an indexed output-average witness at factor \(392r\).
+Successor classes give such a rank after opposite pruning for any cutoff
+at least three. Distinct nonempty inputs yield distinct nonempty output
+at factor \(7056r\). In either mode, an increasing repair retaining at
+least \(17M/18\) gives a starting-average witness retaining at least
+\(M/32\), with both original budgets and all four caps.
+[Preservation under both splits](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L14)
+· [Output-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L51)
+· [Indexed successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L77)
+· [Distinct nonempty successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L107)
+· [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
+
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed
 pairs satisfies this arrival-sensitive test. A six-row half-free

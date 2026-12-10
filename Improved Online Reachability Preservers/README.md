@@ -3607,6 +3607,18 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Single-successor repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L156)
   · [Weighted mass identity](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L208)
   · [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255).
+  The comparison rank also preserves the two splitting steps at every
+  half-bridge cutoff. Vertices along a split bridge project to strictly
+  increasing ranks, and contiguous pieces of each parent have disjoint
+  rank intervals. The same successor-class mass test therefore gives the
+  same output-average factors at every cutoff of at least three.
+  [Preservation under both splits](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L14)
+  · [Indexed successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L77)
+  · [Distinct nonempty successor-class witness](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L107).
+  Any increasing repair that keeps at least seventeen eighteenths of the
+  original mass also gives a starting-average witness of mass at least
+  \(M/32\) in either bridge mode.
+  [Starting-average cleaning after an increasing repair](OnlineReachabilityPreservers/SuccessorRankCleaning.lean#L154).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
