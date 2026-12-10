@@ -35,17 +35,17 @@ private theorem path_only_fit_margin {M K R a : ℕ} (positive : 0 < M)
     (show 0 < 8 * (M : ℝ) by have h : 0 < (M : ℝ) := Nat.cast_pos.mpr positive; positivity)
   exact_mod_cast (show (14 : ℝ) * (M : ℝ) ≤ 27 * (R : ℝ) by linarith only [cancelled])
 
-/-- First fit the path budget, then pack and trim vertices using only the
-mass of the already fitted paths. -/
-theorem regularization_list_frozen_half_five_of_sequential_packed_fitting {n p M : ℕ}
+/-- Aligned path splitting and quadratic trimming fit the original row
+budget while preserving the half-five and opposite-partner conditions. -/
+theorem exists_aligned_path_pieces_with_fitted_budget {n p M : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
-    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
-    (lower : 34 * M ≤ 61 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M) :
-    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
-      frozenListCaps n p M clean := by
+    (hp : 0 < p) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M) :
+    ∃ q ≤ p, ∃ fitted : Fin q → List (Fin n), ∃ loss : ℕ,
+      (∀ i, (fitted i).Nodup) ∧ HalfBridgeFree (Before fitted) 5 ∧
+      UniqueOppositePartnersAtVertices fitted ∧ (∀ i, (fitted i).length ≤ 4 * M / p) ∧
+      (∑ i, (fitted i).length) + loss = ∑ i, (rows i).length ∧
+      8 * M * loss ≤ (∑ i, (rows i).length) ^ 2 := by
   classical
   let L := 4 * M / p
   let threshold := L / 2 + 1
@@ -66,7 +66,9 @@ theorem regularization_list_frozen_half_five_of_sequential_packed_fitting {n p M
       full (show 0 < threshold by omega)
       (fun i on => Nat.succ_le_of_lt (mem_filter.mp on).2)
       rest (pieceUpper.trans (show M ≤ threshold * p by omega))
-  let selected (i : kept) := pieces i.val
+  let q := kept.card
+  let order : Fin q ≃o kept := Fintype.orderIsoFinOfCardEq _ (Fintype.card_coe _)
+  let selected (i : Fin q) := pieces (order i).val
   have loss : 8 * M * (∑ i ∈ univ \ kept, (pieces i).length) ≤ (∑ i : J, (pieces i).length) ^ 2 := by
     calc
       _ = 4 * (2 * M) * (∑ i ∈ univ \ kept, (pieces i).length) := by ring
@@ -76,20 +78,37 @@ theorem regularization_list_frozen_half_five_of_sequential_packed_fitting {n p M
   have massSelected :
       (∑ i, (selected i).length) + (∑ i ∈ univ \ kept, (pieces i).length) =
         ∑ i : J, (pieces i).length := by
-    change (∑ i : kept, (pieces i.val).length) + (∑ i ∈ univ \ kept, (pieces i).length) = _
+    change (∑ i, (pieces (order.toEquiv i).val).length) + (∑ i ∈ univ \ kept, (pieces i).length) = _
+    rw [Equiv.sum_comp order.toEquiv (fun i : kept => (pieces i.val).length)]
     rw [← Finset.sum_subtype kept (fun _ => Iff.rfl) (fun i => (pieces i).length)]
     exact (add_comm _ _).trans (sum_sdiff (subset_univ kept))
   have selectedFree : HalfBridgeFree (Before selected) 5 := by
     intro k limit b earlier
-    exact pieceFree limit (b.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ h => h)) earlier
+    exact pieceFree limit (b.mapPaths (fun i => (order i).val)
+      (Subtype.val_injective.comp order.injective) (fun _ _ _ h => h)) (order.strictMono earlier)
   have selectedUnique : UniqueOppositePartnersAtVertices selected := by
     intro x i j k first second
-    exact Subtype.ext (pieceUnique first second)
-  refine regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows selected
-    (fun i => pieceSimple i.val) selectedFree selectedUnique hn hp dense long (fun i => width i.val)
-    (by simpa only [Fintype.card_coe] using fits) ?_ (by omega)
+    exact order.injective (Subtype.ext (pieceUnique first second))
   rw [mass] at massSelected loss
-  exact path_only_fit_margin (show 0 < M by omega) lower upper massSelected loss
+  exact ⟨q, fits, selected, _, fun i => pieceSimple (order i).val, selectedFree, selectedUnique,
+    fun i => width (order i).val, massSelected, loss⟩
+
+/-- First fit the path budget, then pack and trim vertices using only the
+mass of the already fitted paths. -/
+theorem regularization_list_frozen_half_five_of_sequential_packed_fitting {n p M : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
+    (lower : 34 * M ≤ 61 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  obtain ⟨q, fits, fitted, loss, fittedSimple, fittedFree, fittedUnique, width, mass, trim⟩ :=
+    exists_aligned_path_pieces_with_fitted_budget rows simple free unique hp long upper
+  exact regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows fitted
+    fittedSimple fittedFree fittedUnique hn hp dense long width (by simpa using fits)
+    (path_only_fit_margin (show 0 < M by omega) lower upper mass trim) (by omega)
 
 /-- An initial partner repair retaining 34/61 of the incidences suffices
 for sequential fitting at the original budgets and averages. -/

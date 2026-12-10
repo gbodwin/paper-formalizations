@@ -133,29 +133,41 @@ private theorem degree_only_fit_margin {M K R a : ℕ} (positive : 0 < M)
     (show 0 < 15 * (M : ℝ) by have h : 0 < (M : ℝ) := Nat.cast_pos.mpr positive; positivity)
   exact_mod_cast (show (2002 : ℝ) * (M : ℝ) ≤ 4000 * (R : ℝ) by linarith only [cancelled])
 
-/-- When the path pieces fit already, use only the quadratic vertex
-charge before applying the two lower caps. -/
-theorem regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows {n p M : ℕ}
+/-- The exact degree-trim denominator allows for rounding the original
+width down and for the one unused position in a completed degree block. -/
+theorem packed_degree_trim_capacity {n M : ℕ} (hn : 0 < n) (dense : 8 * n ≤ M) :
+    16 * M ≤ 4 * ((4 * M / n - 1) * n) + 8 * n := by
+  let D := 4 * M / n
+  have wide : 1 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (by omega)
+  have widthBudget := four_average_width_product hn (M := M)
+  change 4 * M < D * n + n at widthBudget
+  have split : D * n = (D - 1) * n + n := by
+    rw [← Nat.succ_mul, show (D - 1).succ = D by omega]
+  change 16 * M ≤ 4 * ((D - 1) * n) + 8 * n
+  omega
+
+/-- Fit the degree budget for already fitted paths. The mass calculation
+may use the exact degree-trim denominator. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_degree_margin {n p M retention : ℕ}
     {I : Type*} [Fintype I] [LinearOrder I]
     (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
     (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
     (width : ∀ i, (rows i).length ≤ 4 * M / p) (room : Fintype.card I ≤ p)
-    (lower : 14 * M ≤ 27 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M) :
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (enough : ∀ R loss : ℕ, R + loss = ∑ i, (rows i).length →
+      4 * ((4 * M / n - 1) * n) * loss ≤ (∑ i, (rows i).length) ^ 2 →
+      (retention + 2) * M ≤ 2 * retention * R) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   classical
   let D := 4 * M / n
   have nFit : n ≤ M := by omega
   have Dwide : 2 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (by omega)
-  have capacity : 15 * M ≤ 4 * ((D - 1) * n) := by
-    have widthBudget := four_average_width_product hn (M := M)
-    change 4 * M < D * n + n at widthBudget
-    have split : D * n = (D - 1) * n + n := by
-      rw [← Nat.succ_mul, show (D - 1).succ = D by omega]
-    omega
+  have capacity := packed_degree_trim_capacity hn dense
+  change 16 * M ≤ 4 * ((D - 1) * n) + 8 * n at capacity
   let copies := oppositeCohortCopiedRows rows D
   let raw := fun i => (copies i).toFinset
   have copySimple (i : I) : (copies i).Nodup :=
@@ -191,18 +203,36 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows 
     congr 1
     exact sum_congr rfl (fun i _ => (List.toFinset_card_of_nodup (cropSimple i)).symm.trans
       (congrArg card (congrFun projected i)))
-  have vertex : 15 * M * lost ≤ (∑ i, (rows i).length) ^ 2 := by
-    rw [← rawMass]
-    exact (Nat.mul_le_mul_right lost capacity).trans lostBound
-  refine regularization_list_frozen_after_caps_with_ratios_of_mass (retention := 2000)
+  rw [rawMass] at lostBound
+  refine regularization_list_frozen_after_caps_with_ratios_of_mass (retention := retention)
     (half := true) (k := 5) (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1)
     crop cropSimple cropFree hn hp nFit long (by decide) (by decide) (by decide) (by decide)
     ?_ ?_ cropLength cropDegree (by omega) ?_
   · simpa only [one_mul, Fintype.card_coe] using aFit
   · simpa only [one_mul, Fintype.card_coe, card_univ] using room
   · simp only [one_mul]
-    exact degree_only_fit_margin (hn.trans_le nFit) lower upper croppedMass vertex
+    exact enough _ _ croppedMass lostBound
 
+/-- When the path pieces fit already, use only the quadratic vertex
+charge before applying the two lower caps. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows {n p M : ℕ}
+    {I : Type*} [Fintype I] [LinearOrder I]
+    (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
+    (width : ∀ i, (rows i).length ≤ 4 * M / p) (room : Fintype.card I ≤ p)
+    (lower : 14 * M ≤ 27 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  refine regularization_list_frozen_half_five_of_packed_vertices_and_degree_margin rows simple free
+    unique hn hp dense long width room upper ?_
+  intro R loss split paid
+  have capacity := packed_degree_trim_capacity hn dense
+  have denominator : 15 * M ≤ 4 * ((4 * M / n - 1) * n) := by omega
+  exact degree_only_fit_margin (show 0 < M by omega) lower upper split
+    ((Nat.mul_le_mul_right loss denominator).trans paid)
 
 /-- Length-capped half-five rows fit the original budgets and caps
 for arbitrary opposite overlaps. -/

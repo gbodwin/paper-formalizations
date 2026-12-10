@@ -13651,7 +13651,7 @@ With compatible marks, the combined repair instead gives
 first-or-latest count within the unmarked sublists. In particular,
 \(176P+128U\ge15M\) pays for both trims even when rows still need fitting.
 
-[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L15) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L43) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L62) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L73) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L99) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L209) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L236).
+[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L15) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L43) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L62) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L73) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L99) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L218) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L239) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L266).
 
 **Repair after separating short and long overlaps.**
 Suppose each opposite pair shares at most three labels or at least eight.
@@ -13686,7 +13686,7 @@ this allows mixed-incidence erasure of size \(C\) whenever
 with positive original budgets at most \(M\) and has a distinct nonempty
 variant.
 
-[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L96) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L142) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L182).
+[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L98) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L115) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L161) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L201).
 
 **Count the erased incidences used by the long-pair charge.**
 Of the \(C\) erased incidences, let \(B\) count those with a later long
@@ -13696,7 +13696,7 @@ can use only these erased incidences. The refined repair retains mass
 the same \(M/2000\) retention, both budgets, and all four original-average
 caps under \(366C+61B\le9M\).
 
-[Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L121) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L160).
+[Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L140) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L179).
 
 **Use the exact forest and overlap charges within each closed block.**
 For any compatible marking, let \(P\) be the number of protected
@@ -13716,3 +13716,20 @@ retention \(M/2000\) for simple half-five-free input with positive
 original budgets at most \(M\).
 
 [Protected forest estimate](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L17) · [Blockwise repair](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L45) · [Blockwise dominance](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L70) · [Whole-system criterion](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L103) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L125) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L140).
+
+**Fit wider overlap classes at high vertex density.**
+When the original mass satisfies \(120n\le M\), the exact denominator
+for the degree trim is at least \(239M/15\). An initial partner repair
+of \(5M/9\) leaves at least \(335M/648\) after the path trim. The
+degree trim then leaves enough mass to apply the two lower caps and
+retain \(M/5000\).
+
+One case uses closed blocks whose opposite pairs all share at most
+four labels or all share at least seven. The short-overlap and
+long-overlap repairs each retain five ninths, and the resulting
+pieces can be merged. For simple half-five-free input meeting the
+density and positive budget hypotheses, the indexed and distinct
+nonempty witnesses preserve both budgets and all four original-average
+caps.
+
+[Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
