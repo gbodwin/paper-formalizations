@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.CachedDistanceTable
 import DirectedFlowCutGap.MeasuredDistanceCoordinates
+import DirectedFlowCutGap.MeasuredCompatiblePlacement
 import DirectedFlowCutGap.MultiplePotentialBands
 import DirectedFlowCutGap.AlignedPotentialBandFamily
 import DirectedFlowCutGap.RationalCheckedCorridorFamily
@@ -947,6 +948,19 @@ private def merge (D : DistanceTable n) (H : Nat) : List (Fin n) → List (List 
   | [] => []
   | s::ss => place D H s (merge D H ss)
 
+private theorem place_eq_reference (D : DistanceTable n) (H : Nat) (s : Fin n)
+    (groups : List (List (Fin n))) :
+    place D H s groups = MeasuredCompatiblePlacement.placeReference (allows D H) s groups := by
+  induction groups with
+  | nil => rfl
+  | cons g gs ih => simp only [place, MeasuredCompatiblePlacement.placeReference, ih]
+
+private theorem merge_eq_reference (D : DistanceTable n) (H : Nat) (rows : List (Fin n)) :
+    merge D H rows = MeasuredCompatiblePlacement.reference (allows D H) rows := by
+  induction rows with
+  | nil => rfl
+  | cons s ss ih => simp only [merge, MeasuredCompatiblePlacement.reference, place_eq_reference, ih]
+
 private def fits (D : DistanceTable n) (H : Nat) (g : List (Fin n)) : Prop :=
   ∀ s ∈ g, ∀ r ∈ g, ∀ t ∈ Grouped.targets D s, H ≤ coordinate D H r t
 
@@ -1076,6 +1090,79 @@ theorem checkedAlignedAtOriginal_sound (retained original : Adjacency n) (w : We
   intro X listed
   obtain ⟨actual, separates⟩ := valid X listed
   exact ⟨actual,fun s t demand => separates s t ((RationalEdgeThresholds.demands_iff retained w (s,t)).mp demand)⟩
+
+set_option maxHeartbeats 1000000 in
+theorem applyAligned_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits)
+    (periodEq : BinaryArithmetic.value periodBits = period w) (positive : 0 < BinaryArithmetic.value periodBits)
+    {Result : Type} (consume : ∀ {k H : Nat}, (Fin k → Fin n → Nat) → 0 < H → Result) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let coords := fun s t => ((entries.get s).get t).2
+    let formed := MeasuredCompatiblePlacement.reference (fun s r =>
+      ((vertices.filter (flag s)).all fun t => decide (H ≤ coords r t)) &&
+      ((vertices.filter (flag r)).all fun t => decide (H ≤ coords s t)))
+      (vertices.filter fun s => vertices.any (flag s))
+    let positions := fun (j : Fin formed.length) (v : Fin n) =>
+      (formed.get j).foldr (fun s tail => min (coords s v) tail) H
+    consume positions positive =
+      consume (potentials (table A w) (period w)) (period_positive w) := by
+  let assemble (flag : Fin n → Fin n → Bool) (coords : Fin n → Fin n → Nat) (H : Nat) (pos : 0 < H) :=
+    let vertices := List.finRange n
+    let formed := MeasuredCompatiblePlacement.reference (fun s r =>
+      ((vertices.filter (flag s)).all fun t => decide (H ≤ coords r t)) &&
+      ((vertices.filter (flag r)).all fun t => decide (H ≤ coords s t)))
+      (vertices.filter fun s => vertices.any (flag s))
+    consume (fun (j : Fin formed.length) (v : Fin n) =>
+      (formed.get j).foldr (fun s tail => min (coords s v) tail) H) pos
+  let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+  change assemble (fun s t => ((entries.get s).get t).1) (fun s t => ((entries.get s).get t).2)
+    (BinaryArithmetic.value periodBits) positive = _
+  unfold entries
+  rw [Grouped.flags_eq, Grouped.coordinates_eq]
+  suffices assemble (fun s t => (((table A w).get s).get t).elim false (fun d => decide (1 ≤ d)))
+      (coordinate (table A w) (period w)) (period w) (period_positive w) =
+      consume (potentials (table A w) (period w)) (period_positive w) by
+    revert positive
+    rw [periodEq]
+    intro positive
+    exact this
+  let D := table A w
+  let H := period w
+  let formed := MeasuredCompatiblePlacement.reference (allows D H) (sources D)
+  change consume
+    (fun (j : Fin formed.length) v => (formed.get j).foldr (fun s tail => min (coordinate D H s v) tail) H)
+    (period_positive w) = consume (potentials D H) (period_positive w)
+  have same : formed = groups D H := (merge_eq_reference D H (sources D)).symm
+  change _ = consume
+    (fun (j : Fin (groups D H).length) v => Grouped.nearest H (coordinate D H) v ((groups D H).get j))
+    (period_positive w)
+  simp only [Grouped.nearest_eq_foldr]
+  exact congrArg (fun gs : List (List (Fin n)) => consume
+    (fun (j : Fin gs.length) v => (gs.get j).foldr (fun s tail => min (coordinate D H s v) tail) H)
+    (period_positive w)) same
+
+theorem checkedAlignedAtOriginal_fromEntries (retained original : Adjacency n) (w : Weights n)
+    (periodBits : BinaryArithmetic.Bits) (periodEq : BinaryArithmetic.value periodBits = period w)
+    (positive : 0 < BinaryArithmetic.value periodBits) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build retained w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let coords := fun s t => ((entries.get s).get t).2
+    let formed := MeasuredCompatiblePlacement.reference (fun s r =>
+      ((vertices.filter (flag s)).all fun t => decide (H ≤ coords r t)) &&
+      ((vertices.filter (flag r)).all fun t => decide (H ≤ coords s t)))
+      (vertices.filter fun s => vertices.any (flag s))
+    let positions := fun (j : Fin formed.length) (v : Fin n) =>
+      (formed.get j).foldr (fun s tail => min (coords s v) tail) H
+    AlignedPotentialBandFamily.checkedFamily retained positions positive
+      (fun e => 4 * RationalCheckedCorridorFamily.lowerFactor n
+        (RationalEdgeDecomposition.originalTotal original w) * scaled w e) =
+      checkedAlignedAtOriginal retained original w :=
+  applyAligned_fromEntries retained w periodBits periodEq positive
+    (fun P pos => AlignedPotentialBandFamily.checkedFamily retained P pos (originalArcQuota original w))
 
 end Compatible
 end DirectedFlowCutGap.DistancePotentialCover

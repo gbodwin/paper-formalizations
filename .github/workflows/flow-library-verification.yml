@@ -127,19 +127,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Bind exact source
+      - &flow_checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - &flow_bind
+        name: Bind exact source
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code HEAD --
           python3 scripts/CheckReferenceRecovery.py
-      - uses: ./.github/actions/flow-lean-setup
+      - &flow_setup
+        uses: ./.github/actions/flow-lean-setup
         with:
           target: DirectedFlowCutGap
       - name: Check all project imports, audit, replay, and execute the binary routines
         run: bash scripts/CheckFlowLibrary.sh
       - name: Check the composed vertex modes and adaptive width proof
         run: bash scripts/CheckFlowChargedVertex.sh
+      - &flow_recheck
+        name: Recheck source identity
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          python3 scripts/CheckReferenceRecovery.py
+  rounding-fixtures:
+    name: Rounding and cover fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - *flow_checkout
+      - *flow_bind
+      - *flow_setup
       - name: Check the fixed sampled-cut state update
         if: github.ref_name == 'codex/flow-round-state-20261119' || github.ref_name == 'codex/flow-midpoint-round-20261119' || github.ref_name == 'codex/flow-guarded-epoch-20261119' || github.ref_name == 'codex/flow-residual-matrix-20261119' || github.ref_name == 'codex/flow-residual-augmentation-20261119' || github.ref_name == 'codex/flow-physical-min-cut-20261119' || github.ref_name == 'codex/flow-candidate-closure-20261119' || github.ref_name == 'codex/flow-candidate-capacities-20261119' || github.ref_name == 'codex/flow-candidate-setup-20261119' || github.ref_name == 'codex/flow-candidate-numerators-20261119' || github.ref_name == 'codex/flow-raw-candidate-20261119' || github.ref_name == 'codex/flow-epoch-input-20261119' || github.ref_name == 'codex/flow-selected-epoch-round-20261119' || github.ref_name == 'codex/flow-candidate-refresh-20261119' || github.ref_name == 'codex/flow-adaptive-round-refresh-20261119' || github.ref_name == 'codex/flow-ci-runtime-20261119' || github.ref_name == 'codex/flow-physical-epoch-scan-20261119' || github.ref_name == 'codex/flow-physical-controller-20261119' || github.ref_name == 'codex/flow-original-controller-20261119' || github.ref_name == 'codex/flow-control-fixture-20261119' || github.ref_name == 'codex/flow-raw-controller-20261119' || github.ref_name == 'codex/flow-amplified-solver-20261119' || github.ref_name == 'codex/flow-amplified-cost-20261119' || github.ref_name == 'codex/flow-original-input-phases-20261119' || github.ref_name == 'codex/flow-binary-vertex-preparation-20261119' || github.ref_name == 'codex/flow-binary-edge-preparation-20261119' || github.ref_name == 'codex/flow-binary-adaptive-family-20261119' || github.ref_name == 'codex/flow-binary-integer-cutoff-20261119'
         run: bash scripts/CheckFlowRoundStateUpdate.sh
@@ -427,7 +444,7 @@ jobs:
             lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true "$paper/DirectedFlowCutGap/$module.lean"
             printf 'PASS strict elaboration of %s\n' "$module"
           done
-          for fixture in TerminalSourceWorkSmoke RationalExactEdgeOracleSmoke RationalCutClosureSmoke RationalEmptyCutSelectionSmoke RationalZeroPriceGreedySmoke RationalFullCutInfeasibleSmoke RationalPrunedPositiveCutSmoke RationalIncumbentCutSmoke RationalIncumbentCutWorkSmoke RationalRequiredCutSmoke RationalRequiredCutWorkSmoke RationalTwoHopPriceBoundSmoke RationalTwoHopPriceWorkSmoke RationalDemandPathCorridorSmoke RationalCorridorCutSearchSmoke RationalCorridorEdgeFamilySmoke RationalPaidCorridorEdgeFamilySmoke RationalDirectInstanceFactorSmoke RationalZeroBypassEdgeFamilySmoke RationalCheckedReplacementRoutesSmoke RationalCheckedReplacementFamilySmoke RationalGreedyReplacementSubgraphSmoke RationalCheckedReplacementFactorSmoke PaidOriginalDemandFactorSmoke RationalHalfConflictFactorSmoke RationalHalfConflictCountedSmoke RationalBinaryHalfWeightSmoke RationalHalfDemandObstructionSmoke RationalHalfComplementarySmoke RationalWeightedTriangleSmoke LightLayerGuardSmoke LightFamilySmoke WeightedLightBudgetSmoke DirectLightBudgetSmoke AutomaticLightRescaleSmoke AlignedPotentialBandSmoke GroupedAlignedDefaultDrawSmoke MeasuredAlignedPotentialSmoke MeasuredGuardedGroupedAlignedSmoke CompatibleAlignedSmoke PaidResidualAlignedSmoke; do
+          for fixture in TerminalSourceWorkSmoke RationalExactEdgeOracleSmoke RationalCutClosureSmoke RationalEmptyCutSelectionSmoke RationalZeroPriceGreedySmoke RationalFullCutInfeasibleSmoke RationalPrunedPositiveCutSmoke RationalIncumbentCutSmoke RationalIncumbentCutWorkSmoke RationalRequiredCutSmoke RationalRequiredCutWorkSmoke RationalTwoHopPriceBoundSmoke RationalTwoHopPriceWorkSmoke RationalDemandPathCorridorSmoke RationalCorridorCutSearchSmoke RationalCorridorEdgeFamilySmoke RationalPaidCorridorEdgeFamilySmoke RationalDirectInstanceFactorSmoke RationalZeroBypassEdgeFamilySmoke RationalCheckedReplacementRoutesSmoke RationalCheckedReplacementFamilySmoke RationalGreedyReplacementSubgraphSmoke RationalCheckedReplacementFactorSmoke PaidOriginalDemandFactorSmoke RationalHalfConflictFactorSmoke RationalHalfConflictCountedSmoke RationalBinaryHalfWeightSmoke RationalHalfDemandObstructionSmoke RationalHalfComplementarySmoke RationalWeightedTriangleSmoke LightLayerGuardSmoke LightFamilySmoke WeightedLightBudgetSmoke DirectLightBudgetSmoke AutomaticLightRescaleSmoke AlignedPotentialBandSmoke GroupedAlignedDefaultDrawSmoke MeasuredAlignedPotentialSmoke MeasuredGuardedGroupedAlignedSmoke CompatibleAlignedSmoke PaidResidualAlignedSmoke MeasuredCompatibleAlignedSmoke; do
             fixture_timeout=900
             if [ "$fixture" = AutomaticLightRescaleSmoke ]; then fixture_timeout=1800; fi
             timeout "$fixture_timeout" lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
@@ -671,6 +688,15 @@ jobs:
             printf 'PASS strict elaboration of %s\n' "$module"
           done
           timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredBudgetCoverSmoke.lean"
+      - *flow_recheck
+  original-input-fixtures:
+    name: Original-input rounding fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - *flow_checkout
+      - *flow_bind
+      - *flow_setup
       - name: Check measured original sparsest selection and the rational positive-arc sampler
         if: github.ref_name == 'codex/flow-measured-original-sparsest-20261124' || github.ref_name == 'codex/flow-measured-path-columns-20261124' || github.ref_name == 'codex/flow-measured-sparsest-preparation-20261124' || github.ref_name == 'codex/flow-guarded-original-edge-family-20261124' || github.ref_name == 'codex/flow-measured-sparsest-tape-20261125' || github.ref_name == 'codex/flow-paid-sparsest-dispatch-20261125' || github.ref_name == 'codex/flow-arc-pruned-family-20261125' || github.ref_name == 'codex/flow-positive-factor-support-20261125' || github.ref_name == 'codex/flow-budget-rescale-family-20261125' || github.ref_name == 'codex/flow-measured-budget-rescale-20261125' || github.ref_name == 'codex/flow-bisected-edge-factor-20261125' || github.ref_name == 'codex/flow-wire-endpoint-factor-20261125' || github.ref_name == 'codex/flow-ranked-edge-oracle-20261125' || github.ref_name == 'codex/flow-addressed-payload-trie-20261129' || github.ref_name == 'codex/flow-addressed-payload-write-20261129' || github.ref_name == 'codex/flow-edge-preprocessing-factor-20261129' || github.ref_name == 'codex/flow-fixed-payload-copy-20261129' || github.ref_name == 'codex/flow-fixed-payload-block-20261129' || github.ref_name == 'codex/flow-legacy-payload-block-20261129' || github.ref_name == 'codex/flow-legacy-reserve-20261129' || github.ref_name == 'codex/flow-addressed-array-push-20261129' || github.ref_name == 'codex/flow-addressed-cache-append-20261129' || github.ref_name == 'codex/flow-addressed-cache-resume-20261129' || github.ref_name == 'codex/flow-addressed-cache-readback-20261129' || github.ref_name == 'codex/flow-addressed-cache-controller-20261129' || github.ref_name == 'codex/flow-addressed-source-wires-20261129' || github.ref_name == 'codex/flow-addressed-native-exec-20261129' || github.ref_name == 'codex/flow-addressed-resource-bounds-20261129' || github.ref_name == 'codex/flow-addressed-fractional-plan-20261129' || github.ref_name == 'codex/flow-addressed-packed-rounding-20261129' || github.ref_name == 'codex/flow-addressed-solver-rounding-20261129' || github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |
@@ -1148,6 +1174,15 @@ jobs:
           for fixture in AddressedCostReplicaSmoke AddressedReplicaMatrixPairedSmoke; do
             timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/$fixture.lean"
           done
+      - *flow_recheck
+  addressed-execution-fixtures:
+    name: Addressed execution fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - *flow_checkout
+      - *flow_bind
+      - *flow_setup
       - name: Verify addressed survivor adjacency in the paired closed-port preparation
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |
@@ -1542,6 +1577,15 @@ jobs:
         run: |
           paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
           timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/CopiedFramedWiresSmoke.lean"
+      - *flow_recheck
+  rational-edge-fixtures:
+    name: Recorded execution and rational edge fixtures
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - *flow_checkout
+      - *flow_bind
+      - *flow_setup
       - name: Check original inputs with machine rows and shared source controls
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
         run: |
@@ -1836,11 +1880,7 @@ jobs:
           timeout --verbose 300 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedReaderSmoke.lean"
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/HeapSizedEdgeSmoke.lean"
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/DirectDemandFirstPackedEdgeSmoke.lean"
-      - name: Recheck source identity
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --exit-code HEAD --
-          python3 scripts/CheckReferenceRecovery.py
+      - *flow_recheck
   addressed-original-input:
     if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
     name: Original input (${{ matrix.fixture }})

@@ -1666,3 +1666,14 @@ and uses the existing total sampler family if all short guards refuse.
 The uniform factor-eight bound applies to the whole dispatcher.
 `GuardedAlignedEdgeFamily.cuts_short` gives `n+1` entries on short admission.
 The unrestricted short-family and complete bit-time obligations remain open.
+
+### Recorded work of compatible alignment
+
+`MeasuredCompatibleAlignedFamily.build_value` verifies the compatible guard
+on every literal source, including malformed frames and structural refusal.
+On acceptance it emits the same ordered cuts as the reference constructor.
+`build_paid` bounds the recorded parser, retained distance computation,
+cross-target comparisons reached by greedy placement, clipped group minima,
+and original-weight quota checks and cuts. The source polynomial uses
+the declared retained-cell cost model. The general fallback construction and
+complete addressed-machine time remain separate.
