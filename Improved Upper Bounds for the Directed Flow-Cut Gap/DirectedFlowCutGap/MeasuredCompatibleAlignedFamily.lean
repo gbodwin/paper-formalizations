@@ -174,7 +174,7 @@ theorem checked_paid {n width : Nat} (data : MeasuredDistanceCoordinates.Retaine
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add factorFee construction)
     (checkedFee.trans envelope)) 2
 
-private theorem checkedBudget_mono {n m width limit : Nat} (vertices : n ≤ m) (fits : width ≤ limit) :
+theorem checkedBudget_mono {n m width limit : Nat} (vertices : n ≤ m) (fits : width ≤ limit) :
     checkedBudget n width ≤ checkedBudget m limit := by
   have groupFee := MeasuredCompatibleSources.groupBudget_mono vertices fits
   have groupCount := Nat.mul_le_mul_left 2 vertices

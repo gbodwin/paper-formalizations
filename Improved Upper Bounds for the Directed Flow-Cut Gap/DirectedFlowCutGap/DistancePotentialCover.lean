@@ -931,6 +931,25 @@ theorem checkedAlignedFamily_fromEntries (A : Adjacency n) (w : Weights n) (peri
   applyAligned_fromEntries A w periodBits periodEq positive
     (fun P p => AlignedPotentialBandFamily.checkedFamily A P p (originalArcQuota A w))
 
+theorem checkedAlignedAtOriginal_fromEntries (retained original : Adjacency n) (w : Weights n)
+    (periodBits : BinaryArithmetic.Bits) (periodEq : BinaryArithmetic.value periodBits = period w)
+    (positive : 0 < BinaryArithmetic.value periodBits) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build retained w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    let positions := fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min ((entries.get s).get v).2 tail) H
+    AlignedPotentialBandFamily.checkedFamily retained positions positive
+      (fun e => 4 * RationalCheckedCorridorFamily.lowerFactor n
+        (RationalEdgeDecomposition.originalTotal original w) * scaled w e) =
+      checkedAlignedAtOriginal retained original w :=
+  applyAligned_fromEntries retained w periodBits periodEq positive
+    (fun P pos => AlignedPotentialBandFamily.checkedFamily retained P pos (originalArcQuota original w))
+
 end Grouped
 
 namespace Compatible

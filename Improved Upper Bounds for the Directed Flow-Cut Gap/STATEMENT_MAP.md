@@ -1688,3 +1688,22 @@ sufficient tape. `literalLaw_spec` proves zero failure on the fixed fair
 tape and a factor-sixteen marginal bound at the original total weight.
 This proof still uses the selected family constructor and leaves its complete
 bit time separate.
+
+### Recorded execution of the literal aligned draw
+
+`MeasuredPaidResidualAlignedFamily` classifies the paid arcs at the original
+weight budget, builds the retained distance table at the original period,
+checks the original arc allowance and lifts each successful cut.
+`MeasuredGuardedAlignedDispatch` uses one original preparation for all
+three short-family checks. Its literal result agrees with the reference
+dispatcher on malformed frames, structural refusal and accepted families.
+
+`MeasuredGuardedAlignedDraw.drawSource_value` preserves the complete
+literal frame and unread suffix. The successful-input theorem uses the
+original rational threshold frame, which must decode with an empty explicit
+demand list. The demands are recovered from the original graph and weights.
+`drawSource_paid` bounds the recorded work of the parser, reached short
+checks, default draw, cut-mask assembly and writer. The default draw uses
+the existing general family when all short checks refuse. Construction of
+that family and complete bit-cost bounds for the retained-cell primitives
+remain open.

@@ -146,9 +146,9 @@ theorem build_eq_of_guard {source : Bits} {n : Nat} {data : MeasuredDistanceCoor
   exact same
 
 private def checkedFamilyAtPeriod {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
-    (periodValue : Nat) (periodEq : periodValue = value data.periodBits) (w : Weights n) :
+    (original : Adjacency n) (periodValue : Nat) (periodEq : periodValue = value data.periodBits) (w : Weights n) :
     Option (List (Finset (Edge n))) × Nat :=
-  let factor := MeasuredCertifiedPaidFactor.prepare data.adjacency w
+  let factor := MeasuredCertifiedPaidFactor.prepare original w
   let groups := MeasuredGroupedBandFamily.prepareCoordinates periodValue (flags data) (coordinates data)
   let run := MeasuredGuardedAlignedBands.runAtPeriod data.adjacency
     (fun j v => ((groups.1.get j).get v).1) data.periodBits periodValue periodEq data.period_positive
@@ -157,33 +157,41 @@ private def checkedFamilyAtPeriod {n : Nat} (data : MeasuredDistanceCoordinates.
     factor.1.1 w
   (run.1,factor.2+groups.2+run.2+2)
 
+/-- Use the original budget while forming cuts on the retained graph. -/
+def checkedFamilyAtOriginal {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (original : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) × Nat :=
+  checkedFamilyAtPeriod data original data.periodNat data.period_eq w
+
 /-- Check the prepared coordinates against the original quota before emitting cuts.
 The grouping and schedule reuse the natural period already decoded by the parser. -/
 def checkedFamily {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n) :
     Option (List (Finset (Edge n))) × Nat :=
-  checkedFamilyAtPeriod data data.periodNat data.period_eq w
+  checkedFamilyAtOriginal data data.adjacency w
 
 private theorem checkedFamilyAtPeriod_eq {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
-    (periodValue : Nat) (periodEq : periodValue = value data.periodBits) (w : Weights n) :
-    checkedFamilyAtPeriod data periodValue periodEq w =
-      checkedFamilyAtPeriod data (value data.periodBits) rfl w := by
+    (original : Adjacency n) (periodValue : Nat) (periodEq : periodValue = value data.periodBits) (w : Weights n) :
+    checkedFamilyAtPeriod data original periodValue periodEq w =
+      checkedFamilyAtPeriod data original (value data.periodBits) rfl w := by
   subst periodValue
   rfl
 
-private theorem checkedFamily_normalized {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n) :
-    checkedFamily data w = checkedFamilyAtPeriod data (value data.periodBits) rfl w :=
-  checkedFamilyAtPeriod_eq data data.periodNat data.period_eq w
+private theorem checkedFamily_normalized {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (original : Adjacency n) (w : Weights n) :
+    checkedFamilyAtOriginal data original w = checkedFamilyAtPeriod data original (value data.periodBits) rfl w :=
+  checkedFamilyAtPeriod_eq data original data.periodNat data.period_eq w
 
-theorem checkedFamily_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+theorem checkedFamilyAtOriginal_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (original : Adjacency n) (w : Weights n)
     (periodEq : value data.periodBits = RationalComputedPotential.period w)
     (entries : data.entries = (MeasuredDistanceCoordinates.build data.adjacency w data.periodBits).1) :
-    (checkedFamily data w).1 = DistancePotentialCover.Grouped.edgeCheckedAlignedFamily data.adjacency w := by
+    (checkedFamilyAtOriginal data original w).1 =
+      DistancePotentialCover.Grouped.checkedAlignedAtOriginal data.adjacency original w := by
   let quota : Edge n → Nat := fun e =>
-    4 * RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal data.adjacency w) *
+    4 * RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal original w) *
       RationalComputedPotential.scaled w e
   let consume : ∀ {k : Nat}, (Fin k → Fin n → Nat) → Option (List (Finset (Edge n))) :=
     fun P => AlignedPotentialBandFamily.checkedFamily data.adjacency P data.period_positive quota
-  have refines : (checkedFamily data w).1 =
+  have refines : (checkedFamilyAtOriginal data original w).1 =
       consume (fun j v => ((((MeasuredGroupedBandFamily.prepareCoordinates (value data.periodBits)
         (flags data) (coordinates data)).1.get j).get v).1)) := by
     rw [checkedFamily_normalized]
@@ -199,23 +207,30 @@ theorem checkedFamily_value {n : Nat} (data : MeasuredDistanceCoordinates.Retain
     funext s t
     simp only [coordinates,entries]
   rw [refines, applyCoordinates_value data consume, flagEq, coordEq]
-  exact DistancePotentialCover.Grouped.checkedAlignedFamily_fromEntries data.adjacency w data.periodBits
-    periodEq data.period_positive
+  exact DistancePotentialCover.Grouped.checkedAlignedAtOriginal_fromEntries data.adjacency original w
+    data.periodBits periodEq data.period_positive
+
+theorem checkedFamily_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+    (periodEq : value data.periodBits = RationalComputedPotential.period w)
+    (entries : data.entries = (MeasuredDistanceCoordinates.build data.adjacency w data.periodBits).1) :
+    (checkedFamily data w).1 = DistancePotentialCover.Grouped.edgeCheckedAlignedFamily data.adjacency w :=
+  checkedFamilyAtOriginal_value data data.adjacency w periodEq entries
 
 def checkedBudget (n k width : Nat) : Nat :=
   MeasuredCertifiedPaidFactor.budget n width + MeasuredGroupedBandFamily.coordinateBudget n k width +
     MeasuredGuardedAlignedBands.budget n k width + 2
 
 set_option maxHeartbeats 600000 in
-theorem checkedFamily_paid {n width : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+theorem checkedFamilyAtOriginal_paid {n width : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (original : Adjacency n) (w : Weights n)
     (widthEnough : 4 ≤ width) (periodFit : data.periodBits.length ≤ width)
     (coordinatesFit : ∀ s v, (coordinates data s v).size ≤ width)
     (weightsFit : ∀ u v : Fin n, StoredBounded ((w.get u).get v) width) :
-    (checkedFamily data w).2 ≤ checkedBudget n (prepare (flags data)).1.2.length width := by
+    (checkedFamilyAtOriginal data original w).2 ≤ checkedBudget n (prepare (flags data)).1.2.length width := by
   let A := data.adjacency
-  let factor := MeasuredCertifiedPaidFactor.prepare A w
+  let factor := MeasuredCertifiedPaidFactor.prepare original w
   let grouped := MeasuredGroupedBandFamily.prepareCoordinates (value data.periodBits) (flags data) (coordinates data)
-  have factorFee := MeasuredCertifiedPaidFactor.prepare_paid A w (by omega : 1 ≤ width) weightsFit
+  have factorFee := MeasuredCertifiedPaidFactor.prepare_paid original w (by omega : 1 ≤ width) weightsFit
   have factorSmall : factor.1.1 ≤ 2 := by
     dsimp only [factor]
     rw [MeasuredCertifiedPaidFactor.prepare_value]
@@ -236,6 +251,13 @@ theorem checkedFamily_paid {n width : Nat} (data : MeasuredDistanceCoordinates.R
   rw [checkedFamily_normalized]
   simp only [checkedFamilyAtPeriod, MeasuredGuardedAlignedBands.runAtPeriod_eq]
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add factorFee groupedFee) runFee) 2
+
+theorem checkedFamily_paid {n width : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+    (widthEnough : 4 ≤ width) (periodFit : data.periodBits.length ≤ width)
+    (coordinatesFit : ∀ s v, (coordinates data s v).size ≤ width)
+    (weightsFit : ∀ u v : Fin n, StoredBounded ((w.get u).get v) width) :
+    (checkedFamily data w).2 ≤ checkedBudget n (prepare (flags data)).1.2.length width :=
+  checkedFamilyAtOriginal_paid data data.adjacency w widthEnough periodFit coordinatesFit weightsFit
 
 /-- Malformed frames, structural refusal, and accepted cuts have distinct results. -/
 def checkedBuild (source : Bits) : Option (Σ n, Option (List (Finset (Edge n)))) × Nat :=
@@ -283,7 +305,7 @@ private theorem decoded_of_weights {source : Bits} {n : Nat} {w : Weights n}
   cases matched
   exact ⟨A,decoded⟩
 
-private theorem checkedBudget_mono {n m k l width limit : Nat}
+theorem checkedBudget_mono {n m k l width limit : Nat}
     (vertices : n ≤ m) (groups : k ≤ l) (fits : width ≤ limit) :
     checkedBudget n k width ≤ checkedBudget m l limit := by
   have groupsFee := MeasuredGroupedBandFamily.coordinateBudget_mono vertices groups fits

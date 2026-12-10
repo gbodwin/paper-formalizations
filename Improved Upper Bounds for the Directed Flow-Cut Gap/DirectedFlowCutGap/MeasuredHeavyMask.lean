@@ -71,6 +71,12 @@ def scanAt {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) : (Ad
 
 def budgetAt (n width cutoffWidth : Nat) : Nat := n * n * inspectBudget width cutoffWidth + layoutWork n
 
+theorem budgetAt_mono {n m width limit cutoff wideCutoff : Nat} (vertices : n ≤ m)
+    (weightWidth : width ≤ limit) (cutoffWidth : cutoff ≤ wideCutoff) :
+    budgetAt n width cutoff ≤ budgetAt m limit wideCutoff := by
+  unfold budgetAt inspectBudget layoutWork
+  gcongr
+
 private theorem scan_support {n : Nat} (A : Adjacency n) (w : Weights n) (cutoff : Fraction) :
     maskSupport (scanAt A w cutoff).1.1 = atThreshold A w cutoff := by
   apply Finset.ext

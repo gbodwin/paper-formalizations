@@ -127,6 +127,13 @@ theorem build_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (period : B
   simpa only [cap,limit,Nat.add_assoc] using Nat.add_le_add_right (Nat.add_le_add_right
     (Nat.add_le_add_right (Nat.add_le_add (CachedDistanceTable.binaryTable_paid A w bounded) rows) (n*n)) n) 1
 
+theorem build_coordinate_le {n : Nat} (A : Adjacency n) (w : Weights n) (period : Bits) (s t : Fin n) :
+    (((build A w period).1.get s).get t).2 ≤ value period := by
+  rw [build_value]
+  have atMost : clipped (distance A w (s,t)) ≤ 1 := min_le_left _ _
+  have scaled : (value period : ℚ≥0)*clipped (distance A w (s,t)) ≤ (value period : ℚ≥0)*1 := by gcongr
+  simpa only [mul_one,Nat.floor_natCast] using Nat.floor_le_floor scaled
+
 abbrev Output (n : Nat) := Adjacency n × Nat × Vector (Vector Entry n) n
 
 structure Retained (n : Nat) where
@@ -343,13 +350,7 @@ theorem prepareRetained_bounds {source : Bits} {n : Nat} {data : Retained n}
   have naturalWidth := (Nat.size_le.mpr (BinaryArithmetic.value_lt binary)).trans width
   refine ⟨(MeasuredRescaleWire.unpack_fields parsed).1,width,?_⟩
   intro s t
-  have atMost : clipped (distance A w (s,t)) ≤ 1 := min_le_left _ _
-  have scaled : (value binary : ℚ≥0)*clipped (distance A w (s,t)) ≤ (value binary : ℚ≥0)*1 := by gcongr
-  have coordinateBound : ⌊(value binary : ℚ≥0)*clipped (distance A w (s,t))⌋₊ ≤ value binary := by
-    simpa only [mul_one,Nat.floor_natCast] using Nat.floor_le_floor scaled
-  change (((build A w binary).1.get s).get t).2.size ≤ _
-  rw [build_value]
-  exact (Nat.size_le_size coordinateBound).trans naturalWidth
+  exact (Nat.size_le_size (build_coordinate_le A w binary s t)).trans naturalWidth
 
 theorem prepareRetainedWithSharedFields_bounds {source : Bits} {n : Nat} {ready : SharedGraph n}
     (found : (prepareRetainedWithSharedFields source).1 = some ⟨n,ready⟩) :
@@ -406,19 +407,24 @@ theorem prepare_value (source : Bits) :
       simpa only [Vector.getElem_ofFn,Vector.get_eq_getElem,MeasuredPotentialPeriod.evaluate_value] using
         build_value A w (MeasuredPotentialPeriod.evaluate w).1 ⟨s,hs⟩ ⟨t,ht⟩
 
-private def buildBudget (n width periodWidth : Nat) : Nat :=
+def buildBudget (n width periodWidth : Nat) : Nat :=
   n*CachedDistanceTable.columnWork n width+n+1+
     n*n*cellWork (periodWidth+n*(width+2)+1)+n*n+n+1
 
-private theorem buildBudget_mono {n limit width period largePeriod : Nat}
-    (vertices : n ≤ limit) (periodFit : period ≤ largePeriod) :
-    buildBudget n width period ≤ buildBudget limit width largePeriod := by
+theorem buildBudget_mono {n limit width largeWidth period largePeriod : Nat}
+    (vertices : n ≤ limit) (weightFit : width ≤ largeWidth) (periodFit : period ≤ largePeriod) :
+    buildBudget n width period ≤ buildBudget limit largeWidth largePeriod := by
   unfold buildBudget CachedDistanceTable.columnWork BinaryFractionalWalkBounds.roundsBound
     BinaryFractionalWalkBounds.passBound BinaryFractionalWalkBounds.relaxBound
     cellWork MeasuredClippedCoordinate.budget
   gcongr
 
-private theorem unpack_mono {n m width : Nat} (fits : n ≤ m) :
+theorem build_paid_width {n width periodWidth : Nat} (A : Adjacency n) (w : Weights n) (period : Bits)
+    (bounded : ∀ a b : Fin n, StoredBounded ((w.get a).get b) width) (periodFit : period.length ≤ periodWidth) :
+    (build A w period).2 ≤ buildBudget n width periodWidth :=
+  (build_paid A w period bounded).trans (buildBudget_mono le_rfl le_rfl periodFit)
+
+theorem unpackBudget_mono {n m width : Nat} (fits : n ≤ m) :
     MeasuredRescaleWire.unpackBudget n width ≤ MeasuredRescaleWire.unpackBudget m width := by
   change ChargedSourceAssembly.parseBudget width+(20*n*n+12*n+8)+5 ≤
     ChargedSourceAssembly.parseBudget width+(20*m*m+12*m+8)+5
@@ -435,7 +441,7 @@ theorem prepare_paid (source : Bits) : (prepare source).2 ≤ prepareBudget sour
   cases scanned : (MeasuredRescaleWire.unpackPaid source).1 with
   | none =>
     simp only [scanned,Option.map_none,Option.getD_none] at parser
-    have cost := parser.trans (unpack_mono (n:=0) (m:=source.length) (Nat.zero_le _))
+    have cost := parser.trans (unpackBudget_mono (n:=0) (m:=source.length) (Nat.zero_le _))
     change (MeasuredRescaleWire.unpackPaid source).2+4 ≤ _
     unfold prepareBudget
     omega
@@ -445,7 +451,7 @@ theorem prepare_paid (source : Bits) : (prepare source).2 ≤ prepareBudget sour
     obtain ⟨vertices,width⟩ := MeasuredRescaleWire.unpack_fields parsed
     have cost : (MeasuredRescaleWire.unpackPaid source).2 ≤ MeasuredRescaleWire.unpackBudget source.length source.length := by
       simpa only [scanned,Option.map_some,Option.getD_some] using
-        parser.trans (by rw [scanned,Option.map_some,Option.getD_some]; exact unpack_mono vertices)
+        parser.trans (by rw [scanned,Option.map_some,Option.getD_some]; exact unpackBudget_mono vertices)
     have period := MeasuredPotentialPeriod.evaluate_paid parsed
     have periodFit := MeasuredPotentialPeriod.evaluate_width parsed
     have decode : (BinaryNaturalView.decode (MeasuredPotentialPeriod.evaluate w).1).2 ≤
@@ -455,7 +461,7 @@ theorem prepare_paid (source : Bits) : (prepare source).2 ≤ prepareBudget sour
           (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right periodFit 1) 2))
     have cells : (build A w (MeasuredPotentialPeriod.evaluate w).1).2 ≤
         buildBudget source.length source.length (source.length^3+1) := by
-      exact (build_paid A w _ width).trans (buildBudget_mono vertices periodFit)
+      exact (build_paid A w _ width).trans (buildBudget_mono vertices le_rfl periodFit)
     change (MeasuredRescaleWire.unpackPaid source).2+((MeasuredPotentialPeriod.evaluate w).2+
       (BinaryNaturalView.decode (MeasuredPotentialPeriod.evaluate w).1).2+
       (build A w (MeasuredPotentialPeriod.evaluate w).1).2)+12 ≤ _
