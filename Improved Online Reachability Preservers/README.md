@@ -13956,3 +13956,21 @@ remaining mass pays for the degree trim and the two lower caps. Between
 This leaves enough mass for peeling at both original lower caps.
 
 [Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L278) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L367).
+
+
+**Use the original integer peeling charge.** For simple half-five-free
+rows of mass \(M\) with positive original budgets \(n,p\le M\),
+partner repair and path fitting keep at least \(258M/529\) in the dense
+case. Degree fitting then leaves at least \(4718M/10000\). If the
+original integer peeling charge
+\(n\lfloor(M-1)/(4n)\rfloor+p\lfloor(M-1)/(4p)\rfloor\)
+is at most \(4713M/10000\), a witness retains at least \(M/2000\)
+within both original budgets and all four original-average caps.
+This applies, for example, when the original mean path length is
+between \(150/11\) and \(16\), since its contribution to the charge
+is at most \(3p\le11M/50\) and the degree contribution is at most
+\(M/4\). The same arithmetic applies to the original mean degree.
+Original degrees, opposite overlap sizes, and occupied support are
+arbitrary.
+
+[Indexed rounded-charge witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L621) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L654).

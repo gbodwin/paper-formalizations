@@ -591,4 +591,82 @@ theorem regularization_literal_frozen_half_five_of_vertex_credit {n p retention 
         (fun i => (valid i).2) free hn hp dense long rBound charge)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
+/-- After the unconditional partner and path repairs, the degree trim
+still leaves enough when the original integer lower caps cost less than
+the stated fraction of the initial mass. -/
+private theorem half_five_rounded_vertex_fit {n p M K R loss : ℕ}
+    (positive : 0 < M)
+    (cost : 10000 * frozenLowerPeelCharge n p M ≤ 4713 * M)
+    (lower : 258 * M ≤ 529 * K) (upper : K ≤ M) (split : R + loss = K)
+    (paid : 15 * M * loss ≤ K ^ 2) :
+    M + 2000 * frozenLowerPeelCharge n p M ≤ 2000 * R := by
+  have mp : 0 < (M : ℝ) := Nat.cast_pos.mpr positive
+  have ulo : (258 : ℝ) * M ≤ 529 * (K : ℝ) := by exact_mod_cast lower
+  have uhi : (K : ℝ) ≤ M := by exact_mod_cast upper
+  have pay : (15 : ℝ) * M * loss ≤ (K : ℝ)^2 := by exact_mod_cast paid
+  have part : (R : ℝ) + loss = K := by exact_mod_cast split
+  have comp := mul_nonneg (sub_nonneg.mpr ulo)
+    (show 0 ≤ 7677 * (M : ℝ) - 529 * (K : ℝ) by linarith)
+  have decomposition : (15 : ℝ) * M * K = 15 * M * R + 15 * M * loss := by rw [← part]; ring
+  have result : (15 * (M : ℝ)) * ((4718 / 10000 : ℝ) * M) ≤ (15 * (M : ℝ)) * R := by
+    nlinarith only [comp, pay, decomposition, sq_nonneg (M : ℝ)]
+  have kept := le_of_mul_le_mul_left result (show 0 < 15 * (M : ℝ) by positivity)
+  have keptNat : 4718 * M ≤ 10000 * R := by
+    exact_mod_cast (show (4718 : ℝ) * M ≤ 10000 * (R : ℝ) by linarith)
+  omega
+
+
+/-- When the exact original integer lower-cap charges fit the mass left
+by both trims, there is no overlap, degree, or support premise. -/
+theorem regularization_list_frozen_half_five_of_rounded_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (fee : let M := ∑ i, (rows i).length
+      10000 * frozenLowerPeelCharge n p M ≤ 4713 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
+      by omega, upper, caps⟩
+  have nRoom : 8 * n ≤ M :=
+    (Nat.mul_le_mul_left _ (le_max_left n p)).trans (le_of_lt (not_le.mp low))
+  obtain ⟨q, fits, fitted, fittedSimple, fittedFree, fittedUnique, width, fittedLower, fittedUpper, _⟩ :=
+    half_five_repair_with_original_width rows simple free hp long
+      (dense_simple_mass_gt_seventy_two rows simple (not_le.mp low)) (le_refl M)
+  have upper : (∑ i, (fitted i).length) ≤ M := by omega
+  have rowFit : Fintype.card (Fin q) ≤ p := by simpa using fits
+  refine regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degree_margin fitted
+    fittedSimple fittedFree fittedUnique hn hp nRoom long width rowFit upper ?_
+  intro R loss split paid
+  have capacity := packed_degree_trim_capacity hn nRoom
+  have denominator : 15 * M ≤ 4 * ((4 * M / n - 1) * n) := by omega
+  exact half_five_rounded_vertex_fit (hn.trans_le dense) fee fittedLower upper split
+    ((Nat.mul_le_mul_right loss denominator).trans paid)
+
+/-- The same numerical charge criterion for distinct nonempty input and
+output rows. -/
+theorem regularization_literal_frozen_half_five_of_rounded_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (fee : let M := ∑ i, (rows i).length
+      10000 * frozenLowerPeelCharge n p M ≤ 4713 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_rounded_charge rows (fun i => (valid i).2)
+        free hn hp dense long fee)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
 end OnlineReachabilityPreservers
