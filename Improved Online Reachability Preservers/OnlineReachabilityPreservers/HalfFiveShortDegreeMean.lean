@@ -172,17 +172,18 @@ private theorem degree_mean_endpoint_blend {h r0 r1 r R a goal : ℝ}
   exact le_of_mul_le_mul_left result (by positivity)
 
 private theorem half_five_degree_mean_retention {h z u r R a b : ℝ}
-    (h0 : 4/5 ≤ h) (h1 : h ≤ 1) (mean : 1/12 ≤ z) (uUpper : u ≤ 1) (rUpper : r ≤ 1)
+    (h0 : 4/5 ≤ h) (h1 : h ≤ 1) (uUpper : u ≤ 1) (rUpper : r ≤ 1)
     (rowSplit : r + a = u) (degreeSplit : R + b = r)
     (repair : 1 + z*h ≤ 2*u) (path : 8*a ≤ u^2)
     (degree : 15*h*b ≤ (max 0 (r - (15/4)*(1-h)))^2) :
-    487/1000 ≤ R ∧ (2/17 ≤ z → 2002/4000 ≤ R) := by
+    (1/12 ≤ z → 487/1000 ≤ R) ∧ (2/17 ≤ z → 2002/4000 ≤ R) ∧ (2/27 ≤ z → 29/60 ≤ R) := by
   let f := 5*h-4
   have f0 : 0 ≤ f := by dsimp [f]; linarith
   have f1 : f ≤ 1 := by dsimp [f]; linarith
   have hn : 0 ≤ h := by linarith
   constructor
-  · have credit := mul_le_mul_of_nonneg_right mean hn
+  · intro mean
+    have credit := mul_le_mul_of_nonneg_right mean hn
     have lower : (1-f)*(8/15) + f*(13/24) ≤ u := by
       dsimp [f]
       nlinarith only [credit, repair]
@@ -190,31 +191,39 @@ private theorem half_five_degree_mean_retention {h z u r R a b : ℝ}
       f0 f1 uUpper rowSplit lower (by norm_num) (by norm_num) path
     exact degree_mean_endpoint_blend h0 h1 rUpper degreeSplit row (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) degree
-  · intro shorter
-    have credit := mul_le_mul_of_nonneg_right shorter hn
-    have lower : (1-f)*(93/170) + f*(19/34) ≤ u := by
-      dsimp [f]
-      nlinarith only [credit, repair]
-    have row := row_retention_chord (r0 := 509/1000) (r1 := 519/1000)
-      f0 f1 uUpper rowSplit lower (by norm_num) (by norm_num) path
-    exact degree_mean_endpoint_blend h0 h1 rUpper degreeSplit row (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) degree
+  · refine ⟨?_, ?_⟩
+    · intro shorter
+      have credit := mul_le_mul_of_nonneg_right shorter hn
+      have lower : (1-f)*(93/170) + f*(19/34) ≤ u := by
+        dsimp [f]
+        nlinarith only [credit, repair]
+      have row := row_retention_chord (r0 := 509/1000) (r1 := 519/1000)
+        f0 f1 uUpper rowSplit lower (by norm_num) (by norm_num) path
+      exact degree_mean_endpoint_blend h0 h1 rUpper degreeSplit row (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) degree
+    · intro moderate
+      have credit := mul_le_mul_of_nonneg_right moderate hn
+      have lower : (1-f)*(143/270) + f*(29/54) ≤ u := by
+        dsimp [f]
+        nlinarith only [credit, repair]
+      have row := row_retention_chord (r0 := 494/1000) (r1 := 1/2)
+        f0 f1 uUpper rowSplit lower (by norm_num) (by norm_num) path
+      exact degree_mean_endpoint_blend h0 h1 rUpper degreeSplit row (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num) degree
 
 private theorem half_five_degree_mean_integer_retention {n M T K r a R b cap : ℕ}
     (hn : 0 < n) (positive : 0 < M) (tFit : T ≤ n) (active : 4*n ≤ 5*T)
-    (mean : M ≤ 12*n) (upper : K ≤ M) (rowSplit : r+a=K) (degreeSplit : R+b=r)
+    (upper : K ≤ M) (rowSplit : r+a=K) (degreeSplit : R+b=r)
     (repair : M+T ≤ 2*K) (path : 8*M*a ≤ K^2)
     (capacity : 15*M ≤ 4*cap*n) (degree : 4*cap*T*b ≤ (r-(n-T)*cap)^2) :
-    487 * M ≤ 1000 * R ∧ (2 * M ≤ 17 * n → 2002 * M ≤ 4000 * R) := by
+    (M ≤ 12*n → 487*M ≤ 1000*R) ∧ (2*M ≤ 17*n → 2002*M ≤ 4000*R) ∧
+    (2*M ≤ 27*n → 29*M ≤ 60*R) := by
   have np : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
   have mp : 0 < (M : ℝ) := Nat.cast_pos.mpr positive
   have h0 : (4/5 : ℝ) ≤ (T:ℝ)/n := by
     have fit : (4 : ℝ) * n ≤ 5 * (T:ℝ) := by exact_mod_cast active
     exact (le_div_iff₀ np).mpr (by linarith)
   have h1 : (T : ℝ) / n ≤ 1 := (div_le_one np).mpr (by exact_mod_cast tFit)
-  have meanReal : (1/12 : ℝ) ≤ (n:ℝ)/M := by
-    have bound : (M:ℝ) ≤ 12 * (n:ℝ) := by exact_mod_cast mean
-    exact (le_div_iff₀ mp).mpr (by linarith)
   have uUpper : (K:ℝ)/M ≤ 1 := (div_le_one mp).mpr (by exact_mod_cast upper)
   have rUpper : (r:ℝ)/M ≤ 1 := (div_le_one mp).mpr (by exact_mod_cast (show r≤M by omega))
   have rowSplitReal : (r:ℝ)/M + (a:ℝ)/M = (K:ℝ)/M := by
@@ -275,25 +284,34 @@ private theorem half_five_degree_mean_integer_retention {n M T K r a R b cap : �
     have divide := (div_le_div_iff_of_pos_right (by positivity : (0:ℝ)<(4*(n:ℝ)*M)^2)).mpr bound
     convert divide using 1 <;> field_simp [mp.ne',np.ne']
     ring
-  have bounds := half_five_degree_mean_retention h0 h1 meanReal uUpper rUpper rowSplitReal degreeSplitReal
+  have bounds := half_five_degree_mean_retention h0 h1 uUpper rUpper rowSplitReal degreeSplitReal
     repairReal pathReal degreeReal
   constructor
-  · have retained := (le_div_iff₀ mp).mp bounds.1
+  · intro mean
+    have meanReal : (1/12 : ℝ) ≤ (n:ℝ)/M := by
+      have bound : (M:ℝ) ≤ 12 * (n:ℝ) := by exact_mod_cast mean
+      exact (le_div_iff₀ mp).mpr (by linarith)
+    have retained := (le_div_iff₀ mp).mp (bounds.1 meanReal)
     exact_mod_cast (show (487:ℝ)*M ≤ 1000*(R:ℝ) by linarith)
-  · intro short
-    have inequality : (2:ℝ)*M ≤ 17*(n:ℝ) := by exact_mod_cast short
-    have shortReal : (2/17:ℝ) ≤ (n:ℝ)/M := (le_div_iff₀ mp).mpr (by linarith)
-    have retained := (le_div_iff₀ mp).mp (bounds.2 shortReal)
-    exact_mod_cast (show (2002:ℝ)*M ≤ 4000*(R:ℝ) by linarith)
+  · refine ⟨?_, ?_⟩
+    · intro short
+      have inequality : (2:ℝ)*M ≤ 17*(n:ℝ) := by exact_mod_cast short
+      have shortReal : (2/17:ℝ) ≤ (n:ℝ)/M := (le_div_iff₀ mp).mpr (by linarith)
+      have retained := (le_div_iff₀ mp).mp (bounds.2.1 shortReal)
+      exact_mod_cast (show (2002:ℝ)*M ≤ 4000*(R:ℝ) by linarith)
+    · intro moderate
+      have inequality : (2:ℝ)*M ≤ 27*(n:ℝ) := by exact_mod_cast moderate
+      have moderateReal : (2/27:ℝ) ≤ (n:ℝ)/M := (le_div_iff₀ mp).mpr (by linarith)
+      have retained := (le_div_iff₀ mp).mp (bounds.2.2 moderateReal)
+      exact_mod_cast (show (29:ℝ)*M ≤ 60*(R:ℝ) by linarith)
 
-
-/-- When the original mean vertex degree is at most twelve, the latest
-incidences and the active degree trim fit both original budgets. -/
-theorem regularization_list_frozen_half_five_of_short_degree_mean {n p : ℕ}
+private theorem regularization_list_frozen_half_five_of_short_degree_mean_or_charge {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
-    (mean : (∑ i, (rows i).length) ≤ 12 * n) :
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * n)
+    (charge : let M := ∑ i, (rows i).length
+      M ≤ 12 * n ∨ 6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -372,8 +390,8 @@ theorem regularization_list_frozen_half_five_of_short_degree_mean {n p : ℕ}
     have grouped : 4 * ((4 * M / n - 1) * n) = 4 * (4 * M / n - 1) * n := by ring
     rw [grouped] at cap
     omega
-  obtain ⟨wide, short⟩ := half_five_degree_mean_integer_retention hn (hn.trans_le dense) tFit tActive
-    mean keptUpper split degreeSplit keptLower path capacity degreeBound
+  obtain ⟨wide, short, moderate⟩ := half_five_degree_mean_integer_retention hn (hn.trans_le dense) tFit tActive
+    keptUpper split degreeSplit keptLower path capacity degreeBound
   let d := (M - 1) / (4 * n)
   let l := (M - 1) / (4 * p)
   have degreePay : 4 * (n * d) ≤ M := calc
@@ -388,15 +406,47 @@ theorem regularization_list_frozen_half_five_of_short_degree_mean {n p : ℕ}
   by_cases first : 2 * M ≤ 17 * n
   · have paid := short first
     omega
-  · have dCap : d ≤ 2 := by
-      apply Nat.lt_succ_iff.mp
-      exact (Nat.div_lt_iff_lt_mul (show 0 < 4 * n by omega)).mpr (by omega)
-    have scaled := Nat.mul_le_mul_left 17 (Nat.mul_le_mul_left n dCap)
-    have factor : 17 * (n * 2) = 2 * (17 * n) := by ring
-    rw [factor] at scaled
-    omega
+  · rcases charge with shortMean | fee
+    · have wide := wide shortMean
+      have dCap : d ≤ 2 := by
+        apply Nat.lt_succ_iff.mp
+        exact (Nat.div_lt_iff_lt_mul (show 0 < 4 * n by omega)).mpr (by omega)
+      have scaled := Nat.mul_le_mul_left 17 (Nat.mul_le_mul_left n dCap)
+      have factor : 17 * (n * 2) = 2 * (17 * n) := by ring
+      rw [factor] at scaled
+      omega
+    · have retained := moderate mean
+      change 6000 * (n * d + p * l) ≤ 2897 * M at fee
+      omega
 
+/-- When the original mean vertex degree is at most twelve, the latest
+incidences and the active degree trim fit both original budgets. -/
+theorem regularization_list_frozen_half_five_of_short_degree_mean {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (mean : (∑ i, (rows i).length) ≤ 12 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_short_degree_mean_or_charge rows simple free hn hp dense long
+    (by omega) (Or.inl mean)
 
+/-- Exact rounded peeling charges extend the mean degree range. -/
+theorem regularization_list_frozen_half_five_of_moderate_degree_mean_and_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * n)
+    (fee : let M := ∑ i, (rows i).length
+      6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_short_degree_mean_or_charge rows simple free hn hp dense long
+    mean (Or.inr fee)
 
 /-- Short mean degree cleaning for distinct nonempty input and output rows. -/
 theorem regularization_literal_frozen_half_five_of_short_degree_mean {n p : ℕ}
@@ -414,6 +464,26 @@ theorem regularization_literal_frozen_half_five_of_short_degree_mean {n p : ℕ}
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_short_degree_mean rows
         (fun i => (valid i).2) free hn hp dense long mean)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- Moderate mean degree cleaning for distinct nonempty input and output rows. -/
+theorem regularization_literal_frozen_half_five_of_moderate_degree_mean_and_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * n)
+    (fee : let M := ∑ i, (rows i).length
+      6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_moderate_degree_mean_and_charge rows
+        (fun i => (valid i).2) free hn hp dense long mean fee)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers

@@ -84,11 +84,12 @@ private theorem half_five_short_mean_row_limit {h u y a endMass goal : ℝ}
 at short original mean widths, without bounding the opposite overlaps. -/
 private theorem half_five_short_mean_row_fit {p M T K R loss cap : ℕ}
     (positive : 0 < M) (hp : 0 < p) (live : T ≤ p) (active : 0 < T)
-    (mean : M ≤ 12 * p) (upper : K ≤ M) (split : R + loss = K)
+    (upper : K ≤ M) (split : R + loss = K)
     (repair : if 2 * T ≤ p then 12 * M ≤ 23 * K else M + T ≤ 2 * K)
     (capacity : 2 * M ≤ cap * p)
     (paid : 4 * cap * T * loss ≤ (K - (p - T) * cap)^2) :
-    63 * M ≤ 125 * R ∧ (2 * M ≤ 17 * p → 14 * M ≤ 27 * R) := by
+    (M ≤ 12 * p → 63 * M ≤ 125 * R) ∧
+    (2 * M ≤ 17 * p → 14 * M ≤ 27 * R) ∧ (2 * M ≤ 27 * p → M ≤ 2 * R) := by
   have mp : 0 < (M : ℝ) := Nat.cast_pos.mpr positive
   have pp : 0 < (p : ℝ) := Nat.cast_pos.mpr hp
   have hFit : (T : ℝ) / p ≤ 1 := (div_le_one pp).mpr (by exact_mod_cast live)
@@ -167,20 +168,28 @@ private theorem half_five_short_mean_row_fit {p M T K R loss cap : ℕ}
       (lower : 2 * e - 1 ≤ (p : ℝ) / M) : goal ≤ (R : ℝ) / M :=
     half_five_short_mean_row_limit hFit uFit sum hPositive lo hi first middle last (hRepair lower) hPaid
   constructor
-  · have lower : 2 * (13 / 24 : ℝ) - 1 ≤ (p : ℝ) / M := by
+  · intro mean
+    have lower : 2 * (13 / 24 : ℝ) - 1 ≤ (p : ℝ) / M := by
       have meanReal : (M : ℝ) ≤ 12 * (p : ℝ) := by exact_mod_cast mean
       exact (le_div_iff₀ mp).mpr (by linarith)
     have enough := (le_div_iff₀ mp).mp (localBound (e := 13/24) (goal := 63/125)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) lower)
     exact_mod_cast (show (63 : ℝ) * M ≤ 125 * (R : ℝ) by linarith)
-  · intro width
-    have lower : 2 * (19 / 34 : ℝ) - 1 ≤ (p : ℝ) / M := by
-      have meanReal : (2 : ℝ) * M ≤ 17 * (p : ℝ) := by exact_mod_cast width
-      exact (le_div_iff₀ mp).mpr (by linarith)
-    have enough := (le_div_iff₀ mp).mp (localBound (e := 19/34) (goal := 14/27)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) lower)
-    exact_mod_cast (show (14 : ℝ) * M ≤ 27 * (R : ℝ) by linarith)
-
+  · refine ⟨?_, ?_⟩
+    · intro width
+      have lower : 2 * (19 / 34 : ℝ) - 1 ≤ (p : ℝ) / M := by
+        have meanReal : (2 : ℝ) * M ≤ 17 * (p : ℝ) := by exact_mod_cast width
+        exact (le_div_iff₀ mp).mpr (by linarith)
+      have enough := (le_div_iff₀ mp).mp (localBound (e := 19/34) (goal := 14/27)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) lower)
+      exact_mod_cast (show (14 : ℝ) * M ≤ 27 * (R : ℝ) by linarith)
+    · intro width
+      have lower : 2 * (29 / 54 : ℝ) - 1 ≤ (p : ℝ) / M := by
+        have meanReal : (2 : ℝ) * M ≤ 27 * (p : ℝ) := by exact_mod_cast width
+        exact (le_div_iff₀ mp).mpr (by linarith)
+      have enough := (le_div_iff₀ mp).mp (localBound (e := 29/54) (goal := 1/2)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) lower)
+      exact_mod_cast (show (M : ℝ) ≤ 2 * (R : ℝ) by linarith)
 
 /-- In the second short-width range, the rounded path lower cap saves
 enough additional mass to pay the quadratic degree trim. -/
@@ -273,13 +282,32 @@ private theorem exists_half_five_active_aligned_pieces {n p T M : ℕ}
     selectedUnique, fun i => width (order i).val, massSelected, capacity, lossBound⟩
 
 
-/-- Half-five-free systems of short original mean row length admit the
-original frozen caps even with arbitrary opposite overlaps and degrees. -/
-theorem regularization_list_frozen_half_five_of_short_mean {n p : ℕ}
+
+private theorem half_five_moderate_mean_rounded_degree_fit {n p M K R loss : ℕ}
+    (positive : 0 < M) (fee : 6000 * frozenLowerPeelCharge n p M ≤ 2897 * M)
+    (lower : M ≤ 2 * K) (upper : K ≤ M) (split : R + loss = K)
+    (paid : 15 * M * loss ≤ K^2) :
+    M + 2000 * frozenLowerPeelCharge n p M ≤ 2000 * R := by
+  have mp : 0 < (M : ℝ) := Nat.cast_pos.mpr positive
+  have ulo : (M : ℝ) ≤ 2 * (K : ℝ) := by exact_mod_cast lower
+  have uhi : (K : ℝ) ≤ M := by exact_mod_cast upper
+  have pay : (15 : ℝ) * M * loss ≤ (K : ℝ)^2 := by exact_mod_cast paid
+  have part : (R : ℝ) + loss = K := by exact_mod_cast split
+  have comp := mul_nonneg (sub_nonneg.mpr ulo) (show 0 ≤ 29 * (M : ℝ) - 2 * (K : ℝ) by linarith)
+  have decomposition : (15 : ℝ) * M * K = 15 * M * R + 15 * M * loss := by rw [← part]; ring
+  have result : (15 * (M : ℝ)) * ((29 / 60 : ℝ) * M) ≤ (15 * (M : ℝ)) * R := by
+    nlinarith only [comp, pay, decomposition]
+  have kept := le_of_mul_le_mul_left result (show 0 < 15 * (M : ℝ) by positivity)
+  have keptNat : 29 * M ≤ 60 * R := by exact_mod_cast (show (29 : ℝ) * M ≤ 60 * (R : ℝ) by linarith)
+  omega
+
+private theorem regularization_list_frozen_half_five_of_short_mean_or_rounded_charge {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
-    (mean : (∑ i, (rows i).length) ≤ 12 * p) :
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * p)
+    (charge : let M := ∑ i, (rows i).length
+      M ≤ 12 * p ∨ 6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -347,8 +375,8 @@ theorem regularization_list_frozen_half_five_of_short_mean {n p : ℕ}
   obtain ⟨q, qFit, fitted, loss, cap, fitSimple, fitFree, fitUnique, width, split, capFit, paid⟩ :=
     exists_half_five_active_aligned_pieces live liveSimple liveFree liveUnique hp long tFit upper
   rw [← liveMass] at retained
-  obtain ⟨smallMargin, firstMargin⟩ :=
-    half_five_short_mean_row_fit (hn.trans_le dense) hp tFit tPos mean upper split retained capFit paid
+  obtain ⟨smallMargin, firstMargin, moderateMargin⟩ :=
+    half_five_short_mean_row_fit (hn.trans_le dense) hp tFit tPos upper split retained capFit paid
   have finalUpper : (∑ i, (fitted i).length) ≤ M := by omega
   have fits : Fintype.card (Fin q) ≤ p := by simpa using qFit
   by_cases first : 2 * M ≤ 17 * p
@@ -359,9 +387,42 @@ theorem regularization_list_frozen_half_five_of_short_mean {n p : ℕ}
     intro R vertexLoss vertexSplit vertexPaid
     have capacity := packed_degree_trim_capacity hn nRoom
     have denominator : 15 * M ≤ 4 * ((4 * M / n - 1) * n) := by omega
-    exact half_five_short_mean_rounded_degree_fit (hn.trans_le dense) hp (by omega) mean
-      smallMargin finalUpper vertexSplit ((Nat.mul_le_mul_right vertexLoss denominator).trans vertexPaid)
+    have degreePaid := (Nat.mul_le_mul_right vertexLoss denominator).trans vertexPaid
+    rcases charge with short | fee
+    · exact half_five_short_mean_rounded_degree_fit (hn.trans_le dense) hp (by omega) short
+        (smallMargin short) finalUpper vertexSplit degreePaid
+    · exact half_five_moderate_mean_rounded_degree_fit (hn.trans_le dense) fee
+        (moderateMargin mean) finalUpper vertexSplit degreePaid
 
+
+/-- Half-five-free systems of short original mean row length admit the
+original frozen caps even with arbitrary opposite overlaps and degrees. -/
+theorem regularization_list_frozen_half_five_of_short_mean {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (mean : (∑ i, (rows i).length) ≤ 12 * p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_short_mean_or_rounded_charge
+    rows simple free hn hp dense long (by omega) (Or.inl mean)
+
+/-- The original rounded charge allows a wider mean-length range. -/
+theorem regularization_list_frozen_half_five_of_moderate_mean_and_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * p)
+    (fee : let M := ∑ i, (rows i).length
+      6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_short_mean_or_rounded_charge
+    rows simple free hn hp dense long mean (Or.inr fee)
 
 /-- Short-mean half-five cleaning for distinct nonempty input and output rows. -/
 theorem regularization_literal_frozen_half_five_of_short_mean {n p : ℕ}
@@ -379,6 +440,26 @@ theorem regularization_literal_frozen_half_five_of_short_mean {n p : ℕ}
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_short_mean rows (fun i => (valid i).2)
         free hn hp dense long mean)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- Moderate-mean cleaning for distinct nonempty input and output rows. -/
+theorem regularization_literal_frozen_half_five_of_moderate_mean_and_charge {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (mean : 2 * (∑ i, (rows i).length) ≤ 27 * p)
+    (fee : let M := ∑ i, (rows i).length
+      6000 * frozenLowerPeelCharge n p M ≤ 2897 * M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_moderate_mean_and_charge rows (fun i => (valid i).2)
+        free hn hp dense long mean fee)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers

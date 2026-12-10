@@ -13955,7 +13955,7 @@ remaining mass pays for the degree trim and the two lower caps. Between
 \(17/2\) and \(12\), the rounded lower path charge is at most \(2p\).
 This leaves enough mass for peeling at both original lower caps.
 
-[Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L278) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L367).
+[Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L400) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L428).
 
 
 **Use the original integer peeling charge.** For simple half-five-free
@@ -13990,4 +13990,19 @@ Together with the short mean path result this covers
 \(M\le12\max(n,p)\), with arbitrary opposite overlaps and original
 degrees.
 
-[Indexed short mean degree witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L292) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L402).
+[Indexed short mean degree witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L424) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L452).
+
+
+**Extend either mean with the rounded peeling charge.** For simple
+half-five-free rows of mass \(M\) with positive budgets \(n,p\le M\),
+suppose either original mean is at most \(27/2\) and the original
+integer peeling charge is at most \(2897M/6000\). The witness retains
+at least \(M/2000\) within both original budgets and all four
+original-average caps. Original degrees, opposite overlap sizes, and
+occupied support are arbitrary. The condition holds, for example,
+when both original means are between \(25/2\) and \(27/2\). Both
+rounded thresholds are then at most three and their combined charge
+is at most \(12M/25\). In the additional dense range, the two trimming
+bounds leave at least \(29M/60\) for peeling.
+
+[Indexed path-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L413) · [Distinct nonempty path-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L446) · [Indexed degree-mean witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L437) · [Distinct nonempty degree-mean witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L470).
