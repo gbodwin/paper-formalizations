@@ -3474,6 +3474,17 @@ The post-pruning condition \(M+5rB\le rK\) then gives the same
 indexed and distinct nonempty output-average guarantees.
 [Disjoint projections](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L110) · [Five-incidence sets](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L141) · [Projected packing cover](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L181) · [Indexed witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L211) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L233).
 
+A second projection assigns two occupied incidences to each interval
+test. A backward terminal pattern gives two occurrences of its
+terminal label. A shared return interval gives the cycle start
+and the end of the bridge comparison on the shared row. Hitting
+these pairs suffices for the interval cover. If their matching
+number after opposite pruning is at most \(B\), an occupied mask
+costs at most \(2B\) incidences. With original mass \(M\) and pruned
+mass \(K\), the condition \(M+2rB\le rK\) gives indexed factor \(392r\)
+and distinct nonempty factor \(7056r\) at the output averages.
+[Row and column pairs](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L41) · [Matching cover](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L119) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L138) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L160).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

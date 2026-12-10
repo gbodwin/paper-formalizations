@@ -3664,6 +3664,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   The post-pruning condition \(M+5rB\le rK\) then gives the same
   indexed and distinct nonempty output-average guarantees.
   [Disjoint projections](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L110) · [Five-incidence sets](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L141) · [Projected packing cover](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L181) · [Indexed witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L211) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixCommonRoleSeparation.lean#L233).
+
+  A second projection assigns two occupied incidences to each interval
+  test. A backward terminal pattern gives two occurrences of its
+  terminal label. A shared return interval gives the cycle start
+  and the end of the bridge comparison on the shared row. Hitting
+  these pairs suffices for the interval cover. If their matching
+  number after opposite pruning is at most \(B\), an occupied mask
+  costs at most \(2B\) incidences. With original mass \(M\) and pruned
+  mass \(K\), the condition \(M+2rB\le rK\) gives indexed factor \(392r\)
+  and distinct nonempty factor \(7056r\) at the output averages.
+  [Row and column pairs](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L41) · [Matching cover](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L119) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L138) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L160).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
