@@ -228,8 +228,8 @@ private theorem alignedOppositePieces_of_packed_chunks {n p : ℕ} {J : Type*}
   rw [inter_comm (rows j).toFinset (rows i).toFinset]
 
 /-- Split local opposite partners into aligned path pieces, preserving
-the mass and leaving at most one short piece per original row on average. -/
-theorem split_of_local_opposite_partners_with_profile {n p L : ℕ}
+mass and vertex occurrence counts, with at most one short piece per row on average. -/
+theorem split_of_local_opposite_partners_with_profile_and_degrees {n p L : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
     (positive : 0 < L) :
@@ -237,13 +237,15 @@ theorem split_of_local_opposite_partners_with_profile {n p L : ℕ}
       (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
       UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
       (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
       ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
   classical
   let links (i : Fin p) (x y : Fin n) :=
     x ∈ rows i ∧ y ∈ rows i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y
   have pools : ∀ i, ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups :=
     exists_capped_path_partition_of_chunk_keys rows positive
-  obtain ⟨sizes, pieces, simplePieces, safe, width, mass, _, remainder⟩ :=
+  obtain ⟨sizes, pieces, simplePieces, safe, width, mass, degrees, remainder⟩ :=
     split_of_capped_path_partitions_preserving simple links pools
       (fun _ pieces => (∀ i, (pieces i).length ≤ L) →
         HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
@@ -262,7 +264,22 @@ theorem split_of_local_opposite_partners_with_profile {n p L : ℕ}
           uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
             (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
   obtain ⟨freePieces, uniquePieces⟩ := safe width
-  exact ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, remainder⟩
+  exact ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, degrees, remainder⟩
+
+/-- Split local opposite partners into aligned path pieces, preserving
+the mass and leaving at most one short piece per original row on average. -/
+theorem split_of_local_opposite_partners_with_profile {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  obtain ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, _, rem⟩ :=
+    split_of_local_opposite_partners_with_profile_and_degrees rows simple free unique positive
+  exact ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, rem⟩
 
 /-- At half cutoff five, the original-average caps hold whenever each
 row has at most one opposite partner at a given vertex. The partner can

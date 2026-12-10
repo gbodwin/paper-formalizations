@@ -2972,8 +2972,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   shared set has at most one short block, so repacking does not
   break the alignment. Each vertex still has at most one opposite
   partner on each path.
-  [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L270)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L305).
+  [Indexed witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L287)
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L322).
 - For simple inputs, delete each incidence with more than one later
   opposite partner. A sublist repair keeps at least two thirds of the
   remaining incidences and gives each retained incidence at most one
@@ -13797,4 +13797,23 @@ The indexed and distinct nonempty witnesses therefore meet both original
 budgets and all four original-average caps and retain \(M/2000\) from
 simple half-five-free input with positive original budgets at most \(M\).
 
-[Preserve occurrence counts](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Path-only fitting](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L37) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L107) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L131).
+[Preserve occurrence counts](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Path-only fitting](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L93) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L142) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L162).
+
+**Fit degree-capped rows with unbounded long overlaps.**
+Aligned splitting also preserves vertex occurrence counts when an
+opposite cohort spans several path pieces. Using completed pieces of
+more than half the original path cap gives a path-trim denominator of
+at least \(8M\). A partner repair retaining \(7M/13\) then leaves at
+least \(679M/1352\) before the lower caps. The original degree cap
+suffices for the vertex side.
+
+One sufficient condition puts every opposite comparison in a closed
+block whose opposite pairs all share at most six labels or all share
+at least seven. The indexed and distinct nonempty witnesses allow
+arbitrarily large overlaps in the long blocks and retain \(M/2000\),
+with both original budgets and all four original-average caps. The
+protected overlap-charge condition \(104F\le99M+39P\) gives another
+indexed witness with the same caps and retention and without a block
+partition premise.
+
+[Occurrence counts across pieces](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L232) · [Fit from seven thirteenths](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L204) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L250) · [Indexed overlap-charge witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L271) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L288).

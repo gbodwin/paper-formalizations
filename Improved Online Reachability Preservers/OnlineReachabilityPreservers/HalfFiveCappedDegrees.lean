@@ -1,5 +1,6 @@
 import OnlineReachabilityPreservers.HalfFiveFittedRowRepair
 import OnlineReachabilityPreservers.HalfFivePackedRowCohorts
+import OnlineReachabilityPreservers.HalfFiveSevenLabelBlockRepair
 
 /-! Use only the path trim when degrees fit the original cap. -/
 
@@ -10,6 +11,15 @@ namespace OnlineReachabilityPreservers
 open Finset
 open scoped Sigma.Lex
 local notation "Before" => SourceAudit.BeforeIn
+
+private theorem degree_count_le_of_sublist {n p : ℕ} {rows kept : Fin p → List (Fin n)}
+    (sub : ∀ i, (kept i).Sublist (rows i)) (v : Fin n) :
+    (occurrences (fun i => (kept i).toFinset) v).card ≤
+      (occurrences (fun i => (rows i).toFinset) v).card := by
+  apply card_le_card
+  intro i on
+  have member := (mem_occurrences (marks := fun j => (kept j).toFinset)).mp on
+  exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp member)))
 
 private theorem near_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
     (lower : 12 * M ≤ 23 * K) (upper : K ≤ M) (split : R + a = K)
@@ -31,6 +41,52 @@ private theorem near_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
     nlinarith only [comparison, paid, identity, sq_nonneg (M : ℝ)]
   have cancelled := le_of_mul_le_mul_left margin (show 0 < 13 * (M : ℝ) by positivity)
   exact_mod_cast (show (2002 : ℝ) * (M : ℝ) ≤ 4000 * (R : ℝ) by linarith only [cancelled])
+
+private theorem regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
+    {n p M threshold : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
+    (pieces : I → List (Fin n)) (pieceSimple : ∀ i, (pieces i).Nodup)
+    (pieceFree : HalfBridgeFree (Before pieces) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (width : ∀ i, (pieces i).length ≤ 4 * M / p)
+    (degreeCap : ∀ v, (occurrences (fun i => (pieces i).toFinset) v).card ≤ 4 * M / n)
+    (piecesUpper : (∑ i, (pieces i).length) ≤ M)
+    (full : Finset I) (thresholdPositive : 0 < threshold)
+    (filled : ∀ i ∈ full, threshold ≤ (pieces i).length) (rest : (univ \ full).card ≤ p)
+    (pathRoom : (∑ i, (pieces i).length) ≤ threshold * p)
+    (margin : ∀ R loss : ℕ, R + loss = ∑ i, (pieces i).length →
+      4 * (threshold * p) * loss ≤ (∑ i, (pieces i).length) ^ 2 → 2002 * M ≤ 4000 * R) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  classical
+  obtain ⟨kept, fits, trimmed⟩ := trim_full_weight_blocks_quadratic_of_lower_bound
+    (fun i => (pieces i).length) full thresholdPositive filled rest pathRoom
+  let selected (i : kept) := pieces i.val
+  have selectedFree : HalfBridgeFree (Before selected) 5 := by
+    intro k limit b earlier
+    exact pieceFree limit (b.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ h => h)) earlier
+  have selectedDegree (v : Fin n) : (occurrences (fun i => (selected i).toFinset) v).card ≤ 4 * M / n := by
+    have sub : (occurrences (fun i => (selected i).toFinset) v).card ≤
+        (occurrences (fun i => (pieces i).toFinset) v).card := by
+      apply card_le_card_of_injOn Subtype.val _ Subtype.val_injective.injOn
+      intro i on
+      exact (mem_occurrences (marks := fun j => (pieces j).toFinset)).mpr
+        ((mem_occurrences (marks := fun j => (selected j).toFinset)).mp on)
+    exact sub.trans (degreeCap v)
+  have selectedMass : (∑ i, (selected i).length) + (∑ i ∈ univ \ kept, (pieces i).length) =
+      ∑ i, (pieces i).length := by
+    change (∑ i : kept, (pieces i.val).length) + (∑ i ∈ univ \ kept, (pieces i).length) = _
+    rw [← Finset.sum_subtype kept (fun _ => Iff.rfl) (fun i => (pieces i).length)]
+    exact (add_comm _ _).trans (sum_sdiff (subset_univ kept))
+  have enough := margin _ _ selectedMass trimmed
+  apply regularization_list_frozen_after_caps_with_ratios_of_mass (half := true) (k := 5)
+    (retention := 2000) (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1)
+    selected (fun i => pieceSimple i.val) selectedFree hn hp dense long
+    (by decide) (by decide) (by decide) (by decide) (by simp)
+    (by simpa only [one_mul, Fintype.card_coe] using fits) (fun i => width i.val) selectedDegree
+    (by omega)
+  simpa only [one_mul] using enough
 
 /-- Preserve every original vertex degree under aligned path splitting,
 then pay only for trimming the paths. -/
@@ -70,36 +126,15 @@ theorem regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees {
         _ = _ := by rw [widths, Nat.add_mul]
     omega
   have piecesUpper : (∑ i : J, (pieces i).length) ≤ M := piecesMass.trans_le upper
-  obtain ⟨kept, fits, trimmed⟩ := trim_full_weight_blocks_quadratic_of_lower_bound
-    (fun i : J => (pieces i).length) full (show 0 < threshold by dsimp only [threshold]; omega)
-    (fun i on => (mem_filter.mp on).2) rest (piecesUpper.trans (by omega))
-  let selected (i : kept) := pieces i.val
-  have selectedFree : HalfBridgeFree (Before selected) 5 := by
-    intro k limit b earlier
-    exact pieceFree limit (b.mapPaths Subtype.val Subtype.val_injective (fun _ _ _ h => h)) earlier
-  have selectedDegree (v : Fin n) : (occurrences (fun i => (selected i).toFinset) v).card ≤ 4 * M / n := by
-    have sub : (occurrences (fun i => (selected i).toFinset) v).card ≤
-        (occurrences (fun i => (pieces i).toFinset) v).card := by
-      apply card_le_card_of_injOn Subtype.val _ Subtype.val_injective.injOn
-      intro i on
-      exact (mem_occurrences (marks := fun j => (pieces j).toFinset)).mpr
-        ((mem_occurrences (marks := fun j => (selected j).toFinset)).mp on)
-    exact sub.trans ((degreeEq v).trans_le (degreeCap v))
-  have selectedMass : (∑ i, (selected i).length) + (∑ i ∈ univ \ kept, (pieces i).length) =
-      ∑ i, (rows i).length := by
-    change (∑ i : kept, (pieces i.val).length) + (∑ i ∈ univ \ kept, (pieces i).length) = _
-    rw [← Finset.sum_subtype kept (fun _ => Iff.rfl) (fun i => (pieces i).length), ← piecesMass]
-    exact (add_comm _ _).trans (sum_sdiff (subset_univ kept))
-  rw [piecesMass] at trimmed
-  have paid := (Nat.mul_le_mul_right (∑ i ∈ univ \ kept, (pieces i).length) capacity).trans trimmed
-  have enough := near_full_path_only_margin (hn.trans_le dense) lower upper selectedMass paid
-  apply regularization_list_frozen_after_caps_with_ratios_of_mass (half := true) (k := 5)
-    (retention := 2000) (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1)
-    selected (fun i => pieceSimple i.val) selectedFree hn hp dense long
-    (by decide) (by decide) (by decide) (by decide) (by simp)
-    (by simpa only [one_mul, Fintype.card_coe] using fits) (fun i => width i.val) selectedDegree
-    (by omega)
-  simpa only [one_mul] using enough
+  refine regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
+    pieces pieceSimple pieceFree hn hp dense long width
+    (fun v => (degreeEq v).trans_le (degreeCap v)) piecesUpper full
+    (show 0 < threshold by dsimp only [threshold]; omega) (fun i on => (mem_filter.mp on).2)
+    rest (piecesUpper.trans (by omega)) ?_
+  intro R loss split trimmed
+  rw [piecesMass] at split trimmed
+  exact near_full_path_only_margin (hn.trans_le dense) lower upper split
+    ((Nat.mul_le_mul_right loss capacity).trans trimmed)
 
 /-- For degree-capped input, the twelve twenty-thirds repair fits both
 budgets if the opposite overlap bound is at most three fourths of the
@@ -117,11 +152,7 @@ theorem regularization_list_frozen_half_five_of_capped_degrees {n p w : ℕ}
   have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
   obtain ⟨kept, sub, unique, mass⟩ := exists_twelve_twenty_thirds_partner_repair rows simple freeThree
   have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤
-      4 * (∑ i, (rows i).length) / n := by
-    refine le_trans (card_le_card ?_) (degreeCap v)
-    intro i on
-    have member := (mem_occurrences (marks := fun j => (kept j).toFinset)).mp on
-    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp member)))
+      4 * (∑ i, (rows i).length) / n := (degree_count_le_of_sublist sub v).trans (degreeCap v)
   exact regularization_list_frozen_half_five_of_packed_rows_and_capped_degrees kept
     (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
     unique hn hp dense long positive cohortBudget mass (sum_le_sum fun i _ => (sub i).length_le)
@@ -145,6 +176,136 @@ theorem regularization_literal_frozen_half_five_of_capped_degrees {n p w : ℕ}
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_capped_degrees rows
         (fun i => (valid i).2) free hn hp dense long positive cohortBudget degreeCap bounded)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+private theorem half_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
+    (lower : 7 * M ≤ 13 * K) (upper : K ≤ M) (split : R + a = K)
+    (path : 8 * M * a ≤ K ^ 2) :
+    2002 * M ≤ 4000 * R := by
+  have lo : 7 * (M : ℝ) ≤ 13 * (K : ℝ) := by exact_mod_cast lower
+  have hi : (K : ℝ) ≤ (M : ℝ) := by exact_mod_cast upper
+  have paid : 8 * (M : ℝ) * (a : ℝ) ≤ (K : ℝ) ^ 2 := by exact_mod_cast path
+  have kept : (R : ℝ) + (a : ℝ) = (K : ℝ) := by exact_mod_cast split
+  have comparison := mul_nonneg (sub_nonneg.mpr lo)
+    (show 0 ≤ 97 * (M : ℝ) - 13 * (K : ℝ) by
+      linarith only [hi, Nat.cast_nonneg (α := ℝ) M])
+  have identity : 8 * (M : ℝ) * (K : ℝ) =
+      8 * (M : ℝ) * (R : ℝ) + 8 * (M : ℝ) * (a : ℝ) := by
+    rw [← kept]
+    ring
+  have margin : (8 * (M : ℝ)) * ((2002 / 4000 : ℝ) * (M : ℝ)) ≤
+      (8 * (M : ℝ)) * (R : ℝ) := by
+    nlinarith only [comparison, paid, identity, sq_nonneg (M : ℝ)]
+  have cancelled := le_of_mul_le_mul_left margin (show 0 < 8 * (M : ℝ) by positivity)
+  exact_mod_cast (show (2002 : ℝ) * (M : ℝ) ≤ 4000 * (R : ℝ) by linarith only [cancelled])
+
+/-- With the original degree cap already met, a seven-thirteenths partner
+repair suffices even when individual opposite overlaps exceed the path width. -/
+theorem regularization_list_frozen_half_five_of_capped_degrees_and_partner_repair {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ 7 * (∑ i, (rows i).length) ≤ 13 * (∑ i, (kept i).length)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  let L := 4 * M / p
+  let threshold := L / 2 + 1
+  obtain ⟨kept, sub, unique, lower⟩ := repair
+  have upper : (∑ i, (kept i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
+  have keptSimple (i : Fin p) : (kept i).Nodup := (sub i).nodup (simple i)
+  have keptFree := localOrderAdmissible_of_sublist (half := true) simple sub free
+  have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤ 4 * M / n :=
+    (degree_count_le_of_sublist sub v).trans (degreeCap v)
+  have Lpos : 0 < L := (four_average_width hp long).1
+  obtain ⟨sizes, pieces, pieceSimple, pieceFree, _, width, piecesMass, degreeEq, remainder⟩ :=
+    split_of_local_opposite_partners_with_profile_and_degrees kept keptSimple keptFree unique Lpos
+  let J := Σₗ i : Fin p, Fin (sizes i)
+  let full : Finset J := univ.filter fun i => L / 2 < (pieces i).length
+  have rest : (univ \ full).card ≤ p := by
+    have same : univ \ full = univ.filter fun i => (pieces i).length ≤ L / 2 := by
+      ext i
+      simp [full]
+    rwa [same]
+  have capacity : 2 * M ≤ threshold * p := half_average_width_capacity hp
+  have piecesUpper := piecesMass.trans_le upper
+  refine regularization_list_frozen_half_five_of_capped_degrees_and_row_profile
+    pieces pieceSimple pieceFree hn hp dense long width
+    (fun v => (degreeEq v).trans_le (keptDegree v)) piecesUpper full (show 0 < threshold by omega)
+    (fun i on => Nat.succ_le_of_lt (mem_filter.mp on).2) rest (piecesUpper.trans (by omega)) ?_
+  intro R loss split trimmed
+  rw [piecesMass] at split trimmed
+  have paid : 8 * M * loss ≤ (∑ i, (kept i).length) ^ 2 := calc
+    _ = 4 * (2 * M) * loss := by ring
+    _ ≤ 4 * (threshold * p) * loss := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ capacity)
+    _ ≤ _ := trimmed
+  exact half_full_path_only_margin (hn.trans_le dense) lower upper split paid
+
+/-- Already capped degrees and a closed partition into short or long
+overlap blocks suffice with no upper bound on the long overlaps. -/
+theorem regularization_list_frozen_half_five_of_capped_degrees_and_closed_overlap_blocks
+    {n p : ℕ} {C : Type*} [Fintype C]
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (block : Fin p → Fin n → C) (closed : OppositeComparisonsStayInBlocks rows block)
+    (width : ∀ c,
+      let piece := oppositeBlockRows rows block c
+      (∀ a ∈ orderedOppositePairs piece, ((piece a.1).toFinset ∩ (piece a.2).toFinset).card ≤ 6) ∨
+      (∀ a ∈ orderedOppositePairs piece, 7 ≤ ((piece a.1).toFinset ∩ (piece a.2).toFinset).card)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+  exact regularization_list_frozen_half_five_of_capped_degrees_and_partner_repair rows simple free
+    hn hp dense long degreeCap
+    (exists_seven_thirteenths_partner_repair_of_short_or_long_blocks rows simple freeThree block closed width)
+
+/-- The protected overlap charge gives another degree-capped criterion
+that allows overlaps of arbitrary sizes. -/
+theorem regularization_list_frozen_half_five_of_capped_degrees_and_overlap_credit {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (credit : 104 * oppositePairOverlapPotential (unmarkedOppositeRows rows marks) ≤
+      99 * (∑ i, (rows i).length) + 39 * protectedIncidenceCount rows marks) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+  exact regularization_list_frozen_half_five_of_capped_degrees_and_partner_repair rows simple free
+    hn hp dense long degreeCap
+    (exists_seven_thirteenths_partner_repair_of_overlap_credit rows simple freeThree marks matched credit)
+
+/-- The degree-capped closed overlap criterion for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_capped_degrees_and_closed_overlap_blocks
+    {n p : ℕ} {C : Type*} [Fintype C]
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (degreeCap : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ 4 * (∑ i, (rows i).length) / n)
+    (block : Fin p → Fin n → C) (closed : OppositeComparisonsStayInBlocks rows block)
+    (width : ∀ c,
+      let piece := oppositeBlockRows rows block c
+      (∀ a ∈ orderedOppositePairs piece, ((piece a.1).toFinset ∩ (piece a.2).toFinset).card ≤ 6) ∨
+      (∀ a ∈ orderedOppositePairs piece, 7 ≤ ((piece a.1).toFinset ∩ (piece a.2).toFinset).card)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_capped_degrees_and_closed_overlap_blocks
+        rows (fun i => (valid i).2) free hn hp dense long degreeCap block closed width)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers
