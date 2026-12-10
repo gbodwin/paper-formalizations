@@ -4,6 +4,7 @@ import DirectedFlowCutGap.RetainedTapeInput
 import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.RationalDemandPathCorridor
 import Mathlib.Data.List.Sublists
+import DirectedFlowCutGap.OrderedCutFilters
 
 /-! An exhaustive exact rational cost oracle for the original edge demands.
 It reuses the verified threshold algorithm to check the indicator of each
@@ -1356,6 +1357,84 @@ possible price is no smaller than the earlier incumbent. -/
     · rename_i valid
       exact selectAvoiding_eq_first_free_cut A D avoid c valid
     · exact selectAvoiding_eq_corridor_tree A D avoid c
+
+/-- Preserve the reached priced-cut selection strategy. Count the initial
+closure decisions, the greedy traversal when a free cut exists, and the
+reached corridor tree otherwise. Constructing the corridor and computing a
+closure or price bound have separate costs. -/
+def selectAvoidingWithWork {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) : PriceBoundSearchWork (Edge n) :=
+  if checkCutClosure A D ∅ then ⟨⟨some ∅,1,1⟩,0⟩
+  else
+    let free := zeroPriceArcs A avoid c
+    if checkClosedDemands A D free.toFinset then
+      ⟨⟨some (greedyFirstCut (checkClosedDemands A D) ∅ free.reverse),free.length+2,free.length+2⟩,0⟩
+    else
+      let reached := corridorSearchWork A D avoid c
+      ⟨⟨reached.result,reached.visits+2,reached.closureChecks+2⟩,reached.priceChecks⟩
+
+theorem selectAvoidingWithWork_value {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    (selectAvoidingWithWork A D avoid c).result = selectAvoiding A D avoid c := by
+  rw [selectAvoiding_compiler_eq]
+  unfold selectAvoidingWithWork selectAvoidingEarly
+  dsimp only
+  split
+  · rfl
+  · split
+    · rfl
+    · exact priceBoundCutWork_result ..
+
+def selectionBudget {n : Nat} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) : Nat :=
+  2+max (n*n) (2^((allowedCorridorArcs A D avoid).length+1))
+
+theorem selectAvoidingWithWork_paid {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) :
+    let work := selectAvoidingWithWork A D avoid c
+    work.visits ≤ selectionBudget A D avoid ∧ work.closureChecks ≤ 2*work.visits ∧ work.priceChecks ≤ work.visits := by
+  have ambient : (RetainedTapeInput.allPairs n).length = n*n := by simp [RetainedTapeInput.allPairs]
+  have arcsBound : (arcs A).length ≤ n*n := (List.length_filter_le _ _).trans_eq ambient
+  have allowedBound : (allowedArcs A avoid).length ≤ n*n := (List.length_filter_le _ _).trans arcsBound
+  have freeBound : (zeroPriceArcs A avoid c).length ≤ n*n := (List.length_filter_le _ _).trans allowedBound
+  have freeCap := freeBound.trans (Nat.le_max_left (n*n) (2^((allowedCorridorArcs A D avoid).length+1)))
+  have treeCap := Nat.le_max_right (n*n) (2^((allowedCorridorArcs A D avoid).length+1))
+  obtain ⟨treeVisits,treeClosure,treePrice⟩ := corridorSearchWork_bounds A D avoid c
+  have visits := (Nat.le_succ _).trans (treeVisits.trans treeCap)
+  dsimp only [selectAvoidingWithWork,selectionBudget]
+  split
+  · dsimp only
+    omega
+  · split <;> dsimp only <;> omega
+
+private theorem candidates_filter_avoid {n : Nat} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    candidates A D avoid = (candidates A D ∅).filter (fun X => decide (Disjoint X avoid)) := by
+  have allowed : allowedArcs A avoid = (allowedArcs A ∅).filter (fun e => e ∉ avoid) := by
+    simp [allowedArcs]
+  have through : (fun ys : List (Edge n) => ys.all fun e => decide (e ∉ avoid)) =
+      ((fun X => decide (Disjoint X avoid)) ∘ List.toFinset) := by
+    funext ys
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.all_eq_true,decide_eq_true_eq,Function.comp_def,Finset.disjoint_left,List.mem_toFinset]
+  unfold candidates
+  rw [allowed,OrderedCutFilters.sublists_filter_order,through,← List.filter_map]
+  simp only [List.filter_filter,Bool.and_comm]
+
+theorem selectAvoiding_unchanged_when_allowed {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {cut : Finset (Edge n)}
+    (chosen : selectAvoiding A D ∅ c = some cut) (apart : Disjoint cut avoid) :
+    selectAvoiding A D avoid c = some cut := by
+  unfold selectAvoiding at *
+  rw [candidates_filter_avoid]
+  exact OrderedCutFilters.filtered_minimum _ _ _ chosen (decide_eq_true apart)
+
+theorem selectAvoiding_price_congr {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (avoid : Finset (Edge n)) (c next : Edge n → ℚ≥0)
+    (same : ∀ e, e ∉ avoid → c e=next e) : selectAvoiding A D avoid c = selectAvoiding A D avoid next := by
+  unfold selectAvoiding
+  apply OrderedCutFilters.minimum_congr
+  intro X found
+  have apart := ((mem_candidates A D X avoid).mp found).2.2
+  exact Finset.sum_congr rfl fun e included => same e (Finset.disjoint_left.mp apart included)
 
 theorem selectAvoiding_minimum {n : ℕ} (A : Adjacency n) (D : List (Edge n))
     (avoid : Finset (Edge n)) (c : Edge n → ℚ≥0) {Y : Finset (Edge n)}

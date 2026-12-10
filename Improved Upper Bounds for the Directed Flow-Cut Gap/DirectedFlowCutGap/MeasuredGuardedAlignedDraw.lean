@@ -229,7 +229,7 @@ noncomputable def literalLaw (n : Nat) (source : Bits) : PMF (Option (Finset (Ed
 theorem literalLaw_eq (n : Nat) (source : Bits) : literalLaw n source = GuardedAlignedDefaultDraw.literalLaw n source := by
   simp only [literalLaw,GuardedAlignedDefaultDraw.literalLaw,drawSource_value]
 
-private abbrev Fallback := ∀ {n : Nat}, Adjacency n → Weights n → List (Finset (Edge n)) × Nat
+abbrev Fallback := ∀ {n : Nat}, Adjacency n → Weights n → List (Finset (Edge n)) × Nat
 
 private def completeWithWork (fallback : Fallback) {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
     (short : Option (List (Finset (Edge n)))) : List (Finset (Edge n)) × Nat :=
@@ -274,7 +274,7 @@ theorem drawWithEliminationWork_value {n : Nat} (data : MeasuredDistanceCoordina
     (w : Weights n) (tape : Bits) : (drawWithEliminationWork data w tape).1 = draw data w tape :=
   drawWithWork_value _ data w tape (RationalEliminationFamilyDispatch.cuts_value ..)
 
-private def drawSourceWithWork (fallback : Fallback) (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
+def drawSourceWithWork (fallback : Fallback) (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
   let prepared := MeasuredDistanceCoordinates.prepareRetainedWithWeights source
   match prepared.1 with
   | none => ((none,prepared.2),0)
@@ -282,7 +282,7 @@ private def drawSourceWithWork (fallback : Fallback) (source tape : Bits) : (Opt
     let reached := drawWithWork fallback data w tape
     ((some ⟨n,reached.1⟩,prepared.2),reached.2)
 
-private theorem drawSourceWithWork_value (fallback : Fallback) (source tape : Bits)
+theorem drawSourceWithWork_value (fallback : Fallback) (source tape : Bits)
     (value : ∀ {n} (A : Adjacency n) (w : Weights n), (fallback A w).1 = RationalOriginalEdgeSampler.cuts A w) :
     (drawSourceWithWork fallback source tape).1 = drawSource source tape := by
   unfold drawSourceWithWork drawSource

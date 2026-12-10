@@ -1737,3 +1737,18 @@ covers conversion and scalar binary operations on prepared trial rows.
 Work to form those rows, find priced cuts, build the full cut history and
 run the entire addressed machine remains separate. See the
 [binary fallback obligations](verification/BINARY_FALLBACK_ELIMINATION_20261210.md).
+
+### Stored fallback histories and measured cut enumeration
+
+`MeasuredFallbackFamilyDispatch.drawSource_value` preserves the literal
+output and previous fees while recording components of storage-based history preparation,
+price updates, priced search and closure work in the reached fallback.
+The typed history bounds use explicit stored widths and the reached horizon.
+The exact instance factor supplies the processed-history premise for
+excluding zero adjusted weight. Separate checked entry points preserve the
+normalized drop-and-double table and the ordered minimal-cut inventory.
+The ledger for that inventory covers threshold demands and closure checks.
+The draw ledger omits adjusted-table construction, zero-support computation
+and host calculation of the rational floor, rate and step before encoding.
+Subset materialization, trial coefficient construction and full addressed bit time
+remain open. See the [fallback history scope](verification/MEASURED_FALLBACK_HISTORY_20261210.md).

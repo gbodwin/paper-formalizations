@@ -13,11 +13,12 @@ open RationalOriginalEdgeFamily (floor scale light horizon build)
 open BinaryLightPriceHistory (Row)
 open RationalWeakFamily (History)
 
-private def indexedOracle {E : Type} {m : ℕ} (indices : E ≃ Fin m)
+/-- Apply an edge-indexed oracle using a dense indexed price vector. -/
+def indexedOracle {E : Type} {m : ℕ} (indices : E ≃ Fin m)
     (choose : (E → ℚ≥0) → Finset E) (cost : Fin m → ℚ≥0) : Finset (Fin m) :=
   (choose (fun e => cost (indices e))).map indices.toEmbedding
 
-private theorem indexed_refines {E : Type} [DecidableEq E] {m : ℕ} (indices : E ≃ Fin m)
+theorem indexed_refines {E : Type} [DecidableEq E] {m : ℕ} (indices : E ≃ Fin m)
     (weights : E → ℚ≥0) (rate step : ℚ≥0) (choose : (E → ℚ≥0) → Finset E) (t : ℕ) :
     let direct := RationalWeakFamily.run (fun i => weights (indices.symm i)) rate step
       (indexedOracle indices choose) t
@@ -36,6 +37,16 @@ private theorem indexed_refines {E : Type} [DecidableEq E] {m : ℕ} (indices : 
     · intro e
       simp only [RationalWeakFamily.run, indexedOracle, Finset.mem_map_equiv, Equiv.symm_apply_apply, cost]
     · simp only [RationalWeakFamily.run, indexedOracle, same, cuts, List.map_cons]
+
+theorem restore_indexed_cuts {E : Type} {m : Nat} (indices : E ≃ Fin m) (cuts : List (Finset E)) :
+    (cuts.map (Finset.map indices.toEmbedding)).map (Finset.map indices.symm.toEmbedding) = cuts := by
+  induction cuts with
+  | nil => rfl
+  | cons cut cuts ih =>
+    simp only [List.map_cons,ih]
+    congr 1
+    ext e
+    simp only [Finset.mem_map_equiv,Equiv.symm_symm,Equiv.symm_apply_apply]
 
 variable {n : ℕ}
 
@@ -85,17 +96,8 @@ theorem buildWithStoredPrices_refines (A : Adjacency n) (w : Weights n) (α : �
   · funext e
     exact (binaryCosts (index e)).trans (indicesCosts e)
   · change (BinaryLightPriceHistory.build raised rate step (indexedOracle index oracle) t).cuts.map _ = _
-    rw [binaryCuts, indicesCuts, List.map_map]
-    have roundTrip (xs : List (Finset (Edge n))) :
-        xs.map (Finset.map index.symm.toEmbedding ∘ Finset.map index.toEmbedding) = xs := by
-      induction xs with
-      | nil => rfl
-      | cons cut cuts ih =>
-        simp only [List.map_cons, Function.comp_apply, ih]
-        congr 1
-        ext e
-        simp only [Finset.mem_map_equiv, Equiv.symm_symm, Equiv.symm_apply_apply]
-    exact roundTrip _
+    rw [binaryCuts,indicesCuts,restore_indexed_cuts]
+    rfl
 
 theorem buildWithStoredPrices_bounds (A : Adjacency n) (w : Weights n) (α : ℚ≥0) (k : ℕ)
     (raised : Row (n*n)) (rate step : Fraction) {width : ℕ}

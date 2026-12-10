@@ -252,7 +252,9 @@ theorem buildRecorded_value (weights : Row n) (rate step : Fraction) (oracle : R
     (buildRecorded weights rate step oracle rounds).1 = build weights rate step reference rounds := by
   simp only [buildRecorded, build, runRecorded_value _ oracle reference same]
 
-private def raiseWith (A : Adjacency n) (w : Weights n) (rounds : ℕ)
+/-- Run an indexed recorded oracle on stored prices, using a uniform floor
+for the multiplicative updates. -/
+def raiseWith (A : Adjacency n) (w : Weights n) (rounds : ℕ)
     (cutoff rate step : Fraction) (oracle : RecordedOracle (n*n)) :
     ((RationalWeakFamily.History (Edge n) × ℕ) × OracleWork) × ℕ :=
   let raised := BinaryLightCorridorHistory.raiseWeights A w cutoff
@@ -260,6 +262,55 @@ private def raiseWith (A : Adjacency n) (w : Weights n) (rounds : ℕ)
   let index : Edge n ≃ Fin (n*n) := finProdFinEquiv
   (((⟨fun e => (decode result.1.1.prices[(index e).val]).value,
      result.1.1.cuts.map (Finset.map index.symm.toEmbedding)⟩, raised.2 + result.1.1.work), result.1.2), result.2)
+
+private theorem buildRecorded_history (weights : Row n) (rate step : Fraction) (oracle : RecordedOracle n)
+    (reference : (Fin n → ℚ≥0) → Finset (Fin n))
+    (value : ∀ prices, (oracle prices).1.1 = reference (fun i => (decode prices[i.val]).value)) (rounds : Nat) :
+    (buildRecorded weights rate step oracle rounds).1.1 = BinaryLightPriceHistory.build weights rate step reference rounds := by
+  rw [buildRecorded_value weights rate step oracle (fun prices => (oracle prices).1) (fun _ => rfl)]
+  exact build_value weights rate step _ reference value rounds
+
+theorem raiseWith_refines (A : Adjacency n) (w : Weights n) (rounds : Nat) (cutoff rate step : Fraction)
+    (oracle : RecordedOracle (n*n)) (reference : (Edge n → ℚ≥0) → Finset (Edge n))
+    (value : ∀ prices, (oracle prices).1.1 = BinaryLightCorridorHistory.indexedOracle finProdFinEquiv reference
+      (fun i => (decode prices[i.val]).value)) :
+    (raiseWith A w rounds cutoff rate step oracle).1.1.1 =
+      RationalWeakFamily.run (fun e => max (decode cutoff).value (RationalEdgeDecomposition.originalWeight A w e))
+        (decode rate).value (decode step).value reference rounds := by
+  let idx : Edge n ≃ Fin (n*n) := finProdFinEquiv
+  let raised := BinaryLightCorridorHistory.raiseWeights A w cutoff
+  let logical (e : Edge n) := max (decode cutoff).value (RationalEdgeDecomposition.originalWeight A w e)
+  let indexed := BinaryLightCorridorHistory.indexedOracle idx reference
+  have h : (buildRecorded raised.1 rate step oracle rounds).1.1 = BinaryLightPriceHistory.build raised.1 rate step indexed rounds :=
+    buildRecorded_history raised.1 rate step oracle indexed value rounds
+  have weights : (fun i : Fin (n*n) => (decode raised.1[i.val]).value) = fun i => logical (idx.symm i) :=
+    funext (BinaryLightCorridorHistory.raiseWeights_value A w cutoff)
+  obtain ⟨cost,cut⟩ := BinaryLightPriceHistory.build_refines raised.1 rate step indexed rounds
+  rw [weights] at cost cut
+  obtain ⟨transportCost,transportCut⟩ := BinaryLightCorridorHistory.indexed_refines idx logical (decode rate).value
+    (decode step).value reference rounds
+  change (⟨fun e => (decode (buildRecorded raised.1 rate step oracle rounds).1.1.prices[(idx e).val]).value,
+      (buildRecorded raised.1 rate step oracle rounds).1.1.cuts.map (Finset.map idx.symm.toEmbedding)⟩ :
+      RationalWeakFamily.History (Edge n)) = _
+  rw [h]
+  congr 1
+  · funext e
+    exact (cost (idx e)).trans (transportCost e)
+  · rw [cut,transportCut,BinaryLightCorridorHistory.restore_indexed_cuts]
+
+theorem raiseWith_update_paid (A : Adjacency n) (w : Weights n) (rounds : Nat) (cutoff rate step : Fraction)
+    (oracle : RecordedOracle (n*n)) (reference : (Fin (n*n) → ℚ≥0) → Finset (Fin (n*n)))
+    (value : ∀ prices, (oracle prices).1.1 = reference (fun i => (decode prices[i.val]).value)) {width : Nat}
+    (positive : 1 ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width)
+    (f : StoredBounded cutoff width) (a : StoredBounded rate width) (s : StoredBounded step width) :
+    (raiseWith A w rounds cutoff rate step oracle).1.1.2 ≤ BinaryLightCorridorHistory.raisedPriceBudget n rounds width := by
+  let raised := BinaryLightCorridorHistory.raiseWeights A w cutoff
+  have h := buildRecorded_history raised.1 rate step oracle reference value rounds
+  obtain ⟨fields,preparation⟩ := BinaryLightCorridorHistory.raiseWeights_bounds A w cutoff positive fit f
+  have history := (BinaryLightPriceHistory.build_bounds raised.1 rate step reference rounds fields a s).2
+  change raised.2 + (buildRecorded raised.1 rate step oracle rounds).1.1.work ≤ _
+  rw [h]
+  exact Nat.add_le_add preparation history
 
 def buildRaisedRecorded (A : Adjacency n) (w : Weights n) (α : ℚ≥0) (k : ℕ)
     (cutoff rate step : Fraction) : ((RationalWeakFamily.History (Edge n) × ℕ) × OracleWork) × ℕ :=
@@ -292,6 +343,37 @@ theorem prepare_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edg
     (prepare A D avoid).1 = corridorRecorded A D avoid := by
   funext prices
   simp only [prepare, corridorRecorded, StoredCorridorCandidates.buildReversed_value, StoredCorridorTree.executeMeasured]
+
+theorem raiseWith_prepared_paid (A : Adjacency n) (w : Weights n) (D : List (Edge n)) (avoid : Finset (Edge n))
+    (rounds : Nat) (cutoff rate step : Fraction) {width : Nat} (positive : 1 ≤ width)
+    (weightsFit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width)
+    (cutoffFit : StoredBounded cutoff width) (rateFit : StoredBounded rate width) (stepFit : StoredBounded step width) :
+    let result := raiseWith A w rounds cutoff rate step (prepare A D avoid).1
+    let work := result.1.2
+    work.visits ≤ rounds*corridorVisitCap A D avoid ∧ work.closureChecks ≤ 2*work.visits ∧
+      work.priceChecks ≤ work.visits ∧
+      work.priceUnits ≤ work.visits*corridorBudget n (priceWidth rounds (3*width+5)) ∧
+      result.2 ≤ work.closureChecks*StoredCorridorClosure.checkBudget n D.length := by
+  let raised := (BinaryLightCorridorHistory.raiseWeights A w cutoff).1
+  let factors := (BinaryLightPriceHistory.prepare raised rate step).1
+  let issued := (prepare A D avoid).1
+  let record := runRecorded factors issued rounds
+  let expected := corridor A D avoid
+  have agrees (prices) : (issued prices).1 = expected prices := by
+    simp only [issued,expected,prepare_value,corridorRecorded_value]
+  have history : record.1 = run factors expected rounds := runRecorded_value factors issued expected agrees rounds
+  have buildWork : (build raised rate step expected rounds).2 = record.1.2 :=
+    (congrArg Prod.snd history).symm
+  have raisedFit := (BinaryLightCorridorHistory.raiseWeights_bounds A w cutoff positive weightsFit cutoffFit).1
+  have price := corridor_build_work_le A D avoid raised rate step rounds raisedFit rateFit stepFit
+  change (build raised rate step expected rounds).2.priceUnits ≤ _ at price
+  rw [buildWork] at price
+  have reached := run_calls_le factors expected (corridorVisitCap A D avoid)
+    (corridor_calls_le A D avoid) rounds
+  rw [← history] at reached
+  have fees := runRecorded_closure_work_le factors issued (StoredCorridorClosure.checkBudget n D.length)
+    (by intro prices; simpa only [issued,prepare_value] using corridorRecorded_paid A D avoid prices) rounds
+  exact ⟨reached.1,reached.2.1,reached.2.2,price,fees⟩
 
 /-- Also construct the exact ordered demands and horizon with charged
 binary arithmetic, sharing the prepared corridor across the reached rounds. -/

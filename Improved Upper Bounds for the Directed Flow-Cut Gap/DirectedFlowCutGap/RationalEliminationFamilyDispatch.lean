@@ -37,7 +37,7 @@ private theorem unprocessed_value {n : Nat} (A : Adjacency n) (w : Weights n) (s
     (unprocessed A w search).1 = (RationalDerivedEdgeFamily.family A w).cuts := by
   simp only [unprocessed,RationalDerivedEdgeFamily.family,RationalDerivedEdgeFamily.factor,factor]
 
-private def cutsViaFactor {n : Nat} (A : Adjacency n) (w : Weights n) (search : Weights n → Nat × Nat × Nat) :
+def cutsViaFactor {n : Nat} (A : Adjacency n) (w : Weights n) (search : Weights n → Nat × Nat × Nat) :
     List (Finset (Edge n)) × Nat :=
   let total := originalTotal A w
   if 2 ≤ n ∧ total = 1 then (RationalUnitBudgetEdgeFamily.cuts A w,0)
