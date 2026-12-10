@@ -132,8 +132,8 @@ theorem oppositeRowCohortGraph_small {n p bound : ℕ} (rows : Fin p → List (F
     · exact Subtype.val_injective.injOn
   exact contained.trans (partition.fits part onPart)
 
-/-- Pack bounded opposite row cohorts into nearly full bins and preserve every opposite comparison. -/
-theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
+/-- Pack bounded opposite row cohorts into nearly full bins while preserving opposite comparisons and vertex occurrence counts. -/
+theorem split_half_five_of_bounded_partner_cohorts_with_degrees {n p L bound : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
     (positive : 0 < bound) (fits : bound ≤ L)
@@ -143,6 +143,8 @@ theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
       (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
       UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
       (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
       ({i ∈ univ | (pieces i).length < L-bound+1} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
   let links (i : Fin p) (x y : Fin n) := ∃ j, Before rows i x y ∧ Before rows j y x
   have pools (i : Fin p) := cappedPathPartition_of_packed_components (rows i).toFinset
@@ -152,7 +154,7 @@ theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
       exact ⟨List.mem_toFinset.mpr forward.1,List.mem_toFinset.mpr forward.2.1,
         ConnectedComponent.connectedComponentMk_eq_of_adj (G := oppositeRowCohortGraph rows i)
           ⟨j,Or.inl ⟨forward,backward⟩⟩⟩)
-  obtain ⟨sizes,pieces,pieceSimple,⟨pieceFree,pieceUnique⟩,width,mass,_,remainder⟩ :=
+  obtain ⟨sizes,pieces,pieceSimple,⟨pieceFree,pieceUnique⟩,width,mass,degrees,remainder⟩ :=
     split_of_profiled_capped_path_partitions simple links pools
       (fun _ pieces => HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
       (fun sizes pieces pieceSimple _ _ covers steps apart together => by
@@ -175,7 +177,23 @@ theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
           (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d) aligned,
           uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
             (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
-  exact ⟨sizes,pieces,pieceSimple,pieceFree,pieceUnique,width,mass,remainder⟩
+  exact ⟨sizes,pieces,pieceSimple,pieceFree,pieceUnique,width,mass,degrees,remainder⟩
+
+/-- Pack bounded opposite row cohorts into nearly full bins and preserve every opposite comparison. -/
+theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < bound) (fits : bound ≤ L)
+    (bounded : ∀ ⦃i j x⦄, OppositeAtVertex rows x i j →
+      ((rows i).toFinset ∩ (rows j).toFinset).card ≤ bound) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      ({i ∈ univ | (pieces i).length < L-bound+1} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  obtain ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, _, rem⟩ :=
+    split_half_five_of_bounded_partner_cohorts_with_degrees rows simple free unique positive fits bounded
+  exact ⟨sizes, pieces, simplePieces, freePieces, uniquePieces, width, mass, rem⟩
 
 private theorem densePackedCohortCapacity {q M w : ℕ} (positive : 0 < q)
     (fits : w ≤ 4*M/q) :
@@ -258,7 +276,8 @@ theorem regularization_list_frozen_half_five_of_dense_bounded_cohorts {n p M : �
   rw [mass] at captured vertex path
   exact packed_both_cohorts_margin (hn.trans_le nFit) lower upper captured vertex path
 
-private theorem boundedOppositeOverlap_of_sublist {n p bound : ℕ}
+/-- Opposite overlap bounds pass to sublists of simple rows. -/
+theorem boundedOppositeOverlap_of_sublist {n p bound : ℕ}
     {rows kept : Fin p → List (Fin n)} (simple : ∀ i, (rows i).Nodup)
     (sub : ∀ i, (kept i).Sublist (rows i))
     (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ bound) :

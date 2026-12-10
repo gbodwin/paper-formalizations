@@ -13572,7 +13572,7 @@ both original budgets, all four original-average caps, and retention
 positive original budgets at most \(M\). The literal theorem also assumes
 distinct nonempty original rows.
 
-[Row cohort size](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L101) · [Aligned row pieces and near-full profile](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Fit from six elevenths](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L211) · [Indexed five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L286) · [Distinct nonempty five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L312).
+[Row cohort size](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L101) · [Aligned row pieces and near-full profile](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L183) · [Fit from six elevenths](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L229) · [Indexed five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L305) · [Distinct nonempty five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L331).
 
 **Opposite row pairs with up to six common labels.**
 The bounded-overlap repair on input mass \(M\) retains mass \(K\)
@@ -13586,7 +13586,7 @@ both original budgets, all four original-average caps, and retention
 \(M/1000\). The original budgets are positive and at most \(M\), and
 the literal version assumes distinct nonempty original rows.
 
-[Fit the six-label pieces](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L413) · [Indexed six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L534) · [Distinct nonempty six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L573).
+[Fit the six-label pieces](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L432) · [Indexed six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L553) · [Distinct nonempty six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L592).
 
 **Count later reverse contacts directly.**
 For two rows in a half-two-free system, all their common labels except the
@@ -13762,7 +13762,7 @@ the degree-only fit. The resulting indexed and distinct nonempty
 witnesses keep \(M/2000\), both original budgets, and all four caps
 at the original averages.
 
-[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L167) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L201).
+[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L147) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L181).
 
 **Repair seven-label overlaps in closed blocks at any mean row length.**
 When \(M\ge72p\), the path-trim denominator is at least \(281M/18\).
@@ -13781,4 +13781,20 @@ An alternative long-mean repair follows from compatible marks with
 \(104F\le99M+39P\), where \(F\) is the unmarked overlap charge and \(P\)
 counts protected incidences.
 
-[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L245) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
+[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L225) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
+
+**Fit the paths when the vertex degrees already meet the upper cap.**
+Suppose the original vertex degrees are at most \(\lfloor4M/n\rfloor\)
+and each opposite row pair shares at most \(w\) labels, for positive
+\(w\) with \(4wp\le3M\). The twelve twenty-thirds repair gives sublists
+with unique opposite partners. The aligned path split preserves each
+vertex's number of occurrences in those sublists. Each completed piece
+has length at least \(\lfloor4M/p\rfloor-w+1\), which gives a path-trim
+denominator of at least \(13M\).
+
+The path trim alone leaves at least \(1001M/2000\) for the lower caps.
+The indexed and distinct nonempty witnesses therefore meet both original
+budgets and all four original-average caps and retain \(M/2000\) from
+simple half-five-free input with positive original budgets at most \(M\).
+
+[Preserve occurrence counts](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Path-only fitting](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L37) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L107) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L131).
