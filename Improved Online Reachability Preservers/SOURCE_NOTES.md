@@ -3513,6 +3513,16 @@ indexed and distinct nonempty output-average factors are
 With an empty initial erasure, opposite pruning permits \(c=2\).
 [Projected pair count](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L15) · [Residual pair cover](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L31) · [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L64) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L104)
 
+On simple rows, erasure cannot introduce projected pairs. Its
+recomputed graph is a subgraph of the original graph induced on
+surviving cells. The recomputed graph is empty exactly when the
+erasure is an interval cover. The inclusion can be strict on a
+half-bridge-free family. In the five-row prefix example, erasing
+row 1's incidence at label 4 breaks the sole full three-bridge.
+The original pair on row 2 at labels 1 and 2 survives as two occupied
+cells, and the recomputed graph is empty.
+[Subrows](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L15) · [Induced graph bound](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L42) · [Empty graph](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L56) · [Exact cover test](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L83) · [Strict five-row example](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L98)
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

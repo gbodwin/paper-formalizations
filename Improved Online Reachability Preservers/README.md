@@ -3703,6 +3703,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(392c(2D+1)\) and \(7056c(2D+1)\), within both original budgets.
   With an empty initial erasure, opposite pruning permits \(c=2\).
   [Projected pair count](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L15) · [Residual pair cover](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L31) · [Indexed witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L64) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixResidualPairDensity.lean#L104)
+
+  On simple rows, erasure cannot introduce projected pairs. Its
+  recomputed graph is a subgraph of the original graph induced on
+  surviving cells. The recomputed graph is empty exactly when the
+  erasure is an interval cover. The inclusion can be strict on a
+  half-bridge-free family. In the five-row prefix example, erasing
+  row 1's incidence at label 4 breaks the sole full three-bridge.
+  The original pair on row 2 at labels 1 and 2 survives as two occupied
+  cells, and the recomputed graph is empty.
+  [Subrows](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L15) · [Induced graph bound](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L42) · [Empty graph](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L56) · [Exact cover test](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L83) · [Strict five-row example](OnlineReachabilityPreservers/HalfSixProjectedPairMonotonicity.lean#L98)
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
