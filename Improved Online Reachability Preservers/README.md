@@ -13852,7 +13852,7 @@ the two lower caps by \(243M/500\). This leaves at least \(M/600\) incidences
 within both original budgets and all four original-average caps. The distinct
 nonempty version keeps the same guarantee.
 
-[Peel on occupied copies](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L15) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L242) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L300).
+[Peel on occupied copies](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L16) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L272) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L330).
 
 
 **Charge each additional vertex copy from its actual mass.** At the original
@@ -13864,4 +13864,19 @@ guarantee at four fifths occupied support to \(M/200\) and extends it to
 the original budgets, all four frozen caps, and half-five exclusion for
 arbitrary overlaps and original degrees.
 
-[Weighted criterion](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L164) · [Four-fifths indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L268) · [Four-fifths distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L328) · [Wider indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L255) · [Wider distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L314).
+[Weighted criterion](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L225) · [Four-fifths indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L298) · [Four-fifths distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L358) · [Wider indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L285) · [Wider distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L344).
+
+
+**Clip degree excess before partner repair.** A second route allows full
+vertex support in a simple half-five-free input with positive original
+budgets \(n,p\le M\). Let \(E\) be the total degree excess above
+\(\lfloor4M/n\rfloor\), and let \(C\) be the rounded lower-cap charge
+for the occupied original vertices and the original path budget. Degree
+clipping preserves the vertex budget and leaves \(M-E\) incidences.
+Partner repair and width fitting keep at least \(258(M-E)/529\) at
+the original upper caps. If this pays \(C+M/r\) for \(r\ge8\), peeling
+leaves at least \(M/r\) within both original budgets and all four
+original-average caps. This criterion permits arbitrary opposite
+overlaps and does not require initially capped degrees.
+
+[Indexed rounded-charge witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L374) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L441).
