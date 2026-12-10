@@ -245,14 +245,17 @@ private abbrev IsHalfSixIntervalRepairPattern {n p : ℕ} (paths : Fin p → Lis
     (cells : Finset (Fin p × Fin n)) : Prop :=
   IsHalfSixIntervalRepairSupport paths (fun a b => cells = a ∪ b)
 
-private def IsJointRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
+private def IsMixedRectangleRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
     (cells : Finset (Fin p × Fin n)) : Prop :=
-  (∃ (i j k : Fin p) (x y z : Fin n),
+  ∃ (i j k : Fin p) (x y z : Fin n),
       i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
       x ∈ paths i ∧ x ∈ paths j ∧ x ∈ paths k ∧
       y ∈ paths i ∧ y ∈ paths j ∧ z ∈ paths i ∧ z ∈ paths k ∧
-      cells = commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z) ∨
-  IsHalfSixIntervalRepairPattern paths cells
+      cells = commonVertexPairRectangle i j x y ∪ commonVertexPairRectangle i k x z
+
+private def IsJointRepairPattern {n p : ℕ} (paths : Fin p → List (Fin n))
+    (cells : Finset (Fin p × Fin n)) : Prop :=
+  IsMixedRectangleRepairPattern paths cells ∨ IsHalfSixIntervalRepairPattern paths cells
 
 /-- The distinct sets of occupied incidences witnessing mixed rectangles,
 backward terminals, or return interval overlaps. -/
@@ -798,5 +801,48 @@ theorem halfSixIntervalRepairPatterns_corner_neighbors {n p : ℕ}
   rcases mem_halfSixIntervalRepairPatterns.mp on with ⟨v,p,_,rfl⟩ | ⟨b,c,j,_,rfl⟩
   · exact pair (b := p.triangle) (c := DirectedRowTriangle.ofTerminalPattern p) inCells
   · exact pair (b := b) (c := c) inCells
+
+/-- The distinct seven-cell mixed rectangle unions, counted without the
+triangle interval patterns. -/
+noncomputable def mixedRectangleRepairPatterns {n p : ℕ} (paths : Fin p → List (Fin n)) :
+    Finset (Finset (Fin p × Fin n)) := by
+  classical
+  exact (pieceIncidences paths univ).powerset.filter (IsMixedRectangleRepairPattern paths)
+
+theorem mixedRectangleRepairPatterns_supported {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} (on : cells ∈ mixedRectangleRepairPatterns paths) :
+    cells ⊆ pieceIncidences paths univ := by
+  classical
+  exact mem_powerset.mp (mem_filter.mp on).1
+
+private theorem mem_mixedRectangleRepairPatterns {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} :
+    cells ∈ mixedRectangleRepairPatterns paths ↔ IsMixedRectangleRepairPattern paths cells := by
+  classical
+  rw [mixedRectangleRepairPatterns,mem_filter,mem_powerset]
+  refine ⟨And.right, fun pattern => ⟨?_,pattern⟩⟩
+  exact mem_powerset.mp (mem_filter.mp (mem_jointRepairPatterns.mpr (Or.inl pattern))).1
+
+theorem mixedRectangleRepairPatterns_card {n p : ℕ} {paths : Fin p → List (Fin n)}
+    {cells : Finset (Fin p × Fin n)} (on : cells ∈ mixedRectangleRepairPatterns paths) :
+    cells.card = 7 := by
+  obtain ⟨i,j,k,x,y,z,ij,ik,jk,xy,xz,yz,_,_,_,_,_,_,_,rfl⟩ :=
+    mem_mixedRectangleRepairPatterns.mp on
+  exact mixed_rectangle_union_card ij ik jk xy xz yz
+
+/-- Hitting the finite family of distinct mixed rectangle unions is
+equivalent to the incidence-mask condition. -/
+theorem hits_mixedRectangleRepairPatterns_iff {n p : ℕ} (paths : Fin p → List (Fin n))
+    (deleted : Finset (Fin p × Fin n)) :
+    (∀ cells ∈ mixedRectangleRepairPatterns paths, (cells ∩ deleted).Nonempty) ↔
+      HitsMixedRectangleUnions paths deleted := by
+  constructor
+  · intro hits i j k x y z ij ik jk xy xz yz xi xj xk yi yj zi zk
+    exact hits _ (mem_mixedRectangleRepairPatterns.mpr
+      ⟨i,j,k,x,y,z,ij,ik,jk,xy,xz,yz,xi,xj,xk,yi,yj,zi,zk,rfl⟩)
+  · intro hits cells on
+    obtain ⟨i,j,k,x,y,z,ij,ik,jk,xy,xz,yz,xi,xj,xk,yi,yj,zi,zk,rfl⟩ :=
+      mem_mixedRectangleRepairPatterns.mp on
+    exact hits ij ik jk xy xz yz xi xj xk yi yj zi zk
 
 end OnlineReachabilityPreservers

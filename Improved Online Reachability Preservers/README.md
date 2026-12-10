@@ -4134,11 +4134,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retains at least $M/28224$. Both cleaners stay within both budgets,
   preserve half-six exclusion, and meet the caps at their output averages.
   [Finite hitting bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L13)
-  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L300)
-  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L326)
-  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L340)
-  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L354)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L371).
+  · [Exact pattern test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L303)
+  · [Common deletion bound](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L329)
+  · [Half-mass first deletion](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L343)
+  · [Indexed cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L357)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L374).
 
   These pattern counts can grow quadratically even when a single
   deletion meets both tests. Use the increasing row $(0,1,\ldots,m)$
@@ -4167,7 +4167,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   meet the two original budgets and all four caps at their own averages
   and preserve half-six exclusion. The star examples above have no
   interval patterns despite an unbounded joint pattern count per incidence.
-  [Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L434)
+  [Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L437)
   · [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
   · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
@@ -4183,7 +4183,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   conditions above on simplicity, positivity, budgets, and half-six
   exclusion, \(10P\le9M\) gives the same indexed \(M/1568\) and
   distinct nonempty \(M/28224\) output-average guarantees.
-  [Exact paired supports](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L501)
+  [Exact paired supports](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L504)
   · [Cover and matching equality](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L55)
   · [Incidence deletion bound](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L209)
   · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L267)
@@ -4276,12 +4276,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   corners therefore preserves the exact support pairs and patterns.
   Every corner vertex appears on at least one other row, so erasing cells
   at vertices that occur on a single row also preserves the support pairs.
-  [Exact sublist rule](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L647)
-  · [Exact support pairs after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L665)
-  · [Exact patterns after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L684)
+  [Exact sublist rule](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L650)
+  · [Exact support pairs after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L668)
+  · [Exact patterns after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L687)
   · [Exact condition for preserving the census](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L312)
   · [Pattern preservation on corner rows](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L344)
-  · [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L714).
+  · [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L717).
 
   Within each actual interval obstruction, a corner has another corner
   on its row and another at its vertex. The incidence 2-core therefore
@@ -4291,7 +4291,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   that becomes empty. Keeping the core as ordered subrows preserves the
   exact interval support pairs and loses at most \(n+p\) incidences for
   simple input with \(n\) available labels and \(p\) rows.
-  [Other corners in the same obstruction](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L783)
+  [Other corners in the same obstruction](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L786)
   · [Finite 2-core and loss bound](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L16)
   · [Ordered incidence core preserves interval pairs](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L75).
 
@@ -13506,3 +13506,27 @@ In closed blocks, one can instead compare the rounded bounds before
 and after clipping separately, then merge the stronger repairs.
 
 [Compatibility of the clipped pairs](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L57) · [Compute overlap sums on unmatched rows](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L88) · [Exact clipping cost](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L130) · [Exact protected mass](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L150) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L167) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L201) · [Choose between clipping and leaving each block alone](OnlineReachabilityPreservers/HalfFiveMatchedCommonClipping.lean#L228).
+
+**Mixed rectangle covers for the original half-five averages.**
+Two rows in a half-two-free family compare any two shared labels in
+opposite directions, and no third row can share both labels. Consequently,
+a retained incidence has two opposite partners exactly when it anchors
+two rectangles with different partner rows and different second labels.
+Their union consists of seven incidences. A deletion leaves at most one
+opposite partner per retained incidence exactly when it hits all these
+unions. For simple rows of mass \(M\), preserving \(119M/200\) in such a
+sublist is equivalent to a cover of size at most \(81M/200\).
+
+Let \(Q\) count the distinct seven-incidence unions. The overlap-first
+cover gives the half-five original-average witness when
+\(1200Q\le853M\). Another sufficient test samples \(s\) incidences and
+deletes one per surviving union. It applies when \(7\le s\le M\),
+\(119M\le200s\), and
+\(200Q\binom{M-7}{s-7}\le\binom{M}{s}(200s-119M)\).
+For example, at \(M=100\) and \(Q=120\) the numeric sampling inequality
+passes with \(s=70\), while the overlap-first inequality fails.
+Both tests give the original budgets, all four original-average caps
+and retention \(M/2000\) under the stated half-five input hypotheses.
+The unrestricted bound still requires an argument.
+
+[Seven-cell pattern family](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L807) · [Exact deletion test](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L83) · [Exact mass budget](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L97) · [Overlap-first indexed witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L123) · [Overlap-first distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L141) · [Uniform-family sampling bound](OnlineReachabilityPreservers/FiniteUniformFamilyAlteration.lean#L17) · [Sampling indexed witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L161) · [Sampling distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L208).

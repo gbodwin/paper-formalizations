@@ -6464,7 +6464,7 @@ distinct nonempty witness keeps at least \(M/28224\). Both witnesses
 meet the two original budgets and all four caps at their own averages
 and preserve half-six exclusion. The star examples have no
 interval patterns despite an unbounded joint pattern count per incidence.
-[Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L434)
+[Exact interval cover test](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L437)
 · [Count or packing bound](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L112)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L136)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixIntervalPacking.lean#L157)
@@ -6480,7 +6480,7 @@ gives \(C\le P\) and \(11C\le5P+M\) on simple rows. With the input
 conditions above on simplicity, positivity, budgets, and half-six
 exclusion, \(10P\le9M\) gives the same indexed \(M/1568\) and
 distinct nonempty \(M/28224\) output-average guarantees.
-[Exact paired supports](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L501)
+[Exact paired supports](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L504)
 · [Cover and matching equality](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L55)
 · [Incidence deletion bound](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L209)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixIntervalPairMatching.lean#L267)
@@ -6573,12 +6573,12 @@ for distinct obstruction unions. Keeping just the original interval
 corners therefore preserves the exact support pairs and patterns.
 Every corner vertex appears on at least one other row, so erasing cells
 at vertices that occur on a single row also preserves the support pairs.
-[Exact sublist rule](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L647)
-· [Exact support pairs after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L665)
-· [Exact patterns after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L684)
+[Exact sublist rule](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L650)
+· [Exact support pairs after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L668)
+· [Exact patterns after erasure](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L687)
 · [Exact condition for preserving the census](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L312)
 · [Pattern preservation on corner rows](OnlineReachabilityPreservers/HalfSixFocusedIntervalRanks.lean#L344)
-· [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L714).
+· [Erasure at vertices occurring on one row](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L717).
 
 Within each actual interval obstruction, a corner has another corner
 on its row and another at its vertex. The incidence 2-core therefore
@@ -6588,7 +6588,7 @@ enumerating the obstructions. Charge each removed cell to an endpoint
 that becomes empty. Keeping the core as ordered subrows preserves the
 exact interval support pairs and loses at most \(n+p\) incidences for
 simple input with \(n\) available labels and \(p\) rows.
-[Other corners in the same obstruction](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L783)
+[Other corners in the same obstruction](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L786)
 · [Finite 2-core and loss bound](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L16)
 · [Ordered incidence core preserves interval pairs](OnlineReachabilityPreservers/HalfSixIncidenceCore.lean#L75).
 
