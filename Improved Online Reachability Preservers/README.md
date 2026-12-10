@@ -13974,3 +13974,20 @@ Original degrees, opposite overlap sizes, and occupied support are
 arbitrary.
 
 [Indexed rounded-charge witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L621) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L654).
+
+
+**Clean all half-five systems with short mean vertex degree.** For simple
+half-five-free rows with positive original budgets \(n,p\le M\), the
+original caps and both budgets admit a witness of mass at least \(M/2000\)
+whenever \(M\le12n\). The latest incidence of each occupied vertex pays
+toward partner repair. After fitting the paths, the degree trim charges
+short copies only to occupied original labels. The saturated loss estimate
+gives retention bounds in both original mean degree ranges. At original
+mean degree at most \(17/2\)
+the mass after both trims pays the full lower-cap charge. Between
+\(17/2\) and \(12\) the rounded lower degree threshold is at most two.
+Together with the short mean path result this covers
+\(M\le12\max(n,p)\), with arbitrary opposite overlaps and original
+degrees.
+
+[Indexed short mean degree witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L292) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L402).
