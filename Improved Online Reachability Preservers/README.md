@@ -13627,3 +13627,28 @@ rows with positive original budgets at most \(M\). Literal witnesses use
 distinct nonempty original rows.
 
 [Protected forest repair](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L20) · [Combined block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L40) · [Eight-label lower bound](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L162) · [Seven labels with credit](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L181) · [Short-or-long block repair](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L203) · [Indexed block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L146) · [Distinct nonempty block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L264) · [Indexed short-or-long blocks](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L243) · [Distinct nonempty short-or-long blocks](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L283).
+
+**Use only the vertex trim when the rows already fit.**
+Let \(F\) be the initial overlap charge and \(Q\) the number of opposite
+pairs. The overlap excess is \(F-Q\). The forest repair bounds the
+branching charge by \(Q\), and the dynamic overlap-excess repair gives
+a bound in the other direction. Choosing the larger repair yields
+\(23K+8F\ge20M\). Since \(F\le M\) under half-three exclusion,
+every simple half-three-free system has a partner-unique sublist of
+mass at least \(12M/23\).
+
+If row lengths and the row count already fit the original caps and budget,
+there is no path trim. The packed degree fit needs mass only \(14M/27\)
+when the original vertex average is at least eight. This and the
+low-mass case give both budgets, all four original-average caps, and
+retention \(M/2000\) for initially length-capped half-five-free rows of
+arbitrary overlap size. The indexed input is simple with positive
+original budgets at most \(M\). The literal form uses distinct nonempty
+original rows.
+
+With compatible marks, the combined repair instead gives
+\(23K\ge12M+11P+8U\), where \(P\) is the protected count and \(U\) is the
+first-or-latest count within the unmarked sublists. In particular,
+\(176P+128U\ge15M\) pays for both trims even when rows still need fitting.
+
+[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L15) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L43) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L62) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L73) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L99) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L209) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L236).
