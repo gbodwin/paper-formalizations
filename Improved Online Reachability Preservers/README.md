@@ -13751,3 +13751,15 @@ caps and retain \(M/2000\). The distinct nonempty variant preserves
 distinctness and nonemptiness of the output rows.
 
 [Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L15) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L91) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L145).
+
+**Pack seven-label cohorts at bounded mean row length.**
+Suppose the simple half-five-free rows are nonempty, each opposite
+pair shares at most seven labels, and \(M\le72p\). The bounded-overlap
+repair keeps mass \(K\) with \(30K\ge16M+8p\). In the dense case, the
+completed path pieces have length at least \(\lfloor4M/p\rfloor-6\).
+Trimming the path pieces first leaves at least \(14M/27\), enough for
+the degree-only fit. The resulting indexed and distinct nonempty
+witnesses keep \(M/2000\), both original budgets, and all four caps
+at the original averages.
+
+[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L71) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L178).
