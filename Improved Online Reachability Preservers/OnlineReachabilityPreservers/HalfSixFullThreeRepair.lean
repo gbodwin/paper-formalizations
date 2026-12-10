@@ -107,6 +107,45 @@ noncomputable def fullThreeTerminalPairs {n p : ℕ} (paths : Fin p → List (Fi
   classical
   exact univ.filter fun cells => ∃ b : Bridge (Before paths) 1, cells = fullThreeTerminalPair b
 
+/-- A bridge whose comparisons survive has both terminal incidences. -/
+theorem disjoint_fullThreeTerminalPair_of_avoids {I V : Type*} [DecidableEq I] [DecidableEq V]
+    {paths : I → List V} {b : Bridge (Before paths) 1} {deleted : Finset (I × V)}
+    (allKept : b.AvoidsDeletedIncidences deleted) : Disjoint (fullThreeTerminalPair b) deleted := by
+  refine disjoint_left.mpr ?_
+  intro cell within erased
+  change cell ∈ {(b.river, b.vertex 2), (b.arc 1, b.vertex 2)} at within
+  rcases mem_insert.mp within with rfl | within
+  · exact allKept.1.2 erased
+  obtain rfl := mem_singleton.mp within
+  exact (allKept.2 1).2 erased
+
+/-- A subfamily of terminal pairs has an occupied hitting mask costing at
+most two incidences per member of a maximum disjoint packing. -/
+theorem exists_full_three_terminal_pair_mask {n p B : ℕ}
+    (paths : Fin p → List (Fin n)) (family : Finset (Finset (Fin p × Fin n)))
+    (eligible : family ⊆ fullThreeTerminalPairs paths)
+    (bound : ∀ packing ⊆ family,
+      (packing : Set (Finset (Fin p × Fin n))).PairwiseDisjoint id → packing.card ≤ B) :
+    ∃ deleted ⊆ pieceIncidences paths univ,
+      (∀ pair ∈ family, (pair ∩ deleted).Nonempty) ∧ deleted.card ≤ 2 * B := by
+  classical
+  have pairCard (cells : Finset (Fin p × Fin n)) (inFamily : cells ∈ family) :
+      cells.card = 2 := by
+    obtain ⟨b, rfl⟩ := (mem_filter.mp (eligible inFamily)).2
+    exact card_pair (fun equal => b.river_ne_arc 1 (congrArg Prod.fst equal))
+  obtain ⟨packing, inside, apart, _, hits, cost⟩ := exists_maximum_disjoint_pattern_packing family 2
+    (fun cells on => card_pos.mp (by rw [pairCard cells on]; decide))
+    (fun cells on => (pairCard cells on).le)
+  refine ⟨packing.biUnion id, ?_, hits, cost.trans (Nat.mul_le_mul_left 2 (bound packing inside apart))⟩
+  intro cell erased
+  obtain ⟨pair, packed, within⟩ := mem_biUnion.mp erased
+  obtain ⟨b, rfl⟩ := (mem_filter.mp (eligible (inside packed))).2
+  change cell ∈ fullThreeTerminalPair b at within
+  simp only [fullThreeTerminalPair, mem_insert, mem_singleton] at within
+  rcases within with rfl | rfl
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, b.riverStep.2.1⟩
+  · exact mem_pieceIncidences.mpr ⟨mem_univ _, (b.arcStep 1).2.1⟩
+
 /-- The union of a maximum matching of terminal pairs costs at most two
 incidences per matched pair and hits every full three-bridge. -/
 theorem exists_full_three_bridge_cover_of_terminal_packing {n p B : ℕ}
@@ -116,31 +155,13 @@ theorem exists_full_three_bridge_cover_of_terminal_packing {n p B : ℕ}
     ∃ deleted ⊆ pieceIncidences paths univ,
       FullThreeBridgeIncidenceCover paths deleted ∧ deleted.card ≤ 2 * B := by
   classical
-  have pairCard (cells : Finset (Fin p × Fin n)) (inFamily : cells ∈ fullThreeTerminalPairs paths) :
-      cells.card = 2 := by
-    obtain ⟨b, rfl⟩ := (mem_filter.mp inFamily).2
-    exact card_pair (fun equal => b.river_ne_arc 1 (congrArg Prod.fst equal))
-  obtain ⟨packing, inside, apart, _, hits, cost⟩ := exists_maximum_disjoint_pattern_packing
-    (fullThreeTerminalPairs paths) 2
-    (fun cells eligible => card_pos.mp (by rw [pairCard cells eligible]; decide))
-    (fun cells eligible => (pairCard cells eligible).le)
-  refine ⟨packing.biUnion id, ?_, ?_, cost.trans (Nat.mul_le_mul_left 2 (bound packing inside apart))⟩
-  · intro cell erased
-    obtain ⟨pair, packed, within⟩ := mem_biUnion.mp erased
-    obtain ⟨b, rfl⟩ := (mem_filter.mp (inside packed)).2
-    change cell ∈ fullThreeTerminalPair b at within
-    simp only [fullThreeTerminalPair, mem_insert, mem_singleton] at within
-    rcases within with rfl | rfl
-    · exact mem_pieceIncidences.mpr ⟨mem_univ _, b.riverStep.2.1⟩
-    · exact mem_pieceIncidences.mpr ⟨mem_univ _, (b.arcStep 1).2.1⟩
-  · intro b allKept
-    obtain ⟨cell, hit⟩ := hits (fullThreeTerminalPair b)
-      (mem_filter.mpr ⟨mem_univ _, b, rfl⟩)
-    obtain ⟨within, erased⟩ := mem_inter.mp hit
-    simp only [fullThreeTerminalPair, mem_insert, mem_singleton] at within
-    rcases within with rfl | rfl
-    · exact allKept.1.2 erased
-    · exact (allKept.2 1).2 erased
+  obtain ⟨deleted, supported, hits, cost⟩ :=
+    exists_full_three_terminal_pair_mask paths _ Subset.rfl bound
+  refine ⟨deleted, supported, ?_, cost⟩
+  intro b allKept
+  obtain ⟨cell, hit⟩ := hits (fullThreeTerminalPair b) (mem_filter.mpr ⟨mem_univ _, b, rfl⟩)
+  exact (disjoint_left.mp (disjoint_fullThreeTerminalPair_of_avoids allKept) (mem_inter.mp hit).1
+    (mem_inter.mp hit).2)
 
 /-- In a half-six family, bound the matching of terminal pairs after
 opposite pruning. Paying two incidences per matched pair suffices for

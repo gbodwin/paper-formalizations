@@ -5489,7 +5489,14 @@ these pairs gives a cover of size at most \(2B\) when there are at most
 and pruned mass \(K\), the repair supplies indexed and distinct
 nonempty witnesses with factors \(392r\) and \(7056r\), respectively.
 The two original budgets and all four output-average caps apply.
-[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
+[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L151) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L169) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L211).
+
+The terminal pairs can be restricted to three-bridges that participate
+in a backward terminal pattern or a return interval on a shared row.
+These pairs still suffice to cover all half-six interval obstructions.
+The same charge and output-average factors apply with the packing
+bound for this smaller family.
+[Relevant pair packing](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L54) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L80) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L102).
 
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed

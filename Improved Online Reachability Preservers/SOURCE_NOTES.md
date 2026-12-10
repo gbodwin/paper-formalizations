@@ -3437,7 +3437,7 @@ the cleaning caps already, so they establish a limit on this repair.
 The full-three repair instead targets each full three-bridge. Once
 parallel comparisons have been removed, an erasure gives full
 three-bridge exclusion exactly when it hits one of the six endpoint
-incidences of every surviving candidate. A sufficient mask hits the
+incidences of every full three-bridge present before that erasure. A sufficient mask hits the
 two terminal incidences on the river and last arc. Their pair has
 size two because the rows are distinct. Taking the union of a
 maximum disjoint packing provides such a mask on occupied pruned
@@ -3445,7 +3445,14 @@ cells. Counting the erased cells gives \(K-2B\) as a lower bound
 for retained mass when at most \(B\) pairs pack. The conditional
 repair also works with any supplied full-three-free sublist family
 that meets its mass requirement.
-[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Repair after full three-bridge removal](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L13) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
+[Exact cover test](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L70) · [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L151) · [Repair after full three-bridge removal](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L13) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L169) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L211).
+
+The terminal pairs can be restricted to three-bridges that participate
+in a backward terminal pattern or a return interval on a shared row.
+These pairs still suffice to cover all half-six interval obstructions.
+The same charge and output-average factors apply with the packing
+bound for this smaller family.
+[Relevant pair packing](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L54) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L80) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L102).
 
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It

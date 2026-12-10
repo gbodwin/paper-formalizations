@@ -3636,7 +3636,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   For original mass \(M\) and pruned mass \(K\), the condition
   \(M+2rB\le rK\) gives output-average retention \(M/(392r)\) for indexed
   rows and \(M/(7056r)\) for distinct nonempty rows.
-  [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L112) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L148) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L190).
+  [Terminal pair packing](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L151) · [Indexed witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L169) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixFullThreeRepair.lean#L211).
+
+  The terminal pairs can be restricted to three-bridges that participate
+  in a backward terminal pattern or a return interval on a shared row.
+  These pairs still suffice to cover all half-six interval obstructions.
+  The same charge and output-average factors apply with the packing
+  bound for this smaller family.
+  [Relevant pair packing](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L54) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L80) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L102).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
