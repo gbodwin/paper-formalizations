@@ -49,7 +49,7 @@ def incidenceRectangleEmbedding {n p : ℕ} (A : Finset (Fin n)) (B : Finset (Fi
   toFun e := (e.1.val,e.2.val)
   inj' _ _ same := Prod.ext (Subtype.ext (congrArg Prod.fst same)) (Subtype.ext (congrArg Prod.snd same))
 
-private theorem pieceIncidences_restrictListPaths_map {n p : ℕ} (paths : Fin p → List (Fin n))
+theorem pieceIncidences_restrictListPaths_map {n p : ℕ} (paths : Fin p → List (Fin n))
     (A : Finset (Fin n)) (B : Finset (Fin p)) :
     (pieceIncidences (restrictListPaths paths A B) univ).map (incidenceRectangleEmbedding A B) =
       (pieceIncidences paths univ).filter (fun a => a.1 ∈ B ∧ a.2 ∈ A) := by
@@ -207,11 +207,11 @@ theorem incidenceVertexCutBranch_accounting {n p : ℕ} (paths : Fin p → List 
           (fun a => (pathIncidenceGraph (omitIncidenceVertex paths v)).connectedComponentMk (.inl a.1))
       _ = _ := pieceIncidences_card simple univ
 
-private def incidenceRectangleNodes {n p : ℕ} (A : Finset (Fin n)) (B : Finset (Fin p)) :
+def incidenceRectangleNodes {n p : ℕ} (A : Finset (Fin n)) (B : Finset (Fin p)) :
     Set (Fin p ⊕ Fin n) :=
   {x | Sum.elim (fun i => i ∈ B) (fun v => v ∈ A) x}
 
-private theorem incidenceRectangle_connected_of_induce {n p : ℕ} (paths : Fin p → List (Fin n))
+theorem incidenceRectangle_connected_of_induce {n p : ℕ} (paths : Fin p → List (Fin n))
     (A : Finset (Fin n)) (B : Finset (Fin p))
     (connected : ((pathIncidenceGraph paths).induce (incidenceRectangleNodes A B)).Connected) :
     (pathIncidenceGraph (restrictListPaths paths A B)).Connected := by
@@ -229,7 +229,7 @@ private theorem incidenceRectangle_connected_of_induce {n p : ℕ} (paths : Fin 
         · rfl }
   exact iso.connected_iff.mpr connected
 
-private theorem connected_induce_reattach {A : Type*} {G : SimpleGraph A} {s : Set A}
+theorem connected_induce_reattach {A : Type*} {G : SimpleGraph A} {s : Set A}
     {root neighbor : A} (connected : (G.induce s).Connected)
     (there : neighbor ∈ s) (adjacent : G.Adj root neighbor) :
     (G.induce (insert root s)).Connected := by

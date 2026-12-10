@@ -4384,6 +4384,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [No incidence leaves](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L504)
   · [Incidence cycle through each occupied cell](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L545).
 
+  A terminal block can still split when two endpoints are removed together.
+  Each residual component touches both deleted endpoints. Restoring the pair
+  yields connected branches with strictly fewer total endpoints whenever the
+  deletion separates at least two components. The branches cover every
+  original incidence, and a cell joining the two deleted endpoints can
+  occur in more than one branch. Subtracting two before counting each branch
+  preserves the exact total endpoint debit and does not increase either
+  separate budget debit. This is a local decomposition step for the half-six
+  problem. The recursive reduction and unrestricted bound remain open.
+  [Contact with both deleted endpoints](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L83)
+  · [Connected branches](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L329)
+  · [Incidence coverage](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L290)
+  · [Separate budget debits](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L227)
+  · [Exact total debit](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L466)
+  · [Strict descent](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L356)
+  · [No proper pair cut](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L397).
+
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
   lie outside the two disjoint neighborhoods of the link endpoints.
