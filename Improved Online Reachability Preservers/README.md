@@ -3675,6 +3675,14 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   mass \(K\), the condition \(M+2rB\le rK\) gives indexed factor \(392r\)
   and distinct nonempty factor \(7056r\) at the output averages.
   [Row and column pairs](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L41) · [Matching cover](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L119) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L138) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRowColumnPairs.lean#L160).
+
+  A product coloring supplies another cover. Choose proper cell colorings
+  with \(a\) colors on the row-edge graph and \(b\) on the column-edge graph.
+  Adjacent cells differ in at least one coordinate of the product color. Keeping
+  a largest class retains at least a \(1/(ab)\) fraction of the pruned
+  mass. The output-average factors relative to the original mass are
+  \(784ab\) for indexed rows and \(14112ab\) for distinct nonempty rows.
+  [Largest product color class](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L12) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L67) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L112).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
