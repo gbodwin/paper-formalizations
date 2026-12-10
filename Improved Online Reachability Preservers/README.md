@@ -13511,7 +13511,7 @@ and after clipping separately, then merge the stronger repairs.
 Two rows in a half-two-free family compare any two shared labels in
 opposite directions, and no third row can share both labels. Consequently,
 a retained incidence has two opposite partners exactly when it anchors
-two rectangles with different partner rows and different second labels.
+two retained rectangles with different partner rows and different second labels.
 Their union consists of seven incidences. A deletion leaves at most one
 opposite partner per retained incidence exactly when it hits all these
 unions. For simple rows of mass \(M\), preserving \(119M/200\) in such a
@@ -13526,7 +13526,28 @@ deletes one per surviving union. It applies when \(7\le s\le M\),
 For example, at \(M=100\) and \(Q=120\) the numeric sampling inequality
 passes with \(s=70\), while the overlap-first inequality fails.
 Both tests give the original budgets, all four original-average caps
-and retention \(M/2000\) under the stated half-five input hypotheses.
-The unrestricted bound still requires an argument.
+and retention \(M/2000\) for simple half-five-free rows with both positive
+original budgets at most \(M\). The literal versions assume distinct
+nonempty original rows. The unrestricted bound still requires an argument.
 
 [Seven-cell pattern family](OnlineReachabilityPreservers/HalfSixJointPatternCount.lean#L807) · [Exact deletion test](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L83) · [Exact mass budget](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L97) · [Overlap-first indexed witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L123) · [Overlap-first distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L141) · [Uniform-family sampling bound](OnlineReachabilityPreservers/FiniteUniformFamilyAlteration.lean#L17) · [Sampling indexed witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L161) · [Sampling distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveMixedRectangleRepair.lean#L208).
+
+**Fit the original vertex budget by packing opposite cohorts by size.**
+When each incidence has at most one opposite partner, the opposite graph
+at a vertex consists of pairs and isolated rows. Pack these groups whole
+into degree bins of width \(D=\lfloor 4M/n\rfloor\), counting their actual
+incidences. Each completed bin has at least \(D-1\) incidences and each
+original vertex leaves at most one remainder. Keeping each pair in one
+bin prevents the split returns that could create a half-bridge.
+
+The path and vertex fitting charges now suffice if a partner-unique
+sublist retains at least \(9M/16\), below the prior sufficient
+fraction \(119/200\). The indexed and distinct nonempty half-five witnesses
+therefore follow when every opposite pair shares at most three labels,
+using the four-sevenths deletion bound. They also follow when the total
+overlap excess \(\sum_{\{i,j\}}\max(|\pi_i\cap\pi_j|-2,0)\), summed over
+opposite pairs, is at most \(3M/8\). Both conditions give all four caps
+at the original averages, both original budgets, and retention
+\(M/1000\) under the stated input hypotheses.
+
+[Completed component bins](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L313) · [Opposite graph components](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L29) · [Preservation at half cutoff five](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L99) · [Exact degree of a copy](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L123) · [Degree profile](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L142) · [Nine-sixteenths fitting](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L269) · [Indexed overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L294) · [Distinct nonempty overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L316).

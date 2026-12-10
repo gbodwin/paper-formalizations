@@ -309,4 +309,33 @@ theorem packedComponentBins_width_and_count_of_local_room {A : Type*} [Fintype A
       ((congrArg List.length (packIncidenceGroups_flatten width (packingComponentGroups G))).trans_le total)
   · exact packedComponentBins_width_and_count G fit small
 
+/-- A completed component bin has full width up to the size of one indivisible group. -/
+theorem packedComponentBin_profile {A : Type*} [Fintype A]
+    (G : SimpleGraph A) {width bound : ℕ} (fit : bound ≤ width)
+    (small : ∀ c, (packingComponentVertices G c).card ≤ bound)
+    (i : Fin (packedComponentBins G width).length) :
+    (packedComponentBins G width)[i].length ≤ width ∧
+      (i.val ≠ 0 → width - bound + 1 ≤ (packedComponentBins G width)[i].length) := by
+  have groupsSmall : ∀ group ∈ packingComponentGroups G, group.length ≤ bound := by
+    intro group on
+    obtain ⟨c,_,rfl⟩ := List.mem_map.mp on
+    simpa only [length_toList] using small c
+  have profiles := packIncidenceGroups_widths (packingComponentGroups G) fit groupsSmall
+  exact ⟨profiles.1 _ (List.getElem_mem i.isLt),
+    fun later => profiles.2 _ (List.getElem_mem_tail _ later i.isLt)⟩
+
+/-- Membership in the indexed component bin identifies the assigned bin. -/
+theorem packedComponentIndex_eq_iff_mem {A : Type*} [Fintype A] (G : SimpleGraph A)
+    (width : ℕ) (a : A) (i : Fin (packedComponentBins G width).length) :
+    packedComponentIndex G width a = i ↔ a ∈ (packedComponentBins G width)[i] :=
+  ⟨fun h => h ▸ packedComponentIndex_mem G width a,packedComponentIndex_unique G width⟩
+
+theorem packedComponentBin_nodup {A : Type*} [Fintype A] (G : SimpleGraph A)
+    (width : ℕ) (i : Fin (packedComponentBins G width).length) :
+    ((packedComponentBins G width)[i]).Nodup := by
+  have whole : (packedComponentBins G width).flatten.Nodup := by
+    rw [packedComponentBins,packIncidenceGroups_flatten]
+    exact packingComponentGroups_flatten_nodup G
+  exact (List.sublist_flatten_of_mem (List.getElem_mem i.isLt)).nodup whole
+
 end OnlineReachabilityPreservers
