@@ -13446,7 +13446,7 @@ at least four units of protected-incidence credit.
 
 
 **Repair using the exact initial opposite-pair charge.**
-Let \(F\) be the sum, over unmarked opposite row pairs, of each
+For a compatible marking, let \(F\) be the sum over unmarked opposite row pairs of each
 pair's shared-label count minus one. On simple half-three-free rows
 this charge is at most the unmarked mass minus the number of nonempty
 unmarked rows. The deletion estimates can use \(F\) directly on
@@ -13466,3 +13466,20 @@ compatible marking passes it. On simple half-two-free rows the initial
 charge splits exactly over closed opposite-comparison blocks.
 
 [Initial charge and row-count bound](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L383) · [Exact half-mass estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L339) · [Exact excess estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L356) · [Exact bounded-overlap estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L374) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L408) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L434) · [Canonical marking test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L217) · [Sum of initial charges across blocks](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L332).
+
+
+**Exact initial charges in separate opposite-comparison blocks.**
+In each block, round up all three initial-charge estimates and take the
+largest. The sum is an attainable incidence bound for a partner-unique
+sublist repair of any simple rows. For simple half-three-free rows, each
+block's bound is at least its earlier nonempty-row-credit bound, and the
+sum is at least the exact estimate applied to the whole family.
+The latter comparison includes the bounded-overlap term with possibly
+different maximum overlap sizes in different blocks.
+
+For simple half-five-free rows with both positive budgets at most the
+original mass \(M\), a sum of at least \(119M/200\) gives all four
+original-average caps, both budgets, and retention \(M/2000\).
+The literal version assumes distinct nonempty rows.
+
+[Attain the rounded bound in one block](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L28) · [Combine the exact block repairs](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L67) · [Compare with the nonempty-row credit](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L103) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L130) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L144) · [Compare the sum against the whole-family estimate](OnlineReachabilityPreservers/HalfFiveBlockInitialPotential.lean#L187).
