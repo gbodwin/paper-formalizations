@@ -13606,3 +13606,24 @@ original budgets at most \(M\). The literal first-or-latest criterion
 also assumes distinct nonempty input rows.
 
 [Contacts of a pair](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L17) · [Exact charge](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L56) · [First-or-latest bound](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L103) · [Exact charge criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L130) · [Indexed first-or-latest criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L149) · [Distinct nonempty first-or-latest criterion](OnlineReachabilityPreservers/HalfFiveLaterReverseContacts.lean#L167).
+
+**Choose between forest and overlap repairs in each block.**
+With compatible protected incidences, apply the ordered forest repair to
+the unmarked part. For mass \(M\), protected count \(P\), and unmarked
+branching count \(B\), it keeps mass \(K\) with \(3K+2B\ge 2M+P\).
+Each closed block can use the best of this estimate and the initial
+overlap estimates. The sum of the resulting integer guarantees suffices
+at the original averages when it reaches \(9M/16\).
+
+If every unmarked opposite pair shares at least eight labels, the forest
+repair with protection gives \(7K\ge 4M+3P\). If every pair shares at least
+seven, it suffices that \(64P+16U\ge M\), where \(U\) counts the unmarked
+incidences that are first in a row or latest for a label. Blocks can also
+mix across the system. Each block can have all opposite overlaps at most
+three or all at least eight, and the merged repair retains at least
+\(4M/7\). The fitting results give both original budgets, all four
+original-average caps, and retention \(M/1000\) for simple half-five-free
+rows with positive original budgets at most \(M\). Literal witnesses use
+distinct nonempty original rows.
+
+[Protected forest repair](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L20) · [Combined block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L40) · [Eight-label lower bound](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L162) · [Seven labels with credit](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L181) · [Short-or-long block repair](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L203) · [Indexed block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L146) · [Distinct nonempty block estimate](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L264) · [Indexed short-or-long blocks](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L243) · [Distinct nonempty short-or-long blocks](OnlineReachabilityPreservers/HalfFiveForestOverlapBlocks.lean#L283).
