@@ -3,6 +3,7 @@ import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.RetainedTapeInput
 import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.RationalDemandPathCorridor
+import Mathlib.Data.List.Sublists
 
 /-! An exhaustive exact rational cost oracle for the original edge demands.
 It reuses the verified threshold algorithm to check the indicator of each
@@ -182,6 +183,18 @@ private theorem mem_allowedArcs {n : ℕ} (A : Adjacency n) (avoid : Finset (Edg
 def candidates {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
     List (Finset (Edge n)) :=
   ((allowedArcs A avoid).sublists.map List.toFinset).filter (checkCut A D)
+
+theorem candidates_length_le {n : Nat} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    (candidates A D avoid).length ≤ 2^(n*n) := by
+  have ambient : (RetainedTapeInput.allPairs n).length = n*n := by simp [RetainedTapeInput.allPairs]
+  have arcCount : (arcs A).length ≤ n*n :=
+    (List.length_filter_le _ _).trans_eq ambient
+  have allowedCount : (allowedArcs A avoid).length ≤ n*n :=
+    (List.length_filter_le _ _).trans arcCount
+  unfold candidates
+  refine (List.length_filter_le _ _).trans ?_
+  rw [List.length_map,List.length_sublists]
+  exact Nat.pow_le_pow_right (by decide) allowedCount
 
 theorem mem_candidates {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X avoid : Finset (Edge n)) :
     X ∈ candidates A D avoid ↔ X ⊆ graphEdges (graph A) ∧ IsIntegralEdgeCut (graph A) X {e | e ∈ D} ∧

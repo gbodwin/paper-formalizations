@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.MeasuredGuardedAlignedDispatch
 import DirectedFlowCutGap.GuardedAlignedDefaultDraw
 import DirectedFlowCutGap.MeasuredLiteralDefaultSampler
+import DirectedFlowCutGap.RationalEliminationFamilyDispatch
 
 /-! Join the measured short-family guards to the literal default sampler. The
 recorded-work bound leaves general fallback family construction separate. -/
@@ -227,5 +228,72 @@ noncomputable def literalLaw (n : Nat) (source : Bits) : PMF (Option (Finset (Ed
 
 theorem literalLaw_eq (n : Nat) (source : Bits) : literalLaw n source = GuardedAlignedDefaultDraw.literalLaw n source := by
   simp only [literalLaw,GuardedAlignedDefaultDraw.literalLaw,drawSource_value]
+
+private def completeWithElimination {n : Nat} (data : MeasuredDistanceCoordinates.Retained n) (w : Weights n)
+    (short : Option (List (Finset (Edge n)))) : List (Finset (Edge n)) × Nat :=
+  match short with
+  | none => RationalEliminationFamilyDispatch.cuts data.adjacency w
+  | some cuts => (cuts,0)
+
+private theorem completeWithElimination_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (short : Option (List (Finset (Edge n)))) :
+    (completeWithElimination data w short).1 = complete data w short := by
+  cases short with
+  | none => exact RationalEliminationFamilyDispatch.cuts_value data.adjacency w
+  | some cuts => rfl
+
+private theorem completeWithElimination_paid {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (short : Option (List (Finset (Edge n)))) :
+    (completeWithElimination data w short).2 ≤ RationalInstanceEdgeFactor.eliminationBudget n := by
+  cases short with
+  | none => exact RationalEliminationFamilyDispatch.cuts_elimination_paid data.adjacency w
+  | some cuts => exact Nat.zero_le _
+
+/-- Keep the literal draw and its original work counters. When the short
+guard refuses, add a separate counter for reached rational elimination. -/
+def drawWithEliminationWork {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (tape : Bits) : Run × Nat :=
+  let selected := MeasuredGuardedAlignedDispatch.select data w
+  let reached := completeWithElimination data w selected.1
+  (drawFamily reached.1 selected.2 tape,reached.2)
+
+theorem drawWithEliminationWork_value {n : Nat} (data : MeasuredDistanceCoordinates.Retained n)
+    (w : Weights n) (tape : Bits) : (drawWithEliminationWork data w tape).1 = draw data w tape := by
+  simp only [drawWithEliminationWork,draw,completeWithElimination_value]
+
+/-- The additional counter covers elimination only. Oracle cut search,
+history generation and the physical arithmetic time are separate costs. -/
+def drawSourceWithEliminationWork (source tape : Bits) : (Option (Σ _ : ℕ, Run) × Nat) × Nat :=
+  let prepared := MeasuredDistanceCoordinates.prepareRetainedWithWeights source
+  match prepared.1 with
+  | none => ((none,prepared.2),0)
+  | some ⟨n,w,data⟩ =>
+    let reached := drawWithEliminationWork data w tape
+    ((some ⟨n,reached.1⟩,prepared.2),reached.2)
+
+theorem drawSourceWithEliminationWork_value (source tape : Bits) :
+    (drawSourceWithEliminationWork source tape).1 = drawSource source tape := by
+  unfold drawSourceWithEliminationWork drawSource
+  dsimp only
+  cases decoded : (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 with
+  | none => rfl
+  | some frame =>
+    obtain ⟨n,w,data⟩ := frame
+    simp only [Option.map_some,drawWithEliminationWork_value]
+
+theorem drawSourceWithEliminationWork_paid (source tape : Bits) :
+    (drawSourceWithEliminationWork source tape).2 ≤ RationalInstanceEdgeFactor.eliminationBudget source.length := by
+  unfold drawSourceWithEliminationWork
+  dsimp only
+  cases decoded : (MeasuredDistanceCoordinates.prepareRetainedWithWeights source).1 with
+  | none => simpa only [decoded] using Nat.zero_le (RationalInstanceEdgeFactor.eliminationBudget source.length)
+  | some frame =>
+    obtain ⟨n,w,data⟩ := frame
+    refine (completeWithElimination_paid data w (MeasuredGuardedAlignedDispatch.select data w).1).trans ?_
+    rw [MeasuredDistanceCoordinates.prepareRetainedWithWeights_value] at decoded
+    obtain ⟨original,unpacked,matching⟩ := Option.map_eq_some_iff.mp decoded
+    obtain ⟨m,A,v⟩ := original
+    cases matching
+    exact RationalInstanceEdgeFactor.eliminationBudget_mono (MeasuredRescaleWire.unpack_fields unpacked).1
 
 end DirectedFlowCutGap.MeasuredGuardedAlignedDraw

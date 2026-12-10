@@ -1707,3 +1707,21 @@ checks, default draw, cut-mask assembly and writer. The default draw uses
 the existing general family when all short checks refuse. Construction of
 that family and complete bit-cost bounds for the retained-cell primitives
 remain open.
+
+### Exact-factor work on the literal fallback
+
+`leastSupportedWithEliminationWork` preserves the exact instance factor and
+trial count. It records rational elimination after each trial system is
+prepared, with a finite bound in the vertex count. The support-filtered
+minimal constraints use single-arc restoration tests and preserve the
+reference list and its order. Separate magnitude bounds cover the normalized
+components of a price vector returned by an individual feasible trial.
+
+`MeasuredGuardedAlignedDraw.drawSourceWithEliminationWork` preserves the
+previous literal output and work counters. It adds the elimination fees from
+either reached exact-factor branch. Its source-length bound includes
+exponential cut enumeration and repeated squaring of the projected row
+count. This checkpoint leaves the full cost of
+forming the candidate constraints and family, and the conversion of rational
+work to complete addressed-machine bit time, open. See the
+[exact fallback work record](verification/RATIONAL_ELIMINATION_WORK_20261210.md).

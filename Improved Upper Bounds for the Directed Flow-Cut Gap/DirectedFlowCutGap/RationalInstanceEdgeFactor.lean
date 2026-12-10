@@ -354,6 +354,71 @@ Retain the inclusion-minimal valid cuts among those candidates. -/
 def supportedMinimalCuts {n : ℕ} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
   minimalCuts (candidates A (demands A w) (zeroArcs A w))
 
+private def trialRestorations {n : Nat} (X : Finset (Edge n)) : List (Edge n) :=
+  (RetainedTapeInput.allPairs n).filter fun e => e ∈ X
+
+private theorem trialRestorations_length {n : Nat} (X : Finset (Edge n)) :
+    (trialRestorations X).length = X.card := by
+  have nodup : (trialRestorations X).Nodup :=
+    (RetainedTapeInput.allPairs_nodup n).filter (fun e => decide (e ∈ X))
+  have entries : (trialRestorations X).toFinset = X := by
+    ext e
+    simp [trialRestorations,RetainedTapeInput.mem_allPairs]
+  rw [← List.toFinset_card_of_nodup nodup,entries]
+
+/-- A valid cut is inclusion-minimal exactly when no single arc can be
+restored. Check only those immediate deletions of the candidate mask. -/
+def supportedMinimalCutsLocal {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
+  let D := demands A w
+  (candidates A D (zeroArcs A w)).filter fun X =>
+    (trialRestorations X).all fun e => !RationalExactEdgeOracle.corridorFeasible A D (X.erase e)
+
+theorem supportedMinimalCutsLocal_eq {n : Nat} (A : Adjacency n) (w : Weights n) :
+    supportedMinimalCutsLocal A w = supportedMinimalCuts A w := by
+  unfold supportedMinimalCutsLocal supportedMinimalCuts minimalCuts
+  apply List.filter_congr
+  intro X present
+  have valid := (mem_candidates A (demands A w) X (zeroArcs A w)).mp present
+  apply Bool.eq_iff_iff.mpr
+  simp only [trialRestorations,List.all_eq_true,List.mem_filter,RetainedTapeInput.mem_allPairs,true_and,Bool.not_eq_true',
+    ← Bool.not_eq_true,RationalExactEdgeOracle.corridorFeasible_iff,decide_eq_true_eq]
+  constructor
+  · intro single Y member strict
+    obtain ⟨e,inX,notY⟩ := Finset.exists_of_ssubset strict
+    have subset : Y ⊆ X.erase e := by
+      intro f inY
+      exact Finset.mem_erase.mpr ⟨fun eq => notY (eq ▸ inY),strict.subset inY⟩
+    have cut := ((mem_candidates A (demands A w) Y (zeroArcs A w)).mp member).2.1
+    apply single e inX
+    intro s t demand p
+    obtain ⟨f,onPath,inY⟩ := cut s t demand p
+    exact ⟨f,onPath,subset inY⟩
+  · intro minimal e inX cuts
+    have subset := Finset.erase_subset e X
+    have member := (mem_candidates A (demands A w) (X.erase e) (zeroArcs A w)).mpr
+      ⟨subset.trans valid.1,cuts,Finset.disjoint_of_subset_left subset valid.2.2⟩
+    exact minimal _ member (Finset.erase_ssubset inX)
+
+/-- Number of immediate-restoration checks if each accepted candidate is
+tested in full. Early failure of `List.all` can only reduce this count. -/
+def restorationChecksCap {n : Nat} (A : Adjacency n) (w : Weights n) : Nat :=
+  ((candidates A (demands A w) (zeroArcs A w)).map fun X => (trialRestorations X).length).sum
+
+theorem restorationChecksCap_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    restorationChecksCap A w ≤ 2^(n*n)*(n*n) := by
+  have count : ∀ cuts : List (Finset (Edge n)),
+      (cuts.map fun X => (trialRestorations X).length).sum ≤ cuts.length*(n*n) := by
+    intro cuts
+    induction cuts with
+    | nil => simp
+    | cons X cuts ih =>
+      have vertices : X.card ≤ n*n := by
+        simpa [RationalExactEdgeOracle.Edge,Fintype.card_prod] using Finset.card_le_univ X
+      simp only [trialRestorations_length] at ih
+      simp only [List.map_cons,List.sum_cons,trialRestorations_length,List.length_cons,Nat.add_mul,Nat.one_mul]
+      exact (Nat.add_le_add vertices ih).trans_eq (Nat.add_comm ..)
+  exact (count _).trans (Nat.mul_le_mul_right _ (RationalExactEdgeOracle.candidates_length_le A _ _))
+
 private theorem supported_candidates_iff {n : ℕ} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n)) :
     X ∈ candidates A (demands A w) (zeroArcs A w) ↔
       X ∈ candidates A (demands A w) ∅ ∧ ∀ e ∈ X, originalWeight A w e ≠ 0 := by
@@ -814,5 +879,176 @@ def leastSupported {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
 theorem leastSupported_eq {n : ℕ} (A : Adjacency n) (w : Weights n) :
     leastSupported A w = least A w :=
   (leastSupportedWithCalls_spec A w).1
+
+private def bisectCounted (accept : ℕ → Bool × Nat) : ℕ → ℕ → ℕ → ℕ × ℕ × ℕ
+  | 0,lo,_ => (lo,0,0)
+  | fuel+1,lo,hi =>
+    if lo < hi then
+      let mid := lo+(hi-lo)/2
+      let inspected := accept mid
+      let result := if inspected.1 then bisectCounted accept fuel lo mid
+        else bisectCounted accept fuel (mid+1) hi
+      (result.1,result.2.1+1,inspected.2+result.2.2)
+    else (lo,0,0)
+
+private theorem bisectCounted_value (accept : Nat → Bool × Nat) (fuel lo hi : Nat) :
+    ((bisectCounted accept fuel lo hi).1,(bisectCounted accept fuel lo hi).2.1) =
+      bisectFactor (fun k => (accept k).1) fuel lo hi := by
+  induction fuel generalizing lo hi with
+  | zero => rfl
+  | succ fuel ih =>
+    simp only [bisectCounted,bisectFactor]
+    by_cases interval : lo < hi
+    · simp only [interval,ite_true]
+      by_cases hit : (accept (lo+(hi-lo)/2)).1 = true
+      · simp only [hit,ite_true]
+        rw [← ih lo (lo+(hi-lo)/2)]
+      · simp only [hit,Bool.false_eq_true,ite_false]
+        rw [← ih (lo+(hi-lo)/2+1) hi]
+    · simp only [interval,ite_false]
+
+private theorem bisectCounted_paid (accept : Nat → Bool × Nat) (cap fuel lo hi : Nat)
+    (bound : ∀ k, (accept k).2 ≤ cap) : (bisectCounted accept fuel lo hi).2.2 ≤ fuel*cap := by
+  induction fuel generalizing lo hi with
+  | zero => simp [bisectCounted]
+  | succ fuel ih =>
+    unfold bisectCounted
+    by_cases interval : lo < hi
+    · rw [ite_eq_left interval]
+      have call := bound (lo+(hi-lo)/2)
+      by_cases hit : (accept (lo+(hi-lo)/2)).1 = true
+      · have tail := ih lo (lo+(hi-lo)/2)
+        simp only [hit,ite_true,Nat.add_mul,Nat.one_mul]
+        omega
+      · have tail := ih (lo+(hi-lo)/2+1) hi
+        simp only [hit,Bool.false_eq_true,ite_false,Nat.add_mul,Nat.one_mul]
+        omega
+    · simp only [interval,ite_false,Nat.zero_le]
+
+private def probe {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cuts : List (Finset (Edge n))) (k : Nat) : Bool × Nat :=
+  let solved := RationalFourierMotzkin.solveCounted (supportDimension A w) (supportedRows A w cuts k)
+  (solved.1.isNone,solved.2)
+
+/-- Compute the exact rational instance factor with the prepared positive
+support, recording the feasibility calls and their elimination work. The
+ledger starts after preparation of the original-demand cut list. -/
+def leastSupportedWithEliminationWork {n : Nat} (A : Adjacency n) (w : Weights n) : Nat × Nat × Nat :=
+  let hi := endpointCap A w
+  if hi = 0 then (0,0,0)
+  else if emptyCutAccepted A w then (0,0,0)
+  else if hi ≤ 2 then (1,0,0)
+  else bisectCounted (probe A w (supportedMinimalCutsLocal A w)) (hi.log2+1) 1 hi
+
+theorem leastSupportedWithEliminationWork_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let result := leastSupportedWithEliminationWork A w
+    (result.1,result.2.1) = leastSupportedWithCalls A w := by
+  unfold leastSupportedWithEliminationWork leastSupportedWithCalls
+  rw [supportedMinimalCutsLocal_eq]
+  dsimp only
+  split
+  · rfl
+  · split
+    · rfl
+    · split
+      · rfl
+      · simpa only [probe,RationalFourierMotzkin.solveCounted_value] using
+          bisectCounted_value (probe A w (supportedMinimalCuts A w)) ((endpointCap A w).log2+1) 1 (endpointCap A w)
+
+theorem elimination_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (leastSupportedWithEliminationWork A w).1 = least A w := by
+  have same := congrArg Prod.fst (leastSupportedWithEliminationWork_value A w)
+  exact same.trans (leastSupportedWithCalls_spec A w).1
+
+private theorem supportDimension_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    supportDimension A w ≤ n*n := by
+  simpa only [supportDimension,Fintype.card_fin] using Finset.card_le_univ (support A w)
+
+private theorem supported_cut_count {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (supportedMinimalCuts A w).length ≤ 2^(n*n) := by
+  exact (List.length_filter_le _ _).trans (RationalExactEdgeOracle.candidates_length_le A (demands A w) _)
+
+def eliminationBudget (n : Nat) : Nat :=
+  (n.log2+1)*RationalFourierMotzkin.solveBudget (n*n) (n*n+2^(n*n))
+
+theorem eliminationBudget_mono {n m : Nat} (vertices : n ≤ m) :
+    eliminationBudget n ≤ eliminationBudget m := by
+  have dimension := Nat.mul_le_mul vertices vertices
+  have rows : n*n+2^(n*n) ≤ m*m+2^(m*m) :=
+    Nat.add_le_add dimension (Nat.pow_le_pow_right (by decide) dimension)
+  have fuel : n.log2+1 ≤ m.log2+1 := by
+    simpa only [Nat.log2_eq_log_two] using Nat.add_le_add_right (Nat.log_mono_right (b := 2) vertices) 1
+  unfold eliminationBudget
+  exact Nat.mul_le_mul fuel ((RationalFourierMotzkin.solveBudget_mono _ rows).trans
+    (RationalFourierMotzkin.solveBudget_dimension dimension _))
+
+theorem leastSupportedWithEliminationWork_paid {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (leastSupportedWithEliminationWork A w).2.2 ≤ eliminationBudget n := by
+  let cap := RationalFourierMotzkin.solveBudget (n*n) (n*n+2^(n*n))
+  have each (k : Nat) : (probe A w (supportedMinimalCuts A w) k).2 ≤ cap := by
+    let rows := supportedRows A w (supportedMinimalCuts A w) k
+    have rowCount : rows.length ≤ n*n+2^(n*n) := by
+      simp only [rows,supportedRows,List.length_append,List.length_map,List.length_finRange]
+      exact Nat.add_le_add (supportDimension_le A w) (supported_cut_count A w)
+    exact ((RationalFourierMotzkin.solveCounted_paid (supportDimension A w) rows).trans
+      (RationalFourierMotzkin.solveBudget_mono _ rowCount)).trans
+        (RationalFourierMotzkin.solveBudget_dimension (supportDimension_le A w) _)
+  have fuel : (endpointCap A w).log2+1 ≤ n.log2+1 := by
+    simpa only [Nat.log2_eq_log_two] using Nat.add_le_add_right
+      (Nat.log_mono_right (b := 2) (endpointCap_le_vertices A w)) 1
+  unfold leastSupportedWithEliminationWork eliminationBudget
+  rw [supportedMinimalCutsLocal_eq]
+  dsimp only
+  split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · split
+      · exact Nat.zero_le _
+      · exact (bisectCounted_paid _ cap _ _ _ each).trans (Nat.mul_le_mul_right cap fuel)
+
+open RationalEliminationScalarBounds (Bounded)
+
+/-- Coefficient magnitude for the nonnegative-price rows and the cut
+violation rows at a trial factor `k`. -/
+def factorRowMagnitude (a k : Nat) : Nat := 2*(max 1 k*a)
+
+private theorem factorRowMagnitude_pos {a k : Nat} (positive : 0 < a) : 0 < factorRowMagnitude a k :=
+  Nat.mul_pos (by decide) (Nat.mul_pos (Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)) positive)
+
+private theorem supportedRows_bounded {n a : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 0 < a) (weightsBound : ∀ e, Bounded a (originalWeight A w e : ℚ))
+    (cuts : List (Finset (Edge n))) (k : Nat) :
+    ∀ row ∈ supportedRows A w cuts k, row.Bounded (factorRowMagnitude a k) := by
+  intro row member
+  simp only [supportedRows,List.mem_append,List.mem_map] at member
+  rcases member with ⟨i,_,rfl⟩ | ⟨X,_,rfl⟩
+  · have boundPos : 0 < factorRowMagnitude a k := factorRowMagnitude_pos positive
+    refine ⟨RationalEliminationScalarBounds.zero boundPos,fun j => ?_⟩
+    change Bounded _ (if j=i then 1 else 0)
+    split
+    · exact RationalEliminationScalarBounds.one boundPos
+    · exact RationalEliminationScalarBounds.zero boundPos
+  · refine ⟨(RationalEliminationScalarBounds.one (factorRowMagnitude_pos positive)).neg,fun j => ?_⟩
+    let e := (index n).symm (supportIso A w j).val
+    have indicator : Bounded 1 (if e ∈ X then 1 else 0) := by
+      split
+      · exact RationalEliminationScalarBounds.one (by decide)
+      · exact RationalEliminationScalarBounds.zero (by decide)
+    have scaled := (RationalEliminationScalarBounds.natural k).mul (weightsBound e)
+    change Bounded _ ((if e ∈ X then 1 else 0)-(k : ℚ)*(originalWeight A w e : ℚ))
+    simpa only [factorRowMagnitude,Nat.one_mul] using indicator.sub scaled
+
+/-- Price coordinates returned by the counted exact feasibility query have
+bounded magnitude in terms of the original rational components. -/
+theorem supportedEliminationWitness_bounded {n a : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 0 < a) (weightsBound : ∀ e, Bounded a (originalWeight A w e : ℚ)) (k : Nat)
+    {x : Fin (supportDimension A w) → ℚ}
+    (found : (RationalFourierMotzkin.solveCounted (supportDimension A w)
+      (supportedConstraints A w k)).1 = some x) :
+    ∀ i, Bounded (RationalFourierMotzkin.solutionMagnitude (supportDimension A w)
+      (factorRowMagnitude a k)) (x i) :=
+  RationalFourierMotzkin.solveCounted_bounded _ (factorRowMagnitude_pos positive) _
+    (supportedRows_bounded A w positive weightsBound _ k) found
 
 end DirectedFlowCutGap.RationalInstanceEdgeFactor

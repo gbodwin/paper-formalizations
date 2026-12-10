@@ -31,6 +31,21 @@ private theorem loss_le {n : ℕ} (A : Adjacency n) (w : Weights n) (e : Edge n)
 def family {n : ℕ} (A : Adjacency n) (w : Weights n) : RationalWeakFamily.History (Edge n) :=
   RationalOriginalEdgeFamily.adaptive A w (factor A w)
 
+/-- Use the prepared positive-support factor solver and retain its reached
+elimination work beside the exact original uniform family. -/
+def familyWithEliminationWork {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    RationalWeakFamily.History (Edge n) × Nat :=
+  let reached := RationalInstanceEdgeFactor.leastSupportedWithEliminationWork A w
+  (RationalOriginalEdgeFamily.adaptive A w (reached.1 : ℚ≥0),reached.2.2)
+
+theorem familyWithEliminationWork_value {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (familyWithEliminationWork A w).1 = family A w := by
+  simp only [familyWithEliminationWork,family,factor,RationalInstanceEdgeFactor.elimination_factor_exact]
+
+theorem familyWithEliminationWork_paid {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (familyWithEliminationWork A w).2 ≤ RationalInstanceEdgeFactor.eliminationBudget n :=
+  RationalInstanceEdgeFactor.leastSupportedWithEliminationWork_paid A w
+
 theorem family_spec {n : ℕ} (A : Adjacency n) (w : Weights n) :
     let L := (family A w).cuts
     0<L.length ∧ (∀ X ∈ L, Good A w X) ∧
