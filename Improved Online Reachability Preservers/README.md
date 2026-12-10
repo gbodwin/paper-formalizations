@@ -13386,7 +13386,7 @@ mass and minimizes both the excess and the individual unmarked overlap
 lengths, so either budget is feasible exactly when the canonical marking
 passes it.
 
-[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L412) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L110).
+[Dynamic repair with total overlap excess](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L491) · [Intermediate repair retaining every protected incidence](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L164) · [Original-average indexed half-five result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L184) · [Original-average distinct nonempty result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L200) · [Canonical choice for the protected-mass test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L71) · [Canonical choice for the overlap excess test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L119).
 
 **Half-five cleaning by connected blocks of opposite comparisons.**
 Join the four incidences supporting each opposite comparison and take
@@ -13423,7 +13423,7 @@ blockwise version can choose this estimate separately in each block
 before adding its retention bounds. It gives the same caps when the
 sum reaches \(119M/200\).
 
-[Charge only cells after the first](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L324) · [Nonempty-row credit for dynamic repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L391) · [Indexed original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L247) · [Distinct nonempty original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L264) · [Indexed blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L77) · [Distinct nonempty blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L92).
+[Charge only cells after the first](OnlineReachabilityPreservers/HalfFivePartnerForestRepair.lean#L324) · [Nonempty-row credit for dynamic repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L479) · [Indexed original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L247) · [Distinct nonempty original-average result](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L264) · [Indexed blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L77) · [Distinct nonempty blockwise result](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L92).
 
 **Nonempty-row credit in all three block estimates.**
 With the same \(M,P,T,E\), the half-mass estimate gives \(M+P+T\le2K\).
@@ -13442,4 +13442,27 @@ budget whenever any compatible marking pays it. Protecting the final
 unmarked incidence of a row loses three units of row credit and gains
 at least four units of protected-incidence credit.
 
-[Half-mass credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L284) · [Bounded-overlap credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L304) · [Canonical marking test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L178) · [Nonempty-row count across blocks](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L115) · [Dominance of credited block estimates](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L160).
+[Half-mass credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L284) · [Bounded-overlap credit](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L304) · [Canonical marking test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L187) · [Nonempty-row count across blocks](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L115) · [Dominance of credited block estimates](OnlineReachabilityPreservers/HalfFiveBlockNonemptyCredit.lean#L160).
+
+
+**Repair using the exact initial opposite-pair charge.**
+Let \(F\) be the sum, over unmarked opposite row pairs, of each
+pair's shared-label count minus one. On simple half-three-free rows
+this charge is at most the unmarked mass minus the number of nonempty
+unmarked rows. The deletion estimates can use \(F\) directly on
+any simple rows, including when the resulting numeric bound is small.
+For total mass \(M\), protected mass \(P\), retained mass \(K\),
+and overlap excess beyond two \(E\), the inequalities are
+\(2M\le 2K+F\) and \(9M+P\le 10K+3F+E\).
+If each unmarked opposite pair shares at most \(r+1\) labels, the
+bounded estimate is \(3(r+2)M+rP\le 2(2r+3)K+(r+2)F\).
+
+For simple half-five-free rows with positive original budgets at most
+\(M\), either \(100F\le81M\) or \(60F+20E\le61M+20P\)
+suffices for all four original-average caps, both budgets, and
+retention \(M/2000\). The literal theorem assumes distinct nonempty rows.
+This test passes under the canonical compatible marking whenever any
+compatible marking passes it. On simple half-two-free rows the initial
+charge splits exactly over closed opposite-comparison blocks.
+
+[Initial charge and row-count bound](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L383) · [Exact half-mass estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L339) · [Exact excess estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L356) · [Exact bounded-overlap estimate](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L374) · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L408) · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveProtectedDynamicRepair.lean#L434) · [Canonical marking test](OnlineReachabilityPreservers/HalfFiveCanonicalProtectedRepair.lean#L217) · [Sum of initial charges across blocks](OnlineReachabilityPreservers/HalfFiveBlockwiseOverlap.lean#L332).

@@ -335,4 +335,123 @@ theorem exists_bounded_partner_repair_with_protected_cells_and_nonempty_credit
     _ ≤ (2*(2*r+3))*U+(2*(2*r+3))*P := Nat.add_le_add_right mass _
     _ = _ := (Nat.mul_add ..).symm
 
+/-- Keep every protected cell with the exact initial-charge bound. -/
+theorem exists_partner_repair_with_protected_cells_of_initial_potential
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      2*(∑ i, (rows i).length) ≤
+        2*(∑ i, (kept i).length)+oppositePairOverlapPotential (unmarkedOppositeRows rows marks) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_of_initial_potential residual
+    (fun i => (sub i).nodup (simple i))
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  simp only [residual] at mass
+  exact ⟨kept,keptSub,allMarked,partnerUnique,by omega⟩
+
+/-- Keep every protected cell with the exact excess estimate. -/
+theorem exists_partner_repair_with_protected_overlap_excess_of_initial_potential (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      9*(∑ i, (rows i).length)+protectedIncidenceCount rows marks ≤
+        10*(∑ i, (kept i).length)+3*oppositePairOverlapPotential (unmarkedOppositeRows rows marks)+
+          oppositePairOverlapExcess (unmarkedOppositeRows rows marks) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_partner_repair_with_overlap_excess_of_initial_potential residual
+    (fun i => (sub i).nodup (simple i))
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  simp only [residual] at mass
+  exact ⟨kept,keptSub,allMarked,partnerUnique,by omega⟩
+
+/-- Keep every protected cell with the exact bounded-overlap estimate. -/
+theorem exists_bounded_partner_repair_with_protected_cells_of_initial_potential
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (marks : Fin p → V → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks) (r : ℕ)
+    (short : ∀ a ∈ orderedOppositePairs (unmarkedOppositeRows rows marks),
+      ((unmarkedOppositeRows rows marks a.1).toFinset ∩ (unmarkedOppositeRows rows marks a.2).toFinset).card ≤ r+1) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ i x, x ∈ rows i → marks i x ≠ none → x ∈ kept i) ∧ UniqueOppositePartnersAtVertices kept ∧
+      3*(r+2)*(∑ i, (rows i).length)+r*protectedIncidenceCount rows marks ≤
+        2*(2*r+3)*(∑ i, (kept i).length)+(r+2)*oppositePairOverlapPotential (unmarkedOppositeRows rows marks) := by
+  let residual := unmarkedOppositeRows rows marks
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  obtain ⟨small,smallSub,unique,mass⟩ := exists_bounded_partner_repair_of_initial_potential residual
+    (fun i => (sub i).nodup (simple i)) r short
+  obtain ⟨kept,keptSub,allMarked,partnerUnique,original,retained⟩ :=
+    merge_compatible_opposite_repair rows simple marks matched small smallSub unique
+  let M := ∑ i, (rows i).length
+  let A := ∑ i, (residual i).length
+  let P := protectedIncidenceCount rows marks
+  let F := oppositePairOverlapPotential residual
+  let K := ∑ i, (kept i).length
+  let U := ∑ i, (small i).length
+  change 3*(r+2)*A ≤ 2*(2*r+3)*U+(r+2)*F at mass
+  have hM : M = A+P := original
+  have hK : K = U+P := retained
+  refine ⟨kept,keptSub,allMarked,partnerUnique,?_⟩
+  change 3*(r+2)*M+r*P ≤ 2*(2*r+3)*K+(r+2)*F
+  rw [hM,hK]
+  calc
+    _ = 3*(r+2)*A+(2*(2*r+3))*P := by ring
+    _ ≤ (2*(2*r+3))*U+(r+2)*F+(2*(2*r+3))*P := Nat.add_le_add_right mass _
+    _ = _ := by ring
+
+/-- A sufficiently small initial opposite-pair charge gives original-average
+regularization. The excess branch also uses the protected mass and overlap excess. -/
+theorem regularization_list_frozen_half_five_of_initial_potential {n : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : let M := ∑ i, (rows i).length
+      let P := protectedIncidenceCount rows marks
+      let residual := unmarkedOppositeRows rows marks
+      let F := oppositePairOverlapPotential residual
+      let E := oppositePairOverlapExcess residual
+      100*F ≤ 81*M ∨ 60*F+20*E ≤ 61*M+20*P)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_partner_mass rows simple free _ hn hp dense long
+  dsimp only at paid
+  rcases paid with half | excess
+  · obtain ⟨kept,sub,_,unique,mass⟩ :=
+      exists_partner_repair_with_protected_cells_of_initial_potential rows simple marks matched
+    exact ⟨kept,sub,unique,by omega⟩
+  · obtain ⟨kept,sub,_,unique,mass⟩ :=
+      exists_partner_repair_with_protected_overlap_excess_of_initial_potential rows simple marks matched
+    exact ⟨kept,sub,unique,by omega⟩
+
+/-- The initial-charge test also fits distinct nonempty witnesses. -/
+theorem regularization_literal_frozen_half_five_of_initial_potential {n : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (marks : Fin p → Fin n → Option (Fin p)) (matched : MarkedOppositeCohorts rows marks)
+    (paid : let M := ∑ i, (rows i).length
+      let P := protectedIncidenceCount rows marks
+      let residual := unmarkedOppositeRows rows marks
+      let F := oppositePairOverlapPotential residual
+      let E := oppositePairOverlapExcess residual
+      100*F ≤ 81*M ∨ 60*F+20*E ≤ 61*M+20*P)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,simple,allowed,retain,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_initial_potential
+        rows (fun i => (valid i).2) free marks matched paid hn hp dense long)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,retain,upper,caps⟩
+
 end OnlineReachabilityPreservers

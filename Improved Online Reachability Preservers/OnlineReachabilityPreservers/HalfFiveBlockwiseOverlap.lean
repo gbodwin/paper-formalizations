@@ -328,4 +328,22 @@ theorem oppositePartnerRepairBound_le_sum_blocks (rows : Fin p → List V)
   rw [Nat.div_le_iff_le_mul_add_pred (by omega)]
   omega
 
+/-- Blockwise canonical marking makes the initial unmarked overlap charge additive. -/
+theorem sum_unmarkedOppositeBlockRows_overlapPotential (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 2)
+    (block : Fin p → V → C) (closed : OppositeComparisonsStayInBlocks rows block) :
+    (∑ c, oppositePairOverlapPotential
+      (unmarkedOppositeRows (oppositeBlockRows rows block c)
+        (maximalCompatibleOppositeMarks (oppositeBlockRows rows block c)))) =
+    oppositePairOverlapPotential (unmarkedOppositeRows rows (maximalCompatibleOppositeMarks rows)) := by
+  let residual := unmarkedOppositeRows rows (maximalCompatibleOppositeMarks rows)
+  have sub (i : Fin p) : (residual i).Sublist (rows i) := List.filter_sublist
+  have stay : OppositeComparisonsStayInBlocks residual block := by
+    intro i j x y forward backward
+    exact closed (listBefore_of_sublist (simple i) (sub i) forward)
+      (listBefore_of_sublist (simple j) (sub j) backward)
+  simp_rw [unmarkedOppositeBlockRows_eq rows simple block closed]
+  exact sum_oppositeBlockRows_overlapWeights residual (fun i => (sub i).nodup (simple i))
+    (localOrderAdmissible_of_sublist (half := true) simple sub free) block stay (· - 1)
+
 end OnlineReachabilityPreservers

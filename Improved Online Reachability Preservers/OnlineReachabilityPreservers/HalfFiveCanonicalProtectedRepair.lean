@@ -90,20 +90,29 @@ theorem exists_protected_mass_budget_iff_maximal_marks (rows : Fin p → List V)
 
 
 omit [Fintype V] in
-/-- Restricting ordered rows can only decrease the amount of opposite
-shared-label excess beyond two. -/
-theorem oppositePairOverlapExcess_le_of_sublist {rows kept : Fin p → List V}
-    (simple : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i)) :
-    oppositePairOverlapExcess kept ≤ oppositePairOverlapExcess rows := by
+private theorem sum_orderedOppositePairs_overlapWeight_le_of_sublist {rows kept : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
+    (weight : ℕ → ℕ) (mono : Monotone weight) :
+    (∑ a ∈ orderedOppositePairs kept, weight (((kept a.1).toFinset ∩ (kept a.2).toFinset).card)) ≤
+      ∑ a ∈ orderedOppositePairs rows, weight (((rows a.1).toFinset ∩ (rows a.2).toFinset).card) := by
   have incl (i : Fin p) : (kept i).toFinset ⊆ (rows i).toFinset := by
     intro x on
     exact List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp on))
   calc
-    _ ≤ ∑ a ∈ orderedOppositePairs kept, (((rows a.1).toFinset ∩ (rows a.2).toFinset).card-2) := by
+    _ ≤ ∑ a ∈ orderedOppositePairs kept, weight (((rows a.1).toFinset ∩ (rows a.2).toFinset).card) := by
       apply sum_le_sum
       intro a _
-      exact Nat.sub_le_sub_right (card_le_card (inter_subset_inter (incl a.1) (incl a.2))) _
+      exact mono (card_le_card (inter_subset_inter (incl a.1) (incl a.2)))
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (orderedOppositePairs_mono_of_sublist simple sub) (fun _ _ _ => Nat.zero_le _)
+
+omit [Fintype V] in
+/-- Restricting ordered rows can only decrease the amount of opposite
+shared-label excess beyond two. -/
+theorem oppositePairOverlapExcess_le_of_sublist {rows kept : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i)) :
+    oppositePairOverlapExcess kept ≤ oppositePairOverlapExcess rows :=
+  sum_orderedOppositePairs_overlapWeight_le_of_sublist simple sub (· - 2) (fun _ _ le =>
+    Nat.sub_le_sub_right le 2)
 
 /-- The canonical compatible marking also minimizes the amount of
 unmarked opposite overlap excess that the budget must pay for. -/
@@ -192,6 +201,38 @@ theorem exists_nonempty_credit_budget_iff_maximal_marks (rows : Fin p → List V
       (fun i x none => by_contra fun present => maximalCompatibleOppositeMarks_marks_of_compatible matched present none)
     have comparison := Nat.mul_le_mul_left 20 more
     omega
+  · intro paid
+    exact ⟨_,maximalCompatibleOppositeMarks_compatible rows,paid⟩
+
+omit [Fintype V] in
+/-- Restricting ordered rows can only decrease the actual initial charge. -/
+theorem oppositePairOverlapPotential_le_of_sublist {rows kept : Fin p → List V}
+    (simple : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i)) :
+    oppositePairOverlapPotential kept ≤ oppositePairOverlapPotential rows :=
+  sum_orderedOppositePairs_overlapWeight_le_of_sublist simple sub (· - 1) (fun _ _ le =>
+    Nat.sub_le_sub_right le 1)
+
+/-- The canonical compatible marking pays the initial-charge test exactly
+when some compatible marking pays it. -/
+theorem exists_initial_potential_budget_iff_maximal_marks (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) :
+    let M := ∑ i, (rows i).length
+    let pays := fun marks : Fin p → V → Option (Fin p) =>
+      let residual := unmarkedOppositeRows rows marks
+      let F := oppositePairOverlapPotential residual
+      let E := oppositePairOverlapExcess residual
+      100*F ≤ 81*M ∨ 60*F+20*E ≤ 61*M+20*protectedIncidenceCount rows marks
+    (∃ marks, MarkedOppositeCohorts rows marks ∧ pays marks) ↔ pays (maximalCompatibleOppositeMarks rows) := by
+  dsimp only
+  constructor
+  · rintro ⟨marks,matched,paid⟩
+    have residualSimple (i : Fin p) : (unmarkedOppositeRows rows marks i).Nodup :=
+      List.filter_sublist.nodup (simple i)
+    have sub := unmarkedOppositeRows_maximal_sublist matched
+    have potential := oppositePairOverlapPotential_le_of_sublist residualSimple sub
+    have excess := oppositePairOverlapExcess_le_of_sublist residualSimple sub
+    have protectedMass := protectedIncidenceCount_le_maximalCompatibleOppositeMarks matched
+    exact paid.imp (by omega) (by omega)
   · intro paid
     exact ⟨_,maximalCompatibleOppositeMarks_compatible rows,paid⟩
 
