@@ -6681,6 +6681,20 @@ Every occupied cell lies on an undirected incidence cycle.
 · [No incidence leaves](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L504)
 · [Incidence cycle through each occupied cell](OnlineReachabilityPreservers/HalfSixTerminalIncidenceBlocks.lean#L545).
 
+For the half-six output-average problem, the finite-separator reduction
+selects one connected ordered block. The block keeps both original budgets and at
+least two fifths of each original mean. At the connected-core threshold
+of \(97\max(n,p)\), the selected block has no separator of at most three
+endpoints, has minimum degree and minimum row length at least 47, and
+satisfies the joint lower bound at its own averages. A factor-\(K\)
+cleaner for this class gives factor \(5K\) on connected dense cores.
+The cleaner on this class is still an open proof obligation.
+[Finite-separator selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L431)
+· [Restricted cleaning statement](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L543)
+· [Connected-core reduction](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L553)
+· [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L592)
+· [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L609).
+
 | Source | Mathematical obligation |
 | --- | --- |
 | Definition 2 | Half-\(k\)-bridge-free means no bridge of size at most \(k\) whose last arc precedes the river. |

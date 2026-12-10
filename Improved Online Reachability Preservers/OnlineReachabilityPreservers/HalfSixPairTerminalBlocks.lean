@@ -752,6 +752,26 @@ private theorem exists_copy_count_for_doubled_mean {n₀ p₀ n p M mass bound :
     exact le_min candidateMass cappedMass
   exact ⟨t, tPos, nCopies, pCopies, massCopies, enough⟩
 
+/-- Keep the original copy mass cap while using the doubled mean comparisons. -/
+theorem exists_output_caps_from_doubled_path_block {n₀ p₀ n p M bound k : ℕ} {half : Bool}
+    (paths : Fin p₀ → List (Fin n₀)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (caps : listOutputAverageCaps paths)
+    (hn₀ : 0 < n₀) (hp₀ : 0 < p₀) (nFit : n₀ ≤ n) (pFit : p₀ ≤ p)
+    (positive : 0 < ∑ i, (paths i).length) (mFit : (∑ i, (paths i).length) ≤ M)
+    (boundLarge : 2 ≤ bound)
+    (nMean : 2 * M * n₀ ≤ bound * (∑ i, (paths i).length) * n)
+    (pMean : 2 * M * p₀ ≤ bound * (∑ i, (paths i).length) * p) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ bound * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨t,tPos,tN,tP,tMass,lower⟩ := exists_copy_count_for_doubled_mean hn₀ hp₀
+    nFit pFit positive mFit boundLarge nMean pMean
+  obtain ⟨clean,cleanSimple,cleanFree,mass,cleanCaps,_⟩ :=
+    exists_disjoint_list_copies_output_caps paths tPos simple allowed caps
+  refine ⟨_,tN,_,tP,clean,cleanSimple,cleanFree,?_,?_,cleanCaps⟩
+  · rwa [mass]
+  · rwa [mass]
+
 /-- A cleaner of factor `K` on the restricted pair-terminal blocks
 suffices for connected dense cores at factor `5 * K`. -/
 theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_combined_degree {K : ℕ}
@@ -807,19 +827,10 @@ theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_combined_
     _ ≤ _ := mean.trans <| by
       rw [Nat.mul_assoc 5 K H.mass]
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ retained)
-  obtain ⟨t,tPos,tN,tP,tMass,lower⟩ := exists_copy_count_for_doubled_mean vPos qPos
+  exact exists_output_caps_from_doubled_path_block (half := true) H.paths cleanSimple cleanFree caps vPos qPos
     (vFit.trans nFit) (qFit.trans pFit) (Nat.pos_of_mul_pos_left productPos) (hUpper.trans gUpper)
     (by have := Nat.pos_of_mul_pos_right productPos; omega : 2 ≤ 5 * K)
     (lift vFit nMean) (lift qFit pMean)
-  obtain ⟨out,outSimple,outFree,mass,outCaps,_⟩ :=
-    exists_disjoint_list_copies_output_caps (half := true) H.paths tPos cleanSimple cleanFree caps
-  refine ⟨t * H.vertices,tN,t * H.rows,tP,out,outSimple,outFree,?_,?_,outCaps⟩
-  · change F.mass ≤ _
-    rw [mass]
-    exact lower
-  · change _ ≤ F.mass
-    rw [mass]
-    exact tMass
 
 /-- A cleaner for dense pair-terminal blocks with minimum degree 41
 suffices for connected dense incidence cores, at most tripling the

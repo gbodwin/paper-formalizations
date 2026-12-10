@@ -4392,13 +4392,13 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   occur in more than one branch. Subtracting two before counting each branch
   preserves the exact total endpoint debit and does not increase either
   separate budget debit.
-  [Contact with both deleted endpoints](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L83)
-  · [Connected branches](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L329)
-  · [Incidence coverage](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L290)
-  · [Separate budget debits](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L227)
-  · [Exact total debit](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L466)
-  · [Strict descent](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L356)
-  · [No proper pair cut](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L397).
+  [Contact with both deleted endpoints](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L90)
+  · [Connected branches](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L336)
+  · [Incidence coverage](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L297)
+  · [Separate budget debits](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L234)
+  · [Exact total debit](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L473)
+  · [Strict descent](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L363)
+  · [No proper pair cut](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L404).
 
   Repeat single and pair cuts, choosing a branch with positive score.
   The score subtracts twice the total endpoint debit and weighted debits
@@ -4430,14 +4430,39 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Pair-terminal dimensions](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L366)
   · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L680)
   · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L697)
-  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L841).
+  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L852).
   [Floors at the original averages](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L664)
   · [Dense minimum-degree bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L706)
-  · [Reduction with minimum degree 41](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L827).
+  · [Reduction with minimum degree 41](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L838).
   [Joint degree lower bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L545)
   · [Half of the block average on one side](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L550)
   · [Block satisfying the joint bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L566)
-  · [Reduction with the joint bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L757).
+  · [Reduction with the joint bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L777).
+
+  The decomposition also works with any fixed cutoff \(t\ge2\) on the size of
+  an incidence separator. It restores the cut endpoints to each residual
+  component of a minimum separator. The score uses debits above \(t\) and
+  pays for branches with at most \(t\) endpoints. One can use a cost
+  \(C\ge2\lfloor t^2/4\rfloor\). For connected simple input of mass
+  greater than \(10C\max(n,p)\), the selected block still fits both budgets,
+  preserves the half-bridge cutoff, and keeps at least two fifths of both
+  original means. It has no separator of size at most \(t\), satisfies the
+  joint degree bound, and increases the pointwise floors to
+  \(\lfloor 2M/(5n)\rfloor+C+1\) and \(\lfloor 2M/(5p)\rfloor+C+1\).
+  At \(t=4\), choosing \(C=8\) fits the existing connected-core density
+  threshold. A factor-\(K\) output-average cleaner for these blocks with
+  both minimum degrees at least 47 gives factor \(5K\) on the connected
+  dense cores. The cleaner on this restricted class remains open.
+  [Residual components reconnect](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L336)
+  · [Branch budget debits](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L289)
+  · [Branch mass coverage](OnlineReachabilityPreservers/HalfSixFiniteEndpointCuts.lean#L311)
+  · [Finite-cut terminal selection](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L431)
+  · [Reduction through four-endpoint cuts](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L553).
+  The existing incidence-core and connected-component transfers compose
+  this restricted cleaner with the full indexed and distinct nonempty
+  half-six output-average statements.
+  [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L592)
+  · [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L609).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints

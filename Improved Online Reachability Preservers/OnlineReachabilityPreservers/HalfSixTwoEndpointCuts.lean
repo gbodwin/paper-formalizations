@@ -16,14 +16,11 @@ private theorem walk_end_in_closed_set {V : Type*} {G : SimpleGraph V} {u v : V}
   | nil => exact start
   | cons e tail ih => exact ih (closed e start)
 
-/-- A component after deleting two endpoints must meet the first endpoint
-if deleting the second endpoint alone leaves a route to it. -/
-theorem exists_contact_of_double_incidence_deletion {V : Type*} (G : SimpleGraph V)
-    {u v x : V} (xu : x ≠ u)
-    (route : (G.deleteIncidenceSet v).Reachable x u) :
-    ∃ y, G.Adj u y ∧
-      ((G.deleteIncidenceSet v).deleteIncidenceSet u).Reachable x y := by
-  let H := (G.deleteIncidenceSet v).deleteIncidenceSet u
+/-- A walk to a marked endpoint contacts its residual starting component. -/
+theorem exists_contact_of_incidence_deletion {V : Type*} (G : SimpleGraph V)
+    {u x : V} (xu : x ≠ u) (route : G.Reachable x u) :
+    ∃ y, G.Adj u y ∧ (G.deleteIncidenceSet u).Reachable x y := by
+  let H := G.deleteIncidenceSet u
   let C := H.connectedComponentMk x
   have uOutside : u ∉ C.supp := by
     intro on
@@ -34,18 +31,28 @@ theorem exists_contact_of_double_incidence_deletion {V : Type*} (G : SimpleGraph
     | nil => exact xu rfl
     | cons e tail => exact (SimpleGraph.deleteIncidenceSet_adj.mp e).2.1 rfl
   by_contra absent
-  have closed : ∀ ⦃a b⦄, (G.deleteIncidenceSet v).Adj a b → a ∈ C.supp → b ∈ C.supp := by
+  have closed : ∀ ⦃a b⦄, G.Adj a b → a ∈ C.supp → b ∈ C.supp := by
     intro a b step on
     have away : a ≠ u := fun eq => uOutside (eq ▸ on)
     by_cases atCut : b = u
     · subst b
-      exact (absent ⟨a, (SimpleGraph.deleteIncidenceSet_adj.mp step).1.symm,
+      exact (absent ⟨a, step.symm,
         (SimpleGraph.ConnectedComponent.eq.mp ((C.mem_supp_iff a).mp on)).symm⟩).elim
     · have edge : H.Adj a b := SimpleGraph.deleteIncidenceSet_adj.mpr ⟨step, away, atCut⟩
       exact (C.mem_supp_iff b).mpr
         ((SimpleGraph.ConnectedComponent.connectedComponentMk_eq_of_adj edge).symm.trans ((C.mem_supp_iff a).mp on))
   obtain ⟨walk⟩ := route
   exact uOutside (walk_end_in_closed_set walk closed ((C.mem_supp_iff x).mpr rfl))
+
+/-- A component after deleting two endpoints must meet the first endpoint
+if deleting the second endpoint alone leaves a route to it. -/
+theorem exists_contact_of_double_incidence_deletion {V : Type*} (G : SimpleGraph V)
+    {u v x : V} (xu : x ≠ u)
+    (route : (G.deleteIncidenceSet v).Reachable x u) :
+    ∃ y, G.Adj u y ∧
+      ((G.deleteIncidenceSet v).deleteIncidenceSet u).Reachable x y := by
+  obtain ⟨y, around, connected⟩ := exists_contact_of_incidence_deletion (G.deleteIncidenceSet v) xu route
+  exact ⟨y, (SimpleGraph.deleteIncidenceSet_adj.mp around).1, connected⟩
 
 /-- In a graph connected after any single deletion, every component outside
 a pair of deleted endpoints has a neighbor of each endpoint. -/
