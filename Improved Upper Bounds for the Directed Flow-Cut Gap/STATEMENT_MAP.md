@@ -1677,3 +1677,14 @@ cross-target comparisons reached by greedy placement, clipped group minima,
 and original-weight quota checks and cuts. The source polynomial uses
 the declared retained-cell cost model. The general fallback construction and
 complete addressed-machine time remain separate.
+
+### Literal default draw through the aligned dispatcher
+
+`GuardedAlignedDefaultDraw.sampleBits_le` bounds the tape required by either
+an admitted short family or the existing general family using a budget fixed
+by the literal source length. `drawBits_enough` gives a valid original cut,
+the exact unread suffix, and bounded recorded mask writing on every
+sufficient tape. `literalLaw_spec` proves zero failure on the fixed fair
+tape and a factor-sixteen marginal bound at the original total weight.
+This proof still uses the selected family constructor and leaves its complete
+bit time separate.
