@@ -178,7 +178,8 @@ theorem regularization_literal_frozen_half_five_of_capped_degrees {n p w : ℕ}
         (fun i => (valid i).2) free hn hp dense long positive cohortBudget degreeCap bounded)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
-private theorem half_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
+/-- The path-only mass margin at a seven-thirteenths starting fraction. -/
+theorem half_full_path_only_margin {M K R a : ℕ} (pos : 0 < M)
     (lower : 7 * M ≤ 13 * K) (upper : K ≤ M) (split : R + a = K)
     (path : 8 * M * a ≤ K ^ 2) :
     2002 * M ≤ 4000 * R := by

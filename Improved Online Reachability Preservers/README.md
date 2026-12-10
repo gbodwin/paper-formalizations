@@ -13686,7 +13686,7 @@ this allows mixed-incidence erasure of size \(C\) whenever
 with positive original budgets at most \(M\) and has a distinct nonempty
 variant.
 
-[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L98) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L115) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L161) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L201).
+[Sequential fitting](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L122) · [Partner repair criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L139) · [Indexed mixed-overlap criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L185) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L225).
 
 **Count the erased incidences used by the long-pair charge.**
 Of the \(C\) erased incidences, let \(B\) count those with a later long
@@ -13696,7 +13696,7 @@ can use only these erased incidences. The refined repair retains mass
 the same \(M/2000\) retention, both budgets, and all four original-average
 caps under \(366C+61B\le9M\).
 
-[Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L140) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L179).
+[Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L164) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L203).
 
 **Use the exact forest and overlap charges within each closed block.**
 For any compatible marking, let \(P\) be the number of protected
@@ -13732,7 +13732,7 @@ density and positive budget hypotheses, the indexed and distinct
 nonempty witnesses preserve both budgets and all four original-average
 caps.
 
-[Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
+[Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L107) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
 
 **Keep every aligned piece when the retained rows leave room.**
 For a partner-unique restriction of mass \(K\) on \(r\) original rows,
@@ -13816,4 +13816,26 @@ protected overlap-charge condition \(104F\le99M+39P\) gives another
 indexed witness with the same caps and retention and without a block
 partition premise.
 
-[Occurrence counts across pieces](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L232) · [Fit from seven thirteenths](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L204) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L250) · [Indexed overlap-charge witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L271) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L288).
+[Occurrence counts across pieces](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L232) · [Fit from seven thirteenths](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L205) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L251) · [Indexed overlap-charge witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L272) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L289).
+
+**Use only the labels occupied by the repaired rows.**
+If simple rows of total mass \(K\) occupy \(S\) vertex labels and have at
+most one opposite partner per incidence, packing opposite cohorts into
+degree copies of width \(D\ge2\) uses at most
+\(S+K/(D-1)\) occupied copies. Each original label accounts for at
+most one first copy, and every later copy contains at least \(D-1\)
+incidences. The aligned path trim also bounds each retained degree by
+its value before the split.
+
+For simple half-five-free input occupying at most \(5n/6\) labels, with
+positive budgets \(n,p\le M\), a seven-thirteenths partner repair gives a
+cleaning with both original budgets, all four original-average caps, and
+retention \(M/2000\).
+In the dense case, the proof retains exactly \(\lceil7M/13\rceil\) incidences
+before the path trim and uses the remaining label budget for the degree copies.
+This applies to closed overlap blocks in which all opposite overlaps
+within a block are at most six or all are at least seven. The input
+may have degrees above the original cap, and the long overlaps may
+exceed the original path width.
+
+[Count occupied copies](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L30) · [Fit copied degrees](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L88) · [Bound degrees after the path trim](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Five-sixths support criterion](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L178) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L230) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L258).

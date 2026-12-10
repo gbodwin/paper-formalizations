@@ -56,7 +56,7 @@ theorem regularization_list_frozen_half_five_of_packed_fitting_with_row_slack {n
     pieceSimple pieceFree pieceUnique hn hp dense long width piecesFit (by rwa [mass]) (by rwa [mass])
 
 /-- Shrink a partner-unique system to an exact mass by erasing occupied cells. -/
-private theorem exists_partner_unique_sublist_of_exact_mass {n p S : ℕ}
+theorem exists_partner_unique_sublist_of_exact_mass {n p S : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (unique : UniqueOppositePartnersAtVertices rows) (room : S ≤ ∑ i, (rows i).length) :
     ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧

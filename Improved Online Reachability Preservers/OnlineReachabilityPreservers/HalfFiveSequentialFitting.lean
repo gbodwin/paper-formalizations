@@ -36,8 +36,8 @@ private theorem path_only_fit_margin {M K R a : ℕ} (positive : 0 < M)
   exact_mod_cast (show (14 : ℝ) * (M : ℝ) ≤ 27 * (R : ℝ) by linarith only [cancelled])
 
 /-- Aligned path splitting and quadratic trimming fit the original row
-budget while preserving the half-five and opposite-partner conditions. -/
-theorem exists_aligned_path_pieces_with_fitted_budget {n p M : ℕ}
+budget while preserving half-five and bounding every degree by its original value. -/
+theorem exists_aligned_path_pieces_with_fitted_budget_and_degrees {n p M : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
     (hp : 0 < p) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M) :
@@ -45,13 +45,15 @@ theorem exists_aligned_path_pieces_with_fitted_budget {n p M : ℕ}
       (∀ i, (fitted i).Nodup) ∧ HalfBridgeFree (Before fitted) 5 ∧
       UniqueOppositePartnersAtVertices fitted ∧ (∀ i, (fitted i).length ≤ 4 * M / p) ∧
       (∑ i, (fitted i).length) + loss = ∑ i, (rows i).length ∧
-      8 * M * loss ≤ (∑ i, (rows i).length) ^ 2 := by
+      8 * M * loss ≤ (∑ i, (rows i).length) ^ 2 ∧
+      (∀ v, (occurrences (fun i => (fitted i).toFinset) v).card ≤
+        (occurrences (fun i => (rows i).toFinset) v).card) := by
   classical
   let L := 4 * M / p
   let threshold := L / 2 + 1
   have Lpos : 0 < L := (four_average_width hp long).1
-  obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, remainder⟩ :=
-    split_of_local_opposite_partners_with_profile rows simple free unique Lpos
+  obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, degrees, remainder⟩ :=
+    split_of_local_opposite_partners_with_profile_and_degrees rows simple free unique Lpos
   let J := Σₗ i : Fin p, Fin (sizes i)
   let full : Finset J := univ.filter fun i => L / 2 < (pieces i).length
   have rest : (univ \ full).card ≤ p := by
@@ -89,9 +91,31 @@ theorem exists_aligned_path_pieces_with_fitted_budget {n p M : ℕ}
   have selectedUnique : UniqueOppositePartnersAtVertices selected := by
     intro x i j k first second
     exact order.injective (Subtype.ext (pieceUnique first second))
+  have selectedDegree (v : Fin n) : (occurrences (fun i => (selected i).toFinset) v).card ≤
+      (occurrences (fun i => (rows i).toFinset) v).card := by
+    rw [← degrees v]
+    apply card_le_card_of_injOn (fun i => (order i).val) _ (Subtype.val_injective.comp order.injective).injOn
+    intro i on
+    exact (mem_occurrences (marks := fun j => (pieces j).toFinset)).mpr
+      ((mem_occurrences (marks := fun j => (selected j).toFinset)).mp on)
   rw [mass] at massSelected loss
   exact ⟨q, fits, selected, _, fun i => pieceSimple (order i).val, selectedFree, selectedUnique,
-    fun i => width (order i).val, massSelected, loss⟩
+    fun i => width (order i).val, massSelected, loss, selectedDegree⟩
+
+/-- Aligned path splitting and quadratic trimming fit the original row
+budget while preserving the half-five and opposite-partner conditions. -/
+theorem exists_aligned_path_pieces_with_fitted_budget {n p M : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (long : p ≤ M) (upper : (∑ i, (rows i).length) ≤ M) :
+    ∃ q ≤ p, ∃ fitted : Fin q → List (Fin n), ∃ loss : ℕ,
+      (∀ i, (fitted i).Nodup) ∧ HalfBridgeFree (Before fitted) 5 ∧
+      UniqueOppositePartnersAtVertices fitted ∧ (∀ i, (fitted i).length ≤ 4 * M / p) ∧
+      (∑ i, (fitted i).length) + loss = ∑ i, (rows i).length ∧
+      8 * M * loss ≤ (∑ i, (rows i).length) ^ 2 := by
+  obtain ⟨q, fits, fitted, loss, fittedSimple, fittedFree, fittedUnique, width, mass, trim, _⟩ :=
+    exists_aligned_path_pieces_with_fitted_budget_and_degrees rows simple free unique hp long upper
+  exact ⟨q, fits, fitted, loss, fittedSimple, fittedFree, fittedUnique, width, mass, trim⟩
 
 /-- First fit the path budget, then pack and trim vertices using only the
 mass of the already fitted paths. -/
