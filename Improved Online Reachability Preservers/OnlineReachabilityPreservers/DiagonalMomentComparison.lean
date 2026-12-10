@@ -1,12 +1,14 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
+import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.NumberTheory.Bertrand
 import OnlineReachabilityPreservers.AllSizeLiteralFeasibility
 import OnlineReachabilityPreservers.DistinctPathBudgets
 import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.OrderedLatticeAsymptoticGap
 import OnlineReachabilityPreservers.PrimeMomentFullRows
+import OnlineReachabilityPreservers.QuadraticThreeRows
 
-/-! Compare the literal half maximum and a regular full witness at comparable budgets. -/
+/-! Compare the literal half maximum and regular full witnesses at comparable and quadratic-scale budgets. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -135,15 +137,15 @@ theorem localOrderDistinctExtremal_full_diagonal_moment_comparison (k : ℕ) (fo
         simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) (show 1≤k+1 by omega))))
         (Nat.cast_nonneg n)
 
-private theorem literal_full_extend_with_reserve {m n p k : ℕ}
-    (rows : Fin m → List (Fin m)) (distinct : Function.Injective rows)
+private theorem literal_full_extend_with_reserve {mV mP n p k : ℕ}
+    (rows : Fin mP → List (Fin mV)) (distinct : Function.Injective rows)
     (valid : ∀ i, rows i≠[] ∧ (rows i).Nodup) (free : BridgeFree (Before rows) k)
-    (fitsV : m≤n) (fitsP : m≤p) (reserve : p≤(n-m)^2/4) :
+    (fitsV : mV≤n) (fitsP : mP≤p) (reserve : p≤(n-mV)^2/4) :
     ∃ padded : Fin p → List (Fin n), Function.Injective padded ∧
       (∀ i, padded i≠[] ∧ (padded i).Nodup) ∧ BridgeFree (Before padded) k ∧
       (∑ i, (rows i).length)≤∑ i, (padded i).length := by
-  let v := n-m
-  let r := p-m
+  let v := n-mV
+  let r := p-mP
   have capacity : r≤v+max (2*(v-1)) (v^2/4) :=
     le_trans (Nat.sub_le _ _) (reserve.trans
       ((le_max_right _ _).trans (Nat.le_add_left _ _)))
@@ -151,12 +153,12 @@ private theorem literal_full_extend_with_reserve {m n p k : ℕ}
   obtain ⟨padded,unique,well,allowed,total⟩ :=
     exists_literal_full_disjoint_union rows spare distinct spareDistinct valid spareValid
       free (fun d _ => spareFree d)
-  have witness : ∃ padded : Fin (m+r) → List (Fin (m+v)), Function.Injective padded ∧
+  have witness : ∃ padded : Fin (mP+r) → List (Fin (mV+v)), Function.Injective padded ∧
       (∀ i, padded i≠[] ∧ (padded i).Nodup) ∧ BridgeFree (Before padded) k ∧
       (∑ i, (rows i).length)≤∑ i, (padded i).length :=
     ⟨padded,unique,well,allowed,total ▸ Nat.le_add_right _ _⟩
-  have vertices : m+v=n := Nat.add_sub_of_le fitsV
-  have labels : m+r=p := Nat.add_sub_of_le fitsP
+  have vertices : mV+v=n := Nat.add_sub_of_le fitsV
+  have labels : mP+r=p := Nat.add_sub_of_le fitsP
   exact vertices ▸ labels ▸ witness
 
 /-- At a fixed budget ratio, the same exponent controls the literal
@@ -427,5 +429,202 @@ theorem localOrderDistinctExtremal_full_comparable_packed_comparison
     rw [realMass,mul_one]
     exact massReal.trans ((by linarith only [Dlarge] : E≤D+E).trans
       (le_mul_of_one_le_right (by linarith only [Dlarge,Epos]) factor))
+
+private theorem quadratic_dyadic_budget_scale {a b A : ℕ}
+    (bLarge : 2 ≤ b) (order : b ≤ a) (Apos : 0 < A)
+    (below : b^5 ≤ A*a^4) (above : a^4 ≤ A*b^5) :
+    ∃ e : ℕ, let q := 2^e
+      2*q^4 ≤ b ∧ 2*q^5 ≤ a ∧ b ≤ (128*A)*q^4 ∧ a ≤ (128*A)*q^5 := by
+  let u := Nat.log 16 (b/2)
+  let v := Nat.log 32 (a/2)
+  let e := min u v
+  let q := 2^e
+  have bPos : 0 < b/2 := by omega
+  have aPos : 0 < a/2 := by omega
+  have qFour : q^4 = 16^e := by dsimp [q]; rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+  have qFive : q^5 = 32^e := by dsimp [q]; rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+  have fourFit : q^4 ≤ b/2 := by
+    rw [qFour]
+    exact (Nat.pow_le_pow_right (by decide) (min_le_left u v)).trans
+      (Nat.pow_log_le_self 16 bPos.ne')
+  have fiveFit : q^5 ≤ a/2 := by
+    rw [qFive]
+    exact (Nat.pow_le_pow_right (by decide) (min_le_right u v)).trans
+      (Nat.pow_log_le_self 32 aPos.ne')
+  have twoFour : 2*q^4 ≤ b := by omega
+  have twoFive : 2*q^5 ≤ a := by omega
+  have scaleConstant : 64 ≤ 128*A := by omega
+  have aPower : A*32^5 ≤ (128*A)^4 := calc
+    _ ≤ A^4*32^5 := Nat.mul_le_mul_right _ (Nat.le_self_pow (by decide) _)
+    _ ≤ A^4*128^4 := Nat.mul_le_mul_left _ (by decide)
+    _ = _ := by ring
+  have bPower : A*64^4 ≤ (128*A)^5 := calc
+    _ ≤ A^5*64^4 := Nat.mul_le_mul_right _ (Nat.le_self_pow (by decide) _)
+    _ ≤ A^5*128^5 := Nat.mul_le_mul_left _ (by decide)
+    _ = _ := by ring
+  refine ⟨e, twoFour, twoFive, ?_⟩
+  rcases le_total u v with uSmall | vSmall
+  · have bound : b/2 < 16 * q^4 := by
+      rw [qFour, show e = u from min_eq_left uSmall, mul_comm, ← pow_succ]
+      exact Nat.lt_pow_succ_log_self (by decide) _
+    have bBound : b ≤ 32*q^4 := by omega
+    have aBound : a^4 ≤ ((128*A)*q^5)^4 := calc
+      _ ≤ A*b^5 := above
+      _ ≤ A*(32*q^4)^5 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left bBound 5)
+      _ = (A*32^5)*q^20 := by ring
+      _ ≤ (128*A)^4*q^20 := Nat.mul_le_mul_right _ aPower
+      _ = _ := by ring
+    exact ⟨bBound.trans (Nat.mul_le_mul_right _ (by omega)), (Nat.pow_le_pow_iff_left (by decide)).mp aBound⟩
+  · have bound : a/2 < 32 * q^5 := by
+      rw [qFive, show e = v from min_eq_right vSmall, mul_comm, ← pow_succ]
+      exact Nat.lt_pow_succ_log_self (by decide) _
+    have aBound : a ≤ 64*q^5 := by omega
+    have bBound : b^5 ≤ ((128*A)*q^4)^5 := calc
+      _ ≤ A*a^4 := below
+      _ ≤ A*(64*q^5)^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left aBound 4)
+      _ = (A*64^4)*q^20 := by ring
+      _ ≤ (128*A)^5*q^20 := Nat.mul_le_mul_right _ bPower
+      _ = _ := by ring
+    exact ⟨(Nat.pow_le_pow_iff_left (by decide)).mp bBound, aBound.trans (Nat.mul_le_mul_right _ scaleConstant)⟩
+
+private theorem half_three_mass_at_quadratic_scale {n p q B : ℕ}
+    (qPos : 0 < q) (Bpos : 0 < B)
+    (small : min n p ≤ B*q^4) (large : max n p ≤ B*q^5)
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 3) :
+    (∑ i, (rows i).length) ≤ 16*B^2*q^6 := by
+  have prod : n*p ≤ (B*q^4)*(B*q^5) := by
+    rcases le_total n p with le | gt
+    · rw [min_eq_left le] at small
+      rw [max_eq_right le] at large
+      exact Nat.mul_le_mul small large
+    · rw [min_eq_right gt] at small
+      rw [Nat.mul_comm n p]
+      exact Nat.mul_le_mul small (by rwa [max_eq_left gt] at large)
+  rcases half_three_mass_cubic_or_linear rows simple half le_rfl with linear | cubic
+  · have cap : 8*(n+p) ≤ 16*B^2*q^6 := calc
+      _ ≤ 8*(B*q^5+B*q^5) := Nat.mul_le_mul_left _
+        (Nat.add_le_add ((le_max_left _ _).trans large) ((le_max_right _ _).trans large))
+      _ = 16*(B*q^5) := by ring
+      _ ≤ 16*(B^2*q^6) := Nat.mul_le_mul_left _ (Nat.mul_le_mul
+        (Nat.le_self_pow (by decide) _) (Nat.pow_le_pow_right qPos (by decide)))
+      _ = _ := by ring
+    exact linear.trans cap
+  · apply (Nat.pow_le_pow_iff_left (by decide : (3:ℕ) ≠ 0)).mp
+    calc
+      _ ≤ 1024*(n*p)^2 := cubic
+      _ ≤ 1024*((B*q^4)*(B*q^5))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left prod _)
+      _ = (1024*B^4)*q^18 := by ring
+      _ ≤ (16^3*B^6)*q^18 := Nat.mul_le_mul_right _
+        (Nat.mul_le_mul (by decide) (Nat.pow_le_pow_right Bpos (by decide)))
+      _ = _ := by ring
+
+/-- At cutoff three, budgets whose fourth and fifth powers are within a
+fixed factor have a regular full witness carrying a constant share of
+the literal half maximum. All caps use the witness's own averages. -/
+theorem localOrderDistinctExtremal_full_three_at_quadratic_scale (A : ℕ) (Apos : 0 < A)
+    {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (below : (min n p)^5 ≤ A*(max n p)^4)
+    (above : (max n p)^4 ≤ A*(min n p)^5)
+    (eligible : ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 3) :
+    ∃ half : Fin p → List (Fin n), Function.Injective half ∧
+      (∀ i, half i ≠ [] ∧ (half i).Nodup) ∧ HalfBridgeFree (Before half) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (half i).length) ∧
+      ∃ v ≤ n, ∃ r ≤ p, ∃ full : Fin r → List (Fin v), Function.Injective full ∧
+        (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
+        listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
+        (∑ i, (half i).length) ≤ 16*(128*A)^2*(4*(128*A))^2*(∑ i, (full i).length) := by
+  let a := max n p
+  let b := min n p
+  let B := 128*A
+  have Bpos : 0 < B := by positivity
+  have Blarge : 1 ≤ 4*B := by omega
+  obtain ⟨half, distinct, valid, free, best, dense, _⟩ :=
+    localOrderDistinctExtremal_isDense (k := 3) true hp eligible
+  refine ⟨half, distinct, valid, free, best, ?_⟩
+  have smallWitness (mass : (∑ i, (half i).length) ≤ 16*B^2*(4*B)^2) :
+      ∃ v ≤ n, ∃ r ≤ p, ∃ full : Fin r → List (Fin v), Function.Injective full ∧
+        (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
+        listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
+        (∑ i, (half i).length) ≤ 16*B^2*(4*B)^2*(∑ i, (full i).length) := by
+    obtain ⟨unique, present, allowed, count⟩ := diagonal_singletons 1 3
+    refine ⟨1, hn, 1, hp, (fun i => [i]), unique, present, allowed, diagonal_singletons_caps (by decide), ?_, ?_⟩
+    · rw [count]
+      exact hn.trans_le dense
+    · simpa only [count, Nat.mul_one] using mass
+  by_cases bLarge : 2 ≤ b
+  · obtain ⟨e, smallFit, largeFit, smallBound, largeBound⟩ :=
+      quadratic_dyadic_budget_scale bLarge (min_le_max (a := n) (b := p)) Apos below above
+    let q := 2^e
+    have qPos : 0 < q := by positivity
+    have massBound := half_three_mass_at_quadratic_scale qPos Bpos smallBound largeBound half
+      (fun i => (valid i).2) free
+    by_cases qLarge : 4*B ≤ q^3
+    · have ePos : e ≠ 0 := by
+        intro zero
+        have eq : q = 1 := by simp [q,zero]
+        rw [eq, one_pow] at qLarge
+        omega
+      let : Fact (Nat.Prime 2) := ⟨by decide⟩
+      let K := GaloisField 2 e
+      let : Fintype K := Fintype.ofFinite K
+      have card : Fintype.card K = q := (Nat.card_eq_fintype_card).symm.trans (GaloisField.card 2 e ePos)
+      have powerOrder : q^4 ≤ q^5 := Nat.pow_le_pow_right qPos (by decide)
+      obtain ⟨v, r, len, degree, shape, vFit, rFit, left, lenPos, product⟩ : ∃ v r len degree : ℕ,
+          ((v = q^4 ∧ r = q^5 ∧ len = q ∧ degree = q^2) ∨
+            (v = q^5 ∧ r = q^4 ∧ len = q^2 ∧ degree = q)) ∧
+          2*v ≤ n ∧ r ≤ p ∧ q^4 ≤ v ∧ 0 < len ∧ r*len = q^6 := by
+        rcases le_total n p with order | order
+        · exact ⟨q^4, q^5, q, q^2, Or.inl ⟨rfl,rfl,rfl,rfl⟩,
+            by simpa [b,min_eq_left order] using smallFit,
+            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [a,max_eq_right order] using largeFit),
+            le_rfl, qPos, by ring⟩
+        · exact ⟨q^5, q^4, q^2, q, Or.inr ⟨rfl,rfl,rfl,rfl⟩,
+            by simpa [a,max_eq_left order] using largeFit,
+            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [b,min_eq_right order] using smallFit),
+            powerOrder, by positivity, by ring⟩
+      have verticesFit : v ≤ n := by omega
+      have room : q^4 ≤ n-v := by omega
+      have reserve : p ≤ (n-v)^2/4 := by
+        apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+        calc
+          p*4 ≤ (B*q^5)*4 := Nat.mul_le_mul_right _ ((le_max_right _ _).trans largeBound)
+          _ = (4*B)*q^5 := by ring
+          _ ≤ q^3*q^5 := Nat.mul_le_mul_right _ qLarge
+          _ = (q^4)^2 := by ring
+          _ ≤ (n-v)^2 := Nat.pow_le_pow_left room _
+      obtain ⟨rows, unique, sizes, allowed, mass, _, caps⟩ :=
+        quadratic_full_three_rows K (n := v) (p := r) (length := len) (degree := degree)
+          (by dsimp only; rwa [card])
+      have present (i : Fin r) : rows i ≠ [] ∧ (rows i).Nodup :=
+        ⟨List.length_pos_iff.mp ((sizes i).2.symm ▸ lenPos), (sizes i).1⟩
+      obtain ⟨padded, uniquePadded, validPadded, allowedPadded, paddedMass⟩ :=
+        literal_full_extend_with_reserve rows unique present allowed verticesFit rFit reserve
+      refine ⟨v, verticesFit, r, rFit, rows, unique, present, allowed, caps,
+        paddedMass.trans (best padded uniquePadded validPadded allowedPadded.halfFree), ?_⟩
+      rw [mass,product]
+      exact massBound.trans (by
+        change 16*B^2*q^6 ≤ 16*B^2*(4*B)^2*q^6
+        exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by positivity)))
+    · have smallMass : q^6 ≤ (4*B)^2 := by
+        calc
+          _ = (q^3)^2 := by ring
+          _ ≤ _ := Nat.pow_le_pow_left (Nat.le_of_lt (Nat.lt_of_not_ge qLarge)) 2
+      exact smallWitness (massBound.trans (Nat.mul_le_mul_left _ smallMass))
+  · have bOne : b = 1 := by have positive := lt_min hn hp; dsimp [b] at *; omega
+    have aBound : a ≤ A := by
+      have power : a^4 ≤ A*b^5 := above
+      rw [bOne, one_pow, Nat.mul_one] at power
+      exact (Nat.le_self_pow (by decide : 4 ≠ 0) a).trans power
+    have small : min n p ≤ B*1^4 := by simp [← show b = min n p from rfl,bOne]; omega
+    have large : max n p ≤ B*1^5 := by simp [← show a = max n p from rfl]; dsimp [B]; omega
+    apply smallWitness
+    exact (half_three_mass_at_quadratic_scale (q := 1) (by decide) Bpos small large half
+      (fun i => (valid i).2) free).trans (by
+        simp only [one_pow, Nat.mul_one]
+        exact Nat.le_mul_of_pos_right _ (by positivity))
 
 end OnlineReachabilityPreservers

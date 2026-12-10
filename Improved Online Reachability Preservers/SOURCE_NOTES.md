@@ -2225,8 +2225,22 @@ the bounded cases. Combining the \(7/6\) lower power with the
 \(13/10\) half-four upper power gives \(2/15\), improving the earlier
 loss exponent at each \(k\ge7\). The unrestricted
 constant-factor half-to-full comparison remains open.
-[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L278)
-· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L328).
+[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L280)
+· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L330).
+
+At cutoff three, the comparison with the literal half maximum also
+holds throughout a two-sided power range. Let \(b=\min(n,p)\) and
+\(a=\max(n,p)\) be positive, with feasible exact half counts.
+For any fixed positive integer \(A\), assume \(b^5\le A a^4\) and
+\(a^4\le A b^5\). At large dyadic field scales, a regular quadratic
+family or its transpose fits within half of both budgets. Distinct short
+rows on the unused labels certify the lower bound on the exact
+half maximum. The half-three mass estimate then bounds that maximum
+by a constant times the regular witness mass. A singleton covers
+the bounded field scales. The witness fits both budgets, has mass
+at most the half maximum, and satisfies all four caps at its own
+averages. One explicit comparison factor is \(16(128A)^2(4\cdot128A)^2\).
+[Cutoff three in the two-sided power range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L525).
 
 
 
