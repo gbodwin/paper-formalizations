@@ -10,24 +10,25 @@ open Finset
 open scoped Sigma.Lex
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- If the number and mass of the repaired rows leave enough room in the
-original path budget, keep every aligned piece and use only the degree trim. -/
-theorem regularization_list_frozen_half_five_of_packed_fitting_with_row_slack {n p r M : ℕ}
+/-- Aligned pieces preserve degree and mass. Completed pieces pay for their
+own slots, and each original row contributes at most one short remainder. -/
+theorem exists_aligned_path_pieces_with_row_count_bound {n p r M : ℕ}
     (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
-    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
-    (lower : 14 * M ≤ 27 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M)
-    (room : p * (∑ i, (rows i).length) + (2 * M) * r ≤ (2 * M) * p) :
-    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
-      frozenListCaps n p M clean := by
+    (hp : 0 < p) (long : p ≤ M) :
+    ∃ sizes : Fin r → ℕ, ∃ pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ 4 * M / p) ∧
+      (∑ i, (pieces i).length) = (∑ i, (rows i).length) ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      (2 * M) * Fintype.card (Σₗ i : Fin r, Fin (sizes i)) ≤ (2 * M) * r + p * (∑ i, (rows i).length) := by
   classical
   let L := 4 * M / p
   let threshold := L / 2 + 1
   have Lpos : 0 < L := (four_average_width hp long).1
-  obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, remainder⟩ :=
-    split_of_local_opposite_partners_with_profile rows simple free unique Lpos
+  obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, degrees, remainder⟩ :=
+    split_of_local_opposite_partners_with_profile_and_degrees rows simple free unique Lpos
   let J := Σₗ i : Fin r, Fin (sizes i)
   let full : Finset J := univ.filter fun i => L / 2 < (pieces i).length
   have rest : (univ \ full).card ≤ r := by
@@ -45,13 +46,28 @@ theorem regularization_list_frozen_half_five_of_packed_fitting_with_row_slack {n
     _ ≤ (threshold * p) * full.card := Nat.mul_le_mul_right _ capacity
     _ = p * (threshold * full.card) := by ring
     _ ≤ _ := by rw [← mass]; exact Nat.mul_le_mul_left p filled
-  have fullBudget : full.card + r ≤ p := by
-    apply Nat.le_of_mul_le_mul_left _ (show 0 < 2 * M by omega)
-    rw [Nat.mul_add]
-    omega
-  have piecesFit : Fintype.card J ≤ p := by
-    rw [← card_univ, ← card_sdiff_add_card_eq_card (subset_univ full)]
-    omega
+  have count : (2 * M) * Fintype.card J ≤ (2 * M) * r + p * (∑ i, (rows i).length) := by
+    rw [← card_univ, ← card_sdiff_add_card_eq_card (subset_univ full), Nat.mul_add]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ rest) payment
+  exact ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, degrees, count⟩
+
+/-- If the number and mass of the repaired rows leave enough room in the
+original path budget, keep every aligned piece and use only the degree trim. -/
+theorem regularization_list_frozen_half_five_of_packed_fitting_with_row_slack {n p r M : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
+    (lower : 14 * M ≤ 27 * (∑ i, (rows i).length)) (upper : (∑ i, (rows i).length) ≤ M)
+    (room : p * (∑ i, (rows i).length) + (2 * M) * r ≤ (2 * M) * p) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, _, count⟩ :=
+    exists_aligned_path_pieces_with_row_count_bound rows simple free unique hp long
+  let J := Σₗ i : Fin r, Fin (sizes i)
+  have piecesFit : Fintype.card J ≤ p :=
+    Nat.le_of_mul_le_mul_left (count.trans (by simpa only [Nat.add_comm] using room)) (by omega)
   exact regularization_list_frozen_half_five_of_packed_vertices_and_fitted_rows pieces
     pieceSimple pieceFree pieceUnique hn hp dense long width piecesFit (by rwa [mass]) (by rwa [mass])
 

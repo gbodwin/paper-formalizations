@@ -13750,7 +13750,7 @@ overlap sizes. They preserve both budgets and all four original-average
 caps and retain \(M/2000\). The distinct nonempty variant preserves
 distinctness and nonemptiness of the output rows.
 
-[Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L15) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L91) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L145).
+[Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L56) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L107) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L161).
 
 **Pack seven-label cohorts at bounded mean row length.**
 Suppose the simple half-five-free rows are nonempty, each opposite
@@ -13895,3 +13895,19 @@ labels whose rounded removal cost exceeds their contribution to the
 retained mass.
 
 [Vertex credit](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L527) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L534) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L576).
+
+
+**Charge only the pieces of the selected rows.** Choose at most half of
+the original paths in a simple half-five-free system with positive
+budgets \(n,p\le M\). Cap the degrees in the selected rows at the
+original upper cap \(\lfloor4M/n\rfloor\). If at least \(5M/6\)
+incidences remain, partner repair keeps at least \(10M/23\). With
+repaired mass \(K\) on \(r\) selected rows, the aligned split preserves
+mass, degrees, and half-five exclusion, and its \(q\) pieces satisfy
+\(2Mq\le2Mr+pK\). Charging those pieces at the rounded lower path cap
+leaves at least \(M/184\) within both original budgets and all four
+original-average caps. Opposite overlaps may exceed the original upper
+path-length cap, and original degrees may exceed the original upper degree
+cap.
+
+[Count aligned pieces](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L15) · [Charge the fitted rows](OnlineReachabilityPreservers/HalfFiveRoundedRowSlack.lean#L47) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveRoundedRowSlack.lean#L85) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveRoundedRowSlack.lean#L167).
