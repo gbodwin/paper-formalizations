@@ -369,16 +369,17 @@ theorem regularization_literal_frozen_half_five_of_four_fifths_occupied_support_
     rows distinct valid free hn hp dense (by omega) (by decide) (by decide) (by decide)
 
 
-/-- Clip degree excess before partner repair and pay the rounded lower caps
-from the remaining mass, even at full occupied vertex support. -/
-theorem regularization_list_frozen_half_five_of_rounded_excess_charge {n p retention : ℕ}
+/-- Restrict to selected labels, clip their excess and apply partner repair
+while measuring the original caps and budgets. -/
+private theorem regularization_list_frozen_half_five_of_rounded_label_charge {n p retention : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
     (rBound : 8 ≤ retention)
+    (labels : Finset (Fin n))
     (charge : let M := ∑ i, (rows i).length
-      529 * (M + retention * (((M - 1) / (4 * n)) * (occupiedRowLabels rows).card +
-        ((M - 1) / (4 * p)) * p)) ≤ 258 * retention * (M - listDegreeExcess rows (4 * M / n))) :
+      529 * (M + retention * (((M - 1) / (4 * n)) * labels.card + ((M - 1) / (4 * p)) * p)) ≤
+        258 * retention * (∑ v ∈ labels, min (4 * M / n) (occurrences (fun i => (rows i).toFinset) v).card)) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -392,32 +393,58 @@ theorem regularization_list_frozen_half_five_of_rounded_excess_charge {n p reten
   · let D := 4 * M / n
     let d := (M - 1) / (4 * n)
     let l := (M - 1) / (4 * p)
-    let clipped := clipListDegrees rows D
-    have sub (i : Fin p) : (clipped i).Sublist (rows i) := clipListDegrees_sublist rows D i
+    let trimmed := clipListDegrees rows D
+    let clipped (i : Fin p) := (trimmed i).filter fun v => decide (v ∈ labels)
+    have sub (i : Fin p) : (clipped i).Sublist (rows i) :=
+      List.filter_sublist.trans (clipListDegrees_sublist rows D i)
     have clippedSimple (i : Fin p) : (clipped i).Nodup := (sub i).nodup (simple i)
     have clippedFree := localOrderAdmissible_of_sublist (half := true) simple sub free
-    obtain ⟨counts, loss⟩ := clipListDegrees_counts rows D simple
-    change (∑ i, (clipped i).length) + listDegreeExcess rows D = M at loss
-    have remain : (∑ i, (clipped i).length) = M - listDegreeExcess rows D := by omega
+    have counts := (clipListDegrees_counts rows D simple).1
+    have clippedDegree (v : Fin n) : (occurrences (fun i => (clipped i).toFinset) v).card =
+        if v ∈ labels then min D (occurrences (fun i => (rows i).toFinset) v).card else 0 := by
+      by_cases on : v ∈ labels
+      · have same : occurrences (fun i => (clipped i).toFinset) v =
+            occurrences (fun i => (trimmed i).toFinset) v := by
+          ext i
+          simp [clipped, mem_occurrences, on]
+        rw [ite_eq_left on, same, counts v]
+      · have empty : occurrences (fun i => (clipped i).toFinset) v = ∅ := by
+          ext i
+          simp [clipped, mem_occurrences, on]
+        rw [ite_eq_right on, empty, card_empty]
+    have remain : (∑ i, (clipped i).length) =
+        ∑ v ∈ labels, min D (occurrences (fun i => (rows i).toFinset) v).card := by
+      simp_rw [← List.toFinset_card_of_nodup (clippedSimple _)]
+      rw [← sum_occurrences]
+      simp_rw [clippedDegree]
+      rw [← sum_filter]
+      simp
+    have clippedUpper : (∑ i, (clipped i).length) ≤ M :=
+      sum_le_sum fun i _ => (sub i).length_le
     obtain ⟨q, rowFit, fitted, fittedSimple, fittedFree, _, width, fittedLower, fittedUpper, degree⟩ :=
       half_five_repair_with_original_width clipped clippedSimple clippedFree hp long
-        (dense_simple_mass_gt_seventy_two rows simple (not_le.mp low)) (by omega)
-    have degreeFit (v : Fin n) : (occurrences (fun i => (fitted i).toFinset) v).card ≤ D :=
-      (degree v).trans ((counts v).trans_le (min_le_left _ _))
+        (dense_simple_mass_gt_seventy_two rows simple (not_le.mp low)) clippedUpper
+    have degreeFit (v : Fin n) : (occurrences (fun i => (fitted i).toFinset) v).card ≤ D := by
+      apply (degree v).trans
+      rw [clippedDegree]
+      split
+      · exact min_le_left _ _
+      · exact Nat.zero_le _
     let A := occupiedRowLabels fitted
-    have support : A ⊆ occupiedRowLabels rows := by
+    have support : A ⊆ labels := by
       intro v present
       have count : 0 < (occurrences (fun i => (clipped i).toFinset) v).card :=
         (card_pos.mpr (mem_occupiedRowLabels.mp present)).trans_le (degree v)
-      rw [counts v] at count
-      exact mem_occupiedRowLabels.mpr (card_pos.mp (count.trans_le (min_le_right _ _)))
-    have paid : M + retention * (d * (occupiedRowLabels rows).card + l * p) ≤
+      by_contra absent
+      rw [clippedDegree, ite_eq_right absent] at count
+      omega
+    have paid : M + retention * (d * labels.card + l * p) ≤
         retention * (∑ i, (fitted i).length) := by
       apply Nat.le_of_mul_le_mul_left _ (show 0 < 529 by decide)
       rw [remain] at fittedLower
       calc
-        _ ≤ 258 * retention * (M - listDegreeExcess rows D) := charge
-        _ = retention * (258 * (M - listDegreeExcess rows D)) := by ring
+        _ ≤ 258 * retention * (∑ v ∈ labels, min D (occurrences (fun i => (rows i).toFinset) v).card) := charge
+        _ = retention * (258 * ∑ v ∈ labels, min D (occurrences (fun i => (rows i).toFinset) v).card) := by ring
         _ ≤ retention * (529 * ∑ i, (fitted i).length) := Nat.mul_le_mul_left _ fittedLower
         _ = _ := by ring
     have fittedUpper : (∑ i, (fitted i).length) ≤ M := by omega
@@ -437,6 +464,44 @@ theorem regularization_list_frozen_half_five_of_rounded_excess_charge {n p reten
       mem_occupiedRowLabels.mpr ⟨i, mem_occurrences.mpr found⟩
     rw [inter_eq_left.mpr within, List.toFinset_card_of_nodup (fittedSimple i)]
 
+/-- Clip degree excess before partner repair and pay the rounded lower caps
+from the remaining mass, even at full occupied vertex support. -/
+theorem regularization_list_frozen_half_five_of_rounded_excess_charge {n p retention : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (rBound : 8 ≤ retention)
+    (charge : let M := ∑ i, (rows i).length
+      529 * (M + retention * (((M - 1) / (4 * n)) * (occupiedRowLabels rows).card +
+        ((M - 1) / (4 * p)) * p)) ≤ 258 * retention * (M - listDegreeExcess rows (4 * M / n))) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  let D := 4 * M / n
+  obtain ⟨counts, loss⟩ := clipListDegrees_counts rows D simple
+  change (∑ i, (clipListDegrees rows D i).length) + listDegreeExcess rows D = M at loss
+  have kept : (∑ i, (clipListDegrees rows D i).length) =
+      ∑ v ∈ occupiedRowLabels rows, min D (occurrences (fun i => (rows i).toFinset) v).card := by
+    simp_rw [← List.toFinset_card_of_nodup ((clipListDegrees_sublist rows D _).nodup (simple _))]
+    rw [← sum_occurrences]
+    simp_rw [counts]
+    apply (sum_subset (subset_univ _) _).symm
+    intro v _ absent
+    simp only [mem_occupiedRowLabels, ← card_pos] at absent
+    have empty : (occurrences (fun i => (rows i).toFinset) v).card = 0 := by omega
+    rw [empty, _root_.min_zero]
+  have remain : (∑ v ∈ occupiedRowLabels rows, min D (occurrences (fun i => (rows i).toFinset) v).card) =
+      M - listDegreeExcess rows D := by omega
+  refine regularization_list_frozen_half_five_of_rounded_label_charge rows simple free hn hp dense long
+    rBound (occupiedRowLabels rows) ?_
+  change 529 * (M + retention * (((M - 1) / (4 * n)) * (occupiedRowLabels rows).card +
+    ((M - 1) / (4 * p)) * p)) ≤
+      258 * retention * (∑ v ∈ occupiedRowLabels rows, min D (occurrences (fun i => (rows i).toFinset) v).card)
+  rw [remain]
+  exact charge
+
 /-- The rounded excess criterion for distinct nonempty input and output rows. -/
 theorem regularization_literal_frozen_half_five_of_rounded_excess_charge {n p retention : ℕ}
     (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
@@ -454,6 +519,75 @@ theorem regularization_literal_frozen_half_five_of_rounded_excess_charge {n p re
     regularization_list_frozen_distinct_of_indexed (half := true) (retention := retention) rows distinct
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense rBound
       (fun long => regularization_list_frozen_half_five_of_rounded_excess_charge rows
+        (fun i => (valid i).2) free hn hp dense long rBound charge)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- Each vertex contributes the positive part of its capped degree weight
+less the rounded cost of retaining its label. -/
+def halfFiveRoundedVertexCredit {n p : ℕ} (rows : Fin p → List (Fin n)) : ℕ :=
+  let M := ∑ i, (rows i).length
+  ∑ v, (258 * min (4 * M / n) (occurrences (fun i => (rows i).toFinset) v).card -
+    529 * ((M - 1) / (4 * n)))
+
+/-- Retain the labels whose capped degree contributes more than their rounded
+peeling charge. The remaining credit pays the original path charge. -/
+theorem regularization_list_frozen_half_five_of_vertex_credit {n p retention : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (rBound : 8 ≤ retention)
+    (charge : let M := ∑ i, (rows i).length
+      529 * (M + retention * (((M - 1) / (4 * p)) * p)) ≤ retention * halfFiveRoundedVertexCredit rows) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  let D := 4 * M / n
+  let d := (M - 1) / (4 * n)
+  let l := (M - 1) / (4 * p)
+  let capped (v : Fin n) := min D (occurrences (fun i => (rows i).toFinset) v).card
+  let price := 529 * d
+  let labels : Finset (Fin n) := univ.filter fun v => price < 258 * capped v
+  have selected : halfFiveRoundedVertexCredit rows = ∑ v ∈ labels, (258 * capped v - price) := by
+    symm
+    apply sum_subset (subset_univ _)
+    intro v _ absent
+    exact Nat.sub_eq_zero_of_le (Nat.le_of_not_gt fun positive => absent (mem_filter.mpr ⟨mem_univ _, positive⟩))
+  have weighted : halfFiveRoundedVertexCredit rows + price * labels.card = 258 * (∑ v ∈ labels, capped v) := by
+    have cost : price * labels.card = ∑ _ ∈ labels, price := by simp [Nat.mul_comm]
+    rw [selected, cost, ← sum_add_distrib, mul_sum]
+    apply sum_congr rfl
+    intro v on
+    exact Nat.sub_add_cancel (mem_filter.mp on).2.le
+  refine regularization_list_frozen_half_five_of_rounded_label_charge rows simple free hn hp dense long
+    rBound labels ?_
+  change 529 * (M + retention * (d * labels.card + l * p)) ≤ 258 * retention * (∑ v ∈ labels, capped v)
+  calc
+    _ = 529 * (M + retention * (l * p)) + retention * (price * labels.card) := by
+      dsimp only [price]
+      ring
+    _ ≤ retention * halfFiveRoundedVertexCredit rows + retention * (price * labels.card) :=
+      Nat.add_le_add_right charge _
+    _ = _ := by rw [← Nat.mul_add, weighted]; ring
+
+
+/-- The vertex-credit criterion for distinct nonempty input and output rows. -/
+theorem regularization_literal_frozen_half_five_of_vertex_credit {n p retention : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (rBound : 8 ≤ retention)
+    (charge : let M := ∑ i, (rows i).length
+      529 * (M + retention * (((M - 1) / (4 * p)) * p)) ≤ retention * halfFiveRoundedVertexCredit rows) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ retention * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := retention) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense rBound
+      (fun long => regularization_list_frozen_half_five_of_vertex_credit rows
         (fun i => (valid i).2) free hn hp dense long rBound charge)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 

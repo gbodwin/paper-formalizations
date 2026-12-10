@@ -13879,4 +13879,19 @@ leaves at least \(M/r\) within both original budgets and all four
 original-average caps. This criterion permits arbitrary opposite
 overlaps and does not require initially capped degrees.
 
-[Indexed rounded-charge witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L374) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L441).
+[Indexed rounded-charge witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L469) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L506).
+
+
+**Keep only labels that pay their rounded lower cap.** For a vertex of
+degree \(a\), keep its label when \(258\min(a,D)>529d\), where
+\(D=\lfloor4M/n\rfloor\) and \(d=\lfloor(M-1)/(4n)\rfloor\).
+After degree clipping, each retained label contributes the difference
+\(258\min(a,D)-529d\) toward the path charge. If the sum of these
+differences is at least \(529(\ell p+M/r)\), where
+\(\ell=\lfloor(M-1)/(4p)\rfloor\) and \(r\ge8\), the resulting
+half-five-free witness retains at least \(M/r\) within both original
+budgets and all four original-average caps. This permits discarding
+labels whose rounded removal cost exceeds their contribution to the
+retained mass.
+
+[Vertex credit](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L527) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L534) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L576).
