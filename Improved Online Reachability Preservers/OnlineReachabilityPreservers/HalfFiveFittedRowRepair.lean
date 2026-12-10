@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.FrozenRoundedWidthTrimming
 import OnlineReachabilityPreservers.HalfFiveForestOverlapBlocks
 
 /-! Combine two partner repairs and fit the degree budget when the rows already fit. -/
@@ -146,9 +147,9 @@ theorem packed_degree_trim_capacity {n M : ℕ} (hn : 0 < n) (dense : 8 * n ≤ 
   change 16 * M ≤ 4 * ((D - 1) * n) + 8 * n
   omega
 
-/-- Fit the degree budget for already fitted paths. The mass calculation
-may use the exact degree-trim denominator. -/
-theorem regularization_list_frozen_half_five_of_packed_vertices_and_degree_margin {n p M retention : ℕ}
+/-- Fit the degree budget for already fitted paths and charge the frozen
+lower caps using the original integer peeling thresholds. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degree_margin {n p M retention : ℕ}
     {I : Type*} [Fintype I] [LinearOrder I]
     (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
@@ -157,7 +158,7 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_degree_margi
     (upper : (∑ i, (rows i).length) ≤ M)
     (enough : ∀ R loss : ℕ, R + loss = ∑ i, (rows i).length →
       4 * ((4 * M / n - 1) * n) * loss ≤ (∑ i, (rows i).length) ^ 2 →
-      (retention + 2) * M ≤ 2 * retention * R) :
+      M + retention * frozenLowerPeelCharge n p M ≤ retention * R) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
@@ -204,14 +205,61 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_degree_margi
     exact sum_congr rfl (fun i _ => (List.toFinset_card_of_nodup (cropSimple i)).symm.trans
       (congrArg card (congrFun projected i)))
   rw [rawMass] at lostBound
-  refine regularization_list_frozen_after_caps_with_ratios_of_mass (retention := retention)
-    (half := true) (k := 5) (vNum := 1) (vDen := 1) (pNum := 1) (pDen := 1)
-    crop cropSimple cropFree hn hp nFit long (by decide) (by decide) (by decide) (by decide)
-    ?_ ?_ cropLength cropDegree (by omega) ?_
-  · simpa only [one_mul, Fintype.card_coe] using aFit
-  · simpa only [one_mul, Fintype.card_coe, card_univ] using room
-  · simp only [one_mul]
-    exact enough _ _ croppedMass lostBound
+  have vFit : Fintype.card A ≤ n := by simpa only [Fintype.card_coe] using aFit
+  have qFit : Fintype.card (univ : Finset I) ≤ p := by
+    simpa only [Fintype.card_coe, card_univ] using room
+  have charge : ((M - 1) / (4 * n)) * Fintype.card A +
+        ((M - 1) / (4 * p)) * Fintype.card (univ : Finset I) ≤ frozenLowerPeelCharge n p M := by
+    unfold frozenLowerPeelCharge
+    rw [Nat.mul_comm n, Nat.mul_comm p]
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ vFit) (Nat.mul_le_mul_left _ qFit)
+  have paid := (Nat.add_le_add_left (Nat.mul_le_mul_left retention charge) M).trans
+    (enough _ _ croppedMass lostBound)
+  refine regularization_list_frozen_of_rounded_peel_rectangle (half := true) (k := 5)
+    crop cropSimple cropFree hn hp nFit long cropLength cropDegree (by omega)
+    univ univ (by simpa only [card_univ] using vFit) (by simpa only [card_univ] using qFit) ?_
+  simp only [card_univ, inter_univ]
+  apply paid.trans_eq
+  congr 1
+  exact sum_congr rfl fun i _ => (List.toFinset_card_of_nodup (cropSimple i)).symm
+
+/-- Fit the degree budget for already fitted paths. The mass calculation
+may use the exact degree-trim denominator. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_degree_margin {n p M retention : ℕ}
+    {I : Type*} [Fintype I] [LinearOrder I]
+    (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
+    (width : ∀ i, (rows i).length ≤ 4 * M / p) (room : Fintype.card I ≤ p)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (enough : ∀ R loss : ℕ, R + loss = ∑ i, (rows i).length →
+      4 * ((4 * M / n - 1) * n) * loss ≤ (∑ i, (rows i).length) ^ 2 →
+      (retention + 2) * M ≤ 2 * retention * R) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  refine regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degree_margin
+    rows simple free unique hn hp dense long width room upper ?_
+  intro R loss split paid
+  have first : 4 * (n * ((M - 1) / (4 * n))) ≤ M := calc
+    _ = ((M - 1) / (4 * n)) * (4 * n) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
+  have second : 4 * (p * ((M - 1) / (4 * p))) ≤ M := calc
+    _ = ((M - 1) / (4 * p)) * (4 * p) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
+  have bound : 2 * frozenLowerPeelCharge n p M ≤ M := by
+    unfold frozenLowerPeelCharge
+    omega
+  have scaled := Nat.mul_le_mul_left retention bound
+  have enough := enough R loss split paid
+  rw [Nat.add_mul, Nat.mul_assoc] at enough
+  have left : retention * (2 * frozenLowerPeelCharge n p M) =
+      2 * (retention * frozenLowerPeelCharge n p M) := by ring
+  rw [left] at scaled
+  omega
 
 /-- When the path pieces fit already, use only the quadratic vertex
 charge before applying the two lower caps. -/

@@ -13651,7 +13651,7 @@ With compatible marks, the combined repair instead gives
 first-or-latest count within the unmarked sublists. In particular,
 \(176P+128U\ge15M\) pays for both trims even when rows still need fitting.
 
-[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L15) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L43) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L62) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L73) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L99) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L218) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L239) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L266).
+[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L16) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L44) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L63) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L74) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L100) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L266) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L287) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L314).
 
 **Repair after separating short and long overlaps.**
 Suppose each opposite pair shares at most three labels or at least eight.
@@ -13732,7 +13732,7 @@ density and positive budget hypotheses, the indexed and distinct
 nonempty witnesses preserve both budgets and all four original-average
 caps.
 
-[Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L138) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L107) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
+[Degree-trim denominator](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L139) · [Path-budget trimming](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L107) · [Five-ninths fitting](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L65) · [Block repair](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L108) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L145) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveDenseSequentialFitting.lean#L164).
 
 **Keep every aligned piece when the retained rows leave room.**
 For a partner-unique restriction of mass \(K\) on \(r\) original rows,
@@ -13940,3 +13940,19 @@ at most \(M\), simplicity, half-five exclusion, and capped original
 degrees. It retains both original budgets and all four caps.
 
 [Quadratic trim with fewer remainders](OnlineReachabilityPreservers/ActiveRemainderTrim.lean#L13) · [Indexed witness allowing empty rows](OnlineReachabilityPreservers/HalfFiveCappedDegrees.lean#L470).
+
+
+**Clean all half-five systems with short mean row length.** A simple
+half-five-free system of mass \(M\) with positive original budgets
+\(n,p\le M\) and \(M\le12p\) admits a witness retaining at least
+\(M/2000\) within both budgets and all four original-average caps.
+Original degrees and opposite overlaps may be arbitrary.
+
+In the dense case, partner repair uses the count of nonempty rows.
+The aligned split and its quadratic trim account for the slots left
+open by empty rows. At original mean row length at most \(17/2\) the
+remaining mass pays for the degree trim and the two lower caps. Between
+\(17/2\) and \(12\), the rounded lower path charge is at most \(2p\).
+This leaves enough mass for peeling at both original lower caps.
+
+[Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L278) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L367).
