@@ -104,13 +104,77 @@ theorem cut_paid {n width : Nat} (A : Vector (Vector Bool n) n) (positions : Fin
 
 /-- Each group uses one retained vector of high-side bits. Scan the original
 arc bank once and test those vectors for an increasing band. -/
-def unionRows {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
-    (period : Bits) (shift : Nat) : GroupedCutRows n × Nat :=
-  let flags := Vector.ofFn fun j : Fin k => Vector.ofFn fun v : Fin n => high period shift (positions j v)
+def shiftedRows {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Fin k → Nat) : GroupedCutRows n × Nat :=
+  let flags := Vector.ofFn fun j : Fin k => Vector.ofFn fun v : Fin n => high period (shift j) (positions j v)
   let chosen := GroupedCutRows.select fun e : Fin n × Fin n =>
     A[e.1.val][e.2.val] && (List.finRange k).any (fun j =>
       !((flags.get j).get e.1).1 && ((flags.get j).get e.2).1)
   (chosen,(∑ j : Fin k, ∑ v : Fin n, ((flags.get j).get v).2)+n*n*(12*k+8)+k*n+4)
+
+def shiftedCut {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Fin k → Nat) : Finset (Fin n × Fin n) × Nat :=
+  let row := shiftedRows A positions period shift
+  (row.1.edges,row.2)
+
+theorem shiftedCut_value {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Fin k → Nat) (validShift : ∀ j, shift j < value period)
+    (clipped : ∀ j v, positions j v ≤ value period) :
+    (shiftedCut A positions period shift).1 =
+      Finset.univ.biUnion (fun j => PotentialBandCut.cut A (positions j) (value period) (shift j)) := by
+  ext e
+  simp only [shiftedCut,shiftedRows,GroupedCutRows.select_mem,PotentialBandCut.cut,
+    Finset.mem_filter,Finset.mem_univ,true_and,
+    Vector.get_ofFn,Finset.mem_biUnion,Bool.and_eq_true,List.any_eq_true,List.mem_finRange,Bool.not_eq_true']
+  constructor
+  · rintro ⟨actual,⟨j,lowFlag,highFlag⟩⟩
+    refine ⟨j,⟨?_,?_⟩⟩
+    · exact actual
+    · rw [clipped_band (validShift j) (clipped j e.1),clipped_band (validShift j) (clipped j e.2)]
+      have low : ¬value period ≤ shift j+positions j e.1 :=
+        fun h => by
+          have impossible : true = false := ((high_value _ _ _).mpr h).symm.trans lowFlag
+          cases impossible
+      have high := (high_value _ _ _).mp highFlag
+      simp [low,high]
+  · rintro ⟨j,actual,edge⟩
+    rw [clipped_band (validShift j) (clipped j e.1),clipped_band (validShift j) (clipped j e.2)] at edge
+    have low : (high period (shift j) (positions j e.1)).1 = false := by
+      have fail : ¬value period ≤ shift j+positions j e.1 := by
+        intro h
+        by_cases later : value period ≤ shift j+positions j e.2 <;> simp [h,later] at edge
+      exact Bool.eq_false_iff.mpr (fun yes => fail ((high_value _ _ _).mp yes))
+    have high : (high period (shift j) (positions j e.2)).1 = true := by
+      apply (high_value _ _ _).mpr
+      by_contra h
+      by_cases earlier : value period ≤ shift j+positions j e.1 <;> simp [h,earlier] at edge
+    exact ⟨actual,j,low,high⟩
+
+def shiftedCutBudget (n k width : Nat) : Nat :=
+  k*n*highBudget width+n*n*(12*k+8)+k*n+4
+
+theorem shiftedCutBudget_mono {n m k l width limit : Nat} (vertices : n ≤ m)
+    (groups : k ≤ l) (fits : width ≤ limit) :
+    shiftedCutBudget n k width ≤ shiftedCutBudget m l limit := by
+  unfold shiftedCutBudget highBudget
+  gcongr
+
+theorem shiftedCut_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Fin k → Nat) (widthFit : period.length ≤ width)
+    (validShift : ∀ j, shift j < value period)
+    (clipped : ∀ j v, positions j v ≤ value period) :
+    (shiftedCut A positions period shift).2 ≤ shiftedCutBudget n k width := by
+  have paid : (∑ j : Fin k, ∑ v : Fin n,(high period (shift j) (positions j v)).2) ≤ k*n*highBudget width := by
+    calc
+      _ ≤ ∑ _j : Fin k, ∑ _v : Fin n, highBudget width :=
+        Finset.sum_le_sum (fun j _ => Finset.sum_le_sum (fun v _ => high_paid widthFit (validShift j) (clipped j v)))
+      _ = _ := by simp [Nat.mul_assoc]
+  simp only [shiftedCut,shiftedRows,Vector.get_ofFn,shiftedCutBudget]
+  omega
+
+def unionRows {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
+    (period : Bits) (shift : Nat) : GroupedCutRows n × Nat :=
+  shiftedRows A positions period (fun _ => shift)
 
 def unionCut {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
     (period : Bits) (shift : Nat) : Finset (Fin n × Fin n) × Nat :=
@@ -120,46 +184,14 @@ def unionCut {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → F
 theorem unionCut_value {n k : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
     (period : Bits) (shift : Nat) (validShift : shift < value period)
     (clipped : ∀ j v, positions j v ≤ value period) :
-    (unionCut A positions period shift).1 = MultiplePotentialBands.unionCut A positions (value period) shift := by
-  ext e
-  simp only [unionCut,unionRows,GroupedCutRows.select_mem,MultiplePotentialBands.unionCut,PotentialBandCut.cut,
-    Finset.mem_filter,Finset.mem_univ,true_and,
-    Vector.get_ofFn,Finset.mem_biUnion,Bool.and_eq_true,List.any_eq_true,List.mem_finRange,Bool.not_eq_true']
-  constructor
-  · rintro ⟨actual,⟨j,lowFlag,highFlag⟩⟩
-    refine ⟨j,⟨?_,?_⟩⟩
-    · exact actual
-    · rw [clipped_band validShift (clipped j e.1),clipped_band validShift (clipped j e.2)]
-      have low : ¬value period ≤ shift+positions j e.1 :=
-        fun h => by
-          have impossible : true = false := ((high_value _ _ _).mpr h).symm.trans lowFlag
-          cases impossible
-      have high := (high_value _ _ _).mp highFlag
-      simp [low,high]
-  · rintro ⟨j,actual,edge⟩
-    rw [clipped_band validShift (clipped j e.1),clipped_band validShift (clipped j e.2)] at edge
-    have low : (high period shift (positions j e.1)).1 = false := by
-      have fail : ¬value period ≤ shift+positions j e.1 := by
-        intro h
-        by_cases later : value period ≤ shift+positions j e.2 <;> simp [h,later] at edge
-      exact Bool.eq_false_iff.mpr (fun yes => fail ((high_value _ _ _).mp yes))
-    have high : (high period shift (positions j e.2)).1 = true := by
-      apply (high_value _ _ _).mpr
-      by_contra h
-      by_cases earlier : value period ≤ shift+positions j e.1 <;> simp [h,earlier] at edge
-    exact ⟨actual,j,low,high⟩
+    (unionCut A positions period shift).1 = MultiplePotentialBands.unionCut A positions (value period) shift :=
+  shiftedCut_value A positions period (fun _ => shift) (fun _ => validShift) clipped
 
 theorem unionCut_paid {n k width : Nat} (A : Vector (Vector Bool n) n) (positions : Fin k → Fin n → Nat)
     (period : Bits) (shift : Nat) (widthFit : period.length ≤ width) (validShift : shift < value period)
     (clipped : ∀ j v, positions j v ≤ value period) :
-    (unionCut A positions period shift).2 ≤ k*n*highBudget width+n*n*(12*k+8)+k*n+4 := by
-  have paid : (∑ j : Fin k, ∑ v : Fin n,(high period shift (positions j v)).2) ≤ k*n*highBudget width := by
-    calc
-      _ ≤ ∑ _j : Fin k, ∑ _v : Fin n, highBudget width :=
-        Finset.sum_le_sum (fun j _ => Finset.sum_le_sum (fun v _ => high_paid widthFit validShift (clipped j v)))
-      _ = _ := by simp [Nat.mul_assoc]
-  simp only [unionCut,unionRows,Vector.get_ofFn]
-  omega
+    (unionCut A positions period shift).2 ≤ k*n*highBudget width+n*n*(12*k+8)+k*n+4 :=
+  shiftedCut_paid A positions period (fun _ => shift) widthFit (fun _ => validShift) clipped
 
 private def schedule {n k : Nat} (P : Fin k → Fin n → Nat) (period : Nat) : List Nat :=
   FloorFrequencyFamily.family (PotentialBandCut.breaks (MultiplePotentialBands.flattened P) period) period

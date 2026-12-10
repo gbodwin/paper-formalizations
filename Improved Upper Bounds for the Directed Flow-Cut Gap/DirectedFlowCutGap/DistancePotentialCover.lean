@@ -825,5 +825,90 @@ theorem family_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : Binar
   rw [flags_eq,coordinates_eq,periodEq]
   simpa only [assemble,familyFrom,nearest_eq_foldr] using (family_eq_from A w).symm
 
+set_option maxHeartbeats 1000000 in
+private theorem applyAligned_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits)
+    (periodEq : BinaryArithmetic.value periodBits = period w) (positive : 0 < BinaryArithmetic.value periodBits)
+    {Result : Type} (consume : ∀ {k H : Nat}, (Fin k → Fin n → Nat) → 0 < H → Result) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    let positions := fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min ((entries.get s).get v).2 tail) H
+    consume positions positive = consume (groupPotentials (table A w) (period w)) (period_positive w) := by
+  let assemble (flag : Fin n → Fin n → Bool) (coords : Fin n → Fin n → Nat) (H : Nat) (pos : 0 < H) :=
+    let vertices := List.finRange n
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    consume (fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min (coords s v) tail) H) pos
+  let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+  change assemble (fun s t => ((entries.get s).get t).1)
+    (fun s t => ((entries.get s).get t).2) (BinaryArithmetic.value periodBits) positive = _
+  unfold entries
+  rw [flags_eq,coordinates_eq]
+  suffices assemble (fun s t => (((table A w).get s).get t).elim false (fun d => decide (1 ≤ d)))
+      (coordinate (table A w) (period w)) (period w) (period_positive w) =
+      consume (groupPotentials (table A w) (period w)) (period_positive w) by
+    revert positive
+    rw [periodEq]
+    intro positive
+    exact this
+  let D := table A w
+  let H := period w
+  let P : Fin (groups D).length → Fin n → Nat := fun j v =>
+    (members D ((groups D).get j)).foldr (fun s tail => min (coordinate D H s v) tail) H
+  change consume P (period_positive w) = consume (groupPotentials D H) (period_positive w)
+  have same : P = groupPotentials D H := by
+    funext j v
+    exact (nearest_eq_foldr H (coordinate D H) v (members D ((groups D).get j))).symm
+  rw [same]
+
+set_option maxHeartbeats 1000000 in
+theorem alignedFamily_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits)
+    (periodEq : BinaryArithmetic.value periodBits = period w) (positive : 0 < BinaryArithmetic.value periodBits)
+    {cuts : List (Finset (Fin n × Fin n))} (chosen : edgeCheckedAlignedFamily A w = some cuts) :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    let positions := fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min ((entries.get s).get v).2 tail) H
+    AlignedPotentialBandFamily.family A positions positive = cuts := by
+  have same := applyAligned_fromEntries A w periodBits periodEq positive
+    (fun P p => AlignedPotentialBandFamily.family A P p)
+  refine same.trans ?_
+  unfold edgeCheckedAlignedFamily AlignedPotentialBandFamily.checkedFamily at chosen
+  dsimp only at chosen
+  split at chosen
+  · exact Option.some.inj chosen
+  · contradiction
+
+set_option maxHeartbeats 1000000 in
+theorem checkedAlignedFamily_fromEntries (A : Adjacency n) (w : Weights n) (periodBits : BinaryArithmetic.Bits)
+    (periodEq : BinaryArithmetic.value periodBits = period w) (positive : 0 < BinaryArithmetic.value periodBits)
+    :
+    let H := BinaryArithmetic.value periodBits
+    let entries := (MeasuredDistanceCoordinates.build A w periodBits).1
+    let vertices := List.finRange n
+    let flag := fun s t => ((entries.get s).get t).1
+    let signature := fun s => vertices.filter (flag s)
+    let keys := ((vertices.filter fun s => vertices.any (flag s)).map signature).eraseDups
+    let positions := fun (j : Fin keys.length) (v : Fin n) =>
+      (vertices.filter fun s => signature s == keys.get j).foldr
+        (fun s tail => min ((entries.get s).get v).2 tail) H
+    AlignedPotentialBandFamily.checkedFamily A positions positive
+      (fun e => 4 * RationalCheckedCorridorFamily.lowerFactor n (RationalEdgeDecomposition.originalTotal A w) * scaled w e) =
+      edgeCheckedAlignedFamily A w :=
+  applyAligned_fromEntries A w periodBits periodEq positive
+    (fun P p => AlignedPotentialBandFamily.checkedFamily A P p (originalArcQuota A w))
+
 end Grouped
 end DirectedFlowCutGap.DistancePotentialCover

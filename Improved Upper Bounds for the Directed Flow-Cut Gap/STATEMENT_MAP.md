@@ -1632,3 +1632,18 @@ marginals at the original total weight. `GroupedAlignedDefaultDraw` gives
 a valid finite-tape draw with factor-sixteen marginals, zero failure on
 sufficient fair tape and an exact unread suffix. The acceptance hypothesis
 and full machine runtime remain separate.
+
+### Recorded construction and guard for grouped aligned cuts
+
+`MeasuredGroupedAlignedFamily.checkedBuild_value` proves that the literal
+original graph selects exactly the reference ordered family, including
+structural refusal. A malformed source returns at parsing. The constructor
+reuses the decoded natural period to group the retained distance coordinates
+and to build their aligned shift schedules. It applies the binary quota
+checks before constructing cut masks.
+
+`checkedBuild_paid` bounds the recorded parser, distance table, rational
+factor classification, grouping, quota calculation and checks, and reached
+cut construction by an explicit budget in the literal source length.
+The original per-arc acceptance condition and the full addressed-machine
+time obligation remain separate.

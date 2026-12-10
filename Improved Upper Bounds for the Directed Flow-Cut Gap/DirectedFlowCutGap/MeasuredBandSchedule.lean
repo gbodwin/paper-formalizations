@@ -71,15 +71,40 @@ private def allocations (support period : Nat) (weights : List (Nat × Nat)) : L
   let calls := weights.map fun bucket => (bucket.1,MeasuredFloorQuotas.quota support period bucket.2)
   (calls.map (fun r => (r.1,r.2.1)),(calls.map (fun r => r.2.2+4)).sum+1)
 
-def schedule {k : Nat} (period : Bits) (periodValue : Nat) (_matches : periodValue = value period)
+private def expanded {k : Nat} (chooseSlots : List Nat → Nat) (period : Bits) (periodValue : Nat)
     (coordinates : Fin k → Nat)
     (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period) :
     List Nat × Nat :=
   let support := sorted period coordinates positive clipped
   let masses := AdjacentBandGaps.scan periodValue support.1
-  let counts := allocations support.1.length periodValue masses.1
+  let counts := allocations (chooseSlots support.1) periodValue masses.1
   let shifts := counts.1.flatMap (fun row => List.replicate row.2 row.1)
   (shifts,support.2+masses.2+counts.2+shifts.length+8)
+
+def schedule {k : Nat} (period : Bits) (periodValue : Nat) (_matches : periodValue = value period)
+    (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period) :
+    List Nat × Nat :=
+  expanded List.length period periodValue coordinates positive clipped
+
+def fixed {k : Nat} (period : Bits) (periodValue : Nat) (_matches : periodValue = value period)
+    (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period) :
+    List Nat × Nat :=
+  let expandedShifts := expanded (fun _ => k+1) period periodValue coordinates positive clipped
+  let shifts := expandedShifts.1.take (k+1)
+  (shifts,expandedShifts.2+shifts.length+1)
+
+private theorem expanded_value {k : Nat} (chooseSlots : List Nat → Nat)
+    (period : Bits) (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period) :
+    (expanded chooseSlots period (value period) coordinates positive clipped).1 =
+      let B := (breaks coordinates (value period)).sort
+      B.flatMap fun r => List.replicate
+        (FloorFrequencyFamily.quota (chooseSlots B) (value period)
+          (gapFrequency coordinates (value period) r)) r := by
+  simp only [expanded,sorted_value,AdjacentBandGaps.scan_value coordinates positive,
+    allocations,List.map_map,Function.comp_def,MeasuredFloorQuotas.quota_value,List.flatMap_map]
 
 theorem schedule_value {k : Nat} (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
     (coordinates : Fin k → Nat)
@@ -88,9 +113,17 @@ theorem schedule_value {k : Nat} (period : Bits) (periodValue : Nat) (periodEq :
       FloorFrequencyFamily.family (breaks coordinates (value period)) (value period)
         (gapFrequency coordinates (value period)) := by
   subst periodValue
-  simp only [schedule,sorted_value,AdjacentBandGaps.scan_value coordinates positive,
-    allocations,List.map_map,Function.comp_def,MeasuredFloorQuotas.quota_value,
-    List.flatMap_map,FloorFrequencyFamily.family,Finset.length_sort]
+  simp only [schedule,expanded_value,FloorFrequencyFamily.family,Finset.length_sort]
+
+theorem fixed_value {k : Nat} (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period) :
+    (fixed period periodValue periodEq coordinates positive clipped).1 =
+      FloorFrequencyFamily.fixed (breaks coordinates (value period)) (k+1) (value period)
+        (gapFrequency coordinates (value period)) := by
+  subst periodValue
+  rw [fixed, expanded_value]
+  rfl
 
 private def sortedBudget (k width : Nat) : Nat :=
   k*MeasuredClippedBreaks.budget width+k+4+
@@ -154,16 +187,16 @@ theorem budget_mono {k l width limit : Nat} (count : k ≤ l) (fits : width ≤ 
     AdjacentBandGaps.gapBudget MeasuredFloorQuotas.budget
   gcongr
 
-theorem schedule_paid {k width : Nat} (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+private theorem expanded_paid {k width : Nat} (chooseSlots : List Nat → Nat) (period : Bits)
     (coordinates : Fin k → Nat)
     (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period)
-    (widthFit : period.length ≤ width) :
-    (schedule period periodValue periodEq coordinates positive clipped).2 ≤ budget k width := by
-  subst periodValue
+    (widthFit : period.length ≤ width)
+    (slotsBound : chooseSlots (sorted period coordinates positive clipped).1 ≤ k+1) :
+    (expanded chooseSlots period (value period) coordinates positive clipped).2 ≤ budget k width := by
   let B := breaks coordinates (value period)
   let support := sorted period coordinates positive clipped
   let masses := AdjacentBandGaps.scan (value period) support.1
-  let counts := allocations support.1.length (value period) masses.1
+  let counts := allocations (chooseSlots support.1) (value period) masses.1
   let shifts := counts.1.flatMap fun row => List.replicate row.2 row.1
   have sortedEq : support.1 = B.sort := sorted_value period coordinates positive clipped
   have supportSize : support.1.length ≤ k+1 := by
@@ -183,8 +216,8 @@ theorem schedule_paid {k width : Nat} (period : Bits) (periodValue : Nat) (perio
   have massLen : masses.1.length ≤ k+1 := by
     rw [massesEq,List.length_map,← sortedEq]
     exact supportSize
-  have slots : (2*support.1.length).size ≤ width+2*(k+1) :=
-    (BinaryNaturalOperations.size_le_self _).trans ((Nat.mul_le_mul_left 2 supportSize).trans (Nat.le_add_left _ _))
+  have slots : (2*chooseSlots support.1).size ≤ width+2*(k+1) :=
+    (BinaryNaturalOperations.size_le_self _).trans ((Nat.mul_le_mul_left 2 slotsBound).trans (Nat.le_add_left _ _))
   have widthPlus : width ≤ width+2*(k+1) := Nat.le_add_right _ _
   have massFits (b : Nat × Nat) (listed : b ∈ masses.1) : b.2.size ≤ width+2*(k+1) := by
     rw [massesEq] at listed
@@ -203,10 +236,56 @@ theorem schedule_paid {k width : Nat} (period : Bits) (periodValue : Nat) (perio
     (Finset.sum_congr rfl (fun _ active => PotentialBandCut.gap_frequency_eq positive active)).trans
       (PotentialBandCut.frequency_total coordinates (value period))
   have short : shifts.length ≤ 2*(k+1) := by
-    change (schedule period (value period) rfl coordinates positive clipped).1.length ≤ _
-    rw [schedule_value]
-    exact (FloorFrequencyFamily.horizon B _ positive massTotal).2.trans
-      (Nat.mul_le_mul_left 2 (PotentialBandCut.breaks_card coordinates _))
+    change (expanded chooseSlots period (value period) coordinates positive clipped).1.length ≤ _
+    rw [expanded_value]
+    simp only [List.length_flatMap, List.length_replicate]
+    let s := chooseSlots B.sort
+    have count : (B.sort.map fun r => FloorFrequencyFamily.quota s (value period)
+        (gapFrequency coordinates (value period) r)).sum =
+        ∑ r ∈ B, FloorFrequencyFamily.quota s (value period) (gapFrequency coordinates (value period) r) := by
+      let f r := FloorFrequencyFamily.quota s (value period) (gapFrequency coordinates (value period) r)
+      have sortedMultiset : (↑(B.sort.map f) : Multiset Nat) = B.val.map f := by
+        rw [← Multiset.map_coe, Finset.sort_eq]
+      exact congrArg Multiset.sum sortedMultiset
+    rw [count]
+    have cap : value period *
+        (∑ r ∈ B, FloorFrequencyFamily.quota s (value period) (gapFrequency coordinates (value period) r)) ≤
+        value period * (2*s) := by
+      calc
+        _ = ∑ r ∈ B, value period * FloorFrequencyFamily.quota s (value period)
+            (gapFrequency coordinates (value period) r) := Finset.mul_sum ..
+        _ ≤ ∑ r ∈ B, (2*s) * gapFrequency coordinates (value period) r :=
+          Finset.sum_le_sum (fun r _ => by
+            rw [Nat.mul_comm (value period)]
+            exact Nat.div_mul_le_self _ _)
+        _ = (2*s) * (∑ r ∈ B, gapFrequency coordinates (value period) r) := (Finset.mul_sum ..).symm
+        _ = _ := by rw [massTotal, Nat.mul_comm]
+    have fits : s ≤ k+1 := by
+      dsimp only [s]
+      rw [← sortedEq]
+      exact slotsBound
+    exact (Nat.le_of_mul_le_mul_left cap positive).trans (Nat.mul_le_mul_left 2 fits)
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add lists gaps) quotas) short) 8
+
+theorem schedule_paid {k width : Nat} (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period)
+    (widthFit : period.length ≤ width) :
+    (schedule period periodValue periodEq coordinates positive clipped).2 ≤ budget k width := by
+  subst periodValue
+  apply expanded_paid List.length period coordinates positive clipped widthFit
+  rw [sorted_value, Finset.length_sort]
+  exact PotentialBandCut.breaks_card coordinates _
+
+theorem fixed_paid {k width : Nat} (period : Bits) (periodValue : Nat) (periodEq : periodValue = value period)
+    (coordinates : Fin k → Nat)
+    (positive : 0 < value period) (clipped : ∀ i, coordinates i ≤ value period)
+    (widthFit : period.length ≤ width) :
+    (fixed period periodValue periodEq coordinates positive clipped).2 ≤ budget k width+(k+1)+1 := by
+  subst periodValue
+  have initial := expanded_paid (fun _ => k+1) period coordinates positive clipped widthFit (Nat.le_refl _)
+  have take := List.length_take_le (k+1)
+    (expanded (fun _ => k+1) period (value period) coordinates positive clipped).1
+  exact Nat.add_le_add_right (Nat.add_le_add initial take) 1
 
 end DirectedFlowCutGap.MeasuredBandSchedule

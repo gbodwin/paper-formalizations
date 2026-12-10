@@ -166,6 +166,92 @@ theorem family_value {n : Nat} (A : Adjacency n) (period : Bits) (periodValue : 
       (fun s tail => min (coordinates s v) tail) (value period)) (value period))
     (MeasuredThresholdSignatures.prepare_groups flag)
 
+/-- Prepare the grouped clipped coordinates without materializing any cuts. -/
+def prepareCoordinates {n : Nat} (period : Nat) (flag : Fin n → Fin n → Bool)
+    (coordinates : Fin n → Fin n → Nat) :
+    Vector (Vector (Nat × Nat) n) (prepare flag).1.2.length × Nat :=
+  let grouped := prepare flag
+  let keys := grouped.1.2
+  let groups := memberRows grouped.1.1 keys
+  let positions := minima coordinates period groups
+  (positions,grouped.2+(∑ j : Fin keys.length, (groups.get j).2)+
+    (∑ j : Fin keys.length, ∑ v : Fin n, ((positions.get j).get v).2)+keys.length*(n+2)+2)
+
+theorem prepareCoordinates_clipped {n : Nat} (period : Nat) (flag : Fin n → Fin n → Bool)
+    (coordinates : Fin n → Fin n → Nat) (j : Fin (prepare flag).1.2.length) (v : Fin n) :
+    ((((prepareCoordinates period flag coordinates).1.get j).get v).1) ≤ period :=
+  minima_clipped coordinates period _ j v
+
+theorem prepareCoordinates_value {n : Nat} (period : Nat) (flag : Fin n → Fin n → Bool)
+    (coordinates : Fin n → Fin n → Nat) (j : Fin (prepare flag).1.2.length) (v : Fin n) :
+    ((((prepareCoordinates period flag coordinates).1.get j).get v).1) =
+      ((List.finRange n).filter fun s =>
+        (List.finRange n).filter (flag s) == (prepare flag).1.2.get j).foldr
+        (fun s tail => min (coordinates s v) tail) period := by
+  simp only [prepareCoordinates,minima,Vector.get_ofFn,MeasuredClippedMin.run_value,memberRows_value]
+
+def coordinateBudget (n groups width : Nat) : Nat :=
+  MeasuredThresholdSignatures.prepareBudget n+groups*MeasuredThresholdSignatures.membersBudget n n+
+    groups*n*MeasuredClippedMin.budget width n+groups*(n+2)+2
+
+theorem coordinateBudget_mono {n m k l width limit : Nat} (vertices : n ≤ m)
+    (groups : k ≤ l) (fits : width ≤ limit) :
+    coordinateBudget n k width ≤ coordinateBudget m l limit := by
+  have prepareWork := MeasuredThresholdSignatures.prepareBudget_mono vertices
+  have memberWork := MeasuredThresholdSignatures.membersBudget_mono vertices vertices
+  have minWork := MeasuredClippedMin.budget_mono fits vertices
+  unfold coordinateBudget
+  gcongr
+
+private theorem coordinateParts_paid {n width : Nat} (periodValue : Nat)
+    (flag : Fin n → Fin n → Bool) (coordinates : Fin n → Fin n → Nat)
+    (periodSize : periodValue.size ≤ width) (coordinateFit : ∀ s v, (coordinates s v).size ≤ width) :
+    let grouped := prepare flag
+    let keys := grouped.1.2
+    let groups := memberRows grouped.1.1 keys
+    let positions := minima coordinates periodValue groups
+    (∑ j : Fin keys.length, (groups.get j).2) ≤ keys.length*MeasuredThresholdSignatures.membersBudget n n ∧
+    (∑ j : Fin keys.length, ∑ v : Fin n, ((positions.get j).get v).2) ≤
+      keys.length*n*MeasuredClippedMin.budget width n := by
+  let grouped := prepare flag
+  let keys := grouped.1.2
+  let groups := memberRows grouped.1.1 keys
+  let positions := minima coordinates (periodValue) groups
+  have join : (∑ j : Fin keys.length, (groups.get j).2) ≤
+      keys.length*MeasuredThresholdSignatures.membersBudget n n := by
+    calc
+      _ ≤ ∑ _j : Fin keys.length, MeasuredThresholdSignatures.membersBudget n n := by
+        apply Finset.sum_le_sum
+        intro j _
+        simp only [groups,memberRows,Vector.get_ofFn,keyed_get]
+        exact MeasuredThresholdSignatures.members_paid _ _
+          (MeasuredThresholdSignatures.groupWidth_le flag (List.get_mem keys j))
+      _ = _ := by simp
+  have cost : (∑ j : Fin keys.length, ∑ v : Fin n, ((positions.get j).get v).2) ≤
+      keys.length*n*MeasuredClippedMin.budget width n := by
+    calc
+      _ ≤ ∑ _j : Fin keys.length, ∑ _v : Fin n, MeasuredClippedMin.budget width n := by
+        apply Finset.sum_le_sum
+        intro j _
+        apply Finset.sum_le_sum
+        intro v _
+        have count : (groups.get j).1.length ≤ n := by
+          simp only [groups,memberRows,Vector.get_ofFn]
+          exact MeasuredThresholdSignatures.members_count _ _
+        simp only [positions,minima,Vector.get_ofFn]
+        exact (MeasuredClippedMin.run_paid _ (fun s => coordinates s v) (groups.get j).1
+          periodSize (fun s _ => coordinateFit s v)).trans (by unfold MeasuredClippedMin.budget; gcongr)
+      _ = _ := by simp [Nat.mul_assoc]
+  exact ⟨join,cost⟩
+
+theorem prepareCoordinates_paid {n width : Nat} (period : Nat) (flag : Fin n → Fin n → Bool)
+    (coordinates : Fin n → Fin n → Nat) (periodSize : period.size ≤ width)
+    (coordinateFit : ∀ s v, (coordinates s v).size ≤ width) :
+    (prepareCoordinates period flag coordinates).2 ≤ coordinateBudget n (prepare flag).1.2.length width := by
+  obtain ⟨join,cost⟩ := coordinateParts_paid period flag coordinates periodSize coordinateFit
+  exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add
+    (MeasuredThresholdSignatures.prepare_paid flag) join) cost) _) 2
+
 def budget (n groups width : Nat) : Nat :=
   MeasuredThresholdSignatures.prepareBudget n+groups*MeasuredThresholdSignatures.membersBudget n n+
     groups*n*MeasuredClippedMin.budget width n+groups*(n+2)+
@@ -192,31 +278,7 @@ theorem family_paid {n width : Nat} (A : Adjacency n) (period : Bits) (periodVal
   let groups := memberRows grouped.1.1 keys
   let positions := minima coordinates (value period) groups
   have periodSize := (Nat.size_le.mpr (value_lt period)).trans periodFit
-  have join : (∑ j : Fin keys.length, (groups.get j).2) ≤
-      keys.length*MeasuredThresholdSignatures.membersBudget n n := by
-    calc
-      _ ≤ ∑ _j : Fin keys.length, MeasuredThresholdSignatures.membersBudget n n := by
-        apply Finset.sum_le_sum
-        intro j _
-        simp only [groups,memberRows,Vector.get_ofFn,keyed_get]
-        exact MeasuredThresholdSignatures.members_paid _ _
-          (MeasuredThresholdSignatures.groupWidth_le flag (List.get_mem keys j))
-      _ = _ := by simp
-  have cost : (∑ j : Fin keys.length, ∑ v : Fin n, ((positions.get j).get v).2) ≤
-      keys.length*n*MeasuredClippedMin.budget width n := by
-    calc
-      _ ≤ ∑ _j : Fin keys.length, ∑ _v : Fin n, MeasuredClippedMin.budget width n := by
-        apply Finset.sum_le_sum
-        intro j _
-        apply Finset.sum_le_sum
-        intro v _
-        have count : (groups.get j).1.length ≤ n := by
-          simp only [groups,memberRows,Vector.get_ofFn]
-          exact MeasuredThresholdSignatures.members_count _ _
-        simp only [positions,minima,Vector.get_ofFn]
-        exact (MeasuredClippedMin.run_paid _ (fun s => coordinates s v) (groups.get j).1
-          periodSize (fun s _ => coordinateFit s v)).trans (by unfold MeasuredClippedMin.budget; gcongr)
-      _ = _ := by simp [Nat.mul_assoc]
+  obtain ⟨join,cost⟩ := coordinateParts_paid (value period) flag coordinates periodSize coordinateFit
   have cuts := MeasuredClippedBandCut.family_paid A (fun j v => ((positions.get j).get v).1)
     period (value period) rfl positive periodFit (minima_clipped coordinates (value period) groups)
   simpa only [family,familyRows,familyRowsFromGroups,MeasuredClippedBandCut.family,budget,

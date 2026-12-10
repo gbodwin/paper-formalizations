@@ -321,6 +321,16 @@ theorem prepareRetained_value (source : Bits) :
     obtain ⟨n,A,w⟩ := parsed
     rfl
 
+theorem prepareRetained_cells {source : Bits} {n : Nat} {data : Retained n} {A : Adjacency n} {w : Weights n}
+    (found : (prepareRetained source).1 = some ⟨n,data⟩)
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    data.adjacency = A ∧ value data.periodBits = RationalComputedPotential.period w ∧
+      data.entries = (build A w data.periodBits).1 := by
+  rw [prepareRetained_value, decoded, Option.map_some] at found
+  have same : (retain A w).1 = data := eq_of_heq (Sigma.mk.inj (Option.some.inj found)).2
+  obtain rfl := same.symm
+  exact ⟨rfl,MeasuredPotentialPeriod.evaluate_value w,rfl⟩
+
 theorem prepareRetained_bounds {source : Bits} {n : Nat} {data : Retained n}
     (found : (prepareRetained source).1 = some ⟨n,data⟩) :
     n ≤ source.length ∧ data.periodBits.length ≤ source.length^3+1 ∧
