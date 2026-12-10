@@ -3454,6 +3454,15 @@ The same charge and output-average factors apply with the packing
 bound for this smaller family.
 [Relevant pair packing](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L54) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L80) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRelevantTerminalPairs.lean#L102).
 
+The cycle side of each of these patterns also supplies a three-cell
+set, one starting incidence for each triangle comparison. A maximal
+disjoint packing of these sets gives a cover by taking its union.
+If the indexed retention bound with factor \(392r\) fails, each side
+has a pairwise disjoint packing. With pruned mass \(K\), their
+unions have an intersection of size \(J\) satisfying \(rK<2M+rJ\).
+The common incidences serve as both bridge terminals and cycle starts.
+[Cycle-start cover](OnlineReachabilityPreservers/HalfSixRelevantCycleStarts.lean#L91) · [Common-incidence bound](OnlineReachabilityPreservers/HalfSixRelevantCycleStarts.lean#L111).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any
