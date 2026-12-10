@@ -5537,6 +5537,15 @@ mass. The output-average factors relative to the original mass are
 \(784ab\) for indexed rows and \(14112ab\) for distinct nonempty rows.
 [Largest product color class](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L12) · [Indexed witness](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L67) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixRowColumnColoring.lean#L112).
 
+The color counts can also vary by row and by label. For local counts
+\(a_i,b_x\), choose weights \(q_i,w_x\) with \(a_i q_i\le Q\) and
+\(b_x w_x\le W\), where \(Q,W\) are positive. Choose a largest
+weighted class in each row, then a largest remaining class in each
+column. For \(S=\sum_{(i,x)}q_iw_x\) over the pruned incidences, the
+surviving mass is at least \(S/(QW)\). If \(QWM\le r S\), the
+indexed and distinct nonempty factors are \(392r\) and \(7056r\).
+[Weighted color selection](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L28) · [Indexed witness](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L153) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfSixWeightedRowColumnColoring.lean#L200).
+
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed
 pairs satisfies this arrival-sensitive test. A six-row half-free
