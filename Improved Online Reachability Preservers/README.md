@@ -13697,3 +13697,22 @@ the same \(M/2000\) retention, both budgets, and all four original-average
 caps under \(366C+61B\le9M\).
 
 [Count the erased charges](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L43) · [Refined repair bound](OnlineReachabilityPreservers/HalfFiveMixedOverlapErasure.lean#L91) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L121) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L160).
+
+**Use the exact forest and overlap charges within each closed block.**
+For any compatible marking, let \(P\) be the number of protected
+incidences and let \(F\) be the actual opposite-pair charge on the
+unmarked rows. Restoring the marked incidences after the forest and
+overlap-excess repairs gives \(20M+3P\le23K+8F\).
+
+Each canonical opposite-quartet block can choose the larger of this
+rounded forest estimate and the previous three estimates. The sum
+dominates the whole-system estimate because the incidence mass,
+protected count, and actual charge add across closed blocks. A sum of
+at least \(34M/61\) suffices for sequential fitting. One sufficient
+whole-system condition, using the canonical marking, is
+\(488F\le438M+183P\). These tests apply to arbitrary overlap lengths
+and give both original budgets, all four original-average caps, and
+retention \(M/2000\) for simple half-five-free input with positive
+original budgets at most \(M\).
+
+[Protected forest estimate](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L17) · [Blockwise repair](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L45) · [Blockwise dominance](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L70) · [Whole-system criterion](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L103) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L125) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveForestSequentialBlocks.lean#L140).
