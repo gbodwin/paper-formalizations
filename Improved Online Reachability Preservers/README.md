@@ -13839,3 +13839,17 @@ may have degrees above the original cap, and the long overlaps may
 exceed the original path width.
 
 [Count occupied copies](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L30) · [Fit copied degrees](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L88) · [Bound degrees after the path trim](OnlineReachabilityPreservers/HalfFiveSequentialFitting.lean#L40) · [Five-sixths support criterion](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L178) · [Indexed block witness](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L230) · [Distinct nonempty block witness](OnlineReachabilityPreservers/HalfFiveActiveDegreeFit.lean#L258).
+
+
+**Charge the lower caps only on occupied copies.** For simple half-five-free
+rows with positive budgets at most the original mass and at most four fifths
+of the original vertex budget occupied, frozen-average cleaning works for
+arbitrary opposite overlaps and original degrees. In the dense case, the
+general partner repair is trimmed to exactly \(\lceil 12M/23\rceil\)
+incidences before fitting the path budget. The resulting mass is at least
+\(258M/529\). Counting only occupied copies bounds the charge for peeling at
+the two lower caps by \(243M/500\). This leaves at least \(M/600\) incidences
+within both original budgets and all four original-average caps. The distinct
+nonempty version keeps the same guarantee.
+
+[Peel on occupied copies](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L15) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L120) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L196).

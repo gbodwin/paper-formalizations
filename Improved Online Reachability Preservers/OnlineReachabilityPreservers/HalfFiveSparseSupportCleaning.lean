@@ -1,0 +1,213 @@
+import OnlineReachabilityPreservers.FrozenRoundedWidthTrimming
+import OnlineReachabilityPreservers.HalfFiveActiveDegreeFit
+
+/-! Peel at the original lower caps using only the occupied copies. -/
+
+set_option autoImplicit false
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+open scoped Sigma.Lex
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- Use the actual copied-label bound for the lower-cap removal charge. -/
+theorem regularization_list_frozen_half_five_of_occupied_copy_peel
+    {n p M retention : ℕ} {I : Type*} [Fintype I] [LinearOrder I]
+    (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M) (rowBudget : Fintype.card I ≤ p)
+    (width : ∀ i, (rows i).length ≤ 4 * M / p) (upper : (∑ i, (rows i).length) ≤ M)
+    (pay : let D := 4 * M / n
+      ∀ used : ℕ, (D - 1) * used ≤ (D - 1) * (occupiedRowLabels rows).card + (∑ i, (rows i).length) →
+        used ≤ n ∧ M + retention * (((M - 1) / (4 * n)) * used + ((M - 1) / (4 * p)) * Fintype.card I) ≤
+          retention * (∑ i, (rows i).length)) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let D := 4 * M / n
+  let _ : DecidableEq (OppositeCohortCopy rows D) := (inferInstance : LinearOrder (OppositeCohortCopy rows D)).toDecidableEq
+  have Dwide : 2 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (by omega)
+  let copies := oppositeCohortCopiedRows rows D
+  let A := occupiedRowLabels copies
+  have copySimple (i : I) : (copies i).Nodup :=
+    List.Nodup.of_map Sigma.fst ((oppositeCohortCopiedRows_project rows D i).symm ▸ simple i)
+  have copyFree := oppositeCohortCopiedRows_halfFive D simple free
+  have copyBounds := oppositeCohortCopiedRows_profile D Dwide unique
+  have copyLen (i : I) : (copies i).length = (rows i).length := by
+    simpa only [List.length_map] using congrArg List.length (oppositeCohortCopiedRows_project rows D i)
+  have copyMass : (∑ i, (copies i).length) = ∑ i, (rows i).length :=
+    sum_congr rfl fun i _ => copyLen i
+  obtain ⟨vFit, enough⟩ := pay A.card (oppositeCohortCopiedRows_occupied_labels_bound rows simple Dwide unique)
+  refine regularization_list_frozen_of_rounded_peel_rectangle (half := true) (k := 5) (retention := retention)
+    copies copySimple copyFree hn hp (by omega) long (fun i => (copyLen i).trans_le (width i))
+    copyBounds.1 (copyMass.trans_le upper) A univ vFit (by simpa only [card_univ] using rowBudget) ?_
+  rw [card_univ]
+  apply enough.trans_eq
+  congr 1
+  symm
+  apply sum_congr rfl
+  intro i _
+  have within : (copies i).toFinset ⊆ A := fun _ on =>
+    mem_occupiedRowLabels.mpr ⟨i, mem_occurrences.mpr on⟩
+  rw [inter_eq_left.mpr within, List.toFinset_card_of_nodup (copySimple i), copyLen]
+
+private theorem sparse_support_path_margin {M K R loss : ℕ} (positive : 0 < M)
+    (lower : 12 * M ≤ 23 * K) (upper : K ≤ M) (split : R + loss = K) (pay : 8 * M * loss ≤ K ^ 2) :
+    258 * M ≤ 529 * R := by
+  have lo : 12 * (M : ℝ) ≤ 23 * (K : ℝ) := by exact_mod_cast lower
+  have hi : (K : ℝ) ≤ M := by exact_mod_cast upper
+  have paid : 8 * (M : ℝ) * (loss : ℝ) ≤ (K : ℝ)^2 := by exact_mod_cast pay
+  have part : (R : ℝ) + loss = K := by exact_mod_cast split
+  have comparison := mul_nonneg (sub_nonneg.mpr lo)
+    (show 0 ≤ 172 * (M : ℝ) - 23 * (K : ℝ) by
+      linarith only [hi, Nat.cast_nonneg (α := ℝ) M])
+  have kept : 8 * (M : ℝ) * (K : ℝ) = 8 * (M : ℝ) * (R : ℝ) + 8 * (M : ℝ) * (loss : ℝ) := by
+    rw [← part]
+    ring
+  have margin : (8 * (M : ℝ)) * ((258 / 529 : ℝ) * M) ≤ (8 * (M : ℝ)) * (R : ℝ) := by
+    nlinarith only [comparison, paid, kept]
+  have result := le_of_mul_le_mul_left margin (show 0 < 8 * (M : ℝ) by positivity)
+  exact_mod_cast (show (258 : ℝ) * M ≤ 529 * (R : ℝ) by linarith)
+
+private theorem sparse_support_copy_ratio {n M D used copied R : ℕ}
+    (wide : 2 ≤ D) (capacity : 15 * M ≤ 4 * ((D - 1) * n)) (support : 5 * used ≤ 4 * n)
+    (mass : 50 * R ≤ 27 * M) (copies : (D - 1) * copied ≤ (D - 1) * used + R) :
+    125 * copied ≤ 118 * n := by
+  have scaled : (D - 1) * (5 * used) ≤ (D - 1) * (4 * n) := Nat.mul_le_mul_left _ support
+  have supportCost : 125 * ((D - 1) * used) ≤ 100 * ((D - 1) * n) := by
+    calc
+      _ = 25 * ((D - 1) * (5 * used)) := by ring
+      _ ≤ 25 * ((D - 1) * (4 * n)) := Nat.mul_le_mul_left _ scaled
+      _ = _ := by ring
+  have massCost : 125 * R ≤ 18 * ((D - 1) * n) := by omega
+  apply Nat.le_of_mul_le_mul_left _ (show 0 < D - 1 by omega)
+  calc
+    _ = 125 * ((D - 1) * copied) := by ring
+    _ ≤ 125 * ((D - 1) * used + R) := Nat.mul_le_mul_left _ copies
+    _ ≤ 118 * ((D - 1) * n) := by rw [Nat.mul_add]; omega
+    _ = _ := by ring
+
+private theorem sparse_support_rounded_charge {n p M q copied : ℕ} (rows : q ≤ p)
+    (copies : 125 * copied ≤ 118 * n) :
+    500 * (((M - 1) / (4 * n)) * copied + ((M - 1) / (4 * p)) * q) ≤ 243 * M := by
+  let d := (M - 1) / (4 * n)
+  let l := (M - 1) / (4 * p)
+  have degreeBound : 4 * (d * n) ≤ M := calc
+    _ = d * (4 * n) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ _ := Nat.sub_le _ _
+  have lengthBound : 4 * (l * p) ≤ M := calc
+    _ = l * (4 * p) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ _ := Nat.sub_le _ _
+  have degreeCharge : 500 * (d * copied) ≤ 118 * M := calc
+    _ = (4 * d) * (125 * copied) := by ring
+    _ ≤ (4 * d) * (118 * n) := Nat.mul_le_mul_left _ copies
+    _ = 118 * (4 * (d * n)) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ degreeBound
+  have lengthCharge : 500 * (l * q) ≤ 125 * M := calc
+    _ = 125 * (4 * l * q) := by ring
+    _ ≤ 125 * (4 * l * p) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ rows)
+    _ = 125 * (4 * (l * p)) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ lengthBound
+  change 500 * (d * copied + l * q) ≤ _
+  rw [Nat.mul_add]
+  omega
+
+/-- Simple half-five-free input using at most four fifths of the vertex
+budget can be cleaned at the original averages for arbitrary opposite overlaps. -/
+theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 600 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
+      by omega, upper, caps⟩
+  · have pLarge : 8 * p < M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans_lt (not_le.mp low)
+    have nLarge : 8 * n < M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans_lt (not_le.mp low)
+    have cardBound : M ≤ n * p := by
+      calc
+        M ≤ ∑ _ : Fin p, n := by
+          apply sum_le_sum
+          intro i _
+          rw [← List.toFinset_card_of_nodup (simple i)]
+          simpa only [Fintype.card_fin] using card_le_univ (rows i).toFinset
+        _ = _ := by simp [Nat.mul_comm]
+    have nine : 8 < n := Nat.lt_of_mul_lt_mul_right (pLarge.trans_le cardBound)
+    have enoughMass : 72 < M := by omega
+    have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+    obtain ⟨kept, sub, unique, sufficient⟩ := exists_twelve_twenty_thirds_partner_repair rows simple freeThree
+    let target := (12 * M + 22) / 23
+    obtain ⟨shrunk, shrunkSub, shrunkUnique, shrunkMass⟩ :=
+      exists_partner_unique_sublist_of_exact_mass kept (fun i => (sub i).nodup (simple i)) unique
+        (S := target) (by dsimp [target]; omega)
+    have shrunkToOrig (i : Fin p) : (shrunk i).Sublist (rows i) := (shrunkSub i).trans (sub i)
+    have shrunkSupport : occupiedRowLabels shrunk ⊆ occupiedRowLabels rows := by
+      intro v on
+      obtain ⟨i, member⟩ := mem_occupiedRowLabels.mp on
+      have present := (mem_occurrences (marks := fun j => (shrunk j).toFinset)).mp member
+      exact mem_occupiedRowLabels.mpr ⟨i,
+        mem_occurrences.mpr (List.mem_toFinset.mpr ((shrunkToOrig i).subset (List.mem_toFinset.mp present)))⟩
+    have targetLower : 12 * M ≤ 23 * target := by dsimp only [target]; omega
+    have targetUpper : 50 * target ≤ 27 * M := by dsimp only [target]; omega
+    have shrunkUpper : (∑ i, (shrunk i).length) ≤ M := sum_le_sum fun i _ => (shrunkToOrig i).length_le
+    obtain ⟨q, fits, fitted, loss, fittedSimple, fittedFree, fittedUnique, width, split, paid, degree⟩ :=
+      exists_aligned_path_pieces_with_fitted_budget_and_degrees shrunk
+        (fun i => (shrunkToOrig i).nodup (simple i))
+        (localOrderAdmissible_of_sublist (half := true) simple shrunkToOrig free)
+        shrunkUnique hp long shrunkUpper
+    have fittedSupport : occupiedRowLabels fitted ⊆ occupiedRowLabels rows := by
+      intro v on
+      exact shrunkSupport (mem_occupiedRowLabels.mpr (Finset.card_pos.mp
+        ((Finset.card_pos.mpr (mem_occupiedRowLabels.mp on)).trans_le (degree v))))
+    have fittedCount : 5 * (occupiedRowLabels fitted).card ≤ 4 * n :=
+      (Nat.mul_le_mul_left _ (card_le_card fittedSupport)).trans support
+    have fittedLower := sparse_support_path_margin (hn.trans_le dense)
+      (by rwa [shrunkMass]) shrunkUpper split paid
+    have fittedUpper : 50 * (∑ i, (fitted i).length) ≤ 27 * M := by omega
+    have rowBudget : Fintype.card (Fin q) ≤ p := by simpa using fits
+    refine regularization_list_frozen_half_five_of_occupied_copy_peel fitted fittedSimple fittedFree fittedUnique
+      hn hp nLarge.le long rowBudget width (by omega) ?_
+    dsimp only
+    intro used copies
+    let D := 4 * M / n
+    have Dwide : 2 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (by omega)
+    have raw := packed_degree_trim_capacity hn nLarge.le
+    have capacity : 15 * M ≤ 4 * ((D - 1) * n) := by
+      change 16 * M ≤ 4 * ((D - 1) * n) + 8 * n at raw
+      omega
+    have usedRatio := sparse_support_copy_ratio Dwide capacity fittedCount fittedUpper copies
+    have charge := sparse_support_rounded_charge (M := M) rowBudget usedRatio
+    refine ⟨by omega, ?_⟩
+    change M + 600 * (((M - 1) / (4 * n)) * used + ((M - 1) / (4 * p)) * Fintype.card (Fin q)) ≤
+      600 * (∑ i, (fitted i).length)
+    omega
+
+/-- The occupied-support criterion for distinct nonempty input and output rows. -/
+theorem regularization_literal_frozen_half_five_of_four_fifths_occupied_support {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 600 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 600) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_four_fifths_occupied_support rows
+        (fun i => (valid i).2) free hn hp dense long support)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+end OnlineReachabilityPreservers
