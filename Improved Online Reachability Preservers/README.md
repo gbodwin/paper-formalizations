@@ -13554,8 +13554,8 @@ at most \(M\). The literal theorem assumes distinct nonempty original rows.
 [Completed component bins](OnlineReachabilityPreservers/IncidenceComponentPacking.lean#L313) · [Opposite graph components](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L29) · [Preservation at half cutoff five](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L99) · [Exact degree of a copy](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L123) · [Degree profile](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L142) · [Nine-sixteenths fitting](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L296) · [Indexed overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L321) · [Distinct nonempty overlap criteria](OnlineReachabilityPreservers/HalfFivePackedVertexCohorts.lean#L343).
 
 **Pack bounded opposite cohorts in both rows and vertices.**
-In a partner-unique system, the endpoints of every comparison with a
-reverse comparison can be kept in the same row piece. If every opposite
+In the dense branch, the endpoints of every comparison with a
+reverse comparison in a partner-unique system can be kept in the same row piece. If every opposite
 pair shares at most five labels, the groups enforcing this have size at
 most five. Packing them whole gives completed row pieces of length at
 least \(\lfloor4M/p\rfloor-4\), with at most one shorter piece per
@@ -13572,4 +13572,18 @@ both original budgets, all four original-average caps, and retention
 positive original budgets at most \(M\). The literal theorem also assumes
 distinct nonempty original rows.
 
-[Row cohort size](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L101) · [Aligned row pieces and near-full profile](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Fit from six elevenths](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L211) · [Indexed five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L263) · [Distinct nonempty five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L304).
+[Row cohort size](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L101) · [Aligned row pieces and near-full profile](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L136) · [Fit from six elevenths](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L211) · [Indexed five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L286) · [Distinct nonempty five-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L312).
+
+**Opposite row pairs with up to six common labels.**
+The bounded-overlap repair on input mass \(M\) retains mass \(K\)
+satisfying \(26K\ge14M+7T\), where \(T\) counts nonempty original
+rows. The six-label row packing leaves at most \(T\) short path
+pieces. If \(p\le5T\), the additional retained mass pays for the lower
+occupancy of completed row pieces. If \(p>5T\), all packed pieces
+already fit within the original path budget. In either case a simple
+half-five-free input under this overlap bound admits a witness with
+both original budgets, all four original-average caps, and retention
+\(M/1000\). The original budgets are positive and at most \(M\), and
+the literal version assumes distinct nonempty original rows.
+
+[Fit the six-label pieces](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L413) · [Indexed six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L534) · [Distinct nonempty six-label criterion](OnlineReachabilityPreservers/HalfFivePackedRowCohorts.lean#L573).

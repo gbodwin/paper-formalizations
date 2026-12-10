@@ -132,7 +132,7 @@ theorem oppositeRowCohortGraph_small {n p bound : ℕ} (rows : Fin p → List (F
     · exact Subtype.val_injective.injOn
   exact contained.trans (partition.fits part onPart)
 
-/-- Pack bounded opposite row cohorts into nearly full bins without changing the comparisons. -/
+/-- Pack bounded opposite row cohorts into nearly full bins and preserve every opposite comparison. -/
 theorem split_half_five_of_bounded_partner_cohorts {n p L bound : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
@@ -258,6 +258,29 @@ theorem regularization_list_frozen_half_five_of_dense_bounded_cohorts {n p M : �
   rw [mass] at captured vertex path
   exact packed_both_cohorts_margin (hn.trans_le nFit) lower upper captured vertex path
 
+private theorem boundedOppositeOverlap_of_sublist {n p bound : ℕ}
+    {rows kept : Fin p → List (Fin n)} (simple : ∀ i, (rows i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (rows i))
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ bound) :
+    ∀ ⦃i j x⦄, OppositeAtVertex kept x i j →
+      ((kept i).toFinset ∩ (kept j).toFinset).card ≤ bound := by
+  intro i j x pair
+  have step {j x y} (before : Before kept j x y) : Before rows j x y :=
+    listBefore_of_sublist (simple j) (sub j) before
+  have lift : OppositeAtVertex rows x i j := by
+    obtain ⟨y,⟨forward,backward⟩ | ⟨forward,backward⟩⟩ := pair
+    · exact ⟨y,Or.inl ⟨step forward,step backward⟩⟩
+    · exact ⟨y,Or.inr ⟨step forward,step backward⟩⟩
+  have contained : (kept i).toFinset ∩ (kept j).toFinset ⊆ (rows i).toFinset ∩ (rows j).toFinset := by
+    intro a on
+    obtain ⟨left,right⟩ := mem_inter.mp on
+    exact mem_inter.mpr ⟨List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp left)),
+      List.mem_toFinset.mpr ((sub j).subset (List.mem_toFinset.mp right))⟩
+  apply (card_le_card contained).trans
+  rcases lt_or_gt_of_ne lift.ne_rows with earlier | later
+  · exact bounded (i,j) (mem_orderedOppositePairs.mpr ⟨x,earlier,lift⟩)
+  · simpa only [inter_comm] using bounded (j,i) (mem_orderedOppositePairs.mpr ⟨x,later,lift.symm⟩)
+
 /-- The original-average half-five bounds hold when each opposite row pair
 has at most five common labels. This needs no prepared opposite matching. -/
 theorem regularization_list_frozen_half_five_of_opposite_overlaps_le_five {n p : ℕ}
@@ -283,22 +306,7 @@ theorem regularization_list_frozen_half_five_of_opposite_overlaps_le_five {n p :
     refine regularization_list_frozen_half_five_of_dense_bounded_cohorts kept
       (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
       unique hn hp nRoom pRoom mass (sum_le_sum fun i _ => (sub i).length_le) ?_
-    intro i j x pair
-    have step {j x y} (before : Before kept j x y) : Before rows j x y :=
-      listBefore_of_sublist (simple j) (sub j) before
-    have lift : OppositeAtVertex rows x i j := by
-      obtain ⟨y,⟨forward,backward⟩ | ⟨forward,backward⟩⟩ := pair
-      · exact ⟨y,Or.inl ⟨step forward,step backward⟩⟩
-      · exact ⟨y,Or.inr ⟨step forward,step backward⟩⟩
-    have contained : (kept i).toFinset ∩ (kept j).toFinset ⊆ (rows i).toFinset ∩ (rows j).toFinset := by
-      intro a on
-      obtain ⟨left,right⟩ := mem_inter.mp on
-      exact mem_inter.mpr ⟨List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp left)),
-        List.mem_toFinset.mpr ((sub j).subset (List.mem_toFinset.mp right))⟩
-    apply (card_le_card contained).trans
-    rcases lt_or_gt_of_ne lift.ne_rows with earlier | later
-    · exact bounded (i,j) (mem_orderedOppositePairs.mpr ⟨x,earlier,lift⟩)
-    · simpa only [inter_comm] using bounded (j,i) (mem_orderedOppositePairs.mpr ⟨x,later,lift.symm⟩)
+    exact boundedOppositeOverlap_of_sublist simple sub bounded
 
 /-- The five-label overlap criterion for distinct nonempty rows. -/
 theorem regularization_literal_frozen_half_five_of_opposite_overlaps_le_five {n p : ℕ}
@@ -315,6 +323,267 @@ theorem regularization_literal_frozen_half_five_of_opposite_overlaps_le_five {n 
     regularization_list_frozen_distinct_of_indexed (half := true) (retention := 1000) rows distinct
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun long => regularization_list_frozen_half_five_of_opposite_overlaps_le_five rows
+        (fun i => (valid i).2) free hn hp dense long bounded)
+  exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,retain,upper,caps⟩
+
+/-- The nonempty-row credit pays for the additional deficit of the
+six-label row bins. All masses here are divided by the original mass. -/
+private theorem six_label_cohort_credit_margin {x t z r a b : ℝ}
+    (tNonneg : 0 ≤ t) (pathLossNonneg : 0 ≤ b) (density : 8*t ≤ 1)
+    (upper : x ≤ 1) (nonempty : t ≤ 5*z) (repair : 14+7*z ≤ 26*x)
+    (vertex : 15*a ≤ x^2) (path : (16-24*t)*b ≤ x^2) (kept : x ≤ r+(a+b)) :
+    (1002/2000 : ℝ) ≤ r := by
+  let c := 1/16+3*t/26
+  let combined := 1/15+c
+  let baseline : ℝ := 7/13
+  have cNonneg : 0 ≤ c := by dsimp [c]; linarith
+  have cScale : 1 ≤ (16-24*t)*c := by
+    dsimp [c]
+    nlinarith only [mul_nonneg tNonneg (sub_nonneg.mpr density)]
+  have pathBound : b ≤ c*x^2 := calc
+    b = b*1 := by ring
+    _ ≤ b*((16-24*t)*c) := mul_le_mul_of_nonneg_left cScale pathLossNonneg
+    _ = c*((16-24*t)*b) := by ring
+    _ ≤ c*x^2 := mul_le_mul_of_nonneg_left path cNonneg
+  have firstBound : a ≤ x^2/15 := by linarith only [vertex]
+  have combinedBound : 0 ≤ combined ∧ combined ≤ 3/20 := by
+    dsimp [combined,c]
+    constructor <;> linarith
+  have delta : baseline+(7/130)*t ≤ x := by dsimp [baseline]; linarith only [repair,nonempty]
+  have xNonneg : baseline ≤ x :=
+    (le_add_of_nonneg_right (mul_nonneg (by norm_num : 0 ≤ (7/130 : ℝ)) tNonneg)).trans delta
+  have factor : 0 ≤ 1-combined*(x+baseline)-7/10 := by
+    have le : x+baseline ≤ 2 := by dsimp [baseline]; linarith only [upper]
+    have bound := mul_le_mul_of_nonneg_left le combinedBound.1
+    have upperFactor : combined*2 ≤ 3/10 :=
+      (mul_le_mul_of_nonneg_right combinedBound.2 (by norm_num)).trans_eq (by norm_num)
+    linarith only [bound.trans upperFactor]
+  have monotone : baseline-combined*baseline^2+(7/10)*(x-baseline) ≤ x-combined*x^2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr xNonneg) factor]
+  have baseBound : (1002/2000 : ℝ) ≤ baseline-combined*baseline^2+(7/10)*(x-baseline) := by
+    dsimp only [baseline,combined,c] at *
+    linarith only [delta,tNonneg]
+  have capture : x-combined*x^2 ≤ r := by
+    dsimp only [combined]
+    nlinarith only [pathBound,firstBound,kept]
+  exact baseBound.trans (monotone.trans capture)
+
+/-- Integer capacities for the six-label credit regime. -/
+private theorem six_label_cohort_credit_fit {M K p T R a b capacity : ℕ}
+    (positive : 0 < M) (density : 8*p ≤ M) (upper : K ≤ M)
+    (nonempty : p ≤ 5*T) (repair : 14*M+7*T ≤ 26*K)
+    (vertex : 15*M*a ≤ K^2) (capacityBound : 16*M ≤ 4*capacity+24*p)
+    (path : 4*capacity*b ≤ K^2) (kept : K ≤ R+(a+b)) :
+    (1000+2)*M ≤ 2*1000*R := by
+  have mPos : 0 < (M:ℝ) := by exact_mod_cast positive
+  have mSquare : 0 < (M:ℝ)^2 := by positivity
+  have paidV : 15*(M:ℝ)*(a:ℝ) ≤ (K:ℝ)^2 := by exact_mod_cast vertex
+  have paidP : 4*(capacity:ℝ)*(b:ℝ) ≤ (K:ℝ)^2 := by exact_mod_cast path
+  have cap : 16*(M:ℝ) ≤ 4*(capacity:ℝ)+24*(p:ℝ) := by exact_mod_cast capacityBound
+  have pathBound : (16*(M:ℝ)-24*(p:ℝ))*(b:ℝ) ≤ (K:ℝ)^2 := by
+    have adjusted := mul_le_mul_of_nonneg_right cap (Nat.cast_nonneg (α := ℝ) b)
+    nlinarith only [adjusted,paidP]
+  have density' : 8*((p:ℝ)/M) ≤ 1 := by
+    rw [← mul_div_assoc]
+    exact (div_le_one mPos).mpr (by exact_mod_cast density)
+  have upper' : (K:ℝ)/M ≤ 1 := (div_le_one mPos).mpr (by exact_mod_cast upper)
+  have nonempty' : (p:ℝ)/M ≤ 5*((T:ℝ)/M) := by
+    rw [← mul_div_assoc]
+    exact (div_le_div_iff_of_pos_right mPos).mpr (by exact_mod_cast nonempty)
+  have repair' : 14+7*((T:ℝ)/M) ≤ 26*((K:ℝ)/M) := by
+    have paid : 14*(M:ℝ)+7*(T:ℝ) ≤ 26*(K:ℝ) := by exact_mod_cast repair
+    have divided := (div_le_div_iff_of_pos_right mPos).mpr paid
+    convert divided using 1 <;> field_simp [mPos.ne']
+  have vertex' : 15*((a:ℝ)/M) ≤ ((K:ℝ)/M)^2 := by
+    have divided := (div_le_div_iff_of_pos_right mSquare).mpr paidV
+    convert divided using 1 <;> field_simp [mPos.ne']
+  have path' : (16-24*((p:ℝ)/M))*((b:ℝ)/M) ≤ ((K:ℝ)/M)^2 := by
+    have divided := (div_le_div_iff_of_pos_right mSquare).mpr pathBound
+    convert divided using 1 <;> field_simp [mPos.ne']
+  have kept' : (K:ℝ)/M ≤ (R:ℝ)/M+((a:ℝ)/M+(b:ℝ)/M) := by
+    rw [← add_div,← add_div]
+    exact (div_le_div_iff_of_pos_right mPos).mpr (by exact_mod_cast kept)
+  have margin := six_label_cohort_credit_margin (by positivity) (by positivity) density'
+    upper' nonempty' repair' vertex' path' kept'
+  have paid := (le_div_iff₀ mPos).mp margin
+  exact_mod_cast (show (1002:ℝ)*(M:ℝ) ≤ 2000*(R:ℝ) by linarith only [paid])
+
+/-- With six-label row cohorts, nonempty rows contribute enough repair
+credit, and sparse occupied row supports can fit directly. -/
+theorem regularization_list_frozen_half_five_of_dense_six_label_cohorts {n p M T : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (denseVertices : 8*n ≤ M) (denseRows : 8*p ≤ M)
+    (nonemptyRows : ({i ∈ univ | rows i ≠ []} : Finset (Fin p)).card ≤ T)
+    (lower : 14*M+7*T ≤ 26*(∑ i, (rows i).length))
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (bounded : ∀ ⦃i j x⦄, OppositeAtVertex rows x i j →
+      ((rows i).toFinset ∩ (rows j).toFinset).card ≤ 6) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 1000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  classical
+  let L := 4*M/p
+  let D := 4*M/n
+  have nFit : n ≤ M := by omega
+  have pFit : p ≤ M := by omega
+  have Lwide : 6 ≤ L := (Nat.le_div_iff_mul_le hp).mpr (by omega)
+  have Dwide : 2 ≤ D := (Nat.le_div_iff_mul_le hn).mpr (by omega)
+  let active : Finset (Fin p) := univ.filter fun i => rows i ≠ []
+  let number : Fin active.card ≃o ↥active := active.orderIsoOfFin rfl
+  let original (i : Fin active.card) : Fin p := (number i).val
+  let liveRows := fun i => rows (original i)
+  have ordered : StrictMono original := number.strictMono
+  have simpleLive (i : Fin active.card) := simple (original i)
+  have freeLive : HalfBridgeFree (Before liveRows) 5 := by
+    intro k small bridge earlier
+    exact free small (bridge.mapPaths original ordered.injective (fun _ _ _ step => step))
+      (ordered earlier)
+  have uniqueLive : UniqueOppositePartnersAtVertices liveRows := by
+    intro x i j k first second
+    exact ordered.injective (unique first second)
+  have liveMass : ∑ i, (liveRows i).length = ∑ i, (rows i).length := calc
+    _ = ∑ i : ↥active, (rows i.val).length := Fintype.sum_equiv number.toEquiv _ _ fun _ => rfl
+    _ = ∑ i ∈ active, (rows i).length := (sum_subtype active (fun _ => Iff.rfl) (fun i => (rows i).length)).symm
+    _ = _ := by
+      apply sum_subset (subset_univ active)
+      intro i _ outside
+      have empty : rows i = [] := by
+        by_contra nonempty
+        exact outside (mem_filter.mpr ⟨mem_univ _,nonempty⟩)
+      simp [empty]
+  obtain ⟨sizes,pieces,pieceSimple,pieceFree,pieceUnique,width,pieceMass,remainder⟩ :=
+    split_half_five_of_bounded_partner_cohorts liveRows simpleLive freeLive uniqueLive
+      (by decide) Lwide (fun {_ _ _} h => bounded h)
+  have mass := pieceMass.trans liveMass
+  let J := Σₗ i : Fin active.card, Fin (sizes i)
+  let fullI : Finset J := univ.filter fun i => L-6+1 ≤ (pieces i).length
+  have restShape : univ \ fullI = univ.filter (fun i => (pieces i).length < L-6+1) := by
+    ext i
+    simp [fullI]
+  have restI : (univ \ fullI).card ≤ T := by
+    rw [restShape]
+    exact remainder.trans nonemptyRows
+  have restFit : (univ \ fullI).card ≤ p := by
+    rw [restShape]
+    have atMost := card_le_univ active
+    rw [Fintype.card_fin] at atMost
+    exact remainder.trans atMost
+  have vertexCapacity := densePackedCohortCapacity (M := M) hn (w := 2) Dwide
+  have pathCapacity := densePackedCohortCapacity (M := M) hp (w := 6) Lwide
+  change 4*M < (D-2+1)*n+2*n at vertexCapacity
+  change 4*M < (L-6+1)*p+6*p at pathCapacity
+  have capacityV : 15*M ≤ 4*((D-1)*n) := by
+    rw [show D-1 = D-2+1 by omega]
+    omega
+  have capacityI : 16*M ≤ 4*((L-6+1)*p)+24*p := by omega
+  have pieceUpper := mass.trans_le upper
+  have filledI (i : J) (on : i ∈ fullI) : L-6+1 ≤ (pieces i).length := (mem_filter.mp on).2
+  have threshold : 0 < L-6+1 := by omega
+  have vertexRoom : (∑ i : J, (pieces i).length) ≤ (D-1)*n :=
+    pieceUpper.trans (by omega)
+  have pathRoom : (∑ i : J, (pieces i).length) ≤ (L-6+1)*p :=
+    pieceUpper.trans (by omega)
+  have payV (a : ℕ) (loss : 4*((D-1)*n)*a ≤ (∑ i : J, (pieces i).length)^2) :
+      15*M*a ≤ (∑ i : J, (pieces i).length)^2 :=
+    (Nat.mul_le_mul_right a capacityV).trans loss
+  by_cases credit : p ≤ 5*T
+  · refine regularization_list_frozen_half_five_of_packed_vertex_and_row_profile
+      (threshold := L-6+1) pieces pieceSimple pieceFree pieceUnique hn hp nFit pFit Dwide threshold
+      pieceUpper width fullI filledI restFit vertexRoom pathRoom ?_
+    dsimp only
+    intro R a b captured lostV lostP
+    have vertex := payV a lostV
+    rw [mass] at captured vertex lostP
+    exact six_label_cohort_credit_fit (hn.trans_le nFit) denseRows upper credit lower
+      vertex capacityI lostP captured
+  · have fullMass : fullI.card*(L-6+1) ≤ ∑ i : J, (pieces i).length := calc
+      _ = ∑ _i ∈ fullI, (L-6+1) := by simp
+      _ ≤ ∑ i ∈ fullI, (pieces i).length := sum_le_sum filledI
+      _ ≤ _ := sum_le_sum_of_subset (subset_univ _)
+    have fullCount : 2*fullI.card ≤ p := by
+      apply (Nat.mul_le_mul_right_iff threshold).mp
+      calc
+        _ = 2*(fullI.card*(L-6+1)) := by ring
+        _ ≤ 2*M := Nat.mul_le_mul_left _ (fullMass.trans pieceUpper)
+        _ ≤ _ := by
+          rw [Nat.mul_comm p]
+          omega
+    have total := card_sdiff_add_card_eq_card (subset_univ fullI)
+    have allFit : (univ : Finset J).card ≤ p := by omega
+    have spare : M ≤ (4*M)*p := by
+      have enough := Nat.mul_le_mul_left (4*M) (show 1 ≤ p by omega)
+      omega
+    have virtualCapacity : 16*M ≤ 4*((4*M)*p) := by
+      have enough := Nat.mul_le_mul_left (4*M) (show 1 ≤ p by omega)
+      omega
+    refine regularization_list_frozen_half_five_of_packed_vertex_and_row_profile
+      (threshold := 4*M) pieces pieceSimple pieceFree pieceUnique hn hp nFit pFit Dwide (by omega)
+      pieceUpper width ∅ (by simp) (by simpa only [sdiff_empty] using allFit) vertexRoom
+      (pieceUpper.trans spare) ?_
+    dsimp only
+    intro R a b captured lostV lostP
+    have vertex := payV a lostV
+    rw [mass] at captured vertex lostP
+    exact six_label_cohort_credit_fit (p := 0) (T := 0) (hn.trans_le nFit) (by omega) upper
+      (by omega) (by omega) vertex (by omega) lostP captured
+
+/-- The original-average half-five bounds hold when each opposite row pair
+has at most six common labels. -/
+theorem regularization_list_frozen_half_five_of_opposite_overlaps_le_six {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 6) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 1000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  by_cases low : M ≤ 8*max n p
+  · obtain ⟨v,vFit,q,qFit,clean,nodup,allowed,lower,upper,caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
+    exact ⟨v,vFit,q,qFit,clean,nodup,fun _ ok bridge _ => (allowed ok).false bridge,by omega,upper,caps⟩
+  · have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+    obtain ⟨kept,sub,unique,mass⟩ := exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit
+      rows simple freeThree 5 bounded
+    have nRoom : 8*n ≤ M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans (le_of_lt (not_le.mp low))
+    have pRoom : 8*p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
+    refine regularization_list_frozen_half_five_of_dense_six_label_cohorts kept
+      (fun i => (sub i).nodup (simple i)) (localOrderAdmissible_of_sublist (half := true) simple sub free)
+      unique hn hp nRoom pRoom ?_ mass (sum_le_sum fun i _ => (sub i).length_le) ?_
+    · classical
+      calc
+        _ ≤ ({i ∈ univ | rows i ≠ []} : Finset (Fin p)).card := by
+          apply card_le_card
+          intro i on
+          refine mem_filter.mpr ⟨mem_univ _,?_⟩
+          intro empty
+          exact (mem_filter.mp on).2 (List.sublist_nil.mp (empty ▸ sub i))
+        _ = _ := by
+          rw [card_filter]
+          apply sum_congr rfl
+          intro i _
+          by_cases empty : rows i = [] <;> simp [empty]
+    · exact boundedOppositeOverlap_of_sublist simple sub bounded
+
+/-- The six-label overlap criterion for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_opposite_overlaps_le_six {n p : ℕ}
+      (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+      (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+      (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 6) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 1000*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v,vFit,q,qFit,clean,injective,live,simple,allowed,retain,upper,caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 1000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_opposite_overlaps_le_six rows
         (fun i => (valid i).2) free hn hp dense long bounded)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,retain,upper,caps⟩
 
