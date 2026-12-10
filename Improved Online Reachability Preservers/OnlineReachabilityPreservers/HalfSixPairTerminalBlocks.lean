@@ -376,29 +376,31 @@ theorem OrderedIncidenceFamily.IsPairTerminal.dimensions {F : OrderedIncidenceFa
     (card_incident_rows_ge_three_of_no_proper_incidence_pair_cut nTwo pTwo terminal.2 j).trans pCap⟩
 
 private theorem positive_cut_score_erase_label {a b : ℤ} {n p m m' degree : ℕ}
-    (hn : 3 ≤ n) (hp : 2 ≤ p) (loss : m' + degree = m) (low : (degree : ℤ) ≤ a + 2)
-    (positive : 0 < terminalCutScore a b n p m) : 0 < terminalCutScore a b (n - 1) p m' := by
-  unfold terminalCutScore at positive ⊢
-  simp only [show ¬ n + p ≤ 2 by omega, show ¬ n - 1 + p ≤ 2 by omega, ↓reduceIte] at positive ⊢
-  unfold paidCutScore at positive ⊢
+    (hn : 3 ≤ n) (hp : 2 ≤ p) (loss : m' + degree = m)
+    (low : (degree : ℤ) < a + 2 + terminalCutScore a b n p m) :
+    0 < terminalCutScore a b (n - 1) p m' := by
+  unfold terminalCutScore at low ⊢
+  simp only [show ¬ n + p ≤ 2 by omega, show ¬ n - 1 + p ≤ 2 by omega, ↓reduceIte] at low ⊢
+  unfold paidCutScore at low ⊢
   have debit : (((n - 1) - 2 : ℕ) : ℤ) = ((n - 2 : ℕ) : ℤ) - 1 := by omega
   rw [debit, Nat.cast_sub (by omega : 1 ≤ n)]
   have mass : (m' : ℤ) + (degree : ℤ) = (m : ℤ) := by exact_mod_cast loss
   push_cast
-  linarith only [low, positive, mass]
+  linarith only [low, mass]
 
 private theorem positive_cut_score_erase_row {a b : ℤ} {n p m m' degree : ℕ}
-    (hn : 2 ≤ n) (hp : 3 ≤ p) (loss : m' + degree = m) (low : (degree : ℤ) ≤ b + 2)
-    (positive : 0 < terminalCutScore a b n p m) : 0 < terminalCutScore a b n (p - 1) m' := by
+    (hn : 2 ≤ n) (hp : 3 ≤ p) (loss : m' + degree = m)
+    (low : (degree : ℤ) < b + 2 + terminalCutScore a b n p m) :
+    0 < terminalCutScore a b n (p - 1) m' := by
   have swapped (n p m : ℕ) : terminalCutScore a b n p m = terminalCutScore b a p n m := by
     unfold terminalCutScore paidCutScore
     rw [Nat.add_comm n p]
     split <;> ring
-  rw [swapped] at positive ⊢
-  exact positive_cut_score_erase_label hp hn loss low positive
+  rw [swapped] at low ⊢
+  exact positive_cut_score_erase_label hp hn loss low
 
-/-- Restrict to a pair-terminal block preserving the cut score and attaining
-both degree floors. -/
+/-- Restrict to a pair-terminal block keeping the cut score positive and
+attaining both degree floors. -/
 private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
     {k : ℕ} {a b : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
@@ -407,15 +409,19 @@ private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
     ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
       J.vertices ≤ F.vertices ∧ J.rows ≤ F.rows ∧ J.mass ≤ F.mass ∧
       0 < terminalCutScore a b J.vertices J.rows J.mass ∧
-      (∀ v : Fin J.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
-      (∀ i : Fin J.rows, b + 3 ≤ ((J.paths i).length : ℤ)) := by
+      (∀ v : Fin J.vertices, a + 2 + terminalCutScore a b J.vertices J.rows J.mass ≤
+        ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
+      (∀ i : Fin J.rows, b + 2 + terminalCutScore a b J.vertices J.rows J.mass ≤
+        ((J.paths i).length : ℤ)) := by
   classical
   let Result (G : OrderedIncidenceFamily) :=
     ∃ J : OrderedIncidenceFamily, J.IsTerminal k ∧ ¬ HasProperIncidencePairCut J.paths ∧
       J.vertices ≤ G.vertices ∧ J.rows ≤ G.rows ∧ J.mass ≤ G.mass ∧
       0 < terminalCutScore a b J.vertices J.rows J.mass ∧
-      (∀ v : Fin J.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
-      (∀ i : Fin J.rows, b + 3 ≤ ((J.paths i).length : ℤ))
+      (∀ v : Fin J.vertices, a + 2 + terminalCutScore a b J.vertices J.rows J.mass ≤
+        ((univ.filter fun i => v ∈ J.paths i).card : ℤ)) ∧
+      (∀ i : Fin J.rows, b + 2 + terminalCutScore a b J.vertices J.rows J.mass ≤
+        ((J.paths i).length : ℤ))
   change Result F
   induction F using (measure fun G : OrderedIncidenceFamily => G.vertices + G.rows + G.mass).wf.induction with
   | h F ih =>
@@ -502,7 +508,8 @@ private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
     · omega
     have terminal : F.IsTerminal k := ⟨twoN, twoP, simple, free, connected, single⟩
     obtain ⟨threeN, threeP⟩ := OrderedIncidenceFamily.IsPairTerminal.dimensions (And.intro terminal double)
-    by_cases labelFloor : ∀ v : Fin F.vertices, a + 3 ≤ ((univ.filter fun i => v ∈ F.paths i).card : ℤ)
+    by_cases labelFloor : ∀ v : Fin F.vertices, a + 2 + terminalCutScore a b F.vertices F.rows F.mass ≤
+        ((univ.filter fun i => v ∈ F.paths i).card : ℤ)
     swap
     · push Not at labelFloor
       obtain ⟨v, low⟩ := labelFloor
@@ -516,8 +523,9 @@ private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
       apply descend A B (incidence_connected_after_removing_label hasP single v)
       · omega
       · rw [nDrop, pKeep]
-        exact positive_cut_score_erase_label threeN twoP loss (by omega) positive
-    by_cases rowFloor : ∀ i : Fin F.rows, b + 3 ≤ ((F.paths i).length : ℤ)
+        exact positive_cut_score_erase_label threeN twoP loss low
+    by_cases rowFloor : ∀ i : Fin F.rows, b + 2 + terminalCutScore a b F.vertices F.rows F.mass ≤
+        ((F.paths i).length : ℤ)
     · exact ⟨F, terminal, double, le_rfl, le_rfl, le_rfl, positive, labelFloor, rowFloor⟩
     · push Not at rowFloor
       obtain ⟨r, low⟩ := rowFloor
@@ -530,11 +538,32 @@ private theorem exists_positive_score_pair_terminal (F : OrderedIncidenceFamily)
       apply descend A B (incidence_connected_after_removing_row hasN single r)
       · omega
       · rw [nKeep, pDrop]
-        exact positive_cut_score_erase_row twoN threeP loss (by omega) positive
+        exact positive_cut_score_erase_row twoN threeP loss low
 
-/-- A dense connected input has a pair-terminal block with degree floors
-set by its two original averages. -/
-theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F : OrderedIncidenceFamily) {k : ℕ}
+/-- Every label and row together account for at least one unit of the
+sum of their two degrees normalized by the block's own averages. -/
+def OrderedIncidenceFamily.CombinedDegreeLowerBound (F : OrderedIncidenceFamily) : Prop :=
+  ∀ (v : Fin F.vertices) (i : Fin F.rows),
+    F.mass ≤ F.vertices * (univ.filter fun j => v ∈ F.paths j).card + F.rows * (F.paths i).length
+
+/-- One entire side has minimum degree at least half of its own average. -/
+theorem OrderedIncidenceFamily.CombinedDegreeLowerBound.half_own_mean {F : OrderedIncidenceFamily}
+    (bounds : F.CombinedDegreeLowerBound) :
+    (∀ v : Fin F.vertices, F.mass ≤ 2 * F.vertices * (univ.filter fun j => v ∈ F.paths j).card) ∨
+    (∀ i : Fin F.rows, F.mass ≤ 2 * F.rows * (F.paths i).length) := by
+  classical
+  by_cases labels : ∀ v : Fin F.vertices, F.mass ≤ 2 * F.vertices * (univ.filter fun j => v ∈ F.paths j).card
+  · exact Or.inl labels
+  · push Not at labels
+    obtain ⟨v, low⟩ := labels
+    exact Or.inr fun i => by
+      have bound := bounds v i
+      simp only [Nat.mul_assoc] at low ⊢
+      omega
+
+/-- A dense connected input has a pair-terminal block with its original-average
+degree floors and a joint lower bound relative to the block’s own means. -/
+theorem exists_compatible_pair_terminal_incidence_family_with_combined_degree_bound (F : OrderedIncidenceFamily) {k : ℕ}
     (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
     (connected : (pathIncidenceGraph F.paths).Connected)
     (dense : 20 * max F.vertices F.rows < F.mass) :
@@ -543,7 +572,8 @@ theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F :
       2 * F.mass * G.vertices ≤ 5 * G.mass * F.vertices ∧
       2 * F.mass * G.rows ≤ 5 * G.mass * F.rows ∧
       (∀ v : Fin G.vertices, 2 * F.mass / (5 * F.vertices) + 3 ≤ (univ.filter fun i => v ∈ G.paths i).card) ∧
-      (∀ i : Fin G.rows, 2 * F.mass / (5 * F.rows) + 3 ≤ (G.paths i).length) := by
+      (∀ i : Fin G.rows, 2 * F.mass / (5 * F.rows) + 3 ≤ (G.paths i).length) ∧
+      G.CombinedDegreeLowerBound := by
   have massPos : 0 < F.mass := by omega
   obtain ⟨nPos, pPos⟩ := cutMass_dims (paths := F.paths) massPos
   simp only [Fintype.card_fin] at nPos pPos
@@ -573,8 +603,11 @@ theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F :
   obtain ⟨G, terminal, pair, nFit, pFit, upper, score, labelFloor, rowFloor⟩ :=
     exists_positive_score_pair_terminal F (Int.natCast_nonneg a) (Int.natCast_nonneg b) simple free connected posScore
   have labels (v : Fin G.vertices) : a + 3 ≤ (univ.filter fun i => v ∈ G.paths i).card := by
-    exact_mod_cast labelFloor v
-  have rows (i : Fin G.rows) : b + 3 ≤ (G.paths i).length := by exact_mod_cast rowFloor i
+    have lower := labelFloor v
+    exact_mod_cast (show (a : ℤ) + 3 ≤ ((univ.filter fun i => v ∈ G.paths i).card : ℤ) by omega)
+  have rows (i : Fin G.rows) : b + 3 ≤ (G.paths i).length := by
+    have lower := rowFloor i
+    exact_mod_cast (show (b : ℤ) + 3 ≤ ((G.paths i).length : ℤ) by omega)
   have labelMass : (a + 3) * G.vertices ≤ G.mass := by
     calc
       _ = ∑ _ : Fin G.vertices, (a + 3) := by simp [Nat.mul_comm]
@@ -600,7 +633,47 @@ theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F :
       _ = 5 * ((2 * F.mass / (5 * q) + 3) * w) * q := by ring
       _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ enough)
   have gPos := (positive_cut_score_dimensions (Int.natCast_nonneg a) (Int.natCast_nonneg b) score).2
-  exact ⟨G, ⟨terminal, pair⟩, nFit, pFit, gPos, upper, mean nPos labelMass, mean pPos rowMass, labels, rows⟩
+  have combined : G.CombinedDegreeLowerBound := by
+    obtain ⟨nThree, pThree⟩ := OrderedIncidenceFamily.IsPairTerminal.dimensions (And.intro terminal pair)
+    intro v i
+    let s := terminalCutScore (a : ℤ) (b : ℤ) G.vertices G.rows G.mass
+    have surplus : 0 < s := score
+    have height : (G.mass : ℤ) ≤ ((a : ℤ) + 2) * G.vertices + ((b : ℤ) + 2) * G.rows + s := by
+      have nDebit : ((G.vertices - 2 : ℕ) : ℤ) ≤ (G.vertices : ℤ) := by omega
+      have pDebit : ((G.rows - 2 : ℕ) : ℤ) ≤ (G.rows : ℤ) := by omega
+      have nCost := mul_le_mul_of_nonneg_left nDebit (Int.natCast_nonneg a)
+      have pCost := mul_le_mul_of_nonneg_left pDebit (Int.natCast_nonneg b)
+      simp only [s, terminalCutScore, show ¬ G.vertices + G.rows ≤ 2 by omega, ↓reduceIte, paidCutScore]
+      nlinarith only [nCost, pCost]
+    have lowerV := mul_le_mul_of_nonneg_left (labelFloor v) (Int.natCast_nonneg G.vertices)
+    have lowerP := mul_le_mul_of_nonneg_left (rowFloor i) (Int.natCast_nonneg G.rows)
+    change (G.vertices : ℤ) * ((a : ℤ) + 2 + s) ≤ _ at lowerV
+    change (G.rows : ℤ) * ((b : ℤ) + 2 + s) ≤ _ at lowerP
+    have credit : s ≤ (G.vertices : ℤ) * s := by
+      have nOne : (1 : ℤ) ≤ G.vertices := by omega
+      simpa using mul_le_mul_of_nonneg_right nOne surplus.le
+    have otherCredit : 0 ≤ (G.rows : ℤ) * s := mul_nonneg (Int.natCast_nonneg G.rows) surplus.le
+    exact_mod_cast (show (G.mass : ℤ) ≤
+      G.vertices * ((univ.filter fun j => v ∈ G.paths j).card : ℤ) + G.rows * ((G.paths i).length : ℤ) by
+        nlinarith only [height, lowerV, lowerP, credit, otherCredit])
+  exact ⟨G, ⟨terminal, pair⟩, nFit, pFit, gPos, upper, mean nPos labelMass, mean pPos rowMass, labels, rows, combined⟩
+
+
+/-- A dense connected input has a pair-terminal block with degree floors
+set by its two original averages. -/
+theorem exists_compatible_pair_terminal_incidence_family_with_degree_floors (F : OrderedIncidenceFamily) {k : ℕ}
+    (simple : ∀ i, (F.paths i).Nodup) (free : HalfBridgeFree (Before F.paths) k)
+    (connected : (pathIncidenceGraph F.paths).Connected)
+    (dense : 20 * max F.vertices F.rows < F.mass) :
+    ∃ G : OrderedIncidenceFamily, G.IsPairTerminal k ∧
+      G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧ 0 < G.mass ∧ G.mass ≤ F.mass ∧
+      2 * F.mass * G.vertices ≤ 5 * G.mass * F.vertices ∧
+      2 * F.mass * G.rows ≤ 5 * G.mass * F.rows ∧
+      (∀ v : Fin G.vertices, 2 * F.mass / (5 * F.vertices) + 3 ≤ (univ.filter fun i => v ∈ G.paths i).card) ∧
+      (∀ i : Fin G.rows, 2 * F.mass / (5 * F.rows) + 3 ≤ (G.paths i).length) := by
+  obtain ⟨G, terminal, nFit, pFit, gPos, upper, nMean, pMean, labels, rows, _⟩ :=
+    exists_compatible_pair_terminal_incidence_family_with_combined_degree_bound F simple free connected dense
+  exact ⟨G, terminal, nFit, pFit, gPos, upper, nMean, pMean, labels, rows⟩
 
 /-- A sufficiently dense connected input has a pair-terminal block fitting
 both budgets and preserving each mean within a factor of nine. -/
@@ -639,17 +712,56 @@ def DensePairTerminalMinDegreeHalfSixOutputBound (K : ℕ) : Prop :=
       (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
       F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
 
-/-- A cleaner for dense pair-terminal blocks with minimum degree 41
-suffices for connected dense incidence cores, at most tripling the
-mean comparison before the disjoint-copy rounding. -/
-theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_min_degree {K : ℕ}
-    (onPairTerminal : DensePairTerminalMinDegreeHalfSixOutputBound K) :
-    ConnectedDenseIncidenceCoreHalfSixOutputBound (6 * K) := by
+/-- The restricted output-average task with the joint own-average degree bound. -/
+def DensePairTerminalCombinedDegreeHalfSixOutputBound (K : ℕ) : Prop :=
+  ∀ F : OrderedIncidenceFamily, F.IsPairTerminal 6 →
+    10 * max F.vertices F.rows < F.mass →
+    (∀ v : Fin F.vertices, 41 ≤ (univ.filter fun i => v ∈ F.paths i).card) →
+    (∀ i : Fin F.rows, 41 ≤ (F.paths i).length) → F.CombinedDegreeLowerBound →
+    ∃ G : OrderedIncidenceFamily, G.vertices ≤ F.vertices ∧ G.rows ≤ F.rows ∧
+      (∀ i, (G.paths i).Nodup) ∧ HalfBridgeFree (Before G.paths) 6 ∧
+      F.mass ≤ K * G.mass ∧ G.mass ≤ F.mass ∧ listOutputAverageCaps G.paths
+
+/-- Round a doubled mean comparison without rounding its coefficient up. -/
+private theorem exists_copy_count_for_doubled_mean {n₀ p₀ n p M mass bound : ℕ}
+    (hn₀ : 0 < n₀) (hp₀ : 0 < p₀) (nFit : n₀ ≤ n) (pFit : p₀ ≤ p)
+    (pos : 0 < mass) (mFit : mass ≤ M) (boundLarge : 2 ≤ bound)
+    (nMean : 2 * M * n₀ ≤ bound * mass * n) (pMean : 2 * M * p₀ ≤ bound * mass * p) :
+    ∃ t, 0 < t ∧ t * n₀ ≤ n ∧ t * p₀ ≤ p ∧ t * mass ≤ M ∧ M ≤ bound * (t * mass) := by
+  obtain ⟨candidate, candidatePos, nBound, pBound, _, retained⟩ :=
+    exists_compatible_path_copy_count hn₀ hp₀ (by omega : 0 < bound) nFit pFit pos
+      (by omega : mass ≤ 2 * M) nMean pMean
+  let t := min candidate (M / mass)
+  have quotientPos := Nat.div_pos mFit pos
+  have tPos : 0 < t := lt_min candidatePos quotientPos
+  have nCopies := (Nat.mul_le_mul_right n₀ (min_le_left candidate (M / mass))).trans nBound
+  have pCopies := (Nat.mul_le_mul_right p₀ (min_le_left candidate (M / mass))).trans pBound
+  have massCopies := (Nat.mul_le_mul_right mass (min_le_right candidate (M / mass))).trans
+    (Nat.div_mul_le_self M mass)
+  have candidateMass : M ≤ bound * (candidate * mass) := by
+    have doubled : 2 * M ≤ 2 * (bound * (candidate * mass)) := by simpa [Nat.mul_assoc] using retained
+    omega
+  have cappedMass : M ≤ bound * (M / mass * mass) := calc
+    _ ≤ mass * (M / mass + 1) := (Nat.lt_mul_div_succ M pos).le
+    _ ≤ mass * (2 * (M / mass)) := Nat.mul_le_mul_left _ (by omega)
+    _ = 2 * (M / mass * mass) := by ring
+    _ ≤ _ := Nat.mul_le_mul_right _ boundLarge
+  have enough : M ≤ bound * (t * mass) := by
+    change M ≤ bound * (min candidate (M / mass) * mass)
+    rw [min_mul, mul_min]
+    exact le_min candidateMass cappedMass
+  exact ⟨t, tPos, nCopies, pCopies, massCopies, enough⟩
+
+/-- A cleaner of factor `K` on the restricted pair-terminal blocks
+suffices for connected dense cores at factor `5 * K`. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_combined_degree {K : ℕ}
+    (onPairTerminal : DensePairTerminalCombinedDegreeHalfSixOutputBound K) :
+    ConnectedDenseIncidenceCoreHalfSixOutputBound (5 * K) := by
   intro n p hn hp paths simple free _ connected dense
   let F : OrderedIncidenceFamily := ⟨n,p,paths⟩
   change 97 * max F.vertices F.rows < F.mass at dense
-  obtain ⟨G,terminal,nFit,pFit,gPos,gUpper,nMean,pMean,labelFloor,rowFloor⟩ :=
-    exists_compatible_pair_terminal_incidence_family_with_degree_floors F simple free connected (by omega)
+  obtain ⟨G,terminal,nFit,pFit,gPos,gUpper,nMean,pMean,labelFloor,rowFloor,combined⟩ :=
+    exists_compatible_pair_terminal_incidence_family_with_combined_degree_bound F simple free connected (by omega)
   have nMeanThree : F.mass * G.vertices ≤ 3 * G.mass * F.vertices := by
     simp only [Nat.mul_assoc] at nMean ⊢
     omega
@@ -684,26 +796,45 @@ theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_min_degre
     (floor hn (le_max_left _ _)).trans (labelFloor v)
   have rows (i : Fin G.rows) : 41 ≤ (G.paths i).length :=
     (floor hp (le_max_right _ _)).trans (rowFloor i)
-  obtain ⟨H,vFit,qFit,cleanSimple,cleanFree,retained,hUpper,caps⟩ := onPairTerminal G terminal gDense labels rows
+  obtain ⟨H,vFit,qFit,cleanSimple,cleanFree,retained,hUpper,caps⟩ := onPairTerminal G terminal gDense labels rows combined
   have productPos : 0 < K * H.mass := gPos.trans_le retained
   obtain ⟨vPos,qPos⟩ := cutMass_dims (paths := H.paths) (Nat.pos_of_mul_pos_left productPos)
   simp only [Fintype.card_fin] at vPos qPos
   have lift {small clean ambient : ℕ} (fit : clean ≤ small)
-      (mean : F.mass * small ≤ 3 * G.mass * ambient) :
-      F.mass * clean ≤ (3 * K) * H.mass * ambient := calc
-    _ ≤ F.mass * small := Nat.mul_le_mul_left _ fit
+      (mean : 2 * F.mass * small ≤ 5 * G.mass * ambient) :
+      2 * F.mass * clean ≤ (5 * K) * H.mass * ambient := calc
+    _ ≤ 2 * F.mass * small := Nat.mul_le_mul_left _ fit
     _ ≤ _ := mean.trans <| by
-      rw [Nat.mul_assoc 3 K H.mass]
+      rw [Nat.mul_assoc 5 K H.mass]
       exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ retained)
-  obtain ⟨v,vFit',q,qFit',out,outSimple,outFree,lower,upper,outCaps,_⟩ :=
-    exists_output_caps_from_compatible_path_block (half := true) (C := 3 * K)
-      H.paths cleanSimple cleanFree caps vPos qPos (Nat.mul_pos (by decide) (Nat.pos_of_mul_pos_right productPos))
-      (vFit.trans nFit) (qFit.trans pFit) (Nat.pos_of_mul_pos_left productPos) (hUpper.trans gUpper)
-      (lift vFit nMeanThree) (lift qFit pMeanThree)
-  exact ⟨v,vFit',q,qFit',out,outSimple,outFree,
-    by
-      change F.mass ≤ _
-      simpa only [← Nat.mul_assoc] using lower,upper,outCaps⟩
+  obtain ⟨t,tPos,tN,tP,tMass,lower⟩ := exists_copy_count_for_doubled_mean vPos qPos
+    (vFit.trans nFit) (qFit.trans pFit) (Nat.pos_of_mul_pos_left productPos) (hUpper.trans gUpper)
+    (by have := Nat.pos_of_mul_pos_right productPos; omega : 2 ≤ 5 * K)
+    (lift vFit nMean) (lift qFit pMean)
+  obtain ⟨out,outSimple,outFree,mass,outCaps,_⟩ :=
+    exists_disjoint_list_copies_output_caps (half := true) H.paths tPos cleanSimple cleanFree caps
+  refine ⟨t * H.vertices,tN,t * H.rows,tP,out,outSimple,outFree,?_,?_,outCaps⟩
+  · change F.mass ≤ _
+    rw [mass]
+    exact lower
+  · change _ ≤ F.mass
+    rw [mass]
+    exact tMass
+
+/-- A cleaner for dense pair-terminal blocks with minimum degree 41
+suffices for connected dense incidence cores, at most tripling the
+mean comparison before the disjoint-copy rounding. -/
+theorem connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_min_degree {K : ℕ}
+    (onPairTerminal : DensePairTerminalMinDegreeHalfSixOutputBound K) :
+    ConnectedDenseIncidenceCoreHalfSixOutputBound (6 * K) := by
+  have restricted : DensePairTerminalCombinedDegreeHalfSixOutputBound K := fun F terminal dense labels rows _ =>
+    onPairTerminal F terminal dense labels rows
+  intro n p hn hp paths simple free neighbors connected dense
+  obtain ⟨v,vFit,q,qFit,out,outSimple,outFree,lower,upper,outCaps⟩ :=
+    connectedDenseIncidenceCoreHalfSixOutputBound_of_pair_terminal_combined_degree restricted
+      n p hn hp paths simple free neighbors connected dense
+  exact ⟨v,vFit,q,qFit,out,outSimple,outFree,
+    lower.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right K (by decide))),upper,outCaps⟩
 
 /-- It suffices to clean dense pair-terminal blocks. The copy count pays
 for the loss in both means and the final integer rounding. -/

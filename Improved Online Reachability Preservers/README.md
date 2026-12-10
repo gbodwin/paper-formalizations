@@ -4412,20 +4412,32 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   has degree at least \(\lfloor 2M/(5n)\rfloor+3\), and every row has
   length at least \(\lfloor 2M/(5p)\rfloor+3\). Both means are at least
   two fifths of their respective original means.
-  At the \(97\max(n,p)\) threshold for connected dense cores, both
-  degree floors in the selected block are at least 41. An output-average
-  half-six cleaner of factor \(K\) on these pair-terminal blocks of mass
-  greater than ten times their larger budget gives factor \(6K\) on the
-  cores. The unrestricted half-six bound requires this cleaner.
+  Continue deleting whenever connectivity and positive score survive.
+  In the resulting block of mass \(M'\) on \(n'\) labels and \(p'\) rows,
+  every label of degree \(d\) and every row of length \(\ell\) satisfy
+  \(n'd+p'\ell\ge M'\). Consequently, one entire side has minimum
+  degree at least half of its own average. If any label or row is below
+  one quarter of its own average, every endpoint on the opposite side
+  exceeds three quarters of that side's average.
+  At the \(97\max(n,p)\) threshold for connected dense cores, both degree
+  floors in the selected block are at least 41. An output-average cleaner
+  of factor \(K\) for blocks with these floors and the joint bound, of mass
+  greater than ten times their larger budget, gives factor \(5K\) on the
+  cores. The proof uses the exact two-fifths mean comparisons to choose
+  the disjoint-copy count. The unrestricted half-six bound requires this cleaner.
   [Minimum row degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L328)
   · [Minimum label degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L345)
   · [Pair-terminal dimensions](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L366)
-  · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L607)
-  · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L624)
-  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L710).
-  [Floors at the original averages](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L537)
-  · [Dense minimum-degree bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L633)
-  · [Reduction with minimum degree 41](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L645).
+  · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L680)
+  · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L697)
+  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L841).
+  [Floors at the original averages](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L664)
+  · [Dense minimum-degree bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L706)
+  · [Reduction with minimum degree 41](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L827).
+  [Joint degree lower bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L545)
+  · [Half of the block average on one side](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L550)
+  · [Block satisfying the joint bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L566)
+  · [Reduction with the joint bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L757).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
