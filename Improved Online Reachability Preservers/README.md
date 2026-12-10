@@ -3590,6 +3590,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   distinct nonempty input and output.
   [Indexed repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L124)
   · [Distinct nonempty repair](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L139).
+  After opposite pruning, each label gets a candidate successor. Only labels
+  that strictly precede their choice on some pruned row can be retained. Each
+  row keeps at most one class. Within a class, comparisons
+  increase in the order of the rows witnessing the comparisons to the
+  successor, breaking ties by position in that row. This removes directed
+  triangles. If the retained classes carry at least \(M/r\), the resulting
+  witness retains at least \(M/(392r)\) for indexed rows or \(M/(7056r)\) for
+  distinct nonempty rows, with both budgets and all four output-average caps.
+  [Increasing rank on retained rows](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L67)
+  · [Indexed class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L107)
+  · [Distinct nonempty class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L324).
+  A single successor suffices if the number of its predecessor incidences
+  reaches \(M/r\). The sum of these counts over successors equals the
+  sum of comparison outdegrees weighted by incidence multiplicity.
+  [Single-successor repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L156)
+  · [Weighted mass identity](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L208)
+  · [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255).
   After opposite pruning, a [row cover of the directed triangles](OnlineReachabilityPreservers/HalfSixShortTriangleOutput.lean#L51)
   can be trimmed to at most one vertex per selected row. If that costs
   at most \(M/6\) in original mass, the indexed witness retains at least
@@ -4464,7 +4481,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L751)
   · [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L768).
 
-  The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs below
+  The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs at or below
   the new density threshold, a single spanning row or singleton rows
   retain the larger original budget in mass. Thus any fixed \(t\ge2\)
   and admissible \(C\) give a reduction to blocks with no separator of

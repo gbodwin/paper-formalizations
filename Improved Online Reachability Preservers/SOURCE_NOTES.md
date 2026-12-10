@@ -3377,6 +3377,37 @@ remains a separate step toward unrestricted output-average cleaning.
 · [Indexed cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L175)
 · [Distinct nonempty cover test](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L198).
 
+For a supplied repair by successor classes, choose one candidate successor
+per label and keep one class per row after opposite pruning. Keep only
+labels with a strict comparison to their assigned successor. When
+compared labels have the same strict successor and use different
+witness rows to reach it, a comparison in the wrong direction would
+give a forbidden half-three bridge. When the witness rows coincide,
+unique intersections place the comparison in that witness row. Its
+position increases there. The rank thus excludes directed comparison
+cycles in the retained rows, including the triangles used by the
+half-six interval repair. The indexed and distinct nonempty results
+keep factor \(392r\) and \(7056r\) respectively when the repair keeps at least
+\(M/r\) of the original mass.
+[Common-successor order](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L18)
+· [Increasing rank on retained rows](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L67)
+· [Indexed class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L107)
+· [Distinct nonempty class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L324).
+
+The single-successor mass sums to
+\(\sum_u d(u)|\operatorname{Succ}(u)|\), where \(d\) and
+\(\operatorname{Succ}\) are computed on the pruned rows. Multiplying
+this sum by \(r\) must cover \(Mn\) for the weighted test. The
+unweighted outdegree sum is also exactly
+\(\sum_i\binom{|P_i|}{2}\) on those rows. This gives a test in
+terms of pruned widths and a degree floor for labels with a strict
+successor. These are sufficient premises for the repair. The
+unrestricted constant-fraction existence claim remains open.
+[Strict comparison count](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L178)
+· [Weighted mass identity](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L208)
+· [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255)
+· [Comparison density and degree floor](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L284).
+
 The weaker cover tests a shared terminal only on a compatible
 six-row pattern whose first cycle row arrives after the last. It
 still tests every supporting row overlap. A cover may delete any

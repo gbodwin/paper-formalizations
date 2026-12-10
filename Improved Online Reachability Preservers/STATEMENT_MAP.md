@@ -5427,6 +5427,31 @@ indexed or \(M\ge n\) for distinct nonempty input.
 · [Indexed cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L175)
 · [Distinct nonempty cover](OnlineReachabilityPreservers/HalfSixRepairOutputAverage.lean#L198).
 
+A further repair after opposite pruning chooses one candidate successor
+per label. Each row keeps one class, including only labels with a strict
+comparison to that successor. In any retained comparison both labels
+share the successor. The half-three exclusion and unique
+intersections make the comparison increase the lexicographic rank
+given by the arrival of the successor comparison and the position
+of the label on that row. Every directed triangle is thereby excluded.
+A retained mass of at least \(M/r\) gives indexed output at factor
+\(392r\) and distinct nonempty output at factor \(7056r\).
+If all rows use a single successor, averaging can certify this retained
+mass through the sum of outdegrees weighted by the pruned degrees.
+A sufficient condition is that nonterminal labels have pruned degree
+at least \(M/(An)\) and there are at least \(n^2/B\) pruned
+comparisons, for positive \(A,B\). This yields indexed factor
+\(392AB\). The constant-fraction condition is still open for general
+half-six input.
+[Common-successor order](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L18)
+· [Increasing rank on retained rows](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L67)
+· [Indexed class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L107)
+· [Distinct nonempty class repair](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L324)
+· [Strict comparison count](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L178)
+· [Weighted mass identity](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L208)
+· [Weighted successor test](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L255)
+· [Comparison density and degree floor](OnlineReachabilityPreservers/HalfSixCommonSuccessor.lean#L284).
+
 The cover can test only the backward compatible terminal patterns
 while retaining the supporting row tests. Any cover of all mixed
 pairs satisfies this arrival-sensitive test. A six-row half-free
@@ -6684,7 +6709,7 @@ Every occupied cell lies on an undirected incidence cycle.
 For the half-six output-average problem, the finite-separator reduction
 selects one connected ordered block. The block keeps both original budgets and at
 least two fifths of each original mean. At the connected-core threshold
-of \(97\max(n,p)\), the selected block has no separator of at most three
+of \(97\max(n,p)\), the selected block has no separator of at most four
 endpoints, has minimum degree and minimum row length at least 47, and
 satisfies the joint lower bound at its own averages. A factor-\(K\)
 cleaner for this class gives factor \(5K\) on connected dense cores.
@@ -6695,7 +6720,7 @@ The cleaner on this class is still an open proof obligation.
 · [Indexed transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L751)
 · [Distinct nonempty transfer](OnlineReachabilityPreservers/HalfSixFiniteCutTerminalBlocks.lean#L768).
 
-The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs below
+The sharper score uses \(C\ge\lfloor(t+1)^2/4\rfloor\). For inputs at or below
 the new density threshold, a single spanning row or singleton rows
 retain the larger original budget in mass. Thus any fixed \(t\ge2\)
 and admissible \(C\) give a reduction to blocks with no separator of
