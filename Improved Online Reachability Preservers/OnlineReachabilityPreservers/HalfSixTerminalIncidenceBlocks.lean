@@ -99,7 +99,7 @@ private theorem eq_of_mem_component_of_isolated {V : Type*} {G : SimpleGraph V} 
   | nil => rfl
   | cons h _ => exact (isolated _ h).elim
 
-private theorem incidenceRowCutBranch_outside {n p : ℕ} (paths : Fin p → List (Fin n))
+theorem incidenceRowCutBranch_outside {n p : ℕ} (paths : Fin p → List (Fin n))
     (r : Fin p) (c : (pathIncidenceGraph (omitIncidenceRow paths r)).ConnectedComponent)
     (pos : 0 < ∑ i, (incidenceRowCutBranchPaths paths r c i).length) :
     (Sum.inl r : Fin p ⊕ Fin n) ∉ c.supp := by
@@ -114,7 +114,7 @@ private theorem incidenceRowCutBranch_outside {n p : ℕ} (paths : Fin p → Lis
       cases impossible
   simp [empty] at pos
 
-private theorem incidenceVertexCutBranch_outside {n p : ℕ} (paths : Fin p → List (Fin n))
+theorem incidenceVertexCutBranch_outside {n p : ℕ} (paths : Fin p → List (Fin n))
     (v : Fin n) (c : (pathIncidenceGraph (omitIncidenceVertex paths v)).ConnectedComponent)
     (pos : 0 < ∑ i, (incidenceVertexCutBranchPaths paths v c i).length) :
     (Sum.inr v : Fin p ⊕ Fin n) ∉ c.supp := by
@@ -164,12 +164,12 @@ private theorem singletonFamily_excess (F : OrderedIncidenceFamily)
   omega
 
 
-private noncomputable def relabelIncidenceFamily {I V : Type*}
+noncomputable def relabelIncidenceFamily {I V : Type*}
     [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V] (paths : I → List V) :
     OrderedIncidenceFamily :=
   ⟨Fintype.card V, Fintype.card I, relabelListPathsFin paths⟩
 
-private theorem relabelIncidenceFamily_spec {I V : Type*}
+theorem relabelIncidenceFamily_spec {I V : Type*}
     [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V]
     (paths : I → List V) (simple : ∀ i, (paths i).Nodup) {k : ℕ}
     (free : HalfBridgeFree (Before paths) k) :

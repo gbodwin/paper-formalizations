@@ -4391,8 +4391,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   original incidence, and a cell joining the two deleted endpoints can
   occur in more than one branch. Subtracting two before counting each branch
   preserves the exact total endpoint debit and does not increase either
-  separate budget debit. This is a local decomposition step for the half-six
-  problem. The recursive reduction and unrestricted bound remain open.
+  separate budget debit.
   [Contact with both deleted endpoints](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L83)
   · [Connected branches](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L329)
   · [Incidence coverage](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L290)
@@ -4400,6 +4399,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact total debit](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L466)
   · [Strict descent](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L356)
   · [No proper pair cut](OnlineReachabilityPreservers/HalfSixTwoEndpointCuts.lean#L397).
+
+  Repeat single and pair cuts, choosing a branch with positive score.
+  The score subtracts twice the total endpoint debit and weighted debits
+  from each side. A proper single cut saves enough total debit to discard
+  one-edge branches, and a pair cut preserves the total debit exactly.
+  For a connected simple family of mass greater than \(20\max(n,p)\), this
+  finds a connected block within both original budgets with no proper single
+  or pair cut. The block preserves the input half-bridge cutoff and each mean
+  is at least one ninth of the corresponding original mean. Every row and
+  label in the resulting block has at least three neighbors.
+  With the existing \(97\max(n,p)\) threshold for connected dense cores,
+  an output-average half-six cleaner of factor \(K\) on such blocks of mass
+  greater than \(10\max(n,p)\) gives factor \(18K\) on the cores. The
+  unrestricted half-six bound still requires this pair-terminal cleaner.
+  [Minimum row degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L432)
+  · [Minimum label degree](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L449)
+  · [Pair-terminal dimensions](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L470)
+  · [Compatible pair-terminal block](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L492)
+  · [Dense pair-terminal bound](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L554)
+  · [Reduction from connected cores](OnlineReachabilityPreservers/HalfSixPairTerminalBlocks.lean#L563).
 
   On the two sides of an opposite link, the two-step walks that continue
   away from that link have distinct endpoints. All of these endpoints
