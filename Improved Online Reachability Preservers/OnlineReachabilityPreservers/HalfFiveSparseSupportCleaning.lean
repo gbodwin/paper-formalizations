@@ -70,68 +70,113 @@ private theorem sparse_support_path_margin {M K R loss : ℕ} (positive : 0 < M)
   have result := le_of_mul_le_mul_left margin (show 0 < 8 * (M : ℝ) by positivity)
   exact_mod_cast (show (258 : ℝ) * M ≤ 529 * (R : ℝ) by linarith)
 
-private theorem sparse_support_copy_ratio {n M D used copied R : ℕ}
-    (wide : 2 ≤ D) (capacity : 15 * M ≤ 4 * ((D - 1) * n)) (support : 5 * used ≤ 4 * n)
-    (mass : 50 * R ≤ 27 * M) (copies : (D - 1) * copied ≤ (D - 1) * used + R) :
-    125 * copied ≤ 118 * n := by
-  have scaled : (D - 1) * (5 * used) ≤ (D - 1) * (4 * n) := Nat.mul_le_mul_left _ support
-  have supportCost : 125 * ((D - 1) * used) ≤ 100 * ((D - 1) * n) := by
+private theorem sparse_support_room {n M D support used R : ℕ} (wide : 2 ≤ D)
+    (capacity : 15 * M ≤ 4 * ((D - 1) * n)) (supportBound : 6 * support ≤ 5 * n)
+    (massBound : 50 * R ≤ 27 * M) (copies : (D - 1) * used ≤ (D - 1) * support + R) :
+    used ≤ n := by
+  have base := Nat.mul_le_mul_left (D - 1) supportBound
+  have mass : 6 * R ≤ (D - 1) * n := by omega
+  have scaled : (D - 1) * (6 * used) ≤ (D - 1) * (6 * n) := by
     calc
-      _ = 25 * ((D - 1) * (5 * used)) := by ring
-      _ ≤ 25 * ((D - 1) * (4 * n)) := Nat.mul_le_mul_left _ scaled
-      _ = _ := by ring
-  have massCost : 125 * R ≤ 18 * ((D - 1) * n) := by omega
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < D - 1 by omega)
-  calc
-    _ = 125 * ((D - 1) * copied) := by ring
-    _ ≤ 125 * ((D - 1) * used + R) := Nat.mul_le_mul_left _ copies
-    _ ≤ 118 * ((D - 1) * n) := by rw [Nat.mul_add]; omega
-    _ = _ := by ring
-
-private theorem sparse_support_rounded_charge {n p M q copied : ℕ} (rows : q ≤ p)
-    (copies : 125 * copied ≤ 118 * n) :
-    500 * (((M - 1) / (4 * n)) * copied + ((M - 1) / (4 * p)) * q) ≤ 243 * M := by
-  let d := (M - 1) / (4 * n)
-  let l := (M - 1) / (4 * p)
-  have degreeBound : 4 * (d * n) ≤ M := calc
-    _ = d * (4 * n) := by ring
-    _ ≤ M - 1 := Nat.div_mul_le_self _ _
-    _ ≤ _ := Nat.sub_le _ _
-  have lengthBound : 4 * (l * p) ≤ M := calc
-    _ = l * (4 * p) := by ring
-    _ ≤ M - 1 := Nat.div_mul_le_self _ _
-    _ ≤ _ := Nat.sub_le _ _
-  have degreeCharge : 500 * (d * copied) ≤ 118 * M := calc
-    _ = (4 * d) * (125 * copied) := by ring
-    _ ≤ (4 * d) * (118 * n) := Nat.mul_le_mul_left _ copies
-    _ = 118 * (4 * (d * n)) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ degreeBound
-  have lengthCharge : 500 * (l * q) ≤ 125 * M := calc
-    _ = 125 * (4 * l * q) := by ring
-    _ ≤ 125 * (4 * l * p) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ rows)
-    _ = 125 * (4 * (l * p)) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ lengthBound
-  change 500 * (d * copied + l * q) ≤ _
-  rw [Nat.mul_add]
+      _ = 6 * ((D - 1) * used) := by ring
+      _ ≤ 6 * ((D - 1) * support + R) := Nat.mul_le_mul_left _ copies
+      _ ≤ _ := by
+        rw [Nat.mul_add]
+        have left : 6 * ((D - 1) * support) = (D - 1) * (6 * support) := by ring
+        have right : (D - 1) * (6 * n) = 6 * ((D - 1) * n) := by ring
+        rw [left, right]
+        have baseRight : (D - 1) * (5 * n) = 5 * ((D - 1) * n) := by ring
+        rw [baseRight] at base
+        omega
+  have unscaled := Nat.le_of_mul_le_mul_left scaled (show 0 < D - 1 by omega)
   omega
 
-/-- Simple half-five-free input using at most four fifths of the vertex
-budget can be cleaned at the original averages for arbitrary opposite overlaps. -/
-theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support {n p : ℕ}
+private theorem sparse_support_weighted_lower_cap_charge {n p M q D support used R s : ℕ}
+    (hn : 0 < n) (rows : q ≤ p) (capacity : 15 * M ≤ 4 * ((D - 1) * n))
+    (supportBound : 60 * support ≤ s * n)
+    (copies : (D - 1) * used ≤ (D - 1) * support + R) :
+    240 * (((M - 1) / (4 * n)) * used + ((M - 1) / (4 * p)) * q) ≤ (60 + s) * M + 16 * R := by
+  let d := (M - 1) / (4 * n)
+  let l := (M - 1) / (4 * p)
+  have dBound : (4 * d) * n ≤ M := calc
+    _ = d * (4 * n) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
+  have lBound : (4 * l) * p ≤ M := calc
+    _ = l * (4 * p) := by ring
+    _ ≤ M - 1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
+  have prices : 15 * d ≤ D - 1 := by
+    have scaled : (15 * d) * (4 * n) ≤ (D - 1) * (4 * n) := by
+      calc
+        _ = 15 * ((4 * d) * n) := by ring
+        _ ≤ 15 * M := Nat.mul_le_mul_left _ dBound
+        _ ≤ 4 * ((D - 1) * n) := capacity
+        _ = _ := by ring
+    exact Nat.le_of_mul_le_mul_right scaled (by omega)
+  have excess : (15 * d) * used ≤ (15 * d) * support + R := by
+    by_cases small : used ≤ support
+    · exact (Nat.mul_le_mul_left _ small).trans (Nat.le_add_right _ _)
+    · obtain ⟨extra, eq⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt (not_le.mp small))
+      rw [eq, Nat.mul_add] at copies ⊢
+      have extraFits : (D - 1) * extra ≤ R := by omega
+      exact Nat.add_le_add_left ((Nat.mul_le_mul_right _ prices).trans extraFits) _
+  have supportCharge : 240 * (d * support) ≤ s * M := calc
+    _ = (4 * d) * (60 * support) := by ring
+    _ ≤ (4 * d) * (s * n) := Nat.mul_le_mul_left _ supportBound
+    _ = s * ((4 * d) * n) := by ring
+    _ ≤ s * M := Nat.mul_le_mul_left _ dBound
+  have degreeCharge : 240 * (d * used) ≤ s * M + 16 * R := calc
+    _ = 16 * ((15 * d) * used) := by ring
+    _ ≤ 16 * ((15 * d) * support + R) := Nat.mul_le_mul_left _ excess
+    _ = 240 * (d * support) + 16 * R := by ring
+    _ ≤ _ := Nat.add_le_add_right supportCharge _
+  have rowCharge : 240 * (l * q) ≤ 60 * M := calc
+    _ = 60 * ((4 * l) * q) := by ring
+    _ ≤ 60 * ((4 * l) * p) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ rows)
+    _ ≤ _ := Nat.mul_le_mul_left _ lBound
+  change 240 * (d * used + l * q) ≤ _
+  rw [Nat.mul_add, Nat.add_mul]
+  omega
+
+private theorem sparse_support_weighted_retention {M R charge s retention : ℕ}
+    (mass : 258 * M ≤ 529 * R) (cost : 240 * charge ≤ (60 + s) * M + 16 * R)
+    (fit : 529 * (240 + retention * (60 + s)) ≤ 224 * 258 * retention) :
+    M + retention * charge ≤ retention * R := by
+  have enough : (240 + retention * (60 + s)) * M ≤ (224 * retention) * R := by
+    apply Nat.le_of_mul_le_mul_left _ (show 0 < 529 by decide)
+    calc
+      _ = (529 * (240 + retention * (60 + s))) * M := by ring
+      _ ≤ (224 * 258 * retention) * M := Nat.mul_le_mul_right _ fit
+      _ = (224 * retention) * (258 * M) := by ring
+      _ ≤ (224 * retention) * (529 * R) := Nat.mul_le_mul_left _ mass
+      _ = _ := by ring
+  have paid := Nat.mul_le_mul_left retention cost
+  apply Nat.le_of_mul_le_mul_left _ (show 0 < 240 by decide)
+  calc
+    _ = 240 * M + retention * (240 * charge) := by ring
+    _ ≤ 240 * M + retention * ((60 + s) * M + 16 * R) := Nat.add_le_add_left paid _
+    _ = (240 + retention * (60 + s)) * M + 16 * (retention * R) := by ring
+    _ ≤ (224 * retention) * R + 16 * (retention * R) := Nat.add_le_add_right enough _
+    _ = _ := by ring
+
+/-- Sparse occupied labels pay the lower caps, with an explicit retention test. -/
+theorem regularization_list_frozen_half_five_of_weighted_occupied_support {n p s retention : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
-    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    (support : 60 * (occupiedRowLabels rows).card ≤ s * n) (sBound : s ≤ 50)
+    (rBound : 8 ≤ retention) (coefficient : 529 * (240 + retention * (60 + s)) ≤ 224 * 258 * retention) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
-      M ≤ 600 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   let M := ∑ i, (rows i).length
   by_cases low : M ≤ 8 * max n p
   · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
       regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense long low
     exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
-      by omega, upper, caps⟩
+      retained.trans (Nat.mul_le_mul_right _ rBound), upper, caps⟩
   · have pLarge : 8 * p < M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans_lt (not_le.mp low)
     have nLarge : 8 * n < M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans_lt (not_le.mp low)
     have cardBound : M ≤ n * p := by
@@ -169,7 +214,7 @@ theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support {n 
       intro v on
       exact shrunkSupport (mem_occupiedRowLabels.mpr (Finset.card_pos.mp
         ((Finset.card_pos.mpr (mem_occupiedRowLabels.mp on)).trans_le (degree v))))
-    have fittedCount : 5 * (occupiedRowLabels fitted).card ≤ 4 * n :=
+    have fittedCount : 60 * (occupiedRowLabels fitted).card ≤ s * n :=
       (Nat.mul_le_mul_left _ (card_le_card fittedSupport)).trans support
     have fittedLower := sparse_support_path_margin (hn.trans_le dense)
       (by rwa [shrunkMass]) shrunkUpper split paid
@@ -185,14 +230,73 @@ theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support {n 
     have capacity : 15 * M ≤ 4 * ((D - 1) * n) := by
       change 16 * M ≤ 4 * ((D - 1) * n) + 8 * n at raw
       omega
-    have usedRatio := sparse_support_copy_ratio Dwide capacity fittedCount fittedUpper copies
-    have charge := sparse_support_rounded_charge (M := M) rowBudget usedRatio
-    refine ⟨by omega, ?_⟩
-    change M + 600 * (((M - 1) / (4 * n)) * used + ((M - 1) / (4 * p)) * Fintype.card (Fin q)) ≤
-      600 * (∑ i, (fitted i).length)
-    omega
+    have smallSupport : 6 * (occupiedRowLabels fitted).card ≤ 5 * n := by
+      have scaled := fittedCount.trans (Nat.mul_le_mul_right n sBound)
+      omega
+    have room := sparse_support_room Dwide capacity smallSupport fittedUpper copies
+    have charge := sparse_support_weighted_lower_cap_charge hn rowBudget capacity fittedCount copies
+    exact ⟨room, sparse_support_weighted_retention fittedLower charge coefficient⟩
 
-/-- The occupied-support criterion for distinct nonempty input and output rows. -/
+/-- Simple half-five-free input using at most four fifths of the vertex
+budget can be cleaned at the original averages for arbitrary opposite overlaps. -/
+theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 600 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_weighted_occupied_support (s := 48)
+    rows simple free hn hp dense long (by omega) (by decide) (by decide) (by decide)
+
+/-- Up to forty-nine sixtieths occupied support, the weighted charge retains at least M/1000. -/
+theorem regularization_list_frozen_half_five_of_forty_nine_sixtieths_occupied_support {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (support : 60 * (occupiedRowLabels rows).card ≤ 49 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 1000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_weighted_occupied_support (s := 49)
+    rows simple free hn hp dense long support (by decide) (by decide) (by decide)
+
+/-- At four fifths occupied support, the weighted charge retains at least M/200. -/
+theorem regularization_list_frozen_half_five_of_four_fifths_occupied_support_stronger {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 200 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_list_frozen_half_five_of_weighted_occupied_support (s := 48)
+    rows simple free hn hp dense long (by omega) (by decide) (by decide) (by decide)
+
+/-- Weighted occupied-support cleaning for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_weighted_occupied_support {n p s retention : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (support : 60 * (occupiedRowLabels rows).card ≤ s * n) (sBound : s ≤ 50)
+    (rBound : 8 ≤ retention) (coefficient : 529 * (240 + retention * (60 + s)) ≤ 224 * 258 * retention) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ retention * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := retention) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense rBound
+      (fun long => regularization_list_frozen_half_five_of_weighted_occupied_support rows
+        (fun i => (valid i).2) free hn hp dense long support sBound rBound coefficient)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- Distinct nonempty rows satisfy the four-fifths support criterion. -/
 theorem regularization_literal_frozen_half_five_of_four_fifths_occupied_support {n p : ℕ}
     (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
     (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
@@ -203,11 +307,35 @@ theorem regularization_literal_frozen_half_five_of_four_fifths_occupied_support 
       Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
       HalfBridgeFree (Before clean) 5 ∧ M ≤ 600 * (∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
-    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 600) rows distinct
-      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
-      (fun long => regularization_list_frozen_half_five_of_four_fifths_occupied_support rows
-        (fun i => (valid i).2) free hn hp dense long support)
-  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+  exact regularization_literal_frozen_half_five_of_weighted_occupied_support (s := 48)
+    rows distinct valid free hn hp dense (by omega) (by decide) (by decide) (by decide)
+
+/-- The wider support criterion for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_forty_nine_sixtieths_occupied_support {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (support : 60 * (occupiedRowLabels rows).card ≤ 49 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 1000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_literal_frozen_half_five_of_weighted_occupied_support (s := 49)
+    rows distinct valid free hn hp dense support (by decide) (by decide) (by decide)
+
+/-- The stronger retention bound at four fifths for distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_four_fifths_occupied_support_stronger {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (support : 5 * (occupiedRowLabels rows).card ≤ 4 * n) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 200 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  exact regularization_literal_frozen_half_five_of_weighted_occupied_support (s := 48)
+    rows distinct valid free hn hp dense (by omega) (by decide) (by decide) (by decide)
 
 end OnlineReachabilityPreservers

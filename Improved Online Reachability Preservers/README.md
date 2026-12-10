@@ -13852,4 +13852,16 @@ the two lower caps by \(243M/500\). This leaves at least \(M/600\) incidences
 within both original budgets and all four original-average caps. The distinct
 nonempty version keeps the same guarantee.
 
-[Peel on occupied copies](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L15) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L120) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L196).
+[Peel on occupied copies](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L15) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L242) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L300).
+
+
+**Charge each additional vertex copy from its actual mass.** At the original
+lower degree cap, each additional occupied copy can be charged at most one
+fifteenth of the incidences it requires. The original occupied labels and
+the selected paths pay the rest of the peeling charge. This improves the
+guarantee at four fifths occupied support to \(M/200\) and extends it to
+\(M/1000\) at forty-nine sixtieths occupied support. Both conclusions keep
+the original budgets, all four frozen caps, and half-five exclusion for
+arbitrary overlaps and original degrees.
+
+[Weighted criterion](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L164) · [Four-fifths indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L268) · [Four-fifths distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L328) · [Wider indexed witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L255) · [Wider distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSparseSupportCleaning.lean#L314).
