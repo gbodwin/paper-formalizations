@@ -3361,9 +3361,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   fully bridge-free at every size. Splitting its long row
   `[2,0,5,3]` into `[2,3]` and `[0,5]` creates a nested half-six bridge
   while keeping all original incidences.
-  [Nested-river projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
-  · [Earlier right-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1612)
-  · [Either-direction nested test](OnlineReachabilityPreservers/CyclicSplits.lean#L1646)
+  [Nested-river projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1623)
+  · [Earlier right-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1642)
+  · [Either-direction nested test](OnlineReachabilityPreservers/CyclicSplits.lean#L1676)
   · [Original exclusion](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L39)
   · [Split satisfies the other hypotheses](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L57)
   · [Created bridge](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L78).
@@ -3387,6 +3387,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L195)
   · [One shared return incidence](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L114)
   · [Retain 21 incidences](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L164).
+
+  Under the same split assumptions and original half-six exclusion, the
+  original paths can contain full three-bridges. If a new half-six
+  bridge has two pieces projecting to the same parent, it either gives one
+  of three explicit original full three-bridges on its projected rows, or
+  has the strictly nested river described above. Each of the three
+  projected alternatives repeats a parent that participates in that
+  original three-bridge. Keeping at most one nonempty piece on every
+  row participating in an original full three-bridge therefore leaves
+  only the earlier nested right-return test. Other rows may have
+  interleaving pieces.
+  [Three projected alternatives](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
+  · [Keep three-bridge rows in one piece](OnlineReachabilityPreservers/CyclicSplits.lean#L1694).
 
   Half-six cleaning at the output averages allows both full three-bridges
   and directed three-cycles on distinct rows. Each full three-bridge
