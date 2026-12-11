@@ -125,8 +125,8 @@ private theorem reached_checked {n : Nat} (A : Adjacency n) (w : Weights n) :
   simp only [reached,selectWithBudget,chosen,residual,withOriginal,originalMass,originalLower]
   rfl
 
-def cutsChecked {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
-  let short := MeasuredFallbackShortGuard.prepare A w
+def cutsWithShort {n : Nat} (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat) : List (Finset (Edge n)) × Nat :=
   match short.1 with
   | some result => (result,short.2)
   | none =>
@@ -134,20 +134,37 @@ def cutsChecked {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge
     let chosen := reached A w residual
     (chosen.1.cuts,short.2+residual.work+chosen.1.recorded+chosen.2)
 
+def cutsChecked {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
+  cutsWithShort A w (MeasuredFallbackShortGuard.prepare A w)
+
+theorem cutsWithShort_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat)
+    (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) :
+    (cutsWithShort A w short).1 = (cutsChecked A w).1 := by
+  simp only [cutsWithShort,cutsChecked,same]
+  split <;> rfl
+
+theorem cutsWithShort_delta {n cap : Nat} (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat)
+    (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) (paid : short.2 ≤ cap) :
+    (cutsWithShort A w short).2 ≤ (cutsChecked A w).2+cap := by
+  cases chosen : (MeasuredFallbackShortGuard.prepare A w).1 <;>
+    simp only [cutsWithShort,cutsChecked,same,chosen] <;> omega
+
 theorem cutsChecked_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (cutsChecked A w).1 = RationalOriginalEdgeSampler.cuts A w := by
   rw [← cuts_value]
   cases short : (MeasuredFallbackShortGuard.prepare A w).1
-  · simp only [cutsChecked,cuts,short,reached_checked]
-  · simp only [cutsChecked,cuts,short]
+  · simp only [cutsChecked,cutsWithShort,cuts,short,reached_checked]
+  · simp only [cutsChecked,cutsWithShort,cuts,short]
 
 theorem cutsChecked_delta {n width : Nat} (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
     (cutsChecked A w).2 ≤ (cuts A w).2+2*MeasuredFallbackCheckedMass.budget n width := by
   have addresses := MeasuredFallbackResidualGuard.runChecked_work A w size
   cases short : (MeasuredFallbackShortGuard.prepare A w).1
-  · simp only [cutsChecked,cuts,short,reached_checked]
+  · simp only [cutsChecked,cutsWithShort,cuts,short,reached_checked]
     omega
-  · simp only [cutsChecked,cuts,short,Nat.le_add_right]
+  · simp only [cutsChecked,cutsWithShort,cuts,short,Nat.le_add_right]
 
 def drawCheckedSource (source tape : Bits) :=
   MeasuredGuardedAlignedDraw.drawSourceWithWork (fun A w => cutsChecked A w) source tape
