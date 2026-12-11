@@ -819,4 +819,84 @@ theorem regularization_literal_output_average_half_six_of_joint_phase_endpoint_r
         positive retentionPos blocks countBound minimum vertices support degree chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
+/-- The phase assignments whose jointly computed mask leaves at most
+the prescribed number of occupied blocks. -/
+noncomputable def halfSixSurvivingPhaseAssignments {n r : ℕ} (rows : Fin r → List (Fin n))
+    (L p : ℕ) : Finset (Fin r → Fin L) :=
+  univ.filter fun offset =>
+    (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val)
+      (halfSixJointPhaseMask rows offset)).card ≤ p
+
+/-- The rounded charge on the supports of the masked family itself. -/
+noncomputable def halfSixSurvivingPhaseCharge {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (D : ℕ) (offset : Fin r → Fin L) : ℕ :=
+  let original := halfSixJointPhaseMask rows offset
+  original.card +
+    ((D-1)/4)*(maskedShiftedHalfSixVertices rows (L := L) (fun i => (offset i).val) original).card +
+      ((L-1)/4)*(maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) original).card
+
+/-- Averaging over feasible masked phase assignments alone suffices.
+The unmasked split may use more than the row budget. -/
+theorem regularization_list_output_average_half_six_of_surviving_phase_charge
+    {n p r D L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (positive : 0 < L) (retentionPos : 0 < retention)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (nonempty : (halfSixSurvivingPhaseAssignments rows L p).Nonempty)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      (M:ℚ)+(retention:ℚ)*(𝔼 offset ∈ halfSixSurvivingPhaseAssignments rows L p,
+        (halfSixSurvivingPhaseCharge rows D offset : ℚ)) ≤ (retention*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let feasible := halfSixSurvivingPhaseAssignments rows L p
+  have mean :
+      (𝔼 offset ∈ feasible, (halfSixSurvivingPhaseCharge rows D offset : ℚ)) ≤
+        𝔼 offset ∈ feasible, (halfSixSurvivingPhaseCharge rows D offset : ℚ) := le_rfl
+  obtain ⟨offset,fit,charged⟩ := exists_le_of_expect_le nonempty mean
+  let original := halfSixJointPhaseMask rows offset
+  obtain ⟨opposite,corners⟩ := halfSixJointPhaseMask_covers rows offset
+  obtain ⟨v,vf,q,qf,clean,valid,legal,retained,within,caps⟩ :=
+    regularization_list_output_average_half_six_of_shifted_contiguous_cover_surviving_support
+      rows simple half (fun i => (offset i).val) positive original (mem_filter.mp fit).2
+      (fun x => (maskedShiftedHalfSixBlocks_degree_le rows (fun i => (offset i).val) original x).trans (degree x))
+      opposite corners
+  let M := ∑ i, (rows i).length
+  let C := ∑ i, (clean i).length
+  have base : (M:ℚ) ≤ (C:ℚ) + (halfSixSurvivingPhaseCharge rows D offset : ℚ) := by
+    exact_mod_cast retained
+  have nonneg : (0:ℚ) ≤ retention := (Nat.cast_pos.mpr retentionPos).le
+  have scale := mul_le_mul_of_nonneg_left base nonneg
+  have scaleCharge := mul_le_mul_of_nonneg_left charged nonneg
+  have numerical : (M:ℚ) + (retention:ℚ)*
+      (𝔼 offsets ∈ feasible, (halfSixSurvivingPhaseCharge rows D offsets : ℚ)) ≤
+        (retention:ℚ)*(M:ℚ) := by exact_mod_cast chargeBudget
+  have enough : M ≤ retention*C := by
+    exact_mod_cast (show (M:ℚ) ≤ (retention:ℚ)*(C:ℚ) by
+      nlinarith only [scale,scaleCharge,numerical])
+  exact ⟨v,vf,q,qf,clean,valid,legal,enough,within,caps⟩
+
+/-- The surviving-support charge also gives a distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_surviving_phase_charge
+    {n p r D L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (hn : 0 < n) (hp : 0 < p)
+    (positive : 0 < L) (retentionPos : 0 < retention)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (nonempty : (halfSixSurvivingPhaseAssignments rows L p).Nonempty)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      (M:ℚ)+(retention:ℚ)*(𝔼 offset ∈ halfSixSurvivingPhaseAssignments rows L p,
+        (halfSixSurvivingPhaseCharge rows D offset : ℚ)) ≤ (retention*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (18*retention)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := retention) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_surviving_phase_charge rows simple half
+        positive retentionPos degree nonempty chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+
 end OnlineReachabilityPreservers

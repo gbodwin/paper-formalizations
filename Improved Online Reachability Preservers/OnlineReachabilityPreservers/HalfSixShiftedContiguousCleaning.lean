@@ -145,6 +145,38 @@ def ShiftedContiguousOppositeCover {n r : ℕ} (rows : Fin r → List (Fin n)) (
     (i,x) ∈ original ∨ (i,y) ∈ original ∨ (q,y) ∈ original ∨ (q,x) ∈ original
 
 /-- Independent offsets leave sibling blocks separated. The combined
+original-incidence cover therefore suffices at the shifted boundaries,
+with the erased cells specified by the source mask. -/
+theorem halfSix_erase_shifted_contiguous_of_crossing_covers_with_marks
+    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → ℕ)
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ShiftedContiguousOppositeCover rows L offset original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      ((rows i).idxOf x+offset i)/L ≠ ((rows i).idxOf y+offset i)/L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let pieces := shiftedHalfSixBlocks rows L offset
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      (∀ j x, (j,x) ∈ deleted ↔ x ∈ pieces j ∧ (j.fst,x) ∈ original) ∧
+      HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length := by
+  let J := ShiftedHalfSixBlockIndex rows L offset
+  let pieces := shiftedHalfSixBlocks rows L offset
+  let parent (j : J) := j.fst
+  have mono : Monotone parent := by
+    intro i j le
+    rcases Sigma.Lex.le_def.mp le with h | ⟨h,_⟩
+    · exact h.le
+    · exact h.le
+  obtain ⟨deleted,inside,card,marked,safe,tally⟩ :=
+    halfSix_erase_separated_blocks_of_crossing_covers_with_marks rows simple half pieces parent mono
+      (fun i x => ((rows i).idxOf x+offset i)/L) (fun j => j.snd.val)
+      (fun _ _ => mem_shiftedHalfSixBlocks) (fun _ => List.filter_sublist)
+      (fun {_ _ _} => shiftedHalfSixBlocks_disjoint)
+      (fun {_ _} => shiftedHalfSixBlocks_separated) original oppositeCover covers
+  exact ⟨deleted,inside,card,marked,safe,tally.trans (shiftedHalfSixBlocks_size rows offset simple)⟩
+
+/-- Independent offsets leave sibling blocks separated. The combined
 original-incidence cover therefore suffices at the shifted boundaries. -/
 theorem halfSix_erase_shifted_contiguous_of_crossing_covers
     {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
@@ -158,21 +190,10 @@ theorem halfSix_erase_shifted_contiguous_of_crossing_covers
     ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
       HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
       (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length := by
-  let J := ShiftedHalfSixBlockIndex rows L offset
-  let pieces := shiftedHalfSixBlocks rows L offset
-  let parent (j : J) := j.fst
-  have mono : Monotone parent := by
-    intro i j le
-    rcases Sigma.Lex.le_def.mp le with h | ⟨h,_⟩
-    · exact h.le
-    · exact h.le
-  obtain ⟨deleted,inside,card,safe,tally⟩ :=
-    halfSix_erase_separated_blocks_of_crossing_covers rows simple half pieces parent mono
-      (fun i x => ((rows i).idxOf x+offset i)/L) (fun j => j.snd.val)
-      (fun _ _ => mem_shiftedHalfSixBlocks) (fun _ => List.filter_sublist)
-      (fun {_ _ _} => shiftedHalfSixBlocks_disjoint)
-      (fun {_ _} => shiftedHalfSixBlocks_separated) original oppositeCover covers
-  exact ⟨deleted,inside,card,safe,tally.trans (shiftedHalfSixBlocks_size rows offset simple)⟩
+  obtain ⟨deleted,inside,card,_,safe,tally⟩ :=
+    halfSix_erase_shifted_contiguous_of_crossing_covers_with_marks
+      rows simple half offset original oppositeCover covers
+  exact ⟨deleted,inside,card,safe,tally⟩
 
 /-- Count the nonempty blocks of the shifted consecutive split. -/
 def occupiedShiftedHalfSixBlockCount {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ) (offset : Fin r → ℕ) : ℕ :=
@@ -315,5 +336,110 @@ theorem regularization_literal_output_average_half_six_of_shifted_contiguous_cov
       (regularization_list_output_average_half_six_of_shifted_contiguous_covers
         rows simple half offset positive rowFit vertices support degree original oppositeCover covers chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- Apply a mask on original incidences to every shifted block. -/
+def maskedShiftedHalfSixBlocks {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n))
+    (j : ShiftedHalfSixBlockIndex rows L offset) : List (Fin n) :=
+  (shiftedHalfSixBlocks rows L offset j).filter fun x => decide ((j.fst,x) ∉ original)
+
+theorem maskedShiftedHalfSixBlocks_sublist {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n))
+    (j : ShiftedHalfSixBlockIndex rows L offset) :
+    (maskedShiftedHalfSixBlocks rows offset original j).Sublist (shiftedHalfSixBlocks rows L offset j) :=
+  List.filter_sublist
+
+/-- Applying the source mask after a shifted split never increases a degree. -/
+theorem maskedShiftedHalfSixBlocks_degree_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n)) (v : Fin n) :
+    (occurrences (fun j => (maskedShiftedHalfSixBlocks rows (L := L) offset original j).toFinset) v).card ≤
+      (occurrences (fun i => (rows i).toFinset) v).card := by
+  refine (card_le_card (t := occurrences
+    (fun j => (shiftedHalfSixBlocks rows L offset j).toFinset) v) ?_).trans
+      (shiftedHalfSixBlocks_degree rows offset v)
+  intro j on
+  have marked := ((mem_occurrences (marks := fun j : ShiftedHalfSixBlockIndex rows L offset =>
+    (maskedShiftedHalfSixBlocks rows offset original j).toFinset)).mp on)
+  exact mem_occurrences.mpr (List.mem_toFinset.mpr
+    ((maskedShiftedHalfSixBlocks_sublist rows offset original j).subset (List.mem_toFinset.mp marked)))
+
+/-- The specified source mask produces this concrete family of blocks
+and costs at most its cardinality in mass. -/
+theorem halfSix_masked_shifted_contiguous_cover
+    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → ℕ)
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ShiftedContiguousOppositeCover rows L offset original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      ((rows i).idxOf x+offset i)/L ≠ ((rows i).idxOf y+offset i)/L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let after := maskedShiftedHalfSixBlocks rows (L := L) offset original
+    HalfBridgeFree (Before after) 6 ∧
+      (∑ j, (after j).length) ≤ (∑ i, (rows i).length) ∧
+      (∑ i, (rows i).length) ≤ (∑ j, (after j).length) + original.card := by
+  let pieces := shiftedHalfSixBlocks rows L offset
+  obtain ⟨deleted,_,cost,marks,safe,ledger⟩ :=
+    halfSix_erase_shifted_contiguous_of_crossing_covers_with_marks
+      rows simple half offset original oppositeCover covers
+  have equal : erasePieceIncidences pieces deleted = maskedShiftedHalfSixBlocks rows offset original := by
+    funext j
+    unfold erasePieceIncidences maskedShiftedHalfSixBlocks
+    apply List.filter_congr
+    intro x on
+    have hit : (j,x) ∈ deleted ↔ (j.fst,x) ∈ original :=
+      ⟨fun h => ((marks j x).mp h).2, fun h => (marks j x).mpr ⟨on,h⟩⟩
+    simp only [hit]
+  rw [equal] at safe ledger
+  exact ⟨safe,by omega,by omega⟩
+
+/-- The actual vertex support of the shifted and masked family. -/
+def maskedShiftedHalfSixVertices {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n)) : Finset (Fin n) :=
+  univ.biUnion fun j => (maskedShiftedHalfSixBlocks rows (L := L) offset original j).toFinset
+
+/-- The actual row support of the shifted and masked family. -/
+def maskedShiftedHalfSixOccupied {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n)) :
+    Finset (ShiftedHalfSixBlockIndex rows L offset) :=
+  univ.filter fun j => maskedShiftedHalfSixBlocks rows offset original j ≠ []
+
+/-- Charge only the supports that are occupied after erasure. The row
+budget likewise applies after the mask. -/
+theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_surviving_support
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → ℕ)
+    (positive : 0 < L) (original : Finset (Fin r × Fin n))
+    (rowFit : (maskedShiftedHalfSixOccupied rows (L := L) offset original).card ≤ p)
+    (degree : ∀ v, (occurrences
+      (fun j => (maskedShiftedHalfSixBlocks rows (L := L) offset original j).toFinset) v).card ≤ D)
+    (oppositeCover : ShiftedContiguousOppositeCover rows L offset original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      ((rows i).idxOf x+offset i)/L ≠ ((rows i).idxOf y+offset i)/L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (∑ i, (clean i).length) +
+        (original.card+((D-1)/4)*(maskedShiftedHalfSixVertices rows (L := L) offset original).card+
+          ((L-1)/4)*(maskedShiftedHalfSixOccupied rows (L := L) offset original).card) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let after := maskedShiftedHalfSixBlocks rows (L := L) offset original
+  let vertices := maskedShiftedHalfSixVertices rows (L := L) offset original
+  let occupied := maskedShiftedHalfSixOccupied rows (L := L) offset original
+  obtain ⟨safe,upper,within⟩ :=
+    halfSix_masked_shifted_contiguous_cover rows simple half offset original oppositeCover covers
+  have sub (j : ShiftedHalfSixBlockIndex rows L offset) :
+      (after j).Sublist (shiftedHalfSixBlocks rows L offset j) :=
+    maskedShiftedHalfSixBlocks_sublist rows offset original j
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,tally,caps⟩ :=
+    regularization_list_output_average_rounded_peel_charge_after_caps_on_support (half := true) (k := 6)
+      after (fun j => (sub j).nodup (List.filter_sublist.nodup (simple j.fst))) safe
+      vertices occupied (by simpa using card_le_univ vertices) rowFit
+      (fun j x live => mem_biUnion.mpr ⟨j,mem_univ _,List.mem_toFinset.mpr live⟩)
+      (fun j live => mem_filter.mpr ⟨mem_univ _, live⟩)
+      (fun j => (sub j).length_le.trans (shiftedHalfSixBlocks_length rows offset simple positive j)) degree
+  dsimp only [after,vertices,occupied] at retained tally
+  exact ⟨v,vf,q,qf,clean,valid,allowed,by omega,tally.trans upper,caps⟩
+
 
 end OnlineReachabilityPreservers

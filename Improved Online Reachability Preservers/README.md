@@ -3545,9 +3545,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   output-average caps.
 
   [Lift a mask on occupied incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L140)
-  · [Consecutive blocks with a corner cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1430)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1508)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1556).
+  · [Consecutive blocks with a corner cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1461)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1539)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1587).
 
   If the required corner pairs span at most \(S\le L\) positions,
   mark the last \(S\) positions before each boundary with an occupied
@@ -3558,10 +3558,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   can supply the incidence cost directly from row lengths and corner
   spans. Both output forms keep the same retention and caps.
 
-  [Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1616)
-  · [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1681)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1689)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1715).
+  [Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1647)
+  · [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1712)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1720)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1746).
 
   For rows with repeated intersections, the same mask may also
   cover opposite comparisons. When a forward pair crosses a
@@ -3574,9 +3574,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   comparisons and preserves six of the eight incidences.
 
   [Four-incidence condition](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1286)
-  · [Consecutive split with a combined cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1398)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1452)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1530).
+  · [Consecutive split with a combined cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1429)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1483)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1561).
 
   Choose a separate band width \(S_i\le L\) on each source row.
   Each relevant crossing corner or opposite comparison must start
@@ -3587,10 +3587,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   so rows with no relevant crossing can use width zero. Both
   retention bounds and all four caps are preserved.
 
-  [Row-specific boundary mask](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1580)
-  · [Charge each row separately](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1636)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1741)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1775).
+  [Row-specific boundary mask](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1611)
+  · [Charge each row separately](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1667)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1772)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1806).
 
   One can also choose each row’s offset before taking its consecutive
   blocks. Measure crossings and the nonempty block count at those
@@ -3600,10 +3600,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   return. The same charge gives both retention bounds, both budgets and
   all four output-average caps.
 
-  [Erasure on separated blocks](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1302)
-  · [Shifted crossing covers](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L149)
-  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L267)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L294).
+  [Erasure on separated blocks](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1399)
+  · [Shifted crossing covers](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L181)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L288)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L315).
 
   The protected spans also give a sufficient charge with phases and
   a cover chosen by averaging. A pair at rank difference \(b-a\)
@@ -3686,7 +3686,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   indexed form and \(M/(18R)\) in distinct nonempty form, with the same
   budgets and all four caps.
 
-  [Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L234)
+  [Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L255)
   · [Indexed retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L653)
   · [Distinct nonempty retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L710).
 
@@ -3702,9 +3702,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   guarantees and both original budgets.
 
   [Integer removal charges](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L58)
-  · [Rounded shifted cover bound](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L183)
+  · [Rounded shifted cover bound](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L204)
   · [Indexed retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L737)
   · [Distinct nonempty retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L797).
+
+  The source mask determines the surviving shifted blocks directly.
+  Charge their actual nonempty rows and their actual vertices after
+  erasure. Check the path budget on those rows as well. A phase
+  assignment can therefore be feasible even when its unmasked split
+  has too many blocks. Over the finite set of feasible assignments,
+  average the mask size and the rounded fees on the surviving
+  supports as one charge. If its mean is \(F\) and \(M+RF\le RM\),
+  the two witnesses retain \(M/R\) and \(M/(18R)\), respectively,
+  inside both budgets and all four output-average caps.
+
+  [Concrete shifted and masked blocks](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L368)
+  · [Rounded charge on surviving supports](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L408)
+  · [Feasible masked phase assignments](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L824)
+  · [Indexed retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L840)
+  · [Distinct nonempty retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L880).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal

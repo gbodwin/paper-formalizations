@@ -1298,8 +1298,9 @@ private theorem contiguousOppositeCover_of_unique {n r L : ℕ} {rows : Fin r �
   exact (listBefore_ne forward (unique different forward.1 back.2.1 forward.2.1 back.1)).elim
 
 /-- For separated sibling blocks, the crossing tests depend only on
-their original block labels and surviving incidences. -/
-theorem halfSix_erase_separated_blocks_of_crossing_covers
+their original block labels and surviving incidences. The erased
+cells are precisely the occupied copies of the marked source cells. -/
+theorem halfSix_erase_separated_blocks_of_crossing_covers_with_marks
     {n r : ℕ} {J : Type*} [LinearOrder J] [Fintype J]
     (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6)
@@ -1318,6 +1319,7 @@ theorem halfSix_erase_separated_blocks_of_crossing_covers
     (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y → tag i x ≠ tag i y →
       (i,x) ∈ original ∨ (i,y) ∈ original) :
     ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      (∀ j x, (j,x) ∈ deleted ↔ x ∈ pieces j ∧ (parent j,x) ∈ original) ∧
       HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
       (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ j, (pieces j).length := by
   have simplePieces (j : J) : (pieces j).Nodup := (originalSub j).nodup (simple (parent j))
@@ -1390,6 +1392,35 @@ theorem halfSix_erase_separated_blocks_of_crossing_covers
   change (∑ i : J, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
     ∑ i : J, (pieces i).length at tally
   rw [inter_eq_right.mpr inside] at tally
+  exact ⟨deleted,inside,card,marked,safe,tally⟩
+
+/-- For separated sibling blocks, the crossing tests depend only on
+their original block labels and surviving incidences. -/
+theorem halfSix_erase_separated_blocks_of_crossing_covers
+    {n r : ℕ} {J : Type*} [LinearOrder J] [Fintype J]
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (pieces : J → List (Fin n)) (parent : J → Fin r) (mono : Monotone parent)
+    (tag : Fin r → Fin n → ℕ) (label : J → ℕ)
+    (membership : ∀ j x, x ∈ pieces j ↔ x ∈ rows (parent j) ∧ tag (parent j) x = label j)
+    (originalSub : ∀ j, (pieces j).Sublist (rows (parent j)))
+    (apart : ∀ ⦃i j x⦄, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (separated : ∀ ⦃i j⦄, i ≠ j → parent i = parent j →
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before rows (parent i) x y) ∨
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before rows (parent i) y x))
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ∀ i q x y, i ≠ q → Before rows i x y → Before rows q y x →
+      tag i x ≠ tag i y → tag q y = tag q x →
+      (i,x) ∈ original ∨ (i,y) ∈ original ∨ (q,y) ∈ original ∨ (q,x) ∈ original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y → tag i x ≠ tag i y →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ j, (pieces j).length := by
+  obtain ⟨deleted,inside,card,_,safe,tally⟩ :=
+    halfSix_erase_separated_blocks_of_crossing_covers_with_marks
+      rows simple half pieces parent mono tag label membership originalSub
+      (fun {i j x} => @apart i j x) (fun {i j} => @separated i j) original oppositeCover covers
   exact ⟨deleted,inside,card,safe,tally⟩
 
 /-- A consecutive split cannot form a nested return on two sibling pieces.
