@@ -7563,25 +7563,55 @@ still require an unrestricted argument.
 
 A blocked comparison in an admissible family has a certificate that
 records whether it supplies the river or one of the arcs of the bridge.
-If conflicting bounds on inserting (x) prescribe opposite placements
-with endpoints (v) before (u) in the old row, their river certificates
-give directed detours (v) to (x) and (x) to (u) on other rows.
+If conflicting bounds on inserting \(x\) prescribe opposite placements
+with endpoints \(v\) before \(u\) in the old row, their river certificates
+give directed detours \(v\) to \(x\) and \(x\) to \(u\) on other rows.
 
 When the detours' total number of arcs plus one fits the cutoff, they
 must share a supporting row in full mode. With disjoint supporting
 rows, taking the first intersection along the first detour and keeping
 the rest of the second gives an original bridge. If the first detour
-already visits (u), its prefix to (u) can be used instead.
+already visits \(u\), its prefix to \(u\) can be used instead.
 In half mode this prefix leaves an exception when its final arc is
 later than the original row. The visit cannot be the first or final
 step of the first detour, so the exception can arise only from cutoff
 five onward under the combined length bound.
 
 The checked cutoff-five example has two river certificates on disjoint
-supporting rows. The first passes through (u) on a later row before
-continuing to (x). Both certificates block the corresponding
+supporting rows. The first passes through \(u\) on a later row before
+continuing to \(x\). Both certificates block the corresponding
 placements, and the original family is half-free at every cutoff.
 The general blocked-insertion result also records the arc-certificate,
 equal-endpoint and excessive combined length cases.
 
-[Certificate roles](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L43) · [Detour splicing](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L197) · [Blocked insertion](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L306) · [Cutoff-five exception](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L404).
+[Certificate roles](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L43) · [Detour splicing](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L248) · [Blocked insertion](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L321) · [Cutoff-five exception](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L419).
+
+### The order on a shared detour row
+
+At a first shared supporting row, if the first detour has not met any
+label of the second through the departure label of its common arc,
+the row must put the second detour's arrival label before the first
+detour's departure label whenever the shortcut would fit the cutoff.
+The shortcut uses the first detour's prefix before the common arc,
+one arc on the common row, the second detour's suffix after its common
+arc, and the original river. In half mode the second detour's final
+arc must precede the original river. The shortcut preserves that
+chronological condition.
+
+A visit to the upper endpoint along the first detour also gives a
+forbidden comparison from that endpoint to the missing label. The
+suffix of the first detour witnesses it while keeping the same final
+arc. Together with the other forbidden comparison this gives a
+conflict with equal endpoints. When choosing a conflicting pair, this
+allows the late-terminal alternative to be replaced by equality.
+
+For a fixed strict pair with two river certificates, suppose the
+combined number of detour arcs plus one fits the cutoff and the upper
+endpoint has no forbidden reverse comparison. The backward ordering
+holds without a label-disjointness assumption. The first vertex contact
+cannot occur before or at the departure label of the first shared arc.
+Otherwise splicing at that contact would give a prohibited bridge.
+These statements constrain short river certificates. The arc and
+overlong detour cases still need separate analysis.
+
+[Shortcut on the first common row](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L483) · [Conflicting bounds with disjoint detour labels](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L566) · [Choosing a conflict pair](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L614) · [Backward row without label disjointness](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L648).

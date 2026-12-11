@@ -190,6 +190,57 @@ private theorem existing_river_excludes_detour {I V : Type*} [LinearOrder I] [De
   · exact (free short).false bridge
   · exact free short bridge (mode.resolve_left (by decide))
 
+
+private theorem existing_river_excludes_first_detour_contact {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
+    (free : localOrderAdmissible half k rows) (original : Before rows i v u)
+    (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
+    (short : a+b+3 ≤ k) (mode : half = false ∨ right.arc (Fin.last b) < i)
+    (m : ℕ) (mFit : m<a+2) (j : Fin (b+2))
+    (touch : left.vertex ⟨m,mFit⟩ = right.vertex j) (beforeFinal : j.val ≤ b)
+    (noEarlier : ∀ s, s<m → ∀ fit : s<a+2, ∀ t, left.vertex ⟨s,fit⟩ ≠ right.vertex t)
+    (separate : ∀ s : Fin (a+1), s.val < m → ∀ t, left.arc s ≠ right.arc t) : False := by
+  let tailSize := b-j.val
+  have tailFits : j.val+tailSize = b := by dsimp [tailSize]; omega
+  let tail : ComparisonDetour rows i (left.vertex ⟨m,mFit⟩) u tailSize :=
+    (right.segment j.val tailSize tailFits.le).withEndpoints
+    (show right.vertex ⟨j.val, by have h := j.isLt; omega⟩ = left.vertex ⟨m,mFit⟩ from touch.symm)
+    (by
+      have index : (⟨j.val+(tailSize+1),by omega⟩ : Fin (b+2)) = Fin.last (b+1) :=
+        Fin.ext (by change j.val+(tailSize+1) = b+1; omega)
+      simpa only [index] using right.atFinish)
+  have tailFinal : tail.arc (Fin.last tailSize) = right.arc (Fin.last b) :=
+    congrArg right.arc (Fin.ext tailFits)
+  have tailMode : half = false ∨ tail.arc (Fin.last tailSize) < i := by
+    simpa only [tailFinal] using mode
+  by_cases atStart : m = 0
+  · let route := tail.withEndpoints (by
+      have index : (⟨m,mFit⟩ : Fin (a+2)) = 0 := Fin.ext atStart
+      simpa only [index] using left.atStart) rfl
+    exact existing_river_excludes_detour free original route (by dsimp [tailSize]; omega) tailMode
+  let headSize := m-1
+  have headFits : headSize+1=m := by dsimp [headSize]; omega
+  let head : ComparisonDetour rows i v (left.vertex ⟨m,mFit⟩) headSize :=
+    (left.segment 0 headSize (by dsimp [headSize]; omega)).withEndpoints
+      left.atStart (congrArg left.vertex (Fin.ext ((Nat.zero_add _).trans headFits)))
+  have noCross (s : Fin (headSize+1)) (t : Fin (tailSize+2)) :
+      head.vertex s.castSucc ≠ tail.vertex t := by
+    intro eq
+    have small : s.val < m := by have fit := s.isLt; omega
+    apply noEarlier s.val small (by omega) ⟨j.val+t.val,by have h := t.isLt; omega⟩
+    have leftIndex : (⟨0+s.val,by omega⟩ : Fin (a+2)) = ⟨s.val,by omega⟩ := Fin.ext (Nat.zero_add _)
+    change left.vertex ⟨0+s.val,by omega⟩ = _ at eq
+    rwa [leftIndex] at eq
+  have offArcs (s : Fin (headSize+1)) (t : Fin (tailSize+1)) :
+      head.arc s ≠ tail.arc t :=
+    separate ⟨0+s.val,by have h := s.isLt; omega⟩
+      (by change 0+s.val < m; have h := s.isLt; omega) ⟨j.val+t.val,by have h := t.isLt; omega⟩
+  let joined := head.splice tail noCross offArcs
+  have last : joined.arc (Fin.last (headSize+1+tailSize)) = tail.arc (Fin.last tailSize) :=
+    head.splice_final_arc tail noCross offArcs
+  exact existing_river_excludes_detour free original joined
+    (by dsimp [headSize,tailSize]; omega) (by simpa only [last] using tailMode)
+
 /-- If the original row orders the two endpoints of two short detours,
 the detours must share a supporting row. In half mode there is one
 further possibility: the first detour already reaches the terminal,
@@ -258,46 +309,10 @@ theorem conflicting_river_detours_share_row_or_late_terminal {I V : Type*} [Line
     by_contra! h
     have terminal : j = Fin.last (b+1) := Fin.ext (by have fit := j.isLt; simpa using (show j.val=b+1 by omega))
     exact terminalOutside ⟨m,mFit⟩ (touch.trans (terminal ▸ right.atFinish))
-  let tailSize := b-j.val
-  have tailFits : j.val+tailSize = b := by dsimp [tailSize]; omega
-  let tail : ComparisonDetour rows i (left.vertex ⟨m,mFit⟩) u tailSize :=
-    (right.segment j.val tailSize tailFits.le).withEndpoints
-    (show right.vertex ⟨j.val, by have h := j.isLt; omega⟩ = left.vertex ⟨m,mFit⟩ from touch.symm)
-    (by
-      have index : (⟨j.val+(tailSize+1),by omega⟩ : Fin (b+2)) = Fin.last (b+1) :=
-        Fin.ext (by change j.val+(tailSize+1) = b+1; omega)
-      simpa only [index] using right.atFinish)
-  have tailFinal : tail.arc (Fin.last tailSize) = right.arc (Fin.last b) :=
-    congrArg right.arc (Fin.ext tailFits)
-  have tailMode : half = false ∨ tail.arc (Fin.last tailSize) < i := by
-    simpa only [tailFinal] using mode
-  by_cases atStart : m = 0
-  · let route := tail.withEndpoints (by
-      have index : (⟨m,mFit⟩ : Fin (a+2)) = 0 := Fin.ext atStart
-      simpa only [index] using left.atStart) rfl
-    exact (existing_river_excludes_detour free original route (by dsimp [tailSize]; omega) tailMode).elim
-  let headSize := m-1
-  have headFits : headSize+1=m := by dsimp [headSize]; omega
-  let head : ComparisonDetour rows i v (left.vertex ⟨m,mFit⟩) headSize :=
-    (left.segment 0 headSize (by dsimp [headSize]; omega)).withEndpoints
-      left.atStart (congrArg left.vertex (Fin.ext ((Nat.zero_add _).trans headFits)))
-  have noCross (s : Fin (headSize+1)) (t : Fin (tailSize+2)) :
-      head.vertex s.castSucc ≠ tail.vertex t := by
-    intro eq
-    have small : s.val < m := by have fit := s.isLt; omega
-    apply Nat.find_min someTouch small
-    refine ⟨by omega,⟨j.val+t.val,by have h := t.isLt; omega⟩,?_⟩
-    have leftIndex : (⟨0+s.val,by omega⟩ : Fin (a+2)) = ⟨s.val,by omega⟩ := Fin.ext (Nat.zero_add _)
-    change left.vertex ⟨0+s.val,by omega⟩ = _ at eq
-    rwa [leftIndex] at eq
-  have offArcs (s : Fin (headSize+1)) (t : Fin (tailSize+1)) :
-      head.arc s ≠ tail.arc t :=
-    separate ⟨0+s.val,by have h := s.isLt; omega⟩ ⟨j.val+t.val,by have h := t.isLt; omega⟩
-  let joined := head.splice tail noCross offArcs
-  have last : joined.arc (Fin.last (headSize+1+tailSize)) = tail.arc (Fin.last tailSize) :=
-    head.splice_final_arc tail noCross offArcs
-  exact (existing_river_excludes_detour free original joined
-    (by dsimp [headSize,tailSize]; omega) (by simpa only [last] using tailMode)).elim
+  exact (existing_river_excludes_first_detour_contact free original left right short mode m mFit j
+    touch beforeFinal
+    (fun s earlier fit t eq => Nat.find_min someTouch earlier ⟨fit,t,eq⟩)
+    (fun s _ => separate s)).elim
 
 /-- When every insertion position is blocked, there are conflicting
 bounds witnessed by an arc, by a shared endpoint, or by two river
@@ -425,5 +440,266 @@ theorem lateTerminalInsertionRows_blocked_disjoint_rivers :
   exact (by unfold BeforeIn; decide : ¬ Before lateTerminalInsertionRows 3 2 0) reversed
 
 end SourceAudit
+
+
+private def ComparisonDetour.redirectFinish {I V : Type*} [DecidableEq V] {rows : I → List V} {i : I}
+    {v u w : V} {d : ℕ} (detour : ComparisonDetour rows i v u d)
+    (fresh : ∀ j : Fin (d+1), detour.vertex j.castSucc ≠ w)
+    (lastStep : Before rows (detour.arc (Fin.last d))
+      (detour.vertex (Fin.last d).castSucc) w) : ComparisonDetour rows i v w d := by
+  let vertex : Fin (d+2) → V := Fin.snoc (fun j => detour.vertex j.castSucc) w
+  refine ⟨vertex,detour.arc,?_,by simp [vertex],?_,detour.distinctArcs,detour.offRiver,?_⟩
+  · have zero : (0 : Fin (d+2)) = (0 : Fin (d+1)).castSucc := Fin.ext rfl
+    calc
+      vertex 0 = vertex (0 : Fin (d+1)).castSucc := congrArg vertex zero
+      _ = detour.vertex (0 : Fin (d+1)).castSucc := by simp only [vertex,Fin.snoc_castSucc]
+      _ = v := detour.atStart
+  · intro j t same
+    induction j using Fin.lastCases with
+    | last =>
+      induction t using Fin.lastCases with
+      | last => rfl
+      | cast t => exact (fresh t (by simpa only [vertex,Fin.snoc_last,Fin.snoc_castSucc] using same.symm)).elim
+    | cast j =>
+      induction t using Fin.lastCases with
+      | last => exact (fresh j (by simpa only [vertex,Fin.snoc_last,Fin.snoc_castSucc] using same)).elim
+      | cast t => exact detour.distinctVertices (by simpa only [vertex,Fin.snoc_castSucc] using same)
+  · intro j
+    by_cases final : j = Fin.last d
+    · subst j
+      simpa only [vertex,Fin.snoc_castSucc,Fin.succ_last,Fin.snoc_last] using lastStep
+    have less : j.val+1 < d+1 := by
+      by_contra! h
+      apply final
+      exact Fin.ext (by have fits := j.isLt; change j.val = d; omega)
+    let next : Fin (d+1) := ⟨j.val+1,less⟩
+    have index : j.succ = next.castSucc := Fin.ext rfl
+    simpa only [vertex,index,Fin.snoc_castSucc] using detour.step j
+
+/-- If the first detour shares no label with the second through the
+departure label of its first common supporting arc, the common row must put its
+second-detour step before its first-detour step. Otherwise a comparison
+on that row shortcuts the two detours into an existing prohibited bridge. -/
+theorem first_shared_river_detour_row_runs_backwards {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
+    (free : localOrderAdmissible half k rows) (oldRiver : Before rows i v u)
+    (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
+    (p : Fin (a+1)) (q : Fin (b+1)) (owner : left.arc p = right.arc q)
+    (earliest : ∀ s : Fin (a+1), s.val < p.val → ∀ t, left.arc s ≠ right.arc t)
+    (verticesSeparate : ∀ s : Fin (a+1), s.val ≤ p.val → ∀ t,
+      left.vertex s.castSucc ≠ right.vertex t)
+    (short : p.val+(b-q.val)+2 ≤ k)
+    (mode : half = false ∨ right.arc (Fin.last b) < i) :
+    Before rows (left.arc p) (right.vertex q.succ) (left.vertex p.castSucc) := by
+  have finalOn : right.vertex q.succ ∈ rows (left.arc p) := owner.symm ▸ (right.step q).2.1
+  refine (listBefore_total finalOn (left.step p).1 (verticesSeparate p le_rfl q.succ).symm).resolve_right ?_
+  intro jump
+  have pFits : 0+p.val ≤ a := by have h := p.isLt; omega
+  let prefixDetour := (left.segment 0 p.val pFits).withEndpoints left.atStart rfl
+  have firstArc (s : Fin (p.val+1)) : prefixDetour.arc s = left.arc ⟨s.val,by
+      have sFit := s.isLt
+      have pFit := p.isLt
+      omega⟩ :=
+    congrArg left.arc (Fin.ext (Nat.zero_add _))
+  have firstVertex (s : Fin (p.val+1)) : prefixDetour.vertex s.castSucc =
+      left.vertex (⟨s.val,by have sFit := s.isLt; have pFit := p.isLt; omega⟩ : Fin (a+1)).castSucc :=
+    congrArg left.vertex (Fin.ext (Nat.zero_add _))
+  have fresh (s : Fin (p.val+1)) : prefixDetour.vertex s.castSucc ≠ right.vertex q.succ := by
+    rw [firstVertex]
+    exact verticesSeparate _ (by have h := s.isLt; exact Nat.le_of_lt_succ h) _
+  have lastSlotArc : prefixDetour.arc (Fin.last p.val) = left.arc p :=
+    (firstArc _).trans (congrArg left.arc (Fin.ext rfl))
+  have lastSlotVertex : prefixDetour.vertex (Fin.last p.val).castSucc = left.vertex p.castSucc :=
+    (firstVertex _).trans (congrArg left.vertex (Fin.ext rfl))
+  let changed := prefixDetour.redirectFinish fresh (by rwa [lastSlotArc,lastSlotVertex])
+  have changedArc (s : Fin (p.val+1)) : changed.arc s = prefixDetour.arc s := rfl
+  have changedVertex (s : Fin (p.val+1)) : changed.vertex s.castSucc = prefixDetour.vertex s.castSucc := by
+    simp only [changed,ComparisonDetour.redirectFinish,Fin.snoc_castSucc]
+  by_cases final : q = Fin.last b
+  · have hit : q.succ = Fin.last (b+1) := by rw [final,Fin.succ_last]
+    let whole := changed.withEndpoints rfl (by simpa only [hit] using right.atFinish)
+    have finalArc : whole.arc (Fin.last p.val) = right.arc (Fin.last b) :=
+      (changedArc _).trans (lastSlotArc.trans (owner.trans (congrArg right.arc final)))
+    have fits : p.val+2 ≤ k := by omega
+    exact existing_river_excludes_detour free oldRiver whole fits (by simpa only [finalArc] using mode)
+  let offset := q.val+1
+  have lt : offset ≤ b := by
+    by_contra! bad
+    apply final
+    exact Fin.ext (by change q.val = b; have h := q.isLt; dsimp [offset] at bad; omega)
+  let tailSize := b-offset
+  have tailFits : offset+tailSize=b := by dsimp [tailSize]; omega
+  let tail : ComparisonDetour rows i (right.vertex q.succ) u tailSize :=
+    (right.segment offset tailSize tailFits.le).withEndpoints rfl (by
+      have index : (⟨offset+(tailSize+1),by omega⟩ : Fin (b+2)) = Fin.last (b+1) :=
+        Fin.ext (by change offset+(tailSize+1)=b+1; omega)
+      simpa only [index] using right.atFinish)
+  have tailFinal : tail.arc (Fin.last tailSize) = right.arc (Fin.last b) :=
+    congrArg right.arc (Fin.ext tailFits)
+  have noCross (s : Fin (p.val+1)) (t : Fin (tailSize+2)) :
+      changed.vertex s.castSucc ≠ tail.vertex t := by
+    rw [changedVertex,firstVertex]
+    exact verticesSeparate _ (Nat.le_of_lt_succ s.isLt) ⟨offset+t.val,by have h := t.isLt; omega⟩
+  have offArcs (s : Fin (p.val+1)) (t : Fin (tailSize+1)) : changed.arc s ≠ tail.arc t := by
+    rw [changedArc,firstArc]
+    let rightSlot : Fin (b+1) := ⟨offset+t.val,by have h := t.isLt; omega⟩
+    change left.arc ⟨s.val,_⟩ ≠ right.arc rightSlot
+    have le : s.val ≤ p.val := by have h := s.isLt; omega
+    rcases lt_or_eq_of_le le with before | equal
+    · exact earliest _ before rightSlot
+    · have slot : (⟨s.val,by have h := p.isLt; omega⟩ : Fin (a+1)) = p := Fin.ext equal
+      rw [slot,owner]
+      intro same
+      have impossible := congrArg Fin.val (right.distinctArcs same)
+      change q.val = q.val+1+t.val at impossible
+      omega
+  let joined := changed.splice tail noCross offArcs
+  have finalArc : joined.arc (Fin.last (p.val+1+tailSize)) = right.arc (Fin.last b) :=
+    (changed.splice_final_arc tail noCross offArcs).trans tailFinal
+  exact existing_river_excludes_detour free oldRiver joined
+    (by dsimp [tailSize,offset]; omega) (by simpa only [finalArc] using mode)
+
+
+/-- With no overlap of labels away from the junction, there is an
+earliest shared supporting row, and that row orders the two steps
+backwards. This holds in both bridge modes. -/
+theorem conflicting_river_detours_with_disjoint_labels_share_backward_row
+    {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
+    (free : localOrderAdmissible half k rows) (oldRiver : Before rows i v u)
+    (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
+    (verticesSeparate : ∀ s : Fin (a+1), ∀ t, left.vertex s.castSucc ≠ right.vertex t)
+    (short : a+b+3 ≤ k) (mode : half = false ∨ right.arc (Fin.last b) < i) :
+    ∃ p q, left.arc p = right.arc q ∧
+      (∀ s : Fin (a+1), s.val < p.val → ∀ t, left.arc s ≠ right.arc t) ∧
+      Before rows (left.arc p) (right.vertex q.succ) (left.vertex p.castSucc) := by
+  classical
+  have shared : ∃ p q, left.arc p = right.arc q := by
+    obtain common | ⟨t,terminal,_,_,_,nonFinal⟩ :=
+      conflicting_river_detours_share_row_or_late_terminal free oldRiver left right short mode
+    · exact common
+    let s : Fin (a+1) := ⟨t.val+1,by omega⟩
+    exact (verticesSeparate s (Fin.last (b+1)) (terminal.trans right.atFinish.symm)).elim
+  let hits (n : ℕ) := ∃ fits : n<a+1, ∃ q, left.arc ⟨n,fits⟩ = right.arc q
+  have existsHit : ∃ n, hits n := by
+    obtain ⟨p,q,same⟩ := shared
+    exact ⟨p.val,p.isLt,q,same⟩
+  obtain ⟨place,q,same⟩ := Nat.find_spec existsHit
+  let p : Fin (a+1) := ⟨Nat.find existsHit,place⟩
+  have earliest (s : Fin (a+1)) (before : s.val < p.val) (t : Fin (b+1)) :
+      left.arc s ≠ right.arc t := fun eq => Nat.find_min existsHit before ⟨s.isLt,t,eq⟩
+  have shortcutFit : p.val+(b-q.val)+2 ≤ k := by have h := p.isLt; omega
+  exact ⟨p,q,same,earliest,first_shared_river_detour_row_runs_backwards free oldRiver left right
+    p q same earliest (fun s _ => verticesSeparate s) shortcutFit mode⟩
+
+private theorem ComparisonDetour.suffix_forbids_river {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x : V} {a : ℕ}
+    (detour : ComparisonDetour rows i v x a) (offset : ℕ) (nonFinal : offset ≤ a)
+    (short : a+2 ≤ k) (mode : half = false ∨ detour.arc (Fin.last a) < i) :
+    forbiddenRiverComparison half k rows i (detour.vertex ⟨offset,by omega⟩) x := by
+  let q := a-offset
+  have fit : offset+q=a := by dsimp [q]; omega
+  let suffix : ComparisonDetour rows i (detour.vertex ⟨offset,by omega⟩) x q :=
+    (detour.segment offset q fit.le).withEndpoints rfl (by
+      have index : (⟨offset+(q+1),by omega⟩ : Fin (a+2)) = Fin.last (a+1) :=
+        Fin.ext (by change offset+(q+1)=a+1; omega)
+      simpa only [index] using detour.atFinish)
+  have last : suffix.arc (Fin.last q) = detour.arc (Fin.last a) :=
+    congrArg detour.arc (Fin.ext fit)
+  exact ⟨q,by dsimp [q]; omega,suffix,by simpa only [last] using mode⟩
+
+/-- A late-terminal event for one incompatible pair forces an
+equal-endpoint conflict. One may therefore choose a conflicting pair
+with the following alternative, which has no late-terminal case. -/
+theorem blocked_insertion_arc_or_shared_river_row {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {x : V}
+    (simple : ∀ j, (rows j).Nodup) (free : localOrderAdmissible half k rows)
+    (missing : x ∉ rows i)
+    (noPosition : ¬ ∃ t ≤ (rows i).length, localOrderAdmissible half k (insertIncidenceAt rows i x t)) :
+    ∃ u ∈ rows i, ∃ v ∈ rows i, (rows i).idxOf v ≤ (rows i).idxOf u ∧
+      forbiddenAddedComparison half k rows i x u ∧ forbiddenAddedComparison half k rows i v x ∧
+      (forbiddenArcComparison half k rows i x u ∨ forbiddenArcComparison half k rows i v x ∨ u = v ∨
+        ∃ a b, a+2 ≤ k ∧ b+2 ≤ k ∧
+          ∃ left : ComparisonDetour rows i v x a, ∃ right : ComparisonDetour rows i x u b,
+            (half = false ∨ left.arc (Fin.last a) < i) ∧
+            (half = false ∨ right.arc (Fin.last b) < i) ∧
+            (k < a+b+3 ∨ ∃ j t, left.arc j = right.arc t)) := by
+  obtain ⟨u,hu,v,hv,order,outward,inward,roles⟩ :=
+    blocked_insertion_arc_or_river_obstructions simple free missing noPosition
+  rcases roles with arcOut | arcIn | same | ⟨a,b,shortA,shortB,left,right,modeA,modeB,cases⟩
+  · exact ⟨u,hu,v,hv,order,outward,inward,Or.inl arcOut⟩
+  · exact ⟨u,hu,v,hv,order,outward,inward,Or.inr (Or.inl arcIn)⟩
+  · exact ⟨u,hu,v,hv,order,outward,inward,Or.inr (Or.inr (Or.inl same))⟩
+  rcases cases with tooLong | shared | ⟨t,arrives,_,_,_,nonFinal⟩
+  · exact ⟨u,hu,v,hv,order,outward,inward,Or.inr (Or.inr (Or.inr
+      ⟨a,b,shortA,shortB,left,right,modeA,modeB,Or.inl tooLong⟩))⟩
+  · exact ⟨u,hu,v,hv,order,outward,inward,Or.inr (Or.inr (Or.inr
+      ⟨a,b,shortA,shortB,left,right,modeA,modeB,Or.inr shared⟩))⟩
+  · have river := left.suffix_forbids_river (t.val+1) (by omega) shortA modeA
+    have forbidden : forbiddenAddedComparison half k rows i u x :=
+      (forbiddenAddedComparison_iff_river_or_arc free).mpr (Or.inl (arrives ▸ river))
+    exact ⟨u,hu,u,hu,le_rfl,outward,forbidden,Or.inr (Or.inr (Or.inl rfl))⟩
+
+/-- When the upper endpoint of an insertion conflict has no opposite
+forbidden comparison, its two short river detours share a supporting
+row. At the first common row, the second detour's arrival label
+precedes the first detour's departure label. No disjointness assumption
+on the two detours' labels is needed. -/
+theorem conflicting_river_detours_share_backward_row_of_no_reverse_blocker
+    {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
+    (free : localOrderAdmissible half k rows) (oldRiver : Before rows i v u)
+    (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
+    (short : a+b+3 ≤ k) (modeA : half = false ∨ left.arc (Fin.last a) < i)
+    (modeB : half = false ∨ right.arc (Fin.last b) < i)
+    (noReverse : ¬ forbiddenAddedComparison half k rows i u x) :
+    ∃ p q, left.arc p = right.arc q ∧
+      (∀ s : Fin (a+1), s.val < p.val → ∀ t, left.arc s ≠ right.arc t) ∧
+      (∀ s : Fin (a+1), s.val ≤ p.val → ∀ t, left.vertex s.castSucc ≠ right.vertex t) ∧
+      Before rows (left.arc p) (right.vertex q.succ) (left.vertex p.castSucc) := by
+  classical
+  have terminalOutside (j : Fin (a+2)) : left.vertex j ≠ u := by
+    intro hit
+    by_cases early : j.val ≤ a
+    · have suffix := left.suffix_forbids_river (k := k) j.val early (by omega) modeA
+      exact noReverse ((forbiddenAddedComparison_iff_river_or_arc free).mpr (Or.inl (hit ▸ suffix)))
+    · have last : j = Fin.last (a+1) := Fin.ext (by change j.val = a+1; have h := j.isLt; omega)
+      have eq : x = u := left.atFinish.symm.trans (last ▸ hit)
+      have impossible := congrArg Fin.val (right.distinctVertices
+        (right.atStart.trans (eq.trans right.atFinish.symm)))
+      change 0 = b+1 at impossible
+      omega
+  have shared : ∃ p q, left.arc p = right.arc q := by
+    obtain common | ⟨t,terminal,_,_,_,_⟩ :=
+      conflicting_river_detours_share_row_or_late_terminal free oldRiver left right short modeB
+    · exact common
+    · exact (terminalOutside t.succ terminal).elim
+  let hits (n : ℕ) := ∃ fits : n<a+1, ∃ q, left.arc ⟨n,fits⟩ = right.arc q
+  have existsHit : ∃ n, hits n := by
+    obtain ⟨p,q,same⟩ := shared
+    exact ⟨p.val,p.isLt,q,same⟩
+  obtain ⟨place,q,same⟩ := Nat.find_spec existsHit
+  let p : Fin (a+1) := ⟨Nat.find existsHit,place⟩
+  have earliest (s : Fin (a+1)) (before : s.val < p.val) (t : Fin (b+1)) :
+      left.arc s ≠ right.arc t := fun eq => Nat.find_min existsHit before ⟨s.isLt,t,eq⟩
+  have verticesSeparate (s : Fin (a+1)) (earlier : s.val ≤ p.val) (t : Fin (b+2)) :
+      left.vertex s.castSucc ≠ right.vertex t := by
+    intro equal
+    let touches (m : ℕ) := ∃ fits : m<a+2, ∃ j, left.vertex ⟨m,fits⟩ = right.vertex j
+    have someTouch : ∃ m, touches m := ⟨s.val,by have h := s.isLt; omega,t,equal⟩
+    obtain ⟨mFit,j,touch⟩ := Nat.find_spec someTouch
+    have mBefore : Nat.find someTouch ≤ p.val :=
+      (Nat.find_min' someTouch ⟨by have h := s.isLt; omega,t,equal⟩).trans earlier
+    have beforeFinal : j.val ≤ b := by
+      by_contra! late
+      have last : j = Fin.last (b+1) := Fin.ext (by change j.val = b+1; have h := j.isLt; omega)
+      exact terminalOutside ⟨Nat.find someTouch,mFit⟩ (touch.trans (last ▸ right.atFinish))
+    exact existing_river_excludes_first_detour_contact free oldRiver left right short modeB
+      (Nat.find someTouch) mFit j touch beforeFinal
+      (fun m early fit r eq => Nat.find_min someTouch early ⟨fit,r,eq⟩)
+      (fun r early => earliest r (early.trans_le mBefore))
+  have shortcutFit : p.val+(b-q.val)+2 ≤ k := by have h := p.isLt; omega
+  exact ⟨p,q,same,earliest,verticesSeparate,first_shared_river_detour_row_runs_backwards free oldRiver
+    left right p q same earliest verticesSeparate shortcutFit modeB⟩
 
 end OnlineReachabilityPreservers
