@@ -1214,4 +1214,237 @@ theorem halfSixCommonPhaseEndpointDebit_le_exact_pair_debit {n r L : ℕ}
   exact sum_halfSixJointPhaseMask_common_le_exact_pair_debit rows positive
 
 
+private def shiftedGroupRowPhase {L : ℕ} (fixed s : Fin L) : Fin L :=
+  ⟨(fixed.val+s.val)%L,Nat.mod_lt _ (Nat.zero_lt_of_lt fixed.isLt)⟩
+
+/-- Keep prescribed relative origins inside a group of rows while
+allowing the entire group to translate together. -/
+def groupedHalfSixPhase {r c L : ℕ} (fixed : Fin r → Fin L)
+    (group : Fin r → Fin c) (offset : Fin c → Fin L) (i : Fin r) : Fin L :=
+  shiftedGroupRowPhase (fixed i) (offset (group i))
+
+private def groupPhaseCrosses {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (i : Fin r) (s : Fin L) (x y : Fin n) : Prop :=
+  rowPhaseCrosses rows i (shiftedGroupRowPhase (fixed i) s) x y
+
+/-- The mean mask size under independent translations of row groups. -/
+noncomputable def halfSixGroupedPhaseMean {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : ℚ :=
+  𝔼 offset : Fin c → Fin L, ((halfSixJointPhaseMask rows (groupedHalfSixPhase fixed group offset)).card : ℚ)
+
+/-- Sum individual crossing probabilities for corners and joint
+crossing-survival probabilities for opposites. The two phases in an
+opposite case are shared within a group and independent across groups. -/
+noncomputable def halfSixGroupedPhasePairBound {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : ℚ :=
+  (∑ e ∈ halfSixCornerPhaseCases rows,
+    finitePhaseProbability (Fin L) (fun s => groupPhaseCrosses rows fixed e.1 s e.2.1 e.2.2)) +
+    ∑ e ∈ halfSixOppositePhaseCases rows,
+      if group e.1 = group e.2.1 then
+        finitePhaseProbability (Fin L) (fun s =>
+          groupPhaseCrosses rows fixed e.1 s e.2.2.1 e.2.2.2 ∧
+            ¬groupPhaseCrosses rows fixed e.2.1 s e.2.2.2 e.2.2.1)
+      else
+        finitePhaseProbability (Fin L) (fun s => groupPhaseCrosses rows fixed e.1 s e.2.2.1 e.2.2.2) *
+          finitePhaseProbability (Fin L) (fun s => ¬groupPhaseCrosses rows fixed e.2.1 s e.2.2.2 e.2.2.1)
+
+theorem halfSixGroupedPhaseMean_le_pair_bound {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) (positive : 0 < L) :
+    halfSixGroupedPhaseMean rows fixed group ≤ halfSixGroupedPhasePairBound rows fixed group := by
+  let inhabited (_ : Fin c) : Nonempty (Fin L) := ⟨⟨0,positive⟩⟩
+  let T := Fin c → Fin L
+  let corners := halfSixCornerPhaseCases rows
+  let opposites := halfSixOppositePhaseCases rows
+  let corner (e : Fin r × Fin n × Fin n) (t : T) :=
+    groupPhaseCrosses rows fixed e.1 (t (group e.1)) e.2.1 e.2.2
+  let opposite (e : Fin r × Fin r × Fin n × Fin n) (t : T) :=
+    groupPhaseCrosses rows fixed e.1 (t (group e.1)) e.2.2.1 e.2.2.2 ∧
+      ¬ groupPhaseCrosses rows fixed e.2.1 (t (group e.2.1)) e.2.2.2 e.2.2.1
+  have bound (t : T) :
+      (halfSixJointPhaseMask rows (groupedHalfSixPhase fixed group t)).card ≤
+        (corners.filter fun e => corner e t).card + (opposites.filter fun e => opposite e t).card := by
+    convert halfSixJointPhaseMask_card_le_active_cases rows (groupedHalfSixPhase fixed group t) using 1
+    congr 1
+  have oppositeMean :
+      (𝔼 t : T, ((opposites.filter fun e => opposite e t).card : ℚ)) =
+        ∑ e ∈ opposites, finitePhaseProbability T (opposite e) := by
+    convert expect_card_filter_eq_sum_probability opposites opposite using 2
+    congr 1
+    congr 1
+    ext e
+    simp
+  change (𝔼 t : T, ((halfSixJointPhaseMask rows (groupedHalfSixPhase fixed group t)).card : ℚ)) ≤ _
+  calc
+    _ ≤ 𝔼 t : T, (((corners.filter fun e => corner e t).card : ℚ) +
+        ((opposites.filter fun e => opposite e t).card : ℚ)) := by
+      apply expect_le_expect
+      intro t _
+      exact_mod_cast bound t
+    _ = _ := by
+      rw [expect_add_distrib, expect_card_filter_eq_sum_probability corners corner, oppositeMean]
+      unfold halfSixGroupedPhasePairBound
+      congr 1
+      · apply sum_congr rfl
+        intro e _
+        exact @finitePhaseProbability_single (Fin c) inferInstance inferInstance (fun _ => Fin L)
+          (fun _ => inferInstance) inhabited (group e.1)
+          (fun s => groupPhaseCrosses rows fixed e.1 s e.2.1 e.2.2)
+      · apply sum_congr rfl
+        intro e _
+        by_cases together : group e.1 = group e.2.1
+        · rw [ite_eq_left together]
+          have shared (t : T) : opposite e t =
+              (groupPhaseCrosses rows fixed e.1 (t (group e.1)) e.2.2.1 e.2.2.2 ∧
+                ¬ groupPhaseCrosses rows fixed e.2.1 (t (group e.1)) e.2.2.2 e.2.2.1) := by
+            dsimp only [opposite]
+            rw [← together]
+          rw [funext shared]
+          exact @finitePhaseProbability_single (Fin c) inferInstance inferInstance (fun _ => Fin L)
+            (fun _ => inferInstance) inhabited (group e.1) (fun s =>
+              groupPhaseCrosses rows fixed e.1 s e.2.2.1 e.2.2.2 ∧
+                ¬ groupPhaseCrosses rows fixed e.2.1 s e.2.2.2 e.2.2.1)
+        · rw [ite_eq_right together]
+          exact @finitePhaseProbability_pair (Fin c) inferInstance inferInstance (fun _ => Fin L)
+            (fun _ => inferInstance) inhabited _ _ together
+              (fun s => groupPhaseCrosses rows fixed e.1 s e.2.2.1 e.2.2.2)
+              (fun s => ¬groupPhaseCrosses rows fixed e.2.1 s e.2.2.2 e.2.2.1)
+
+private theorem groupPhaseCrosses_iff_shifted_rank {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) (i : Fin r) (s : Fin L) (x y : Fin n) :
+    groupPhaseCrosses rows fixed i s x y ↔
+      ((rows i).idxOf x+(fixed i).val+s.val)/L ≠ ((rows i).idxOf y+(fixed i).val+s.val)/L := by
+  simpa only [groupPhaseCrosses,rowPhaseCrosses,shiftedGroupRowPhase,Nat.add_comm s.val (fixed i).val] using
+    (comparison_crosses_at_rotated_rank (a := (rows i).idxOf x) (b := (rows i).idxOf y)
+      positive (fixed i) s)
+
+private theorem card_groupPhaseCrosses {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i : Fin r} {x y : Fin n} (before : Before rows i x y) :
+    (univ.filter fun s => groupPhaseCrosses rows fixed i s x y).card =
+      min L ((rows i).idxOf y-(rows i).idxOf x) := by
+  let a := (rows i).idxOf x
+  let b := (rows i).idxOf y
+  let o := (fixed i).val
+  have count := phasedComparison_crossing_count (a := a+o) (b := b+o) positive
+    (Nat.add_le_add_right before.2.2.le o)
+  change _ = min L (b-a)
+  rw [← Nat.add_sub_add_right b o a, ← count]
+  apply congrArg Finset.card
+  ext s
+  simp only [mem_filter,mem_univ,true_and]
+  exact groupPhaseCrosses_iff_shifted_rank rows fixed positive i s x y
+
+private theorem card_groupPhaseSurvives {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i : Fin r} {x y : Fin n} (before : Before rows i x y) :
+    (univ.filter fun s => ¬groupPhaseCrosses rows fixed i s x y).card =
+      L-min L ((rows i).idxOf y-(rows i).idxOf x) := by
+  let crossed := univ.filter fun s => groupPhaseCrosses rows fixed i s x y
+  have complement : (univ.filter fun s => ¬groupPhaseCrosses rows fixed i s x y) =
+      univ \ crossed := by
+    ext s
+    simp [crossed]
+  rw [complement,card_sdiff_of_subset (subset_univ crossed),card_univ,Fintype.card_fin]
+  rw [show crossed.card = _ from card_groupPhaseCrosses rows fixed positive before]
+
+private theorem card_groupPhaseCrosses_only {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i j : Fin r} {x y : Fin n}
+    (forward : Before rows i x y) (reverse : Before rows j y x) :
+    (univ.filter fun s => groupPhaseCrosses rows fixed i s x y ∧ ¬groupPhaseCrosses rows fixed j s y x).card =
+      commonPhaseCrossingOnlyCount L ((rows i).idxOf x+(fixed i).val) ((rows i).idxOf y+(fixed i).val)
+        ((rows j).idxOf y+(fixed j).val) ((rows j).idxOf x+(fixed j).val) := by
+  rw [← phasedComparison_crossing_only_count positive (Nat.add_le_add_right forward.2.2.le (fixed i).val)
+    (Nat.add_le_add_right reverse.2.2.le (fixed j).val)]
+  apply congrArg Finset.card
+  ext s
+  simp only [mem_filter,mem_univ,true_and]
+  exact and_congr (groupPhaseCrosses_iff_shifted_rank rows fixed positive i s x y)
+    ((groupPhaseCrosses_iff_shifted_rank rows fixed positive j s y x).not.trans not_ne_iff)
+
+private theorem finitePhaseProbability_eq_of_count {L : ℕ}
+    (event : Fin L → Prop) (decideEvent : DecidablePred event) (count : ℕ)
+    (eq : (@Finset.filter (Fin L) event decideEvent univ).card = count) :
+    finitePhaseProbability (Fin L) event = (count:ℚ)/L := by
+  have filters : @Finset.filter (Fin L) event (fun s => Classical.propDecidable (event s)) univ =
+      @Finset.filter (Fin L) event decideEvent univ := by
+    ext s
+    simp only [mem_filter,mem_univ,true_and]
+  have counts := (congrArg Finset.card filters).trans eq
+  unfold finitePhaseProbability
+  rw [Fintype.card_fin]
+  exact congrArg (fun n : ℕ => (n:ℚ)/L) counts
+
+private theorem probability_groupPhaseCrosses {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i : Fin r} {x y : Fin n} (step : Before rows i x y) :
+    finitePhaseProbability (Fin L) (fun s => groupPhaseCrosses rows fixed i s x y) =
+      ((min L ((rows i).idxOf y-(rows i).idxOf x) : ℕ):ℚ)/L :=
+  finitePhaseProbability_eq_of_count _ _ _ (card_groupPhaseCrosses rows fixed positive step)
+
+private theorem probability_groupPhaseSurvives {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i : Fin r} {x y : Fin n} (step : Before rows i x y) :
+    finitePhaseProbability (Fin L) (fun s => ¬groupPhaseCrosses rows fixed i s x y) =
+      ((L-min L ((rows i).idxOf y-(rows i).idxOf x) : ℕ):ℚ)/L :=
+  finitePhaseProbability_eq_of_count _ _ _ (card_groupPhaseSurvives rows fixed positive step)
+
+private theorem probability_groupPhaseCrosses_only {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (positive : 0 < L) {i j : Fin r} {x y : Fin n}
+    (forward : Before rows i x y) (reverse : Before rows j y x) :
+    finitePhaseProbability (Fin L) (fun s => groupPhaseCrosses rows fixed i s x y ∧ ¬groupPhaseCrosses rows fixed j s y x) =
+      (commonPhaseCrossingOnlyCount L ((rows i).idxOf x+(fixed i).val) ((rows i).idxOf y+(fixed i).val)
+        ((rows j).idxOf y+(fixed j).val) ((rows j).idxOf x+(fixed j).val):ℚ)/L :=
+  finitePhaseProbability_eq_of_count _ _ _ (card_groupPhaseCrosses_only rows fixed positive forward reverse)
+
+/-- Count pairs by translated rank intervals within a group and by
+the product of marginal phase counts across groups. The result is
+scaled by the square of the width. -/
+noncomputable def halfSixGroupedRankPairDebit {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : ℕ :=
+  let rank i x := (rows i).idxOf x
+  L*(∑ e ∈ halfSixCornerPhaseCases rows, min L (rank e.1 e.2.2-rank e.1 e.2.1)) +
+    ∑ e ∈ halfSixOppositePhaseCases rows,
+      let a := rank e.1 e.2.2.1
+      let b := rank e.1 e.2.2.2
+      let u := rank e.2.1 e.2.2.2
+      let v := rank e.2.1 e.2.2.1
+      if group e.1 = group e.2.1 then
+        L*commonPhaseCrossingOnlyCount L (a+(fixed e.1).val) (b+(fixed e.1).val)
+          (u+(fixed e.2.1).val) (v+(fixed e.2.1).val)
+      else min L (b-a)*(L-min L (v-u))
+
+theorem halfSixGroupedPhasePairBound_eq_rank_debit {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) (positive : 0 < L) :
+    halfSixGroupedPhasePairBound rows fixed group =
+      (halfSixGroupedRankPairDebit rows fixed group : ℚ)/((L:ℚ)*L) := by
+  have Lnz : (L : ℚ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr positive)
+  unfold halfSixGroupedPhasePairBound halfSixGroupedRankPairDebit
+  rw [Nat.cast_add, add_div]
+  congr 1
+  · rw [Nat.cast_mul, Nat.cast_sum]
+    have counts :
+        (∑ e ∈ halfSixCornerPhaseCases rows,
+          finitePhaseProbability (Fin L) (fun s => groupPhaseCrosses rows fixed e.1 s e.2.1 e.2.2)) =
+        (∑ e ∈ halfSixCornerPhaseCases rows,
+          ((min L ((rows e.1).idxOf e.2.2-(rows e.1).idxOf e.2.1) : ℕ):ℚ))/L := by
+      rw [Finset.sum_div]
+      apply sum_congr rfl
+      intro e on
+      exact probability_groupPhaseCrosses rows fixed positive ((mem_filter.mp on).2.before)
+    rw [counts]
+    field_simp
+  · rw [Nat.cast_sum, Finset.sum_div]
+    apply sum_congr rfl
+    intro e on
+    obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+    by_cases same : group e.1 = group e.2.1
+    · rw [ite_eq_left same,ite_eq_left same,probability_groupPhaseCrosses_only rows fixed positive forward reverse,Nat.cast_mul]
+      field_simp
+    · rw [ite_eq_right same,ite_eq_right same,probability_groupPhaseCrosses rows fixed positive forward,
+        probability_groupPhaseSurvives rows fixed positive reverse,Nat.cast_mul]
+      field_simp
+
+theorem halfSixGroupedPhaseMean_le_rank_debit {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) (positive : 0 < L) :
+    halfSixGroupedPhaseMean rows fixed group ≤
+      (halfSixGroupedRankPairDebit rows fixed group : ℚ)/((L:ℚ)*L) := by
+  rw [← halfSixGroupedPhasePairBound_eq_rank_debit rows fixed group positive]
+  exact halfSixGroupedPhaseMean_le_pair_bound rows fixed group positive
+
 end OnlineReachabilityPreservers

@@ -3926,11 +3926,28 @@ peeling fees are unchanged. Under the same sparse rectangle hypotheses,
 the rounded bound scaled by the number of group profiles is sufficient
 for the indexed and distinct nonempty guarantees.
 
-[Equality of the two charge sums](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L43)
-· [Rounded charge summed over group profiles](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L81)
-· [Choose origins meeting the rounded bound](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L91)
-· [Indexed sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L144)
-· [Distinct nonempty sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L176).
+[Equality of the two charge sums](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L37)
+· [Rounded charge summed over group profiles](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L75)
+· [Choose origins meeting the rounded bound](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L85)
+· [Indexed sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L138)
+· [Distinct nonempty sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L170).
+
+A bound on the group average can be computed from the comparison
+ranks. Two rows in the same group share a translation of their
+respective fixed origins. Across different groups, their translations
+are independent. At scale \(L^2\), a corner contributes \(L\) times its
+clipped rank span. An opposite case contributes \(L\) times its exact
+joint count within one group, or the product of the marginal counts
+across groups. Summing these charges bounds the scaled mask mean. Add the
+rounded support term at the same scale to obtain a debit \(B\).
+The grouped sparse rectangle conditions give both output guarantees
+when \(L^2K+rB\le rL^2K\).
+
+[Exact rank formula for the grouped case bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1412)
+· [Grouped mask mean bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1443)
+· [Rounded rank criterion](OnlineReachabilityPreservers/HalfSixGroupedRankCharge.lean#L43)
+· [Indexed grouped-rank output](OnlineReachabilityPreservers/HalfSixGroupedRankCharge.lean#L84)
+· [Distinct nonempty grouped-rank output](OnlineReachabilityPreservers/HalfSixGroupedRankCharge.lean#L113).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

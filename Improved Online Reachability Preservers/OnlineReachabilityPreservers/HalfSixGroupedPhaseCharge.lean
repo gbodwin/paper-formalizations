@@ -18,12 +18,6 @@ theorem sum_shifted_common_phase_profiles {r L : ℕ} {A : Type*} [AddCommMonoid
   simp_rw [translated]
   exact e.sum_comp f
 
-/-- Keep prescribed relative origins inside a group of rows while
-allowing the entire group to translate together. -/
-def groupedHalfSixPhase {r c L : ℕ} (fixed : Fin r → Fin L)
-    (group : Fin r → Fin c) (offset : Fin c → Fin L) (i : Fin r) : Fin L :=
-  ⟨((fixed i).val+(offset (group i)).val)%L, Nat.mod_lt _ (Nat.zero_lt_of_lt (fixed i).isLt)⟩
-
 private theorem shiftedCommonHalfSixPhase_grouped {r c L : ℕ}
     (fixed : Fin r → Fin L) (group : Fin r → Fin c)
     (origin : Fin c → Fin L) (s : Fin L) :
