@@ -605,6 +605,7 @@ import DirectedFlowCutGap.CheckedSetupComposition
 import DirectedFlowCutGap.CheckedTwoSidePricedFamily
 import DirectedFlowCutGap.CheckedValidatedDispatch
 import DirectedFlowCutGap.CheckedValidatedPrepare
+import DirectedFlowCutGap.ClampedPairedOriginalReference
 import DirectedFlowCutGap.ClosedBooleanMatrix
 import DirectedFlowCutGap.ClosedCloneVector
 import DirectedFlowCutGap.ClosedFlagVector
@@ -615,6 +616,7 @@ import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactUniformSupport
+import DirectedFlowCutGap.CompactWeakComponentFactor
 import DirectedFlowCutGap.CompleteCacheTraffic
 import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.ComputedGroupedAllowanceWire

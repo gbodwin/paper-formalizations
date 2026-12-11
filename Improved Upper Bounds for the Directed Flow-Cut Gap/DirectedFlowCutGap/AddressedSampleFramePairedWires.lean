@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MachineSolverClampedControls
 import DirectedFlowCutGap.AddressedRowFramePairedWires
 import DirectedFlowCutGap.AddressedPairedScore
 import DirectedFlowCutGap.AddressedPairedPriceRows
@@ -2451,5 +2452,145 @@ theorem edgeWithSharedProjectionControls_value (κ : ℕ) (source tape : Bits) :
     (restored κ source tape).1, (edgeWithChargedSampleReadback_refines κ source tape).1,
     (shared κ source tape).1, (live κ source tape).1, edgeWithAddressedScore_value,
     AddressedBinaryPairedWires.edge_value]
+
+private def clampedSetupFee (n : ℕ) : ℕ := (MachineNaturalMaximum.runNat 1 (MachineNaturalSize.runNat n).1).2
+
+private def vertexClampedMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (vertexEntry source)) EncodedVertexSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := AddressedPlanAmplification.vertexWithClampedSetup run κ mode data.1 data.2 tape
+      (Nat.succ_pos source.length) (vertexRowPrices source data packet.2)
+    (chosen.1.map PhysicalAmplifiedVertexSolver.Result.observe,chosen.2)
+
+private def edgeClampedMode (κ : ℕ) (source : Bits) :
+    ModeRun (AcceptedPacket (edgeEntry source)) EncodedEdgeSolver.Output :=
+  fun mode packet tape =>
+    let data := packet.1
+    let chosen := PaidDirectEdgeWire.continueWithPlanWithClampedSetup run κ data.1 mode data.2.1 data.2.2 tape
+      (Nat.succ_pos source.length) (edgeFields data source packet.2).2
+    (chosen.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe,chosen.2)
+
+/-- Use the fixed addressed width clamp in the original vertex-to-cut
+entry, with the same framing, fractional plan and paired rounding. -/
+def vertexWithClampedMachineSetup (κ : ℕ) (source tape : Bits) : Read VertexOutput :=
+  pairedWithRows (certifyEntry (vertexEntry source)) (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexClampedMode κ source) id source tape
+
+/-- Use the fixed addressed width clamp in the original edge-to-cut
+entry, before the existing dyadic line-graph projection. -/
+def edgeWithClampedMachineSetup (κ : ℕ) (source tape : Bits) : Read EdgeOutput :=
+  pairedWithRows (certifyEntry (edgeEntry source)) (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeClampedMode κ source) lineCount source tape
+
+private def clampBudget {R : Type*} [Semiring R] (length : R) : R :=
+  MachineNaturalMaximum.naturalBudget (1+length)
+
+private theorem clampFee_paid {n length : ℕ} (fit : n ≤ length) :
+    clampedSetupFee n ≤ clampBudget length := by
+  unfold clampedSetupFee clampBudget
+  apply (MachineNaturalMaximum.runNat_spec 1 _).2.trans
+  apply MachineNaturalMaximum.naturalBudget_mono
+  rw [(MachineNaturalSize.runNat_spec n).1]
+  have inner := BinaryNaturalOperations.size_le_self n.size
+  have outer := BinaryNaturalOperations.size_le_self n
+  change 1 + n.size.size ≤ 1 + length
+  omega
+
+attribute [local irreducible] AddressedPlanAmplification.vertexWithClampedSetup PaidDirectEdgeWire.continueWithPlanWithClampedSetup
+  clampedSetupFee clampBudget
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3200000 in
+theorem vertexWithClampedMachineSetup_refines (κ : ℕ) (source tape : Bits) :
+    let old := vertexWithMachineCoverArithmetic κ source tape
+    let reached := vertexWithClampedMachineSetup κ source tape
+    reached.1 = old.1 ∧ reached.2 ≤ old.2+clampBudget source.length+clampBudget source.length := by
+  unfold vertexWithClampedMachineSetup vertexWithMachineCoverArithmetic
+  refine pairedWithRows_modes_refine (certifyEntry (vertexEntry source))
+    (fun packet => AddressedPairedPriceRows.vertex packet.1.1.costs)
+    (vertexClampedMode κ source) (vertexMachineArithmeticMode κ source) id source tape
+    (clampBudget source.length) ?_
+  intro ⟨n,data,accepted⟩ _ mode bits
+  have fields := vertexRowPrices source data accepted
+  let old := AddressedPlanAmplification.vertexWithMachineCoverArithmetic run κ mode data.1 data.2 bits
+    (Nat.succ_pos source.length) fields
+  let reached := AddressedPlanAmplification.vertexWithClampedSetup run κ mode data.1 data.2 bits
+    (Nat.succ_pos source.length) fields
+  change reached.1.map PhysicalAmplifiedVertexSolver.Result.observe =
+    old.1.map PhysicalAmplifiedVertexSolver.Result.observe ∧ reached.2 ≤ old.2+clampBudget source.length
+  have checked : reached.1 = old.1 ∧ reached.2 = old.2+clampedSetupFee n := by
+    simpa only [clampedSetupFee] using
+      AddressedPlanAmplification.vertexWithClampedSetup_spec run κ mode data.1 data.2 bits
+        (Nat.succ_pos source.length) fields
+  refine ⟨congrArg (Option.map PhysicalAmplifiedVertexSolver.Result.observe) checked.1,?_⟩
+  rw [checked.2]
+  exact Nat.add_le_add_left (clampFee_paid (vertexFields data source accepted).1) old.2
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3200000 in
+theorem edgeWithClampedMachineSetup_refines (κ : ℕ) (source tape : Bits) :
+    let old := edgeWithMachineCoverArithmetic κ source tape
+    let reached := edgeWithClampedMachineSetup κ source tape
+    reached.1 = old.1 ∧ reached.2 ≤ old.2+clampBudget source.length+clampBudget source.length := by
+  unfold edgeWithClampedMachineSetup edgeWithMachineCoverArithmetic
+  refine pairedWithRows_modes_refine (certifyEntry (edgeEntry source))
+    (fun packet => AddressedPairedPriceRows.edge packet.1.2.1.costs)
+    (edgeClampedMode κ source) (edgeMachineArithmeticMode κ source) lineCount source tape
+    (clampBudget source.length) ?_
+  intro ⟨n,data,accepted⟩ _ mode bits
+  obtain ⟨fit,fields⟩ := edgeFields data source accepted
+  let old := PaidDirectEdgeWire.continueWithPlanWithMachineCoverArithmetic run κ data.1 mode data.2.1 data.2.2 bits
+    (Nat.succ_pos source.length) fields
+  let reached := PaidDirectEdgeWire.continueWithPlanWithClampedSetup run κ data.1 mode data.2.1 data.2.2 bits
+    (Nat.succ_pos source.length) fields
+  change reached.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+    old.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧ reached.2 ≤ old.2+clampBudget source.length
+  have checked : reached.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe =
+      old.1.map PhysicalAmplifiedEdgeSolver.EdgeResult.observe ∧ reached.2 ≤ old.2+clampedSetupFee n := by
+    simpa only [clampedSetupFee] using
+      PaidDirectEdgeWire.continueWithPlanWithClampedSetup_spec run κ data.1 mode data.2.1 data.2.2 bits
+        (Nat.succ_pos source.length) fields
+  exact ⟨checked.1,checked.2.trans (Nat.add_le_add_left (clampFee_paid fit) old.2)⟩
+
+private theorem clampedSetupPolynomial (baseline alternative : ℕ → Bits → Bits → ℕ)
+    (old : ∃ p : Polynomial ℕ, ∀ κ source tape, baseline κ source tape ≤ p.eval (source.length+κ))
+    (new : ∀ κ source tape, alternative κ source tape ≤
+      baseline κ source tape+clampBudget source.length+clampBudget source.length) :
+    ∃ p : Polynomial ℕ, ∀ κ source tape, alternative κ source tape ≤ p.eval (source.length+κ) := by
+  obtain ⟨p,paid⟩ := old
+  refine ⟨p+clampBudget X+clampBudget X,?_⟩
+  intro κ source tape
+  simp only [eval_add,clampBudget,MachineNaturalMaximum.naturalBudget_eval,eval_one,eval_X]
+  have fee : clampBudget source.length ≤ MachineNaturalMaximum.naturalBudget (1+(source.length+κ)) := by
+    unfold clampBudget
+    exact MachineNaturalMaximum.naturalBudget_mono (Nat.add_le_add_left (Nat.le_add_right source.length κ) 1)
+  exact (new κ source tape).trans (Nat.add_le_add (Nat.add_le_add (paid κ source tape) fee) fee)
+
+theorem vertexWithClampedMachineSetup_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (vertexWithClampedMachineSetup κ source tape).2 ≤ p.eval (source.length+κ) :=
+  clampedSetupPolynomial _ _ vertexWithMachineCoverArithmetic_polynomial
+    (fun κ source tape => (vertexWithClampedMachineSetup_refines κ source tape).2)
+
+theorem edgeWithClampedMachineSetup_polynomial : ∃ p : Polynomial ℕ, ∀ κ source tape,
+    (edgeWithClampedMachineSetup κ source tape).2 ≤ p.eval (source.length+κ) :=
+  clampedSetupPolynomial _ _ edgeWithMachineCoverArithmetic_polynomial
+    (fun κ source tape => (edgeWithClampedMachineSetup_refines κ source tape).2)
+
+theorem vertexWithClampedMachineSetup_fairTape {n : ℕ} (κ : ℕ) (D : BinaryFractionalGuesses.Input n)
+    (source : Bits) (parsed : EncodedVertexInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedVertex.tapeBudget κ D)).map
+      (fun tape => ((vertexWithClampedMachineSetup κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedVertex.tree κ D)).map some := by
+  simpa only [(vertexWithClampedMachineSetup_refines κ source _).1] using
+    vertexWithMachineCoverArithmetic_fairTape κ D source parsed
+
+theorem edgeWithClampedMachineSetup_fairTape {n : ℕ} (κ : ℕ) (D : EncodedEdgeInput.Input n)
+    (source : Bits) (parsed : EncodedEdgeInput.parse source = some ⟨n,D⟩) :
+    (EncodedSolverBits.fairTape (PhysicalPairedEdge.tapeBudget κ (EncodedEdgeInput.decodeInput D))).map
+      (fun tape => ((edgeWithClampedMachineSetup κ source tape).1.bind (MeasuredPairedCutSearch.unpack n)).map Prod.fst) =
+        (FiniteDrawTrees.ideal (PhysicalPairedEdge.tree κ (EncodedEdgeInput.decodeInput D))).map some := by
+  simpa only [(edgeWithClampedMachineSetup_refines κ source _).1] using
+    edgeWithMachineCoverArithmetic_fairTape κ D source parsed
 
 end DirectedFlowCutGap.AddressedSampleFramePairedWires

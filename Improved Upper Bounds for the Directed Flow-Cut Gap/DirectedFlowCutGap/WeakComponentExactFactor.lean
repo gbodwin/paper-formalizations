@@ -136,7 +136,9 @@ end
 
 section
 
-private def restrictMatrix {n : Nat} (A : Adjacency n) (label : Fin n → Fin n) (b : Fin n) :
+/-- Retain arcs originating at vertices with the selected weak label.
+If labels are constant along actual arcs, their endpoints share the label. -/
+def restrictMatrix {n : Nat} (A : Adjacency n) (label : Fin n → Fin n) (b : Fin n) :
     Adjacency n :=
   Vector.ofFn fun u => Vector.ofFn fun v => A[u.val][v.val] && decide (label u = b)
 

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MachineSolverClampedControls
 import DirectedFlowCutGap.PaidVertexRounding
 import DirectedFlowCutGap.PaidVertexAmplification
 import DirectedFlowCutGap.FramedDirectEdgeWire
@@ -2318,5 +2319,40 @@ theorem continueWithPlanWithMachineCoverArithmetic_refines (rounding : VertexRun
   obtain ⟨draw,extra,confidence,paid⟩ := BinarySolverOuterControls.edgeWithMachineArithmetic_refines n κ
   unfold continueWithPlanWithMachineCoverDraws continueWithPlanWithMachineCoverArithmetic
   exact coverRowsUsing_refines rounding D mode line plan tape positive fields draw extra confidence paid
+
+
+/-- Use the addressed width clamp for the decoded line plan. -/
+def continueWithPlanWithClampedSetup (rounding : VertexRunner) {n width : ℕ} (κ : ℕ) (D : Input n)
+    (mode : ChargedVertexModes.Mode) (line : BinaryFractionalGuesses.Input (lineSize n))
+    (plan : PhysicalCoverReader.Plan (lineSize n)) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) : Read (EdgeResult n) :=
+  coverRowsUsing (MachineSolverClampedControls.edge n κ) rounding D mode line plan tape positive fields
+
+private theorem coverRowsUsing_addFee (control : BinarySolverOuterControls.Controls) (fee : ℕ)
+    (rounding : VertexRunner) {n width : ℕ} (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let old := coverRowsUsing control rounding D mode line plan tape positive fields
+    let reached := coverRowsUsing {control with paid := control.paid+fee} rounding D mode line plan tape positive fields
+    reached.1.map EdgeResult.observe = old.1.map EdgeResult.observe ∧ reached.2 ≤ old.2+fee :=
+  coverRowsUsing_refines (cap := fee) rounding D mode line plan tape positive fields
+    (prev := control) (next := {control with paid := control.paid+fee}) rfl rfl rfl le_rfl
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 600000 in
+theorem continueWithPlanWithClampedSetup_spec (rounding : VertexRunner) {n width : ℕ}
+    (κ : ℕ) (D : Input n) (mode : ChargedVertexModes.Mode)
+    (line : BinaryFractionalGuesses.Input (lineSize n)) (plan : PhysicalCoverReader.Plan (lineSize n))
+    (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, BinaryRational.StoredBounded (BinaryFractionalRows.get line.costs i) width) :
+    let old := continueWithPlanWithMachineCoverArithmetic rounding κ D mode line plan tape positive fields
+    let reached := continueWithPlanWithClampedSetup rounding κ D mode line plan tape positive fields
+    reached.1.map EdgeResult.observe = old.1.map EdgeResult.observe ∧
+      reached.2 ≤ old.2+(MachineNaturalMaximum.runNat 1 (MachineNaturalSize.runNat n).1).2 := by
+  simpa only [continueWithPlanWithClampedSetup,continueWithPlanWithMachineCoverArithmetic,
+    MachineSolverClampedControls.edge_value] using
+    coverRowsUsing_addFee (BinarySolverOuterControls.edgeWithMachineArithmetic n κ)
+      (MachineNaturalMaximum.runNat 1 (MachineNaturalSize.runNat n).1).2 rounding D mode line plan tape positive fields
 
 end DirectedFlowCutGap.PaidDirectEdgeWire

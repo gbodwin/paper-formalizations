@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MachineSolverClampedControls
 import DirectedFlowCutGap.AddressedVertexRounding
 import DirectedFlowCutGap.PaidFramedVertexWire
 import DirectedFlowCutGap.PaidVertexAmplificationCost
@@ -886,5 +887,37 @@ theorem vertexWithMachineCoverArithmetic_refines (round : Runner) {n width : ℕ
   obtain ⟨draw,extra,confidence,paid⟩ := BinarySolverOuterControls.vertexWithMachineArithmetic_refines n κ
   unfold vertexWithMachineCoverDraws vertexWithMachineCoverArithmetic
   exact coverRowsUsing_refines round mode D plan tape positive fields draw extra confidence paid
+
+
+/-- Use the addressed width clamp for the decoded vertex plan. -/
+def vertexWithClampedSetup (round : Runner) {n width : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) : Read (Result n) :=
+  coverRowsUsing (MachineSolverClampedControls.vertex n κ) round mode D plan tape positive fields
+
+private theorem coverRowsUsing_addFee (control : BinarySolverOuterControls.Controls) (fee : ℕ)
+    (round : Runner) {n width : ℕ}
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    let old := coverRowsUsing control round mode D plan tape positive fields
+    let reached := coverRowsUsing {control with paid := control.paid+fee} round mode D plan tape positive fields
+    reached.1 = old.1 ∧ reached.2 = old.2+fee := by
+  simp only [coverRowsUsing,true_and]
+  exact Nat.add_right_comm _ _ _
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 600000 in
+theorem vertexWithClampedSetup_spec (round : Runner) {n width : ℕ} (κ : ℕ)
+    (mode : ChargedVertexModes.Mode) (D : BinaryFractionalGuesses.Input n)
+    (plan : PhysicalCoverReader.Plan n) (tape : Bits) (positive : 1 ≤ width)
+    (fields : ∀ i, StoredBounded (BinaryFractionalRows.get D.costs i) width) :
+    let old := vertexWithMachineCoverArithmetic round κ mode D plan tape positive fields
+    let reached := vertexWithClampedSetup round κ mode D plan tape positive fields
+    reached.1 = old.1 ∧ reached.2 = old.2+(MachineNaturalMaximum.runNat 1 (MachineNaturalSize.runNat n).1).2 := by
+  simpa only [vertexWithClampedSetup,vertexWithMachineCoverArithmetic,MachineSolverClampedControls.vertex_value] using
+    coverRowsUsing_addFee (BinarySolverOuterControls.vertexWithMachineArithmetic n κ)
+      (MachineNaturalMaximum.runNat 1 (MachineNaturalSize.runNat n).1).2 round mode D plan tape positive fields
 
 end DirectedFlowCutGap.AddressedPlanAmplification

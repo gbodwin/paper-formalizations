@@ -1905,3 +1905,14 @@ computes the original exact rational instance factor for mixed components.
 The evaluator searches only represented components with endpoint cap
 above two. If their maximum is zero, one query on the original threshold
 demands decides between factors zero and one.
+
+[Compact weak-component factors](verification/COMPACT_WEAK_COMPONENT_FACTOR_20261211.md)
+evaluate each represented component in its own vertex space. The exact
+factor is unchanged under the embedding that restores isolated labels.
+The local solver remains exhaustive where its shortcuts fail.
+
+[Clamped setup in the original paired solvers](verification/CLAMPED_PAIRED_ORIGINAL_WIRES_20261211.md)
+runs the fixed addressed clamp inside the charged vertex plan and the
+projected edge plan. Both original paired entries preserve the complete
+optional result and unread tape. The proof bounds recorded work and
+transports the fair-tape laws under their original parsing hypotheses.
