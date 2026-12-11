@@ -431,6 +431,33 @@ def supportCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) :
     Fin (supportDimension A w) → Edge n :=
   fun i => (index n).symm (supportIso A w i).val
 
+/-- The supported coordinates can be materialized by any increasing
+enumeration of the positive row-major indices. -/
+theorem supportCoordinates_list {n : Nat} (A : Adjacency n) (w : Weights n)
+    (indices : List (Fin (n*n))) (ordered : indices.Pairwise (· < ·))
+    (listed : ∀ j, j ∈ indices ↔ originalWeight A w (finProdFinEquiv.symm j) ≠ 0) :
+    List.ofFn (supportCoordinates A w) = indices.map finProdFinEquiv.symm := by
+  have setExact : indices.toFinset = support A w := by
+    ext j
+    rw [List.mem_toFinset,listed,mem_support]
+    rfl
+  have noRepeat : indices.Nodup := ordered.imp Fin.ne_of_lt
+  have orderExact := (List.toFinset_sort (r := (· ≤ ·)) noRepeat).mpr (ordered.imp Fin.le_of_lt)
+  rw [setExact] at orderExact
+  have enumeration : List.ofFn (fun i : Fin (supportDimension A w) => (supportIso A w i).val) = indices := by
+    rw [← orderExact]
+    apply List.ext_getElem
+    · simp [supportDimension]
+    · intro i hi hj
+      rw [List.getElem_ofFn]
+      have inside : i < (support A w).card := by simpa only [List.length_ofFn,supportDimension] using hi
+      change ((support A w).orderIsoOfFin rfl ⟨i,inside⟩).val = _
+      rw [Finset.coe_orderIsoOfFin_apply,Finset.orderEmbOfFin_apply]
+      rfl
+  change List.ofFn (fun i : Fin (supportDimension A w) => finProdFinEquiv.symm (supportIso A w i).val) = _
+  simpa only [List.map_ofFn,Function.comp_def] using
+    congrArg (List.map (finProdFinEquiv.symm : Fin (n*n) → Edge n)) enumeration
+
 private def supportedViolation {n : ℕ} (A : Adjacency n) (w : Weights n)
     (k : ℕ) (X : Finset (Edge n)) : Row (supportDimension A w) :=
   let full := violation A w k X

@@ -87,19 +87,26 @@ private def row {n : Nat} (A : Adjacency n) (w : Weights n) (s : Fin n) :=
 private def graphFlags {n : Nat} (A : Adjacency n) (w : Weights n) :=
   runWithChildWork (fun s => let built := row A w s; ((built.1.1,0),built.2))
 
-def build {n : Nat} (A : Adjacency n) (w : Weights n) : Data n :=
+def buildWithFlags {n : Nat} (A : Adjacency n) (w : Weights n) : Data n × Adjacency n :=
   let all := graphFlags A w
   let fields := all.1.1
   let zero := fields.map (fun cells => cells.map Prod.fst)
   let nonloops := fields.map (fun cells => cells.map Prod.snd)
-  ⟨maskSupport zero,nonloops,all.2+6*n*n+4⟩
+  (⟨maskSupport zero,nonloops,all.2+6*n*n+4⟩,zero)
+
+def build {n : Nat} (A : Adjacency n) (w : Weights n) : Data n := (buildWithFlags A w).1
+
+theorem flags_value {n : Nat} (A : Adjacency n) (w : Weights n) (s t : Fin n) :
+    (buildWithFlags A w).2[s.val][t.val] = decide (originalWeight A w (s,t)=0) := by
+  simp only [buildWithFlags,Vector.getElem_map,graphFlags,row,runWithChildWork_value,
+    Vector.getElem_ofFn,(inspect_value A w s t).1]
 
 theorem build_zero {n : Nat} (A : Adjacency n) (w : Weights n) :
     (build A w).zero = (MeasuredFallbackSupport.build A w).zero := by
   rw [MeasuredFallbackSupport.build_zero]
   ext e
   rcases e with ⟨s,t⟩
-  simp only [build,MeasuredCommonArcs.mem_maskSupport,Vector.getElem_map,graphFlags,row,
+  simp only [build,buildWithFlags,MeasuredCommonArcs.mem_maskSupport,Vector.getElem_map,graphFlags,row,
     runWithChildWork_value,Vector.getElem_ofFn,(inspect_value A w s t).1,
     decide_eq_true_eq,Finset.mem_filter,Finset.mem_univ,true_and]
 
@@ -108,7 +115,7 @@ theorem build_nonloops {n : Nat} (A : Adjacency n) (w : Weights n) :
   rw [MeasuredFallbackSupport.build_nonloops]
   ext e
   rcases e with ⟨s,t⟩
-  simp only [build,MeasuredCommonArcs.mem_maskSupport,Vector.getElem_map,graphFlags,row,
+  simp only [build,buildWithFlags,MeasuredCommonArcs.mem_maskSupport,Vector.getElem_map,graphFlags,row,
     runWithChildWork_value,Vector.getElem_ofFn,(inspect_value A w s t).2,
     decide_eq_true_eq,Finset.mem_filter,Finset.mem_univ,true_and]
 

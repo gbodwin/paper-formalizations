@@ -27,7 +27,7 @@ private theorem processedWidth_le {n length : Nat} (dim : n ≤ length) :
 def budget (length : Nat) : Nat :=
   MeasuredFallbackBinarySourceBudget.budget length+tableEnvelope length (supportWidth length) checkedSupportBudget
 
-private theorem decoded_paid {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+theorem decoded_paid {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
     MeasuredFallbackCheckedConstruction.budget A w source.length ≤ budget source.length := by
   have dim := (MeasuredRescaleWire.unpack_fields decoded).1
