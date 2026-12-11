@@ -4192,6 +4192,16 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
   · [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
 
+  Compute the peeling fees using the actual maximum degree and
+  block length after applying each cover. The split width still
+  determines the blocks. Minimizing this adaptive charge gives a
+  criterion at least as strong as the fixed-cap version and can
+  certify a larger retained fraction under the same budgets and caps.
+
+  [Smallest charge using the actual surviving caps](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L268)
+  · [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
+  · [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

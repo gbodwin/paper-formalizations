@@ -4113,6 +4113,18 @@ and permits averaging lower bounds from constructed covers.
 · [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
 · [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
 
+The surviving support calculation uses the maximum degree over
+labels and maximum length over blocks after erasure. These
+maxima supply the caps for the existing rounded peeling lemma.
+With a positive split width and an original degree bound, the
+minimum adaptive charge is bounded by the previous fixed-cap
+minimum. The adaptive cleaning criterion itself takes no
+external degree ceiling.
+
+[Smallest charge using the actual surviving caps](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L268)
+· [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
+· [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

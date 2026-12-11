@@ -213,4 +213,154 @@ theorem regularization_list_output_average_half_six_of_surviving_support_balance
   push_cast
   linarith
 
+
+/-- The largest degree among labels after applying the cover. -/
+noncomputable def halfSixMaskedMaximumDegree {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L) (mask : Finset (Fin r × Fin n)) : ℕ :=
+  univ.sup fun v =>
+    (occurrences (fun j => (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) mask j).toFinset) v).card
+
+/-- The largest block length after applying the cover. -/
+noncomputable def halfSixMaskedMaximumLength {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L) (mask : Finset (Fin r × Fin n)) : ℕ :=
+  univ.sup fun j => (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) mask j).length
+
+/-- Compute both rounded fees from the maxima of the actual
+surviving blocks. The split itself still uses the prescribed width. -/
+noncomputable def halfSixAdaptiveSurvivingCharge {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L) (mask : Finset (Fin r × Fin n)) : ℕ :=
+  let phase i := (offset i).val
+  mask.card +
+    ((halfSixMaskedMaximumDegree rows offset mask-1)/4)*(maskedShiftedHalfSixVertices rows (L := L) phase mask).card +
+    ((halfSixMaskedMaximumLength rows offset mask-1)/4)*(maskedShiftedHalfSixOccupied rows (L := L) phase mask).card
+
+private theorem halfSixAdaptiveSurvivingCharge_le_of_caps {n r L W D : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L) (mask : Finset (Fin r × Fin n))
+    (width : ∀ j, (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) mask j).length ≤ W)
+    (degree : ∀ v,
+      (occurrences (fun j => (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) mask j).toFinset) v).card ≤ D) :
+    halfSixAdaptiveSurvivingCharge rows offset mask ≤
+      mask.card +
+        ((D-1)/4)*(maskedShiftedHalfSixVertices rows (L := L) (fun i => (offset i).val) mask).card +
+        ((W-1)/4)*(maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) mask).card := by
+  have boundsDegree : halfSixMaskedMaximumDegree rows offset mask ≤ D := Finset.sup_le fun v _ => degree v
+  have boundsWidth : halfSixMaskedMaximumLength rows offset mask ≤ W := Finset.sup_le fun j _ => width j
+  exact Nat.add_le_add
+    (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.div_le_div_right (Nat.sub_le_sub_right boundsDegree _))) _)
+    (Nat.mul_le_mul_right _ (Nat.div_le_div_right (Nat.sub_le_sub_right boundsWidth _)))
+
+theorem halfSixAdaptiveSurvivingCharge_le_fixed {n r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L)
+    (offset : Fin r → Fin L) (mask : Finset (Fin r × Fin n))
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D) :
+    halfSixAdaptiveSurvivingCharge rows offset mask ≤ halfSixCoverSurvivingSupportCharge rows D offset mask := by
+  apply halfSixAdaptiveSurvivingCharge_le_of_caps
+  · exact fun j => maskedShiftedHalfSixBlocks_length_le rows simple (fun i => (offset i).val) mask positive j
+  · exact fun v => (maskedShiftedHalfSixBlocks_degree_le rows (fun i => (offset i).val) mask v).trans (degree v)
+
+/-- Minimize the adaptive charge over covers whose surviving blocks
+fit the row budget. -/
+noncomputable def halfSixMinimumAdaptiveFittingCharge {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (p : ℕ) (offset : Fin r → Fin L) : ℕ :=
+  ((halfSixFittingSurvivingCovers rows p offset).image (halfSixAdaptiveSurvivingCharge rows offset)).min'
+    ((halfSixFittingSurvivingCovers_nonempty rows p offset).image _)
+
+theorem exists_halfSixMinimumAdaptiveFittingCharge {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (p : ℕ) (offset : Fin r → Fin L) :
+    ∃ mask, HalfSixJointPhaseCover rows offset mask ∧
+      (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) mask).card ≤ p ∧
+      halfSixAdaptiveSurvivingCharge rows offset mask = halfSixMinimumAdaptiveFittingCharge rows p offset := by
+  have on := min'_mem
+    ((halfSixFittingSurvivingCovers rows p offset).image (halfSixAdaptiveSurvivingCharge rows offset))
+    ((halfSixFittingSurvivingCovers_nonempty rows p offset).image _)
+  obtain ⟨mask,eligible,charge⟩ := mem_image.mp on
+  exact ⟨mask,(mem_filter.mp eligible).2.1,(mem_filter.mp eligible).2.2,charge⟩
+
+theorem halfSixMinimumAdaptiveFittingCharge_le {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (p : ℕ) (offset : Fin r → Fin L)
+    {mask : Finset (Fin r × Fin n)} (cover : HalfSixJointPhaseCover rows offset mask)
+    (fits : (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) mask).card ≤ p) :
+    halfSixMinimumAdaptiveFittingCharge rows p offset ≤ halfSixAdaptiveSurvivingCharge rows offset mask :=
+  min'_le _ _ (mem_image.mpr ⟨mask,mem_filter.mpr ⟨mem_powerset.mpr cover.1,cover,fits⟩,rfl⟩)
+
+theorem halfSixMinimumAdaptiveFittingCharge_le_fixed {n r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L)
+    (p : ℕ) (offset : Fin r → Fin L)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D) :
+    halfSixMinimumAdaptiveFittingCharge rows p offset ≤ halfSixMinimumFittingSurvivingCharge rows p D offset := by
+  obtain ⟨mask, cover, fits, charge⟩ := exists_halfSixMinimumFittingSurvivingCharge rows p D offset
+  rw [← charge]
+  exact (halfSixMinimumAdaptiveFittingCharge_le rows p offset cover fits).trans
+    (halfSixAdaptiveSurvivingCharge_le_fixed rows simple positive offset mask degree)
+
+/-- For one phase and one mask, compute the fees from the surviving
+degree and length maxima before applying the rounded peel. -/
+theorem regularization_list_output_average_half_six_of_adaptive_surviving_cover
+    {n p r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (offset : Fin r → Fin L) {mask : Finset (Fin r × Fin n)}
+    (cover : HalfSixJointPhaseCover rows offset mask)
+    (fits : (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) mask).card ≤ p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (∑ i, (clean i).length) + halfSixAdaptiveSurvivingCharge rows offset mask ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let phase i := (offset i).val
+  let after := maskedShiftedHalfSixBlocks rows (L := L) phase mask
+  let labels := maskedShiftedHalfSixVertices rows (L := L) phase mask
+  let active := maskedShiftedHalfSixOccupied rows (L := L) phase mask
+  let D := halfSixMaskedMaximumDegree rows offset mask
+  let W := halfSixMaskedMaximumLength rows offset mask
+  obtain ⟨safe, upper, remains⟩ := halfSix_masked_shifted_contiguous_cover rows simple half phase mask cover.2.1 cover.2.2
+  have afterSimple j : (after j).Nodup :=
+    (maskedShiftedHalfSixBlocks_sublist rows phase mask j).nodup (List.filter_sublist.nodup (simple j.fst))
+  have boundWidth (j : ShiftedHalfSixBlockIndex rows L phase) : (after j).length ≤ W :=
+    le_sup (f := fun k => (after k).length) (mem_univ j)
+  have boundDegree (v : Fin n) : (occurrences (fun j => (after j).toFinset) v).card ≤ D :=
+    le_sup (f := fun x => (occurrences (fun j => (after j).toFinset) x).card) (mem_univ v)
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,count,caps⟩ :=
+    regularization_list_output_average_rounded_peel_charge_after_caps_on_support (half := true) (k := 6)
+      after afterSimple safe labels active (by simpa using card_le_univ labels) fits
+      (fun i x live => mem_biUnion.mpr ⟨i,mem_univ _,List.mem_toFinset.mpr live⟩)
+      (fun i live => mem_filter.mpr ⟨mem_univ _,live⟩) boundWidth boundDegree
+  have limit : (∑ i, (after i).length) ≤ (∑ i, (clean i).length) +
+      ((D-1)/4)*labels.card+((W-1)/4)*active.card := by omega
+  have ledger := maskedShiftedHalfSixBlocks_mass_add_mask_card (L := L) rows simple phase mask cover.1
+  change (∑ i, (after i).length)+mask.card = ∑ i, (rows i).length at ledger
+  refine ⟨v,vf,q,qf,clean,valid,allowed,?_,count.trans upper,caps⟩
+  change (∑ i, (rows i).length) ≤
+    (∑ i, (clean i).length) + (mask.card+((D-1)/4)*labels.card+((W-1)/4)*active.card)
+  omega
+
+/-- Averaging minimum adaptive charges suffices for retention using
+only the actual maxima of the chosen surviving system. -/
+theorem regularization_list_output_average_half_six_of_minimum_adaptive_charge
+    {n p r L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (allowed : Finset (Fin r → Fin L)) (nonempty : allowed.Nonempty)
+    (debit : let M := ∑ i, (rows i).length
+      (M:ℚ)+(retention:ℚ)*(𝔼 offset ∈ allowed, (halfSixMinimumAdaptiveFittingCharge rows p offset : ℚ)) ≤
+        (retention*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let mean := 𝔼 offset ∈ allowed, (halfSixMinimumAdaptiveFittingCharge rows p offset : ℚ)
+  obtain ⟨offset,_,bound⟩ := exists_le_of_expect_le nonempty (show mean ≤ mean from le_rfl)
+  obtain ⟨mask,cover,fits,charge⟩ := exists_halfSixMinimumAdaptiveFittingCharge rows p offset
+  obtain ⟨v,vf,q,qf,clean,valid,safe,retains,upper,caps⟩ :=
+    regularization_list_output_average_half_six_of_adaptive_surviving_cover rows simple half offset cover fits
+  let M := ∑ i, (rows i).length
+  let C := ∑ i, (clean i).length
+  rw [charge] at retains
+  have base : (M:ℚ) ≤ (C:ℚ)+(halfSixMinimumAdaptiveFittingCharge rows p offset : ℚ) := by exact_mod_cast retains
+  have budget : (M:ℚ)+(retention:ℚ)*mean ≤ (retention:ℚ)*M := by exact_mod_cast debit
+  have nonneg : (0:ℚ) ≤ retention := Nat.cast_nonneg _
+  have scaled := mul_le_mul_of_nonneg_left base nonneg
+  have cheaper := mul_le_mul_of_nonneg_left bound nonneg
+  have enough : M ≤ retention*C := by
+    exact_mod_cast (show (M:ℚ) ≤ (retention:ℚ)*C by nlinarith only [scaled,cheaper,budget])
+  exact ⟨v,vf,q,qf,clean,valid,safe,enough,upper,caps⟩
+
 end OnlineReachabilityPreservers

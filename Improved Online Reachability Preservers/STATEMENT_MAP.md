@@ -6116,6 +6116,17 @@ at least the original mass.
 · [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
 · [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
 
+At each fitted cover, use the actual degree and length maxima
+of the masked split in the rounded support terms. With
+positive split width and an original degree bound, the
+minimum adaptive charge is at most the fixed-cap minimum.
+The mean of the adaptive minima suffices for the same indexed
+output-average guarantees.
+
+[Smallest charge using the actual surviving caps](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L268)
+· [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
+· [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
