@@ -7671,4 +7671,33 @@ budget. The distinct nonempty version uses cutoff at least two and
 the established transfer from indexed cleaning, which constructs a
 separate witness when the starting mean row length is at most four.
 
-[Bridge or original cycle](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L18) · [Safe consecutive row split](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L121) · [Projection of directed cycles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L143) · [Indexed frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L177) · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L209).
+[Bridge or original cycle](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L18) · [Safe consecutive row split](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L326) · [Projection of directed cycles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L337) · [Indexed frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L419) · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L451).
+
+### Splitting with a cycle bound two below the cutoff
+
+The old exclusion of parallel comparisons improves the obstruction
+bound by two. Two projected arcs on the same parent row either admit
+a forward shortcut between their first and last endpoints or supply
+a shorter cycle using the interval between the arcs. The first and
+last projected arcs cannot have the same parent under the short
+cycle hypothesis. The forward shortcut on that parent would give
+an old parallel comparison between the river endpoints. If an
+interior arc and the river have the same parent, the
+disjoint convex pieces also give a shorter cycle or contradict their
+disjointness.
+
+It follows that the two splitting operations preserve admissibility
+when all directed cycles through size \(k-2\) are excluded in the
+original comparisons. At cutoff five it suffices to exclude opposite
+comparison pairs and directed row triangles. Cycles of greater
+length are permitted by this criterion.
+
+The indexed and distinct nonempty frozen cleaning results keep
+the original budgets and all four caps and retain at least one
+sixteenth of the mass in this regime. The version after an earlier
+incidence deletion applies in either mode when the surviving rows
+satisfy the same directed-cycle condition. If the surviving mass is \(K\) and the original mass is \(M\), the bound
+\(8(r+2)M \le 9rK\) suffices for retention \(M/r\), while every cap is
+still measured against \(M\).
+
+[Cycle bound two below the proposed bridge](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L91) · [Safe convex split through the shorter cycle cutoff](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L250) · [Original caps after an earlier loss](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L370) · [Indexed frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L404) · [Distinct nonempty frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L432) · [Opposite pairs and directed triangles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L466).
