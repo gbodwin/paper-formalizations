@@ -1873,3 +1873,9 @@ materialize the eligible cut masks and their count before the stored price
 updates. Each score preserves the complete raw fraction and the ordered cut
 history agrees with the previous oracle. The recorded bound accounts for the
 one-time layout and reached field copies under the stated width bounds.
+
+[Literal graph and label draw](verification/RETAINED_CHECKED_LEVEL_DRAW_20261211.md)
+checks the supplied row-major side labels and the light-mass condition before
+sampling the retained pricing history. On accepted inputs, Lean verifies the
+exact finite rejection law, validity and original-factor marginals. The
+retained history has a recorded bound in source length and stored width.

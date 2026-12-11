@@ -270,6 +270,16 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RetainedCheckedLevelSmoke.lean"
+      - name: Check the retained-history finite-tape draw
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RetainedCheckedLevelDrawSmoke.lean"
+      - name: Check the retained-history literal graph and labels
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RetainedCheckedLevelWireSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
