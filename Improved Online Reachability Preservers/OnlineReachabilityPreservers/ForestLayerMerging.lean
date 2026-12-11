@@ -214,7 +214,10 @@ theorem forestMergedListFamilies_activeVertices_card {I V C : Type*}
   rw [coalescedListFamilies_activeVertices_card]
   exact sum_congr rfl (fun v _ => forestMergeTags_image_card chosen v _)
 
-private theorem forestMergeTags_degree_cap {V C : Type*} [Fintype C] [LinearOrder C]
+/-- Each occupied output tag has one ordinary degree or the sum of the
+chosen loads. The bound also covers tags with no output occurrences
+and representatives with zero own load. -/
+theorem forestMergeTags_degree_cap {V C : Type*} [Fintype C] [LinearOrder C]
     (chosen : V → Finset C) (v : V) (load : C → ℕ) (cap : ℕ)
     (alone : ∀ c, load c ≤ cap) (merged : ∑ c ∈ chosen v, load c ≤ cap) (tag : C) :
     (∑ c, if forestMergeTags chosen v c = tag then load c else 0) ≤ cap := by

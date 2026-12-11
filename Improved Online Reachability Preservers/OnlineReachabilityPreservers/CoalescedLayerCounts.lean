@@ -159,6 +159,51 @@ theorem coalescedListFamilies_admissible_of_girth {I V C : Type*} [Fintype I]
 
 /-- Merge within each original label and fit the resulting supports using
 the rectangle estimate and peeling. The assumptions check merged degree
+and support counts directly for a merged family whose exclusion has
+already been established. -/
+theorem frozen_of_admissible_coalesced_layers_with_room
+    {I V C : Type*} [Fintype I] [Fintype V] [Fintype C]
+    [LinearOrder I] [LinearOrder V] [LinearOrder C]
+    (paths : C → I → List V) (merge : V → C → C) (simple : ∀ c i, (paths c i).Nodup)
+    {half : Bool} {k n p M retention : ℕ}
+    (admitted : localOrderAdmissible half k (coalescedListFamilies paths merge))
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (vertexFit : 3 * (∑ v, ((univ.filter (fun c =>
+      0 < (occurrences (fun i => (paths c i).toFinset) v).card)).image (merge v)).card) ≤ 4 * n)
+    (rowFit : 3 * (∑ c, (activeListIndices (paths c)).card) ≤ 4 * p)
+    (lengthCap : ∀ c i, (paths c i).length ≤ 4 * M / p)
+    (degreeCap : ∀ v tag, (∑ c, if merge v c = tag then
+      (occurrences (fun i => (paths c i).toFinset) v).card else 0) ≤ 4 * M / n)
+    (massCap : (∑ c, ∑ i, (paths c i).length) ≤ M)
+    (massFloor : 8 * (retention + 2) * M ≤ 9 * retention * (∑ c, ∑ i, (paths c i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let pieces := coalescedListFamilies paths merge
+  have pieceSimple := gluedListFamilies_simple paths (coalescedVertexEmbedding merge) simple
+  let compact := activeListPaths pieces
+  have compactSimple := activeListPaths_simple pieces pieceSimple
+  have compactLegal := activeListPaths_admissible pieces pieceSimple admitted
+  have compactMass : (∑ i, (compact i).length) = ∑ c, ∑ i, (paths c i).length :=
+    (activeListPaths_mass pieces pieceSimple).trans
+      (gluedListFamilies_mass paths (coalescedVertexEmbedding merge))
+  refine regularization_list_frozen_after_caps_with_room_of_mass compact compactSimple compactLegal
+    hn hp dense long ?_ ?_ ?_ ?_ (compactMass.trans_le massCap) ?_
+  · simpa only [Fintype.card_coe, pieces, coalescedListFamilies_activeVertices_card] using vertexFit
+  · simpa only [Fintype.card_coe, pieces, coalescedListFamilies_activeIndices_card] using rowFit
+  · intro i
+    rw [activeListPaths_length pieces pieceSimple]
+    simp only [pieces, coalescedListFamilies, gluedListFamilies, List.length_map]
+    exact lengthCap _ _
+  · intro v
+    apply (activeListPaths_degree_le pieces v).trans
+    simpa only [pieces, coalescedListFamilies_degree] using degreeCap (ofLex v.val).1 (ofLex v.val).2
+  · rw [compactMass]
+    exact massFloor
+
+/-- Merge within each original label and fit the resulting supports using
+the rectangle estimate and peeling. The assumptions check merged degree
 and support counts directly, without requiring the chosen maps to be
 injective across layers. -/
 theorem frozen_of_coalesced_layers_with_room
@@ -179,28 +224,9 @@ theorem frozen_of_coalesced_layers_with_room
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
-      frozenListCaps n p M clean := by
-  let pieces := coalescedListFamilies paths merge
-  have pieceSimple := gluedListFamilies_simple paths (coalescedVertexEmbedding merge) simple
-  have pieceLegal := coalescedListFamilies_admissible_of_girth paths merge simple allowed girth
-  let compact := activeListPaths pieces
-  have compactSimple := activeListPaths_simple pieces pieceSimple
-  have compactLegal := activeListPaths_admissible pieces pieceSimple pieceLegal
-  have compactMass : (∑ i, (compact i).length) = ∑ c, ∑ i, (paths c i).length :=
-    (activeListPaths_mass pieces pieceSimple).trans
-      (gluedListFamilies_mass paths (coalescedVertexEmbedding merge))
-  refine regularization_list_frozen_after_caps_with_room_of_mass compact compactSimple compactLegal
-    hn hp dense long ?_ ?_ ?_ ?_ (compactMass.trans_le massCap) ?_
-  · simpa only [Fintype.card_coe, pieces, coalescedListFamilies_activeVertices_card] using vertexFit
-  · simpa only [Fintype.card_coe, pieces, coalescedListFamilies_activeIndices_card] using rowFit
-  · intro i
-    rw [activeListPaths_length pieces pieceSimple]
-    simp only [pieces, coalescedListFamilies, gluedListFamilies, List.length_map]
-    exact lengthCap _ _
-  · intro v
-    apply (activeListPaths_degree_le pieces v).trans
-    simpa only [pieces, coalescedListFamilies_degree] using degreeCap (ofLex v.val).1 (ofLex v.val).2
-  · rw [compactMass]
-    exact massFloor
+      frozenListCaps n p M clean :=
+  frozen_of_admissible_coalesced_layers_with_room paths merge simple
+    (coalescedListFamilies_admissible_of_girth paths merge simple allowed girth)
+    hn hp dense long vertexFit rowFit lengthCap degreeCap massCap massFloor
 
 end OnlineReachabilityPreservers

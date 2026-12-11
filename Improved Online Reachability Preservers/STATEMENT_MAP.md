@@ -10793,7 +10793,7 @@ tags and the resulting numerical bounds are inputs to this result.
 · [Exact occupied vertex count](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L74)
 · [Unchanged occupied row count](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L115)
 · [Girth for the actual merged supports](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L149)
-· [Budget and cap criterion for merged layers](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L164).
+· [Budget and cap criterion for merged layers](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L209).
 
 A forest of selected layer-label incidences supplies a concrete rule
 for choosing tags. For each original label, merge just its selected
@@ -10807,7 +10807,7 @@ unmerged vertex keeps its own degree. These formulas give an
 explicit cleaning criterion for a supplied forest.
 [Why selecting a forest preserves exclusion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L152)
 · [Exact savings from selected copies](OnlineReachabilityPreservers/ForestLayerMerging.lean#L206)
-· [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L246).
+· [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L249).
 
 Choose eligible labels and form the graph of their occupied copies.
 A spanning forest of this graph gives a choice of copies with the
@@ -10832,6 +10832,20 @@ reduce occupied support without adding edges to the guard forest.
 · [Girth version](OnlineReachabilityPreservers/LongRowLayerSupport.lean#L80)
 · [Forest version](OnlineReachabilityPreservers/LongRowLayerSupport.lean#L96)
 · [Projection into a forest containing occupied choices](OnlineReachabilityPreservers/ForestLayerMerging.lean#L47).
+
+Choose every occupied layer copy used only in singleton rows,
+together with the long-row copies selected by the forest. For each
+label with \(a\) occupied copies, \(g\) chosen long-row copies and
+\(s\) singleton-only copies, the resulting occupied count is
+\(a-(g+s-1)_+\). For fixed choices, the numerical conditions still
+check each ordinary and merged degree. If the resulting occupied
+supports lie within four thirds of the original budgets and the
+local upper caps and mass inequality hold, rectangle fitting and
+peeling give both original budgets and all four caps.
+[Choose singleton-only copies](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L38)
+· [Preserve either bridge mode](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L46)
+· [Count the occupied copies](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L69)
+· [Fit the original budgets and caps](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L91).
 
 ### Arrival order of shared later terminal rows
 
