@@ -3756,9 +3756,33 @@ the slice. The path budget and final four average bounds still
 require a row construction.
 
 [Rank preservation for retained vertices](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L23)
-· [Interval charge under vertex restriction](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L56)
+· [Interval charge under vertex restriction](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L33)
 · [Leave low-degree vertices at offset zero](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L254)
-· [Aligned slice inside the original vertex budget](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L131).
+· [Aligned slice inside the original vertex budget](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L206).
+
+After deleting incidences, compress each original arrival rank by
+counting the surviving occurrence ranks below it. At each vertex,
+every remaining alignment interval comes from an original
+interval under one compression map. These maps do not increase
+interval lengths, so the total charge over distinct intervals
+cannot increase.
+
+For simple half-six-free rows with \(n,p\ge3\) and \(M\ge n,p\),
+choose \(\lfloor p/3\rfloor\) arrivals and then \(\lfloor n/3\rfloor\)
+labels by incidence weight. Under the same per-vertex interval
+condition, the aligned vertex copies preserve at least \(M/25\)
+incidences within the original vertex budget and degree width.
+At the original length width, the zero row phase already fits
+the original path budget. Erasing incidences only reduces the
+occupied row count. The vertex-copied rows are half-six-free.
+Half-six exclusion after the row split and the final average
+bounds require separate checks.
+
+[Arrival ranks after deleting incidences](OnlineReachabilityPreservers/HalfSixRowRankCompression.lean#L34)
+· [Interval charge after sublist restriction](OnlineReachabilityPreservers/HalfSixRowRankCompression.lean#L137)
+· [Fit the unmasked row count](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L36)
+· [Fit the row count after any mask](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L54)
+· [Retain one twenty-fifth within both budgets](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L72).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
