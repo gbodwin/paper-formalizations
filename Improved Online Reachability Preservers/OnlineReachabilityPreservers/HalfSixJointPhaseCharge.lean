@@ -1030,13 +1030,36 @@ theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
   exact (sum_halfSixJointPhaseMask_common_le_exact_pair_debit rows positive).trans
     (halfSixCommonPhaseExactPairDebit_le_rank_debit rows positive)
 
-/-- For one incidence, union the residue intervals that would mark it.
-All intervals use the rank of that incidence as the common start. -/
-noncomputable def halfSixCommonPhaseEndpointResidues {n r : ℕ}
-    (rows : Fin r → List (Fin n)) (L : ℕ) (cell : Fin r × Fin n) : Finset ℕ :=
+/-- The row offset from one common phase and a fixed row origin. -/
+def shiftedCommonHalfSixPhase {r L : ℕ} (origin : Fin r → Fin L)
+    (common : Fin L) (i : Fin r) : Fin L :=
+  ⟨((common.val+(origin i).val)%L), Nat.mod_lt _ (Nat.zero_lt_of_lt common.isLt)⟩
+
+theorem shiftedCommonHalfSixPhase_zero {r L : ℕ} (positive : 0 < L) (s : Fin L) :
+    shiftedCommonHalfSixPhase (fun _ : Fin r => ⟨0,positive⟩) s = fun _ => s := by
+  funext i
+  apply Fin.ext
+  simp [shiftedCommonHalfSixPhase,Nat.mod_eq_of_lt s.isLt]
+
+private theorem comparison_crosses_at_rotated_rank {a b L : ℕ}
+    (positive : 0 < L) (o s : Fin L) :
+    (a+(s.val+o.val)%L)/L ≠ (b+(s.val+o.val)%L)/L ↔
+      (a+o.val+s.val)/L ≠ (b+o.val+s.val)/L := by
+  have addPeriodic (x : ℕ) : x+(s.val+o.val) =
+      x+(s.val+o.val)%L + L*((s.val+o.val)/L) := by
+    have split := Nat.mod_add_div (s.val+o.val) L
+    omega
+  have rank (x : ℕ) : x+o.val+s.val =
+      x+(s.val+o.val)%L + L*((s.val+o.val)/L) := by
+    rw [Nat.add_right_comm, Nat.add_assoc, addPeriodic]
+  rw [rank a,rank b,Nat.add_mul_div_left _ _ positive,Nat.add_mul_div_left _ _ positive]
+  omega
+
+private noncomputable def halfSixEndpointResiduesAtOrigins {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) (origin : Fin r → ℕ) (cell : Fin r × Fin n) : Finset ℕ :=
   let i := cell.1
   let x := cell.2
-  let rank j v := (rows j).idxOf v
+  let rank j v := (rows j).idxOf v+origin j
   let corners := univ.filter fun y => ThreeBridgeCornerPairOn rows i x y
   let reverses := univ.filter fun qy : Fin r × Fin n =>
     i ≠ qy.1 ∧ Before rows i x qy.2 ∧ Before rows qy.1 qy.2 x
@@ -1044,57 +1067,99 @@ noncomputable def halfSixCommonPhaseEndpointResidues {n r : ℕ}
     reverses.biUnion fun qy =>
       commonPhaseCrossingOnlyResidues L (rank i x) (rank i qy.2) (rank qy.1 qy.2) (rank qy.1 x)
 
-theorem halfSixCommonPhaseEndpointResidues_lt {n r L : ℕ}
-    (rows : Fin r → List (Fin n)) (cell : Fin r × Fin n) {x : ℕ}
-    (on : x ∈ halfSixCommonPhaseEndpointResidues rows L cell) : x < L := by
+/-- For one incidence, union the residue intervals that would mark it.
+All intervals use the rank of that incidence as the common start. -/
+noncomputable def halfSixCommonPhaseEndpointResidues {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) (cell : Fin r × Fin n) : Finset ℕ :=
+  halfSixEndpointResiduesAtOrigins rows L (fun _ => 0) cell
+
+/-- Translate the comparison ranks by the fixed row origins before
+taking the union of the intervals at one incidence. -/
+noncomputable def halfSixRotatedEndpointResidues {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) (cell : Fin r × Fin n) : Finset ℕ :=
+  halfSixEndpointResiduesAtOrigins rows L (fun i => (origin i).val) cell
+
+private theorem halfSixEndpointResiduesAtOrigins_lt {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → ℕ) (cell : Fin r × Fin n) {x : ℕ}
+    (on : x ∈ halfSixEndpointResiduesAtOrigins rows L origin cell) : x < L := by
   rcases mem_union.mp on with corner | reverse
   · obtain ⟨_,_,span⟩ := mem_biUnion.mp corner
     exact (mem_Ico.mp span).2
   · obtain ⟨_,_,span⟩ := mem_biUnion.mp reverse
     exact commonPhaseCrossingOnlyResidues_lt span
 
-theorem mem_halfSixJointPhaseMask_common_iff_residue {n r L : ℕ}
-    (rows : Fin r → List (Fin n)) (positive : 0 < L) (s : Fin L) (cell : Fin r × Fin n)
-    (present : cell ∈ pieceIncidences rows univ) :
-    cell ∈ halfSixJointPhaseMask rows (fun _ => s) ↔
-      ((rows cell.1).idxOf cell.2+s.val)%L ∈ halfSixCommonPhaseEndpointResidues rows L cell := by
+theorem halfSixCommonPhaseEndpointResidues_lt {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (cell : Fin r × Fin n) {x : ℕ}
+    (on : x ∈ halfSixCommonPhaseEndpointResidues rows L cell) : x < L :=
+  halfSixEndpointResiduesAtOrigins_lt rows (fun _ => 0) cell on
+
+theorem mem_halfSixJointPhaseMask_rotated_iff_residue {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) (origin : Fin r → Fin L) (s : Fin L)
+    (cell : Fin r × Fin n) (present : cell ∈ pieceIncidences rows univ) :
+    cell ∈ halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s) ↔
+      ((rows cell.1).idxOf cell.2+(origin cell.1).val+s.val)%L ∈ halfSixRotatedEndpointResidues rows origin cell := by
   obtain ⟨i,x⟩ := cell
+  let rank j v := (rows j).idxOf v+(origin j).val
+  have crossAt (j : Fin r) (u v : Fin n) :
+      ((rows j).idxOf u+(shiftedCommonHalfSixPhase origin s j).val)/L ≠
+      ((rows j).idxOf v+(shiftedCommonHalfSixPhase origin s j).val)/L ↔
+      (rank j u+s.val)/L ≠ (rank j v+s.val)/L :=
+    comparison_crosses_at_rotated_rank positive (origin j) s
+  have order (j : Fin r) (u v : Fin n) (step : Before rows j u v) : rank j u ≤ rank j v :=
+    Nat.add_le_add_right step.2.2.le _
   constructor
   · intro marked
     obtain ⟨y,cross,reason⟩ := (mem_filter.mp marked).2
     rcases reason with corner | ⟨step,q,apart,reverse,stays⟩
     · exact mem_union_left _ (mem_biUnion.mpr ⟨y,mem_filter.mpr ⟨mem_univ _,corner⟩,
-        (phasedComparison_crosses_iff_mem_residues positive corner.before.2.2.le s).mp cross⟩)
+        (phasedComparison_crosses_iff_mem_residues positive (order i x y corner.before) s).mp
+          ((crossAt i x y).mp cross)⟩)
     · exact mem_union_right _ (mem_biUnion.mpr ⟨(q,y),mem_filter.mpr ⟨mem_univ _,apart,step,reverse⟩,
-        (phasedComparison_crossing_only_iff_mem_residues positive step.2.2.le reverse.2.2.le s).mp
-          ⟨cross,not_ne_iff.mp stays⟩⟩)
+        (phasedComparison_crossing_only_iff_mem_residues positive (order i x y step) (order q y x reverse) s).mp
+          ⟨(crossAt i x y).mp cross,not_ne_iff.mp ((crossAt q y x).not.mp stays)⟩⟩)
   · intro residue
     apply mem_filter.mpr
     refine ⟨present,?_⟩
     rcases mem_union.mp residue with left | right
     · obtain ⟨y,reason,inside⟩ := mem_biUnion.mp left
       have corner := (mem_filter.mp reason).2
-      exact ⟨y,(phasedComparison_crosses_iff_mem_residues positive corner.before.2.2.le s).mpr inside,Or.inl corner⟩
+      exact ⟨y,(crossAt i x y).mpr
+        ((phasedComparison_crosses_iff_mem_residues positive (order i x y corner.before) s).mpr inside),
+        Or.inl corner⟩
     · obtain ⟨⟨q,y⟩,reason,inside⟩ := mem_biUnion.mp right
       obtain ⟨apart,step,reverse⟩ := (mem_filter.mp reason).2
       have steps := (phasedComparison_crossing_only_iff_mem_residues
-        positive step.2.2.le reverse.2.2.le s).mpr inside
-      exact ⟨y,steps.1,Or.inr ⟨step,q,apart,reverse,not_ne_iff.mpr steps.2⟩⟩
+        positive (order i x y step) (order q y x reverse) s).mpr inside
+      exact ⟨y,(crossAt i x y).mpr steps.1,Or.inr ⟨step,q,apart,reverse,
+        (crossAt q y x).not.mpr (not_ne_iff.mpr steps.2)⟩⟩
+
+theorem mem_halfSixJointPhaseMask_common_iff_residue {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) (s : Fin L) (cell : Fin r × Fin n)
+    (present : cell ∈ pieceIncidences rows univ) :
+    cell ∈ halfSixJointPhaseMask rows (fun _ => s) ↔
+      ((rows cell.1).idxOf cell.2+s.val)%L ∈ halfSixCommonPhaseEndpointResidues rows L cell := by
+  simpa only [shiftedCommonHalfSixPhase_zero positive, Nat.add_zero,
+    halfSixRotatedEndpointResidues, halfSixCommonPhaseEndpointResidues] using
+    (mem_halfSixJointPhaseMask_rotated_iff_residue rows positive
+      (fun _ => ⟨0,positive⟩) s cell present)
 
 /-- Sum the number of marked residues once per original incidence. -/
 noncomputable def halfSixCommonPhaseEndpointDebit {n r : ℕ}
     (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
   ∑ cell ∈ pieceIncidences rows univ, (halfSixCommonPhaseEndpointResidues rows L cell).card
 
-/-- Unions inside each incidence remove all duplicate charges. The
-comparison residues recover the exact total size of the common masks. -/
-theorem sum_halfSixJointPhaseMask_common_eq_endpoint_debit {n r L : ℕ}
-    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
-    (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) =
-      halfSixCommonPhaseEndpointDebit rows L := by
+/-- Sum the sizes of the rotated residue unions once per incidence. -/
+noncomputable def halfSixRotatedEndpointDebit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) : ℕ :=
+  ∑ cell ∈ pieceIncidences rows univ, (halfSixRotatedEndpointResidues rows origin cell).card
+
+theorem sum_halfSixJointPhaseMask_rotated_eq_endpoint_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) (origin : Fin r → Fin L) :
+    (∑ s : Fin L, (halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card) =
+      halfSixRotatedEndpointDebit rows origin := by
   let active (cell : Fin r × Fin n) (s : Fin L) :=
-    cell ∈ halfSixJointPhaseMask rows (fun _ => s)
-  have masked (s : Fin L) : halfSixJointPhaseMask rows (fun _ => s) =
+    cell ∈ halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)
+  have masked (s : Fin L) : halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s) =
       (pieceIncidences rows univ).filter (fun cell => active cell s) := by
     ext cell
     constructor
@@ -1112,21 +1177,33 @@ theorem sum_halfSixJointPhaseMask_common_eq_endpoint_debit {n r L : ℕ}
         ext _ <;>
         simp
     _ = _ := by
-      unfold halfSixCommonPhaseEndpointDebit
+      unfold halfSixRotatedEndpointDebit
       apply sum_congr rfl
       intro cell present
       have phases : (univ.filter fun s => active cell s) = univ.filter fun s : Fin L =>
-          ((rows cell.1).idxOf cell.2+s.val)%L ∈ halfSixCommonPhaseEndpointResidues rows L cell := by
+          ((rows cell.1).idxOf cell.2+(origin cell.1).val+s.val)%L ∈ halfSixRotatedEndpointResidues rows origin cell := by
         ext s
         constructor
         · intro hit
           exact mem_filter.mpr ⟨mem_univ _,
-            (mem_halfSixJointPhaseMask_common_iff_residue rows positive s cell present).mp (mem_filter.mp hit).2⟩
+            (mem_halfSixJointPhaseMask_rotated_iff_residue rows positive origin s cell present).mp (mem_filter.mp hit).2⟩
         · intro hit
           exact mem_filter.mpr ⟨mem_univ _,
-            (mem_halfSixJointPhaseMask_common_iff_residue rows positive s cell present).mpr (mem_filter.mp hit).2⟩
+            (mem_halfSixJointPhaseMask_rotated_iff_residue rows positive origin s cell present).mpr (mem_filter.mp hit).2⟩
       rw [phases]
-      exact card_common_phases_with_residue_in _ positive _ (fun _ => halfSixCommonPhaseEndpointResidues_lt rows cell)
+      exact card_common_phases_with_residue_in _ positive _
+        (fun _ => halfSixEndpointResiduesAtOrigins_lt rows (fun i => (origin i).val) cell)
+
+/-- Unions inside each incidence remove all duplicate charges. The
+comparison residues recover the exact total size of the common masks. -/
+theorem sum_halfSixJointPhaseMask_common_eq_endpoint_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) =
+      halfSixCommonPhaseEndpointDebit rows L := by
+  simpa only [shiftedCommonHalfSixPhase_zero positive, halfSixRotatedEndpointDebit,
+    halfSixCommonPhaseEndpointDebit, halfSixRotatedEndpointResidues, halfSixCommonPhaseEndpointResidues] using
+    (sum_halfSixJointPhaseMask_rotated_eq_endpoint_debit rows positive
+      (fun _ => ⟨0,positive⟩))
 
 /-- Comparing the sums isolates the repeated incidence charges in
 the exact case-count bound. -/

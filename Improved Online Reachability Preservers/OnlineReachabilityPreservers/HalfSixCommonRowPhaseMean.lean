@@ -147,11 +147,6 @@ theorem regularization_list_output_average_half_six_of_mean_mask_debit {n p r L 
     (shiftedHalfSix_every_phase_fits_sparse_row_support rows simple positive (fun _ => s) rowSupport width)
     degree debit
 
-/-- The row offset from one common phase and a fixed row origin. -/
-def shiftedCommonHalfSixPhase {r L : ℕ} (origin : Fin r → Fin L)
-    (common : Fin L) (i : Fin r) : Fin L :=
-  ⟨((common.val+(origin i).val)%L), Nat.mod_lt _ (Nat.zero_lt_of_lt common.isLt)⟩
-
 private theorem sum_shifted_common_phase {L : ℕ} {A : Type*} [AddCommMonoid A]
     (origin : Fin L) (f : Fin L → A) :
     (∑ s : Fin L, f ⟨(s.val+origin.val)%L,Nat.mod_lt _ (Nat.zero_lt_of_lt s.isLt)⟩) =
@@ -334,10 +329,8 @@ theorem exists_aligned_half_six_sparse_rectangle_with_mean_mask_debit {n p : ℕ
   intro mask
   let L := 4*(∑ i, (rows i).length)/p
   let origin (_ : Fin p) : Fin L := ⟨0,positive⟩
-  have zero (s : Fin L) : shiftedCommonHalfSixPhase origin s = fun _ => s := by
-    funext i
-    apply Fin.ext
-    simp [shiftedCommonHalfSixPhase,origin,Nat.mod_eq_of_lt s.isLt]
+  have zero (s : Fin L) : shiftedCommonHalfSixPhase origin s = fun _ => s :=
+    shiftedCommonHalfSixPhase_zero positive s
   apply output origin
   simp_rw [zero]
   exact mask

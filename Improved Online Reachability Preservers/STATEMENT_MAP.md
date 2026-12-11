@@ -5832,8 +5832,8 @@ bound on the mean number of marks.
 [Exact sum of raw row pieces](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L19)
 · [Every phase fits the row budget](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L50)
 · [Choose a phase meeting the joint debit](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L113)
-· [Indexed output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L314)
-· [Distinct nonempty output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L346).
+· [Indexed output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L309)
+· [Distinct nonempty output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L339).
 
 The mean mask condition also follows from a bound on comparison ranks.
 Charge a protected corner by its rank span clipped at \(L\).
@@ -5850,8 +5850,8 @@ and interval hypotheses.
 [Exact count at equal residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L204)
 · [Bound at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L242)
 · [Rank bound on the total mask](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1026)
-· [Indexed sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L373)
-· [Distinct nonempty sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L399).
+· [Indexed sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L366)
+· [Distinct nonempty sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L392).
 
 Use the exact opposite-case count for unequal starting residues as
 well. In the residue coordinates of the forward comparison, the
@@ -5865,8 +5865,8 @@ times this exact case-count sum is at most \(LK\).
 [Exact count at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L161)
 · [Exact case-count bound on the total mask](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L954)
 · [Comparison with the marginal rank bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1012)
-· [Indexed sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L425)
-· [Distinct nonempty sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L451).
+· [Indexed sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L418)
+· [Distinct nonempty sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L444).
 
 A single original incidence can be marked by several active cases.
 Its starting rank is fixed, so all its protected corner and reversal
@@ -5878,10 +5878,10 @@ at most \(LK\), the sparse rectangle gives the same output bounds under
 the inherited interval and density hypotheses.
 
 [Opposite-case residue windows](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L95)
-· [Exact total from residue unions](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1091)
-· [Comparison with exact case counts](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1133)
-· [Indexed output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L477)
-· [Distinct nonempty output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L504).
+· [Exact total from residue unions](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1199)
+· [Comparison with exact case counts](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1210)
+· [Indexed output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L470)
+· [Distinct nonempty output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L497).
 
 Each row may also start its phase cycle at a fixed origin \(o_i\).
 At common phase \(s\) use offset \((s+o_i)\bmod L\) for row \(i\).
@@ -5893,10 +5893,10 @@ both output bounds. The original density and per-vertex terminal
 interval conditions still apply. Zero origins recover the unrotated
 theorems.
 
-[Exact sum after shifting the row origins](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L183)
-· [Choose a common phase with these origins](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L203)
-· [Indexed rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L244)
-· [Distinct nonempty rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L285).
+[Exact sum after shifting the row origins](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L178)
+· [Choose a common phase with these origins](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L198)
+· [Indexed rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L239)
+· [Distinct nonempty rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L280).
 
 Use the exact integer peeling fees to trade off mask size against
 support within that same phase cycle. Each occupied label is charged
@@ -5912,9 +5912,23 @@ this gives indexed retention \(M/(529r)\) and distinct nonempty
 retention \(M/(18\cdot529r)\). Both rounded fees vanish when \(D,L\le4\).
 
 [Exact rounded phase debit](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L11)
-· [Choose and clean a phase under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L20)
-· [Indexed sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L75)
-· [Distinct nonempty sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L107).
+· [Choose and clean a phase under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L36)
+· [Indexed sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L91)
+· [Distinct nonempty sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L123).
+
+The mask term in the rounded charge can be evaluated directly from
+the row ranks.
+Add the chosen origin to both endpoint ranks of each comparison.
+Reducing the actual offset modulo \(L\) changes the two block indices
+by the same integer, so crossing is unchanged. Translate the corner
+and reversal intervals this way and take their union at each occupied
+incidence. The sum of the union sizes equals the true mask total.
+Replacing that total in the rounded charge gives an equivalent
+criterion for both output bounds.
+
+[Marked incidence at a rotated phase](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1096)
+· [Exact rotated mask sum from rank intervals](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1156)
+· [Rounded charge from the rank intervals](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L27).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

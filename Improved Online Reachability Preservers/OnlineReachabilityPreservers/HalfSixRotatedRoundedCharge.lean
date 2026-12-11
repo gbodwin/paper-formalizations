@@ -14,6 +14,22 @@ noncomputable def halfSixRotatedRoundedPhaseDebit {n r L : ℕ}
     L*(((D-1)/4)*(univ.biUnion fun i => (rows i).toFinset).card) +
     ((L-1)/4)*(∑ i, if rows i = [] then 0 else L+(rows i).length-1)
 
+/-- The rounded charge written in terms of rank interval unions at
+each incidence and the exact support charges. -/
+noncomputable def halfSixRotatedRoundedRankDebit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (D : ℕ) (origin : Fin r → Fin L) : ℕ :=
+  halfSixRotatedEndpointDebit rows origin +
+    L*(((D-1)/4)*(univ.biUnion fun i => (rows i).toFinset).card) +
+    ((L-1)/4)*(∑ i, if rows i = [] then 0 else L+(rows i).length-1)
+
+/-- The rank intervals give the same rounded charge as summing the
+actual masks across the rotated phase cycle. -/
+theorem halfSixRotatedRoundedPhaseDebit_eq_rank_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (D : ℕ) (origin : Fin r → Fin L) (positive : 0 < L) :
+    halfSixRotatedRoundedPhaseDebit rows D origin = halfSixRotatedRoundedRankDebit rows D origin := by
+  unfold halfSixRotatedRoundedPhaseDebit halfSixRotatedRoundedRankDebit
+  rw [sum_halfSixJointPhaseMask_rotated_eq_endpoint_debit rows positive]
+
 /-- Bound the rounded support and mask charge together over the
 rotated phases. The support charges use the actual integer peeling
 fees and the exact sum of the raw occupied row counts. -/
