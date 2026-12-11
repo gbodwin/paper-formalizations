@@ -5898,6 +5898,24 @@ theorems.
 · [Indexed rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L244)
 · [Distinct nonempty rotated-phase output](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L285).
 
+Use the exact integer peeling fees to trade off mask size against
+support within that same phase cycle. Each occupied label is charged
+\(\lfloor(D-1)/4\rfloor\) per phase, where \(D\) bounds the degree.
+Each raw occupied piece is charged \(\lfloor(L-1)/4\rfloor\).
+The raw piece sum is exact over the rotated phases. Add these rounded
+fees to the sum of the prescribed mask sizes and write \(B\) for the
+result. For a positive factor \(r\), if \(LK+rB\le rLK\), some phase
+leaves at least \(K/r\)
+of the selected mass inside both original budgets at all four
+output-average caps. Under the inherited dense rectangle conditions
+this gives indexed retention \(M/(529r)\) and distinct nonempty
+retention \(M/(18\cdot529r)\). Both rounded fees vanish when \(D,L\le4\).
+
+[Exact rounded phase debit](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L11)
+· [Choose and clean a phase under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L20)
+· [Indexed sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L75)
+· [Distinct nonempty sparse output under the rounded bound](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L107).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
