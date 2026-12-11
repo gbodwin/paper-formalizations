@@ -10,7 +10,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # Allow the full sequential kernel replay as the paper libraries grow.
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -30,4 +29,6 @@ jobs:
       - name: Audit every declaration in all paper libraries
         run: lake env lean scripts/AxiomAudit.lean
       - name: Replay every project module through the Lean kernel
+        env:
+          KERNEL_CHECK_JOBS: "2"
         run: bash scripts/KernelCheck.sh
