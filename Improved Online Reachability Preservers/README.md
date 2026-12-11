@@ -3387,11 +3387,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   copy. The vertex split at width five is safe, as is its subsequent
   path split at any width. Its first copy of the terminal has degree
   five, above the original degree cap of four.
-  [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L201)
-  · [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L265)
-  · [Widths four and five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L362)
-  · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L396)
-  · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L410).
+  [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L281)
+  · [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L297)
+  · [Widths four and five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L394)
+  · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L428)
+  · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L442).
 
   Allow the degree blocks to start at a different offset at each
   vertex. For each backward terminal pattern, keeping the river and
@@ -14762,7 +14762,22 @@ With the original-average widths \(D=\lfloor4M/n\rfloor\) and
 and all four original-average caps within both original budgets.
 The two rank-span bounds are hypotheses of this cleaning result.
 
-[Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L105) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L122) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
+[Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L106) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L123) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
+
+For half cutoff six with unique row intersections, the degree-rank test
+can focus on terminal patterns whose joins survive the vertex split.
+The original terminal is the first and last label of the directed
+cycle. Its two copies are also the river endpoint and last prefix
+endpoint of the triangle. It suffices that one of the four pairs
+of incidences across the two copies is within the degree band span
+in the original occurrence order. The mask then removes the
+chosen incidence of the later copy. The row-side span conditions and
+the mass bound for the two masks still apply. This criterion concerns
+half-six split safety for the specified widths.
+[Extraction after deleting incidences](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L200)
+· [Terminal rank test](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L194)
+· [Degree-band safety](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L201)
+· [Two-axis safety](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L212).
 
 ### Rank-band cleaning at the witness's own averages
 

@@ -195,21 +195,27 @@ theorem HalfSixTerminalPattern.not_halfFree_vertexBlocks {v : V} (p : HalfSixTer
     · exact lift_step (inCopy_mem p.inStep.1) keep5 (simple (p.cycle 2)) p.inStep
   exact fun free => free (by decide) witness p.earlier
 
-/-- For simple paths with unique pairwise intersections, standard degree
-blocks preserve half-six exclusion exactly when no terminal pattern
-retains all joins while splitting its two terminal copies. -/
-theorem splitListVertices_halfFree_six_iff_no_surviving_terminal_pattern
+/-- At cutoff six, an obstruction surviving deletion provides an original
+terminal pattern and its two distinct, retained terminal occurrences. -/
+theorem halfFree_six_of_no_retained_terminal_pattern
     (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
-    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y) :
-    HalfBridgeFree (Before (splitListVertices paths width)) 6 ↔
-      ∀ v (p : HalfSixTerminalPattern paths v), ¬ p.SurvivesVertexBlocks width := by
-  refine ⟨fun safe _ p survives => p.not_halfFree_vertexBlocks simple (fun {_ _ _ _} => unique) survives safe, ?_⟩
-  intro safe k size b early
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    {kept : I → List (ListVertexBlockIndex paths width)}
+    (sublist : ∀ i, (kept i).Sublist (splitListVertices paths width i))
+    (safe : ∀ v (p : HalfSixTerminalPattern paths v), p.SurvivesVertexBlocks width →
+      ∀ ⦃earlier later : ListVertexBlockIndex paths width⦄, earlier.fst = v → later.fst = v →
+      earlier.snd.val < later.snd.val →
+      earlier ∈ kept (p.cycle 2) → later ∈ kept (p.cycle 0) →
+      earlier ∈ kept p.triangle.river → later ∈ kept (p.triangle.arc 1) → False) :
+    HalfBridgeFree (Before kept) 6 := by
+  intro k size b early
   let vertex (j : Fin (k+2)) := (b.vertex j).fst
-  have step {i x y} (h : Before (splitListVertices paths width) i x y) :
-      Before paths i x.fst y.fst := splitListVertices_step (simple i) h
-  have noReturn {i j x y z} (first : Before (splitListVertices paths width) i x y)
-      (last : Before (splitListVertices paths width) j y z) (same : x.fst = z.fst) : x = z := by
+  have step {i x y} (h : Before kept i x y) :
+      Before paths i x.fst y.fst :=
+    splitListVertices_step (simple i)
+      (listBefore_of_sublist (splitListVertices_simple paths width i (simple i)) (sublist i) h)
+  have noReturn {i j x y z} (first : Before kept i x y)
+      (last : Before kept j y z) (same : x.fst = z.fst) : x = z := by
     have f := step first
     have l : Before paths j y.fst x.fst := same.symm ▸ step last
     by_cases eq : i = j
@@ -222,32 +228,23 @@ theorem splitListVertices_halfFree_six_iff_no_surviving_terminal_pattern
       (fun {_ _ _} => step) (fun {_ _ _ _ _} => noReturn)) (by omega) b early
   have exactSize : k = 4 := by omega
   subst k
-  have terminal : vertex 2 = vertex 5 :=
-    (free.project_half_six_terminal_collision (·.fst)
-      (fun {_ _ _} => step) (fun {_ _ _ _ _} => noReturn) b early).1
+  have ⟨terminal, arrives⟩ := free.project_half_six_terminal_collision (·.fst)
+    (fun {_ _ _} => step) (fun {_ _ _ _ _} => noReturn) b early
+  change vertex 2 = vertex 5 at terminal
   let pattern : HalfSixTerminalPattern paths (vertex 5) :=
     HalfSixTerminalPattern.ofBridge b (·.fst) (fun {_ _ _} => step) terminal early
   have rank_join {i j : I} {w : ListVertexBlockIndex paths width}
-      (hi : w ∈ splitListVertices paths width i) (hj : w ∈ splitListVertices paths width j) :
+      (hi : w ∈ kept i) (hj : w ∈ kept j) :
       listVertexBlockRank paths width i w.fst = listVertexBlockRank paths width j w.fst :=
-    (blockRank_of_mem hi).trans (blockRank_of_mem hj).symm
-  apply safe (vertex 5) pattern
-  refine ⟨rank_join b.riverStep.1 (b.arcStep 0).1, rank_join (b.arcStep 0).2.1 (b.arcStep 1).1,
-    ?_, rank_join (b.arcStep 2).2.1 (b.arcStep 3).1, rank_join (b.arcStep 3).2.1 (b.arcStep 4).1,
-    rank_join (b.arcStep 4).2.1 b.riverStep.2.1, ?_⟩
-  · change listVertexBlockRank paths width (b.arc 1) (vertex 5) =
-      listVertexBlockRank paths width (b.arc 2) (vertex 5)
-    rw [← terminal]
-    exact rank_join (b.arcStep 1).2.1 (b.arcStep 2).1
-  · intro eq
-    change listVertexBlockRank paths width (b.arc 1) (vertex 5) =
-      listVertexBlockRank paths width b.river (vertex 5) at eq
-    have lhs : listVertexBlockRank paths width (b.arc 1) (vertex 2) = (b.vertex 2).2.val :=
-      blockRank_of_mem (b.arcStep 1).2.1
-    have rhs : listVertexBlockRank paths width b.river (vertex 5) = (b.vertex 5).2.val :=
-      blockRank_of_mem b.riverStep.2.1
-    have ranks := lhs.symm.trans ((congrArg (listVertexBlockRank paths width (b.arc 1)) terminal).trans
-      (eq.trans rhs))
+    (blockRank_of_mem ((sublist i).subset hi)).trans (blockRank_of_mem ((sublist j).subset hj)).symm
+  have rankPrefix : listVertexBlockRank paths width (b.arc 1) (vertex 2) = (b.vertex 2).snd.val :=
+    blockRank_of_mem ((sublist (b.arc 1)).subset (b.arcStep 1).2.1)
+  have rankRiver : listVertexBlockRank paths width b.river (vertex 5) = (b.vertex 5).snd.val :=
+    blockRank_of_mem ((sublist b.river).subset b.riverStep.2.1)
+  have rankPrefixAtTerminal : listVertexBlockRank paths width (b.arc 1) (vertex 5) = (b.vertex 2).snd.val :=
+    (congrArg (listVertexBlockRank paths width (b.arc 1)) terminal.symm).trans rankPrefix
+  have copyRanksApart : (b.vertex 5).snd.val ≠ (b.vertex 2).snd.val := by
+    intro ranks
     have identify {x y : ListVertexBlockIndex paths width} (labels : x.fst = y.fst)
         (ranks : x.2.val = y.2.val) : x = y := by
       obtain ⟨x, rx⟩ := x
@@ -255,8 +252,43 @@ theorem splitListVertices_halfFree_six_iff_no_surviving_terminal_pattern
       change x = y at labels
       subst y
       exact congrArg (Sigma.mk x) (Fin.ext ranks)
-    have same : b.vertex 2 = b.vertex 5 := identify terminal ranks
-    exact (by decide : (2 : Fin 6) ≠ 5) (b.distinctVertices same)
+    exact (by decide : (5 : Fin 6) ≠ 2) (b.distinctVertices (identify terminal.symm ranks))
+  have survives : pattern.SurvivesVertexBlocks width := by
+    refine ⟨rank_join b.riverStep.1 (b.arcStep 0).1, rank_join (b.arcStep 0).2.1 (b.arcStep 1).1,
+      ?_, rank_join (b.arcStep 2).2.1 (b.arcStep 3).1, rank_join (b.arcStep 3).2.1 (b.arcStep 4).1,
+      rank_join (b.arcStep 4).2.1 b.riverStep.2.1, ?_⟩
+    · change listVertexBlockRank paths width (b.arc 1) (vertex 5) =
+        listVertexBlockRank paths width (b.arc 2) (vertex 5)
+      rw [← terminal]
+      exact rank_join (b.arcStep 1).2.1 (b.arcStep 2).1
+    · intro eq
+      change listVertexBlockRank paths width (b.arc 1) (vertex 5) =
+        listVertexBlockRank paths width b.river (vertex 5) at eq
+      exact copyRanksApart (rankRiver.symm.trans (eq.symm.trans rankPrefixAtTerminal))
+  have ranks : (b.vertex 5).snd.val < (b.vertex 2).snd.val := by
+    refine lt_of_le_of_ne ?_ copyRanksApart
+    calc
+      (b.vertex 5).snd.val = listVertexBlockRank paths width b.river (vertex 5) := rankRiver.symm
+      _ ≤ listVertexBlockRank paths width (b.arc 1) (vertex 5) :=
+        Nat.div_le_div_right (predecessor_count_mono _ arrives.le)
+      _ = (b.vertex 2).snd.val := rankPrefixAtTerminal
+  exact safe (vertex 5) pattern survives rfl terminal ranks (b.arcStep 4).2.1 (b.arcStep 2).1
+    b.riverStep.2.1 (b.arcStep 1).2.1
+
+/-- For simple paths with unique pairwise intersections, standard degree
+blocks preserve half-six exclusion exactly when no terminal pattern
+retains all joins while splitting its two terminal copies. -/
+theorem splitListVertices_halfFree_six_iff_no_surviving_terminal_pattern
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y) :
+    HalfBridgeFree (Before (splitListVertices paths width)) 6 ↔
+      ∀ v (p : HalfSixTerminalPattern paths v), ¬ p.SurvivesVertexBlocks width := by
+  refine ⟨fun safe _ p survives => p.not_halfFree_vertexBlocks simple (fun {_ _ _ _} => unique) survives safe, ?_⟩
+  intro safe
+  apply halfFree_six_of_no_retained_terminal_pattern simple free (fun {_ _ _ _} => unique)
+    (fun _ => List.Sublist.refl _)
+  intro v pattern survives
+  exact (safe v pattern survives).elim
 
 end
 

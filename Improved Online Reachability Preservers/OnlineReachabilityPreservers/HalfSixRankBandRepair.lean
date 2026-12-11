@@ -206,4 +206,19 @@ theorem regularization_list_frozen_half_six_of_rank_bands {n p degreeSpan pathSp
   exact regularization_list_frozen_after_width_sublists_of_mass (half := true) rows simple
     (twoRankBandPieces_sublist rows D L degreeSpan pathSpan) keptFree hn hp dense long le_rfl enough
 
+/-- With unique intersections the degree test needs only the terminal
+patterns of surviving copies. The row tests remain at the original
+boundaries of the copied rows. -/
+theorem halfBridgeFree_six_twoRankBandPieces_of_terminal_spans
+    {rows : I → List V} (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    {D L degreeSpan pathSpan : ℕ} (posD : 0 < D) (posL : 0 < L)
+    (terminals : SurvivingHalfSixTerminalRankSpanLE rows D degreeSpan)
+    (opposite : CrossedWidthReturnSpanLE (splitListVertices rows D) L 1 pathSpan)
+    (interval : CrossedTwoStepIntervalRankSpanLE (splitListVertices rows D) L pathSpan) :
+    HalfBridgeFree (Before (twoRankBandPieces rows D L degreeSpan pathSpan)) 6 :=
+  halfBridgeFree_six_eraseParentThenRightBands (fun i => splitListVertices_simple rows D i (simple i))
+    posL _ (halfBridgeFree_six_erase_degreeRankBands_of_terminal_spans simple posD free
+      (fun {_ _ _ _} => unique) terminals) opposite interval
+
 end OnlineReachabilityPreservers

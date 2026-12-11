@@ -3214,7 +3214,7 @@ assumes \(M\ge n\) and retains \(M/7056\) with the same caps.
 [Terminal collision](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L14)
 · [Copy-rank test](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L103)
 · [Standard copy blocks](OnlineReachabilityPreservers/HalfSixTerminalRanks.lean#L141)
-· [Exact test at a chosen width](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L201)
+· [Exact test at a chosen width](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L281)
 · [Crossed returns whose parent supports a three-bridge](OnlineReachabilityPreservers/CyclicSplits.lean#L1222)
 · [Condition on original triangles](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L49)
 · [Indexed witness](OnlineReachabilityPreservers/HalfSixDisjointTriangles.lean#L328)
@@ -7782,7 +7782,22 @@ With the original-average widths \(D=\lfloor4M/n\rfloor\) and
 and all four original-average caps within both original budgets.
 The two rank-span bounds are hypotheses of this cleaning result.
 
-[Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L105) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L122) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
+[Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L106) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L123) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
+
+For half cutoff six with unique row intersections, the degree-rank test
+can focus on terminal patterns whose joins survive the vertex split.
+The original terminal is the first and last label of the directed
+cycle. Its two copies are also the river endpoint and last prefix
+endpoint of the triangle. It suffices that one of the four pairs
+of incidences across the two copies is within the degree band span
+in the original occurrence order. The mask then removes the
+chosen incidence of the later copy. The row-side span conditions and
+the mass bound for the two masks still apply. This criterion concerns
+half-six split safety for the specified widths.
+[Extraction after deleting incidences](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L200)
+· [Terminal rank test](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L194)
+· [Degree-band safety](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L201)
+· [Two-axis safety](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L212).
 
 ### Rank-band cleaning at the witness's own averages
 

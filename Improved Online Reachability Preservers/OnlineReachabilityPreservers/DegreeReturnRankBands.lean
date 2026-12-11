@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.FrozenHalfFourConflicts
+import OnlineReachabilityPreservers.HalfSixTerminalBlockTest
 
 /-! Repair terminal returns across degree-copy boundaries using the
 arrival ranks of the two occurrences. -/
@@ -187,5 +188,48 @@ theorem degreeRankBandIncidences_width_mul_card (rows : I → List V) (width spa
         _ ≤ _ := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
     _ = span*(∑ i, (rows i).toFinset.card) := by rw [← Finset.mul_sum, sum_occurrences]
     _ ≤ _ := Nat.mul_le_mul_left _ (Finset.sum_le_sum fun i _ => List.toFinset_card_le (rows i))
+
+/-- In each surviving terminal pattern, at least one retained incidence
+of the later copy is close in rank to an incidence of the older copy. -/
+def SurvivingHalfSixTerminalRankSpanLE (rows : I → List V) (width span : ℕ) : Prop :=
+  ∀ v (p : HalfSixTerminalPattern rows v), p.SurvivesVertexBlocks width →
+    min (degreeOccurrenceRank rows (p.cycle 0) v) (degreeOccurrenceRank rows (p.triangle.arc 1) v) ≤
+      max (degreeOccurrenceRank rows (p.cycle 2) v) (degreeOccurrenceRank rows p.triangle.river v) + span
+
+/-- At half cutoff six, unique intersections allow the degree-band test
+to focus on terminal patterns that survive the raw split. -/
+theorem halfBridgeFree_six_erase_degreeRankBands_of_terminal_spans
+    {rows : I → List V} (simple : ∀ i, (rows i).Nodup) {width span : ℕ}
+    (widthPos : 0 < width) (free : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (test : SurvivingHalfSixTerminalRankSpanLE rows width span) :
+    HalfBridgeFree (Before (erasePieceIncidences (splitListVertices rows width)
+      (degreeRankBandIncidences rows width span))) 6 := by
+  let kept := erasePieceIncidences (splitListVertices rows width) (degreeRankBandIncidences rows width span)
+  apply halfFree_six_of_no_retained_terminal_pattern simple free (fun {_ _ _ _} => unique)
+    (kept := kept) (fun i => erasePieceIncidences_sublist _ _ i)
+  intro v pattern survives earlier later earlierLabel laterLabel ranks earlierCycle laterCycle earlierRiver laterPrefix
+  have distinct : earlier ≠ later := fun eq => ranks.ne (congrArg (fun x => x.snd.val) eq)
+  have same := earlierLabel.trans laterLabel.symm
+  have rankOrder {i j} (left : earlier ∈ kept i) (right : later ∈ kept j) :
+      degreeOccurrenceRank rows i earlier.fst ≤ degreeOccurrenceRank rows j later.fst := by
+    by_contra! reverse
+    have nondecreasing := Nat.div_le_div_right (c := width) reverse.le
+    rw [(degreeOccurrenceRank_of_copy (mem_erasePieceIncidences.mp right).1).2,
+      (degreeOccurrenceRank_of_copy (mem_erasePieceIncidences.mp left).1).2] at nondecreasing
+    exact ranks.not_ge nondecreasing
+  have crossed {i j} (left : earlier ∈ kept i) (right : later ∈ kept j)
+      (near : degreeOccurrenceRank rows j v ≤ degreeOccurrenceRank rows i v + span) : False :=
+    degreeRankBand_excludes_near_pair widthPos same distinct left right (rankOrder left right)
+      (by simpa only [earlierLabel, laterLabel] using near)
+  have near := test v pattern survives
+  rcases le_total (degreeOccurrenceRank rows (pattern.cycle 0) v)
+      (degreeOccurrenceRank rows (pattern.triangle.arc 1) v) with late | late <;>
+    rcases le_total (degreeOccurrenceRank rows (pattern.cycle 2) v)
+      (degreeOccurrenceRank rows pattern.triangle.river v) with early | early
+  · exact crossed earlierRiver laterCycle (by simpa only [min_eq_left late, max_eq_right early] using near)
+  · exact crossed earlierCycle laterCycle (by simpa only [min_eq_left late, max_eq_left early] using near)
+  · exact crossed earlierRiver laterPrefix (by simpa only [min_eq_right late, max_eq_right early] using near)
+  · exact crossed earlierCycle laterPrefix (by simpa only [min_eq_right late, max_eq_left early] using near)
 
 end OnlineReachabilityPreservers
