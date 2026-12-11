@@ -15666,7 +15666,7 @@ An alternative long-mean repair follows from compatible marks with
 \(104F\le99M+39P\), where \(F\) is the unmarked overlap charge and \(P\)
 counts protected incidences.
 
-[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L225) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
+[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L252) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
 
 **Fit the paths when the vertex degrees already meet the upper cap.**
 Suppose the original vertex degrees are at most \(\lfloor4M/n\rfloor\)
@@ -16853,3 +16853,31 @@ exactly \(\lceil5M/16\rceil\) incidences of the partner repair before
 splitting so every subsequent path piece and degree copy fits.
 [Indexed uneven rectangle criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L317)
 · [Distinct nonempty uneven rectangle witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L427).
+
+### Half-five cleaning with sparse seven-label overlaps
+
+Write \(X_s\) for the sum, over opposite row pairs, of the positive
+excess of their common-label count above \(s\). For simple half-three-free
+rows of total incidence mass \(M\), the two-stage repair keeps sublists
+of mass \(K\) with at most one opposite partner at each incidence. For any
+integer \(r\ge0\), its charge satisfies
+\(2(r+2)M+(r+2)T\le2(2r+3)K+X_{r+1}\), where \(T\) counts nonempty
+original rows. The exact initial-potential form also holds for simple
+rows without the half-three assumption.
+
+For nonempty simple half-five-free input with positive original budgets
+at most \(M\), suppose every opposite pair shares at most seven labels and \(32X_6\le M+224p\), where \(p\) is the
+original row count. Here \(X_6\) is exactly the number of opposite pairs
+sharing seven labels. In the long-mean case, this charge gives
+\(832K\ge447M\), which pays for the near-full row and degree trims.
+There is no bound on the original mean row length. Both witnesses keep
+the original vertex and row budgets, all four original-average caps,
+and at least \(M/2000\) incidences. The distinct nonempty witness also
+assumes distinct input rows. The unrestricted cutoff-five case at
+original averages remains open.
+
+[Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
+· [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
+· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L270)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L284)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L308).

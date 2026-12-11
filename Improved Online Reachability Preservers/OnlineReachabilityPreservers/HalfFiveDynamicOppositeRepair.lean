@@ -526,6 +526,107 @@ theorem exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit (ro
   rw [split] at mass
   exact ⟨kept,sub,unique,by change 2*(r+2)*M+(r+2)*T ≤ _; omega⟩
 
+/-- Charge only the common labels beyond the chosen threshold on each
+opposite pair. -/
+noncomputable def oppositePairOverlapTail (rows : Fin p → List V) (threshold : ℕ) : ℕ :=
+  ∑ a ∈ orderedOppositePairs rows, ((originalCommon rows a).card - threshold)
+
+omit [Fintype V] in
+private theorem potential_at_degree_two_le_cells_add_tail (rows : Fin p → List V)
+    (kept : Finset (Cell p V)) (r : ℕ)
+    (small : ∀ c ∈ kept, survivingOppositeDegree rows kept c < 3) :
+    (r+1) * survivingOppositePotential rows kept ≤
+      r * kept.card + oppositePairOverlapTail rows (r+1) := by
+  rw [survivingOppositePotential_eq_active_sum, mul_sum]
+  calc
+    _ ≤ ∑ a ∈ activeOppositePairs rows kept,
+        (r * (survivingCommon rows kept a).card + ((originalCommon rows a).card - (r+1))) := by
+      apply sum_le_sum
+      intro a on
+      let t := (survivingCommon rows kept a).card
+      let s := (originalCommon rows a).card
+      have within : t ≤ s := card_filter_le _ _
+      change (r+1) * (t-1) ≤ r*t + (s-(r+1))
+      rw [Nat.mul_sub_left_distrib, Nat.mul_one, Nat.add_mul, one_mul]
+      omega
+    _ = r * (∑ a ∈ activeOppositePairs rows kept, (survivingCommon rows kept a).card) +
+        ∑ a ∈ activeOppositePairs rows kept, ((originalCommon rows a).card - (r+1)) := by
+      rw [sum_add_distrib, mul_sum]
+    _ ≤ _ := Nat.add_le_add (Nat.mul_le_mul_left _ (active_common_mass_le_cells rows kept small))
+      (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _))
+
+/-- The bounded-overlap repair estimate degrades by one unit of charge
+for each common label above `r+1`, keeping the exact initial potential. -/
+theorem exists_partner_repair_of_overlap_tail_and_initial_potential
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup) (r : ℕ) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      3*(r+2)*(∑ i, (rows i).length) ≤ 2*(2*r+3)*(∑ i, (kept i).length) +
+        (r+2)*oppositePairOverlapPotential rows + oppositePairOverlapTail rows (r+1) := by
+  let occupied := pieceIncidences rows univ
+  obtain ⟨middle, firstSub, firstDegree, firstBudget⟩ :=
+    exists_subset_with_small_opposite_degree rows occupied 3
+  obtain ⟨cells, secondSub, secondDegree, secondBudget⟩ :=
+    exists_subset_with_small_opposite_degree rows middle 2
+  obtain ⟨kept, sub, unique, mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+    (secondSub.trans firstSub) secondDegree
+  let M := ∑ i, (rows i).length
+  let a := occupied.card - middle.card
+  let b := middle.card - cells.card
+  have original : occupied.card = M := pieceIncidences_card simple univ
+  have aLe := card_le_card firstSub
+  have bLe := card_le_card secondSub
+  have payFirst : 3*a + 2*b ≤ oppositePairOverlapPotential rows := by
+    have initial := survivingOppositePotential_le_initial rows occupied
+    omega
+  have paySecond : r*a + 2*(r+1)*b ≤ r*M + oppositePairOverlapTail rows (r+1) := by
+    have pay : 2*(r+1)*b ≤ (r+1) * survivingOppositePotential rows middle := by
+      calc
+        _ = (r+1)*(2*b) := by ring
+        _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+    have partition : a + middle.card = M := by omega
+    calc
+      _ ≤ r*a + (r*middle.card + oppositePairOverlapTail rows (r+1)) :=
+        Nat.add_le_add_left (pay.trans (potential_at_degree_two_le_cells_add_tail rows middle r firstDegree)) _
+      _ = _ := by rw [← Nat.add_assoc, ← Nat.mul_add, partition]
+  have scale : (r+2)*(3*a+2*b) + (r*a+2*(r+1)*b) = 2*(2*r+3)*(a+b) := by ring
+  have ledger := Nat.add_le_add (Nat.mul_le_mul_left (r+2) payFirst) paySecond
+  rw [scale] at ledger
+  have partition : M = (∑ i, (kept i).length) + (a+b) := by omega
+  have total := congrArg (fun k => (2*(2*r+3))*k) partition
+  rw [Nat.mul_add (2*(2*r+3)) (∑ i, (kept i).length) (a+b)] at total
+  have scaleMass : 2*(2*r+3)*M = 3*(r+2)*M + r*M := by ring
+  rw [scaleMass] at total
+  exact ⟨kept, sub, unique, by
+    change 3*(r+2)*M ≤ 2*(2*r+3)*(∑ i, (kept i).length) +
+      (r+2)*oppositePairOverlapPotential rows + oppositePairOverlapTail rows (r+1)
+    omega⟩
+
+/-- Each nonempty row contributes credit in addition to the thresholded
+overlap charge. -/
+theorem exists_partner_repair_of_overlap_tail_with_nonempty_credit
+    (rows : Fin p → List V) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 3) (r : ℕ) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      2*(r+2)*(∑ i, (rows i).length) + (r+2)*(∑ i, if rows i = [] then 0 else 1) ≤
+        2*(2*r+3)*(∑ i, (kept i).length) + oppositePairOverlapTail rows (r+1) := by
+  obtain ⟨kept, sub, unique, paid⟩ :=
+    exists_partner_repair_of_overlap_tail_and_initial_potential rows simple r
+  let M := ∑ i, (rows i).length
+  let T : ℕ := ∑ i, if rows i = [] then 0 else 1
+  have initial : oppositePairOverlapPotential rows + T ≤ M :=
+    oppositePairOverlapPotential_add_nonempty_le_mass rows free
+  have scale := Nat.mul_le_mul_left (r+2) initial
+  rw [Nat.mul_add] at scale
+  have scaleMass : 3*(r+2)*M = 2*(r+2)*M + (r+2)*M := by ring
+  change 3*(r+2)*M ≤ 2*(2*r+3)*(∑ i, (kept i).length) +
+    (r+2)*oppositePairOverlapPotential rows + oppositePairOverlapTail rows (r+1) at paid
+  rw [scaleMass] at paid
+  exact ⟨kept, sub, unique, by
+    change 2*(r+2)*M + (r+2)*T ≤ 2*(2*r+3)*(∑ i, (kept i).length) + oppositePairOverlapTail rows (r+1)
+    omega⟩
+
 end DynamicPotential
 
 end OnlineReachabilityPreservers

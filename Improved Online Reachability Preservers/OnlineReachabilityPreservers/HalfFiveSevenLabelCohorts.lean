@@ -196,11 +196,9 @@ theorem regularization_literal_frozen_half_five_of_opposite_overlaps_le_seven_of
         (fun i => (valid i).2) (fun i => (valid i).1) free hn hp dense widthAverage bounded)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
-/-- The near-full row profile leaves enough mass at long original mean
-row length when the partner repair keeps at least seven thirteenths. -/
 private theorem seven_label_long_mean_path_fit {p M K R loss cap : ℕ} (pos : 0 < M)
     (long : 72 * p ≤ M) (upper : K ≤ M) (split : R + loss = K)
-    (repair : 7 * M ≤ 13 * K) (capacity : 16 * M ≤ 4 * (cap * p) + 28 * p)
+    (repair : 447 * M ≤ 832 * K) (capacity : 16 * M ≤ 4 * (cap * p) + 28 * p)
     (paid : 4 * (cap * p) * loss ≤ K ^ 2) :
     14 * M ≤ 27 * R := by
   have denominator : 281 * M ≤ 18 * (4 * (cap * p)) := by omega
@@ -208,11 +206,11 @@ private theorem seven_label_long_mean_path_fit {p M K R loss cap : ℕ} (pos : 0
     (show 18 * (4 * (cap * p)) * loss ≤ 18 * K ^ 2 by
       simpa only [Nat.mul_assoc] using Nat.mul_le_mul_left 18 paid)
   have posR : 0 < (M : ℝ) := Nat.cast_pos.mpr pos
-  have lo : (7 : ℝ) * M ≤ 13 * (K : ℝ) := by exact_mod_cast repair
+  have lo : (447 : ℝ) * M ≤ 832 * (K : ℝ) := by exact_mod_cast repair
   have hi : (K : ℝ) ≤ M := by exact_mod_cast upper
   have charge : (281 : ℝ) * M * loss ≤ 18 * (K : ℝ)^2 := by exact_mod_cast bound
   have partition : (R : ℝ) + loss = K := by exact_mod_cast split
-  have nonnegative : 0 ≤ 3527 * (M : ℝ) - 234 * (K : ℝ) := by linarith
+  have nonnegative : 0 ≤ 225746 * (M : ℝ) - 14976 * (K : ℝ) := by linarith
   have comparison := mul_nonneg (sub_nonneg.mpr lo) nonnegative
   have sum : (281 : ℝ) * M * K = 281 * M * R + 281 * M * loss := by rw [← partition]; ring
   have enough : (281 * (M : ℝ)) * ((14 / 27 : ℝ) * M) ≤ (281 * (M : ℝ)) * R := by
@@ -220,15 +218,13 @@ private theorem seven_label_long_mean_path_fit {p M K R loss cap : ℕ} (pos : 0
   have fitted := le_of_mul_le_mul_left enough (show 0 < 281 * (M : ℝ) by positivity)
   exact_mod_cast (show (14 : ℝ) * M ≤ 27 * (R : ℝ) by linarith)
 
-/-- At long original mean row length, a seven-thirteenths partner repair
-suffices under the seven-label overlap bound. -/
-theorem regularization_list_frozen_half_five_of_seven_label_long_mean_repair {n p : ℕ}
+private theorem regularization_list_frozen_half_five_of_seven_label_long_mean_margin {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (longMean : 72 * p ≤ ∑ i, (rows i).length)
     (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 7)
     (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
-      UniqueOppositePartnersAtVertices kept ∧ 7 * (∑ i, (rows i).length) ≤ 13 * (∑ i, (kept i).length)) :
+      UniqueOppositePartnersAtVertices kept ∧ 447 * (∑ i, (rows i).length) ≤ 832 * (∑ i, (kept i).length)) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
@@ -250,5 +246,81 @@ theorem regularization_list_frozen_half_five_of_seven_label_long_mean_repair {n 
       (fun _ _ _ split cap paid =>
         seven_label_long_mean_path_fit (show 0 < M by omega) longMean upper split mass cap paid)
       (boundedOppositeOverlap_of_sublist simple sub bounded)
+
+/-- At long original mean row length, a seven-thirteenths partner repair
+suffices under the seven-label overlap bound. -/
+theorem regularization_list_frozen_half_five_of_seven_label_long_mean_repair {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (longMean : 72 * p ≤ ∑ i, (rows i).length)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 7)
+    (repair : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧ 7 * (∑ i, (rows i).length) ≤ 13 * (∑ i, (kept i).length)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  obtain ⟨kept, sub, unique, mass⟩ := repair
+  exact regularization_list_frozen_half_five_of_seven_label_long_mean_margin rows simple free hn hp
+    dense longMean bounded ⟨kept, sub, unique, by omega⟩
+
+/-- When every opposite pair shares at most seven labels, the overlap
+above six counts exactly the pairs sharing seven labels. -/
+theorem oppositePairOverlapTail_six_eq_seven_count {n p : ℕ} (rows : Fin p → List (Fin n))
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 7) :
+    oppositePairOverlapTail rows 6 = ((orderedOppositePairs rows).filter fun a =>
+      ((rows a.1).toFinset ∩ (rows a.2).toFinset).card = 7).card := by
+  classical
+  rw [oppositePairOverlapTail, card_filter]
+  apply sum_congr rfl
+  intro a on
+  have fit := bounded a on
+  change ((rows a.1).toFinset ∩ (rows a.2).toFinset).card - 6 = _
+  split <;> omega
+
+/-- Few seven-label opposite pairs suffice to regularize at the original
+averages, with no upper bound on the mean row length. -/
+theorem regularization_list_frozen_half_five_of_sparse_seven_label_overlaps {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (nonempty : ∀ i, rows i ≠ [])
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 7)
+    (tail : 32 * oppositePairOverlapTail rows 6 ≤ (∑ i, (rows i).length) + 224 * p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  rcases le_or_gt (∑ i, (rows i).length) (72 * p) with short | long
+  · exact regularization_list_frozen_half_five_of_opposite_overlaps_le_seven_of_width rows simple
+      nonempty free hn hp dense short bounded
+  · apply regularization_list_frozen_half_five_of_seven_label_long_mean_margin rows simple free hn hp dense long.le bounded
+    have freeThree : HalfBridgeFree (Before rows) 3 := fun _ h => free (h.trans (by decide))
+    obtain ⟨kept, sub, unique, paid⟩ :=
+      exists_partner_repair_of_overlap_tail_with_nonempty_credit rows simple freeThree 5
+    have bound : 14 * (∑ i, (rows i).length) + 7 * p ≤
+        26 * (∑ i, (kept i).length) + oppositePairOverlapTail rows 6 := by
+      simpa [nonempty] using paid
+    exact ⟨kept, sub, unique, by omega⟩
+
+/-- The sparse seven-label overlap criterion with distinct nonempty rows. -/
+theorem regularization_literal_frozen_half_five_of_sparse_seven_label_overlaps {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (bounded : ∀ a ∈ orderedOppositePairs rows, ((rows a.1).toFinset ∩ (rows a.2).toFinset).card ≤ 7)
+    (tail : 32 * oppositePairOverlapTail rows 6 ≤ (∑ i, (rows i).length) + 224 * p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun _ => regularization_list_frozen_half_five_of_sparse_seven_label_overlaps rows
+        (fun i => (valid i).2) (fun i => (valid i).1) free hn hp dense bounded tail)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers

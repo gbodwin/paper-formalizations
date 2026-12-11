@@ -12630,3 +12630,31 @@ the size of an opposite overlap is needed.
 · [Fit with the actual row charge](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L178)
 · [Indexed concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L215)
 · [Distinct nonempty concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L261).
+
+**Lemma 23 at cutoff five with sparse seven-label overlaps.**
+
+Write \(X_s\) for the sum, over opposite row pairs, of the positive
+excess of their common-label count above \(s\). For simple half-three-free
+rows of total incidence mass \(M\), the two-stage repair keeps sublists
+of mass \(K\) with at most one opposite partner at each incidence. For any
+integer \(r\ge0\), its charge satisfies
+\(2(r+2)M+(r+2)T\le2(2r+3)K+X_{r+1}\), where \(T\) counts nonempty
+original rows. The exact initial-potential form also holds for simple
+rows without the half-three assumption.
+
+For nonempty simple half-five-free input with positive original budgets
+at most \(M\), suppose every opposite pair shares at most seven labels and \(32X_6\le M+224p\), where \(p\) is the
+original row count. Here \(X_6\) is exactly the number of opposite pairs
+sharing seven labels. In the long-mean case, this charge gives
+\(832K\ge447M\), which pays for the near-full row and degree trims.
+There is no bound on the original mean row length. Both witnesses keep
+the original vertex and row budgets, all four original-average caps,
+and at least \(M/2000\) incidences. The distinct nonempty witness also
+assumes distinct input rows. The unrestricted cutoff-five case at
+original averages remains open.
+
+[Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
+· [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
+· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L270)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L284)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L308).
