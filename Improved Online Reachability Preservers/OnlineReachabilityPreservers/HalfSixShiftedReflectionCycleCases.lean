@@ -231,10 +231,10 @@ theorem paddedCycleRows_longCornerDebit (L span : ℕ) :
 private abbrev CycleCase := Fin 4 × Bool × Fin 16 × Fin 16
 private abbrev PaddedCase := Fin 4 × Fin 4 × Fin 69 × Fin 69
 
-private def cycleDirections (e : Fin 4) (flip : Bool) : Fin 4 × Fin 4 :=
+def cycleDirections (e : Fin 4) (flip : Bool) : Fin 4 × Fin 4 :=
   if flip then (cycleEdges e).swap else cycleEdges e
 
-private def paddedCycleCase : CycleCase → PaddedCase
+def paddedCycleCase : CycleCase → PaddedCase
   | (e, flip, a, b) =>
     let rows := cycleDirections e flip
     let x := cycleLabel e a
@@ -538,6 +538,40 @@ theorem paddedCycleOppositeCases_induction
   cases d
   · exact forward e a b order
   · exact backward e a b order
+
+/-- Sum directed block charges with an arbitrary selection on rank
+pairs. The edge property specialization uses the same census. -/
+theorem paddedCycleCase_charge_sum_of_rank_property
+    (o : Fin 4 → Fin 10) (s : Fin 4 → Bool) (source : Fin 4)
+    (P : Fin 4 × Fin 4 × Fin 69 × Fin 69 → Prop) :
+    (∑ z ∈ (halfSixSignedOppositeCases paddedCycleRows).filter (fun z => z.1 = source ∧ P z),
+      halfSixSignedOppositePairDebitOn paddedCycleRows o s {z}) =
+    ∑ e : Fin 4, ∑ d : Bool, if (cycleDirections e d).1 = source then
+      ∑ a : Fin 16, ∑ b : Fin 16, if a < b ∧ P (paddedCycleCase (e,d,a,b))
+        then cycleRankCharge o s e a b else 0
+    else 0 := by
+  rw [sum_filter, paddedCycleCase_sum]
+  apply sum_congr rfl
+  intro e _
+  apply sum_congr rfl
+  intro d _
+  by_cases here : (cycleDirections e d).1 = source
+  · rw [ite_eq_left here]
+    apply sum_congr rfl
+    intro a _
+    apply sum_congr rfl
+    intro b _
+    have direction : (paddedCycleCase (e,d,a,b)).1 = source := here
+    simp only [direction, true_and, paddedCycleCase_charge]
+    by_cases ordered : a < b <;> simp [ordered]
+  · rw [ite_eq_right here, ← sum_const_zero]
+    apply sum_congr rfl
+    intro a _
+    rw [← sum_const_zero]
+    apply sum_congr rfl
+    intro b _
+    have direction : (paddedCycleCase (e,d,a,b)).1 ≠ source := here
+    simp [direction]
 
 end PaddedReflectionCycle
 

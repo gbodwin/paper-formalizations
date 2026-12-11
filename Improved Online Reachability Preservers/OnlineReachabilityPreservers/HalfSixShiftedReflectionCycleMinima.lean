@@ -165,7 +165,7 @@ theorem cycleBlockDebit_eq_cycleEdgeCharge (o : Fin 4 → Fin 10) (s : Fin 4 →
   dsimp only
   omega
 
-private theorem cycleBlockDebit_lower_of_sameSign (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
+theorem cycleBlockDebit_lower_of_sameSign (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (e : Fin 4) (same : s (cycleEdges e).1 = s (cycleEdges e).2) :
     172 ≤ cycleBlockDebit o s e := by
   rw [cycleBlockDebit_eq_normalized, ← same]

@@ -43,7 +43,7 @@ theorem signedOppositeCrossing_sum_reversed_blocks_of_pos_neg {r L : ℕ}
     positive ordered reversed gap pos neg]
   simp only [reflected, width, charge, d]
 
-private theorem signedComparisonPositiveRanks_start_mod_of_base {L : ℕ}
+theorem signedComparisonPositiveRanks_start_mod_of_base {L : ℕ}
     (positive : 0 < L) (o : Fin L) (sign : Bool) (base a b : ℕ) :
     let normalized : Fin L := ⟨(base + o.val) % L, Nat.mod_lt _ positive⟩
     (signedComparisonPositiveRanks o sign (base + a) (base + b)).1 % L =

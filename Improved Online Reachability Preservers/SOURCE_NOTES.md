@@ -4589,6 +4589,19 @@ individual exceptions allowed.
 · [Lower bound with exceptions](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L105)
 · [Exact alternating minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L122).
 
+The width-ten padded cycle has the same minimum of 320 over all origins
+and all sign patterns. With nonalternating signs, at least two shared
+blocks have equal signs. Each direction of an equal-sign block accounts
+for at least 80 units of debit. At narrow widths, that amount comes from
+individually charged exceptions. At wide widths, both the band price and
+the total individual charge cover 80 per incident equal-sign block. The
+attaining choice still uses alternating signs.
+
+[Exceptional debit at narrow widths](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricSameSign.lean#L66)
+· [Directional block count](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L167)
+· [Lower bound for all signs](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L246)
+· [Exact padded-cycle minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L277).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
