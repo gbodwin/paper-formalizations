@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.RationalResidualComponentHorizon
-import DirectedFlowCutGap.MinimalInventoryCuts
+import DirectedFlowCutGap.MeasuredMinimalInventoryCuts
 
 /-! Optimize the short fixed-length cut inventory separately in each
 residual component, then align the original-demand cuts. -/
@@ -711,5 +711,105 @@ theorem cutsByMinimalCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n)
   simp only [cutsByMinimalCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
   exact Finset.sum_le_sum fun b _ =>
     CachedInventoryStates.trieFamilies_steps_le (present (coordinates A w b)) (blockMinimalCandidates A w b) _
+
+private def blockCandidateLists {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (List (Edge n)) :=
+  (coordinates A w b).sublists.filter fun edges =>
+    checkCut (residual A w) (blockDemands A w b) edges.toFinset
+
+private theorem blockCandidateLists_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockCandidateLists A w b).map List.toFinset = blockCandidates A w b := by
+  simp only [blockCandidateLists,blockCandidates,List.filter_map,Function.comp_def]
+
+def blockMeasuredMinimalCandidates {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (Finset (Edge n)) × Nat :=
+  let checked := MeasuredMinimalInventoryCuts.keep (blockCandidateLists A w b)
+  (checked.1.map List.toFinset,checked.2)
+
+theorem blockMeasuredMinimalCandidates_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let r := (coordinates A w b).length
+    let m := (blockCandidates A w b).length
+    let result := blockMeasuredMinimalCandidates A w b
+    result.1 = blockMinimalCandidates A w b ∧ result.2 ≤ m*(m*(r*(r+1)+2*r+2)+1) := by
+  let original := blockCandidateLists A w b
+  have distinct : (coordinates A w b).Nodup := (RetainedTapeInput.allPairs_nodup n).filter _
+  have fits (X : List (Edge n)) (member : X ∈ original) :
+      X.length ≤ (coordinates A w b).length ∧ X.Nodup := by
+    have listPart : List.Sublist X (coordinates A w b) := List.mem_sublists.mp (List.mem_filter.mp member).1
+    exact ⟨listPart.length_le,distinct.sublist listPart⟩
+  obtain ⟨same,charged⟩ := MeasuredMinimalInventoryCuts.keep_spec original fits
+  have count : original.length = (blockCandidates A w b).length := by
+    rw [← blockCandidateLists_value A w b,List.length_map]
+  change (MeasuredMinimalInventoryCuts.keep original).1.map List.toFinset = _ ∧
+    (MeasuredMinimalInventoryCuts.keep original).2 ≤ _
+  rw [same,show original.map List.toFinset = blockCandidates A w b from blockCandidateLists_value A w b]
+  exact ⟨rfl,by simpa only [count] using charged⟩
+
+def blockSearchWithMeasuredPruning {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    Option (List (Finset (Edge n))) × Nat × Nat :=
+  let checked := blockMeasuredMinimalCandidates A w b
+  let selected := CachedInventoryStates.trieFamilies (present (coordinates A w b)) checked.1
+    (componentSize A w+1)
+  (selected.1.minOn? (loss A w),checked.2,selected.2)
+
+theorem blockSearchWithMeasuredPruning_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    ((blockSearchWithMeasuredPruning A w b).1,(blockSearchWithMeasuredPruning A w b).2.2) =
+      blockSearchByMinimalCounts A w b := by
+  simp only [blockSearchWithMeasuredPruning,blockSearchByMinimalCounts,(blockMeasuredMinimalCandidates_spec A w b).1]
+
+private def blockCutsWithMeasuredPruning {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (Finset (Edge n)) × Nat × Nat :=
+  let result := blockSearchWithMeasuredPruning A w b
+  let found : result.1.isSome := by
+    change (blockSearchWithMeasuredPruning A w b).1.isSome
+    rw [congrArg Prod.fst (blockSearchWithMeasuredPruning_value A w b)]
+    exact foundByMinimalCounts A w b
+  (result.1.get found,result.2)
+
+private theorem blockCutsWithMeasuredPruning_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    ((blockCutsWithMeasuredPruning A w b).1,(blockCutsWithMeasuredPruning A w b).2.2) =
+      blockMinimalCuts A w b := by
+  have matched := blockSearchWithMeasuredPruning_value A w b
+  have paid : (blockSearchWithMeasuredPruning A w b).2.2 = (blockSearchByMinimalCounts A w b).2 :=
+    congrArg (fun out : Option (List (Finset (Edge n))) × Nat => out.2) matched
+  exact Prod.ext (Option.get_congr (congrArg Prod.fst matched)) paid
+
+def cutsWithMeasuredPruning {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat × Nat :=
+  let plans := Vector.ofFn (blockCutsWithMeasuredPruning A w)
+  let length (b : Fin n) : plans[b.val].1.length = componentSize A w+1 := by
+    simp only [plans,Vector.getElem_ofFn]
+    change (blockCutsWithMeasuredPruning A w b).1.length = _
+    rw [congrArg Prod.fst (blockCutsWithMeasuredPruning_value A w b)]
+    exact (blockMinimalCuts_spec A w b).1
+  (align (certifiedPaid A w) (fun (b : Fin n) => plans[b.val].1) length,
+    (plans.toList.map fun plan => plan.2.1).sum,(plans.toList.map fun plan => plan.2.2).sum)
+
+theorem cutsWithMeasuredPruning_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    ((cutsWithMeasuredPruning A w).1,(cutsWithMeasuredPruning A w).2.2) = cutsByMinimalCounts A w := by
+  apply Prod.ext
+  · unfold cutsWithMeasuredPruning cutsByMinimalCounts
+    apply align_congr
+    · funext b
+      simp only [Vector.getElem_ofFn]
+      exact congrArg Prod.fst (blockCutsWithMeasuredPruning_value A w b)
+    · intro b
+      simp only [Vector.getElem_ofFn]
+      change (blockCutsWithMeasuredPruning A w b).1.length = _
+      rw [congrArg Prod.fst (blockCutsWithMeasuredPruning_value A w b)]
+      exact (blockMinimalCuts_spec A w b).1
+    · intro b
+      simp only [Vector.getElem_ofFn]
+      exact (blockMinimalCuts_spec A w b).1
+  · have same (b : Fin n) := congrArg Prod.snd (blockCutsWithMeasuredPruning_value A w b)
+    simp only [cutsWithMeasuredPruning,cutsByMinimalCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
+    exact Finset.sum_congr rfl fun b _ => same b
+
+theorem cutsWithMeasuredPruning_pruning_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (cutsWithMeasuredPruning A w).2.1 ≤ ∑ b : Fin n,
+      let r := (coordinates A w b).length
+      let m := (blockCandidates A w b).length
+      m*(m*(r*(r+1)+2*r+2)+1) := by
+  simp only [cutsWithMeasuredPruning,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
+  exact Finset.sum_le_sum fun b _ => (blockMeasuredMinimalCandidates_spec A w b).2
 
 end DirectedFlowCutGap.RationalDisjointResidualInventories

@@ -1795,3 +1795,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Trie lookup of binary marginal counts](verification/TRIE_RESIDUAL_COUNT_STATES_20261211.md) keeps the cached optimizer's exact ordered cuts and replaces its quadratic comparison bound with one encoded-key path per generated extension.
 
 [Minimal residual cut inventories](verification/MINIMAL_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact fixed-length optimum when dominated admissible cuts are removed. The measured trie bound applies to the retained candidates.
+
+[Measured residual cut pruning](verification/MEASURED_MINIMAL_PRUNING_20261211.md) keeps the complete ordered output and trie key charge while recording proper-subset comparisons and visits over the candidate lists.
