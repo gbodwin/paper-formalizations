@@ -2070,3 +2070,7 @@ accepted original graph, and the earlier complete literal cut result for
 all sources and tapes. Its work bound retains the exhaustive inventory and
 projected widths. Trial row assembly and host orchestration retain their
 prior recorded models.
+
+### Addressed scalar arithmetic through the complete factor trial
+
+`MachineAddressedFactorTrial.trial_value` identifies the exact feasibility decision after addressed scalar row construction, projection, normalization and sign classification. `trial_paid` bounds the recorded arithmetic and coordinate work in terms of the actual supplied cut inventory and the stored field widths. `MachineAddressedTrialGraphFallback` runs this trial on the graph derived from the literal input. Lean proves the least exact factor, the reference trial count, the full optional draw including the unread suffix, and the corresponding recorded fallback bound. Exhaustive cut enumeration and host structural preparation remain in the implementation.

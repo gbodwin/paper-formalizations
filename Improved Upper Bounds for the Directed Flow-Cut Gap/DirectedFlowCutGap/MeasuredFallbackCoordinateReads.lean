@@ -92,4 +92,24 @@ theorem buildWord_paid {n m width : Nat} (A : Adjacency n) (w : Weights n) (coor
     (buildWord A w coordinates cuts factor).coordinateWork ≤ budget m width :=
   views_paid coordinates dim
 
+/-- Use the checked coordinate vector with an exact raw-word row kernel. -/
+def buildWordUsing {n m : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    (A : Adjacency n) (w : Weights n) (coordinates : Vector (Edge n) m)
+    (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) : Result m :=
+  buildUsing coordinates (fun coords => MeasuredFallbackTrialRows.buildMasksWordUsing arithmetic A w coords cuts factor)
+
+theorem buildWordUsing_value {n m : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    (A : Adjacency n) (w : Weights n) (coordinates : Vector (Edge n) m)
+    (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) :
+    let reached := buildWordUsing arithmetic A w coordinates cuts factor
+    (reached.rows,reached.arithmeticWork) =
+      MeasuredFallbackTrialRows.buildMasksWordUsing arithmetic A w coordinates.get cuts factor :=
+  buildUsing_value coordinates _
+
+theorem buildWordUsing_paid {n m width : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    (A : Adjacency n) (w : Weights n) (coordinates : Vector (Edge n) m)
+    (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) (dim : m.size ≤ width) :
+    (buildWordUsing arithmetic A w coordinates cuts factor).coordinateWork ≤ budget m width :=
+  views_paid coordinates dim
+
 end DirectedFlowCutGap.MeasuredFallbackCoordinateReads
