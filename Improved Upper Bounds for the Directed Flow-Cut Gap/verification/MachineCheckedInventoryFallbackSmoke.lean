@@ -18,7 +18,7 @@ def main : IO Unit := do
   let reached := MachineCheckedInventoryFactorSearch.runUsing engine triangle weights
   let old := MachineGraphFactorSearch.runWithEngine engine triangle weights
   unless reached.factor == 2 && reached.calls == 2 && reached.factor == old.factor &&
-      reached.calls == old.calls && reached.trialWork == old.trialWork && reached.setup > old.setup do
+      reached.calls == old.calls && reached.trialWork == old.trialWork && reached.setup > old.setup && reached.setup < 326886556 do
     throw (IO.userError "the addressed inventory changed the padded triangle factor or ignored its work")
   IO.println s!"PASS addressed inventory retains factor 2 and two trials, setup {reached.setup}, trials {reached.trialWork}"
   let ordinary := MachineCheckedInventoryFallback.ordinaryUsing engine triangle weights

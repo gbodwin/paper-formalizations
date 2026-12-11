@@ -54,14 +54,21 @@ private theorem position_value {n : ℕ} (e : Edge n) (offset : Bits)
     (position e offset correct).1 = finProdFinEquiv e :=
   Fin.ext ((CachedBinaryIndex.values (n*n) offset).1.trans correct)
 
-def read {n : ℕ} (mask : Mask n) (e : Edge n) : Bool × ℕ :=
+def locate {n : ℕ} (e : Edge n) : Fin (n*n) × ℕ :=
   let offset := address e
   let checked := position e offset.1 (address_value e)
-  (mask.get checked.1,offset.2+checked.2+2)
+  (checked.1,offset.2+checked.2+2)
+
+theorem locate_value {n : ℕ} (e : Edge n) : (locate e).1 = finProdFinEquiv e := by
+  simp only [locate,position_value]
+
+def read {n : ℕ} (mask : Mask n) (e : Edge n) : Bool × ℕ :=
+  let checked := locate e
+  (mask.get checked.1,checked.2)
 
 theorem read_value {n : ℕ} (mask : Mask n) (e : Edge n) :
     (read mask e).1 = (StoredCorridorCutMask.read mask e).1 := by
-  simp only [read,position_value]
+  simp only [read,locate_value]
   rfl
 
 def budget (width : ℕ) : ℕ :=
@@ -108,5 +115,42 @@ theorem read_paid {n width : ℕ} (mask : Mask n) (e : Edge n) (fits : n.size �
   change offset.2 ≤ _ at add
   unfold budget
   omega
+
+theorem locate_paid {n width : ℕ} (e : Edge n) (fits : n.size ≤ width) :
+    (locate e).2 ≤ budget width :=
+  read_paid (StoredCorridorCutMask.empty n) e fits
+
+def writeAt {n : ℕ} (mask : Mask n) (index : Fin (n*n)) (bit : Bool) : Mask n :=
+  mask.set index.val bit index.isLt
+
+/-- Reserve a full stored vector copy even when the runtime updates a
+unique buffer in place. -/
+def patchBudget (n : ℕ) : ℕ := EncodedRoundingInput.arrayBound (n*n)+1
+
+def write {n : ℕ} (mask : Mask n) (e : Edge n) (bit : Bool) : Mask n × ℕ :=
+  let checked := locate e
+  (writeAt mask checked.1 bit,checked.2+patchBudget n)
+
+theorem write_value {n : ℕ} (mask : Mask n) (e : Edge n) (bit : Bool) :
+    (write mask e bit).1 = mask.set (finProdFinEquiv e).val bit (finProdFinEquiv e).isLt := by
+  simp only [write,writeAt,locate_value]
+
+theorem write_member {n : ℕ} (mask : Mask n) (e query : Edge n) (bit : Bool) :
+    query ∈ StoredCorridorCutMask.toCut (write mask e bit).1 ↔
+      if e = query then bit = true else query ∈ StoredCorridorCutMask.toCut mask := by
+  by_cases same : e = query
+  · subst query
+    simp only [write_value,ite_true,StoredCorridorCutMask.mem_toCut,StoredCorridorCutMask.read,
+      EncodedArrayStorage.readCallback,Vector.getElem_set_self]
+  · have different : (finProdFinEquiv e).val ≠ (finProdFinEquiv query).val :=
+      fun eq => same (finProdFinEquiv.injective (Fin.ext eq))
+    simp only [write_value,ite_eq_right same,StoredCorridorCutMask.mem_toCut,StoredCorridorCutMask.read,
+      EncodedArrayStorage.readCallback,Vector.getElem_set_ne _ _ different]
+
+def writeBudget (n width : ℕ) : ℕ := budget width+patchBudget n
+
+theorem write_paid {n width : ℕ} (mask : Mask n) (e : Edge n) (bit : Bool) (fits : n.size ≤ width) :
+    (write mask e bit).2 ≤ writeBudget n width := by
+  exact Nat.add_le_add_right (locate_paid e fits) _
 
 end DirectedFlowCutGap.MachineRowMajorMaskRead

@@ -8,7 +8,8 @@ def main : IO Unit := do
   let excluded : Adjacency 3 := #v[#v[true,false,true],#v[false,false,false],#v[true,false,false]]
   let removed : Finset (Fin 3 × Fin 3) := {(0,0),(0,2),(2,0)}
   let observed := MachineCheckedInventoryArcScan.scan A excluded
-  unless observed.1 == [(0,1),(1,2)] && observed.2 > 0 do
+  let full := MachineCheckedInventoryArcScan.scan A (Vector.replicate 3 (Vector.replicate 3 false))
+  unless observed.1 == [(0,1),(1,2)] && observed.2 > 0 && full.1 == [(0,1),(0,2),(1,2)] do
     throw (IO.userError "the checked graph and exclusion flags changed the eligible arc order")
   IO.println s!"PASS checked graph and exclusion reads preserve two ordered arcs, recorded {observed.2}"
 

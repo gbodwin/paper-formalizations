@@ -2106,3 +2106,7 @@ prior recorded models.
 ### Checked original arc and zero-support reads before mask materialization
 
 `MachineCheckedInventoryArcScan.scan_value` checks the actual adjacency and saved zero flags through binary matrix reads and preserves the ordered eligible arcs. `buildUsingFlags` passes that same list to the exhaustive cut inventory. Under the original saved flag invariant, the mask list, factor, trial work, cut order and complete literal output agree with the prior reference. The recorded bound includes the checked scan and reached mask work. The fixture checks a direct excluded arc that blocks every allowed cut, and the factor-path fixtures retain their earlier 43 and 31 ordered cuts. Structural layout and the exponential inventory bound remain explicit.
+
+### One addressed position for mask updates
+
+`MachineCheckedMaskEnumeration.enumerate_value` preserves the exact ordered packed subset list while reusing a single checked address per inclusion level. The addressed restoration branch uses its one checked position to test and clear the selected arc. The ledger bounds that position computation and reserves a complete vector copy for each stored update. Address computation, copying and mask feasibility remain distinct charges. The ordinary routed fixture retains 43 ordered cuts and the processed route retains 31. The exhaustive inventory and host layout obligations remain explicit.

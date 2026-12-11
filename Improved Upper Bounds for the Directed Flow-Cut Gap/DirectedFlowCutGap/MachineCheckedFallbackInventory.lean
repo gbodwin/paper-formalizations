@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.MachineCheckedCorridorMask
 import DirectedFlowCutGap.MachineCheckedInventoryArcScan
+import DirectedFlowCutGap.MachineCheckedMaskEnumeration
 import DirectedFlowCutGap.MeasuredFallbackCutEnumeration
 import DirectedFlowCutGap.MeasuredLiteralCutMask
 
@@ -38,7 +39,7 @@ private def inspect {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (mask : Mask
   else (none,feasible.2+1)
 
 private def buildFrom {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (allowed : List (Edge n)) : List (Mask n) × ℕ :=
-  let materialized := MeasuredFallbackCutMasks.enumerate allowed.reverse
+  let materialized := MachineCheckedMaskEnumeration.enumerate allowed.reverse
   let inspected := materialized.1.map (inspect A D)
   (inspected.filterMap Prod.fst,materialized.2+(inspected.map Prod.snd).sum+inspected.length)
 
@@ -69,7 +70,7 @@ theorem build_value {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (avoid : Fin
     (build A D avoid).1 =
       (MeasuredFallbackCutMasks.enumerate (candidates A avoid).reverse).1.filter (criterion A D) := by
   unfold build buildFrom
-  simp only [List.filterMap_map,Function.comp_def,inspect_value]
+  simp only [MachineCheckedMaskEnumeration.enumerate_value,List.filterMap_map,Function.comp_def,inspect_value]
   exact congrFun (List.filterMap_eq_filter (p := criterion A D)) _
 
 theorem build_supported {n : ℕ} (A : Adjacency n) (w : Weights n) (avoid : Finset (Edge n))
@@ -147,27 +148,27 @@ private theorem inspect_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (ma
   split <;> dsimp only <;> omega
 
 def budget (n demandCount : ℕ) : ℕ :=
-  MeasuredFallbackCutMasks.budget n (n*n)+2^(n*n)*(inspectBudget n demandCount+1)
+  MachineCheckedMaskEnumeration.budget n (n*n)+2^(n*n)*(inspectBudget n demandCount+1)
 
 private theorem buildFrom_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (edges : List (Edge n))
     (edgeCount : edges.length ≤ n*n) : (buildFrom A D edges).2 ≤ budget n D.length := by
   let allowed := edges.reverse
-  let masks := MeasuredFallbackCutMasks.enumerate allowed
+  let masks := MachineCheckedMaskEnumeration.enumerate allowed
   let inspected := masks.1.map (inspect A D)
   have allowedCount : allowed.length ≤ n*n := by
     simpa only [allowed,List.length_reverse] using edgeCount
   have masksCount : masks.1.length ≤ 2^(n*n) :=
-    (MeasuredFallbackCutMasks.enumerate_length allowed).le.trans (Nat.pow_le_pow_right (by decide) allowedCount)
+    (MachineCheckedMaskEnumeration.enumerate_length allowed).le.trans (Nat.pow_le_pow_right (by decide) allowedCount)
   have count : inspected.length = masks.1.length := List.length_map _
-  have issued : masks.2 ≤ MeasuredFallbackCutMasks.budget n (n*n) :=
-    (MeasuredFallbackCutMasks.enumerate_paid allowed).trans
+  have issued : masks.2 ≤ MachineCheckedMaskEnumeration.budget n (n*n) :=
+    (MachineCheckedMaskEnumeration.enumerate_paid allowed).trans
       (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) allowedCount))
   have used := feesBound inspected (inspectBudget n D.length) (fun row listed => by
     obtain ⟨mask,_,rfl⟩ := List.mem_map.mp listed
     exact inspect_paid A D mask)
   rw [count] at used
   change masks.2+(inspected.map Prod.snd).sum+inspected.length ≤
-    MeasuredFallbackCutMasks.budget n (n*n)+2^(n*n)*(inspectBudget n D.length+1)
+    MachineCheckedMaskEnumeration.budget n (n*n)+2^(n*n)*(inspectBudget n D.length+1)
   rw [Nat.add_assoc,count]
   exact Nat.add_le_add issued (used.trans (Nat.mul_le_mul_right _ masksCount))
 
