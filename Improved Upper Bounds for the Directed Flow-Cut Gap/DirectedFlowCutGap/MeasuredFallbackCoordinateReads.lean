@@ -112,4 +112,23 @@ theorem buildWordUsing_paid {n m width : ℕ} (arithmetic : MeasuredFallbackTria
     (buildWordUsing arithmetic A w coordinates cuts factor).coordinateWork ≤ budget m width :=
   views_paid coordinates dim
 
+def buildWordWithAccess {n m : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    {A : Adjacency n} {w : Weights n} (access : MeasuredFallbackTrialRows.Access A w)
+    (coordinates : Vector (Edge n) m) (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) : Result m :=
+  buildUsing coordinates (fun coords => MeasuredFallbackTrialRows.buildMasksWordWithAccess arithmetic access coords cuts factor)
+
+theorem buildWordWithAccess_value {n m : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    {A : Adjacency n} {w : Weights n} (access : MeasuredFallbackTrialRows.Access A w)
+    (coordinates : Vector (Edge n) m) (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) :
+    let reached := buildWordWithAccess arithmetic access coordinates cuts factor
+    (reached.rows,reached.arithmeticWork) =
+      MeasuredFallbackTrialRows.buildMasksWordWithAccess arithmetic access coordinates.get cuts factor :=
+  buildUsing_value coordinates _
+
+theorem buildWordWithAccess_paid {n m width : ℕ} (arithmetic : MeasuredFallbackTrialRows.ScalarArithmetic)
+    {A : Adjacency n} {w : Weights n} (access : MeasuredFallbackTrialRows.Access A w)
+    (coordinates : Vector (Edge n) m) (cuts : List (Mask n)) (factor : BinaryArithmetic.Bits) (fits : m.size ≤ width) :
+    (buildWordWithAccess arithmetic access coordinates cuts factor).coordinateWork ≤ budget m width :=
+  views_paid coordinates fits
+
 end DirectedFlowCutGap.MeasuredFallbackCoordinateReads

@@ -2074,3 +2074,7 @@ prior recorded models.
 ### Addressed scalar arithmetic through the complete factor trial
 
 `MachineAddressedFactorTrial.trial_value` identifies the exact feasibility decision after addressed scalar row construction, projection, normalization and sign classification. `trial_paid` bounds the recorded arithmetic and coordinate work in terms of the actual supplied cut inventory and the stored field widths. `MachineAddressedTrialGraphFallback` runs this trial on the graph derived from the literal input. Lean proves the least exact factor, the reference trial count, the full optional draw including the unread suffix, and the corresponding recorded fallback bound. Exhaustive cut enumeration and host structural preparation remain in the implementation.
+
+### Checked graph-field and cut-mask reads in factor trials
+
+`MachineRowMajorMaskRead` computes the reference flat mask position with addressed binary product and sum, and bounds the charged index work in its bit width. `MachineTrialAccess` reads the original adjacency and, for an actual arc, its stored weight using checked binary indices. These reads construct the exact same trial rows. `MachineCheckedTrialGraphFallback.trial_frame_uses_checked` derives the read-width condition from the well-formed graph frame. Its literal draw preserves the full optional result and unread suffix and bounds the recorded work of the reached fallback. Mask inventory enumeration, preparation and the remaining host structural operations are still outside a complete addressed-machine bound.

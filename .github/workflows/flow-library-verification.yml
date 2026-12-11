@@ -436,6 +436,9 @@ jobs:
       - name: Check addressed trial rows from original graph frames
         if: github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineAddressedTrialGraphFallbackSmoke.lean"
+      - name: Check graph and mask field reads inside addressed trials
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineCheckedTrialGraphFallbackSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |

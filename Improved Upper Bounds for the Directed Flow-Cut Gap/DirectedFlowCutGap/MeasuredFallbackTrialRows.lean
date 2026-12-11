@@ -289,52 +289,137 @@ private def trialRowUsing {n m : ℕ} (arithmetic : ScalarArithmetic) (coordinat
   (⟨costs.map Prod.fst,MeasuredSignedRational.negate one⟩,fees costs)
 
 private theorem trialRowUsing_words {n m : ℕ} (arithmetic : ScalarArithmetic) (coordinates : Fin m → Edge n)
-    (scaled : Vector SignedFraction m) (lookup : Edge n → Bool × ℕ) :
-    (trialRowUsing arithmetic coordinates scaled lookup).1 = (trialRow coordinates scaled lookup).1 := by
-  have columns : (trialRowUsing arithmetic coordinates scaled lookup).1.coeff = (trialRow coordinates scaled lookup).1.coeff := by
+    (scaled : Vector SignedFraction m) (lookup reference : Edge n → Bool × ℕ)
+    (words : ∀ e, (lookup e).1 = (reference e).1) :
+    (trialRowUsing arithmetic coordinates scaled lookup).1 = (trialRow coordinates scaled reference).1 := by
+  have columns : (trialRowUsing arithmetic coordinates scaled lookup).1.coeff =
+      (trialRow coordinates scaled reference).1.coeff := by
     apply Vector.ext
     intro i valid
-    simp only [trialRowUsing,trialRow,Vector.getElem_map,Vector.getElem_ofFn,entryUsing,entry,arithmetic.difference_words]
+    simp only [trialRowUsing,trialRow,Vector.getElem_map,Vector.getElem_ofFn,entryUsing,entry,
+      arithmetic.difference_words,words]
   change Row.mk _ (MeasuredSignedRational.negate one) = Row.mk _ (MeasuredSignedRational.negate one)
   exact congrArg (fun v => Row.mk v (MeasuredSignedRational.negate one)) columns
 
-private def scaledWeightsUsing {n m : ℕ} (arithmetic : ScalarArithmetic) (A : Adjacency n) (w : Weights n)
-    (coordinates : Fin m → Edge n) (factor : SignedFraction) : Vector (SignedFraction × ℕ) m :=
-  Vector.ofFn fun i => arithmetic.multiply factor (positive (MeasuredUnitBudgetPreparation.arcFraction A w (coordinates i)))
+/-- Stored reads contributing to a trial's charged field assembly. -/
+structure Access {n : ℕ} (A : Adjacency n) (w : Weights n) where
+  weight : Edge n → Fraction × ℕ
+  flag : StoredCorridorCutMask.Mask n → Edge n → Bool × ℕ
+  weightBudget : ℕ
+  flagBudget : ℕ
+  weight_words : ∀ e, (weight e).1 = MeasuredUnitBudgetPreparation.arcFraction A w e
+  flag_words : ∀ mask e, (flag mask e).1 = (StoredCorridorCutMask.read mask e).1
+  weight_paid : ∀ e, (weight e).2 ≤ weightBudget
+  flag_paid : ∀ mask e, (flag mask e).2 ≤ flagBudget
 
-private theorem scaledWeightsUsing_words {n m : ℕ} (arithmetic : ScalarArithmetic) (A : Adjacency n) (w : Weights n)
+def recordedAccess {n : ℕ} (A : Adjacency n) (w : Weights n) : Access A w where
+  weight := fun e => (MeasuredUnitBudgetPreparation.arcFraction A w e,0)
+  flag := StoredCorridorCutMask.read
+  weightBudget := 0
+  flagBudget := 7
+  weight_words := fun _ => rfl
+  flag_words := fun _ _ => rfl
+  weight_paid := fun _ => Nat.le_refl _
+  flag_paid := fun _ _ => Nat.le_refl _
+
+private def scaledWeightsUsing {n m : ℕ} (arithmetic : ScalarArithmetic) {A : Adjacency n} {w : Weights n}
+    (access : Access A w)
+    (coordinates : Fin m → Edge n) (factor : SignedFraction) : Vector (SignedFraction × ℕ) m :=
+  Vector.ofFn fun i =>
+    let loaded := access.weight (coordinates i)
+    let scaled := arithmetic.multiply factor (positive loaded.1)
+    (scaled.1,scaled.2+loaded.2)
+
+private theorem scaledWeightsUsing_words {n m : ℕ} (arithmetic : ScalarArithmetic) {A : Adjacency n} {w : Weights n}
+    (access : Access A w)
     (coordinates : Fin m → Edge n) (factor : SignedFraction) :
-    (scaledWeightsUsing arithmetic A w coordinates factor).map Prod.fst =
+    (scaledWeightsUsing arithmetic access coordinates factor).map Prod.fst =
       (scaledWeights A w coordinates factor).map Prod.fst := by
   apply Vector.ext
   intro i valid
-  simp only [scaledWeightsUsing,scaledWeights,Vector.getElem_map,Vector.getElem_ofFn,arithmetic.multiply_words]
+  simp only [scaledWeightsUsing,scaledWeights,Vector.getElem_map,Vector.getElem_ofFn,access.weight_words,arithmetic.multiply_words]
+
+def buildMasksWordWithAccess {n m : ℕ} (arithmetic : ScalarArithmetic) {A : Adjacency n} {w : Weights n}
+    (access : Access A w)
+    (coordinates : Fin m → Edge n) (cuts : List (StoredCorridorCutMask.Mask n)) (word : BinaryArithmetic.Bits) :
+    List (Row m) × ℕ :=
+  let scaled := scaledWeightsUsing arithmetic access coordinates (positive (rawFactor word))
+  let violated := cuts.map (fun cut => trialRowUsing arithmetic coordinates (scaled.map Prod.fst) (access.flag cut))
+  ((List.finRange m).map nonnegative ++ violated.map Prod.fst,fees scaled+(violated.map Prod.snd).sum)
+
+theorem buildMasksWordWithAccess_words {n m : ℕ} (arithmetic : ScalarArithmetic) {A : Adjacency n} {w : Weights n}
+    (access : Access A w)
+    (coordinates : Fin m → Edge n) (cuts : List (StoredCorridorCutMask.Mask n)) (word : BinaryArithmetic.Bits) :
+    (buildMasksWordWithAccess arithmetic access coordinates cuts word).1 = (buildMasksWord A w coordinates cuts word).1 := by
+  simp only [buildMasksWordWithAccess,buildMasksWord,buildStored,scaledWeightsUsing_words,List.map_map,Function.comp_def]
+  congr 1
+  apply List.map_congr_left
+  intro mask _
+  exact trialRowUsing_words arithmetic coordinates _ (access.flag mask) (StoredCorridorCutMask.read mask) (access.flag_words mask)
+
+def buildMasksWordWithAccessBudget (arithmetic : ScalarArithmetic) (m cuts width weightFee flagFee : ℕ) : ℕ :=
+  m*(arithmetic.multiplyBudget (width+1)+weightFee)+cuts*(m*(flagFee+arithmetic.differenceBudget (3*(width+1)+2)))
+
+private theorem trialRowUsing_paid {n m width : ℕ} (arithmetic : ScalarArithmetic) {A : Adjacency n} {w : Weights n}
+    (access : Access A w)
+    (coords : Fin m → Edge n) (scaled : Vector SignedFraction m) (mask : StoredCorridorCutMask.Mask n)
+    (positive : 1 ≤ width) (fit : ∀ i, StoredBounded (scaled.get i).fields width) :
+    (trialRowUsing arithmetic coords scaled (access.flag mask)).2 ≤
+      m*(access.flagBudget+arithmetic.differenceBudget width) := by
+  let cell := fun i => entryUsing arithmetic (access.flag mask (coords i)) (scaled.get i)
+  have bound (i : Fin m) := (arithmetic.difference_bounds
+    (bit_width (access.flag mask (coords i)).1 positive) (fit i)).2
+  exact fees_paid cell (fun i => Nat.add_le_add (access.flag_paid mask (coords i)) (bound i))
+
+theorem buildMasksWordWithAccess_paid {n m width : ℕ} (arithmetic : ScalarArithmetic)
+    {A : Adjacency n} {w : Weights n} (access : Access A w) (coords : Fin m → Edge n)
+    (cuts : List (StoredCorridorCutMask.Mask n)) (word : BinaryArithmetic.Bits) (positive : 1 ≤ width)
+    (wordFit : word.length ≤ width)
+    (fit : ∀ i, StoredBounded w[(coords i).1.val][(coords i).2.val] width) :
+    (∀ row ∈ (buildMasksWordWithAccess arithmetic access coords cuts word).1, row.Fits (outputWidth width)) ∧
+      (buildMasksWordWithAccess arithmetic access coords cuts word).2 ≤
+        buildMasksWordWithAccessBudget arithmetic m cuts.length width access.weightBudget access.flagBudget := by
+  let scaled := scaledWeightsUsing arithmetic access coords (MeasuredFallbackTrialRows.positive (rawFactor word))
+  let violated := cuts.map (fun cut => trialRowUsing arithmetic coords (scaled.map Prod.fst) (access.flag cut))
+  have factorFit : StoredBounded (MeasuredFallbackTrialRows.positive (rawFactor word)).fields (width+1) := by
+    change word.length ≤ width+1 ∧ [true].length ≤ width+1
+    exact ⟨wordFit.trans (Nat.le_succ _),by simp⟩
+  have loaded (i : Fin m) : StoredBounded (access.weight (coords i)).1 (width+1) := by
+    rw [access.weight_words]
+    exact BinaryFractionalWalkBounds.stored_mono (MeasuredUnitBudgetPreparation.arcFraction_stored A w (coords i) positive (fit i))
+      (Nat.le_succ _)
+  have cell (i : Fin m) := arithmetic.multiply_bounds factorFit (b := MeasuredFallbackTrialRows.positive
+      (access.weight (coords i)).1) (loaded i)
+  have scaledFit (i : Fin m) : StoredBounded ((scaled.map Prod.fst).get i).fields (3*(width+1)+2) := by
+    simpa only [scaled,scaledWeightsUsing,mapped_get] using (cell i).1
+  have sums : fees scaled ≤ m*(arithmetic.multiplyBudget (width+1)+access.weightBudget) :=
+    fees_paid _ (fun i => Nat.add_le_add (cell i).2 (access.weight_paid (coords i)))
+  refine ⟨?_,?_⟩
+  · rw [buildMasksWordWithAccess_words]
+    exact (buildMasksWord_paid A w coords cuts word positive wordFit fit).1
+  · let fees := violated.map Prod.snd
+    have each : ∀ fee ∈ fees, fee ≤ m*(access.flagBudget+arithmetic.differenceBudget (3*(width+1)+2)) := by
+      intro fee seen
+      obtain ⟨r,present,rfl⟩ := List.mem_map.mp seen
+      obtain ⟨cut,_,rfl⟩ := List.mem_map.mp present
+      exact trialRowUsing_paid arithmetic access coords _ cut (by omega) scaledFit
+    have count : fees.length = cuts.length := by simp [fees,violated]
+    have total := List.sum_le_length_nsmul fees _ each
+    rw [count,nsmul_eq_mul] at total
+    exact Nat.add_le_add sums total
 
 def buildMasksWordUsing {n m : ℕ} (arithmetic : ScalarArithmetic) (A : Adjacency n) (w : Weights n)
     (coordinates : Fin m → Edge n) (cuts : List (StoredCorridorCutMask.Mask n)) (word : BinaryArithmetic.Bits) :
     List (Row m) × ℕ :=
-  let scaled := scaledWeightsUsing arithmetic A w coordinates (positive (rawFactor word))
-  let violated := cuts.map (fun cut => trialRowUsing arithmetic coordinates (scaled.map Prod.fst) (StoredCorridorCutMask.read cut))
-  ((List.finRange m).map nonnegative ++ violated.map Prod.fst,fees scaled+(violated.map Prod.snd).sum)
+  buildMasksWordWithAccess arithmetic (recordedAccess A w) coordinates cuts word
 
 theorem buildMasksWordUsing_words {n m : ℕ} (arithmetic : ScalarArithmetic) (A : Adjacency n) (w : Weights n)
     (coordinates : Fin m → Edge n) (cuts : List (StoredCorridorCutMask.Mask n)) (word : BinaryArithmetic.Bits) :
-    (buildMasksWordUsing arithmetic A w coordinates cuts word).1 = (buildMasksWord A w coordinates cuts word).1 := by
-  simp only [buildMasksWordUsing,buildMasksWord,buildStored,scaledWeightsUsing_words,trialRowUsing_words,
-    List.map_map,Function.comp_def]
+    (buildMasksWordUsing arithmetic A w coordinates cuts word).1 = (buildMasksWord A w coordinates cuts word).1 :=
+  buildMasksWordWithAccess_words arithmetic (recordedAccess A w) coordinates cuts word
 
 def buildMasksWordUsingBudget (arithmetic : ScalarArithmetic) (m cuts width : ℕ) : ℕ :=
-  m*arithmetic.multiplyBudget (width+1)+cuts*(m*(7+arithmetic.differenceBudget (3*(width+1)+2)))
-
-private theorem trialRowUsing_paid {n m width : ℕ} (arithmetic : ScalarArithmetic)
-    (coords : Fin m → Edge n) (scaled : Vector SignedFraction m) (mask : StoredCorridorCutMask.Mask n)
-    (positive : 1 ≤ width) (fit : ∀ i, StoredBounded (scaled.get i).fields width) :
-    (trialRowUsing arithmetic coords scaled (StoredCorridorCutMask.read mask)).2 ≤
-      m*(7+arithmetic.differenceBudget width) := by
-  let cell := fun i => entryUsing arithmetic (StoredCorridorCutMask.read mask (coords i)) (scaled.get i)
-  have bound (i : Fin m) := (arithmetic.difference_bounds
-    (bit_width (StoredCorridorCutMask.read mask (coords i)).1 positive) (fit i)).2
-  exact fees_paid cell (fun i => Nat.add_le_add (Nat.le_refl 7) (bound i))
+  buildMasksWordWithAccessBudget arithmetic m cuts width 0 7
 
 theorem buildMasksWordUsing_paid {n m width : ℕ} (arithmetic : ScalarArithmetic)
     (A : Adjacency n) (w : Weights n) (coords : Fin m → Edge n)
@@ -342,31 +427,7 @@ theorem buildMasksWordUsing_paid {n m width : ℕ} (arithmetic : ScalarArithmeti
     (wordFit : word.length ≤ width)
     (fit : ∀ i, StoredBounded w[(coords i).1.val][(coords i).2.val] width) :
     (∀ row ∈ (buildMasksWordUsing arithmetic A w coords cuts word).1, row.Fits (outputWidth width)) ∧
-      (buildMasksWordUsing arithmetic A w coords cuts word).2 ≤ buildMasksWordUsingBudget arithmetic m cuts.length width := by
-  let scaled := scaledWeightsUsing arithmetic A w coords (MeasuredFallbackTrialRows.positive (rawFactor word))
-  let violated := cuts.map (fun cut => trialRowUsing arithmetic coords (scaled.map Prod.fst) (StoredCorridorCutMask.read cut))
-  have factorFit : StoredBounded (MeasuredFallbackTrialRows.positive (rawFactor word)).fields (width+1) := by
-    change word.length ≤ width+1 ∧ [true].length ≤ width+1
-    exact ⟨wordFit.trans (Nat.le_succ _),by simp⟩
-  have cell (i : Fin m) := arithmetic.multiply_bounds factorFit (b := MeasuredFallbackTrialRows.positive
-      (MeasuredUnitBudgetPreparation.arcFraction A w (coords i)))
-    (BinaryFractionalWalkBounds.stored_mono (MeasuredUnitBudgetPreparation.arcFraction_stored A w (coords i) positive (fit i))
-      (Nat.le_succ _))
-  have scaledFit (i : Fin m) : StoredBounded ((scaled.map Prod.fst).get i).fields (3*(width+1)+2) := by
-    simpa only [scaled,scaledWeightsUsing,mapped_get] using (cell i).1
-  have sums : fees scaled ≤ m*arithmetic.multiplyBudget (width+1) := fees_paid _ (fun i => (cell i).2)
-  refine ⟨?_,?_⟩
-  · rw [buildMasksWordUsing_words]
-    exact (buildMasksWord_paid A w coords cuts word positive wordFit fit).1
-  · let fees := violated.map Prod.snd
-    have each : ∀ fee ∈ fees, fee ≤ m*(7+arithmetic.differenceBudget (3*(width+1)+2)) := by
-      intro fee seen
-      obtain ⟨r,present,rfl⟩ := List.mem_map.mp seen
-      obtain ⟨cut,_,rfl⟩ := List.mem_map.mp present
-      exact trialRowUsing_paid arithmetic coords _ cut (by omega) scaledFit
-    have count : fees.length = cuts.length := by simp [fees,violated]
-    have total := List.sum_le_length_nsmul fees _ each
-    rw [count,nsmul_eq_mul] at total
-    exact Nat.add_le_add sums total
+      (buildMasksWordUsing arithmetic A w coords cuts word).2 ≤ buildMasksWordUsingBudget arithmetic m cuts.length width :=
+  buildMasksWordWithAccess_paid arithmetic (recordedAccess A w) coords cuts word positive wordFit fit
 
 end DirectedFlowCutGap.MeasuredFallbackTrialRows
