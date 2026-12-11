@@ -1870,6 +1870,7 @@ import DirectedFlowCutGap.ShiftedGridProgram
 import DirectedFlowCutGap.ShiftedGridRange
 import DirectedFlowCutGap.ShiftedGridTrace
 import DirectedFlowCutGap.ShortPotentialBandFamily
+import DirectedFlowCutGap.ShortUniformConstrainedMarginal
 import DirectedFlowCutGap.ShortUniformMarginal
 import DirectedFlowCutGap.ShortcutContraction
 import DirectedFlowCutGap.ShortcutInteriorReach
