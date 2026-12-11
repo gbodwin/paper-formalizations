@@ -63,6 +63,64 @@ theorem EarlierNestedReturnTerminalPair.projects_interior {I J V : Type*}
   exact ⟨parent a,u,s,v,z,early,fun eq => ia (same.trans eq),ac,
     same ▸ enter,steps inner,same ▸ leave,steps first,steps last⟩
 
+/-- Original closing rows of interior returns with the fixed terminal. -/
+noncomputable def originalInteriorClosingRowsAt {I V : Type*}
+    [Fintype I] [LinearOrder I] [DecidableEq V]
+    (rows : I → List V) (eligible : I → Prop) (t : V) : Finset I := by
+  classical
+  exact univ.filter fun r => eligible r ∧ ∃ c, OriginalEarlierInteriorReturnTerminalPair rows r c t
+
+/-- Original final rows of interior returns with the fixed terminal. -/
+noncomputable def originalInteriorFinalRowsAt {I V : Type*}
+    [Fintype I] [LinearOrder I] [DecidableEq V]
+    (rows : I → List V) (eligible : I → Prop) (t : V) : Finset I := by
+  classical
+  exact univ.filter fun c => ∃ r, eligible r ∧ OriginalEarlierInteriorReturnTerminalPair rows r c t
+
+/-- Choose the smaller endpoint set separately at each original terminal.
+Choices made at one vertex cover every return at that vertex. -/
+theorem exists_original_interior_cover_of_terminal_minima {I V : Type*}
+    [Fintype I] [LinearOrder I] [Fintype V] [DecidableEq V]
+    (rows : I → List V) (eligible : I → Prop) :
+    ∃ original : Finset (I × V),
+      original.card =
+        ∑ t, min (originalInteriorClosingRowsAt rows eligible t).card
+          (originalInteriorFinalRowsAt rows eligible t).card ∧
+      ∀ r c t, eligible r → OriginalEarlierInteriorReturnTerminalPair rows r c t →
+        (r,t) ∈ original ∨ (c,t) ∈ original := by
+  classical
+  let closing := originalInteriorClosingRowsAt rows eligible
+  let final := originalInteriorFinalRowsAt rows eligible
+  let selected (t : V) := if (closing t).card ≤ (final t).card then closing t else final t
+  let cells (t : V) := (selected t).map ⟨(·,t), fun _ _ eq => (Prod.mk.inj eq).1⟩
+  have disjoint : ((univ : Finset V) : Set V).PairwiseDisjoint cells := by
+    intro t _ u _ apart
+    simp only [Function.onFun, disjoint_left, cells, mem_map]
+    rintro _ ⟨i,_,left⟩ ⟨j,_,right⟩
+    exact apart (congrArg Prod.snd (left.trans right.symm))
+  refine ⟨univ.biUnion cells, ?_, ?_⟩
+  · rw [card_biUnion disjoint]
+    apply sum_congr rfl
+    intro t _
+    simp only [cells, card_map, selected]
+    split
+    · rename_i smaller
+      exact (min_eq_left smaller).symm
+    · rename_i larger
+      exact (min_eq_right (le_of_not_ge larger)).symm
+  · intro r c t allowed edge
+    have rHit : r ∈ closing t := by
+      simp only [closing, originalInteriorClosingRowsAt, mem_filter, mem_univ, true_and]
+      exact ⟨allowed,c,edge⟩
+    have cHit : c ∈ final t := by
+      simp only [final, originalInteriorFinalRowsAt, mem_filter, mem_univ, true_and]
+      exact ⟨r,allowed,edge⟩
+    by_cases smaller : (closing t).card ≤ (final t).card
+    · apply Or.inl
+      exact mem_biUnion.mpr ⟨t,mem_univ _,mem_map.mpr ⟨r,by simpa [selected,smaller] using rHit,rfl⟩⟩
+    · apply Or.inr
+      exact mem_biUnion.mpr ⟨t,mem_univ _,mem_map.mpr ⟨c,by simpa [selected,smaller] using cHit,rfl⟩⟩
+
 private theorem pieceTerminalProject_injOn {I J V : Type*}
     [Fintype J] [Fintype V] [DecidableEq V]
     {pieces : J → List V} {parent : J → I}
@@ -419,6 +477,30 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_original
       rows simple half unique widthPos marked fits protects)
     original covers returnBudget
 
+/-- The sum of the per-terminal endpoint minima bounds the original cover. -/
+theorem regularization_list_output_average_half_six_of_quarter_rows_and_terminal_minima
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (marked : Fin r → Finset (Fin n))
+    (fits : ∀ i, (protectedAlignedPathVertices rows (3*(∑ j, (rows j).length)/p) i (marked i)).card ≤
+      3*(∑ j, (rows j).length)/p)
+    (protects : ThreeBridgeCornersMarked rows marked)
+    (returnBudget : let overlong := fun i => 3*(∑ j, (rows j).length)/p < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
+    (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_original_interior_cover
+    rows simple half unique hp few dense degree degreeBudget marked fits protects original covers
+    (card.symm ▸ returnBudget)
+
 /-- The half-six packing and original return charge only require
 the marked three-bridge corners and their whole aligned chunks to fit.
 The witness keeps both budgets and at least `M/64` with output averages. -/
@@ -593,6 +675,32 @@ theorem regularization_literal_output_average_half_six_of_quarter_rows_and_origi
       (regularization_list_output_average_half_six_of_quarter_rows_and_original_interior_cover
         rows simple half unique hp few dense degree degreeBudget marked fits protects original covers returnBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- The per-terminal endpoint count gives the distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_quarter_rows_and_terminal_minima
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (few : 4*r ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (marked : Fin r → Finset (Fin n))
+    (fits : ∀ i, (protectedAlignedPathVertices rows (3*(∑ j, (rows j).length)/p) i (marked i)).card ≤
+      3*(∑ j, (rows j).length)/p)
+    (protects : ThreeBridgeCornersMarked rows marked)
+    (returnBudget : let overlong := fun i => 3*(∑ j, (rows j).length)/p < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
+    (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)
+  exact regularization_literal_output_average_half_six_of_quarter_rows_and_original_interior_cover
+    rows simple half unique hn hp few vertexMass dense pCap degree degreeBudget marked fits protects original covers
+    (card.symm ▸ returnBudget)
 
 /-- The same original-return criterion gives a distinct nonempty
 output when the ambient budgets admit distinct endpoint pairs. -/
