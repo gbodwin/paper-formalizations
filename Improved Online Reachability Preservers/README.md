@@ -15079,6 +15079,15 @@ peeling give both original budgets and all four caps.
 · [Count the occupied copies](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L69)
 · [Fit the original budgets and caps](OnlineReachabilityPreservers/SingletonLayerMerging.lean#L91).
 
+Within a layer, assign each whole row to its incidence component.
+Rows sharing a label lie in the same component, so the occupied
+row and label counts are preserved exactly. The component layers
+keep the supplied bridge exclusion and the full incidence mass.
+This refinement can be performed in every outer layer, with an
+index recording both the original layer and the component.
+[Partition by incidence components](OnlineReachabilityPreservers/IncidenceComponentLayers.lean#L16)
+· [Refine all layers](OnlineReachabilityPreservers/IncidenceComponentLayers.lean#L85).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
