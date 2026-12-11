@@ -311,6 +311,25 @@ theorem infeasible_work_le (n : Nat) (rows : List (Row n)) :
     (infeasible n rows).2 ≤ (solve n rows).2 :=
   (infeasible_spec n rows).2
 
+/-- Project the stored rows and use the supplied checker at dimension zero. -/
+def infeasibleWithTerminal (terminal : List (Row 0) → Bool × Nat) :
+    (n : Nat) → List (Row n) → Bool × Nat
+  | 0,rows =>
+    let reached := terminal rows
+    (!reached.1,reached.2)
+  | n+1,rows =>
+    let projected := project rows
+    let child := infeasibleWithTerminal terminal n projected.rows
+    (child.1,projected.work+child.2)
+
+theorem infeasibleWithTerminal_value (terminal : List (Row 0) → Bool × Nat)
+    (agrees : ∀ rows, (terminal rows).1 = (rows.map Row.decode).all (fun r => 0 ≤ r.constant))
+    (n : Nat) (rows : List (Row n)) : (infeasibleWithTerminal terminal n rows).1 = (infeasible n rows).1 := by
+  induction n with
+  | zero =>
+    simp only [infeasibleWithTerminal,infeasible,agrees,constants_value]
+  | succ n ih => exact ih (project rows).rows
+
 open BinaryRational (StoredBounded)
 open MeasuredSignedRational (stepBudget)
 
@@ -644,6 +663,36 @@ theorem infeasible_paid (n : Nat) {B : Nat} (positive : 1 ≤ B) (rows : List (R
     have widthPos : 1 ≤ projectionWidth B := positive.trans ((endpointWidth_ge _).trans (endpointWidth_ge _))
     have child := (ih widthPos projected.rows shape.rowsFit).trans
       (decisionBudget_mono_rows n shape.rowCount (projectionWidth B))
+    exact Nat.add_le_add shape.work child
+
+/-- A projection envelope with an explicit per-row terminal charge. -/
+def decisionBudgetWithTerminal (terminalCost : Nat → Nat) : Nat → Nat → Nat → Nat
+  | 0,m,B => m*terminalCost B
+  | n+1,m,B => projectionBudget n m B + decisionBudgetWithTerminal terminalCost n (m+m*m) (projectionWidth B)
+
+private theorem decisionBudgetWithTerminal_mono (terminalCost : Nat → Nat) (n : Nat) {m k : Nat}
+    (less : m ≤ k) (B : Nat) : decisionBudgetWithTerminal terminalCost n m B ≤ decisionBudgetWithTerminal terminalCost n k B := by
+  induction n generalizing m k B with
+  | zero => exact Nat.mul_le_mul_right _ less
+  | succ n ih =>
+    have square := Nat.mul_le_mul less less
+    have projected := ih (Nat.add_le_add less square) (projectionWidth B)
+    unfold decisionBudgetWithTerminal projectionBudget
+    gcongr
+
+theorem infeasibleWithTerminal_paid (terminal : List (Row 0) → Bool × Nat) (terminalCost : Nat → Nat)
+    (terminalPaid : ∀ B, 1 ≤ B → ∀ rows : List (Row 0), (∀ r ∈ rows, r.Fits B) →
+      (terminal rows).2 ≤ rows.length*terminalCost B)
+    (n : Nat) {B : Nat} (positive : 1 ≤ B) (rows : List (Row n))
+    (fits : ∀ r ∈ rows, r.Fits B) : (infeasibleWithTerminal terminal n rows).2 ≤ decisionBudgetWithTerminal terminalCost n rows.length B := by
+  induction n generalizing B with
+  | zero => exact terminalPaid B positive rows fits
+  | succ n ih =>
+    let projected := project rows
+    have shape := project_bounds positive rows fits
+    have widthPos : 1 ≤ projectionWidth B := positive.trans ((endpointWidth_ge _).trans (endpointWidth_ge _))
+    have child := (ih widthPos projected.rows shape.rowsFit).trans
+      (decisionBudgetWithTerminal_mono terminalCost n shape.rowCount (projectionWidth B))
     exact Nat.add_le_add shape.work child
 
 private theorem solveStored_bounds (n : Nat) {B : Nat} (positive : 1 ≤ B) (rows : List (Row n))

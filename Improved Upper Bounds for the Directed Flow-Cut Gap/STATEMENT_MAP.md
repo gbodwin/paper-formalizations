@@ -1997,3 +1997,12 @@ valid exactly when \(\lceil n/d\rceil \le n a q\).
 `UniformCycleFactorWire` checks the literal input and returns the exact factor
 and scalar binary arithmetic charge. Its polynomial bound covers the reached
 scalar computations after parsing and graph certification.
+
+`MachineRationalCrossCompare` and `MachineSignedRationalCompare` compose
+the addressed product and word comparison tables and prove exact ordering,
+including signed zero. `MachineTerminalElimination` uses an addressed numerator
+check at the end of the stored-row projection. `MachineTerminalFactorSearch`
+verifies the exact reference bisection result and trial count for the supplied
+coordinate vector, cut inventory and positive cap. Its control and trial fees
+have separate bounds. Projection and initial row construction retain their
+existing ledgers.
