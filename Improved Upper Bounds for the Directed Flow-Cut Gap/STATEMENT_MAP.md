@@ -2122,3 +2122,11 @@ reference results. The recorded bound remains exponential in general.
 also skips strict supersets of an already feasible selected prefix. The last
 edge reuses both known check values. The checker certifies the same ordered
 minimal mask inventory and a recorded-work bound with exponential worst case.
+
+[Price-dependent deletion at the original factor](verification/TUNED_THINNING_FAMILY_20261211.md)
+proves a uniform family at the tuned horizon and marginal `40 a w(e)`
+when `2M+aW ≤ a²mW` for the actual arc count `M`, original factor `a`
+and positive multiplier `m`. The adaptive multiplier is bounded by
+`2+2M/(a²W)` when `W ≥ 1`. The proof also gives an explicit
+radius for an additive increase in `efg`. The unrestricted dense
+vertex-near-linear horizon and complete machine obligations remain open.
