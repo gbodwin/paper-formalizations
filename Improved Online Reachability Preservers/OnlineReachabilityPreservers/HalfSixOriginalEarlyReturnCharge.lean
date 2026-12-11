@@ -135,6 +135,24 @@ private theorem pieceTerminalProject_injOn {I J V : Type*}
     exact apart different parents (mem_pieceIncidences.mp jm).2 (mem_pieceIncidences.mp cm).2
   exact congrArg (·,t) same
 
+/-- Pull back a mask to occupied piece incidences. Disjoint siblings
+give at most one occupied preimage for each original incidence. -/
+theorem exists_occupied_lift_of_original_incidence_mask {I J V : Type*}
+    [DecidableEq I] [Fintype J] [Fintype V] [DecidableEq V]
+    {pieces : J → List V} (parent : J → I) (original : Finset (I × V))
+    (apart : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False) :
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      ∀ i x, (i,x) ∈ deleted ↔ x ∈ pieces i ∧ (parent i,x) ∈ original := by
+  classical
+  let project (cell : J × V) : I × V := (parent cell.1, cell.2)
+  let deleted := (pieceIncidences pieces univ).filter fun cell => project cell ∈ original
+  have injective : Set.InjOn project (↑deleted : Set (J × V)) :=
+    (pieceTerminalProject_injOn (parent := parent) (fun {_ _ _} => apart)).mono (filter_subset _ _)
+  refine ⟨deleted,filter_subset _ _,card_le_card_of_injOn project
+    (fun _ h => (mem_filter.mp h).2) injective,?_⟩
+  intro i x
+  simp [deleted,project,mem_pieceIncidences]
+
 /-- Pull back an original incidence mask. The pullback covers the
 nested terminals and erases each occupied incidence marked by the
 mask, at a charge of at most one per original incidence. -/
@@ -152,23 +170,17 @@ theorem exists_lifted_nested_terminal_cover_of_original_interior_cover {I J V : 
       (∀ i x, x ∈ pieces i → (parent i,x) ∈ original → (i,x) ∈ deleted) ∧
       ∀ j c t, EarlierNestedReturnTerminalPair rows pieces parent j c t →
         (j,t) ∈ deleted ∨ (c,t) ∈ deleted := by
-  classical
-  let project (cell : J × V) : I × V := (parent cell.1, cell.2)
-  let deleted := (pieceIncidences pieces univ).filter fun cell => project cell ∈ original
-  have injective : Set.InjOn project (↑deleted : Set (J × V)) :=
-    (pieceTerminalProject_injOn (parent := parent) (fun {_ _ _} => apart)).mono (filter_subset _ _)
-  refine ⟨deleted,filter_subset _ _,card_le_card_of_injOn project
-    (fun _ h => (mem_filter.mp h).2) injective,?_,?_⟩
-  · intro i x occupied removed
-    exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,occupied⟩,removed⟩
-  · intro j c t edge
-    have projected := edge.projects_interior mono (fun {_ _ _} => steps)
-    obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,_,_,_,last,_⟩ := edge
-    have allowed : eligible (parent j) := same ▸
-      splitParent different same (List.ne_nil_of_mem outer.1) (List.ne_nil_of_mem inner.1)
-    rcases covers (parent j) (parent c) t allowed projected with onRiver | onReturn
-    · exact Or.inl (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,inner.2.1⟩,onRiver⟩)
-    · exact Or.inr (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,last.2.1⟩,onReturn⟩)
+  obtain ⟨deleted,inside,cost,marked⟩ :=
+    exists_occupied_lift_of_original_incidence_mask parent original (fun {_ _ _} => apart)
+  refine ⟨deleted,inside,cost,fun i x occupied on => (marked i x).mpr ⟨occupied,on⟩,?_⟩
+  intro j c t edge
+  have projected := edge.projects_interior mono (fun {_ _ _} => steps)
+  obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,_,_,_,last,_⟩ := edge
+  have allowed : eligible (parent j) := same ▸
+    splitParent different same (List.ne_nil_of_mem outer.1) (List.ne_nil_of_mem inner.1)
+  rcases covers (parent j) (parent c) t allowed projected with onRiver | onReturn
+  · exact Or.inl ((marked j t).mpr ⟨inner.2.1,onRiver⟩)
+  · exact Or.inr ((marked c t).mpr ⟨last.2.1,onReturn⟩)
 
 /-- Lift a cover of original interior-return pairs into a cover on the
 actual pieces. Disjoint siblings charge each original incidence at most once. -/
@@ -1267,5 +1279,171 @@ theorem regularization_literal_output_average_half_six_of_quarter_rows_and_origi
     rows simple half unique hn hp few vertexMass dense pCap degree degreeBudget short
   exact (Nat.mul_le_mul_left _ (card_le_card (originalEarlierReturnArcTerminalsOn_subset rows _))).trans
     returnBudget
+
+/-- A consecutive split cannot form a nested return on two sibling pieces.
+With unique intersections, a mask meeting every corner pair cut by that
+split suffices to keep the half-six exclusion after erasure. -/
+theorem halfSix_erase_contiguous_of_crossing_corner_cover
+    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let pieces := splitListPaths rows L
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length := by
+  let J := ListBlockIndex rows L
+  let pieces := splitListPaths rows L
+  let parent (j : J) := j.fst
+  have mono : Monotone parent := by
+    intro i j le
+    rcases Sigma.Lex.le_def.mp le with h | ⟨h,_⟩
+    · exact h.le
+    · exact h.le
+  have simplePieces (j : J) : (pieces j).Nodup := List.filter_sublist.nodup (simple (parent j))
+  have steps {i : J} {x y : Fin n} (h : Before pieces i x y) : Before rows (parent i) x y :=
+    listBefore_of_sublist (paths := fun j : J => rows (parent j)) (simple (parent i)) List.filter_sublist h
+  have opposite {i j q : J} {x y : Fin n} (_same : parent i = parent j) (different : parent i ≠ parent q)
+      (forward : Before rows (parent i) x y) (backward : Before pieces q y x)
+      (_left : x ∈ pieces i) (_right : y ∈ pieces j) : i = j := by
+    have back := steps backward
+    exact (listBefore_ne forward (unique different forward.1 back.2.1 forward.2.1 back.1)).elim
+  obtain ⟨deleted,inside,card,marked⟩ := exists_occupied_lift_of_original_incidence_mask (pieces := pieces)
+    parent original (fun {_ _ _} => splitListPaths_disjoint)
+  let kept := erasePieceIncidences pieces deleted
+  have sameBlock {i j : J} {x y : Fin n} (same : parent i = parent j)
+      (first : x ∈ kept i) (last : y ∈ kept j) (corner : ThreeBridgeCornerPairOn rows (parent i) x y) : i = j := by
+    have firstOn := (mem_erasePieceIncidences.mp first).1
+    have lastOn := (mem_erasePieceIncidences.mp last).1
+    have agree : (rows (parent i)).idxOf x / L = (rows (parent i)).idxOf y / L := by
+      by_contra different
+      rcases covers (parent i) x y corner different with hit | hit
+      · exact (mem_erasePieceIncidences.mp first).2 ((marked i x).mpr ⟨firstOn,hit⟩)
+      · exact (mem_erasePieceIncidences.mp last).2 ((marked j y).mpr ⟨lastOn,same ▸ hit⟩)
+    have cross : x ∈ pieces j := by
+      change i.fst = j.fst at same
+      change (rows i.fst).idxOf x / L = (rows i.fst).idxOf y / L at agree
+      have dataX := mem_localPathBlock.mp firstOn
+      have dataY := mem_localPathBlock.mp lastOn
+      apply mem_localPathBlock.mpr
+      refine ⟨same ▸ dataX.1,?_⟩
+      exact (congrArg (fun k => (rows k).idxOf x / L) same.symm).trans
+        (agree.trans ((congrArg (fun k => (rows k).idxOf y / L) same).trans dataY.2))
+    by_contra different
+    exact splitListPaths_disjoint different same firstOn cross
+  have cornerSafe := fun (old : Bridge (Before rows) 1) (i j : J)
+      (same : parent i = parent j)
+      (role : (parent i = old.river ∧ old.vertex 0 ∈ kept i ∧ old.vertex 2 ∈ kept j) ∨
+        (parent i = old.arc 0 ∧ old.vertex 0 ∈ kept i ∧ old.vertex 1 ∈ kept j) ∨
+        (parent i = old.arc 1 ∧ old.arc 1 < old.arc 0 ∧
+          old.vertex 1 ∈ kept i ∧ old.vertex 2 ∈ kept j)) => show i = j from by
+    rcases role with ⟨r,x,z⟩ | ⟨a,x,y⟩ | ⟨a,early,x,y⟩
+    · exact sameBlock same x z ⟨old,Or.inl ⟨r,rfl,rfl⟩⟩
+    · exact sameBlock same x y ⟨old,Or.inr (Or.inl ⟨a,rfl,rfl⟩)⟩
+    · exact sameBlock same x y ⟨old,Or.inr (Or.inr ⟨a,early,rfl,rfl⟩)⟩
+  have noReturn (j c : J) (t : Fin n) (edge : EarlierNestedReturnTerminalPair rows pieces parent j c t) :
+      False := by
+    obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,start,stop,_,_,_⟩ := edge
+    rcases contiguousBlocks_separated (paths := rows) (width := L) different same with forward | reverse
+    · exact (forward outer.2.1 inner.2.1).2.2.asymm stop.2.2
+    · exact (reverse outer.1 inner.1).2.2.asymm start.2.2
+  obtain ⟨safe, tally⟩ :=
+    halfSix_erase_nested_terminal_cover_of_surviving_three_bridge_corners parent mono simplePieces
+      (fun {i x y} => @steps i x y) (fun {i j x} => @splitListPaths_disjoint _ _ _ rows L i j x)
+      (fun {i j q x y} => @opposite i j q x y) half deleted
+      (fun old {i j} => cornerSafe old i j) (fun j c t edge => (noReturn j c t edge).elim)
+  change (∑ i : J, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+    ∑ i : J, (pieces i).length at tally
+  rw [inter_eq_right.mpr inside] at tally
+  exact ⟨deleted,inside,card,safe,tally.trans (splitListPaths_size rows simple L)⟩
+
+/-- Count the nonempty blocks of the ordinary consecutive split. -/
+def occupiedContiguousPieceCount {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
+  (univ.filter fun j : ListBlockIndex rows L => splitListPaths rows L j ≠ []).card
+
+/-- For unique intersections, consecutive blocks need only a cover of
+the corner links cut by their boundaries. Charge the covering support
+and the nonempty block count to obtain the output-average caps. -/
+theorem regularization_list_output_average_half_six_of_contiguous_corner_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let M := ∑ i, (rows i).length
+  let J := ListBlockIndex rows L
+  let pieces := splitListPaths rows L
+  obtain ⟨deleted,_,cost,safe,ledger⟩ :=
+    halfSix_erase_contiguous_of_crossing_corner_cover rows simple half (fun {i j x y} => @unique i j x y) original covers
+  let kept := erasePieceIncidences pieces deleted
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
+  have occupied (i : J) (v : Fin n) (on : v ∈ kept i) : v ∈ vertices :=
+    support i.fst v (mem_localPathBlock.mp ((sub i).subset on)).1
+  have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤ D := by
+    apply le_trans (card_le_card (show occurrences (fun i => (kept i).toFinset) v ⊆
+      occurrences (fun i => (pieces i).toFinset) v from ?_)) ((splitListPaths_degree rows L v).trans (degree v))
+    intro i on
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp on))))
+  let active : Finset J := univ.filter fun j => pieces j ≠ []
+  have count : active.card = occupiedContiguousPieceCount rows L := rfl
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
+    regularization_list_output_average_peel_charge_after_caps_on_support (half := true) (k := 6)
+      kept (fun i => (sub i).nodup (List.filter_sublist.nodup (simple i.fst))) safe
+      vertices active (by simpa using card_le_univ vertices)
+      (count.le.trans rowFit) occupied
+      (fun i live => mem_filter.mpr ⟨mem_univ _,fun empty =>
+        live (List.sublist_nil.mp (empty ▸ sub i))⟩)
+      (fun i => (sub i).length_le.trans (localPathBlock_length _ (simple i.fst) positive i.snd.val)) keptDegree
+  have charged : 64*deleted.card+16*(D*vertices.card+L*active.card) ≤ 63*M :=
+    (Nat.add_le_add_right (Nat.mul_le_mul_left _ cost) _).trans (count.symm ▸ chargeBudget)
+  have chargeReal : (64:ℝ)*deleted.card+16*(D*vertices.card+L*active.card) ≤ 63*(M:ℝ) := by
+    exact_mod_cast charged
+  have massReal : (↑(∑ j, (kept j).length) : ℝ) + deleted.card = M := by exact_mod_cast ledger
+  have enough : M ≤ 64*(∑ i, (clean i).length) := by
+    exact_mod_cast (show (M:ℝ) ≤ 64*((∑ i, (clean i).length : ℕ):ℝ) by
+      linarith only [chargeReal,massReal,retained])
+  have after : (∑ j, (kept j).length) + deleted.card = M := ledger
+  exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+
+/-- The consecutive corner cover gives a distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_contiguous_corner_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_contiguous_corner_cover
+        rows simple half (fun {i j x y} => @unique i j x y) positive rowFit vertices support degree original covers chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 end OnlineReachabilityPreservers
