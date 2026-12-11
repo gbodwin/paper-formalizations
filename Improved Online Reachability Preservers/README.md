@@ -4231,6 +4231,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Adaptive charge from a fitted band and long packing](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L114)
   · [Cleaning from the average band and packing costs](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L131).
 
+  An increasing row and its reversal on the same \(8m\) labels
+  are full-bridge-free at every cutoff. At block width \(4m\),
+  offsets \((0,3m)\) and band width \(m>0\), the residual family
+  contains \(m\) disjoint opposite quartets, one per sixteenth
+  of the incidence mass. This rules out a uniform constant
+  bound of the form band width times packing size at most a
+  constant times mass across all phase profiles. Both zero
+  offsets align the cuts and give an empty active family for
+  these rows.
+
+  [All-cutoff full-bridge exclusion](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L44)
+  · [Disjoint residual opposite quartets](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L201)
+  · [Aligned zero offsets](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L225)
+  · [Failure of the uniform bound](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L274).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
