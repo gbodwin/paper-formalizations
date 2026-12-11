@@ -3762,6 +3762,33 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Distinct nonempty output with the local test](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L241)
   · [Strict width-three example](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L273).
 
+  For simple half-six-free rows with unique pairwise intersections,
+  replacing vertices by row-dependent copies creates a half-six
+  bridge exactly when an original terminal pattern retains all six
+  joins and separates the
+  two copies of its terminal. This gives an exact test for safe
+  shifted vertex phases within the label budget. In the ten-row
+  width-three example, the zero phase fits nine labels and breaks
+  a join away from the terminal. Every phase passing the local
+  terminal test uses at least ten labels.
+
+  For the output construction, keep only the safe vertex phases
+  within budget that admit a masked row phase within the path
+  budget. If at least one usable vertex phase exists, first average
+  the rounded charge over its feasible row phases for each usable
+  vertex phase. Then average these conditional means. If this mean is \(F\) and
+  \(M+RF\le RM\), the indexed witness retains \(M/R\) and the
+  distinct nonempty witness retains \(M/(18R)\). Both meet the two
+  original budgets and all four output-average caps.
+
+  [Exact six-join obstruction under vertex relabeling](OnlineReachabilityPreservers/HalfSixRankedVertexBlocks.lean#L297)
+  · [Exact safe vertex phases within budget](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L35)
+  · [Vertex phases that admit a masked row phase](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L49)
+  · [Indexed output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L65)
+  · [Distinct nonempty output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L91)
+  · [Strict nine-label example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L195)
+  · [Half-six exclusion in the example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L252).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
@@ -3852,11 +3879,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   copy. The vertex split at width five is safe, as is its subsequent
   path split at any width. Its first copy of the terminal has degree
   five, above the original degree cap of four.
-  [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L281)
-  · [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L297)
-  · [Widths four and five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L394)
-  · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L428)
-  · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L442).
+  [Exact test for the vertex split](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L176)
+  · [Sufficient test for both splits](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L192)
+  · [Widths four and five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L289)
+  · [Subsequent path split at width five](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L323)
+  · [Degree above the original cap](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L337).
 
   Allow the degree blocks to start at a different offset at each
   vertex. For each backward terminal pattern, keeping the river and
@@ -15402,7 +15429,7 @@ in the original occurrence order. The mask then removes the
 chosen incidence of the later copy. The row-side span conditions and
 the mass bound for the two masks still apply. This criterion concerns
 half-six split safety for the specified widths.
-[Extraction after deleting incidences](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L200)
+[Extraction after deleting incidences](OnlineReachabilityPreservers/HalfSixTerminalBlockTest.lean#L95)
 · [Terminal rank test](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L194)
 · [Degree-band safety](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L201)
 · [Two-axis safety](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L212).

@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.HalfSixDisjointTriangles
+import OnlineReachabilityPreservers.HalfSixRankedVertexBlocks
 import OnlineReachabilityPreservers.HalfSixUniqueSplitAudit
 
 /-! Standard vertex blocks create a half-six bridge exactly when a terminal pattern survives. -/
@@ -38,14 +39,6 @@ private theorem inCopy_mem {i : I} {v : V} (h : v ∈ paths i) :
     inCopy (width := width) h ∈ splitListVertices paths width i :=
   List.mem_map.mpr ⟨⟨v, h⟩, List.mem_attach _ _, rfl⟩
 
-private theorem inCopy_eq_iff {i j : I} {v : V} (hi : v ∈ paths i) (hj : v ∈ paths j) :
-    inCopy (width := width) hi = inCopy (width := width) hj ↔
-      listVertexBlockRank paths width i v = listVertexBlockRank paths width j v := by
-  constructor
-  · exact congrArg (fun x : ListVertexBlockIndex paths width => x.2.val)
-  · intro eq
-    exact congrArg (Sigma.mk v) (Fin.ext eq)
-
 private theorem blockRank_of_mem {i : I} {x : ListVertexBlockIndex paths width}
     (on : x ∈ splitListVertices paths width i) :
     listVertexBlockRank paths width i x.fst = x.2.val := by
@@ -80,120 +73,22 @@ theorem HalfSixTerminalPattern.not_halfFree_vertexBlocks {v : V} (p : HalfSixTer
     (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
     (live : p.SurvivesVertexBlocks width) :
     ¬ HalfBridgeFree (Before (splitListVertices paths width)) 6 := by
-  let b := p.triangle
-  have terminal : b.vertex (Fin.last 2) = v := p.terminal
-  have river : Before paths b.river (b.vertex 0) v := terminal ▸ b.riverStep
-  have first : Before paths (b.arc 0) (b.vertex 0) (b.vertex 1) := b.arcStep 0
-  have second : Before paths (b.arc 1) (b.vertex 1) v := terminal ▸ b.arcStep 1
-  obtain ⟨join0, join1, join2, join3, join4, join5, split⟩ := live
-  let x0 := inCopy (width := width) river.1
-  let x1 := inCopy (width := width) second.1
-  let x2 := inCopy (width := width) second.2.1
-  let x3 := inCopy (width := width) p.middleStep.1
-  let x4 := inCopy (width := width) p.inStep.1
-  let x5 := inCopy (width := width) river.2.1
-  have apart : x2 ≠ x5 := fun eq => split ((inCopy_eq_iff second.2.1 river.2.1).mp eq)
-  have sameCopy {i j : I} {u : V} (hi : u ∈ paths i) (hj : u ∈ paths j)
-      (eq : listVertexBlockRank paths width i u = listVertexBlockRank paths width j u) :
-      inCopy (width := width) hi ∈ splitListVertices paths width j := by
-    rw [(inCopy_eq_iff hi hj).mpr eq]
-    exact inCopy_mem hj
-  have keep0 : x0 ∈ splitListVertices paths width (b.arc 0) := sameCopy river.1 first.1 join0
-  have keep1 : x1 ∈ splitListVertices paths width (b.arc 0) := sameCopy second.1 first.2.1 join1.symm
-  have keep2 : x2 ∈ splitListVertices paths width (p.cycle 0) := sameCopy second.2.1 p.outStep.1 join2
-  have keep3 : x3 ∈ splitListVertices paths width (p.cycle 0) :=
-    sameCopy p.middleStep.1 p.outStep.2.1 join3.symm
-  have keep4 : x4 ∈ splitListVertices paths width (p.cycle 1) :=
-    sameCopy p.inStep.1 p.middleStep.2.1 join4.symm
-  have keep5 : x5 ∈ splitListVertices paths width (p.cycle 2) :=
-    sameCopy river.2.1 p.inStep.2.1 join5.symm
-  have xa : b.vertex 0 ≠ p.firstCorner := by
-    intro equal
-    have same := unique (p.river_ne_cycle 0) river.1 (equal ▸ p.outStep.2.1)
-      river.2.1 p.outStep.1
-    exact listBefore_ne river same
-  have xb : b.vertex 0 ≠ p.secondCorner := by
-    intro equal
-    have same := unique (p.river_ne_cycle 2) river.1 (equal ▸ p.inStep.1)
-      river.2.1 p.inStep.2.1
-    exact listBefore_ne river same
-  have ya : b.vertex 1 ≠ p.firstCorner := by
-    intro equal
-    have same := unique (p.arc_ne_cycle 1 0) second.1 (equal ▸ p.outStep.2.1)
-      second.2.1 p.outStep.1
-    exact listBefore_ne second same
-  have yb : b.vertex 1 ≠ p.secondCorner := by
-    intro equal
-    have same := unique (p.arc_ne_cycle 1 2) second.1 (equal ▸ p.inStep.1)
-      second.2.1 p.inStep.2.1
-    exact listBefore_ne second same
-  let old : Fin 5 → V := ![b.vertex 0, b.vertex 1, v, p.firstCorner, p.secondCorner]
-  have oldInj : Function.Injective old := by
-    intro i j eq
-    fin_cases i <;> fin_cases j <;> simp [old] at eq ⊢ <;>
-      first
-      | exact listBefore_ne first eq
-      | exact listBefore_ne first eq.symm
-      | exact listBefore_ne river eq
-      | exact listBefore_ne river eq.symm
-      | exact listBefore_ne second eq
-      | exact listBefore_ne second eq.symm
-      | exact listBefore_ne p.outStep eq
-      | exact listBefore_ne p.outStep eq.symm
-      | exact listBefore_ne p.middleStep eq
-      | exact listBefore_ne p.middleStep eq.symm
-      | exact listBefore_ne p.inStep eq
-      | exact listBefore_ne p.inStep eq.symm
-      | exact xa eq
-      | exact xa eq.symm
-      | exact xb eq
-      | exact xb eq.symm
-      | exact ya eq
-      | exact ya eq.symm
-      | exact yb eq
-      | exact yb eq.symm
-  let vertices : Fin 6 → ListVertexBlockIndex paths width := ![x0, x1, x2, x3, x4, x5]
-  let arcs : Fin 5 → I := ![b.arc 0, b.arc 1, p.cycle 0, p.cycle 1, p.cycle 2]
-  let forget : Fin 6 → Fin 5 := ![0, 1, 2, 3, 4, 2]
-  have projection (i : Fin 6) : (vertices i).fst = old (forget i) := by
-    fin_cases i <;> rfl
-  have distinctVertices : Function.Injective vertices := by
-    intro i j same
-    have eq := oldInj ((projection i).symm.trans ((congrArg Sigma.fst same).trans (projection j)))
-    fin_cases i <;> fin_cases j <;> simp [forget] at eq ⊢ <;>
-      first | exact apart same | exact apart same.symm
-  have distinctArcs : Function.Injective arcs := by
-    intro i j same
-    fin_cases i <;> fin_cases j <;> simp [arcs] at same ⊢ <;>
-      first
-      | exact (by decide : (0 : Fin 2) ≠ 1) (b.distinctArcs same)
-      | exact (by decide : (1 : Fin 2) ≠ 0) (b.distinctArcs same)
-      | exact p.arc_ne_cycle _ _ same
-      | exact p.arc_ne_cycle _ _ same.symm
-      | exact (by decide : (0 : Fin 3) ≠ 1) (p.distinctCycleRows same)
-      | exact (by decide : (0 : Fin 3) ≠ 2) (p.distinctCycleRows same)
-      | exact (by decide : (1 : Fin 3) ≠ 0) (p.distinctCycleRows same)
-      | exact (by decide : (1 : Fin 3) ≠ 2) (p.distinctCycleRows same)
-      | exact (by decide : (2 : Fin 3) ≠ 0) (p.distinctCycleRows same)
-      | exact (by decide : (2 : Fin 3) ≠ 1) (p.distinctCycleRows same)
-  have river_ne_arc (i : Fin 5) : b.river ≠ arcs i := by
-    fin_cases i
-    · exact b.river_ne_arc 0
-    · exact b.river_ne_arc 1
-    · exact p.river_ne_cycle 0
-    · exact p.river_ne_cycle 1
-    · exact p.river_ne_cycle 2
-  let witness : Bridge (Before (splitListVertices paths width)) 4 := by
-    refine ⟨vertices, arcs, b.river, distinctVertices, distinctArcs, river_ne_arc,
-      lift_step (inCopy_mem river.1) (inCopy_mem river.2.1) (simple b.river) river, ?_⟩
-    intro i
-    fin_cases i
-    · exact lift_step keep0 keep1 (simple (b.arc 0)) first
-    · exact lift_step (inCopy_mem second.1) (inCopy_mem second.2.1) (simple (b.arc 1)) second
-    · exact lift_step keep2 keep3 (simple (p.cycle 0)) p.outStep
-    · exact lift_step (inCopy_mem p.middleStep.1) keep4 (simple (p.cycle 1)) p.middleStep
-    · exact lift_step (inCopy_mem p.inStep.1) keep5 (simple (p.cycle 2)) p.inStep
-  exact fun free => free (by decide) witness p.earlier
+  let copy (i : I) (x : V) : ListVertexBlockIndex paths width :=
+    ⟨x,⟨listVertexBlockRank paths width i x,
+      by
+        apply Nat.lt_succ_of_le (Nat.div_le_div_right ?_)
+        exact card_le_card (filter_subset _ _)⟩⟩
+  have sameCopy {i j : I} {x : V} : copy i x = copy j x ↔
+      listVertexBlockRank paths width i x = listVertexBlockRank paths width j x := by
+    exact ⟨congrArg (fun c : ListVertexBlockIndex paths width => c.snd.val),
+      fun h => congrArg (Sigma.mk x) (Fin.ext h)⟩
+  have lifts {i x y} (step : Before paths i x y) :
+      Before (splitListVertices paths width) i (copy i x) (copy i y) :=
+    lift_step (inCopy_mem step.1) (inCopy_mem step.2.1) (simple i) step
+  obtain ⟨join0,join1,join2,join3,join4,join5,split⟩ := live
+  exact p.not_halfFree_of_copy_joins copy Sigma.fst (fun _ _ => rfl) (fun {_ _ _} => lifts)
+    (fun {_ _ _ _} => unique) ⟨sameCopy.mpr join0,sameCopy.mpr join1,sameCopy.mpr join2,
+      sameCopy.mpr join3,sameCopy.mpr join4,sameCopy.mpr join5,fun eq => split (sameCopy.mp eq)⟩
 
 /-- At cutoff six, an obstruction surviving deletion provides an original
 terminal pattern and its two distinct, retained terminal occurrences. -/
