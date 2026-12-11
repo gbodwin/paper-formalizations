@@ -412,4 +412,102 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_hermitian_budgets (F : T
       (fun i => (lengths i).2) degrees balance.2 upper
   exact ⟨paths,distinct,valid,half,maximal,rows,injective,present,free,mass.trans balance.1,lower,retain,caps⟩
 
+/-- Restrict the Hermitian layer and slope sets independently. Each selected
+line keeps one point in each selected layer, and each selected point keeps
+one line with each selected slope. Both incidence orientations exclude
+full bridges through size three. -/
+theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ}
+    (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
+    (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
+    (shape : let q := Fintype.card F
+      (n = layers*q^5 ∧ p = slopes*q^5 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^5 ∧ p = layers*q^5 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows := by
+  classical
+  let q := Fintype.card F
+  obtain ⟨ν,avoids⟩ := exists_missing_quadratic_value (F := F)
+  let E := HermitianExtension F ν
+  let : Fact (∀ r : F, r^2 ≠ ν+(-1)*r) := ⟨fun r eq => avoids r (by linear_combination eq)⟩
+  let : Fintype E := Fintype.ofEquiv (F × F) (QuadraticAlgebra.equivProd ν (-1)).symm
+  have extensionCard : Fintype.card E = q^2 := by
+    rw [Fintype.card_congr (QuadraticAlgebra.equivProd ν (-1)), Fintype.card_prod, pow_two]
+  have layerFits : layers ≤ Fintype.card E := by rw [extensionCard]; exact layersFit
+  have slopeFits : slopes ≤ Fintype.card (E × F) := by
+    rw [Fintype.card_prod, extensionCard]
+    exact slopesFit
+  let layer (i : Fin layers) : E := (Fintype.equivFin E).symm (Fin.castLE layerFits i)
+  let slope (j : Fin slopes) : E × F := (Fintype.equivFin (E × F)).symm (Fin.castLE slopeFits j)
+  have layerInjective : Function.Injective layer :=
+    (Fintype.equivFin E).symm.injective.comp (Fin.castLE_injective _)
+  have slopeInjective : Function.Injective slope :=
+    (Fintype.equivFin (E × F)).symm.injective.comp (Fin.castLE_injective _)
+  let X := Fin layers × E × E × F
+  let I := Fin slopes × E × E × F
+  let point (v : X) : AffineHermitianPoint F ν := (layer v.1, v.2)
+  let line (r : I) : AffineHermitianLine F ν :=
+    ((slope r.1).1, r.2.1, r.2.2.1, (slope r.1).2, r.2.2.2)
+  have pointInjective : Function.Injective point := by
+    intro a b eq
+    exact Prod.ext (layerInjective (congrArg (fun x : AffineHermitianPoint F ν => x.1) eq))
+      (congrArg (fun x : AffineHermitianPoint F ν => x.2) eq)
+  have lineInjective : Function.Injective line := by
+    intro a b eq
+    have slopeEq : slope a.1 = slope b.1 := Prod.ext
+      (congrArg (fun r : AffineHermitianLine F ν => r.1) eq)
+      (congrArg (fun r : AffineHermitianLine F ν => r.2.2.2.1) eq)
+    exact Prod.ext (slopeInjective slopeEq)
+      (congrArg (fun r : AffineHermitianLine F ν => (r.2.1,r.2.2.1,r.2.2.2.2)) eq)
+  let hit (r : I) (x : X) := hermitianHit (line r) (point x)
+  have pairUnique : IncidencePairUnique hit := by
+    intro a b x y apart ax ay bx by_
+    exact lineInjective (hermitianHit_unique (pointInjective.ne apart) ax ay bx by_)
+  have noTriangle : IncidenceNoTriangle hit := by
+    intro a b r x y z ab ra rb xy yz xz ax ay by_ bz rx rz
+    exact hermitianHit_noTriangle (lineInjective.ne ab) (lineInjective.ne ra) (lineInjective.ne rb)
+      (pointInjective.ne xy) (pointInjective.ne yz) (pointInjective.ne xz) ax ay by_ bz rx rz
+  have rowSize (r : I) : (univ.filter (hit r)).card = layers := by
+    let pointAt (j : Fin layers) : X := (j, (hermitianEncode (hermitianLinePoint (line r) (layer j))).2)
+    have on (j : Fin layers) : hit r (pointAt j) := hermitianHit_at (line r) _
+    have census : univ.filter (hit r) = univ.image pointAt := by
+      ext x
+      simp only [mem_filter,mem_image,mem_univ,true_and]
+      constructor
+      · intro hx
+        exact ⟨x.1, pointInjective (hermitianHit_point_unique (on x.1) hx rfl)⟩
+      · rintro ⟨j,rfl⟩
+        exact on j
+    rw [census,card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq),card_univ,Fintype.card_fin]
+  have vertexSize (x : X) : (univ.filter (fun r => hit r x)).card = slopes := by
+    let lineAt (j : Fin slopes) : I :=
+      let r := hermitianLineThrough (point x) (slope j)
+      (j, r.2.1, r.2.2.1, r.2.2.2.2)
+    have on (j : Fin slopes) : hit (lineAt j) x := hermitianLineThrough_hit (point x) _
+    have census : univ.filter (fun r => hit r x) = univ.image lineAt := by
+      ext r
+      simp only [mem_filter,mem_image,mem_univ,true_and]
+      constructor
+      · intro hr
+        exact ⟨r.1, lineInjective (hermitianHit_line_unique (on r.1) hr rfl rfl)⟩
+      · rintro ⟨j,rfl⟩
+        exact on j
+    rw [census,card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq),card_univ,Fintype.card_fin]
+  have vertexCard : Fintype.card X = layers*q^5 := by
+    simp only [X, Fintype.card_prod, Fintype.card_fin, extensionCard]
+    change layers*(q^2*(q^2*q)) = _
+    ring
+  have rowCard : Fintype.card I = slopes*q^5 := by
+    simp only [I, Fintype.card_prod, Fintype.card_fin, extensionCard]
+    change slopes*(q^2*(q^2*q)) = _
+    ring
+  rcases shape with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩
+  · exact fullThreeRows_of_finiteIncidence hit pairUnique noTriangle vertexCard rowCard rowSize vertexSize layersTwo
+  · exact fullThreeRows_of_finiteIncidence (fun x r => hit r x)
+      (IncidencePairUnique.swap (hit := hit) pairUnique) (IncidenceNoTriangle.swap (hit := hit) noTriangle)
+      rowCard vertexCard vertexSize rowSize slopesTwo
+
 end OnlineReachabilityPreservers

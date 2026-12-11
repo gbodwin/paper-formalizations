@@ -689,7 +689,7 @@ theorem localOrderDistinctExtremal_full_three_at_quadratic_scale (A : ℕ) (Apos
     free, caps, mass.trans product⟩
 
 /-- At cutoff three, budgets whose seventh and eighth powers are within a
-fixed factor have a regular Hermitian full witness carrying a constant share of
+fixed factor have a regular full witness carrying a constant share of
 the literal half maximum. All caps use the witness's own averages. -/
 theorem localOrderDistinctExtremal_full_three_at_hermitian_scale (A : ℕ) (Apos : 0 < A)
     {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
@@ -724,5 +724,208 @@ theorem localOrderDistinctExtremal_full_three_at_hermitian_scale (A : ℕ) (Apos
   obtain ⟨rows, unique, sizes, free, mass, _, caps⟩ := hermitian_full_three_rows F sized
   exact ⟨rows, unique, fun i => ⟨List.length_pos_iff.mp ((sizes i).2.symm ▸ lenPos), (sizes i).1⟩,
     free, caps, mass.trans product⟩
+
+private theorem hermitian_restricted_mass_bounds {q : ℕ} (large : 4 ≤ q) :
+    let W := (q^2-1)*(q^3-1)*q^5
+    W ≤ q^10 ∧ q^10 ≤ W+2*q^8 ∧ q^10 ≤ 2*W := by
+  let W := (q^2-1)*(q^3-1)*q^5
+  have qPos : 0 < q := by omega
+  have sqPos : 1 ≤ q^2 := one_le_pow₀ (by omega)
+  have cubePos : 1 ≤ q^3 := one_le_pow₀ (by omega)
+  have scale : W+q^7+q^8 = q^10+q^5 := by
+    have e : ((q^2-1)+1)*((q^3-1)+1)*q^5 = q^10 := by
+      rw [Nat.sub_add_cancel sqPos, Nat.sub_add_cancel cubePos]
+      ring
+    have first : (q^2-1)*q^5+q^5 = q^7 := by
+      calc
+        _ = ((q^2-1)+1)*q^5 := by ring
+        _ = _ := by rw [Nat.sub_add_cancel sqPos]; ring
+    have second : (q^3-1)*q^5+q^5 = q^8 := by
+      calc
+        _ = ((q^3-1)+1)*q^5 := by ring
+        _ = _ := by rw [Nat.sub_add_cancel cubePos]; ring
+    have expand : ((q^2-1)+1)*((q^3-1)+1)*q^5 =
+        W+((q^2-1)*q^5+q^5)+((q^3-1)*q^5+q^5)-q^5 := by
+      have same : W+((q^2-1)*q^5+q^5)+((q^3-1)*q^5+q^5) =
+          ((q^2-1)+1)*((q^3-1)+1)*q^5+q^5 := by dsimp [W]; ring
+      rw [same, Nat.add_sub_cancel]
+    omega
+  have qFive : q^5 ≤ q^7 := Nat.pow_le_pow_right qPos (by decide)
+  have qSeven : q^7 ≤ q^8 := Nat.pow_le_pow_right qPos (by decide)
+  have qEight : 4*q^8 ≤ q^10 := calc
+    _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
+    _ = _ := by ring
+  omega
+
+/-- The residual mass bound for budgets up to nine eighths above either
+full Hermitian budget. This uses a seed with one fewer layer and one
+fewer slope. -/
+theorem half_three_mass_le_four_near_hermitian_budgets {n p N P q cutoff : ℕ} (large : 4 ≤ q)
+    (shape : (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nBounds : N ≤ n ∧ 8*n ≤ 9*N) (pBounds : P ≤ p ∧ 8*p ≤ 9*P)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*((q^2-1)*(q^3-1)*q^5) := by
+  have qPos : 0 < q := by omega
+  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nBounds.1
+  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pBounds.1
+  have smaller : q^7 ≤ q^8 := Nat.pow_le_pow_right qPos (by decide)
+  have envelope : N ≤ q^8 ∧ P ≤ q^8 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact ⟨smaller,le_rfl⟩
+    · exact ⟨le_rfl,smaller⟩
+  have volume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have nCap := nBounds.2.trans (Nat.mul_le_mul_left 9 envelope.1)
+  have pCap := pBounds.2.trans (Nat.mul_le_mul_left 9 envelope.2)
+  have charge : 8*(4*n+p) ≤ 45*q^8 := by omega
+  have product : 64*(n*p) ≤ 81*q^15 := calc
+    _ = (8*n)*(8*p) := by ring
+    _ ≤ (9*N)*(9*P) := Nat.mul_le_mul nBounds.2 pBounds.2
+    _ = 81*(N*P) := by ring
+    _ = _ := by rw [volume]
+  have square : 64^2*(n*p)^2 ≤ 81^2*q^30 := calc
+    _ = (64*(n*p))^2 := by ring
+    _ ≤ (81*q^15)^2 := Nat.pow_le_pow_left product 2
+    _ = _ := by ring
+  let M := ∑ i, (paths i).length
+  let W := (q^2-1)*(q^3-1)*q^5
+  let S := M-M/4-(4*n+p)
+  have balance : q^10 ≤ W+2*q^8 := (hermitian_restricted_mass_bounds large).2.1
+  have cube : S^3 ≤ 6*(n*p)^2 :=
+    half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three 3
+  by_contra! excess
+  have scale : 93*q^8 ≤ 6*q^10 := calc
+    _ ≤ (6*q^2)*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
+    _ = _ := by ring
+  have floor : 4*(M/4) ≤ M := Nat.mul_div_le _ _
+  have gap : 9*q^10 < 4*S := by dsimp only [S]; omega
+  have cap : 64^2*(4*S)^3 ≤ 64^2*(9*q^10)^3 := calc
+    _ = 4^3*(64^2*S^3) := by ring
+    _ ≤ (4^3*6)*(64^2*(n*p)^2) := by
+      convert Nat.mul_le_mul_left (4^3) (Nat.mul_le_mul_left (64^2) cube) using 1
+      ring
+    _ ≤ (4^3*6)*(81^2*q^30) := Nat.mul_le_mul_left _ square
+    _ = (4^3*6*81^2)*q^30 := by ring
+    _ ≤ (64^2*9^3)*q^30 := Nat.mul_le_mul_right _ (by decide)
+    _ = _ := by ring
+  exact (not_lt_of_ge cap) (Nat.mul_lt_mul_of_pos_left
+    (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0)) (by decide))
+
+/-- When both budgets are within nine eighths of either full Hermitian
+budget, a regular restricted witness has all four caps at the starting
+averages of the exact literal half maximum. -/
+theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F : Type*)
+    [Field F] [Fintype F] (large : 4 ≤ Fintype.card F) {n p N P : ℕ}
+    (shape : let q := Fintype.card F; (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nBounds : N ≤ n ∧ 8*n ≤ 9*N) (pBounds : P ≤ p ∧ 8*p ≤ 9*P) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      let q := Fintype.card F
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) = (q^2-1)*(q^3-1)*q^5 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  change (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7) at shape
+  have qLarge : 4 ≤ q := large
+  let a := q^2-1
+  let b := q^3-1
+  let W := a*b*q^5
+  have qPos : 0 < q := Fintype.card_pos
+  have qSquare : 16 ≤ q^2 := Nat.pow_le_pow_left qLarge 2
+  have aTwo : 2 ≤ a := by dsimp [a]; omega
+  have bTwo : 2 ≤ b := by
+    have scale : q^2 ≤ q^3 := Nat.pow_le_pow_right qPos (by decide)
+    dsimp [a,b] at *; omega
+  have aFits : a ≤ q^2 := Nat.sub_le _ _
+  have bFits : b ≤ q^3 := Nat.sub_le _ _
+  have aRoom : a*q^5+q^5 = q^7 := by
+    calc
+      _ = (a+1)*q^5 := by ring
+      _ = _ := by
+        rw [show a+1 = q^2 from Nat.sub_add_cancel (one_le_pow₀ (by omega))]
+        ring
+  have bRoom : b*q^5+q^5 = q^8 := by
+    calc
+      _ = (b+1)*q^5 := by ring
+      _ = _ := by
+        rw [show b+1 = q^3 from Nat.sub_add_cancel (one_le_pow₀ (by omega))]
+        ring
+  obtain ⟨v,r,len,deg,fieldShape,vFit,rFit,spare,lenPos,measure⟩ :
+      ∃ v r len deg : ℕ,
+        ((v = a*q^5 ∧ r = b*q^5 ∧ len = a ∧ deg = b) ∨
+          (v = b*q^5 ∧ r = a*q^5 ∧ len = b ∧ deg = a)) ∧
+        v ≤ N ∧ r ≤ P ∧ q^5 ≤ N-v ∧ 0 < len ∧ N*deg ≤ q^10 ∧ P*len ≤ q^10 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · refine ⟨a*q^5,b*q^5,a,b,Or.inl ⟨rfl,rfl,rfl,rfl⟩,
+        by omega,by omega,by omega,by omega,?_,?_⟩
+      · exact (Nat.mul_le_mul_left _ bFits).trans_eq (by ring)
+      · exact (Nat.mul_le_mul_left _ aFits).trans_eq (by ring)
+    · refine ⟨b*q^5,a*q^5,b,a,Or.inr ⟨rfl,rfl,rfl,rfl⟩,
+        by omega,by omega,by omega,by omega,?_,?_⟩
+      · exact (Nat.mul_le_mul_left _ aFits).trans_eq (by ring)
+      · exact (Nat.mul_le_mul_left _ bFits).trans_eq (by ring)
+  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nBounds.1
+  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pBounds.1
+  have pOuter : P ≤ q^8 := by
+    rcases shape with ⟨_,rfl⟩ | ⟨_,rfl⟩
+    · exact le_rfl
+    · exact Nat.pow_le_pow_right qPos (by decide)
+  have spareInOriginal : q^5 ≤ n-v := spare.trans (Nat.sub_le_sub_right nBounds.1 _)
+  have reserve : p ≤ (n-v)^2/4 := by
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+    have pBound := pBounds.2.trans (Nat.mul_le_mul_left 9 pOuter)
+    calc
+      _ ≤ 9*q^8 := by omega
+      _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
+      _ = (q^5)^2 := by ring
+      _ ≤ _ := Nat.pow_le_pow_left spareInOriginal _
+  obtain ⟨rows,unique,lengths,free,mass,degrees,_⟩ :=
+    hermitian_full_three_rows_on_slopes_and_layers F aTwo bTwo aFits bFits fieldShape
+  have present (i) : rows i ≠ [] ∧ (rows i).Nodup :=
+    ⟨List.length_pos_iff.mp ((lengths i).2.symm ▸ lenPos),(lengths i).1⟩
+  obtain ⟨padded,paddedDistinct,paddedValid,paddedFree,paddedMass⟩ :=
+    literal_full_extend_with_reserve rows unique present free (vFit.trans nBounds.1) (rFit.trans pBounds.1) reserve
+  obtain ⟨paths,distinct,valid,half,best,_,_⟩ :=
+    localOrderDistinctExtremal_isDense (k := 3) true hp ⟨padded,paddedDistinct,paddedValid,paddedFree.halfFree⟩
+  let M := ∑ i, (paths i).length
+  have pairBalance : v*deg = W ∧ r*len = W := by
+    rcases fieldShape with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩ <;> constructor <;> dsimp only [W] <;> ring
+  have exactMass : (∑ i, (rows i).length) = W := mass.trans pairBalance.2
+  have retain : (∑ i, (rows i).length) ≤ M :=
+    paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree)
+  have lower : W ≤ M := exactMass.symm.trans_le retain
+  have upper : M ≤ 4*W := half_three_mass_le_four_near_hermitian_budgets large shape nBounds pBounds
+    paths (fun i => (valid i).2) half le_rfl
+  have scale : q^10 ≤ 2*W := (hermitian_restricted_mass_bounds large).2.2
+  have capsAt {budget ambient actual width : ℕ} (pos : 0 < budget) (fit : actual ≤ budget)
+      (near : 8*budget ≤ 9*ambient) (actualMass : actual*width = W) (capacity : ambient*width ≤ q^10) :
+      (M:ℝ)/(4*(budget:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/budget := by
+    have enough : W ≤ budget*width := actualMass.symm.trans_le (Nat.mul_le_mul_right _ fit)
+    have limited : 8*(budget*width) ≤ 9*q^10 := calc
+      _ = (8*budget)*width := by ring
+      _ ≤ (9*ambient)*width := Nat.mul_le_mul_right _ near
+      _ = 9*(ambient*width) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left _ capacity
+    have lengthCap : budget*width ≤ 4*M := by omega
+    have realPos : (0:ℝ) < budget := Nat.cast_pos.mpr pos
+    have lowerReal : (M:ℝ) ≤ 4*((budget:ℝ)*width) :=
+      by exact_mod_cast upper.trans (Nat.mul_le_mul_left 4 enough)
+    have upperReal : (budget:ℝ)*width ≤ 4*(M:ℝ) := by exact_mod_cast lengthCap
+    refine ⟨(div_le_iff₀ (by positivity)).mpr ?_, (le_div_iff₀ realPos).mpr ?_⟩
+    · convert lowerReal using 1
+      ring
+    · simpa only [mul_comm (width:ℝ)] using upperReal
+  have caps : frozenListCaps n p M rows := by
+    simp only [frozenListCaps,degrees,fun i => (lengths i).2]
+    exact ⟨fun _ => capsAt hn (vFit.trans nBounds.1) nBounds.2 pairBalance.1 measure.1,
+      fun _ => capsAt hp (rFit.trans pBounds.1) pBounds.2 pairBalance.2 measure.2⟩
+  exact ⟨paths,distinct,valid,half,best,v,vFit.trans nBounds.1,r,rFit.trans pBounds.1,rows,unique,present,
+    free,exactMass,retain,exactMass ▸ upper,caps⟩
 
 end OnlineReachabilityPreservers

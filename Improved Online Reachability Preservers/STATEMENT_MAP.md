@@ -9640,6 +9640,18 @@ times the witness mass. The witness fits both budgets and meets
 all four caps at its own averages.
 [Cutoff three in the Hermitian power range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L694).
 
+A narrower Hermitian range also gives the starting-average caps.
+For a field of order \(q\ge4\), take either budget pair
+\((q^7,q^8)\) or its transpose and allow each budget to grow by
+a factor up to \(9/8\). Independently restrict the layers and
+slopes to \(q^2-1\) and \(q^3-1\) choices. The resulting
+regular full-three family has mass \(W=(q^2-1)(q^3-1)q^5\).
+At least \(q^5\) labels remain for exact-count padding in either
+orientation. The literal half maximum lies in \([W,4W]\),
+and the restricted full witness fits both budgets and satisfies
+the four caps at the half maximum's starting averages.
+[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L763) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L817).
+
 
 The literal exact-count domains differ. At four vertices and eleven rows,
 the half family consists of four singletons and seven directed comparisons.
