@@ -4289,6 +4289,29 @@ under the same sparse row and retention bounds.
 · [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L180)
 · [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L194).
 
+On an opposite comparison graph with opposite signs at
+the ends of every edge, the required origin sums become
+differences of vertex potentials. Prescribed differences can
+be realized precisely when their sum along each directed
+closed walk vanishes. For modular origins and edge centers
+with bounded reflected-rank error, this compatibility
+condition gives a phase assignment and the earlier
+conditional two-sided cleaning criterion.
+
+Two families with the same opposite four-cycle are
+half-bridge-free at every cutoff. At width four, one has
+a compatible reflection alignment. Adding one label to
+a single row changes one reflected rank sum and makes
+exact reflection alignment impossible at that width.
+
+[Closed-walk criterion for vertex potentials](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L47)
+· [Closed-walk criterion for signed edge sums](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L89)
+· [Bounded-error cleaning under cycle compatibility](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L179)
+· [All-cutoff half-bridge exclusion for the examples](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L230)
+· [The common opposite four-cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L243)
+· [Compatible reflected phases](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L250)
+· [Incompatible reflected phases after adding a label](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L265).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
