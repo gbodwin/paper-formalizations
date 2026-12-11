@@ -6703,7 +6703,7 @@ conclusion at cutoff three to \(\max(n,p)\le2\min(n,p)\)
 when \(\min(n,p)\ge8192^3\). The full witness meets both budgets
 and all four starting caps, with mass in \([M/16,M]\) at the literal
 half maximum.
-[Starting-average witness at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L488).
+[Starting-average witness at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L489).
 
 At the same minimum budget \(8192^3\), the cutoff-three result
 extends to \(5\max(n,p)\le11\min(n,p)\). The field scale is chosen
@@ -6712,7 +6712,7 @@ witness still meets the four caps at the literal half maximum's
 starting averages, fits both original budgets, and retains at least
 one sixteenth of that maximum.
 [Half mass estimate at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L71)
-· [Starting caps at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L441).
+· [Starting caps at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L442).
 
 When the smaller budget is at least \(131{,}072^3\), the same
 conclusion holds throughout \(2\max(n,p)\le5\min(n,p)\). The
@@ -6722,7 +6722,18 @@ The full witness still fits both original budgets, meets all four
 starting-average caps, and retains at least one sixteenth of the
 literal half maximum.
 [Half mass estimate at ratio five halves](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L102)
-· [Starting caps at ratio five halves](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L465).
+· [Starting caps at ratio five halves](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L466).
+
+When the path budget is at least the vertex budget, the cutoff-three
+comparison holds throughout \(n\le p\le8n\) for
+\(n\ge65{,}536^3\). Use the Wenger slope groups in both directions
+as needed. The field scale can switch when the vertex budget needs
+another layer. The regular full witness fits both original budgets,
+satisfies all four starting-average caps, and retains at least
+one sixteenth of the literal half maximum.
+[Select the field scale](OnlineReachabilityPreservers/PathHeavyWengerFullThree.lean#L97)
+· [Control the half-three mass in the two load scales](OnlineReachabilityPreservers/PathHeavyWengerFullThree.lean#L55)
+· [Literal comparison for path budgets through eight times the vertex budget](OnlineReachabilityPreservers/PathHeavyWengerFullThree.lean#L227).
 
 For a finite field of order \(q\ge5\), cutoff three also admits the
 starting-average conclusion at \((n,p)=(q^4,q^5)\) and \((q^5,q^4)\).

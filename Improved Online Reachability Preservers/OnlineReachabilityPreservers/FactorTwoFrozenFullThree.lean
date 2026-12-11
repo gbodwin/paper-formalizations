@@ -273,8 +273,9 @@ private theorem exists_layer_width_with_reserve {a b q slopes : ℕ}
         _ ≤ (layers+2)*a := Nat.mul_le_mul_left _ budget
         _ = _ := by ring
 
-private theorem literal_full_three_with_spare_layer {n p v r q : ℕ} (large : 16 ≤ q)
-    (reserve : v+q^2 ≤ n) (pathsFit : r ≤ p) (pathCap : p ≤ 4*q^3)
+/-- A spare layer supplies distinct padding rows for the literal half benchmark. -/
+theorem literal_full_three_with_spare_layer {n p v r q : ℕ} (large : 16 ≤ q)
+    (reserve : v+q^2 ≤ n) (pathsFit : r ≤ p) (pathCap : p ≤ 8*q^3)
     (rows : Fin r → List (Fin v)) (injective : Function.Injective rows)
     (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : BridgeFree (Before rows) 3) :
     ∃ candidate : Fin p → List (Fin n), Function.Injective candidate ∧
@@ -292,7 +293,7 @@ private theorem literal_full_three_with_spare_layer {n p v r q : ℕ} (large : 1
     _ ≤ (spare/2)*(2*(spare-spare/2)) := Nat.mul_le_mul firstSide secondSide
     _ = _ := by ring
   have enough : extra ≤ spare+2*((spare/2)*(spare-spare/2)) := by
-    have extraCap : extra ≤ 4*q^3 := (Nat.sub_le _ _).trans pathCap
+    have extraCap : extra ≤ 8*q^3 := (Nat.sub_le _ _).trans pathCap
     omega
   have vertexSum : v+spare = n := Nat.add_sub_of_le (by omega)
   have pathSum : r+extra = p := Nat.add_sub_of_le pathsFit
@@ -379,7 +380,7 @@ private theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_of_
         _ = (layers+1)*q^2 := by dsimp only [V]; ring
         _ ≤ b := reserve
         _ = _ := nv.symm
-      have pathCap : p ≤ 4*q^3 := by change 64*a ≤ 255*q^3 at globalEnvelope; omega
+      have pathCap : p ≤ 8*q^3 := by change 64*a ≤ 255*q^3 at globalEnvelope; omega
       exact literal_full_three_with_spare_layer (by omega) spare fit.2 pathCap rows injective present free
     · have rowLe : p ≤ n := by omega
       simpa only [one_mul] using exists_literal_full_disjoint_copies_with_singletons (t := 1)
