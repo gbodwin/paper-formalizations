@@ -10390,3 +10390,33 @@ covers strict conflicts with two river certificates whose lengths fit
 the combined bound.
 
 [Closed walk within the detours](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L167) · [Shortest cycle with supported labels and rows](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L329) · [Short cycle from conflicting rivers](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L399) · [Opposite pair or directed triangle](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L445).
+
+### Consecutive splitting without short directed cycles
+
+A bridge of size at most the cutoff on convex disjoint row pieces
+either projects to an old bridge or gives a directed comparison
+cycle of no greater size. The cycle uses only labels and parent rows
+belonging to the proposed bridge. A comparison on those parent rows
+that runs backward between two labels of the proposed arc chain closes
+a directed walk there. If all comparisons on those rows between those
+labels run forward, the chain positions give a common order
+for this witness. Convexity keeps all arc parents distinct from the
+river parent, and shortening preserves the final arc's parent.
+
+If the original comparisons have no directed cycle through the
+cutoff, convex disjoint pieces in parent arrival order preserve
+admissibility. This applies to the consecutive blocks at a fixed
+row width. Projecting the strict comparisons in vertex copies also
+preserves the absence of short directed cycles and forbids a short
+return between copies of a label. The vertex split therefore
+preserves both bridge modes under this same hypothesis.
+
+Splitting vertices and then rows at the original upper caps, followed
+by frozen peeling, fits the original budgets and all four caps and
+retains at least one sixteenth of the original incidence mass. The
+indexed statement assumes positive budgets and mass at least each
+budget. The distinct nonempty version uses cutoff at least two and
+the established transfer from indexed cleaning, which constructs a
+separate witness when the starting mean row length is at most four.
+
+[Bridge or original cycle](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L18) · [Safe consecutive row split](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L121) · [Projection of directed cycles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L143) · [Indexed frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L177) · [Distinct nonempty frozen cleaning](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L209).

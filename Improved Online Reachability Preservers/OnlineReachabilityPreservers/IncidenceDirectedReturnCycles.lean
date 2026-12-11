@@ -456,4 +456,47 @@ theorem conflicting_river_detours_opposite_pair_or_triangle_through_five
   · exact Or.inl ((eq ▸ cycle : DirectedComparisonCycle rows 2).has_opposite_comparisons)
   · exact Or.inr ⟨(eq ▸ cycle : DirectedComparisonCycle rows 3).toDirectedRowTriangle⟩
 
+/-- A reversed comparison between two positions of a directed chain
+gives a directed cycle supported on the chain's labels and the rows of
+the chain and the reversed comparison. -/
+theorem comparison_cycle_of_backward_step_along_chain {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {n : ℕ} (vertex : Fin (n+1) → V) (row : Fin n → I)
+    (step : ∀ j, Before rows (row j) (vertex j.castSucc) (vertex j.succ))
+    (first last : Fin (n+1)) (ordered : first < last) (other : I)
+    (backward : Before rows other (vertex last) (vertex first)) :
+    ∃ m, 2 ≤ m ∧ m ≤ last.val-first.val+1 ∧ ∃ cycle : DirectedComparisonCycle rows m,
+      (∀ j, ∃ t, vertex t = cycle.vertex j) ∧
+      (∀ j, cycle.row j = other ∨ ∃ t, row t = cycle.row j) := by
+  let _ : Quiver V := comparisonQuiver rows
+  let useLabel := fun v => ∃ t, vertex t = v
+  let useRow := fun r => r = other ∨ ∃ t, row t = r
+  obtain ⟨body,len,inside⟩ := comparison_walk_between_positions vertex row step
+    (useLabel := useLabel) (useRow := useRow) (fun t => ⟨t,rfl⟩) (fun t => Or.inr ⟨t,rfl⟩) first last ordered.le
+  let closing : (vertex last ⟶ vertex first) := ⟨other,backward⟩
+  let walk := body.cons closing
+  have size : walk.length = last.val-first.val+1 := by simp only [walk,Quiver.Path.length_cons,len]
+  have insideWalk : comparisonPathWithin useLabel useRow walk :=
+    ⟨inside,Or.inl rfl,⟨first,rfl⟩⟩
+  obtain ⟨m,two,bound,cycle,labels,owners⟩ :=
+    exists_directed_comparison_cycle_within_closed_walk walk (by omega) insideWalk
+  exact ⟨m,two,by omega,cycle,labels,owners⟩
+
+open Finset in
+/-- A closed indexed chain of positive length gives a directed
+comparison cycle of no greater length. -/
+theorem exists_directed_comparison_cycle_of_indexed_return {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {n : ℕ} (vertex : Fin (n+1) → V) (row : Fin n → I)
+    (step : ∀ j, Before rows (row j) (vertex j.castSucc) (vertex j.succ))
+    (closed : vertex 0 = vertex (Fin.last n)) (positive : 0 < n) :
+    ∃ m, 2 ≤ m ∧ m ≤ n ∧ Nonempty (DirectedComparisonCycle rows m) := by
+  let _ : Quiver V := comparisonQuiver rows
+  have witness := comparison_walk_between_positions vertex row step
+    (useLabel := fun _ => True) (useRow := fun _ => True) (fun _ => True.intro) (fun _ => True.intro)
+    0 (Fin.last n) (Fin.zero_le _)
+  change ∃ w : Quiver.Path (vertex 0) (vertex (Fin.last n)), w.length = n-0 ∧ _ at witness
+  rw [← closed] at witness
+  obtain ⟨walk,size,_⟩ := witness
+  obtain ⟨m,two,small,cycle⟩ := exists_directed_comparison_cycle_of_closed_walk walk (by omega)
+  exact ⟨m,two,by omega,cycle⟩
+
 end OnlineReachabilityPreservers
