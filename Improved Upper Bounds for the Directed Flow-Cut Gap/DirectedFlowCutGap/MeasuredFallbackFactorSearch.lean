@@ -52,9 +52,9 @@ structure Result where
   setup : Nat
   trialWork : Nat
 
-private def runPreparedWithSearch {n : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
-    (hi supportWork : Nat) (prepareTrial : List (StoredCorridorCutMask.Mask n) → (Nat → Bool × Nat) × Nat)
-    (search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run) : Result :=
+def runPreparedWithSearch {n : Nat} {Oracle : Type} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
+    (hi supportWork : Nat) (prepareTrial : List (StoredCorridorCutMask.Mask n) → Oracle × Nat)
+    (search : Oracle → Nat → MeasuredFactorBisectionControl.Run) : Result :=
   if hi=0 then ⟨0,0,supportWork,0⟩
   else
     let ds := ChargedEdgeThresholdDemands.demands A w
@@ -323,7 +323,7 @@ theorem runWithCoordinates_setup_paid {n width : Nat} (A : Adjacency n) (w : Wei
       MeasuredFallbackCoordinates.budget n width :=
   (runWithCoordinates_setup_delta A w dim).trans (Nat.add_le_add_right (runChecked_setup_paid A w dim fit) _)
 
-private def indexedTrial {n : Nat} (A : Adjacency n) (w : Weights n)
+def indexedTrial {n : Nat} (A : Adjacency n) (w : Weights n)
     (coordinates : Vector (Edge n) (supportDimension A w)) (cuts : List (StoredCorridorCutMask.Mask n)) (k : Nat) :
     Bool × Nat :=
   let stored := MeasuredFallbackCoordinateReads.build A w coordinates cuts k
@@ -347,7 +347,7 @@ private theorem indexedTrial_value {n : Nat} (A : Adjacency n) (w : Weights n)
   rw [rows,fee]
   rfl
 
-private def prepareIndexedCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) (flags : Adjacency n)
+def prepareIndexedCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
     (cuts : List (StoredCorridorCutMask.Mask n)) : (Nat → Bool × Nat) × Nat :=
   let stored := MeasuredFallbackCoordinates.build A w flags exactFlags
@@ -397,7 +397,7 @@ theorem runWithIndexedCoordinates_setup {n : Nat} (A : Adjacency n) (w : Weights
     · rfl
     · split <;> rfl
 
-private theorem coordinateCount_le {n : Nat} (A : Adjacency n) (w : Weights n) : supportDimension A w ≤ n*n := by
+theorem coordinateCount_le {n : Nat} (A : Adjacency n) (w : Weights n) : supportDimension A w ≤ n*n := by
   rw [RationalInstanceEdgeFactor.supportDimension_eq]
   simpa only [Edge,Fintype.card_prod,Fintype.card_fin] using
     (Finset.card_le_univ ((Finset.univ : Finset (Edge n)).filter fun e => 0 < originalWeight A w e))
@@ -492,7 +492,7 @@ theorem runWithIndexedCoordinates_trialWork_paid {n width : Nat} (A : Adjacency 
   rw [Nat.mul_add]
   exact (runWithIndexedCoordinates_trialWork_delta A w).trans (Nat.add_le_add_right baseline _)
 
-private def runWithSearchFlags
+def runWithSearchFlags
     (search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run) {n : Nat} (A : Adjacency n) (w : Weights n)
     (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
@@ -555,7 +555,7 @@ private theorem preparedSearch_setup_paid
       · exact Nat.le_add_right ..
       · exact Nat.add_le_add_left (measured _ (Nat.pos_of_ne_zero nonzero) fit) _
 
-private theorem checkedCapWidth {n : Nat} (A : Adjacency n) (w : Weights n) :
+theorem checkedCapWidth {n : Nat} (A : Adjacency n) (w : Weights n) :
     (DirectNaturalView.decode
       (MeasuredFallbackCheckedSupport.cap (MeasuredFallbackCheckedSupport.buildWithFlags A w).1).1).1.size ≤ n := by
   have capValue : BinaryArithmetic.value

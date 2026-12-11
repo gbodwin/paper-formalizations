@@ -1949,3 +1949,8 @@ oracle answer. It keeps the exact factor, oracle trial ledger and
 literal unread tape. A degree-six polynomial bounds the recorded
 scalar control, including the reached readback and the growing
 addressed heap. The general feasibility oracle remains exhaustive.
+
+[Raw factor words in the exact fallback](verification/RAW_FACTOR_WORDS_20261211.md)
+feed each emitted midpoint directly to its signed binary trial rows.
+The oracle decision, exact factor, call count and literal frame are
+preserved. The raw trial ledger has a separately proved bound.

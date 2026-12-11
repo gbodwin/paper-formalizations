@@ -2,8 +2,8 @@ import DirectedFlowCutGap.AddressedBisectionPhaseBudget
 import DirectedFlowCutGap.RetainedBisectionWords
 
 /-! Schedule the verified addressed bisection phases across oracle
-replies. Retain the physical state between phases. The driver decodes
-the emitted oracle arguments and the final lower endpoint. -/
+replies. Retain the physical state between phases and pass the emitted
+word to the oracle adapter. The readout decodes the final lower endpoint. -/
 namespace DirectedFlowCutGap.AddressedBisectionScheduler
 
 open BinaryArithmetic ImmutableReferenceSimulation ImmutableReferenceTerminal
@@ -27,7 +27,17 @@ private def finish (width : ℕ) (prior : BitState 187) (fee : ℕ) : Option Run
     let decoded := BinaryNaturalView.decode (emitted read.events)
     ⟨decoded.1,0,0,fee+read.operations+4*read.events.length+decoded.2+8⟩
 
-def run (width : ℕ) (accept : ℕ → Bool × ℕ) : ℕ → BitState 187 → Option Run
+structure Reply where
+  accepted : Bool
+  trialWork : ℕ
+  controlWork : ℕ
+
+private def numericReply (accept : ℕ → Bool × ℕ) (word : Bits) : Reply :=
+  let decoded := BinaryNaturalView.decode word
+  let answer := accept decoded.1
+  ⟨answer.1, answer.2, decoded.2⟩
+
+def runResponding (width : ℕ) (reply : Bits → Reply) : ℕ → BitState 187 → Option Run
   | 0,prior => finish width prior 0
   | fuel+1,prior =>
     (query prior (queryFuel width)).bind fun reached =>
@@ -36,12 +46,14 @@ def run (width : ℕ) (accept : ℕ → Bool × ℕ) : ℕ → BitState 187 → 
       | [] => none
       | true :: _ => finish width reached.state queryFee
       | false :: word =>
-        let middle := BinaryNaturalView.decode word
-        let checked := accept middle.1
-        (resume reached.state checked.1 (resumeFuel width)).bind fun next =>
-          (run width accept fuel next.state).map fun tail =>
-            ⟨tail.factor,tail.trials+1,checked.2+tail.trialWork,
-              queryFee+middle.2+next.operations+tail.controlWork+12⟩
+        let answer := reply word
+        (resume reached.state answer.accepted (resumeFuel width)).bind fun next =>
+          (runResponding width reply fuel next.state).map fun tail =>
+            ⟨tail.factor,tail.trials+1,answer.trialWork+tail.trialWork,
+              queryFee+answer.controlWork+next.operations+tail.controlWork+12⟩
+
+def run (width : ℕ) (accept : ℕ → Bool × ℕ) : ℕ → BitState 187 → Option Run :=
+  runResponding width (numericReply accept)
 
 private theorem finish_value {width : ℕ} {prior : BitState 187} {upper lower : Bits} (fee : ℕ)
     (fit : Fits prior) (represented : Endpoints (eraseState prior) upper lower) (low : lower.length ≤ width) :
@@ -85,15 +97,26 @@ private theorem response_width {upper lower : Bits} {width : ℕ}
 attribute [local irreducible] query resume
 
 set_option maxRecDepth 4096 in
-theorem run_value (width : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
-    {prior : BitState 187} {upper lower : Bits} (fit : Fits prior)
+/-- Compare the decisions and the trial ledger independently. This lets an
+oracle adapter preserve decisions while using a different representation fee. -/
+theorem runResponding_value (width : ℕ) (reply : Bits → Reply) (accept : ℕ → Bool × ℕ)
+    (fees : ℕ → ℕ → Prop) (zero : fees 0 0)
+    (add : ∀ {a b x y}, fees a b → fees x y → fees (a+x) (b+y))
+    (agrees : ∀ word, word.length ≤ width →
+      (reply word).accepted = (accept (value word)).1 ∧ fees (reply word).trialWork (accept (value word)).2)
+    (fuel : ℕ) {prior : BitState 187} {upper lower : Bits} (fit : Fits prior)
     (represented : Endpoints (eraseState prior) upper lower) (ready : prior.pc = 140)
     (high : upper.length ≤ width) (low : lower.length ≤ width) :
-    ∃ result, run width accept fuel prior = some result ∧
-      (result.factor,result.trials,result.trialWork) = bisectCounted accept fuel (value lower) (value upper) := by
+    let reference := bisectCounted accept fuel (value lower) (value upper)
+    ∃ result, runResponding width reply fuel prior = some result ∧
+      (result.factor,result.trials) = (reference.1, reference.2.1) ∧ fees result.trialWork reference.2.2 := by
   induction fuel generalizing prior upper lower with
   | zero =>
-    simpa only [run,bisectCounted] using finish_value 0 fit represented low
+    obtain ⟨result,found,ledger⟩ := finish_value 0 fit represented low
+    simp only [Prod.mk.injEq] at ledger
+    refine ⟨result,found,?_,?_⟩
+    · simp only [bisectCounted,ledger.1,ledger.2.1]
+    · simpa only [bisectCounted,ledger.2.2] using zero
   | succ fuel ih =>
     obtain ⟨reached,asked,events,words,_,stillFits,_,place⟩ :=
       AddressedBisectionService.query_spec fit represented ready high low
@@ -103,9 +126,12 @@ theorem run_value (width : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
       have short : ¬ value lower < value upper := Nat.not_lt_of_ge (test.mp closed)
       let fee := reached.operations+4*reached.events.length+8
       obtain ⟨result,finished,ledger⟩ := finish_value fee stillFits words low
-      refine ⟨result,?_,?_⟩
-      · simpa only [run,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,ite_true,fee] using finished
-      · simpa only [bisectCounted,short,ite_false] using ledger
+      simp only [Prod.mk.injEq] at ledger
+      refine ⟨result,?_,?_,?_⟩
+      · simpa only [runResponding,asked,Option.bind,events,emitted_word,
+          MachineBisectionStepProgram.output,closed,ite_true,fee] using finished
+      · simp only [bisectCounted,short,ite_false,ledger.1,ledger.2.1]
+      · simpa only [bisectCounted,short,ite_false,ledger.2.2] using zero
     | false =>
       have openInterval : value lower < value upper := by
         by_contra short
@@ -116,42 +142,73 @@ theorem run_value (width : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
       have wordValue := midpoint_value upper lower openInterval
       have wordFits := midpoint_width high low
       simp only [closed,Bool.false_eq_true,ite_false] at place
-      let checked := accept (value word)
+      let answer := reply word
+      obtain ⟨decides,charges⟩ := agrees word wordFits
+      change answer.accepted = (accept (value word)).1 at decides
+      change fees answer.trialWork (accept (value word)).2 at charges
       obtain ⟨next,answered,_,updated,again,_,nextFits,_⟩ :=
-        AddressedBisectionService.resume_spec stillFits words place.1 place.2 wordFits checked.1
-      obtain ⟨upperFits,lowerFits⟩ := response_width high low openInterval checked.1
-      obtain ⟨tail,continued,ledger⟩ := ih nextFits updated again upperFits lowerFits
-      let middle := BinaryNaturalView.decode word
-      let output : Run := ⟨tail.factor,tail.trials+1,checked.2+tail.trialWork,
-        reached.operations+4*reached.events.length+8+middle.2+next.operations+tail.controlWork+12⟩
+        AddressedBisectionService.resume_spec stillFits words place.1 place.2 wordFits answer.accepted
+      obtain ⟨upperFits,lowerFits⟩ := response_width high low openInterval answer.accepted
+      obtain ⟨tail,continued,decision,ledger⟩ := ih nextFits updated again upperFits lowerFits
+      let output : Run := ⟨tail.factor,tail.trials+1,answer.trialWork+tail.trialWork,
+        reached.operations+4*reached.events.length+8+answer.controlWork+next.operations+tail.controlWork+12⟩
       refine ⟨output,?_,?_⟩
-      · simp only [run,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,
-          Bool.false_eq_true,ite_false,BinaryNaturalView.decode_value,answered,continued,Option.map,checked,word,output,middle]
+      · simp only [runResponding,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,
+          closed,Bool.false_eq_true,ite_false,answered,continued,Option.map,answer,word,output]
       · have plus : value (increment true (MachineBisectionStepProgram.payload upper lower)).1 =
             value (MachineBisectionStepProgram.payload upper lower)+1 := by
           simpa only [Bool.toNat_true] using (increment_spec true word).1
-        simp only [output,bisectCounted,openInterval,ite_true,← wordValue]
-        cases picked : checked.1 with
+        simp only [output,bisectCounted,openInterval,ite_true,← wordValue,Prod.mk.injEq]
+        cases picked : answer.accepted with
         | false =>
-          simp only [picked,Bool.false_eq_true,ite_false] at ledger ⊢
-          rw [plus] at ledger
-          rw [← ledger]
+          have agreesOnBranch : (accept (value (MachineBisectionStepProgram.payload upper lower))).1 = false :=
+            decides.symm.trans picked
+          simp only [picked,Bool.false_eq_true,ite_false,plus] at decision ledger
+          simp only [agreesOnBranch,Bool.false_eq_true,ite_false]
+          exact ⟨⟨congrArg Prod.fst decision,congrArg (fun counts => counts.2+1) decision⟩,add charges ledger⟩
         | true =>
-          simp only [picked,ite_true] at ledger ⊢
-          rw [← ledger]
+          have agreesOnBranch : (accept (value (MachineBisectionStepProgram.payload upper lower))).1 = true :=
+            decides.symm.trans picked
+          simp only [picked,ite_true] at decision ledger
+          simp only [agreesOnBranch,ite_true]
+          exact ⟨⟨congrArg Prod.fst decision,congrArg (fun counts => counts.2+1) decision⟩,add charges ledger⟩
 
-def search (accept : ℕ → Bool × ℕ) (hi : ℕ) : Option Run :=
+theorem run_value (width : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
+    {prior : BitState 187} {upper lower : Bits} (fit : Fits prior)
+    (represented : Endpoints (eraseState prior) upper lower) (ready : prior.pc = 140)
+    (high : upper.length ≤ width) (low : lower.length ≤ width) :
+    ∃ result, run width accept fuel prior = some result ∧
+      (result.factor,result.trials,result.trialWork) = bisectCounted accept fuel (value lower) (value upper) := by
+  obtain ⟨result,found,decision,ledger⟩ :=
+    runResponding_value width (numericReply accept) accept Eq rfl
+      (fun first rest => congrArg₂ (·+·) first rest)
+      (by intro word _; simp only [numericReply,BinaryNaturalView.decode_value,and_self])
+      fuel fit represented ready high low
+  have factor := congrArg (fun counts : ℕ × ℕ => counts.1) decision
+  have trials := congrArg (fun counts : ℕ × ℕ => counts.2) decision
+  exact ⟨result,found,Prod.ext factor (Prod.ext trials ledger)⟩
+
+def searchResponding (reply : Bits → Reply) (hi : ℕ) : Option Run :=
   let upper := BinaryNaturalView.encode hi
   let size := RetainedBisectionWords.sizeWords upper.1
   let source := FramedBinaryOperands.input upper.1 [true]
   (prepare source (prepareFuel size.1)).bind fun prepared =>
-    (run size.1 accept size.1 prepared.state).map fun reached =>
+    (runResponding size.1 reply size.1 prepared.state).map fun reached =>
       {reached with controlWork := upper.2+size.2+8*(source.length+1)+prepared.operations+reached.controlWork+12}
 
+def search (accept : ℕ → Bool × ℕ) (hi : ℕ) : Option Run :=
+  searchResponding (numericReply accept) hi
+
 set_option maxRecDepth 4096 in
-theorem search_value (accept : ℕ → Bool × ℕ) {hi : ℕ} (positive : 0 < hi) :
-    ∃ result, search accept hi = some result ∧
-      (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi := by
+theorem searchResponding_value (reply : Bits → Reply) (accept : ℕ → Bool × ℕ)
+    (fees : ℕ → ℕ → Prop) (zero : fees 0 0)
+    (add : ∀ {a b x y}, fees a b → fees x y → fees (a+x) (b+y))
+    {hi : ℕ} (positive : 0 < hi)
+    (agrees : ∀ word, word.length ≤ hi.size →
+      (reply word).accepted = (accept (value word)).1 ∧ fees (reply word).trialWork (accept (value word)).2) :
+    let reference := bisectCounted accept (hi.log2+1) 1 hi
+    ∃ result, searchResponding reply hi = some result ∧
+      (result.factor,result.trials) = (reference.1, reference.2.1) ∧ fees result.trialWork reference.2.2 := by
   let upper := BinaryNaturalView.encode hi
   let size := RetainedBisectionWords.sizeWords upper.1
   have gas : size.1 = hi.size :=
@@ -168,18 +225,31 @@ theorem search_value (accept : ℕ → Bool × ℕ) {hi : ℕ} (positive : 0 < h
   obtain ⟨ready,prepared,represented,atEntry,_,fits⟩ :=
     AddressedBisectionService.prepare_spec upper.1 [true] [] high low
   rw [List.append_nil] at prepared
-  obtain ⟨result,reached,ledger⟩ := run_value size.1 accept size.1 fits represented atEntry high low
+  obtain ⟨result,reached,decision,ledger⟩ := runResponding_value size.1 reply accept fees zero add
+    (fun word within => agrees word (within.trans gas.le)) size.1 fits represented atEntry high low
   have upperValue : value upper.1 = hi := BinaryNaturalView.encode_value hi
   have used : size.1 = hi.log2+1 := gas.trans (BinaryBoundedSampler.size_eq_width positive)
   let source := FramedBinaryOperands.input upper.1 [true]
   let output : Run := {result with controlWork :=
     upper.2+size.2+8*(source.length+1)+ready.operations+result.controlWork+12}
-  refine ⟨output,?_,?_⟩
+  refine ⟨output,?_,?_,?_⟩
   · dsimp only [upper,size] at prepared reached
-    unfold search
+    unfold searchResponding
     simp only [prepared,Option.bind,reached,Option.map,output,source,upper,size]
+  · simpa only [output,used,upperValue,BinaryArithmetic.value,Bool.toNat_true,mul_zero,add_zero] using decision
   · simpa only [output,used,upperValue,BinaryArithmetic.value,Bool.toNat_true,mul_zero,add_zero] using ledger
 
+
+theorem search_value (accept : ℕ → Bool × ℕ) {hi : ℕ} (positive : 0 < hi) :
+    ∃ result, search accept hi = some result ∧
+      (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi := by
+  obtain ⟨result,found,decision,ledger⟩ :=
+    searchResponding_value (numericReply accept) accept Eq rfl
+      (fun first rest => congrArg₂ (·+·) first rest) positive
+      (by intro word _; simp only [numericReply,BinaryNaturalView.decode_value,and_self])
+  have factor := congrArg (fun counts : ℕ × ℕ => counts.1) decision
+  have trials := congrArg (fun counts : ℕ × ℕ => counts.2) decision
+  exact ⟨result,found,Prod.ext factor (Prod.ext trials ledger)⟩
 
 private def decodeBudget (width : ℕ) : ℕ := 16*(width+1)^2
 
@@ -213,11 +283,12 @@ private theorem finish_paid {width heap : ℕ} {prior : BitState 187} {upper low
   omega
 
 set_option maxRecDepth 4096 in
-theorem run_paid (width heap : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
+theorem runResponding_paid (width heap : ℕ) (reply : Bits → Reply)
+    (metered : ∀ word, word.length ≤ width → (reply word).controlWork ≤ decodeBudget width) (fuel : ℕ)
     {prior : BitState 187} {upper lower : Bits} {result : Run} (fit : Fits prior)
     (represented : Endpoints (eraseState prior) upper lower) (ready : prior.pc = 140)
     (high : upper.length ≤ width) (low : lower.length ≤ width)
-    (memory : prior.heap.length+fuel*roundGrowth width ≤ heap) (found : run width accept fuel prior = some result) :
+    (memory : prior.heap.length+fuel*roundGrowth width ≤ heap) (found : runResponding width reply fuel prior = some result) :
     result.controlWork ≤ runBudget width heap fuel := by
   induction fuel generalizing prior upper lower result with
   | zero =>
@@ -239,7 +310,7 @@ theorem run_paid (width heap : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
       omega
     cases closed : (lessEqual upper lower).1 with
     | true =>
-      simp only [run,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,ite_true] at found
+      simp only [runResponding,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,ite_true] at found
       have final := finish_paid _ stillFits words low queryWithin found
       have count : ([true].map Event.emit).length ≤ 2*width+2 := by simp
       unfold runBudget
@@ -253,34 +324,47 @@ theorem run_paid (width heap : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
         rw [closed] at confused
         contradiction
       let word := MachineBisectionStepProgram.payload upper lower
-      let checked := accept (value word)
+      let answer := reply word
       have wordFits := midpoint_width high low
       simp only [closed,Bool.false_eq_true,ite_false] at place
       obtain ⟨next,answered,_,updated,again,_,nextFits,_⟩ :=
-        AddressedBisectionService.resume_spec stillFits words place.1 place.2 wordFits checked.1
+        AddressedBisectionService.resume_spec stillFits words place.1 place.2 wordFits answer.accepted
       obtain ⟨replyFee,replyHeap⟩ :=
-        AddressedBisectionPhaseBudget.resume_paid stillFits words place.1 place.2 wordFits queryWithin checked.1 answered
+        AddressedBisectionPhaseBudget.resume_paid stillFits words place.1 place.2 wordFits queryWithin answer.accepted answered
       have nextHeap : next.state.heap.length+fuel*roundGrowth width ≤ heap := by
         unfold roundGrowth at memory ⊢
         rw [Nat.succ_mul] at memory
         omega
-      obtain ⟨hFit,lFit⟩ := response_width high low openInterval checked.1
-      obtain ⟨tail,continued,_⟩ := run_value width accept fuel nextFits updated again hFit lFit
-      have remaining := ih nextFits updated again hFit lFit nextHeap continued
-      have decodeFee : (BinaryNaturalView.decode word).2 ≤ decodeBudget width := decode_paid wordFits
-      simp only [run,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,
-        Bool.false_eq_true,ite_false,BinaryNaturalView.decode_value,answered,continued,Option.map,Option.some.injEq,
-        checked,word] at found
-      subst result
-      have traceWidth : ((false::word).map Event.emit).length ≤ 2*width+2 := by
-        simpa only [events,MachineBisectionStepProgram.output,closed,Bool.false_eq_true,ite_false,word] using eventCount
-      change reached.operations+4*((false::word).map Event.emit).length+8+
-        (BinaryNaturalView.decode word).2+next.operations+tail.controlWork+12 ≤ runBudget width heap (fuel+1)
-      unfold runBudget at remaining ⊢
-      rw [Nat.add_mul,Nat.one_mul]
-      unfold roundBudget at remaining ⊢
-      omega
+      obtain ⟨hFit,lFit⟩ := response_width high low openInterval answer.accepted
+      have reduced : (runResponding width reply fuel next.state).map
+          (fun tail => ⟨tail.factor,tail.trials+1,answer.trialWork+tail.trialWork,
+            reached.operations+4*reached.events.length+8+answer.controlWork+next.operations+tail.controlWork+12⟩)
+            = some result := by
+        simpa only [runResponding,asked,Option.bind,events,emitted_word,MachineBisectionStepProgram.output,closed,
+          Bool.false_eq_true,ite_false,answered,answer,word] using found
+      cases continued : runResponding width reply fuel next.state with
+      | none => simp only [continued,Option.map_none,reduceCtorEq] at reduced
+      | some tail =>
+        have remaining := ih nextFits updated again hFit lFit nextHeap continued
+        have decodeFee : answer.controlWork ≤ decodeBudget width := metered word wordFits
+        simp only [continued,Option.map_some,Option.some.injEq] at reduced
+        subst result
+        change reached.operations+4*reached.events.length+8+
+          answer.controlWork+next.operations+tail.controlWork+12 ≤ runBudget width heap (fuel+1)
+        unfold runBudget at remaining ⊢
+        rw [Nat.add_mul,Nat.one_mul]
+        unfold roundBudget at remaining ⊢
+        omega
 
+
+theorem run_paid (width heap : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
+    {prior : BitState 187} {upper lower : Bits} {result : Run} (fit : Fits prior)
+    (represented : Endpoints (eraseState prior) upper lower) (ready : prior.pc = 140)
+    (high : upper.length ≤ width) (low : lower.length ≤ width)
+    (memory : prior.heap.length+fuel*roundGrowth width ≤ heap) (found : run width accept fuel prior = some result) :
+    result.controlWork ≤ runBudget width heap fuel :=
+  runResponding_paid width heap (numericReply accept) (fun _ within => decode_paid within)
+    fuel fit represented ready high low memory found
 
 private def heapBudget (width : ℕ) : ℕ := prepareFuel width+width*roundGrowth width
 
@@ -290,8 +374,10 @@ def searchBudget (width : ℕ) : ℕ :=
     runBudget width (heapBudget width) width+12
 
 set_option maxRecDepth 4096 in
-theorem search_paid (accept : ℕ → Bool × ℕ) {hi width : ℕ} {result : Run}
-    (positive : 0 < hi) (fit : hi.size ≤ width) (found : search accept hi = some result) :
+theorem searchResponding_paid (reply : Bits → Reply) {hi width : ℕ} {result : Run}
+    (positive : 0 < hi) (fit : hi.size ≤ width)
+    (metered : ∀ word, word.length ≤ hi.size → (reply word).controlWork ≤ decodeBudget hi.size)
+    (found : searchResponding reply hi = some result) :
     result.controlWork ≤ searchBudget width := by
   let upper := BinaryNaturalView.encode hi
   let size := RetainedBisectionWords.sizeWords upper.1
@@ -309,11 +395,9 @@ theorem search_paid (accept : ℕ → Bool × ℕ) {hi width : ℕ} {result : Ru
     AddressedBisectionService.prepare_spec upper.1 [true] [] high low
   obtain ⟨firstFee,firstHeap⟩ := AddressedBisectionPhaseBudget.prepare_paid high low prepared
   rw [List.append_nil] at prepared
-  obtain ⟨body,reached,_⟩ := run_value size.1 accept size.1 fits represented atEntry high low
   have formatted : prepare source (prepareFuel size.1) = some ready := prepared
   have heapRoom : ready.state.heap.length+size.1*roundGrowth size.1 ≤ heapBudget size.1 := by
     exact Nat.add_le_add_right firstHeap _
-  have restFee := run_paid size.1 (heapBudget size.1) accept size.1 fits represented atEntry high low heapRoom reached
   have frames : source.length+1 ≤ 2*width+5 := by
     dsimp only [source]
     simp only [FramedBinaryOperands.input,List.length_append,SelfDelimitedWordProgram.encode_length,
@@ -335,17 +419,31 @@ theorem search_paid (accept : ℕ → Bool × ℕ) {hi width : ℕ} {result : Ru
       AddressedBisectionPhaseBudget.allowance prepareFuel queryFuel resumeFuel
       AddressedBisectionLowerReadout.fuel completeBound runBound stepBound
     gcongr
-  have work : ready.operations+body.controlWork ≤ _ :=
-    (Nat.add_le_add firstFee restFee).trans compare
-  dsimp only [upper,size] at formatted reached
-  simp only [search,Option.bind,Option.map] at found
-  -- The endpoint preparation and loop receipts determine the same executable record.
-  rw [formatted] at found
-  simp only [reached,Option.some.injEq] at found
-  subst result
-  change upper.2+size.2+8*(source.length+1)+ready.operations+body.controlWork+12 ≤ _
-  unfold searchBudget
-  omega
+  have reduced : (runResponding size.1 reply size.1 ready.state).map
+      (fun body => {body with controlWork :=
+        upper.2+size.2+8*(source.length+1)+ready.operations+body.controlWork+12}) = some result := by
+    change (prepare source (prepareFuel size.1)).bind _ = some result at found
+    rw [formatted,Option.bind] at found
+    exact found
+  cases reached : runResponding size.1 reply size.1 ready.state with
+  | none => simp only [reached,Option.map_none,reduceCtorEq] at reduced
+  | some body =>
+    have replyFee (word : Bits) (within : word.length ≤ size.1) : (reply word).controlWork ≤ decodeBudget size.1 := by
+      rw [gas]
+      exact metered word (within.trans gas.le)
+    have restFee := runResponding_paid size.1 (heapBudget size.1) reply replyFee
+      size.1 fits represented atEntry high low heapRoom reached
+    have work := (Nat.add_le_add firstFee restFee).trans compare
+    simp only [reached,Option.map_some,Option.some.injEq] at reduced
+    subst result
+    change upper.2+size.2+8*(source.length+1)+ready.operations+body.controlWork+12 ≤ _
+    unfold searchBudget
+    omega
+
+theorem search_paid (accept : ℕ → Bool × ℕ) {hi width : ℕ} {result : Run}
+    (positive : 0 < hi) (fit : hi.size ≤ width) (found : search accept hi = some result) :
+    result.controlWork ≤ searchBudget width :=
+  searchResponding_paid (numericReply accept) positive fit (fun _ within => decode_paid within) found
 
 theorem searchBudget_mono {small large : ℕ} (order : small ≤ large) :
     searchBudget small ≤ searchBudget large := by
