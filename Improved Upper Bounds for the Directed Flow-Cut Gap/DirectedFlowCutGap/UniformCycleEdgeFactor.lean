@@ -14,10 +14,10 @@ def cycle (n : ℕ) [NeZero n] : Digraph (Fin n) where
 
 def arc {n : ℕ} [NeZero n] (s : Fin n) : Fin n × Fin n := (s,s+1)
 
-private def indexedArc (n : ℕ) [NeZero n] : Fin n ↪ Fin n × Fin n :=
+def indexedArc (n : ℕ) [NeZero n] : Fin n ↪ Fin n × Fin n :=
   ⟨arc,fun _ _ eq => congrArg Prod.fst eq⟩
 
-private theorem graphEdges_cycle (n : ℕ) [NeZero n] :
+theorem graphEdges_cycle (n : ℕ) [NeZero n] :
     graphEdges (cycle n) = Finset.univ.map (indexedArc n) := by
   ext ⟨s,t⟩
   rw [mem_graphEdges,Finset.mem_map]
@@ -28,15 +28,15 @@ private theorem graphEdges_cycle (n : ℕ) [NeZero n] :
     rw [← indexed]
     rfl
 
-private theorem cycle_card (n : ℕ) [NeZero n] : (graphEdges (cycle n)).card = n := by
+theorem cycle_card (n : ℕ) [NeZero n] : (graphEdges (cycle n)).card = n := by
   simp only [graphEdges_cycle,Finset.card_map,Finset.card_univ,Fintype.card_fin]
 
-private theorem ofNat_succ (n k : ℕ) [NeZero n] : Fin.ofNat n k+1 = Fin.ofNat n (k+1) := by
+theorem ofNat_succ (n k : ℕ) [NeZero n] : Fin.ofNat n k+1 = Fin.ofNat n (k+1) := by
   rw [Fin.ofNat_add]
   apply Fin.ext
   simp only [Fin.val_ofNat,Fin.val_one',Nat.add_mod_mod]
 
-private theorem vertex_eq {n : ℕ} [NeZero n] {s t : Fin n} (p : SimplePath (cycle n) s t)
+theorem vertex_eq {n : ℕ} [NeZero n] {s t : Fin n} (p : SimplePath (cycle n) s t)
     (k : ℕ) (bound : k ≤ p.edgeLength) :
     p.vertex ⟨k,Nat.lt_succ_of_le bound⟩ = s+Fin.ofNat n k := by
   induction k with
@@ -295,7 +295,7 @@ theorem rotated_family_at_original_factor {k : ℕ} (large : 2 ≤ k) :
   refine ⟨cuts,valid,fun e actual => (bound e actual).trans ?_⟩
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast universal_factor_ge_two large) (by positivity)
 
-private theorem factor_congr {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V)
+theorem factor_congr {V : Type} [Fintype V] [DecidableEq V] (G : Digraph V)
     (w q : V × V → ℝ≥0) (α : ℝ) (agrees : ∀ s t, G.Adj s t → w (s,t) = q (s,t)) :
     HasEdgeRoundingFactor G w α ↔ HasEdgeRoundingFactor G q α := by
   classical

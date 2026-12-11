@@ -385,6 +385,12 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/UniformCycleOrbitWireSmoke.lean"
+      - name: Check exact rational cycle factors and their literal input
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: |
+          for fixture in UniformRationalCycleSmoke MeasuredUniformCycleFactorSmoke UniformCycleFactorWireSmoke; do
+            lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/$fixture.lean"
+          done
       - &flow_recheck
         name: Recheck source identity
         run: |

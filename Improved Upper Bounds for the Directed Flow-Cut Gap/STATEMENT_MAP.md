@@ -1988,3 +1988,12 @@ one integer unit at fixed vertex count and budget, with an existential radius.
 `WeakDecompositionOpenBudgetWindows` uses strict dyadic factor thresholds to
 obtain right-open windows with the same volume bound and a family outside that
 cover under the stated hypotheses.
+
+`PeriodicCycleEdgeFactor` gives the exact integer factor and the original-budget
+rotations for directed cycles with reciprocal weights. `UniformRationalCycleFactor`
+checks the ordered cycle with any positive uniform rational arc weight. For
+threshold length \(d<n\) and arc weight \(q\), a nonnegative factor \(a\) is
+valid exactly when \(\lceil n/d\rceil \le n a q\).
+`UniformCycleFactorWire` checks the literal input and returns the exact factor
+and scalar binary arithmetic charge. Its polynomial bound covers the reached
+scalar computations after parsing and graph certification.
