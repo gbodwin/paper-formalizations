@@ -130,7 +130,7 @@ theorem exists_phaseOrigins_of_closed_walks {V : Type*} {L : ℕ} (G : SimpleGra
   obtain ⟨label, rule⟩ := (exists_phaseLabels_with_edge_sums_iff G sign target different).mpr closed
   exact ⟨fun u => ⟨(label u).val, (label u).val_lt⟩, by simpa using rule⟩
 
-private theorem phase_origin_rank_residue {L h a b : ℕ} (positive : 0 < L)
+theorem phaseOriginRank_residue {L h a b : ℕ} (positive : 0 < L)
     (rule : (a : ZMod L) + (b : ZMod L) = -((h : ZMod L) + 1)) :
     (h + (a + b)) % L = L - 1 := by
   have left : (↑(h + (a + b)) : ZMod L) + 1 = 0 := by
@@ -168,7 +168,7 @@ theorem exists_halfSixBoundedReflectionError_of_closed_walks {n r L : ℕ}
   intro i j x y apart forward reverse
   have linked : (halfSixOppositeComparisonGraph rows).Adj i j := ⟨apart, x, y, forward, reverse⟩
   let h := center i j + ((origin i).val + (origin j).val)
-  have modulus : h % L = L - 1 := phase_origin_rank_residue positive (rules i j linked)
+  have modulus : h % L = L - 1 := phaseOriginRank_residue positive (rules i j linked)
   have first := (near i j linked x forward.1 reverse.2.1).1
   have second := (near i j linked y forward.2.1 reverse.1).2
   exact ⟨different i j linked, h, modulus, by dsimp only [h]; omega, by dsimp only [h]; omega⟩

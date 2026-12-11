@@ -4385,6 +4385,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compatible reflected phases](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L250)
   · [Incompatible reflected phases after adding a label](OnlineReachabilityPreservers/HalfSixShiftedReflectionCyclePotentials.lean#L265).
 
+  Choose a graph on the original rows and certify the opposite
+  comparisons on its edges by compatible reflected centers.
+  Every exceptional comparison lies outside the chosen edges.
+  Before choosing the origins, bound its phase cost by the
+  smaller of the forward crossing count and reverse survival
+  count. Add these upper bounds to the two-sided band budget
+  on the whole input mass and the long and short corner charges.
+  The resulting debit
+  gives a conditional cleaner under the earlier sparse row
+  and retention assumptions. Taking a forest allows symmetric
+  edge centers to supply both the signs and origins.
+
+  [Marginal count for exceptional comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L29)
+  · [Bound the debit from a graph of selected comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L55)
+  · [Choose origins before applying the conditional cleaner](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L107)
+  · [Choose phase labels on a forest](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L143)
+  · [Cleaning from the selected-forest debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L176).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
