@@ -492,21 +492,32 @@ theorem runWithIndexedCoordinates_trialWork_paid {n width : Nat} (A : Adjacency 
   rw [Nat.mul_add]
   exact (runWithIndexedCoordinates_trialWork_delta A w).trans (Nat.add_le_add_right baseline _)
 
-def runWithBinarySearchFlags {n : Nat} (A : Adjacency n) (w : Weights n)
+private def runWithSearchFlags
+    (search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run) {n : Nat} (A : Adjacency n) (w : Weights n)
     (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
   let bits := MeasuredFallbackCheckedSupport.cap support
   let limit := DirectNaturalView.decode bits.1
   runPreparedWithSearch A w support.zero limit.1 (support.work+bits.2+limit.2)
-    (prepareIndexedCoordinates A w flags exactFlags) MeasuredFactorBisectionControl.search
+    (prepareIndexedCoordinates A w flags exactFlags) search
+
+def runWithBinarySearchFlags {n : Nat} (A : Adjacency n) (w : Weights n)
+    (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
+    (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
+  runWithSearchFlags MeasuredFactorBisectionControl.search A w support flags exactFlags
 
 def runWithBinarySearch {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
   let stored := MeasuredFallbackCheckedSupport.buildWithFlags A w
   runWithBinarySearchFlags A w stored.1 stored.2 (MeasuredFallbackCheckedSupport.flags_value A w)
 
-private theorem binarySearch_shape {n : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
+private theorem preparedSearch_shape
+    (search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run)
+    (same : ∀ accept {hi}, 0 < hi →
+      let result := search accept hi
+      (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi)
+    {n : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
     (hi supportWork : Nat) (prepareTrial : List (StoredCorridorCutMask.Mask n) → (Nat → Bool × Nat) × Nat) :
-    let binary := runPreparedWithSearch A w zero hi supportWork prepareTrial MeasuredFactorBisectionControl.search
+    let binary := runPreparedWithSearch A w zero hi supportWork prepareTrial search
     let old := runPreparedWith A w zero hi supportWork prepareTrial
     (binary.factor,binary.calls,binary.trialWork) = (old.factor,old.calls,old.trialWork) := by
   dsimp only [runPreparedWithSearch,runPreparedWith,countedSearch]
@@ -517,19 +528,23 @@ private theorem binarySearch_shape {n : Nat} (A : Adjacency n) (w : Weights n) (
     · rfl
     · split
       · rfl
-      · exact MeasuredFactorBisectionControl.search_value _ (Nat.pos_of_ne_zero nonzero)
+      · exact same _ (Nat.pos_of_ne_zero nonzero)
 
 theorem runWithBinarySearch_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
     let binary := runWithBinarySearch A w
     let old := runWithIndexedCoordinates A w
     (binary.factor,binary.calls,binary.trialWork) = (old.factor,old.calls,old.trialWork) :=
-  binarySearch_shape A w _ _ _ _
+  preparedSearch_shape MeasuredFactorBisectionControl.search MeasuredFactorBisectionControl.search_value A w _ _ _ _
 
-private theorem binarySearch_setup_paid {n width : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
+private theorem preparedSearch_setup_paid
+    (search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run)
+    (budget : Nat → Nat)
+    (measured : ∀ accept {hi width}, 0 < hi → hi.size ≤ width → (search accept hi).controlWork ≤ budget width)
+    {n width : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
     (hi supportWork : Nat) (prepareTrial : List (StoredCorridorCutMask.Mask n) → (Nat → Bool × Nat) × Nat)
     (fit : hi.size ≤ width) :
-    (runPreparedWithSearch A w zero hi supportWork prepareTrial MeasuredFactorBisectionControl.search).setup ≤
-      (runPreparedWith A w zero hi supportWork prepareTrial).setup+MeasuredFactorBisectionControl.searchBudget width := by
+    (runPreparedWithSearch A w zero hi supportWork prepareTrial search).setup ≤
+      (runPreparedWith A w zero hi supportWork prepareTrial).setup+budget width := by
   dsimp only [runPreparedWithSearch,runPreparedWith,countedSearch,Nat.add_zero]
   split
   · exact Nat.le_add_right ..
@@ -538,19 +553,64 @@ private theorem binarySearch_setup_paid {n width : Nat} (A : Adjacency n) (w : W
     · exact Nat.le_add_right ..
     · split
       · exact Nat.le_add_right ..
-      · exact Nat.add_le_add_left (MeasuredFactorBisectionControl.search_paid _ (Nat.pos_of_ne_zero nonzero) fit) _
+      · exact Nat.add_le_add_left (measured _ (Nat.pos_of_ne_zero nonzero) fit) _
 
-theorem runWithBinarySearch_setup_paid {n : Nat} (A : Adjacency n) (w : Weights n) :
-    (runWithBinarySearch A w).setup ≤
-      (runWithIndexedCoordinates A w).setup+MeasuredFactorBisectionControl.searchBudget n := by
+private theorem checkedCapWidth {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (DirectNaturalView.decode
+      (MeasuredFallbackCheckedSupport.cap (MeasuredFallbackCheckedSupport.buildWithFlags A w).1).1).1.size ≤ n := by
   have capValue : BinaryArithmetic.value
       (MeasuredFallbackCheckedSupport.cap (MeasuredFallbackCheckedSupport.buildWithFlags A w).1).1 =
       endpointCap A w := MeasuredFallbackCheckedSupport.cap_value A w
   have size : (endpointCap A w).size ≤ n :=
     (Nat.size_le.mpr (endpointCap A w).lt_two_pow_self).trans (RationalInstanceEdgeFactor.endpointCap_le_vertices A w)
-  have fits : (DirectNaturalView.decode
-      (MeasuredFallbackCheckedSupport.cap (MeasuredFallbackCheckedSupport.buildWithFlags A w).1).1).1.size ≤ n := by
-    simpa only [DirectNaturalView.decode_eq,BinaryNaturalView.decode_value,capValue] using size
-  exact binarySearch_setup_paid A w _ _ _ _ fits
+  simpa only [DirectNaturalView.decode_eq,BinaryNaturalView.decode_value,capValue] using size
+
+theorem runWithBinarySearch_setup_paid {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithBinarySearch A w).setup ≤
+      (runWithIndexedCoordinates A w).setup+MeasuredFactorBisectionControl.searchBudget n := by
+  exact preparedSearch_setup_paid MeasuredFactorBisectionControl.search MeasuredFactorBisectionControl.searchBudget
+    MeasuredFactorBisectionControl.search_paid A w _ _ _ _ (checkedCapWidth A w)
+
+
+/-- The checked factor search uses the addressed right shift at each
+reached midpoint. All demand and feasibility branches are shared. -/
+def runWithAddressedHalfFlags {n : Nat} (A : Adjacency n) (w : Weights n)
+    (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
+    (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
+  runWithSearchFlags MeasuredFactorBisectionControl.searchAddressedHalf A w support flags exactFlags
+
+def runWithAddressedHalf {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+  let stored := MeasuredFallbackCheckedSupport.buildWithFlags A w
+  runWithAddressedHalfFlags A w stored.1 stored.2
+    (MeasuredFallbackCheckedSupport.flags_value A w)
+
+theorem runWithAddressedHalf_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let addressed := runWithAddressedHalf A w
+    let prior := runWithBinarySearch A w
+    (addressed.factor,addressed.calls,addressed.trialWork) =
+      (prior.factor,prior.calls,prior.trialWork) := by
+  have shape :
+      let addressed := runWithAddressedHalf A w
+      let indexed := runWithIndexedCoordinates A w
+      (addressed.factor,addressed.calls,addressed.trialWork) = (indexed.factor,indexed.calls,indexed.trialWork) :=
+    preparedSearch_shape MeasuredFactorBisectionControl.searchAddressedHalf
+      MeasuredFactorBisectionControl.searchAddressedHalf_value A w _ _ _ _
+  exact shape.trans (runWithBinarySearch_shape A w).symm
+
+theorem runWithAddressedHalf_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithAddressedHalf A w).factor = RationalInstanceEdgeFactor.least A w :=
+  calc
+    _ = (runWithBinarySearch A w).factor := congrArg Prod.fst (runWithAddressedHalf_shape A w)
+    _ = (runWithIndexedCoordinates A w).factor := congrArg Prod.fst (runWithBinarySearch_shape A w)
+    _ = (runWithCoordinates A w).factor := congrArg Prod.fst (runWithIndexedCoordinates_decisions A w)
+    _ = (runChecked A w).factor := congrArg Prod.fst (runWithCoordinates_shape A w)
+    _ = _ := runChecked_factor_exact A w
+
+theorem runWithAddressedHalf_setup_paid {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithAddressedHalf A w).setup ≤
+      (runWithIndexedCoordinates A w).setup+MeasuredFactorBisectionControl.addressedSearchBudget n :=
+  preparedSearch_setup_paid MeasuredFactorBisectionControl.searchAddressedHalf
+    MeasuredFactorBisectionControl.addressedSearchBudget MeasuredFactorBisectionControl.searchAddressedHalf_paid
+    A w _ _ _ _ (checkedCapWidth A w)
 
 end DirectedFlowCutGap.MeasuredFallbackFactorSearch

@@ -1916,3 +1916,9 @@ runs the fixed addressed clamp inside the charged vertex plan and the
 projected edge plan. Both original paired entries preserve the complete
 optional result and unread tape. The proof bounds recorded work and
 transports the fair-tape laws under their original parsing hypotheses.
+
+[Addressed midpoint shifts in the exact fallback](verification/ADDRESSED_FALLBACK_MIDPOINT_20261211.md)
+run the shift inside the reached factor search on the original and processed
+weight branches. The literal sampler returns the earlier frame and exact
+unread tape, and the added recorded fallback work has a source-length
+envelope that retains the exhaustive search terms.
