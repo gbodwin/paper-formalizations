@@ -204,6 +204,11 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalTrieInventoryStatesSmoke.lean"
+      - name: Check inclusion-minimal residual inventories
+        if: github.ref_name == 'codex/flow-short-uniform-marginal-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalMinimalInventoryStatesSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
