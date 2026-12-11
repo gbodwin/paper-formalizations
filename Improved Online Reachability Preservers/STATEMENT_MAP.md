@@ -6583,7 +6583,7 @@ The width lower bound and attaining choice give an exact optimizer
 minimum of 320 over all origins and alternating signs, with
 individual exceptions allowed.
 
-[Exchange individual charges for fitting bands](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBandExchange.lean#L49)
+[Exchange individual charges for fitting bands](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBandExchange.lean#L121)
 · [Replace mixed repairs by full coverage](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L68)
 · [Lower bound with exceptions](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L105)
 · [Exact alternating minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L122).
@@ -6600,6 +6600,23 @@ attaining choice still uses alternating signs.
 · [Directional block count](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L167)
 · [Lower bound for all signs](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L246)
 · [Exact padded-cycle minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L277).
+
+The band exchange holds for any finite set of comparison groups. Group
+all comparisons on each source by their fitting threshold. If each
+group's combined individual charge can buy its shorter fitting band,
+there are widths covering every comparison at the exact minimum mixed
+repair cost. Opposite signs and equal rank gaps give an exact reflected
+threshold. For a reversed block of length \(m\ge L\) at width \(L\), with
+shorter distance \(d\), the doubled one-way charge is
+\((2m-L)d(L-d)\). This gives a sufficient purchase test in terms of the
+whole source row length. The covering result uses the per-group payment
+premise.
+
+[Finite group exchange](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBandExchange.lean#L88)
+· [Full bands attain the mixed minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionGroupedAsymmetricBands.lean#L114)
+· [Equal-gap reflected comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionGroupedAsymmetricBands.lean#L167)
+· [Exact charge of a long reversed block](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L149)
+· [Sufficient payment of the shorter band](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L191).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

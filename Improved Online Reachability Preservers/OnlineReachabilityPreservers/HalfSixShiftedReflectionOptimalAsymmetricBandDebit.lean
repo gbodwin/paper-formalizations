@@ -48,7 +48,7 @@ noncomputable def halfSixSourceDebitAtAsymmetricWidths {n r L : ℕ}
     (∑ a ∈ cases.filter (fun a => a.1 = source ∧ fit a), weight a) +
     ∑ a ∈ cases.filter (fun a => a.1 = source ∧ ¬fit a), weight a
 
-private theorem asymmetricFits_congr_source {n r L : ℕ}
+theorem asymmetricFits_congr_source {n r L : ℕ}
     (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) (sign : Fin r → Bool)
     (head tail head' tail' : Fin r → ℕ) (a : Case n r)
     (left : head a.1 = head' a.1) (right : tail a.1 = tail' a.1) :
