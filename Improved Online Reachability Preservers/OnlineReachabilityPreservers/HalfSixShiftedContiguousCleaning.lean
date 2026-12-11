@@ -442,4 +442,53 @@ theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_
   exact ⟨v,vf,q,qf,clean,valid,allowed,by omega,tally.trans upper,caps⟩
 
 
+
+/-- The shifted blocks partition the incidences in each simple row.
+A mask on occupied incidences therefore removes exactly its size. -/
+theorem maskedShiftedHalfSixBlocks_mass_add_mask_card {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (offset : Fin r → ℕ) (mask : Finset (Fin r × Fin n)) (occupied : mask ⊆ pieceIncidences rows univ) :
+    (∑ j, (maskedShiftedHalfSixBlocks rows (L := L) offset mask j).length) + mask.card =
+      ∑ i, (rows i).length := by
+  let J := ShiftedHalfSixBlockIndex rows L offset
+  let kept := maskedShiftedHalfSixBlocks rows (L := L) offset mask
+  have keptSimple : ∀ j : J, (kept j).Nodup := fun j =>
+    (maskedShiftedHalfSixBlocks_sublist rows offset mask j).nodup (List.filter_sublist.nodup (simple j.fst))
+  have memKept {j : J} {x : Fin n} :
+      x ∈ kept j ↔ x ∈ shiftedHalfSixBlocks rows L offset j ∧ (j.fst,x) ∉ mask := by
+    simp [kept, maskedShiftedHalfSixBlocks]
+  have count : (pieceIncidences kept univ).card = (pieceIncidences rows univ \ mask).card := by
+    apply Finset.card_bij (fun (cell : J × Fin n) _ => (cell.1.fst,cell.2))
+    · intro cell present
+      obtain ⟨inBlock, notMasked⟩ := memKept.mp (mem_pieceIncidences.mp present).2
+      exact mem_sdiff.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _, (mem_shiftedHalfSixBlocks.mp inBlock).1⟩,
+        notMasked⟩
+    · intro a aKept b bKept equal
+      have label : a.2 = b.2 := congrArg (fun cell : Fin r × Fin n => cell.2) equal
+      have first := (memKept.mp (mem_pieceIncidences.mp aKept).2).1
+      have second : a.2 ∈ shiftedHalfSixBlocks rows L offset b.1 :=
+        label.symm ▸ (memKept.mp (mem_pieceIncidences.mp bKept).2).1
+      have blocks : a.1 = b.1 := by
+        by_contra different
+        exact shiftedHalfSixBlocks_disjoint different (congrArg (fun cell : Fin r × Fin n => cell.1) equal) first second
+      exact Prod.ext blocks label
+    · intro cell present
+      obtain ⟨inRow, notMasked⟩ := mem_sdiff.mp present
+      have on := (mem_pieceIncidences.mp inRow).2
+      let tag : J := ⟨cell.1,⟨((rows cell.1).idxOf cell.2+offset cell.1)/L,
+        Nat.lt_succ_of_le (Nat.div_le_div_right (Nat.add_le_add_right (List.idxOf_lt_length_of_mem on).le _))⟩⟩
+      have inBlock : cell.2 ∈ shiftedHalfSixBlocks rows L offset tag :=
+        mem_shiftedHalfSixBlocks.mpr ⟨on,rfl⟩
+      exact ⟨(tag,cell.2),mem_pieceIncidences.mpr ⟨mem_univ _,memKept.mpr ⟨inBlock,notMasked⟩⟩,rfl⟩
+  rw [← pieceIncidences_card keptSimple, count, card_sdiff_of_subset occupied,
+    Nat.sub_add_cancel (card_le_card occupied), pieceIncidences_card simple]
+
+/-- Applying the mask cannot increase the length of a shifted block. -/
+theorem maskedShiftedHalfSixBlocks_length_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (simple : ∀ i, (rows i).Nodup) (offset : Fin r → ℕ)
+    (mask : Finset (Fin r × Fin n)) (positive : 0 < L) (j : ShiftedHalfSixBlockIndex rows L offset) :
+    (maskedShiftedHalfSixBlocks rows offset mask j).length ≤ L :=
+  (maskedShiftedHalfSixBlocks_sublist rows offset mask j).length_le.trans
+    (shiftedHalfSixBlocks_length rows offset simple positive j)
+
 end OnlineReachabilityPreservers

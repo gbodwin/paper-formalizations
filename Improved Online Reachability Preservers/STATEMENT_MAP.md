@@ -6104,6 +6104,18 @@ positive width and degree assumptions.
 · [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
 · [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
 
+The shifted blocks give an exact mass partition under an
+occupied mask. Over fitting covers the minimum charge is
+equivalent to maximizing retained mass minus rounded support
+fees. For any nonempty collection of profiles and a fitted cover
+at each profile, the indexed output-average result follows when
+the retention factor times the mean of this signed quantity is
+at least the original mass.
+
+[Exact partition of the retained and masked incidences](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L448)
+· [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
+· [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

@@ -4101,6 +4101,18 @@ the optimized cost is at most its surviving-support charge.
 · [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
 · [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
 
+Projection of each surviving incidence to its original row and
+label gives a bijection onto the occupied incidences outside
+the mask. The exact mass identity applies to every occupied mask
+on simple rows. The signed difference of retained mass and
+support fees plus the full rounded charge equals the original
+mass. This equates the finite minimum charge with a maximum
+and permits averaging lower bounds from constructed covers.
+
+[Exact partition of the retained and masked incidences](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L448)
+· [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
+· [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

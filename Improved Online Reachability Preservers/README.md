@@ -4181,6 +4181,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
   · [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
 
+  On simple rows, each occupied incidence belongs to exactly
+  one shifted block. An occupied mask erases exactly its size.
+  Minimizing the rounded charge therefore maximizes the retained
+  mass after deducting both support fees. An average lower bound
+  on that quantity for any choice of fitting covers supplies the
+  same cleaning guarantee.
+
+  [Exact partition of the retained and masked incidences](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L448)
+  · [Maximum retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L150)
+  · [Cleaning from retained mass after deducting fees](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L176).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

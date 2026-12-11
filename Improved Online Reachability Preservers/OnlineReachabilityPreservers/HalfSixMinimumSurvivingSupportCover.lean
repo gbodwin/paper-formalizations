@@ -115,4 +115,102 @@ theorem regularization_list_output_average_half_six_of_minimum_surviving_charge
     exact_mod_cast (show (M:ℚ) ≤ (retention:ℚ)*C by nlinarith only [scaled,cheaper,budget])
   exact ⟨v,vf,q,qf,clean,simpleClean,safe,enough,upper,caps⟩
 
+
+/-- Retained mass after deducting the two support fees. A signed value
+also records covers for which the rounded fees exceed the retained mass. -/
+noncomputable def halfSixCoverSurvivingSupportBalance {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (D : ℕ) (offset : Fin r → Fin L)
+    (cover : Finset (Fin r × Fin n)) : ℤ :=
+  let phase i := (offset i).val
+  ((∑ j, (maskedShiftedHalfSixBlocks rows (L := L) phase cover j).length : ℕ) : ℤ) -
+    ((((D-1)/4)*(maskedShiftedHalfSixVertices rows (L := L) phase cover).card +
+      ((L-1)/4)*(maskedShiftedHalfSixOccupied rows (L := L) phase cover).card : ℕ) : ℤ)
+
+theorem halfSixCoverSurvivingSupportBalance_add_charge {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (D : ℕ) (offset : Fin r → Fin L)
+    {cover : Finset (Fin r × Fin n)} (occupied : cover ⊆ pieceIncidences rows univ) :
+    halfSixCoverSurvivingSupportBalance rows D offset cover +
+      halfSixCoverSurvivingSupportCharge rows D offset cover = (∑ i, (rows i).length : ℕ) := by
+  have mass :
+      ((∑ j, (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) cover j).length : ℕ) : ℤ) +
+        (cover.card : ℤ) = ((∑ i, (rows i).length : ℕ) : ℤ) := by
+    exact_mod_cast maskedShiftedHalfSixBlocks_mass_add_mask_card (L := L)
+      rows simple (fun i => (offset i).val) cover occupied
+  calc
+    _ = ((∑ j, (maskedShiftedHalfSixBlocks rows (L := L) (fun i => (offset i).val) cover j).length : ℕ) : ℤ) +
+        (cover.card : ℤ) := by
+      unfold halfSixCoverSurvivingSupportBalance halfSixCoverSurvivingSupportCharge
+      dsimp only
+      push_cast
+      ring
+    _ = _ := mass
+
+/-- A minimum-charge fitting mask maximizes retained mass after the
+support fees have been deducted. -/
+theorem exists_halfSixMaximumFittingSurvivingBalance {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (p D : ℕ) (offset : Fin r → Fin L) :
+    ∃ mask, HalfSixJointPhaseCover rows offset mask ∧
+      (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) mask).card ≤ p ∧
+      halfSixCoverSurvivingSupportBalance rows D offset mask =
+        ((∑ i, (rows i).length : ℕ) : ℤ) - halfSixMinimumFittingSurvivingCharge rows p D offset ∧
+      ∀ other, HalfSixJointPhaseCover rows offset other →
+        (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) other).card ≤ p →
+        halfSixCoverSurvivingSupportBalance rows D offset other ≤
+          halfSixCoverSurvivingSupportBalance rows D offset mask := by
+  obtain ⟨mask, cover, fits, charge⟩ := exists_halfSixMinimumFittingSurvivingCharge rows p D offset
+  have exactMass := halfSixCoverSurvivingSupportBalance_add_charge rows simple D offset cover.1
+  have optimal : halfSixCoverSurvivingSupportBalance rows D offset mask =
+      ((∑ i, (rows i).length : ℕ) : ℤ) - halfSixMinimumFittingSurvivingCharge rows p D offset := by
+    rw [charge] at exactMass
+    omega
+  refine ⟨mask, cover, fits, optimal, ?_⟩
+  intro other valid fitting
+  have compare : (halfSixMinimumFittingSurvivingCharge rows p D offset : ℤ) ≤
+      halfSixCoverSurvivingSupportCharge rows D offset other := by
+    exact_mod_cast halfSixMinimumFittingSurvivingCharge_le rows p D offset valid fitting
+  have corrected := halfSixCoverSurvivingSupportBalance_add_charge rows simple D offset valid.1
+  omega
+
+/-- Constructing fitting covers with a large average retained balance
+is enough for the rounded half-six cleaner. -/
+theorem regularization_list_output_average_half_six_of_surviving_support_balance
+    {n p r D L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (positive : 0 < L)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (allowed : Finset (Fin r → Fin L)) (nonempty : allowed.Nonempty)
+    (masks : (Fin r → Fin L) → Finset (Fin r × Fin n))
+    (covers : ∀ offset ∈ allowed, HalfSixJointPhaseCover rows offset (masks offset))
+    (fits : ∀ offset ∈ allowed,
+      (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (offset i).val) (masks offset)).card ≤ p)
+    (retains : (∑ i, (rows i).length : ℕ) ≤ (retention:ℚ)*
+      (𝔼 offset ∈ allowed, (halfSixCoverSurvivingSupportBalance rows D offset (masks offset) : ℚ))) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let M := ∑ i, (rows i).length
+  let G := 𝔼 offset ∈ allowed, (halfSixCoverSurvivingSupportBalance rows D offset (masks offset) : ℚ)
+  let C := 𝔼 offset ∈ allowed, (halfSixMinimumFittingSurvivingCharge rows p D offset : ℚ)
+  have pointwise offset (on : offset ∈ allowed) :
+      (halfSixCoverSurvivingSupportBalance rows D offset (masks offset) : ℚ) +
+        (halfSixMinimumFittingSurvivingCharge rows p D offset : ℚ) ≤ (M:ℚ) := by
+    have exactMass := halfSixCoverSurvivingSupportBalance_add_charge rows simple D offset (covers offset on).1
+    have smaller : (halfSixMinimumFittingSurvivingCharge rows p D offset : ℤ) ≤
+        halfSixCoverSurvivingSupportCharge rows D offset (masks offset) := by
+      exact_mod_cast halfSixMinimumFittingSurvivingCharge_le rows p D offset (covers offset on) (fits offset on)
+    have signed : halfSixCoverSurvivingSupportBalance rows D offset (masks offset) +
+        (halfSixMinimumFittingSurvivingCharge rows p D offset : ℤ) ≤ (M:ℤ) := by
+      dsimp only [M]
+      omega
+    exact_mod_cast signed
+  have averaged := Finset.expect_le_expect pointwise
+  rw [Finset.expect_add_distrib, Finset.expect_const nonempty] at averaged
+  change G+C ≤ (M:ℚ) at averaged
+  change (M:ℚ) ≤ (retention:ℚ)*G at retains
+  have scaled := mul_le_mul_of_nonneg_left averaged (Nat.cast_nonneg retention : (0:ℚ) ≤ retention)
+  apply regularization_list_output_average_half_six_of_minimum_surviving_charge rows simple half positive degree allowed nonempty
+  change (M:ℚ)+(retention:ℚ)*C ≤ ((retention*M : ℕ) : ℚ)
+  push_cast
+  linarith
+
 end OnlineReachabilityPreservers
