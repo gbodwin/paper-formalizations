@@ -10276,3 +10276,33 @@ uncharged incidence remains in this case. A retained-mass bound for
 this removal is still open.
 
 [Indexed minimizing representative](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L156) · [Distinct nonempty minimizing representative](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L166) · [Indexed two-incidence cycle guarantee](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L304) · [Distinct nonempty two-incidence cycle guarantee](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L324) · [Indexed residual degree bound](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L438) · [Distinct nonempty residual degree bound](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L464).
+
+### Cleaning away short cycles at overloaded endpoints
+
+Select an exact maximum that minimizes the sum of squared row lengths.
+Keep its row lengths and choose the representative minimizing the sum of
+squared label degrees. Remove an incidence if it lies on an original
+cycle of length at most \(4k\) and either endpoint originally exceeds its
+cap of four times its original average.
+
+Every row above that cap has all its incidences in such short cycles,
+by comparison with a row at or below the original average. At a
+label above its cap, the degree bound on incidences outside short cycles
+controls the remaining degree, by comparison with a label at or below
+the original floor average. The kept rows are sublists of the original
+rows, so admissibility is preserved. The indexed result requires positive
+cutoff and the distinct nonempty maximum uses cutoff at least two.
+
+If the deletion loses at most one quarter of the original incidences,
+peeling at the starting averages fits both budgets and all four caps
+and retains at least one quarter of the original mass. The output can
+be taken distinct and nonempty at cutoff at least two when the original
+average row length exceeds four.
+
+The lost mass is at most the mass in overlong rows plus the cyclic
+incidences at labels of above-cap degree. At the selected indexed
+maximum, either one of these two masses exceeds an eighth of the original
+mass or a frozen-cap cleaning witness exists. The two overload cases
+still require an unrestricted argument.
+
+[Indexed maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L103) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L134) · [Indexed frozen caps](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L175) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L209) · [Overload mass bound](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L248) · [Overload or cleaning at a maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L301).
