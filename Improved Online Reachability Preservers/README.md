@@ -3643,6 +3643,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L226)
   · [Distinct nonempty budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L256).
 
+  For a jointly chosen set of phases, an opposite comparison needs
+  a mark only if it crosses in its forward row while its reversal
+  stays in one block of the other row. Mark the distinct earlier
+  endpoints of these comparisons and of the crossing protected
+  corners. Choose phases independently and uniformly from the
+  allowed sets. A corner contributes its crossing probability.
+  An opposite comparison contributes its forward crossing probability
+  times the reverse-row probability of staying in one block.
+  The sum of these probabilities bounds the mean number of marks.
+  Using that bound in the same charge inequality gives both retention
+  guarantees with the row allowances and all four output-average caps.
+
+  [Cover from surviving opposite comparisons](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L157)
+  · [Product of phase probabilities](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L117)
+  · [Bound the joint mean](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L228)
+  · [Indexed output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L351)
+  · [Distinct nonempty output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L377).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

@@ -1,0 +1,401 @@
+import OnlineReachabilityPreservers.HalfSixShiftPhaseBudget
+import Mathlib.Algebra.Order.BigOperators.Expect
+
+/-! Charge an opposite crossing only when its reversal is in one block. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+open scoped BigOperators Classical
+
+private theorem card_phase_assignments_restricted {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] (allowed : ∀ i, Finset (A i)) :
+    (univ.filter fun f : ∀ i, A i => ∀ i, f i ∈ allowed i).card =
+      ∏ i, (allowed i).card := by
+  let choices := (univ : Finset (∀ i, A i)).filter fun f => ∀ i, f i ∈ allowed i
+  have right : choices ≃ {f : ∀ i, A i // ∀ i, f i ∈ allowed i} :=
+    Equiv.subtypeEquivRight (fun f => mem_filter_univ f)
+  let split := right.trans Equiv.subtypePiEquivPi
+  simpa only [choices, Fintype.card_coe, Fintype.card_pi] using Fintype.card_congr split
+
+/-- Count assignments satisfying two restrictions on distinct coordinates,
+without any nonemptiness assumption on the coordinate types. -/
+theorem phase_assignment_pair_frequency {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)]
+    {i j : I} (apart : i ≠ j) (left : Finset (A i)) (right : Finset (A j)) :
+    (univ.filter fun f : ∀ k, A k => f i ∈ left ∧ f j ∈ right).card *
+      (Fintype.card (A i)*Fintype.card (A j)) =
+      Fintype.card (∀ k, A k)*(left.card*right.card) := by
+  let allowed (k : I) : Finset (A k) :=
+    if h : k = i then h.symm ▸ left else if h : k = j then h.symm ▸ right else univ
+  have allowedLeft : allowed i = left := by simp [allowed]
+  have allowedRight : allowed j = right := by simp [allowed, apart.symm]
+  have equiv : (univ.filter fun f : ∀ k, A k => f i ∈ left ∧ f j ∈ right) =
+      univ.filter fun f : ∀ k, A k => ∀ k, f k ∈ allowed k := by
+    ext f
+    simp only [mem_filter, mem_univ, true_and]
+    constructor
+    · rintro ⟨inLeft,inRight⟩ k
+      by_cases first : k = i
+      · subst k
+        rwa [allowedLeft]
+      · by_cases second : k = j
+        · subst k
+          rwa [allowedRight]
+        · simp [allowed, first, second]
+    · intro all
+      exact ⟨allowedLeft ▸ all i, allowedRight ▸ all j⟩
+  let rest := ((univ : Finset I).erase i).erase j
+  have jIn : j ∈ (univ : Finset I).erase i := mem_erase.mpr ⟨apart.symm, mem_univ _⟩
+  have split (c : I → ℕ) : (∏ k, c k) = c i*c j*(∏ k ∈ rest, c k) := by
+    calc
+      _ = c i*(∏ k ∈ (univ : Finset I).erase i, c k) :=
+        (mul_prod_erase _ _ (mem_univ _)).symm
+      _ = _ := by
+        rw [← mul_prod_erase _ _ jIn, mul_assoc]
+  rw [equiv, card_phase_assignments_restricted, Fintype.card_pi, split (fun k => (allowed k).card), split (fun k => Fintype.card (A k))]
+  rw [allowedLeft, allowedRight]
+  have tail : (∏ k ∈ rest, (allowed k).card) = ∏ k ∈ rest, Fintype.card (A k) := by
+    apply prod_congr rfl
+    intro k on
+    have different := mem_erase.mp on
+    have first := (mem_erase.mp different.2).1
+    simp [allowed, different.1, first]
+  rw [tail]
+  ring
+
+private theorem phase_assignment_single_frequency {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] (i : I) (left : Finset (A i)) :
+    (univ.filter fun f : ∀ k, A k => f i ∈ left).card * Fintype.card (A i) =
+      Fintype.card (∀ k, A k)*left.card := by
+  let allowed (k : I) : Finset (A k) := if h : k = i then h.symm ▸ left else univ
+  have atI : allowed i = left := by simp [allowed]
+  have equiv : (univ.filter fun f : ∀ k, A k => f i ∈ left) =
+      univ.filter fun f : ∀ k, A k => ∀ k, f k ∈ allowed k := by
+    ext f
+    simp only [mem_filter, mem_univ, true_and]
+    constructor
+    · intro inside k
+      by_cases same : k = i
+      · subst k
+        rwa [atI]
+      · simp [allowed, same]
+    · intro all
+      exact atI ▸ all i
+  have split (c : I → ℕ) : (∏ k, c k) = c i*(∏ k ∈ (univ : Finset I).erase i, c k) :=
+    (mul_prod_erase _ _ (mem_univ _)).symm
+  rw [equiv, card_phase_assignments_restricted, Fintype.card_pi, split (fun k => (allowed k).card),
+    split (fun k => Fintype.card (A k)), atI]
+  have tail : (∏ k ∈ (univ : Finset I).erase i, (allowed k).card) =
+      ∏ k ∈ (univ : Finset I).erase i, Fintype.card (A k) := by
+    apply prod_congr rfl
+    intro k h
+    simp [allowed,(mem_erase.mp h).1]
+  rw [tail]
+  ring
+
+/-- The fraction of assignments realizing a predicate. -/
+noncomputable def finitePhaseProbability (A : Type*) [Fintype A] (event : A → Prop) : ℚ :=
+  ((univ.filter event).card : ℚ)/(Fintype.card A : ℚ)
+
+theorem finitePhaseProbability_single {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (i : I) (left : A i → Prop) :
+    finitePhaseProbability (∀ k, A k) (fun f => left (f i)) =
+      finitePhaseProbability (A i) left := by
+  have count := phase_assignment_single_frequency i (univ.filter left)
+  simp only [mem_filter, mem_univ, true_and] at count
+  unfold finitePhaseProbability
+  have a : (0:ℚ) < Fintype.card (A i) := by exact_mod_cast Fintype.card_pos
+  have b : (0:ℚ) < Fintype.card (∀ k, A k) := by exact_mod_cast Fintype.card_pos
+  apply (div_eq_div_iff (ne_of_gt b) (ne_of_gt a)).mpr
+  exact_mod_cast (by simpa only [Nat.mul_comm] using count :
+    (univ.filter fun f : ∀ k, A k => left (f i)).card * Fintype.card (A i) =
+      (univ.filter left).card * Fintype.card (∀ k, A k))
+
+/-- Predicates on distinct coordinates have product probability under
+independent uniform choices. -/
+theorem finitePhaseProbability_pair {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)]
+    {i j : I} (apart : i ≠ j) (left : A i → Prop) (right : A j → Prop) :
+    finitePhaseProbability (∀ k, A k) (fun f => left (f i) ∧ right (f j)) =
+      finitePhaseProbability (A i) left * finitePhaseProbability (A j) right := by
+  have count := phase_assignment_pair_frequency apart (univ.filter left) (univ.filter right)
+  simp only [mem_filter, mem_univ, true_and] at count
+  unfold finitePhaseProbability
+  rw [div_mul_div_comm]
+  have a : (0:ℚ) < Fintype.card (A i) := by exact_mod_cast Fintype.card_pos
+  have b : (0:ℚ) < Fintype.card (A j) := by exact_mod_cast Fintype.card_pos
+  have c : (0:ℚ) < Fintype.card (∀ k, A k) := by exact_mod_cast Fintype.card_pos
+  apply (div_eq_div_iff (ne_of_gt c) (ne_of_gt (mul_pos a b))).mpr
+  have rational := congrArg (fun k : ℕ => (k:ℚ)) count
+  push_cast at rational
+  convert rational.trans (mul_comm _ _) using 3
+  congr 1
+  ext f
+  simp
+
+
+
+local notation "Before" => SourceAudit.BeforeIn
+
+private def rowPhaseCrosses {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (i : Fin r) (phase : Fin L) (x y : Fin n) : Prop :=
+  ((rows i).idxOf x+phase.val)/L ≠ ((rows i).idxOf y+phase.val)/L
+
+/-- Mark a first endpoint if a protected corner crosses, or if an
+opposite comparison crosses while its reversal stays in one block. -/
+noncomputable def halfSixJointPhaseMask {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) : Finset (Fin r × Fin n) :=
+  (pieceIncidences rows univ).filter fun cell =>
+    let i := cell.1
+    let x := cell.2
+    ∃ y, rowPhaseCrosses rows i (offset i) x y ∧
+      (ThreeBridgeCornerPairOn rows i x y ∨
+        (Before rows i x y ∧ ∃ q, i ≠ q ∧ Before rows q y x ∧
+          ¬ rowPhaseCrosses rows q (offset q) y x))
+
+theorem halfSixJointPhaseMask_covers {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) :
+    ShiftedContiguousOppositeCover rows L (fun i => (offset i).val) (halfSixJointPhaseMask rows offset) ∧
+    (∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      ((rows i).idxOf x+(offset i).val)/L ≠ ((rows i).idxOf y+(offset i).val)/L →
+      (i,x) ∈ halfSixJointPhaseMask rows offset ∨ (i,y) ∈ halfSixJointPhaseMask rows offset) := by
+  constructor
+  · intro i q x y apart forward reverse crossing same
+    exact Or.inl (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,forward.1⟩,
+      y,crossing,Or.inr ⟨forward,q,apart,reverse,fun cut => cut same⟩⟩)
+  · intro i x y corner crossing
+    exact Or.inl (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,corner.before.1⟩,
+      y,crossing,Or.inl corner⟩)
+
+/-- The mean number of marked incidences over independently selected
+permitted phases for all rows. -/
+noncomputable def halfSixJointPhaseMean {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) : ℚ :=
+  𝔼 offsets : (i : Fin r) → allowed i,
+    ((halfSixJointPhaseMask rows (fun i => (offsets i).val)).card : ℚ)
+
+theorem exists_halfSixJointPhaseMask_le_mean {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) (nonempty : ∀ i, (allowed i).Nonempty) :
+    ∃ offset : Fin r → Fin L, (∀ i, offset i ∈ allowed i) ∧
+      ((halfSixJointPhaseMask rows offset).card : ℚ) ≤ halfSixJointPhaseMean rows allowed := by
+  let choices := (i : Fin r) → allowed i
+  have inhabited : (univ : Finset choices).Nonempty :=
+    ⟨fun i => ⟨(nonempty i).choose,(nonempty i).choose_spec⟩,mem_univ _⟩
+  have mean : (𝔼 choice : choices,
+      ((halfSixJointPhaseMask rows (fun i => (choice i).val)).card : ℚ)) ≤
+      halfSixJointPhaseMean rows allowed := le_rfl
+  obtain ⟨option,_,card⟩ := exists_le_of_expect_le inhabited mean
+  exact ⟨fun i => (option i).val,fun i => (option i).property,card⟩
+
+private noncomputable def halfSixCornerPhaseCases {n r : ℕ} (rows : Fin r → List (Fin n)) :
+    Finset (Fin r × Fin n × Fin n) :=
+  univ.filter fun c => ThreeBridgeCornerPairOn rows c.1 c.2.1 c.2.2
+
+private noncomputable def halfSixOppositePhaseCases {n r : ℕ} (rows : Fin r → List (Fin n)) :
+    Finset (Fin r × Fin r × Fin n × Fin n) :=
+  univ.filter fun c => c.1 ≠ c.2.1 ∧ Before rows c.1 c.2.2.1 c.2.2.2 ∧
+    Before rows c.2.1 c.2.2.2 c.2.2.1
+
+/-- The sum of individual corner crossing probabilities and products
+of forward crossing and reverse survival probabilities. -/
+noncomputable def halfSixJointPhasePairBound {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) : ℚ :=
+  (∑ c ∈ halfSixCornerPhaseCases rows,
+    finitePhaseProbability (allowed c.1) (fun t => rowPhaseCrosses rows c.1 t.val c.2.1 c.2.2)) +
+  ∑ c ∈ halfSixOppositePhaseCases rows,
+    finitePhaseProbability (allowed c.1) (fun t => rowPhaseCrosses rows c.1 t.val c.2.2.1 c.2.2.2) *
+    finitePhaseProbability (allowed c.2.1) (fun t => ¬ rowPhaseCrosses rows c.2.1 t.val c.2.2.2 c.2.2.1)
+
+private theorem expect_card_filter_eq_sum_probability
+    {C T : Type*} [Fintype T] (cases : Finset C) (active : C → T → Prop) :
+    (𝔼 t : T, (((cases.filter fun c => active c t).card : ℕ) : ℚ)) =
+      ∑ c ∈ cases, finitePhaseProbability T (active c) := by
+  calc
+    _ = 𝔼 t : T, ∑ c ∈ cases, (if active c t then 1 else 0 : ℚ) := by
+      apply expect_congr rfl
+      intro t _
+      simp only [card_eq_sum_ones, Nat.cast_sum, sum_filter, apply_ite Nat.cast, Nat.cast_one, Nat.cast_zero]
+    _ = ∑ c ∈ cases, 𝔼 t : T, (if active c t then 1 else 0 : ℚ) :=
+      expect_sum_comm univ cases _
+    _ = _ := by
+      apply sum_congr rfl
+      intro c _
+      rw [Fintype.expect_eq_sum_div_card]
+      unfold finitePhaseProbability
+      simp only [card_eq_sum_ones, Nat.cast_sum, sum_filter, apply_ite Nat.cast, Nat.cast_one, Nat.cast_zero]
+
+theorem halfSixJointPhaseMean_le_pair_bound {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) (nonempty : ∀ i, (allowed i).Nonempty) :
+    halfSixJointPhaseMean rows allowed ≤ halfSixJointPhasePairBound rows allowed := by
+  let inhabited (i : Fin r) : Nonempty (allowed i) :=
+    ⟨⟨(nonempty i).choose,(nonempty i).choose_spec⟩⟩
+  let T := (i : Fin r) → allowed i
+  let corners := halfSixCornerPhaseCases rows
+  let opposites := halfSixOppositePhaseCases rows
+  let corner (c : Fin r × Fin n × Fin n) (t : T) :=
+    rowPhaseCrosses rows c.1 (t c.1).val c.2.1 c.2.2
+  let opposite (c : Fin r × Fin r × Fin n × Fin n) (t : T) :=
+    rowPhaseCrosses rows c.1 (t c.1).val c.2.2.1 c.2.2.2 ∧
+      ¬ rowPhaseCrosses rows c.2.1 (t c.2.1).val c.2.2.2 c.2.2.1
+  have bound (t : T) :
+      (halfSixJointPhaseMask rows (fun i => (t i).val)).card ≤
+        (corners.filter fun c => corner c t).card + (opposites.filter fun c => opposite c t).card := by
+    let C := (corners.filter fun c => corner c t).image fun c => (c.1,c.2.1)
+    let O := (opposites.filter fun c => opposite c t).image fun c => (c.1,c.2.2.1)
+    have inside : halfSixJointPhaseMask rows (fun i => (t i).val) ⊆ C ∪ O := by
+      intro cell on
+      obtain ⟨i,x⟩ := cell
+      obtain ⟨y,cross,clause⟩ := (mem_filter.mp on).2
+      rcases clause with old | ⟨step,q,apart,reverse,live⟩
+      · exact mem_union_left _ (mem_image.mpr
+          ⟨(i,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,old⟩,cross⟩,rfl⟩)
+      · exact mem_union_right _ (mem_image.mpr
+          ⟨(i,q,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,apart,step,reverse⟩,cross,live⟩,rfl⟩)
+    exact (card_le_card inside).trans ((card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le))
+  have oppMean :
+      (𝔼 t : T, ((opposites.filter fun c => opposite c t).card : ℚ)) =
+        ∑ c ∈ opposites, finitePhaseProbability T (opposite c) := by
+    convert expect_card_filter_eq_sum_probability opposites opposite using 2
+    congr 1
+    congr 1
+    ext c
+    simp
+  change (𝔼 t : T, ((halfSixJointPhaseMask rows (fun i => (t i).val)).card : ℚ)) ≤ _
+  calc
+    _ ≤ 𝔼 t : T, (((corners.filter fun c => corner c t).card : ℚ) +
+        ((opposites.filter fun c => opposite c t).card : ℚ)) := by
+      apply expect_le_expect
+      intro t _
+      exact_mod_cast bound t
+    _ = _ := by
+      rw [expect_add_distrib,
+        expect_card_filter_eq_sum_probability corners corner,
+        oppMean]
+      unfold halfSixJointPhasePairBound
+      congr 1
+      · apply sum_congr rfl
+        intro c _
+        exact @finitePhaseProbability_single (Fin r) inferInstance inferInstance (fun i => ↥(allowed i))
+          (fun i => inferInstance) inhabited c.1
+          (fun t => rowPhaseCrosses rows c.1 t.val c.2.1 c.2.2)
+      · apply sum_congr rfl
+        intro c on
+        have apart : c.1 ≠ c.2.1 := (mem_filter.mp on).2.1
+        exact @finitePhaseProbability_pair (Fin r) inferInstance inferInstance (fun i => ↥(allowed i))
+          (fun i => inferInstance) inhabited c.1 c.2.1 apart
+          (fun t => rowPhaseCrosses rows c.1 t.val c.2.2.1 c.2.2.2)
+          (fun t => ¬ rowPhaseCrosses rows c.2.1 t.val c.2.2.2 c.2.2.1)
+
+/-- The joint average yields the indexed bound under the prescribed
+row allowances, charging reversals only if they remain in one block. -/
+theorem regularization_list_output_average_half_six_of_joint_phase_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhaseMean rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let allowed := halfSixBudgetedPhases (L := L) rows blocks
+  obtain ⟨offset,permitted,card⟩ := exists_halfSixJointPhaseMask_le_mean rows allowed
+    (halfSixBudgetedPhases_nonempty rows blocks positive minimum)
+  let original := halfSixJointPhaseMask rows offset
+  have slots : occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ ∑ i, blocks i := by
+    rw [occupiedShiftedHalfSixBlockCount_eq_sum rows simple positive]
+    exact sum_le_sum fun i _ => (mem_filter.mp (permitted i)).2.2
+  obtain ⟨opposite,corners⟩ := halfSixJointPhaseMask_covers rows offset
+  apply regularization_list_output_average_half_six_of_shifted_contiguous_covers
+    rows simple half (fun i => (offset i).val) positive (slots.trans countBound)
+    vertices support degree original opposite corners
+  have reduced : 16*(D*vertices.card + L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val)) ≤
+      16*(D*vertices.card + L*(∑ i, blocks i)) :=
+    Nat.mul_le_mul_left 16 (Nat.add_le_add_left (Nat.mul_le_mul_left L slots) _)
+  have pay := (add_le_add (mul_le_mul_of_nonneg_left card (by norm_num : (0:ℚ) ≤ 64))
+    (Nat.cast_le.mpr reduced)).trans chargeBudget
+  exact_mod_cast pay
+
+
+/-- The same joint mean gives distinct nonempty output. -/
+theorem regularization_literal_output_average_half_six_of_joint_phase_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhaseMean rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_joint_phase_charge rows simple half
+        positive blocks countBound minimum vertices support degree chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+
+/-- The sum of individually computed phase probabilities suffices for
+the indexed joint-phase cleaner. -/
+theorem regularization_list_output_average_half_six_of_joint_phase_pair_bound
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhasePairBound rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_list_output_average_half_six_of_joint_phase_charge rows simple half
+    positive blocks countBound minimum vertices support degree
+  apply le_trans _ chargeBudget
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left
+      (halfSixJointPhaseMean_le_pair_bound rows _
+        (halfSixBudgetedPhases_nonempty rows blocks positive minimum))
+      (by norm_num : (0:ℚ) ≤ 64)) le_rfl
+
+
+/-- The sum of individually computed phase probabilities suffices for
+the distinct nonempty joint-phase cleaner. -/
+theorem regularization_literal_output_average_half_six_of_joint_phase_pair_bound
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhasePairBound rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_literal_output_average_half_six_of_joint_phase_charge rows simple half
+    hn hp positive blocks countBound minimum vertexMass dense pCap vertices support degree
+  apply le_trans _ chargeBudget
+  exact add_le_add
+    (mul_le_mul_of_nonneg_left
+      (halfSixJointPhaseMean_le_pair_bound rows _
+        (halfSixBudgetedPhases_nonempty rows blocks positive minimum))
+      (by norm_num : (0:ℚ) ≤ 64)) le_rfl
+
+end OnlineReachabilityPreservers
