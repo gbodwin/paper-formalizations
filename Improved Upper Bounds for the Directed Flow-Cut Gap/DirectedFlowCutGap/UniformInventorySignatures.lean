@@ -61,7 +61,9 @@ private theorem signature_cons {C : Type} {k : Nat} (present : C → Fin k → B
 
 def states {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C) : Nat → List (List C)
   | 0 => [[]]
-  | t+1 => compress present (choices.flatMap fun cut => (states present choices t).map (List.cons cut))
+  | t+1 =>
+    let previous := states present choices t
+    compress present (choices.flatMap fun cut => previous.map (List.cons cut))
 
 theorem states_sound {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C)
     (T : Nat) {L : List C} (member : L ∈ states present choices T) : L.length = T ∧ ∀ x ∈ L, x ∈ choices := by

@@ -10,10 +10,12 @@ families componentwise, preserving the original demands and marginal bound.
 The prior exhaustive `cuts` entry and its output order remain available.
 
 For `k` local coordinates, after `T` rounds there are at most `(T+1)^k`
-retained states. With `m` candidate cuts the total number of extensions
-formed before deduplication is at most `T * m * T^k`. The bound counts
-states and extensions. It does not charge every comparison or complete
-addressed-machine bit time.
+retained states. Each executable round computes its preceding state list
+once before expanding it across the candidate cuts. With `m` candidate
+cuts, Lean bounds the sum of the lengths of the round extension lists
+before deduplication by `T * m * T^k`. The bound covers those list entries.
+Comparison, list traversal, allocation and complete addressed-machine
+bit time require separate accounting.
 
 The native example finds 105 states in place of 2,401 ordered four-slot
 families and keeps the exact ratio `3/2`. A zero-coordinate example
