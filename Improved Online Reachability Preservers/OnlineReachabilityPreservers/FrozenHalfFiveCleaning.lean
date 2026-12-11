@@ -1,5 +1,5 @@
 import OnlineReachabilityPreservers.HalfFiveSequentialFitting
-
+import OnlineReachabilityPreservers.HalfAllLiteralCapacity
 /-! Half-five cleaning with both budgets and all four original-average caps. -/
 
 set_option autoImplicit false
@@ -169,5 +169,27 @@ theorem localOrderExtremal_frozen_half_five (n p : ℕ) (hn : 0 < n) (hp : 0 < p
         M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   obtain ⟨paths,simple,free,maximal,dense,long⟩ := localOrderExtremal_isDense n p 5 true hn hp
   exact ⟨paths,simple,free,maximal,regularization_list_frozen_half_five paths simple free hn hp dense long⟩
+
+/-- The half-five cleaning bound relative to the literal exact-count
+maximum, whenever the original budgets admit an eligible family. -/
+theorem localOrderDistinctExtremal_frozen_half_five {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (capacity : p ≤ n + n.choose 2 + (if 2 ≤ n then 1 else 0)) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 5 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 5 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+        Function.Injective clean ∧ (∀ i, clean i ≠ []) ∧
+        (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+        M ≤ 2000*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  have feasible := (literal_half_feasible_iff_of_four_le (k := 5) (by decide)).mpr capacity
+  obtain ⟨paths,distinct,rows,free,maximal,dense,_⟩ :=
+    localOrderDistinctExtremal_isDense (k := 5) true hp feasible
+  obtain ⟨v,vc,q,qc,clean,inj,valid,allowed,lower,upper,caps⟩ :=
+    regularization_literal_frozen_half_five paths distinct rows free hn hp dense
+  exact ⟨paths,distinct,rows,free,maximal,v,vc,q,qc,clean,inj,fun i => (valid i).1,
+    fun i => (valid i).2,allowed,lower,upper,caps⟩
 
 end OnlineReachabilityPreservers

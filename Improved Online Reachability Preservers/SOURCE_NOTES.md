@@ -9983,10 +9983,14 @@ half bridges through five with mass M at least both budgets. There is
 a witness on at most n vertices and p rows, still excluding half bridges
 through five, of mass between M/2000 and M. Every degree lies between
 M/(4n) and 4M/n and every length between M/(4p) and 4M/p. The indexed
-maximum satisfies the density hypotheses. For distinct nonempty input
-rows the witness can also be taken distinct and nonempty.
+maximum satisfies the density hypotheses. For the literal path set in
+§2.2, take distinct nonempty simple rows. The exact-count maximum
+exists precisely for p ≤ n + binom(n,2) + 1 when n ≥ 2, and p ≤ 1
+when n = 1. This is the [proved feasibility range](OnlineReachabilityPreservers/HalfAllLiteralCapacity.lean#L252).
+Throughout that range the [literal maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L175)
+has a distinct nonempty witness satisfying the same bounds.
 
-[Indexed theorem](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L79) · [Distinct nonempty rows](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L144) · [Unrestricted maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L162)
+[Indexed theorem](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L79) · [Distinct nonempty rows](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L144) · [Indexed maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L162)
 
 After the interior-reversal repair, let K be the retained mass and F the
 remaining overlap potential. For 61K ≥ 34M, the earlier sequential fitting
