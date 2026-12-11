@@ -413,23 +413,24 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_hermitian_budgets (F : T
       (fun i => (lengths i).2) degrees balance.2 upper
   exact ⟨paths,distinct,valid,half,maximal,rows,injective,present,free,mass.trans balance.1,lower,retain,caps⟩
 
-/-- Restrict the Hermitian layer and slope sets independently. Each selected
-line keeps one point in each selected layer, and each selected point keeps
-one line with each selected slope. Both incidence orientations exclude
-full bridges through size three. -/
-theorem hermitian_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
+/-- Each restricted Hermitian slope group, or coordinate layer in
+the transposed family, has the same size and meets each vertex once. -/
+theorem hermitian_full_three_rows_on_slopes_and_layers_with_groups (F : Type*) [Field F] [Fintype F]
     {layers slopes n p length degree : ℕ}
     (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
     (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
     (shape : let q := Fintype.card F
       (n = layers*q^5 ∧ p = slopes*q^5 ∧ length = layers ∧ degree = slopes) ∨
       (n = slopes*q^5 ∧ p = layers*q^5 ∧ length = slopes ∧ degree = layers)) :
-    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+    ∃ rows : Fin p → List (Fin n), ∃ group : Fin p → Fin degree,
+      Function.Injective rows ∧
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
       listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
-      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+      IncidenceNoTriangle (fun i v => v ∈ rows i) ∧
+      (∀ g, (univ.filter (fun i => group i = g)).card = (Fintype.card F)^5) ∧
+      ∀ v g, ∃! i, group i = g ∧ v ∈ rows i := by
   classical
   let q := Fintype.card F
   obtain ⟨ν,avoids⟩ := exists_missing_quadratic_value (F := F)
@@ -472,31 +473,31 @@ theorem hermitian_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*
     intro a b r x y z ab ra rb xy yz xz ax ay by_ bz rx rz
     exact hermitianHit_noTriangle (lineInjective.ne ab) (lineInjective.ne ra) (lineInjective.ne rb)
       (pointInjective.ne xy) (pointInjective.ne yz) (pointInjective.ne xz) ax ay by_ bz rx rz
+  let pointAt (r : I) (j : Fin layers) : X := (j, (hermitianEncode (hermitianLinePoint (line r) (layer j))).2)
+  have atLayer (r : I) (j : Fin layers) : hit r (pointAt r j) := hermitianHit_at (line r) _
+  let lineAt (x : X) (j : Fin slopes) : I :=
+    let r := hermitianLineThrough (point x) (slope j)
+    (j, r.2.1, r.2.2.1, r.2.2.2.2)
+  have atSlope (x : X) (j : Fin slopes) : hit (lineAt x j) x := hermitianLineThrough_hit (point x) _
   have rowSize (r : I) : (univ.filter (hit r)).card = layers := by
-    let pointAt (j : Fin layers) : X := (j, (hermitianEncode (hermitianLinePoint (line r) (layer j))).2)
-    have on (j : Fin layers) : hit r (pointAt j) := hermitianHit_at (line r) _
-    have census : univ.filter (hit r) = univ.image pointAt := by
+    have census : univ.filter (hit r) = univ.image (pointAt r) := by
       ext x
       simp only [mem_filter,mem_image,mem_univ,true_and]
       constructor
       · intro hx
-        exact ⟨x.1, pointInjective (hermitianHit_point_unique (on x.1) hx rfl)⟩
+        exact ⟨x.1, pointInjective (hermitianHit_point_unique (atLayer r x.1) hx rfl)⟩
       · rintro ⟨j,rfl⟩
-        exact on j
+        exact atLayer r j
     rw [census,card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq),card_univ,Fintype.card_fin]
   have vertexSize (x : X) : (univ.filter (fun r => hit r x)).card = slopes := by
-    let lineAt (j : Fin slopes) : I :=
-      let r := hermitianLineThrough (point x) (slope j)
-      (j, r.2.1, r.2.2.1, r.2.2.2.2)
-    have on (j : Fin slopes) : hit (lineAt j) x := hermitianLineThrough_hit (point x) _
-    have census : univ.filter (fun r => hit r x) = univ.image lineAt := by
+    have census : univ.filter (fun r => hit r x) = univ.image (lineAt x) := by
       ext r
       simp only [mem_filter,mem_image,mem_univ,true_and]
       constructor
       · intro hr
-        exact ⟨r.1, lineInjective (hermitianHit_line_unique (on r.1) hr rfl rfl)⟩
+        exact ⟨r.1, lineInjective (hermitianHit_line_unique (atSlope x r.1) hr rfl rfl)⟩
       · rintro ⟨j,rfl⟩
-        exact on j
+        exact atSlope x j
     rw [census,card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq),card_univ,Fintype.card_fin]
   have vertexCard : Fintype.card X = layers*q^5 := by
     simp only [X, Fintype.card_prod, Fintype.card_fin, extensionCard]
@@ -506,11 +507,60 @@ theorem hermitian_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*
     simp only [I, Fintype.card_prod, Fintype.card_fin, extensionCard]
     change slopes*(q^2*(q^2*q)) = _
     ring
+  have layerGroup (r : I) (j : Fin layers) : ∃! x, x.1 = j ∧ hit r x := by
+    refine ⟨pointAt r j, ⟨rfl, atLayer r j⟩, ?_⟩
+    rintro x ⟨tag, on⟩
+    exact pointInjective (hermitianHit_point_unique on (atLayer r j) (congrArg layer tag))
+  have slopeGroup (x : X) (j : Fin slopes) : ∃! r, r.1 = j ∧ hit r x := by
+    refine ⟨lineAt x j, ⟨rfl, atSlope x j⟩, ?_⟩
+    rintro r ⟨tag, on⟩
+    subst j
+    exact lineInjective (hermitianHit_line_unique on (atSlope x r.1) rfl rfl)
+  have groupCount {A : Type} [Fintype A] (g : A) :
+      (univ.filter (fun x : A × E × E × F => x.1 = g)).card = q^5 := by
+    have fiber : (univ.filter (fun x : A × E × E × F => x.1 = g)) =
+        ({g} : Finset A) ×ˢ (univ : Finset (E × E × F)) := by
+      ext x
+      simp only [mem_filter, mem_univ, true_and, mem_product, mem_singleton, and_true]
+    rw [fiber, card_product, card_singleton, one_mul, card_univ]
+    simp only [Fintype.card_prod, extensionCard]
+    change q^2*(q^2*q) = _
+    ring
   rcases shape with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩
-  · exact fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle vertexCard rowCard rowSize vertexSize layersTwo
-  · exact fullThreeRows_of_finiteIncidence_with_incidence (fun x r => hit r x)
+  · exact fullThreeRows_of_finiteIncidence_with_groups hit pairUnique noTriangle vertexCard rowCard
+      rowSize vertexSize layersTwo Prod.fst (fun g => by
+      convert groupCount g using 1
+      congr 1
+      ext i
+      simp) slopeGroup
+  · exact fullThreeRows_of_finiteIncidence_with_groups (fun x r => hit r x)
       (IncidencePairUnique.swap (hit := hit) pairUnique) (IncidenceNoTriangle.swap (hit := hit) noTriangle)
-      rowCard vertexCard vertexSize rowSize slopesTwo
+      rowCard vertexCard vertexSize rowSize slopesTwo Prod.fst (fun g => by
+      convert groupCount g using 1
+      congr 1
+      ext i
+      simp) layerGroup
+
+/-- Restrict the Hermitian layer and slope sets independently. Each selected
+line keeps one point in each selected layer, and each selected point keeps
+one line with each selected slope. Both incidence orientations exclude
+full bridges through size three. -/
+theorem hermitian_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ}
+    (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
+    (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
+    (shape : let q := Fintype.card F
+      (n = layers*q^5 ∧ p = slopes*q^5 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^5 ∧ p = layers*q^5 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+  obtain ⟨rows, _, distinct, valid, free, mass, degrees, caps, pair, triangle, _, _⟩ :=
+    hermitian_full_three_rows_on_slopes_and_layers_with_groups F layersTwo slopesTwo layersFit slopesFit shape
+  exact ⟨rows, distinct, valid, free, mass, degrees, caps, pair, triangle⟩
 
 /-- Independently restricted Hermitian layers and slopes give regular full-three rows. -/
 theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]

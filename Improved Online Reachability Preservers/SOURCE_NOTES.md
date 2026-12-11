@@ -2260,7 +2260,7 @@ At least \(q^5\) labels remain for exact-count padding in either
 orientation. The literal half maximum lies in \([W,4W]\),
 and the restricted full witness fits both budgets and satisfies
 the four caps at the half maximum's starting averages.
-[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L516) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1095).
+[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L566) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1095).
 
 The starting-average comparison also holds when both budgets are at
 least their field dimensions and \(8np\le11q^{15}\). This permits
@@ -2289,7 +2289,21 @@ starting-average comparison now covers budgets at least
 and field order \(q\ge8\). The doubled restricted witness fits
 both budgets and retains at least one quarter of the literal half
 maximum.
-[Preservation under both orientations](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L64) · [Doubled Hermitian rows](OnlineReachabilityPreservers/HermitianThreeRows.lean#L536) · [Starting-average witness with doubled rows](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1125).
+[Preservation under both orientations](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L64) · [Doubled Hermitian rows](OnlineReachabilityPreservers/HermitianThreeRows.lean#L586) · [Starting-average witness with doubled rows](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1125).
+
+For the Hermitian family, the grid step is \(q^5\). Adding the
+reversals of selected groups gives the regular budgets
+\((wq^5,dq^5)\) and mass \(wdq^5\). Both widths must be at least
+40 and satisfy \(q^5\le4wd\). The field bounds are either
+\(w\le q^2,d\le2q^3\) or \(w\le q^3,d\le2q^2\). Each original
+budget can exceed its grid value by less than \(q^5\). The witness
+satisfies the four starting-average caps and has at least one
+quarter of the literal half maximum at cutoff three. For example,
+\(q=128\) allows \(w=16{,}384\) and the odd degree \(d=524{,}289\),
+with either budget one above its grid value.
+[Hermitian group construction](OnlineReachabilityPreservers/HermitianThreeRows.lean#L418)
+· [Choose the total Hermitian degree](OnlineReachabilityPreservers/FlexibleHermitianBudgetCells.lean#L41)
+· [Literal cutoff-three witness for Hermitian budget cells](OnlineReachabilityPreservers/FlexibleHermitianBudgetCells.lean#L78).
 
 For simple rows, taking both orientations gives full-three exclusion
 exactly when the original incidence relation has unique pair
