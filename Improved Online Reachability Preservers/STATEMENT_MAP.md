@@ -9587,7 +9587,7 @@ equal budgets and gives \(T\ge n^{1+1/k}/2^{k+1}\). At \(n<2^k\), use
 singletons. Padding with disjoint singletons proves the comparison
 \(T\le M\) at the exact budgets. The half-four diagonal rate \(n^{13/10}\)
 then gives the stated loss, in particular \(n^{1/20}\) for \(k=4\).
-[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L72).
+[Equal-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L73).
 
 For any fixed positive integer \(A\), this polynomial-loss
 comparison extends to positive feasible budgets with
@@ -9598,7 +9598,7 @@ all-size full capacity bound allows enough additional rows to compare
 with the exact half maximum. The witness uses just the regular prime
 moment rows. Below the large-budget threshold, the one-vertex
 singleton witness works with a constant depending on \(A,k\).
-[Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L167).
+[Comparable-budget half and full comparison](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L168).
 
 A second comparison uses the packed block at a sixth-root width.
 For a fixed positive ratio bound \(A\) between the positive budgets,
@@ -9615,8 +9615,8 @@ the bounded cases. Combining the \(7/6\) lower power with the
 \(13/10\) half-four upper power gives \(2/15\), improving the earlier
 loss exponent at each \(k\ge7\). The unrestricted
 constant-factor half-to-full comparison remains open.
-[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L280)
-· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L330).
+[Sixth-root regular block](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L281)
+· [All-size full witness at comparable budgets](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L331).
 
 At cutoff three, the comparison with the literal half maximum also
 holds throughout a two-sided power range. Let \(b=\min(n,p)\) and
@@ -9630,7 +9630,15 @@ by a constant times the regular witness mass. A singleton covers
 the bounded field scales. The witness fits both budgets, has mass
 at most the half maximum, and satisfies all four caps at its own
 averages. One explicit comparison factor is \(16(128A)^2(4\cdot128A)^2\).
-[Cutoff three in the two-sided power range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L525).
+[Cutoff three in the two-sided power range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L657).
+
+At large Hermitian field scales, the same argument uses both orientations
+of the family with budgets \((q^7,q^8)\) and mass \(q^{10}\).
+If \(b^8\le A a^7\) and \(a^7\le A b^8\), the cutoff-three
+literal half maximum is at most \(16(1024A)^2(4\cdot1024A)^2\)
+times the witness mass. The witness fits both budgets and meets
+all four caps at its own averages.
+[Cutoff three in the Hermitian power range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L694).
 
 
 The literal exact-count domains differ. At four vertices and eleven rows,

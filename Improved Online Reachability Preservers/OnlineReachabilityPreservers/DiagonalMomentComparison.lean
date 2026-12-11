@@ -4,11 +4,12 @@ import Mathlib.NumberTheory.Bertrand
 import OnlineReachabilityPreservers.AllSizeLiteralFeasibility
 import OnlineReachabilityPreservers.DistinctPathBudgets
 import OnlineReachabilityPreservers.FullDisjointUnion
+import OnlineReachabilityPreservers.HermitianThreeRows
 import OnlineReachabilityPreservers.OrderedLatticeAsymptoticGap
 import OnlineReachabilityPreservers.PrimeMomentFullRows
 import OnlineReachabilityPreservers.QuadraticThreeRows
 
-/-! Compare the literal half maximum and regular full witnesses at comparable and quadratic-scale budgets. -/
+/-! Compare the literal half maximum and regular full witnesses at comparable and power-related budgets. -/
 
 namespace OnlineReachabilityPreservers
 
@@ -430,94 +431,225 @@ theorem localOrderDistinctExtremal_full_comparable_packed_comparison
     exact massReal.trans ((by linarith only [Dlarge] : E≤D+E).trans
       (le_mul_of_one_le_right (by linarith only [Dlarge,Epos]) factor))
 
-private theorem quadratic_dyadic_budget_scale {a b A : ℕ}
-    (bLarge : 2 ≤ b) (order : b ≤ a) (Apos : 0 < A)
-    (below : b^5 ≤ A*a^4) (above : a^4 ≤ A*b^5) :
+/-- Round the field order down using both budgets. The power guards bound the loss on the other side. -/
+private theorem power_dyadic_budget_scale {a b A u v base : ℕ}
+    (bLarge : 2 ≤ b) (order : b ≤ a) (Apos : 0 < A) (uPos : 0 < u) (uv : u ≤ v)
+    (smallScale : 2^(u+1) ≤ base) (largeScale : 2^(v+1) ≤ base)
+    (upperScale : 2^((u+1)*v) ≤ base^u) (lowerScale : 2^((v+1)*u) ≤ base^v)
+    (below : b^v ≤ A*a^u) (above : a^u ≤ A*b^v) :
     ∃ e : ℕ, let q := 2^e
-      2*q^4 ≤ b ∧ 2*q^5 ≤ a ∧ b ≤ (128*A)*q^4 ∧ a ≤ (128*A)*q^5 := by
-  let u := Nat.log 16 (b/2)
-  let v := Nat.log 32 (a/2)
-  let e := min u v
+      let B := base*A
+      2*q^u ≤ b ∧ 2*q^v ≤ a ∧ b ≤ B*q^u ∧ a ≤ B*q^v := by
+  let l := Nat.log (2^u) (b/2)
+  let r := Nat.log (2^v) (a/2)
+  let e := min l r
   let q := 2^e
+  let B := base*A
+  have vPos : 0 < v := uPos.trans_le uv
   have bPos : 0 < b/2 := by omega
   have aPos : 0 < a/2 := by omega
-  have qFour : q^4 = 16^e := by dsimp [q]; rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
-  have qFive : q^5 = 32^e := by dsimp [q]; rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
-  have fourFit : q^4 ≤ b/2 := by
-    rw [qFour]
-    exact (Nat.pow_le_pow_right (by decide) (min_le_left u v)).trans
-      (Nat.pow_log_le_self 16 bPos.ne')
-  have fiveFit : q^5 ≤ a/2 := by
-    rw [qFive]
-    exact (Nat.pow_le_pow_right (by decide) (min_le_right u v)).trans
-      (Nat.pow_log_le_self 32 aPos.ne')
-  have twoFour : 2*q^4 ≤ b := by omega
-  have twoFive : 2*q^5 ≤ a := by omega
-  have scaleConstant : 64 ≤ 128*A := by omega
-  have aPower : A*32^5 ≤ (128*A)^4 := calc
-    _ ≤ A^4*32^5 := Nat.mul_le_mul_right _ (Nat.le_self_pow (by decide) _)
-    _ ≤ A^4*128^4 := Nat.mul_le_mul_left _ (by decide)
-    _ = _ := by ring
-  have bPower : A*64^4 ≤ (128*A)^5 := calc
-    _ ≤ A^5*64^4 := Nat.mul_le_mul_right _ (Nat.le_self_pow (by decide) _)
-    _ ≤ A^5*128^5 := Nat.mul_le_mul_left _ (by decide)
-    _ = _ := by ring
-  refine ⟨e, twoFour, twoFive, ?_⟩
-  rcases le_total u v with uSmall | vSmall
-  · have bound : b/2 < 16 * q^4 := by
-      rw [qFour, show e = u from min_eq_left uSmall, mul_comm, ← pow_succ]
-      exact Nat.lt_pow_succ_log_self (by decide) _
-    have bBound : b ≤ 32*q^4 := by omega
-    have aBound : a^4 ≤ ((128*A)*q^5)^4 := calc
-      _ ≤ A*b^5 := above
-      _ ≤ A*(32*q^4)^5 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left bBound 5)
-      _ = (A*32^5)*q^20 := by ring
-      _ ≤ (128*A)^4*q^20 := Nat.mul_le_mul_right _ aPower
-      _ = _ := by ring
-    exact ⟨bBound.trans (Nat.mul_le_mul_right _ (by omega)), (Nat.pow_le_pow_iff_left (by decide)).mp aBound⟩
-  · have bound : a/2 < 32 * q^5 := by
-      rw [qFive, show e = v from min_eq_right vSmall, mul_comm, ← pow_succ]
-      exact Nat.lt_pow_succ_log_self (by decide) _
-    have aBound : a ≤ 64*q^5 := by omega
-    have bBound : b^5 ≤ ((128*A)*q^4)^5 := calc
-      _ ≤ A*a^4 := below
-      _ ≤ A*(64*q^5)^4 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left aBound 4)
-      _ = (A*64^4)*q^20 := by ring
-      _ ≤ (128*A)^5*q^20 := Nat.mul_le_mul_right _ bPower
-      _ = _ := by ring
-    exact ⟨(Nat.pow_le_pow_iff_left (by decide)).mp bBound, aBound.trans (Nat.mul_le_mul_right _ scaleConstant)⟩
+  have baseU : 1 < 2^u := one_lt_pow₀ (by decide) uPos.ne'
+  have baseV : 1 < 2^v := one_lt_pow₀ (by decide) vPos.ne'
+  have qU : q^u = (2^u)^e := by dsimp [q]; rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+  have qV : q^v = (2^v)^e := by dsimp [q]; rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+  have uFit : q^u ≤ b/2 := by
+    rw [qU]
+    exact (Nat.pow_le_pow_right (by positivity) (min_le_left l r)).trans
+      (Nat.pow_log_le_self _ bPos.ne')
+  have vFit : q^v ≤ a/2 := by
+    rw [qV]
+    exact (Nat.pow_le_pow_right (by positivity) (min_le_right l r)).trans
+      (Nat.pow_log_le_self _ aPos.ne')
+  have powerAbsorbs {i j : ℕ} (iPos : 0 < i) (exponent : 2^j ≤ base^i) :
+      A*2^j ≤ B^i := calc
+    _ ≤ A^i*2^j := Nat.mul_le_mul_right _ (Nat.le_self_pow iPos.ne' _)
+    _ ≤ A^i*base^i := Nat.mul_le_mul_left _ exponent
+    _ = _ := by dsimp [B]; rw [mul_pow, Nat.mul_comm]
+  refine ⟨e, by rw [qU]; omega, by rw [qV]; omega, ?_⟩
+  rcases le_total l r with lSmall | rSmall
+  · have bound : b/2 < 2^u*q^u := by
+      rw [qU, show e = l from min_eq_left lSmall, mul_comm, ← pow_succ]
+      exact Nat.lt_pow_succ_log_self baseU _
+    have bBound : b ≤ 2^(u+1)*q^u := by
+      calc
+        _ ≤ 2*(2^u*q^u) := by omega
+        _ = _ := by rw [pow_succ]; ring
+    have constant : 2^(u+1) ≤ B := smallScale.trans (Nat.le_mul_of_pos_right _ Apos)
+    have aBound : a^u ≤ (B*q^v)^u := calc
+      _ ≤ A*b^v := above
+      _ ≤ A*(2^(u+1)*q^u)^v := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left bBound v)
+      _ = (A*2^((u+1)*v))*q^(u*v) := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_assoc]
+      _ ≤ B^u*q^(u*v) := Nat.mul_le_mul_right _ (powerAbsorbs uPos upperScale)
+      _ = _ := by rw [mul_pow B (q^v) u, ← pow_mul q v u, Nat.mul_comm v u]
+    exact ⟨bBound.trans (Nat.mul_le_mul_right _ constant), (Nat.pow_le_pow_iff_left uPos.ne').mp aBound⟩
+  · have bound : a/2 < 2^v*q^v := by
+      rw [qV, show e = r from min_eq_right rSmall, mul_comm, ← pow_succ]
+      exact Nat.lt_pow_succ_log_self baseV _
+    have aBound : a ≤ 2^(v+1)*q^v := by
+      calc
+        _ ≤ 2*(2^v*q^v) := by omega
+        _ = _ := by rw [pow_succ]; ring
+    have constant : 2^(v+1) ≤ B := largeScale.trans (Nat.le_mul_of_pos_right _ Apos)
+    have bBound : b^v ≤ (B*q^u)^v := calc
+      _ ≤ A*a^u := below
+      _ ≤ A*(2^(v+1)*q^v)^u := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left aBound u)
+      _ = (A*2^((v+1)*u))*q^(v*u) := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_assoc]
+      _ ≤ B^v*q^(v*u) := Nat.mul_le_mul_right _ (powerAbsorbs vPos lowerScale)
+      _ = _ := by rw [mul_pow B (q^u) v, ← pow_mul q u v, Nat.mul_comm u v]
+    exact ⟨(Nat.pow_le_pow_iff_left vPos.ne').mp bBound, aBound.trans (Nat.mul_le_mul_right _ constant)⟩
 
-private theorem half_three_mass_at_quadratic_scale {n p q B : ℕ}
-    (qPos : 0 < q) (Bpos : 0 < B)
-    (small : min n p ≤ B*q^4) (large : max n p ≤ B*q^5)
+/-- At these scales the cubic mass bound and the linear term both fit the seed mass. -/
+private theorem half_three_mass_at_power_scale {n p q B u v w : ℕ}
+    (qPos : 0 < q) (Bpos : 0 < B) (scale : (u+v)*2 = w*3) (vw : v ≤ w)
+    (small : min n p ≤ B*q^u) (large : max n p ≤ B*q^v)
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 3) :
-    (∑ i, (rows i).length) ≤ 16*B^2*q^6 := by
-  have prod : n*p ≤ (B*q^4)*(B*q^5) := by
+    (∑ i, (rows i).length) ≤ 16*B^2*q^w := by
+  have prod : n*p ≤ (B*q^u)*(B*q^v) := by
     rcases le_total n p with le | gt
     · rw [min_eq_left le] at small
       rw [max_eq_right le] at large
       exact Nat.mul_le_mul small large
     · rw [min_eq_right gt] at small
+      rw [max_eq_left gt] at large
       rw [Nat.mul_comm n p]
-      exact Nat.mul_le_mul small (by rwa [max_eq_left gt] at large)
+      exact Nat.mul_le_mul small large
   rcases half_three_mass_cubic_or_linear rows simple half le_rfl with linear | cubic
-  · have cap : 8*(n+p) ≤ 16*B^2*q^6 := calc
-      _ ≤ 8*(B*q^5+B*q^5) := Nat.mul_le_mul_left _
+  · have cap : 8*(n+p) ≤ 16*B^2*q^w := calc
+      _ ≤ 8*(B*q^v+B*q^v) := Nat.mul_le_mul_left _
         (Nat.add_le_add ((le_max_left _ _).trans large) ((le_max_right _ _).trans large))
-      _ = 16*(B*q^5) := by ring
-      _ ≤ 16*(B^2*q^6) := Nat.mul_le_mul_left _ (Nat.mul_le_mul
-        (Nat.le_self_pow (by decide) _) (Nat.pow_le_pow_right qPos (by decide)))
+      _ = 16*(B*q^v) := by ring
+      _ ≤ 16*(B^2*q^w) := Nat.mul_le_mul_left _ (Nat.mul_le_mul
+        (Nat.le_self_pow (by decide) _) (Nat.pow_le_pow_right qPos vw))
       _ = _ := by ring
     exact linear.trans cap
   · apply (Nat.pow_le_pow_iff_left (by decide : (3:ℕ) ≠ 0)).mp
     calc
       _ ≤ 1024*(n*p)^2 := cubic
-      _ ≤ 1024*((B*q^4)*(B*q^5))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left prod _)
-      _ = (1024*B^4)*q^18 := by ring
-      _ ≤ (16^3*B^6)*q^18 := Nat.mul_le_mul_right _
+      _ ≤ 1024*((B*q^u)*(B*q^v))^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left prod _)
+      _ = 1024*(B^2*q^(u+v))^2 := by rw [pow_add]; ring
+      _ = (1024*B^4)*q^(w*3) := by rw [mul_pow, ← pow_mul q, scale]; ring
+      _ ≤ (16^3*B^6)*q^(w*3) := Nat.mul_le_mul_right _
         (Nat.mul_le_mul (by decide) (Nat.pow_le_pow_right Bpos (by decide)))
-      _ = _ := by ring
+      _ = _ := by rw [pow_mul q]; ring
+
+/-- Compare to a regular seed while using disjoint padding only to certify the exact half maximum. -/
+private theorem literal_full_three_comparison_of_power_scale
+    (u v w t base A : ℕ) (Apos : 0 < A) (uPos : 0 < u) (uv : u ≤ v) (vw : v ≤ w)
+    (volume : (u+v)*2 = w*3) (reservePower : v < 2*u) (smallWidth : w ≤ (2*u-v)*t)
+    (smallScale : 2^(u+1) ≤ base) (largeScale : 2^(v+1) ≤ base)
+    (upperScale : 2^((u+1)*v) ≤ base^u) (lowerScale : 2^((v+1)*u) ≤ base^v)
+    (seed : ∀ (F : Type) [Field F] [Fintype F], let q := Fintype.card F
+      ∀ {n₀ p₀ : ℕ}, ((n₀ = q^u ∧ p₀ = q^v) ∨ (n₀ = q^v ∧ p₀ = q^u)) →
+      ∃ rows : Fin p₀ → List (Fin n₀), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        listOutputAverageCaps rows ∧ (∑ i, (rows i).length) = q^w)
+    {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (below : (min n p)^v ≤ A*(max n p)^u)
+    (above : (max n p)^u ≤ A*(min n p)^v)
+    (eligible : ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 3) :
+    let B := base*A
+    ∃ half : Fin p → List (Fin n), Function.Injective half ∧
+      (∀ i, half i ≠ [] ∧ (half i).Nodup) ∧ HalfBridgeFree (Before half) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (half i).length) ∧
+      ∃ n₀ ≤ n, ∃ p₀ ≤ p, ∃ full : Fin p₀ → List (Fin n₀), Function.Injective full ∧
+        (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
+        listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
+        (∑ i, (half i).length) ≤ 16*B^2*(4*B)^t*(∑ i, (full i).length) := by
+  let a := max n p
+  let b := min n p
+  let B := base*A
+  have basePos : 0 < base := (by positivity : 0 < 2^(u+1)).trans_le smallScale
+  have Bpos : 0 < B := by positivity
+  obtain ⟨half, distinct, valid, free, best, dense, _⟩ :=
+    localOrderDistinctExtremal_isDense (k := 3) true hp eligible
+  refine ⟨half, distinct, valid, free, best, ?_⟩
+  have smallWitness (mass : (∑ i, (half i).length) ≤ 16*B^2*(4*B)^t) :
+      ∃ n₀ ≤ n, ∃ p₀ ≤ p, ∃ full : Fin p₀ → List (Fin n₀), Function.Injective full ∧
+        (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
+        listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
+        (∑ i, (half i).length) ≤ 16*B^2*(4*B)^t*(∑ i, (full i).length) := by
+    obtain ⟨unique, present, allowed, count⟩ := diagonal_singletons 1 3
+    refine ⟨1, hn, 1, hp, (fun i => [i]), unique, present, allowed, diagonal_singletons_caps (by decide), ?_, ?_⟩
+    · rw [count]
+      exact hn.trans_le dense
+    · simpa only [count, Nat.mul_one] using mass
+  by_cases bLarge : 2 ≤ b
+  · obtain ⟨e, smallFit, largeFit, smallBound, largeBound⟩ :=
+      power_dyadic_budget_scale bLarge (min_le_max (a := n) (b := p)) Apos uPos uv
+        smallScale largeScale upperScale lowerScale below above
+    let q := 2^e
+    have qPos : 0 < q := by positivity
+    have massBound := half_three_mass_at_power_scale qPos Bpos volume vw smallBound largeBound half
+      (fun i => (valid i).2) free
+    by_cases qLarge : 4*B ≤ q^(2*u-v)
+    · have ePos : e ≠ 0 := by
+        intro zero
+        have eq : q = 1 := by simp [q,zero]
+        rw [eq, one_pow] at qLarge
+        omega
+      let : Fact (Nat.Prime 2) := ⟨by decide⟩
+      let K := GaloisField 2 e
+      let : Fintype K := Fintype.ofFinite K
+      have card : Fintype.card K = q := (Nat.card_eq_fintype_card).symm.trans (GaloisField.card 2 e ePos)
+      have powerOrder : q^u ≤ q^v := Nat.pow_le_pow_right qPos uv
+      obtain ⟨n₀, p₀, shape, nFit, pFit, left⟩ : ∃ n₀ p₀ : ℕ,
+          ((n₀ = q^u ∧ p₀ = q^v) ∨ (n₀ = q^v ∧ p₀ = q^u)) ∧
+          2*n₀ ≤ n ∧ p₀ ≤ p ∧ q^u ≤ n₀ := by
+        rcases le_total n p with order | order
+        · exact ⟨q^u, q^v, Or.inl ⟨rfl,rfl⟩,
+            by simpa [b,min_eq_left order] using smallFit,
+            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [a,max_eq_right order] using largeFit),
+            le_rfl⟩
+        · exact ⟨q^v, q^u, Or.inr ⟨rfl,rfl⟩,
+            by simpa [a,max_eq_left order] using largeFit,
+            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [b,min_eq_right order] using smallFit),
+            powerOrder⟩
+      have verticesFit : n₀ ≤ n := by omega
+      have room : q^u ≤ n-n₀ := by omega
+      have reserve : p ≤ (n-n₀)^2/4 := by
+        apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+        calc
+          p*4 ≤ (B*q^v)*4 := Nat.mul_le_mul_right _ ((le_max_right _ _).trans largeBound)
+          _ = (4*B)*q^v := by ring
+          _ ≤ q^(2*u-v)*q^v := Nat.mul_le_mul_right _ qLarge
+          _ = (q^u)^2 := by rw [← pow_add, ← pow_mul q, show 2*u-v+v = u*2 by omega]
+          _ ≤ (n-n₀)^2 := Nat.pow_le_pow_left room _
+      have fitted : (n₀ = (Fintype.card K)^u ∧ p₀ = (Fintype.card K)^v) ∨
+          (n₀ = (Fintype.card K)^v ∧ p₀ = (Fintype.card K)^u) := by rwa [card]
+      obtain ⟨rows, unique, present, allowed, caps, mass⟩ := seed K fitted
+      rw [card] at mass
+      obtain ⟨padded, uniquePadded, validPadded, allowedPadded, paddedMass⟩ :=
+        literal_full_extend_with_reserve rows unique present allowed verticesFit pFit reserve
+      refine ⟨n₀, verticesFit, p₀, pFit, rows, unique, present, allowed, caps,
+        paddedMass.trans (best padded uniquePadded validPadded allowedPadded.halfFree), ?_⟩
+      rw [mass]
+      exact massBound.trans (by
+        change 16*B^2*q^w ≤ 16*B^2*(4*B)^t*q^w
+        exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by positivity)))
+    · have smallMass : q^w ≤ (4*B)^t := calc
+        _ ≤ q^((2*u-v)*t) := Nat.pow_le_pow_right qPos smallWidth
+        _ = (q^(2*u-v))^t := pow_mul q _ _
+        _ ≤ _ := Nat.pow_le_pow_left (Nat.le_of_lt (Nat.lt_of_not_ge qLarge)) t
+      exact smallWitness (massBound.trans (Nat.mul_le_mul_left _ smallMass))
+  · have bOne : b = 1 := by have positive := lt_min hn hp; dsimp [b] at *; omega
+    have aBound : a ≤ A := by
+      have power : a^u ≤ A*b^v := above
+      rw [bOne, one_pow, Nat.mul_one] at power
+      exact (Nat.le_self_pow uPos.ne' a).trans power
+    have small : min n p ≤ B*1^u := by simp [← show b = min n p from rfl,bOne]; omega
+    have large : max n p ≤ B*1^v := by
+      simp only [one_pow, Nat.mul_one]
+      exact aBound.trans (Nat.le_mul_of_pos_left _ (by positivity))
+    apply smallWitness
+    exact (half_three_mass_at_power_scale (q := 1) (by decide) Bpos volume vw small large half
+      (fun i => (valid i).2) free).trans (by
+        simp only [one_pow, Nat.mul_one]
+        exact Nat.le_mul_of_pos_right _ (by positivity))
+
 
 /-- At cutoff three, budgets whose fourth and fifth powers are within a
 fixed factor have a regular full witness carrying a constant share of
@@ -537,94 +669,60 @@ theorem localOrderDistinctExtremal_full_three_at_quadratic_scale (A : ℕ) (Apos
         (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
         listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
         (∑ i, (half i).length) ≤ 16*(128*A)^2*(4*(128*A))^2*(∑ i, (full i).length) := by
-  let a := max n p
-  let b := min n p
-  let B := 128*A
-  have Bpos : 0 < B := by positivity
-  have Blarge : 1 ≤ 4*B := by omega
-  obtain ⟨half, distinct, valid, free, best, dense, _⟩ :=
-    localOrderDistinctExtremal_isDense (k := 3) true hp eligible
-  refine ⟨half, distinct, valid, free, best, ?_⟩
-  have smallWitness (mass : (∑ i, (half i).length) ≤ 16*B^2*(4*B)^2) :
+  apply literal_full_three_comparison_of_power_scale 4 5 6 2 128 A Apos
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) ?_ hn hp below above eligible
+  intro F field finite
+  dsimp only
+  intro n₀ p₀ shape
+  let q := Fintype.card F
+  obtain ⟨len, degree, sized, lenPos, product⟩ : ∃ len degree : ℕ,
+      ((n₀ = q^4 ∧ p₀ = q^5 ∧ len = q ∧ degree = q^2) ∨
+        (n₀ = q^5 ∧ p₀ = q^4 ∧ len = q^2 ∧ degree = q)) ∧
+      0 < len ∧ p₀*len = q^6 := by
+    have qPos : 0 < q := Fintype.card_pos
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact ⟨q, q^2, Or.inl ⟨rfl,rfl,rfl,rfl⟩, qPos, by ring⟩
+    · exact ⟨q^2, q, Or.inr ⟨rfl,rfl,rfl,rfl⟩, by positivity, by ring⟩
+  obtain ⟨rows, unique, sizes, free, mass, _, caps⟩ := quadratic_full_three_rows F sized
+  exact ⟨rows, unique, fun i => ⟨List.length_pos_iff.mp ((sizes i).2.symm ▸ lenPos), (sizes i).1⟩,
+    free, caps, mass.trans product⟩
+
+/-- At cutoff three, budgets whose seventh and eighth powers are within a
+fixed factor have a regular Hermitian full witness carrying a constant share of
+the literal half maximum. All caps use the witness's own averages. -/
+theorem localOrderDistinctExtremal_full_three_at_hermitian_scale (A : ℕ) (Apos : 0 < A)
+    {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (below : (min n p)^8 ≤ A*(max n p)^7)
+    (above : (max n p)^7 ≤ A*(min n p)^8)
+    (eligible : ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 3) :
+    ∃ half : Fin p → List (Fin n), Function.Injective half ∧
+      (∀ i, half i ≠ [] ∧ (half i).Nodup) ∧ HalfBridgeFree (Before half) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (half i).length) ∧
       ∃ v ≤ n, ∃ r ≤ p, ∃ full : Fin r → List (Fin v), Function.Injective full ∧
         (∀ i, full i ≠ [] ∧ (full i).Nodup) ∧ BridgeFree (Before full) 3 ∧
         listOutputAverageCaps full ∧ (∑ i, (full i).length) ≤ ∑ i, (half i).length ∧
-        (∑ i, (half i).length) ≤ 16*B^2*(4*B)^2*(∑ i, (full i).length) := by
-    obtain ⟨unique, present, allowed, count⟩ := diagonal_singletons 1 3
-    refine ⟨1, hn, 1, hp, (fun i => [i]), unique, present, allowed, diagonal_singletons_caps (by decide), ?_, ?_⟩
-    · rw [count]
-      exact hn.trans_le dense
-    · simpa only [count, Nat.mul_one] using mass
-  by_cases bLarge : 2 ≤ b
-  · obtain ⟨e, smallFit, largeFit, smallBound, largeBound⟩ :=
-      quadratic_dyadic_budget_scale bLarge (min_le_max (a := n) (b := p)) Apos below above
-    let q := 2^e
-    have qPos : 0 < q := by positivity
-    have massBound := half_three_mass_at_quadratic_scale qPos Bpos smallBound largeBound half
-      (fun i => (valid i).2) free
-    by_cases qLarge : 4*B ≤ q^3
-    · have ePos : e ≠ 0 := by
-        intro zero
-        have eq : q = 1 := by simp [q,zero]
-        rw [eq, one_pow] at qLarge
-        omega
-      let : Fact (Nat.Prime 2) := ⟨by decide⟩
-      let K := GaloisField 2 e
-      let : Fintype K := Fintype.ofFinite K
-      have card : Fintype.card K = q := (Nat.card_eq_fintype_card).symm.trans (GaloisField.card 2 e ePos)
-      have powerOrder : q^4 ≤ q^5 := Nat.pow_le_pow_right qPos (by decide)
-      obtain ⟨v, r, len, degree, shape, vFit, rFit, left, lenPos, product⟩ : ∃ v r len degree : ℕ,
-          ((v = q^4 ∧ r = q^5 ∧ len = q ∧ degree = q^2) ∨
-            (v = q^5 ∧ r = q^4 ∧ len = q^2 ∧ degree = q)) ∧
-          2*v ≤ n ∧ r ≤ p ∧ q^4 ≤ v ∧ 0 < len ∧ r*len = q^6 := by
-        rcases le_total n p with order | order
-        · exact ⟨q^4, q^5, q, q^2, Or.inl ⟨rfl,rfl,rfl,rfl⟩,
-            by simpa [b,min_eq_left order] using smallFit,
-            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [a,max_eq_right order] using largeFit),
-            le_rfl, qPos, by ring⟩
-        · exact ⟨q^5, q^4, q^2, q, Or.inr ⟨rfl,rfl,rfl,rfl⟩,
-            by simpa [a,max_eq_left order] using largeFit,
-            (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)).trans (by simpa [b,min_eq_right order] using smallFit),
-            powerOrder, by positivity, by ring⟩
-      have verticesFit : v ≤ n := by omega
-      have room : q^4 ≤ n-v := by omega
-      have reserve : p ≤ (n-v)^2/4 := by
-        apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
-        calc
-          p*4 ≤ (B*q^5)*4 := Nat.mul_le_mul_right _ ((le_max_right _ _).trans largeBound)
-          _ = (4*B)*q^5 := by ring
-          _ ≤ q^3*q^5 := Nat.mul_le_mul_right _ qLarge
-          _ = (q^4)^2 := by ring
-          _ ≤ (n-v)^2 := Nat.pow_le_pow_left room _
-      obtain ⟨rows, unique, sizes, allowed, mass, _, caps⟩ :=
-        quadratic_full_three_rows K (n := v) (p := r) (length := len) (degree := degree)
-          (by dsimp only; rwa [card])
-      have present (i : Fin r) : rows i ≠ [] ∧ (rows i).Nodup :=
-        ⟨List.length_pos_iff.mp ((sizes i).2.symm ▸ lenPos), (sizes i).1⟩
-      obtain ⟨padded, uniquePadded, validPadded, allowedPadded, paddedMass⟩ :=
-        literal_full_extend_with_reserve rows unique present allowed verticesFit rFit reserve
-      refine ⟨v, verticesFit, r, rFit, rows, unique, present, allowed, caps,
-        paddedMass.trans (best padded uniquePadded validPadded allowedPadded.halfFree), ?_⟩
-      rw [mass,product]
-      exact massBound.trans (by
-        change 16*B^2*q^6 ≤ 16*B^2*(4*B)^2*q^6
-        exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by positivity)))
-    · have smallMass : q^6 ≤ (4*B)^2 := by
-        calc
-          _ = (q^3)^2 := by ring
-          _ ≤ _ := Nat.pow_le_pow_left (Nat.le_of_lt (Nat.lt_of_not_ge qLarge)) 2
-      exact smallWitness (massBound.trans (Nat.mul_le_mul_left _ smallMass))
-  · have bOne : b = 1 := by have positive := lt_min hn hp; dsimp [b] at *; omega
-    have aBound : a ≤ A := by
-      have power : a^4 ≤ A*b^5 := above
-      rw [bOne, one_pow, Nat.mul_one] at power
-      exact (Nat.le_self_pow (by decide : 4 ≠ 0) a).trans power
-    have small : min n p ≤ B*1^4 := by simp [← show b = min n p from rfl,bOne]; omega
-    have large : max n p ≤ B*1^5 := by simp [← show a = max n p from rfl]; dsimp [B]; omega
-    apply smallWitness
-    exact (half_three_mass_at_quadratic_scale (q := 1) (by decide) Bpos small large half
-      (fun i => (valid i).2) free).trans (by
-        simp only [one_pow, Nat.mul_one]
-        exact Nat.le_mul_of_pos_right _ (by positivity))
+        (∑ i, (half i).length) ≤ 16*(1024*A)^2*(4*(1024*A))^2*(∑ i, (full i).length) := by
+  apply literal_full_three_comparison_of_power_scale 7 8 10 2 1024 A Apos
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) ?_ hn hp below above eligible
+  intro F field finite
+  dsimp only
+  intro n₀ p₀ shape
+  let q := Fintype.card F
+  obtain ⟨len, degree, sized, lenPos, product⟩ : ∃ len degree : ℕ,
+      ((n₀ = q^7 ∧ p₀ = q^8 ∧ len = q^2 ∧ degree = q^3) ∨
+        (n₀ = q^8 ∧ p₀ = q^7 ∧ len = q^3 ∧ degree = q^2)) ∧
+      0 < len ∧ p₀*len = q^10 := by
+    have qPos : 0 < q := Fintype.card_pos
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact ⟨q^2, q^3, Or.inl ⟨rfl,rfl,rfl,rfl⟩, by positivity, by ring⟩
+    · exact ⟨q^3, q^2, Or.inr ⟨rfl,rfl,rfl,rfl⟩, by positivity, by ring⟩
+  obtain ⟨rows, unique, sizes, free, mass, _, caps⟩ := hermitian_full_three_rows F sized
+  exact ⟨rows, unique, fun i => ⟨List.length_pos_iff.mp ((sizes i).2.symm ▸ lenPos), (sizes i).1⟩,
+    free, caps, mass.trans product⟩
 
 end OnlineReachabilityPreservers
