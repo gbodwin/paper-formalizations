@@ -88,6 +88,11 @@ def minimumOn {n : Nat} (costs : Row (n * n)) : List (Finset (Edge n)) → Optio
   | [] => none
   | first :: tail => some (scanMinimum costs first tail)
 
+theorem minimumOn_cons {n : Nat} (costs : Row (n * n)) (first : Finset (Edge n)) (tail : List (Finset (Edge n))) :
+    minimumOn costs (first :: tail) =
+      some (minimum (score costs) tail.length (fun i : Fin (tail.length + 1) => (first :: tail)[i.val])) :=
+  congrArg some (scanMinimum_eq costs first tail)
+
 theorem minimumOn_value {n : Nat} (costs : Row (n * n)) (eligible : List (Finset (Edge n))) :
     (minimumOn costs eligible).map Choice.value = eligible.minOn? (fee costs) := by
   cases eligible with

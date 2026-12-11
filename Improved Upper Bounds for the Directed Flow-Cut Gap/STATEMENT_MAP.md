@@ -1867,3 +1867,9 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Checked two-side factor certificates](verification/CHECKED_TWO_SIDE_FACTOR_20261211.md) validate each representative cut against one shared original demand list. A supplied side assignment can certify exact factor one even when both positive endpoint counts exceed two. The optional query returns zero exactly when the empty cut suffices on an accepted instance.
 
 [Pricing from checked two-side levels](verification/CHECKED_TWO_SIDE_PRICED_FAMILY_20261211.md) reuses the certified finite inventory for every reached price. Under the light-mass bound it finds an affordable cut that avoids the designated light arcs and verifies original-weight marginals for the resulting family.
+
+[Retained masks and sequential price copies](verification/RETAINED_CHECKED_LEVEL_PRICES_20261211.md)
+materialize the eligible cut masks and their count before the stored price
+updates. Each score preserves the complete raw fraction and the ordered cut
+history agrees with the previous oracle. The recorded bound accounts for the
+one-time layout and reached field copies under the stated width bounds.
