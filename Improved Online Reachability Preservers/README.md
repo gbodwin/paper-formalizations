@@ -3896,9 +3896,26 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
   [General weighted support bound](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L107)
   · [Occupied rows decrease under erasure](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L53)
-  · [Retain one twenty-fourth after the mask and peeling](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L15)
-  · [Sparse rectangle and conditional output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L76)
-  · [Distinct nonempty output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L214).
+  · [Retain one twenty-fourth after the mask and peeling](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L66)
+  · [Sparse rectangle and conditional output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L208)
+  · [Distinct nonempty output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L269).
+
+  For the same selected rectangle, write \(K\) for its mass and
+  \(L=\lfloor4K/p\rfloor\). With a common row offset \(s\) in
+  \(0,\ldots,L-1\), let \(E_s\) count the marks of the prescribed
+  joint mask. If \(24\sum_s E_s\le LK\), the same two retention
+  guarantees follow. Each raw split fits the row budget. A nonempty
+  row of length \(\ell\) contributes exactly \(L+\ell-1\) pieces
+  when summed over the common phases. Average the support and mask
+  cost together and choose one phase meeting the joint budget.
+  The theorem still requires the input interval condition and the
+  bound on the mean number of marks.
+
+  [Exact sum of raw row pieces](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L19)
+  · [Every phase fits the row budget](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L50)
+  · [Choose a phase meeting the joint debit](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L74)
+  · [Indexed output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L137)
+  · [Distinct nonempty output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L176).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal

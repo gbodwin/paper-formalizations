@@ -8,19 +8,18 @@ open Finset
 open scoped BigOperators Classical
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- If the row split fits and the total rounded support debit and mask
-size are small, the witness keeps at least a twenty-fourth of the
-mass. The bound on the combined width budget uses counts before any
-erasure. -/
-theorem regularization_list_output_average_half_six_of_sparse_support_debit
+/-- A bound on the joint cost of support and the prescribed mask leaves
+at least one twenty-fourth of the mass when the row split fits. Both
+support counts in this cost are evaluated before erasure. -/
+theorem regularization_list_output_average_half_six_of_joint_support_debit
     {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → Fin L)
     (positive : 0 < L) (rowFit : occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ p)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
-    (countDebit : let M := ∑ i, (rows i).length
-      3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
-        L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val)) ≤ 11*M)
-    (maskDebit : 24*(halfSixJointPhaseMask rows offset).card ≤ ∑ i, (rows i).length) :
+    (jointDebit : let M := ∑ i, (rows i).length
+      6*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val))+
+        24*(halfSixJointPhaseMask rows offset).card ≤ 23*M) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
@@ -56,10 +55,31 @@ theorem regularization_list_output_average_half_six_of_sparse_support_debit
     rw [Nat.mul_comm ((L-1)/4) 4] at width
     exact Nat.mul_le_mul width rowCount
   have base : M ≤ C+(original.card+((D-1)/4)*V₁.card+((L-1)/4)*R₁.card) := retains
-  have debit : 3*(D*V₀.card+L*R₀) ≤ 11*M := countDebit
-  have deleted : 24*original.card ≤ M := maskDebit
+  have debit : 6*(D*V₀.card+L*R₀)+24*original.card ≤ 23*M := jointDebit
   have enough : M ≤ 24*C := by omega
   exact ⟨v,vf,q,qf,clean,valid,legal,enough,within,caps⟩
+
+/-- If the row split fits and the total rounded support debit and mask
+size are small, the witness keeps at least a twenty-fourth of the
+mass. The bound on the combined width budget uses counts before any
+erasure. -/
+theorem regularization_list_output_average_half_six_of_sparse_support_debit
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → Fin L)
+    (positive : 0 < L) (rowFit : occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ p)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (countDebit : let M := ∑ i, (rows i).length
+      3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val)) ≤ 11*M)
+    (maskDebit : 24*(halfSixJointPhaseMask rows offset).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 24*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_list_output_average_half_six_of_joint_support_debit
+    rows simple half offset positive rowFit degree
+  dsimp only at countDebit ⊢
+  omega
 
 private theorem sparse_width_bounds {b M : ℕ} (positive : 0 < b) (dense : b ≤ M) :
     0 < 4*M/b ∧ 3*M ≤ (4*M/b)*b ∧ (4*M/b)*b ≤ 4*M := by
@@ -69,11 +89,10 @@ private theorem sparse_width_bounds {b M : ℕ} (positive : 0 < b) (dense : b �
   rw [Nat.mul_comm ((4*M)/b) b]
   omega
 
-/-- Under the rank-interval condition at the smaller degree width,
-a sufficiently dense family has a sparse aligned rectangle whose
-unmasked support charge leaves a margin for row erasure and peeling.
-A sufficiently small mask at phase zero then yields all four caps. -/
-theorem exists_aligned_half_six_sparse_rectangle_with_support_debit {n p : ℕ} (paths : Fin p → List (Fin n))
+/-- Select a sparse aligned rectangle with occupied row and vertex
+startup charges in the original budgets. These charges can be used
+for a zero-phase split or averaged over all common row phases. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_startup_debits {n p : ℕ} (paths : Fin p → List (Fin n))
     (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
     (largeN : 12 ≤ n) (largeP : 12 ≤ p)
     (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
@@ -87,13 +106,8 @@ theorem exists_aligned_half_six_sparse_rectangle_with_support_debit {n p : ℕ} 
       M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
       (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
       (∀ x, (occurrences (fun i => (rows i).toFinset) x).card ≤ D) ∧
-      occupiedShiftedHalfSixBlockCount rows L (fun _ => 0) ≤ p ∧
-      3*(D*a+L*occupiedShiftedHalfSixBlockCount rows L (fun _ => 0)) ≤ 11*mass ∧
-      ∀ offset : Fin p → Fin L, (∀ i, (offset i).val = 0) →
-        24*(halfSixJointPhaseMask rows offset).card ≤ mass →
-        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-          (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
-          M ≤ 12696*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+      3*(univ.filter fun i => rows i ≠ []).card ≤ p ∧ 3*mass ≤ L*p ∧
+      3*(D*a+L*(univ.filter fun i => rows i ≠ []).card+mass) ≤ 11*mass := by
   let M := ∑ i, (paths i).length
   obtain ⟨arrivals,arrivalsCount,share⟩ := exists_sparse_weighted_support (b := 12)
     (fun i => (paths i).length) (by decide) (by simpa only [Fintype.card_fin] using largeP)
@@ -176,19 +190,60 @@ theorem exists_aligned_half_six_sparse_rectangle_with_support_debit {n p : ℕ} 
     have erased : selected i = [] := by simp [selected,keepArrivalRows,absent]
     have empty : rows i = [] := List.length_eq_zero_iff.mp (by rw [lengthEq]; simp [restricted,keepVertexSetInRows,erased])
     exact (mem_filter.mp on).2 empty
-  let Q := occupiedShiftedHalfSixBlockCount rows L (fun _ => 0)
-  have rowDebit : L*Q ≤ L*(p/12)+mass := by
-    have := shiftedHalfSix_zero_phase_width_charge rows (fun i => (valid i).1) Lpos
-    rw [rowMass] at this
-    exact this.trans (Nat.add_le_add_right (Nat.mul_le_mul_left L arrivalSupport) _)
-  have pathFit : Q ≤ p := by
-    apply Nat.le_of_mul_le_mul_left _ Lpos
-    nlinarith only [rowDebit,pathQuarter,Lwide]
-  have totalDebit : 3*(D*a+L*Q) ≤ 11*mass := by nlinarith only [labelDebit,rowDebit,vertexQuarter,pathQuarter]
+  have rowStartup : 3*(univ.filter fun i => rows i ≠ []).card ≤ p := by
+    have count := (Nat.mul_le_mul_left 12 arrivalSupport).trans (Nat.mul_div_le p 12)
+    omega
+  have rowCharge := Nat.mul_le_mul_left L arrivalSupport
+  have totalDebit : 3*(D*a+L*(univ.filter fun i => rows i ≠ []).card+mass) ≤ 11*mass := by
+    nlinarith only [labelDebit,rowCharge,vertexQuarter,pathQuarter]
   refine ⟨a,vertexFit,rows,?_⟩
   dsimp only
   rw [rowMass]
-  refine ⟨lower,upper,Lpos,fun i => (valid i).1,allowed,degrees,pathFit,totalDebit,?_⟩
+  exact ⟨lower,upper,Lpos,fun i => (valid i).1,allowed,degrees,rowStartup,Lwide,totalDebit⟩
+
+/-- Under the rank-interval condition at the smaller degree width,
+a sufficiently dense family has a sparse aligned rectangle whose
+unmasked support charge leaves a margin for row erasure and peeling.
+A sufficiently small mask at phase zero then yields all four caps. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_support_debit {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (largeN : 12 ≤ n) (largeP : 12 ≤ p)
+    (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      4*((∑ i, (paths i).length)/529)/n) :
+    let M := ∑ i, (paths i).length
+    ∃ a ≤ n, ∃ rows : Fin p → List (Fin a),
+      let mass := ∑ i, (rows i).length
+      let D := 4*mass/n
+      let L := 4*mass/p
+      M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      (∀ x, (occurrences (fun i => (rows i).toFinset) x).card ≤ D) ∧
+      occupiedShiftedHalfSixBlockCount rows L (fun _ => 0) ≤ p ∧
+      3*(D*a+L*occupiedShiftedHalfSixBlockCount rows L (fun _ => 0)) ≤ 11*mass ∧
+      ∀ offset : Fin p → Fin L, (∀ i, (offset i).val = 0) →
+        24*(halfSixJointPhaseMask rows offset).card ≤ mass →
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+          M ≤ 12696*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨a,vertexFit,rows,lower,upper,Lpos,valid,allowed,degrees,support,Lwide,startup⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_startup_debits paths simple half largeN largeP denseV denseR charge
+  let M := ∑ i, (paths i).length
+  let mass := ∑ i, (rows i).length
+  let D := 4*mass/n
+  let L := 4*mass/p
+  let Q := occupiedShiftedHalfSixBlockCount rows L (fun _ => 0)
+  change 0 < L at Lpos
+  change 3*mass ≤ L*p at Lwide
+  change 3*(D*a+L*(univ.filter fun i => rows i ≠ []).card+mass) ≤ 11*mass at startup
+  have rowDebit : L*Q ≤ L*(univ.filter fun i => rows i ≠ []).card+mass :=
+    shiftedHalfSix_zero_phase_width_charge rows valid Lpos
+  have pathFit : Q ≤ p := by
+    apply Nat.le_of_mul_le_mul_left _ Lpos
+    have supportDebit := Nat.mul_le_mul_left L support
+    nlinarith only [rowDebit,supportDebit,Lwide]
+  have totalDebit : 3*(D*a+L*Q) ≤ 11*mass := by omega
+  refine ⟨a,vertexFit,rows,lower,upper,Lpos,valid,allowed,degrees,pathFit,totalDebit,?_⟩
   intro offset zero smallMask
   have phase : (fun i => (offset i).val) = fun _ => 0 := funext zero
   have raw : occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ p := by
@@ -198,16 +253,16 @@ theorem exists_aligned_half_six_sparse_rectangle_with_support_debit {n p : ℕ} 
     simpa only [card_univ,Fintype.card_fin] using card_le_card (subset_univ (univ.biUnion fun i => (rows i).toFinset))
   have debit : 3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
       L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val)) ≤ 11*(∑ i, (rows i).length) := by
-    rw [phase,rowMass]
+    rw [phase]
     exact (Nat.mul_le_mul_left 3 (Nat.add_le_add_right (Nat.mul_le_mul_left D sourceSupport) _)).trans totalDebit
-  have mask : 24*(halfSixJointPhaseMask rows offset).card ≤ ∑ i, (rows i).length := smallMask.trans_eq rowMass.symm
+  have mask : 24*(halfSixJointPhaseMask rows offset).card ≤ ∑ i, (rows i).length := smallMask
   obtain ⟨v,vFits,q,qFits,clean,legal,cleanSafe,keeps,inside,caps⟩ :=
-    regularization_list_output_average_half_six_of_sparse_support_debit rows (fun i => (valid i).1)
+    regularization_list_output_average_half_six_of_sparse_support_debit rows (fun i => valid i)
       allowed offset Lpos raw degrees debit mask
   have keptMass : M ≤ 12696*(∑ i, (clean i).length) := by
-    have scale := Nat.mul_le_mul_left 529 (rowMass ▸ keeps)
+    have scale := Nat.mul_le_mul_left 529 keeps
     exact lower.trans (scale.trans_eq (by ring))
-  exact ⟨v,vFits.trans vertexFit,q,qFits,clean,legal,cleanSafe,keptMass,inside.trans (rowMass.symm ▸ upper),caps⟩
+  exact ⟨v,vFits.trans vertexFit,q,qFits,clean,legal,cleanSafe,keptMass,inside.trans upper,caps⟩
 
 /-- The sparse rectangle and its zero-phase mask bound also yield
 a distinct nonempty output within the literal count budgets. -/
