@@ -5579,6 +5579,21 @@ guarantees with the row allowances and all four output-average caps.
 · [Indexed output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L351)
 · [Distinct nonempty output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L377).
 
+The joint mean can also be computed exactly by conditioning on
+the phase of each occupied incidence’s row. A crossing corner
+forces a mark. Otherwise, for each other row compute the chance
+that none of its surviving reversals can mark the incidence.
+Multiply those chances, subtract from one, and average over the
+incidence row’s allowed phases. Sum these probabilities over the
+occupied incidences. This gives the exact mean without enumerating
+all phase assignments, and supplies the same charge for both
+output guarantees.
+
+[Condition on the phase of one row](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L464)
+· [Exact endpoint probability sum](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L550)
+· [Indexed output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L608)
+· [Distinct nonempty output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L630).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

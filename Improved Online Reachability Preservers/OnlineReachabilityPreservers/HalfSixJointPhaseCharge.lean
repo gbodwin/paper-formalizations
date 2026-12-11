@@ -398,4 +398,254 @@ theorem regularization_literal_output_average_half_six_of_joint_phase_pair_bound
         (halfSixBudgetedPhases_nonempty rows blocks positive minimum))
       (by norm_num : (0:ℚ) ≤ 64)) le_rfl
 
+private theorem finitePhaseProbability_congr {T : Type*} [Fintype T] {p q : T → Prop}
+    (same : ∀ x, p x ↔ q x) : finitePhaseProbability T p = finitePhaseProbability T q := by
+  have equal : p = q := funext fun x => propext (same x)
+  rw [equal]
+
+private theorem finitePhaseProbability_false {T : Type*} [Fintype T] :
+    finitePhaseProbability T (fun _ => False) = 0 := by
+  simp [finitePhaseProbability]
+
+private theorem phase_prod_event_count {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] (localEvent : ∀ i, A i → Prop) :
+    (univ.filter fun f : ∀ i, A i => ∀ i, localEvent i (f i)).card =
+      ∏ i, (univ.filter (localEvent i)).card := by
+  have eq : (univ.filter fun f : ∀ i, A i => ∀ i, localEvent i (f i)) =
+      univ.filter fun f : ∀ i, A i => ∀ i, f i ∈ univ.filter (localEvent i) := by
+    ext f
+    simp
+  rw [eq,card_phase_assignments_restricted]
+
+/-- The probability of independent local conditions is the product of
+their individual probabilities. -/
+theorem finitePhaseProbability_forall {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] (localEvent : ∀ i, A i → Prop) :
+    finitePhaseProbability (∀ i, A i) (fun f => ∀ i, localEvent i (f i)) =
+      ∏ i, finitePhaseProbability (A i) (localEvent i) := by
+  unfold finitePhaseProbability
+  rw [Fintype.card_pi, Nat.cast_prod, prod_div_distrib]
+  apply congrArg (fun x : ℚ => x / ∏ i, (Fintype.card (A i) : ℚ))
+  rw [← Nat.cast_prod]
+  have count := congrArg (fun n : ℕ => (n:ℚ)) (phase_prod_event_count localEvent)
+  convert count using 2
+  congr 1
+  ext f
+  simp
+
+private theorem finitePhaseProbability_sum_fibers {T K : Type*} [Fintype T] [Fintype K]
+    (event : T → Prop) (key : T → K) :
+    finitePhaseProbability T event = ∑ k : K, finitePhaseProbability T (fun t => event t ∧ key t = k) := by
+  unfold finitePhaseProbability
+  rw [← sum_div]
+  apply congrArg (fun x : ℚ => x / (Fintype.card T : ℚ))
+  calc
+    _ = ((∑ k : K, ((univ.filter event).filter (fun t => key t = k)).card : ℕ) : ℚ) :=
+      congrArg (fun n : ℕ => (n:ℚ))
+        (card_eq_sum_card_fiberwise (s := univ.filter event) (t := univ) (f := key) (by simp))
+    _ = _ := by
+      rw [Nat.cast_sum]
+      apply sum_congr rfl
+      intro k _
+      congr 1
+      congr 1
+      ext t
+      simp
+
+private theorem finitePhaseProbability_singleton {T : Type*} [Fintype T] (t : T) :
+    finitePhaseProbability T (fun x => x = t) = (1 : ℚ)/Fintype.card T := by
+  have equal : (univ.filter fun x => x = t) = {t} := by
+    ext x
+    simp
+  simp [finitePhaseProbability, equal]
+
+/-- Fix one coordinate before testing the other coordinates. The
+conditional product can then be averaged over the fixed coordinate. -/
+theorem finitePhaseProbability_condition_on_coordinate {I : Type*} [Fintype I] [DecidableEq I]
+    {A : I → Type*} [∀ i, Fintype (A i)] (i : I)
+    (own : A i → Prop) (other : A i → ∀ j, A j → Prop) :
+    finitePhaseProbability (∀ j, A j)
+        (fun f => own (f i) ∧ ∀ j, j ≠ i → other (f i) j (f j)) =
+      (∑ t : A i, if own t then
+        ∏ j ∈ (univ : Finset I).erase i, finitePhaseProbability (A j) (other t j) else 0) /
+        (Fintype.card (A i) : ℚ) := by
+  rw [finitePhaseProbability_sum_fibers (key := fun f => f i), sum_div]
+  apply sum_congr rfl
+  intro t _
+  by_cases permits : own t
+  · rw [ite_eq_left permits]
+    let event (j : I) (u : A j) : Prop :=
+      if h : j = i then u = h.symm ▸ t else other t j u
+    have atI (v : A i) : event i v ↔ v = t := by simp [event]
+    have away (j : I) (v : A j) (different : j ≠ i) : event j v ↔ other t j v := by
+      simp [event,different]
+    have conditioned :
+        finitePhaseProbability (∀ j, A j) (fun f =>
+          (own (f i) ∧ ∀ j, j ≠ i → other (f i) j (f j)) ∧ f i = t) =
+        finitePhaseProbability (∀ j, A j) (fun f => ∀ j, event j (f j)) := by
+      apply finitePhaseProbability_congr
+      intro f
+      constructor
+      · rintro ⟨⟨_,hs⟩,eq⟩ j
+        by_cases same : j = i
+        · subst j
+          exact (atI _).mpr eq
+        · exact (away j _ same).mpr (eq ▸ hs j same)
+      · intro reached
+        have eq := (atI _).mp (reached i)
+        exact ⟨⟨eq.symm ▸ permits,fun j h => eq.symm ▸ (away j _ h).mp (reached j)⟩,eq⟩
+    rw [conditioned, finitePhaseProbability_forall,
+      ← mul_prod_erase _ _ (mem_univ i)]
+    have ownFreq : finitePhaseProbability (A i) (event i) = (1 : ℚ)/Fintype.card (A i) :=
+      (finitePhaseProbability_congr atI).trans (finitePhaseProbability_singleton t)
+    rw [ownFreq]
+    have others :
+        (∏ j ∈ (univ : Finset I).erase i, finitePhaseProbability (A j) (event j)) =
+        ∏ j ∈ (univ : Finset I).erase i, finitePhaseProbability (A j) (other t j) := by
+      apply prod_congr rfl
+      intro j hj
+      exact finitePhaseProbability_congr fun v => away j v (mem_erase.mp hj).1
+    rw [others]
+    ring
+  · rw [ite_eq_right permits]
+    calc
+      _ = finitePhaseProbability (∀ j, A j) (fun _ => False) := by
+        apply finitePhaseProbability_congr
+        intro f
+        exact ⟨fun h => permits (h.2 ▸ h.1.1),False.elim⟩
+      _ = _ := by rw [finitePhaseProbability_false, zero_div]
+
+private theorem finitePhaseProbability_complement {T : Type*} [Fintype T] [Nonempty T]
+    (event : T → Prop) : 1 - finitePhaseProbability T (fun t => ¬ event t) =
+      finitePhaseProbability T event := by
+  apply sub_eq_iff_eq_add.mpr
+  unfold finitePhaseProbability
+  rw [← add_div,← Nat.cast_add,card_filter_add_card_filter_not]
+  exact (div_self (by exact_mod_cast Fintype.card_ne_zero)).symm
+
+private def phaseCornerAbsent {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (i : Fin r) (x : Fin n) (t : Fin L) : Prop :=
+  ¬ ∃ y, rowPhaseCrosses rows i t x y ∧ ThreeBridgeCornerPairOn rows i x y
+
+private def phaseOppositeAbsent {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (i : Fin r) (x : Fin n) (t : Fin L) (j : Fin r) (u : Fin L) : Prop :=
+  ¬ ∃ y, rowPhaseCrosses rows i t x y ∧ Before rows i x y ∧ Before rows j y x ∧
+    ¬ rowPhaseCrosses rows j u y x
+
+/-- Condition on the phase of a marked endpoint's row, and multiply the
+probabilities that other rows supply no surviving reversal. -/
+noncomputable def halfSixEndpointPhaseProbability {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) (i : Fin r) (x : Fin n) : ℚ :=
+  1 - (∑ t : allowed i, if phaseCornerAbsent rows i x t.val then
+    ∏ j ∈ (univ : Finset (Fin r)).erase i,
+      finitePhaseProbability (allowed j) (fun u => phaseOppositeAbsent rows i x t.val j u.val)
+    else 0)/(Fintype.card (allowed i))
+
+/-- Sum conditional mark probabilities over the original incidences. -/
+noncomputable def halfSixJointPhaseEndpointSum {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) : ℚ :=
+  ∑ cell ∈ pieceIncidences rows univ, halfSixEndpointPhaseProbability rows allowed cell.1 cell.2
+
+/-- The conditional probability formula gives the exact joint mean. -/
+theorem halfSixJointPhaseMean_eq_endpoint_probabilities {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (allowed : Fin r → Finset (Fin L)) (nonempty : ∀ i, (allowed i).Nonempty) :
+    halfSixJointPhaseMean rows allowed = halfSixJointPhaseEndpointSum rows allowed := by
+  let inhabited (i : Fin r) : Nonempty (allowed i) :=
+    ⟨⟨(nonempty i).choose,(nonempty i).choose_spec⟩⟩
+  let T := (i : Fin r) → allowed i
+  let event (cell : Fin r × Fin n) (offset : T) :=
+    ∃ y, rowPhaseCrosses rows cell.1 (offset cell.1).val cell.2 y ∧
+      (ThreeBridgeCornerPairOn rows cell.1 cell.2 y ∨
+        (Before rows cell.1 cell.2 y ∧ ∃ q, cell.1 ≠ q ∧ Before rows q y cell.2 ∧
+          ¬ rowPhaseCrosses rows q (offset q).val y cell.2))
+  have expand :
+      halfSixJointPhaseMean rows allowed =
+        𝔼 t : T, (((pieceIncidences rows univ).filter fun cell => event cell t).card : ℚ) := by
+    unfold halfSixJointPhaseMean
+    apply expect_congr rfl
+    intro t _
+    congr 1
+  have endpointMean :
+      (𝔼 t : T, (((pieceIncidences rows univ).filter fun cell => event cell t).card : ℚ)) =
+        ∑ cell ∈ pieceIncidences rows univ, finitePhaseProbability T (event cell) := by
+    convert expect_card_filter_eq_sum_probability (pieceIncidences rows univ) event using 2
+    congr 1
+    congr 1
+    ext cell
+    simp
+  rw [expand,endpointMean]
+  unfold halfSixJointPhaseEndpointSum
+  have realization : Nonempty T := ⟨fun i => (inhabited i).some⟩
+  apply sum_congr rfl
+  intro cell _
+  rcases cell with ⟨i,x⟩
+  have absent : finitePhaseProbability T (fun t => ¬ event (i,x) t) =
+      finitePhaseProbability T (fun t => phaseCornerAbsent rows i x (t i).val ∧
+        ∀ j, j ≠ i → phaseOppositeAbsent rows i x (t i).val j (t j).val) := by
+    apply finitePhaseProbability_congr
+    intro t
+    constructor
+    · intro missing
+      refine ⟨?_,?_⟩
+      · rintro ⟨y,cross,corner⟩
+        exact missing ⟨y,cross,Or.inl corner⟩
+      · rintro j apart ⟨y,cross,forward,reverse,live⟩
+        exact missing ⟨y,cross,Or.inr ⟨forward,j,apart.symm,reverse,live⟩⟩
+    · rintro ⟨noCorner,noOpposite⟩ ⟨y,cross,old | ⟨forward,j,apart,reverse,live⟩⟩
+      · exact noCorner ⟨y,cross,old⟩
+      · exact noOpposite j apart.symm ⟨y,cross,forward,reverse,live⟩
+  have conditioned := @finitePhaseProbability_condition_on_coordinate (Fin r)
+    inferInstance inferInstance (fun j => ↥(allowed j)) (fun j => inferInstance) i
+    (fun t => phaseCornerAbsent rows i x t.val)
+    (fun t j u => phaseOppositeAbsent rows i x t.val j u.val)
+  rw [← @finitePhaseProbability_complement T inferInstance realization (event (i,x)),
+    absent, conditioned]
+  rfl
+
+
+/-- The exact sum of endpoint probabilities supplies the joint charge
+for the indexed cleaner. -/
+theorem regularization_list_output_average_half_six_of_joint_phase_endpoint_sum
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhaseEndpointSum rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_list_output_average_half_six_of_joint_phase_charge rows simple half positive blocks countBound minimum
+    vertices support degree
+  rw [halfSixJointPhaseMean_eq_endpoint_probabilities rows _
+    (halfSixBudgetedPhases_nonempty rows blocks positive minimum)]
+  exact chargeBudget
+
+/-- The exact sum of endpoint probabilities supplies the joint charge
+for the distinct nonempty cleaner. -/
+theorem regularization_literal_output_average_half_six_of_joint_phase_endpoint_sum
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixJointPhaseEndpointSum rows (halfSixBudgetedPhases (L := L) rows blocks) +
+        (16*(D*vertices.card + L*(∑ i, blocks i)) : ℕ) ≤ (63*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_literal_output_average_half_six_of_joint_phase_charge rows simple half hn hp positive blocks countBound minimum vertexMass dense pCap
+    vertices support degree
+  rw [halfSixJointPhaseMean_eq_endpoint_probabilities rows _
+    (halfSixBudgetedPhases_nonempty rows blocks positive minimum)]
+  exact chargeBudget
+
 end OnlineReachabilityPreservers
