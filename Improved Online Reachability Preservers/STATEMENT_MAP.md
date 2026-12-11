@@ -6464,6 +6464,22 @@ twelve-vertex and twelve-row budgets.
 · [Strict budget comparison](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L258)
 · [Capped output at retention factor fourteen](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L276).
 
+For equal clipped spans, the exact one-way crossing charge is the
+minimum of the common span, its complement, and the cyclic distance
+between the transformed starting residues. The charge is symmetric
+between the two directions. With opposite signs and equal rank gaps,
+it depends only on the gap and the common reflected rank sum. Once
+the upper rank bound reaches the first boundary, band eligibility is
+also a residue test on that sum. In a reversed block of length
+\(m\), there are exactly \(m-g\) ordered pairs at each positive
+gap \(g<m\), so a gap-dependent debit can be summed over gaps.
+
+[Exact equal-span phase count](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L8)
+· [Number of pairs at each gap](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L63)
+· [Band eligibility for equal sums](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L135)
+· [Exact opposite-sign count](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L179)
+· [Symmetry of both directed charges](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L202).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
