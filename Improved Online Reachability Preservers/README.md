@@ -14838,6 +14838,27 @@ the possible terminal obstructions at half cutoff six.
 · [No closed chain](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L142)
 · [Bound within one block](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L160).
 
+
+### Covering the remaining later terminal incidences
+
+For each terminal pattern that survives the raw degree split, consider
+the two original incidences where its later copy appears. When both
+ranks fall outside the band, put those two incidences in the same
+pair. For simple rows with unique intersections, deleting one
+incidence from each such pair protects half-six exclusion at the
+chosen degree width. The copied-row mask uses the original ranks and
+block boundaries. Its size is at most the sum of the band size and
+the size of the cover.
+
+The endpoints of a maximum disjoint packing of these pairs form
+a cover. A packing bound \(B\) therefore gives an additional
+deletion cost at most \(2B\). A uniform packing bound sufficient
+for unrestricted cleaning remains open.
+[Remaining pairs](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L23)
+· [Cost after copying](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L61)
+· [Half-six exclusion after deletion](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L91)
+· [Packing bound](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L131).
+
 ### The crossed-return radius for full exclusion
 
 For each full cutoff \(k\ge7\), put \(d=k-7\). The example uses \(k-1\)
