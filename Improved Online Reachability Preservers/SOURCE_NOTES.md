@@ -4497,6 +4497,20 @@ each block has the same band eligibility.
 · [No three-bridge corner](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L210)
 · [Exact reduction of the source debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L472).
 
+On this four-cycle, the minimum debit over all origins and signs
+is 394 with rowwise tolerances and 483 with a shared tolerance.
+The rowwise witness uses origins \(0,2,7,9\), alternating signs,
+and tolerances \(2,2,1,1\). The shared minimum is attained at
+tolerance two. With 69 vertex slots and 40 row slots, the retention
+factor ten criterion is satisfied with the rowwise debit.
+It gives a half-six-free output retaining at least fourteen incidences
+and meeting all four caps relative to its own averages.
+This example compares the two repair-debit criteria.
+
+[Exact minimum over rowwise tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleMinima.lean#L426)
+· [Exact minimum over shared tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleMinima.lean#L455)
+· [Capped half-six-free output](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleMinima.lean#L339).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
