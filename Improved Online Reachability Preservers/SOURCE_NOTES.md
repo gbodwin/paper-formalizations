@@ -10185,4 +10185,32 @@ remains open.
 
 [Short pieces](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L70)
 · [Local packing problem](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L118)
-· [Reduction](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L129)
+· [Reduction](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L224)
+
+### Packing compatible endpoints
+
+At width L = ⌊M/p⌋, call an endpoint compatible if either of its two
+scores is zero or they lie in the same width-L block. Suppose there is
+a repair by ordered sublists with unique intersections, no shared
+departures and mass H ≥ (M + T)/10. Here T counts nonempty input rows.
+If at least H/r endpoints are compatible in total, constant r gives
+constant retention at output averages for M ≥ max(n,p) > 0 with both
+budgets positive. No individual row quota is needed.
+
+On each row take the largest of the three compatible classes. The two
+scores now have one common block assignment, ignoring a constant score.
+Keep positions where the assignment matches their position block, or
+keep a directed cut from position blocks to assigned blocks. One option
+keeps a fifth of the class. In the cut case split each assigned group
+at width L. At most 1 + 2⌊d/L⌋ pieces result on a row of length d.
+Across all repaired rows at least H/(15r) incidences survive before
+the common-length sample. The general lower bound on compatible mass
+is unresolved.
+
+[Group splitting](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L93)
+· [Position tags](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L14)
+· [Common block assignment](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L63)
+· [Compatible endpoints](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L123)
+· [Local construction](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L132)
+· [Variable row targets](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L129)
+· [Global bound](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L173)

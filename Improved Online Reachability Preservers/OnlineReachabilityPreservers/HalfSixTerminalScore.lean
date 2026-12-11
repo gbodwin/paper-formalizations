@@ -90,7 +90,7 @@ theorem exists_fifth_equal_or_cut {A B : Type*} [Fintype B] [DecidableEq B]
 
 variable {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V]
 
-private theorem score_bins {s t : Finset I} (sub : t ⊆ s) {D : ℕ} (pos : 0 < D)
+theorem exists_bounded_score_bins {s t : Finset I} (sub : t ⊆ s) {D : ℕ} (pos : 0 < D)
     (score : I → Fin (s.card / D + 1)) :
     ∃ tag : I → ℕ, (∀ i, tag i < 2 * (s.card / D) + 1) ∧
       (∀ k, (t.filter fun i => tag i = k).card ≤ D) ∧
@@ -183,7 +183,7 @@ theorem exists_terminal_score_partition {rows : I → List V}
       obtain ⟨lo,hi⟩ := window pat
       rw [← same] at lo
       exact congrArg Fin.val ((le_antisymm hi lo).trans (near _ late).symm)
-  · obtain ⟨tag,bound,fit,same⟩ := score_bins sub pos score
+  · obtain ⟨tag,bound,fit,same⟩ := exists_bounded_score_bins sub pos score
     refine ⟨tag,bound,fit,?_⟩
     intro pat river late _ eq
     obtain ⟨lo,hi⟩ := window pat

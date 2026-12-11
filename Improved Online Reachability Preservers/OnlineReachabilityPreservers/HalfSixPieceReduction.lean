@@ -115,28 +115,28 @@ open scoped Sigma.Lex
 
 /-- The remaining local packing problem for the two-score approach.
 Different rows may make their choices independently. -/
-def HalfSixRowPacking {n p : ℕ} (rows : Fin p → List (Fin n)) (i : Fin p) (L c r : ℕ) : Prop :=
+def HalfSixRowPacking {n p : ℕ} (rows : Fin p → List (Fin n)) (i : Fin p) (L c r : ℕ) (target : ℕ := (rows i).length) : Prop :=
   ∃ q ≤ c * (1 + (rows i).length / L), ∃ pieces : Fin q → List (Fin n),
     (∀ j, (pieces j).Sublist (rows i)) ∧
     (∀ ⦃a b x⦄, a ≠ b → x ∈ pieces a → x ∈ pieces b → False) ∧
     (∀ j, (pieces j).length ≤ L) ∧
-    (rows i).length ≤ r * ∑ j, (pieces j).length ∧
+    target ≤ r * ∑ j, (pieces j).length ∧
     RowScoreSeparated rows pieces (fun _ => i) RowArcStart ∧
     RowScoreSeparated rows pieces (fun _ => i) RowEarlyStart
 
-/-- From arbitrary simple input it suffices to solve a separate packing
-problem on each repaired row at just one common width. -/
-theorem regularization_list_output_average_half_six_of_local_row_packing
+/-- The mass targets may be distributed nonuniformly across rows.
+Their sum must cover the repaired mass. -/
+theorem regularization_list_output_average_half_six_of_row_targets
     {n p c r : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 6)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
     (long : p ≤ ∑ i, (rows i).length) (hc : 0 < c) (hr : 0 < r)
-    (pack : ∀ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) →
-      HalfBridgeFree (Before kept) 6 →
-      (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) →
-      (∀ P z B, ¬ SharedDeparture kept P z B) →
-      (∑ i, (rows i).length) + (univ.filter fun i => rows i ≠ []).card ≤ 10 * (∑ i, (kept i).length) →
-      ∀ i, HalfSixRowPacking kept i ((∑ j, (rows j).length)/p) c r) :
+    (pack : ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) ∧
+      (∀ P z B, ¬ SharedDeparture kept P z B) ∧
+      (∑ i, (rows i).length) + (univ.filter fun i => rows i ≠ []).card ≤ 10 * (∑ i, (kept i).length) ∧
+      ∃ target : Fin p → ℕ, (∑ i, (kept i).length) ≤ ∑ i, target i ∧
+        ∀ i, HalfSixRowPacking kept i ((∑ j, (rows j).length)/p) c r (target i)) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
@@ -145,9 +145,11 @@ theorem regularization_list_output_average_half_six_of_local_row_packing
   intro M
   let L := M/p
   have pos : 0 < L := Nat.div_pos long hp
-  obtain ⟨kept,sub,nd,ok,unique,credit,safe⟩ := exists_half_six_row_endpoint_repair rows simple free
+  obtain ⟨kept,sub,unique,safe,credit,target,cover,localPack⟩ := pack
+  have nd (i) := (sub i).nodup (simple i)
+  have ok : HalfBridgeFree (Before kept) 6 := localOrderAdmissible_of_sublist (half := true) simple sub free
   have upper : (∑ i, (kept i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
-  choose q bound parts inside disj width retained arc river using pack kept sub ok unique safe credit
+  choose q bound parts inside disj width retained arc river using localPack
   let J := Σₗ i : Fin p, Fin (q i)
   let parent (j : J) := j.fst
   let pieces (j : J) := parts j.fst j.snd
@@ -201,7 +203,7 @@ theorem regularization_list_output_average_half_six_of_local_row_packing
   · rw [total,mul_assoc 10 r]
     have keep := sum_le_sum (s := univ) fun i _ => retained i
     rw [← mul_sum] at keep
-    exact (Nat.le_add_right M _).trans (credit.trans (Nat.mul_le_mul_left _ keep))
+    exact (Nat.le_add_right M _).trans (credit.trans (Nat.mul_le_mul_left _ (cover.trans keep)))
   · rw [total]
     refine le_trans (sum_le_sum ?_) upper
     intro i _
@@ -216,5 +218,27 @@ theorem regularization_list_output_average_half_six_of_local_row_packing
     have h := card_le_card within
     rw [card_biUnion sep,List.toFinset_card_of_nodup (nd i)] at h
     simpa only [marks,List.toFinset_card_of_nodup ((inside i _).nodup (nd i))] using h
+
+/-- From arbitrary simple input it suffices to solve a separate packing
+problem on each repaired row at just one common width. -/
+theorem regularization_list_output_average_half_six_of_local_row_packing
+    {n p c r : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (long : p ≤ ∑ i, (rows i).length) (hc : 0 < c) (hr : 0 < r)
+    (pack : ∀ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) →
+      HalfBridgeFree (Before kept) 6 →
+      (∀ ⦃i j x y⦄, i ≠ j → x ∈ kept i → x ∈ kept j → y ∈ kept i → y ∈ kept j → x = y) →
+      (∀ P z B, ¬ SharedDeparture kept P z B) →
+      (∑ i, (rows i).length) + (univ.filter fun i => rows i ≠ []).card ≤ 10 * (∑ i, (kept i).length) →
+      ∀ i, HalfSixRowPacking kept i ((∑ j, (rows j).length)/p) c r) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (768000*(4*(10*r)*(3*c)*(10*r)*(3*c)))*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  refine regularization_list_output_average_half_six_of_row_targets rows simple free hn hp dense long hc hr ?_
+  obtain ⟨kept,sub,_,ok,unique,credit,safe⟩ := exists_half_six_row_endpoint_repair rows simple free
+  exact ⟨kept,sub,unique,safe,credit,fun i => (kept i).length,le_rfl,pack kept sub ok unique safe credit⟩
 
 end OnlineReachabilityPreservers
