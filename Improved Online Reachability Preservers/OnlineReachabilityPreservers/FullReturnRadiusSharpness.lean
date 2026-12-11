@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.FullReturnRadius
+import OnlineReachabilityPreservers.FullContiguousSplitWalks
 
 /-! Sharpness examples for the return radius at all larger full cutoffs. -/
 
@@ -468,6 +469,94 @@ theorem full_return_radius_sharp (cutoff : ℕ) (large : 7 ≤ cutoff) :
     exact fullReturnSharpPieces_short_test extra
   · rw [show extra+7-5 = extra+2 by omega]
     exact fullReturnSharpPieces_exact_test_fails extra
+  · intro absent
+    obtain ⟨b⟩ := fullReturnSharpPieces_creates_bridge extra
+    exact (absent (show extra+5+2 ≤ extra+7 by omega)).false b
+
+
+private theorem fullReturnSharpPieces_contiguous (extra : ℕ) :
+    DisjointContiguousPieces (fullReturnSharpRows extra) (fullReturnSharpPieces extra) (fullReturnSharpParent extra) := by
+  refine ⟨?_,fun {_ _ _} => fullReturnSharpPieces_disjoint⟩
+  intro i
+  by_cases high : i = highCorner extra
+  · subst i
+    refine ⟨0,1,?_⟩
+    simp [high_piece, fullReturnSharpRows, fullReturnSharpParent, listIndexInterval, Ne.symm]
+  · by_cases zero : i = 0
+    · subst i
+      refine ⟨2,3,?_⟩
+      simp [low_piece, fullReturnSharpRows, fullReturnSharpParent, listIndexInterval, Ne.symm]
+    · let p := fullReturnSharpPieces extra i
+      refine ⟨0,p.length,?_⟩
+      rw [fullReturnSharpParent, ite_eq_right high, fullReturnSharpRows, ite_eq_right zero, ite_eq_right high]
+      change p = listIndexInterval p 0 p.length
+      symm
+      apply List.filter_eq_self.mpr
+      intro x present
+      exact decide_eq_true ⟨Nat.zero_le _, (List.idxOf_lt_length_of_mem present).le⟩
+
+private theorem fullReturnSharpPieces_owner_test (extra : ℕ) :
+    NoCrossedParentReturnUpTo (fullReturnSharpRows extra) (fullReturnSharpPieces extra)
+      (fullReturnSharpParent extra) (extra+1) := by
+  intro i j len apart same short vertices arcs _ _ first last closed steps
+  have found := reachIn_of_fin_steps vertices (G := sharpPieceGraph extra)
+    (fun t => listPiecePrecedenceGraph_edge.mpr ⟨arcs t,steps t⟩)
+  have reached := monotone_nat_of_le_succ (reachIn_subset_succ (sharpPieceGraph extra) (vertices (Fin.last len)))
+    short found
+  exact fullReturnSharpPieces_short_test extra apart.symm same.symm last first (same ▸ closed) reached
+
+/-- The sharp radius example already works for the owner-aware return
+criterion on consecutive pieces and with every parent row occupied. -/
+theorem full_short_parent_return_radius_sharp {k : ℕ} (large : 7 ≤ k) :
+    ∃ (rows : Fin (k-1) → List (Fin k)) (pieces : Fin k → List (Fin k)) (parent : Fin k → Fin (k-1)),
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ DisjointContiguousPieces rows pieces parent ∧
+      (∀ ⦃i x⦄, x ∈ rows i → ∃ j, parent j = i ∧ x ∈ pieces j) ∧
+      (∀ cutoff, BridgeFree (BeforeIn rows) cutoff) ∧
+      NoCrossedParentReturnUpTo rows pieces parent (k-6) ∧ ¬ BridgeFree (BeforeIn pieces) k := by
+  obtain ⟨extra,rfl⟩ : ∃ extra, k = extra+7 := ⟨k-7,by omega⟩
+  rw [show extra+7-1 = extra+6 by omega, show extra+7-6 = extra+1 by omega]
+  let occupied := (univ : Finset (SharpVertex extra)).erase (highCorner extra)
+  have card : Fintype.card occupied = extra+6 := by
+    rw [Fintype.card_coe, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+    omega
+  let label := Fintype.equivFinOfCardEq card
+  let oldRow (j : Fin (extra+6)) : SharpVertex extra := (label.symm j).val
+  let parent (i : SharpVertex extra) : Fin (extra+6) := label ⟨fullReturnSharpParent extra i, by
+    by_cases last : i = highCorner extra
+    · simp [occupied,fullReturnSharpParent,last,high_ne_zero.symm]
+    · simp [occupied,fullReturnSharpParent,last]⟩
+  let rows := fullReturnSharpRows extra ∘ oldRow
+  have recover (i) : oldRow (parent i) = fullReturnSharpParent extra i := by simp [oldRow,parent]
+  have parents {i j} (same : parent i = parent j) : fullReturnSharpParent extra i = fullReturnSharpParent extra j := by
+    rw [← recover i, ← recover j, same]
+  have parentify {i j} (same : fullReturnSharpParent extra i = fullReturnSharpParent extra j) :
+      parent i = parent j := congrArg label (Subtype.ext same)
+  have oldContiguous := fullReturnSharpPieces_contiguous extra
+  refine ⟨rows,fullReturnSharpPieces extra,parent,?_,?_,?_,?_,?_,?_⟩
+  · intro i
+    have notEmpty : oldRow i ≠ highCorner extra := (mem_erase.mp (label.symm i).property).1
+    refine ⟨?_,fullReturnSharpRows_simple extra _⟩
+    change fullReturnSharpRows extra (oldRow i) ≠ []
+    by_cases zero : oldRow i = 0
+    · simp [fullReturnSharpRows,zero]
+    · simp [fullReturnSharpRows,fullReturnSharpPieces,zero,notEmpty]
+      split <;> simp
+  · refine ⟨?_,fun {_ _ _} apart same first last => oldContiguous.2 apart (parents same) first last⟩
+    intro i
+    simpa only [rows,Function.comp_apply,recover] using oldContiguous.1 i
+  · intro i x present
+    obtain ⟨j,eq,hit⟩ := fullReturnSharpPieces_cover present
+    have same : label.symm (parent j) = label.symm i := Subtype.ext ((recover j).trans eq)
+    exact ⟨j,label.symm.injective same,hit⟩
+  · intro cutoff size small
+    refine ⟨fun b => (fullReturnSharpRows_fullFree extra cutoff small).false ?_⟩
+    exact b.mapPaths oldRow (Subtype.val_injective.comp label.symm.injective) (fun _ _ _ step => step)
+  · intro i j d apart same small v a others injective first last closed along
+    have closed' : BeforeIn (fullReturnSharpRows extra) (fullReturnSharpParent extra i) (v (Fin.last d)) (v 0) := by
+      unfold BeforeIn at closed ⊢
+      simpa only [rows,Function.comp_apply,recover] using closed
+    exact fullReturnSharpPieces_owner_test extra apart (parents same) small v a
+      (fun t same => others t (parentify same)) (fun _ _ same => injective (parentify same)) first last closed' along
   · intro absent
     obtain ⟨b⟩ := fullReturnSharpPieces_creates_bridge extra
     exact (absent (show extra+5+2 ≤ extra+7 by omega)).false b

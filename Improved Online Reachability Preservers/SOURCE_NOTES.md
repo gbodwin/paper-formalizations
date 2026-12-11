@@ -4372,7 +4372,7 @@ disjoint covering pieces, and now the consecutive steps give a
 full \(k\)-bridge. Any backward return across its cut has at least
 \(k-5\) steps, and the path from 1 to \(k-4\) attains that length.
 The original rows and all comparisons are given explicitly in Lean.
-[The indexed family](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L21) · [Original exclusion](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L138) · [Created bridge](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L320) · [Sharpness at every cutoff](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L452).
+[The indexed family](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L22) · [Original exclusion](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L139) · [Created bridge](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L321) · [Sharpness at every cutoff](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L453).
 
 One can also pack disjoint pieces by keeping each connected group
 of endpoints of returns of at most two steps together. Suppose
@@ -7788,10 +7788,11 @@ The two rank-span bounds are hypotheses of this cleaning result.
 
 Let \(M\) be the input mass. In the dense case, choose a rectangle of
 the opposite-pruned input using at most a quarter of each original
-budget. One rectangle of mass \(m\) with \(M\le73m\) suffices. Use its
+budget. The dense case is \(M>392\max(n,p)\). One rectangle of mass
+\(m\) with \(M\le73m\) suffices. Use its
 widths \(D=\lfloor2m/n\rfloor\) and \(L=\lfloor2m/p\rfloor\).
-For half-six, the terminal and interval return spans must pass the two
-band tests at these widths. Opposite pruning gives unique intersections
+For half-six, the terminal and interval spans must each be at most
+one thirty-second of their respective widths. Opposite pruning gives unique intersections
 and rules out crossed one-step returns in the copied parents. In full
 mode at cutoff \(k\ge7\), vertex copying already preserves exclusion.
 The tested crossed returns have at most \(k-5\) steps and must span at
@@ -7806,3 +7807,23 @@ The distinct nonempty guarantee is \(M/7056\). The dense-case span
 tests remain sufficient hypotheses on the chosen rectangle.
 
 [Peeling after repair](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L18) · [Fitting a selected quarter](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L70) · [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L136) · [Indexed full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L219) · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L271) · [Distinct nonempty full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L290)
+
+### The crossed-return radius for full exclusion
+
+For each full cutoff \(k\ge7\), put \(d=k-7\). The example uses \(k-1\)
+nonempty parent rows, including a row
+\((d+3,d+4,0,1)\), the river \((0,d+6)\), and two-label rows that supply
+all the other steps of the increasing chain from 0 to \(d+6\).
+Before splitting, that chain would have to use the four-label row
+twice. The original rows exclude full bridges of every size.
+
+Split the four-label row into its first and last pairs. The chain now
+uses distinct pieces and creates a full bridge of size \(k\). A return
+across the split must get from the last pair to the first. Starting at 0
+would jump to the river's far endpoint, whereas starting at 1 requires
+at least \(d+2=k-5\) steps to reach the first pair. The split therefore
+passes every crossed-return test through \(k-6\). This exhibits a
+failure of the shorter test for consecutive splitting. The general
+existence of a cleaned witness is a separate claim.
+
+[Counterexample for every full cutoff from seven](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L510) · [Sufficient radius in the full projection proof](OnlineReachabilityPreservers/CyclicSplits.lean#L1033)
