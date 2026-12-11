@@ -133,11 +133,42 @@ structure Result (n : Nat) where
   mass : Fraction
   work : Nat
 
-def build {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
+private def buildWithMass {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat)
+    (total : Adjacency n → Weights n → Fraction × Nat) : Result n :=
   let adjusted := MeasuredFallbackProcessedWeights.build w
   let paid := scan A adjusted.1 lower
-  let remaining := MeasuredUnitBudgetPreparation.arcMass paid.1.2 adjusted.1
+  let remaining := total paid.1.2 adjusted.1
   ⟨paid.1.1,remaining.1,adjusted.2+paid.2+remaining.2+20*n*n+12*n+4⟩
+
+def build {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
+  buildWithMass A w lower MeasuredUnitBudgetPreparation.arcMass
+
+def buildChecked {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
+  buildWithMass A w lower (fun residual weights =>
+    let measured := MeasuredFallbackCheckedMass.build residual weights
+    (measured.mass,measured.arithmeticWork+measured.addressWork))
+
+theorem buildChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) :
+    let checked := buildChecked A w lower
+    let old := build A w lower
+    (checked.flags,checked.mass) = (old.flags,old.mass) := by
+  simp only [buildChecked,build,buildWithMass]
+  exact congrArg (fun mass => (_,mass)) (congrArg Prod.fst (MeasuredFallbackCheckedMass.build_value _ _))
+
+theorem buildChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) (size : n.size ≤ width) :
+    (buildChecked A w lower).work ≤ (build A w lower).work+MeasuredFallbackCheckedMass.budget n width := by
+  let adjusted := MeasuredFallbackProcessedWeights.build w
+  let paid := scan A adjusted.1 lower
+  let measured := MeasuredFallbackCheckedMass.build paid.1.2 adjusted.1
+  have readFee : measured.addressWork ≤ MeasuredFallbackCheckedMass.budget n width :=
+    MeasuredFallbackCheckedMass.build_paid paid.1.2 adjusted.1 size
+  have arithmetic : measured.arithmeticWork = (MeasuredUnitBudgetPreparation.arcMass paid.1.2 adjusted.1).2 :=
+    congrArg Prod.snd (MeasuredFallbackCheckedMass.build_value paid.1.2 adjusted.1)
+  change adjusted.2+paid.2+(measured.arithmeticWork+measured.addressWork)+20*n*n+12*n+4 ≤
+    adjusted.2+paid.2+(MeasuredUnitBudgetPreparation.arcMass paid.1.2 adjusted.1).2+20*n*n+12*n+4+
+      MeasuredFallbackCheckedMass.budget n width
+  rw [arithmetic]
+  omega
 
 def adjustedWidth (n width : Nat) : Nat := MeasuredFallbackProcessedWeights.widthFor n width+4
 

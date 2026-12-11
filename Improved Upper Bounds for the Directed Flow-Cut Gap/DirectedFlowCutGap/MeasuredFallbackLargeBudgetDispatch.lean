@@ -102,4 +102,93 @@ theorem drawSource_total_paid (source tape : Bits) :
   rw [← drawSource_value source tape] at charged
   exact Nat.add_le_add charged (drawSource_paid source tape)
 
+private theorem reached_checked {n : Nat} (A : Adjacency n) (w : Weights n) :
+    reached A w (MeasuredFallbackResidualGuard.runChecked A w) =
+      reached A w (MeasuredFallbackResidualGuard.run A w) := by
+  let checked := MeasuredFallbackResidualGuard.runChecked A w
+  let old := MeasuredFallbackResidualGuard.run A w
+  have decisions := MeasuredFallbackResidualGuard.runChecked_shape A w
+  have chosen : checked.singleton = old.singleton := congrArg Prod.fst decisions
+  have residual : checked.useResidual = old.useResidual := congrArg Prod.snd decisions
+  have fields := MeasuredFallbackResidualMass.buildChecked_shape A w
+  have mass : (MeasuredFallbackResidualMass.buildChecked A w).mass = (MeasuredFallbackResidualMass.build A w).mass :=
+    congrArg (fun (tuple : BinaryRational.Fraction × Bool × Nat) => tuple.1) fields
+  have lower : (MeasuredFallbackResidualMass.buildChecked A w).lower = (MeasuredFallbackResidualMass.build A w).lower :=
+    congrArg (fun (tuple : BinaryRational.Fraction × Bool × Nat) => tuple.2.2) fields
+  have originalMass : checked.original.mass = old.original.mass := by
+    dsimp only [checked,old]
+    rw [MeasuredFallbackResidualGuard.runChecked_original,MeasuredFallbackResidualGuard.run_original,mass]
+  have originalLower : checked.original.lower = old.original.lower := by
+    dsimp only [checked,old]
+    rw [MeasuredFallbackResidualGuard.runChecked_original,MeasuredFallbackResidualGuard.run_original,lower]
+  change reached A w checked = reached A w old
+  simp only [reached,selectWithBudget,chosen,residual,withOriginal,originalMass,originalLower]
+  rfl
+
+def cutsChecked {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
+  let short := MeasuredFallbackShortGuard.prepare A w
+  match short.1 with
+  | some result => (result,short.2)
+  | none =>
+    let residual := MeasuredFallbackResidualGuard.runChecked A w
+    let chosen := reached A w residual
+    (chosen.1.cuts,short.2+residual.work+chosen.1.recorded+chosen.2)
+
+theorem cutsChecked_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (cutsChecked A w).1 = RationalOriginalEdgeSampler.cuts A w := by
+  rw [← cuts_value]
+  cases short : (MeasuredFallbackShortGuard.prepare A w).1
+  · simp only [cutsChecked,cuts,short,reached_checked]
+  · simp only [cutsChecked,cuts,short]
+
+theorem cutsChecked_delta {n width : Nat} (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
+    (cutsChecked A w).2 ≤ (cuts A w).2+2*MeasuredFallbackCheckedMass.budget n width := by
+  have addresses := MeasuredFallbackResidualGuard.runChecked_work A w size
+  cases short : (MeasuredFallbackShortGuard.prepare A w).1
+  · simp only [cutsChecked,cuts,short,reached_checked]
+    omega
+  · simp only [cutsChecked,cuts,short,Nat.le_add_right]
+
+def drawCheckedSource (source tape : Bits) :=
+  MeasuredGuardedAlignedDraw.drawSourceWithWork (fun A w => cutsChecked A w) source tape
+
+theorem drawCheckedSource_value (source tape : Bits) :
+    (drawCheckedSource source tape).1 = MeasuredGuardedAlignedDraw.drawSource source tape :=
+  MeasuredGuardedAlignedDraw.drawSourceWithWork_value _ _ _ cutsChecked_value
+
+theorem drawCheckedSource_invalid {source tape : Bits} (invalid : MeasuredRescaleWire.unpack source = none) :
+    (drawCheckedSource source tape).2=0 := by
+  simp only [drawCheckedSource,MeasuredGuardedAlignedDraw.drawSourceWithWork,
+    MeasuredDistanceCoordinates.prepareRetainedWithWeights_value,invalid,Option.map_none]
+
+def checkedSourceBudget (length : Nat) : Nat :=
+  sourceBudget length+2*MeasuredFallbackCheckedMass.budget length length
+
+theorem cutsChecked_source_paid {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    (cutsChecked A w).2 ≤ checkedSourceBudget source.length := by
+  have dim := (MeasuredRescaleWire.unpack_fields decoded).1
+  have size : n.size ≤ source.length := (Nat.size_le.mpr n.lt_two_pow_self).trans dim
+  have addresses := MeasuredFallbackCheckedMass.budget_mono dim (Nat.le_refl source.length)
+  exact (cutsChecked_delta A w size).trans
+    (Nat.add_le_add (cuts_source_paid decoded) (Nat.mul_le_mul_left 2 addresses))
+
+theorem drawCheckedSource_paid (source tape : Bits) : (drawCheckedSource source tape).2 ≤ checkedSourceBudget source.length := by
+  cases decoded : MeasuredRescaleWire.unpack source with
+  | none =>
+    rw [drawCheckedSource_invalid decoded]
+    exact Nat.zero_le _
+  | some input =>
+    rcases input with ⟨n,A,w⟩
+    exact MeasuredGuardedAlignedDraw.drawSourceWithWork_onDecoded_paid (fun A w => cutsChecked A w)
+      (tape := tape) decoded (cutsChecked_source_paid decoded)
+
+theorem drawCheckedSource_total_paid (source tape : Bits) :
+    let result := drawCheckedSource source tape
+    MeasuredLiteralDefaultSampler.recordedTotal result.1+result.2 ≤
+      MeasuredGuardedAlignedDraw.sourceBudget source.length+checkedSourceBudget source.length := by
+  have charged := MeasuredGuardedAlignedDraw.drawSource_paid source tape
+  rw [← drawCheckedSource_value source tape] at charged
+  exact Nat.add_le_add charged (drawCheckedSource_paid source tape)
+
 end DirectedFlowCutGap.MeasuredFallbackLargeBudgetDispatch

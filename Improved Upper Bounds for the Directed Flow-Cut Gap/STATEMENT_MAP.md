@@ -1781,3 +1781,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Measured residual-budget fallback dispatch](verification/MEASURED_FALLBACK_RESIDUAL_DISPATCH_20261211.md) measures the original and processed residual masses, paid mask, and singleton and residual-budget decisions. Lean preserves the complete literal result and bounds the combined recorded counters.
 
 [Measured large-budget fallback decision](verification/MEASURED_FALLBACK_LARGE_BUDGET_20261211.md) reuses the stored original mass and certified lower factor for the last fallback budget comparison. Lean preserves the reached branch, ordered result, and complete literal frame with a combined source-length bound on recorded work.
+
+[Checked fallback mass coordinates](verification/MEASURED_FALLBACK_CHECKED_MASS_20261211.md) measure the reached adjacency and weight index checks in the original and residual mass scans. The same stored fractions, guard decisions and complete literal result hold, with a combined source-length bound on recorded fees.

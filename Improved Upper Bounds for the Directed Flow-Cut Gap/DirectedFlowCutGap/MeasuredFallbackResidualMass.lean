@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.MeasuredUnitBudgetPreparation
+import DirectedFlowCutGap.MeasuredFallbackCheckedMass
 import DirectedFlowCutGap.RationalGuardedLargeBudgetEdgeFamily
 
 /-! Record the original mass and the small exact lower-factor certificate
@@ -35,11 +35,36 @@ private def classify (vertices : Bits) (mass : Fraction) : Bool × Nat × Nat :=
     else if two.1 && atLeastOne.1 then 1 else 0
   (!atLeastOne.1,lower,four.2+three.2+two.2+atLeastOne.2+atMostOne.2+atLeastThreeHalves.2+12)
 
-def build {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+private def summarize (n : Nat) (mass : Fraction) (sumWork : Nat) : Result :=
   let vertices := DirectNaturalView.encode n
+  let classes := classify vertices.1 mass
+  ⟨mass,classes.1,classes.2.1,vertices.2+sumWork+classes.2.2+20*n*n+12*n+4⟩
+
+def build {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
   let mass := MeasuredUnitBudgetPreparation.arcMass A w
-  let classes := classify vertices.1 mass.1
-  ⟨mass.1,classes.1,classes.2.1,vertices.2+mass.2+classes.2.2+20*n*n+12*n+4⟩
+  summarize n mass.1 mass.2
+
+def buildChecked {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+  let total := MeasuredFallbackCheckedMass.build A w
+  summarize n total.mass (total.arithmeticWork+total.addressWork)
+
+theorem buildChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let checked := buildChecked A w
+    let old := build A w
+    (checked.mass,checked.subunit,checked.lower) = (old.mass,old.subunit,old.lower) := by
+  have mass : (MeasuredFallbackCheckedMass.build A w).mass = (MeasuredUnitBudgetPreparation.arcMass A w).1 :=
+    congrArg Prod.fst (MeasuredFallbackCheckedMass.build_value A w)
+  simp only [buildChecked,build,summarize,mass]
+
+theorem buildChecked_work {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (buildChecked A w).work = (build A w).work+(MeasuredFallbackCheckedMass.build A w).addressWork := by
+  have mass : (MeasuredFallbackCheckedMass.build A w).mass = (MeasuredUnitBudgetPreparation.arcMass A w).1 :=
+    congrArg Prod.fst (MeasuredFallbackCheckedMass.build_value A w)
+  have arithmetic : (MeasuredFallbackCheckedMass.build A w).arithmeticWork =
+      (MeasuredUnitBudgetPreparation.arcMass A w).2 :=
+    congrArg Prod.snd (MeasuredFallbackCheckedMass.build_value A w)
+  simp only [buildChecked,build,summarize,mass,arithmetic]
+  omega
 
 theorem mass_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (decode (build A w).mass).value = originalTotal A w :=
