@@ -411,3 +411,78 @@ theorem literal_clipping_rectangle_moment_margin :
 
 
 end OnlineReachabilityPreservers.SourceAudit
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- Disjoint singleton padding preserves a regular core and adds one
+incidence, one row, and one label on each new singleton. -/
+theorem disjointSingletonPadding_regularCore {n m width k : ℕ}
+    (rows : Fin n → List (Fin n)) (hn : 0 < n) (widthPos : 0 < width)
+    (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : BridgeFree (Before rows) k)
+    (length : ∀ i, (rows i).length = width)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card = width) :
+    let padded := disjointSingletonPadding rows m
+    Function.Injective padded ∧
+    (∀ i, padded i ≠ [] ∧ (padded i).Nodup) ∧ BridgeFree (Before padded) k ∧
+    (∀ i : Fin n, (padded (Fin.castAdd m i)).length = width) ∧
+    (∀ i : Fin m, (padded (Fin.natAdd n i)).length = 1) ∧
+    (∀ i : Fin n, (occurrences (fun j => (padded j).toFinset) (Fin.castAdd m i)).card = width) ∧
+    (∀ i : Fin m, (occurrences (fun j => (padded j).toFinset) (Fin.natAdd n i)).card = 1) ∧
+    (∑ i, (padded i).length) = n*width+m := by
+  let padded := disjointSingletonPadding rows m
+  have pleft (i : Fin n) : padded (Fin.castAdd m i) = (rows i).map (Fin.castAdd m) :=
+    disjointSingletonPadding_left rows i
+  have pright (i : Fin m) : padded (Fin.natAdd n i) = [Fin.natAdd n i] :=
+    disjointSingletonPadding_right rows i
+  have headMem (i : Fin n) : ∃ x : Fin n, Fin.castAdd m x ∈ padded (Fin.castAdd m i) := by
+    obtain ⟨x,on⟩ := List.exists_mem_of_ne_nil (rows i) (valid i).1
+    exact ⟨x, by rw [pleft]; exact List.mem_map_of_mem on⟩
+  have different (i : Fin n) (j : Fin m) : padded (Fin.castAdd m i) ≠ padded (Fin.natAdd n j) := by
+    intro equal
+    obtain ⟨x,on⟩ := headMem i
+    rw [equal,pright] at on
+    exact disjointSingletonPadding_apart x j (List.mem_singleton.mp on)
+  have inj : Function.Injective padded := by
+    intro i j equal
+    rcases disjointSingletonPadding_position i with ⟨a,rfl⟩ | ⟨a,rfl⟩ <;>
+      rcases disjointSingletonPadding_position j with ⟨b,rfl⟩ | ⟨b,rfl⟩
+    · rw [pleft,pleft] at equal
+      exact congrArg (Fin.castAdd m)
+        (distinct (List.map_injective_iff.mpr (Fin.castAdd_injective n m) equal))
+    · exact (different a b equal).elim
+    · exact (different b a equal.symm).elim
+    · rw [pright,pright] at equal
+      exact List.singleton_inj.mp equal
+  have leftLength (i : Fin n) : (padded (Fin.castAdd m i)).length = width := by
+    rw [pleft,List.length_map,length]
+  have rightLength (i : Fin m) : (padded (Fin.natAdd n i)).length = 1 := by
+    rw [pright,List.length_singleton]
+  have unchanged (j : Fin (n+m)) :
+      (disjointSingletonPadding rows m j).take width = disjointSingletonPadding rows m j := by
+    apply List.take_of_length_le
+    change (padded j).length ≤ width
+    rcases disjointSingletonPadding_position j with ⟨i,rfl⟩ | ⟨i,rfl⟩
+    · exact (leftLength i).le
+    · rw [rightLength]
+      exact widthPos
+  have unchangedBase (j : Fin n) : (rows j).take width = rows j :=
+    List.take_of_length_le (length j).le
+  obtain ⟨leftDegree,rightDegree⟩ := disjointSingletonPadding_degrees (m := m) rows widthPos
+  simp only [unchanged,unchangedBase] at leftDegree rightDegree
+  refine ⟨inj,?_,disjointSingletonPadding_fullFree rows hn (fun i => (valid i).2) free,
+    leftLength,rightLength,fun i => (leftDegree i).trans (degree i),rightDegree,disjointSingletonPadding_width rows length⟩
+  intro i
+  change padded i ≠ [] ∧ (padded i).Nodup
+  rcases disjointSingletonPadding_position i with ⟨j,rfl⟩ | ⟨j,rfl⟩
+  · have lengthPos : 0 < (padded (Fin.castAdd m j)).length := (leftLength j).symm ▸ widthPos
+    refine ⟨List.length_pos_iff.mp lengthPos,?_⟩
+    rw [pleft]
+    exact (valid j).2.map (Fin.castAdd_injective n m)
+  · rw [pright]
+    simp
+
+end OnlineReachabilityPreservers

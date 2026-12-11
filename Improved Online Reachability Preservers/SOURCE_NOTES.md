@@ -7857,11 +7857,23 @@ coincide at cutoff two, so Lemma 39 with its printed half benchmark
 holds at that cutoff for every feasible pair of positive exact
 counts. The starting-average comparison between different half and
 full exclusions beginning at cutoff three remains open in general.
-[Occupied supports](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L88)
-· [Fit after deletions](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L143)
-· [Short cutoff fit](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L204)
-· [Distinct nonempty witnesses](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L231)
-· [Literal Lemma 39 at cutoff two](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L251).
+[Occupied supports](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L178)
+· [Fit after deletions](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L213)
+· [Short cutoff fit](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L274)
+· [Distinct nonempty witnesses](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L301)
+· [Literal Lemma 39 at cutoff two](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L321).
+
+
+The occupied counts are exact sums of ceilings at any positive widths.
+The bound \(5/4\) is asymptotically sharp on both supports simultaneously,
+even for distinct nonempty systems excluding full bridges through any
+prescribed finite cutoff. For each \(D\ge5\), use a regular core of
+degree and length \(D+1\) and pad with disjoint singleton rows. The
+chosen width on both original budgets is exactly \(D\), and each
+occupied support is \(5/4-1/D\) times its budget.
+[Exact split counts](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L107)
+· [Singleton padding](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L422)
+· [Simultaneous support bounds](OnlineReachabilityPreservers/OccupiedWidthSupportSharpness.lean#L16).
 
 ### Arrival order of shared later terminal rows
 

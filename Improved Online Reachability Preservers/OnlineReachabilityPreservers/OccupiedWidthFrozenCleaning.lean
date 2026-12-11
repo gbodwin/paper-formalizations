@@ -20,11 +20,10 @@ variable {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V]
 private def usedBlockCount (size width : ℕ) : ℕ :=
   (size+width-1)/width
 
-private theorem blockSlot_lt_usedBlockCount {size width slot : ℕ} (positive : 0 < width)
-    (inside : slot*width < size) : slot < usedBlockCount size width := by
-  apply Nat.lt_of_succ_le
-  apply (Nat.le_div_iff_mul_le positive).mpr
-  rw [Nat.succ_mul]
+private theorem blockSlot_lt_usedBlockCount {size width slot : ℕ} (positive : 0 < width) :
+    slot < usedBlockCount size width ↔ slot*width < size := by
+  change slot+1 ≤ (size+width-1)/width ↔ slot*width < size
+  rw [Nat.le_div_iff_mul_le positive,Nat.succ_mul]
   omega
 
 omit [LinearOrder I] in
@@ -59,12 +58,12 @@ private theorem usedBlockCount_average_width (size : I → ℕ) {M : ℕ}
     _ ≤ (5*q)*width := by rw [mul_assoc,split]; rw [split] at fit; omega
 
 omit [LinearOrder I] [LinearOrder V] [Fintype V] in
-private theorem card_block_slots_le_usedBlockCount {sets : I → Finset V} {width : ℕ}
+private theorem card_block_slots_eq_usedBlockCount {sets : I → Finset V} {width : ℕ}
     (positive : 0 < width) (support : Finset (BlockIndex sets width))
-    (occupied : ∀ b ∈ support, b.snd.val*width < (sets b.fst).card) :
-    support.card ≤ ∑ i, usedBlockCount (sets i).card width := by
+    (occupied : ∀ b, b ∈ support ↔ b.snd.val*width < (sets b.fst).card) :
+    support.card = ∑ i, usedBlockCount (sets i).card width := by
   let pack (b : support) : Σ i : I, Fin (usedBlockCount (sets i).card width) :=
-    ⟨b.val.fst,⟨b.val.snd.val,blockSlot_lt_usedBlockCount positive (occupied _ b.property)⟩⟩
+    ⟨b.val.fst,⟨b.val.snd.val,(blockSlot_lt_usedBlockCount positive).mpr ((occupied _).mp b.property)⟩⟩
   have lift : Function.Injective pack := by
     rintro ⟨⟨i,x⟩,hx⟩ ⟨⟨j,y⟩,hy⟩ eq
     have parent : i = j := congrArg Sigma.fst eq
@@ -73,7 +72,14 @@ private theorem card_block_slots_le_usedBlockCount {sets : I → Finset V} {widt
     have slot : x.val = y.val := congrArg (fun u : Σ i : I, Fin (usedBlockCount (sets i).card width) =>
       u.snd.val) eq
     exact congrArg (Sigma.mk i) (Fin.ext slot)
-  simpa only [Fintype.card_coe,Fintype.card_sigma,Fintype.card_fin] using Fintype.card_le_of_injective pack lift
+  have onto : Function.Surjective pack := by
+    rintro ⟨i,j⟩
+    have inside := (blockSlot_lt_usedBlockCount positive).mp j.isLt
+    have small : j.val < blockCount (sets i) width :=
+      Nat.lt_succ_of_le ((Nat.le_div_iff_mul_le positive).mpr inside.le)
+    exact ⟨⟨⟨i,⟨j.val,small⟩⟩,(occupied _).mpr inside⟩,rfl⟩
+  simpa only [Fintype.card_coe,Fintype.card_sigma,Fintype.card_fin] using
+    Fintype.card_congr (Equiv.ofBijective pack ⟨lift,onto⟩)
 
 private theorem predecessor_count_lt_of_mem {J : Type*} [LinearOrder J] {s : Finset J}
     {x : J} (present : x ∈ s) : (predecessors s x).card < s.card := by
@@ -82,6 +88,90 @@ private theorem predecessor_count_lt_of_mem {J : Type*} [LinearOrder J] {s : Fin
   intro same
   have hit : x ∈ predecessors s x := same.symm ▸ present
   exact (lt_irrefl x) (mem_filter.mp hit).2
+
+private theorem exists_predecessor_count {J : Type*} [LinearOrder J] (support : Finset J)
+    {rank : ℕ} (bound : rank < support.card) :
+    ∃ i ∈ support, (predecessors support i).card = rank := by
+  let ranks := support.image (fun i => (predecessors support i).card)
+  have fits : ranks ⊆ range support.card := by
+    intro r hr
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hr
+    exact mem_range.mpr (predecessor_count_lt_of_mem hi)
+  have equal : ranks = range support.card :=
+    eq_of_subset_of_card_le fits (by rw [card_range,card_image_of_injOn (predecessor_count_injective support)])
+  have on : rank ∈ ranks := equal.symm ▸ mem_range.mpr bound
+  exact mem_image.mp on
+
+/-- The occupied block counts are the sums of the two integer ceilings.
+The formulas apply to any positive split widths. -/
+theorem occupied_list_width_counts_exact (paths : I → List V) (simple : ∀ i, (paths i).Nodup)
+    {D L : ℕ} (dPos : 0 < D) (lPos : 0 < L) :
+    let pieces := listRegularizedPaths paths D L
+    (activeListVertices pieces).card =
+      ∑ v, ((occurrences (fun i => (paths i).toFinset) v).card + D-1)/D ∧
+    (activeListIndices pieces).card = ∑ i, ((paths i).length+L-1)/L := by
+  let copies := splitListVertices paths D
+  let pieces := listRegularizedPaths paths D L
+  let vertexSets := occurrences (fun i => (paths i).toFinset)
+  let rowSets := fun i => (copies i).toFinset
+  have copyLengths (i : I) : (rowSets i).card = (paths i).length := by
+    change (copies i).toFinset.card = (paths i).length
+    rw [List.toFinset_card_of_nodup (splitListVertices_simple paths D i (simple i)), splitListVertices_length]
+  have goodVertex (v : ListVertexBlockIndex paths D) :
+      v ∈ activeListVertices pieces ↔ v.snd.val*D < (vertexSets v.fst).card := by
+    constructor
+    · intro on
+      obtain ⟨piece,_,hit⟩ := mem_biUnion.mp on
+      have oldHit : v ∈ copies piece.fst :=
+        (mem_localPathBlock.mp (List.mem_toFinset.mp hit)).1
+      obtain ⟨label,_,rfl⟩ := List.mem_map.mp oldHit
+      have present : piece.fst ∈ vertexSets label.val := mem_occurrences.mpr (List.mem_toFinset.mpr label.property)
+      change ((predecessors (vertexSets label.val) piece.fst).card / D)*D < _
+      exact (Nat.div_mul_le_self _ _).trans_lt (predecessor_count_lt_of_mem present)
+    · rintro inBlock
+      obtain ⟨row,occurs,rank⟩ := exists_predecessor_count (vertexSets v.fst) inBlock
+      have orig : v.fst ∈ paths row := List.mem_toFinset.mp ((mem_occurrences (marks := fun i => (paths i).toFinset)).mp occurs)
+      have before : v ∈ copies row := by
+        refine List.mem_map.mpr ⟨⟨v.fst,orig⟩,List.mem_attach _ _,?_⟩
+        rcases v with ⟨label,j⟩
+        change vertexCopy (fun i => (paths i).toFinset) D row ⟨label,List.mem_toFinset.mpr orig⟩ = ⟨label,j⟩
+        apply congrArg (Sigma.mk label)
+        apply Fin.ext
+        change (predecessors (vertexSets label) row).card / D = j.val
+        rw [rank,Nat.mul_div_cancel _ dPos]
+      have copiedLen : (copies row).length = (rowSets row).card := by
+        exact (List.toFinset_card_of_nodup (splitListVertices_simple paths D row (simple row))).symm
+      have slot : (copies row).idxOf v / L < blockCount (rowSets row) L := by
+        apply Nat.lt_succ_of_le
+        rw [← copiedLen]
+        exact Nat.div_le_div_right (List.idxOf_lt_length_of_mem before).le
+      let piece : ListBlockIndex copies L := ⟨row,⟨(copies row).idxOf v / L,slot⟩⟩
+      exact mem_biUnion.mpr ⟨piece,mem_univ _,List.mem_toFinset.mpr (mem_localPathBlock.mpr ⟨before,rfl⟩)⟩
+  have goodRow (i : ListBlockIndex copies L) :
+      i ∈ activeListIndices pieces ↔ i.snd.val*L < (rowSets i.fst).card := by
+    have copiedLen : (copies i.fst).length = (rowSets i.fst).card :=
+      (List.toFinset_card_of_nodup (splitListVertices_simple paths D i.fst (simple i.fst))).symm
+    constructor
+    · intro on
+      obtain ⟨v,hit⟩ := List.exists_mem_of_ne_nil (pieces i) (mem_filter.mp on).2
+      obtain ⟨present,rank⟩ := mem_localPathBlock.mp hit
+      have before := List.idxOf_lt_length_of_mem present
+      rw [← rank,← copiedLen]
+      exact (Nat.div_mul_le_self _ _).trans_lt before
+    · intro h
+      have slot : i.snd.val*L < (copies i.fst).length := copiedLen.symm ▸ h
+      let v := (copies i.fst)[i.snd.val*L]
+      have rank : (copies i.fst).idxOf v = i.snd.val*L :=
+        (splitListVertices_simple paths D i.fst (simple i.fst)).idxOf_getElem (i := i.snd.val*L) slot
+      have hit : v ∈ localPathBlock (copies i.fst) L i.snd.val :=
+        mem_localPathBlock.mpr ⟨List.getElem_mem _,(congrArg (·/L) rank).trans (Nat.mul_div_cancel _ lPos)⟩
+      have inPiece : v ∈ pieces i := hit
+      exact mem_filter.mpr ⟨mem_univ _,fun empty => by simp [empty] at inPiece⟩
+  change (activeListVertices pieces).card = ∑ v, usedBlockCount (vertexSets v).card D ∧
+    (activeListIndices pieces).card = ∑ i, usedBlockCount (paths i).length L
+  refine ⟨card_block_slots_eq_usedBlockCount dPos _ goodVertex, ?_⟩
+  rw [card_block_slots_eq_usedBlockCount lPos _ goodRow]
+  exact sum_congr rfl (fun i _ => congrArg (fun d => usedBlockCount d L) (copyLengths i))
 
 /-- Occupied vertex copies and row pieces use at most five quarters of
 their respective original budgets at the starting-average widths. -/
@@ -96,10 +186,8 @@ theorem occupied_list_regularization_counts
   subst p
   let D := 4*M/Fintype.card V
   let L := 4*M/Fintype.card I
-  let copies := splitListVertices paths D
   let pieces := listRegularizedPaths paths D L
   let vertexSets := occurrences (fun i => (paths i).toFinset)
-  let rowSets := fun i => (copies i).toFinset
   obtain ⟨dPos,_,_⟩ := four_average_width hn dense
   obtain ⟨lPos,_,_⟩ := four_average_width hp long
   have originalMass : (∑ i, (paths i).toFinset.card) = ∑ i, (paths i).length :=
@@ -108,32 +196,14 @@ theorem occupied_list_regularization_counts
     change (∑ v, (occurrences (fun i => (paths i).toFinset) v).card) ≤ M
     rw [sum_occurrences, originalMass]
     exact upper
-  have rowMass : (∑ i, (rowSets i).card) ≤ M := by
-    refine (sum_congr rfl (fun i _ => ?_)).le.trans upper
-    change (copies i).toFinset.card = (paths i).length
-    rw [List.toFinset_card_of_nodup (splitListVertices_simple paths D i (simple i)), splitListVertices_length]
-  have goodVertex (v : ListVertexBlockIndex paths D) (on : v ∈ activeListVertices pieces) :
-      v.snd.val*D < (vertexSets v.fst).card := by
-    obtain ⟨piece,_,hit⟩ := mem_biUnion.mp on
-    have oldHit : v ∈ copies piece.fst :=
-      (mem_localPathBlock.mp (List.mem_toFinset.mp hit)).1
-    obtain ⟨label,_,rfl⟩ := List.mem_map.mp oldHit
-    have present : piece.fst ∈ vertexSets label.val := mem_occurrences.mpr (List.mem_toFinset.mpr label.property)
-    change ((predecessors (vertexSets label.val) piece.fst).card / D)*D < _
-    exact (Nat.div_mul_le_self _ _).trans_lt (predecessor_count_lt_of_mem present)
-  have goodRow (i : ListBlockIndex copies L) (on : i ∈ activeListIndices pieces) :
-      i.snd.val*L < (rowSets i.fst).card := by
-    obtain ⟨v,hit⟩ := List.exists_mem_of_ne_nil (pieces i) (mem_filter.mp on).2
-    obtain ⟨present,rank⟩ := mem_localPathBlock.mp hit
-    have before := List.idxOf_lt_length_of_mem present
-    rw [← rank]
-    apply (Nat.div_mul_le_self _ _).trans_lt
-    change (copies i.fst).idxOf v < (copies i.fst).toFinset.card
-    rwa [List.toFinset_card_of_nodup (splitListVertices_simple paths D i.fst (simple i.fst))]
-  exact ⟨(Nat.mul_le_mul_left 4 (card_block_slots_le_usedBlockCount dPos _ goodVertex)).trans
-      (usedBlockCount_average_width (fun v => (vertexSets v).card) hn dense vertexMass),
-    (Nat.mul_le_mul_left 4 (card_block_slots_le_usedBlockCount lPos _ goodRow)).trans
-      (usedBlockCount_average_width (fun i => (rowSets i).card) hp long rowMass)⟩
+  obtain ⟨vCount,pCount⟩ := occupied_list_width_counts_exact paths simple dPos lPos
+  refine ⟨?_,?_⟩
+  · change 4*(activeListVertices pieces).card ≤ 5*Fintype.card V
+    rw [vCount]
+    exact usedBlockCount_average_width (fun v => (vertexSets v).card) hn dense vertexMass
+  · change 4*(activeListIndices pieces).card ≤ 5*Fintype.card I
+    rw [pCount]
+    exact usedBlockCount_average_width (fun i => (paths i).length) hp long upper
 
 end Counts
 
