@@ -731,4 +731,92 @@ theorem regularization_literal_output_average_half_six_of_joint_phase_endpoint_s
         positive retentionPos blocks countBound minimum vertices support degree chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
+
+/-- Round each removal fee to an integer and use the exact endpoint
+mean in the indexed joint-phase charge. -/
+theorem regularization_list_output_average_half_six_of_joint_phase_endpoint_rounded
+    {n p r D L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (retentionPos : 0 < retention)
+    (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      (M:ℚ)+(retention:ℚ)*(halfSixJointPhaseEndpointSum rows
+        (halfSixBudgetedPhases (L := L) rows blocks) +
+          (((D-1)/4)*vertices.card + ((L-1)/4)*(∑ i, blocks i) : ℕ)) ≤
+        (retention*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let allowed := halfSixBudgetedPhases (L := L) rows blocks
+  have nonempty := halfSixBudgetedPhases_nonempty rows blocks positive minimum
+  obtain ⟨offset,permitted,card⟩ := exists_halfSixJointPhaseMask_le_mean rows allowed nonempty
+  let original := halfSixJointPhaseMask rows offset
+  have slots : occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ ∑ i, blocks i := by
+    rw [occupiedShiftedHalfSixBlockCount_eq_sum rows simple positive]
+    exact sum_le_sum fun i _ => (mem_filter.mp (permitted i)).2.2
+  obtain ⟨opposite,corners⟩ := halfSixJointPhaseMask_covers rows offset
+  obtain ⟨v,vf,q,qf,clean,valid,legal,retained,within,caps⟩ :=
+    regularization_list_output_average_half_six_of_shifted_contiguous_cover_rounded
+      rows simple half (fun i => (offset i).val) positive (slots.trans countBound)
+      vertices support degree original opposite corners
+  let M := ∑ i, (rows i).length
+  let C := ∑ i, (clean i).length
+  let actual := original.card+((D-1)/4)*vertices.card+((L-1)/4)*occupiedShiftedHalfSixBlockCount rows L
+    (fun i => (offset i).val)
+  have base : (M:ℚ) ≤ (C:ℚ) + (actual:ℚ) := by exact_mod_cast retained
+  have source : (original.card:ℚ) ≤ halfSixJointPhaseEndpointSum rows allowed :=
+    card.trans_eq (halfSixJointPhaseMean_eq_endpoint_probabilities rows allowed nonempty)
+  have row : ((D-1)/4)*vertices.card + ((L-1)/4)*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤
+      ((D-1)/4)*vertices.card + ((L-1)/4)*(∑ i, blocks i) :=
+    Nat.add_le_add_left (Nat.mul_le_mul_left ((L-1)/4) slots) _
+  have comparison : (actual:ℚ) ≤ halfSixJointPhaseEndpointSum rows allowed +
+      (((D-1)/4)*vertices.card + ((L-1)/4)*(∑ i, blocks i) : ℕ) := by
+    dsimp [actual]
+    push_cast
+    have bound := (Nat.cast_le (α := ℚ)).mpr row
+    push_cast at bound
+    linarith only [bound,source]
+  have retentionReal : (0:ℚ) ≤ retention := (Nat.cast_pos.mpr retentionPos).le
+  have scale := mul_le_mul_of_nonneg_left base retentionReal
+  have scaleCharge := mul_le_mul_of_nonneg_left comparison retentionReal
+  have numerical : (M:ℚ) + (retention:ℚ)*(halfSixJointPhaseEndpointSum rows allowed +
+      (((D-1)/4)*vertices.card + ((L-1)/4)*(∑ i, blocks i) : ℕ)) ≤ (retention:ℚ)*(M:ℚ) := by
+    exact_mod_cast chargeBudget
+  have enough : M ≤ retention*C := by
+    exact_mod_cast (show (M:ℚ) ≤ (retention:ℚ)*(C:ℚ) by
+      nlinarith only [scale,scaleCharge,numerical])
+  exact ⟨v,vf,q,qf,clean,valid,legal,enough,within,caps⟩
+
+
+/-- Round each removal fee to an integer and use the exact endpoint
+mean in the distinct nonempty joint-phase charge. -/
+theorem regularization_literal_output_average_half_six_of_joint_phase_endpoint_rounded
+    {n p r D L retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (retentionPos : 0 < retention)
+    (blocks : Fin r → ℕ) (countBound : (∑ i, blocks i) ≤ p)
+    (minimum : ∀ i, (if rows i = [] then 0 else ((rows i).length-1)/L+1) ≤ blocks i)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      (M:ℚ)+(retention:ℚ)*(halfSixJointPhaseEndpointSum rows
+        (halfSixBudgetedPhases (L := L) rows blocks) +
+          (((D-1)/4)*vertices.card + ((L-1)/4)*(∑ i, blocks i) : ℕ)) ≤
+        (retention*M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ (18*retention)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := retention) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_joint_phase_endpoint_rounded rows simple half
+        positive retentionPos blocks countBound minimum vertices support degree chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
 end OnlineReachabilityPreservers

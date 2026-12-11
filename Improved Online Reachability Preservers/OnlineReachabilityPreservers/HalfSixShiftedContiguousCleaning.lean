@@ -178,8 +178,9 @@ theorem halfSix_erase_shifted_contiguous_of_crossing_covers
 def occupiedShiftedHalfSixBlockCount {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ) (offset : Fin r → ℕ) : ℕ :=
   (univ.filter fun j : ShiftedHalfSixBlockIndex rows L offset => shiftedHalfSixBlocks rows L offset j ≠ []).card
 
-/-- The additive cover and support charges bound the fitted output's mass loss. -/
-theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_additive
+/-- The fitted output pays at most the rounded incidence charges on
+the occupied vertex and row supports and the size of the mask. -/
+theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_rounded
     {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → ℕ)
     (positive : 0 < L) (rowFit : occupiedShiftedHalfSixBlockCount rows L offset ≤ p)
@@ -193,8 +194,8 @@ theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
-      4*M ≤ 4*(∑ i, (clean i).length) +
-        (4*original.card+D*vertices.card+L*occupiedShiftedHalfSixBlockCount rows L offset) ∧
+      M ≤ (∑ i, (clean i).length) +
+        (original.card+((D-1)/4)*vertices.card+((L-1)/4)*occupiedShiftedHalfSixBlockCount rows L offset) ∧
       (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   let M := ∑ i, (rows i).length
   let J := ShiftedHalfSixBlockIndex rows L offset
@@ -214,7 +215,7 @@ theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_
   let active : Finset J := univ.filter fun j => pieces j ≠ []
   have count : active.card = occupiedShiftedHalfSixBlockCount rows L offset := rfl
   obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
-    regularization_list_output_average_peel_charge_after_caps_on_support (half := true) (k := 6)
+    regularization_list_output_average_rounded_peel_charge_after_caps_on_support (half := true) (k := 6)
       kept (fun i => (sub i).nodup (List.filter_sublist.nodup (simple i.fst))) safe
       vertices active (by simpa using card_le_univ vertices)
       (count.le.trans rowFit) occupied
@@ -222,16 +223,43 @@ theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_
         live (List.sublist_nil.mp (empty ▸ sub i))⟩)
       (fun i => (sub i).length_le.trans (shiftedHalfSixBlocks_length rows offset simple positive i)) keptDegree
 
-  have massReal : (↑(∑ j, (kept j).length) : ℝ) + deleted.card = M := by exact_mod_cast ledger
-  have marked : (deleted.card : ℝ) ≤ original.card := Nat.cast_le.mpr cost
-  have enough : 4*M ≤ 4*(∑ i, (clean i).length) +
-      (4*original.card+D*vertices.card+L*occupiedShiftedHalfSixBlockCount rows L offset) := by
+  have total : (∑ j, (kept j).length) + deleted.card = M := ledger
+  have enough : M ≤ (∑ i, (clean i).length) +
+      (original.card+((D-1)/4)*vertices.card+((L-1)/4)*occupiedShiftedHalfSixBlockCount rows L offset) := by
     rw [← count]
-    exact_mod_cast (show 4*(M:ℝ) ≤ 4*((∑ i, (clean i).length : ℕ):ℝ) +
-        (4*original.card+D*vertices.card+L*active.card) by
-      linarith only [massReal,marked,retained])
-  have after : (∑ j, (kept j).length) + deleted.card = M := ledger
+    omega
   exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+
+/-- The additive cover and support charges bound the fitted output's mass loss. -/
+theorem regularization_list_output_average_half_six_of_shifted_contiguous_cover_additive
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (offset : Fin r → ℕ)
+    (positive : 0 < L) (rowFit : occupiedShiftedHalfSixBlockCount rows L offset ≤ p)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ShiftedContiguousOppositeCover rows L offset original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      ((rows i).idxOf x+offset i)/L ≠ ((rows i).idxOf y+offset i)/L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      4*M ≤ 4*(∑ i, (clean i).length) +
+        (4*original.card+D*vertices.card+L*occupiedShiftedHalfSixBlockCount rows L offset) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
+    regularization_list_output_average_half_six_of_shifted_contiguous_cover_rounded
+      rows simple half offset positive rowFit vertices support degree original oppositeCover covers
+  have scaled := Nat.mul_le_mul_left 4 retained
+  have widthCharge (width support : ℕ) : 4*(((width-1)/4)*support) ≤ width*support := by
+    rw [← Nat.mul_assoc,Nat.mul_comm 4]
+    exact Nat.mul_le_mul_right _ ((Nat.div_mul_le_self (width-1) 4).trans (Nat.sub_le _ _))
+  have chargeD := widthCharge D vertices.card
+  have chargeL := widthCharge L (occupiedShiftedHalfSixBlockCount rows L offset)
+  refine ⟨v,vf,q,qf,clean,valid,allowed,?_,within,caps⟩
+  rw [Nat.mul_add,Nat.mul_add,Nat.mul_add] at scaled
+  omega
 
 /-- For independently shifted consecutive blocks, one mask covers crossing corner links and
 surviving opposite comparisons. Charge the covering support

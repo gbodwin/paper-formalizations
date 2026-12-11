@@ -1,4 +1,5 @@
 import OnlineReachabilityPreservers.MarkedComponentCleaning
+import OnlineReachabilityPreservers.FrozenRoundedWidthTrimming
 
 /-! Pack marked components in the quarter-sized rectangle from the
 output-average cleaning argument. -/
@@ -52,9 +53,9 @@ theorem quarterComponentBinBudget {q m : ℕ} (positive : 0 < q) :
       have extra : 3*(W*(m/C)) ≤ 4*m := by simpa only [Nat.mul_assoc] using otherCharge
       omega
 
-/-- Peeling from a rectangle containing every incidence charges only
-its supplied rows and vertices. -/
-theorem regularization_list_output_average_peel_charge_after_caps_on_support {W J : Type*}
+/-- Peeling from a supported rectangle charges integer incidence counts
+for each vertex or row removed. -/
+theorem regularization_list_output_average_rounded_peel_charge_after_caps_on_support {W J : Type*}
     [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
     {k n p D L : ℕ} (after : J → List W)
     (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
@@ -66,8 +67,8 @@ theorem regularization_list_output_average_peel_charge_after_caps_on_support {W 
     (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
-      ((∑ i, (after i).length : ℕ) : ℝ) ≤ (∑ i, (clean i).length : ℕ) +
-        ((D : ℝ)/4 * vertices.card + (L : ℝ)/4 * rows.card) ∧
+      (∑ i, (after i).length) ≤ (∑ i, (clean i).length) +
+        ((D-1)/4 * vertices.card + (L-1)/4 * rows.card) ∧
       (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
   let M := ∑ i, (after i).length
   let Z (i : J) := (after i).toFinset
@@ -95,8 +96,13 @@ theorem regularization_list_output_average_peel_charge_after_caps_on_support {W 
           exact outside (rowSupport i live)
         simp [Z,empty])
       _ = M := total
-  obtain ⟨A,aSub,B,bSub,keep,minDegree,minLength⟩ := rectanglePaths_prune Z vertices rows
-    (show (0:ℝ) ≤ (D:ℝ)/4 by positivity) (show (0:ℝ) ≤ (L:ℝ)/4 by positivity)
+  obtain ⟨A,aSub,B,bSub,keep,minDegree,minLength⟩ :=
+    rectanglePaths_prune_integer Z vertices rows ((D-1)/4) ((L-1)/4)
+  have geQuarter {width weight : ℕ} (above : (width-1)/4 < weight) :
+      (width:ℝ)/4 ≤ weight := by
+    have product : width-1 < weight*4 := (Nat.div_lt_iff_lt_mul (by omega)).mp above
+    have justified : width ≤ weight*4 := by omega
+    exact (div_le_iff₀ (by norm_num : (0:ℝ)<4)).mpr (by exact_mod_cast justified)
   rw [inputMass] at keep
   let restricted := restrictListPaths after A B
   have restrictedSimple (i : B) : (restricted i).Nodup := restrictListPath_nodup (afterSimple i.val) A
@@ -111,13 +117,13 @@ theorem regularization_list_output_average_peel_charge_after_caps_on_support {W 
     apply listOutputAverageCaps_of_widths restricted restrictedSimple D L
     · intro v
       rw [marks]
-      exact ⟨minDegree v, Nat.cast_le.mpr ((rectanglePaths_degree_le Z A B v).trans (degree v.val))⟩
+      exact ⟨geQuarter (minDegree v), Nat.cast_le.mpr ((rectanglePaths_degree_le Z A B v).trans (degree v.val))⟩
     · intro i
       have bound : (restricted i).length ≤ L := by
         rw [show (restricted i).length = ((after i.val).toFinset ∩ A).card from
           restrictListPath_length (afterSimple i.val) A]
         exact (card_le_card inter_subset_left).trans ((List.toFinset_card_le _).trans (length i.val))
-      exact ⟨by rw [rowLength]; exact minLength i, Nat.cast_le.mpr bound⟩
+      exact ⟨by rw [rowLength]; exact geQuarter (minLength i), Nat.cast_le.mpr bound⟩
   have legal : localOrderAdmissible half k restricted := by
     cases half
     · exact restrictListPaths_fullFree afterSimple legalAfter A B
@@ -128,9 +134,41 @@ theorem regularization_list_output_average_peel_charge_after_caps_on_support {W 
   · simpa only [Fintype.card_coe] using (card_le_card aSub).trans vSize
   · simpa only [Fintype.card_coe] using (card_le_card bSub).trans iSize
   · rw [cleanMass, mass]
-    linarith only [keep]
+    exact keep.trans_eq (Nat.add_assoc _ _ _)
   · rw [cleanMass, mass]
     exact (rectanglePaths_mass_le Z A B).trans_eq total
+
+/-- Peeling from a rectangle containing every incidence charges only
+its supplied rows and vertices. -/
+theorem regularization_list_output_average_peel_charge_after_caps_on_support {W J : Type*}
+    [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
+    {k n p D L : ℕ} (after : J → List W)
+    (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
+    (vertices : Finset W) (rows : Finset J)
+    (vSize : vertices.card ≤ n) (iSize : rows.card ≤ p)
+    (vertexSupport : ∀ i v, v ∈ after i → v ∈ vertices)
+    (rowSupport : ∀ i, after i ≠ [] → i ∈ rows)
+    (length : ∀ i, (after i).length ≤ L)
+    (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      ((∑ i, (after i).length : ℕ) : ℝ) ≤ (∑ i, (clean i).length : ℕ) +
+        ((D : ℝ)/4 * vertices.card + (L : ℝ)/4 * rows.card) ∧
+      (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,valid,legal,kept,within,caps⟩ :=
+    regularization_list_output_average_rounded_peel_charge_after_caps_on_support
+      after afterSimple legalAfter vertices rows vSize iSize vertexSupport rowSupport length degree
+  have roundedFee (width : ℕ) : (((width-1)/4 : ℕ) : ℝ) ≤ (width:ℝ)/4 := by
+    apply (le_div_iff₀ (by norm_num : (0:ℝ)<4)).mpr
+    exact_mod_cast (Nat.div_mul_le_self (width-1) 4).trans (Nat.sub_le width 1)
+  have keepReal : ((∑ i, (after i).length : ℕ):ℝ) ≤
+      (∑ i, (clean i).length : ℕ) +
+        ((((D-1)/4 : ℕ):ℝ)*vertices.card + (((L-1)/4 : ℕ):ℝ)*rows.card) := by
+    exact_mod_cast kept
+  have fees := add_le_add
+    (mul_le_mul_of_nonneg_right (roundedFee D) (by positivity : (0:ℝ) ≤ vertices.card))
+    (mul_le_mul_of_nonneg_right (roundedFee L) (by positivity : (0:ℝ) ≤ rows.card))
+  exact ⟨v,vf,q,qf,clean,valid,legal,keepReal.trans (add_le_add le_rfl fees),within,caps⟩
 
 /-- Peeling after width-capping loses at most the two charges determined
 by the widths and copied alphabet sizes. -/

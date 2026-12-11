@@ -5428,7 +5428,7 @@ cover formed from the per-terminal minima. The output retains
 at least \(M/64\), or \(M/1152\) in the distinct nonempty form,
 with both budgets and all four output-average caps.
 
-[Peeling on a covering support](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
+[Peeling on a covering support](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L143)
 · [Nonempty piece bound](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L283)
 · [Indexed result with a supplied cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L830)
 · [Indexed result with terminal minima](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L881)
@@ -5520,8 +5520,8 @@ all four output-average caps.
 
 [Erasure on separated blocks](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1302)
 · [Shifted crossing covers](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L149)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L239)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L266).
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L267)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L294).
 
 The protected spans also give a sufficient charge with phases and
 a cover chosen by averaging. A pair at rank difference \(b-a\)
@@ -5604,9 +5604,25 @@ in the charge. For any positive integer \(R\), the inequality
 indexed form and \(M/(18R)\) in distinct nonempty form, with the same
 budgets and all four caps.
 
-[Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L182)
+[Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L234)
 · [Indexed retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L653)
 · [Distinct nonempty retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L710).
+
+The removal charges can use the integer number of incidences that
+a deleted vertex or row could still have. The respective costs per
+removed support element are \(\lfloor(D-1)/4\rfloor\) and
+\(\lfloor(L-1)/4\rfloor\), with zero cost for width zero. The retained
+degrees and row lengths still satisfy the same four output-average
+caps. For an exact expected cover size \(\bar E\), support size
+\(|A|\), and row allowance \(Q\), the resulting sufficient charge is
+\(M+R(\bar E+\lfloor(D-1)/4\rfloor|A|+
+\lfloor(L-1)/4\rfloor Q)\le RM\). It gives the same two retention
+guarantees and both original budgets.
+
+[Integer removal charges](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L58)
+· [Rounded shifted cover bound](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L183)
+· [Indexed retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L737)
+· [Distinct nonempty retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L797).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
@@ -7609,10 +7625,10 @@ The output keeps at least
 \(M/1176\) indexed or \(M/21168\) for distinct nonempty inputs and
 outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
 in the distinct nonempty version.
-[Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
-· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L221)
-· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L309)
-· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L368).
+[Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L13)
+· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L259)
+· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L347)
+· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L406).
 
 The rectangle test follows from a test on the retained system of mass \(K\).
 Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
@@ -7675,7 +7691,7 @@ mass condition suffices. The indexed theorem uses the existing
 low-mass witness for \(M\le392\max(n,p)\). The distinct nonempty version
 gives \(M/7128\) with a same-index sublist of the original input and
 \(k\ge2\).
-[Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L137)
+[Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L175)
 · [Additive quarter bound](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L121)
 · [Copied row-component charge](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L19)
 · [Exact quarter selection](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L87)
