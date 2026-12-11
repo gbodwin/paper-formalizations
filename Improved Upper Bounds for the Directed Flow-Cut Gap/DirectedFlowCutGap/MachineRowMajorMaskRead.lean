@@ -42,18 +42,22 @@ private theorem address_width {n : ℕ} (e : Edge n) :
     (congrArg value same).symm.trans (address_value e)
   exact (congrArg List.length same).trans (words.trans (congrArg Nat.size number))
 
-private def position {n : ℕ} (e : Edge n) : Fin (n*n) × ℕ :=
-  let checked := CachedBinaryIndex.compute (n*n) (address e).1
+private def position {n : ℕ} (e : Edge n) (offset : Bits)
+    (correct : value offset = (finProdFinEquiv e).val) : Fin (n*n) × ℕ :=
+  let checked := CachedBinaryIndex.compute (n*n) offset
   have same : checked.address = (finProdFinEquiv e).val :=
-    (CachedBinaryIndex.values (n*n) (address e).1).1.trans (address_value e)
+    (CachedBinaryIndex.values (n*n) offset).1.trans correct
   (⟨checked.address,same.symm ▸ (finProdFinEquiv e).isLt⟩,checked.work)
 
-private theorem position_value {n : ℕ} (e : Edge n) : (position e).1 = finProdFinEquiv e :=
-  Fin.ext ((CachedBinaryIndex.values (n*n) (address e).1).1.trans (address_value e))
+private theorem position_value {n : ℕ} (e : Edge n) (offset : Bits)
+    (correct : value offset = (finProdFinEquiv e).val) :
+    (position e offset correct).1 = finProdFinEquiv e :=
+  Fin.ext ((CachedBinaryIndex.values (n*n) offset).1.trans correct)
 
 def read {n : ℕ} (mask : Mask n) (e : Edge n) : Bool × ℕ :=
-  let checked := position e
-  (mask.get checked.1,(address e).2+checked.2+2)
+  let offset := address e
+  let checked := position e offset.1 (address_value e)
+  (mask.get checked.1,offset.2+checked.2+2)
 
 theorem read_value {n : ℕ} (mask : Mask n) (e : Edge n) :
     (read mask e).1 = (StoredCorridorCutMask.read mask e).1 := by
