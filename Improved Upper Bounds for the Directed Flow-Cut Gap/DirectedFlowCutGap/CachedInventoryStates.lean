@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.IncrementalInventorySignature
 import DirectedFlowCutGap.MeasuredInventoryStates
+import DirectedFlowCutGap.InventoryKeyTrie
 
 /-! Retain each state's binary count vector alongside its family.
 The next round increments these cached words rather than recounting the family. -/
@@ -154,6 +155,103 @@ theorem families_steps_le {C : Type} {k : Nat} (present : C → Fin k → Bool) 
         roundBudget k (choices.length*T^k) T at localCost
       change (states present choices u).2+(retain (extended.map Prod.fst)).2+(extended.map Prod.snd).sum ≤ _
       rw [Nat.succ_mul]
+      omega
+  exact bounded T le_rfl
+
+def trieStates {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C) :
+    Nat → List (Row C k) × Nat
+  | 0 => ([pack present []],0)
+  | t+1 =>
+    let previous := trieStates present choices t
+    let extensions := expand present choices previous.1
+    let kept := InventoryKeyTrie.retain (extensions.map Prod.fst)
+    (kept.kept,previous.2+kept.work+(extensions.map Prod.snd).sum)
+
+private theorem expansionWidth {C : Type} {k t T : Nat} (present : C → Fin k → Bool) (choices : List C)
+    (fits : t+1 ≤ T) (row : Row C k)
+    (stored : row ∈ (expand present choices (states present choices t).1).map Prod.fst) :
+    ∀ i : Fin k, row.1[i.val].length ≤ T.size := by
+  rw [states_value,expansion_keys] at stored
+  obtain ⟨family,formed,rfl⟩ := List.mem_map.mp stored
+  obtain ⟨cut,_,mapped⟩ := List.mem_flatMap.mp formed
+  obtain ⟨rest,source,rfl⟩ := List.mem_map.mp mapped
+  have length := ((MeasuredInventoryStates.states_spec present choices t).1 rest source).1
+  exact fun i => ((keys_spec present (cut::rest)).2.1 i).trans
+    (Nat.size_le_size (by simpa only [List.length_cons,length] using fits))
+
+theorem trieStates_value {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C) (T : Nat) :
+    (trieStates present choices T).1 = (states present choices T).1 := by
+  induction T with
+  | zero => rfl
+  | succ t ih =>
+    let rows := (expand present choices (states present choices t).1).map Prod.fst
+    have canonical (row : Row C k) (stored : row ∈ rows) :
+        row.1 = (row.1.map BinaryArithmetic.value).map Nat.bits := by
+      change row ∈ (expand present choices (states present choices t).1).map Prod.fst at stored
+      rw [states_value,expansion_keys] at stored
+      obtain ⟨family,_,rfl⟩ := List.mem_map.mp stored
+      simpa only [pack,(keys_spec present family).1] using MeasuredInventorySignature.keys_canonical present family
+    change (InventoryKeyTrie.retain ((expand present choices (trieStates present choices t).1).map Prod.fst)).kept =
+      (retain rows).1
+    rw [ih]
+    exact InventoryKeyTrie.retain_value rows (expansionWidth present choices (T := t+1) le_rfl) canonical
+
+def trieFamilies {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C) (T : Nat) :
+    List (List C) × Nat :=
+  let bank := trieStates present choices T
+  (bank.1.map Prod.snd,bank.2)
+
+theorem trieFamilies_value {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C) (T : Nat) :
+    (trieFamilies present choices T).1 = (families present choices T).1 := by
+  simp only [trieFamilies,families,trieStates_value]
+
+def trieRoundBudget (k inventory T : Nat) : Nat :=
+  inventory*(3*k*(2*T.size+1)+2+k*(32*(T.size+2)+1))
+
+theorem trieFamilies_steps_le {C : Type} {k : Nat} (present : C → Fin k → Bool) (choices : List C)
+    (T : Nat) : (trieFamilies present choices T).2 ≤ T*trieRoundBudget k (choices.length*T^k) T := by
+  have bounded (u : Nat) (fits : u ≤ T) :
+      (trieStates present choices u).2 ≤ u*trieRoundBudget k (choices.length*T^k) T := by
+    induction u with
+    | zero => simp [trieStates]
+    | succ u ih =>
+      let previous := (MeasuredInventoryStates.states present choices u).1
+      let rows := (states present choices u).1
+      let extended := expand present choices rows
+      have fitPrevious : u ≤ T := (Nat.le_succ u).trans fits
+      have positive : 1 ≤ T.size := Nat.succ_le_iff.mpr (Nat.size_pos.mpr (by omega))
+      have fee (entry : Row C k × Nat) (member : entry ∈ extended) :
+          entry.2 ≤ k*(32*(T.size+2)+1) := by
+        obtain ⟨cut,_,mapped⟩ := List.mem_flatMap.mp member
+        obtain ⟨row,stored,rfl⟩ := List.mem_map.mp mapped
+        have same : rows = previous.map (pack present) := states_value present choices u
+        rw [same] at stored
+        obtain ⟨rest,chosen,rfl⟩ := List.mem_map.mp stored
+        have length := ((MeasuredInventoryStates.states_spec present choices u).1 rest chosen).1
+        have fitsWord (i : Fin k) : (pack present rest).1[i.val].length ≤ T.size :=
+          ((keys_spec present rest).2.1 i).trans (Nat.size_le_size (length.le.trans fitPrevious))
+        exact advance_fee_le present cut (pack present rest).1 fitsWord positive
+      have n : extended.length ≤ choices.length*T^k := by
+        have cards := (MeasuredInventoryStates.states_length_le present choices u).trans (Nat.pow_le_pow_left fits k)
+        have built : extended.length = choices.length*previous.length := by
+          simp [extended,expand,rows,states_value,previous]
+        exact built.le.trans (Nat.mul_le_mul_left _ cards)
+      have appending := InventoryKeyTrie.retain_steps_le (extended.map Prod.fst) (expansionWidth present choices fits)
+      have packing := sum_fee_le Prod.snd extended _ fee
+      have carry := ih fitPrevious
+      have localCost : (InventoryKeyTrie.retain (extended.map Prod.fst)).work+(extended.map Prod.snd).sum ≤
+          trieRoundBudget k (choices.length*T^k) T := by
+        simp only [List.length_map] at appending
+        unfold trieRoundBudget
+        rw [Nat.mul_add]
+        exact Nat.add_le_add (appending.trans (Nat.mul_le_mul_right _ n))
+          (packing.trans (Nat.mul_le_mul_right _ n))
+      change (trieStates present choices u).2+
+        (InventoryKeyTrie.retain ((expand present choices (trieStates present choices u).1).map Prod.fst)).work+
+        ((expand present choices (trieStates present choices u).1).map Prod.snd).sum ≤ _
+      rw [trieStates_value,Nat.succ_mul]
+      change (trieStates present choices u).2+(InventoryKeyTrie.retain (extended.map Prod.fst)).work+
+        (extended.map Prod.snd).sum ≤ _
       omega
   exact bounded T le_rfl
 

@@ -199,6 +199,11 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalCachedInventoryStatesSmoke.lean"
+      - name: Check trie lookup for cached residual count keys
+        if: github.ref_name == 'codex/flow-short-uniform-marginal-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalTrieInventoryStatesSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |

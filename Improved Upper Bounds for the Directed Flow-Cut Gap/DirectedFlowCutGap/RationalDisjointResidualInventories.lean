@@ -565,4 +565,51 @@ theorem cutsByCachedCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n) 
   exact Finset.sum_le_sum fun b _ =>
     CachedInventoryStates.families_steps_le (present (coordinates A w b)) (blockCandidates A w b) _
 
+def blockSearchByTrieCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    Option (List (Finset (Edge n))) × Nat :=
+  let selected := CachedInventoryStates.trieFamilies (present (coordinates A w b)) (blockCandidates A w b)
+    (componentSize A w+1)
+  (selected.1.minOn? (loss A w),selected.2)
+
+theorem blockSearchByTrieCounts_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockSearchByTrieCounts A w b).1 = (blockSearchByCachedCounts A w b).1 := by
+  simp only [blockSearchByTrieCounts,blockSearchByCachedCounts,CachedInventoryStates.trieFamilies_value]
+
+private def blockTrieCuts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (Finset (Edge n)) × Nat :=
+  let result := blockSearchByTrieCounts A w b
+  (result.1.get (by
+    rw [blockSearchByTrieCounts_value,blockSearchByCachedCounts_value]
+    exact foundByMeasuredCounts A w b),result.2)
+
+private theorem blockTrieCuts_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockTrieCuts A w b).1 = (blockMeasuredCuts A w b).1 := by
+  unfold blockTrieCuts blockMeasuredCuts
+  exact Option.get_congr ((blockSearchByTrieCounts_value A w b).trans (blockSearchByCachedCounts_value A w b))
+
+def cutsByTrieCounts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
+  let plans := Vector.ofFn (blockTrieCuts A w)
+  (align (T := componentSize A w+1) (certifiedPaid A w) (fun (b : Fin n) => plans[b.val].1)
+    (fun b => by simpa only [plans,Vector.getElem_ofFn,blockTrieCuts_value] using (blockMeasuredCuts_spec A w b).1),
+    (plans.toList.map Prod.snd).sum)
+
+theorem cutsByTrieCounts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (cutsByTrieCounts A w).1 = (cutsByCachedCounts A w).1 := by
+  unfold cutsByTrieCounts cutsByCachedCounts
+  apply align_congr
+  · funext b
+    simp only [Vector.getElem_ofFn,blockTrieCuts_value,blockCachedCuts_value]
+  · intro b
+    simpa only [Vector.getElem_ofFn,blockTrieCuts_value] using (blockMeasuredCuts_spec A w b).1
+  · intro b
+    simpa only [Vector.getElem_ofFn,blockCachedCuts_value] using (blockMeasuredCuts_spec A w b).1
+
+theorem cutsByTrieCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let T := componentSize A w+1
+    (cutsByTrieCounts A w).2 ≤ ∑ b : Fin n, T*CachedInventoryStates.trieRoundBudget
+      (coordinates A w b).length ((blockCandidates A w b).length*T^(coordinates A w b).length) T := by
+  simp only [cutsByTrieCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
+  exact Finset.sum_le_sum fun b _ =>
+    CachedInventoryStates.trieFamilies_steps_le (present (coordinates A w b)) (blockCandidates A w b) _
+
 end DirectedFlowCutGap.RationalDisjointResidualInventories

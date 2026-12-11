@@ -1026,6 +1026,7 @@ import DirectedFlowCutGap.IntegralFlowRelabeling
 import DirectedFlowCutGap.IntegralMaxFlow
 import DirectedFlowCutGap.IntegralNetworkFlow
 import DirectedFlowCutGap.IntegralSystemWidths
+import DirectedFlowCutGap.InventoryKeyTrie
 import DirectedFlowCutGap.KeptAdjacencyInputCallLift
 import DirectedFlowCutGap.KeptAdjacencyInputCalls
 import DirectedFlowCutGap.KeptAdjacencyInputExecution

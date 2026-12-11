@@ -1791,3 +1791,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Binary marginal-count work](verification/MEASURED_RESIDUAL_COUNT_STATES_20261211.md) makes the component count-state optimizer charge canonical binary increments and comparisons between retained keys. It verifies original-demand aligned cuts and factor-two marginals, with separate terms still needed for other work.
 
 [Cached binary marginal counts](verification/CACHED_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact ordered measured output while charging one incremental update per newly extended coordinate. The state comparisons remain separately charged.
+
+[Trie lookup of binary marginal counts](verification/TRIE_RESIDUAL_COUNT_STATES_20261211.md) keeps the cached optimizer's exact ordered cuts and replaces its quadratic comparison bound with one encoded-key path per generated extension.

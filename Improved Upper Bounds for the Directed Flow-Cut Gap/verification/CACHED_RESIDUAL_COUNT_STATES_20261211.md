@@ -15,7 +15,7 @@ T * M * (M * (k * (16 * (B+1)) + 1) + 1 + k * (32 * (B+2) + 1))
 ```
 
 The last term charges incremental word updates and branch visits once
-per candidate and coordinate. The quadratic scan term covers reached
+per generated family extension and coordinate. The quadratic scan term covers reached
 key comparisons. Membership computations, family enumeration, scoring,
 alignment and full addressed-machine execution need separate bounds.
 
