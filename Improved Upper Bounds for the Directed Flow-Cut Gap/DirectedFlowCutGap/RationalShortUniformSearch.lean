@@ -150,19 +150,16 @@ private theorem weight_at_eligible {n : Nat} (A : Adjacency n) (w : Weights n) {
   have exactWeight := (originalWeight_eq A w e).trans (actualEdgeWeight_of_adj _ _ adjacent)
   exact ⟨positive,congrArg (fun r : ℝ≥0 => (r : ℝ)) exactWeight⟩
 
-theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
-    (choices R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
-    (good : ∀ X ∈ choices, Good A w X ∧ X ⊆ eligible A w) (present : ∀ X ∈ R, X ∈ choices)
+private theorem minimum_of_witness {n a : Nat} (A : Adjacency n) (w : Weights n)
+    (space : List (List (Finset (Edge n)))) {R : List (Finset (Edge n))}
+    (witness : R ∈ space) (valid : ∀ L ∈ space, ∀ X ∈ L, X ⊆ eligible A w)
     (marginal : ∀ e ∈ eligible A w,
       (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
-    ∃ L, searchInventoryWithin A w choices cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
-      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+    ∃ L, space.minOn? (loss A w) = some L ∧ L ∈ space ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
         2*(a : ℝ)*(originalWeight A w e : ℝ) := by
-  have witness := (mem_inventoryFamilies choices cap R).mpr ⟨nonempty,short,present⟩
   obtain ⟨L,found⟩ := Option.isSome_iff_exists.mp (List.isSome_minOn?_of_mem (f := loss A w) witness)
-  obtain ⟨positive,bound,selected⟩ := (mem_inventoryFamilies choices cap L).mp (List.minOn?_mem found)
-  have valid (X : Finset (Edge n)) (member : X ∈ L) := good X (selected X member)
+  have selected : L ∈ space := List.minOn?_mem found
   have score : loss A w L ≤ loss A w R := by
     rw [← List.minOn_eq_of_minOn?_eq_some found]
     exact List.apply_minOn_le_of_mem witness
@@ -174,7 +171,7 @@ theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : 
     apply (NNRat.cast_le (K := ℝ)).mp
     simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat,exactWeight]
       using marginal e member
-  refine ⟨L,found,positive,bound,valid,fun e => ?_⟩
+  refine ⟨L,found,selected,fun e => ?_⟩
   by_cases member : e ∈ eligible A w
   · have paid := (weight_at_eligible A w member).1
     have weight := (div_le_iff₀ paid).mp ((Finset.le_sup (f := fun e => frequency L e / originalWeight A w e)
@@ -182,9 +179,53 @@ theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : 
     simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat] using
       (NNRat.cast_le (K := ℝ)).mpr weight
   · have zero : L.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
-      (fun X occurs picked => member ((valid X occurs).2 (of_decide_eq_true picked)))
+      (fun X occurs picked => member (valid L selected X occurs (of_decide_eq_true picked)))
     rw [zero,Nat.cast_zero,zero_div]
     positivity
+
+theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
+    (choices R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
+    (good : ∀ X ∈ choices, Good A w X ∧ X ⊆ eligible A w) (present : ∀ X ∈ R, X ∈ choices)
+    (marginal : ∀ e ∈ eligible A w,
+      (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
+    ∃ L, searchInventoryWithin A w choices cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  have witness := (mem_inventoryFamilies choices cap R).mpr ⟨nonempty,short,present⟩
+  have valid : ∀ L ∈ inventoryFamilies choices cap, ∀ X ∈ L, X ⊆ eligible A w := by
+    intro L member X inL
+    exact (good X (((mem_inventoryFamilies choices cap L).mp member).2.2 X inL)).2
+  obtain ⟨L,found,selected,law⟩ := minimum_of_witness A w _ witness valid marginal
+  obtain ⟨positive,bound,all⟩ := (mem_inventoryFamilies choices cap L).mp selected
+  exact ⟨L,found,positive,bound,fun X member => good X (all X member),law⟩
+
+/-- A fixed-length inventory can be optimized independently before
+alignment with other blocks. -/
+def searchInventoryAtLength {n : Nat} (A : Adjacency n) (w : Weights n)
+    (choices : List (Finset (Edge n))) (T : Nat) : Option (List (Finset (Edge n))) :=
+  (ofLength choices T).minOn? (loss A w)
+
+def orderedInventoryCount {C : Type} (choices : List C) (T : Nat) : Nat := (ofLength choices T).length
+
+theorem orderedInventoryCount_eq {C : Type} (choices : List C) (T : Nat) :
+    orderedInventoryCount choices T = choices.length^T := length_ofLength choices T
+
+theorem searchInventoryAtLength_of_witness {n T a : Nat} (A : Adjacency n) (w : Weights n)
+    (choices R : List (Finset (Edge n))) (length : R.length = T)
+    (eligibleChoices : ∀ X ∈ choices, X ⊆ eligible A w) (present : ∀ X ∈ R, X ∈ choices)
+    (marginal : ∀ e ∈ eligible A w,
+      (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
+    ∃ L, searchInventoryAtLength A w choices T = some L ∧ L.length = T ∧
+      (∀ X ∈ L, X ∈ choices) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  have witness := (mem_ofLength choices T R).mpr ⟨length,present⟩
+  have valid : ∀ L ∈ ofLength choices T, ∀ X ∈ L, X ⊆ eligible A w := by
+    intro L member X inL
+    exact eligibleChoices X (((mem_ofLength choices T L).mp member).2 X inL)
+  obtain ⟨L,found,selected,law⟩ := minimum_of_witness A w _ witness valid marginal
+  obtain ⟨same,all⟩ := (mem_ofLength choices T L).mp selected
+  exact ⟨L,found,same,all,fun e => by simpa only [same] using law e⟩
 
 theorem searchWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
     (R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)

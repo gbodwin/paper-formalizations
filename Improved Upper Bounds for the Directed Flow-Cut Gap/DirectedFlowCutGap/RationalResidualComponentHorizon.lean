@@ -32,7 +32,7 @@ theorem componentSize_le {n : Nat} (A : Adjacency n) (w : Weights n) :
   intro b _
   exact Finset.card_filter_le _ _
 
-private theorem labels_stay {n : Nat} (A : Adjacency n) (w : Weights n) {s t : Fin n}
+theorem labels_stay {n : Nat} (A : Adjacency n) (w : Weights n) {s t : Fin n}
     (edge : (graph A).Adj s t) (unpaid : (s,t) ∉ paidArcs (graph A) (weights w)) :
     (labels A w)[s.val] = (labels A w)[t.val] := by
   apply AutomaticWeakLabels.adjacent
@@ -65,12 +65,12 @@ theorem familyCount_le {n : Nat} (A : Adjacency n) (w : Weights n) :
 def search {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) :=
   searchInventoryWithin A w (inventoryCuts A w) (componentSize A w+1)
 
-theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+theorem witness_of_componentSize {n : Nat} (A : Adjacency n) (w : Weights n) :
     let α := efg n (totalEdgeWeight (graph A) (weights w))
-    ∃ L, search A w = some L ∧ 0 < L.length ∧ L.length ≤ componentSize A w+1 ∧
+    ∃ L : List (Finset (Edge n)), L.length = componentSize A w+1 ∧
       (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
-        2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+        2*(α : ℝ)*(weights w e : ℝ) := by
   let α := efg n (totalEdgeWeight (graph A) (weights w))
   obtain ⟨F,valid,law⟩ := edge_uniform_at_original_residual_component_count (graph A) (weights w)
     (fun s => (labels A w)[s.val]) (fun {s t} edge unpaid => labels_stay A w (s := s) (t := t) edge unpaid)
@@ -87,6 +87,15 @@ theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
         2*(α : ℝ)*(weights w e : ℝ) := by
     rw [length,countP_ofFn_eq_card F (fun X => e ∈ X)]
     exact law e
+  exact ⟨witness,length,good,score⟩
+
+theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    ∃ L, search A w = some L ∧ 0 < L.length ∧ L.length ≤ componentSize A w+1 ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  obtain ⟨witness,length,good,score⟩ := witness_of_componentSize A w
   exact searchInventoryWithin_of_original_witness A w witness (by rw [length]; positivity) length.le good score
 
 end DirectedFlowCutGap.RationalResidualComponentHorizon

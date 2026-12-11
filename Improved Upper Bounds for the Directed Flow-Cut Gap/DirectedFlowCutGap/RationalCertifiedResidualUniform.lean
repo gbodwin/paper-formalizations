@@ -41,7 +41,7 @@ theorem certifiedPaid_subset {n : Nat} (A : Adjacency n) (w : Weights n) :
   exact Finset.mem_sdiff.mpr ⟨eligible_value A w ▸ eligibleEdge,fun constrained =>
     unconstrained (constraints_cover A w constrained)⟩
 
-private theorem surviving_edge {n : Nat} (A : Adjacency n) (w : Weights n)
+theorem edge_mem_residualBound_of_path {n : Nat} (A : Adjacency n) (w : Weights n)
     {s t : Fin n} (requested : (s,t) ∈ demands A w) (path : SimplePath (graph A) s t)
     (avoids : path.EdgeAvoids (certifiedPaid A w)) {e : Edge n} (onPath : e ∈ path.edges)
     (unpaid : e ∈ constraints A w) : e ∈ residualBound A w := by
@@ -62,7 +62,7 @@ theorem residualArcs_subset_bound {n : Nat} (A : Adjacency n) (w : Weights n) :
     residualArcs (graph A) (weights w) ⊆ residualBound A w := by
   intro e present
   obtain ⟨unpaid,s,t,path,requested,avoids,onPath⟩ := mem_residualArcs.mp present
-  exact surviving_edge A w ((demands_iff A w (s,t)).mpr requested) path
+  exact edge_mem_residualBound_of_path A w ((demands_iff A w (s,t)).mpr requested) path
     (fun _ on member => Finset.disjoint_left.mp avoids on (certifiedPaid_subset A w member)) onPath
     (constraints_cover A w unpaid)
 
@@ -103,7 +103,7 @@ theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       have unpaid : e ∈ constraints A w := by
         by_contra absent
         exact avoids e onPath (Finset.mem_sdiff.mpr ⟨allowed selected,absent⟩)
-      have counted := surviving_edge A w requested path avoids onPath unpaid
+      have counted := edge_mem_residualBound_of_path A w requested path avoids onPath unpaid
       rw [empty] at counted
       exact Finset.notMem_empty e counted
     refine ⟨[certifiedPaid A w],search_empty_residual A w empty,by simp,by simp [empty],?_,?_⟩
@@ -203,7 +203,7 @@ private theorem trim_valid {n : Nat} (A : Adjacency n) (w : Weights n) {X : Fins
     have unpaid : e ∈ constraints A w := by
       by_contra absent
       exact avoids e onPath (Finset.mem_sdiff.mpr ⟨allowed selected,absent⟩)
-    have inBound := surviving_edge A w requested path avoids onPath unpaid
+    have inBound := edge_mem_residualBound_of_path A w requested path avoids onPath unpaid
     exact ⟨e,onPath,Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨selected,inBound⟩)⟩
 
 def inventoryFamilyCount {n : Nat} (A : Adjacency n) (w : Weights n) : Nat :=
