@@ -3626,6 +3626,22 @@ inside both budgets and all four output-average caps.
 · [Indexed retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L840)
 · [Distinct nonempty retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L880).
 
+For simple half-six-free rows with pairwise unique intersections,
+choose a vertex shift that fits the vertex budget and keeps the
+river and final prefix-arc incidences of each backward terminal
+pattern in one copy. Index just the occupied copies. The copy
+degree is at most the vertex block width, and every source row
+keeps its length. The subsequent shifted row split and mask use
+the copy-degree bound in the rounded charge and test the path
+budget after erasure. The indexed and distinct guarantees keep
+the same retention factors and all four output-average caps
+under the combined charge condition.
+
+[Occupied vertex indexing](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L240)
+· [Shifted row lengths and capped copy degree](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L19)
+· [Indexed retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L34)
+· [Distinct nonempty retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L65).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

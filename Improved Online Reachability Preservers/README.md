@@ -3722,6 +3722,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L840)
   · [Distinct nonempty retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L880).
 
+  For simple half-six-free rows with pairwise unique intersections,
+  choose a vertex shift that fits the vertex budget and keeps the
+  river and final prefix-arc incidences of each backward terminal
+  pattern in one copy. Index just the occupied copies. The copy
+  degree is at most the vertex block width, and every source row
+  keeps its length. The subsequent shifted row split and mask use
+  the copy-degree bound in the rounded charge and test the path
+  budget after erasure. The indexed and distinct guarantees keep
+  the same retention factors and all four output-average caps
+  under the combined charge condition.
+
+  [Occupied vertex indexing](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L240)
+  · [Shifted row lengths and capped copy degree](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L19)
+  · [Indexed retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L34)
+  · [Distinct nonempty retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L65).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
@@ -3842,9 +3858,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   sixteen incidences within both original budgets and all four caps.
   [Exact forbidden-offset test](OnlineReachabilityPreservers/ShiftedBlockBound.lean#L124)
   · [Shifted split within the budget](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L204)
-  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L335)
-  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L359)
-  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L399).
+  · [Indexed original-average cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L360)
+  · [Distinct nonempty cleaner](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L384)
+  · [All sixteen incidences at width four](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L424).
 
   When every active vertex has an allowed shift, the budget test can
   use the exact minimum among shifts that keep every designated pair

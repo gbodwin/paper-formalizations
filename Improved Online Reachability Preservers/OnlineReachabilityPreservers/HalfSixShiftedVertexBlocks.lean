@@ -226,6 +226,59 @@ end VertexBlocks
 
 local notation "Before" => SourceAudit.BeforeIn
 
+/-- Index only the labels that occur in the rows. -/
+noncomputable def indexListPathsOnOccupied {W : Type*} [DecidableEq W] {p : ℕ}
+    (rows : Fin p → List W) (i : Fin p) :
+    List (Fin (univ.biUnion fun j => (rows j).toFinset).card) :=
+  let A : Finset W := univ.biUnion fun j => (rows j).toFinset
+  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
+  (rows i).attach.map fun x =>
+    code ⟨x.val,mem_biUnion.mpr ⟨i,mem_univ _,List.mem_toFinset.mpr x.property⟩⟩
+
+/-- Indexing an occupied alphabet preserves row lengths, upper degree bounds, and
+half-bridge exclusion. -/
+theorem indexListPathsOnOccupied_halfFree_spec {W : Type*} [DecidableEq W] {p D k : ℕ}
+    (rows : Fin p → List W) (simple : ∀ i, (rows i).Nodup)
+    (safe : HalfBridgeFree (Before rows) k)
+    (degrees : ∀ w, (occurrences (fun i => (rows i).toFinset) w).card ≤ D) :
+    let indexed := indexListPathsOnOccupied rows
+    (∀ i, (indexed i).Nodup ∧ (indexed i).length = (rows i).length) ∧
+      HalfBridgeFree (Before indexed) k ∧
+      ∀ x, (occurrences (fun i => (indexed i).toFinset) x).card ≤ D := by
+  classical
+  let A : Finset W := univ.biUnion fun i => (rows i).toFinset
+  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
+  let unlabel (x : Fin A.card) : W := (code.symm x).val
+  let indexed := indexListPathsOnOccupied rows
+  have project (i : Fin p) : (indexed i).map unlabel = rows i := by
+    simp only [indexed,indexListPathsOnOccupied,List.map_map,Function.comp_def,unlabel,code,A,
+      Equiv.symm_apply_apply,List.attach_map_subtype_val]
+  have newSimple (i : Fin p) : (indexed i).Nodup :=
+    List.Nodup.of_map unlabel ((project i).symm ▸ simple i)
+  have newLength (i : Fin p) : (indexed i).length = (rows i).length := by
+    have count := congrArg List.length (project i)
+    rw [List.length_map] at count
+    exact count
+  have newDegree (x : Fin A.card) :
+      (occurrences (fun i => (indexed i).toFinset) x).card ≤ D := by
+    apply le_trans _ (degrees (unlabel x))
+    apply card_le_card
+    intro i on
+    have xOn : x ∈ indexed i := List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j : Fin p => (indexed j).toFinset)).mp on)
+    have inRow : unlabel x ∈ (indexed i).map unlabel := List.mem_map_of_mem xOn
+    rw [project i] at inRow
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
+  have newSafe : HalfBridgeFree (Before indexed) k := by
+    intro j hj b early
+    let unindexed := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
+      (fun i _ _ step => by
+        have mapped := listBefore_map unlabel ((project i).symm ▸ simple i) step
+        rw [funext project] at mapped
+        exact mapped)
+    exact safe hj unindexed early
+  exact ⟨fun i => ⟨newSimple i,newLength i⟩,newSafe,newDegree⟩
+
 /-- Upper-capped rows over arbitrary copy labels can be restricted and
 peeled once the occupied support satisfies the stated ratio. -/
 theorem regularization_list_frozen_half_of_copied_rows_ratio {W : Type*} [DecidableEq W] {n p k retention vNum vDen : ℕ}
@@ -243,38 +296,10 @@ theorem regularization_list_frozen_half_of_copied_rows_ratio {W : Type*} [Decida
       M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
   classical
   let A : Finset W := univ.biUnion fun i => (copies i).toFinset
-  let D := 4*(∑ i, (copies i).length)/n
-  let code := Fintype.equivFinOfCardEq (Fintype.card_coe A)
-  let unlabel (x : Fin A.card) : W := (code.symm x).val
-  let relabel (i : Fin p) : List (Fin A.card) := (copies i).attach.map fun x =>
-    code ⟨x.val, mem_biUnion.mpr ⟨i, mem_univ _, List.mem_toFinset.mpr x.property⟩⟩
-  have project (i : Fin p) : (relabel i).map unlabel = copies i := by
-    simp only [relabel, List.map_map, Function.comp_def, unlabel, Equiv.symm_apply_apply,
-      List.attach_map_subtype_val]
-  have newSimple (i : Fin p) : (relabel i).Nodup :=
-    List.Nodup.of_map unlabel ((project i).symm ▸ simple i)
-  have newLength (i : Fin p) : (relabel i).length = (copies i).length := by
-    have count := congrArg List.length (project i)
-    rw [List.length_map] at count
-    exact count
-  have newDegree (x : Fin A.card) :
-      (occurrences (fun i => (relabel i).toFinset) x).card ≤ D := by
-    apply le_trans _ (degrees (unlabel x))
-    apply card_le_card
-    intro i on
-    have xOn : x ∈ relabel i := List.mem_toFinset.mp
-      ((mem_occurrences (marks := fun j : Fin p => (relabel j).toFinset)).mp on)
-    have inRow : unlabel x ∈ (relabel i).map unlabel := List.mem_map_of_mem xOn
-    rw [project i] at inRow
-    exact mem_occurrences.mpr (List.mem_toFinset.mpr inRow)
-  have newSafe : HalfBridgeFree (Before relabel) k := by
-    intro j hj b early
-    let old := b.mapVertices unlabel (Subtype.val_injective.comp code.symm.injective)
-      (fun i _ _ step => by
-        have mapped := listBefore_map unlabel ((project i).symm ▸ simple i) step
-        rw [funext project] at mapped
-        exact mapped)
-    exact safe hj old early
+  let relabel := indexListPathsOnOccupied copies
+  obtain ⟨valid,newSafe,newDegree⟩ := indexListPathsOnOccupied_halfFree_spec copies simple safe degrees
+  let newSimple := fun i => (valid i).1
+  let newLength := fun i => (valid i).2
   exact regularization_list_frozen_after_caps_with_ratios (half := true) (k := k) (retention := retention)
     (vNum := vNum) (vDen := vDen) (pNum := 1) (pDen := 1) relabel newSimple newSafe hn hp dense long
     ratioPositive (by decide) ratioOrder le_rfl (by simpa using labels) (by simp)
