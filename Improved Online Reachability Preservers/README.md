@@ -4202,6 +4202,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
   · [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
 
+  For a fitted initial mask, keep the active corner and opposite
+  constraints that the mask misses. Every disjoint family of these
+  constraints requires at least one further erasure per member.
+  The union of a maximum disjoint family hits all the remaining
+  constraints and adds at most four erasures per member. The other
+  fees can only decrease as more incidences are erased.
+
+  [Shifted covers exactly hit the active constraints](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L61)
+  · [Disjoint patterns force extra erasures](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L114)
+  · [Extend a seed using a residual packing bound](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L133)
+  · [Bound the adaptive charge after extending the seed](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L242)
+  · [Cleaning from average residual packing bounds](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L259).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

@@ -6127,6 +6127,20 @@ output-average guarantees.
 · [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
 · [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
 
+For any phase profile and occupied initial mask fitting the
+surviving row budget, a bound on disjoint packings of the
+remaining shifted constraints gives an upper bound on the
+minimum adaptive charge. Add four times the packing bound to
+the initial mask charge. Averaging these bounds over a nonempty
+set of profiles gives the indexed cleaning criterion. An
+unrestricted estimate on the resulting charge remains open.
+
+[Shifted covers exactly hit the active constraints](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L61)
+· [Disjoint patterns force extra erasures](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L114)
+· [Extend a seed using a residual packing bound](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L133)
+· [Bound the adaptive charge after extending the seed](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L242)
+· [Cleaning from average residual packing bounds](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L259).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

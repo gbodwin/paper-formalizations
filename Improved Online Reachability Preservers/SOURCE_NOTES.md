@@ -4125,6 +4125,23 @@ external degree ceiling.
 · [Adaptive charge bounded by the fixed-cap charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L286)
 · [Cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L338).
 
+The finite family of active shifted constraints records the two
+occupied incidences of a protected corner cut and the four of
+a crossing with a surviving reverse. Hitting the family is
+equivalent to the sufficient shifted repair conditions. Filter
+out all constraints hit by an initial mask. A packing of the
+residual constraints gives a lower bound on the number of
+additional erasures. The union of a maximum packing covers the
+remaining constraints using at most four incidences per packed
+constraint. Extending the mask preserves the
+row fit and can only decrease both adaptive support fees.
+
+[Shifted covers exactly hit the active constraints](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L61)
+· [Disjoint patterns force extra erasures](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L114)
+· [Extend a seed using a residual packing bound](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L133)
+· [Bound the adaptive charge after extending the seed](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L242)
+· [Cleaning from average residual packing bounds](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L259).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
