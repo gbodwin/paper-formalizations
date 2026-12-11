@@ -1936,3 +1936,9 @@ with the exact tape suffix. A separate guarded evaluator uses the rank
 certificate on compact weak components before invoking the general local
 factor routine. The general exact oracle and complete addressed-machine
 runtime remain separate.
+
+[Retained bisection endpoint words](verification/RETAINED_BISECTION_ENDPOINTS_20261211.md)
+preserve the exact oracle trials, factor and literal tape contract. The
+addressed size, midpoint and successor reuse the endpoint words, and
+the positive-width control allowance is bounded by the typed
+single-frame allowance.
