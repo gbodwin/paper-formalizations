@@ -34,7 +34,7 @@ theorem residualBound_subset {n : Nat} (A : Adjacency n) (w : Weights n) :
   · exact Finset.empty_subset _
   · exact Finset.inter_subset_left
 
-private theorem paid_subset {n : Nat} (A : Adjacency n) (w : Weights n) :
+theorem certifiedPaid_subset {n : Nat} (A : Adjacency n) (w : Weights n) :
     certifiedPaid A w ⊆ paidArcs (graph A) (weights w) := by
   intro e member
   obtain ⟨eligibleEdge,unconstrained⟩ := Finset.mem_sdiff.mp member
@@ -63,7 +63,7 @@ theorem residualArcs_subset_bound {n : Nat} (A : Adjacency n) (w : Weights n) :
   intro e present
   obtain ⟨unpaid,s,t,path,requested,avoids,onPath⟩ := mem_residualArcs.mp present
   exact surviving_edge A w ((demands_iff A w (s,t)).mpr requested) path
-    (fun _ on member => Finset.disjoint_left.mp avoids on (paid_subset A w member)) onPath
+    (fun _ on member => Finset.disjoint_left.mp avoids on (certifiedPaid_subset A w member)) onPath
     (constraints_cover A w unpaid)
 
 def search {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) :=
@@ -112,7 +112,7 @@ theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       exact ⟨paidCut,paidEligible⟩
     · intro e
       by_cases inside : e ∈ certifiedPaid A w
-      · obtain ⟨inS,notConstrained⟩ := Finset.mem_sdiff.mp (paid_subset A w inside)
+      · obtain ⟨inS,notConstrained⟩ := Finset.mem_sdiff.mp (certifiedPaid_subset A w inside)
         have paid : 1 ≤ 2*(α : ℝ)*(weights w e : ℝ) := le_of_not_gt fun low =>
           notConstrained (Finset.mem_filter.mpr ⟨inS,low⟩)
         have weight := (originalWeight_eq A w e).trans
@@ -225,6 +225,49 @@ theorem inventorySearch_empty_residual {n : Nat} (A : Adjacency n) (w : Weights 
     (empty : residualBound A w = ∅) : inventorySearch A w = some [certifiedPaid A w] := by
   simp only [inventorySearch,ite_eq_left empty]
 
+theorem searchInventoryWithin_of_original_witness {n cap : Nat} (A : Adjacency n) (w : Weights n)
+    (R : List (Finset (Edge n))) (positive : 0 < R.length) (bound : R.length ≤ cap)
+    (validOriginal : ∀ X ∈ R, Good A w X ∧ X ⊆ eligible A w)
+    (law : ∀ e, (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤
+      2*(efg n (totalEdgeWeight (graph A) (weights w)) : ℝ)*(weights w e : ℝ)) :
+    ∃ L, RationalShortUniformSearch.searchInventoryWithin A w (inventoryCuts A w) cap = some L ∧
+      0 < L.length ∧ L.length ≤ cap ∧ (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(efg n (totalEdgeWeight (graph A) (weights w)) : ℝ)*(originalWeight A w e : ℝ) := by
+  let α := efg n (totalEdgeWeight (graph A) (weights w))
+  let P := certifiedPaid A w
+  let pending := residualBound A w
+  let trim (X : Finset (Edge n)) := P ∪ (X ∩ pending)
+  have allChoices (X : Finset (Edge n)) (member : X ∈ inventoryCuts A w) : Good A w X ∧ X ⊆ eligible A w := by
+    obtain ⟨cut,_,range⟩ := (mem_inventoryCuts A w X).mp member
+    exact ⟨cut,range.trans (Finset.union_subset (paid_eligible A w) (pending_eligible A w))⟩
+  have witness (Y : Finset (Edge n)) (member : Y ∈ R.map trim) : Y ∈ inventoryCuts A w := by
+    obtain ⟨X,inR,rfl⟩ := List.mem_map.mp member
+    obtain ⟨original,allowed⟩ := validOriginal X inR
+    exact (mem_inventoryCuts A w _).mpr ⟨trim_valid A w original allowed,Finset.subset_union_left,
+      Finset.union_subset_union (Finset.Subset.refl P) Finset.inter_subset_right⟩
+  have trimmedMarginals (e : Edge n) (_ : e ∈ eligible A w) :
+      ((R.map trim).countP (fun X => decide (e ∈ X)) : ℝ)/((R.map trim).length : ℝ) ≤
+        2*(α : ℝ)*(weights w e : ℝ) := by
+    rw [List.length_map]
+    by_cases paid : e ∈ P
+    · obtain ⟨inS,notConstrained⟩ := Finset.mem_sdiff.mp (certifiedPaid_subset A w paid)
+      have allowance : 1 ≤ 2*(α : ℝ)*(weights w e : ℝ) := le_of_not_gt fun low =>
+        notConstrained (Finset.mem_filter.mpr ⟨inS,low⟩)
+      have numerator : ((R.map trim).countP (fun X => decide (e ∈ X)) : ℝ) ≤ (R.length : ℝ) := by
+        exact_mod_cast (List.countP_le_length (l := R.map trim)).trans_eq (List.length_map ..)
+      exact ((div_le_iff₀ (Nat.cast_pos.mpr positive)).mpr (by simpa only [one_mul] using numerator)).trans allowance
+    · have fewer : (R.map trim).countP (fun X => decide (e ∈ X)) ≤ R.countP (fun X => decide (e ∈ X)) := by
+        rw [List.countP_map]
+        apply List.countP_mono_left
+        intro X _ selected
+        exact decide_eq_true ((Finset.mem_inter.mp ((Finset.mem_union.mp (of_decide_eq_true selected)).resolve_left paid)).1)
+      exact (div_le_div_of_nonneg_right (by exact_mod_cast fewer) (by positivity)).trans (law e)
+  have trimmedPositive : 0 < (R.map trim).length := by simpa only [List.length_map] using positive
+  have trimmedBound : (R.map trim).length ≤ cap := by simpa only [List.length_map] using bound
+  exact RationalShortUniformSearch.searchInventoryWithin_of_witness (a := α)
+    A w (inventoryCuts A w) (R.map trim) trimmedPositive trimmedBound allChoices witness trimmedMarginals
+
 theorem inventorySearch_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     let α := efg n (totalEdgeWeight (graph A) (weights w))
     ∃ L, inventorySearch A w = some L ∧ 0 < L.length ∧ L.length ≤ (residualBound A w).card+1 ∧
@@ -239,42 +282,11 @@ theorem inventorySearch_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
     exact ⟨_,inventorySearch_empty_residual A w empty,rest⟩
   obtain ⟨R,positive,short,valid,law⟩ := edge_uniform_at_original_residual_arc_count (graph A) (weights w)
   have bound := short.trans (Nat.add_le_add_right (Finset.card_le_card (residualArcs_subset_bound A w)) 1)
-  let P := certifiedPaid A w
-  let pending := residualBound A w
-  let trim (X : Finset (Edge n)) := P ∪ (X ∩ pending)
   have validOriginal (X : Finset (Edge n)) (member : X ∈ R) : Good A w X ∧ X ⊆ eligible A w := by
     obtain ⟨_,_,inside,cut⟩ := valid X member
     have actual : X ⊆ graphEdges (graph A) := inside.trans (Finset.filter_subset _ _)
     exact ⟨⟨actual,fun s t far => cut s t ((demands_iff A w _).mp far)⟩,(eligible_value A w).symm ▸ inside⟩
-  have allChoices (X : Finset (Edge n)) (member : X ∈ inventoryCuts A w) : Good A w X ∧ X ⊆ eligible A w := by
-    obtain ⟨cut,_,range⟩ := (mem_inventoryCuts A w X).mp member
-    exact ⟨cut,range.trans (Finset.union_subset (paid_eligible A w) (pending_eligible A w))⟩
-  have witness (Y : Finset (Edge n)) (member : Y ∈ R.map trim) : Y ∈ inventoryCuts A w := by
-    obtain ⟨X,inR,rfl⟩ := List.mem_map.mp member
-    obtain ⟨original,allowed⟩ := validOriginal X inR
-    exact (mem_inventoryCuts A w _).mpr ⟨trim_valid A w original allowed,Finset.subset_union_left,
-      Finset.union_subset_union (Finset.Subset.refl P) Finset.inter_subset_right⟩
-  have trimmedMarginals (e : Edge n) (_ : e ∈ eligible A w) :
-      ((R.map trim).countP (fun X => decide (e ∈ X)) : ℝ)/((R.map trim).length : ℝ) ≤
-        2*(α : ℝ)*(weights w e : ℝ) := by
-    rw [List.length_map]
-    by_cases paid : e ∈ P
-    · obtain ⟨inS,notConstrained⟩ := Finset.mem_sdiff.mp (paid_subset A w paid)
-      have allowance : 1 ≤ 2*(α : ℝ)*(weights w e : ℝ) := le_of_not_gt fun low =>
-        notConstrained (Finset.mem_filter.mpr ⟨inS,low⟩)
-      have numerator : ((R.map trim).countP (fun X => decide (e ∈ X)) : ℝ) ≤ (R.length : ℝ) := by
-        exact_mod_cast (List.countP_le_length (l := R.map trim)).trans_eq (List.length_map ..)
-      exact ((div_le_iff₀ (Nat.cast_pos.mpr positive)).mpr (by simpa only [one_mul] using numerator)).trans allowance
-    · have fewer : (R.map trim).countP (fun X => decide (e ∈ X)) ≤ R.countP (fun X => decide (e ∈ X)) := by
-        rw [List.countP_map]
-        apply List.countP_mono_left
-        intro X _ selected
-        exact decide_eq_true ((Finset.mem_inter.mp ((Finset.mem_union.mp (of_decide_eq_true selected)).resolve_left paid)).1)
-      exact (div_le_div_of_nonneg_right (by exact_mod_cast fewer) (by positivity)).trans (law e)
-  have trimmedPositive : 0 < (R.map trim).length := by simpa only [List.length_map] using positive
-  have trimmedBound : (R.map trim).length ≤ (residualBound A w).card+1 := by simpa only [List.length_map] using bound
-  obtain ⟨L,found,rest⟩ := RationalShortUniformSearch.searchInventoryWithin_of_witness (a := α)
-    A w (inventoryCuts A w) (R.map trim) trimmedPositive trimmedBound allChoices witness trimmedMarginals
+  obtain ⟨L,found,rest⟩ := searchInventoryWithin_of_original_witness A w R positive bound validOriginal law
   exact ⟨L,by simpa only [inventorySearch,ite_eq_right empty] using found,rest⟩
 
 end DirectedFlowCutGap.RationalCertifiedResidualUniform

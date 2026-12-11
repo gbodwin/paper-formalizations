@@ -11,33 +11,34 @@ open Set
 
 noncomputable section
 
-private def allocated {A : Type*} {s : Nat} (outcome : Fin s → A)
+private def allocated {A : Type*} {s : Nat} (T : Nat) (outcome : Fin s → A)
     (mass : Fin s → ℝ) : List A :=
-  (List.finRange s).flatMap fun i => List.replicate (⌊2*(s : ℝ)*mass i⌋₊) (outcome i)
+  (List.finRange s).flatMap fun i => List.replicate (⌊2*(T : ℝ)*mass i⌋₊) (outcome i)
 
-private theorem allocated_length {A : Type*} {s : Nat} (outcome : Fin s → A)
+private theorem allocated_length {A : Type*} {s T : Nat} (fits : s ≤ T) (outcome : Fin s → A)
     (mass : Fin s → ℝ) (normal : ∑ i, mass i = 1) :
-    s ≤ (allocated outcome mass).length := by
-  let quota i := ⌊2*(s : ℝ)*mass i⌋₊
-  have length : (allocated outcome mass).length = ∑ i, quota i := by
+    T ≤ (allocated T outcome mass).length := by
+  let quota i := ⌊2*(T : ℝ)*mass i⌋₊
+  have length : (allocated T outcome mass).length = ∑ i, quota i := by
     simp only [allocated,List.length_flatMap,List.length_replicate,List.finRange,List.map_ofFn,
       List.sum_ofFn,quota,Function.comp_def]
-  have rooms : (∑ i : Fin s, 2*(s : ℝ)*mass i) ≤ ∑ i, ((quota i : ℝ)+1) :=
-    Finset.sum_le_sum (fun i _ => (Nat.lt_floor_add_one (2*(s : ℝ)*mass i)).le)
+  have rooms : (∑ i : Fin s, 2*(T : ℝ)*mass i) ≤ ∑ i, ((quota i : ℝ)+1) :=
+    Finset.sum_le_sum (fun i _ => (Nat.lt_floor_add_one (2*(T : ℝ)*mass i)).le)
   rw [Finset.sum_add_distrib,← Finset.mul_sum,normal,mul_one] at rooms
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one] at rooms
   rw [length]
-  have cast : (s : ℝ) ≤ (∑ i : Fin s, quota i : Nat) := by
+  have fitsReal : (s : ℝ) ≤ T := Nat.cast_le.mpr fits
+  have cast : (T : ℝ) ≤ (∑ i : Fin s, quota i : Nat) := by
     push_cast
     linarith
   exact_mod_cast cast
 
-private theorem allocated_event {A : Type*} {s : Nat} (outcome : Fin s → A)
+private theorem allocated_event {A : Type*} {s T : Nat} (outcome : Fin s → A)
     (mass : Fin s → ℝ) (nonneg : ∀ i, 0 ≤ mass i) (event : A → Bool) :
-    ((allocated outcome mass).countP event : ℝ) ≤
-      2*(s : ℝ)*∑ i, mass i * (if event (outcome i) then 1 else 0) := by
-  have count : (allocated outcome mass).countP event =
-      ∑ i : Fin s, if event (outcome i) then ⌊2*(s : ℝ)*mass i⌋₊ else 0 := by
+    ((allocated T outcome mass).countP event : ℝ) ≤
+      2*(T : ℝ)*∑ i, mass i * (if event (outcome i) then 1 else 0) := by
+  have count : (allocated T outcome mass).countP event =
+      ∑ i : Fin s, if event (outcome i) then ⌊2*(T : ℝ)*mass i⌋₊ else 0 := by
     simp only [allocated,List.countP_flatMap,List.countP_replicate,Function.comp_def,List.finRange,
       List.map_ofFn,List.sum_ofFn]
   rw [count,Nat.cast_sum,Finset.mul_sum]
@@ -51,9 +52,10 @@ private theorem allocated_event {A : Type*} {s : Nat} (outcome : Fin s → A)
 private def indicator {E : Type*} [DecidableEq E] (X : Finset E) (e : E) : ℝ :=
   if e ∈ X then 1 else 0
 
-theorem compact_convex {E : Type} [Fintype E] [DecidableEq E] (P : Finset E → Prop)
+private theorem compact_convex_with {E : Type} [Fintype E] [DecidableEq E] (P : Finset E → Prop)
+    (horizon : Nat → Nat) (fits : ∀ s ≤ Fintype.card E+1, s ≤ horizon s)
     {x : E → ℝ} (mixed : x ∈ convexHull ℝ (indicator '' {X | P X})) :
-    ∃ L : List (Finset E), 0 < L.length ∧ L.length ≤ Fintype.card E+1 ∧
+    ∃ s, 0 < s ∧ s ≤ Fintype.card E+1 ∧ ∃ L : List (Finset E), L.length = horizon s ∧
       (∀ X ∈ L, P X) ∧ ∀ e,
       (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*x e := by
   classical
@@ -74,12 +76,15 @@ theorem compact_convex {E : Type} [Fintype E] [DecidableEq E] (P : Finset E → 
   let weight (i : Fin s) := mass (index i)
   have massOne : ∑ i, weight i = 1 := (Equiv.sum_comp index mass).trans normal
   have nonnegative (i : Fin s) : 0 ≤ weight i := (positive (index i)).le
-  let expanded := allocated cuts weight
-  let L := expanded.take s
-  have len : L.length = s := by
+  let T := horizon s
+  have enough : s ≤ T := fits s dimension
+  have positiveT := nonempty.trans_le enough
+  let expanded := allocated T cuts weight
+  let L := expanded.take T
+  have len : L.length = T := by
     rw [List.length_take,Nat.min_eq_left]
-    exact allocated_length cuts weight massOne
-  refine ⟨L,len.symm ▸ nonempty,len.symm ▸ dimension,?_,?_⟩
+    exact allocated_length enough cuts weight massOne
+  refine ⟨s,nonempty,dimension,L,len,?_,?_⟩
   · intro X hx
     obtain ⟨i,_,picked⟩ := List.mem_flatMap.mp (List.mem_of_mem_take hx : X ∈ expanded)
     rw [(List.mem_replicate.mp picked).2]
@@ -95,17 +100,26 @@ theorem compact_convex {E : Type} [Fintype E] [DecidableEq E] (P : Finset E → 
       rw [show (∑ i : Fin s, mass (index i) * z (index i) e) = ∑ i, mass i * z i e from
         Equiv.sum_comp index (fun i => mass i * z i e)]
       simpa only [Finset.sum_apply,Pi.smul_apply,smul_eq_mul] using congrFun mean e
-    have fewer : L.countP event ≤ expanded.countP event := (List.take_prefix s expanded).countP_le
-    have bounded := allocated_event cuts weight nonnegative event
+    have fewer : L.countP event ≤ expanded.countP event := (List.take_prefix T expanded).countP_le
+    have bounded := allocated_event (T := T) cuts weight nonnegative event
     change (L.countP event : ℝ)/(L.length : ℝ) ≤ _
-    rw [len,div_le_iff₀ (Nat.cast_pos.mpr nonempty)]
+    rw [len,div_le_iff₀ (Nat.cast_pos.mpr positiveT)]
     rw [meanAt] at bounded
     exact (Nat.cast_le.mpr fewer).trans (bounded.trans_eq (by ring))
 
-theorem compact_law {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
-    (p : PMF A) (outcome : A → Finset E) (P : Finset E → Prop)
-    (valid : ∀ a ∈ p.support, P (outcome a)) :
+theorem compact_convex {E : Type} [Fintype E] [DecidableEq E] (P : Finset E → Prop)
+    {x : E → ℝ} (mixed : x ∈ convexHull ℝ (indicator '' {X | P X})) :
     ∃ L : List (Finset E), 0 < L.length ∧ L.length ≤ Fintype.card E+1 ∧
+      (∀ X ∈ L, P X) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*x e := by
+  obtain ⟨s,positive,bounded,L,length,valid,law⟩ := compact_convex_with P id (fun _ _ => le_rfl) mixed
+  exact ⟨L,length.symm ▸ positive,length.symm ▸ bounded,valid,law⟩
+
+private theorem compact_law_with {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
+    (p : PMF A) (outcome : A → Finset E) (P : Finset E → Prop)
+    (valid : ∀ a ∈ p.support, P (outcome a))
+    (horizon : Nat → Nat) (fits : ∀ s ≤ Fintype.card E+1, s ≤ horizon s) :
+    ∃ s, 0 < s ∧ s ≤ Fintype.card E+1 ∧ ∃ L : List (Finset E), L.length = horizon s ∧
       (∀ X ∈ L, P X) ∧ ∀ e,
       (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
         2*(p.toOuterMeasure {a | e ∈ outcome a}).toReal := by
@@ -125,8 +139,8 @@ theorem compact_law {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
   have mixed : x ∈ convexHull ℝ (indicator '' {X | P X}) :=
     (convex_convexHull ℝ _).sum_mem (fun _ _ => ENNReal.toReal_nonneg) normal
       (fun a member => subset_convexHull ℝ _ ⟨outcome a,valid a (Finset.mem_filter.mp member).2,rfl⟩)
-  obtain ⟨L,positive,bound,good,marginal⟩ := compact_convex P mixed
-  refine ⟨L,positive,bound,good,fun e => (marginal e).trans_eq ?_⟩
+  obtain ⟨s,positive,bound,L,length,good,marginal⟩ := compact_convex_with P horizon fits mixed
+  refine ⟨s,positive,bound,L,length,good,fun e => (marginal e).trans_eq ?_⟩
   congr 1
   simp only [x,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
   rw [Finset.sum_subset (Finset.subset_univ _) (fun a _ absent => by rw [zero a absent,zero_mul]),
@@ -136,6 +150,28 @@ theorem compact_law {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
     by_cases picked : e ∈ outcome a <;> simp [mass,z,indicator,Set.indicator,picked]
   · intro a _
     by_cases picked : e ∈ outcome a <;> simp [Set.indicator,picked,p.apply_ne_top]
+
+theorem compact_law {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
+    (p : PMF A) (outcome : A → Finset E) (P : Finset E → Prop)
+    (valid : ∀ a ∈ p.support, P (outcome a)) :
+    ∃ L : List (Finset E), 0 < L.length ∧ L.length ≤ Fintype.card E+1 ∧
+      (∀ X ∈ L, P X) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(p.toOuterMeasure {a | e ∈ outcome a}).toReal := by
+  obtain ⟨s,positive,bounded,L,length,good,law⟩ := compact_law_with p outcome P valid id (fun _ _ => le_rfl)
+  exact ⟨L,length.symm ▸ positive,length.symm ▸ bounded,good,law⟩
+
+/-- The same factor-two bound holds at any prescribed length at least one
+more than the number of coordinates. -/
+theorem compact_law_exact_length {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
+    (p : PMF A) (outcome : A → Finset E) (P : Finset E → Prop)
+    (valid : ∀ a ∈ p.support, P (outcome a)) {T : Nat} (room : Fintype.card E+1 ≤ T) :
+    ∃ L : List (Finset E), L.length = T ∧ (∀ X ∈ L, P X) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤
+        2*(p.toOuterMeasure {a | e ∈ outcome a}).toReal := by
+  obtain ⟨_,_,_,L,length,good,law⟩ := compact_law_with p outcome P valid (fun _ => T)
+    (fun _ bounded => bounded.trans room)
+  exact ⟨L,length,good,fun e => by simpa only [length] using law e⟩
 
 def positiveNonloopArcs {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
     Finset (Fin n × Fin n) := by

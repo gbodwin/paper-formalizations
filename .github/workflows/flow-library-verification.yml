@@ -174,6 +174,11 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalResidualInventorySmoke.lean"
+      - name: Check the certified residual component horizon
+        if: github.ref_name == 'codex/flow-short-uniform-marginal-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RationalResidualComponentHorizonSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
