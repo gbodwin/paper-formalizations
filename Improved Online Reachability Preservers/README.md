@@ -4012,6 +4012,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact rotated mask sum from rank intervals](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1156)
   · [Rounded charge from the rank intervals](OnlineReachabilityPreservers/HalfSixRotatedRoundedCharge.lean#L27).
 
+  Rows may be grouped so that their relative origins within a group
+  are fixed. Assign independent translations in \(0,\ldots,L-1\) to the
+  groups. Adding the same phase to all these translations permutes the
+  group profiles. The average charge over the profiles therefore equals
+  the average of their cycle means. At least one profile has mean charge
+  over its cycle at most the group-profile average. The exact integer
+  peeling fees are unchanged. Under the same sparse rectangle hypotheses,
+  the rounded bound scaled by the number of group profiles is sufficient
+  for the indexed and distinct nonempty guarantees.
+
+  [Equality of the two charge sums](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L43)
+  · [Rounded charge summed over group profiles](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L81)
+  · [Choose origins meeting the rounded bound](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L91)
+  · [Indexed sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L144)
+  · [Distinct nonempty sparse output using groups](OnlineReachabilityPreservers/HalfSixGroupedPhaseCharge.lean#L176).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
