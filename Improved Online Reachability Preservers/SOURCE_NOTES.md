@@ -4242,9 +4242,9 @@ criterion for the supplied phase choices.
 
 [Exact signed opposite-pair count](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L75)
 · [Bound by spans and cyclic distance](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L121)
-· [Cover all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L185)
-· [Total signed-phase erasure bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L239)
-· [Cleaning with imperfect alignment](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L291).
+· [Cover all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L231)
+· [Total signed-phase erasure bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L324)
+· [Cleaning with imperfect alignment](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L341).
 
 For opposite row signs, compare each pair of reflected rank
 sums to an aligned boundary rank. If the start sum is at
@@ -4268,6 +4268,26 @@ budgets.
 · [Cleaning from bounded error](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L290)
 · [Construct the phases on an acyclic graph](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L327)
 · [Cleaning from the rank spread on each edge](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L394).
+
+The two-sided band can be confined to rows where it is
+certified to handle an opposite comparison. For each such
+comparison, the last aligned rank at or before the upper
+bound determines whether the lower bound can also be met.
+Use the band on its crossing row when this rank test and the
+opposite-sign test pass. Charge the other opposite cases
+individually. Retain the ordinary boundary band and the
+individual charges for long protected corners. The numerical
+bound uses the mass of the rows selected for the band. At
+width zero for the two-sided band it is bounded by the
+original debit that charges every opposite
+comparison. The mixed criterion gives the four output caps
+under the same sparse row and retention bounds.
+
+[Exact aligned-rank test](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L11)
+· [The mixed mask covers all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L85)
+· [Total erasures from selected bands and exceptional cases](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L145)
+· [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L180)
+· [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L194).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

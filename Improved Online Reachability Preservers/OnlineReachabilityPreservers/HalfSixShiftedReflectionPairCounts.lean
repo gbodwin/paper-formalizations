@@ -138,25 +138,31 @@ theorem signedOppositeCrossing_count_le_span_difference_add_cyclic_distance
   rw [signedOppositeCrossing_count origin sign i j positive forward reverse]
   simpa only [f, g, signedComparisonPositiveRanks_span] using bound
 
-private noncomputable def signedOppositeCases {n r : ℕ} (rows : Fin r → List (Fin n)) :
+noncomputable def halfSixSignedOppositeCases {n r : ℕ} (rows : Fin r → List (Fin n)) :
     Finset (Fin r × Fin r × Fin n × Fin n) :=
   univ.filter fun ⟨i, j, x, y⟩ => i ≠ j ∧ Before rows i x y ∧ Before rows j y x
 
-private def activeOppositeCase {n r L : ℕ} (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L)
+def halfSixSignedOppositeCaseActive {n r L : ℕ} (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L)
     (pair : Fin r × Fin r × Fin n × Fin n) : Prop :=
   let ⟨i, j, x, y⟩ := pair
   let rank k v := (rows k).idxOf v + (offset k).val
   (rank i x) / L ≠ (rank i y) / L ∧ (rank j y) / L = (rank j x) / L
 
-/-- Charge each active opposite case once over the signed cycle. -/
-noncomputable def halfSixSignedOppositePairDebit {n r L : ℕ} (rows : Fin r → List (Fin n))
-    (origin : Fin r → Fin L) (sign : Fin r → Bool) : ℕ :=
-  ∑ pair ∈ signedOppositeCases rows,
+/-- Charge a selected set of oriented opposite comparisons over
+the signed phase cycle. -/
+noncomputable def halfSixSignedOppositePairDebitOn {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (origin : Fin r → Fin L) (sign : Fin r → Bool)
+    (cases : Finset (Fin r × Fin r × Fin n × Fin n)) : ℕ :=
+  ∑ pair ∈ cases,
     let ⟨i, j, x, y⟩ := pair
     let f := signedComparisonPositiveRanks (origin i) (sign i) ((rows i).idxOf x) ((rows i).idxOf y)
     let g := signedComparisonPositiveRanks (origin j) (sign j) ((rows j).idxOf y) ((rows j).idxOf x)
     commonPhaseCrossingOnlyCount L f.1 f.2 g.1 g.2
 
+/-- Charge each active opposite case once over the signed cycle. -/
+noncomputable def halfSixSignedOppositePairDebit {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (origin : Fin r → Fin L) (sign : Fin r → Bool) : ℕ :=
+  halfSixSignedOppositePairDebitOn rows origin sign (halfSixSignedOppositeCases rows)
 
 private noncomputable def signedLongCornerCases {n r : ℕ} (rows : Fin r → List (Fin n))
     (span : ℕ) : Finset (Fin r × Fin n × Fin n) :=
@@ -172,39 +178,67 @@ private def signedCornerCrosses {n r L : ℕ} (rows : Fin r → List (Fin n)) (o
 noncomputable def halfSixSignedLongCornerDebit {n r : ℕ} (rows : Fin r → List (Fin n)) (L span : ℕ) : ℕ :=
   ∑ pair ∈ signedLongCornerCases rows span, min L ((rows pair.1).idxOf pair.2.2 - (rows pair.1).idxOf pair.2.1)
 
+/-- Mark the ordinary boundary band and the first incidence of
+each long crossed protected corner. -/
+noncomputable def halfSixCornerRepairMask {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) (span : ℕ) : Finset (Fin r × Fin n) :=
+  halfSixShiftedBoundarySeed rows offset span ∪
+    ((signedLongCornerCases rows span).filter (signedCornerCrosses rows offset)).image
+      (fun ⟨i, x, _⟩ => (i, x))
+
+/-- Mark the first incidence of each selected active opposite pair. -/
+noncomputable def halfSixOppositeRepairMaskOn {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) (cases : Finset (Fin r × Fin r × Fin n × Fin n)) : Finset (Fin r × Fin n) :=
+  (cases.filter (halfSixSignedOppositeCaseActive rows offset)).image (fun ⟨i, _, x, _⟩ => (i, x))
+
 /-- Mark the boundary band and the first incidence of each long
 crossed corner or active opposite pair. -/
 noncomputable def halfSixBoundaryRepairMask {n r L : ℕ} (rows : Fin r → List (Fin n))
     (offset : Fin r → Fin L) (span : ℕ) : Finset (Fin r × Fin n) :=
-  halfSixShiftedBoundarySeed rows offset span ∪
-    (((signedLongCornerCases rows span).filter (signedCornerCrosses rows offset)).image
-      (fun ⟨i, x, _⟩ => (i, x)) ∪
-    ((signedOppositeCases rows).filter (activeOppositeCase rows offset)).image
-      (fun ⟨i, _, x, _⟩ => (i, x)))
+  halfSixCornerRepairMask rows offset span ∪
+    halfSixOppositeRepairMaskOn rows offset (halfSixSignedOppositeCases rows)
+
+theorem halfSixCornerRepairMask_supported {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) (span : ℕ) :
+    halfSixCornerRepairMask rows offset span ⊆ pieceIncidences rows univ := by
+  intro cell on
+  rcases mem_union.mp on with seed | corner
+  · exact filter_subset _ _ seed
+  · obtain ⟨⟨i, x, y⟩, live, rfl⟩ := mem_image.mp corner
+    have role : ThreeBridgeCornerPairOn rows i x y := (mem_filter.mp (mem_filter.mp live).1).2.1
+    exact mem_pieceIncidences.mpr ⟨mem_univ _, role.before.1⟩
+
+theorem halfSixOppositeRepairMaskOn_supported {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) {cases : Finset (Fin r × Fin r × Fin n × Fin n)}
+    (within : cases ⊆ halfSixSignedOppositeCases rows) :
+    halfSixOppositeRepairMaskOn rows offset cases ⊆ pieceIncidences rows univ := by
+  intro cell on
+  obtain ⟨⟨i, j, x, y⟩, live, rfl⟩ := mem_image.mp on
+  have forward : Before rows i x y := (mem_filter.mp (within (mem_filter.mp live).1)).2.2.1
+  exact mem_pieceIncidences.mpr ⟨mem_univ _, forward.1⟩
+
+theorem halfSixCornerRepairMask_hits {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → Fin L) (positive : 0 < L) (span : ℕ) {i : Fin r} {x y : Fin n}
+    (role : ThreeBridgeCornerPairOn rows i x y)
+    (cross : ((rows i).idxOf x + (offset i).val) / L ≠ ((rows i).idxOf y + (offset i).val) / L) :
+    (i, x) ∈ halfSixCornerRepairMask rows offset span ∨ (i, y) ∈ halfSixCornerRepairMask rows offset span := by
+  rcases le_or_gt ((rows i).idxOf y - (rows i).idxOf x) span with short | long
+  · exact Or.inr (mem_union_left _ (mem_halfSixShiftedBoundarySeed_of_short_crossing
+      rows offset span positive role.before cross short))
+  · refine Or.inl (mem_union_right _ (mem_image.mpr ⟨(i, x, y), ?_, rfl⟩))
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, role, long⟩, cross⟩
 
 theorem halfSixBoundaryRepairMask_is_cover {n r L : ℕ} (rows : Fin r → List (Fin n))
     (offset : Fin r → Fin L) (positive : 0 < L) (span : ℕ) :
     HalfSixJointPhaseCover rows offset (halfSixBoundaryRepairMask rows offset span) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro cell on
-    rcases mem_union.mp on with seed | remaining
-    · exact filter_subset _ _ seed
-    · rcases mem_union.mp remaining with corner | opposite
-      · obtain ⟨⟨i, x, y⟩, live, rfl⟩ := mem_image.mp corner
-        have role : ThreeBridgeCornerPairOn rows i x y := (mem_filter.mp (mem_filter.mp live).1).2.1
-        exact mem_pieceIncidences.mpr ⟨mem_univ _, role.before.1⟩
-      · obtain ⟨⟨i, j, x, y⟩, live, rfl⟩ := mem_image.mp opposite
-        have forward : Before rows i x y := (mem_filter.mp (mem_filter.mp live).1).2.2.1
-        exact mem_pieceIncidences.mpr ⟨mem_univ _, forward.1⟩
+  refine ⟨union_subset (halfSixCornerRepairMask_supported rows offset span)
+    (halfSixOppositeRepairMaskOn_supported rows offset Subset.rfl), ?_, ?_⟩
   · intro i j x y different forward reverse cross survives
-    refine Or.inl (mem_union_right _ (mem_union_right _ (mem_image.mpr ⟨(i, j, x, y), ?_, rfl⟩)))
+    refine Or.inl (mem_union_right _ (mem_image.mpr ⟨(i, j, x, y), ?_, rfl⟩))
     exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, different, forward, reverse⟩, cross, survives⟩
   · intro i x y role cross
-    rcases le_or_gt ((rows i).idxOf y - (rows i).idxOf x) span with short | long
-    · exact Or.inr (mem_union_left _ (mem_halfSixShiftedBoundarySeed_of_short_crossing
-        rows offset span positive role.before cross short))
-    · refine Or.inl (mem_union_right _ (mem_union_left _ (mem_image.mpr ⟨(i, x, y), ?_, rfl⟩)))
-      exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, role, long⟩, cross⟩
+    exact (halfSixCornerRepairMask_hits rows offset positive span role cross).imp
+      (mem_union_left _) (mem_union_left _)
 
 private theorem signedCorner_crossing_count {n r L : ℕ} (rows : Fin r → List (Fin n))
     (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L)
@@ -234,27 +268,26 @@ private theorem sum_case_card_by_phase {C S : Type*} [Fintype S] (cases : Finset
   simp only [card_eq_sum_ones, sum_filter]
   exact sum_comm
 
-/-- Across all signed phases, the band count and active case counts
-bound the total number of erased incidences. -/
-theorem sum_halfSixBoundaryRepairMask_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
-    (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L) (span : ℕ) :
-    (∑ s : Fin L, (halfSixBoundaryRepairMask rows (shiftedSignedCommonHalfSixPhase origin sign s) span).card) ≤
-      (∑ s : Fin L, (halfSixShiftedBoundarySeed rows (shiftedCommonHalfSixPhase origin s) span).card) +
-        halfSixSignedLongCornerDebit rows L span + halfSixSignedOppositePairDebit rows origin sign := by
+/-- Across a signed phase cycle, the selected opposite pair counts
+bound the size of the union of their incidence marks. -/
+theorem sum_halfSixOppositeRepairMaskOn_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L)
+    {cases : Finset (Fin r × Fin r × Fin n × Fin n)} (within : cases ⊆ halfSixSignedOppositeCases rows) :
+    (∑ s : Fin L, (halfSixOppositeRepairMaskOn rows (shiftedSignedCommonHalfSixPhase origin sign s) cases).card) ≤
+        halfSixSignedOppositePairDebitOn rows origin sign cases := by
   let phase := shiftedSignedCommonHalfSixPhase origin sign
-  let countOpposite s := ((signedOppositeCases rows).filter (activeOppositeCase rows (phase s))).card
-  let countCorner s := ((signedLongCornerCases rows span).filter (signedCornerCrosses rows (phase s))).card
-  have oppositeCounts : (∑ s : Fin L, countOpposite s) = halfSixSignedOppositePairDebit rows origin sign := by
-    rw [sum_case_card_by_phase (signedOppositeCases rows) (fun pair s => activeOppositeCase rows (phase s) pair)]
-    unfold halfSixSignedOppositePairDebit
+  let countOpposite s := (cases.filter (halfSixSignedOppositeCaseActive rows (phase s))).card
+  have oppositeCounts : (∑ s : Fin L, countOpposite s) = halfSixSignedOppositePairDebitOn rows origin sign cases := by
+    rw [sum_case_card_by_phase cases (fun pair s => halfSixSignedOppositeCaseActive rows (phase s) pair)]
+    unfold halfSixSignedOppositePairDebitOn
     apply sum_congr rfl
     rintro ⟨i, j, x, y⟩ on
-    obtain ⟨_, forward, reverse⟩ := (mem_filter.mp on).2
+    obtain ⟨_, forward, reverse⟩ := (mem_filter.mp (within on)).2
     let crossing (s : Fin L) :=
       ((rows i).idxOf x + (phase s i).val) / L ≠ ((rows i).idxOf y + (phase s i).val) / L ∧
         ((rows j).idxOf y + (phase s j).val) / L = ((rows j).idxOf x + (phase s j).val) / L
     have equal :
-        (univ.filter fun s : Fin L => activeOppositeCase rows (phase s) (i, j, x, y)) =
+        (univ.filter fun s : Fin L => halfSixSignedOppositeCaseActive rows (phase s) (i, j, x, y)) =
           univ.filter crossing := by
       ext s
       exact ⟨fun on => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp on).2⟩,
@@ -263,6 +296,17 @@ theorem sum_halfSixBoundaryRepairMask_card_le {n r L : ℕ} (rows : Fin r → Li
     calc
       _ = (univ.filter crossing).card := congrArg Finset.card equal
       _ = _ := by convert held using 1
+  exact (sum_le_sum fun _ _ => card_image_le).trans_eq oppositeCounts
+
+/-- The exact band count and the long corner counts bound the size
+of the corner mask over the signed cycle. -/
+theorem sum_halfSixCornerRepairMask_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L) (span : ℕ) :
+    (∑ s : Fin L, (halfSixCornerRepairMask rows (shiftedSignedCommonHalfSixPhase origin sign s) span).card) ≤
+      (∑ s : Fin L, (halfSixShiftedBoundarySeed rows (shiftedCommonHalfSixPhase origin s) span).card) +
+        halfSixSignedLongCornerDebit rows L span := by
+  let phase := shiftedSignedCommonHalfSixPhase origin sign
+  let countCorner s := ((signedLongCornerCases rows span).filter (signedCornerCrosses rows (phase s))).card
   have cornerCounts : (∑ s : Fin L, countCorner s) = halfSixSignedLongCornerDebit rows L span := by
     rw [sum_case_card_by_phase (signedLongCornerCases rows span) (fun pair s => signedCornerCrosses rows (phase s) pair)]
     unfold halfSixSignedLongCornerDebit
@@ -270,21 +314,27 @@ theorem sum_halfSixBoundaryRepairMask_card_le {n r L : ℕ} (rows : Fin r → Li
     rintro ⟨i, x, y⟩ on
     have role : ThreeBridgeCornerPairOn rows i x y := (mem_filter.mp on).2.1
     exact signedCorner_crossing_count rows origin sign positive i x y role.before.2.2.le
-  have perPhase (s : Fin L) : (halfSixBoundaryRepairMask rows (phase s) span).card ≤
-      (halfSixShiftedBoundarySeed rows (phase s) span).card + countCorner s + countOpposite s := by
-    let corners := ((signedLongCornerCases rows span).filter (signedCornerCrosses rows (phase s))).image
-      (fun ⟨i, x, _⟩ => (i, x))
-    let opposites := ((signedOppositeCases rows).filter (activeOppositeCase rows (phase s))).image
-      (fun ⟨i, _, x, _⟩ => (i, x))
-    have extra : (corners ∪ opposites).card ≤ countCorner s + countOpposite s :=
-      (card_union_le corners opposites).trans (Nat.add_le_add card_image_le card_image_le)
-    change (halfSixShiftedBoundarySeed rows (phase s) span ∪ (corners ∪ opposites)).card ≤ _
-    exact (card_union_le _ _).trans ((Nat.add_le_add_left extra _).trans (by rw [Nat.add_assoc]))
   calc
-    _ ≤ ∑ s : Fin L, ((halfSixShiftedBoundarySeed rows (phase s) span).card + countCorner s + countOpposite s) :=
-      sum_le_sum fun s _ => perPhase s
-    _ = _ := by rw [sum_add_distrib, sum_add_distrib, cornerCounts, oppositeCounts,
-      sum_halfSixSignedBoundarySeed_card_eq_common]
+    _ ≤ ∑ s : Fin L, ((halfSixShiftedBoundarySeed rows (phase s) span).card + countCorner s) :=
+      sum_le_sum fun s _ => (card_union_le _ _).trans (Nat.add_le_add_left card_image_le _)
+    _ = _ := by rw [sum_add_distrib, cornerCounts, sum_halfSixSignedBoundarySeed_card_eq_common]
+
+/-- Across all signed phases, the band count and active case counts
+bound the total number of erased incidences. -/
+theorem sum_halfSixBoundaryRepairMask_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L) (span : ℕ) :
+    (∑ s : Fin L, (halfSixBoundaryRepairMask rows (shiftedSignedCommonHalfSixPhase origin sign s) span).card) ≤
+      (∑ s : Fin L, (halfSixShiftedBoundarySeed rows (shiftedCommonHalfSixPhase origin s) span).card) +
+        halfSixSignedLongCornerDebit rows L span + halfSixSignedOppositePairDebit rows origin sign := by
+  let phase := shiftedSignedCommonHalfSixPhase origin sign
+  calc
+    _ ≤ ∑ s : Fin L, ((halfSixCornerRepairMask rows (phase s) span).card +
+        (halfSixOppositeRepairMaskOn rows (phase s) (halfSixSignedOppositeCases rows)).card) :=
+      sum_le_sum fun _ _ => card_union_le _ _
+    _ ≤ _ := by
+      rw [sum_add_distrib]
+      exact Nat.add_le_add (sum_halfSixCornerRepairMask_card_le rows origin sign positive span)
+        (sum_halfSixOppositeRepairMaskOn_card_le rows origin sign positive Subset.rfl)
 
 /-- An exact band count and signed comparison costs give an
 output-average half-six cleaning criterion. -/
