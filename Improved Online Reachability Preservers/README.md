@@ -4260,6 +4260,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Aligned zero offsets](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L225)
   · [Failure of the uniform bound](OnlineReachabilityPreservers/HalfSixShiftedLongReversePackingAudit.lean#L274).
 
+  Suppose there is one choice of signs and origins for all
+  rows such that every pair of opposite comparisons has
+  equal reflected rank sums on its two labels, opposite signs
+  on its two rows, and shifted rank sum congruent to \(L-1\)
+  modulo \(L\). Moving the rows by a signed common phase
+  preserves this congruence. A comparison crosses a block
+  cut in one row exactly when it crosses a cut in its reverse.
+  If every protected corner comparison is short, the boundary
+  band covers the remaining constraints. The signs preserve
+  the total number of incidences marked over a full cycle.
+  The conditional cleaning conclusion uses fitted seed masks
+  and the average adaptive charge for the signed phases.
+
+  [Reflected ranks cross together](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L38)
+  · [Alignment throughout the signed phase cycle](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L78)
+  · [Boundary cover for the reflected case](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L105)
+  · [Exact boundary cost is preserved](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L180)
+  · [Conditional cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L208).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
