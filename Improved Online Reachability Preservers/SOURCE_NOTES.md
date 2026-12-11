@@ -3949,6 +3949,23 @@ when \(L^2K+rB\le rL^2K\).
 · [Indexed grouped-rank output](OnlineReachabilityPreservers/HalfSixGroupedRankCharge.lean#L84)
 · [Distinct nonempty grouped-rank output](OnlineReachabilityPreservers/HalfSixGroupedRankCharge.lean#L113).
 
+The required differences between row origins can be treated as
+oriented edge weights modulo \(L\). The prescribed edge-weight system
+admits origins exactly when every closed walk has total weight zero.
+On a forest, opposite orientations with opposite weights suffice.
+Every within-group reversal must have a matching edge, and that edge
+must give a single difference for all the comparisons it covers. If
+the paired clipped spans also match, all opposite cases
+within a group have zero charge under the resulting origins. The
+corner charges and the independent marginal charges between groups
+then suffice for the rounded cleaning bound.
+
+[Origins from closed walk weights](OnlineReachabilityPreservers/HalfSixGroupedOriginAlignment.lean#L51)
+· [Origins on a forest](OnlineReachabilityPreservers/HalfSixGroupedOriginAlignment.lean#L84)
+· [Aligned comparison starts from balanced weights](OnlineReachabilityPreservers/HalfSixGroupedOriginAlignment.lean#L166)
+· [No charge for aligned pairs in one group](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1474)
+· [Cleaning under aligned group origins](OnlineReachabilityPreservers/HalfSixGroupedOriginAlignment.lean#L184).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

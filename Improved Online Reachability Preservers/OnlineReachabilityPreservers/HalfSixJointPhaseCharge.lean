@@ -1447,4 +1447,49 @@ theorem halfSixGroupedPhaseMean_le_rank_debit {n r c L : ℕ} (rows : Fin r → 
   rw [← halfSixGroupedPhasePairBound_eq_rank_debit rows fixed group positive]
   exact halfSixGroupedPhaseMean_le_pair_bound rows fixed group positive
 
+
+/-- A reverse comparison pair in one group of rows. -/
+def HalfSixWithinGroupOppositePair {n r c : ℕ} (rows : Fin r → List (Fin n))
+    (group : Fin r → Fin c) (i j : Fin r) (x y : Fin n) : Prop :=
+  group i = group j ∧ i ≠ j ∧ Before rows i x y ∧ Before rows j y x
+
+/-- Within each group, both comparisons have the same translated
+starting residue and the same clipped span. -/
+def HalfSixGroupedOppositeStartsAligned {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) : Prop :=
+  ∀ i j x y, HalfSixWithinGroupOppositePair rows group i j x y →
+    ((rows i).idxOf x+(fixed i).val)%L = ((rows j).idxOf y+(fixed j).val)%L ∧
+    min L ((rows i).idxOf y-(rows i).idxOf x) = min L ((rows j).idxOf x-(rows j).idxOf y)
+
+/-- The case debit that excludes opposite pairs belonging to one
+group. The corner term and the cross-group marginal terms remain. -/
+noncomputable def halfSixCrossGroupRankPairDebit {n r c : ℕ}
+    (rows : Fin r → List (Fin n)) (group : Fin r → Fin c) (L : ℕ) : ℕ :=
+  let rank i x := (rows i).idxOf x
+  L*(∑ e ∈ halfSixCornerPhaseCases rows, min L (rank e.1 e.2.2-rank e.1 e.2.1)) +
+    ∑ e ∈ (halfSixOppositePhaseCases rows).filter (fun e => group e.1 ≠ group e.2.1),
+      min L (rank e.1 e.2.2.2-rank e.1 e.2.2.1) *
+        (L-min L (rank e.2.1 e.2.2.1-rank e.2.1 e.2.2.2))
+
+theorem halfSixGroupedRankPairDebit_eq_cross_group_of_alignment {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) (aligned : HalfSixGroupedOppositeStartsAligned rows fixed group) :
+    halfSixGroupedRankPairDebit rows fixed group = halfSixCrossGroupRankPairDebit rows group L := by
+  unfold halfSixGroupedRankPairDebit halfSixCrossGroupRankPairDebit
+  dsimp only
+  rw [sum_filter]
+  congr 1
+  apply sum_congr rfl
+  intro e on
+  obtain ⟨different,forward,reverse⟩ := (mem_filter.mp on).2
+  by_cases same : group e.1 = group e.2.1
+  · obtain ⟨starts,spans⟩ := aligned e.1 e.2.1 e.2.2.1 e.2.2.2 ⟨same,different,forward,reverse⟩
+    have first := Nat.add_le_add_right forward.2.2.le (fixed e.1).val
+    have second := Nat.add_le_add_right reverse.2.2.le (fixed e.2.1).val
+    have count := (phasedComparison_crossing_only_count positive first second).symm.trans
+      (phasedComparison_crossing_only_count_of_equal_start_residue positive first second starts)
+    rw [Nat.add_sub_add_right,Nat.add_sub_add_right,spans,Nat.sub_self] at count
+    simp [same,count]
+  · rw [ite_eq_right same,ite_eq_left same]
+
 end OnlineReachabilityPreservers
