@@ -10780,6 +10780,21 @@ the embeddings preserve simple rows and incidence mass.
 · [Gluing at shared labels of nontrivial rows](OnlineReachabilityPreservers/LayerSupportGluing.lean#L76)
 · [Girth criterion](OnlineReachabilityPreservers/LayerSupportGluing.lean#L152).
 
+For a fixed original label, assign a new tag to each layer's copy.
+Copies with the same new tag share one vertex. Its degree is the sum
+of the incoming copies' degrees, and the number of occupied vertices
+is the sum over original labels of the number of distinct tags they
+use. Row pieces remain separate, so their occupied count stays the
+sum of nonempty rows across layers. Under the incidence-girth guard,
+these counts can be used directly in the rectangle and peeling
+criterion with the original budgets and averages. The choice of
+tags and the resulting numerical bounds are inputs to this result.
+[Exact merged vertex degree](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L34)
+· [Exact occupied vertex count](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L74)
+· [Unchanged occupied row count](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L115)
+· [Girth for the actual merged supports](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L149)
+· [Budget and cap criterion for merged layers](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L164).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
