@@ -1886,3 +1886,9 @@ half-arc conflict, including pairs joined by zero-weight walks, must have
 original threshold endpoints. On that class the verifier computes the
 factor, produces a two-slot family and proves the one-bit draw's exact
 original instance marginals and preservation of the unread tape.
+
+[Literal zero-connector entry](verification/ZERO_CONNECTOR_WIRE_20261211.md)
+checks the usual original threshold graph encoding and uses one fair bit on
+acceptable inputs. The result satisfies the exact prepared law, separates
+the original threshold demands and preserves the unread suffix. Each
+marginal is bounded by the arc's weight times the original universal factor.
