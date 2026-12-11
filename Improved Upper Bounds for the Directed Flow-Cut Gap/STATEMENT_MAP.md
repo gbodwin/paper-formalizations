@@ -1954,3 +1954,8 @@ addressed heap. The general feasibility oracle remains exhaustive.
 feed each emitted midpoint directly to its signed binary trial rows.
 The oracle decision, exact factor, call count and literal frame are
 preserved. The raw trial ledger has a separately proved bound.
+
+[Decision-only trials and certified compact factors](verification/DECISION_ONLY_AND_CERTIFIED_COMPACT_20261211.md)
+skip restoring a feasible point when the factor search needs a Boolean
+answer. The compact evaluator checks endpoint, rank and conservative
+potential certificates before running general local trials.

@@ -360,6 +360,11 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MeasuredRawFactorTrialSmoke.lean"
+      - name: Check the certified compact exact-factor dispatcher
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/CertifiedCompactFactorSearchSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
@@ -2161,6 +2166,8 @@ jobs:
           - fixture: AddressedStateFallbackSmoke
             module: DirectedFlowCutGap.MeasuredFallbackAddressedStateConstruction
           - fixture: MeasuredFallbackRawFactorSmoke
+            module: DirectedFlowCutGap.MeasuredFallbackRawFactorConstruction
+          - fixture: DecisionOnlyFallbackSmoke
             module: DirectedFlowCutGap.MeasuredFallbackRawFactorConstruction
           - fixture: AddressedProjectionSourceControlsPairedWiresSmoke
             module: DirectedFlowCutGap.AddressedProjectionSourceValidity

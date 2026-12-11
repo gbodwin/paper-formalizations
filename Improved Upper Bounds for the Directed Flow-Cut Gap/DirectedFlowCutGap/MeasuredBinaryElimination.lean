@@ -273,6 +273,44 @@ theorem solve_value (n : Nat) (rows : List (Row n)) :
     | none => rfl
     | some point => simp only [Option.map_some,reconstructed_exact]
 
+/-- Decide infeasibility by projecting to constants. A feasible decision
+needs no back-substitution or point decoding. -/
+def infeasible : (n : Nat) → List (Row n) → Bool × Nat
+  | 0,rows =>
+    let reached := constants rows
+    (!reached.1,reached.2)
+  | n+1,rows =>
+    let projected := project rows
+    let child := infeasible n projected.rows
+    (child.1,projected.work+child.2)
+
+private theorem infeasible_spec (n : Nat) (rows : List (Row n)) :
+    (infeasible n rows).1 = (solveStored n rows).1.isNone ∧ (infeasible n rows).2 ≤ (solveStored n rows).2 := by
+  induction n with
+  | zero =>
+    cases checked : (constants rows).1 <;> simp [infeasible,solveStored,checked]
+  | succ n ih =>
+    obtain ⟨decision,fee⟩ := ih (project rows).rows
+    rw [infeasible,solveStored]
+    dsimp only
+    cases child : (solveStored n (project rows).rows).1 with
+    | none =>
+      simpa only [child,Option.isNone_none] using And.intro decision (Nat.add_le_add_left fee (project rows).work)
+    | some point =>
+      have paid := (Nat.add_le_add_left fee (project rows).work).trans
+        (Nat.le_add_right _ (reconstruct (project rows) point).2)
+      simpa only [child,Option.isNone_some] using And.intro decision paid
+
+theorem infeasible_value (n : Nat) (rows : List (Row n)) :
+    (infeasible n rows).1 = (solve n rows).1.isNone := by
+  rw [(infeasible_spec n rows).1]
+  change (solveStored n rows).1.isNone = ((solveStored n rows).1.map decodePoint).isNone
+  cases (solveStored n rows).1 <;> rfl
+
+theorem infeasible_work_le (n : Nat) (rows : List (Row n)) :
+    (infeasible n rows).2 ≤ (solve n rows).2 :=
+  (infeasible_spec n rows).2
+
 open BinaryRational (StoredBounded)
 open MeasuredSignedRational (stepBudget)
 
@@ -572,6 +610,41 @@ private theorem workBudget_mono (n : Nat) {m k : Nat} (less : m ≤ k) (B : Nat)
     have projected := ih (Nat.add_le_add less square) (projectionWidth B)
     unfold workBudget projectionBudget reconstructionBudget
     gcongr
+
+/-- The decision envelope charges projection and the terminal comparison. -/
+def decisionBudget : Nat → Nat → Nat → Nat
+  | 0,m,B => m*stepBudget B
+  | n+1,m,B => projectionBudget n m B + decisionBudget n (m+m*m) (projectionWidth B)
+
+private theorem decisionBudget_mono_rows (n : Nat) {m k : Nat} (less : m ≤ k) (B : Nat) :
+    decisionBudget n m B ≤ decisionBudget n k B := by
+  induction n generalizing m k B with
+  | zero => exact Nat.mul_le_mul_right _ less
+  | succ n ih =>
+    have square := Nat.mul_le_mul less less
+    have projected := ih (Nat.add_le_add less square) (projectionWidth B)
+    unfold decisionBudget projectionBudget
+    gcongr
+
+theorem decisionBudget_le_workBudget (n m B : Nat) :
+    decisionBudget n m B ≤ workBudget n m B := by
+  induction n generalizing m B with
+  | zero => exact Nat.le_refl _
+  | succ n ih =>
+    unfold decisionBudget workBudget
+    exact (Nat.add_le_add_left (ih _ _) _).trans (Nat.le_add_right ..)
+
+theorem infeasible_paid (n : Nat) {B : Nat} (positive : 1 ≤ B) (rows : List (Row n))
+    (fits : ∀ r ∈ rows, r.Fits B) : (infeasible n rows).2 ≤ decisionBudget n rows.length B := by
+  induction n generalizing B with
+  | zero => exact constants_paid positive rows fits
+  | succ n ih =>
+    let projected := project rows
+    have shape := project_bounds positive rows fits
+    have widthPos : 1 ≤ projectionWidth B := positive.trans ((endpointWidth_ge _).trans (endpointWidth_ge _))
+    have child := (ih widthPos projected.rows shape.rowsFit).trans
+      (decisionBudget_mono_rows n shape.rowCount (projectionWidth B))
+    exact Nat.add_le_add shape.work child
 
 private theorem solveStored_bounds (n : Nat) {B : Nat} (positive : 1 ≤ B) (rows : List (Row n))
     (fits : ∀ r ∈ rows, r.Fits B) :
