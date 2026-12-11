@@ -670,4 +670,13 @@ def addressedArithmeticControl : SearchControl where
     intro _ _ h
     exact MeasuredFactorBisectionControl.addressedArithmeticBudget_mono h
 
+def addressedStepControl : SearchControl where
+  search := MeasuredFactorBisectionControl.searchAddressedStep
+  budget := MeasuredFactorBisectionControl.addressedStepBudget
+  value := MeasuredFactorBisectionControl.searchAddressedStep_value
+  paid := MeasuredFactorBisectionControl.searchAddressedStep_paid
+  budget_mono := by
+    intro _ _ h
+    exact MeasuredFactorBisectionControl.addressedStepBudget_mono h
+
 end DirectedFlowCutGap.MeasuredFallbackFactorSearch

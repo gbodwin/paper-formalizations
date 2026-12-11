@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MachineBisectionMidpoint
+import DirectedFlowCutGap.MachineBisectionStepProgram
 import DirectedFlowCutGap.MachineNaturalHalf
 import DirectedFlowCutGap.MachineNaturalSize
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
@@ -372,42 +373,88 @@ private theorem addressedSuccessor_paid {x width : Nat} (fit : x.size ≤ width)
   (MachineNaturalSum.runNat_spec x 1).2.trans
     (MachineNaturalSum.naturalBudget_mono (Nat.add_le_add_right fit 1))
 
-/-- Use addressed size, comparison, midpoint arithmetic, and successor
-routines in the same exact bisection. The recursion and the oracle
-remain separate from those addressed routines. -/
-def searchAddressedArithmetic (accept : Nat → Bool × Nat) (hi : Nat) : Run :=
+
+private def searchWithAddressedEndpoints (step : Nat → Nat → Option Nat × Nat)
+    (accept : Nat → Bool × Nat) (hi : Nat) : Run :=
   let fuel := MachineNaturalSize.runNat hi
-  let result := runUsing MachineBisectionMidpoint.step addressedSuccessor accept fuel.1 1 hi
+  let result := runUsing step addressedSuccessor accept fuel.1 1 hi
   { result with controlWork := fuel.2+result.controlWork }
 
-theorem searchAddressedArithmetic_value (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
-    let result := searchAddressedArithmetic accept hi
+private theorem searchWithAddressedEndpoints_value (step : Nat → Nat → Option Nat × Nat)
+    (same : ∀ lo hi, (step lo hi).1 = if lo<hi then some (lo+(hi-lo)/2) else none)
+    (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
+    let result := searchWithAddressedEndpoints step accept hi
     (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi := by
-  dsimp only [searchAddressedArithmetic]
-  rw [(MachineNaturalSize.runNat_spec hi).1,
-    runUsing_value _ MachineBisectionMidpoint.step_value addressedSuccessor addressedSuccessor_value]
+  dsimp only [searchWithAddressedEndpoints]
+  rw [(MachineNaturalSize.runNat_spec hi).1,runUsing_value step same addressedSuccessor addressedSuccessor_value]
   exact congrArg (fun fuel => bisectCounted accept fuel 1 hi) (BinaryBoundedSampler.size_eq_width positive)
 
-def addressedArithmeticBudget (width : Nat) : Nat :=
-  MachineNaturalSize.naturalBudget width+width*(MachineBisectionMidpoint.budget width+addressedSuccessorBudget width+4)
+private def addressedEndpointsBudget (allowance : Nat → Nat) (width : Nat) : Nat :=
+  MachineNaturalSize.naturalBudget width+width*(allowance width+addressedSuccessorBudget width+4)
 
-theorem searchAddressedArithmetic_paid (accept : Nat → Bool × Nat) {hi width : Nat}
-    (positive : 0 < hi) (fit : hi.size ≤ width) :
-    (searchAddressedArithmetic accept hi).controlWork ≤ addressedArithmeticBudget width := by
+private theorem searchWithAddressedEndpoints_paid (step : Nat → Nat → Option Nat × Nat)
+    (same : ∀ lo hi, (step lo hi).1 = if lo<hi then some (lo+(hi-lo)/2) else none)
+    (allowance : Nat → Nat)
+    (fees : ∀ {lo hi width}, lo.size ≤ width → hi.size ≤ width → (step lo hi).2 ≤ allowance width)
+    (accept : Nat → Bool × Nat) {hi width : Nat} (positive : 0 < hi) (fit : hi.size ≤ width) :
+    (searchWithAddressedEndpoints step accept hi).controlWork ≤ addressedEndpointsBudget allowance width := by
   obtain ⟨size,paid⟩ := MachineNaturalSize.runNat_spec hi
   have fuel : (MachineNaturalSize.runNat hi).1 ≤ width := size.trans_le fit
-  have work := runUsing_paid MachineBisectionMidpoint.step MachineBisectionMidpoint.step_value
-    MachineBisectionMidpoint.budget MachineBisectionMidpoint.step_paid addressedSuccessor
+  have work := runUsing_paid step same allowance fees addressedSuccessor
     addressedSuccessor_value addressedSuccessorBudget addressedSuccessor_paid accept fit positive (Nat.le_refl hi)
     (fuel := (MachineNaturalSize.runNat hi).1)
   exact Nat.add_le_add (paid.trans (MachineNaturalSize.naturalBudget_mono fit)) (work.trans (Nat.mul_le_mul_right _ fuel))
 
-theorem addressedArithmeticBudget_mono {small large : Nat} (order : small ≤ large) :
-    addressedArithmeticBudget small ≤ addressedArithmeticBudget large := by
+private theorem addressedEndpointsBudget_mono (allowance : Nat → Nat) (fees : Monotone allowance)
+    {small large : Nat} (order : small ≤ large) :
+    addressedEndpointsBudget allowance small ≤ addressedEndpointsBudget allowance large := by
   have size := MachineNaturalSize.naturalBudget_mono order
-  have step := MachineBisectionMidpoint.budget_mono order
+  have step := fees order
   have successor := MachineNaturalSum.naturalBudget_mono (Nat.add_le_add_right order 1)
-  unfold addressedArithmeticBudget addressedSuccessorBudget
+  unfold addressedEndpointsBudget addressedSuccessorBudget
   gcongr
+
+/-- Use addressed size, comparison, midpoint arithmetic, and successor
+routines in the same exact bisection. The recursion and the oracle
+remain separate from those addressed routines. -/
+def searchAddressedArithmetic := searchWithAddressedEndpoints MachineBisectionMidpoint.step
+
+theorem searchAddressedArithmetic_value (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
+    let result := searchAddressedArithmetic accept hi
+    (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi :=
+  searchWithAddressedEndpoints_value _ MachineBisectionMidpoint.step_value accept positive
+
+def addressedArithmeticBudget := addressedEndpointsBudget MachineBisectionMidpoint.budget
+
+theorem searchAddressedArithmetic_paid (accept : Nat → Bool × Nat) {hi width : Nat}
+    (positive : 0 < hi) (fit : hi.size ≤ width) :
+    (searchAddressedArithmetic accept hi).controlWork ≤ addressedArithmeticBudget width :=
+  searchWithAddressedEndpoints_paid _ MachineBisectionMidpoint.step_value _ MachineBisectionMidpoint.step_paid
+    accept positive fit
+
+theorem addressedArithmeticBudget_mono {small large : Nat} (order : small ≤ large) :
+    addressedArithmeticBudget small ≤ addressedArithmeticBudget large :=
+  addressedEndpointsBudget_mono _ (by intro _ _ h; exact MachineBisectionMidpoint.budget_mono h) order
+
+/-- Use one framed addressed run for the interval decision and any
+reached midpoint. The initial size and reached successor are shared. -/
+def searchAddressedStep := searchWithAddressedEndpoints MachineBisectionStepProgram.run
+
+theorem searchAddressedStep_value (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
+    let result := searchAddressedStep accept hi
+    (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi :=
+  searchWithAddressedEndpoints_value _ MachineBisectionStepProgram.run_value accept positive
+
+def addressedStepBudget := addressedEndpointsBudget MachineBisectionStepProgram.budget
+
+theorem searchAddressedStep_paid (accept : Nat → Bool × Nat) {hi width : Nat}
+    (positive : 0 < hi) (fit : hi.size ≤ width) :
+    (searchAddressedStep accept hi).controlWork ≤ addressedStepBudget width :=
+  searchWithAddressedEndpoints_paid _ MachineBisectionStepProgram.run_value _ MachineBisectionStepProgram.run_paid
+    accept positive fit
+
+theorem addressedStepBudget_mono {small large : Nat} (order : small ≤ large) :
+    addressedStepBudget small ≤ addressedStepBudget large :=
+  addressedEndpointsBudget_mono _ (by intro _ _ h; exact MachineBisectionStepProgram.budget_mono h) order
 
 end DirectedFlowCutGap.MeasuredFactorBisectionControl

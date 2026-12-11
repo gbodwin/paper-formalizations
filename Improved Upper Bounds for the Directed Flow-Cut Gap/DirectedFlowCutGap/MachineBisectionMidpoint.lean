@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MachineBisectionStepProgram
 import DirectedFlowCutGap.MachineNaturalCompare
 import DirectedFlowCutGap.MachineNaturalDifference
 import DirectedFlowCutGap.MachineNaturalHalf
@@ -154,5 +155,18 @@ theorem budget_mono {small large : ℕ} (fit : small ≤ large) : budget small �
   have shift := halfBudget_mono fit
   have sum := sumBudget_mono twice
   gcongr
+
+/-- For positive endpoint widths, one framed run has a smaller width-based
+allowance than the separately framed comparison and arithmetic calls. -/
+theorem fused_budget_le (width : ℕ) :
+    MachineBisectionStepProgram.budget (width+1) ≤ budget (width+1) := by
+  unfold MachineBisectionStepProgram.budget MachineBisectionStepProgram.observationBudget
+    MachineBisectionStepProgram.fuel budget arithmeticBudget decodeBudget halfBudget sumBudget
+    MachineNaturalCompare.wordBudget MachineNaturalCompare.budget MachineNaturalCompare.fuel
+    MachineNaturalDifference.wordBudget MachineNaturalDifference.budget MachineNaturalDifference.fuel
+    MachineNaturalHalf.observationBudget MachineNaturalHalf.fuel MachineNaturalSum.budget MachineNaturalSum.fuel
+    AddressedWordOutput.budget
+  ring_nf
+  gcongr <;> omega
 
 end DirectedFlowCutGap.MachineBisectionMidpoint

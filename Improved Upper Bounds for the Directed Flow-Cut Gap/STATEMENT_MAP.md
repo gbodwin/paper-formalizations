@@ -1929,3 +1929,10 @@ addition, and the successor on a rejected trial. The exact typed factor,
 oracle trial ledger, literal frame and unread tape are preserved. The
 bound accounts for reached scalar control and retains the indexed
 fallback's exhaustive trial and cut-family terms.
+
+[Single-frame bisection and ranked compact factors](verification/SINGLE_FRAME_AND_RANKED_FACTORS_20261211.md)
+combine the interval decision and reached midpoint in one addressed run
+with the exact tape suffix. A separate guarded evaluator uses the rank
+certificate on compact weak components before invoking the general local
+factor routine. The general exact oracle and complete addressed-machine
+runtime remain separate.

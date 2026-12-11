@@ -94,27 +94,37 @@ private theorem least_compact_eq {n : ℕ} (A : Adjacency n) (w : Weights n)
   · exact least_le_of_factor _ _ _ ((compact_factor_iff A w label same block positive _).mp (least_valid _ _))
   · exact least_le_of_factor _ _ _ ((compact_factor_iff A w label same block positive _).mpr (least_valid _ _))
 
-/-- Every call to the exact search receives the actual size of a represented
-weak component. The ambient input determines the labels only once. -/
-def evaluate {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
+
+/-- Apply an exact local evaluator to each represented weak component in
+its own vertex space. The ambient input determines the labels once. -/
+def evaluateUsing (choose : ∀ {m : ℕ}, Adjacency m → Weights m → ℕ)
+    {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
   let retained := (AutomaticWeakLabels.derive A).1
   let label := fun u : Fin n => retained[u.val]
   (Finset.univ.image label).sup fun block =>
     let xs := blockList label block
     let vertex := indexed xs
-    leastSupported (adjacency A vertex) (lengths w vertex)
+    choose (adjacency A vertex) (lengths w vertex)
 
-theorem evaluate_factor {n : ℕ} (A : Adjacency n) (w : Weights n) :
-    evaluate A w = least A w := by
+theorem evaluateUsing_factor (choose : ∀ {m : ℕ}, Adjacency m → Weights m → ℕ)
+    (exact : ∀ {m : ℕ} (A : Adjacency m) (w : Weights m), choose A w = least A w)
+    {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    evaluateUsing choose A w = least A w := by
   rw [← leastSupported_eq,← WeakComponentExactFactor.leastByComponent_eq]
   let label (u : Fin n) := (AutomaticWeakLabels.derive A).1[u.val]
   have same (s t : Fin n) (edge : (graph A).Adj s t) : label s = label t :=
     AutomaticWeakLabels.adjacent A edge
   change (Finset.univ.image label).sup (fun b =>
-      leastSupported (adjacency A (indexed (blockList label b))) (lengths w (indexed (blockList label b)))) =
+      choose (adjacency A (indexed (blockList label b))) (lengths w (indexed (blockList label b)))) =
     (Finset.univ.image label).sup (fun b => leastSupported (restrictMatrix A label b) w)
   refine Finset.sup_congr rfl fun b hb => ?_
-  rw [indexed_eq,leastSupported_eq,leastSupported_eq]
+  rw [indexed_eq,exact,leastSupported_eq]
   exact least_compact_eq A w label same b hb
+
+def evaluate {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ := evaluateUsing leastSupported A w
+
+theorem evaluate_factor {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    evaluate A w = least A w :=
+  evaluateUsing_factor leastSupported leastSupported_eq A w
 
 end DirectedFlowCutGap.CompactWeakComponentFactor

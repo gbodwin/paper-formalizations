@@ -330,6 +330,16 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/AddressedBisectionArithmeticSmoke.lean"
+      - name: Check the fixed single-frame bisection
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineBisectionStepProgramSmoke.lean"
+      - name: Check ranked compact edge factors
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RankedCompactFactorSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
@@ -2124,6 +2134,8 @@ jobs:
             module: DirectedFlowCutGap.MeasuredFallbackAddressedHalfConstruction
           - fixture: AddressedFallbackArithmeticSmoke
             module: DirectedFlowCutGap.MeasuredFallbackAddressedArithmeticConstruction
+          - fixture: SingleFrameBisectionFallbackSmoke
+            module: DirectedFlowCutGap.MeasuredFallbackAddressedStepConstruction
           - fixture: AddressedProjectionSourceControlsPairedWiresSmoke
             module: DirectedFlowCutGap.AddressedProjectionSourceValidity
           - fixture: AddressedSharedProjectionControlsSmoke
