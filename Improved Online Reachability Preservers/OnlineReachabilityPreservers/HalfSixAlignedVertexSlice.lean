@@ -102,44 +102,48 @@ theorem exists_weighted_support_of_card {V : Type*} [Fintype V] [DecidableEq V] 
   rw [← count,← total,← cards,Nat.mul_add,Nat.add_mul]
   exact Nat.add_le_add_right bound _
 
+/-- A weighted support of size `n/b` keeps at least one part in
+`2b-1` of the total weight, provided `1 ≤ b ≤ n`. -/
+theorem exists_sparse_weighted_support {V : Type*} [Fintype V] [DecidableEq V] (weight : V → ℕ)
+    {b : ℕ} (positive : 0 < b) (large : b ≤ Fintype.card V) :
+    ∃ kept : Finset V, kept.card = Fintype.card V/b ∧ (∑ v, weight v) ≤ (2*b-1)*(∑ v ∈ kept, weight v) := by
+  let n := Fintype.card V
+  obtain ⟨kept,count,share⟩ := exists_weighted_support_of_card weight (k := n/b) (Nat.div_le_self n b)
+  refine ⟨kept,count,?_⟩
+  have nPos : 0 < n := positive.trans_le large
+  have floor : n ≤ (2*b-1)*(n/b) := by
+    have h := Nat.mod_add_div n b
+    have rem := Nat.mod_lt n positive
+    have one : 1 ≤ n/b := Nat.div_pos large positive
+    have enough := Nat.mul_le_mul_left (b-1) one
+    rw [Nat.mul_one] at enough
+    rw [show 2*b-1 = b+(b-1) by omega,Nat.add_mul]
+    omega
+  have scaled : n*(∑ v, weight v) ≤ n*((2*b-1)*(∑ v ∈ kept, weight v)) := calc
+    _ ≤ ((2*b-1)*(n/b))*(∑ v, weight v) := Nat.mul_le_mul_right _ floor
+    _ = (2*b-1)*((n/b)*(∑ v, weight v)) := Nat.mul_assoc ..
+    _ ≤ (2*b-1)*(n*(∑ v ∈ kept, weight v)) := Nat.mul_le_mul_left _ share
+    _ = _ := by ring
+  exact Nat.le_of_mul_le_mul_left scaled nPos
+
 /-- Keeping at most a third of the labels can retain one fifth of
 the weight, including the smallest support sizes. -/
 theorem exists_third_weighted_support {V : Type*} [Fintype V] [DecidableEq V] (weight : V → ℕ)
     (large : 3 ≤ Fintype.card V) :
     ∃ kept : Finset V, kept.card = Fintype.card V/3 ∧ (∑ v, weight v) ≤ 5*(∑ v ∈ kept, weight v) := by
-  let n := Fintype.card V
-  obtain ⟨kept,count,share⟩ := exists_weighted_support_of_card weight (k := n/3) (Nat.div_le_self n 3)
-  refine ⟨kept,count,?_⟩
-  have positive : 0 < n := by omega
-  have floor : n ≤ 5*(n/3) := by
-    have h := Nat.mod_add_div n 3
-    have rem := Nat.mod_lt n (by decide : 0 < 3)
-    omega
-  have scaled : n*(∑ v, weight v) ≤ n*(5*(∑ v ∈ kept, weight v)) := calc
-    _ ≤ (5*(n/3))*(∑ v, weight v) := Nat.mul_le_mul_right _ floor
-    _ = 5*((n/3)*(∑ v, weight v)) := Nat.mul_assoc ..
-    _ ≤ 5*(n*(∑ v ∈ kept, weight v)) := Nat.mul_le_mul_left 5 share
-    _ = _ := by ring
-  exact Nat.le_of_mul_le_mul_left scaled positive
+  simpa only [Nat.reduceMul,Nat.reduceSub] using exists_sparse_weighted_support weight (by decide : 0 < 3) large
 
-/-- Under the per-label rank interval test, one can retain a vertex
-slice carrying at least a fifth of the original incidences and split
-it inside the original vertex budget at a sufficiently wide degree cap. -/
-theorem exists_bounded_aligned_half_six_vertex_slice_at_width {n r D : ℕ} (paths : Fin r → List (Fin n))
-    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
-    (nLarge : 3 ≤ n) (widthPos : 0 < D) (widths : 3*(∑ i, (paths i).length) ≤ n*D)
-    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
-      D) :
+/-- Select a small, heavy vertex support without changing arrival order. -/
+theorem exists_half_six_sparse_weighted_vertex_support {n r b : ℕ} (paths : Fin r → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (positive : 0 < b) (nLarge : b ≤ n) :
     let M := ∑ i, (paths i).length
-    ∃ kept : Finset (Fin n), ∃ shift : Fin n → Fin D,
-      let copies := shiftedListVertexPaths (keepVertexSetInRows paths kept) D (fun v => (shift v).val)
-      (univ.biUnion fun i => (copies i).toFinset).card ≤ n ∧
-      M ≤ 5*(∑ i, (copies i).length) ∧ (∑ i, (copies i).length) ≤ M ∧
-      (∀ i, (copies i).Nodup) ∧ HalfBridgeFree (Before copies) 6 ∧
-      ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ D := by
+    ∃ kept : Finset (Fin n),
+      let rows := keepVertexSetInRows paths kept
+      kept.card = n/b ∧ (∀ i, (rows i).Sublist (paths i)) ∧ (∀ i, (rows i).Nodup) ∧
+      M ≤ (2*b-1)*(∑ i, (rows i).length) ∧ (∑ i, (rows i).length) ≤ M := by
   let M := ∑ i, (paths i).length
   let weight (v : Fin n) := (occurrences (fun i => (paths i).toFinset) v).card
-  obtain ⟨kept,count,share⟩ := exists_third_weighted_support weight (by simpa only [Fintype.card_fin] using nLarge)
+  obtain ⟨kept,count,share⟩ := exists_sparse_weighted_support (b := b) weight positive (by simpa only [Fintype.card_fin] using nLarge)
   simp only [Fintype.card_fin] at count
   let rows := keepVertexSetInRows paths kept
   have sublist (i : Fin r) : (rows i).Sublist (paths i) := List.filter_sublist
@@ -167,8 +171,30 @@ theorem exists_bounded_aligned_half_six_vertex_slice_at_width {n r D : ℕ} (pat
     rw [← countMass]
     simp_rw [rankSupport,← sum_filter]
     rw [filter_mem_eq_inter,univ_inter]
-  have fifth : M ≤ 5*mass := by simpa only [total,massEq] using share
-  have within : mass ≤ M := sum_le_sum fun i _ => (sublist i).length_le
+  have retained : M ≤ (2*b-1)*mass := by simpa only [total,massEq] using share
+  exact ⟨kept,count,sublist,rowSimple,retained,sum_le_sum fun i _ => (sublist i).length_le⟩
+
+/-- Under the per-label rank interval test, one can retain a vertex
+slice carrying its sparse support weight share and split
+it inside the original vertex budget at a sufficiently wide degree cap. -/
+theorem exists_bounded_aligned_half_six_vertex_slice_at_width_with_fraction {n r D b : ℕ} (paths : Fin r → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (fraction : 3 ≤ b) (nLarge : b ≤ n) (widthPos : 0 < D) (widths : 3*(∑ i, (paths i).length) ≤ n*D)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      D) :
+    let M := ∑ i, (paths i).length
+    ∃ kept : Finset (Fin n), ∃ shift : Fin n → Fin D,
+      let copies := shiftedListVertexPaths (keepVertexSetInRows paths kept) D (fun v => (shift v).val)
+      (univ.biUnion fun i => (copies i).toFinset).card ≤ n ∧
+      D*(univ.biUnion fun i => (copies i).toFinset).card ≤ D*(n/b)+2*(∑ i, (copies i).length) ∧
+      M ≤ (2*b-1)*(∑ i, (copies i).length) ∧ (∑ i, (copies i).length) ≤ M ∧
+      (∀ i, (copies i).Nodup) ∧ HalfBridgeFree (Before copies) 6 ∧
+      ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ D := by
+  let M := ∑ i, (paths i).length
+  obtain ⟨kept,count,sublist,rowSimple,retained,within⟩ :=
+    exists_half_six_sparse_weighted_vertex_support paths simple (by omega : 0 < b) nLarge
+  let rows := keepVertexSetInRows paths kept
+  let mass := ∑ i, (rows i).length
   let beforeRows := Before rows
   have safeRows : HalfBridgeFree beforeRows 6 := by
     intro k fits bridge earlier
@@ -187,18 +213,44 @@ theorem exists_bounded_aligned_half_six_vertex_slice_at_width {n r D : ℕ} (pat
   have vertexDebit : D*(univ.biUnion fun i => (rows i).toFinset).card+2*mass ≤ D*n := by
     have vertexPart : D*(3*(univ.biUnion fun i => (rows i).toFinset).card) ≤ D*n := by
       apply Nat.mul_le_mul_left
-      omega
+      calc
+        _ ≤ b*(n/b) := Nat.mul_le_mul fraction (count ▸ sourceCount)
+        _ ≤ n := Nat.mul_div_le n b
     have massPart : 3*mass ≤ n*D := (Nat.mul_le_mul_left 3 within).trans widths
     nlinarith only [vertexPart,massPart]
   have fit : (univ.biUnion fun i => (copy i).toFinset).card ≤ n :=
     Nat.le_of_mul_le_mul_left ((shiftedListVertexPaths_support_charge rows rowSimple widthPos
       (fun v => (shift v).val) (fun v => (shift v).isLt) low).trans vertexDebit) widthPos
   have copiedMass : (∑ i, (copy i).length) = mass := by simp [copy,shiftedListVertexPaths,mass]
-  refine ⟨kept,shift,fit,?_,?_,?_,safe,shiftedListVertexPaths_degree_le rows D (fun v => (shift v).val) widthPos⟩
-  · exact copiedMass.symm ▸ fifth
+  refine ⟨kept,shift,fit,?_,?_,?_,?_,safe,shiftedListVertexPaths_degree_le rows D (fun v => (shift v).val) widthPos⟩
+  · rw [copiedMass]
+    exact (shiftedListVertexPaths_support_charge rows rowSimple widthPos
+      (fun v => (shift v).val) (fun v => (shift v).isLt) low).trans
+        (Nat.add_le_add_right (Nat.mul_le_mul_left D (count ▸ sourceCount)) _)
+  · exact copiedMass.symm ▸ retained
   · exact copiedMass.symm ▸ within
   · intro i
     exact (rowSimple i).map (fun _ _ eq => congrArg Prod.fst eq)
+
+/-- Under the per-label rank interval test, one can retain a vertex
+slice carrying at least a fifth of the original incidences and split
+it inside the original vertex budget at a sufficiently wide degree cap. -/
+theorem exists_bounded_aligned_half_six_vertex_slice_at_width {n r D : ℕ} (paths : Fin r → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (nLarge : 3 ≤ n) (widthPos : 0 < D) (widths : 3*(∑ i, (paths i).length) ≤ n*D)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      D) :
+    let M := ∑ i, (paths i).length
+    ∃ kept : Finset (Fin n), ∃ shift : Fin n → Fin D,
+      let copies := shiftedListVertexPaths (keepVertexSetInRows paths kept) D (fun v => (shift v).val)
+      (univ.biUnion fun i => (copies i).toFinset).card ≤ n ∧
+      M ≤ 5*(∑ i, (copies i).length) ∧ (∑ i, (copies i).length) ≤ M ∧
+      (∀ i, (copies i).Nodup) ∧ HalfBridgeFree (Before copies) 6 ∧
+      ∀ v, (occurrences (fun i => (copies i).toFinset) v).card ≤ D := by
+  obtain ⟨kept,shift,fit,_,retains,within,valid,safe,degrees⟩ :=
+    exists_bounded_aligned_half_six_vertex_slice_at_width_with_fraction (b := 3)
+      paths simple half le_rfl nLarge widthPos widths charge
+  exact ⟨kept,shift,fit,retains,within,valid,safe,degrees⟩
 
 /-- Under the per-label rank interval test, one can retain a vertex
 slice carrying at least a fifth of the original incidences and split

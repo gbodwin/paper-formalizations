@@ -3854,7 +3854,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Rank preservation for retained vertices](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L23)
   · [Interval charge under vertex restriction](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L33)
   · [Leave low-degree vertices at offset zero](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L254)
-  · [Aligned slice inside the original vertex budget](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L206).
+  · [Aligned slice inside the original vertex budget](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L258).
 
   After deleting incidences, compress each original arrival rank by
   counting the surviving occurrence ranks below it. At each vertex,
@@ -3877,8 +3877,28 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Arrival ranks after deleting incidences](OnlineReachabilityPreservers/HalfSixRowRankCompression.lean#L34)
   · [Interval charge after sublist restriction](OnlineReachabilityPreservers/HalfSixRowRankCompression.lean#L137)
   · [Fit the unmasked row count](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L36)
-  · [Fit the row count after any mask](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L54)
-  · [Retain one twenty-fifth within both budgets](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L72).
+  · [Fit the row count after any mask](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L65)
+  · [Retain one twenty-fifth within both budgets](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L76).
+
+  For \(n,p\ge12\) and \(M\ge529\max(n,p)\), keep one twelfth
+  of the arrivals and then one twelfth of the labels, rounding
+  both counts down. The weighted choices retain at least \(M/529\).
+  If the original per-vertex interval charge is below
+  \(\lfloor4\lfloor M/529\rfloor/n\rfloor\), the retained family
+  admits safe aligned copies at the degree width computed from
+  its own mass. Both original count budgets hold. At phase zero,
+  the rounded support charges together are at most eleven twelfths
+  of the retained mass. If the prescribed zero-phase joint mask marks at most
+  one twenty-fourth of that mass, the cleaner keeps at least
+  \(M/12696\) inside both budgets, with half-six exclusion and all
+  four output-average bounds. For \(p\le n^2\), the distinct
+  nonempty form retains \(M/(18\cdot12696)\).
+
+  [General weighted support bound](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L107)
+  · [Occupied rows decrease under erasure](OnlineReachabilityPreservers/HalfSixAlignedRectangle.lean#L53)
+  · [Retain one twenty-fourth after the mask and peeling](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L15)
+  · [Sparse rectangle and conditional output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L76)
+  · [Distinct nonempty output bounds](OnlineReachabilityPreservers/HalfSixSparseRectangle.lean#L214).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal

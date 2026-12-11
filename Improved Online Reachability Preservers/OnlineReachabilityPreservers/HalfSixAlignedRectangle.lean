@@ -49,21 +49,25 @@ private theorem fourfold_width_budget {b M : ℕ} (positive : 0 < b) (dense : b 
   have rem := Nat.mod_lt (4*M) positive
   exact ⟨Nat.div_pos (by omega) positive,by omega⟩
 
+/-- Erasing incidences only decreases the number of nonempty pieces. -/
+theorem maskedShiftedHalfSixOccupied_card_le_raw {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (offset : Fin r → ℕ) (original : Finset (Fin r × Fin n)) :
+    (maskedShiftedHalfSixOccupied rows (L := L) offset original).card ≤ occupiedShiftedHalfSixBlockCount rows L offset := by
+  apply card_le_card
+  intro j on
+  have nonempty := (mem_filter.mp on).2
+  refine mem_filter.mpr ⟨mem_univ _,?_⟩
+  intro empty
+  exact nonempty (List.sublist_nil.mp (empty ▸ maskedShiftedHalfSixBlocks_sublist rows offset original j))
+
 /-- An unmasked phase inside the path budget still fits after any
 incidence mask. -/
 theorem halfSix_mem_survivingPhaseAssignments_of_raw_fit {n p r L : ℕ}
     (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L)
     (fit : occupiedShiftedHalfSixBlockCount rows L (fun j => (offset j).val) ≤ p) :
-    offset ∈ halfSixSurvivingPhaseAssignments rows L p := by
-  refine mem_filter.mpr ⟨mem_univ _,?_⟩
-  apply le_trans (card_le_card ?_) fit
-  intro index on
-  obtain ⟨present,nonempty⟩ := mem_filter.mp on
-  refine mem_filter.mpr ⟨present,?_⟩
-  intro empty
-  have sub := maskedShiftedHalfSixBlocks_sublist rows (fun j => (offset j).val)
-    (halfSixJointPhaseMask rows offset) index
-  exact nonempty (List.sublist_nil.mp (empty ▸ sub))
+    offset ∈ halfSixSurvivingPhaseAssignments rows L p :=
+  mem_filter.mpr ⟨mem_univ _,(maskedShiftedHalfSixOccupied_card_le_raw rows
+    (fun j => (offset j).val) (halfSixJointPhaseMask rows offset)).trans fit⟩
 
 /-- Select a third of the arrivals and a third of the original labels
 by incidence mass. Under the local rank-interval condition, the copied
