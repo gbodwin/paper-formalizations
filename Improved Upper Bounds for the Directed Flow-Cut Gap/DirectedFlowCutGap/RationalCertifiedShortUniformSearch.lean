@@ -20,7 +20,7 @@ def constraints {n : Nat} (A : Adjacency n) (w : Weights n) : Finset (Edge n) :=
   let certified := certifiedLower A w
   (eligible A w).filter fun e => 2*(certified : ℚ≥0)*originalWeight A w e < 1
 
-private theorem cover {n : Nat} (A : Adjacency n) (w : Weights n) :
+theorem constraints_cover {n : Nat} (A : Adjacency n) (w : Weights n) :
     constrainedArcs (graph A) (weights w) ⊆ constraints A w := by
   intro e present
   obtain ⟨inSupport,needed⟩ := Finset.mem_filter.mp present
@@ -51,7 +51,7 @@ theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
   let α := efg n (totalEdgeWeight (graph A) (weights w))
   obtain ⟨R,positive,short,valid,law⟩ := edge_uniform_at_original_constrained_arc_count (graph A) (weights w)
   have bound : R.length ≤ (constraints A w).card+1 :=
-    short.trans (Nat.add_le_add_right (Finset.card_le_card (cover A w)) _)
+    short.trans (Nat.add_le_add_right (Finset.card_le_card (constraints_cover A w)) _)
   have good (X : Finset (Edge n)) (member : X ∈ R) : Good A w X ∧ X ⊆ eligible A w := by
     obtain ⟨canUse,meets⟩ := valid X member
     refine ⟨⟨canUse.trans (Finset.filter_subset _ _),?_⟩,(eligible_value A w).symm ▸ canUse⟩
