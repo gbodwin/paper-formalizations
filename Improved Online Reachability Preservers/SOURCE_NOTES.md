@@ -8151,6 +8151,18 @@ rectangle fitting and peeling for either bridge mode.
 · [Optimality among eligible forests](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L123)
 · [Fit the original budgets and caps](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L156).
 
+A fixed selected forest can be trimmed independently at each
+label. For copies of load \(b\) or \(b+1\), with \(a\) copies
+of load \(b\), the least total load of \(t\) selected copies is
+\(tb+(t-a)_+\). The largest feasible count can therefore be
+attained simultaneously at all labels within that forest. The
+smaller selections are still a forest, and their exact support
+saving gives a fitting criterion with the original degree cap.
+[Trim by a count cap](OnlineReachabilityPreservers/CappedForestTrimming.lean#L27)
+· [Least load for a fixed count](OnlineReachabilityPreservers/CappedForestTrimming.lean#L65)
+· [Largest count within the chosen forest](OnlineReachabilityPreservers/CappedForestTrimming.lean#L120)
+· [Fit the original caps and budgets](OnlineReachabilityPreservers/CappedForestTrimming.lean#L151).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
