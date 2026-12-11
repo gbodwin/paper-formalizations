@@ -2046,3 +2046,11 @@ division and row differences retain their existing scalar ledger.
 the original and processed graph, preserves the ordered fallback cuts, and
 returns the original optional literal frame and unread tape. Its recorded
 work bound retains the exhaustive inventory in each reached factor query.
+
+`MachineNormalizedProjectionRows` preserves the exact stored endpoint and
+row-difference words while using addressed rational normalization. The
+pivot solver accepts a kernel with proved row semantics and work bounds.
+`MachinePivotFactorSearch` uses the normalized kernel inside addressed
+bisection over supplied coordinates, a cut inventory and a positive cap.
+The bound retains the actual inventory and projected width growth. The
+unreduced products, sums and host row construction retain their ledgers.

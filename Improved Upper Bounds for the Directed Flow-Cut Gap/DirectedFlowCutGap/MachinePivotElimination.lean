@@ -71,14 +71,6 @@ private theorem tail_value {n : ℕ} (r : Row (n+1)) : (tailRow r).decode = r.de
   rw [Vector.getElem_ofFn]
   rfl
 
-def project {n : ℕ} (rows : List (Row (n+1))) : List (Row n) × ℕ :=
-  let selected := classify rows
-  let lowers := selected.lower.map MeasuredRationalRows.endpoint
-  let uppers := selected.upper.map MeasuredRationalRows.endpoint
-  let pairs := lowers.flatMap fun l => uppers.map fun u => MeasuredRationalRows.sub u.1 l.1
-  (selected.equal.map tailRow++pairs.map Prod.fst,
-    selected.work+(lowers.map Prod.snd).sum+(uppers.map Prod.snd).sum+(pairs.map Prod.snd).sum)
-
 private theorem endpoint_exact {n : ℕ} (r : Row (n+1)) :
     (MeasuredRationalRows.endpoint r).1.decode = r.decode.endpoint := by
   rw [MeasuredRationalRows.endpoint_value]
@@ -88,29 +80,58 @@ private theorem difference_exact {n : ℕ} (r s : Row n) :
     (MeasuredRationalRows.sub r s).1.decode = r.decode.sub s.decode :=
   MeasuredRationalRows.sub_value r s
 
-theorem project_value {n : ℕ} (rows : List (Row (n+1))) :
-    (project rows).1.map Row.decode = RationalFourierMotzkin.reduce (rows.map Row.decode) := by
+/-- Exact endpoint and difference kernels with width-sensitive work bounds. -/
+structure Arithmetic where
+  stepBudget : ℕ → ℕ
+  endpoint {n : ℕ} : Row (n+1) → Row n × ℕ
+  difference {n : ℕ} : Row n → Row n → Row n × ℕ
+  endpoint_value : ∀ {n : ℕ} (r : Row (n+1)), (endpoint r).1.decode = r.decode.endpoint
+  difference_value : ∀ {n : ℕ} (r s : Row n), (difference r s).1.decode = r.decode.sub s.decode
+  endpoint_bounds : ∀ {n width : ℕ} {r : Row (n+1)}, r.Fits width →
+    (endpoint r).1.Fits (3*width+2) ∧ (endpoint r).2 ≤ (n+1)*stepBudget width
+  difference_bounds : ∀ {n width : ℕ} {r s : Row n}, r.Fits width → s.Fits width →
+    (difference r s).1.Fits (3*width+2) ∧ (difference r s).2 ≤ (n+1)*stepBudget width
+
+private def recordedArithmetic : Arithmetic where
+  stepBudget := stepBudget
+  endpoint := MeasuredRationalRows.endpoint
+  difference := MeasuredRationalRows.sub
+  endpoint_value := endpoint_exact
+  difference_value := difference_exact
+  endpoint_bounds := MeasuredRationalRows.endpoint_bounds
+  difference_bounds := MeasuredRationalRows.sub_bounds
+
+def projectWith (arithmetic : Arithmetic) {n : ℕ} (rows : List (Row (n+1))) : List (Row n) × ℕ :=
+  let selected := classify rows
+  let lowers := selected.lower.map arithmetic.endpoint
+  let uppers := selected.upper.map arithmetic.endpoint
+  let pairs := lowers.flatMap fun l => uppers.map fun u => arithmetic.difference u.1 l.1
+  (selected.equal.map tailRow++pairs.map Prod.fst,
+    selected.work+(lowers.map Prod.snd).sum+(uppers.map Prod.snd).sum+(pairs.map Prod.snd).sum)
+
+theorem projectWith_value (arithmetic : Arithmetic) {n : ℕ} (rows : List (Row (n+1))) :
+    (projectWith arithmetic rows).1.map Row.decode = RationalFourierMotzkin.reduce (rows.map Row.decode) := by
   obtain ⟨equal,lower,upper⟩ := classify_value rows
-  simp only [project,RationalFourierMotzkin.reduce_unstored,List.map_append,List.map_flatMap,List.flatMap_map,
-    List.map_map,Function.comp_def,tail_value,difference_exact,endpoint_exact]
+  simp only [projectWith,RationalFourierMotzkin.reduce_unstored,List.map_append,List.map_flatMap,List.flatMap_map,
+    List.map_map,Function.comp_def,tail_value,arithmetic.difference_value,arithmetic.endpoint_value]
   rw [← equal,← lower,← upper]
   simp only [List.map_map,List.flatMap_map,Function.comp_def]
 
-def infeasible : (n : ℕ) → List (Row n) → Bool × ℕ
+def infeasibleWith (arithmetic : Arithmetic) : (n : ℕ) → List (Row n) → Bool × ℕ
   | 0,rows => MachineTerminalElimination.infeasible 0 rows
   | n+1,rows =>
-    let projected := project rows
-    let result := infeasible n projected.1
+    let projected := projectWith arithmetic rows
+    let result := infeasibleWith arithmetic n projected.1
     (result.1,projected.2+result.2)
 
-theorem infeasible_value (n : ℕ) (rows : List (Row n)) :
-    (infeasible n rows).1 = (MeasuredBinaryElimination.solve n rows).1.isNone := by
+theorem infeasibleWith_value (arithmetic : Arithmetic) (n : ℕ) (rows : List (Row n)) :
+    (infeasibleWith arithmetic n rows).1 = (MeasuredBinaryElimination.solve n rows).1.isNone := by
   induction n with
   | zero => exact MachineTerminalElimination.infeasible_value 0 rows
   | succ n prior =>
-    unfold infeasible
+    unfold infeasibleWith
     rw [prior,MeasuredBinaryElimination.solve_value,MeasuredBinaryElimination.solve_value,
-      RationalFourierMotzkin.solve_step,project_value,Option.isNone_map]
+      RationalFourierMotzkin.solve_step,projectWith_value,Option.isNone_map]
 
 private theorem classify_sublists {n : ℕ} (rows : List (Row (n+1))) :
     let result := classify rows
@@ -168,9 +189,9 @@ private def endpointWidth (width : ℕ) : ℕ := 3*width+2
 
 def projectionWidth (width : ℕ) : ℕ := endpointWidth (endpointWidth width)
 
-def projectionBudget (dimension count width : ℕ) : ℕ :=
-  count*(2*signBudget width+4)+count*((dimension+1)*stepBudget width)+
-    count*((dimension+1)*stepBudget width)+count*count*((dimension+1)*stepBudget (endpointWidth width))
+def projectionBudgetWith (arithmetic : Arithmetic) (dimension count width : ℕ) : ℕ :=
+  count*(2*signBudget width+4)+count*((dimension+1)*arithmetic.stepBudget width)+
+    count*((dimension+1)*arithmetic.stepBudget width)+count*count*((dimension+1)*arithmetic.stepBudget (endpointWidth width))
 
 private theorem tail_fit {n width : ℕ} {r : Row (n+1)} (fit : r.Fits width) :
     (tailRow r).Fits (projectionWidth width) := by
@@ -180,27 +201,27 @@ private theorem tail_fit {n width : ℕ} {r : Row (n+1)} (fit : r.Fits width) :
   rw [Vector.getElem_ofFn]
   exact BinaryFractionalWalkBounds.stored_mono (fit.2 i.succ) grows
 
-theorem project_bounds {n width : ℕ} (rows : List (Row (n+1))) (fits : ∀ r ∈ rows, r.Fits width) :
-    let projected := project rows
+theorem projectWith_bounds (arithmetic : Arithmetic) {n width : ℕ} (rows : List (Row (n+1))) (fits : ∀ r ∈ rows, r.Fits width) :
+    let projected := projectWith arithmetic rows
     projected.1.length ≤ rows.length+rows.length*rows.length ∧
     (∀ r ∈ projected.1, r.Fits (projectionWidth width)) ∧
-    projected.2 ≤ projectionBudget n rows.length width := by
+    projected.2 ≤ projectionBudgetWith arithmetic n rows.length width := by
   let selected := classify rows
-  let lowers := selected.lower.map MeasuredRationalRows.endpoint
-  let uppers := selected.upper.map MeasuredRationalRows.endpoint
-  let pairs := lowers.flatMap fun l => uppers.map fun u => MeasuredRationalRows.sub u.1 l.1
+  let lowers := selected.lower.map arithmetic.endpoint
+  let uppers := selected.upper.map arithmetic.endpoint
+  let pairs := lowers.flatMap fun l => uppers.map fun u => arithmetic.difference u.1 l.1
   obtain ⟨equal,lower,upper⟩ := classify_sublists rows
-  have lowEach (q) (h : q ∈ lowers) : q.1.Fits (endpointWidth width) ∧ q.2 ≤ (n+1)*stepBudget width := by
+  have lowEach (q) (h : q ∈ lowers) : q.1.Fits (endpointWidth width) ∧ q.2 ≤ (n+1)*arithmetic.stepBudget width := by
     obtain ⟨r,inside,rfl⟩ := List.mem_map.mp h
-    exact MeasuredRationalRows.endpoint_bounds (fits r (lower.subset inside))
-  have highEach (q) (h : q ∈ uppers) : q.1.Fits (endpointWidth width) ∧ q.2 ≤ (n+1)*stepBudget width := by
+    exact arithmetic.endpoint_bounds (fits r (lower.subset inside))
+  have highEach (q) (h : q ∈ uppers) : q.1.Fits (endpointWidth width) ∧ q.2 ≤ (n+1)*arithmetic.stepBudget width := by
     obtain ⟨r,inside,rfl⟩ := List.mem_map.mp h
-    exact MeasuredRationalRows.endpoint_bounds (fits r (upper.subset inside))
+    exact arithmetic.endpoint_bounds (fits r (upper.subset inside))
   have pairEach (q) (h : q ∈ pairs) : q.1.Fits (projectionWidth width) ∧
-      q.2 ≤ (n+1)*stepBudget (endpointWidth width) := by
+      q.2 ≤ (n+1)*arithmetic.stepBudget (endpointWidth width) := by
     obtain ⟨l,lo,inside⟩ := List.mem_flatMap.mp h
     obtain ⟨u,hi,rfl⟩ := List.mem_map.mp inside
-    exact MeasuredRationalRows.sub_bounds (highEach u hi).1 (lowEach l lo).1
+    exact arithmetic.difference_bounds (highEach u hi).1 (lowEach l lo).1
   have lowCount : lowers.length ≤ rows.length := by simpa only [lowers,List.length_map] using lower.length_le
   have highCount : uppers.length ≤ rows.length := by simpa only [uppers,List.length_map] using upper.length_le
   have pairsCount : pairs.length ≤ rows.length*rows.length := (pair_count ..).trans_le (Nat.mul_le_mul lowCount highCount)
@@ -216,38 +237,63 @@ theorem project_bounds {n width : ℕ} (rows : List (Row (n+1))) (fits : ∀ r �
     · obtain ⟨q,h,rfl⟩ := List.mem_map.mp combined
       exact (pairEach q h).1
   · have lowFee := (fee_bound lowers Prod.snd _ (fun q h => (lowEach q h).2)).trans
-      (Nat.mul_le_mul_right ((n+1)*stepBudget width) lowCount)
+      (Nat.mul_le_mul_right ((n+1)*arithmetic.stepBudget width) lowCount)
     have highFee := (fee_bound uppers Prod.snd _ (fun q h => (highEach q h).2)).trans
-      (Nat.mul_le_mul_right ((n+1)*stepBudget width) highCount)
+      (Nat.mul_le_mul_right ((n+1)*arithmetic.stepBudget width) highCount)
     have bothFee := (fee_bound pairs Prod.snd _ (fun q h => (pairEach q h).2)).trans
-      (Nat.mul_le_mul_right ((n+1)*stepBudget (endpointWidth width)) pairsCount)
+      (Nat.mul_le_mul_right ((n+1)*arithmetic.stepBudget (endpointWidth width)) pairsCount)
     exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (classify_paid rows fits) lowFee) highFee) bothFee
 
-def budget : ℕ → ℕ → ℕ → ℕ
+def budgetWith (arithmetic : Arithmetic) : ℕ → ℕ → ℕ → ℕ
   | 0,count,width => count*signBudget width
   | dimension+1,count,width =>
-    projectionBudget dimension count width + budget dimension (count+count*count) (projectionWidth width)
+    projectionBudgetWith arithmetic dimension count width + budgetWith arithmetic dimension (count+count*count) (projectionWidth width)
 
-private theorem budget_mono_rows (dimension : ℕ) {count cap : ℕ} (fits : count ≤ cap) (width : ℕ) :
-    budget dimension count width ≤ budget dimension cap width := by
+private theorem budgetWith_mono_rows (arithmetic : Arithmetic) (dimension : ℕ) {count cap : ℕ} (fits : count ≤ cap) (width : ℕ) :
+    budgetWith arithmetic dimension count width ≤ budgetWith arithmetic dimension cap width := by
   induction dimension generalizing count cap width with
   | zero => exact Nat.mul_le_mul_right _ fits
   | succ dimension previous =>
     have squared := Nat.mul_le_mul fits fits
     have inner := previous (Nat.add_le_add fits squared) (projectionWidth width)
-    unfold budget projectionBudget
+    unfold budgetWith projectionBudgetWith
     gcongr
 
-theorem infeasible_paid (dimension : ℕ) {width : ℕ} (positive : 1 ≤ width)
+theorem infeasibleWith_paid (arithmetic : Arithmetic) (dimension : ℕ) {width : ℕ} (positive : 1 ≤ width)
     (rows : List (Row dimension)) (fits : ∀ r ∈ rows, r.Fits width) :
-    (infeasible dimension rows).2 ≤ budget dimension rows.length width := by
+    (infeasibleWith arithmetic dimension rows).2 ≤ budgetWith arithmetic dimension rows.length width := by
   induction dimension generalizing width with
   | zero => exact MachineTerminalElimination.infeasible_paid 0 positive rows fits
   | succ dimension prior =>
-    obtain ⟨count,fields,fee⟩ := project_bounds rows fits
+    obtain ⟨count,fields,fee⟩ := projectWith_bounds arithmetic rows fits
     have widthPositive : 1 ≤ projectionWidth width := by unfold projectionWidth endpointWidth; omega
-    have child := (prior widthPositive (project rows).1 fields).trans
-      (budget_mono_rows dimension count (projectionWidth width))
+    have child := (prior widthPositive (projectWith arithmetic rows).1 fields).trans
+      (budgetWith_mono_rows arithmetic dimension count (projectionWidth width))
     exact Nat.add_le_add fee child
+
+abbrev project {n : ℕ} (rows : List (Row (n+1))) := projectWith recordedArithmetic rows
+abbrev projectionBudget := projectionBudgetWith recordedArithmetic
+abbrev infeasible := infeasibleWith recordedArithmetic
+abbrev budget := budgetWith recordedArithmetic
+
+theorem project_value {n : ℕ} (rows : List (Row (n+1))) :
+    (project rows).1.map Row.decode = RationalFourierMotzkin.reduce (rows.map Row.decode) :=
+  projectWith_value recordedArithmetic rows
+
+theorem project_bounds {n width : ℕ} (rows : List (Row (n+1))) (fits : ∀ r ∈ rows, r.Fits width) :
+    let projected := project rows
+    projected.1.length ≤ rows.length+rows.length*rows.length ∧
+    (∀ r ∈ projected.1, r.Fits (projectionWidth width)) ∧
+    projected.2 ≤ projectionBudget n rows.length width :=
+  projectWith_bounds recordedArithmetic rows fits
+
+theorem infeasible_value (n : ℕ) (rows : List (Row n)) :
+    (infeasible n rows).1 = (MeasuredBinaryElimination.solve n rows).1.isNone :=
+  infeasibleWith_value recordedArithmetic n rows
+
+theorem infeasible_paid (dimension : ℕ) {width : ℕ} (positive : 1 ≤ width)
+    (rows : List (Row dimension)) (fits : ∀ r ∈ rows, r.Fits width) :
+    (infeasible dimension rows).2 ≤ budget dimension rows.length width :=
+  infeasibleWith_paid recordedArithmetic dimension positive rows fits
 
 end DirectedFlowCutGap.MachinePivotElimination
