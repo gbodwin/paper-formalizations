@@ -3549,6 +3549,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1370)
   · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1424).
 
+  If the required corner pairs span at most \(S\le L\) positions,
+  mark the last \(S\) positions before each boundary with an occupied
+  successor. Each crossing pair loses its left endpoint. The number
+  of marked incidences is at most \(S\sum_i\lfloor(\ell_i-1)/L\rfloor\),
+  where \(\ell_i\) is the original row length and subtraction is
+  truncated on empty rows. In the same charge inequality, this bound
+  can supply the incidence cost directly from row lengths and corner
+  spans. Both output forms keep the same retention and caps.
+
+  [Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1467)
+  · [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1491)
+  · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1536)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1562).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
