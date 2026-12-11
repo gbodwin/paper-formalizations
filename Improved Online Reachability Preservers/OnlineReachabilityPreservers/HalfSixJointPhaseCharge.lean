@@ -1492,4 +1492,142 @@ theorem halfSixGroupedRankPairDebit_eq_cross_group_of_alignment {n r c L : ℕ}
     simp [same,count]
   · rw [ite_eq_right same,ite_eq_left same]
 
+/-- Any relative translation costs at least the excess of forward
+crossing phases over reverse crossing phases. -/
+theorem span_difference_le_commonPhaseCrossingOnlyCount
+    {L a b c d : ℕ} (positive : 0 < L) (forward : a ≤ b) (reverse : c ≤ d) :
+    min L (b-a)-min L (d-c) ≤ commonPhaseCrossingOnlyCount L a b c d := by
+  let F := univ.filter fun s : Fin L => (a+s.val)/L ≠ (b+s.val)/L
+  let R := univ.filter fun s : Fin L => (c+s.val)/L ≠ (d+s.val)/L
+  have subset : F ⊆ (F \ R) ∪ R := by
+    intro s hit
+    by_cases inside : s ∈ R
+    · exact mem_union_right _ inside
+    · exact mem_union_left _ (mem_sdiff.mpr ⟨hit,inside⟩)
+  have sum := (card_le_card subset).trans (card_union_le (F \ R) R)
+  have Fcard : F.card = min L (b-a) := phasedComparison_crossing_count positive forward
+  have Rcard : R.card = min L (d-c) := phasedComparison_crossing_count positive reverse
+  have form :
+      (univ.filter fun s : Fin L => (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) =
+        F \ R := by
+    ext s
+    simp only [F,R,mem_filter,mem_univ,true_and,mem_sdiff,not_not]
+  have loss := phasedComparison_crossing_only_count positive forward reverse
+  rw [form] at loss
+  rw [Fcard,Rcard,loss] at sum
+  omega
+
+/-- Aligning the starting residues attains the minimum possible
+one-way crossing count for the prescribed two rank spans. -/
+theorem commonPhaseCrossingOnlyCount_eq_span_difference_of_alignment
+    {L a b c d : ℕ} (positive : 0 < L) (forward : a ≤ b) (reverse : c ≤ d)
+    (residue : a%L = c%L) :
+    commonPhaseCrossingOnlyCount L a b c d = min L (b-a)-min L (d-c) :=
+  (phasedComparison_crossing_only_count positive forward reverse).symm.trans
+    (phasedComparison_crossing_only_count_of_equal_start_residue positive forward reverse residue)
+
+/-- If either comparison crosses at every phase, its starting
+residue has no effect on the one-way crossing count. -/
+theorem commonPhaseCrossingOnlyCount_eq_span_difference_of_saturation
+    {L a b c d : ℕ} (positive : 0 < L) (forward : a ≤ b) (reverse : c ≤ d)
+    (saturated : L ≤ b-a ∨ L ≤ d-c) :
+    commonPhaseCrossingOnlyCount L a b c d = min L (b-a)-min L (d-c) := by
+  apply Nat.le_antisymm _ (span_difference_le_commonPhaseCrossingOnlyCount positive forward reverse)
+  have bound := phasedComparison_crossing_only_count_le positive forward reverse
+  rw [phasedComparison_crossing_only_count positive forward reverse] at bound
+  rcases saturated with wide | wide
+  · rw [min_eq_left wide]
+    split at bound <;> omega
+  · rw [min_eq_left wide, Nat.sub_eq_zero_of_le (min_le_left _ _)]
+    rw [min_eq_left wide, Nat.sub_self, _root_.min_zero] at bound
+    split at bound <;> omega
+
+/-- The pairwise lower bound for a fixed grouping. Within a group
+each ordered reversal costs at least the excess of its clipped
+forward span over its clipped reverse span. -/
+noncomputable def halfSixGroupedSpanDifferenceDebit {n r c : ℕ}
+    (rows : Fin r → List (Fin n)) (group : Fin r → Fin c) (L : ℕ) : ℕ :=
+  halfSixCrossGroupRankPairDebit rows group L +
+    L*(∑ e ∈ (halfSixOppositePhaseCases rows).filter (fun e => group e.1 = group e.2.1),
+      (min L ((rows e.1).idxOf e.2.2.2-(rows e.1).idxOf e.2.2.1) -
+        min L ((rows e.2.1).idxOf e.2.2.1-(rows e.2.1).idxOf e.2.2.2)))
+
+private theorem halfSixGroupedSpanDifferenceDebit_eq_sum {n r c : ℕ}
+    (rows : Fin r → List (Fin n)) (group : Fin r → Fin c) (L : ℕ) :
+    halfSixGroupedSpanDifferenceDebit rows group L =
+      L*(∑ e ∈ halfSixCornerPhaseCases rows, min L ((rows e.1).idxOf e.2.2-(rows e.1).idxOf e.2.1)) +
+        ∑ e ∈ halfSixOppositePhaseCases rows,
+          let forward := min L ((rows e.1).idxOf e.2.2.2-(rows e.1).idxOf e.2.2.1)
+          let reverse := min L ((rows e.2.1).idxOf e.2.2.1-(rows e.2.1).idxOf e.2.2.2)
+          if group e.1 = group e.2.1 then L*(forward-reverse) else forward*(L-reverse) := by
+  unfold halfSixGroupedSpanDifferenceDebit halfSixCrossGroupRankPairDebit
+  dsimp only
+  rw [add_assoc]
+  simp only [Finset.sum_filter, Finset.mul_sum, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro e _
+  by_cases same : group e.1 = group e.2.1 <;> simp [same]
+
+theorem halfSixGroupedSpanDifferenceDebit_le_rank_pair_debit {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) :
+    halfSixGroupedSpanDifferenceDebit rows group L ≤ halfSixGroupedRankPairDebit rows fixed group := by
+  rw [halfSixGroupedSpanDifferenceDebit_eq_sum]
+  unfold halfSixGroupedRankPairDebit
+  dsimp only
+  apply Nat.add_le_add_left
+  apply Finset.sum_le_sum
+  intro e on
+  obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+  by_cases same : group e.1 = group e.2.1
+  · rw [ite_eq_left same, ite_eq_left same]
+    apply Nat.mul_le_mul_left
+    have bound := span_difference_le_commonPhaseCrossingOnlyCount positive
+      (Nat.add_le_add_right forward.2.2.le (fixed e.1).val)
+      (Nat.add_le_add_right reverse.2.2.le (fixed e.2.1).val)
+    simpa only [Nat.add_sub_add_right] using bound
+  · rw [ite_eq_right same, ite_eq_right same]
+
+/-- Origins only need to align reversal pairs having two spans
+strictly shorter than the width. -/
+def HalfSixShortOppositeStartsAligned {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) : Prop :=
+  ∀ i j x y, HalfSixWithinGroupOppositePair rows group i j x y →
+    (rows i).idxOf y-(rows i).idxOf x < L →
+    (rows j).idxOf x-(rows j).idxOf y < L →
+    ((rows i).idxOf x+(fixed i).val)%L = ((rows j).idxOf y+(fixed j).val)%L
+
+theorem halfSixGroupedRankPairDebit_eq_span_difference_of_short_alignment {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) (aligned : HalfSixShortOppositeStartsAligned rows fixed group) :
+    halfSixGroupedRankPairDebit rows fixed group = halfSixGroupedSpanDifferenceDebit rows group L := by
+  rw [halfSixGroupedSpanDifferenceDebit_eq_sum]
+  unfold halfSixGroupedRankPairDebit
+  dsimp only
+  congr 1
+  apply Finset.sum_congr rfl
+  intro e on
+  obtain ⟨different,forward,reverse⟩ := (mem_filter.mp on).2
+  by_cases same : group e.1 = group e.2.1
+  · rw [ite_eq_left same, ite_eq_left same]
+    apply congrArg (L*·)
+    have first := Nat.add_le_add_right forward.2.2.le (fixed e.1).val
+    have second := Nat.add_le_add_right reverse.2.2.le (fixed e.2.1).val
+    by_cases short :
+        (rows e.1).idxOf e.2.2.2-(rows e.1).idxOf e.2.2.1 < L ∧
+        (rows e.2.1).idxOf e.2.2.1-(rows e.2.1).idxOf e.2.2.2 < L
+    · have starts := aligned e.1 e.2.1 e.2.2.1 e.2.2.2 ⟨same,different,forward,reverse⟩ short.1 short.2
+      simpa only [Nat.add_sub_add_right] using
+        commonPhaseCrossingOnlyCount_eq_span_difference_of_alignment positive first second starts
+    · have saturated := not_and_or.mp short
+      simp only [not_lt] at saturated
+      have saturatedShifted :
+          L ≤ (rows e.1).idxOf e.2.2.2+(fixed e.1).val-((rows e.1).idxOf e.2.2.1+(fixed e.1).val) ∨
+          L ≤ (rows e.2.1).idxOf e.2.2.1+(fixed e.2.1).val-((rows e.2.1).idxOf e.2.2.2+(fixed e.2.1).val) := by
+        simpa only [Nat.add_sub_add_right] using saturated
+      simpa only [Nat.add_sub_add_right] using
+        commonPhaseCrossingOnlyCount_eq_span_difference_of_saturation positive first second saturatedShifted
+  · rw [ite_eq_right same, ite_eq_right same]
+
 end OnlineReachabilityPreservers

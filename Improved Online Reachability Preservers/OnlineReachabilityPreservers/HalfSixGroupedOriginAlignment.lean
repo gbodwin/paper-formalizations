@@ -204,4 +204,13 @@ theorem regularization_list_output_average_half_six_of_aligned_group_origins
   rw [halfSixGroupedRankPairDebit_eq_cross_group_of_alignment rows fixed group positive alignment]
   exact debit
 
+theorem translatedStartResidues_eq_of_origin_difference {L : ℕ} [NeZero L]
+    {a b : ℕ} {u v : Fin L} (step : u+(halfSixStartResidue a-halfSixStartResidue b) = v) :
+    (a+u.val)%L = (b+v.val)%L := by
+  have residues : halfSixStartResidue a+u = halfSixStartResidue b+v := by
+    rw [← step]
+    abel
+  have values := congrArg Fin.val residues
+  simpa only [halfSixStartResidue,Fin.val_add,Nat.mod_add_mod] using values
+
 end OnlineReachabilityPreservers

@@ -4077,6 +4077,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [No aligned origins for the single group](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L79)
   · [The original family meets the caps](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L96).
 
+  For each ordered reversal in one group, the pair charge is at least
+  the excess of its clipped forward span over its clipped reverse
+  span. It equals that excess when the starts align or when either
+  span reaches the block width. The group's rank-pair bound therefore
+  attains its minimum if the origin constraints on pairs with two
+  short spans can be satisfied. The minimum includes the corner and
+  cross-group terms. The cleaning criterion adds the rounded row and
+  vertex charges.
+
+  [Phase count under saturation](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1531)
+  · [Lower bound for every choice of origins](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1572)
+  · [Attainment by aligning short spans](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1601)
+  · [Closed-walk criterion on short pairs](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L32)
+  · [Cleaning from the minimum pair charge](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

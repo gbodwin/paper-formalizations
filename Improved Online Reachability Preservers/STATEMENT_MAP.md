@@ -5995,6 +5995,21 @@ row length four and meets all four output-average caps.
 · [No aligned origins for the single group](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L79)
 · [The original family meets the caps](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L96).
 
+The fixed-group pair bound separates corner and cross-group terms
+from the ordered excesses of clipped spans on same-group
+comparisons. This gives a lower bound for all row origins and
+an attained minimum under the short-pair alignment condition.
+The same-group edge requirements include only pairs whose two
+spans are strictly shorter than the width. Balance on closed
+walks, or a forest with skew weights, suffices for the required
+origins. The original width, row-count, degree and rounded
+retention hypotheses remain in the output-average theorem.
+[Fixed-group lower bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1572)
+· [Attainment by aligning short spans](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1601)
+· [Short comparison edge data](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L11)
+· [Closed-walk criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L32)
+· [Rounded output-average criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

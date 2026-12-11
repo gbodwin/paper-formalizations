@@ -3981,6 +3981,22 @@ row length four and meets all four output-average caps.
 · [No aligned origins for the single group](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L79)
 · [The original family meets the caps](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L96).
 
+The pair-debit criterion permits unequal spans. For an ordered
+reversal, the one-way crossing count is bounded below by the
+positive part of the difference of the two clipped spans. Equal starting
+residues attain that bound. When either span reaches the width,
+at least one crossing set is the whole phase space and the
+same bound holds with equality for every relative origin. This
+leaves only comparisons with two short spans in the graph of
+required differences. The phase-profile mask still uses a union
+of marked incidences, so the rank-pair debit bounds its mean
+after multiplication by the square of the width.
+[One-way crossing lower bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1497)
+· [Phase count under saturation](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1531)
+· [Attainment by aligning short spans](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1601)
+· [Origins on a forest of short comparisons](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L40)
+· [Rounded output-average criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
