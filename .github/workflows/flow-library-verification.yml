@@ -409,6 +409,9 @@ jobs:
       - name: Check exact original graph factor search
         if: github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineGraphFactorSearchSmoke.lean"
+      - name: Check addressed rational normalization
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineRationalNormalizeSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |

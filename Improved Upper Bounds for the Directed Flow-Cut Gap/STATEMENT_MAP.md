@@ -2030,3 +2030,10 @@ terminal sign checks. The trial allowance keeps the exhaustive inventory
 length. The setup allowance uses the earlier indexed setup bound and the
 addressed search allowance. Parsing and the host-ledger operations retain
 their existing cost models.
+
+`MachineNaturalGcd` preserves the literal binary Euclidean output even on
+padded words. `MachineRationalNormalize` reduces a stored positive-denominator
+fraction with addressed GCD and exact division. The unsigned and signed
+results agree with the previous normalized words and preserve the stored sign
+of zero. A degree-five bound covers the recorded addressed calls. The host
+still sequences the word calls and prepares their inputs.
