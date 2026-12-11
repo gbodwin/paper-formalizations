@@ -8008,14 +8008,29 @@ and interval conditions are hypotheses for this cleaning.
 [Exact degree after discarding unused support](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L13)
 · [Cleaning under the occupied count and cap conditions](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L64).
 
-The rounded upper caps alone suffice if the occupied support counts
-are within four thirds of the original budgets and the selected mass
+For positive original budgets at most \(M\), the rounded upper caps
+alone suffice if the occupied support counts are within four thirds
+of the original budgets and the selected mass
 \(K\) has enough room for peeling. For reference mass \(M\) and
 retention parameter \(r\), the sufficient inequality is
 \(8(r+2)M\le9rK\), with \(K\le M\). Rectangle restriction and
 peeling then meet both original budgets and all four original caps
 while retaining at least \(M/r\). At \(K=M\) one may take \(r=16\).
 [Cleaning with support expansion and peeling](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L141).
+
+Vertices of different layers may use the same labels. Map each layer
+injectively into the common label set and make the incidence graph
+between layers and their mapped supports. A bridge can change layers
+only at a label occurring in a nontrivial row of both. For each such
+pair, it suffices that one of its layer vertices lie on no support cycle
+of length at most twice the cutoff. This also permits short support
+cycles through layers that contribute only singleton rows. Global
+girth above twice the cutoff implies the condition. Projection within
+a layer preserves row arrival order and either supplied exclusion, and
+the embeddings preserve simple rows and incidence mass.
+[Preservation under vertex embeddings](OnlineReachabilityPreservers/LayerSupportGluing.lean#L13)
+· [Gluing at shared labels of nontrivial rows](OnlineReachabilityPreservers/LayerSupportGluing.lean#L76)
+· [Girth criterion](OnlineReachabilityPreservers/LayerSupportGluing.lean#L152).
 
 ### Arrival order of shared later terminal rows
 
