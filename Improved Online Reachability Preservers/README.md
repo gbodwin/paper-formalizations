@@ -4122,6 +4122,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
   · [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
 
+  The exact grouped cost can also be written using ranks and
+  intervals. The farthest protected endpoint gives all corner phases
+  for an incidence. After fixing the source phase, keep the nearest
+  eligible reverse predecessor on each target row. Each of these
+  reverse comparisons survives in a union of at most two phase
+  intervals. Take their union within each group. The source group
+  uses its fixed phase. Each other group contributes the fraction of
+  phases outside its union. The resulting mean and rounded cost equal
+  the costs above.
+
+  [Corner phases from the maximum span](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1873)
+  · [Nearest eligible reverse predecessor](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1907)
+  · [Reverse survival intervals](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1983)
+  · [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
+  · [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

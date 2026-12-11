@@ -4030,6 +4030,22 @@ hypotheses and output of the grouped rounded cleaning theorem.
 · [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
 · [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
 
+For a protected corner at a fixed source incidence, all crossing
+events are nested. Their union has size equal to the largest clipped
+rank span. After fixing a source group phase, some eligible reverse
+comparison on another row survives exactly when the nearest eligible
+predecessor stays in its endpoint’s block. Translate both ranks by
+the target row origin. The survival phases lie in the intervals
+before and after residue wrap. Test the fixed source phase in its
+group’s union. For every other group divide the number of phases
+outside the union over its rows by the width.
+
+[Corner phases from the maximum span](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1873)
+· [Nearest eligible reverse predecessor](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1907)
+· [Reverse survival intervals](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1983)
+· [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
+· [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

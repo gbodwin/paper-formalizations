@@ -64,4 +64,17 @@ theorem regularization_list_output_average_half_six_of_grouped_endpoint_cost
   exact regularization_list_output_average_half_six_of_grouped_rounded_charge
     rows simple half positive fixed group rowSupport width degree fits
 
+/-- Evaluating the rounded cost from ranks uses the same support
+fees as evaluating the mask over all grouped translations. -/
+theorem halfSixGroupedEndpointRoundedCost_eq_rank_endpoint_sum {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (D : ℕ) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) :
+    halfSixGroupedEndpointRoundedCost rows D fixed group =
+      L*halfSixGroupedRankEndpointSum rows fixed group +
+        (L*(((D-1)/4)*(univ.biUnion fun i => (rows i).toFinset).card) +
+          ((L-1)/4)*(∑ i, if rows i = [] then 0 else L+(rows i).length-1) : ℕ) := by
+  unfold halfSixGroupedEndpointRoundedCost
+  rw [← halfSixGroupedPhaseMean_eq_endpoint_probabilities rows fixed group positive,
+    halfSixGroupedPhaseMean_eq_rank_endpoint_sum rows fixed group positive]
+
 end OnlineReachabilityPreservers

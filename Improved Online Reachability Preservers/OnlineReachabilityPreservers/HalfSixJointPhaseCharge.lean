@@ -1825,4 +1825,310 @@ theorem halfSixGroupedPhaseMean_eq_endpoint_probabilities {n r c L : ℕ}
   rw [← @finitePhaseProbability_complement T inferInstance realization (event (i,x)), absent, conditioned]
   simp only [halfSixGroupedEndpointPhaseProbability,Fintype.card_fin]
 
+/-- The longest protected comparison starting at this incidence. -/
+noncomputable def halfSixCornerMaximumSpan {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (i : Fin r) (x : Fin n) : ℕ :=
+  (univ.filter fun y => ThreeBridgeCornerPairOn rows i x y).sup
+    (fun y => (rows i).idxOf y-(rows i).idxOf x)
+
+/-- Protected comparisons with the same first endpoint cross in
+nested phase sets, so their union is the crossing event at the
+farthest protected endpoint. -/
+theorem exists_group_corner_crosses_iff_maximum_span {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (i : Fin r) (x : Fin n) (s : Fin L) :
+    (∃ y, groupPhaseCrosses rows fixed i s x y ∧ ThreeBridgeCornerPairOn rows i x y) ↔
+     let start := (rows i).idxOf x + (shiftedGroupRowPhase (fixed i) s).val
+     start/L ≠ (start+halfSixCornerMaximumSpan rows i x)/L := by
+  let offset := (shiftedGroupRowPhase (fixed i) s).val
+  let start := (rows i).idxOf x+offset
+  let corners := univ.filter fun y => ThreeBridgeCornerPairOn rows i x y
+  let span y := (rows i).idxOf y-(rows i).idxOf x
+  change _ ↔ start/L ≠ (start+corners.sup span)/L
+  constructor
+  · rintro ⟨y,cross,corner⟩ equal
+    have order : (rows i).idxOf x ≤ (rows i).idxOf y := corner.before.2.2.le
+    have bound : span y ≤ corners.sup span := le_sup (mem_filter.mpr ⟨mem_univ _,corner⟩)
+    have rank : (rows i).idxOf y+offset = start+span y := by dsimp [start,span]; omega
+    have step : start ≤ start+span y := Nat.le_add_right _ _
+    have upper : start+span y ≤ start+corners.sup span := Nat.add_le_add_left bound _
+    change start/L ≠ ((rows i).idxOf y+offset)/L at cross
+    rw [rank] at cross
+    exact cross (Nat.le_antisymm (Nat.div_le_div_right step) (equal ▸ Nat.div_le_div_right upper))
+  · intro cross
+    have someCorner : corners.Nonempty := by
+      apply Finset.nonempty_iff_ne_empty.mpr
+      intro empty
+      apply cross
+      rw [empty,Finset.sup_empty]
+      simp
+    obtain ⟨y,on,maximal⟩ := Finset.exists_mem_eq_sup corners someCorner span
+    have corner : ThreeBridgeCornerPairOn rows i x y := (mem_filter.mp on).2
+    have order : (rows i).idxOf x ≤ (rows i).idxOf y := corner.before.2.2.le
+    have rank : start+span y = (rows i).idxOf y+offset := by dsimp [start,span]; omega
+    rw [maximal,rank] at cross
+    exact ⟨y,cross,corner⟩
+
+/-- The union of all protected cuts starting at a single incidence
+marks exactly its largest clipped protected rank span of phases. -/
+theorem card_group_corner_crosses_eq_maximum_span {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (i : Fin r) (x : Fin n) (positive : 0 < L) :
+    (univ.filter fun s => ∃ y, groupPhaseCrosses rows fixed i s x y ∧
+      ThreeBridgeCornerPairOn rows i x y).card = min L (halfSixCornerMaximumSpan rows i x) := by
+  let a := (rows i).idxOf x
+  let b := a+halfSixCornerMaximumSpan rows i x
+  let origin := (fixed i).val
+  have order : a ≤ b := Nat.le_add_right _ _
+  have count := phasedComparison_crossing_count positive (Nat.add_le_add_right order origin)
+  have span : b+origin-(a+origin) = halfSixCornerMaximumSpan rows i x := by
+    simp only [b,Nat.add_sub_add_right,Nat.add_sub_cancel_left]
+  rw [span] at count
+  rw [← count]
+  apply congrArg Finset.card
+  ext s
+  simp only [mem_filter,mem_univ,true_and]
+  rw [exists_group_corner_crosses_iff_maximum_span rows fixed i x s]
+  simpa only [a,b,origin,shiftedGroupRowPhase,Nat.add_comm s.val (fixed i).val,Nat.add_right_comm,
+    Nat.add_assoc] using (comparison_crosses_at_rotated_rank (a := a) (b := b) positive (fixed i) s)
+
+/-- The reverse predecessor closest to the target endpoint on a
+specified target row, among comparisons already cut on the source. -/
+noncomputable def halfSixClosestReversePredecessor {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L)
+    (i : Fin r) (x : Fin n) (sourcePhase : Fin L) (j : Fin r) : Option ℕ :=
+  let candidates := univ.filter fun y => groupPhaseCrosses rows fixed i sourcePhase x y ∧
+    Before rows i x y ∧ Before rows j y x
+  if found : candidates.Nonempty then
+    some (candidates.sup' found fun y => (rows j).idxOf y)
+  else none
+
+/-- A reverse comparison can survive on a target row exactly when
+the closest eligible reverse predecessor stays with its endpoint.
+The eligibility of a predecessor uses the fixed source phase. -/
+theorem group_phase_opposite_exists_iff_closest_reverse {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L)
+    (i : Fin r) (x : Fin n) (s : Fin L) (j : Fin r) (t : Fin L) :
+    (∃ y, groupPhaseCrosses rows fixed i s x y ∧ Before rows i x y ∧ Before rows j y x ∧
+      ¬ groupPhaseCrosses rows fixed j t y x) ↔
+    ∃ rank, halfSixClosestReversePredecessor rows fixed i x s j = some rank ∧
+      (rank+(shiftedGroupRowPhase (fixed j) t).val)/L =
+        ((rows j).idxOf x+(shiftedGroupRowPhase (fixed j) t).val)/L := by
+  let candidates := univ.filter fun y => groupPhaseCrosses rows fixed i s x y ∧
+    Before rows i x y ∧ Before rows j y x
+  let offset := (shiftedGroupRowPhase (fixed j) t).val
+  let atRank y := (rows j).idxOf y
+  have eligible {y} : y ∈ candidates ↔
+      groupPhaseCrosses rows fixed i s x y ∧ Before rows i x y ∧ Before rows j y x := by
+    simp [candidates]
+  by_cases found : candidates.Nonempty
+  · obtain ⟨closest,on,maximal⟩ := Finset.exists_mem_eq_sup' found atRank
+    have antecedent := eligible.mp on
+    have last : atRank closest ≤ (rows j).idxOf x := antecedent.2.2.2.2.le
+    have selection : halfSixClosestReversePredecessor rows fixed i x s j = some (atRank closest) := by
+      unfold halfSixClosestReversePredecessor
+      rw [dite_eq_left found,maximal]
+    rw [selection]
+    constructor
+    · rintro ⟨y,cross,forward,reverse,live⟩
+      have bound : atRank y ≤ atRank closest :=
+        (Finset.le_sup' atRank (eligible.mpr ⟨cross,forward,reverse⟩)).trans_eq maximal
+      have low : (atRank y+offset)/L ≤ (atRank closest+offset)/L :=
+        Nat.div_le_div_right (Nat.add_le_add_right bound offset)
+      have high : (atRank closest+offset)/L ≤ ((rows j).idxOf x+offset)/L :=
+        Nat.div_le_div_right (Nat.add_le_add_right last offset)
+      have same : (atRank y+offset)/L = ((rows j).idxOf x+offset)/L := not_ne_iff.mp live
+      exact ⟨atRank closest,rfl,Nat.le_antisymm high (same ▸ low)⟩
+    · rintro ⟨rank,eq,same⟩
+      have rank_eq := Option.some.inj eq
+      rw [← rank_eq] at same
+      exact ⟨closest,antecedent.1,antecedent.2.1,antecedent.2.2,not_ne_iff.mpr same⟩
+  · have none : halfSixClosestReversePredecessor rows fixed i x s j = none := by
+      unfold halfSixClosestReversePredecessor
+      rw [dite_eq_right found]
+    rw [none]
+    constructor
+    · rintro ⟨y,cross,forward,reverse,_⟩
+      exact (found ⟨y,eligible.mpr ⟨cross,forward,reverse⟩⟩).elim
+    · rintro ⟨_,eq,_⟩
+      cases eq
+
+
+theorem halfSixClosestReversePredecessor_lt {n r L : ℕ}
+    {rows : Fin r → List (Fin n)} {fixed : Fin r → Fin L}
+    {i : Fin r} {x : Fin n} {s : Fin L} {j : Fin r} {rank : ℕ}
+    (selected : halfSixClosestReversePredecessor rows fixed i x s j = some rank) :
+    rank < (rows j).idxOf x := by
+  unfold halfSixClosestReversePredecessor at selected
+  dsimp only at selected
+  split at selected
+  · rename_i found
+    have eq := Option.some.inj selected
+    obtain ⟨y, on, maximal⟩ := Finset.exists_mem_eq_sup' found (fun y => (rows j).idxOf y)
+    rw [← eq, maximal]
+    exact (mem_filter.mp on).2.2.2.2.2
+  · contradiction
+
+/-- Phases where the endpoints of an ordered comparison stay in one
+block. The two intervals split at the wrap of the start residue. -/
+def comparisonSurvivalPhaseResidues (L a b : ℕ) : Finset ℕ :=
+  let start := a % L
+  let limit := L - min L (b - a)
+  Ico 0 (limit - start) ∪ Ico (L - start) (min L (L - start + limit))
+
+theorem comparisonSurvivalPhaseResidues_lt {L a b u : ℕ}
+    (on : u ∈ comparisonSurvivalPhaseResidues L a b) : u < L := by
+  simp only [comparisonSurvivalPhaseResidues, mem_union, mem_Ico, lt_min_iff] at on
+  have limit : L - min L (b - a) ≤ L := Nat.sub_le _ _
+  omega
+
+theorem mem_comparisonSurvivalPhaseResidues_iff {L a b : ℕ} (positive : 0 < L)
+    (ordered : a ≤ b) (s : Fin L) :
+    s.val ∈ comparisonSurvivalPhaseResidues L a b ↔ (a + s.val)/L = (b + s.val)/L := by
+  let start := a % L
+  let limit := L - min L (b - a)
+  have startLt : start < L := Nat.mod_lt _ positive
+  have limitLe : limit ≤ L := Nat.sub_le _ _
+  have threshold := (phasedComparison_crosses_iff_mem_residues positive ordered s).not
+  rw [not_ne_iff, mem_Ico, not_and_or] at threshold
+  have rankLt := Nat.mod_lt (a + s.val) positive
+  have reduction : (a + s.val) % L = (start + s.val) % L :=
+    (Nat.mod_add_mod a L s.val).symm
+  rw [reduction] at threshold
+  rw [threshold]
+  change s.val ∈ Ico 0 (limit - start) ∪ Ico (L - start) (min L (L - start + limit)) ↔ _
+  simp only [mem_union, mem_Ico, lt_min_iff, Nat.zero_le, true_and]
+  have residueLt := Nat.mod_lt (start + s.val) positive
+  have phaseLt := s.isLt
+  by_cases wraps : L ≤ start + s.val
+  · rw [Nat.mod_eq_sub_mod wraps, Nat.mod_eq_of_lt (show start + s.val - L < L by omega)]
+    omega
+  · rw [Nat.mod_eq_of_lt (Nat.lt_of_not_ge wraps)]
+    omega
+
+/-- Union the target phases that keep an eligible reverse comparison
+in one block, using one closest predecessor per target row. -/
+noncomputable def halfSixGroupReverseSurvivalPhases {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) (target : Fin c) (sourcePhase : Fin L) : Finset ℕ :=
+  (univ.filter fun j => j ≠ i ∧ group j = target).biUnion fun j =>
+    match halfSixClosestReversePredecessor rows fixed i x sourcePhase j with
+    | none => ∅
+    | some rank =>
+      comparisonSurvivalPhaseResidues L (rank + (fixed j).val) ((rows j).idxOf x + (fixed j).val)
+
+theorem halfSixGroupReverseSurvivalPhases_lt {n r c L : ℕ}
+    {rows : Fin r → List (Fin n)} {fixed : Fin r → Fin L} {group : Fin r → Fin c}
+    {i : Fin r} {x : Fin n} {target : Fin c} {sourcePhase : Fin L} {u : ℕ}
+    (on : u ∈ halfSixGroupReverseSurvivalPhases rows fixed group i x target sourcePhase) : u < L := by
+  obtain ⟨j, _, hit⟩ := mem_biUnion.mp on
+  split at hit
+  · exact ((notMem_empty u) hit).elim
+  · exact comparisonSurvivalPhaseResidues_lt hit
+
+private theorem groupOppositesAbsent_iff_notMem_survivalPhases {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) (h : Fin c) (s t : Fin L) (positive : 0 < L) :
+    groupOppositesAbsent rows fixed group i x h s t ↔
+      t.val ∉ halfSixGroupReverseSurvivalPhases rows fixed group i x h s := by
+  constructor
+  · intro absent on
+    obtain ⟨j, selected, live⟩ := mem_biUnion.mp on
+    obtain ⟨apart, atGroup⟩ := (mem_filter.mp selected).2
+    cases eq : halfSixClosestReversePredecessor rows fixed i x s j with
+    | none =>
+      simp only [eq, notMem_empty] at live
+    | some rank =>
+      rw [eq] at live
+      have order := (halfSixClosestReversePredecessor_lt eq).le
+      have same := (mem_comparisonSurvivalPhaseResidues_iff positive
+        (Nat.add_le_add_right order (fixed j).val) t).mp live
+      have rotated := (comparison_crosses_at_rotated_rank (a := rank)
+        (b := (rows j).idxOf x) positive (fixed j) t).not
+      simp only [not_ne_iff, Nat.add_comm t.val (fixed j).val] at rotated
+      have witness := (group_phase_opposite_exists_iff_closest_reverse rows fixed i x s j t).mpr
+        ⟨rank, eq, rotated.mpr same⟩
+      exact absent j apart atGroup witness
+  · intro absent j apart atGroup active
+    obtain ⟨rank, eq, live⟩ :=
+      (group_phase_opposite_exists_iff_closest_reverse rows fixed i x s j t).mp active
+    have order := (halfSixClosestReversePredecessor_lt eq).le
+    have rotated := (comparison_crosses_at_rotated_rank (a := rank)
+      (b := (rows j).idxOf x) positive (fixed j) t).not
+    simp only [not_ne_iff, Nat.add_comm t.val (fixed j).val] at rotated
+    have inInterval := (mem_comparisonSurvivalPhaseResidues_iff positive
+      (Nat.add_le_add_right order (fixed j).val) t).mpr (rotated.mp live)
+    apply absent
+    apply mem_biUnion.mpr
+    exact ⟨j, mem_filter.mpr ⟨mem_univ _, apart, atGroup⟩, by rw [eq]; exact inInterval⟩
+
+private theorem probability_groupOppositesAbsent_eq_card {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) (h : Fin c) (s : Fin L) (positive : 0 < L) :
+    finitePhaseProbability (Fin L) (groupOppositesAbsent rows fixed group i x h s) =
+      ((L - (halfSixGroupReverseSurvivalPhases rows fixed group i x h s).card : ℕ) : ℚ)/L := by
+  let phases := halfSixGroupReverseSurvivalPhases rows fixed group i x h s
+  have count := card_common_phases_with_residue_in 0 positive phases
+    (fun _ on => halfSixGroupReverseSurvivalPhases_lt on)
+  have same : (univ.filter fun t : Fin L => (0 + t.val)%L ∈ phases) =
+      univ.filter fun t : Fin L => t.val ∈ phases := by
+    ext t
+    simp [Nat.mod_eq_of_lt t.isLt]
+  rw [same] at count
+  have complement : (univ.filter (groupOppositesAbsent rows fixed group i x h s)) =
+      (univ : Finset (Fin L)) \ univ.filter (fun t : Fin L => t.val ∈ phases) := by
+    ext t
+    simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+    exact groupOppositesAbsent_iff_notMem_survivalPhases rows fixed group i x h s t positive
+  unfold finitePhaseProbability
+  rw [complement, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, count]
+
+/-- The exact grouped mark probability using a maximum corner span
+and one interval union for each target group and source phase. -/
+noncomputable def halfSixGroupedRankEndpointProbability {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) : ℚ :=
+  1 - (∑ s : Fin L,
+    let start := (rows i).idxOf x + (shiftedGroupRowPhase (fixed i) s).val
+    if start/L = (start + halfSixCornerMaximumSpan rows i x)/L ∧
+        s.val ∉ halfSixGroupReverseSurvivalPhases rows fixed group i x (group i) s then
+      ∏ h ∈ (univ : Finset (Fin c)).erase (group i),
+        ((L - (halfSixGroupReverseSurvivalPhases rows fixed group i x h s).card : ℕ) : ℚ)/L
+    else 0)/L
+
+theorem halfSixGroupedEndpointPhaseProbability_eq_rank_probability {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) (positive : 0 < L) :
+    halfSixGroupedEndpointPhaseProbability rows fixed group i x =
+      halfSixGroupedRankEndpointProbability rows fixed group i x := by
+  unfold halfSixGroupedEndpointPhaseProbability halfSixGroupedRankEndpointProbability
+  congr 2
+  apply sum_congr rfl
+  intro s _
+  have own : groupOwnPhaseClear rows fixed group i x s ↔
+      let start := (rows i).idxOf x + (shiftedGroupRowPhase (fixed i) s).val
+      start/L = (start + halfSixCornerMaximumSpan rows i x)/L ∧
+        s.val ∉ halfSixGroupReverseSurvivalPhases rows fixed group i x (group i) s := by
+    unfold groupOwnPhaseClear phaseCornerAbsent
+    exact and_congr
+      ((exists_group_corner_crosses_iff_maximum_span rows fixed i x s).not.trans not_ne_iff)
+      (groupOppositesAbsent_iff_notMem_survivalPhases rows fixed group i x (group i) s s positive)
+  rw [if_congr own]
+  · exact prod_congr rfl fun h _ =>
+      probability_groupOppositesAbsent_eq_card rows fixed group i x h s positive
+  · rfl
+
+
+/-- The exact grouped mean, with each conditional event evaluated by
+its comparison ranks and target interval unions. -/
+noncomputable def halfSixGroupedRankEndpointSum {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : ℚ :=
+  ∑ cell ∈ pieceIncidences rows univ, halfSixGroupedRankEndpointProbability rows fixed group cell.1 cell.2
+
+theorem halfSixGroupedPhaseMean_eq_rank_endpoint_sum {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) :
+    halfSixGroupedPhaseMean rows fixed group = halfSixGroupedRankEndpointSum rows fixed group := by
+  rw [halfSixGroupedPhaseMean_eq_endpoint_probabilities rows fixed group positive]
+  exact sum_congr rfl fun cell _ =>
+    halfSixGroupedEndpointPhaseProbability_eq_rank_probability rows fixed group cell.1 cell.2 positive
+
 end OnlineReachabilityPreservers

@@ -6040,6 +6040,22 @@ retention and all four output-average caps.
 · [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
 · [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
 
+An exact rank formula for the same grouped mean replaces each
+source corner test by the largest protected span. For each source
+phase and target row it selects the highest eligible predecessor
+rank, when one exists. The source group is tested at its fixed
+phase. The phase interval union for each other group determines
+its factor in the conditional product. The normalized
+rounded cost equals width times this rank-based sum plus the
+original support fees. The cleaner retains its existing
+hypotheses.
+
+[Corner phases from the maximum span](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1873)
+· [Nearest eligible reverse predecessor](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1907)
+· [Reverse survival intervals](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1983)
+· [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
+· [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
