@@ -117,6 +117,7 @@ on:
       - codex/flow-addressed-packed-rounding-20261129
       - codex/flow-addressed-solver-rounding-20261129
       - codex/flow-addressed-solver-control-20261130
+      - codex/flow-short-uniform-marginal-20261211
   workflow_dispatch:
 permissions:
   contents: read

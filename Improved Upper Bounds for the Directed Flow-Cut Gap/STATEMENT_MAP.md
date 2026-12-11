@@ -1765,3 +1765,5 @@ cut inventory size. Host preparation and full addressed bit time remain
 open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONSTRUCTION_20261210.md).
 
 [Source-length fallback work](verification/MEASURED_FALLBACK_SOURCE_BUDGET_20261211.md) bounds the sum of the literal draw and reached fallback construction counters by the input source length alone. The envelope allows exhaustive exact-factor search and exponential corridor visits. It covers recorded operations, with complete addressed-machine bit time still open.
+
+[Linear positive-nonloop uniform horizon](verification/SHORT_UNIFORM_MARGINAL_20261211.md) gives at most one more slot than the number of positive nonloop arcs, with marginal coefficient two at the original universal factor. It applies to all finite directed inputs and is an existence theorem. The count can be quadratic in the vertex count.
