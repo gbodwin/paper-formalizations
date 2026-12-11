@@ -1855,3 +1855,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Measured small-component preparation](verification/MEASURED_COMPONENT_PREPARATION_20261211.md) preserves the checked optional factor and additionally meters representative selection, indexed matrix and label reads, label comparisons, and the addressed restriction-table construction.
 
 [One threshold query in the checked sequential fallback](verification/SHARED_DEMAND_COMPONENT_SEQUENTIAL_20261211.md) uses one reached global empty-cut check after all represented blocks pass the endpoint guard. The paid-first sequential entry preserves its literal frame, unread tape and fair-tape distribution.
+
+[Checked two-side factor certificates](verification/CHECKED_TWO_SIDE_FACTOR_20261211.md) validate each representative cut against one shared original demand list. A supplied side assignment can certify exact factor one even when both positive endpoint counts exceed two. The optional query returns zero exactly when the empty cut suffices on an accepted instance.

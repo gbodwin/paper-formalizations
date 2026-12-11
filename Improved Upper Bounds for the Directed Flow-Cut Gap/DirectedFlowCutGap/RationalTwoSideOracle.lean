@@ -125,7 +125,7 @@ theorem cut_half_weight (A : Adjacency n) (w : Weights n) (side : Edge n → Boo
   · simp [flag] at h
     linarith
 
-private theorem representative_cut (A : Adjacency n) (w : Weights n) (side : Edge n → Bool)
+theorem representative_cut (A : Adjacency n) (w : Weights n) (side : Edge n → Bool)
     {d : ℝ} (hd : d ∈ Set.Icc (0 : ℝ) 1) :
     ∃ q ∈ levels A w side, cut A w side q = TwoSideEdgeFactor.levelCut (graph A) (weights w) side d := by
   obtain ⟨q,listed,hq0,hq1,same⟩ := exists_representative (breaks A w side) (by simp [breaks]) (by simp [breaks]) hd.1 hd.2
