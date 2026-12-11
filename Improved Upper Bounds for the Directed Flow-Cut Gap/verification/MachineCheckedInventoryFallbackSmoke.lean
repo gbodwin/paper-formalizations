@@ -48,6 +48,6 @@ def main : IO Unit := do
   let some reference := prior.frame | throw (IO.userError "the reference omitted the selected cut")
   let invalid := MachineCheckedInventoryFallback.drawSource [] tape
   unless cut.bits == reference.bits && cut.remaining == reference.remaining &&
-      cut.defaulted == reference.defaulted && invalid.1.1.isNone && invalid.2 == 0 do
+      cut.defaulted == reference.defaulted && actual.2 == 0 && expected.2 == 0 && invalid.1.1.isNone && invalid.2 == 0 do
     throw (IO.userError "the checked input changed the selected cut, remaining tape or malformed result")
   IO.println s!"PASS the literal graph preserves its cut and {cut.remaining.1.length} unread bits, fallback work {actual.2}"

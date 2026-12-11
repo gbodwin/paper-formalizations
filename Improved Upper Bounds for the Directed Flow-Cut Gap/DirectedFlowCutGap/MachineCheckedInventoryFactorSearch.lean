@@ -12,7 +12,7 @@ open RationalExactEdgeOracle (Edge)
 open MeasuredFallbackFactorSearch (Result)
 
 private def runPrepared {n : ℕ} (engine : MachineGraphFactorSearch.Engine) (A : Adjacency n)
-    (w : Weights n) (zero : Finset (Edge n)) (flags : Adjacency n)
+    (w : Weights n) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
     (hi initial : ℕ) : Result :=
   if hi=0 then ⟨0,0,initial,0⟩
@@ -23,7 +23,7 @@ private def runPrepared {n : ℕ} (engine : MachineGraphFactorSearch.Engine) (A 
     if empty.1 then ⟨0,0,upfront,0⟩
     else if hi≤2 then ⟨1,0,upfront,0⟩
     else
-      let cuts := MachineCheckedFallbackInventory.build A ds.1 zero
+      let cuts := MachineCheckedFallbackInventory.buildUsingFlags A ds.1 flags
       let data := MeasuredFallbackCoordinates.build A w flags exactFlags
       let sought := (engine.run A w data.1 cuts.1 hi.bits).getD ⟨0,0,0,0⟩
       ⟨sought.factor,sought.trials,upfront+cuts.2+data.2+sought.controlWork,sought.trialWork⟩
@@ -33,15 +33,27 @@ def runWithFlags {n : ℕ} (engine : MachineGraphFactorSearch.Engine) (A : Adjac
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
   let hi := MeasuredFallbackCheckedSupport.cap support
   let limit := DirectNaturalView.decode hi.1
-  runPrepared engine A w support.zero flags exactFlags limit.1 (support.work+hi.2+limit.2)
+  runPrepared engine A w flags exactFlags limit.1 (support.work+hi.2+limit.2)
 
 private def projection (result : Result) : ℕ × ℕ × ℕ := (result.factor,result.calls,result.trialWork)
+
+private theorem inventory_same {n : ℕ} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
+    (flags : Adjacency n) (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
+    (zeroSet : zero = Finset.univ.filter (fun e => originalWeight A w e=0)) :
+    (MachineCheckedFallbackInventory.buildUsingFlags A (demands A w) flags).1 =
+      (MeasuredFallbackCutEnumeration.buildPreparedMasks A (demands A w) zero).1 := by
+  have saved (e : Edge n) : flags[e.1.val][e.2.val] = decide (e ∈ zero) := by
+    obtain ⟨s,t⟩ := e
+    rw [exactFlags,zeroSet]
+    simp only [Finset.mem_filter,Finset.mem_univ,true_and]
+  exact (MachineCheckedFallbackInventory.buildUsingFlags_value A (demands A w) flags zero saved).trans
+    (MachineCheckedFallbackInventory.build_masks A w zero zeroSet)
 
 private theorem prepared_same {n : ℕ} (engine : MachineGraphFactorSearch.Engine) (A : Adjacency n) (w : Weights n)
     (zero : Finset (Edge n)) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
     (hi initial : ℕ) (zeroSet : zero = Finset.univ.filter (fun e => originalWeight A w e=0)) :
-    projection (runPrepared engine A w zero flags exactFlags hi initial) =
+    projection (runPrepared engine A w flags exactFlags hi initial) =
       projection (MeasuredFallbackFactorSearch.runPreparedWithSearch A w zero hi initial
         (fun cuts =>
           let data := MeasuredFallbackCoordinates.build A w flags exactFlags
@@ -54,7 +66,7 @@ private theorem prepared_same {n : ℕ} (engine : MachineGraphFactorSearch.Engin
     · rfl
     · split
       · rfl
-      · have inventories := MachineCheckedFallbackInventory.build_masks A w zero zeroSet
+      · have inventories := inventory_same A w zero flags exactFlags zeroSet
         rw [← ChargedEdgeThresholdDemands.demands_value A w] at inventories
         simp only [projection,inventories]
 
@@ -102,13 +114,13 @@ private theorem prepared_setup_paid {n : ℕ}
     (zero : Finset (Edge n)) (flags : Adjacency n)
     (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
     (hi initial : ℕ) (support : zero = Finset.univ.filter (fun e => originalWeight A w e=0)) :
-    (runPrepared engine A w zero flags exactFlags hi initial).setup ≤
+    (runPrepared engine A w flags exactFlags hi initial).setup ≤
       (MeasuredFallbackFactorSearch.runPreparedWithSearch A w zero hi initial
         (fun cuts =>
           let data := MeasuredFallbackCoordinates.build A w flags exactFlags
           (engine.run A w data.1 cuts,data.2))
         (fun oracle k => (oracle k.bits).getD ⟨0,0,0,0⟩)).setup+
-      MachineCheckedFallbackInventory.budget n (demands A w).length := by
+      MachineCheckedFallbackInventory.budgetUsingFlags n (demands A w).length := by
   simp only [runPrepared,MeasuredFallbackFactorSearch.runPreparedWithSearch_eq]
   split
   · exact Nat.le_add_right _ _
@@ -116,8 +128,8 @@ private theorem prepared_setup_paid {n : ℕ}
     · exact Nat.le_add_right _ _
     · split
       · exact Nat.le_add_right _ _
-      · have inventories := MachineCheckedFallbackInventory.build_masks A w zero support
-        have paid := MachineCheckedFallbackInventory.build_paid A (demands A w) zero
+      · have inventories := inventory_same A w zero flags exactFlags support
+        have paid := MachineCheckedFallbackInventory.buildUsingFlags_paid A (demands A w) flags
         rw [← ChargedEdgeThresholdDemands.demands_value A w] at inventories
         rw [← ChargedEdgeThresholdDemands.demands_value A w] at paid ⊢
         simp only [inventories]
@@ -125,13 +137,13 @@ private theorem prepared_setup_paid {n : ℕ}
 
 theorem runUsing_setup_paid {n : ℕ} (engine : MachineGraphFactorSearch.Engine) (A : Adjacency n) (w : Weights n) :
     (runUsing engine A w).setup ≤ (MachineGraphFactorSearch.runWithEngine engine A w).setup+
-      MachineCheckedFallbackInventory.budget n (demands A w).length :=
+      MachineCheckedFallbackInventory.budgetUsingFlags n (demands A w).length :=
   prepared_setup_paid engine A w _ _
     (MeasuredFallbackCheckedSupport.flags_value A w) _ _ (zeroSet A w)
 
 theorem run_setup_paid {n : ℕ} (A : Adjacency n) (w : Weights n) :
     (run A w).setup ≤ (MachineCheckedTrialGraphFallback.evaluate A w).setup+
-      MachineCheckedFallbackInventory.budget n (demands A w).length :=
+      MachineCheckedFallbackInventory.budgetUsingFlags n (demands A w).length :=
   runUsing_setup_paid (MachineCheckedTrialGraphFallback.engine n.size) A w
 
 end DirectedFlowCutGap.MachineCheckedInventoryFactorSearch

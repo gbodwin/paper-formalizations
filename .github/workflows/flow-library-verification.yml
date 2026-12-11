@@ -463,7 +463,7 @@ jobs:
       - name: Check addressed general fallback mask feasibility and restoration
         if: github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: |
-          for fixture in MachineCheckedFallbackInventorySmoke MachineCheckedInventoryFallbackSmoke; do
+          for fixture in MachineCheckedInventoryArcScanSmoke MachineCheckedFallbackInventorySmoke MachineCheckedInventoryFallbackSmoke; do
             lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/$fixture.lean"
           done
       - &flow_recheck

@@ -62,7 +62,7 @@ theorem drawSource_value (source tape : Bits) :
   MeasuredGuardedAlignedDraw.drawSourceWithWork_value _ _ _ (cuts_value _)
 
 private def inventoryBudget {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
-  MachineCheckedFallbackInventory.budget n (demands A w).length
+  MachineCheckedFallbackInventory.budgetUsingFlags n (demands A w).length
 
 theorem ordinary_paid (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) :
     (ordinaryUsing engine A w).recorded ≤
