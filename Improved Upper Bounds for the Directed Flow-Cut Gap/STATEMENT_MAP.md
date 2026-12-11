@@ -1879,3 +1879,10 @@ checks the supplied row-major side labels and the light-mass condition before
 sampling the retained pricing history. On accepted inputs, Lean verifies the
 exact finite rejection law, validity and original-factor marginals. The
 retained history has a recorded bound in source length and stored width.
+
+[Half-weight conflicts across zero-weight connectors](verification/ZERO_CONNECTOR_FACTOR_20261211.md)
+give exact factors zero, one and two on a checked class. Each consecutive
+half-arc conflict, including pairs joined by zero-weight walks, must have
+original threshold endpoints. On that class the verifier computes the
+factor, produces a two-slot family and proves the one-bit draw's exact
+original instance marginals and preservation of the unread tape.

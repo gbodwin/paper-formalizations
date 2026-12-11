@@ -1826,6 +1826,7 @@ import DirectedFlowCutGap.RationalWeightedTriangleFactor
 import DirectedFlowCutGap.RationalZeroBypassEdgeFamily
 import DirectedFlowCutGap.RationalZeroClassFamily
 import DirectedFlowCutGap.RationalZeroClasses
+import DirectedFlowCutGap.RationalZeroConnectorFactor
 import DirectedFlowCutGap.RationalZeroContraction
 import DirectedFlowCutGap.RawGraphControllerLaw
 import DirectedFlowCutGap.RawGraphControllerProgram
@@ -2116,6 +2117,7 @@ import DirectedFlowCutGap.WitnessSystem
 import DirectedFlowCutGap.WitnessThinning
 import DirectedFlowCutGap.WordPairProductProgram
 import DirectedFlowCutGap.WordPairTableRead
+import DirectedFlowCutGap.ZeroConnectorConflicts
 import DirectedFlowCutGap.ZeroQuotaWeights
 import DirectedFlowCutGap.ZeroWeightRowProgram
 import DirectedFlowCutGap.ZeroWeights
