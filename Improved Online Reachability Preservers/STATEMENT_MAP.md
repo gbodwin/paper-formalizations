@@ -6010,6 +6010,22 @@ retention hypotheses remain in the output-average theorem.
 · [Closed-walk criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L32)
 · [Rounded output-average criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
 
+For fixed width, grouping and origins, the grouped rank-pair
+debit equals the clipped-span expression if and only if
+every same-group reversal with two short spans satisfies
+the cyclic displacement inequality. The proof uses the
+exact phase count and equality of sums with termwise lower
+bounds. The separate three-row witness proves the comparison
+is strictly more flexible than requiring equal starts on
+all short pairs. It concerns the grouped pair bound used in
+the conditional half-six result.
+
+[Exact allowed displacements](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1643)
+· [Criterion for attaining the grouped bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1670)
+· [Half-bridge exclusion at every cutoff](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L30)
+· [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
+· [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

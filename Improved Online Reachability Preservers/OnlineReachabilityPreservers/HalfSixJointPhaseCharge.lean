@@ -1630,4 +1630,113 @@ theorem halfSixGroupedRankPairDebit_eq_span_difference_of_short_alignment {n r c
         commonPhaseCrossingOnlyCount_eq_span_difference_of_saturation positive first second saturatedShifted
   · rw [ite_eq_right same, ite_eq_right same]
 
+/-- The relative displacement for nesting the two short crossing
+intervals, measured from the first comparison's starting rank. -/
+def phaseShiftFitsSpanDifference (L a b c d : ℕ) : Prop :=
+  let shift := (c%L+L-a%L)%L
+  if b-a ≤ d-c then shift = 0 ∨ L+(b-a)-(d-c) ≤ shift else shift ≤ (b-a)-(d-c)
+
+/-- For two nonempty proper comparison spans, the one-way charge is
+minimal exactly when the shorter crossing interval fits inside the
+longer one. The start of the longer interval can precede the start
+of the shorter by at most the difference in their lengths. -/
+theorem commonPhaseCrossingOnlyCount_eq_span_difference_iff {L a b c d : ℕ}
+    (positive : 0 < L) (forward : a < b) (reverse : c < d)
+    (shortForward : b-a < L) (shortReverse : d-c < L) :
+    commonPhaseCrossingOnlyCount L a b c d = (b-a)-(d-c) ↔
+      phaseShiftFitsSpanDifference L a b c d := by
+  let shift := (c%L+L-a%L)%L
+  have ltWidth : shift < L := Nat.mod_lt _ positive
+  unfold commonPhaseCrossingOnlyCount phaseShiftFitsSpanDifference
+  simp only [min_eq_right shortForward.le, min_eq_right shortReverse.le]
+  change (L-(d-c)-shift-(L-(b-a))) +
+      (min L (L+(L-(d-c))-shift) - max (L-(b-a)) (L-shift)) = (b-a)-(d-c) ↔ _
+  split <;> omega
+
+/-- Relative origins are permitted to differ when the shorter
+crossing interval can fit inside the longer crossing interval. -/
+def HalfSixShortOppositeStartsWithinSlack {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : Prop :=
+  ∀ i j x y, HalfSixWithinGroupOppositePair rows group i j x y →
+    let a := (rows i).idxOf x
+    let b := (rows i).idxOf y
+    let u := (rows j).idxOf y
+    let v := (rows j).idxOf x
+    b-a < L → v-u < L →
+    phaseShiftFitsSpanDifference L (a+(fixed i).val) (b+(fixed i).val) (u+(fixed j).val) (v+(fixed j).val)
+
+/-- The fixed-group rank-pair lower bound is attained exactly when
+every short opposite pair satisfies its allowed cyclic displacement. -/
+theorem halfSixGroupedRankPairDebit_eq_span_difference_iff_short_slack {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) :
+    halfSixGroupedRankPairDebit rows fixed group = halfSixGroupedSpanDifferenceDebit rows group L ↔
+      HalfSixShortOppositeStartsWithinSlack rows fixed group := by
+  let rank i x := (rows i).idxOf x
+  let shiftedRank i x := rank i x+(fixed i).val
+  let opposite := halfSixOppositePhaseCases rows
+  let both := fun (e : Fin r × Fin r × Fin n × Fin n) =>
+    min L (rank e.1 e.2.2.2-rank e.1 e.2.2.1) *
+      (L-min L (rank e.2.1 e.2.2.1-rank e.2.1 e.2.2.2))
+  let debit := fun (e : Fin r × Fin r × Fin n × Fin n) =>
+    min L (rank e.1 e.2.2.2-rank e.1 e.2.2.1) - min L (rank e.2.1 e.2.2.1-rank e.2.1 e.2.2.2)
+  let loss := fun (e : Fin r × Fin r × Fin n × Fin n) =>
+    commonPhaseCrossingOnlyCount L (shiftedRank e.1 e.2.2.1) (shiftedRank e.1 e.2.2.2)
+      (shiftedRank e.2.1 e.2.2.2) (shiftedRank e.2.1 e.2.2.1)
+  let term := fun (amount : (Fin r × Fin r × Fin n × Fin n) → ℕ) e => if group e.1 = group e.2.1 then L*amount e else both e
+  rw [halfSixGroupedSpanDifferenceDebit_eq_sum]
+  unfold halfSixGroupedRankPairDebit
+  dsimp only
+  rw [Nat.add_left_cancel_iff]
+  change (∑ e ∈ opposite, term loss e) = (∑ e ∈ opposite, term debit e) ↔ _
+  have lower e (on : e ∈ opposite) : term debit e ≤ term loss e := by
+    obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+    by_cases same : group e.1 = group e.2.1
+    · simp only [term,ite_eq_left same]
+      apply Nat.mul_le_mul_left
+      have bound := span_difference_le_commonPhaseCrossingOnlyCount positive
+        (Nat.add_le_add_right forward.2.2.le (fixed e.1).val)
+        (Nat.add_le_add_right reverse.2.2.le (fixed e.2.1).val)
+      simpa only [debit,loss,shiftedRank,rank,Nat.add_sub_add_right] using bound
+    · simp only [term,ite_eq_right same,le_refl]
+  have localCondition e (on : e ∈ opposite) (same : group e.1 = group e.2.1) :
+      term debit e = term loss e ↔
+        (rank e.1 e.2.2.2-rank e.1 e.2.2.1 < L →
+          rank e.2.1 e.2.2.1-rank e.2.1 e.2.2.2 < L →
+          phaseShiftFitsSpanDifference L (shiftedRank e.1 e.2.2.1) (shiftedRank e.1 e.2.2.2)
+            (shiftedRank e.2.1 e.2.2.2) (shiftedRank e.2.1 e.2.2.1)) := by
+    obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+    have first := Nat.add_lt_add_right forward.2.2 (fixed e.1).val
+    have second := Nat.add_lt_add_right reverse.2.2 (fixed e.2.1).val
+    rw [show term debit e = L*debit e by simp only [term,ite_eq_left same],
+      show term loss e = L*loss e by simp only [term,ite_eq_left same],
+      Nat.mul_right_inj (Nat.ne_of_gt positive),eq_comm]
+    by_cases short :
+        rank e.1 e.2.2.2-rank e.1 e.2.2.1 < L ∧ rank e.2.1 e.2.2.1-rank e.2.1 e.2.2.2 < L
+    · have eq := commonPhaseCrossingOnlyCount_eq_span_difference_iff positive first second
+        (by simpa only [Nat.add_sub_add_right] using short.1)
+        (by simpa only [Nat.add_sub_add_right] using short.2)
+      simpa only [debit,loss,shiftedRank,rank,short.1,short.2,true_implies,
+        min_eq_right short.1.le,min_eq_right short.2.le,Nat.add_sub_add_right] using eq
+    · have wide := not_and_or.mp short
+      simp only [not_lt] at wide
+      have saturation := commonPhaseCrossingOnlyCount_eq_span_difference_of_saturation
+        positive first.le second.le (by simpa only [Nat.add_sub_add_right] using wide)
+      refine iff_of_true (by simpa only [loss,debit,shiftedRank,rank,Nat.add_sub_add_right] using saturation) ?_
+      intro h₁ h₂
+      exact (short ⟨h₁,h₂⟩).elim
+  rw [eq_comm,Finset.sum_eq_sum_iff_of_le lower]
+  constructor
+  · intro equal i j x y paired
+    obtain ⟨same,different,forward,reverse⟩ := paired
+    let e : Fin r × Fin r × Fin n × Fin n := ⟨i,j,x,y⟩
+    have on : e ∈ opposite := mem_filter.mpr ⟨mem_univ _,different,forward,reverse⟩
+    exact (localCondition e on same).mp (equal e on)
+  · intro allowed e on
+    by_cases same : group e.1 = group e.2.1
+    · obtain ⟨different,forward,reverse⟩ := (mem_filter.mp on).2
+      exact (localCondition e on same).mpr
+        (allowed e.1 e.2.1 e.2.2.1 e.2.2.2 ⟨same,different,forward,reverse⟩)
+    · simp only [term,ite_eq_right same]
+
 end OnlineReachabilityPreservers

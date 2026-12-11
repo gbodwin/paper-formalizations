@@ -4092,6 +4092,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Closed-walk criterion on short pairs](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L32)
   · [Cleaning from the minimum pair charge](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
 
+  For two short spans, the clipped-span bound is attained exactly
+  when their crossing intervals are nested. The allowed cyclic
+  displacement is determined by the difference in span lengths.
+  The grouped bound is attained when each short pair satisfies
+  its own displacement constraint. At width three, padding the
+  reversal triangle to rows \((0,1,2,6,3)\), \((1,0,4,5)\) and
+  \((3,2,5,4)\) leaves the exact start equalities inconsistent in a single group.
+  The new span of two allows the crossing sets to nest under
+  zero origins, which attain the grouped bound.
+
+  [Exact allowed displacements](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1643)
+  · [Criterion for attaining the grouped bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1670)
+  · [Half-bridge exclusion at every cutoff](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L30)
+  · [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
+  · [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

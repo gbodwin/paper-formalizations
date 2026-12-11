@@ -3997,6 +3997,24 @@ after multiplication by the square of the width.
 · [Origins on a forest of short comparisons](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L40)
 · [Rounded output-average criterion](OnlineReachabilityPreservers/HalfSixGroupedSpanDifference.lean#L50).
 
+For short positive spans \(f,r<L\), let \(\delta\) be the reverse
+start minus the forward start modulo \(L\) after translation.
+When \(f\le r\), the pair attains its lower bound exactly when
+\(\delta=0\) or \(\delta\ge L+f-r\). For \(r<f\), the criterion is
+\(\delta\le f-r\). This allows a shorter crossing interval to fit
+inside a longer one at differing starts. All same-group short pairs
+must satisfy the criterion to attain the sum of the pairwise minima.
+The padded triangle is half-free at every cutoff. At width three
+with all three rows in one group, there is no assignment aligning
+every short pair. Zero origins attain the grouped comparison-rank
+bound on that example.
+
+[Exact allowed displacements](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1643)
+· [Criterion for attaining the grouped bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1670)
+· [Half-bridge exclusion at every cutoff](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L30)
+· [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
+· [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
