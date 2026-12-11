@@ -3810,6 +3810,35 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Repeated-intersection example](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L143)
   · [Half-six exclusion in the aligned example](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L159).
 
+  On half-three-free input the terminal pattern already uses five
+  distinct original labels. A collision with its first cycle corner
+  would give a half-three bridge, and a collision with its second
+  cycle corner would give a parallel comparison. The exact aligned
+  phase test can therefore check the six joins and the separation
+  of the terminal copies directly.
+
+  For two rows, sum the arrival rank gaps over the labels they share.
+  This equals the number of shared labels plus the number of
+  intervening rows meeting those labels. Half-two exclusion allows
+  each such row to account for at most one gap. A total charge below
+  the block width suffices for one offset aligning all opposite
+  comparisons. A separate per-vertex bound charges the distinct
+  rank intervals for repeated comparisons and backward terminal
+  pairs. When each charge is below the width, one can choose each
+  vertex offset independently and preserve half-six exclusion.
+  The occupied-label and masked-row budgets are additional tests
+  for the output construction. In a width-two example, independent
+  offsets align the repeated comparisons within five labels, while
+  both common offsets fail.
+
+  [Five distinct original terminal labels](OnlineReachabilityPreservers/HalfSixProjectedCorners.lean#L16)
+  · [Exact aligned obstruction using just the joins and the terminal split](OnlineReachabilityPreservers/HalfSixProjectedCorners.lean#L90)
+  · [Aligned phase test with simplified terminal condition](OnlineReachabilityPreservers/HalfSixProjectedCorners.lean#L108)
+  · [Exact sum of shared vertex rank gaps](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L62)
+  · [Common offset from a total rank-gap bound](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L135)
+  · [Safe offset choices from per-vertex rank charges](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L215)
+  · [Strict independent-offset example](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L252).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
