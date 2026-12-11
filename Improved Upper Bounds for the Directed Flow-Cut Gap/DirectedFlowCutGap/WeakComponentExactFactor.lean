@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.AutomaticWeakLabels
+import DirectedFlowCutGap.MeasuredDirectDemandMask
 import DirectedFlowCutGap.MeasuredFallbackFactorSearch
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.WeakDecompositionBounds
@@ -354,6 +355,174 @@ theorem smallComponents_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
   exact Nat.add_le_add (AutomaticWeakLabels.derive_paid A)
     ((measureSmallComponents_paid A w label (represented label) positive fit).trans
       (Nat.mul_le_mul_right _ count))
+
+open MeasuredDirectDemandMask (table table_cell table_paid tableBudget labelEq labelEq_value
+  labelEq_paid comparisonCap)
+
+private def restrictCell {n : Nat} (A : Adjacency n) (labels : Vector (Fin n) n)
+    (b s t : Fin n) : Bool × Nat :=
+  let arc := BinaryVectorAccess.readMatrix A s t
+  let owner := BinaryVectorAccess.read labels s
+  let sameLabel := labelEq owner.1 b
+  (arc.1 && sameLabel.1,arc.2+owner.2+sameLabel.2+3)
+
+private def restriction {n : Nat} (A : Adjacency n) (labels : Vector (Fin n) n)
+    (b : Fin n) : Adjacency n × Nat :=
+  table (restrictCell A labels b)
+
+private theorem restriction_value {n : Nat} (A : Adjacency n) (labels : Vector (Fin n) n)
+    (b : Fin n) : (restriction A labels b).1 = restrictMatrix A (fun s => labels[s.val]) b := by
+  apply Vector.ext
+  intro s hs
+  apply Vector.ext
+  intro t ht
+  have cell := table_cell (restrictCell A labels b) ⟨s,hs⟩ ⟨t,ht⟩
+  simpa only [restriction,restrictMatrix,Vector.getElem_ofFn,restrictCell,
+    BinaryVectorAccess.readMatrix_value,BinaryVectorAccess.read_value,labelEq_value] using cell
+
+private def restrictionBudget (n : Nat) : Nat :=
+  tableBudget n (3*BinaryVectorAccess.budget n+comparisonCap n+3)
+
+private theorem restriction_paid {n : Nat} (A : Adjacency n) (labels : Vector (Fin n) n)
+    (b : Fin n) : (restriction A labels b).2 ≤ restrictionBudget n := by
+  apply table_paid
+  intro s t
+  have width : n.size ≤ n := Nat.size_le.mpr n.lt_two_pow_self
+  have arc := BinaryVectorAccess.readMatrix_paid A s t width width
+  have owner := BinaryVectorAccess.read_paid labels s width
+  have compare := labelEq_paid (BinaryVectorAccess.read labels s).1 b
+  simp only [restrictCell]
+  omega
+
+private def seekLabel {n : Nat} (labels : Vector (Fin n) n) (b : Fin n) :
+    List (Fin n) → Bool × Nat
+  | [] => (false,1)
+  | s :: tail =>
+    let owner := BinaryVectorAccess.read labels s
+    let sameLabel := labelEq owner.1 b
+    if sameLabel.1 then (true,owner.2+sameLabel.2+3)
+    else
+      let remaining := seekLabel labels b tail
+      (remaining.1,owner.2+sameLabel.2+remaining.2+3)
+
+private theorem seekLabel_value {n : Nat} (labels : Vector (Fin n) n) (b : Fin n)
+    (vertices : List (Fin n)) :
+    (seekLabel labels b vertices).1 = true ↔ ∃ s ∈ vertices, labels[s.val] = b := by
+  induction vertices with
+  | nil => simp [seekLabel]
+  | cons s tail ih =>
+    by_cases same : labels[s.val] = b <;>
+      simp [seekLabel,labelEq_value,same,ih]
+
+private def seekBudget (n count : Nat) : Nat :=
+  count*(BinaryVectorAccess.budget n+comparisonCap n+3)+1
+
+private theorem seekLabel_paid {n : Nat} (labels : Vector (Fin n) n) (b : Fin n)
+    (vertices : List (Fin n)) : (seekLabel labels b vertices).2 ≤ seekBudget n vertices.length := by
+  induction vertices with
+  | nil => simp [seekLabel,seekBudget]
+  | cons s tail ih =>
+    have owner := BinaryVectorAccess.read_paid labels s (Nat.size_le.mpr n.lt_two_pow_self)
+    have compare := labelEq_paid (BinaryVectorAccess.read labels s).1 b
+    simp only [seekLabel,seekBudget,List.length_cons,Nat.add_mul,Nat.one_mul] at ih ⊢
+    split <;> omega
+
+private def pickLabels {n : Nat} (labels : Vector (Fin n) n) : List (Fin n) → List (Fin n) × Nat
+  | [] => ([],1)
+  | b :: tail =>
+    let found := seekLabel labels b (List.finRange n)
+    let remaining := pickLabels labels tail
+    (if found.1 then b :: remaining.1 else remaining.1,found.2+remaining.2+5)
+
+private theorem pickLabels_value {n : Nat} (labels : Vector (Fin n) n) (vertices : List (Fin n)) :
+    (pickLabels labels vertices).1 =
+      vertices.filter (fun b => decide (b ∈ Finset.univ.image (fun s : Fin n => labels[s.val]))) := by
+  induction vertices with
+  | nil => rfl
+  | cons b tail ih =>
+    have member : (seekLabel labels b (List.finRange n)).1 =
+        decide (b ∈ Finset.univ.image (fun s : Fin n => labels[s.val])) := by
+      apply Bool.eq_iff_iff.mpr
+      simp [seekLabel_value,Finset.mem_image]
+    simp only [pickLabels,member,ih,List.filter_cons]
+
+private def pickBudget (n count : Nat) : Nat :=
+  count*(seekBudget n n+5)+1
+
+private theorem pickLabels_paid {n : Nat} (labels : Vector (Fin n) n) (vertices : List (Fin n)) :
+    (pickLabels labels vertices).2 ≤ pickBudget n vertices.length := by
+  induction vertices with
+  | nil => simp [pickLabels,pickBudget]
+  | cons b tail ih =>
+    have seek := seekLabel_paid labels b (List.finRange n)
+    simp only [List.length_finRange] at seek
+    simp only [pickLabels,pickBudget,List.length_cons,Nat.add_mul,Nat.one_mul] at ih ⊢
+    omega
+
+private def runMeasuredBlocks {n : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) : List (Fin n) → Option Nat × Nat
+  | [] => (some 0,1)
+  | b :: tail =>
+    let matrix := restriction A labels b
+    let here := smallFactor matrix.1 w
+    let rest := runMeasuredBlocks A w labels tail
+    let exact := do
+      let current ← here.1
+      let remaining ← rest.1
+      pure (max current remaining)
+    (exact,matrix.2+here.2+rest.2+8)
+
+private theorem runMeasuredBlocks_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) (blocks : List (Fin n)) :
+    (runMeasuredBlocks A w labels blocks).1 =
+      (measureSmallComponents A w (fun s => labels[s.val]) blocks).1 := by
+  induction blocks with
+  | nil => rfl
+  | cons b tail ih => simp only [runMeasuredBlocks,measureSmallComponents,restriction_value,ih]
+
+private theorem runMeasuredBlocks_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) (blocks : List (Fin n)) (positive : 1 ≤ width)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (runMeasuredBlocks A w labels blocks).2 ≤ blocks.length*(restrictionBudget n+smallBudget n width+8)+1 := by
+  induction blocks with
+  | nil => simp [runMeasuredBlocks]
+  | cons b tail ih =>
+    have restrict := restriction_paid A labels b
+    have here := smallFactor_paid (restriction A labels b).1 w positive fit
+    simp only [runMeasuredBlocks,List.length_cons,Nat.add_mul,Nat.one_mul]
+    omega
+
+/-- The checked component factor with reached vector reads, label comparisons,
+matrix construction, and representative scan charged in the recorded model. -/
+def measuredSmallComponents {n : Nat} (A : Adjacency n) (w : Weights n) : Option Nat × Nat :=
+  let labels := AutomaticWeakLabels.derive A
+  let reps := pickLabels labels.1 (List.finRange n)
+  let solved := runMeasuredBlocks A w labels.1 reps.1
+  (solved.1,labels.2+reps.2+solved.2)
+
+theorem measuredSmallComponents_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (measuredSmallComponents A w).1 = (smallComponents A w).1 := by
+  simp only [measuredSmallComponents,smallComponents,pickLabels_value,runMeasuredBlocks_value,represented]
+
+/-- Recorded work bound including the restriction tables and representative
+scan, in the vertex count and the stored rational field width. -/
+def measuredSmallBudget (n width : Nat) : Nat :=
+  AutomaticWeakLabels.budget n+pickBudget n n+(n*(restrictionBudget n+smallBudget n width+8)+1)
+
+theorem measuredSmallComponents_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (measuredSmallComponents A w).2 ≤ measuredSmallBudget n width := by
+  let L := (AutomaticWeakLabels.derive A).1
+  let reps := pickLabels L (List.finRange n)
+  have scan := pickLabels_paid L (List.finRange n)
+  have length : reps.1.length ≤ n := by
+    rw [show reps.1 = (List.finRange n).filter (fun b => decide
+        (b ∈ Finset.univ.image (fun s : Fin n => L[s.val]))) from pickLabels_value L _]
+    exact (List.length_filter_le ..).trans_eq List.length_finRange
+  have blocks := runMeasuredBlocks_paid A w L reps.1 positive fit
+  have total := (Nat.add_le_add (AutomaticWeakLabels.derive_paid A)
+    (scan.trans_eq (by rw [List.length_finRange])))
+  exact Nat.add_le_add total (blocks.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ length) _))
 
 end
 
