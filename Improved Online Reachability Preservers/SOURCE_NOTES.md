@@ -4347,6 +4347,26 @@ keeps all 23 incidences and satisfies the four output-average caps.
 · [The example’s full four-cycle](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L170)
 · [Full-mass cleaning for the example](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L205).
 
+The selected comparison cycle can use its own indexing while
+the half-bridge condition retains the original row order. Allow each
+edge’s reflected center to vary within a nonnegative integer
+interval. With opposite signs at neighboring rows, the attainable
+signed sums fill an integer interval. Compatible cut origins
+exist exactly when it contains a multiple of the width. The
+lower endpoint rounded up to a multiple gives a direct test.
+If each admissible center has error at most the stated tolerance,
+the same sparse input, band, corner and off-cycle budgets give
+conditional cleaning. Allowing an error of one at width four for
+the padded four-cycle gives a capped output retaining at least
+nine of the original seventeen incidences.
+
+[Integer interval sums](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L9)
+· [Exact modular interval test for the cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L90)
+· [Cut phases from intervals of reflected centers](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L154)
+· [Test for a multiple of the width](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L203)
+· [Conditional cleaning on a selected cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L223)
+· [Capped cleanup of the padded four-cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L317).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
