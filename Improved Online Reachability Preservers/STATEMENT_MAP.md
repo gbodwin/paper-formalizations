@@ -10718,6 +10718,19 @@ biregular subsystem with divisible degrees.
 · [Mass-preserving path layers](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L124)
 · [Starting-average caps](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L175).
 
+Arbitrary finite simple incidence systems also admit an equitable
+partition into any positive number \(c\) of colors. Group the ordered
+incidences at each endpoint into slots of size \(c\), with at most one
+shorter final slot. The slot graph has maximum degree \(c\).
+Complete it to a regular graph using reflected cyclic copies and
+additional edges between opposite-side copies of each endpoint.
+Restrict the matching colors to the original slot edges. Projecting back, every full
+slot contributes one incidence of each color, and the shorter slot
+contributes at most one. Thus an endpoint of degree \(m\) sees either
+\(\lfloor m/c\rfloor\) or \(\lceil m/c\rceil\) incidences in every color.
+[Proper coloring at bounded degree](OnlineReachabilityPreservers/BoundedIncidenceColoring.lean#L92)
+· [Equitable coloring at arbitrary degrees](OnlineReachabilityPreservers/BoundedIncidenceColoring.lean#L276).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
