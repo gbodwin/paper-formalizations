@@ -30,8 +30,13 @@ def main : IO Unit := do
   let otherSource := MeasuredRescaleWire.encode path weights
   let dispatched := AddressedCycleOrFallbackDraw.draw otherSource tape
   let reference := MachineCheckedInventoryFallback.drawSource otherSource tape
-  let expected := reference.1.1.bind fun ⟨_,selected⟩ => selected.frame.map (·.bits)
-  unless dispatched.1.isSome && dispatched.1 == expected &&
+  let some ⟨2,previous⟩ := reference.1.1 |
+    throw (IO.userError "the general reference frame was refused")
+  let some flat := previous.frame |
+    throw (IO.userError "the general reference emitted no cut")
+  let some ⟨2,.cut paired,unread⟩ := dispatched.1.bind MeasuredPairedOutputCodec.readEdge |
+    throw (IO.userError "the general route did not emit a paired cut frame")
+  unless (paired.toList.flatMap Vector.toList) == flat.bits && unread == flat.remaining.1 &&
       (AddressedCycleOrFallbackDraw.draw [] tape).1.isNone do
-    throw (IO.userError "general or malformed input changed its reference output")
-  IO.println s!"PASS a noncycle preserves the general literal frame at {dispatched.2} units, and malformed input is refused"
+    throw (IO.userError "general input changed the cut or exact suffix, or an invalid frame was accepted")
+  IO.println s!"PASS the noncycle paired frame preserves the general cut and {unread.length} unread bits at {dispatched.2} units"

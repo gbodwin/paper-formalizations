@@ -2140,6 +2140,6 @@ dispatch and preserves the full reference result and unread tape.
 [Weighted-cycle routing](verification/WEIGHTED_CYCLE_ROUTING_20261211.md)
 checks an exact factor on rational cycles with a certified hop-count band
 and provides a cycle-first literal sampler for every ordered rational
-cycle. The general entry preserves the prior exact literal result on
-noncycles and uses the verified short family on cycles. The recorded
-clock and the remaining unrestricted obligations are distinguished.
+cycle. Both paths return the paired wire.
+On noncycles the decoded cut and suffix match the original sampler.
+The recorded clock and remaining unrestricted obligations are distinguished.
