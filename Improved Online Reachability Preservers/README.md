@@ -3417,10 +3417,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   witness retains at least \(M/1152\).
   [Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L343)
   · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
-  · [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
-  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L30)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L64)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L164).
+  · [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L78)
+  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L83)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L202)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L249).
+
+  The original return count can be restricted further to triangles
+  whose closing row exceeds \(L\). The closing row of any new nested
+  return has two distinct nonempty pieces. The packing allows at most
+  one nonempty piece per original row of length at most \(L\). The same
+  injection into original final-arc incidences therefore charges only
+  returns with a longer closing row. With the other hypotheses above,
+  the restricted count suffices for both the indexed \(M/64\) and
+  distinct nonempty \(M/1152\) guarantees.
+  [Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
+  · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L98)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L223).
 
   Half-six cleaning at the output averages allows both full three-bridges
   and directed three-cycles on distinct rows. Each full three-bridge

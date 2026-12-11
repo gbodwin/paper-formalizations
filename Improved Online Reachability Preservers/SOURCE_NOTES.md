@@ -3321,10 +3321,23 @@ budgets. When \(0<n\le M\) and \(p\le n^2\), a distinct nonempty
 witness retains at least \(M/1152\).
 [Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L343)
 · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
-· [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
-· [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L30)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L64)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L164).
+· [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L78)
+· [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L83)
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L202)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L249).
+
+The original return count can be restricted further to triangles
+whose closing row exceeds \(L\). The closing row of any new nested
+return has two distinct nonempty pieces. The packing allows at most
+one nonempty piece per original row of length at most \(L\). The same
+injection into original final-arc incidences therefore charges only
+returns with a longer closing row. With the other hypotheses above,
+the restricted count suffices for both the indexed \(M/64\) and
+distinct nonempty \(M/1152\) guarantees.
+[Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
+· [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L98)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L223).
 
 Under unique intersections, a new half-six bridge after vertex copying
 projects to a three-bridge and a directed three-cycle at the same
