@@ -1,4 +1,5 @@
-import OnlineReachabilityPreservers.QuadraticBudgetCells
+import OnlineReachabilityPreservers.RegularBudgetCells
+import OnlineReachabilityPreservers.QuadraticThreeRows
 import OnlineReachabilityPreservers.PartialRowOrientations
 
 /-! Fill quadratic row budgets with a chosen number of reversed groups. -/
@@ -95,34 +96,10 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_flexible_quadratic_cells
         (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = total) ∧
         (∑ i, (rows i).length) = length*total*q^3 ∧
         (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧ frozenListCaps n p M rows := by
-  let q := Fintype.card F
-  let W := length*total*q^3
-  change length*q^3 ≤ n at nFit
-  change n < (length+1)*q^3 at nCell
-  change total*q^3 ≤ p at pFit
-  change p < (total+1)*q^3 at pCell
-  have qPos : 0 < q := Fintype.card_pos
-  have nBase : q^3 ≤ length*q^3 := by
-    simpa using Nat.mul_le_mul_right (q^3) (show 1 ≤ length by omega)
-  have pBase : q^3 ≤ total*q^3 := by
-    simpa using Nat.mul_le_mul_right (q^3) (show 1 ≤ total by omega)
-  have hn : 0 < n := (show 0 < q^3 by positivity).trans_le (nBase.trans nFit)
-  have hp : 0 < p := (show 0 < q^3 by positivity).trans_le (pBase.trans pFit)
-  rw [Nat.add_mul, one_mul] at nCell pCell
-  obtain ⟨rows, distinct, valid, free, mass, degrees⟩ :=
+  obtain ⟨rows, distinct, valid, free, _, degrees⟩ :=
     quadratic_full_three_rows_at_total_degree F (by omega : 2 ≤ length) (by omega : 3 ≤ total) fits
-  have balance : (length*q^3)*total = W ∧ (total*q^3)*length = W := by constructor <;> dsimp [W] <;> ring
-  have upperBound (other : Fin p → List (Fin n)) (otherSimple : ∀ i, (other i).Nodup)
-      (half : HalfBridgeFree (Before other) 3) : (∑ i, (other i).length) ≤ 4*W :=
-    half_three_mass_le_four_in_quadratic_cells_of_product qPos lengthLarge totalLarge near
-      (Or.inl ⟨rfl,rfl⟩) nFit nCell pFit pCell other otherSimple half le_rfl
-  have spare : p-total*q^3 ≤ n := by omega
-  have nNear : n ≤ 2*(length*q^3) := by omega
-  have pNear : p ≤ 2*(total*q^3) := by omega
-  obtain ⟨paths, unique, simple, half, maximal, lower, upper, caps⟩ :=
-    literal_half_maximum_frozen_full_three_of_smaller_regular_rows rows valid free degrees (by omega)
-      hn hp nFit pFit spare nNear pNear balance upperBound
-  exact ⟨paths, unique, simple, half, maximal, rows, distinct, valid, free, degrees, mass,
-    mass.trans_le lower, by rw [mass]; exact upper, caps⟩
+  exact localOrderDistinctExtremal_frozen_full_three_in_regular_budget_cells
+    (pow_pos Fintype.card_pos 3) lengthLarge totalLarge near nFit nCell pFit pCell
+    rows distinct valid free degrees
 
 end OnlineReachabilityPreservers

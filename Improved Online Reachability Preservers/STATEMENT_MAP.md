@@ -9487,7 +9487,7 @@ padding gives an exact eligible half family with mass at least
 \(bw/2\), supplying the upper caps at both starting averages.
 One restricted field family satisfies all four bounds at the
 literal maximum and fits both budgets.
-[Restricting layers and slopes](OnlineReachabilityPreservers/WengerThreeRows.lean#L430)
+[Restricting layers and slopes](OnlineReachabilityPreservers/WengerThreeRows.lean#L478)
 · [Half mass at ratio at most three halves](OnlineReachabilityPreservers/ComparableFrozenFullThree.lean#L21)
 · [Starting caps at comparable large budgets](OnlineReachabilityPreservers/ComparableFrozenFullThree.lean#L124).
 
@@ -9504,7 +9504,7 @@ estimate bounds the literal half maximum by both \(4bd\) and
 \(4a\ell\). Together with the exact padded family, this gives all
 four starting-average caps. The restricted full family fits both
 budgets and has mass in \([M/16,M]\).
-[Independent layer and slope widths](OnlineReachabilityPreservers/WengerThreeRows.lean#L367)
+[Independent layer and slope widths](OnlineReachabilityPreservers/WengerThreeRows.lean#L461)
 · [Half mass at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L15)
 · [Starting caps at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L220).
 
@@ -9546,17 +9546,17 @@ below \((q+1)q^3\). The slope-side budget ranges from
 ordering of the two budgets is allowed. Singletons certify the lower
 mass comparison at the exact budgets. The regular full witness uses
 the smaller grid counts and meets all four starting-average caps.
-[Locate the exact budget cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L31)
-· [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L127)
-· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L263).
+[Locate the exact budget cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L32)
+· [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L67)
+· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L149).
 
 The same proof handles more unequal restrictions when both retained
 counts are at least 40 and \(q^3\le4us\). For example, when \(q=256\),
 one can keep 64 layers and all 65,536 slopes. The original budgets
 can still exceed the grid budgets by less than \(q^3\) on each side,
 and either orientation is allowed.
-[Half mass bound under the product condition](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L60)
-· [Literal cutoff-three witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L202).
+[Half mass bound under the product condition](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L54)
+· [Literal cutoff-three witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L88).
 
 The quadratic rows can also be used in both directions. This keeps
 their lengths and the vertex budget, and doubles the row budget,
@@ -9569,9 +9569,9 @@ maximum at cutoff three.
 [Use both row directions](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L16)
 · [Literal witness for doubled row budgets](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L40).
 
-Reverse all rows in selected groups to attain intermediate row
-budgets. A group contains \(q^3\) rows and contributes exactly one
-incidence at each point. Let \(w\) be the retained row length and
+Add the reversals of all rows in selected groups to attain intermediate
+row budgets. A group contains \(q^3\) rows and contributes exactly one
+incidence at each vertex. Let \(w\) be the retained row length and
 \(d\) the total degree after adding the reversals. The regular
 witness has budgets \((wq^3,dq^3)\) and mass \(wdq^3\). It works
 when \(w,d\ge40\), \(q^3\le4wd\), and either \(w\le q,d\le2q^2\)
@@ -9580,8 +9580,21 @@ budget by less than \(q^3\). The witness has at least one quarter
 of the literal half maximum and meets all four starting-average caps
 at cutoff three.
 [Exact effect of reversing groups](OnlineReachabilityPreservers/PartialRowOrientations.lean#L81)
-· [Choose the total degree](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L40)
-· [Literal cutoff-three witness](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L77).
+· [Choose the total degree](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L41)
+· [Literal cutoff-three witness](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L78).
+
+The grid estimate uses the step size and the two retained widths.
+For the Wenger family the grid step is \(q^2\). At cutoff three, take
+\(w,d\ge40\), \(w\le q\), \(d\le2q\), and \(q^2\le4wd\).
+The regular full witness has budgets \((wq^2,dq^2)\) and mass
+\(wdq^2\). Each original budget may exceed its grid value by less
+than \(q^2\). The witness meets all four starting-average caps and
+has at least one quarter of the literal half maximum. For example,
+\(q=512\), \(w=65\), and \(d=1023\) allow the off-grid budgets
+\((17{,}039{,}361,268{,}173{,}313)\) with an odd vertex degree.
+[Regular budget comparison](OnlineReachabilityPreservers/RegularBudgetCells.lean#L144)
+· [Wenger group construction](OnlineReachabilityPreservers/WengerThreeRows.lean#L366)
+· [Literal cutoff-three witness for Wenger budgets](OnlineReachabilityPreservers/FlexibleWengerBudgetCells.lean#L66).
 
 For \(q\ge16\), the cutoff-three claim extends to the rectangles
 \(N\le n\le9N/8\), \(P\le p\le9P/8\) above either quadratic
