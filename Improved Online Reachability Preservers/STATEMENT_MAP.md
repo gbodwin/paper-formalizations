@@ -6447,6 +6447,23 @@ the same sparse retention inequality gives conditional cleaning.
 · [Comparison with a shared tolerance](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L183)
 · [Conditional cleaning at the optimal debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L196).
 
+Two disjoint pairs of reversed six-vertex rows give a strict
+example. At width seven, use origins (2, 0, 3, 0) and signs
+(+, −, +, −) in row order. The minimum repair debit is 72
+with separate tolerances and 74 with one shared tolerance,
+even when the shared tolerance may use saturation. At the
+same factor-fourteen retention target, the rowwise budget
+meets the allowance and every shared tolerance exceeds it.
+The resulting capped half-six-free witness retains at least
+two of the original twenty-four incidences within the
+twelve-vertex and twelve-row budgets.
+
+[Original rows exclude all full bridges](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L33)
+· [Exact rowwise debit of 72](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L223)
+· [Exact shared-tolerance minimum of 74](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L239)
+· [Strict budget comparison](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L258)
+· [Capped output at retention factor fourteen](OnlineReachabilityPreservers/HalfSixShiftedReflectionRowwiseToleranceExample.lean#L276).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
