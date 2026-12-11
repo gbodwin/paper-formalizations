@@ -10209,3 +10209,19 @@ pairs from below at indexed maxima and, for cutoff at least two, at
 distinct nonempty maxima. Both bridge modes are covered.
 
 [Walk through other rows](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L56) · [Inclusion of forbidden pairs](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L146) · [Count of short connections](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L173).
+
+### Insertion obstructions after trimming a longer row
+
+Among exact maxima, choose a family minimizing the sum of squared row
+lengths. Suppose one row is at least two labels longer than another.
+Delete one label from the longer row. Every missing label of the shorter
+row still has two conflicting insertion bounds in the trimmed family.
+Otherwise a legal insertion there would restore the original total mass
+and reduce the sum of squares.
+
+The argument applies in both bridge modes. The distinct nonempty version
+uses cutoff at least two. The two changed rows are long enough that a
+duplicate would give a parallel comparison of size two, and the proof
+checks both budgets through the fixed vertex and row sets.
+
+[Indexed minimum-square maximum](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L53) · [Distinct nonempty minimum-square maximum](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L65) · [Indexed obstruction after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L181) · [Distinct nonempty obstruction after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L197).
