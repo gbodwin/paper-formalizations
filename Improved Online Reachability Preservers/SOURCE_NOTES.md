@@ -4602,16 +4602,15 @@ attaining choice still uses alternating signs.
 · [Lower bound for all signs](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L246)
 · [Exact padded-cycle minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricAllSigns.lean#L277).
 
-The band exchange holds for any finite set of comparison groups. Group
-all comparisons on each source by their fitting threshold. If each
-group's combined individual charge can buy its shorter fitting band,
-there are widths covering every comparison at the exact minimum mixed
-repair cost. Opposite signs and equal rank gaps give an exact reflected
-threshold. For a reversed block of length \(m\ge L\) at width \(L\), with
-shorter distance \(d\), the doubled one-way charge is
-\((2m-L)d(L-d)\). This gives a sufficient purchase test in terms of the
-whole source row length. The covering result uses the per-group payment
-premise.
+When every comparison has a single exact fitting threshold, group the
+comparisons on each source by that threshold. If each group's combined
+individual charge can buy its shorter fitting band, there are widths
+covering every comparison at the exact minimum mixed repair debit.
+Opposite signs and equal rank gaps supply the exact reflected threshold.
+For a reversed block of length \(m\ge L\) at width \(L\), with shorter
+distance \(d\), the doubled charge from the positive-sign row to the
+negative-sign row is \((2m-L)d(L-d)\). This gives a sufficient purchase
+test in terms of the whole source row length.
 
 [Finite group exchange](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBandExchange.lean#L88)
 · [Full bands attain the mixed minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionGroupedAsymmetricBands.lean#L114)
