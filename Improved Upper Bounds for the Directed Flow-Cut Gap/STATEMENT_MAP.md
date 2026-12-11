@@ -2078,3 +2078,7 @@ prior recorded models.
 ### Checked graph-field and cut-mask reads in factor trials
 
 `MachineRowMajorMaskRead` computes the reference flat mask position with addressed binary product and sum, and bounds the charged index work in its bit width. `MachineTrialAccess` reads the original adjacency and, for an actual arc, its stored weight using checked binary indices. These reads construct the exact same trial rows. `MachineCheckedTrialGraphFallback.trial_frame_uses_checked` derives the read-width condition from the well-formed graph frame. Its literal draw preserves the full optional result and unread suffix and bounds the recorded work of the reached fallback. Mask inventory enumeration, preparation and the remaining host structural operations are still outside a complete addressed-machine bound.
+
+### Short uniform families for aligned unequal cycle weights
+
+`WeightedCycleThresholdCut.short_valid` covers a directed cycle whose nonnegative integer lengths are divided by a positive common denominator that divides their total. Prefix bucket transitions hit every original threshold demand, including paths that cross the wraparound arc. The full phase law counts each arc exactly its integer length capped at the denominator. The breakpoint construction avoids scanning the full phase space and returns a positive uniform list of at most `2(n+1)` valid cuts with deletion probability at most twice the original arc weight. The checked scope uses the divisibility hypothesis and has no complete addressed-machine runtime claim.
