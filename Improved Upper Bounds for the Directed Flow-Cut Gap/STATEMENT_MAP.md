@@ -928,6 +928,14 @@ also charges the distinct-support guard and certifies at most `2n` slots
 when it returns a frame. It declines when support exceeds `n`.
 Unrestricted dense support and full addressed-machine bit time remain open.
 
+The [priced-cut oracle interface](verification/PRICED_CUT_ORACLE_FAMILY_20261211.md)
+checks Theorem 33’s repeated-pricing construction for caller-supplied cut
+choices. The oracle must cut the original demands, avoid the designated light
+arcs, and meet the stated raised-weight price inequality. Under the light-mass
+and original-factor hypotheses, all tied choices satisfy the same original
+arc marginals. The stored implementation preserves the ordered cut history
+and charges the oracle calls separately using a supplied reached-price fee.
+
 The [binary grid-index sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
 charges binary division and coordinate decoding for canonical mask reads,
 compact row reconstruction, and the linear branch's distinct-support check.

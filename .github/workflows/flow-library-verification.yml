@@ -240,6 +240,11 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SmallComponentSequentialSmoke.lean"
+      - name: Check distinct priced-cut oracle ties and recorded histories
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/ConditionalPricedOracleSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
