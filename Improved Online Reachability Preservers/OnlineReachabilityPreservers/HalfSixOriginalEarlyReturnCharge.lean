@@ -243,13 +243,13 @@ theorem earlierNestedReturnArcTerminals_card_le_original {I J V : Type*}
     (fun {_ _ _} => steps) (fun {_ _ _} => apart)
   exact restricted.trans (card_le_card (originalEarlierReturnArcTerminalsOn_subset rows _))
 
-/-- The combined degree, row, and cover cost can be charged before
-packing. The original row count contributes its actual width cost. -/
-private theorem regularization_list_output_average_half_six_of_third_rows_and_packing_cover
-    {n p r D : ℕ} (rows : Fin r → List (Fin n))
-    (hp : 0 < p) (few : 3*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+/-- The actual row count fits whenever the short remainders and the
+mass bound on the longer pieces fit together. -/
+private theorem regularization_list_output_average_half_six_of_packing_width_and_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n))
+    (rowFit : r + (∑ i, (rows i).length)/(L/2+1) ≤ p)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
-    (packing : let L := 3*(∑ i, (rows i).length)/p
+    (packing :
       ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
         (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
         (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
@@ -267,10 +267,9 @@ private theorem regularization_list_output_average_half_six_of_third_rows_and_pa
             (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
               ∑ i, (rows i).length)
     (original : Finset (Fin r × Fin n))
-    (covers : ∀ i c t, 3*(∑ j, (rows j).length)/p < (rows i).length →
+    (covers : ∀ i c t, L < (rows i).length →
       OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
     (chargeBudget : let M := ∑ i, (rows i).length
-      let L := 3*M/p
       64*original.card + 16*(D*n + L*r) ≤ 31*M) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
@@ -278,9 +277,7 @@ private theorem regularization_list_output_average_half_six_of_third_rows_and_pa
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   classical
   let M := ∑ i, (rows i).length
-  let L := 3*M/p
   let C := L/2+1
-  have mPos : 0 < M := hp.trans_le dense
   obtain ⟨sizes, pieces, proper, width, step, apart, intact, mass, degrees, remainder, repair⟩ :=
     packing
   let J := Σₗ i : Fin r, Fin (sizes i)
@@ -297,21 +294,15 @@ private theorem regularization_list_output_average_half_six_of_third_rows_and_pa
       sum_le_sum fun i h => Nat.succ_le_of_lt (mem_filter.mp h).2
     _ ≤ ∑ i : J, (pieces i).length := sum_le_sum_of_subset (subset_univ full)
     _ = M := mass
-  have rounded : 3*M < L*p+p := Nat.lt_mul_div_succ _ hp |>.trans_eq (by dsimp [L]; ring)
   have size : L+1 ≤ 2*C := by dsimp [C]; omega
-  have fitFull : 3*full.card ≤ 2*p := by
-    apply Nat.le_of_mul_le_mul_right _ mPos
-    calc
-      (3*full.card)*M = (3*M)*full.card := by ring
-      _ ≤ (2*C*p)*full.card := Nat.mul_le_mul_right _ (calc
-        _ ≤ (L+1)*p := rounded.le.trans_eq (by ring)
-        _ ≤ _ := Nat.mul_le_mul_right _ size)
-      _ = (2*p)*(C*full.card) := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ fullMass
+  have fullCount : full.card ≤ M/C :=
+    (Nat.le_div_iff_mul_le (by dsimp [C]; omega)).2 (by simpa [Nat.mul_comm] using fullMass)
   have counted : Fintype.card J = (univ \ full).card + full.card := by
     rw [← card_univ]
     exact (card_sdiff_add_card_eq_card (subset_univ full)).symm
-  have pFit : Fintype.card J ≤ p := by rw [counted]; omega
+  have pFit : Fintype.card J ≤ p := by
+    rw [counted]
+    exact (Nat.add_le_add shortCount fullCount).trans rowFit
   have rowBudget : L*Fintype.card J ≤ L*r+2*M := by
     have fullFee : L*full.card ≤ 2*M := calc
       _ ≤ (2*C)*full.card := Nat.mul_le_mul_right _ (by omega)
@@ -357,10 +348,60 @@ private theorem regularization_list_output_average_half_six_of_third_rows_and_pa
   have after : (∑ i, (kept i).length) + T.card = M := ledger
   exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
 
+/-- The combined degree, row, and cover cost can be charged before
+packing. The original row count contributes its actual width cost. -/
+private theorem regularization_list_output_average_half_six_of_third_rows_and_packing_cover
+    {n p r D : ℕ} (rows : Fin r → List (Fin n))
+    (hp : 0 < p) (few : 3*r ≤ p)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (packing : let L := 3*(∑ i, (rows i).length)/p
+      ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
+        (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+        (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+        (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+          (occurrences (fun i => (rows i).toFinset) v).card) ∧
+        ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin r, Fin (sizes i))).card ≤ r ∧
+        ∀ (deleted : Finset ((Σₗ i : Fin r, Fin (sizes i)) × Fin n)),
+          (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+            (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+          let kept := erasePieceIncidences pieces deleted
+          HalfBridgeFree (Before kept) 6 ∧
+            (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+              ∑ i, (rows i).length)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i c t, 3*(∑ j, (rows j).length)/p < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      let L := 3*M/p
+      64*original.card + 16*(D*n + L*r) ≤ 31*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let M := ∑ i, (rows i).length
+  let L := 3*M/p
+  let C := L/2+1
+  have rounded : 3*M < (L+1)*p := (Nat.lt_mul_div_succ (3*M) hp).trans_eq (Nat.mul_comm _ _)
+  have size : L+1 ≤ 2*C := by dsimp [C]; omega
+  have widthCount : 3*(M/C) ≤ 2*p := by
+    apply Nat.le_of_mul_le_mul_right _ (show 0 < C from Nat.succ_pos (L/2))
+    calc
+      (3*(M/C))*C = 3*((M/C)*C) := by ring
+      _ ≤ 3*M := Nat.mul_le_mul_left _ (Nat.div_mul_le_self M C)
+      _ ≤ (L+1)*p := rounded.le
+      _ ≤ (2*p)*C := by
+        rw [show (2*p)*C = (2*C)*p by ring]
+        exact Nat.mul_le_mul_right _ size
+  exact regularization_list_output_average_half_six_of_packing_width_and_cover rows
+    (show r+M/C ≤ p by omega) degree packing original covers chargeBudget
+
 /-- Fit an unchanged-mass terminal packing and charge its long returns. -/
 private theorem regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover
     {n p r D : ℕ} (rows : Fin r → List (Fin n))
-    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (hp : 0 < p) (few : 4*r ≤ p)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
     (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
     (packing : let L := 3*(∑ i, (rows i).length)/p
@@ -394,13 +435,13 @@ private theorem regularization_list_output_average_half_six_of_quarter_rows_and_
     _ = L*(4*r) := by ring
     _ ≤ L*p := Nat.mul_le_mul_left _ few
     _ ≤ _ := Nat.div_mul_le_self _ _
-  exact regularization_list_output_average_half_six_of_third_rows_and_packing_cover rows hp (by omega) dense degree packing original covers
+  exact regularization_list_output_average_half_six_of_third_rows_and_packing_cover rows hp (by omega) degree packing original covers
     (show 64*original.card + 16*(D*n + L*r) ≤ 31*M by omega)
 
 /-- Fit an unchanged-mass terminal packing and charge its long returns. -/
 private theorem regularization_list_output_average_half_six_of_quarter_rows_and_packing
     {n p r D : ℕ} (rows : Fin r → List (Fin n))
-    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (hp : 0 < p) (few : 4*r ≤ p)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
     (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
     (packing : let L := 3*(∑ i, (rows i).length)/p
@@ -427,7 +468,7 @@ private theorem regularization_list_output_average_half_six_of_quarter_rows_and_
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   classical
-  refine regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover rows hp few dense degree degreeBudget packing
+  refine regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover rows hp few degree degreeBudget packing
     (originalEarlierInteriorReturnArcTerminalsOn rows _) ?_ returnBudget
   intro i c t wide edge
   obtain ⟨a,u,s,v,z,early,ia,ac,enter,inner,exit,first,last⟩ := edge
@@ -458,7 +499,7 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_short_th
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
     (Nat.le_div_iff_mul_le hp).2 (by omega)
-  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few dense degree degreeBudget
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few degree degreeBudget
     (exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_roles rows simple half unique widthPos short)
     ((Nat.mul_le_mul_left _ (card_le_card (originalEarlierInteriorReturnArcTerminalsOn_subset rows _))).trans
       returnBudget)
@@ -483,7 +524,7 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_interior
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
     (Nat.le_div_iff_mul_le hp).2 (by omega)
-  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few dense degree degreeBudget
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few degree degreeBudget
     (exists_halfSix_packing_with_terminal_cover_of_protected_three_bridge_corners
       rows simple half unique widthPos marked fits protects)
     returnBudget
@@ -510,7 +551,7 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_original
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
     (Nat.le_div_iff_mul_le hp).2 (by omega)
-  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover rows hp few dense degree degreeBudget
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover rows hp few degree degreeBudget
     (exists_halfSix_packing_with_terminal_cover_of_protected_three_bridge_corners
       rows simple half unique widthPos marked fits protects)
     original covers returnBudget
@@ -561,7 +602,7 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_linked_c
   obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
     (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)
   exact regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover
-    rows hp few dense degree degreeBudget
+    rows hp few degree degreeBudget
     (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
     original covers (card.symm ▸ returnBudget)
 
@@ -587,7 +628,31 @@ theorem regularization_list_output_average_half_six_of_third_rows_and_combined_l
   obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
     (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)
   exact regularization_list_output_average_half_six_of_third_rows_and_packing_cover
-    rows hp few dense degree
+    rows hp few degree
+    (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
+    original covers (card.symm ▸ chargeBudget)
+
+/-- Use a chosen positive width when both the piece count and
+the combined cover and cap charges fit. -/
+theorem regularization_list_output_average_half_six_of_linked_corner_packing_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (widthPos : 0 < L)
+    (rowFit : r + (∑ i, (rows i).length)/(L/2+1) ≤ p)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      let overlong := fun i => L < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) + 16*(D*n + L*r) ≤ 31*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
+    (fun i => L < (rows i).length)
+  exact regularization_list_output_average_half_six_of_packing_width_and_cover
+    rows rowFit degree
     (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
     original covers (card.symm ▸ chargeBudget)
 
@@ -841,6 +906,32 @@ theorem regularization_literal_output_average_half_six_of_third_rows_and_combine
       (retention := 64) (by decide) hn hp vertexMass dense pCap
       (regularization_list_output_average_half_six_of_third_rows_and_combined_linked_corner_charge
         rows simple half unique hp few dense degree fits chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- Use a chosen positive width when both the piece count and
+the combined cover and cap charges fit. -/
+theorem regularization_literal_output_average_half_six_of_linked_corner_packing_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (widthPos : 0 < L)
+    (rowFit : r + (∑ i, (rows i).length)/(L/2+1) ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      let overlong := fun i => L < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) + 16*(D*n + L*r) ≤ 31*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_linked_corner_packing_charge
+        rows simple half unique widthPos rowFit degree fits chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 /-- The same original-return criterion gives a distinct nonempty
