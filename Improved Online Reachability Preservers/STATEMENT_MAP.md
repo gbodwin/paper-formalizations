@@ -6480,6 +6480,22 @@ gap \(g<m\), so a gap-dependent debit can be summed over gaps.
 · [Exact opposite-sign count](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L179)
 · [Symmetry of both directed charges](OnlineReachabilityPreservers/HalfSixShiftedReflectionEqualSpan.lean#L202).
 
+For a consecutively reversed block, starting ranks can be absorbed
+into the origins for any two signs. With opposite signs, summing
+by the rank gap gives the total charge in one direction.
+A padded four-cycle of shared blocks gives a concrete application.
+The four rows have 133 incidences, degree at most two, and no
+half-bridge of any size. The intersection cycle also excludes
+three-bridge corners. At width ten the exact per-source debit
+is obtained from its two incident blocks. Every comparison in
+each block has the same band eligibility.
+
+[Group the charge of a reversed block by rank gap](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L10)
+· [Absorb the starting ranks into the origins](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L60)
+· [Padded four-cycle excludes every half-bridge](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L61)
+· [No three-bridge corner](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L210)
+· [Exact reduction of the source debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L472).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
