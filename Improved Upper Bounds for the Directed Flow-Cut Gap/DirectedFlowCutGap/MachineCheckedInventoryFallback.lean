@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.MachineCheckedInventoryFactorSearch
+import DirectedFlowCutGap.MachineCycleFirstFactor
 
 /-! Use the same original-input fallback with the addressed candidate
 inventory in both its ordinary and processed factor searches. -/
@@ -49,9 +50,61 @@ theorem cuts_value (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n)
     ((processed_same engine A w).trans (MachineGraphFactorFallback.processedUsing_value engine A w))
     ((ordinary_same engine A w).trans (MachineGraphFactorFallback.ordinaryUsing_value engine A w))
 
+private def ordinaryWithCycle (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) : Result n :=
+  ordinaryWithFactor A w (MachineCycleFirstFactor.runUsing engine A w)
+
+private theorem cycle_factor_same (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (MachineCycleFirstFactor.runUsing engine A w).factor = (runUsing engine A w).factor := by
+  rw [MachineCycleFirstFactor.runUsing_value,factor_same engine A w,MachineGraphFactorSearch.runWithEngine_exact]
+
+private theorem ordinaryWithCycle_cuts (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (ordinaryWithCycle engine A w).cuts = (ordinaryUsing engine A w).cuts := by
+  simp only [ordinaryWithCycle,ordinaryUsing,ordinaryWithFactor,cycle_factor_same]
+
+private theorem ordinaryWithCycle_paid (engine : Engine) {n width : ℕ} (A : Adjacency n) (w : Weights n)
+    (indexFit : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (ordinaryWithCycle engine A w).recorded ≤
+      (ordinaryUsing engine A w).recorded+MachineCycleFirstFactor.budget n width := by
+  have extra := MachineCycleFirstFactor.runUsing_paid engine A w indexFit fit
+  simp only [ordinaryWithCycle,ordinaryUsing,ordinaryWithFactor,Result.recorded,cycle_factor_same,zero_add]
+  omega
+
+private def cutsWithCycle (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) : Result n :=
+  MeasuredFallbackIndexedConstruction.select A w (fun _ => processedUsing engine A w) (fun _ => ordinaryWithCycle engine A w)
+
+private theorem select_rel {n : ℕ} (engine : Engine) (A : Adjacency n) (w : Weights n)
+    (related : Result n → Result n → Prop) (agree : ∀ x : Result n, related x x)
+    (changed : related (ordinaryWithCycle engine A w) (ordinaryUsing engine A w)) :
+    related (cutsWithCycle engine A w) (cutsUsing engine A w) := by
+  simp only [cutsWithCycle,cutsUsing,MeasuredFallbackIndexedConstruction.select,MeasuredFallbackFamilyDispatch.select]
+  split
+  · exact agree _
+  · split
+    · exact agree _
+    · cases RationalResidualGuardedEdgeFamily.singleton A w with
+      | some _ => exact agree _
+      | none =>
+        dsimp only
+        split
+        · exact agree _
+        · split
+          · exact agree _
+          · exact changed
+
+private theorem cutsWithCycle_value (engine : Engine) {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (cutsWithCycle engine A w).cuts = RationalOriginalEdgeSampler.cuts A w := by
+  exact (select_rel engine A w (fun x y => x.cuts = y.cuts) (fun _ => rfl)
+    (ordinaryWithCycle_cuts engine A w)).trans (cuts_value engine A w)
+
+private theorem cutsWithCycle_delta (engine : Engine) {n width : ℕ} (A : Adjacency n) (w : Weights n)
+    (indexFit : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (cutsWithCycle engine A w).recorded ≤ (cutsUsing engine A w).recorded+MachineCycleFirstFactor.budget n width :=
+  select_rel engine A w (fun x y => x.recorded ≤ y.recorded+MachineCycleFirstFactor.budget n width)
+    (fun _ => Nat.le_add_right _ _) (ordinaryWithCycle_paid engine A w indexFit fit)
+
 private def fallback (engine : Engine) : MeasuredGuardedAlignedDraw.Fallback :=
   fun A w =>
-    let result := cutsUsing engine A w
+    let result := cutsWithCycle engine A w
     (result.cuts,result.recorded)
 
 def drawSource (source tape : Bits) :=
@@ -59,7 +112,7 @@ def drawSource (source tape : Bits) :=
 
 theorem drawSource_value (source tape : Bits) :
     (drawSource source tape).1 = MeasuredGuardedAlignedDraw.drawSource source tape :=
-  MeasuredGuardedAlignedDraw.drawSourceWithWork_value _ _ _ (cuts_value _)
+  MeasuredGuardedAlignedDraw.drawSourceWithWork_value _ _ _ (cutsWithCycle_value _)
 
 private def inventoryBudget {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
   MachineCheckedFallbackInventory.budgetUsingFlags n (demands A w).length
@@ -113,7 +166,8 @@ theorem cuts_paid (engine : Engine) {n width : ℕ} (A : Adjacency n) (w : Weigh
 def sourceBudget (source : Bits) : ℕ :=
   match MeasuredRescaleWire.unpack source with
   | none => 0
-  | some ⟨_,A,w⟩ => budget (MachineCheckedTrialGraphFallback.engine source.length) A w source.length
+  | some ⟨n,A,w⟩ => budget (MachineCheckedTrialGraphFallback.engine source.length) A w source.length+
+      MachineCycleFirstFactor.budget n source.length
 
 private theorem fallback_paid (source tape : Bits) : (drawSource source tape).2 ≤ sourceBudget source := by
   let engine := MachineCheckedTrialGraphFallback.engine source.length
@@ -125,8 +179,12 @@ private theorem fallback_paid (source tape : Bits) : (drawSource source tape).2 
     exact Nat.zero_le _
   | some input =>
     obtain ⟨n,A,w⟩ := input
+    have fields := MeasuredRescaleWire.unpack_fields parsed
+    have indexFits : n.size ≤ source.length := (Nat.size_le.mpr Nat.lt_two_pow_self).trans fields.1
+    have fit (e : Edge n) : StoredBounded w[e.1.val][e.2.val] source.length := fields.2 e.1 e.2
+    have extra := cutsWithCycle_delta engine A w indexFits fit
     exact MeasuredGuardedAlignedDraw.drawSourceWithWork_onDecoded_paid (fallback engine) (tape := tape) parsed
-      (cuts_paid engine A w (fun e => (MeasuredRescaleWire.unpack_fields parsed).2 e.1 e.2))
+      (extra.trans (Nat.add_le_add_right (cuts_paid engine A w fit) _))
 
 theorem drawSource_paid (source tape : Bits) :
     let output := drawSource source tape

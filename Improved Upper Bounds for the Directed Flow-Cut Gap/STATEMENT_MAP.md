@@ -2130,3 +2130,9 @@ and positive multiplier `m`. The adaptive multiplier is bounded by
 `2+2M/(a²W)` when `W ≥ 1`. The proof also gives an explicit
 radius for an additive increase in `efg`. The unrestricted dense
 vertex-near-linear horizon and complete machine obligations remain open.
+
+[The checked cycle-first factor route](verification/CHECKED_UNIFORM_CYCLE_FIRST_FACTOR_20261211.md)
+uses addressed graph and fraction checks before applying the exact
+uniform-cycle scalar formula. Other literal graphs keep the checked
+exact inventory search. The ordinary sampler fallback uses the same
+dispatch and preserves the full reference result and unread tape.
