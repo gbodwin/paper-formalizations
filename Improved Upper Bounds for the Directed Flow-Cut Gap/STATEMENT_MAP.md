@@ -1775,3 +1775,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Checked trial coordinate reads](verification/MEASURED_FALLBACK_COORDINATE_READS_20261211.md) charge the reached binary index checks in both fallback paths. Lean preserves the exact rows, factor decisions and full literal output and bounds the combined recorded fees in the source length.
 
 [Binary factor bisection control](verification/MEASURED_FALLBACK_BISECTION_CONTROL_20261211.md) charges the reached iterations' fuel calculation, comparisons, midpoint arithmetic and rejection increment. The same factor, oracle calls, trial work and literal result hold in both fallback paths, with a bound in source length on the recorded fees.
+
+[Measured fallback budget dispatch](verification/MEASURED_FALLBACK_BUDGET_DISPATCH_20261211.md) records the reached vertex check and unit and near-unit preparation. The exact ordered cuts and complete literal result are preserved, including when the previous fallback is reached.
