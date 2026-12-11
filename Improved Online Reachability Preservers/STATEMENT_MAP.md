@@ -6510,6 +6510,30 @@ This example compares the two repair-debit criteria.
 · [Exact minimum over shared tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleMinima.lean#L455)
 · [Capped half-six-free output](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleMinima.lean#L339).
 
+For equal rank gaps, a crossed comparison whose reverse survives
+has its first endpoint in a tail band and its last endpoint in a
+complementary head band. Either band suffices for that comparison.
+The widths are determined by the cyclic displacement, with the
+negative phase sign exchanging the sides. Taking independent head
+and tail widths on each selected source costs its row length times
+their sum, clipped at the block width, across all phases. Exceptional
+comparisons and protected corners keep their previous charges.
+The sparse cleaning theorem uses this combined debit.
+
+At width ten and corner span zero on the same four-cycle, a head
+width of one on every row and tail widths (2, 2, 1, 1) cover every
+opposite case at the previously specified origins and signs. The
+debit is at most 330. This satisfies the factor-seven criterion and
+gives a half-six-free output with at least nineteen incidences,
+within the 69 vertex slots and 40 row slots and with all four
+output-average caps.
+
+[One-sided coverage for equal gaps](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L224)
+· [Exact head and tail band charge](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L84)
+· [Conditional asymmetric band cleaning](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L404)
+· [Four-cycle debit at most 330](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetric.lean#L65)
+· [Factor-seven output with at least nineteen incidences](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetric.lean#L86).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

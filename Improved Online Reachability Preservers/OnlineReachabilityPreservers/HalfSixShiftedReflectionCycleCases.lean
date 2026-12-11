@@ -492,6 +492,22 @@ theorem paddedCycleSourceDebit_eq (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
   ext z
   simp only [mem_filter, fit]
 
+/-- To verify a property of every opposite comparison, it suffices
+to check it on both orientations of the increasing rank pairs of each
+shared block. -/
+theorem paddedCycleOppositeCases_induction
+    (P : Fin 4 × Fin 4 × Fin 69 × Fin 69 → Prop)
+    (forward : ∀ (e : Fin 4) (a b : Fin 16), a < b →
+      P ((cycleEdges e).1, (cycleEdges e).2, cycleLabel e a, cycleLabel e b))
+    (backward : ∀ (e : Fin 4) (a b : Fin 16), a < b →
+      P ((cycleEdges e).2, (cycleEdges e).1, cycleLabel e b, cycleLabel e a)) :
+    ∀ z ∈ halfSixSignedOppositeCases paddedCycleRows, P z := by
+  intro z on
+  obtain ⟨⟨e,d,a,b⟩,order,rfl⟩ := paddedCycleCase_surjective z on
+  cases d
+  · exact forward e a b order
+  · exact backward e a b order
+
 end PaddedReflectionCycle
 
 end OnlineReachabilityPreservers
