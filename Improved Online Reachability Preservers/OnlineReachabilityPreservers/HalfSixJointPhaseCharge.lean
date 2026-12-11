@@ -1739,4 +1739,90 @@ theorem halfSixGroupedRankPairDebit_eq_span_difference_iff_short_slack {n r c L 
         (allowed e.1 e.2.1 e.2.2.1 e.2.2.2 ⟨same,different,forward,reverse⟩)
     · simp only [term,ite_eq_right same]
 
+private def groupOppositesAbsent {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) (i : Fin r) (x : Fin n)
+    (target : Fin c) (sourcePhase targetPhase : Fin L) : Prop :=
+  ∀ j, j ≠ i → group j = target →
+    phaseOppositeAbsent rows i x (shiftedGroupRowPhase (fixed i) sourcePhase)
+      j (shiftedGroupRowPhase (fixed j) targetPhase)
+
+private def groupOwnPhaseClear {n r c L : ℕ} (rows : Fin r → List (Fin n))
+    (fixed : Fin r → Fin L) (group : Fin r → Fin c) (i : Fin r) (x : Fin n) (phase : Fin L) : Prop :=
+  phaseCornerAbsent rows i x (shiftedGroupRowPhase (fixed i) phase) ∧
+    groupOppositesAbsent rows fixed group i x (group i) phase phase
+
+/-- After conditioning on the endpoint's group phase, each other
+group supplies one factor for the absence of every reversal in that
+group. Comparisons in a single group share their phase. -/
+noncomputable def halfSixGroupedEndpointPhaseProbability {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (i : Fin r) (x : Fin n) : ℚ :=
+  1 - (∑ s : Fin L, if groupOwnPhaseClear rows fixed group i x s then
+    ∏ h ∈ (univ : Finset (Fin c)).erase (group i),
+      finitePhaseProbability (Fin L) (groupOppositesAbsent rows fixed group i x h s)
+    else 0)/L
+
+/-- The expected mask size sums exact mark probabilities for the
+original incidences, retaining correlations within each group. -/
+noncomputable def halfSixGroupedEndpointPhaseSum {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c) : ℚ :=
+  ∑ cell ∈ pieceIncidences rows univ, halfSixGroupedEndpointPhaseProbability rows fixed group cell.1 cell.2
+
+theorem halfSixGroupedPhaseMean_eq_endpoint_probabilities {n r c L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L) (group : Fin r → Fin c)
+    (positive : 0 < L) :
+    halfSixGroupedPhaseMean rows fixed group = halfSixGroupedEndpointPhaseSum rows fixed group := by
+  let T := Fin c → Fin L
+  let event (cell : Fin r × Fin n) (offset : T) :=
+    ∃ y, groupPhaseCrosses rows fixed cell.1 (offset (group cell.1)) cell.2 y ∧
+      (ThreeBridgeCornerPairOn rows cell.1 cell.2 y ∨
+        (Before rows cell.1 cell.2 y ∧ ∃ j, cell.1 ≠ j ∧ Before rows j y cell.2 ∧
+          ¬ groupPhaseCrosses rows fixed j (offset (group j)) y cell.2))
+  have expand :
+      halfSixGroupedPhaseMean rows fixed group =
+        𝔼 t : T, (((pieceIncidences rows univ).filter fun cell => event cell t).card : ℚ) := by
+    unfold halfSixGroupedPhaseMean
+    apply expect_congr rfl
+    intro t _
+    congr 1
+  have endpointMean :
+      (𝔼 t : T, (((pieceIncidences rows univ).filter fun cell => event cell t).card : ℚ)) =
+        ∑ cell ∈ pieceIncidences rows univ, finitePhaseProbability T (event cell) := by
+    convert expect_card_filter_eq_sum_probability (pieceIncidences rows univ) event using 2
+    congr 1
+    congr 1
+    ext cell
+    simp
+  rw [expand,endpointMean]
+  unfold halfSixGroupedEndpointPhaseSum
+  have realization : Nonempty T := ⟨fun _ => ⟨0,positive⟩⟩
+  apply sum_congr rfl
+  intro cell _
+  rcases cell with ⟨i,x⟩
+  have absent : finitePhaseProbability T (fun t => ¬ event (i,x) t) =
+      finitePhaseProbability T (fun t => groupOwnPhaseClear rows fixed group i x (t (group i)) ∧
+        ∀ h, h ≠ group i → groupOppositesAbsent rows fixed group i x h (t (group i)) (t h)) := by
+    apply finitePhaseProbability_congr
+    intro t
+    constructor
+    · intro missing
+      have opposite h (j : Fin r) (apart : j ≠ i) (atGroup : group j = h) :
+          phaseOppositeAbsent rows i x (shiftedGroupRowPhase (fixed i) (t (group i)))
+            j (shiftedGroupRowPhase (fixed j) (t h)) := by
+        rintro ⟨y,cross,forward,reverse,live⟩
+        exact missing ⟨y,cross,Or.inr ⟨forward,j,apart.symm,reverse,atGroup.symm ▸ live⟩⟩
+      exact ⟨⟨fun ⟨y,cross,corner⟩ => missing ⟨y,cross,Or.inl corner⟩, opposite (group i)⟩,
+        fun h _ => opposite h⟩
+    · rintro ⟨⟨noCorner,noOwnOpposite⟩,noOtherOpposite⟩
+        ⟨y,cross,corner | ⟨forward,j,apart,reverse,live⟩⟩
+      · exact noCorner ⟨y,cross,corner⟩
+      · by_cases together : group j = group i
+        · exact noOwnOpposite j apart.symm together ⟨y,cross,forward,reverse,together ▸ live⟩
+        · exact noOtherOpposite (group j) together j apart.symm rfl ⟨y,cross,forward,reverse,live⟩
+  have conditioned := @finitePhaseProbability_condition_on_coordinate (Fin c)
+    inferInstance inferInstance (fun _ => Fin L) (fun _ => inferInstance) (group i)
+    (groupOwnPhaseClear rows fixed group i x) (fun s h => groupOppositesAbsent rows fixed group i x h s)
+  rw [← @finitePhaseProbability_complement T inferInstance realization (event (i,x)), absent, conditioned]
+  simp only [halfSixGroupedEndpointPhaseProbability,Fintype.card_fin]
+
 end OnlineReachabilityPreservers

@@ -6026,6 +6026,20 @@ the conditional half-six result.
 · [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
 · [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
 
+The conditional endpoint formula equals the mean of the distinct
+mark counts over the grouped phase profiles. It uses one joint
+absence event per group conditional on the source group phase.
+The resulting rational rounded cost is exactly the integer
+grouped charge divided by the number of profiles. The corresponding
+regularization statement retains the same width, degree and
+row-fit conditions, both original count budgets, the stated
+retention and all four output-average caps.
+
+[Probability for a single incidence](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1757)
+· [Exact grouped mean by incidences](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1771)
+· [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
+· [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

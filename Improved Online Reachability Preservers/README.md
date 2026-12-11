@@ -4108,6 +4108,20 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
   · [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
 
+  The exact grouped mean can be computed one incidence at a time.
+  Fix the phase of the source group. If it produces neither a
+  protected corner cut nor a crossing with a surviving reverse
+  in that group, multiply the chances of no such crossing in
+  each other group. Then average and take the complement. This
+  counts each marked incidence once. Multiply the mean by the
+  width and add the rounded support charges to give the cleaning
+  criterion with the same row, vertex and retention guarantees.
+
+  [Probability for a single incidence](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1757)
+  · [Exact grouped mean by incidences](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1771)
+  · [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
+  · [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

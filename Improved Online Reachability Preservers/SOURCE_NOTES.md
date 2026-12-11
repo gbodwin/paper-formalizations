@@ -4015,6 +4015,21 @@ bound on that example.
 · [No matching starts at width three](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L51)
 · [Minimum attained with zero origins](OnlineReachabilityPreservers/HalfSixGroupedSlackWitness.lean#L61).
 
+The exact mask mean for a fixed grouping uses one conditional
+product per source group phase and incidence. All comparisons on
+rows of the same other group use the same phase in that group's
+factor, which checks for a crossing with a surviving reverse.
+The source-group test also checks its own opposite pairs.
+The normalized rounded cost is the exact endpoint sum multiplied
+by the width, plus the original integer support charges. This
+avoids summing over all group phase profiles and retains the
+hypotheses and output of the grouped rounded cleaning theorem.
+
+[Probability for a single incidence](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1757)
+· [Exact grouped mean by incidences](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1771)
+· [Exact normalization of the rounded charge](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L17)
+· [Cleaning from the exact grouped cost](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L34).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
