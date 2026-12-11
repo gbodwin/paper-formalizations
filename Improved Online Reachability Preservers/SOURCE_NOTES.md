@@ -7497,3 +7497,34 @@ all-incidences result uses positive cutoff and the distinct nonempty
 result uses cutoff at least two.
 
 [Indexed walk after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L25) · [Distinct nonempty walk after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L52) · [Cycle using an incidence on a short trail](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L191) · [All long-row incidences, indexed](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L267) · [All long-row incidences, distinct nonempty](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L281).
+
+### Degree balancing at a fixed row-length profile
+
+Every admissible row-length profile has a representative minimizing the
+sum of squared label degrees. Starting at a maximum and keeping every row
+length preserves the maximum mass, including the choice of a
+minimum-square row-length profile. In a degree minimizer, replacing a
+label on one row by a missing label of degree at least two lower would
+reduce the degree square sum. Every insertion position after the deletion
+must therefore violate admissibility, subject to the stated row-length
+and cutoff conditions for distinct nonempty families.
+
+Each blocked replacement gives a short walk from the row to the missing
+label that avoids the erased incidence. For two labels whose degrees
+differ by at least two, take two rows containing the higher-degree label
+and missing the lower-degree one. The walks show that at least one of
+their incidences at the higher-degree label lies on a cycle of length at
+most \(4k\). For distinct nonempty rows this step uses two rows of length
+at least two and cutoff at least two.
+
+After removing all incidences on cycles of length at most \(4k\) in the
+original incidence graph, the degree of any label is at most one more
+than the original degree of any comparison label. For a degree gap of
+at least two, rows already containing the comparison label count toward
+its degree. In the distinct nonempty case a singleton at the
+higher-degree label can also be charged to the singleton at the
+comparison label, which optimality forces to exist. At most one
+uncharged incidence remains in this case. A retained-mass bound for
+this removal is still open.
+
+[Indexed minimizing representative](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L156) · [Distinct nonempty minimizing representative](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L166) · [Indexed two-incidence cycle guarantee](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L304) · [Distinct nonempty two-incidence cycle guarantee](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L324) · [Indexed residual degree bound](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L438) · [Distinct nonempty residual degree bound](OnlineReachabilityPreservers/IncidenceDegreeBalanceObstructions.lean#L464).
