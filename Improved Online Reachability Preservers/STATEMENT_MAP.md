@@ -10519,9 +10519,9 @@ returns have at most three steps. The number of deletions is at most
 Keep the original path block indices after these deletions. At path width
 \(L\), use the row boundary mask for a span of \(s_L\). It is enough to
 bound the rank spans of the crossed opposites and the crossed two-step
-returns whose interval is used by an original three-bridge. Lift the
-surviving comparisons to the repaired parent rows to preserve half-six
-exclusion.
+returns whose interval is used by a full three-bridge in the copied
+parent rows. Lift the surviving comparisons to the repaired parents
+to preserve half-six exclusion.
 
 If \(32s_D\le D\) and \(32s_L\le L\), each mask costs at most \(M/32\),
 so their union leaves at least \(15M/16\) incidences before fitting.
@@ -10531,3 +10531,26 @@ and all four original-average caps within both original budgets.
 The two rank-span bounds are hypotheses of this cleaning result.
 
 [Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L105) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L122) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
+
+### Rank-band cleaning at the witness's own averages
+
+Let \(M\) be the input mass. In the dense case, choose a rectangle of
+the opposite-pruned input using at most a quarter of each original
+budget. One rectangle of mass \(m\) with \(M\le73m\) suffices. Use its
+widths \(D=\lfloor2m/n\rfloor\) and \(L=\lfloor2m/p\rfloor\).
+For half-six, the terminal and interval return spans must pass the two
+band tests at these widths. Opposite pruning gives unique intersections
+and rules out crossed one-step returns in the copied parents. In full
+mode at cutoff \(k\ge7\), vertex copying already preserves exclusion.
+The tested crossed returns have at most \(k-5\) steps and must span at
+most one sixteenth of the path width.
+
+The masks retain at least \(15m/16\) incidences. The support bound at
+these widths makes the two lower-cap peeling charges total at most
+\(3m/4\). This leaves at least \(3m/16\) while fitting both original
+budgets and attaining all four caps at the witness's own averages.
+The indexed guarantee is \(M/392\), including the linear-mass case.
+The distinct nonempty guarantee is \(M/7056\). The dense-case span
+tests remain sufficient hypotheses on the chosen rectangle.
+
+[Peeling after repair](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L18) · [Fitting a selected quarter](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L70) · [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L136) · [Indexed full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L219) · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L271) · [Distinct nonempty full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L290)

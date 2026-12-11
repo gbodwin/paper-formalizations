@@ -9,7 +9,7 @@ open Finset SimpleGraph
 
 /-- Ordinary degree blocks have a smaller upper bound on their
 alphabet's contribution to peeling. -/
-private theorem standardQuarterBinBudget {q m : ℕ} (positive : 0 < q) (dense : 2*q ≤ m) :
+theorem standardQuarterBinBudget {q m : ℕ} (positive : 0 < q) (dense : 2*q ≤ m) :
     let W := 2*m/q
     4 ≤ W ∧ q/4 + m/W ≤ q ∧ 2*W*(q/4 + m/W) ≤ 3*m := by
   let W := 2*m/q
