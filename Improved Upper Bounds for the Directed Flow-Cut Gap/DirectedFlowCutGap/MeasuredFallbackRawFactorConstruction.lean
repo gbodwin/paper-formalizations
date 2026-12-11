@@ -158,6 +158,14 @@ theorem drawSourceWithOracle_value (oracle : Oracle) (source tape : Bits) :
 def sourceBudget (length : ℕ) : ℕ :=
   2*MeasuredFallbackIndexedConstruction.sourceBudget length+controlBudget length
 
+theorem budget_le {source : Bits} {n : ℕ} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    budget A w source.length ≤ sourceBudget source.length := by
+  have dim := (MeasuredRescaleWire.unpack_fields decoded).1
+  have sizing := Nat.mul_le_mul_left 2 (MeasuredFallbackIndexedConstruction.budget_le decoded)
+  exact Nat.add_le_add sizing (Nat.add_le_add
+    (MeasuredFactorBisectionControl.searchBudget_mono dim) (AddressedBisectionScheduler.searchBudget_mono dim))
+
 theorem drawSourceWithOracle_paid (oracle : Oracle) (source tape : Bits) : (drawSourceWithOracle oracle source tape).2 ≤ sourceBudget source.length := by
   cases decoded : MeasuredRescaleWire.unpack source with
   | none =>
@@ -166,12 +174,9 @@ theorem drawSourceWithOracle_paid (oracle : Oracle) (source tape : Bits) : (draw
     exact Nat.zero_le _
   | some input =>
     rcases input with ⟨n,A,w⟩
-    have dim := (MeasuredRescaleWire.unpack_fields decoded).1
     have paid := MeasuredGuardedAlignedDraw.drawSourceWithWork_onDecoded_paid (fallback oracle) (tape := tape) decoded
       (cutsWithOracle_paid oracle A w (fun e => (MeasuredRescaleWire.unpack_fields decoded).2 e.1 e.2))
-    have sizing := Nat.mul_le_mul_left 2 (MeasuredFallbackIndexedConstruction.budget_le decoded)
-    exact paid.trans (Nat.add_le_add sizing (Nat.add_le_add
-      (MeasuredFactorBisectionControl.searchBudget_mono dim) (AddressedBisectionScheduler.searchBudget_mono dim)))
+    exact paid.trans (budget_le decoded)
 
 theorem drawSourceWithOracle_total_paid (oracle : Oracle) (source tape : Bits) :
     let result := drawSourceWithOracle oracle source tape

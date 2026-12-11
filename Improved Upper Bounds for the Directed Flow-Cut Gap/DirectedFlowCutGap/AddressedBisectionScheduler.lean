@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.AddressedBisectionPhaseBudget
 import DirectedFlowCutGap.RetainedBisectionWords
+import DirectedFlowCutGap.MachineNaturalTrim
 
 /-! Schedule the verified addressed bisection phases across oracle
 replies. Retain the physical state between phases and pass the emitted
@@ -188,13 +189,80 @@ theorem run_value (width : ℕ) (accept : ℕ → Bool × ℕ) (fuel : ℕ)
   have trials := congrArg (fun counts : ℕ × ℕ => counts.2) decision
   exact ⟨result,found,Prod.ext factor (Prod.ext trials ledger)⟩
 
-def searchResponding (reply : Bits → Reply) (hi : ℕ) : Option Run :=
-  let upper := BinaryNaturalView.encode hi
-  let size := RetainedBisectionWords.sizeWords upper.1
-  let source := FramedBinaryOperands.input upper.1 [true]
+private def searchUpper (reply : Bits → Reply) (upper : Bits) (fee : ℕ) : Option Run :=
+  let size := RetainedBisectionWords.sizeWords upper
+  let source := FramedBinaryOperands.input upper [true]
   (prepare source (prepareFuel size.1)).bind fun prepared =>
     (runResponding size.1 reply size.1 prepared.state).map fun reached =>
-      {reached with controlWork := upper.2+size.2+8*(source.length+1)+prepared.operations+reached.controlWork+12}
+      {reached with controlWork := fee+size.2+8*(source.length+1)+prepared.operations+reached.controlWork+12}
+
+def searchResponding (reply : Bits → Reply) (hi : ℕ) : Option Run :=
+  let upper := BinaryNaturalView.encode hi
+  searchUpper reply upper.1 upper.2
+
+/-- Read an existing binary upper endpoint. Accept padded words and
+charge the normalization once before framing the interval. -/
+def searchWords (reply : Bits → Reply) (upper : Bits) : Option Run :=
+  let canonical := MachineNaturalTrim.runWord upper
+  searchUpper reply canonical.1 canonical.2
+
+def searchCanonicalWords (reply : Bits → Reply) (upper : Bits) : Option Run :=
+  searchUpper reply upper 0
+
+private def addStartFee (fee : ℕ) (result : Run) : Run :=
+  {result with controlWork := fee+result.controlWork}
+
+private theorem searchUpper_adds (reply : Bits → Reply) (upper : Bits) (fee : ℕ) :
+    searchUpper reply upper fee = (searchUpper reply upper 0).map (addStartFee fee) := by
+  unfold searchUpper
+  dsimp only
+  cases start : prepare (FramedBinaryOperands.input upper [true])
+      (prepareFuel (RetainedBisectionWords.sizeWords upper).1) with
+  | none => rfl
+  | some ready =>
+    simp only [Option.bind]
+    cases runResponding (RetainedBisectionWords.sizeWords upper).1 reply
+      (RetainedBisectionWords.sizeWords upper).1 ready.state with
+    | none => rfl
+    | some result => simp only [Option.map_some,addStartFee,Nat.zero_add,Nat.add_assoc]
+
+attribute [local irreducible] searchUpper
+
+set_option maxRecDepth 4096 in
+theorem searchWords_refines (reply : Bits → Reply) (upper : Bits) :
+    Option.Rel (fun raw numeric : Run =>
+      (raw.factor,raw.trials,raw.trialWork) = (numeric.factor,numeric.trials,numeric.trialWork) ∧
+        raw.controlWork ≤ numeric.controlWork+(MachineNaturalTrim.runWord upper).2)
+      (searchWords reply upper) (searchResponding reply (value upper)) := by
+  have same : (MachineNaturalTrim.runWord upper).1 = (BinaryNaturalView.encode (value upper)).1 := by
+    rw [(MachineNaturalTrim.runWord_spec upper).1,BinaryNaturalView.encode_bits,
+      ← (trim_spec upper).2.1,normal_bits (trim_spec upper).1]
+  rw [searchWords,searchResponding,same,
+    searchUpper_adds reply _ (MachineNaturalTrim.runWord upper).2,
+    searchUpper_adds reply _ (BinaryNaturalView.encode (value upper)).2]
+  cases searchUpper reply (BinaryNaturalView.encode (value upper)).1 0 with
+  | none => exact .none
+  | some body =>
+    apply Option.Rel.some
+    refine ⟨rfl,?_⟩
+    simp only [addStartFee]
+    omega
+
+set_option maxRecDepth 4096 in
+theorem searchCanonicalWords_refines (reply : Bits → Reply) {upper : Bits} (normalized : Normal upper) :
+    Option.Rel (fun raw numeric : Run =>
+      (raw.factor,raw.trials,raw.trialWork) = (numeric.factor,numeric.trials,numeric.trialWork) ∧
+        raw.controlWork ≤ numeric.controlWork)
+      (searchCanonicalWords reply upper) (searchResponding reply (value upper)) := by
+  have same : (BinaryNaturalView.encode (value upper)).1 = upper := by
+    rw [BinaryNaturalView.encode_bits,normal_bits normalized]
+  rw [searchCanonicalWords,searchResponding,same,
+    searchUpper_adds reply upper (BinaryNaturalView.encode (value upper)).2]
+  cases searchUpper reply upper 0 with
+  | none => exact .none
+  | some body =>
+    apply Option.Rel.some
+    exact ⟨rfl,Nat.le_add_left ..⟩
 
 def search (accept : ℕ → Bool × ℕ) (hi : ℕ) : Option Run :=
   searchResponding (numericReply accept) hi
@@ -234,7 +302,7 @@ theorem searchResponding_value (reply : Bits → Reply) (accept : ℕ → Bool �
     upper.2+size.2+8*(source.length+1)+ready.operations+result.controlWork+12}
   refine ⟨output,?_,?_,?_⟩
   · dsimp only [upper,size] at prepared reached
-    unfold searchResponding
+    unfold searchResponding searchUpper
     simp only [prepared,Option.bind,reached,Option.map,output,source,upper,size]
   · simpa only [output,used,upperValue,BinaryArithmetic.value,Bool.toNat_true,mul_zero,add_zero] using decision
   · simpa only [output,used,upperValue,BinaryArithmetic.value,Bool.toNat_true,mul_zero,add_zero] using ledger
@@ -422,6 +490,8 @@ theorem searchResponding_paid (reply : Bits → Reply) {hi width : ℕ} {result 
   have reduced : (runResponding size.1 reply size.1 ready.state).map
       (fun body => {body with controlWork :=
         upper.2+size.2+8*(source.length+1)+ready.operations+body.controlWork+12}) = some result := by
+    change searchUpper reply upper.1 upper.2 = some result at found
+    unfold searchUpper at found
     change (prepare source (prepareFuel size.1)).bind _ = some result at found
     rw [formatted,Option.bind] at found
     exact found
@@ -463,6 +533,48 @@ theorem searchBudget_polynomial (width : ℕ) : searchBudget width ≤ 10^12*(wi
   dsimp only
   ring_nf
   gcongr <;> omega
+
+set_option maxRecDepth 4096 in
+theorem searchWords_value (reply : Bits → Reply) (accept : ℕ → Bool × ℕ)
+    (fees : ℕ → ℕ → Prop) (zero : fees 0 0)
+    (add : ∀ {a b x y}, fees a b → fees x y → fees (a+x) (b+y))
+    {upper : Bits} (positive : 0 < value upper)
+    (agrees : ∀ word, word.length ≤ (value upper).size →
+      (reply word).accepted = (accept (value word)).1 ∧ fees (reply word).trialWork (accept (value word)).2) :
+    let reference := bisectCounted accept ((value upper).log2+1) 1 (value upper)
+    ∃ result, searchWords reply upper = some result ∧
+      (result.factor,result.trials) = (reference.1,reference.2.1) ∧ fees result.trialWork reference.2.2 := by
+  obtain ⟨prior,found,decision,ledger⟩ :=
+    searchResponding_value reply accept fees zero add positive agrees
+  have compared := searchWords_refines reply upper
+  rw [found] at compared
+  generalize observed : searchWords reply upper = out at compared
+  cases compared with
+  | some same =>
+    refine ⟨_,rfl,?_,?_⟩
+    · exact (congrArg (fun counts : ℕ × ℕ × ℕ => (counts.1,counts.2.1)) same.1).trans decision
+    · have work := congrArg (fun counts : ℕ × ℕ × ℕ => counts.2.2) same.1
+      dsimp only at work
+      rw [work]
+      exact ledger
+
+def searchWordsBudget (width : ℕ) : ℕ := searchBudget width+MachineNaturalTrim.budget width
+
+set_option maxRecDepth 4096 in
+theorem searchWords_paid (reply : Bits → Reply) {upper : Bits} {width : ℕ} {result : Run}
+    (positive : 0 < value upper) (fit : upper.length ≤ width)
+    (metered : ∀ word, word.length ≤ (value upper).size → (reply word).controlWork ≤ decodeBudget (value upper).size)
+    (found : searchWords reply upper = some result) :
+    result.controlWork ≤ searchWordsBudget width := by
+  have comparison := searchWords_refines reply upper
+  rw [found] at comparison
+  generalize checked : searchResponding reply (value upper) = prior at comparison
+  cases comparison with
+  | some same =>
+    have capacity : (value upper).size ≤ width := (Nat.size_le.mpr (value_lt upper)).trans fit
+    have paid := searchResponding_paid reply positive capacity metered checked
+    have normalized := (MachineNaturalTrim.runWord_spec upper).2.trans (MachineNaturalTrim.budget_mono fit)
+    exact same.2.trans (Nat.add_le_add paid normalized)
 
 def searchTotal (accept : ℕ → Bool × ℕ) (hi : ℕ) : Run :=
   (search accept hi).getD (RetainedBisectionWords.search accept hi)

@@ -1959,3 +1959,8 @@ preserved. The raw trial ledger has a separately proved bound.
 skip restoring a feasible point when the factor search needs a Boolean
 answer. The compact evaluator checks endpoint, rank and conservative
 potential certificates before running general local trials.
+
+[Addressed caps and cached potentials](verification/ADDRESSED_CAP_AND_CACHED_POTENTIAL_20261211.md)
+retain the binary cap and normalize it in the addressed machine before
+the exact local oracle. The conservative-potential path reuses the
+retained searches, and the compact dispatcher keeps the exact factor.

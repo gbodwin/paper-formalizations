@@ -365,6 +365,16 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/CertifiedCompactFactorSearchSmoke.lean"
+      - name: Check addressed natural word normalization
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineNaturalTrimSmoke.lean"
+      - name: Check cached conservative exact-factor preparation
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/CachedPotentialFactorSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
@@ -2169,6 +2179,8 @@ jobs:
             module: DirectedFlowCutGap.MeasuredFallbackRawFactorConstruction
           - fixture: DecisionOnlyFallbackSmoke
             module: DirectedFlowCutGap.MeasuredFallbackRawFactorConstruction
+          - fixture: StoredCapFallbackSmoke
+            module: DirectedFlowCutGap.MeasuredFallbackStoredCapConstruction
           - fixture: AddressedProjectionSourceControlsPairedWiresSmoke
             module: DirectedFlowCutGap.AddressedProjectionSourceValidity
           - fixture: AddressedSharedProjectionControlsSmoke

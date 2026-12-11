@@ -241,4 +241,60 @@ theorem drawWithCachedPaths_paid (source tape : Bits) : (drawWithCachedPaths sou
       (fun e => (compute w).1.scaled[(finProdFinEquiv e).val].1)
     omega
 
+/-- Compute the exact conservative-factor certificate with the measured
+binary scale and one retained path search per target. -/
+def factorWithCachedPaths {n : ℕ} (A : Adjacency n) (w : Weights n) : Option Nat × Nat :=
+  let data := compute w
+  let coordinates := ComputedPotential.cachedCoordinates A fun e => data.1.scaled[(finProdFinEquiv e).val].1
+  (PotentialBandCut.exactFactor A w coordinates.1 data.1.period,data.2+coordinates.2+4)
+
+theorem factorWithCachedPaths_value {n : ℕ} (A : Adjacency n) (w : Weights n) :
+    (factorWithCachedPaths A w).1 = RationalComputedPotential.exactFactor A w := by
+  change PotentialBandCut.exactFactor A w
+      (ComputedPotential.cachedCoordinates A (fun e => (compute w).1.scaled[(finProdFinEquiv e).val].1)).1
+      (compute w).1.period = _
+  rw [ComputedPotential.cachedCoordinates_value,compute_period]
+  change PotentialBandCut.exactFactor A w (potential A (compute w).1) (RationalComputedPotential.period w) = _
+  rw [compute_potential]
+  rfl
+
+def factorSourceWithCachedPaths (source : Bits) : Option Nat × Nat :=
+  let parsed := MeasuredRescaleWire.unpackPaid source
+  match parsed.1 with
+  | none => (none,parsed.2+3)
+  | some ⟨_,A,w⟩ =>
+    let factor := factorWithCachedPaths A w
+    (factor.1,parsed.2+factor.2)
+
+theorem factorSourceWithCachedPaths_value (source : Bits) :
+    (factorSourceWithCachedPaths source).1 = ComputedPotentialWire.factor source := by
+  unfold factorSourceWithCachedPaths ComputedPotentialWire.factor
+  dsimp only
+  rw [MeasuredRescaleWire.unpackPaid_value]
+  cases MeasuredRescaleWire.unpack source with
+  | none => rfl
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    exact factorWithCachedPaths_value A w
+
+theorem factorSourceWithCachedPaths_paid (source : Bits) : (factorSourceWithCachedPaths source).2 ≤
+    cachedPreparationBudget (((MeasuredRescaleWire.unpack source).map Sigma.fst).getD 0) source.length := by
+  have parser := MeasuredRescaleWire.unpackPaid_paid source
+  rw [MeasuredRescaleWire.unpackPaid_value] at parser
+  unfold factorSourceWithCachedPaths cachedPreparationBudget
+  dsimp only
+  rw [MeasuredRescaleWire.unpackPaid_value]
+  cases parsed : MeasuredRescaleWire.unpack source with
+  | none =>
+    simp only [parsed,Option.map_none,Option.getD_none] at parser ⊢
+    omega
+  | some input =>
+    obtain ⟨n,A,w⟩ := input
+    simp only [parsed,Option.map_some,Option.getD_some] at parser ⊢
+    have prepared := compute_paid parsed
+    have search := ComputedPotential.cachedCoordinates_paid A
+      (fun e => (compute w).1.scaled[(finProdFinEquiv e).val].1)
+    simp only [factorWithCachedPaths]
+    omega
+
 end DirectedFlowCutGap.MeasuredComputedPotentialWire

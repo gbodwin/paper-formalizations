@@ -1,6 +1,6 @@
 import DirectedFlowCutGap.CompactWeakComponentFactor
 import DirectedFlowCutGap.RankedInstanceEdgeFactor
-import DirectedFlowCutGap.RationalComputedPotential
+import DirectedFlowCutGap.MeasuredComputedPotentialWire
 import DirectedFlowCutGap.MeasuredRawFactorSearch
 
 /-! Use exact certificates inside each compact weak component before
@@ -39,10 +39,10 @@ def localFactor {n : ℕ} (A : Adjacency n) (w : Weights n) : Result :=
   else if RationalRankedEdgeOracle.recognizes A w then
     ⟨zeroOrOne A w,.ranked,0⟩
   else
-    match RationalComputedPotential.exactFactor A w with
+    match (MeasuredComputedPotentialWire.factorWithCachedPaths A w).1 with
     | some factor => ⟨factor,.potential,0⟩
     | none =>
-      let measured := MeasuredRawFactorSearch.runWithOracle MeasuredRawFactorSearch.decisionOnly A w
+      let measured := MeasuredRawFactorSearch.runWithStoredCap MeasuredRawFactorSearch.decisionOnly A w
       ⟨measured.factor,.general,measured.calls⟩
 
 theorem localFactor_exact {n : ℕ} (A : Adjacency n) (w : Weights n) :
@@ -56,15 +56,16 @@ theorem localFactor_exact {n : ℕ} (A : Adjacency n) (w : Weights n) :
       exact zeroOrOne_exact A w (RankedInstanceEdgeFactor.least_le_one A w ranked)
     · split
       · rename_i certified
+        rw [MeasuredComputedPotentialWire.factorWithCachedPaths_value] at certified
         exact RationalComputedPotential.exactFactor_spec certified
-      · exact MeasuredRawFactorSearch.runWithOracle_factor_exact MeasuredRawFactorSearch.decisionOnly A w
+      · exact MeasuredRawFactorSearch.runWithStoredCap_factor_exact MeasuredRawFactorSearch.decisionOnly A w
 
 theorem localFactor_potential {n : ℕ} (A : Adjacency n) (w : Weights n)
     (large : 2 < endpointCap A w) (unranked : RationalRankedEdgeOracle.recognizes A w = false)
     (certified : RationalComputedPotential.Conservative A w) :
     (localFactor A w).route = .potential ∧ (localFactor A w).calls = 0 := by
   simp only [localFactor,not_le_of_gt large,ite_false,unranked,Bool.false_eq_true,
-    RationalComputedPotential.exactFactor_complete certified,and_self]
+    MeasuredComputedPotentialWire.factorWithCachedPaths_value,RationalComputedPotential.exactFactor_complete certified,and_self]
 
 def evaluate {n : ℕ} (A : Adjacency n) (w : Weights n) : ℕ :=
   CompactWeakComponentFactor.evaluateUsing (fun localA localW => (localFactor localA localW).factor) A w
