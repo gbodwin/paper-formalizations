@@ -7836,6 +7836,33 @@ Existence of a qualifying quarter for arbitrary dense inputs remains open.
 · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L312).
 
 
+
+### Starting-average cleaning using occupied widths
+
+After splitting at the original-average widths, count only vertex
+copies and path pieces that contain an incidence. An original support
+of size \(d\) contributes at most \(\lceil d/D\rceil\) occupied
+blocks at width \(D\). Summing this bound shows that the occupied
+supports fit within \(5n/4\) vertices and \(5p/4\) rows. Both
+bounds hold after further incidence deletions. If those deletions
+preserve the cutoff and the remaining mass is \(K\), the fitter
+keeps at least \(M/r\) at both original budgets and all four
+starting-average caps whenever \(25(r+2)M\le32rK\).
+
+Both original-width splits preserve half and full exclusion through
+cutoff three on simple rows. With their mass intact, the new fit
+retains at least \(M/8\). At cutoffs two and three this also gives
+distinct nonempty outputs. In particular, half and full exclusion
+coincide at cutoff two, so Lemma 39 with its printed half benchmark
+holds at that cutoff for every feasible pair of positive exact
+counts. The starting-average comparison between different half and
+full exclusions beginning at cutoff three remains open in general.
+[Occupied supports](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L88)
+· [Fit after deletions](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L143)
+· [Short cutoff fit](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L204)
+· [Distinct nonempty witnesses](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L231)
+· [Literal Lemma 39 at cutoff two](OnlineReachabilityPreservers/OccupiedWidthFrozenCleaning.lean#L251).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
