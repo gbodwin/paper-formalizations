@@ -135,4 +135,42 @@ theorem frozen_equitable_path_layers_where_occupied_fit
       · exact aa
     exact nontrivial_halfFree_paths_injective ss long two halfFree
 
+/-- Fit equitable layers using the rectangle estimate and peeling.
+The rounded upper caps suffice even when each occupied support has
+up to four thirds of its original budget. -/
+theorem regularization_list_frozen_of_equitable_layers_with_room
+    {n p count k N P M retention : ℕ} {half : Bool}
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (positive : 0 < count)
+    (hn : 0 < N) (hp : 0 < P) (dense : N ≤ M) (long : P ≤ M)
+    (vertexFit : 3 * (∑ v, min count (occurrences (fun i => (paths i).toFinset) v).card) ≤ 4 * N)
+    (rowFit : 3 * (∑ i, min count (paths i).length) ≤ 4 * P)
+    (lengthCap : ∀ i, ((paths i).length + count - 1) / count ≤ 4 * M / P)
+    (degreeCap : ∀ v, ((occurrences (fun i => (paths i).toFinset) v).card + count - 1) / count ≤ 4 * M / N)
+    (massCap : (∑ i, (paths i).length) ≤ M)
+    (massFloor : 8 * (retention + 2) * M ≤ 9 * retention * (∑ i, (paths i).length)) :
+    ∃ n' ≤ N, ∃ p' ≤ P, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps N P M clean := by
+  obtain ⟨family, valid, legal, mass, numRows, numVertices, rowLocal, vertexLocal⟩ :=
+    exists_equitable_path_layers_with_occupied_counts paths simple allowed positive
+  let compact := activeListPaths family
+  have compactSimple := activeListPaths_simple family valid
+  have compactLegal := activeListPaths_admissible family valid legal
+  have compactMass : (∑ i, (compact i).length) = ∑ i, (paths i).length :=
+    (activeListPaths_mass family valid).trans mass
+  refine regularization_list_frozen_after_caps_with_room_of_mass compact compactSimple compactLegal
+    hn hp dense long ?_ ?_ ?_ ?_ (compactMass.trans_le massCap) ?_
+  · simpa only [Fintype.card_coe, numVertices]
+  · simpa only [Fintype.card_coe, numRows]
+  · intro i
+    rw [activeListPaths_length family valid]
+    exact (rowLocal i.val).2.trans (lengthCap _)
+  · intro v
+    exact (activeListPaths_degree_exact family v).trans_le
+      ((vertexLocal v.val).2.trans (degreeCap _))
+  · rw [compactMass]
+    exact massFloor
+
 end OnlineReachabilityPreservers

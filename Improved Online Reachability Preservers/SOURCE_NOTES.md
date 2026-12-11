@@ -8008,6 +8008,15 @@ and interval conditions are hypotheses for this cleaning.
 [Exact degree after discarding unused support](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L13)
 · [Cleaning under the occupied count and cap conditions](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L64).
 
+The rounded upper caps alone suffice if the occupied support counts
+are within four thirds of the original budgets and the selected mass
+\(K\) has enough room for peeling. For reference mass \(M\) and
+retention parameter \(r\), the sufficient inequality is
+\(8(r+2)M\le9rK\), with \(K\le M\). Rectangle restriction and
+peeling then meet both original budgets and all four original caps
+while retaining at least \(M/r\). At \(K=M\) one may take \(r=16\).
+[Cleaning with support expansion and peeling](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L141).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
