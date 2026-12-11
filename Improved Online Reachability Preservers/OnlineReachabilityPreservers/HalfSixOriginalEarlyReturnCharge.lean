@@ -1280,14 +1280,31 @@ theorem regularization_literal_output_average_half_six_of_quarter_rows_and_origi
   exact (Nat.mul_le_mul_left _ (card_le_card (originalEarlierReturnArcTerminalsOn_subset rows _))).trans
     returnBudget
 
+/-- Cover a crossing opposite comparison at any of its four original
+incidences. Only comparisons lying in one block on the reverse row can
+remain after the consecutive split. -/
+def ContiguousOppositeCover {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ)
+    (original : Finset (Fin r × Fin n)) : Prop :=
+  ∀ i q x y, i ≠ q → Before rows i x y → Before rows q y x →
+    (rows i).idxOf x/L ≠ (rows i).idxOf y/L →
+    (rows q).idxOf y/L = (rows q).idxOf x/L →
+    (i,x) ∈ original ∨ (i,y) ∈ original ∨ (q,y) ∈ original ∨ (q,x) ∈ original
+
+private theorem contiguousOppositeCover_of_unique {n r L : ℕ} {rows : Fin r → List (Fin n)}
+    {original : Finset (Fin r × Fin n)}
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y) :
+    ContiguousOppositeCover rows L original := by
+  intro i q x y different forward back _ _
+  exact (listBefore_ne forward (unique different forward.1 back.2.1 forward.2.1 back.1)).elim
+
 /-- A consecutive split cannot form a nested return on two sibling pieces.
-With unique intersections, a mask meeting every corner pair cut by that
-split suffices to keep the half-six exclusion after erasure. -/
-theorem halfSix_erase_contiguous_of_crossing_corner_cover
+A mask can also repair the crossing corner pairs and the opposite
+comparisons that would otherwise survive the split. -/
+theorem halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites
     {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6)
-    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
     (original : Finset (Fin r × Fin n))
+    (oppositeCover : ContiguousOppositeCover rows L original)
     (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
       (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
       (i,x) ∈ original ∨ (i,y) ∈ original) :
@@ -1306,34 +1323,51 @@ theorem halfSix_erase_contiguous_of_crossing_corner_cover
   have simplePieces (j : J) : (pieces j).Nodup := List.filter_sublist.nodup (simple (parent j))
   have steps {i : J} {x y : Fin n} (h : Before pieces i x y) : Before rows (parent i) x y :=
     listBefore_of_sublist (paths := fun j : J => rows (parent j)) (simple (parent i)) List.filter_sublist h
-  have opposite {i j q : J} {x y : Fin n} (_same : parent i = parent j) (different : parent i ≠ parent q)
-      (forward : Before rows (parent i) x y) (backward : Before pieces q y x)
-      (_left : x ∈ pieces i) (_right : y ∈ pieces j) : i = j := by
-    have back := steps backward
-    exact (listBefore_ne forward (unique different forward.1 back.2.1 forward.2.1 back.1)).elim
   obtain ⟨deleted,inside,card,marked⟩ := exists_occupied_lift_of_original_incidence_mask (pieces := pieces)
     parent original (fun {_ _ _} => splitListPaths_disjoint)
   let kept := erasePieceIncidences pieces deleted
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
+  have lift {i x y} (h : Before kept i x y) : Before pieces i x y :=
+    listBefore_of_sublist (simplePieces i) (sub i) h
+  have unmarked {i : J} {x : Fin n} (on : x ∈ kept i) : (parent i,x) ∉ original := by
+    intro hit
+    exact (mem_erasePieceIncidences.mp on).2 ((marked i x).mpr ⟨(sub i).subset on,hit⟩)
   have sameBlock {i j : J} {x y : Fin n} (same : parent i = parent j)
-      (first : x ∈ kept i) (last : y ∈ kept j) (corner : ThreeBridgeCornerPairOn rows (parent i) x y) : i = j := by
-    have firstOn := (mem_erasePieceIncidences.mp first).1
-    have lastOn := (mem_erasePieceIncidences.mp last).1
-    have agree : (rows (parent i)).idxOf x / L = (rows (parent i)).idxOf y / L := by
-      by_contra different
-      rcases covers (parent i) x y corner different with hit | hit
-      · exact (mem_erasePieceIncidences.mp first).2 ((marked i x).mpr ⟨firstOn,hit⟩)
-      · exact (mem_erasePieceIncidences.mp last).2 ((marked j y).mpr ⟨lastOn,same ▸ hit⟩)
+      (first : x ∈ kept i) (last : y ∈ kept j)
+      (agree : (rows (parent i)).idxOf x / L = (rows (parent i)).idxOf y / L) : i = j := by
+    have firstOn := (sub i).subset first
+    change i.fst = j.fst at same
+    change (rows i.fst).idxOf x / L = (rows i.fst).idxOf y / L at agree
+    have dataX := mem_localPathBlock.mp firstOn
+    have dataY := mem_localPathBlock.mp ((sub j).subset last)
     have cross : x ∈ pieces j := by
-      change i.fst = j.fst at same
-      change (rows i.fst).idxOf x / L = (rows i.fst).idxOf y / L at agree
-      have dataX := mem_localPathBlock.mp firstOn
-      have dataY := mem_localPathBlock.mp lastOn
       apply mem_localPathBlock.mpr
       refine ⟨same ▸ dataX.1,?_⟩
       exact (congrArg (fun k => (rows k).idxOf x / L) same.symm).trans
         (agree.trans ((congrArg (fun k => (rows k).idxOf y / L) same).trans dataY.2))
     by_contra different
     exact splitListPaths_disjoint different same firstOn cross
+  have opposite {i j q : J} {x y : Fin n} (same : parent i = parent j) (different : parent i ≠ parent q)
+      (forward : Before rows (parent i) x y) (backward : Before kept q y x)
+      (left : x ∈ kept i) (right : y ∈ kept j) : i = j := by
+    apply sameBlock same left right
+    by_contra crossing
+    have yBlock := (mem_localPathBlock.mp ((sub q).subset backward.1)).2
+    have xBlock := (mem_localPathBlock.mp ((sub q).subset backward.2.1)).2
+    rcases oppositeCover (parent i) (parent q) x y different forward (steps (lift backward)) crossing
+        (yBlock.trans xBlock.symm) with hit | hit | hit | hit
+    · exact unmarked left hit
+    · exact unmarked right (same ▸ hit)
+    · exact unmarked backward.1 hit
+    · exact unmarked backward.2.1 hit
+  have cornerTogether {i j : J} {x y : Fin n} (same : parent i = parent j)
+      (first : x ∈ kept i) (last : y ∈ kept j)
+      (corner : ThreeBridgeCornerPairOn rows (parent i) x y) : i = j := by
+    apply sameBlock same first last
+    by_contra crossing
+    rcases covers (parent i) x y corner crossing with hit | hit
+    · exact unmarked first hit
+    · exact unmarked last (same ▸ hit)
   have cornerSafe := fun (old : Bridge (Before rows) 1) (i j : J)
       (same : parent i = parent j)
       (role : (parent i = old.river ∧ old.vertex 0 ∈ kept i ∧ old.vertex 2 ∈ kept j) ∨
@@ -1341,40 +1375,59 @@ theorem halfSix_erase_contiguous_of_crossing_corner_cover
         (parent i = old.arc 1 ∧ old.arc 1 < old.arc 0 ∧
           old.vertex 1 ∈ kept i ∧ old.vertex 2 ∈ kept j)) => show i = j from by
     rcases role with ⟨r,x,z⟩ | ⟨a,x,y⟩ | ⟨a,early,x,y⟩
-    · exact sameBlock same x z ⟨old,Or.inl ⟨r,rfl,rfl⟩⟩
-    · exact sameBlock same x y ⟨old,Or.inr (Or.inl ⟨a,rfl,rfl⟩)⟩
-    · exact sameBlock same x y ⟨old,Or.inr (Or.inr ⟨a,early,rfl,rfl⟩)⟩
-  have noReturn (j c : J) (t : Fin n) (edge : EarlierNestedReturnTerminalPair rows pieces parent j c t) :
-      False := by
-    obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,start,stop,_,_,_⟩ := edge
-    rcases contiguousBlocks_separated (paths := rows) (width := L) different same with forward | reverse
-    · exact (forward outer.2.1 inner.2.1).2.2.asymm stop.2.2
-    · exact (reverse outer.1 inner.1).2.2.asymm start.2.2
-  obtain ⟨safe, tally⟩ :=
-    halfSix_erase_nested_terminal_cover_of_surviving_three_bridge_corners parent mono simplePieces
-      (fun {i x y} => @steps i x y) (fun {i j x} => @splitListPaths_disjoint _ _ _ rows L i j x)
-      (fun {i j q x y} => @opposite i j q x y) half deleted
-      (fun old {i j} => cornerSafe old i j) (fun j c t edge => (noReturn j c t edge).elim)
+    · exact cornerTogether same x z ⟨old,Or.inl ⟨r,rfl,rfl⟩⟩
+    · exact cornerTogether same x y ⟨old,Or.inr (Or.inl ⟨a,rfl,rfl⟩)⟩
+    · exact cornerTogether same x y ⟨old,Or.inr (Or.inr ⟨a,early,rfl,rfl⟩)⟩
+  have safe : HalfBridgeFree (Before kept) 6 := by
+    refine halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test parent mono
+      (fun {_ _ _} h => steps (lift h))
+      (fun {_ _ _} different same left right =>
+        splitListPaths_disjoint different same ((sub _).subset left) ((sub _).subset right))
+      (fun {i j q x y} => @opposite i j q x y) half (fun old {i j} => cornerSafe old i j) ?_
+    intro i j a c u v t w z different same _ _ _ outer inner start stop _ _ _
+    obtain forward | reverse :=
+      contiguousBlocks_separated (paths := rows) (width := L) different same
+    · exact (forward ((lift outer).2.1) ((lift inner).2.1)).2.2.asymm stop.2.2
+    · exact (reverse ((lift outer).1) ((lift inner).1)).2.2.asymm start.2.2
+  have tally := erasePieceIncidences_mass_add_loss simplePieces univ deleted
   change (∑ i : J, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
     ∑ i : J, (pieces i).length at tally
   rw [inter_eq_right.mpr inside] at tally
   exact ⟨deleted,inside,card,safe,tally.trans (splitListPaths_size rows simple L)⟩
 
+/-- A consecutive split cannot form a nested return on two sibling pieces.
+With unique intersections, a mask meeting every corner pair cut by that
+split suffices to keep the half-six exclusion after erasure. -/
+theorem halfSix_erase_contiguous_of_crossing_corner_cover
+    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let pieces := splitListPaths rows L
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length :=
+  halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites rows simple half original
+    (contiguousOppositeCover_of_unique (fun {i j x y} => @unique i j x y)) covers
+
 /-- Count the nonempty blocks of the ordinary consecutive split. -/
 def occupiedContiguousPieceCount {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
   (univ.filter fun j : ListBlockIndex rows L => splitListPaths rows L j ≠ []).card
 
-/-- For unique intersections, consecutive blocks need only a cover of
-the corner links cut by their boundaries. Charge the covering support
+/-- For consecutive blocks, one mask covers crossing corner links and
+surviving opposite comparisons. Charge the covering support
 and the nonempty block count to obtain the output-average caps. -/
-theorem regularization_list_output_average_half_six_of_contiguous_corner_cover
+theorem regularization_list_output_average_half_six_of_contiguous_corner_cover_and_opposites
     {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6)
-    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
     (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
     (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
     (original : Finset (Fin r × Fin n))
+    (oppositeCover : ContiguousOppositeCover rows L original)
     (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
       (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
       (i,x) ∈ original ∨ (i,y) ∈ original)
@@ -1388,7 +1441,7 @@ theorem regularization_list_output_average_half_six_of_contiguous_corner_cover
   let J := ListBlockIndex rows L
   let pieces := splitListPaths rows L
   obtain ⟨deleted,_,cost,safe,ledger⟩ :=
-    halfSix_erase_contiguous_of_crossing_corner_cover rows simple half (fun {i j x y} => @unique i j x y) original covers
+    halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites rows simple half original oppositeCover covers
   let kept := erasePieceIncidences pieces deleted
   have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
   have occupied (i : J) (v : Fin n) (on : v ∈ kept i) : v ∈ vertices :=
@@ -1420,6 +1473,56 @@ theorem regularization_list_output_average_half_six_of_contiguous_corner_cover
   have after : (∑ j, (kept j).length) + deleted.card = M := ledger
   exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
 
+/-- For unique intersections, consecutive blocks need only a cover of
+the corner links cut by their boundaries. Charge the covering support
+and the nonempty block count to obtain the output-average caps. -/
+theorem regularization_list_output_average_half_six_of_contiguous_corner_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean :=
+  regularization_list_output_average_half_six_of_contiguous_corner_cover_and_opposites rows simple half positive rowFit
+    vertices support degree original
+    (contiguousOppositeCover_of_unique (fun {i j x y} => @unique i j x y)) covers chargeBudget
+
+/-- The combined consecutive cover gives a distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_contiguous_corner_cover_and_opposites
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ContiguousOppositeCover rows L original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_contiguous_corner_cover_and_opposites
+        rows simple half positive rowFit vertices support degree original oppositeCover covers chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
 /-- The consecutive corner cover gives a distinct nonempty witness. -/
 theorem regularization_literal_output_average_half_six_of_contiguous_corner_cover
     {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
@@ -1438,13 +1541,10 @@ theorem regularization_literal_output_average_half_six_of_contiguous_corner_cove
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
-      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
-  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
-    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
-      (retention := 64) (by decide) hn hp vertexMass dense pCap
-      (regularization_list_output_average_half_six_of_contiguous_corner_cover
-        rows simple half (fun {i j x y} => @unique i j x y) positive rowFit vertices support degree original covers chargeBudget)
-  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean :=
+  regularization_literal_output_average_half_six_of_contiguous_corner_cover_and_opposites rows simple half hn hp positive rowFit vertexMass dense pCap
+    vertices support degree original
+    (contiguousOppositeCover_of_unique (fun {i j x y} => @unique i j x y)) covers chargeBudget
 
 /-- Mark the last positions before each boundary that has an occupied
 block on its right. The final block needs no mark. -/

@@ -3449,9 +3449,9 @@ forms retain the same respective fractions and satisfy all four
 output-average caps.
 
 [Lift a mask on occupied incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L140)
-· [Consecutive blocks with a corner cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1286)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1370)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1424).
+· [Consecutive blocks with a corner cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1401)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1479)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1527).
 
 If the required corner pairs span at most \(S\le L\) positions,
 mark the last \(S\) positions before each boundary with an occupied
@@ -3462,10 +3462,25 @@ truncated on empty rows. In the same charge inequality, this bound
 can supply the incidence cost directly from row lengths and corner
 spans. Both output forms keep the same retention and caps.
 
-[Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1467)
-· [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1491)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1536)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1562).
+[Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1567)
+· [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1591)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1636)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1662).
+
+For rows with repeated intersections, the same mask may also
+cover opposite comparisons. When a forward pair crosses a
+boundary and the reverse pair in another row occupies one block,
+mark any of their four original incidences. Combined with the
+crossing corner cover, this gives the same charge and both retention
+bounds. For example, the width-two split of the bridge-free rows
+\([0,1,2,3],[3,0],[2,1]\) creates a half-four bridge. Marking label
+3 on the second row and label 2 on the third covers both opposite
+comparisons and preserves six of the eight incidences.
+
+[Four-incidence condition](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1286)
+· [Consecutive split with a combined cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1303)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1423)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1501).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
