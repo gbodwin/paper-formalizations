@@ -17044,7 +17044,7 @@ fixed P and z, even when the other vertices vary. At each vertex,
 a directed cut or the set of rows with no exception retains at least
 a fifth of its occurrences and removes every shared departure. For
 simple half-six-free input with unique intersections this preserves
-half-six exclusion and gives ordered sublists. On arbitrary simple indexed
+half-six exclusion and gives ordered sublists. On arbitrary simple indexed half-six-free
 input, first pruning opposite intersections gives at least (M + T)/10
 retained incidences for T nonempty input rows. Controlling the number
 and lengths of pieces in a simultaneous row split remains open.
@@ -17055,3 +17055,31 @@ and lengths of pieces in a simultaneous row split remains open.
 · [Uniqueness](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L184)
 · [Removal](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L200)
 · [Arbitrary overlaps](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L252)
+
+### Two row scores for half cutoff six
+
+After the shared-departure repair, record two ranks at z on row P.
+Take the maximum position of a qualifying start y before z, using zero
+for an empty set. The first score uses transitive triangles with the
+comparison y → z as an arc and the indicated arrival order. The second
+uses returns z → u → y closing before P.
+
+When two pieces of P occur in a new half-six bridge, one piece has a
+step whose two positions lie between the scores at the endpoints of a
+step of the other piece, for one of the two scores. This also covers
+nested pieces. In the river case the bound on the return score uses
+an external detour even if its endpoint precedes its start on P.
+
+Thus it suffices, separately for each score, to assign monotone blocks
+of positions on P so each piece has all its scores in one block and
+any other piece has at most one position there. The block systems may
+differ. The result assumes ordered steps, disjoint pieces of each row
+and monotone parent indices. It gives no general piece-count bound.
+
+[Arc starts](OnlineReachabilityPreservers/HalfSixRowScores.lean#L14)
+· [Early returns](OnlineReachabilityPreservers/HalfSixRowScores.lean#L20)
+· [Arc bound](OnlineReachabilityPreservers/HalfSixRowScores.lean#L45)
+· [Return bound](OnlineReachabilityPreservers/HalfSixRowScores.lean#L62)
+· [Separation](OnlineReachabilityPreservers/HalfSixRowScores.lean#L84)
+· [Block test](OnlineReachabilityPreservers/HalfSixRowScores.lean#L167)
+· [Block theorem](OnlineReachabilityPreservers/HalfSixRowScores.lean#L203)
