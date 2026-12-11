@@ -14736,3 +14736,30 @@ hypothesis for this repair. The unrestricted cleaning proof still
 requires a bound or a different repair for long crossed comparisons.
 
 [Boundary deletion](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L14) · [Preservation through cutoff five](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L22) · [Per-row deletion bound](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L30) · [Scaled deletion budget](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L132) · [Cleaning at the original averages](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L72) · [Fitting retained sublists to the original budgets](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1032)
+
+### Half-six repair at degree and path boundaries
+
+At degree width \(D\), rank each occurrence of a vertex among its
+incident rows in arrival order. A short return between different copies
+of that vertex can change the chronology of a projected bridge. If the
+return's two end occurrences differ by at most \(s_D\) ranks, the later
+one lies among the first \(s_D\) positions of a noninitial degree block.
+Delete those initial positions. For half-six exclusion the relevant
+returns have at most three steps. The number of deletions is at most
+\(s_D\sum_v\lfloor\deg(v)/D\rfloor\).
+
+Keep the original path block indices after these deletions. At path width
+\(L\), use the row boundary mask for a span of \(s_L\). It is enough to
+bound the rank spans of the crossed opposites and the crossed two-step
+returns whose interval is used by an original three-bridge. Lift the
+surviving comparisons to the repaired parent rows to preserve half-six
+exclusion.
+
+If \(32s_D\le D\) and \(32s_L\le L\), each mask costs at most \(M/32\),
+so their union leaves at least \(15M/16\) incidences before fitting.
+With the original-average widths \(D=\lfloor4M/n\rfloor\) and
+\(L=\lfloor4M/p\rfloor\), the fitted system has mass at least \(M/37\)
+and all four original-average caps within both original budgets.
+The two rank-span bounds are hypotheses of this cleaning result.
+
+[Degree-band preservation](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L105) · [Degree-band count](OnlineReachabilityPreservers/DegreeReturnRankBands.lean#L122) · [Crossed interval span](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L21) · [Preservation with both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L129) · [Mass after both deletions](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L141) · [Half-six cleaning at the original averages](OnlineReachabilityPreservers/HalfSixRankBandRepair.lean#L180)
