@@ -114,6 +114,59 @@ theorem half_three_mass_le_four_near_quadratic_budgets {n p N P q cutoff : ℕ} 
   exact half_three_mass_le_four_in_quadratic_volume_range large shape nBounds.1 pBounds.1
     product paths simple half three
 
+/-- The latest-intersection count can use any division parameter. The
+two scaled inequalities record the cube bound and the mass charge. -/
+theorem half_three_mass_le_four_of_latest_hit_budget
+    {n p Q W loss cutoff divisor threshold numerator denominator : ℕ}
+    (hn : 0 < n) (hp : 0 < p) (divisorLarge : 2 ≤ divisor) (denPositive : 0 < denominator)
+    (volume : (denominator*(n*p))^2 ≤ numerator^2*Q^3)
+    (cubeScale : 6*divisor^3*numerator^2 ≤ denominator^2*threshold^3)
+    (fit : Q ≤ W+loss)
+    (pay : 4*(divisor-1)*loss+divisor*(divisor*n+p)+threshold*Q ≤ 4*(divisor-1)*Q)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*W := by
+  let M := ∑ i, (paths i).length
+  let C := divisor*n+p
+  let S := M-M/divisor-C
+  have dPositive : 0 < divisor := by omega
+  have dPredPositive : 0 < divisor-1 := by omega
+  have next : divisor-1+1 = divisor := Nat.sub_add_cancel (by omega)
+  have cube : S^3 ≤ 6*(n*p)^2 := by
+    have bound := half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three (divisor-1)
+    rw [next] at bound
+    exact bound
+  by_contra! excess
+  change 4*W < M at excess
+  have massScale : 4*(divisor-1)*W < (divisor-1)*M := by
+    simpa only [Nat.mul_assoc, Nat.mul_comm 4 (divisor-1)] using
+      Nat.mul_lt_mul_of_pos_left excess dPredPositive
+  have balance : (divisor-1)*M+M = divisor*M := calc
+    _ = (divisor-1+1)*M := by ring
+    _ = _ := by rw [next]
+  have ledger : (divisor-1)*M ≤ divisor*S+divisor*C := by
+    have massLe : M ≤ S+C+M/divisor := by dsimp only [S]; omega
+    have scaled := Nat.mul_le_mul_left divisor massLe
+    rw [Nat.mul_add, Nat.mul_add, ← balance] at scaled
+    have floor : divisor*(M/divisor) ≤ M := Nat.mul_div_le _ _
+    omega
+  have fitScaled : 4*(divisor-1)*Q ≤ 4*(divisor-1)*W+4*(divisor-1)*loss := by
+    simpa only [Nat.mul_add] using Nat.mul_le_mul_left (4*(divisor-1)) fit
+  have gap : threshold*Q < divisor*S := by change _ + divisor*C + _ ≤ _ at pay; omega
+  have cap : denominator^2*(divisor*S)^3 ≤ denominator^2*(threshold*Q)^3 := calc
+    _ = divisor^3*(denominator^2*S^3) := by ring
+    _ ≤ divisor^3*(denominator^2*(6*(n*p)^2)) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ cube)
+    _ = (6*divisor^3)*(denominator*(n*p))^2 := by ring
+    _ ≤ (6*divisor^3)*(numerator^2*Q^3) := Nat.mul_le_mul_left _ volume
+    _ = (6*divisor^3*numerator^2)*Q^3 := by ring
+    _ ≤ (denominator^2*threshold^3)*Q^3 := Nat.mul_le_mul_right _ cubeScale
+    _ = _ := by ring
+  have strict : denominator^2*(threshold*Q)^3 < denominator^2*(divisor*S)^3 :=
+    Nat.mul_lt_mul_of_pos_left (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0))
+      (by positivity)
+  exact (not_lt_of_ge cap) strict
+
 /-- With a larger input scale, the latest-intersection cube estimate
 supports a budget product twice as large. -/
 theorem half_three_mass_le_four_of_product_factor_two {n p Q W loss cutoff : ℕ}
@@ -177,8 +230,45 @@ theorem half_three_mass_le_four_in_quadratic_double_volume_range {n p N P q cuto
   exact half_three_mass_le_four_of_product_factor_two (Npos.trans_le nFits) (Ppos.trans_le pFits)
     square balanced.ge (by omega) paths simple half three
 
+/-- At the stated field order, this mass comparison allows three times the field budget product. -/
+theorem half_three_mass_le_four_in_quadratic_triple_volume_range {n p N P q cutoff : ℕ} (large : 1066 ≤ q)
+    (shape : (N = q^4 ∧ P = q^5) ∨ (N = q^5 ∧ P = q^4))
+    (nFits : N ≤ n) (pFits : P ≤ p) (volume : n*p ≤ 3*q^9)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*(q^5*(q-1)) := by
+  have qPos : 0 < q := by omega
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have baseVolume : N*P = q^9 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have product : 1*(n*p) ≤ 3*(N*P) := by simpa [baseVolume] using volume
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits product
+  simp only [Nat.one_mul] at nCap pCap
+  have qOrder : q^4 ≤ q^5 := Nat.pow_le_pow_right qPos (by decide)
+  have dims : N ≤ q^5 ∧ P ≤ q^5 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact ⟨qOrder,le_rfl⟩
+    · exact ⟨le_rfl,qOrder⟩
+  have nFull := nCap.trans (Nat.mul_le_mul_left 3 dims.1)
+  have pFull := pCap.trans (Nat.mul_le_mul_left 3 dims.2)
+  have square : (1*(n*p))^2 ≤ 3^2*(q^6)^3 := by
+    calc
+      _ ≤ (3*q^9)^2 := Nat.pow_le_pow_left (by simpa using volume) 2
+      _ = _ := by ring
+  have balanced : q^5*(q-1)+q^5 = q^6 := by
+    calc
+      _ = q^5*((q-1)+1) := by ring
+      _ = _ := by rw [Nat.sub_add_cancel (by omega : 1 ≤ q)]; ring
+  have charge : 5326*q^5 ≤ 5*q^6 := by
+    calc
+      _ ≤ (5*q)*q^5 := Nat.mul_le_mul_right _ (by omega)
+      _ = _ := by ring
+  exact half_three_mass_le_four_of_latest_hit_budget (divisor := 41) (threshold := 155)
+    (Npos.trans_le nFits) (Ppos.trans_le pFits) (by decide) (by decide)
+    square (by decide) balanced.ge (by omega) paths simple half three
+
 private theorem quadraticForwardReserve {q n p : ℕ} (large : 16 ≤ q) (vertexFit : q^4 ≤ n)
-    (rowFit : q^5 ≤ p) (rowCap : p ≤ 2*q^5) :
+    (rowFit : q^5 ≤ p) (rowCap : p ≤ 3*q^5) :
     p-q^5 ≤ ((n-(q-1)*q^3)/2)*((n-(q-1)*q^3)-(n-(q-1)*q^3)/2) := by
   let r := n-(q-1)*q^3
   let extra := p-q^5
@@ -186,19 +276,19 @@ private theorem quadraticForwardReserve {q n p : ℕ} (large : 16 ≤ q) (vertex
     _ = ((q-1)+1)*q^3 := by ring
     _ = _ := by rw [Nat.sub_add_cancel (by omega : 1 ≤ q)]; ring
   have room : q^3 ≤ r := by dsimp only [r]; omega
-  have scale : 4*q^2 ≤ q^3 := calc
+  have scale : 8*q^2 ≤ q^3 := calc
     _ ≤ q*q^2 := Nat.mul_le_mul_right _ (by omega)
     _ = _ := by ring
-  have count : extra ≤ q^5 := by dsimp only [extra]; omega
-  have product : q^5 ≤ (r/2)*(r-r/2) := calc
-    _ = q^2*q^3 := by ring
-    _ ≤ q^2*(2*(r-r/2)) := Nat.mul_le_mul_left _ (by omega)
-    _ = (2*q^2)*(r-r/2) := by ring
+  have count : extra ≤ 2*q^5 := by dsimp only [extra]; omega
+  have product : 2*q^5 ≤ (r/2)*(r-r/2) := calc
+    _ = (2*q^2)*q^3 := by ring
+    _ ≤ (2*q^2)*(2*(r-r/2)) := Nat.mul_le_mul_left _ (by omega)
+    _ = (4*q^2)*(r-r/2) := by ring
     _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
   exact count.trans product
 
 private theorem quadraticForwardExact {q n p : ℕ} (large : 16 ≤ q) (vertexFit : q^4 ≤ n)
-    (rowFit : q^5 ≤ p) (rowCap : p ≤ 2*q^5)
+    (rowFit : q^5 ≤ p) (rowCap : p ≤ 3*q^5)
     (rows : Fin (q^5) → List (Fin ((q-1)*q^3))) (injective : Function.Injective rows)
     (well : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : BridgeFree (Before rows) 3) :
     ∃ candidate : Fin p → List (Fin n), Function.Injective candidate ∧
@@ -228,7 +318,7 @@ private theorem quadratic_frozen_full_three_of_axis_bounds (F : Type*)
     [Field F] [Fintype F] (large : 16 ≤ Fintype.card F) {n p N P : ℕ}
     (shape : let q := Fintype.card F; (N = q^4 ∧ P = q^5) ∨ (N = q^5 ∧ P = q^4))
     (nFits : N ≤ n) (pFits : P ≤ p)
-    (nCap : n ≤ 2*N) (pCap : p ≤ 2*P)
+    (nCap : n ≤ 3*N) (pCap : p ≤ 3*P)
     (upperMass : ∀ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) →
       HalfBridgeFree (Before paths) 3 →
       (∑ i, (paths i).length) ≤ 4*((Fintype.card F)^5*(Fintype.card F-1))) :
@@ -294,7 +384,7 @@ private theorem quadratic_frozen_full_three_of_axis_bounds (F : Type*)
     rcases sized with ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩
     · exact quadraticForwardExact large nFits pFits pCap rows injective present free
     · have pLe : p ≤ n := by
-        have scale : 2*q^4 ≤ q^5 := calc
+        have scale : 3*q^4 ≤ q^5 := calc
           _ ≤ q*q^4 := Nat.mul_le_mul_right _ (by omega)
           _ = _ := by ring
         omega
@@ -311,17 +401,17 @@ private theorem quadratic_frozen_full_three_of_axis_bounds (F : Type*)
     (maximal candidate candidateDistinct candidateRows candidateFree.halfFree)
   have lower : W ≤ M := exactMass.symm.trans_le witnessLe
   have upper : M ≤ 4*W := upperMass paths (fun i => (valid i).2) half
-  have double : q^6 ≤ 2*W := calc
-    _ = q^5*q := by ring
-    _ ≤ q^5*(2*m) := Nat.mul_le_mul_left _ (by dsimp only [m]; omega)
+  have fraction : 3*q^6 ≤ 4*W := calc
+    _ = q^5*(3*q) := by ring
+    _ ≤ q^5*(4*m) := Nat.mul_le_mul_left _ (by dsimp only [m]; omega)
     _ = _ := by dsimp only [W]; ring
-  have capsAt {B b w C : ℕ} (bPos : 0 < b) (fit : B ≤ b) (near : b ≤ 2*C)
+  have capsAt {B b w C : ℕ} (bPos : 0 < b) (fit : B ≤ b) (near : b ≤ 3*C)
       (exactVolume : B*w = W) (scale : C*w ≤ q^6) :
       (M:ℝ)/(4*(b:ℝ)) ≤ w ∧ (w:ℝ) ≤ 4*(M:ℝ)/b := by
     have low : W ≤ b*w := exactVolume.symm.trans_le (Nat.mul_le_mul_right _ fit)
-    have high : b*w ≤ 2*q^6 := calc
-      _ ≤ (2*C)*w := Nat.mul_le_mul_right _ near
-      _ = 2*(C*w) := by ring
+    have high : b*w ≤ 3*q^6 := calc
+      _ ≤ (3*C)*w := Nat.mul_le_mul_right _ near
+      _ = 3*(C*w) := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ scale
     have enough : b*w ≤ 4*M := by omega
     have pos : (0:ℝ) < b := Nat.cast_pos.mpr bPos
@@ -385,8 +475,37 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_quadratic_double_volume_
   have retained : 1*(n*p) ≤ 2*(N*P) := by simpa [baseVolume] using product
   obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits retained
   simp only [Nat.one_mul] at nCap pCap
-  exact quadratic_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits nCap pCap
+  exact quadratic_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits (by omega) (by omega)
     (fun paths valid half => half_three_mass_le_four_in_quadratic_double_volume_range large
+      shape nFits pFits product paths valid half le_rfl)
+
+/-- The starting-average caps hold up to three times the field budget product at the stated field order. -/
+theorem localOrderDistinctExtremal_frozen_full_three_in_quadratic_triple_volume_range (F : Type*)
+    [Field F] [Fintype F] (large : 1066 ≤ Fintype.card F) {n p N P : ℕ}
+    (shape : let q := Fintype.card F; (N = q^4 ∧ P = q^5) ∨ (N = q^5 ∧ P = q^4))
+    (nFits : N ≤ n) (pFits : P ≤ p)
+    (product : n*p ≤ 3*(Fintype.card F)^9) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) = (Fintype.card F)^5*(Fintype.card F-1) ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  have qPos : 0 < q := Fintype.card_pos
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have baseVolume : N*P = q^9 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have retained : 1*(n*p) ≤ 3*(N*P) := by simpa [baseVolume] using product
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits retained
+  simp only [Nat.one_mul] at nCap pCap
+  exact quadratic_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits nCap pCap
+    (fun paths valid half => half_three_mass_le_four_in_quadratic_triple_volume_range large
       shape nFits pFits product paths valid half le_rfl)
 
 /-- At either quadratic budget and all larger counts up to nine eighths

@@ -849,12 +849,47 @@ theorem half_three_mass_le_four_in_hermitian_double_volume_range {n p N P q cuto
   exact half_three_mass_le_four_of_product_factor_two (Npos.trans_le nFits) (Ppos.trans_le pFits)
     square balanced (by omega) paths simple half three
 
+/-- At the stated field order, this mass comparison allows three times the field budget product. -/
+theorem half_three_mass_le_four_in_hermitian_triple_volume_range {n p N P q cutoff : ℕ} (large : 34 ≤ q)
+    (shape : (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nFits : N ≤ n) (pFits : P ≤ p) (volume : n*p ≤ 3*q^15)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*((q^2-1)*(q^3-1)*q^5) := by
+  have qPos : 0 < q := by omega
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have baseVolume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have product : 1*(n*p) ≤ 3*(N*P) := by simpa [baseVolume] using volume
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits product
+  simp only [Nat.one_mul] at nCap pCap
+  have qOrder : q^7 ≤ q^8 := Nat.pow_le_pow_right qPos (by decide)
+  have dims : N ≤ q^8 ∧ P ≤ q^8 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · exact ⟨qOrder,le_rfl⟩
+    · exact ⟨le_rfl,qOrder⟩
+  have nFull := nCap.trans (Nat.mul_le_mul_left 3 dims.1)
+  have pFull := pCap.trans (Nat.mul_le_mul_left 3 dims.2)
+  have square : (1*(n*p))^2 ≤ 3^2*(q^10)^3 := by
+    calc
+      _ ≤ (3*q^15)^2 := Nat.pow_le_pow_left (by simpa using volume) 2
+      _ = _ := by ring
+  have balanced := (hermitian_restricted_mass_bounds (by omega : 4 ≤ q)).2.1
+  have charge : 5486*q^8 ≤ 5*q^10 := by
+    calc
+      _ ≤ (5*q^2)*q^8 := Nat.mul_le_mul_right _ ((by decide : 5486 ≤ 5*34^2).trans
+        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left large 2)))
+      _ = _ := by ring
+  exact half_three_mass_le_four_of_latest_hit_budget (divisor := 41) (threshold := 155)
+    (Npos.trans_le nFits) (Ppos.trans_le pFits) (by decide) (by decide)
+    square (by decide) balanced (by omega) paths simple half three
+
 /-- The Hermitian starting-average caps extend to a product-bounded range above either field budget. -/
 private theorem hermitian_frozen_full_three_of_axis_bounds (F : Type*)
     [Field F] [Fintype F] (large : 4 ≤ Fintype.card F) {n p N P : ℕ}
     (shape : let q := Fintype.card F; (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
     (nFits : N ≤ n) (pFits : P ≤ p)
-    (nCap : n ≤ 2*N) (pCap : p ≤ 2*P)
+    (nCap : n ≤ 3*N) (pCap : p ≤ 3*P)
     (upperMass : ∀ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) →
       HalfBridgeFree (Before paths) 3 →
       (∑ i, (paths i).length) ≤ 4*((((Fintype.card F)^2-1)*((Fintype.card F)^3-1))*(Fintype.card F)^5)) :
@@ -919,9 +954,9 @@ private theorem hermitian_frozen_full_three_of_axis_bounds (F : Type*)
   have spareInOriginal : q^5 ≤ n-v := spare.trans (Nat.sub_le_sub_right nFits _)
   have reserve : p ≤ (n-v)^2/4 := by
     apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
-    have pBound := pCap.trans (Nat.mul_le_mul_left 2 pOuter)
+    have pBound := pCap.trans (Nat.mul_le_mul_left 3 pOuter)
     calc
-      _ ≤ 9*q^8 := by omega
+      _ ≤ 12*q^8 := by omega
       _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by omega)
       _ = (q^5)^2 := by ring
       _ ≤ _ := Nat.pow_le_pow_left spareInOriginal _
@@ -941,14 +976,19 @@ private theorem hermitian_frozen_full_three_of_axis_bounds (F : Type*)
     paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree)
   have lower : W ≤ M := exactMass.symm.trans_le retain
   have upper : M ≤ 4*W := upperMass paths (fun i => (valid i).2) half
-  have scale : q^10 ≤ 2*W := (hermitian_restricted_mass_bounds large).2.2
+  have scale : 3*q^10 ≤ 4*W := by
+    have balance : q^10 ≤ W+2*q^8 := (hermitian_restricted_mass_bounds large).2.1
+    have cost : 8*q^8 ≤ q^10 := calc
+      _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by omega)
+      _ = _ := by ring
+    omega
   have capsAt {budget ambient actual width : ℕ} (pos : 0 < budget) (fit : actual ≤ budget)
-      (near : budget ≤ 2*ambient) (actualMass : actual*width = W) (capacity : ambient*width ≤ q^10) :
+      (near : budget ≤ 3*ambient) (actualMass : actual*width = W) (capacity : ambient*width ≤ q^10) :
       (M:ℝ)/(4*(budget:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/budget := by
     have enough : W ≤ budget*width := actualMass.symm.trans_le (Nat.mul_le_mul_right _ fit)
-    have limited : budget*width ≤ 2*q^10 := calc
-      _ ≤ (2*ambient)*width := Nat.mul_le_mul_right _ near
-      _ = 2*(ambient*width) := by ring
+    have limited : budget*width ≤ 3*q^10 := calc
+      _ ≤ (3*ambient)*width := Nat.mul_le_mul_right _ near
+      _ = 3*(ambient*width) := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ capacity
     have lengthCap : budget*width ≤ 4*M := by omega
     have realPos : (0:ℝ) < budget := Nat.cast_pos.mpr pos
@@ -1015,8 +1055,38 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_hermitian_double_volume_
   have retained : 1*(n*p) ≤ 2*(N*P) := by simpa [baseVolume] using product
   obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits retained
   simp only [Nat.one_mul] at nCap pCap
-  exact hermitian_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits nCap pCap
+  exact hermitian_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits (by omega) (by omega)
     (fun paths valid half => half_three_mass_le_four_in_hermitian_double_volume_range large
+      shape nFits pFits product paths valid half le_rfl)
+
+/-- The starting-average caps hold up to three times the field budget product at the stated field order. -/
+theorem localOrderDistinctExtremal_frozen_full_three_in_hermitian_triple_volume_range (F : Type*)
+    [Field F] [Fintype F] (large : 34 ≤ Fintype.card F) {n p N P : ℕ}
+    (shape : let q := Fintype.card F; (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nFits : N ≤ n) (pFits : P ≤ p)
+    (product : n*p ≤ 3*(Fintype.card F)^15) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      let q := Fintype.card F
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) = (q^2-1)*(q^3-1)*q^5 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  have qPos : 0 < q := Fintype.card_pos
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have baseVolume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have retained : 1*(n*p) ≤ 3*(N*P) := by simpa [baseVolume] using product
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits retained
+  simp only [Nat.one_mul] at nCap pCap
+  exact hermitian_frozen_full_three_of_axis_bounds F (by omega) shape nFits pFits nCap pCap
+    (fun paths valid half => half_three_mass_le_four_in_hermitian_triple_volume_range large
       shape nFits pFits product paths valid half le_rfl)
 
 /-- When both budgets are within nine eighths of either full Hermitian

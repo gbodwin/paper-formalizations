@@ -6718,7 +6718,7 @@ The same cutoff-three result holds for \(N\le n\le9N/8\) and
 \(P\le p\le9P/8\). Restrict the construction to \(q-1\) layers.
 The full witness fits both budgets, has mass \(q^5(q-1)\) between
 \(M/4\) and \(M\), and meets the four starting-average caps.
-[Starting-average witness near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L396).
+[Starting-average witness near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L515).
 
 For \(q\ge16\) at cutoff three, the quadratic starting-average comparison
 extends to original budgets at least the two field dimensions with
@@ -6726,12 +6726,18 @@ extends to original budgets at least the two field dimensions with
 has mass \(W=q^5(q-1)\). The exact literal half maximum is in
 \([W,4W]\). The bound uses the latest-intersection cube
 estimate and the product of the budgets.
-[Product bound on half mass](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L77) · [Starting-average witness in the product range](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L341).
+[Product bound on half mass](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L77) · [Starting-average witness in the product range](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L431).
 
 At cutoff three and field order \(q\ge43\), the quadratic result allows
 \(np\le2q^9\) when both budgets are at least their field dimensions. It keeps the
 one-layer-short witness and all four starting-average caps.
-[Quadratic mass bound for twice the base product](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L145) · [Quadratic starting-average witness](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L364).
+[Quadratic mass bound for twice the base product](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L198) · [Quadratic starting-average witness](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L454).
+
+At cutoff three and field order \(q\ge1066\), the same
+quadratic witness works up to \(np\le3q^9\) when both budgets
+are at least their field dimensions. The stronger intersection
+estimate keeps the starting-average caps and quarter-mass guarantee.
+[Quadratic mass bound for three times the base product](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L234) · [Quadratic starting-average witness](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L483).
 
 An affine Hermitian construction gives the cutoff-three
 starting-average conclusion at \((q^7,q^8)\) and \((q^8,q^7)\)
@@ -6816,20 +6822,26 @@ At least \(q^5\) labels remain for exact-count padding in either
 orientation. The literal half maximum lies in \([W,4W]\),
 and the restricted full witness fits both budgets and satisfies
 the four caps at the half maximum's starting averages.
-[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1025).
+[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1095).
 
 The starting-average comparison also holds when both budgets are at
 least their field dimensions and \(8np\le11q^{15}\). This permits
 either budget to grow by a factor up to \(11/8\) when the other is
 at its field dimension. The same restricted family has mass \(W\),
 and the exact literal half maximum remains in \([W,4W]\).
-[Product bound on half mass](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L777) · [Starting-average witness in the product range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L969).
+[Product bound on half mass](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L777) · [Starting-average witness in the product range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1009).
 
 At cutoff three and field order \(q\ge8\), the Hermitian result allows
 \(np\le2q^{15}\) when both budgets are at least their field dimensions. The
 restricted witness still has mass at least one quarter of the
 half maximum and meets all four starting-average caps.
-[Hermitian mass bound for twice the base product](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L820) · [Hermitian starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L993).
+[Hermitian mass bound for twice the base product](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L820) · [Hermitian starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1033).
+
+At cutoff three and field order \(q\ge34\), the same
+Hermitian witness works up to \(np\le3q^{15}\) when both budgets
+are at least their field dimensions. It satisfies all four
+starting-average caps and retains at least one quarter of the half maximum.
+[Hermitian mass bound for three times the base product](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L853) · [Hermitian starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1063).
 
 
 At either cutoff below two and feasible positive literal budgets, use
