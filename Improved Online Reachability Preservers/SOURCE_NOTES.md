@@ -4062,6 +4062,19 @@ origin.
 · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
 · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
 
+The same target origins need not attain the pointwise minima
+for several source incidences. The rows
+[(0,2,6), (1,3,4), (2,0,3,1), (4,1,5,6,0)] exclude half-bridges
+at every cutoff. Put the last two rows in the target group.
+At width two with the source origins zero and source phase one,
+the first incidence requires unequal target origins to attain
+its minimum of one. The second requires equal target origins.
+For every target assignment the two union counts sum to three.
+
+[Half-bridge exclusion at every cutoff](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L32)
+· [Exact pair of union counts](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L94)
+· [The two minima are incompatible](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L103).
+
 The existing shifted repair hypotheses give a finite cover
 problem at each profile. Active corner comparisons contribute
 a two-incidence constraint. An active crossing with a surviving

@@ -2131,4 +2131,24 @@ theorem halfSixGroupedPhaseMean_eq_rank_endpoint_sum {n r c L : ℕ}
   exact sum_congr rfl fun cell _ =>
     halfSixGroupedEndpointPhaseProbability_eq_rank_probability rows fixed group cell.1 cell.2 positive
 
+
+/-- A unique eligible predecessor determines the selected target
+rank, with eligibility written in terms of the source offset. -/
+theorem halfSixClosestReversePredecessor_eq_some_of_unique_candidate {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (fixed : Fin r → Fin L)
+    (i j : Fin r) (x y : Fin n) (s : Fin L)
+    (only : ∀ z,
+      let offset := ((fixed i).val+s.val)%L
+      (((rows i).idxOf x+offset)/L ≠ ((rows i).idxOf z+offset)/L ∧
+        Before rows i x z ∧ Before rows j z x) ↔ z = y) :
+    halfSixClosestReversePredecessor rows fixed i x s j = some ((rows j).idxOf y) := by
+  let candidates := univ.filter fun z => groupPhaseCrosses rows fixed i s x z ∧
+    Before rows i x z ∧ Before rows j z x
+  have singleton : candidates = {y} := by
+    ext z
+    simp only [candidates, mem_filter, mem_univ, true_and, mem_singleton]
+    exact only z
+  change (if h : candidates.Nonempty then some (candidates.sup' h fun z => (rows j).idxOf z) else none) = _
+  simp [singleton]
+
 end OnlineReachabilityPreservers

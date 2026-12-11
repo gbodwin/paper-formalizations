@@ -6068,6 +6068,17 @@ only rows in the target group with eligible reverses.
 · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
 · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
 
+The target-union minimum is local to a specified source incidence
+and phase. A half-free four-row example has two width-two source
+queries at phase one and source origins zero. Both local minima
+are one, and every common assignment to the two target origins
+gives a sum of three. This obstructs simultaneous attainment of
+the local minima for that example.
+
+[Half-bridge exclusion at every cutoff](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L32)
+· [Exact pair of union counts](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L94)
+· [The two minima are incompatible](OnlineReachabilityPreservers/HalfSixSimultaneousReverseMinimumAudit.lean#L103).
+
 The grouped rounded charge may use a smallest cover of the
 sufficient shifted corner and opposite constraints at every
 profile. This yields a charge at most the grouped charge of
