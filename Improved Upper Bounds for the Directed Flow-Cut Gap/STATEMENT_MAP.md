@@ -2165,3 +2165,8 @@ cardinality class. Lean checks the equivalence to the full reference system.
 uses the positive support of the residual demand-path graph to set the
 multiplier. The precision, horizon parameter and marginal factor use the
 original total. All cuts meet the original demands.
+
+[Supplied cycle factor certificates](verification/CYCLE_FACTOR_CERTIFICATES_20261211.md)
+check a feasible table and an infeasibility combination at the preceding
+integer. A successful check returns the exact least factor for the
+recognized ordered rational directed cycle.
