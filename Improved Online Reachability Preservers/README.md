@@ -14407,3 +14407,20 @@ distinct nonempty version uses cutoff at least two. In that case, a longer
 admissible replacement is nonempty and cannot duplicate an unchanged row.
 
 [Replacement criterion](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L34) · [Indexed maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L352) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L364).
+
+### Counting forbidden comparisons on an ordered subset
+
+Take any ordered list of \(m\) distinct labels. Join two ranks when the
+forward comparison between their labels is permitted in the selected row.
+Every clique yields a simple replacement that preserves bridge exclusion.
+At an exact maximum, the clique number is at most the current row length \(\ell\).
+This applies in both bridge modes, including distinct nonempty maxima
+at cutoff at least two.
+
+If \(B\) is the number of forbidden forward comparisons on the chosen
+subset, Turán's theorem gives \(\binom m2\le B+t(m,\ell)\), where
+\(t(m,\ell)\) is the Turán number. For positive \(\ell\) it also gives
+\(m^2\le \ell m+2\ell B\). The chosen order may reverse the order of
+labels on a different row.
+
+[Indexed maximum clique bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L71) · [Distinct nonempty maximum clique bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L82) · [Forbidden pair membership](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L102) · [Exact Turán bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L116) · [Quadratic bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L138).
