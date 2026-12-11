@@ -136,7 +136,7 @@ private theorem score_bins {s t : Finset I} (sub : t ⊆ s) {D : ℕ} (pos : 0 <
       simp [found]
 
 /-- Select and pack occurrences of one vertex. When the second triangle
-arc and the cycle start share a copy, the river must use that very copy. -/
+arc and the cycle start share a copy, the river, if retained, must use that copy. -/
 theorem exists_terminal_score_partition {rows : I → List V}
     (free : HalfBridgeFree (Before rows) 5)
     (unique : ∀ {i j x y}, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)

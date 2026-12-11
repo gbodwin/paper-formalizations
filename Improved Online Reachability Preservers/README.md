@@ -16989,3 +16989,19 @@ at half cutoff six remains open.
 · [Local partition](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L140)
 · [Unique intersections](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L199)
 · [Arbitrary overlaps](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L304)
+
+### Half cutoff six within the original label budget
+
+Keep the n heaviest copies, or all copies if fewer exist. If W is the
+remaining mass, then n(M + T) ≤ 10(n + 2⌊M/D⌋)W, where T counts nonempty
+input rows. Every row still projects to an ordered sublist and distinct
+rows still share at most one label. The half-six exclusion survives.
+
+For 0 < n ≤ M take D = ⌊4M/n⌋. Since nD ≥ 3M, there were at most 5n/3
+copies before restriction. Thus 50W ≥ 3(M + T) within both original
+budgets. This proves the original upper degree bound and preserves
+any existing upper row-length bound. It does not establish the other
+three caps on arbitrary input.
+
+[Variable cap](OnlineReachabilityPreservers/HalfSixBudgetedDegree.lean#L42)
+· [Original upper degree](OnlineReachabilityPreservers/HalfSixBudgetedDegree.lean#L88)
