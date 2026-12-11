@@ -10583,6 +10583,29 @@ Existence of a qualifying quarter for arbitrary dense inputs remains open.
 · [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L159)
 · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L312).
 
+
+### Arrival order of shared later terminal rows
+
+At a fixed terminal, one pattern's last prefix row can be another
+pattern's first cycle row. The original family can exclude half
+bridges through five only if the incoming triangle's river arrives
+no later than the outgoing cycle's final row. In the opposite arrival
+order, join the two comparisons within the shared row. The other
+three arcs and the triangle's river form a half bridge of size five.
+Unique pairwise intersections ensure all required labels and rows
+are distinct.
+
+Along any chain of these dependencies the rivers increase in arrival
+order, which excludes closed chains. For a chain of surviving patterns
+whose older incidences all lie in one degree block of width \(D\), there are at most \(D-1\)
+edges in the chain. Its rivers and the first cycle's final row are
+distinct incidences in that block. This gives a restriction on
+the possible terminal obstructions at half cutoff six.
+[Shared row](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L19)
+· [Strict order](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L129)
+· [No closed chain](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L142)
+· [Bound within one block](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L160).
+
 ### The crossed-return radius for full exclusion
 
 For each full cutoff \(k\ge7\), put \(d=k-7\). The example uses \(k-1\)
