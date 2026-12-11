@@ -18,23 +18,32 @@ private theorem factor_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (runWithIndexedCoordinates A w).factor = (runWithCoordinates A w).factor :=
   congrArg Prod.fst (runWithIndexedCoordinates_decisions A w)
 
-def ordinary {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
-  let factor := runWithIndexedCoordinates A w
+def ordinaryWithFactor {n : Nat} (A : Adjacency n) (w : Weights n)
+    (factor : MeasuredFallbackFactorSearch.Result) : Result n :=
   let history := MeasuredFallbackBinaryHistory.original A w factor.factor
   ⟨history.1.cuts,0,factor.setup,factor.trialWork,history.2.recorded⟩
+
+def ordinary {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
+  ordinaryWithFactor A w (runWithIndexedCoordinates A w)
 
 theorem ordinary_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (ordinary A w).cuts = (RationalDerivedEdgeFamily.family A w).cuts := by
   rw [← MeasuredFallbackCoordinateConstruction.ordinary_value]
-  simp only [ordinary,MeasuredFallbackCoordinateConstruction.ordinary,factor_value]
+  simp only [ordinary,ordinaryWithFactor,MeasuredFallbackCoordinateConstruction.ordinary,factor_value]
 
-def processed {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
+def processedWithFactor {n : Nat} (A : Adjacency n) (w : Weights n)
+    (choose : ∀ adjusted : Weights n, (support : MeasuredFallbackCheckedSupport.Data n) →
+      (flags : Adjacency n) →
+      (∀ s t : Fin n, flags[s.val][t.val] = decide (RationalEdgeDecomposition.originalWeight A adjusted (s,t)=0)) →
+      MeasuredFallbackFactorSearch.Result) : Result n :=
   let adjusted := MeasuredFallbackProcessedWeights.build w
   let stored := MeasuredFallbackCheckedSupport.buildWithFlags A adjusted.1
-  let factor := MeasuredFallbackFactorSearch.runWithIndexedCoordinateFlags A adjusted.1 stored.1 stored.2
-    (MeasuredFallbackCheckedSupport.flags_value A adjusted.1)
+  let factor := choose adjusted.1 stored.1 stored.2 (MeasuredFallbackCheckedSupport.flags_value A adjusted.1)
   let history := MeasuredProcessedFallbackFamily.buildWithSupport A w adjusted.1 stored.1.zero (factor.factor : ℚ≥0)
   ⟨history.1.cuts,adjusted.2,factor.setup,factor.trialWork,history.2.recorded⟩
+
+def processed {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
+  processedWithFactor A w (MeasuredFallbackFactorSearch.runWithIndexedCoordinateFlags A)
 
 theorem processed_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (processed A w).cuts = (RationalLargeBudgetEdgeFamily.family A w).cuts := by
@@ -58,7 +67,7 @@ theorem ordinary_paid {n inputWidth : Nat} (A : Adjacency n) (w : Weights n)
     (ordinary A w).recorded ≤ ordinaryBudget A w inputWidth := by
   have derived : (ordinary A w).recorded ≤
       (MeasuredFallbackCoordinateConstruction.ordinary A w).recorded+indexedTrialAllowance A w := by
-    simp only [ordinary,MeasuredFallbackCoordinateConstruction.ordinary,Result.recorded,
+    simp only [ordinary,ordinaryWithFactor,MeasuredFallbackCoordinateConstruction.ordinary,Result.recorded,
       factor_value,runWithIndexedCoordinates_setup,Nat.zero_add]
     exact trial_le (runWithIndexedCoordinates_trialWork_delta A w)
   exact derived.trans (Nat.add_le_add_right (MeasuredFallbackCoordinateConstruction.ordinary_paid A w fit) _)
@@ -77,7 +86,7 @@ theorem processed_paid {n inputWidth : Nat} (A : Adjacency n) (w : Weights n)
   let fee := (MeasuredFallbackProcessedWeights.build w).2
   have derived : (processed A w).recorded ≤ (MeasuredFallbackCoordinateConstruction.processed A w).recorded+
       indexedTrialAllowance A adjusted := by
-    simp only [processed,MeasuredFallbackCoordinateConstruction.processed,Result.recorded,MeasuredFallbackProcessedWeights.build_value]
+    simp only [processed,processedWithFactor,MeasuredFallbackCoordinateConstruction.processed,Result.recorded,MeasuredFallbackProcessedWeights.build_value]
     change fee+selected.setup+selected.trialWork+
         (MeasuredProcessedFallbackFamily.buildWithSupport A w adjusted zero (selected.factor : ℚ≥0)).2.recorded ≤
       fee+original.setup+original.trialWork+
@@ -89,9 +98,33 @@ theorem processed_paid {n inputWidth : Nat} (A : Adjacency n) (w : Weights n)
     exact trial_le (runWithIndexedCoordinates_trialWork_delta A adjusted)
   exact derived.trans (Nat.add_le_add_right (MeasuredFallbackCoordinateConstruction.processed_paid A w fit) _)
 
+def select {n : Nat} (A : Adjacency n) (w : Weights n)
+    (onProcessed onOrdinary : Unit → Result n) : Result n :=
+  MeasuredFallbackFamilyDispatch.select A w (fun C => ⟨C,0,0,0,0⟩) onProcessed onOrdinary
+
+theorem select_paid {n adjustedBudget originalBudget : Nat} (A : Adjacency n) (w : Weights n)
+    (onProcessed onOrdinary : Unit → Result n)
+    (adjusted : (onProcessed ()).recorded ≤ adjustedBudget) (original : (onOrdinary ()).recorded ≤ originalBudget) :
+    (select A w onProcessed onOrdinary).recorded ≤ max originalBudget adjustedBudget := by
+  have originalPaid := original.trans (le_max_left _ adjustedBudget)
+  have adjustedPaid := adjusted.trans (le_max_right originalBudget _)
+  dsimp only [select,MeasuredFallbackFamilyDispatch.select]
+  split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · cases RationalResidualGuardedEdgeFamily.singleton A w with
+      | some X => exact Nat.zero_le _
+      | none =>
+        dsimp only
+        split
+        · exact adjustedPaid
+        · split
+          · exact adjustedPaid
+          · exact originalPaid
+
 def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
-  MeasuredFallbackFamilyDispatch.select A w (fun C => ⟨C,0,0,0,0⟩)
-    (fun _ => processed A w) (fun _ => ordinary A w)
+  select A w (fun _ => processed A w) (fun _ => ordinary A w)
 
 theorem cuts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (cuts A w).cuts = RationalOriginalEdgeSampler.cuts A w :=
@@ -102,23 +135,8 @@ def budget {n : Nat} (A : Adjacency n) (w : Weights n) (width : Nat) : Nat :=
 
 theorem cuts_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
     (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (cuts A w).recorded ≤ budget A w width := by
-  have original := (ordinary_paid A w fit).trans (le_max_left _ (processedBudget A w width))
-  have adjusted := (processed_paid A w fit).trans (le_max_right (ordinaryBudget A w width) _)
-  dsimp only [cuts,MeasuredFallbackFamilyDispatch.select]
-  split
-  · exact Nat.zero_le _
-  · split
-    · exact Nat.zero_le _
-    · cases RationalResidualGuardedEdgeFamily.singleton A w with
-      | some X => exact Nat.zero_le _
-      | none =>
-        dsimp only
-        split
-        · exact adjusted
-        · split
-          · exact adjusted
-          · exact original
+    (cuts A w).recorded ≤ budget A w width :=
+  select_paid A w _ _ (processed_paid A w fit) (ordinary_paid A w fit)
 
 private def fallback : MeasuredGuardedAlignedDraw.Fallback :=
   fun A w => let result := cuts A w; (result.cuts,result.recorded)
@@ -139,7 +157,7 @@ def sourceBudget (length : Nat) : Nat :=
   MeasuredFallbackCoordinateConstruction.sourceBudget length+
     (length.log2+1)*MeasuredFallbackCoordinateReads.budget (length*length) (length*length)
 
-private theorem budget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+theorem budget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
     budget A w source.length ≤ sourceBudget source.length := by
   have dim := (MeasuredRescaleWire.unpack_fields decoded).1

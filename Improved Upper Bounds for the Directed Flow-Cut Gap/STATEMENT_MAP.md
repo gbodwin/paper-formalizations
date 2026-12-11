@@ -1773,3 +1773,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Shared trial coordinates](verification/MEASURED_FALLBACK_COORDINATES_20261211.md) materialize positive support in the same order once for a reached bisection. Both literal fallback branches preserve the exact outputs, and the bound in source length includes the added coordinate preparation.
 
 [Checked trial coordinate reads](verification/MEASURED_FALLBACK_COORDINATE_READS_20261211.md) charge the reached binary index checks in both fallback paths. Lean preserves the exact rows, factor decisions and full literal output and bounds the combined recorded fees in the source length.
+
+[Binary factor bisection control](verification/MEASURED_FALLBACK_BISECTION_CONTROL_20261211.md) charges the reached iterations' fuel calculation, comparisons, midpoint arithmetic and rejection increment. The same factor, oracle calls, trial work and literal result hold in both fallback paths, with a bound in source length on the recorded fees.
