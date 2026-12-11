@@ -63,6 +63,69 @@ theorem phasedComparison_crossing_count {a b L : ℕ} (positive : 0 < L) (ordere
     · rw [rem]
       simp [target]
 
+/-- When the two starts have equal rank residues, common offsets
+give nested crossing events. Counting the offsets where the first
+comparison crosses but the second stays gives the truncated difference
+of their clipped rank spans. -/
+theorem phasedComparison_crossing_only_count_of_equal_start_residue
+    {a b c d L : ℕ} (positive : 0 < L) (first : a ≤ b) (second : c ≤ d)
+    (start : a % L = c % L) :
+    (univ.filter fun s : Fin L =>
+      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
+      min L (b-a) - min L (d-c) := by
+  classical
+  let A := univ.filter fun s : Fin L => (a+s.val)/L ≠ (b+s.val)/L
+  let B := univ.filter fun s : Fin L => (c+s.val)/L ≠ (d+s.val)/L
+  have modEq (s : Fin L) : (a+s.val)%L = (c+s.val)%L := by
+    rw [Nat.add_mod a, Nat.add_mod c, start]
+  have left : A.card = min L (b-a) := phasedComparison_crossing_count positive first
+  have right : B.card = min L (d-c) := phasedComparison_crossing_count positive second
+  have form : (univ.filter fun s : Fin L =>
+      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) = A \ B := by
+    ext s
+    simp only [mem_filter,mem_univ,true_and,mem_sdiff,A,B,not_not]
+  rw [form,← left,← right]
+  by_cases spans : min L (b-a) ≤ min L (d-c)
+  · have included : A ⊆ B := by
+      intro s on
+      have hit := (phasedComparison_crosses_iff positive first).mp (mem_filter.mp on).2
+      rw [modEq s] at hit
+      exact mem_filter.mpr ⟨mem_univ _,(phasedComparison_crosses_iff positive second).mpr
+        ((Nat.sub_le_sub_left spans L).trans hit)⟩
+    rw [sdiff_eq_empty_iff_subset.mpr included,card_empty,Nat.sub_eq_zero_of_le (card_le_card included)]
+  · have included : B ⊆ A := by
+      intro s on
+      have hit := (phasedComparison_crosses_iff positive second).mp (mem_filter.mp on).2
+      rw [← modEq s] at hit
+      exact mem_filter.mpr ⟨mem_univ _,(phasedComparison_crosses_iff positive first).mpr
+        ((Nat.sub_le_sub_left (Nat.le_of_not_ge spans) L).trans hit)⟩
+    exact card_sdiff_of_subset included
+
+
+/-- The common-phase count of a crossing with a surviving reverse
+comparison is bounded by either marginal count when start residues
+differ, and by the exact nested-event count when they coincide. -/
+theorem phasedComparison_crossing_only_count_le
+    {a b c d L : ℕ} (positive : 0 < L) (first : a ≤ b) (second : c ≤ d) :
+    (univ.filter fun s : Fin L =>
+      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card ≤
+      if a % L = c % L then min L (b-a)-min L (d-c)
+      else min (min L (b-a)) (L-min L (d-c)) := by
+  by_cases equal : a % L = c % L
+  · rw [ite_eq_left equal,phasedComparison_crossing_only_count_of_equal_start_residue positive first second equal]
+  · rw [ite_eq_right equal]
+    apply le_min
+    · rw [← phasedComparison_crossing_count positive first]
+      exact card_le_card fun s on => mem_filter.mpr ⟨mem_univ _,(mem_filter.mp on).2.1⟩
+    · let B := univ.filter fun s : Fin L => (c+s.val)/L ≠ (d+s.val)/L
+      have balance : ((univ : Finset (Fin L)) \ B).card = L-min L (d-c) := by
+        rw [card_sdiff_of_subset (subset_univ B),card_univ,Fintype.card_fin]
+        rw [show B.card = min L (d-c) from phasedComparison_crossing_count positive second]
+      rw [← balance]
+      exact card_le_card fun s on => mem_sdiff.mpr ⟨mem_univ _,fun hit =>
+        (mem_filter.mp hit).2 (mem_filter.mp on).2.2⟩
+
+
 /-- Some common block phase has at most the mean crossing count over
 all phases, measured by the sum of clipped rank spans. -/
 theorem exists_phase_of_clipped_span_sum {E : Type*} (pairs : Finset E)

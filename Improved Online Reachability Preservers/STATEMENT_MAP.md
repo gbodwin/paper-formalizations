@@ -5536,9 +5536,9 @@ on the occupied block count for all allowed phases, together with
 four caps.
 
 [Count crossing offsets](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L24)
-· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L161)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L206)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L239).
+· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L224)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L269)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L302).
 
 For a nonempty row of length \(m\) with phase \(t<L\), exactly
 \(1+\lfloor(m-1+t)/L\rfloor\) blocks are occupied. Empty rows use no
@@ -5556,7 +5556,7 @@ and all four output-average caps.
 
 [Exact shifted block count](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L12)
 · [Attained uniform ceiling](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L111)
-· [Cover from distinct marked endpoints](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L121)
+· [Cover from distinct marked endpoints](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L184)
 · [Average over allowed phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L191)
 · [Indexed budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L226)
 · [Distinct nonempty budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L256).
@@ -5575,9 +5575,9 @@ guarantees with the row allowances and all four output-average caps.
 
 [Cover from surviving opposite comparisons](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L157)
 · [Product of phase probabilities](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L117)
-· [Bound the joint mean](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L228)
-· [Indexed output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L351)
-· [Distinct nonempty output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L377).
+· [Bound the joint mean](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L256)
+· [Indexed output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L369)
+· [Distinct nonempty output with the pair bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L395).
 
 The joint mean can also be computed exactly by conditioning on
 the phase of each occupied incidence’s row. A crossing corner
@@ -5589,10 +5589,10 @@ occupied incidences. This gives the exact mean without enumerating
 all phase assignments, and supplies the same charge for both
 output guarantees.
 
-[Condition on the phase of one row](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L464)
-· [Exact endpoint probability sum](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L550)
-· [Indexed output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L608)
-· [Distinct nonempty output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L630).
+[Condition on the phase of one row](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L482)
+· [Exact endpoint probability sum](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L568)
+· [Indexed output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L626)
+· [Distinct nonempty output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L648).
 
 The mass guarantee can also be kept in additive form. If \(M\)
 is the input mass and \(C\) is the output mass, then
@@ -5605,8 +5605,8 @@ indexed form and \(M/(18R)\) in distinct nonempty form, with the same
 budgets and all four caps.
 
 [Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L255)
-· [Indexed retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L653)
-· [Distinct nonempty retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L710).
+· [Indexed retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L671)
+· [Distinct nonempty retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L728).
 
 The removal charges can use the integer number of incidences that
 a deleted vertex or row could still have. The respective costs per
@@ -5621,8 +5621,8 @@ guarantees and both original budgets.
 
 [Integer removal charges](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L58)
 · [Rounded shifted cover bound](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L204)
-· [Indexed retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L737)
-· [Distinct nonempty retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L797).
+· [Indexed retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L755)
+· [Distinct nonempty retention with integer charges](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L815).
 
 The source mask determines the surviving shifted blocks directly.
 Charge their actual nonempty rows and their actual vertices after
@@ -5636,9 +5636,9 @@ inside both budgets and all four output-average caps.
 
 [Concrete shifted and masked blocks](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L368)
 · [Rounded charge on surviving supports](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L408)
-· [Feasible masked phase assignments](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L824)
-· [Indexed retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L840)
-· [Distinct nonempty retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L880).
+· [Feasible masked phase assignments](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L842)
+· [Indexed retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L858)
+· [Distinct nonempty retention on surviving supports](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L898).
 
 For simple half-six-free rows with pairwise unique intersections,
 choose a vertex shift that fits the vertex budget and keeps the
@@ -5834,6 +5834,24 @@ bound on the mean number of marks.
 · [Choose a phase meeting the joint debit](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L74)
 · [Indexed output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L137)
 · [Distinct nonempty output bounds from the mean mask](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L176).
+
+The mean mask condition also follows from a bound on comparison ranks.
+Charge a protected corner by its rank span clipped at \(L\).
+For each orientation of an opposite pair, count offsets that cut the
+forward comparison while leaving its reverse intact. At equal starting rank
+residues modulo \(L\), that count is the difference of the clipped
+spans, truncated at zero. At other residues it is at most the smaller
+of the forward crossing count and the reverse survival count.
+Summing these charges bounds the total number of marked incidences
+over all common offsets. If 24 times this sum is at most \(LK\),
+the same output guarantees hold under the inherited sparse rectangle
+and interval hypotheses.
+
+[Exact count at equal residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L70)
+· [Bound at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L108)
+· [Rank bound on the total mask](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L944)
+· [Indexed sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L203)
+· [Distinct nonempty sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L229).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

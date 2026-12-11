@@ -197,6 +197,34 @@ private noncomputable def halfSixOppositePhaseCases {n r : ℕ} (rows : Fin r �
   univ.filter fun c => c.1 ≠ c.2.1 ∧ Before rows c.1 c.2.2.1 c.2.2.2 ∧
     Before rows c.2.1 c.2.2.2 c.2.2.1
 
+private theorem halfSixJointPhaseMask_card_le_active_cases {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L) :
+    (halfSixJointPhaseMask rows offset).card ≤
+      ((halfSixCornerPhaseCases rows).filter fun c =>
+        rowPhaseCrosses rows c.1 (offset c.1) c.2.1 c.2.2).card +
+      ((halfSixOppositePhaseCases rows).filter fun c =>
+        rowPhaseCrosses rows c.1 (offset c.1) c.2.2.1 c.2.2.2 ∧
+          ¬ rowPhaseCrosses rows c.2.1 (offset c.2.1) c.2.2.2 c.2.2.1).card := by
+  let corners := halfSixCornerPhaseCases rows
+  let opposites := halfSixOppositePhaseCases rows
+  let corner (c : Fin r × Fin n × Fin n) :=
+    rowPhaseCrosses rows c.1 (offset c.1) c.2.1 c.2.2
+  let opposite (c : Fin r × Fin r × Fin n × Fin n) :=
+    rowPhaseCrosses rows c.1 (offset c.1) c.2.2.1 c.2.2.2 ∧
+      ¬ rowPhaseCrosses rows c.2.1 (offset c.2.1) c.2.2.2 c.2.2.1
+  let C := (corners.filter fun c => corner c).image fun c => (c.1,c.2.1)
+  let O := (opposites.filter fun c => opposite c).image fun c => (c.1,c.2.2.1)
+  have inside : halfSixJointPhaseMask rows offset ⊆ C ∪ O := by
+    intro cell on
+    obtain ⟨i,x⟩ := cell
+    obtain ⟨y,cross,clause⟩ := (mem_filter.mp on).2
+    rcases clause with old | ⟨step,q,apart,reverse,live⟩
+    · exact mem_union_left _ (mem_image.mpr
+        ⟨(i,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,old⟩,cross⟩,rfl⟩)
+    · exact mem_union_right _ (mem_image.mpr
+        ⟨(i,q,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,apart,step,reverse⟩,cross,live⟩,rfl⟩)
+  exact (card_le_card inside).trans ((card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le))
+
 /-- The sum of individual corner crossing probabilities and products
 of forward crossing and reverse survival probabilities. -/
 noncomputable def halfSixJointPhasePairBound {n r L : ℕ} (rows : Fin r → List (Fin n))
@@ -241,18 +269,8 @@ theorem halfSixJointPhaseMean_le_pair_bound {n r L : ℕ} (rows : Fin r → List
   have bound (t : T) :
       (halfSixJointPhaseMask rows (fun i => (t i).val)).card ≤
         (corners.filter fun c => corner c t).card + (opposites.filter fun c => opposite c t).card := by
-    let C := (corners.filter fun c => corner c t).image fun c => (c.1,c.2.1)
-    let O := (opposites.filter fun c => opposite c t).image fun c => (c.1,c.2.2.1)
-    have inside : halfSixJointPhaseMask rows (fun i => (t i).val) ⊆ C ∪ O := by
-      intro cell on
-      obtain ⟨i,x⟩ := cell
-      obtain ⟨y,cross,clause⟩ := (mem_filter.mp on).2
-      rcases clause with old | ⟨step,q,apart,reverse,live⟩
-      · exact mem_union_left _ (mem_image.mpr
-          ⟨(i,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,old⟩,cross⟩,rfl⟩)
-      · exact mem_union_right _ (mem_image.mpr
-          ⟨(i,q,x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,apart,step,reverse⟩,cross,live⟩,rfl⟩)
-    exact (card_le_card inside).trans ((card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le))
+    simpa only [corners,opposites,corner,opposite] using
+      halfSixJointPhaseMask_card_le_active_cases rows (fun i => (t i).val)
   have oppMean :
       (𝔼 t : T, ((opposites.filter fun c => opposite c t).card : ℚ)) =
         ∑ c ∈ opposites, finitePhaseProbability T (opposite c) := by
@@ -898,5 +916,85 @@ theorem regularization_literal_output_average_half_six_of_surviving_phase_charge
         positive retentionPos degree nonempty chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
+
+/-- A rank-only upper bound for the sum of the joint mask sizes over
+common phases. Aligned start residues give the exact one-way crossing
+count for a reversed comparison. -/
+noncomputable def halfSixCommonPhaseRankDebit {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
+  let rank i x := (rows i).idxOf x
+  (∑ c ∈ halfSixCornerPhaseCases rows, min L (rank c.1 c.2.2-rank c.1 c.2.1)) +
+    ∑ c ∈ halfSixOppositePhaseCases rows,
+      let a := rank c.1 c.2.2.1
+      let b := rank c.1 c.2.2.2
+      let u := rank c.2.1 c.2.2.2
+      let v := rank c.2.1 c.2.2.1
+      if a % L = u % L then min L (b-a)-min L (v-u)
+      else min (min L (b-a)) (L-min L (v-u))
+
+private theorem sum_filter_card_transpose {C T : Type*} [Fintype T]
+    (cases : Finset C) (active : C → T → Prop) :
+    (∑ t : T, (cases.filter fun c => active c t).card) =
+      ∑ c ∈ cases, (univ.filter fun t => active c t).card := by
+  simp only [card_eq_sum_ones, sum_filter]
+  exact sum_comm
+
+/-- Counting active cases bounds the number of distinct marked
+incidences, with both comparisons evaluated at the same offset. -/
+theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) ≤
+      halfSixCommonPhaseRankDebit rows L := by
+  let corners := halfSixCornerPhaseCases rows
+  let opposites := halfSixOppositePhaseCases rows
+  let corner (c : Fin r × Fin n × Fin n) (s : Fin L) :=
+    rowPhaseCrosses rows c.1 s c.2.1 c.2.2
+  let opposite (c : Fin r × Fin r × Fin n × Fin n) (s : Fin L) :=
+    rowPhaseCrosses rows c.1 s c.2.2.1 c.2.2.2 ∧
+      ¬ rowPhaseCrosses rows c.2.1 s c.2.2.2 c.2.2.1
+  have bound (s : Fin L) :
+      (halfSixJointPhaseMask rows (fun _ => s)).card ≤
+        (corners.filter fun c => corner c s).card + (opposites.filter fun c => opposite c s).card := by
+    simpa only [corners,opposites,corner,opposite] using
+      halfSixJointPhaseMask_card_le_active_cases rows (fun _ => s)
+  calc
+    _ ≤ ∑ s : Fin L, ((corners.filter fun c => corner c s).card + (opposites.filter fun c => opposite c s).card) :=
+      sum_le_sum fun s _ => bound s
+    _ = (∑ c ∈ corners, (univ.filter fun s => corner c s).card) +
+        (∑ c ∈ opposites, (univ.filter fun s => opposite c s).card) := by
+      rw [sum_add_distrib]
+      congr 1
+      · exact sum_filter_card_transpose corners corner
+      · convert sum_filter_card_transpose opposites opposite using 1 <;>
+          apply sum_congr rfl <;>
+          intro _ _ <;>
+          apply congrArg Finset.card <;>
+          ext _ <;>
+          simp
+    _ ≤ _ := by
+      unfold halfSixCommonPhaseRankDebit
+      apply Nat.add_le_add
+      · apply sum_le_sum
+        intro c on
+        have valid : ThreeBridgeCornerPairOn rows c.1 c.2.1 c.2.2 := (mem_filter.mp on).2
+        have order := valid.before.2.2.le
+        have cases : (univ.filter fun s => corner c s) =
+            (univ.filter fun s : Fin L =>
+              ((rows c.1).idxOf c.2.1+s.val)/L ≠ ((rows c.1).idxOf c.2.2+s.val)/L) := by
+          ext s
+          constructor
+          · intro hit
+            exact mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hit).2⟩
+          · intro hit
+            exact mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hit).2⟩
+        rw [cases]
+        exact (phasedComparison_crossing_count positive order).le
+      · apply sum_le_sum
+        intro c on
+        obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+        simpa only [opposite,rowPhaseCrosses,not_not] using
+          phasedComparison_crossing_only_count_le (L := L) positive
+            (show (rows c.1).idxOf c.2.2.1 ≤ (rows c.1).idxOf c.2.2.2 from forward.2.2.le)
+            (show (rows c.2.1).idxOf c.2.2.2 ≤ (rows c.2.1).idxOf c.2.2.1 from reverse.2.2.le)
 
 end OnlineReachabilityPreservers
