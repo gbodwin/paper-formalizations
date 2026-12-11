@@ -7,7 +7,7 @@ import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.HermitianThreeRows
 import OnlineReachabilityPreservers.OrderedLatticeAsymptoticGap
 import OnlineReachabilityPreservers.PrimeMomentFullRows
-import OnlineReachabilityPreservers.QuadraticThreeRows
+import OnlineReachabilityPreservers.QuadraticBudgetFrozenFullThree
 
 /-! Compare the literal half maximum and regular full witnesses at comparable and power-related budgets. -/
 
@@ -764,18 +764,7 @@ private theorem hermitian_budget_product_envelope {n p N P q : ℕ} (large : 4 �
   have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
   have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
   have exactVolume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
-  have nCap : 8*n ≤ 11*N := Nat.le_of_mul_le_mul_right (by
-    calc
-      (8*n)*P ≤ (8*n)*p := Nat.mul_le_mul_left _ pFits
-      _ = 8*(n*p) := by ring
-      _ ≤ 11*q^15 := volume
-      _ = (11*N)*P := by rw [← exactVolume]; ring) Ppos
-  have pCap : 8*p ≤ 11*P := Nat.le_of_mul_le_mul_left (by
-    calc
-      N*(8*p) ≤ n*(8*p) := Nat.mul_le_mul_right _ nFits
-      _ = 8*(n*p) := by ring
-      _ ≤ 11*q^15 := volume
-      _ = N*(11*P) := by rw [← exactVolume]; ring) Npos
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits (exactVolume ▸ volume)
   have jump : 4*q^7 ≤ q^8 := calc
     _ ≤ q*q^7 := Nat.mul_le_mul_right _ large
     _ = _ := by ring
@@ -794,33 +783,17 @@ theorem half_three_mass_le_four_in_hermitian_volume_range {n p N P q cutoff : �
   have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nFits
   have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pFits
   have charge := (hermitian_budget_product_envelope large shape nFits pFits product).2.2
-  have square : 8^2*(n*p)^2 ≤ 11^2*q^30 := calc
-    _ = (8*(n*p))^2 := by ring
-    _ ≤ (11*q^15)^2 := Nat.pow_le_pow_left product 2
-    _ = _ := by ring
-  let M := ∑ i, (paths i).length
   let W := (q^2-1)*(q^3-1)*q^5
-  let S := M-M/4-(4*n+p)
   have balance : q^10 ≤ W+2*q^8 := (hermitian_restricted_mass_bounds large).2.1
-  have cube : S^3 ≤ 6*(n*p)^2 :=
-    half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three 3
-  by_contra! excess
   have scale : 95*q^8 ≤ 6*q^10 := calc
     _ ≤ (6*q^2)*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
     _ = _ := by ring
-  have floor : 4*(M/4) ≤ M := Nat.mul_div_le _ _
-  have gap : 9*q^10 < 4*S := by dsimp only [S]; omega
-  have cap : 8^2*(4*S)^3 ≤ 8^2*(9*q^10)^3 := calc
-    _ = 4^3*(8^2*S^3) := by ring
-    _ ≤ (4^3*6)*(8^2*(n*p)^2) := by
-      convert Nat.mul_le_mul_left (4^3) (Nat.mul_le_mul_left (8^2) cube) using 1
-      ring
-    _ ≤ (4^3*6)*(11^2*q^30) := Nat.mul_le_mul_left _ square
-    _ = (4^3*6*11^2)*q^30 := by ring
-    _ ≤ (8^2*9^3)*q^30 := Nat.mul_le_mul_right _ (by decide)
-    _ = _ := by ring
-  exact (not_lt_of_ge cap) (Nat.mul_lt_mul_of_pos_left
-    (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0)) (by decide))
+  have volume : (8*(n*p))^2 ≤ 121*(q^10)^3 := by
+    calc
+      _ ≤ (11*q^15)^2 := Nat.pow_le_pow_left product 2
+      _ = _ := by ring
+  exact half_three_mass_le_four_of_scaled_product hn hp volume balance (by omega)
+    paths simple half three
 
 /-- The residual mass bound for budgets up to nine eighths above either
 full Hermitian budget. This uses a seed with one fewer layer and one
