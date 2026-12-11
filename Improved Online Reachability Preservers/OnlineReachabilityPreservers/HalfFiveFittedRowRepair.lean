@@ -148,8 +148,8 @@ theorem packed_degree_trim_capacity {n M : ℕ} (hn : 0 < n) (dense : 8 * n ≤ 
   omega
 
 /-- Fit the degree budget for already fitted paths and charge the frozen
-lower caps using the original integer peeling thresholds. -/
-theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degree_margin {n p M retention : ℕ}
+lower caps using the original thresholds and the actual row count. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_actual_row_charge {n p M retention : ℕ}
     {I : Type*} [Fintype I] [LinearOrder I]
     (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
@@ -158,7 +158,7 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degr
     (upper : (∑ i, (rows i).length) ≤ M)
     (enough : ∀ R loss : ℕ, R + loss = ∑ i, (rows i).length →
       4 * ((4 * M / n - 1) * n) * loss ≤ (∑ i, (rows i).length) ^ 2 →
-      M + retention * frozenLowerPeelCharge n p M ≤ retention * R) :
+      M + retention * (((M - 1) / (4 * n)) * n + ((M - 1) / (4 * p)) * Fintype.card I) ≤ retention * R) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
       M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
@@ -209,10 +209,10 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degr
   have qFit : Fintype.card (univ : Finset I) ≤ p := by
     simpa only [Fintype.card_coe, card_univ] using room
   have charge : ((M - 1) / (4 * n)) * Fintype.card A +
-        ((M - 1) / (4 * p)) * Fintype.card (univ : Finset I) ≤ frozenLowerPeelCharge n p M := by
-    unfold frozenLowerPeelCharge
-    rw [Nat.mul_comm n, Nat.mul_comm p]
-    exact Nat.add_le_add (Nat.mul_le_mul_left _ vFit) (Nat.mul_le_mul_left _ qFit)
+        ((M - 1) / (4 * p)) * Fintype.card (univ : Finset I) ≤
+        ((M - 1) / (4 * n)) * n + ((M - 1) / (4 * p)) * Fintype.card I := by
+    rw [show Fintype.card ↥(univ : Finset I) = Fintype.card I by simp]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_left _ vFit) _
   have paid := (Nat.add_le_add_left (Nat.mul_le_mul_left retention charge) M).trans
     (enough _ _ croppedMass lostBound)
   refine regularization_list_frozen_of_rounded_peel_rectangle (half := true) (k := 5)
@@ -222,6 +222,33 @@ theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degr
   apply paid.trans_eq
   congr 1
   exact sum_congr rfl fun i _ => (List.toFinset_card_of_nodup (cropSimple i)).symm
+
+/-- Fit the degree budget for already fitted paths and charge the frozen
+lower caps using the original integer peeling thresholds. -/
+theorem regularization_list_frozen_half_five_of_packed_vertices_and_rounded_degree_margin {n p M retention : ℕ}
+    {I : Type*} [Fintype I] [LinearOrder I]
+    (rows : I → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : 8 * n ≤ M) (long : p ≤ M)
+    (width : ∀ i, (rows i).length ≤ 4 * M / p) (room : Fintype.card I ≤ p)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (enough : ∀ R loss : ℕ, R + loss = ∑ i, (rows i).length →
+      4 * ((4 * M / n - 1) * n) * loss ≤ (∑ i, (rows i).length) ^ 2 →
+      M + retention * frozenLowerPeelCharge n p M ≤ retention * R) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  refine regularization_list_frozen_half_five_of_packed_vertices_and_actual_row_charge
+    rows simple free unique hn hp dense long width room upper ?_
+  intro R loss split paid
+  have charge : ((M - 1) / (4 * n)) * n + ((M - 1) / (4 * p)) * Fintype.card I ≤
+      frozenLowerPeelCharge n p M := by
+    unfold frozenLowerPeelCharge
+    rw [Nat.mul_comm n, Nat.mul_comm p]
+    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ room) _
+  exact (Nat.add_le_add_left (Nat.mul_le_mul_left retention charge) M).trans
+    (enough _ _ split paid)
 
 /-- Fit the degree budget for already fitted paths. The mass calculation
 may use the exact degree-trim denominator. -/

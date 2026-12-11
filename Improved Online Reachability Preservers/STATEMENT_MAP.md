@@ -11212,3 +11212,19 @@ exactly \(\lceil5M/16\rceil\) incidences of the partner repair before
 splitting so every subsequent path piece and degree copy fits.
 [Indexed uneven rectangle criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L317)
 · [Distinct nonempty uneven rectangle witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L427).
+
+**Charge the path pieces actually used.** For simple half-five-free
+input with positive original budgets at most \(M\), at most two thirds
+of the original paths may contain at least \(19M/20\) incidences.
+Partner repair on those paths supplies \(\lceil57M/115\rceil\)
+incidences for the aligned split. Its actual \(q\) pieces fit the
+original row budget. After fitting the degree copies, their combined
+lower-cap charge is at most \(5M/12+K/8\) for repaired mass \(K\).
+The indexed and distinct nonempty witnesses keep both original budgets,
+all four original-average caps, and at least \(M/2000\). No bound on
+the size of an opposite overlap is needed.
+
+[Charge fitted paths and degree copies](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152)
+· [Fit with the actual row charge](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L178)
+· [Indexed concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L215)
+· [Distinct nonempty concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L261).

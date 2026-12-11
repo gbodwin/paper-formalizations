@@ -14126,7 +14126,7 @@ With compatible marks, the combined repair instead gives
 first-or-latest count within the unmarked sublists. In particular,
 \(176P+128U\ge15M\) pays for both trims even when rows still need fitting.
 
-[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L16) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L44) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L63) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L74) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L100) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L266) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L287) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L314).
+[Exact pair count](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L16) · [Combined repair](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L44) · [Twelve twenty-thirds retention](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L63) · [Protected credit](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L74) · [Protected original-average criterion](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L100) · [Vertex-only fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L293) · [Indexed length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L314) · [Distinct nonempty length-capped witness](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L341).
 
 **Repair after separating short and long overlaps.**
 Suppose each opposite pair shares at most three labels or at least eight.
@@ -14225,7 +14225,23 @@ overlap sizes. They preserve both budgets and all four original-average
 caps and retain \(M/2000\). The distinct nonempty variant preserves
 distinctness and nonemptiness of the output rows.
 
-[Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L56) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L107) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L161).
+[Fit every aligned piece](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L56) · [Indexed concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L280) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L294).
+
+**Charge the path pieces actually used.** For simple half-five-free
+input with positive original budgets at most \(M\), at most two thirds
+of the original paths may contain at least \(19M/20\) incidences.
+Partner repair on those paths supplies \(\lceil57M/115\rceil\)
+incidences for the aligned split. Its actual \(q\) pieces fit the
+original row budget. After fitting the degree copies, their combined
+lower-cap charge is at most \(5M/12+K/8\) for repaired mass \(K\).
+The indexed and distinct nonempty witnesses keep both original budgets,
+all four original-average caps, and at least \(M/2000\). No bound on
+the size of an opposite overlap is needed.
+
+[Charge fitted paths and degree copies](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152)
+· [Fit with the actual row charge](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L178)
+· [Indexed concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L215)
+· [Distinct nonempty concentration](OnlineReachabilityPreservers/HalfFiveConcentratedRows.lean#L261).
 
 **Pack seven-label cohorts at bounded mean row length.**
 Suppose the simple half-five-free rows are nonempty, each opposite
@@ -14430,7 +14446,7 @@ remaining mass pays for the degree trim and the two lower caps. Between
 \(17/2\) and \(12\), the rounded lower path charge is at most \(2p\).
 This leaves enough mass for peeling at both original lower caps.
 
-[Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L152) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L400) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L428).
+[Rounded degree fitting](OnlineReachabilityPreservers/HalfFiveFittedRowRepair.lean#L228) · [Indexed short-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L400) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L428).
 
 
 **Use the original integer peeling charge.** For simple half-five-free
