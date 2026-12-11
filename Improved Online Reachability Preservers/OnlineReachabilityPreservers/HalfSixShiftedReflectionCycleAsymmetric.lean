@@ -50,14 +50,14 @@ theorem paddedCycle_asymmetricBandFits :
     unfold halfSixOppositeCaseFitsAsymmetricBand
     dsimp only
     rw [ha, hb, ka, kb]
-    exact Or.inr (asymmetricCycleForward_arithmetic e a b order)
+    exact Or.inr (Or.inl (asymmetricCycleForward_arithmetic e a b order))
   · intro e a b order
     obtain ⟨_,_,ha,ka⟩ := cycleLabel_indices e a
     obtain ⟨_,_,hb,kb⟩ := cycleLabel_indices e b
     unfold halfSixOppositeCaseFitsAsymmetricBand
     dsimp only
     rw [ha, hb, ka, kb]
-    exact Or.inr (asymmetricCycleBackward_arithmetic e a b order)
+    exact Or.inr (Or.inl (asymmetricCycleBackward_arithmetic e a b order))
 
 set_option maxRecDepth 65536 in
 /-- The asymmetric band's debit is at most 330. The best possible

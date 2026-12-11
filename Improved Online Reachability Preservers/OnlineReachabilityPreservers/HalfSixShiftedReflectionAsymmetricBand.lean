@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.HalfSixShiftedReflectionExceptionDebit
+import OnlineReachabilityPreservers.HalfSixShiftedReflectionAsymmetricErrors
 import OnlineReachabilityPreservers.HalfSixShiftedReflectionEqualSpan
 
 namespace OnlineReachabilityPreservers
@@ -271,8 +271,8 @@ theorem signedComparison_crossing_only_boundary_sides_of_equal_gap
     rw [second] at nearSecond
     simpa only [direction, ite_true] using And.intro nearFirst nearSecond
 
-/-- Outside saturation, an equal-gap comparison fits when either
-sufficient side fits its source row's band. -/
+/-- Outside saturation, either an equal-gap displacement or a
+reflected rank with independent endpoint errors certifies coverage. -/
 def halfSixOppositeCaseFitsAsymmetricBand {n r L : ℕ} (rows : Fin r → List (Fin n))
     (origin : Fin r → Fin L) (sign : Fin r → Bool) (head tail : Fin r → ℕ)
     (pair : Fin r × Fin r × Fin n × Fin n) : Prop :=
@@ -282,7 +282,20 @@ def halfSixOppositeCaseFitsAsymmetricBand {n r L : ℕ} (rows : Fin r → List (
   let c := (rows j).idxOf y
   let d := (rows j).idxOf x
   let width := signedComparisonTailWidth (origin i) (origin j) (sign i) (sign j) a b c d
-  L ≤ head i + tail i ∨ (b - a = d - c ∧ (width ≤ tail i ∨ L - width ≤ head i))
+  L ≤ head i + tail i ∨ (b - a = d - c ∧ (width ≤ tail i ∨ L - width ≤ head i)) ∨
+    halfSixOppositeCaseFitsAsymmetricReflection rows origin sign head tail pair
+
+/-- Equal head and tail widths admit every case of the original
+rowwise two-sided band, including whole-row saturation. -/
+theorem halfSixOppositeCaseFitsAsymmetricBand_of_twoSided {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) (sign : Fin r → Bool)
+    (T : Fin r → ℕ) (pair : Fin r × Fin r × Fin n × Fin n)
+    (fit : halfSixOppositeCaseFitsRowwiseBand rows origin sign T pair) :
+    halfSixOppositeCaseFitsAsymmetricBand rows origin sign T T pair := by
+  rcases pair with ⟨i,j,x,y⟩
+  rcases fit with aligned | saturated
+  · exact Or.inr (Or.inr aligned)
+  · exact Or.inl (by simpa only [Nat.two_mul] using saturated)
 
 /-- Blend a source band with individually marked exceptional pairs and
 the existing corner repair. -/
@@ -339,7 +352,7 @@ theorem halfSixAsymmetricBandRepairMask_is_cover {n r L : ℕ} (rows : Fin r →
         change ((restricted i).idxOf v + (phase i).val) % L < head i ∨
           L - ((restricted i).idxOf v + (phase i).val) % L ≤ tail i
         simpa only [retained i source] using near
-      rcases fit _ raw selected with saturated | ⟨gap, side⟩
+      rcases fit _ raw selected with saturated | ⟨gap, side⟩ | ⟨different, boundary⟩
       · refine Or.inl (asBand x forward.1 ?_)
         have small := Nat.mod_lt ((rows i).idxOf x + (phase i).val) positive
         omega
@@ -348,6 +361,13 @@ theorem halfSixAsymmetricBandRepairMask_is_cover {n r L : ℕ} (rows : Fin r →
         rcases side with first | last
         · exact Or.inl (asBand x forward.1 (Or.inr (near.1.trans first)))
         · exact Or.inr (Or.inl (asBand y forward.2.1 (Or.inl (near.2.trans_le last))))
+      · obtain ⟨h, aligned, left, right⟩ :=
+          (exists_aligned_reflectionRank_with_independent_errors_iff positive).mpr boundary
+        have nearby := signed_crossing_only_implies_reflected_asymmetric_boundary_error origin sign s i j different
+          forward.2.2.le reverse.2.2.le aligned left right cross survives
+        rcases nearby with nearStart | nearFinish
+        · exact Or.inl (asBand x forward.1 (Or.inr nearStart))
+        · exact Or.inr (Or.inl (asBand y forward.2.1 (Or.inl nearFinish)))
     · exact Or.inl (mem_union_right _ (mem_union_right _ (mem_image.mpr ⟨(i, j, x, y),
         mem_filter.mpr ⟨mem_filter.mpr ⟨raw, selected⟩, cross, survives⟩, rfl⟩)))
   · intro i x y role cross
@@ -364,6 +384,16 @@ noncomputable def halfSixAsymmetricBandRepairDebit {n r L : ℕ} (rows : Fin r �
     halfSixSignedLongCornerDebit rows L span +
     (∑ i, min L (head i + tail i) * (halfSixRowsForBand rows covered i).length) +
     halfSixSignedOppositePairDebitOn rows origin sign (halfSixOppositeCasesOutside rows covered)
+
+
+/-- Equal head and tail widths charge exactly the old two-sided
+debit on the same selected cases. -/
+theorem halfSixAsymmetricBandRepairDebit_eq_rowwise {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) (sign : Fin r → Bool)
+    (T : Fin r → ℕ) (span : ℕ) (covered : Fin r × Fin r × Fin n × Fin n → Prop) :
+    halfSixAsymmetricBandRepairDebit rows origin sign T T span covered =
+      halfSixRowwiseBandRepairDebit rows origin sign T span covered := by
+  simp only [halfSixAsymmetricBandRepairDebit, halfSixRowwiseBandRepairDebit, Nat.two_mul]
 
 theorem sum_halfSixAsymmetricBandRepairMask_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
     (simple : ∀ i, (rows i).Nodup) (origin : Fin r → Fin L) (sign : Fin r → Bool) (positive : 0 < L)

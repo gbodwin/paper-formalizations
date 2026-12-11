@@ -6530,9 +6530,21 @@ output-average caps.
 
 [One-sided coverage for equal gaps](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L224)
 · [Exact head and tail band charge](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L84)
-· [Conditional asymmetric band cleaning](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L404)
+· [Conditional asymmetric band cleaning](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L434)
 · [Four-cycle debit at most 330](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetric.lean#L65)
 · [Factor-seven output with at least nineteen incidences](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetric.lean#L86).
+
+When the signs are opposite, the two rank errors can also be bounded
+independently for comparisons with unequal gaps. The last aligned
+boundary at or before the tail-expanded start is the greatest
+candidate. It fits exactly when it also meets the head allowance at
+the end. Equal head and tail widths admit every original two-sided
+band case and give the same debit on the same chosen cases.
+
+[Exact aligned boundary test with independent errors](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricErrors.lean#L67)
+· [Asymmetric coverage for reflected ranks](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricErrors.lean#L94)
+· [Preserve original two-sided eligibility](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L290)
+· [Same debit at equal widths](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L391).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
