@@ -12860,3 +12860,33 @@ and monotone parent indices. It gives no general piece-count bound.
 · [Separation](OnlineReachabilityPreservers/HalfSixRowScores.lean#L84)
 · [Block test](OnlineReachabilityPreservers/HalfSixRowScores.lean#L167)
 · [Block theorem](OnlineReachabilityPreservers/HalfSixRowScores.lean#L203)
+
+### A single logarithm at half cutoff six
+
+Let M > 0 be the mass of a simple indexed half-six-free family on n
+labels and p row indices. Put N = 1 + ⌊log₂(⌊2pn/M⌋)⌋. Within both
+budgets there is a half-six-free family of mass K satisfying
+M ≤ 1,536,000 N K and K ≤ M, with all four factor-four bounds at the
+output averages. This applies at the indexed maximum. At the distinct
+nonempty maximum the loss factor gains a multiplier of 18, for positive
+budgets with p ≤ n + binom(n,2) + [n ≥ 2].
+
+Rows below half the input mean cost at most half the mass. The other
+rows fall into at most N dyadic classes by scaled length. The heaviest
+class retains at least M/(2N). For class mass H ≥ n, split vertices at
+⌊2H/n⌋ and retain the heaviest n copies. At least H/30 survives, no row
+grows, and both maximum loads are at most 60 times the corresponding
+occupied means. The existing incidence extraction and packing theorem
+then supplies the four caps. Small means use the linear construction.
+
+In particular a constant mass fraction on rows bounded by twice their
+nonempty mean suffices for constant retention when M ≥ max(n,p). The
+general estimate still depends on inverse density. It does not establish
+constant retention or all four bounds at the original averages.
+
+[Two load bounds](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L17)
+· [One controlled row family](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L89)
+· [Length selection](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L135)
+· [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L217)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L250)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L265)
