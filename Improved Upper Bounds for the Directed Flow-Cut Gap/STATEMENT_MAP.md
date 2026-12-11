@@ -2136,3 +2136,10 @@ uses addressed graph and fraction checks before applying the exact
 uniform-cycle scalar formula. Other literal graphs keep the checked
 exact inventory search. The ordinary sampler fallback uses the same
 dispatch and preserves the full reference result and unread tape.
+
+[Weighted-cycle routing](verification/WEIGHTED_CYCLE_ROUTING_20261211.md)
+checks an exact factor on rational cycles with a certified hop-count band
+and provides a cycle-first literal sampler for every ordered rational
+cycle. The general entry preserves the prior exact literal result on
+noncycles and uses the verified short family on cycles. The recorded
+clock and the remaining unrestricted obligations are distinguished.

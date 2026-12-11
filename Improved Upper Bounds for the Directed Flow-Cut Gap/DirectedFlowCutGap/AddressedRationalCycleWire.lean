@@ -93,7 +93,7 @@ private def frame {n : ℕ} (answer : Result n) : Bits × ℕ :=
   let encoded := MeasuredPairedOutputCodec.edge ⟨n,.cut encodedMask.1,answer.2.1⟩
   (encoded.1,encodedMask.2+encoded.2+2)
 
-private def drawCuts {n : ℕ} (cuts : List (Cut n)) (tape : Bits) : Option Bits × ℕ :=
+def drawCuts {n : ℕ} (cuts : List (Cut n)) (tape : Bits) : Option Bits × ℕ :=
   if positive : 0 < cuts.length then
     let selected := MeasuredDefaultFamilySampler.draw cuts positive tape
     match selected.1 with

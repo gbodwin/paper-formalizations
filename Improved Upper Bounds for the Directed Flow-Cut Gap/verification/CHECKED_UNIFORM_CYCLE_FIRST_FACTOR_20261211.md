@@ -8,4 +8,4 @@ The literal sampler invokes this factor dispatch inside its ordinary fallback. T
 
 The ledger covers recorded operations. Complete addressed-machine bit time, efficient general exact-factor computation, and the unrestricted dense vertex-near-linear uniform family at the original factor remain open.
 
-The native 18-cycle sampler probe confirms that the aligned guards reject the input and route it to the ordinary fallback. The full sampler exceeded the local 180-second probe limit during construction. The exact factor interface completes on that input. The full sampler equivalence is a Lean theorem.
+Separate guard checks confirm that the aligned guards reject the 18-cycle and select the ordinary fallback. The full literal draw call on that input timed out after 180 seconds. The exact factor interface completes on that input, and Lean proves the full sampler equivalence to its reference.

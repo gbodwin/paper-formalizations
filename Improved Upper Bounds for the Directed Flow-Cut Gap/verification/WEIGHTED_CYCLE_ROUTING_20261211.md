@@ -1,0 +1,9 @@
+# Exact weighted-cycle factors and a literal cycle-first sampler
+
+`WeightedCycleFactorBand.least_of_band_certificate` verifies an integer factor on a weighted directed cycle. The actual threshold demands must agree with the hop-count instance at `d`, where `0 < d < n`. A price argument over rotated spaced cuts proves the proposed factor, and the unit-price cardinality bound excludes smaller factors. The rational checker validates this certificate using minimum and maximum arc lengths, the total arc weight, and the proposed factor. `RationalWeightedCycleFactorBand.evaluateSource_sound` proves that any returned factor is exact on the decoded original graph. A five-cycle with unequal rational arc lengths returns factor 2 from its literal frame. A weight that violates the band causes the shortcut to refuse.
+
+`AddressedCycleOrFallbackDraw.draw` is a literal graph-only sampler entry. For an ordered rational cycle it shares parsing and uses the addressed short-family sampler. `draw_cycle` identifies its full output with that verified sampler and carries over the original-demand and fair-tape results. Other decoded graphs use the checked general sampler and `draw_fallback` identifies the literal output with the reference. The recorded ledger bounds the recognition and reached sampling work. The original reference entry remains available.
+
+The 18-cycle with length `1/17` now has a completed native literal draw through the cycle-first sampler. Separate checks on the prior general entry report the ordinary fallback decision and a 180-second full call timeout. The new native test checks that the emitted cut hits the original demands and that the unread output is an exact suffix. The noncycle case preserves the general output frame.
+
+Efficient general exact-factor computation, complete addressed-machine bit time, and a vertex-near-linear uniform family at the original factor for unrestricted dense graphs remain open.
