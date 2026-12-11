@@ -1899,3 +1899,9 @@ maximum program. It preserves the old draw bound, exponent and confidence
 count and adds the reached clamp fee. Charged original-source parsing
 retains the parsed graph and returns the clamped controls within a
 polynomial in source length and numerical confidence.
+
+[Selective weak-component factor](verification/SELECTIVE_WEAK_COMPONENT_FACTOR_20261211.md)
+computes the original exact rational instance factor for mixed components.
+The evaluator searches only represented components with endpoint cap
+above two. If their maximum is zero, one query on the original threshold
+demands decides between factors zero and one.
