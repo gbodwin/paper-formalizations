@@ -4543,8 +4543,8 @@ The original rows are distinct, nonempty, simple, half-two-free and
 have mass \(M\ge n\). The witness excludes full bridges through the
 prescribed finite cutoff and has distinct nonempty simple rows.
 [Exact regularity](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L147)
-· [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
-· [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
+· [Repeated family](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L140)
+· [Bounded-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L242).
 
 For any finite cutoff and common row length at least two, a finite
 family may have a prescribed common vertex degree. The two side
@@ -4559,7 +4559,7 @@ that bound and the finite cutoff. The output fits both budgets and
 all four original caps, has mass from \(M/8\) to \(M\), and is full-free
 through the selected cutoff. The input conditions are the same as for
 the bound 128 above.
-[Rectangular block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
+[Rectangular block packing](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L154)
 · [Arbitrary bounded input means](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
 For any \(k\ge2\) and positive budgets, let
@@ -10677,6 +10677,18 @@ This is a restriction on cleaning arbitrary inputs while retaining
 original supports or original vertex labels and incidence counts.
 The example has no extremality hypothesis.
 [Exact bounds and attaining prefixes](OnlineReachabilityPreservers/FrozenSupportRetentionAudit.lean#L42).
+
+For these padded examples, cutting each regular core row into \(t\)
+consecutive rank intervals of length \(t\) and copying the vertex labels
+by the same interval keeps every core incidence. The layers have disjoint
+labels, and each layer restricts the original rows, so any bridge would
+project to an original bridge. Regular prefix degrees make every
+layer degree exactly \(t\). The output uses \(tb\) paths and vertices, meets
+all four original-average caps, and retains \(t/(t+1)\) of the original
+mass. The construction relies on regular prefix degrees.
+[Disjoint layers](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
+· [Regular rank intervals](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L17)
+· [Padded-core witness within the original budgets](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L108).
 
 ### Arrival order of shared later terminal rows
 

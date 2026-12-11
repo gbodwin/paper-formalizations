@@ -1823,9 +1823,9 @@ excludes half-bridges through two and has \(M\ge n\), the output
 excludes full bridges through the prescribed cutoff, fits both original
 budgets and all four original-average caps, and keeps at least \(M/8\).
 [Regular finite family](OnlineReachabilityPreservers/RegularBridgeFreePaths.lean#L147)
-· [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L117)
-· [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L200)
-· [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L219).
+· [Disjoint copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L140)
+· [Compatible widths and budgets](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L223)
+· [Bounded original-average witness](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L242).
 
 The same reduced-word argument applies to different row and vertex
 degrees. For a requested vertex degree \(d\) and row length \(w\), label
@@ -1864,8 +1864,8 @@ and has \(M\ge n\), as in the bound-128 case. The existing all-size
 construction covers low mass. This gives the original-average witness for
 every fixed \(C\) and finite cutoff, with both budgets and mass from
 \(M/8\) to \(M\).
-[Rectangular copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
-· [Compatible block](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L131)
+[Rectangular copies](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L122)
+· [Compatible block](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L154)
 · [Bounded original averages](OnlineReachabilityPreservers/BoundedMeansFullCleaning.lean#L40).
 
 A maximal incidence graph gives an explicit budget condition for
@@ -7929,6 +7929,18 @@ This is a restriction on cleaning arbitrary inputs while retaining
 original supports or original vertex labels and incidence counts.
 The example has no extremality hypothesis.
 [Exact bounds and attaining prefixes](OnlineReachabilityPreservers/FrozenSupportRetentionAudit.lean#L42).
+
+For these padded examples, cutting each regular core row into \(t\)
+consecutive rank intervals of length \(t\) and copying the vertex labels
+by the same interval keeps every core incidence. The layers have disjoint
+labels, and each layer restricts the original rows, so any bridge would
+project to an original bridge. Regular prefix degrees make every
+layer degree exactly \(t\). The output uses \(tb\) paths and vertices, meets
+all four original-average caps, and retains \(t/(t+1)\) of the original
+mass. The construction relies on regular prefix degrees.
+[Disjoint layers](OnlineReachabilityPreservers/RepeatedRegularPaths.lean#L20)
+· [Regular rank intervals](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L17)
+· [Padded-core witness within the original budgets](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L108).
 
 ### Arrival order of shared later terminal rows
 

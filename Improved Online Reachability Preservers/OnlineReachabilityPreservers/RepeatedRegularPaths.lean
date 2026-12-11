@@ -8,30 +8,33 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-/-- Label a new row by its block and original row index, and every
-vertex on it by the same block and its original vertex index. -/
-def disjointRectangularPathCopies {n p : ℕ} (paths : Fin p → List (Fin n)) (count : ℕ)
-    (i : Fin (count*p)) : List (Fin (count*n)) :=
+/-- Number vertices and rows of potentially different path families on
+disjoint blocks of the same respective sizes. -/
+def disjointRectangularPathLayers {count n p : ℕ}
+    (layers : Fin count → Fin p → List (Fin n)) (i : Fin (count*p)) : List (Fin (count*n)) :=
   let label := (finProdFinEquiv.symm i : Fin count × Fin p)
-  (paths label.2).map (fun v => finProdFinEquiv (label.1,v))
+  (layers label.1 label.2).map (fun v => finProdFinEquiv (label.1,v))
 
-/-- Disjoint rectangular copies preserve full exclusion and the
-original common vertex degree and common row length. -/
-theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (paths : Fin p → List (Fin n))
-    (distinct : Function.Injective paths) (valid : ∀ i, paths i≠[] ∧ (paths i).Nodup)
-    (free : BridgeFree (Before paths) cutoff) (length : ∀ i, (paths i).length=width)
-    (degreeExact : ∀ v, (occurrences (fun i => (paths i).toFinset) v).card=degree) (count : ℕ) :
-    let copied := disjointRectangularPathCopies paths count
-    Function.Injective copied ∧ (∀ i, copied i≠[] ∧ (copied i).Nodup) ∧
-      BridgeFree (Before copied) cutoff ∧ (∀ i, (copied i).length=width) ∧
-      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card=degree := by
+/-- Full exclusion and regularity survive the disjoint union of layers
+with different path orders and supports. -/
+theorem disjointRectangularPathLayers_regular {count n p degree width cutoff : ℕ}
+    (layers : Fin count → Fin p → List (Fin n))
+    (distinct : ∀ c, Function.Injective (layers c))
+    (valid : ∀ c i, layers c i ≠ [] ∧ (layers c i).Nodup)
+    (free : ∀ c, BridgeFree (Before (layers c)) cutoff)
+    (length : ∀ c i, (layers c i).length = width)
+    (degreeExact : ∀ c v, (occurrences (fun i => (layers c i).toFinset) v).card = degree) :
+    let copied := disjointRectangularPathLayers layers
+    Function.Injective copied ∧ (∀ i, copied i ≠ [] ∧ (copied i).Nodup) ∧
+      BridgeFree (Before copied) cutoff ∧ (∀ i, (copied i).length = width) ∧
+      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card = degree := by
   let code (size : ℕ) : Fin count × Fin size ≃ Fin (count*size) := finProdFinEquiv
   let block (size : ℕ) (i : Fin (count*size)) := ((code size).symm i).1
   let index (size : ℕ) (i : Fin (count*size)) := ((code size).symm i).2
   let insert (size : ℕ) (q : Fin count) : Fin size ↪ Fin (count*size) :=
     ⟨fun x => code size (q,x),fun _ _ same => congrArg Prod.snd ((code size).injective same)⟩
-  let copied := disjointRectangularPathCopies paths count
-  have row (i : Fin (count*p)) : copied i=(paths (index p i)).map (insert n (block p i)) := rfl
+  let copied := disjointRectangularPathLayers layers
+  have row (i : Fin (count*p)) : copied i=(layers (block p i) (index p i)).map (insert n (block p i)) := rfl
   have blockInsert (size : ℕ) (q : Fin count) (x : Fin size) : block size (insert size q x)=q := by
     change ((code size).symm (code size (q,x))).1=q
     rw [Equiv.symm_apply_apply]
@@ -42,19 +45,19 @@ theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (p
       (hIndex : index size i=index size j) : i=j :=
     (code size).symm.injective (Prod.ext hBlock hIndex)
   have mem (i : Fin (count*p)) (x : Fin (count*n)) :
-      x∈copied i ↔ block n x=block p i ∧ index n x∈paths (index p i) := by
+      x∈copied i ↔ block n x=block p i ∧ index n x∈layers (block p i) (index p i) := by
     rw [row,List.mem_map]
     constructor
     · rintro ⟨v,on,rfl⟩
       exact ⟨blockInsert _ _ _,by rwa [indexInsert]⟩
     · intro ⟨onBlock,onPath⟩
       exact ⟨index n x,onPath,recover ((blockInsert _ _ _).trans onBlock.symm) (indexInsert _ _ _)⟩
-  have project (i : Fin (count*p)) : (copied i).map (index n)=paths (index p i) := by
+  have project (i : Fin (count*p)) : (copied i).map (index n)=layers (block p i) (index p i) := by
     rw [row,List.map_map,show index n ∘ insert n (block p i)=id from funext (indexInsert n (block p i)),List.map_id_fun]
     rfl
   have copiedValid (i : Fin (count*p)) : copied i≠[] ∧ (copied i).Nodup := by
     rw [row]
-    exact ⟨by simpa using (valid (index p i)).1,(valid (index p i)).2.map (insert n (block p i)).injective⟩
+    exact ⟨by simpa using (valid (block p i) (index p i)).1,(valid (block p i) (index p i)).2.map (insert n (block p i)).injective⟩
   have copiedDistinct : Function.Injective copied := by
     intro i j same
     obtain ⟨x,on⟩ := List.exists_mem_of_ne_nil (copied i) (copiedValid i).1
@@ -62,14 +65,14 @@ theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (p
     have right := ((mem j x).mp (same ▸ on)).1
     have projected := congrArg (List.map (index n)) same
     rw [project,project] at projected
-    exact recover (left.symm.trans right) (distinct projected)
+    have sameBlock := left.symm.trans right
+    rw [sameBlock] at projected
+    exact recover sameBlock (distinct _ projected)
   have step {i : Fin (count*p)} {x y : Fin (count*n)} (before : Before copied i x y) :
-      Before paths (index p i) (index n x) (index n y) := by
+      Before (layers (block p i)) (index p i) (index n x) (index n y) := by
     have mapped := listBefore_map (index n)
-      (show ((copied i).map (index n)).Nodup by rw [project]; exact (valid (index p i)).2) before
-    change Before (fun j => (copied j).map (index n)) i (index n x) (index n y) at mapped
-    rw [show (fun j => (copied j).map (index n))=paths ∘ index p from funext project] at mapped
-    exact mapped
+      (show ((copied i).map (index n)).Nodup by rw [project]; exact (valid (block p i) (index p i)).2) before
+    simpa only [SourceAudit.BeforeIn,project] using mapped
   have copiedFree : BridgeFree (Before copied) cutoff := by
     intro d short
     refine ⟨fun b => ?_⟩
@@ -82,7 +85,7 @@ theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (p
         exact last.trans (first.symm.trans previous)
     have arcBlock (i : Fin (d+1)) : block p (b.arc i)=block p b.river :=
       (((mem _ _).mp (b.arcStep i).1).1).symm.trans (vertexBlock i.castSucc)
-    let old : Bridge (Before paths) d :=
+    let old : Bridge (Before (layers (block p b.river))) d :=
       { vertex := index n ∘ b.vertex
         arc := index p ∘ b.arc
         river := index p b.river
@@ -90,22 +93,42 @@ theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (p
         distinctArcs := fun i j eq => b.distinctArcs (recover ((arcBlock i).trans (arcBlock j).symm) eq)
         river_ne_arc := fun i eq => b.river_ne_arc i (recover (arcBlock i).symm eq)
         riverStep := step b.riverStep
-        arcStep := fun i => step (b.arcStep i) }
-    exact (free short).false old
+        arcStep := fun i => by rw [← arcBlock i]; exact step (b.arcStep i) }
+    exact (free (block p b.river) short).false old
   have copiedDegree (x : Fin (count*n)) : (occurrences (fun i => (copied i).toFinset) x).card=degree := by
     have exactSet : occurrences (fun i => (copied i).toFinset) x=
-        (occurrences (fun i => (paths i).toFinset) (index n x)).map (insert p (block n x)) := by
+        (occurrences (fun i => (layers (block n x) i).toFinset) (index n x)).map (insert p (block n x)) := by
       ext i
       simp only [mem_occurrences,List.mem_toFinset,Finset.mem_map]
       rw [mem]
       constructor
       · rintro ⟨same,on⟩
+        rw [← same] at on
         exact ⟨index p i,on,recover ((blockInsert _ _ _).trans same) (indexInsert _ _ _)⟩
       · rintro ⟨j,on,rfl⟩
-        exact ⟨(blockInsert _ _ _).symm,by rwa [indexInsert]⟩
+        exact ⟨(blockInsert _ _ _).symm,by rwa [indexInsert,blockInsert]⟩
     rw [exactSet,card_map,degreeExact]
   have copiedLength (i : Fin (count*p)) : (copied i).length=width := by rw [row,List.length_map,length]
   exact ⟨copiedDistinct,copiedValid,copiedFree,copiedLength,copiedDegree⟩
+
+/-- Label a new row by its block and original row index, and every
+vertex on it by the same block and its original vertex index. -/
+def disjointRectangularPathCopies {n p : ℕ} (paths : Fin p → List (Fin n)) (count : ℕ)
+    (i : Fin (count*p)) : List (Fin (count*n)) :=
+  disjointRectangularPathLayers (fun _ : Fin count => paths) i
+
+/-- Disjoint rectangular copies preserve full exclusion and the
+original common vertex degree and common row length. -/
+theorem disjointRectangularPathCopies_regular {n p degree width cutoff : ℕ} (paths : Fin p → List (Fin n))
+    (distinct : Function.Injective paths) (valid : ∀ i, paths i≠[] ∧ (paths i).Nodup)
+    (free : BridgeFree (Before paths) cutoff) (length : ∀ i, (paths i).length=width)
+    (degreeExact : ∀ v, (occurrences (fun i => (paths i).toFinset) v).card=degree) (count : ℕ) :
+    let copied := disjointRectangularPathCopies paths count
+    Function.Injective copied ∧ (∀ i, copied i≠[] ∧ (copied i).Nodup) ∧
+      BridgeFree (Before copied) cutoff ∧ (∀ i, (copied i).length=width) ∧
+      ∀ v, (occurrences (fun i => (copied i).toFinset) v).card=degree :=
+  disjointRectangularPathLayers_regular (fun _ : Fin count => paths) (fun _ => distinct)
+    (fun _ => valid) (fun _ => free) (fun _ => length) (fun _ => degreeExact)
 
 /-- Number the rows and vertices by a block and their labels in the
 original family. Each copied row stays within its own vertex block. -/
