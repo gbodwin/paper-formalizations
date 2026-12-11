@@ -6803,7 +6803,14 @@ At least \(q^5\) labels remain for exact-count padding in either
 orientation. The literal half maximum lies in \([W,4W]\),
 and the restricted full witness fits both budgets and satisfies
 the four caps at the half maximum's starting averages.
-[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L763) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L817).
+[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L828) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L965).
+
+The starting-average comparison also holds when both budgets are at
+least their field dimensions and \(8np\le11q^{15}\). This permits
+either budget to grow by a factor up to \(11/8\) when the other is
+at its field dimension. The same restricted family has mass \(W\),
+and the exact literal half maximum remains in \([W,4W]\).
+[Product bound on half mass](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L788) · [Starting-average witness in the product range](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L846).
 
 
 At either cutoff below two and feasible positive literal budgets, use

@@ -757,6 +757,71 @@ private theorem hermitian_restricted_mass_bounds {q : ℕ} (large : 4 ≤ q) :
     _ = _ := by ring
   omega
 
+private theorem hermitian_budget_product_envelope {n p N P q : ℕ} (large : 4 ≤ q)
+    (shape : (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nFits : N ≤ n) (pFits : P ≤ p) (volume : 8*(n*p) ≤ 11*q^15) :
+    8*n ≤ 11*N ∧ 8*p ≤ 11*P ∧ 8*(4*n+p) ≤ 47*q^8 := by
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have exactVolume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have nCap : 8*n ≤ 11*N := Nat.le_of_mul_le_mul_right (by
+    calc
+      (8*n)*P ≤ (8*n)*p := Nat.mul_le_mul_left _ pFits
+      _ = 8*(n*p) := by ring
+      _ ≤ 11*q^15 := volume
+      _ = (11*N)*P := by rw [← exactVolume]; ring) Ppos
+  have pCap : 8*p ≤ 11*P := Nat.le_of_mul_le_mul_left (by
+    calc
+      N*(8*p) ≤ n*(8*p) := Nat.mul_le_mul_right _ nFits
+      _ = 8*(n*p) := by ring
+      _ ≤ 11*q^15 := volume
+      _ = N*(11*P) := by rw [← exactVolume]; ring) Npos
+  have jump : 4*q^7 ≤ q^8 := calc
+    _ ≤ q*q^7 := Nat.mul_le_mul_right _ large
+    _ = _ := by ring
+  have bound : 4*(4*N+P) ≤ 17*q^8 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> omega
+  exact ⟨nCap,pCap,by omega⟩
+
+/-- A product bound around either Hermitian field budget suffices for the
+four-times mass comparison. The two dimensions grow independently. -/
+theorem half_three_mass_le_four_in_hermitian_volume_range {n p N P q cutoff : ℕ} (large : 4 ≤ q)
+    (shape : (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nFits : N ≤ n) (pFits : P ≤ p) (product : 8*(n*p) ≤ 11*q^15)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*((q^2-1)*(q^3-1)*q^5) := by
+  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nFits
+  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pFits
+  have charge := (hermitian_budget_product_envelope large shape nFits pFits product).2.2
+  have square : 8^2*(n*p)^2 ≤ 11^2*q^30 := calc
+    _ = (8*(n*p))^2 := by ring
+    _ ≤ (11*q^15)^2 := Nat.pow_le_pow_left product 2
+    _ = _ := by ring
+  let M := ∑ i, (paths i).length
+  let W := (q^2-1)*(q^3-1)*q^5
+  let S := M-M/4-(4*n+p)
+  have balance : q^10 ≤ W+2*q^8 := (hermitian_restricted_mass_bounds large).2.1
+  have cube : S^3 ≤ 6*(n*p)^2 :=
+    half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three 3
+  by_contra! excess
+  have scale : 95*q^8 ≤ 6*q^10 := calc
+    _ ≤ (6*q^2)*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
+    _ = _ := by ring
+  have floor : 4*(M/4) ≤ M := Nat.mul_div_le _ _
+  have gap : 9*q^10 < 4*S := by dsimp only [S]; omega
+  have cap : 8^2*(4*S)^3 ≤ 8^2*(9*q^10)^3 := calc
+    _ = 4^3*(8^2*S^3) := by ring
+    _ ≤ (4^3*6)*(8^2*(n*p)^2) := by
+      convert Nat.mul_le_mul_left (4^3) (Nat.mul_le_mul_left (8^2) cube) using 1
+      ring
+    _ ≤ (4^3*6)*(11^2*q^30) := Nat.mul_le_mul_left _ square
+    _ = (4^3*6*11^2)*q^30 := by ring
+    _ ≤ (8^2*9^3)*q^30 := Nat.mul_le_mul_right _ (by decide)
+    _ = _ := by ring
+  exact (not_lt_of_ge cap) (Nat.mul_lt_mul_of_pos_left
+    (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0)) (by decide))
+
 /-- The residual mass bound for budgets up to nine eighths above either
 full Hermitian budget. This uses a seed with one fewer layer and one
 fewer slope. -/
@@ -766,58 +831,23 @@ theorem half_three_mass_le_four_near_hermitian_budgets {n p N P q cutoff : ℕ} 
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
     (∑ i, (paths i).length) ≤ 4*((q^2-1)*(q^3-1)*q^5) := by
-  have qPos : 0 < q := by omega
-  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nBounds.1
-  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pBounds.1
-  have smaller : q^7 ≤ q^8 := Nat.pow_le_pow_right qPos (by decide)
-  have envelope : N ≤ q^8 ∧ P ≤ q^8 := by
-    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-    · exact ⟨smaller,le_rfl⟩
-    · exact ⟨le_rfl,smaller⟩
   have volume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
-  have nCap := nBounds.2.trans (Nat.mul_le_mul_left 9 envelope.1)
-  have pCap := pBounds.2.trans (Nat.mul_le_mul_left 9 envelope.2)
-  have charge : 8*(4*n+p) ≤ 45*q^8 := by omega
-  have product : 64*(n*p) ≤ 81*q^15 := calc
-    _ = (8*n)*(8*p) := by ring
-    _ ≤ (9*N)*(9*P) := Nat.mul_le_mul nBounds.2 pBounds.2
-    _ = 81*(N*P) := by ring
-    _ = _ := by rw [volume]
-  have square : 64^2*(n*p)^2 ≤ 81^2*q^30 := calc
-    _ = (64*(n*p))^2 := by ring
-    _ ≤ (81*q^15)^2 := Nat.pow_le_pow_left product 2
-    _ = _ := by ring
-  let M := ∑ i, (paths i).length
-  let W := (q^2-1)*(q^3-1)*q^5
-  let S := M-M/4-(4*n+p)
-  have balance : q^10 ≤ W+2*q^8 := (hermitian_restricted_mass_bounds large).2.1
-  have cube : S^3 ≤ 6*(n*p)^2 :=
-    half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three 3
-  by_contra! excess
-  have scale : 93*q^8 ≤ 6*q^10 := calc
-    _ ≤ (6*q^2)*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
-    _ = _ := by ring
-  have floor : 4*(M/4) ≤ M := Nat.mul_div_le _ _
-  have gap : 9*q^10 < 4*S := by dsimp only [S]; omega
-  have cap : 64^2*(4*S)^3 ≤ 64^2*(9*q^10)^3 := calc
-    _ = 4^3*(64^2*S^3) := by ring
-    _ ≤ (4^3*6)*(64^2*(n*p)^2) := by
-      convert Nat.mul_le_mul_left (4^3) (Nat.mul_le_mul_left (64^2) cube) using 1
-      ring
-    _ ≤ (4^3*6)*(81^2*q^30) := Nat.mul_le_mul_left _ square
-    _ = (4^3*6*81^2)*q^30 := by ring
-    _ ≤ (64^2*9^3)*q^30 := Nat.mul_le_mul_right _ (by decide)
-    _ = _ := by ring
-  exact (not_lt_of_ge cap) (Nat.mul_lt_mul_of_pos_left
-    (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0)) (by decide))
+  have product : 8*(n*p) ≤ 11*q^15 := by
+    have scale : 8*(8*(n*p)) ≤ 8*(11*q^15) := calc
+      _ = (8*n)*(8*p) := by ring
+      _ ≤ (9*N)*(9*P) := Nat.mul_le_mul nBounds.2 pBounds.2
+      _ = 81*q^15 := by rw [← volume]; ring
+      _ ≤ _ := by omega
+    omega
+  exact half_three_mass_le_four_in_hermitian_volume_range large shape nBounds.1 pBounds.1
+    product paths simple half three
 
-/-- When both budgets are within nine eighths of either full Hermitian
-budget, a regular restricted witness has all four caps at the starting
-averages of the exact literal half maximum. -/
-theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F : Type*)
+/-- The Hermitian starting-average caps extend to a product-bounded range above either field budget. -/
+theorem localOrderDistinctExtremal_frozen_full_three_in_hermitian_volume_range (F : Type*)
     [Field F] [Fintype F] (large : 4 ≤ Fintype.card F) {n p N P : ℕ}
     (shape : let q := Fintype.card F; (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
-    (nBounds : N ≤ n ∧ 8*n ≤ 9*N) (pBounds : P ≤ p ∧ 8*p ≤ 9*P) :
+    (nFits : N ≤ n) (pFits : P ≤ p)
+    (product : 8*(n*p) ≤ 11*(Fintype.card F)^15) :
     ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
       (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
       (∀ other : Fin p → List (Fin n), Function.Injective other →
@@ -870,19 +900,20 @@ theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F :
         by omega,by omega,by omega,by omega,?_,?_⟩
       · exact (Nat.mul_le_mul_left _ aFits).trans_eq (by ring)
       · exact (Nat.mul_le_mul_left _ bFits).trans_eq (by ring)
-  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nBounds.1
-  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pBounds.1
+  have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le nFits
+  have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity).trans_le pFits
   have pOuter : P ≤ q^8 := by
     rcases shape with ⟨_,rfl⟩ | ⟨_,rfl⟩
     · exact le_rfl
     · exact Nat.pow_le_pow_right qPos (by decide)
-  have spareInOriginal : q^5 ≤ n-v := spare.trans (Nat.sub_le_sub_right nBounds.1 _)
+  have ⟨nCap,pCap,_⟩ := hermitian_budget_product_envelope qLarge shape nFits pFits product
+  have spareInOriginal : q^5 ≤ n-v := spare.trans (Nat.sub_le_sub_right nFits _)
   have reserve : p ≤ (n-v)^2/4 := by
     apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
-    have pBound := pBounds.2.trans (Nat.mul_le_mul_left 9 pOuter)
+    have pBound := pCap.trans (Nat.mul_le_mul_left 11 pOuter)
     calc
       _ ≤ 9*q^8 := by omega
-      _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by nlinarith)
+      _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by omega)
       _ = (q^5)^2 := by ring
       _ ≤ _ := Nat.pow_le_pow_left spareInOriginal _
   obtain ⟨rows,unique,lengths,free,mass,degrees,_⟩ :=
@@ -890,7 +921,7 @@ theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F :
   have present (i) : rows i ≠ [] ∧ (rows i).Nodup :=
     ⟨List.length_pos_iff.mp ((lengths i).2.symm ▸ lenPos),(lengths i).1⟩
   obtain ⟨padded,paddedDistinct,paddedValid,paddedFree,paddedMass⟩ :=
-    literal_full_extend_with_reserve rows unique present free (vFit.trans nBounds.1) (rFit.trans pBounds.1) reserve
+    literal_full_extend_with_reserve rows unique present free (vFit.trans nFits) (rFit.trans pFits) reserve
   obtain ⟨paths,distinct,valid,half,best,_,_⟩ :=
     localOrderDistinctExtremal_isDense (k := 3) true hp ⟨padded,paddedDistinct,paddedValid,paddedFree.halfFree⟩
   let M := ∑ i, (paths i).length
@@ -900,17 +931,17 @@ theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F :
   have retain : (∑ i, (rows i).length) ≤ M :=
     paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree)
   have lower : W ≤ M := exactMass.symm.trans_le retain
-  have upper : M ≤ 4*W := half_three_mass_le_four_near_hermitian_budgets large shape nBounds pBounds
+  have upper : M ≤ 4*W := half_three_mass_le_four_in_hermitian_volume_range large shape nFits pFits product
     paths (fun i => (valid i).2) half le_rfl
   have scale : q^10 ≤ 2*W := (hermitian_restricted_mass_bounds large).2.2
   have capsAt {budget ambient actual width : ℕ} (pos : 0 < budget) (fit : actual ≤ budget)
-      (near : 8*budget ≤ 9*ambient) (actualMass : actual*width = W) (capacity : ambient*width ≤ q^10) :
+      (near : 8*budget ≤ 11*ambient) (actualMass : actual*width = W) (capacity : ambient*width ≤ q^10) :
       (M:ℝ)/(4*(budget:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/budget := by
     have enough : W ≤ budget*width := actualMass.symm.trans_le (Nat.mul_le_mul_right _ fit)
-    have limited : 8*(budget*width) ≤ 9*q^10 := calc
+    have limited : 8*(budget*width) ≤ 11*q^10 := calc
       _ = (8*budget)*width := by ring
-      _ ≤ (9*ambient)*width := Nat.mul_le_mul_right _ near
-      _ = 9*(ambient*width) := by ring
+      _ ≤ (11*ambient)*width := Nat.mul_le_mul_right _ near
+      _ = 11*(ambient*width) := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ capacity
     have lengthCap : budget*width ≤ 4*M := by omega
     have realPos : (0:ℝ) < budget := Nat.cast_pos.mpr pos
@@ -923,9 +954,40 @@ theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F :
     · simpa only [mul_comm (width:ℝ)] using upperReal
   have caps : frozenListCaps n p M rows := by
     simp only [frozenListCaps,degrees,fun i => (lengths i).2]
-    exact ⟨fun _ => capsAt hn (vFit.trans nBounds.1) nBounds.2 pairBalance.1 measure.1,
-      fun _ => capsAt hp (rFit.trans pBounds.1) pBounds.2 pairBalance.2 measure.2⟩
-  exact ⟨paths,distinct,valid,half,best,v,vFit.trans nBounds.1,r,rFit.trans pBounds.1,rows,unique,present,
+    exact ⟨fun _ => capsAt hn (vFit.trans nFits) nCap pairBalance.1 measure.1,
+      fun _ => capsAt hp (rFit.trans pFits) pCap pairBalance.2 measure.2⟩
+  exact ⟨paths,distinct,valid,half,best,v,vFit.trans nFits,r,rFit.trans pFits,rows,unique,present,
     free,exactMass,retain,exactMass ▸ upper,caps⟩
+
+/-- When both budgets are within nine eighths of either full Hermitian
+budget, a regular restricted witness has all four caps at the starting
+averages of the exact literal half maximum. -/
+theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F : Type*)
+    [Field F] [Fintype F] (large : 4 ≤ Fintype.card F) {n p N P : ℕ}
+    (shape : let q := Fintype.card F; (N = q^7 ∧ P = q^8) ∨ (N = q^8 ∧ P = q^7))
+    (nBounds : N ≤ n ∧ 8*n ≤ 9*N) (pBounds : P ≤ p ∧ 8*p ≤ 9*P) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      let q := Fintype.card F
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) = (q^2-1)*(q^3-1)*q^5 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  have volume : N*P = q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have product : 8*(n*p) ≤ 11*q^15 := by
+    have scale : 8*(8*(n*p)) ≤ 8*(11*q^15) := calc
+      _ = (8*n)*(8*p) := by ring
+      _ ≤ (9*N)*(9*P) := Nat.mul_le_mul nBounds.2 pBounds.2
+      _ = 81*q^15 := by rw [← volume]; ring
+      _ ≤ _ := by omega
+    omega
+  exact localOrderDistinctExtremal_frozen_full_three_in_hermitian_volume_range F
+    large shape nBounds.1 pBounds.1 product
 
 end OnlineReachabilityPreservers
