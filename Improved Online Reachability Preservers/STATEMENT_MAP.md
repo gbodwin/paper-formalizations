@@ -6329,6 +6329,23 @@ edge centers to supply both the signs and origins.
 · [Choose phase labels on a forest](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L143)
 · [Cleaning from the selected-forest debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L176).
 
+An opposite comparison contributes no exceptional phase cost when
+both ordered spans are at least the block width. It is therefore
+enough to choose reflected centers and assign phases on the graph
+of opposite row pairs that have a shorter span on at least one row.
+When that graph is a forest, the same sparse input and retention
+conditions give a conditional cleaner with no off-graph debit.
+At width four a half-bridge-free four-row example has a cycle in
+the full opposite graph and a path in the short graph. The cleaner
+keeps all 23 incidences and satisfies the four output-average caps.
+
+[Short opposite-comparison graph](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L12)
+· [Zero debit outside the short graph](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L20)
+· [Cleaning when the short comparison graph is a forest](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L52)
+· [The example’s short forest](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L154)
+· [The example’s full four-cycle](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L170)
+· [Full-mass cleaning for the example](OnlineReachabilityPreservers/HalfSixShiftedShortOppositeGraph.lean#L205).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
