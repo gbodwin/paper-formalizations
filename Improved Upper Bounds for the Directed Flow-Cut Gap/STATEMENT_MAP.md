@@ -2014,3 +2014,11 @@ calls. `MachineUniformCycleFactorWire` returns the exact instance factor for
 a checked ordered cycle with a positive uniform rational arc weight. Its
 degree-six work bound covers the addressed scalar calls after host parsing
 and graph certification.
+
+`UniformRationalCycleFactor.build` verifies the one-cut-per-rotation family
+at the exact instance factor for checked ordered cycles with any positive
+uniform rational weight. `UniformRationalCycleOrbit.build` lifts the family
+to the original labels and retains the original-total factor bound.
+`UniformCycleWire.drawRationalOrbit` samples that family and preserves the
+exact unread tape. The bounded fair-tape law has a factor of two for fallback
+to the first rotation.

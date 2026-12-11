@@ -183,9 +183,11 @@ theorem evaluate_eq_certificate {n : ℕ} (A : Adjacency n) (w : Weights n) :
     rw [certificate]
     split <;> rfl
 
-private theorem checked_factor {n : ℕ} (A : Adjacency (n+1)) (w : Weights (n+1))
-    (pass : checked A w = true) : RationalInstanceEdgeFactor.least A w =
-      exactFactor (n+1) (value (sample w).num) (value (sample w).den) := by
+private theorem checked_shape {n : ℕ} (A : Adjacency (n+1)) (w : Weights (n+1))
+    (pass : checked A w = true) :
+    0 < value (sample w).num ∧ graph A = cycle (n+1) ∧
+    ∀ s t, (cycle (n+1)).Adj s t → weights w (s,t) =
+      uniformWeight (n+1) ((value (sample w).num : ℝ≥0)/value (sample w).den) (s,t) := by
   let reference := sample w
   have cert : 0 < value reference.num ∧ ∀ s : Fin (n+1), ∀ t : Fin (n+1),
       (A[s.val][t.val] = true ↔ t=s+1) ∧
@@ -204,13 +206,20 @@ private theorem checked_factor {n : ℕ} (A : Adjacency (n+1)) (w : Weights (n+1
     change ((((value cell.num : ℚ≥0)/value cell.den : ℚ≥0) : ℝ≥0)) = (value reference.num : ℝ≥0)/value reference.den
     rw [NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_natCast,div_eq_div_iff cellPositive.ne' referencePositive.ne']
     exact_mod_cast cross
+  exact ⟨cert.1,shape,same⟩
+
+private theorem checked_factor {n : ℕ} (A : Adjacency (n+1)) (w : Weights (n+1))
+    (pass : checked A w = true) : RationalInstanceEdgeFactor.least A w =
+      exactFactor (n+1) (value (sample w).num) (value (sample w).den) := by
+  obtain ⟨positive,shape,same⟩ := checked_shape A w pass
+  let reference := sample w
   have factor (k : ℝ) : HasEdgeRoundingFactor (graph A) (weights w) k ↔
       HasEdgeRoundingFactor (cycle (n+1)) (uniformWeight (n+1) ((value reference.num : ℝ≥0)/value reference.den)) k := by
     rw [shape]
     exact UniformCycleEdgeFactor.factor_congr _ _ _ _ same
   exact le_antisymm
-    (RationalInstanceEdgeFactor.least_le_of_factor A w _ ((factor _).mpr (exactFactor_valid cert.1 reference.den_pos)))
-    (exactFactor_minimal cert.1 reference.den_pos ((factor _).mp (RationalInstanceEdgeFactor.least_valid A w)))
+    (RationalInstanceEdgeFactor.least_le_of_factor A w _ ((factor _).mpr (exactFactor_valid positive reference.den_pos)))
+    (exactFactor_minimal positive reference.den_pos ((factor _).mp (RationalInstanceEdgeFactor.least_valid A w)))
 
 theorem evaluate_sound {n k : ℕ} (A : Adjacency n) (w : Weights n) (found : evaluate n A w = some k) :
     k = RationalInstanceEdgeFactor.least A w := by
@@ -240,6 +249,123 @@ theorem certificate_width {n width : ℕ} {A : Adjacency n} {w : Weights n} {f :
     split at found
     · obtain rfl := Option.some.inj found
       exact fields 0 1
+    · contradiction
+
+/-- One cut for each rotation, with empty cuts when the threshold exceeds
+the length of every simple path in the cycle. -/
+def cutFamily {n : ℕ} [NeZero n] (num den : ℕ) (origin : Fin n) : Finset (Edge n) :=
+  let d := threshold num den
+  if n ≤ d then ∅ else spacedCut d origin
+
+theorem cutFamily_sound {n num den : ℕ} [NeZero n] (posNum : 0 < num) (posDen : 0 < den) :
+    let G := cycle n
+    let w := uniformWeight n ((num : ℝ≥0)/den)
+    let α := exactFactor n num den
+    (∀ i, cutFamily num den i ⊆ graphEdges G ∧
+      IsIntegralEdgeCut G (cutFamily num den i) (edgeThresholdDemands G w)) ∧
+    ∀ e ∈ graphEdges G,
+      (((Finset.univ.filter fun i : Fin n => e ∈ cutFamily num den i).card : ℕ) : ℝ≥0) /
+        (n : ℝ≥0) ≤ (α : ℝ≥0)*w e := by
+  let q : ℝ≥0 := (num : ℝ≥0)/den
+  let d := threshold num den
+  let a := exactFactor n num den
+  have positive : 0 < d := by simp [d,threshold]
+  have feasible : HasEdgeRoundingFactor (cycle n) (uniformWeight n q) (a : ℝ) :=
+    exactFactor_valid posNum posDen
+  dsimp only
+  change (∀ i, cutFamily num den i ⊆ graphEdges (cycle n) ∧
+      IsIntegralEdgeCut (cycle n) (cutFamily num den i) (edgeThresholdDemands (cycle n) (uniformWeight n q))) ∧
+    ∀ e ∈ graphEdges (cycle n),
+      (((Finset.univ.filter fun i : Fin n => e ∈ cutFamily num den i).card : ℕ) : ℝ≥0) /
+        (n : ℝ≥0) ≤ (a : ℝ≥0)*uniformWeight n q e
+  by_cases beyond : n ≤ d
+  · have zero : a = 0 := by
+      dsimp only [a,exactFactor]
+      exact ite_eq_left beyond
+    obtain ⟨X,actual,valid,price⟩ := feasible.round (fun _ => 1)
+    rw [zero,Nat.cast_zero,zero_mul,edgeCutCost_eq_sum_of_subset _ _ actual] at price
+    simp only [Finset.sum_const,nsmul_eq_mul,mul_one,NNReal.coe_natCast] at price
+    have card : X.card = 0 := by
+      have bound : X.card ≤ 0 := by exact_mod_cast price
+      omega
+    have empty := Finset.card_eq_zero.mp card
+    refine ⟨fun i => ?_,fun e _ => ?_⟩
+    · have cut : cutFamily num den i = ∅ := ite_eq_left beyond
+      rw [cut]
+      exact ⟨Finset.empty_subset _,empty ▸ valid⟩
+    · have cut : ∀ i : Fin n, cutFamily num den i = ∅ := fun _ => ite_eq_left beyond
+      simp [cut,zero,uniformWeight]
+  · have active : d < n := lt_of_not_ge beyond
+    have sameDemands := demand_eq (n:=n) positive (rational_threshold_criterion posNum posDen)
+    have occurs : ∀ i : Fin n, cutFamily num den i = spacedCut d i := fun _ => ite_eq_right beyond
+    have enough := (factor_iff positive active (rational_threshold_criterion posNum posDen)).mp
+      (show HasEdgeRoundingFactor (cycle n) (uniformWeight n q) ((a : ℝ≥0) : ℝ) by
+        exact_mod_cast feasible)
+    refine ⟨fun i => ?_,fun e actual => ?_⟩
+    · rw [occurs,sameDemands]
+      exact ⟨spaced_actual d i,spaced_valid positive i⟩
+    · obtain ⟨s,_,rfl⟩ := Finset.mem_map.mp (graphEdges_cycle n ▸ actual)
+      simp only [occurs]
+      change (((Finset.univ.filter fun i : Fin n => arc s ∈ spacedCut d i).card : ℕ) : ℝ≥0) /
+        (n : ℝ≥0) ≤ (a : ℝ≥0)*q
+      rw [PeriodicCycleEdgeFactor.spaced_count,PeriodicCycleEdgeFactor.phases_card positive]
+      apply (div_le_iff₀ (by exact_mod_cast (Nat.pos_of_ne_zero (NeZero.ne n)) : (0 : ℝ≥0) < n)).mpr
+      simpa only [mul_comm (n : ℝ≥0),mul_assoc] using enough
+
+theorem cutFamily_original_budget {n num den : ℕ} [NeZero n] (posNum : 0 < num) (posDen : 0 < den) :
+    let G := cycle n
+    let w := uniformWeight n ((num : ℝ≥0)/den)
+    let W := totalEdgeWeight G w
+    ∀ e ∈ graphEdges G,
+      (((Finset.univ.filter fun i : Fin n => e ∈ cutFamily num den i).card : ℕ) : ℝ≥0) /
+        (n : ℝ≥0) ≤ (ExactFlowCutGap.efg n W : ℝ≥0)*w e := by
+  dsimp only
+  let w := uniformWeight n ((num : ℝ≥0)/den)
+  let W := totalEdgeWeight (cycle n) w
+  have feasible : HasEdgeRoundingFactor (cycle n) w (ExactFlowCutGap.efg n W : ℝ) :=
+    ExactFlowCutGap.efg_bound n W (cycle n) w rfl
+  have bound := exactFactor_minimal posNum posDen feasible
+  intro e actual
+  refine ((cutFamily_sound posNum posDen).2 e actual).trans ?_
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast bound) bot_le
+
+/-- Produce the (n) rotations after checking the original adjacency table
+and the exact positive rational value of every cycle arc. -/
+def build : (n : ℕ) → Adjacency n → Weights n → Option (Fin n → Finset (Edge n))
+  | 0,_,_ => none
+  | _+1,A,w => if checked A w then some (cutFamily (value (sample w).num) (value (sample w).den)) else none
+
+theorem build_sound {n : ℕ} (A : Adjacency n) (w : Weights n) {cuts : Fin n → Finset (Edge n)}
+    (found : build n A w = some cuts) :
+    let G := graph A
+    let lengths := weights w
+    (∀ i, cuts i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (cuts i) (edgeThresholdDemands G lengths)) ∧
+    ∀ e ∈ graphEdges G,
+      (((Finset.univ.filter fun i => e ∈ cuts i).card : ℕ) : ℝ≥0) /
+        (n : ℝ≥0) ≤ (RationalInstanceEdgeFactor.least A w : ℝ≥0)*lengths e := by
+  cases n with
+  | zero => contradiction
+  | succ n =>
+    change (if checked A w then some (cutFamily (value (sample w).num) (value (sample w).den)) else none)
+      = some cuts at found
+    split at found
+    · rename_i pass
+      obtain rfl := (Option.some.inj found).symm
+      obtain ⟨positive,shape,agrees⟩ := checked_shape A w pass
+      let flat := uniformWeight (n+1) ((value (sample w).num : ℝ≥0)/value (sample w).den)
+      have demands : edgeThresholdDemands (cycle (n+1)) (weights w) =
+          edgeThresholdDemands (cycle (n+1)) flat := by
+        ext ⟨s,t⟩
+        change ((1 : ℝ≥0∞) ≤ edgeDistance (cycle (n+1)) (weights w) s t) ↔
+          ((1 : ℝ≥0∞) ≤ edgeDistance (cycle (n+1)) flat s t)
+        rw [edgeDistance_congr_on_edges _ _ _ agrees]
+      have sound := cutFamily_sound (n:=n+1) positive (sample w).den_pos
+      dsimp only
+      rw [checked_factor A w pass,shape,demands]
+      refine ⟨sound.1,?_⟩
+      intro e actual
+      have same := agrees e.1 e.2 ((mem_graphEdges _ _).mp actual)
+      simpa only [same] using sound.2 e actual
     · contradiction
 
 end DirectedFlowCutGap.UniformRationalCycleFactor

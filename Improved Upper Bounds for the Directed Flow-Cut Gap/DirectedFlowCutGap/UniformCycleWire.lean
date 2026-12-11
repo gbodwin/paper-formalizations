@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.UniformCycleOrbitFactor
+import DirectedFlowCutGap.UniformRationalCycleOrbit
 import DirectedFlowCutGap.ComputedPotentialWire
 
 /-! A checked ordered cycle has a short cut family. This entry samples from
@@ -164,5 +165,39 @@ theorem drawOrbit_fair_factor {n : ℕ} {source : Bits} {A : Adjacency n} {w : W
   apply drawFrom_fair_factor (positive_of_orbit_build found) parsed found e
   rw [uniform_marginal]
   exact_mod_cast (UniformCycleOrbitFactor.build_sound A w found).2 e actual
+
+/-- Draw from the checked cyclic rotations at any positive uniform rational weight. -/
+def drawRationalOrbit (source tape : Bits) : Option Bits :=
+  drawFrom UniformRationalCycleOrbit.build source tape
+
+theorem drawRationalOrbit_enough {n : ℕ} {source : Bits} {A : Adjacency n} {w : Weights n} {cuts : Fin n → Cut n}
+    (parsed : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (found : UniformRationalCycleOrbit.build n A w = some cuts)
+    (tape : Bits) (enough : DefaultFamilySampler.tapeBudget n ≤ tape.length) :
+    ∃ X encoded consumed, drawRationalOrbit source tape = some encoded ∧
+      MeasuredPairedOutputCodec.readEdge encoded = some ⟨n,.cut (DirectDemandWire.mask X),tape.drop consumed⟩ ∧
+      consumed ≤ DefaultFamilySampler.tapeBudget n ∧ X ⊆ graphEdges (graph A) ∧
+      IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w)) :=
+  drawFrom_enough (UniformRationalCycleOrbit.build_positive found) parsed found
+    (UniformRationalCycleOrbit.build_sound A w found).1 tape enough
+
+theorem idealRationalOrbit_marginal {n : ℕ} {A : Adjacency n} {w : Weights n} {cuts : Fin n → Cut n}
+    (found : UniformRationalCycleOrbit.build n A w = some cuts) (e : Fin n × Fin n)
+    (actual : e ∈ graphEdges (graph A)) :
+    probability (FiniteDrawTrees.uniformDraw n (UniformRationalCycleOrbit.build_positive found)) (fun i => e ∈ cuts i) ≤
+      (ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) * weights w e := by
+  rw [uniform_marginal]
+  exact_mod_cast (UniformRationalCycleOrbit.build_sound A w found).2 e actual
+
+theorem drawRationalOrbit_fair_factor {n : ℕ} {source : Bits} {A : Adjacency n} {w : Weights n}
+    {cuts : Fin n → Cut n}
+    (parsed : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩)
+    (found : UniformRationalCycleOrbit.build n A w = some cuts) (e : Fin n × Fin n)
+    (actual : e ∈ graphEdges (graph A)) :
+    probability ((EncodedSolverBits.fairTape (DefaultFamilySampler.tapeBudget n)).map
+      (fun tape => ComputedPotentialWire.selectedEdges n (drawRationalOrbit source tape))) (fun out => out.elim False (fun X => e ∈ X)) ≤
+      2 * ((ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w)) : ℝ) * weights w e) :=
+  drawFrom_fair_factor (UniformRationalCycleOrbit.build_positive found) parsed found e
+    (idealRationalOrbit_marginal found e actual)
 
 end DirectedFlowCutGap.UniformCycleWire
