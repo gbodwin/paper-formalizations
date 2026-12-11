@@ -7942,6 +7942,18 @@ mass. The construction relies on regular prefix degrees.
 · [Regular rank intervals](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L17)
 · [Padded-core witness within the original budgets](OnlineReachabilityPreservers/SynchronizedRankLayers.lean#L108).
 
+Balanced incidence layers also exist without a regular-prefix assumption
+when the input is biregular. For every positive number \(c\) of layers
+dividing both original degrees, partition the incidences at each endpoint
+into slots of size \(c\). The slot incidence system is \(c\)-regular on
+both sides. Hall's theorem supplies a perfect matching, and removing it
+reduces every slot degree by one. The resulting matchings color each
+original incidence once. Every color at each original endpoint contains
+exactly that endpoint's original degree divided by \(c\).
+[Perfect matching](OnlineReachabilityPreservers/RegularIncidenceMatchings.lean#L13)
+· [Matching factorization](OnlineReachabilityPreservers/RegularIncidenceMatchings.lean#L64)
+· [Balanced coloring](OnlineReachabilityPreservers/RegularIncidenceMatchings.lean#L178).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
