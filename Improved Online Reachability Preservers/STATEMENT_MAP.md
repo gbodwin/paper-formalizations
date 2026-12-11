@@ -5523,6 +5523,23 @@ all four output-average caps.
 · [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L184)
 · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L238).
 
+The protected spans also give a sufficient charge with phases and
+a cover chosen by averaging. A pair at rank difference \(b-a\)
+crosses for exactly \(\min(L,b-a)\) of the \(L\) phases. Sum this
+quantity over the protected pairs in rows longer than \(L\), counting
+both orientations of opposite comparisons when eligible. Keep phase
+zero on shorter rows. Choose the other phases independently and mark
+the earlier endpoint of every crossing pair. If the span sum is
+\(S\), the mask size \(E\) satisfies \(LE\le S\). A bound \(Q\le p\)
+on the occupied block count for all allowed phases, together with
+\(64S+16L(D|A|+LQ)\le63LM\), gives both retention bounds and all
+four caps.
+
+[Count crossing offsets](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L24)
+· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L115)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L180)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L213).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

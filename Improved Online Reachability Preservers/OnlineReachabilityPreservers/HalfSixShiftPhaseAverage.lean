@@ -1,0 +1,236 @@
+import OnlineReachabilityPreservers.HalfSixShiftedContiguousCleaning
+
+/-! Choose shifted half-six cut phases by averaging their crossing costs. -/
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+
+private theorem phasedComparison_crosses_iff {a b L offset : ℕ} (positive : 0 < L)
+    (ordered : a ≤ b) :
+    (a+offset)/L ≠ (b+offset)/L ↔ L-min L (b-a) ≤ (a+offset)%L := by
+  have endpoint : b+offset = a+offset+(b-a) := by omega
+  rw [endpoint, Nat.add_div (a := a+offset) (b := b-a) positive]
+  by_cases long : L ≤ b-a
+  · rw [min_eq_left long]
+    have div : 1 ≤ (b-a)/L := (Nat.le_div_iff_mul_le positive).mpr (by simpa using long)
+    split_ifs <;> omega
+  · have short : b-a < L := Nat.lt_of_not_ge long
+    rw [min_eq_right short.le, Nat.div_eq_of_lt short, Nat.mod_eq_of_lt short]
+    split_ifs <;> omega
+
+/-- A rank pair crosses a block boundary for exactly its rank difference,
+clipped at the block width, of the possible offsets. -/
+theorem phasedComparison_crossing_count {a b L : ℕ} (positive : 0 < L) (ordered : a ≤ b) :
+    (univ.filter fun offset : Fin L => (a+offset.val)/L ≠ (b+offset.val)/L).card = min L (b-a) := by
+  let d := min L (b-a)
+  let limit := L-d
+  have dFit : d ≤ L := min_le_left _ _
+  have band {offset : Fin L} (h : offset ∈ univ.filter fun offset : Fin L =>
+      (a+offset.val)/L ≠ (b+offset.val)/L) : limit ≤ (a+offset.val)%L :=
+    (phasedComparison_crosses_iff positive ordered).mp (mem_filter.mp h).2
+  change _ = d
+  rw [← card_range d]
+  apply card_bij (fun offset _ => (a+offset.val)%L-limit)
+  · intro offset h
+    have lo := band h
+    have hi := Nat.mod_lt (a+offset.val) positive
+    apply mem_range.mpr
+    dsimp only [limit] at lo ⊢
+    omega
+  · intro x hx y hy equal
+    have loX := band hx
+    have loY := band hy
+    have rs : (a+x.val)%L = (a+y.val)%L := by omega
+    have cancel := Nat.ModEq.add_left_cancel' a rs
+    exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] using cancel)
+  · intro k hk
+    have small := mem_range.mp hk
+    let target := limit+k
+    have fits : target < L := by dsimp only [target, limit]; omega
+    let u := target+L-a%L
+    let offset : Fin L := ⟨u%L, Nat.mod_lt u positive⟩
+    have le := (Nat.mod_lt a positive).le
+    have sum : a%L+u = target+L := by dsimp only [u]; omega
+    have rem : (a+offset.val)%L = target := calc
+      _ = (a%L+u)%L := by simp [offset, Nat.add_mod_mod]
+      _ = (target+L)%L := by rw [sum]
+      _ = target := by simp [Nat.mod_eq_of_lt fits]
+    refine ⟨offset,mem_filter.mpr ⟨mem_univ _,?_⟩,?_⟩
+    · apply (phasedComparison_crosses_iff positive ordered).mpr
+      rw [rem]
+      exact Nat.le_add_right _ _
+    · rw [rem]
+      simp [target]
+
+/-- Some common block phase has at most the mean crossing count over
+all phases, measured by the sum of clipped rank spans. -/
+theorem exists_phase_of_clipped_span_sum {E : Type*} (pairs : Finset E)
+    (first last : E → ℕ) {L : ℕ} (positive : 0 < L)
+    (ordered : ∀ e ∈ pairs, first e ≤ last e) :
+    ∃ phase : Fin L,
+      L*(pairs.filter fun e => (first e+phase.val)/L ≠ (last e+phase.val)/L).card ≤
+        ∑ e ∈ pairs, min L (last e-first e) := by
+  let crosses (phase : Fin L) (e : E) := (first e+phase.val)/L ≠ (last e+phase.val)/L
+  let bound := ∑ e ∈ pairs, min L (last e-first e)
+  have total : (∑ phase : Fin L, (pairs.filter (crosses phase)).card) = bound := calc
+    _ = ∑ phase : Fin L, ∑ e ∈ pairs, if crosses phase e then 1 else 0 := by
+      apply sum_congr rfl
+      intro phase _
+      simp only [card_eq_sum_ones, sum_filter]
+    _ = ∑ e ∈ pairs, ∑ phase : Fin L, if crosses phase e then 1 else 0 := sum_comm
+    _ = bound := by
+      apply sum_congr rfl
+      intro e on
+      simpa only [crosses, card_eq_sum_ones, sum_filter] using
+        phasedComparison_crossing_count (a := first e) (b := last e) positive (ordered e on)
+  change ∃ phase : Fin L, L*(pairs.filter (crosses phase)).card ≤ bound
+  by_contra! failed
+  have present : (univ : Finset (Fin L)).Nonempty := ⟨⟨0,positive⟩,mem_univ _⟩
+  have h := sum_lt_sum_of_nonempty present (fun phase _ => failed phase)
+  have impossible : L*bound < L*bound := calc
+    _ = ∑ _phase : Fin L, bound := by simp
+    _ < ∑ phase : Fin L, L*(pairs.filter (crosses phase)).card := h
+    _ = L*bound := by rw [← mul_sum,total]
+  exact (lt_irrefl _ impossible)
+
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- Protected ordered pairs in one overlong row. Every opposite
+comparison is charged on the forward row, even if its reverse is cut. -/
+noncomputable def halfSixShiftPhasePairs {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (i : Fin r) : Finset (Fin n × Fin n) := by
+  classical
+  exact univ.filter fun xy => L < (rows i).length ∧
+    (ThreeBridgeCornerPairOn rows i xy.1 xy.2 ∨
+      (Before rows i xy.1 xy.2 ∧ ∃ q, i ≠ q ∧ Before rows q xy.2 xy.1))
+
+/-- Sum the protected spans clipped to the block width. -/
+noncomputable def halfSixShiftSpanSum {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
+  ∑ i, ∑ xy ∈ halfSixShiftPhasePairs (L := L) rows i,
+    min L ((rows i).idxOf xy.2-(rows i).idxOf xy.1)
+
+/-- Choose the offset independently on each long row. Mark the left
+endpoints at the chosen offsets in at most the mean number of crossings. -/
+theorem exists_halfSixShiftPhaseCover_of_span_sum {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (positive : 0 < L) :
+    ∃ offset : Fin r → Fin L, ∃ original : Finset (Fin r × Fin n),
+      (∀ i, (rows i).length ≤ L → (offset i).val = 0) ∧
+      ShiftedContiguousOppositeCover rows L (fun i => (offset i).val) original ∧
+      (∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+        ((rows i).idxOf x+(offset i).val)/L ≠ ((rows i).idxOf y+(offset i).val)/L →
+        (i,x) ∈ original ∨ (i,y) ∈ original) ∧
+      L*original.card ≤ halfSixShiftSpanSum rows L := by
+  classical
+  let pairs i := halfSixShiftPhasePairs (L := L) rows i
+  let rank i v := (rows i).idxOf v
+  let cross i (t : Fin L) (xy : Fin n × Fin n) :=
+    (rank i xy.1+t.val)/L ≠ (rank i xy.2+t.val)/L
+  have ordered (i : Fin r) (xy : Fin n × Fin n) (onPair : xy ∈ pairs i) :
+      rank i xy.1 ≤ rank i xy.2 := by
+    rcases (mem_filter.mp onPair).2.2 with corner | ⟨step,_⟩
+    · exact corner.before.2.2.le
+    · exact step.2.2.le
+  have candidate (i : Fin r) : ∃ phase : Fin L,
+      ((rows i).length ≤ L → phase.val = 0) ∧
+      L*((pairs i).filter (cross i phase)).card ≤
+        ∑ xy ∈ pairs i, min L (rank i xy.2-rank i xy.1) := by
+    by_cases short : (rows i).length ≤ L
+    · have empty : pairs i = ∅ := by
+        apply eq_empty_iff_forall_notMem.mpr
+        intro xy on
+        exact (mem_filter.mp on).2.1.not_ge short
+      exact ⟨⟨0,positive⟩,fun _ => rfl,by simp [empty]⟩
+    · obtain ⟨phase, h⟩ := exists_phase_of_clipped_span_sum (pairs i) (fun xy => rank i xy.1)
+        (fun xy => rank i xy.2) positive (ordered i)
+      exact ⟨phase,fun condition => (short condition).elim,h⟩
+  choose offset shortPhase charge using candidate
+  let marked i := ((pairs i).filter (cross i (offset i))).image fun xy => (i,xy.1)
+  let original := univ.biUnion marked
+  have hit {i x y} (pr : ThreeBridgeCornerPairOn rows i x y ∨
+        (Before rows i x y ∧ ∃ q, i ≠ q ∧ Before rows q y x))
+      (different : cross i (offset i) (x,y)) : (i,x) ∈ original := by
+    have first : Before rows i x y := pr.elim ThreeBridgeCornerPairOn.before And.left
+    have long : L < (rows i).length := by
+      by_contra! short
+      have off := shortPhase i short
+      have xRank : rank i x < L := (List.idxOf_lt_length_of_mem first.1).trans_le short
+      have yRank : rank i y < L := (List.idxOf_lt_length_of_mem first.2.1).trans_le short
+      exact different (by
+        change (rank i x+(offset i).val)/L = (rank i y+(offset i).val)/L
+        simp [off, Nat.div_eq_of_lt xRank, Nat.div_eq_of_lt yRank])
+    exact mem_biUnion.mpr ⟨i,mem_univ _,mem_image.mpr
+      ⟨(x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,long,pr⟩,different⟩,rfl⟩⟩
+  refine ⟨offset,original,shortPhase,?_,?_,?_⟩
+  · intro i q x y diff forward backward different _
+    exact Or.inl (hit (Or.inr ⟨forward,q,diff,backward⟩) different)
+  · intro i x y corner different
+    exact Or.inl (hit (Or.inl corner) different)
+  · have raw := (card_biUnion_le (s := (univ : Finset (Fin r))) (t := marked)).trans
+      (sum_le_sum (fun i _ => card_image_le))
+    calc
+      L*original.card ≤ L*(∑ i, ((pairs i).filter (cross i (offset i))).card) :=
+        Nat.mul_le_mul_left L raw
+      _ ≤ _ := by
+        rw [mul_sum]
+        exact sum_le_sum fun i _ => charge i
+
+/-- Choosing each phase by averaging supplies the indexed half-six
+bound when all allowed offsets fit the charged row count. -/
+theorem regularization_list_output_average_half_six_of_averaged_shift_cover
+    {n p r D L Q : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (countBound : Q ≤ p)
+    (rowFit : ∀ offset : Fin r → Fin L,
+      (∀ i, (rows i).length ≤ L → (offset i).val = 0) →
+      occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ Q)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixShiftSpanSum rows L + L*(16*(D*vertices.card + L*Q)) ≤ L*(63*M)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨offset,original,short,opp,corners,span⟩ :=
+    exists_halfSixShiftPhaseCover_of_span_sum rows positive
+  have within := (rowFit offset short).trans countBound
+  apply regularization_list_output_average_half_six_of_shifted_contiguous_covers
+    rows simple half (fun i => (offset i).val) positive within
+    vertices support degree original opp corners
+  apply (Nat.mul_le_mul_left_iff positive).mp
+  calc
+    _ = 64*(L*original.card)+
+        L*(16*(D*vertices.card + L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val))) := by ring
+    _ ≤ 64*halfSixShiftSpanSum rows L + L*(16*(D*vertices.card + L*Q)) := by
+      exact Nat.add_le_add (Nat.mul_le_mul_left 64 span)
+        (Nat.mul_le_mul_left L (Nat.mul_le_mul_left 16
+          (Nat.add_le_add_left (Nat.mul_le_mul_left L (rowFit offset short)) _)))
+    _ ≤ _ := chargeBudget
+
+/-- Choosing each phase by averaging supplies the distinct nonempty half-six
+bound when all allowed offsets fit the charged row count. -/
+theorem regularization_literal_output_average_half_six_of_averaged_shift_cover
+    {n p r D L Q : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (countBound : Q ≤ p)
+    (rowFit : ∀ offset : Fin r → Fin L,
+      (∀ i, (rows i).length ≤ L → (offset i).val = 0) →
+      occupiedShiftedHalfSixBlockCount rows L (fun i => (offset i).val) ≤ Q)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*halfSixShiftSpanSum rows L + L*(16*(D*vertices.card + L*Q)) ≤ L*(63*M)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_averaged_shift_cover rows simple half
+        positive countBound rowFit vertices support degree chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+end OnlineReachabilityPreservers
