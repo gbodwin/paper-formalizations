@@ -10872,6 +10872,19 @@ incidences, and excludes both bridge modes at every cutoff.
 · [Bridge exclusion](OnlineReachabilityPreservers/StarLayerForest.lean#L254)
 · [Exact retained mass](OnlineReachabilityPreservers/StarLayerForest.lean#L280).
 
+The selected forest also gives an exact global savings count.
+Keep just the incidences that are both selected and occupied.
+The number of saved copies is the number of layer tags minus
+the number of components containing a layer tag. Equivalently,
+count all the components and add back the isolated label vertices.
+The same savings are bounded by one fewer than the number of
+tags carrying an occupied selection, with zero savings if that
+set is empty.
+[Count forest edges by components](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L13)
+· [Count edges by selected copies](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L48)
+· [Exact savings identity](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L89)
+· [Bound savings by occupied selected tags](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L138).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
