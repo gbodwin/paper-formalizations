@@ -241,21 +241,24 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_quadratic_budgets (F : T
       (fun i => (lengths i).2) degrees (balance.2.trans balance.1.symm) upper
   exact ⟨paths,distinct,valid,half,maximal,rows,injective,present,free,mass.trans balance.1,lower,retain,caps⟩
 
-/-- Restrict the first coordinate and the slope sets independently in
-the quadratic incidence family. Both orientations retain the exact
-degrees and full exclusion through size three. -/
-theorem quadratic_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
+/-- The restricted quadratic rows have equal-size groups indexed by
+the retained slope, or by the retained first coordinate after
+transposing. Each point is on exactly one row in every group. -/
+theorem quadratic_full_three_rows_on_slopes_and_layers_with_groups (F : Type*) [Field F] [Fintype F]
     {layers slopes n p length degree : ℕ} (twoLayers : 2 ≤ layers) (twoSlopes : 2 ≤ slopes)
     (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
     (shape : let q := Fintype.card F
       (n = layers*q^3 ∧ p = slopes*q^3 ∧ length = layers ∧ degree = slopes) ∨
       (n = slopes*q^3 ∧ p = layers*q^3 ∧ length = slopes ∧ degree = layers)) :
-    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+    ∃ rows : Fin p → List (Fin n), ∃ group : Fin p → Fin degree,
+      Function.Injective rows ∧
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
       listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
-      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+      IncidenceNoTriangle (fun i v => v ∈ rows i) ∧
+      (∀ g, (univ.filter (fun i => group i = g)).card = (Fintype.card F)^3) ∧
+      ∀ v g, ∃! i, group i = g ∧ v ∈ rows i := by
   classical
   let q := Fintype.card F
   let Points := Fin layers × F × F × F
@@ -282,37 +285,83 @@ theorem quadratic_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*
     intro a b r x y z ab ra rb xy yz xz ax ay by_ bz rx rz
     exact quadraticHit_noTriangle avoids (lineInjective.ne ab) (lineInjective.ne ra) (lineInjective.ne rb)
       (pointInjective.ne xy) (pointInjective.ne yz) (pointInjective.ne xz) ax ay by_ bz rx rz
+  let atX (i : Lines) (x : Fin layers) : Points := (x, (quadraticPointAt ν (line i) (coordinate x)).2)
+  have hitsAtX (i : Lines) (x : Fin layers) : hit i (atX i x) := ⟨rfl, rfl, rfl⟩
   have rowSize (i) : (univ.filter (hit i)).card = layers := by
-    let atX (x : Fin layers) : Points := (x, (quadraticPointAt ν (line i) (coordinate x)).2)
-    have hits (x : Fin layers) : hit i (atX x) := ⟨rfl, rfl, rfl⟩
-    have same : univ.filter (hit i) = univ.image atX := by
+    have same : univ.filter (hit i) = univ.image (atX i) := by
       ext v
       simp only [mem_filter, mem_image, mem_univ, true_and]
       constructor
       · intro hv
-        exact ⟨v.1, pointInjective (quadraticHit_point_eq (hits v.1) hv rfl)⟩
+        exact ⟨v.1, pointInjective (quadraticHit_point_eq (hitsAtX i v.1) hv rfl)⟩
       · rintro ⟨x, rfl⟩
-        exact hits x
+        exact hitsAtX i x
     rw [same, card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq), card_univ, Fintype.card_fin]
+  let atSlope (v : Points) (j : Fin slopes) : Lines := (j, (quadraticLineAt ν (point v) (slope j)).2)
+  have hitsAtSlope (v : Points) (j : Fin slopes) : hit (atSlope v j) v := by
+    simp [hit, atSlope, line, quadraticLineAt, quadraticHit]
   have vertexSize (v) : (univ.filter (fun i => hit i v)).card = slopes := by
-    let atSlope (j : Fin slopes) : Lines := (j, (quadraticLineAt ν (point v) (slope j)).2)
-    have hits (j : Fin slopes) : hit (atSlope j) v := by
-      simp [hit, atSlope, line, quadraticLineAt, quadraticHit]
-    have same : univ.filter (fun i => hit i v) = univ.image atSlope := by
+    have same : univ.filter (fun i => hit i v) = univ.image (atSlope v) := by
       ext i
       simp only [mem_filter, mem_image, mem_univ, true_and]
       constructor
       · intro hv
-        exact ⟨i.1, lineInjective (quadraticHit_line_eq (hits i.1) hv rfl)⟩
+        exact ⟨i.1, lineInjective (quadraticHit_line_eq (hitsAtSlope v i.1) hv rfl)⟩
       · rintro ⟨j, rfl⟩
-        exact hits j
+        exact hitsAtSlope v j
     rw [same, card_image_of_injective _ (fun _ _ eq => congrArg Prod.fst eq), card_univ, Fintype.card_fin]
   have pointCard : Fintype.card Points = layers*q^3 := by simp [Points, q, pow_succ, Nat.mul_assoc]
   have lineCard : Fintype.card Lines = slopes*q^3 := by simp [Lines, q, pow_succ, Nat.mul_assoc]
+  have groupCount {A : Type} [Fintype A] (g : A) :
+      (univ.filter (fun x : A × F × F × F => x.1 = g)).card = q^3 := by
+    have fiber : (univ.filter (fun x : A × F × F × F => x.1 = g)) =
+        ({g} : Finset A) ×ˢ (univ : Finset (F × F × F)) := by
+      ext x
+      simp only [mem_filter, mem_univ, true_and, mem_product, mem_singleton, and_true]
+    rw [fiber, card_product, card_singleton, one_mul, card_univ]
+    simp [q, pow_succ, Nat.mul_assoc]
+  have forwardGroup (v : Points) (j : Fin slopes) : ∃! i, i.1 = j ∧ hit i v := by
+    refine ⟨atSlope v j, ⟨rfl, hitsAtSlope v j⟩, ?_⟩
+    rintro i ⟨tag, on⟩
+    exact lineInjective (quadraticHit_line_eq on (hitsAtSlope v j) (congrArg slope tag))
+  have transposeGroup (i : Lines) (x : Fin layers) : ∃! v, v.1 = x ∧ hit i v := by
+    refine ⟨atX i x, ⟨rfl, hitsAtX i x⟩, ?_⟩
+    rintro v ⟨tag, on⟩
+    exact pointInjective (quadraticHit_point_eq on (hitsAtX i x) (congrArg coordinate tag))
   rcases shape with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
-  · exact fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle pointCard lineCard rowSize vertexSize twoLayers
-  · exact fullThreeRows_of_finiteIncidence_with_incidence (fun v i => hit i v) (IncidencePairUnique.swap (hit := hit) pairUnique)
-      (IncidenceNoTriangle.swap (hit := hit) noTriangle) lineCard pointCard vertexSize rowSize twoSlopes
+  · exact fullThreeRows_of_finiteIncidence_with_groups hit pairUnique noTriangle pointCard lineCard
+      rowSize vertexSize twoLayers Prod.fst (fun g => by
+      convert groupCount g using 1
+      congr 1
+      ext i
+      simp) forwardGroup
+  · exact fullThreeRows_of_finiteIncidence_with_groups (fun v i => hit i v)
+      (IncidencePairUnique.swap (hit := hit) pairUnique) (IncidenceNoTriangle.swap (hit := hit) noTriangle)
+      lineCard pointCard vertexSize rowSize twoSlopes Prod.fst (fun g => by
+      convert groupCount g using 1
+      congr 1
+      ext i
+      simp) transposeGroup
+
+/-- Restrict the first coordinate and the slope sets independently in
+the quadratic incidence family. Both orientations retain the exact
+degrees and full exclusion through size three. -/
+theorem quadratic_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ} (twoLayers : 2 ≤ layers) (twoSlopes : 2 ≤ slopes)
+    (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
+    (shape : let q := Fintype.card F
+      (n = layers*q^3 ∧ p = slopes*q^3 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^3 ∧ p = layers*q^3 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+  obtain ⟨rows, _, distinct, valid, free, mass, degrees, caps, pair, triangle, _, _⟩ :=
+    quadratic_full_three_rows_on_slopes_and_layers_with_groups
+      F twoLayers twoSlopes fitLayers fitSlopes shape
+  exact ⟨rows, distinct, valid, free, mass, degrees, caps, pair, triangle⟩
 
 /-- Independently restrict the layers and slopes while retaining
 regular full-three-free rows. -/

@@ -49,16 +49,18 @@ private theorem incidenceRowsFullThree {I V : Type*} [DecidableEq V] {hit : I �
       (sound _ _ (bridge.arcStep 1).1) (sound _ _ (bridge.arcStep 1).2.1)
       (sound _ _ bridge.riverStep.1) (sound _ _ bridge.riverStep.2.1)
 
-/-- Turn regular finite incidence sets into literal rows with full-three
-exclusion in any order, preserving both exact budgets and the mass. -/
-theorem fullThreeRows_of_finiteIncidence_with_incidence {I V : Type*} [Fintype I] [Fintype V]
+/-- Turn a finite incidence relation into ordered rows and retain the
+point and row encodings. Labeled incidence is exactly the original
+relation, including at any subsequently selected subset of rows. -/
+theorem fullThreeRows_of_finiteIncidence_with_encoding {I V : Type*} [Fintype I] [Fintype V]
     (hit : I → V → Prop) [DecidableRel hit]
     (pairUnique : IncidencePairUnique hit) (noTriangle : IncidenceNoTriangle hit)
     {n p length degree : ℕ} (vCard : Fintype.card V = n) (iCard : Fintype.card I = p)
     (rowSize : ∀ i, (univ.filter (hit i)).card = length)
     (vertexSize : ∀ v, (univ.filter (fun i => hit i v)).card = degree)
     (long : 2 ≤ length) :
-    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+    ∃ label : I ≃ Fin p, ∃ vertex : V ≃ Fin n, ∃ rows : Fin p → List (Fin n),
+      (∀ i v, v ∈ rows i ↔ hit (label.symm i) (vertex.symm v)) ∧ Function.Injective rows ∧
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
@@ -126,7 +128,27 @@ theorem fullThreeRows_of_finiteIncidence_with_incidence {I V : Type*} [Fintype I
     · intro i
       rw [lengths]
       exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
-  exact ⟨rows,injective,fun i => ⟨simple i,lengths i⟩,free,by simp [lengths],degrees,caps,uniquePairs,noTriangles⟩
+  exact ⟨label, vertex, rows, contains, injective, fun i => ⟨simple i,lengths i⟩,free,by simp [lengths],degrees,caps,uniquePairs,noTriangles⟩
+
+/-- Turn regular finite incidence sets into literal rows with full-three
+exclusion in any order, preserving both exact budgets and the mass. -/
+theorem fullThreeRows_of_finiteIncidence_with_incidence {I V : Type*} [Fintype I] [Fintype V]
+    (hit : I → V → Prop) [DecidableRel hit]
+    (pairUnique : IncidencePairUnique hit) (noTriangle : IncidenceNoTriangle hit)
+    {n p length degree : ℕ} (vCard : Fintype.card V = n) (iCard : Fintype.card I = p)
+    (rowSize : ∀ i, (univ.filter (hit i)).card = length)
+    (vertexSize : ∀ v, (univ.filter (fun i => hit i v)).card = degree)
+    (long : 2 ≤ length) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+  obtain ⟨_, _, rows, _, distinct, valid, free, mass, degrees, caps, pairs, triangle⟩ :=
+    fullThreeRows_of_finiteIncidence_with_encoding hit pairUnique noTriangle
+      vCard iCard rowSize vertexSize long
+  exact ⟨rows, distinct, valid, free, mass, degrees, caps, pairs, triangle⟩
 
 /-- Regular full-three rows with prescribed incidence degrees and exact budgets. -/
 theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
@@ -145,6 +167,50 @@ theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
     fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle
       vCard iCard rowSize vertexSize long
   exact ⟨rows,unique,lengths,free,mass,degrees,caps⟩
+
+/-- Preserve a partition of the original indices while encoding the
+rows. Each point is incident to one original row per group. -/
+theorem fullThreeRows_of_finiteIncidence_with_groups {I V : Type*} [Fintype I] [Fintype V]
+    (hit : I → V → Prop) [DecidableRel hit]
+    (pairUnique : IncidencePairUnique hit) (noTriangle : IncidenceNoTriangle hit)
+    {n p length degree groupSize : ℕ}
+    (vCard : Fintype.card V = n) (iCard : Fintype.card I = p)
+    (rowSize : ∀ i, (univ.filter (hit i)).card = length)
+    (vertexSize : ∀ v, (univ.filter (fun i => hit i v)).card = degree)
+    (long : 2 ≤ length) (group : I → Fin degree)
+    (groupCount : ∀ g, (univ.filter (fun i => group i = g)).card = groupSize)
+    (groupHit : ∀ v g, ∃! i, group i = g ∧ hit i v) :
+    ∃ rows : Fin p → List (Fin n), ∃ rowGroup : Fin p → Fin degree,
+      Function.Injective rows ∧ (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧
+      BridgeFree (Before rows) 3 ∧ (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) ∧
+      (∀ g, (univ.filter (fun i => rowGroup i = g)).card = groupSize) ∧
+      ∀ v g, ∃! i, rowGroup i = g ∧ v ∈ rows i := by
+  classical
+  obtain ⟨label, vertex, rows, contains, distinct, valid, free, mass, degrees, caps, pairs, triangle⟩ :=
+    fullThreeRows_of_finiteIncidence_with_encoding hit pairUnique noTriangle vCard iCard rowSize vertexSize long
+  let rowGroup (i : Fin p) := group (label.symm i)
+  refine ⟨rows, rowGroup, distinct, valid, free, mass, degrees, caps, pairs, triangle, ?_, ?_⟩
+  · intro g
+    have exactSet : (univ.filter (fun i => rowGroup i = g)) =
+        ((univ : Finset I).filter (fun i => group i = g)).map label.toEmbedding := by
+      ext i
+      simp only [mem_filter, mem_univ, true_and, mem_map, rowGroup]
+      constructor
+      · intro on
+        exact ⟨label.symm i, on, label.apply_symm_apply i⟩
+      · rintro ⟨a, on, eq⟩
+        change label a = i at eq
+        simpa [← eq] using on
+    rw [exactSet, card_map, groupCount g]
+  · intro v g
+    obtain ⟨i, ⟨tag, on⟩, only⟩ := groupHit (vertex.symm v) g
+    refine ⟨label i, ⟨by simpa [rowGroup] using tag, (contains _ _).mpr (by simpa using on)⟩, ?_⟩
+    rintro j ⟨grouped, onRow⟩
+    have same := only (label.symm j) ⟨grouped, (contains _ _).mp onRow⟩
+    simpa using congrArg label same
 
 variable {F : Type*} [Field F]
 

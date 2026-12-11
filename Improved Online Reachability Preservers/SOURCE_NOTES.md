@@ -6696,7 +6696,7 @@ At the exact budget pair \((u q^3,s q^3)\) or its transpose, the
 full-three witness has mass \(usq^3\), at least a quarter of the
 literal half maximum. It satisfies the four caps at the half
 maximum’s starting averages.
-[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L319)
+[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L368)
 · [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
 · [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
 
@@ -6731,6 +6731,20 @@ maximum at cutoff three.
 [Use both row directions](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L16)
 · [Literal witness for doubled row budgets](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L40).
 
+Reverse all rows in selected groups to attain intermediate row
+budgets. A group contains \(q^3\) rows and contributes exactly one
+incidence at each point. Let \(w\) be the retained row length and
+\(d\) the total degree after adding the reversals. The regular
+witness has budgets \((wq^3,dq^3)\) and mass \(wdq^3\). It works
+when \(w,d\ge40\), \(q^3\le4wd\), and either \(w\le q,d\le2q^2\)
+or \(w\le q^2,d\le2q\). Each original budget can exceed the witness
+budget by less than \(q^3\). The witness has at least one quarter
+of the literal half maximum and meets all four starting-average caps
+at cutoff three.
+[Exact effect of reversing groups](OnlineReachabilityPreservers/PartialRowOrientations.lean#L81)
+· [Choose the total degree](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L40)
+· [Literal cutoff-three witness](OnlineReachabilityPreservers/FlexibleQuadraticBudgetCells.lean#L77).
+
   Retaining \(m\) first-coordinate layers, with \(2\le m\le q\),
   gives regular full-three counts \((mq^3,q^5)\) and their transpose.
   Choose \(m=q-1\) when \(q\ge16\). For either base budget
@@ -6749,7 +6763,7 @@ maximum at cutoff three.
   satisfies \(4S>9q^6\), violating the cubic bound. The regular
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
-  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L338)
+  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L387)
   · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L225)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L100)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L515).
@@ -6800,8 +6814,8 @@ maximum at cutoff three.
   maximum, and its degree and length times their respective
   budgets are both \(q^{10}\). These equalities give the four
   starting-average caps.
-  [Finite incidence transfer](OnlineReachabilityPreservers/IncidenceFullThree.lean#L132)
-  · [Regular-witness starting caps](OnlineReachabilityPreservers/IncidenceFullThree.lean#L187)
+  [Finite incidence transfer](OnlineReachabilityPreservers/IncidenceFullThree.lean#L154)
+  · [Regular-witness starting caps](OnlineReachabilityPreservers/IncidenceFullThree.lean#L253)
   · [Hermitian construction](OnlineReachabilityPreservers/HermitianThreeRows.lean#L306)
   · [Half mass bound](OnlineReachabilityPreservers/HermitianThreeRows.lean#L353)
   · [Starting caps at Hermitian budgets](OnlineReachabilityPreservers/HermitianThreeRows.lean#L377).
