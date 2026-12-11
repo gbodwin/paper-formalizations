@@ -190,6 +190,21 @@ def budget (n width : Nat) : Nat :=
   MeasuredFallbackProcessedWeights.budget n width+scanBudget n (adjustedWidth n width)+
     BinaryFractionalRows.sumBound (n*n) (adjustedWidth n width)+20*n*n+12*n+4
 
+theorem budget_mono {n m width wider : Nat} (vertices : n ≤ m) (fit : width ≤ wider) :
+    budget n width ≤ budget m wider := by
+  have adjusted : adjustedWidth n width ≤ adjustedWidth m wider := by
+    unfold adjustedWidth MeasuredFallbackProcessedWeights.widthFor
+    gcongr
+  have scanFee : scanBudget n (adjustedWidth n width) ≤ scanBudget m (adjustedWidth m wider) := by
+    have maskFee := MeasuredHeavyMask.budgetAt_mono vertices adjusted vertices
+    unfold scanBudget
+    gcongr
+  unfold budget MeasuredFallbackProcessedWeights.budget MeasuredFallbackProcessedWeights.thresholdBudget
+    MeasuredFallbackProcessedWeights.cellBudget MeasuredFallbackProcessedWeights.widthFor
+    BinaryRationalNormalize.budget BinaryRationalNormalize.budgetBits BinaryEuclidean.stepBudget BinaryFractionalRows.sumBound
+  dsimp only
+  gcongr
+
 theorem build_spec {n width lower : Nat} (A : Adjacency n) (w : Weights n) (le : lower ≤ n)
     (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
     let result := build A w lower
