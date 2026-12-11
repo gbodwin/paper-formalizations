@@ -15037,9 +15037,9 @@ were selected, the output occupies \(m-(s-1)_+\) copies. Each merged
 degree is bounded by the sum of the selected degrees, and each
 unmerged vertex keeps its own degree. These formulas give an
 explicit cleaning criterion for a supplied forest.
-[Why selecting a forest preserves exclusion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L135)
-· [Exact savings from selected copies](OnlineReachabilityPreservers/ForestLayerMerging.lean#L189)
-· [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L229).
+[Why selecting a forest preserves exclusion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L152)
+· [Exact savings from selected copies](OnlineReachabilityPreservers/ForestLayerMerging.lean#L206)
+· [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L246).
 
 Choose eligible labels and form the graph of their occupied copies.
 A spanning forest of this graph gives a choice of copies with the
@@ -15052,6 +15052,18 @@ forest criterion alone cannot attain it.
 [Select eligible copies by a spanning forest](OnlineReachabilityPreservers/SpanningLayerForest.lean#L26)
 · [Bound the total savings](OnlineReachabilityPreservers/SpanningLayerForest.lean#L77)
 · [Resulting lower bound on occupied labels](OnlineReachabilityPreservers/SpanningLayerForest.lean#L166).
+
+The support graph used to guard a merger needs only labels from
+rows with at least two vertices. Empty and singleton rows have
+no ordered pairs, so the proof can omit them when checking bridges
+and keep them in the output. In the forest construction the guard
+must include every selected copy used in a row of length at least
+two. Extra choices for copies used only in singleton rows can
+reduce occupied support without adding edges to the guard forest.
+[Gluing with the reduced support](OnlineReachabilityPreservers/LongRowLayerSupport.lean#L47)
+· [Girth version](OnlineReachabilityPreservers/LongRowLayerSupport.lean#L80)
+· [Forest version](OnlineReachabilityPreservers/LongRowLayerSupport.lean#L96)
+· [Projection into a forest containing occupied choices](OnlineReachabilityPreservers/ForestLayerMerging.lean#L47).
 
 ### Arrival order of shared later terminal rows
 

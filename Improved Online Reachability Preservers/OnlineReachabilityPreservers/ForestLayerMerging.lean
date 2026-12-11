@@ -41,25 +41,29 @@ def chosenLayerSupports {V C : Type*} [Fintype V] [LinearOrder V] [DecidableEq C
     (chosen : V → Finset C) (c : C) : List V :=
   (univ.filter (fun v => c ∈ chosen v)).sort (· ≤ ·)
 
-/-- If the chosen merger incidences form a forest, the actual support
-graph after the identifications has no cycle. Unchosen copies are
-pendant labels and every cycle through chosen copies would project
-injectively to a cycle of the chosen graph. -/
-theorem coalescedLayerSupports_acyclic_of_chosen_forest {I V C : Type*}
+/-- A forest containing the occupied chosen incidences suffices for
+acyclicity of the merged support. The choices may also include copies
+that never occur in any row. -/
+theorem coalescedLayerSupports_acyclic_of_supported_chosen_forest {I V C : Type*}
     [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V] [LinearOrder C]
-    (paths : C → I → List V) (chosen : V → Finset C)
-    (acyclic : (pathIncidenceGraph (chosenLayerSupports chosen)).IsAcyclic) :
+    (paths : C → I → List V) (chosen guard : V → Finset C)
+    (includeOccupied : ∀ c i v, v ∈ paths c i → c ∈ chosen v → c ∈ guard v)
+    (acyclic : (pathIncidenceGraph (chosenLayerSupports guard)).IsAcyclic) :
     (pathIncidenceGraph (coalescedLayerSupports paths (forestMergeTags chosen))).IsAcyclic := by
   classical
   let support := coalescedLayerSupports paths (forestMergeTags chosen)
   let G := pathIncidenceGraph support
-  let F := pathIncidenceGraph (chosenLayerSupports chosen)
+  let F := pathIncidenceGraph (chosenLayerSupports guard)
   intro x cycle isCycle
-  have neighborTag {c : C} {w : V ×ₗ C} (on : w ∈ support c) :
-      forestMergeTags chosen (ofLex w).1 c = (ofLex w).2 := by
+  have neighbor {c : C} {w : V ×ₗ C} (on : w ∈ support c) :
+      (∃ i, (ofLex w).1 ∈ paths c i) ∧
+        forestMergeTags chosen (ofLex w).1 c = (ofLex w).2 := by
     have active := (mem_sort _).mp on
     obtain ⟨i, _, member⟩ := mem_biUnion.mp active
-    exact (mem_coalescedListFamilies.mp (List.mem_toFinset.mp member)).2
+    obtain ⟨rowMember, tag⟩ := mem_coalescedListFamilies.mp (List.mem_toFinset.mp member)
+    exact ⟨⟨i, rowMember⟩, tag⟩
+  have neighborTag {c : C} {w : V ×ₗ C} (on : w ∈ support c) :
+      forestMergeTags chosen (ofLex w).1 c = (ofLex w).2 := (neighbor on).2
   have adjCases {w : V ×ₗ C} {a : C ⊕ (V ×ₗ C)} (edge : G.Adj (.inr w) a) :
       ∃ c, a = .inl c ∧ w ∈ support c := by
     cases a with
@@ -107,8 +111,9 @@ theorem coalescedLayerSupports_acyclic_of_chosen_forest {I V C : Type*}
       (ha : a ∈ cycle.support) (hb : b ∈ cycle.support) (edge : G.Adj a b) :
       F.Adj (project a) (project b) := by
     have selectedSupport {c w} (on : Sum.inr w ∈ cycle.support)
-        (member : w ∈ support c) : (ofLex w).1 ∈ chosenLayerSupports chosen c :=
-      (mem_sort _).mpr (mem_filter.mpr ⟨mem_univ _, selectedAt on member⟩)
+        (member : w ∈ support c) : (ofLex w).1 ∈ chosenLayerSupports guard c := by
+      obtain ⟨i, onRow⟩ := (neighbor member).1
+      exact (mem_sort _).mpr (mem_filter.mpr ⟨mem_univ _, includeOccupied c i _ onRow (selectedAt on member)⟩)
     cases a with
     | inl c =>
       cases b with
@@ -129,6 +134,18 @@ theorem coalescedLayerSupports_acyclic_of_chosen_forest {I V C : Type*}
   have liftCycle : cycle.mapToSubgraph.IsCycle :=
     Walk.IsCycle.of_map (cycle.map_mapToSubgraph_hom.symm ▸ isCycle)
   exact acyclic _ (liftCycle.map injF)
+
+/-- If the chosen merger incidences form a forest, the actual support
+graph after the identifications has no cycle. Unchosen copies are
+pendant labels and every cycle through chosen copies would project
+injectively to a cycle of the chosen graph. -/
+theorem coalescedLayerSupports_acyclic_of_chosen_forest {I V C : Type*}
+    [Fintype I] [Fintype V] [LinearOrder I] [LinearOrder V] [LinearOrder C]
+    (paths : C → I → List V) (chosen : V → Finset C)
+    (acyclic : (pathIncidenceGraph (chosenLayerSupports chosen)).IsAcyclic) :
+    (pathIncidenceGraph (coalescedLayerSupports paths (forestMergeTags chosen))).IsAcyclic :=
+  coalescedLayerSupports_acyclic_of_supported_chosen_forest paths chosen chosen
+    (fun _ _ _ _ member => member) acyclic
 
 /-- Selecting a forest of incidence edges suffices to choose safe vertex
 identifications at every cutoff in either bridge mode. -/
