@@ -69,27 +69,27 @@ theorem shiftedHalfSix_every_phase_fits_sparse_row_support {n p r L : ℕ}
   have scaled := Nat.mul_le_mul_left L support
   nlinarith only [bound,scaled,mass]
 
-/-- One common offset fits the combined raw support and joint mask debit
-whenever their totals across the offsets fit the same scaled bound. -/
-theorem exists_common_half_six_phase_with_joint_debit {n r L D : ℕ}
-    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L)
+private theorem exists_half_six_phase_with_joint_debit_of_row_sum {n r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L)
+    (offset : Fin L → Fin r → Fin L)
+    (rowSum : (∑ s : Fin L, occupiedShiftedHalfSixBlockCount rows L (fun i => (offset s i).val)) ≤
+      L*(univ.filter fun i => rows i ≠ []).card + ∑ i, (rows i).length)
     (support : let M := ∑ i, (rows i).length
       3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
         L*(univ.filter fun i => rows i ≠ []).card+M) ≤ 11*M)
-    (mask : 24*(∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) ≤
+    (mask : 24*(∑ s : Fin L, (halfSixJointPhaseMask rows (offset s)).card) ≤
       L*(∑ i, (rows i).length)) :
     ∃ s : Fin L,
       6*(D*(univ.biUnion fun i => (rows i).toFinset).card+
-        L*occupiedShiftedHalfSixBlockCount rows L (fun _ => s.val))+
-        24*(halfSixJointPhaseMask rows (fun _ => s)).card ≤ 23*(∑ i, (rows i).length) := by
+        L*occupiedShiftedHalfSixBlockCount rows L (fun i => (offset s i).val))+
+        24*(halfSixJointPhaseMask rows (offset s)).card ≤ 23*(∑ i, (rows i).length) := by
   let M := ∑ i, (rows i).length
   let V := (univ.biUnion fun i => (rows i).toFinset).card
   let R := (univ.filter fun i => rows i ≠ []).card
-  let Q (s : Fin L) := occupiedShiftedHalfSixBlockCount rows L (fun _ => s.val)
-  let B (s : Fin L) := (halfSixJointPhaseMask rows (fun _ => s)).card
+  let Q (s : Fin L) := occupiedShiftedHalfSixBlockCount rows L (fun i => (offset s i).val)
+  let B (s : Fin L) := (halfSixJointPhaseMask rows (offset s)).card
   let cost (s : Fin L) := 6*(D*V+L*Q s)+24*B s
-  have blocks : (∑ s, Q s) ≤ L*R+M :=
-    sum_occupiedShiftedHalfSixBlockCount_common_offsets_le rows simple positive
+  have blocks : (∑ s, Q s) ≤ L*R+M := rowSum
   have total : (∑ s, cost s) ≤ L*(23*M) := by
     have split : (∑ s, cost s) = 6*(L*(D*V)+L*(∑ s, Q s))+24*(∑ s, B s) := by
       simp only [cost, sum_add_distrib, ← mul_sum, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_id]
@@ -107,6 +107,22 @@ theorem exists_common_half_six_phase_with_joint_debit {n r L D : ℕ}
     L*cost s = ∑ _ : Fin L, cost s := by simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id]
     _ ≤ ∑ t : Fin L, cost t := sum_le_sum minimizer
     _ ≤ L*(23*M) := total
+
+/-- One common offset fits the combined raw support and joint mask debit
+whenever their totals across the offsets fit the same scaled bound. -/
+theorem exists_common_half_six_phase_with_joint_debit {n r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L)
+    (support : let M := ∑ i, (rows i).length
+      3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*(univ.filter fun i => rows i ≠ []).card+M) ≤ 11*M)
+    (mask : 24*(∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) ≤
+      L*(∑ i, (rows i).length)) :
+    ∃ s : Fin L,
+      6*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*occupiedShiftedHalfSixBlockCount rows L (fun _ => s.val))+
+        24*(halfSixJointPhaseMask rows (fun _ => s)).card ≤ 23*(∑ i, (rows i).length) := by
+  exact exists_half_six_phase_with_joint_debit_of_row_sum rows positive (fun s _ => s)
+    (sum_occupiedShiftedHalfSixBlockCount_common_offsets_le rows simple positive) support mask
 
 /-- Common phases give all four output-average caps when every raw split
 fits and the summed joint mask meets the mean debit bound. -/
@@ -131,6 +147,167 @@ theorem regularization_list_output_average_half_six_of_mean_mask_debit {n p r L 
     (shiftedHalfSix_every_phase_fits_sparse_row_support rows simple positive (fun _ => s) rowSupport width)
     degree debit
 
+/-- The row offset from one common phase and a fixed row origin. -/
+def shiftedCommonHalfSixPhase {r L : ℕ} (origin : Fin r → Fin L)
+    (common : Fin L) (i : Fin r) : Fin L :=
+  ⟨((common.val+(origin i).val)%L), Nat.mod_lt _ (Nat.zero_lt_of_lt common.isLt)⟩
+
+private theorem sum_shifted_common_phase {L : ℕ} {A : Type*} [AddCommMonoid A]
+    (origin : Fin L) (f : Fin L → A) :
+    (∑ s : Fin L, f ⟨(s.val+origin.val)%L,Nat.mod_lt _ (Nat.zero_lt_of_lt s.isLt)⟩) =
+      ∑ s : Fin L, f s := by
+  have positive := Nat.zero_lt_of_lt origin.isLt
+  let rot (s : Fin L) : Fin L := ⟨(s.val+origin.val)%L,Nat.mod_lt _ positive⟩
+  change (∑ s, f (rot s)) = ∑ s, f s
+  apply sum_bij (fun s _ => rot s)
+  · exact fun _ _ => mem_univ _
+  · intro s _ t _ same
+    have residues := congrArg Fin.val same
+    change (s.val+origin.val)%L = (t.val+origin.val)%L at residues
+    have cancel := Nat.ModEq.add_right_cancel' origin.val residues
+    exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt s.isLt, Nat.mod_eq_of_lt t.isLt] using cancel)
+  · intro s _
+    let back := s.val+L-origin.val
+    let t : Fin L := ⟨back%L,Nat.mod_lt _ positive⟩
+    have sum : back+origin.val = s.val+L := by
+      dsimp [back]
+      have := origin.isLt
+      omega
+    refine ⟨t,mem_univ _,Fin.ext ?_⟩
+    change ((back%L)+origin.val)%L = s.val
+    rw [Nat.mod_add_mod,sum,Nat.add_mod_right,Nat.mod_eq_of_lt s.isLt]
+  · exact fun _ _ => rfl
+
+/-- Fixed row origins leave the sum of raw occupied pieces over common
+phases equal to the sum when all origins are zero. -/
+theorem sum_occupiedShiftedHalfSixBlockCount_rotated_common_offsets {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L)
+    (origin : Fin r → Fin L) :
+    (∑ s : Fin L, occupiedShiftedHalfSixBlockCount rows L (fun i => (shiftedCommonHalfSixPhase origin s i).val)) =
+      ∑ s : Fin L, occupiedShiftedHalfSixBlockCount rows L (fun _ => s.val) := by
+  simp_rw [occupiedShiftedHalfSixBlockCount_eq_sum rows simple positive]
+  let count (i : Fin r) (s : Fin L) :=
+    if rows i = [] then 0 else ((rows i).length-1+s.val)/L+1
+  change (∑ s : Fin L, ∑ i, count i (shiftedCommonHalfSixPhase origin s i)) =
+    ∑ s : Fin L, ∑ i, count i s
+  calc
+    _ = ∑ i, ∑ s : Fin L, count i (shiftedCommonHalfSixPhase origin s i) := sum_comm
+    _ = ∑ i, ∑ s : Fin L, count i s := by
+      apply sum_congr rfl
+      intro i _
+      exact sum_shifted_common_phase (origin i) (count i)
+    _ = _ := sum_comm
+
+/-- Fixed row origins permit a joint charge bound along a rotated
+family of common phases. The total number of raw pieces is unchanged. -/
+theorem exists_rotated_common_half_six_phase_with_joint_debit {n r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (positive : 0 < L) (origin : Fin r → Fin L)
+    (support : let M := ∑ i, (rows i).length
+      3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*(univ.filter fun i => rows i ≠ []).card+M) ≤ 11*M)
+    (mask : 24*(∑ s : Fin L, (halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card) ≤
+      L*(∑ i, (rows i).length)) :
+    ∃ s : Fin L,
+      6*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*occupiedShiftedHalfSixBlockCount rows L (fun i => (shiftedCommonHalfSixPhase origin s i).val))+
+        24*(halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card ≤ 23*(∑ i, (rows i).length) := by
+  apply exists_half_six_phase_with_joint_debit_of_row_sum rows positive
+    (shiftedCommonHalfSixPhase origin) _ support mask
+  exact (sum_occupiedShiftedHalfSixBlockCount_rotated_common_offsets rows simple positive origin).le.trans
+    (sum_occupiedShiftedHalfSixBlockCount_common_offsets_le rows simple positive)
+
+/-- Rotated common phases give all four caps under the same support
+charges and the mask bound for the chosen row origins. -/
+theorem regularization_list_output_average_half_six_of_rotated_mean_mask_debit {n p r L D : ℕ}
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (positive : 0 < L) (origin : Fin r → Fin L)
+    (rowSupport : 3*(univ.filter fun i => rows i ≠ []).card ≤ p)
+    (width : 3*(∑ i, (rows i).length) ≤ L*p)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (support : let M := ∑ i, (rows i).length
+      3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+        L*(univ.filter fun i => rows i ≠ []).card+M) ≤ 11*M)
+    (mask : 24*(∑ s : Fin L, (halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card) ≤
+      L*(∑ i, (rows i).length)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 24*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨s,debit⟩ := exists_rotated_common_half_six_phase_with_joint_debit rows simple positive origin support mask
+  exact regularization_list_output_average_half_six_of_joint_support_debit
+    rows simple half (shiftedCommonHalfSixPhase origin s) positive
+    (shiftedHalfSix_every_phase_fits_sparse_row_support rows simple positive (shiftedCommonHalfSixPhase origin s) rowSupport width)
+    degree debit
+
+/-- A sparse aligned rectangle can use any row origins whose rotated
+common phases satisfy the mean mask charge. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_rotated_mean_mask_debit {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (largeN : 12 ≤ n) (largeP : 12 ≤ p)
+    (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      4*((∑ i, (paths i).length)/529)/n) :
+    let M := ∑ i, (paths i).length
+    ∃ a ≤ n, ∃ rows : Fin p → List (Fin a),
+      let mass := ∑ i, (rows i).length
+      let L := 4*mass/p
+      M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      ∀ origin : Fin p → Fin L,
+        24*(∑ s : Fin L, (halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card) ≤ L*mass →
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+          M ≤ 12696*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨a,vertexFit,rows,lower,upper,positive,valid,allowed,degrees,rowSupport,width,startup⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_startup_debits paths simple half largeN largeP denseV denseR charge
+  let M := ∑ i, (paths i).length
+  let mass := ∑ i, (rows i).length
+  let L := 4*mass/p
+  let D := 4*mass/n
+  have sourceSupport : (univ.biUnion fun i => (rows i).toFinset).card ≤ a := by
+    simpa only [card_univ,Fintype.card_fin] using card_le_card (subset_univ (univ.biUnion fun i => (rows i).toFinset))
+  have support : 3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
+      L*(univ.filter fun i => rows i ≠ []).card+mass) ≤ 11*mass :=
+    (Nat.mul_le_mul_left 3 (Nat.add_le_add_right
+      (Nat.add_le_add_right (Nat.mul_le_mul_left D sourceSupport) _) _)).trans startup
+  refine ⟨a,vertexFit,rows,lower,upper,positive,valid,allowed,?_⟩
+  intro origin mask
+  obtain ⟨v,vFits,q,qFits,clean,legal,cleanSafe,keeps,inside,caps⟩ :=
+    regularization_list_output_average_half_six_of_rotated_mean_mask_debit
+      rows valid allowed positive origin rowSupport width degrees support mask
+  have keptMass : M ≤ 12696*(∑ i, (clean i).length) := by
+    have scale := Nat.mul_le_mul_left 529 keeps
+    exact lower.trans (scale.trans_eq (by ring))
+  exact ⟨v,vFits.trans vertexFit,q,qFits,clean,legal,cleanSafe,keptMass,inside.trans upper,caps⟩
+
+/-- The rotated mean mask condition also gives distinct nonempty
+output under the literal count budget. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_rotated_mean_mask_and_literal_output {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (largeN : 12 ≤ n) (largeP : 12 ≤ p) (pCap : p ≤ n^2)
+    (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      4*((∑ i, (paths i).length)/529)/n) :
+    let M := ∑ i, (paths i).length
+    ∃ a ≤ n, ∃ rows : Fin p → List (Fin a),
+      let mass := ∑ i, (rows i).length
+      let L := 4*mass/p
+      M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      ∀ origin : Fin p → Fin L,
+        24*(∑ s : Fin L, (halfSixJointPhaseMask rows (shiftedCommonHalfSixPhase origin s)).card) ≤ L*mass →
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+          M ≤ (18*12696)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨a,fit,rows,lower,upper,positive,valid,safe,output⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_rotated_mean_mask_debit paths simple half largeN largeP denseV denseR charge
+  refine ⟨a,fit,rows,lower,upper,positive,valid,safe,?_⟩
+  intro origin mask
+  obtain ⟨v,vFits,q,qFits,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6) (retention := 12696)
+      (by decide) (by omega) (by omega) (by omega) (by omega) pCap (output origin mask)
+  exact ⟨v,vFits,q,qFits,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
 /-- The sparse aligned rectangle can use a common phase selected by
 the average joint-mask charge. The row count is averaged over the same
 phases, so these two charges need no independence assumption. -/
@@ -150,27 +327,20 @@ theorem exists_aligned_half_six_sparse_rectangle_with_mean_mask_debit {n p : ℕ
         ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
           (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
           M ≤ 12696*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean) := by
-  obtain ⟨a,vertexFit,rows,lower,upper,positive,valid,allowed,degrees,rowSupport,width,startup⟩ :=
-    exists_aligned_half_six_sparse_rectangle_with_startup_debits paths simple half largeN largeP denseV denseR charge
-  let M := ∑ i, (paths i).length
-  let mass := ∑ i, (rows i).length
-  let L := 4*mass/p
-  let D := 4*mass/n
-  have sourceSupport : (univ.biUnion fun i => (rows i).toFinset).card ≤ a := by
-    simpa only [card_univ,Fintype.card_fin] using card_le_card (subset_univ (univ.biUnion fun i => (rows i).toFinset))
-  have support : 3*(D*(univ.biUnion fun i => (rows i).toFinset).card+
-      L*(univ.filter fun i => rows i ≠ []).card+mass) ≤ 11*mass :=
-    (Nat.mul_le_mul_left 3 (Nat.add_le_add_right
-      (Nat.add_le_add_right (Nat.mul_le_mul_left D sourceSupport) _) _)).trans startup
-  refine ⟨a,vertexFit,rows,lower,upper,positive,valid,allowed,?_⟩
+  obtain ⟨a,fit,rows,lower,upper,positive,valid,safe,output⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_rotated_mean_mask_debit paths simple half
+      largeN largeP denseV denseR charge
+  refine ⟨a,fit,rows,lower,upper,positive,valid,safe,?_⟩
   intro mask
-  obtain ⟨v,vFits,q,qFits,clean,legal,cleanSafe,keeps,inside,caps⟩ :=
-    regularization_list_output_average_half_six_of_mean_mask_debit
-      rows valid allowed positive rowSupport width degrees support mask
-  have keptMass : M ≤ 12696*(∑ i, (clean i).length) := by
-    have scale := Nat.mul_le_mul_left 529 keeps
-    exact lower.trans (scale.trans_eq (by ring))
-  exact ⟨v,vFits.trans vertexFit,q,qFits,clean,legal,cleanSafe,keptMass,inside.trans upper,caps⟩
+  let L := 4*(∑ i, (rows i).length)/p
+  let origin (_ : Fin p) : Fin L := ⟨0,positive⟩
+  have zero (s : Fin L) : shiftedCommonHalfSixPhase origin s = fun _ => s := by
+    funext i
+    apply Fin.ext
+    simp [shiftedCommonHalfSixPhase,origin,Nat.mod_eq_of_lt s.isLt]
+  apply output origin
+  simp_rw [zero]
+  exact mask
 
 /-- Distinct nonempty outputs under the same mean mask condition. -/
 theorem exists_aligned_half_six_sparse_rectangle_with_mean_mask_and_literal_output {n p : ℕ} (paths : Fin p → List (Fin n))
