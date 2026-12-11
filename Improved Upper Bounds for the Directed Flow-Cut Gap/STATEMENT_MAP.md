@@ -1811,3 +1811,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Paid singleton closure check](verification/MEASURED_PAID_SINGLETON_CLOSURE_20261211.md) checks the maximal paid nonloop cut against the original threshold demand list when the subunit test fails. It characterizes exactly when a subset of that certified paid set can solve every original demand and preserves the literal mask and unread tape. The proof bounds recorded validation and output charges by literal source length.
 
 [Paid closure priority and sequential fallback](verification/MEASURED_PAID_CLOSURE_SEQUENTIAL_DRAW_20261211.md) composes the checked paid mask with the prior full fallback frame, preserving the entire prior optional output on refusal and recording both reached fees.
+
+[Paid-first fair-tape contract](verification/PAID_CLOSURE_SEQUENTIAL_FAIR_TAPE_20261211.md) verifies cut validity, exact suffix and the existing source-length tape budget for the concrete literal dispatcher. Approval gives a point mass with coefficient two and refusal preserves the earlier law.

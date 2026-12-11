@@ -1566,6 +1566,7 @@ import DirectedFlowCutGap.PackingZeroRowConstruction
 import DirectedFlowCutGap.PackingZeroRowProgram
 import DirectedFlowCutGap.PaidCacheTrace
 import DirectedFlowCutGap.PaidCanonicalSlotsRom
+import DirectedFlowCutGap.PaidClosureSequentialFairTape
 import DirectedFlowCutGap.PaidDirectEdgeCost
 import DirectedFlowCutGap.PaidDirectEdgeWire
 import DirectedFlowCutGap.PaidEdgeRoundCost
