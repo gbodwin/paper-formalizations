@@ -110,6 +110,52 @@ noncomputable def halfSixShiftSpanSum {n r : ℕ} (rows : Fin r → List (Fin n)
   ∑ i, ∑ xy ∈ halfSixShiftPhasePairs (L := L) rows i,
     min L ((rows i).idxOf xy.2-(rows i).idxOf xy.1)
 
+/-- The distinct first endpoints of the protected crossings on a row. -/
+noncomputable def halfSixShiftMarkedEndpoints {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (i : Fin r) (phase : Fin L) : Finset (Fin n) :=
+  ((halfSixShiftPhasePairs (L := L) rows i).filter fun xy =>
+    ((rows i).idxOf xy.1+phase.val)/L ≠ ((rows i).idxOf xy.2+phase.val)/L).image Prod.fst
+
+/-- Any collection of phases supplies a mask by marking the first
+endpoint of each protected crossing on its original row. -/
+theorem exists_halfSixShiftPhaseCover_of_endpoint_counts {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (offset : Fin r → Fin L)
+    (shortPhase : ∀ i, (rows i).length ≤ L → (offset i).val = 0) :
+    ∃ original : Finset (Fin r × Fin n),
+      ShiftedContiguousOppositeCover rows L (fun i => (offset i).val) original ∧
+      (∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+        ((rows i).idxOf x+(offset i).val)/L ≠ ((rows i).idxOf y+(offset i).val)/L →
+        (i,x) ∈ original ∨ (i,y) ∈ original) ∧
+      original.card ≤ ∑ i, (halfSixShiftMarkedEndpoints rows i (offset i)).card := by
+  classical
+  let rank i v := (rows i).idxOf v
+  let cross i (t : Fin L) (xy : Fin n × Fin n) :=
+    (rank i xy.1+t.val)/L ≠ (rank i xy.2+t.val)/L
+  let marked i := (halfSixShiftMarkedEndpoints rows i (offset i)).image fun x => (i,x)
+  let original := univ.biUnion marked
+  have hit {i x y} (pr : ThreeBridgeCornerPairOn rows i x y ∨
+        (Before rows i x y ∧ ∃ q, i ≠ q ∧ Before rows q y x))
+      (different : cross i (offset i) (x,y)) : (i,x) ∈ original := by
+    have first : Before rows i x y := pr.elim ThreeBridgeCornerPairOn.before And.left
+    have long : L < (rows i).length := by
+      by_contra! short
+      have off := shortPhase i short
+      have xRank : rank i x < L := (List.idxOf_lt_length_of_mem first.1).trans_le short
+      have yRank : rank i y < L := (List.idxOf_lt_length_of_mem first.2.1).trans_le short
+      exact different (by
+        change (rank i x+(offset i).val)/L = (rank i y+(offset i).val)/L
+        simp [off, Nat.div_eq_of_lt xRank, Nat.div_eq_of_lt yRank])
+    exact mem_biUnion.mpr ⟨i,mem_univ _,mem_image.mpr
+      ⟨x,mem_image.mpr ⟨(x,y),
+        mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,long,pr⟩,different⟩,rfl⟩,rfl⟩⟩
+  refine ⟨original,?_,?_,?_⟩
+  · intro i q x y diff forward backward different _
+    exact Or.inl (hit (Or.inr ⟨forward,q,diff,backward⟩) different)
+  · intro i x y corner different
+    exact Or.inl (hit (Or.inl corner) different)
+  · exact (card_biUnion_le (s := (univ : Finset (Fin r))) (t := marked)).trans
+      (sum_le_sum (fun i _ => card_image_le))
+
 /-- Choose the offset independently on each long row. Mark the left
 endpoints at the chosen offsets in at most the mean number of crossings. -/
 theorem exists_halfSixShiftPhaseCover_of_span_sum {n r L : ℕ} (rows : Fin r → List (Fin n))
@@ -145,35 +191,15 @@ theorem exists_halfSixShiftPhaseCover_of_span_sum {n r L : ℕ} (rows : Fin r �
         (fun xy => rank i xy.2) positive (ordered i)
       exact ⟨phase,fun condition => (short condition).elim,h⟩
   choose offset shortPhase charge using candidate
-  let marked i := ((pairs i).filter (cross i (offset i))).image fun xy => (i,xy.1)
-  let original := univ.biUnion marked
-  have hit {i x y} (pr : ThreeBridgeCornerPairOn rows i x y ∨
-        (Before rows i x y ∧ ∃ q, i ≠ q ∧ Before rows q y x))
-      (different : cross i (offset i) (x,y)) : (i,x) ∈ original := by
-    have first : Before rows i x y := pr.elim ThreeBridgeCornerPairOn.before And.left
-    have long : L < (rows i).length := by
-      by_contra! short
-      have off := shortPhase i short
-      have xRank : rank i x < L := (List.idxOf_lt_length_of_mem first.1).trans_le short
-      have yRank : rank i y < L := (List.idxOf_lt_length_of_mem first.2.1).trans_le short
-      exact different (by
-        change (rank i x+(offset i).val)/L = (rank i y+(offset i).val)/L
-        simp [off, Nat.div_eq_of_lt xRank, Nat.div_eq_of_lt yRank])
-    exact mem_biUnion.mpr ⟨i,mem_univ _,mem_image.mpr
-      ⟨(x,y),mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _,long,pr⟩,different⟩,rfl⟩⟩
-  refine ⟨offset,original,shortPhase,?_,?_,?_⟩
-  · intro i q x y diff forward backward different _
-    exact Or.inl (hit (Or.inr ⟨forward,q,diff,backward⟩) different)
-  · intro i x y corner different
-    exact Or.inl (hit (Or.inl corner) different)
-  · have raw := (card_biUnion_le (s := (univ : Finset (Fin r))) (t := marked)).trans
-      (sum_le_sum (fun i _ => card_image_le))
-    calc
-      L*original.card ≤ L*(∑ i, ((pairs i).filter (cross i (offset i))).card) :=
-        Nat.mul_le_mul_left L raw
-      _ ≤ _ := by
-        rw [mul_sum]
-        exact sum_le_sum fun i _ => charge i
+  obtain ⟨original,opposite,corners,card⟩ :=
+    exists_halfSixShiftPhaseCover_of_endpoint_counts rows offset shortPhase
+  refine ⟨offset,original,shortPhase,opposite,corners,?_⟩
+  calc
+    L*original.card ≤ L*(∑ i, ((pairs i).filter (cross i (offset i))).card) :=
+      Nat.mul_le_mul_left L (card.trans (sum_le_sum fun _ _ => card_image_le))
+    _ ≤ _ := by
+      rw [mul_sum]
+      exact sum_le_sum fun i _ => charge i
 
 /-- Choosing each phase by averaging supplies the indexed half-six
 bound when all allowed offsets fit the charged row count. -/

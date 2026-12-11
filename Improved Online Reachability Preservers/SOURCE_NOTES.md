@@ -3522,9 +3522,30 @@ on the occupied block count for all allowed phases, together with
 four caps.
 
 [Count crossing offsets](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L24)
-· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L115)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L180)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L213).
+· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L161)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L206)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L239).
+
+For a nonempty row of length \(m\) with phase \(t<L\), exactly
+\(1+\lfloor(m-1+t)/L\rfloor\) blocks are occupied. Empty rows use no
+blocks. This gives the exact maximum occupied count when every
+overlong row may use any phase and the other rows keep phase zero.
+
+A tighter row budget can assign allowances \(Q_i\) separately.
+Restrict each row to phases that fit its allowance. Phase zero
+is available if the allowance covers the unshifted row count.
+Average the number of distinct first endpoints of protected
+crossings over each allowed set, rounding down row by row. If
+the sum is \(E\) and \(Q=\sum_i Q_i\le p\), then
+\(64E+16(D|A|+LQ)\le63M\) gives the same two retention guarantees
+and all four output-average caps.
+
+[Exact shifted block count](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L12)
+· [Attained uniform ceiling](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L111)
+· [Cover from distinct marked endpoints](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L121)
+· [Average over allowed phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L191)
+· [Indexed budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L226)
+· [Distinct nonempty budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L256).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
