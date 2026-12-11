@@ -4547,6 +4547,20 @@ band case and give the same debit on the same chosen cases.
 · [Preserve original two-sided eligibility](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L290)
 · [Same debit at equal widths](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBand.lean#L391).
 
+For fixed origins and signs, the asymmetric debit can be minimized
+row by row. At fixed widths, the source pays the smaller of the band
+charge and the sum of its fitted comparison charges, plus the charges
+of its exceptional comparisons. Width pairs with sum at most the
+block width suffice. Every saturated pair can be replaced by a
+whole-block head band at the same charge. The exact minimum is at
+most the best symmetric rowwise debit, and satisfies the same
+conditional cleaning theorem.
+
+[Best selected cases at fixed widths](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L62)
+· [Exact minimum over row-dependent widths](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L163)
+· [Comparison with symmetric rowwise tolerance](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L198)
+· [Conditional cleaning at the minimum debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L212).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
