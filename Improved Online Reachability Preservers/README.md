@@ -14424,3 +14424,20 @@ subset, Turán's theorem gives \(\binom m2\le B+t(m,\ell)\), where
 labels on a different row.
 
 [Indexed maximum clique bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L71) · [Distinct nonempty maximum clique bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L82) · [Forbidden pair membership](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L102) · [Exact Turán bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L116) · [Quadratic bound](OnlineReachabilityPreservers/IncidenceForbiddenComparisonDensity.lean#L138).
+
+### Short connections through other rows
+
+In an admissible family, suppose adding a comparison between two distinct
+labels at row \(i\) would create a forbidden bridge through cutoff \(k\).
+Replace row \(i\) by the two labels in the proposed order. The violating
+bridge uses that row and its two incident edges in the incidence cycle.
+Removing the row and those edges leaves a walk of length at most \(2k-2\)
+between the labels, using only the original other rows.
+
+Consequently, on an ordered subset of \(m\) labels, the set of forbidden
+forward pairs lies among the pairs connected by these short walks. The
+Turán lower bound for forbidden pairs therefore bounds these connected
+pairs from below at indexed maxima and, for cutoff at least two, at
+distinct nonempty maxima. Both bridge modes are covered.
+
+[Walk through other rows](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L56) · [Inclusion of forbidden pairs](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L146) · [Count of short connections](OnlineReachabilityPreservers/IncidenceForbiddenComparisonWalks.lean#L173).
