@@ -613,4 +613,61 @@ theorem runWithAddressedHalf_setup_paid {n : Nat} (A : Adjacency n) (w : Weights
     MeasuredFactorBisectionControl.addressedSearchBudget MeasuredFactorBisectionControl.searchAddressedHalf_paid
     A w _ _ _ _ (checkedCapWidth A w)
 
+
+/-- Control for the reached bisection. Its exact oracle trials and
+trial ledger are fixed, while the account for the control may change. -/
+structure SearchControl where
+  search : (Nat → Bool × Nat) → Nat → MeasuredFactorBisectionControl.Run
+  budget : Nat → Nat
+  value : ∀ accept {hi}, 0 < hi →
+    let result := search accept hi
+    (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi
+  paid : ∀ accept {hi width}, 0 < hi → hi.size ≤ width → (search accept hi).controlWork ≤ budget width
+  budget_mono : Monotone budget
+
+def runWithControlFlags (control : SearchControl) {n : Nat} (A : Adjacency n) (w : Weights n)
+    (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
+    (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
+  runWithSearchFlags control.search A w support flags exactFlags
+
+def runWithControl (control : SearchControl) {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+  let stored := MeasuredFallbackCheckedSupport.buildWithFlags A w
+  runWithControlFlags control A w stored.1 stored.2 (MeasuredFallbackCheckedSupport.flags_value A w)
+
+theorem runWithControl_shape (control : SearchControl) {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let reached := runWithControl control A w
+    let indexed := runWithIndexedCoordinates A w
+    (reached.factor,reached.calls,reached.trialWork) = (indexed.factor,indexed.calls,indexed.trialWork) :=
+  preparedSearch_shape control.search control.value A w _ _ _ _
+
+theorem runWithControl_factor_exact (control : SearchControl) {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithControl control A w).factor = RationalInstanceEdgeFactor.least A w :=
+  calc
+    _ = (runWithIndexedCoordinates A w).factor := congrArg Prod.fst (runWithControl_shape control A w)
+    _ = (runWithCoordinates A w).factor := congrArg Prod.fst (runWithIndexedCoordinates_decisions A w)
+    _ = (runChecked A w).factor := congrArg Prod.fst (runWithCoordinates_shape A w)
+    _ = _ := runChecked_factor_exact A w
+
+theorem runWithControl_setup_paid (control : SearchControl) {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithControl control A w).setup ≤ (runWithIndexedCoordinates A w).setup+control.budget n :=
+  preparedSearch_setup_paid control.search control.budget control.paid A w _ _ _ _ (checkedCapWidth A w)
+
+def addressedHalfControl : SearchControl where
+  search := MeasuredFactorBisectionControl.searchAddressedHalf
+  budget := MeasuredFactorBisectionControl.addressedSearchBudget
+  value := MeasuredFactorBisectionControl.searchAddressedHalf_value
+  paid := MeasuredFactorBisectionControl.searchAddressedHalf_paid
+  budget_mono := by
+    intro _ _ h
+    exact MeasuredFactorBisectionControl.addressedSearchBudget_mono h
+
+def addressedArithmeticControl : SearchControl where
+  search := MeasuredFactorBisectionControl.searchAddressedArithmetic
+  budget := MeasuredFactorBisectionControl.addressedArithmeticBudget
+  value := MeasuredFactorBisectionControl.searchAddressedArithmetic_value
+  paid := MeasuredFactorBisectionControl.searchAddressedArithmetic_paid
+  budget_mono := by
+    intro _ _ h
+    exact MeasuredFactorBisectionControl.addressedArithmeticBudget_mono h
+
 end DirectedFlowCutGap.MeasuredFallbackFactorSearch

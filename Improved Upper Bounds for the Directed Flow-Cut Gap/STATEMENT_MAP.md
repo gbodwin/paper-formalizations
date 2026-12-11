@@ -1922,3 +1922,10 @@ run the shift inside the reached factor search on the original and processed
 weight branches. The literal sampler returns the earlier frame and exact
 unread tape, and the added recorded fallback work has a source-length
 envelope that retains the exhaustive search terms.
+
+[Addressed arithmetic in the literal fallback](verification/ADDRESSED_FALLBACK_ARITHMETIC_20261211.md)
+uses addressed initial width, interval comparison, subtraction, shift,
+addition, and the successor on a rejected trial. The exact typed factor,
+oracle trial ledger, literal frame and unread tape are preserved. The
+bound accounts for reached scalar control and retains the indexed
+fallback's exhaustive trial and cut-family terms.

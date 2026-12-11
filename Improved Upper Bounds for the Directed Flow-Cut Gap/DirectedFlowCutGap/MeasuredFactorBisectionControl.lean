@@ -1,4 +1,6 @@
+import DirectedFlowCutGap.MachineBisectionMidpoint
 import DirectedFlowCutGap.MachineNaturalHalf
+import DirectedFlowCutGap.MachineNaturalSize
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
 import DirectedFlowCutGap.DirectNaturalView
 import DirectedFlowCutGap.BinaryBoundedSampler
@@ -187,7 +189,8 @@ structure Run where
   trialWork : Nat
   controlWork : Nat
 
-private def runUsing (step : Nat → Nat → Option Nat × Nat) (accept : Nat → Bool × Nat) : Nat → Nat → Nat → Run
+private def runUsing (step : Nat → Nat → Option Nat × Nat)
+    (nextLower : Nat → Nat × Nat) (accept : Nat → Bool × Nat) : Nat → Nat → Nat → Run
   | 0,lo,_ => ⟨lo,0,0,0⟩
   | fuel+1,lo,hi =>
     let tested := step lo hi
@@ -195,33 +198,34 @@ private def runUsing (step : Nat → Nat → Option Nat × Nat) (accept : Nat �
     | none => ⟨lo,0,0,tested.2⟩
     | some mid =>
       let checked := accept mid
-      let next := if checked.1 then (runUsing step accept fuel lo mid,0)
+      let next := if checked.1 then (runUsing step nextLower accept fuel lo mid,0)
         else
-          let advanced := successor mid
-          (runUsing step accept fuel advanced.1 hi,advanced.2)
+          let advanced := nextLower mid
+          (runUsing step nextLower accept fuel advanced.1 hi,advanced.2)
       ⟨next.1.factor,next.1.trials+1,checked.2+next.1.trialWork,tested.2+next.1.controlWork+next.2+4⟩
 
 private theorem runUsing_value (step : Nat → Nat → Option Nat × Nat)
     (same : ∀ lo hi, (step lo hi).1 = if lo < hi then some (lo+(hi-lo)/2) else none)
+    (nextLower : Nat → Nat × Nat) (advance : ∀ x, (nextLower x).1 = x.succ)
     (accept : Nat → Bool × Nat) (fuel lo hi : Nat) :
-    let output := runUsing step accept fuel lo hi
+    let output := runUsing step nextLower accept fuel lo hi
     (output.factor,output.trials,output.trialWork) = bisectCounted accept fuel lo hi := by
   induction fuel generalizing lo hi with
   | zero => rfl
   | succ fuel ih =>
     by_cases span : lo<hi
-    · simp only [runUsing,bisectCounted,same,span,ite_true,successor_value,Nat.succ_eq_add_one]
+    · simp only [runUsing,bisectCounted,same,span,ite_true,advance,Nat.succ_eq_add_one]
       split
       · rw [← ih]
       · rw [← ih]
     · simp only [runUsing,bisectCounted,same,span,ite_false]
 
-def run (accept : Nat → Bool × Nat) (fuel lo hi : Nat) : Run := runUsing step accept fuel lo hi
+def run (accept : Nat → Bool × Nat) (fuel lo hi : Nat) : Run := runUsing step successor accept fuel lo hi
 
 theorem run_value (accept : Nat → Bool × Nat) (fuel lo hi : Nat) :
     let output := run accept fuel lo hi
     (output.factor,output.trials,output.trialWork) = bisectCounted accept fuel lo hi :=
-  runUsing_value step step_value accept fuel lo hi
+  runUsing_value step step_value successor successor_value accept fuel lo hi
 
 def budget (fuel width : Nat) : Nat := fuel*(stepBudget width+successorBudget width+4)
 
@@ -229,9 +233,12 @@ private theorem runUsing_paid (step : Nat → Nat → Option Nat × Nat)
     (same : ∀ lo hi, (step lo hi).1 = if lo < hi then some (lo+(hi-lo)/2) else none)
     (allowance : Nat → Nat)
     (fees : ∀ {lo hi width}, lo.size ≤ width → hi.size ≤ width → (step lo hi).2 ≤ allowance width)
+    (nextLower : Nat → Nat × Nat) (advance : ∀ x, (nextLower x).1 = x.succ)
+    (nextBudget : Nat → Nat)
+    (nextPaid : ∀ {x width : Nat}, x.size ≤ width → (nextLower x).2 ≤ nextBudget width)
     (accept : Nat → Bool × Nat) {width limit fuel lo hi : Nat}
     (word : limit.size ≤ width) (lower : lo ≤ limit) (upper : hi ≤ limit) :
-    (runUsing step accept fuel lo hi).controlWork ≤ fuel*(allowance width+successorBudget width+4) := by
+    (runUsing step nextLower accept fuel lo hi).controlWork ≤ fuel*(allowance width+nextBudget width+4) := by
   induction fuel generalizing lo hi with
   | zero => simp [runUsing]
   | succ fuel ih =>
@@ -241,28 +248,28 @@ private theorem runUsing_paid (step : Nat → Nat → Option Nat × Nat)
       have middle : mid < hi := by dsimp [mid]; omega
       have acceptNext := ih lower (middle.le.trans upper)
       have rejectNext := ih (Nat.succ_le_of_lt middle |>.trans upper) upper
-      have advanced := successor_paid ((Nat.size_le_size (middle.le.trans upper)).trans word)
-      simp only [runUsing,same,span,ite_true,successor_value]
+      have advanced := nextPaid ((Nat.size_le_size (middle.le.trans upper)).trans word)
+      simp only [runUsing,same,span,ite_true,advance]
       change (step lo hi).2+
-          (if (accept mid).1 then (runUsing step accept fuel lo mid,0)
-           else (runUsing step accept fuel mid.succ hi,(successor mid).2)).1.controlWork+
-          (if (accept mid).1 then (runUsing step accept fuel lo mid,0)
-           else (runUsing step accept fuel mid.succ hi,(successor mid).2)).2+4 ≤ _
+          (if (accept mid).1 then (runUsing step nextLower accept fuel lo mid,0)
+           else (runUsing step nextLower accept fuel mid.succ hi,(nextLower mid).2)).1.controlWork+
+          (if (accept mid).1 then (runUsing step nextLower accept fuel lo mid,0)
+           else (runUsing step nextLower accept fuel mid.succ hi,(nextLower mid).2)).2+4 ≤ _
       by_cases take : (accept mid).1 = true
       · simp only [take,ite_true,Nat.succ_mul] at *
         omega
       · simp only [take,Bool.false_eq_true,ite_false,Nat.succ_mul] at *
         omega
     · simp only [runUsing,same,span,ite_false,Nat.succ_mul]
-      have remain : allowance width ≤ fuel*(allowance width+successorBudget width+4)+
-          (allowance width+successorBudget width+4) := by omega
+      have remain : allowance width ≤ fuel*(allowance width+nextBudget width+4)+
+          (allowance width+nextBudget width+4) := by omega
       exact paid.trans remain
 
 
 theorem run_paid (accept : Nat → Bool × Nat) {width limit fuel lo hi : Nat}
     (word : limit.size ≤ width) (lower : lo ≤ limit) (upper : hi ≤ limit) :
     (run accept fuel lo hi).controlWork ≤ budget fuel width :=
-  runUsing_paid step step_value stepBudget step_paid accept word lower upper
+  runUsing_paid step step_value stepBudget step_paid successor successor_value successorBudget successor_paid accept word lower upper
 
 private def initialFuel (hi : Nat) : Nat × Nat :=
   let word := DirectNaturalView.encode hi
@@ -324,14 +331,14 @@ theorem searchBudget_mono {small large : Nat} (order : small ≤ large) :
 The oracle and the other binary control operations retain their charges. -/
 def searchAddressedHalf (accept : Nat → Bool × Nat) (hi : Nat) : Run :=
   let fuel := initialFuel hi
-  let result := runUsing addressedStep accept fuel.1 1 hi
+  let result := runUsing addressedStep successor accept fuel.1 1 hi
   { result with controlWork := fuel.2+result.controlWork }
 
 theorem searchAddressedHalf_value (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
     let result := searchAddressedHalf accept hi
     (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi := by
   dsimp only [searchAddressedHalf]
-  rw [initialFuel_value positive,runUsing_value addressedStep addressedStep_value]
+  rw [initialFuel_value positive,runUsing_value addressedStep addressedStep_value successor successor_value]
 
 def addressedSearchBudget (width : Nat) : Nat :=
   fuelBudget width+width*(stepBudget width+halfBudget width+successorBudget width+4)
@@ -343,13 +350,64 @@ theorem searchAddressedHalf_paid (accept : Nat → Bool × Nat) {hi width : Nat}
     rw [initialFuel_value positive]
     simpa only [BinaryBoundedSampler.size_eq_width positive,FairBitWords.width] using fit
   have work := runUsing_paid addressedStep addressedStep_value (fun w => stepBudget w+halfBudget w)
-    addressedStep_paid accept fit positive (Nat.le_refl hi) (fuel := (initialFuel hi).1)
+    addressedStep_paid successor successor_value successorBudget successor_paid accept fit positive (Nat.le_refl hi) (fuel := (initialFuel hi).1)
   exact Nat.add_le_add (initialFuel_paid fit) (work.trans (Nat.mul_le_mul_right _ fuel))
 
 theorem addressedSearchBudget_mono {small large : Nat} (order : small ≤ large) :
     addressedSearchBudget small ≤ addressedSearchBudget large := by
   have half := halfBudget_mono order
   unfold addressedSearchBudget fuelBudget stepBudget successorBudget
+  gcongr
+
+
+private def addressedSuccessor (x : Nat) : Nat × Nat := MachineNaturalSum.runNat x 1
+
+private theorem addressedSuccessor_value (x : Nat) : (addressedSuccessor x).1 = x.succ :=
+  (MachineNaturalSum.runNat_spec x 1).1
+
+private def addressedSuccessorBudget (width : Nat) : Nat := MachineNaturalSum.naturalBudget (width+1)
+
+private theorem addressedSuccessor_paid {x width : Nat} (fit : x.size ≤ width) :
+    (addressedSuccessor x).2 ≤ addressedSuccessorBudget width :=
+  (MachineNaturalSum.runNat_spec x 1).2.trans
+    (MachineNaturalSum.naturalBudget_mono (Nat.add_le_add_right fit 1))
+
+/-- Use addressed size, comparison, midpoint arithmetic, and successor
+routines in the same exact bisection. The recursion and the oracle
+remain separate from those addressed routines. -/
+def searchAddressedArithmetic (accept : Nat → Bool × Nat) (hi : Nat) : Run :=
+  let fuel := MachineNaturalSize.runNat hi
+  let result := runUsing MachineBisectionMidpoint.step addressedSuccessor accept fuel.1 1 hi
+  { result with controlWork := fuel.2+result.controlWork }
+
+theorem searchAddressedArithmetic_value (accept : Nat → Bool × Nat) {hi : Nat} (positive : 0 < hi) :
+    let result := searchAddressedArithmetic accept hi
+    (result.factor,result.trials,result.trialWork) = bisectCounted accept (hi.log2+1) 1 hi := by
+  dsimp only [searchAddressedArithmetic]
+  rw [(MachineNaturalSize.runNat_spec hi).1,
+    runUsing_value _ MachineBisectionMidpoint.step_value addressedSuccessor addressedSuccessor_value]
+  exact congrArg (fun fuel => bisectCounted accept fuel 1 hi) (BinaryBoundedSampler.size_eq_width positive)
+
+def addressedArithmeticBudget (width : Nat) : Nat :=
+  MachineNaturalSize.naturalBudget width+width*(MachineBisectionMidpoint.budget width+addressedSuccessorBudget width+4)
+
+theorem searchAddressedArithmetic_paid (accept : Nat → Bool × Nat) {hi width : Nat}
+    (positive : 0 < hi) (fit : hi.size ≤ width) :
+    (searchAddressedArithmetic accept hi).controlWork ≤ addressedArithmeticBudget width := by
+  obtain ⟨size,paid⟩ := MachineNaturalSize.runNat_spec hi
+  have fuel : (MachineNaturalSize.runNat hi).1 ≤ width := size.trans_le fit
+  have work := runUsing_paid MachineBisectionMidpoint.step MachineBisectionMidpoint.step_value
+    MachineBisectionMidpoint.budget MachineBisectionMidpoint.step_paid addressedSuccessor
+    addressedSuccessor_value addressedSuccessorBudget addressedSuccessor_paid accept fit positive (Nat.le_refl hi)
+    (fuel := (MachineNaturalSize.runNat hi).1)
+  exact Nat.add_le_add (paid.trans (MachineNaturalSize.naturalBudget_mono fit)) (work.trans (Nat.mul_le_mul_right _ fuel))
+
+theorem addressedArithmeticBudget_mono {small large : Nat} (order : small ≤ large) :
+    addressedArithmeticBudget small ≤ addressedArithmeticBudget large := by
+  have size := MachineNaturalSize.naturalBudget_mono order
+  have step := MachineBisectionMidpoint.budget_mono order
+  have successor := MachineNaturalSum.naturalBudget_mono (Nat.add_le_add_right order 1)
+  unfold addressedArithmeticBudget addressedSuccessorBudget
   gcongr
 
 end DirectedFlowCutGap.MeasuredFactorBisectionControl
