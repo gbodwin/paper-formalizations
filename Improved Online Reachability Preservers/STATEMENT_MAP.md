@@ -11153,3 +11153,24 @@ failure of the shorter test for consecutive splitting. The general
 existence of a cleaned witness is a separate claim.
 
 [Counterexample for every full cutoff from seven](OnlineReachabilityPreservers/FullReturnRadiusSharpness.lean#L510) · [Sufficient radius in the full projection proof](OnlineReachabilityPreservers/CyclicSplits.lean#L1033)
+
+### Half-five cleaning with concentrated vertex mass
+
+For simple half-five-free input of mass \(M\) with positive budgets
+at most \(M\), suppose five sixths of the incidences use a set of
+at most half the original vertices. Restrict to that set and repair
+opposite partners. The aligned path split and trim leave at least
+\(41M/100\) in the dense case. On the selected vertices, each
+original vertex contributes at most one incomplete degree copy.
+The complete copies each carry at least \(\lfloor4M/n\rfloor-1\)
+incidences. All relevant copies fit the original vertex budget, and
+charging their actual count permits the lower-cap peel without a
+degree trim.
+
+The witness preserves half-five exclusion, both original budgets
+and all four original-average caps, with mass at least \(M/200\).
+There is a distinct nonempty version. The criterion allows
+opposite overlaps of arbitrary size.
+[Count complete and incomplete degree copies](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L15)
+· [Indexed vertex concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L174)
+· [Distinct nonempty vertex concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L231).
