@@ -64,10 +64,21 @@ private theorem length_ofLength {C : Type} (choices : List C) (k : Nat) :
   | zero => simp [ofLength]
   | succ k ih => simp [ofLength,List.length_flatMap,ih,pow_succ,Nat.mul_comm]
 
+private def inventoryFamilies {C : Type} (choices : List C) (cap : Nat) : List (List C) :=
+  (List.range cap).flatMap fun i => ofLength choices (i+1)
+
+private theorem mem_inventoryFamilies {C : Type} (choices : List C) (cap : Nat) (L : List C) :
+    L ∈ inventoryFamilies choices cap ↔ 0 < L.length ∧ L.length ≤ cap ∧ ∀ x ∈ L, x ∈ choices := by
+  simp only [inventoryFamilies,List.mem_flatMap,List.mem_range,mem_ofLength]
+  constructor
+  · rintro ⟨i,fit,len,all⟩
+    exact ⟨by omega,by omega,all⟩
+  · rintro ⟨nonempty,bound,all⟩
+    exact ⟨L.length-1,by omega,by omega,all⟩
+
 private def familiesWithin {n : Nat} (A : Adjacency n) (w : Weights n)
     (cap : Nat) : List (List (Finset (Edge n))) :=
-  let choices := inventory A w
-  (List.range cap).flatMap fun i => ofLength choices (i+1)
+  inventoryFamilies (inventory A w) cap
 
 private def families {n : Nat} (A : Adjacency n) (w : Weights n) : List (List (Finset (Edge n))) :=
   familiesWithin A w ((eligible A w).card+1)
@@ -76,12 +87,7 @@ private theorem mem_familiesWithin {n : Nat} (A : Adjacency n) (w : Weights n)
     (cap : Nat) (L : List (Finset (Edge n))) :
     L ∈ familiesWithin A w cap ↔ 0 < L.length ∧ L.length ≤ cap ∧
       ∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w := by
-  simp only [familiesWithin,List.mem_flatMap,List.mem_range,mem_ofLength,mem_inventory]
-  constructor
-  · rintro ⟨i,fit,len,all⟩
-    exact ⟨by omega,by omega,all⟩
-  · rintro ⟨nonempty,bound,all⟩
-    exact ⟨L.length-1,by omega,by omega,all⟩
+  simp only [familiesWithin,mem_inventoryFamilies,mem_inventory]
 
 private theorem mem_families {n : Nat} (A : Adjacency n) (w : Weights n) (L : List (Finset (Edge n))) :
     L ∈ families A w ↔ 0 < L.length ∧ L.length ≤ (eligible A w).card+1 ∧
@@ -90,29 +96,38 @@ private theorem mem_families {n : Nat} (A : Adjacency n) (w : Weights n) (L : Li
 
 def familyCount {n : Nat} (A : Adjacency n) (w : Weights n) : Nat := (families A w).length
 
-theorem familyCount_le {n : Nat} (A : Adjacency n) (w : Weights n) :
-    familyCount A w ≤ ((eligible A w).card+1)*(2^(n*n))^((eligible A w).card+1) := by
-  let limit := (eligible A w).card+1
-  have choices : (inventory A w).length ≤ 2^(n*n) := RationalExactEdgeOracle.candidates_length_le ..
-  have each (i : Nat) (member : i ∈ List.range limit) :
-      (ofLength (inventory A w) (i+1)).length ≤ (2^(n*n))^limit := by
+def inventoryFamilyCount {C : Type} (choices : List C) (cap : Nat) : Nat :=
+  (inventoryFamilies choices cap).length
+
+theorem inventoryFamilyCount_le {C : Type} {choices : List C} {q : Nat}
+    (bound : choices.length ≤ q) (positive : 0 < q) (cap : Nat) :
+    inventoryFamilyCount choices cap ≤ cap*q^cap := by
+  have each (i : Nat) (member : i ∈ List.range cap) : (ofLength choices (i+1)).length ≤ q^cap := by
     rw [length_ofLength]
-    exact (Nat.pow_le_pow_left choices _).trans
-      (Nat.pow_le_pow_right (by positivity) (Nat.succ_le_iff.mpr (List.mem_range.mp member)))
+    exact (Nat.pow_le_pow_left bound _).trans
+      (Nat.pow_le_pow_right positive (Nat.succ_le_iff.mpr (List.mem_range.mp member)))
   have added := List.sum_le_length_nsmul
-    (l := (List.range limit).map (fun i => (ofLength (inventory A w) (i+1)).length))
-    (n := (2^(n*n))^limit) (by
+    (l := (List.range cap).map (fun i => (ofLength choices (i+1)).length))
+    (n := q^cap) (by
       intro j member
       obtain ⟨i,hi,rfl⟩ := List.mem_map.mp member
       exact each i hi)
-  simpa only [familyCount,families,familiesWithin,List.length_flatMap,List.length_map,List.length_range,Nat.nsmul_eq_mul,limit]
-    using added
+  simpa only [inventoryFamilyCount,inventoryFamilies,List.length_flatMap,List.length_map,
+    List.length_range,Nat.nsmul_eq_mul] using added
+
+theorem familyCount_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    familyCount A w ≤ ((eligible A w).card+1)*(2^(n*n))^((eligible A w).card+1) :=
+  inventoryFamilyCount_le (RationalExactEdgeOracle.candidates_length_le ..) (by positivity) _
 
 private def frequency {n : Nat} (L : List (Finset (Edge n))) (e : Edge n) : ℚ≥0 :=
   (L.countP (fun X => decide (e ∈ X)) : ℚ≥0)/(L.length : ℚ≥0)
 
 def loss {n : Nat} (A : Adjacency n) (w : Weights n) (L : List (Finset (Edge n))) : ℚ≥0 :=
   (eligible A w).sup fun e => frequency L e / originalWeight A w e
+
+def searchInventoryWithin {n : Nat} (A : Adjacency n) (w : Weights n)
+    (choices : List (Finset (Edge n))) (cap : Nat) : Option (List (Finset (Edge n))) :=
+  (inventoryFamilies choices cap).minOn? (loss A w)
 
 def searchWithin {n : Nat} (A : Adjacency n) (w : Weights n) (cap : Nat) : Option (List (Finset (Edge n))) :=
   (familiesWithin A w cap).minOn? (loss A w)
@@ -135,18 +150,19 @@ private theorem weight_at_eligible {n : Nat} (A : Adjacency n) (w : Weights n) {
   have exactWeight := (originalWeight_eq A w e).trans (actualEdgeWeight_of_adj _ _ adjacent)
   exact ⟨positive,congrArg (fun r : ℝ≥0 => (r : ℝ)) exactWeight⟩
 
-theorem searchWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
-    (R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
-    (good : ∀ X ∈ R, Good A w X ∧ X ⊆ eligible A w)
+theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
+    (choices R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
+    (good : ∀ X ∈ choices, Good A w X ∧ X ⊆ eligible A w) (present : ∀ X ∈ R, X ∈ choices)
     (marginal : ∀ e ∈ eligible A w,
       (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
-    ∃ L, searchWithin A w cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
+    ∃ L, searchInventoryWithin A w choices cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
       (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
         2*(a : ℝ)*(originalWeight A w e : ℝ) := by
-  have witness := (mem_familiesWithin A w cap R).mpr ⟨nonempty,short,good⟩
+  have witness := (mem_inventoryFamilies choices cap R).mpr ⟨nonempty,short,present⟩
   obtain ⟨L,found⟩ := Option.isSome_iff_exists.mp (List.isSome_minOn?_of_mem (f := loss A w) witness)
-  obtain ⟨positive,bound,valid⟩ := (mem_familiesWithin A w cap L).mp (List.minOn?_mem found)
+  obtain ⟨positive,bound,selected⟩ := (mem_inventoryFamilies choices cap L).mp (List.minOn?_mem found)
+  have valid (X : Finset (Edge n)) (member : X ∈ L) := good X (selected X member)
   have score : loss A w L ≤ loss A w R := by
     rw [← List.minOn_eq_of_minOn?_eq_some found]
     exact List.apply_minOn_le_of_mem witness
@@ -169,6 +185,19 @@ theorem searchWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n
       (fun X occurs picked => member ((valid X occurs).2 (of_decide_eq_true picked)))
     rw [zero,Nat.cast_zero,zero_div]
     positivity
+
+theorem searchWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
+    (R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
+    (good : ∀ X ∈ R, Good A w X ∧ X ⊆ eligible A w)
+    (marginal : ∀ e ∈ eligible A w,
+      (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
+    ∃ L, searchWithin A w cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(a : ℝ)*(originalWeight A w e : ℝ) :=
+  searchInventoryWithin_of_witness A w (inventory A w) R nonempty short
+    (fun X member => (mem_inventory A w X).mp member)
+    (fun X member => (mem_inventory A w X).mpr (good X member)) marginal
 
 private theorem witness_exists {n : Nat} (A : Adjacency n) (w : Weights n) :
     let α := ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))
