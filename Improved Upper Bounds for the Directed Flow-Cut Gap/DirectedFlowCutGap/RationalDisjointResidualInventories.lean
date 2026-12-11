@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.RationalResidualComponentHorizon
-import DirectedFlowCutGap.UniformInventorySignatures
+import DirectedFlowCutGap.MeasuredInventoryStates
 
 /-! Optimize the short fixed-length cut inventory separately in each
 residual component, then align the original-demand cuts. -/
@@ -432,5 +432,83 @@ theorem cutsByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
   exact align_spec A w (Nat.succ_pos _) (blockCutsByCounts A w) (fun b => (blockCutsByCounts_spec A w b).1)
     (fun b => (blockCutsByCounts_spec A w b).2.1) (fun b => (blockCutsByCounts_spec A w b).2.2)
+
+def blockSearchByMeasuredCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    Option (List (Finset (Edge n))) × Nat :=
+  let axis := coordinates A w b
+  let candidates := blockCandidates A w b
+  MeasuredInventoryStates.minimize (present axis) candidates (componentSize A w+1) (loss A w)
+
+theorem blockSearchByMeasuredCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    ∃ L, (blockSearchByMeasuredCounts A w b).1 = some L ∧ L.length = T ∧
+      (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  let α := efg n (totalEdgeWeight (graph A) (weights w))
+  let presentAt := present (coordinates A w b)
+  let inventory := blockCandidates A w b
+  obtain ⟨R,length,projected,score⟩ := projectedWitness A w b
+  have sameScore (Q R : List (Finset (Edge n)))
+      (inStates : Q ∈ (MeasuredInventoryStates.states presentAt inventory (componentSize A w+1)).1)
+      (len : R.length = componentSize A w+1) (right : ∀ X ∈ R, X ∈ inventory)
+      (same : UniformInventorySignatures.signature presentAt Q =
+        UniformInventorySignatures.signature presentAt R) : loss A w Q = loss A w R := by
+    have q := (MeasuredInventoryStates.states_spec presentAt inventory _).1 Q inStates
+    exact column_score A w b (q.1.trans len.symm) q.2 right same
+  obtain ⟨Y,found,exactLength,all,minimal⟩ := MeasuredInventoryStates.minimize_spec presentAt inventory
+    (loss A w) sameScore length projected
+  have bound := minimal.trans (loss_le_of_marginals (a := α) A w R score)
+  have eligibleY (X : Finset (Edge n)) (member : X ∈ Y) : X ⊆ eligible A w :=
+    ((mem_blockCandidates A w b X).mp (all X member)).1.trans (blockEligible A w b)
+  refine ⟨Y,found,exactLength,all,fun e => ?_⟩
+  simpa only [exactLength] using marginal_of_loss_le A w eligibleY bound e
+
+private theorem foundByMeasuredCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockSearchByMeasuredCounts A w b).1.isSome := by
+  obtain ⟨L,result,_⟩ := blockSearchByMeasuredCounts_spec A w b
+  exact Option.isSome_of_eq_some result
+
+private def blockMeasuredCuts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (Finset (Edge n)) × Nat :=
+  let result := blockSearchByMeasuredCounts A w b
+  (result.1.get (foundByMeasuredCounts A w b),result.2)
+
+private theorem blockMeasuredCuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    let L := (blockMeasuredCuts A w b).1
+    L.length = T ∧ (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  obtain ⟨L,result,spec⟩ := blockSearchByMeasuredCounts_spec A w b
+  have chosen : (blockMeasuredCuts A w b).1 = L := Option.get_of_eq_some _ result
+  simpa only [chosen] using spec
+
+/-- Build original-demand cuts and return the recorded binary count-key fee. -/
+def cutsByMeasuredCounts {n : Nat} (A : Adjacency n) (w : Weights n) :
+    List (Finset (Edge n)) × Nat :=
+  let plans := Vector.ofFn (blockMeasuredCuts A w)
+  (align (T := componentSize A w+1) (certifiedPaid A w) (fun (b : Fin n) => plans[b.val].1)
+    (fun b => by simpa only [plans,Vector.getElem_ofFn] using (blockMeasuredCuts_spec A w b).1),
+    (plans.toList.map Prod.snd).sum)
+
+theorem cutsByMeasuredCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    let L := (cutsByMeasuredCounts A w).1
+    L.length = T ∧ (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  simpa only [cutsByMeasuredCounts,Vector.getElem_ofFn] using
+    align_spec A w (Nat.succ_pos _) (fun b => (blockMeasuredCuts A w b).1)
+      (fun b => (blockMeasuredCuts_spec A w b).1) (fun b => (blockMeasuredCuts_spec A w b).2.1)
+      (fun b => (blockMeasuredCuts_spec A w b).2.2)
+
+theorem cutsByMeasuredCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let T := componentSize A w+1
+    (cutsByMeasuredCounts A w).2 ≤ ∑ b : Fin n, T*MeasuredInventoryStates.roundBudget
+      (coordinates A w b).length ((blockCandidates A w b).length*T^(coordinates A w b).length) T := by
+  simp only [cutsByMeasuredCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
+  exact Finset.sum_le_sum fun b _ =>
+    MeasuredInventoryStates.states_steps_le (present (coordinates A w b)) (blockCandidates A w b) _
 
 end DirectedFlowCutGap.RationalDisjointResidualInventories

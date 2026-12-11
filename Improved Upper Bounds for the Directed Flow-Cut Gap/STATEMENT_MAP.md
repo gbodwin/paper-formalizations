@@ -1787,3 +1787,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Independent residual component inventories](verification/RATIONAL_DISJOINT_RESIDUAL_INVENTORIES_20261211.md) minimizes separately within each component at the common horizon, then aligns the cuts with the paid set. The sum of ordered family counts is bounded in terms of the largest residual coordinate count. The original-weight factor-two marginals and demand validity are preserved.
 
 [Residual marginal-count search](verification/RESIDUAL_SIGNATURE_SEARCH_20261211.md) adds an optimizer that keeps one reachable ordered family per marginal-count vector. Lean verifies exact minimization, original-weight marginals and cut validity, and bounds states and candidate extensions. The previous exhaustive entry remains available.
+
+[Binary marginal-count work](verification/MEASURED_RESIDUAL_COUNT_STATES_20261211.md) makes the component count-state optimizer charge canonical binary increments and comparisons between retained keys. It verifies original-demand aligned cuts and factor-two marginals, with separate terms still needed for other work.
