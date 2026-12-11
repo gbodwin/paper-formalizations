@@ -4440,6 +4440,23 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Conditional cleaning on a selected cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L223)
   · [Capped cleanup of the padded four-cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleIntervals.lean#L317).
 
+  An ordered sequence of selected graphs can solve its local
+  phase constraints separately if each new graph meets the
+  earlier union in at most one vertex incident to edges in
+  both. Translating the new potentials makes the common value
+  agree and preserves every local difference. After switching
+  signs, this combines the modular origin choices, including
+  cycles embedded on subsets of the original rows. A common
+  sign assignment and error tolerance across the pieces, together
+  with the sparse repair budget for their union, give a
+  conditional cleaner.
+
+  [Translation across one shared vertex](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L10)
+  · [Independent potential choices on graph pieces](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L45)
+  · [Combine modular origin choices](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L66)
+  · [Separate interval test for an embedded cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L102)
+  · [Conditional cleaning from local origin choices](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L131).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
