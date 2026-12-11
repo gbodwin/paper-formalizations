@@ -2054,3 +2054,11 @@ pivot solver accepts a kernel with proved row semantics and work bounds.
 bisection over supplied coordinates, a cut inventory and a positive cap.
 The bound retains the actual inventory and projected width growth. The
 unreduced products, sums and host row construction retain their ledgers.
+
+`MachineProjectedGraphFallback` instantiates the graph-derived factor and
+literal fallback with addressed bisection, pivot and terminal signs, and
+addressed rational normalization of projected rows. Lean verifies the least
+factor for accepted original graph frames and the complete unchanged
+literal cut result on every source and tape. The recorded work bound still
+uses the actual exhaustive inventory, projected field widths and the
+existing host ledgers for the unreduced arithmetic and row layout.
