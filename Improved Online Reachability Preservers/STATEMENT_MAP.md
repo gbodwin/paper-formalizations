@@ -10306,3 +10306,30 @@ mass or a frozen-cap cleaning witness exists. The two overload cases
 still require an unrestricted argument.
 
 [Indexed maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L103) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L134) · [Indexed frozen caps](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L175) · [Distinct nonempty frozen caps](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L209) · [Overload mass bound](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L248) · [Overload or cleaning at a maximum](OnlineReachabilityPreservers/IncidenceExtremalCycleCleaning.lean#L301).
+
+### Directed detours for conflicting insertion bounds
+
+A blocked comparison in an admissible family has a certificate that
+records whether it supplies the river or one of the arcs of the bridge.
+If conflicting bounds on inserting (x) prescribe opposite placements
+with endpoints (v) before (u) in the old row, their river certificates
+give directed detours (v) to (x) and (x) to (u) on other rows.
+
+When the detours' total number of arcs plus one fits the cutoff, they
+must share a supporting row in full mode. With disjoint supporting
+rows, taking the first intersection along the first detour and keeping
+the rest of the second gives an original bridge. If the first detour
+already visits (u), its prefix to (u) can be used instead.
+In half mode this prefix leaves an exception when its final arc is
+later than the original row. The visit cannot be the first or final
+step of the first detour, so the exception can arise only from cutoff
+five onward under the combined length bound.
+
+The checked cutoff-five example has two river certificates on disjoint
+supporting rows. The first passes through (u) on a later row before
+continuing to (x). Both certificates block the corresponding
+placements, and the original family is half-free at every cutoff.
+The general blocked-insertion result also records the arc-certificate,
+equal-endpoint and excessive combined length cases.
+
+[Certificate roles](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L43) · [Detour splicing](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L197) · [Blocked insertion](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L306) · [Cutoff-five exception](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L404).
