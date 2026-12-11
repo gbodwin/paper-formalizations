@@ -412,6 +412,12 @@ jobs:
       - name: Check addressed rational normalization
         if: github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MachineRationalNormalizeSmoke.lean"
+      - name: Check addressed elimination pivots and literal fallback
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: |
+          for fixture in MachinePivotEliminationSmoke MachineGraphFactorFallbackSmoke; do
+            lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/$fixture.lean"
+          done
       - &flow_recheck
         name: Recheck source identity
         run: |

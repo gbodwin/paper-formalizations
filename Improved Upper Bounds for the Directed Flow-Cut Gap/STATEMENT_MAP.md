@@ -2037,3 +2037,12 @@ fraction with addressed GCD and exact division. The unsigned and signed
 results agree with the previous normalized words and preserve the stored sign
 of zero. A degree-five bound covers the recorded addressed calls. The host
 still sequences the word calls and prepares their inputs.
+
+`MachinePivotElimination` checks the sign of each elimination pivot and final
+constant through addressed word tables. The projected rows have the reference
+decoding, with explicit row-count, width and recorded work bounds. Endpoint
+division and row differences retain their existing scalar ledger.
+`MachineGraphFactorFallback` calls the addressed terminal factor query on both
+the original and processed graph, preserves the ordered fallback cuts, and
+returns the original optional literal frame and unread tape. Its recorded
+work bound retains the exhaustive inventory in each reached factor query.
