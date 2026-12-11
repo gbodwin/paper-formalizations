@@ -7897,6 +7897,21 @@ witness using different supports.
 · [Obstruction on unchanged supports](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L100)
 · [Exact mass with deletions](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L125).
 
+For a fan with \(s\ge2\) incoming spokes and a final row listing their
+tips in arrival order, the original system has \(3s\) incidences and
+excludes every half bridge. Any full-three-free reordering of subsets of
+those same supports has mass at most \(2s+2\). At most two intact
+spokes may keep their tips on the final row, because each pair of such
+spokes must point in opposite directions at the hub. Reversing the first
+spoke and keeping just the first two tips on the final row attains the
+bound with distinct pairs that exclude every full bridge. The retained
+fraction approaches \(2/3\). This bound applies only to witnesses
+constrained to those supports.
+[Original mass and distinctness](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L28)
+· [Half exclusion at every cutoff](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L95)
+· [Upper bound with deletions](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L142)
+· [All-size witness attaining the bound](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L225).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
