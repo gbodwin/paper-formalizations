@@ -2305,6 +2305,22 @@ with either budget one above its grid value.
 · [Choose the total Hermitian degree](OnlineReachabilityPreservers/FlexibleHermitianBudgetCells.lean#L41)
 · [Literal cutoff-three witness for Hermitian budget cells](OnlineReachabilityPreservers/FlexibleHermitianBudgetCells.lean#L78).
 
+Disjoint copies replace the step \(q^5\) by \(tq^5\) for any positive
+copy count \(t\). The common length and degree stay fixed. If
+\(tq^5\le4wd\), the same cutoff-three comparison and four
+starting-average caps hold throughout the copied budget cell,
+with regular mass \(wdtq^5\).
+For example, two copies over the field of order nine give length
+81 and degree 365. The original budgets satisfy
+\(9{,}565{,}938\le n<9{,}684{,}036\) and
+\(43{,}105{,}770\le p<43{,}223{,}868\). Lean proves that none of
+these budget pairs lies in any single-field Hermitian cell
+in either orientation.
+[Disjoint copies of regular families](OnlineReachabilityPreservers/CopiedRegularBudgetCells.lean#L15)
+· [Copied Hermitian witness](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L16)
+· [Entire two-copy cell over the field of order nine](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L45)
+· [That cell excludes every single-field Hermitian cell](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L77).
+
 For simple rows, taking both orientations gives full-three exclusion
 exactly when the original incidence relation has unique pair
 incidences and no incidence triangle. At every cutoff \(k\), original incidence
