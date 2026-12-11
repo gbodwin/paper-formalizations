@@ -1767,3 +1767,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Source-length fallback work](verification/MEASURED_FALLBACK_SOURCE_BUDGET_20261211.md) bounds the sum of the literal draw and reached fallback construction counters by the input source length alone. The envelope allows exhaustive exact-factor search and exponential corridor visits. It covers recorded operations, with complete addressed-machine bit time still open.
 
 [Binary controls and checked exclusions](verification/MEASURED_FALLBACK_BINARY_CONTROLS_20261211.md) carry the original-weight fallback through measured cutoff, rate and step construction and checked exclusion-mask reads. The new literal entry returns the same complete result and retains a source-length bound on recorded fees.
+
+[Checked factor support and endpoint counts](verification/MEASURED_FALLBACK_CHECKED_SUPPORT_20261211.md) extend both literal fallback branches with charged index checks and binary endpoint counting. Lean proves the same exact factor, trial count, trial work and ordered results, with a source-length bound on recorded fees.

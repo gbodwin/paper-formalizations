@@ -26,6 +26,13 @@ private theorem value_le_maxUpTo {n cap : Nat} (small : n ≤ cap) (f : Nat → 
       · exact (ih rest).trans (le_max_right ..)
   exact bound _ (List.mem_range.mpr (Nat.lt_succ_of_le small))
 
+def tableEnvelope (length width : Nat) (fee : Nat → Nat → Nat) : Nat :=
+  maxUpTo length (fun n => maxUpTo width (fee n))
+
+theorem tableEnvelope_le {n length width bound : Nat} (dim : n ≤ length) (fits : width ≤ bound)
+    (fee : Nat → Nat → Nat) : fee n width ≤ tableEnvelope length bound fee :=
+  (value_le_maxUpTo fits (fee n)).trans (value_le_maxUpTo dim (fun j => maxUpTo bound (fee j)))
+
 private theorem demand_count {n : Nat} (A : Adjacency n) (w : Weights n) : (demands A w).length ≤ n*n := by
   unfold demands
   exact (List.length_filter_le ..).trans_eq (by simp [List.length_flatMap])

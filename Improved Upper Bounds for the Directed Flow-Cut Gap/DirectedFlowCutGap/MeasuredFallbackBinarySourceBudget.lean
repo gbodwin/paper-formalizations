@@ -18,6 +18,10 @@ private theorem controlWidth_mono {n N : Nat} (dim : n ≤ N) : controlWidth n �
   have sizes := Nat.add_le_add_right (Nat.add_le_add (Nat.size_le_size bound) (Nat.size_le_size dim)) 2
   exact Nat.add_le_add_right (Nat.mul_le_mul_left 3 sizes) 1
 
+theorem ordinaryWidth_mono {n N inputWidth : Nat} (dim : n ≤ N) :
+    ordinaryWidth n inputWidth ≤ ordinaryWidth N inputWidth :=
+  max_le_max (max_le_max le_rfl dim) (controlWidth_mono dim)
+
 private theorem visits_mono (n width k factor demands rounds : Nat) :
     Monotone (originalBudget n width k factor demands rounds) := by
   intro a b h
@@ -35,8 +39,18 @@ private theorem ordinary_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Wei
       originalEnvelopeFor originalBudget source.length (ordinaryWidth source.length source.length) := by
   have dim := (MeasuredRescaleWire.unpack_fields decoded).1
   have width : ordinaryWidth n source.length ≤ ordinaryWidth source.length source.length :=
-    max_le_max (max_le_max le_rfl dim) (controlWidth_mono dim)
+    ordinaryWidth_mono dim
   exact originalEnvelopeFor_le decoded width originalBudget (fun k f d r => visits_mono n _ k f d r)
+
+theorem ordinaryBudget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    MeasuredFallbackBinaryConstruction.ordinaryBudget A w source.length ≤ budget source.length :=
+  (ordinary_le decoded).trans (le_max_left ..)
+
+theorem processedBudget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    MeasuredFallbackConstruction.processedBudget A w source.length ≤ budget source.length :=
+  (MeasuredFallbackSourceBudget.processedBudget_le decoded).trans (le_max_right ..)
 
 theorem drawSource_paid (source tape : Bits) :
     (drawSource source tape).2 ≤ budget source.length := by

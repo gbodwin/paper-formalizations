@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.MeasuredFallbackCutEnumeration
 import DirectedFlowCutGap.MeasuredFallbackTrialRows
 import DirectedFlowCutGap.MeasuredFallbackSupport
+import DirectedFlowCutGap.MeasuredFallbackCheckedSupport
 
 /-! Assemble the exact factor query from measured closure checks and stored
 trial rows, with the same integer bisection decisions and trial count. -/
@@ -42,19 +43,22 @@ structure Result where
   setup : Nat
   trialWork : Nat
 
-def runWithSupport {n : Nat} (A : Adjacency n) (w : Weights n) (support : MeasuredFallbackSupport.Data n) : Result :=
-  let hi := support.cap
-  if hi=0 then ⟨0,0,support.scalarWork,0⟩
+private def runPrepared {n : Nat} (A : Adjacency n) (w : Weights n) (zero : Finset (Edge n))
+    (hi supportWork : Nat) : Result :=
+  if hi=0 then ⟨0,0,supportWork,0⟩
   else
     let ds := ChargedEdgeThresholdDemands.demands A w
     let empty := StoredCorridorClosure.check A ds.1 ∅
-    let upfront := support.scalarWork+ds.2+empty.2
+    let upfront := supportWork+ds.2+empty.2
     if empty.1 then ⟨0,0,upfront,0⟩
     else if hi≤2 then ⟨1,0,upfront,0⟩
     else
-      let cuts := MeasuredFallbackCutEnumeration.buildPreparedMasks A ds.1 support.zero
+      let cuts := MeasuredFallbackCutEnumeration.buildPreparedMasks A ds.1 zero
       let result := bisectCounted (trial A w cuts.1) (hi.log2+1) 1 hi
       ⟨result.1,result.2.1,upfront+cuts.2,result.2.2⟩
+
+def runWithSupport {n : Nat} (A : Adjacency n) (w : Weights n) (support : MeasuredFallbackSupport.Data n) : Result :=
+  runPrepared A w support.zero support.cap support.scalarWork
 
 def run {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
   runWithSupport A w (MeasuredFallbackSupport.build A w)
@@ -62,7 +66,7 @@ def run {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
 theorem run_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     ((run A w).factor,(run A w).calls) = leastSupportedWithCalls A w := by
   rw [← RationalInstanceEdgeFactor.leastSupportedWithBinaryWork_value]
-  unfold run runWithSupport leastSupportedWithBinaryWork
+  unfold run runWithSupport runPrepared leastSupportedWithBinaryWork
   simp only [MeasuredFallbackSupport.build_cap,ChargedEdgeThresholdDemands.demands_value,emptyCheck_value]
   split
   · rfl
@@ -77,30 +81,37 @@ theorem run_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
     (run A w).factor = RationalInstanceEdgeFactor.least A w :=
   (congrArg Prod.fst (run_value A w)).trans (RationalInstanceEdgeFactor.leastSupportedWithCalls_spec A w).1
 
-def setupBudget (n width demandCount : Nat) : Nat :=
-  n*n*(4*(width+1))+ChargedEdgeThresholdDemands.demandBudget n width+StoredCorridorClosure.checkBudget n demandCount+
+private def setupBudgetWith (n width demandCount supportWork : Nat) : Nat :=
+  supportWork+ChargedEdgeThresholdDemands.demandBudget n width+StoredCorridorClosure.checkBudget n demandCount+
     MeasuredFallbackCutEnumeration.preparedBudget n demandCount
 
-theorem run_setup_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
-    (positive : 1 ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (run A w).setup ≤ setupBudget n width (demands A w).length := by
-  let support := MeasuredFallbackSupport.build A w
+def setupBudget (n width demandCount : Nat) : Nat :=
+  setupBudgetWith n width demandCount (n*n*(4*(width+1)))
+
+private theorem runPrepared_paid {n width supportWork bound : Nat} (A : Adjacency n) (w : Weights n)
+    (zero : Finset (Edge n)) (hi : Nat) (scan : supportWork ≤ bound)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (runPrepared A w zero hi supportWork).setup ≤ setupBudgetWith n width (demands A w).length bound := by
   let ds := ChargedEdgeThresholdDemands.demands A w
-  have scan := MeasuredFallbackSupport.build_paid A w positive fit
   have listed := ChargedEdgeThresholdDemands.demands_paid A w (fun s t => fit (s,t))
   have closed := StoredCorridorClosure.check_paid A ds.1 ∅
   rw [congrArg List.length (ChargedEdgeThresholdDemands.demands_value A w)] at closed
   have upfront := Nat.add_le_add (Nat.add_le_add scan listed) closed
-  have inventory := MeasuredFallbackCutEnumeration.buildPrepared_paid A ds.1 support.zero
+  have inventory := MeasuredFallbackCutEnumeration.buildPrepared_paid A ds.1 zero
   rw [congrArg List.length (ChargedEdgeThresholdDemands.demands_value A w)] at inventory
-  dsimp only [run,runWithSupport]
+  dsimp only [runPrepared]
   split
-  · exact scan.trans (by unfold setupBudget; omega)
+  · exact scan.trans (by unfold setupBudgetWith; omega)
   · split
     · exact upfront.trans (Nat.le_add_right ..)
     · split
       · exact upfront.trans (Nat.le_add_right ..)
       · exact Nat.add_le_add upfront inventory
+
+theorem run_setup_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (run A w).setup ≤ setupBudget n width (demands A w).length :=
+  runPrepared_paid A w _ _ (MeasuredFallbackSupport.build_paid A w positive fit) fit
 
 def perTrialBudget (dimension cuts width : Nat) : Nat :=
   MeasuredFallbackTrialRows.budgetUsing dimension cuts width 7+
@@ -127,7 +138,7 @@ theorem run_trialWork_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
     let cuts := RationalInstanceEdgeFactor.supportedMinimalCutsLocal A w
     (run A w).trialWork ≤ ((endpointCap A w).log2+1)*perTrialBudget (supportDimension A w) cuts.length width := by
   have maxFactor : endpointCap A w ≤ 2^width := (RationalInstanceEdgeFactor.endpointCap_le_vertices A w).trans dimension
-  simp only [run,runWithSupport,MeasuredFallbackSupport.build_cap]
+  simp only [run,runWithSupport,runPrepared,MeasuredFallbackSupport.build_cap]
   split
   · exact Nat.zero_le _
   · split
@@ -141,5 +152,73 @@ theorem run_trialWork_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
         rw [← count]
         exact RationalInstanceEdgeFactor.bisectCounted_paidWithin (trial A w _) _ _ _ _ _ maxFactor
           (fun k hk => trial_paid A w _ k positive hk fit)
+
+def runCheckedWith {n : Nat} (A : Adjacency n) (w : Weights n)
+    (support : MeasuredFallbackCheckedSupport.Data n) : Result :=
+  let bits := MeasuredFallbackCheckedSupport.cap support
+  let limit := DirectNaturalView.decode bits.1
+  runPrepared A w support.zero limit.1 (support.work+bits.2+limit.2)
+
+def runChecked {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+  runCheckedWith A w (MeasuredFallbackCheckedSupport.build A w)
+
+private theorem runPrepared_shape {n : Nat} (A : Adjacency n) (w : Weights n)
+    (zero : Finset (Edge n)) (cap a b : Nat) :
+    let first := runPrepared A w zero cap a
+    let second := runPrepared A w zero cap b
+    (first.factor,first.calls,first.trialWork) = (second.factor,second.calls,second.trialWork) := by
+  dsimp only [runPrepared]
+  split
+  · rfl
+  · split
+    · rfl
+    · split <;> rfl
+
+theorem runChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
+    ((runChecked A w).factor,(runChecked A w).calls,(runChecked A w).trialWork) =
+      ((run A w).factor,(run A w).calls,(run A w).trialWork) := by
+  simp only [runChecked,runCheckedWith,run,runWithSupport,DirectNaturalView.decode_eq,
+    BinaryNaturalView.decode_value,MeasuredFallbackCheckedSupport.cap_value,MeasuredFallbackSupport.build_cap,
+    MeasuredFallbackCheckedSupport.build_zero]
+  exact runPrepared_shape A w _ _ _ _
+
+theorem runChecked_factor_exact {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runChecked A w).factor = RationalInstanceEdgeFactor.least A w :=
+  (congrArg Prod.fst (runChecked_shape A w)).trans (run_factor_exact A w)
+
+def checkedSupportBudget (n width : Nat) : Nat :=
+  MeasuredFallbackCheckedSupport.budget n width+MeasuredFallbackEndpointMask.budget n+16*(n+1)^2
+
+def checkedSetupBudget (n width demandCount : Nat) : Nat :=
+  setupBudgetWith n width demandCount (checkedSupportBudget n width)
+
+theorem checkedSetupBudget_le (n width demandCount : Nat) :
+    checkedSetupBudget n width demandCount ≤ setupBudget n width demandCount+checkedSupportBudget n width := by
+  unfold checkedSetupBudget setupBudget setupBudgetWith
+  omega
+
+theorem runChecked_setup_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (dim : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (runChecked A w).setup ≤ checkedSetupBudget n width (demands A w).length := by
+  let support := MeasuredFallbackCheckedSupport.build A w
+  let counted := MeasuredFallbackCheckedSupport.cap support
+  have countWidth : counted.1.length ≤ n := (MeasuredFallbackEndpointMask.run_spec _).2.1
+  have decoded : (DirectNaturalView.decode counted.1).2 ≤ 16*(n+1)^2 := by
+    rw [DirectNaturalView.decode_eq]
+    exact (BinaryNaturalView.decode_paid _).trans
+      (Nat.mul_le_mul_left 16 (Nat.pow_le_pow_left (Nat.add_le_add_right countWidth 1) 2))
+  exact runPrepared_paid A w support.zero _ (Nat.add_le_add
+    (Nat.add_le_add (MeasuredFallbackCheckedSupport.build_paid A w dim fit)
+      (MeasuredFallbackCheckedSupport.cap_paid support)) decoded) fit
+
+theorem runChecked_trialWork_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (dimension : n ≤ 2^width)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    let cuts := RationalInstanceEdgeFactor.supportedMinimalCutsLocal A w
+    (runChecked A w).trialWork ≤ ((endpointCap A w).log2+1)*perTrialBudget (supportDimension A w) cuts.length width := by
+  have same : (runChecked A w).trialWork = (run A w).trialWork :=
+    congrArg (fun (result : Nat × Nat × Nat) => result.2.2) (runChecked_shape A w)
+  rw [same]
+  exact run_trialWork_paid A w positive dimension fit
 
 end DirectedFlowCutGap.MeasuredFallbackFactorSearch
