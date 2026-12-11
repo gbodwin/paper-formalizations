@@ -4319,6 +4319,29 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Total signed-phase erasure bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L239)
   · [Cleaning with imperfect alignment](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L291).
 
+  For opposite row signs, compare each pair of reflected rank
+  sums to an aligned boundary rank. If the start sum is at
+  least that rank minus \(T\) and the end sum is at most that
+  rank plus \(T\), any forward cut with a surviving reverse has
+  an endpoint within the two-sided band of width \(T\).
+  The signed phase changes both rank sums by the same amount
+  before wrapping. Across the full cycle, the band marks each
+  occupied incidence in exactly \(\min(L,2T)\) phases. The
+  ordinary boundary band covers crossed short protected corners. For
+  an acyclic opposite row graph, it suffices that the rank sums
+  on the shared labels of each edge lie within \(T\) of a
+  common center on that edge. This lets the proof choose
+  compatible origins and signs while preserving arrival order.
+  The cleaning criterion uses the sparse row and retention
+  budgets.
+
+  [Opposite crossings meet the two-sided band](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L91)
+  · [Cover from bounded reflection error](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L143)
+  · [Exact two-sided band cost](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L265)
+  · [Cleaning from bounded error](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L290)
+  · [Construct the phases on an acyclic graph](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L327)
+  · [Cleaning from the rank spread on each edge](OnlineReachabilityPreservers/HalfSixShiftedReflectionBoundaryError.lean#L394).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
