@@ -14946,9 +14946,9 @@ With cutoff and divided lengths at least two, all output rows are distinct
 and nonempty. If these budgets and degrees fit the original limits, the
 same construction gives the four starting-average caps. It assumes a
 biregular subsystem with divisible degrees.
-[Partition into sublists](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L20)
-· [Mass-preserving path layers](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L124)
-· [Starting-average caps](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L175).
+[Partition into sublists](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L145)
+· [Mass-preserving path layers](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L315)
+· [Starting-average caps](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L366).
 
 Arbitrary finite simple incidence systems also admit an equitable
 partition into any positive number \(c\) of colors. Group the ordered
@@ -14962,6 +14962,17 @@ contributes at most one. Thus an endpoint of degree \(m\) sees either
 \(\lfloor m/c\rfloor\) or \(\lceil m/c\rceil\) incidences in every color.
 [Proper coloring at bounded degree](OnlineReachabilityPreservers/BoundedIncidenceColoring.lean#L92)
 · [Equitable coloring at arbitrary degrees](OnlineReachabilityPreservers/BoundedIncidenceColoring.lean#L276).
+
+Filtering rows in their original order turns those colors into layers
+that retain every incidence and preserve the supplied half or full
+exclusion at its given cutoff. Copy labels and rows by color. For an original endpoint of degree or length
+\(m\), exactly \(\min(c,m)\) copies are occupied. When \(m\ge c\), every
+color has a positive count. When \(m<c\), each occupied color has one
+incidence, and the colors account for all \(m\). The exact numbers of
+occupied vertices and paths are therefore the sums of these local
+minima. The formulas expose both budgets for equitable splitting.
+[Equitable path sublists and per-endpoint counts](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L195)
+· [Exact occupied support counts and bridge exclusion](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L263).
 
 ### Arrival order of shared later terminal rows
 
