@@ -15117,6 +15117,20 @@ set is empty.
 · [Exact savings identity](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L89)
 · [Bound savings by occupied selected tags](OnlineReachabilityPreservers/ForestEdgeComponentCount.lean#L138).
 
+For a given eligible set of copies at each label, any selected
+forest can be extended to a spanning forest of the eligible graph.
+All such spanning forests give the same savings, which is maximal
+among forests contained in those eligible sets.
+If each eligible set consists of occupied copies and its total
+load fits the original upper degree cap, every selected subset
+fits that cap as well. The predicted savings, the row count, the
+ordinary upper caps and the retained mass give the inputs to
+rectangle fitting and peeling for either bridge mode.
+[Extend a forest within the eligible graph](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L45)
+· [Exact savings before choosing a forest](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L93)
+· [Optimality among eligible forests](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L123)
+· [Fit the original budgets and caps](OnlineReachabilityPreservers/OptimalForestLayerChoices.lean#L156).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
