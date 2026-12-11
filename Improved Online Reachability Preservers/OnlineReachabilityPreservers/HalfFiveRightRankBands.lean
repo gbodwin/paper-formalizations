@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.FullReturnBoundaryCover
 import OnlineReachabilityPreservers.HalfFiveOppositeOnlySplit
 
 /-! Repair opposite comparisons crossing short rank intervals at the actual row cuts. -/
@@ -15,12 +16,6 @@ section RankBands
 
 variable {I V : Type*} [LinearOrder I] [Fintype I] [LinearOrder V] [Fintype V]
 
-/-- The first `span` positions of each noninitial width block. -/
-noncomputable def rightRankBandIncidences (rows : I → List V) (width span : ℕ) :
-    Finset (ListBlockIndex rows width × V) :=
-  (pieceIncidences (splitListPaths rows width) univ).filter fun a =>
-    0 < a.1.snd.val ∧ (rows a.1.fst).idxOf a.2 % width < span
-
 /-- If each original opposite comparison has short rank span, erase only
 positions immediately to the right of the path cuts. The span premise
 is needed only when the reverse comparison stays within one block. -/
@@ -33,9 +28,9 @@ theorem localOrderAdmissible_erase_rightRankBands
       (rows b).idxOf y / width = (rows b).idxOf x / width →
       (rows a).idxOf y ≤ (rows a).idxOf x + span) :
     localOrderAdmissible half k (erasePieceIncidences (splitListPaths rows width)
-      (rightRankBandIncidences rows width span)) := by
+      (widthBoundaryIncidences rows width span)) := by
   let raw := splitListPaths rows width
-  let bands := rightRankBandIncidences rows width span
+  let bands := widthBoundaryIncidences rows width span
   let kept := erasePieceIncidences raw bands
   have lift {j x y} (step : Before kept j x y) : Before rows j.fst x y :=
     listBefore_of_sublist (paths := fun j : ListBlockIndex rows width => rows j.fst)
@@ -63,85 +58,11 @@ theorem localOrderAdmissible_erase_rightRankBands
     have sameBlock : a = b := Fin.ext (xQuot.symm.trans (eq.trans yQuot))
     rw [sameBlock]
   have quotLt := (Nat.div_le_div_right forward.2.2.le).lt_of_ne neqQuot
-  have xBeforeCut := (Nat.div_lt_iff_lt_mul positive).mp quotLt
-  change (rows a.fst).idxOf x < ((rows a.fst).idxOf y / width) * width at xBeforeCut
   have reverseY := (mem_localPathBlock.mp (mem_erasePieceIncidences.mp reverse.1).1).2
   have reverseX := (mem_localPathBlock.mp (mem_erasePieceIncidences.mp reverse.2.1).1).2
   have yWithin := spanBound forward (lift reverse) quotLt (reverseY.trans reverseX.symm)
-  change (rows a.fst).idxOf y ≤ (rows a.fst).idxOf x + span at yWithin
-  have decomp := Nat.mod_add_div ((rows a.fst).idxOf y) width
-  have rightSide : (rows a.fst).idxOf y % width < span := by
-    rw [Nat.mul_comm] at xBeforeCut
-    omega
-  have noninitial : 0 < b.snd.val := yQuot ▸ (Nat.zero_le _ |>.trans_lt quotLt)
-  apply yKept
-  have atB : (rows b.fst).idxOf y % width < span := by rw [← same]; exact rightSide
-  exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,yRaw⟩,noninitial,atB⟩
-
-/-- Charge each deleted incidence to its parent row, the preceding cut,
-and its offset to the right of that cut. -/
-theorem rightRankBandIncidences_card (rows : I → List V) (width span : ℕ) :
-    (rightRankBandIncidences rows width span).card ≤ ∑ i, ((rows i).length / width) * span := by
-  let bands := rightRankBandIncidences rows width span
-  let rank (a : ListBlockIndex rows width × V) := (rows a.1.fst).idxOf a.2
-  have membership (a : bands) :
-      a.val.2 ∈ splitListPaths rows width a.val.1 ∧
-        0 < a.val.1.snd.val ∧ rank a.val % width < span := by
-    obtain ⟨raw, q, s⟩ := mem_filter.mp a.property
-    exact ⟨(mem_pieceIncidences.mp raw).2,q,s⟩
-  have quotient (a : bands) : rank a.val / width = a.val.1.snd.val :=
-    (mem_localPathBlock.mp (membership a).1).2
-  let encode (a : bands) : Σ i : I, Fin ((rows i).length / width) × Fin span :=
-    ⟨a.val.1.fst,⟨a.val.1.snd.val-1,by
-      have present := (mem_localPathBlock.mp (membership a).1).1
-      have bound : rank a.val / width ≤ (rows a.val.1.fst).length / width :=
-        Nat.div_le_div_right (List.idxOf_lt_length_of_mem present).le
-      rw [quotient a] at bound
-      have positive := (membership a).2.1
-      omega⟩,⟨rank a.val % width,(membership a).2.2⟩⟩
-  have injective : Function.Injective encode := by
-    intro a b equal
-    have sameParent : a.val.1.fst = b.val.1.fst :=
-      congrArg (fun (z : Σ i : I, Fin ((rows i).length / width) × Fin span) => z.fst) equal
-    have predecessor : a.val.1.snd.val-1 = b.val.1.snd.val-1 :=
-      congrArg (fun z => z.snd.1.val) equal
-    have sameOffset : rank a.val % width = rank b.val % width :=
-      congrArg (fun z => z.snd.2.val) equal
-    have qa := (membership a).2.1
-    have qb := (membership b).2.1
-    have sameBlock : a.val.1.snd.val = b.val.1.snd.val := by omega
-    have sameQuot := (quotient a).trans (sameBlock.trans (quotient b).symm)
-    have rankEqual : rank a.val = rank b.val := by
-      calc
-        rank a.val = rank a.val % width + width * (rank a.val / width) := (Nat.mod_add_div _ _).symm
-        _ = rank b.val % width + width * (rank b.val / width) := by rw [sameOffset,sameQuot]
-        _ = rank b.val := Nat.mod_add_div _ _
-    have sameLabel : a.val.2 = b.val.2 := by
-      apply (List.idxOf_inj (mem_localPathBlock.mp (membership a).1).1).mp
-      change (rows a.val.1.fst).idxOf a.val.2 = (rows b.val.1.fst).idxOf b.val.2 at rankEqual
-      simpa only [← sameParent] using rankEqual
-    have samePiece : a.val.1 = b.val.1 := by
-      by_contra different
-      exact splitListPaths_disjoint different sameParent (membership a).1
-        (sameLabel.symm ▸ (membership b).1)
-    exact Subtype.ext (Prod.ext samePiece sameLabel)
-  simpa [bands,Fintype.card_sigma,Fintype.card_prod] using Fintype.card_le_of_injective encode injective
-
-/-- The deletion cost scales with the span as a fraction of the block
-width, even when the last blocks are incomplete. -/
-theorem rightRankBandIncidences_width_mul_card (rows : I → List V) (width span : ℕ) :
-    width * (rightRankBandIncidences rows width span).card ≤ span * (∑ i, (rows i).length) := by
-  calc
-    _ ≤ width * (∑ i, ((rows i).length / width) * span) :=
-      Nat.mul_le_mul_left _ (rightRankBandIncidences_card rows width span)
-    _ = ∑ i, width * (((rows i).length / width) * span) := Finset.mul_sum _ _ _
-    _ ≤ ∑ i, span * (rows i).length := by
-      apply Finset.sum_le_sum
-      intro i _
-      calc
-        _ = span * (((rows i).length / width) * width) := by ring
-        _ ≤ span * (rows i).length := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
-    _ = _ := (Finset.mul_sum _ _ _).symm
+  exact yKept (mem_widthBoundaryIncidences_of_parent_span rows positive separate.symm same.symm
+    yRaw xRaw (by rw [← same]; exact forward) (by rw [← same]; exact yWithin))
 
 end RankBands
 
@@ -171,7 +92,7 @@ theorem regularization_list_frozen_through_five_of_small_crossed_rank_span
   let L := 4*M/p
   let copies := splitListVertices rows D
   let raw := listRegularizedPaths rows D L
-  let bands := rightRankBandIncidences copies L span
+  let bands := widthBoundaryIncidences copies L span
   let kept := erasePieceIncidences raw bands
   have widthD : 0 < D := (four_average_width hn dense).1
   have widthL : 0 < L := (four_average_width hp long).1
@@ -189,15 +110,9 @@ theorem regularization_list_frozen_through_five_of_small_crossed_rank_span
     intro i _
     change (splitListVertices rows D i).length = (rows i).length
     rw [← splitListVertices_project rows D i, List.length_map]
-  have bandCost : L * bands.card ≤ span * M :=
-    (rightRankBandIncidences_width_mul_card copies L span).trans_eq (by rw [copyMass])
-  have affordable : 16*bands.card ≤ M := by
-    apply (Nat.mul_le_mul_left_iff widthL).mp
-    calc
-      _ = 16*(L * bands.card) := by ring
-      _ ≤ 16*(span * M) := Nat.mul_le_mul_left _ bandCost
-      _ = (16*span)*M := by ring
-      _ ≤ L*M := Nat.mul_le_mul_right _ spanLength
+  have affordable : 16*bands.card ≤ M :=
+    (widthBoundaryIncidences_scaled_mass copies
+      (fun i => splitListVertices_simple rows D i (simple i)) spanLength).trans_eq copyMass
   have rawSimple := listRegularizedPaths_simple rows simple D L
   have accounting := erasePieceIncidences_mass_add_loss rawSimple univ bands
   have rawMass := (regularization_list_mass_caps rows simple D L widthD widthL).1

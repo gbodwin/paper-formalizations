@@ -7736,13 +7736,14 @@ still requires control of the mass lost in meeting the split conditions.
 ### Repairing short crossed comparisons at the original width
 
 After the vertex split, take consecutive row blocks of width
-\(L=\lfloor4M/p\rfloor\). Consider an opposite pair for which one
-comparison crosses a block boundary and its reverse lies inside one
-block. If the crossed comparison spans at most \(s\) original row
-positions, its later endpoint lies among the first \(s\) positions of
-its block. Delete those first positions from each noninitial block.
-This removes every crossed conflict and preserves the input bridge
-exclusion through cutoff five.
+\(L=\lfloor4M/p\rfloor\). For every opposite pair in which one
+comparison crosses a cut and its reverse stays inside one block,
+assume the ranks of the crossed endpoints differ by at most \(s\).
+Its later endpoint lies among the first \(s\) positions of its block.
+The existing boundary mask deletes those positions from every
+noninitial block. This removes every crossed conflict and preserves
+the input bridge exclusion through cutoff five, including the
+required arrival order in half mode.
 
 Charge each deletion to its row, its preceding cut, and its offset
 from the cut. Thus a row of length \(a\) contributes at most
@@ -7754,4 +7755,4 @@ caps and mass at least \(M/37\). The span condition is a sufficient
 hypothesis for this repair. The unrestricted cleaning proof still
 requires a bound or a different repair for long crossed comparisons.
 
-[Rank-band deletion](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L19) · [Preservation through cutoff five](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L27) · [Exact deletion bound](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L83) · [Width-weighted deletion bound](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L132) · [Cleaning at the original averages](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L151) · [Fitting retained sublists to the original budgets](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1032)
+[Boundary deletion](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L14) · [Preservation through cutoff five](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L22) · [Per-row deletion bound](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L30) · [Scaled deletion budget](OnlineReachabilityPreservers/FullReturnBoundaryCover.lean#L132) · [Cleaning at the original averages](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L72) · [Fitting retained sublists to the original budgets](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1032)
