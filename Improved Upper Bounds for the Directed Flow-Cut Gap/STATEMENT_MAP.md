@@ -1793,3 +1793,49 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Cached binary marginal counts](verification/CACHED_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact ordered measured output while charging one incremental update per newly extended coordinate. The state comparisons remain separately charged.
 
 [Trie lookup of binary marginal counts](verification/TRIE_RESIDUAL_COUNT_STATES_20261211.md) keeps the cached optimizer's exact ordered cuts and replaces its quadratic comparison bound with one encoded-key path per generated extension.
+
+[Binary controls and checked exclusions](verification/MEASURED_FALLBACK_BINARY_CONTROLS_20261211.md) carry the original-weight fallback through measured cutoff, rate and step construction and checked exclusion-mask reads. The new literal entry returns the same complete result and retains a source-length bound on recorded fees.
+
+[Checked factor support and endpoint counts](verification/MEASURED_FALLBACK_CHECKED_SUPPORT_20261211.md) extend both literal fallback branches with charged index checks and binary endpoint counting. Lean proves the same exact factor, trial count, trial work and ordered results, with a source-length bound on recorded fees.
+
+[Shared trial coordinates](verification/MEASURED_FALLBACK_COORDINATES_20261211.md) materialize positive support in the same order once for a reached bisection. Both literal fallback branches preserve the exact outputs, and the bound in source length includes the added coordinate preparation.
+
+[Checked trial coordinate reads](verification/MEASURED_FALLBACK_COORDINATE_READS_20261211.md) charge the reached binary index checks in both fallback paths. Lean preserves the exact rows, factor decisions and full literal output and bounds the combined recorded fees in the source length.
+
+[Binary factor bisection control](verification/MEASURED_FALLBACK_BISECTION_CONTROL_20261211.md) charges the reached iterations' fuel calculation, comparisons, midpoint arithmetic and rejection increment. The same factor, oracle calls, trial work and literal result hold in both fallback paths, with a bound in source length on the recorded fees.
+
+[Measured fallback budget dispatch](verification/MEASURED_FALLBACK_BUDGET_DISPATCH_20261211.md) records the reached vertex check and unit and near-unit preparation. The exact ordered cuts and complete literal result are preserved, including when the previous fallback is reached.
+
+[Measured residual-budget fallback dispatch](verification/MEASURED_FALLBACK_RESIDUAL_DISPATCH_20261211.md) measures the original and processed residual masses, paid mask, and singleton and residual-budget decisions. Lean preserves the complete literal result and bounds the combined recorded counters.
+
+[Measured large-budget fallback decision](verification/MEASURED_FALLBACK_LARGE_BUDGET_20261211.md) reuses the stored original mass and certified lower factor for the last fallback budget comparison. Lean preserves the reached branch, ordered result, and complete literal frame with a combined source-length bound on recorded work.
+
+[Checked fallback mass coordinates](verification/MEASURED_FALLBACK_CHECKED_MASS_20261211.md) measure the reached adjacency and weight index checks in the original and residual mass scans. The same stored fractions, guard decisions and complete literal result hold, with a combined source-length bound on recorded fees.
+
+[Shared checked short-family mass](verification/MEASURED_FALLBACK_CHECKED_SHORT_MASS_20261211.md) checks one stored mass for the ordered unit and near-unit decisions. Only the chosen short construction runs, with the same checked downstream fallback on refusal and the same complete literal output.
+
+[Binary-addressed fallback mass](verification/MEASURED_FALLBACK_BIT_ADDRESSED_DRAW_20261211.md) replaces checked host shortcuts for the measured mass reads with binary row and column walks. The same literal output and ordered cuts are preserved, with a source-length bound for the recorded work. That bound still leaves host bank materialization and other structural costs open.
+
+[Positive residual arc count](verification/RATIONAL_RESIDUAL_GUARD_DOMINANCE_20261211.md) gives a sufficient condition for the original-factor vertex-count horizon. Large-budget acceptance already implies residual acceptance when the surviving positive residual arcs are loopless. When the count condition fails, the exact residual mass can still certify the family.
+
+[Measured record-bank construction](verification/MEASURED_FALLBACK_PACKED_BANKS_20261211.md) accounts for the row and cell layout in every reached mass scan, including the source-length bound for the literal entry. Host array access and the overall addressed-machine bit bound remain open.
+
+[Sequential fallback mass traversal](verification/MEASURED_FALLBACK_SEQUENTIAL_MASS_20261211.md) scans the two record banks together and retains the exact row-major fractions. The layout and traversal together have a quadratic recorded-work bound with unchanged literal output.
+
+[Residual budget without self-loops](verification/RATIONAL_LOOPLESS_RESIDUAL_BUDGET_20261211.md) extends the original-factor compact family certificate while retaining the original total weight. The same checkpoint gives an exponential measured lower bound on the exhaustive inventory stage when reached.
+
+[Literal off-diagonal residual sampler](verification/RATIONAL_LOOPLESS_RESIDUAL_SAMPLER_20261211.md) selects the newly certified compact family on the original graph. It proves exact behavior on earlier budget routes and the finite-tape law at the original universal factor.
+
+[Measured off-diagonal residual singleton](verification/MEASURED_OFF_DIAGONAL_RESIDUAL_SINGLETON_20261211.md) returns the original-valid paid cut with the entire tape when the off-diagonal residual is subunit. The stored binary certificate and measured parser share the original mass bound.
+
+[Off-diagonal residual quotas](verification/RATIONAL_OFF_DIAGONAL_RESIDUAL_QUOTAS_20261211.md) handles unit and near-unit residuals with a positive certified lower factor by direct quota construction. It also reduces the unrestricted compact-family statement to graphs without self-loops.
+
+In the off-diagonal quota fixtures, the positive self-loop is decisive for the earlier budget refusal only in the exact-unit example. The near-unit example would still fail that earlier guard after loop removal.
+
+[Off-diagonal literal source work](verification/MEASURED_LOOPLESS_LITERAL_BUDGET_20261211.md) bounds the measured parser and certificate from the source length alone, including decoded refusals and malformed inputs.
+
+[Serialized off-diagonal singleton](verification/MEASURED_LOOPLESS_SINGLETON_WIRE_20261211.md) writes and recovers the original-order mask of an accepted deterministic cut. It reads no random bits and bounds the combined recorded work from the source length.
+
+[Paid singleton closure check](verification/MEASURED_PAID_SINGLETON_CLOSURE_20261211.md) checks the maximal paid nonloop cut against the original threshold demand list when the subunit test fails. It characterizes exactly when a subset of that certified paid set can solve every original demand and preserves the literal mask and unread tape. The proof bounds recorded validation and output charges by literal source length.
+
+[Paid closure priority and sequential fallback](verification/MEASURED_PAID_CLOSURE_SEQUENTIAL_DRAW_20261211.md) composes the checked paid mask with the prior full fallback frame, preserving the entire prior optional output on refusal and recording both reached fees.

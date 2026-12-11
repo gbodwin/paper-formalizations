@@ -330,19 +330,28 @@ theorem buildRaisedRecorded_paid (A : Adjacency n) (w : Weights n) (α : ℚ≥0
   runRecorded_closure_work_le _ _ _ (corridorRecorded_paid A (demands A w) (light A w α k)) _
 
 
-def prepare (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) : RecordedOracle (n*n) × ℕ :=
-  let built := StoredCorridorCandidates.buildReversed A D avoid
+/-- Reuse a separately prepared traversal order for every price query. -/
+def orderedOracle (A : Adjacency n) (D : List (Edge n)) (reversed : List (Edge n)) :
+    RecordedOracle (n*n) :=
   let required := RationalExactEdgeOracle.directDemandArcs A D
-  let oracle := fun prices =>
-    let result := StoredCorridorTree.executePrepared prices A D required built.1
+  fun prices =>
+    let result := StoredCorridorTree.executePrepared prices A D required reversed
     (((result.1.1.result.getD ∅).map finProdFinEquiv.toEmbedding,
       ⟨result.1.2, result.1.1.visits, result.1.1.closureChecks, result.1.1.priceChecks⟩), result.2)
-  (oracle, built.2)
+
+def prepare (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) : RecordedOracle (n*n) × ℕ :=
+  let built := StoredCorridorCandidates.buildReversed A D avoid
+  (orderedOracle A D built.1, built.2)
+
+theorem orderedOracle_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
+    orderedOracle A D (RationalExactEdgeOracle.allowedCorridorArcs A D avoid).reverse =
+      (prepare A D avoid).1 := by
+  simp only [prepare,StoredCorridorCandidates.buildReversed_value]
 
 theorem prepare_value (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
     (prepare A D avoid).1 = corridorRecorded A D avoid := by
-  funext prices
-  simp only [prepare, corridorRecorded, StoredCorridorCandidates.buildReversed_value, StoredCorridorTree.executeMeasured]
+  rw [← orderedOracle_value]
+  rfl
 
 theorem raiseWith_prepared_paid (A : Adjacency n) (w : Weights n) (D : List (Edge n)) (avoid : Finset (Edge n))
     (rounds : Nat) (cutoff rate step : Fraction) {width : Nat} (positive : 1 ≤ width)
