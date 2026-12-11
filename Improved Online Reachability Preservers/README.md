@@ -14594,4 +14594,31 @@ Otherwise splicing at that contact would give a prohibited bridge.
 These statements constrain short river certificates. The arc and
 overlong detour cases still need separate analysis.
 
-[Shortcut on the first common row](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L483) · [Conflicting bounds with disjoint detour labels](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L566) · [Choosing a conflict pair](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L614) · [Backward row without label disjointness](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L648).
+[Shortcut on the first common row](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L483) · [Conflicting bounds with disjoint detour labels](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L566) · [Choosing a conflict pair](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L614) · [Backward row without label disjointness](OnlineReachabilityPreservers/IncidenceDirectedComparisonSplicing.lean#L696).
+
+### Short directed cycles from conflicting river detours
+
+Take two river detours for strict conflicting bounds in a row. The old
+row orders the lower endpoint before the upper endpoint. When the sum
+of the two detour lengths plus one fits the cutoff, there is a directed
+closed walk of length at most \(k-2\) on their original labels and
+supporting rows. If the first detour visits the upper endpoint, its
+suffix and the second detour close the walk. Otherwise the earliest
+shared row gives the backward comparison that closes it. In half mode
+the second detour's final arc must precede the original river.
+
+A shortest nonempty closed comparison walk within prescribed label and
+row supports has distinct labels apart from its closing endpoint and
+distinct supporting rows. An interior repeated label gives a shorter
+closed subwalk. If two steps use the same row, its local order gives a
+shortcut around one of the two complementary portions of the walk.
+This yields a directed cycle using only labels and rows of the two
+detours, with no supporting row equal to the row being edited.
+
+Through cutoff five the cycle is either a pair of opposite comparisons
+on different rows or a directed row triangle. The latter has the same
+type as the triangles used in existing repair results. This conclusion
+covers strict conflicts with two river certificates whose lengths fit
+the combined bound.
+
+[Closed walk within the detours](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L167) · [Shortest cycle with supported labels and rows](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L329) · [Short cycle from conflicting rivers](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L399) · [Opposite pair or directed triangle](OnlineReachabilityPreservers/IncidenceDirectedReturnCycles.lean#L445).

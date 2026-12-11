@@ -640,35 +640,21 @@ theorem blocked_insertion_arc_or_shared_river_row {I V : Type*} [LinearOrder I] 
       (forbiddenAddedComparison_iff_river_or_arc free).mpr (Or.inl (arrives ▸ river))
     exact ⟨u,hu,u,hu,le_rfl,outward,forbidden,Or.inr (Or.inr (Or.inl rfl))⟩
 
-/-- When the upper endpoint of an insertion conflict has no opposite
-forbidden comparison, its two short river detours share a supporting
-row. At the first common row, the second detour's arrival label
-precedes the first detour's departure label. No disjointness assumption
-on the two detours' labels is needed. -/
-theorem conflicting_river_detours_share_backward_row_of_no_reverse_blocker
+/-- If the first short detour avoids the old river's terminal, the
+earliest shared supporting row must order the two steps backwards. -/
+theorem conflicting_river_detours_share_backward_row_of_terminal_outside
     {I V : Type*} [LinearOrder I] [DecidableEq V]
     {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
     (free : localOrderAdmissible half k rows) (oldRiver : Before rows i v u)
     (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
-    (short : a+b+3 ≤ k) (modeA : half = false ∨ left.arc (Fin.last a) < i)
+    (short : a+b+3 ≤ k)
     (modeB : half = false ∨ right.arc (Fin.last b) < i)
-    (noReverse : ¬ forbiddenAddedComparison half k rows i u x) :
+    (terminalOutside : ∀ j, left.vertex j ≠ u) :
     ∃ p q, left.arc p = right.arc q ∧
       (∀ s : Fin (a+1), s.val < p.val → ∀ t, left.arc s ≠ right.arc t) ∧
       (∀ s : Fin (a+1), s.val ≤ p.val → ∀ t, left.vertex s.castSucc ≠ right.vertex t) ∧
       Before rows (left.arc p) (right.vertex q.succ) (left.vertex p.castSucc) := by
   classical
-  have terminalOutside (j : Fin (a+2)) : left.vertex j ≠ u := by
-    intro hit
-    by_cases early : j.val ≤ a
-    · have suffix := left.suffix_forbids_river (k := k) j.val early (by omega) modeA
-      exact noReverse ((forbiddenAddedComparison_iff_river_or_arc free).mpr (Or.inl (hit ▸ suffix)))
-    · have last : j = Fin.last (a+1) := Fin.ext (by change j.val = a+1; have h := j.isLt; omega)
-      have eq : x = u := left.atFinish.symm.trans (last ▸ hit)
-      have impossible := congrArg Fin.val (right.distinctVertices
-        (right.atStart.trans (eq.trans right.atFinish.symm)))
-      change 0 = b+1 at impossible
-      omega
   have shared : ∃ p q, left.arc p = right.arc q := by
     obtain common | ⟨t,terminal,_,_,_,_⟩ :=
       conflicting_river_detours_share_row_or_late_terminal free oldRiver left right short modeB
@@ -701,5 +687,36 @@ theorem conflicting_river_detours_share_backward_row_of_no_reverse_blocker
   have shortcutFit : p.val+(b-q.val)+2 ≤ k := by have h := p.isLt; omega
   exact ⟨p,q,same,earliest,verticesSeparate,first_shared_river_detour_row_runs_backwards free oldRiver
     left right p q same earliest verticesSeparate shortcutFit modeB⟩
+
+/-- When the upper endpoint of an insertion conflict has no opposite
+forbidden comparison, its two short river detours share a supporting
+row. At the first common row, the second detour's arrival label
+precedes the first detour's departure label. No disjointness assumption
+on the two detours' labels is needed. -/
+theorem conflicting_river_detours_share_backward_row_of_no_reverse_blocker
+    {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {half : Bool} {k : ℕ} {i : I} {v x u : V} {a b : ℕ}
+    (free : localOrderAdmissible half k rows) (oldRiver : Before rows i v u)
+    (left : ComparisonDetour rows i v x a) (right : ComparisonDetour rows i x u b)
+    (short : a+b+3 ≤ k) (modeA : half = false ∨ left.arc (Fin.last a) < i)
+    (modeB : half = false ∨ right.arc (Fin.last b) < i)
+    (noReverse : ¬ forbiddenAddedComparison half k rows i u x) :
+    ∃ p q, left.arc p = right.arc q ∧
+      (∀ s : Fin (a+1), s.val < p.val → ∀ t, left.arc s ≠ right.arc t) ∧
+      (∀ s : Fin (a+1), s.val ≤ p.val → ∀ t, left.vertex s.castSucc ≠ right.vertex t) ∧
+      Before rows (left.arc p) (right.vertex q.succ) (left.vertex p.castSucc) := by
+  have terminalOutside (j : Fin (a+2)) : left.vertex j ≠ u := by
+    intro hit
+    by_cases early : j.val ≤ a
+    · have suffix := left.suffix_forbids_river (k := k) j.val early (by omega) modeA
+      exact noReverse ((forbiddenAddedComparison_iff_river_or_arc free).mpr (Or.inl (hit ▸ suffix)))
+    · have last : j = Fin.last (a+1) := Fin.ext (by change j.val = a+1; have h := j.isLt; omega)
+      have eq : x = u := left.atFinish.symm.trans (last ▸ hit)
+      have impossible := congrArg Fin.val (right.distinctVertices
+        (right.atStart.trans (eq.trans right.atFinish.symm)))
+      change 0 = b+1 at impossible
+      omega
+  exact conflicting_river_detours_share_backward_row_of_terminal_outside free oldRiver left right
+    short modeB terminalOutside
 
 end OnlineReachabilityPreservers
