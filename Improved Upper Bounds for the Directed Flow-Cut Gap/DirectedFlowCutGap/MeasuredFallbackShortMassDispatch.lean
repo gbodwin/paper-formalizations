@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.MeasuredFallbackCheckedMass
+import DirectedFlowCutGap.MeasuredFallbackMassBackend
 import DirectedFlowCutGap.MeasuredFallbackShortGuard
 
 /-! Check the short-family budgets using one checked mass. Only the chosen
@@ -13,6 +13,7 @@ open RationalEdgeThresholds (Weights)
 open RationalExactEdgeOracle (Edge)
 open RationalEdgeDecomposition (originalTotal)
 open RationalNearUnitEdgeFamily (NearBudget)
+open MeasuredFallbackMassBackend (Backend checked)
 
 private inductive Branch where
   | unit
@@ -66,12 +67,12 @@ private theorem eligible_value (vertices : Bits) :
   rw [eligible,(BinaryArithmetic.lessEqual_spec ..).1]
   rfl
 
-def prepare {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) × Nat :=
+def prepareUsing {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) × Nat :=
   let vertices := DirectNaturalView.encode n
   let gate := eligible vertices.1
   let header := vertices.2+gate.2
   if gate.1 then
-    let summed := MeasuredFallbackCheckedMass.build A w
+    let summed := backend.build A w
     let branch := classify vertices.1 summed.mass
     let cost := header+summed.arithmeticWork+summed.addressWork+branch.2
     match branch.1 with
@@ -84,15 +85,15 @@ def prepare {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (
     | none => (none,cost+1)
   else (none,header+1)
 
-theorem prepare_value {n width : Nat} (A : Adjacency n) (w : Weights n)
+theorem prepareUsing_value {n width : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n)
     (one : 1 ≤ width) (size : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (prepare A w).1 = (MeasuredFallbackShortGuard.prepare A w).1 := by
+    (prepareUsing backend A w).1 = (MeasuredFallbackShortGuard.prepare A w).1 := by
   let vertices := (DirectNaturalView.encode n).1
-  let mass := (MeasuredFallbackCheckedMass.build A w).mass
+  let mass := (backend.build A w).mass
   have dimension : value vertices = n := by
     simp only [vertices,DirectNaturalView.encode_eq,BinaryNaturalView.encode_value]
   have fraction : mass = (MeasuredUnitBudgetPreparation.arcMass A w).1 :=
-    congrArg Prod.fst (MeasuredFallbackCheckedMass.build_value A w)
+    congrArg Prod.fst (backend.exactValue A w)
   have total : (decode mass).value = originalTotal A w := by
     rw [fraction,MeasuredUnitBudgetPreparation.arcMass_value]
   have labeled : (classify vertices mass).1 =
@@ -107,28 +108,28 @@ theorem prepare_value {n width : Nat} (A : Adjacency n) (w : Weights n)
     have unit := (MeasuredUnitBudgetPreparation.prepare_spec A w one size fit).1
     have near := (MeasuredNearUnitEdgePreparation.prepare_spec A w one size fit).1
     by_cases unitBudget : originalTotal A w=1
-    · simp only [prepare,vertices,mass,ite_eq_left yes,labeled,ite_eq_left unitBudget,unit,eligible,positive,
+    · simp only [prepareUsing,vertices,mass,ite_eq_left yes,labeled,ite_eq_left unitBudget,unit,eligible,positive,
         true_and]
     · by_cases nearBudget : NearBudget n (originalTotal A w)
-      · simp only [prepare,vertices,mass,ite_eq_left yes,labeled,ite_eq_right unitBudget,ite_eq_left nearBudget,
+      · simp only [prepareUsing,vertices,mass,ite_eq_left yes,labeled,ite_eq_right unitBudget,ite_eq_left nearBudget,
           near,eligible,positive,true_and]
-      · simp only [prepare,vertices,mass,ite_eq_left yes,labeled,ite_eq_right unitBudget,ite_eq_right nearBudget,
+      · simp only [prepareUsing,vertices,mass,ite_eq_left yes,labeled,ite_eq_right unitBudget,ite_eq_right nearBudget,
           eligible,true_and]
   · have no := fun accepted => eligible (gate.mp accepted)
-    simp only [prepare,vertices,ite_eq_right no,eligible,false_and,ite_false]
+    simp only [prepareUsing,vertices,ite_eq_right no,eligible,false_and,ite_false]
 
 private def massWidth (n width : Nat) : Nat := n*n*(width+1)+1
 
-def budget (n width : Nat) : Nat :=
+def budgetUsing (backend : Backend) (n width : Nat) : Nat :=
   16*(width+1)^2+17*(width+3)+BinaryFractionalRows.sumBound (n*n) width+
-    MeasuredFallbackCheckedMass.budget n width+classifyBudget width (massWidth n width)+
+    backend.budget n width+classifyBudget width (massWidth n width)+
     MeasuredFallbackShortGuard.budget n width+2
 
-theorem prepare_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+theorem prepareUsing_paid {n width : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n)
     (one : 1 ≤ width) (size : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
-    (prepare A w).2 ≤ budget n width := by
+    (prepareUsing backend A w).2 ≤ budgetUsing backend n width := by
   let vertices := DirectNaturalView.encode n
-  let total := MeasuredFallbackCheckedMass.build A w
+  let total := backend.build A w
   have length : vertices.1.length ≤ width := by
     simpa only [vertices,DirectNaturalView.encode_eq,BinaryNaturalView.encode_bits,← Nat.size_eq_bits_len] using size
   have encoded : vertices.2 ≤ 16*(width+1)^2 := by
@@ -141,9 +142,9 @@ theorem prepare_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
     apply Nat.mul_le_mul_left
     simp only [List.length_cons,List.length_nil,Nat.zero_add]
     omega
-  have addresses : total.addressWork ≤ MeasuredFallbackCheckedMass.budget n width :=
-    MeasuredFallbackCheckedMass.build_paid A w size
-  have value := MeasuredFallbackCheckedMass.build_value A w
+  have addresses : total.addressWork ≤ backend.budget n width :=
+    backend.paid A w size
+  have value := backend.exactValue A w
   have mass : total.mass = (MeasuredUnitBudgetPreparation.arcMass A w).1 := congrArg Prod.fst value
   have arithmetic : total.arithmeticWork = (MeasuredUnitBudgetPreparation.arcMass A w).2 := congrArg Prod.snd value
   obtain ⟨massFit,sumFee⟩ := MeasuredUnitBudgetPreparation.arcMass_bounds A w one fit
@@ -163,14 +164,14 @@ theorem prepare_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
       | none => (none,vertices.2+(MeasuredFallbackShortMassDispatch.eligible vertices.1).2+
           total.arithmeticWork+total.addressWork+(classify vertices.1 total.mass).2+1)
       else (none,vertices.2+(MeasuredFallbackShortMassDispatch.eligible vertices.1).2+1)).2 ≤ _
-  unfold budget MeasuredFallbackShortGuard.budget
+  unfold budgetUsing MeasuredFallbackShortGuard.budget
   split
   · split <;> simp only <;> omega
   · omega
 
-theorem budget_mono {n m width wider : Nat} (vertices : n ≤ m) (fit : width ≤ wider) :
-    budget n width ≤ budget m wider := by
-  have address := MeasuredFallbackCheckedMass.budget_mono vertices fit
+theorem budgetUsing_mono {n m width wider : Nat} (backend : Backend) (vertices : n ≤ m) (fit : width ≤ wider) :
+    budgetUsing backend n width ≤ budgetUsing backend m wider := by
+  have address := backend.budgetMono vertices fit
   have old := MeasuredFallbackShortGuard.budget_mono vertices fit
   have arithmetic : BinaryFractionalRows.sumBound (n*n) width ≤ BinaryFractionalRows.sumBound (m*m) wider := by
     unfold BinaryFractionalRows.sumBound
@@ -178,7 +179,26 @@ theorem budget_mono {n m width wider : Nat} (vertices : n ≤ m) (fit : width �
   have guard : classifyBudget width (massWidth n width) ≤ classifyBudget wider (massWidth m wider) := by
     unfold classifyBudget massWidth MeasuredNearUnitEdgePreparation.checkBudget
     gcongr
-  unfold budget
+  unfold budgetUsing
   gcongr
+
+def prepare {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) × Nat :=
+  prepareUsing checked A w
+
+theorem prepare_value {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (one : 1 ≤ width) (size : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (prepare A w).1 = (MeasuredFallbackShortGuard.prepare A w).1 :=
+  prepareUsing_value checked A w one size fit
+
+def budget (n width : Nat) : Nat := budgetUsing checked n width
+
+theorem prepare_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (one : 1 ≤ width) (size : n.size ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (prepare A w).2 ≤ budget n width :=
+  prepareUsing_paid checked A w one size fit
+
+theorem budget_mono {n m width wider : Nat} (vertices : n ≤ m) (fit : width ≤ wider) :
+    budget n width ≤ budget m wider :=
+  budgetUsing_mono checked vertices fit
 
 end DirectedFlowCutGap.MeasuredFallbackShortMassDispatch

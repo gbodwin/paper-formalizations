@@ -17,6 +17,7 @@ open RationalEdgeDecomposition (originalWeight originalTotal modifiedWeight)
 open RationalResidualBudgetEdgeFamily (heavy residualTotal)
 open HeavyResidualSurplusQuota (remove)
 open MeasuredCommonArcs (maskSupport)
+open MeasuredFallbackMassBackend (Backend checked)
 
 private def threshold (lower : Nat) (positive : 0 < lower) : Fraction × Nat :=
   let denominator := DirectNaturalView.encode lower
@@ -143,32 +144,45 @@ private def buildWithMass {n : Nat} (A : Adjacency n) (w : Weights n) (lower : N
 def build {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
   buildWithMass A w lower MeasuredUnitBudgetPreparation.arcMass
 
-def buildChecked {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
+def buildUsing {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
   buildWithMass A w lower (fun residual weights =>
-    let measured := MeasuredFallbackCheckedMass.build residual weights
+    let measured := backend.build residual weights
     (measured.mass,measured.arithmeticWork+measured.addressWork))
 
-theorem buildChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) :
-    let checked := buildChecked A w lower
+theorem buildUsing_shape {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) (lower : Nat) :
+    let checked := buildUsing backend A w lower
     let old := build A w lower
     (checked.flags,checked.mass) = (old.flags,old.mass) := by
-  simp only [buildChecked,build,buildWithMass]
-  exact congrArg (fun mass => (_,mass)) (congrArg Prod.fst (MeasuredFallbackCheckedMass.build_value _ _))
+  simp only [buildUsing,build,buildWithMass]
+  exact congrArg (fun mass => (_,mass)) (congrArg Prod.fst (backend.exactValue _ _))
 
-theorem buildChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) (size : n.size ≤ width) :
-    (buildChecked A w lower).work ≤ (build A w lower).work+MeasuredFallbackCheckedMass.budget n width := by
+theorem buildUsing_work {n width : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) (lower : Nat) (size : n.size ≤ width) :
+    (buildUsing backend A w lower).work ≤ (build A w lower).work+backend.budget n width := by
   let adjusted := MeasuredFallbackProcessedWeights.build w
   let paid := scan A adjusted.1 lower
-  let measured := MeasuredFallbackCheckedMass.build paid.1.2 adjusted.1
-  have readFee : measured.addressWork ≤ MeasuredFallbackCheckedMass.budget n width :=
-    MeasuredFallbackCheckedMass.build_paid paid.1.2 adjusted.1 size
+  let measured := backend.build paid.1.2 adjusted.1
+  have readFee : measured.addressWork ≤ backend.budget n width :=
+    backend.paid paid.1.2 adjusted.1 size
   have arithmetic : measured.arithmeticWork = (MeasuredUnitBudgetPreparation.arcMass paid.1.2 adjusted.1).2 :=
-    congrArg Prod.snd (MeasuredFallbackCheckedMass.build_value paid.1.2 adjusted.1)
+    congrArg Prod.snd (backend.exactValue paid.1.2 adjusted.1)
   change adjusted.2+paid.2+(measured.arithmeticWork+measured.addressWork)+20*n*n+12*n+4 ≤
     adjusted.2+paid.2+(MeasuredUnitBudgetPreparation.arcMass paid.1.2 adjusted.1).2+20*n*n+12*n+4+
-      MeasuredFallbackCheckedMass.budget n width
+      backend.budget n width
   rw [arithmetic]
   omega
+
+def buildChecked {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) : Result n :=
+  buildUsing checked A w lower
+
+theorem buildChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) :
+    let measured := buildChecked A w lower
+    let old := build A w lower
+    (measured.flags,measured.mass) = (old.flags,old.mass) :=
+  buildUsing_shape checked A w lower
+
+theorem buildChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (lower : Nat) (size : n.size ≤ width) :
+    (buildChecked A w lower).work ≤ (build A w lower).work+MeasuredFallbackCheckedMass.budget n width :=
+  buildUsing_work checked A w lower size
 
 def adjustedWidth (n width : Nat) : Nat := MeasuredFallbackProcessedWeights.widthFor n width+4
 

@@ -14,6 +14,7 @@ open RationalExactEdgeOracle (Edge)
 open MeasuredFallbackConstruction (Result)
 open MeasuredFallbackResidualDispatch (select selectWithBudget selectWithBudget_value selectWithBudget_paid)
 open MeasuredFallbackLargeBudgetCheck (withOriginal budgetAt)
+open MeasuredFallbackMassBackend (Backend checked)
 
 private def reached {n : Nat} (A : Adjacency n) (w : Weights n)
     (checked : MeasuredFallbackResidualGuard.Result n) : Result n × Nat :=
@@ -102,37 +103,65 @@ theorem drawSource_total_paid (source tape : Bits) :
   rw [← drawSource_value source tape] at charged
   exact Nat.add_le_add charged (drawSource_paid source tape)
 
-private theorem reached_checked {n : Nat} (A : Adjacency n) (w : Weights n) :
-    reached A w (MeasuredFallbackResidualGuard.runChecked A w) =
+private theorem reached_using {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) :
+    reached A w (MeasuredFallbackResidualGuard.runUsing backend A w) =
       reached A w (MeasuredFallbackResidualGuard.run A w) := by
-  let checked := MeasuredFallbackResidualGuard.runChecked A w
+  let checked := MeasuredFallbackResidualGuard.runUsing backend A w
   let old := MeasuredFallbackResidualGuard.run A w
-  have decisions := MeasuredFallbackResidualGuard.runChecked_shape A w
+  have decisions := MeasuredFallbackResidualGuard.runUsing_shape backend A w
   have chosen : checked.singleton = old.singleton := congrArg Prod.fst decisions
   have residual : checked.useResidual = old.useResidual := congrArg Prod.snd decisions
-  have fields := MeasuredFallbackResidualMass.buildChecked_shape A w
-  have mass : (MeasuredFallbackResidualMass.buildChecked A w).mass = (MeasuredFallbackResidualMass.build A w).mass :=
+  have fields := MeasuredFallbackResidualMass.buildUsing_shape backend A w
+  have mass : (MeasuredFallbackResidualMass.buildUsing backend A w).mass = (MeasuredFallbackResidualMass.build A w).mass :=
     congrArg (fun (tuple : BinaryRational.Fraction × Bool × Nat) => tuple.1) fields
-  have lower : (MeasuredFallbackResidualMass.buildChecked A w).lower = (MeasuredFallbackResidualMass.build A w).lower :=
+  have lower : (MeasuredFallbackResidualMass.buildUsing backend A w).lower = (MeasuredFallbackResidualMass.build A w).lower :=
     congrArg (fun (tuple : BinaryRational.Fraction × Bool × Nat) => tuple.2.2) fields
   have originalMass : checked.original.mass = old.original.mass := by
     dsimp only [checked,old]
-    rw [MeasuredFallbackResidualGuard.runChecked_original,MeasuredFallbackResidualGuard.run_original,mass]
+    rw [MeasuredFallbackResidualGuard.runUsing_original,MeasuredFallbackResidualGuard.run_original,mass]
   have originalLower : checked.original.lower = old.original.lower := by
     dsimp only [checked,old]
-    rw [MeasuredFallbackResidualGuard.runChecked_original,MeasuredFallbackResidualGuard.run_original,lower]
+    rw [MeasuredFallbackResidualGuard.runUsing_original,MeasuredFallbackResidualGuard.run_original,lower]
   change reached A w checked = reached A w old
   simp only [reached,selectWithBudget,chosen,residual,withOriginal,originalMass,originalLower]
   rfl
 
-def cutsWithShort {n : Nat} (A : Adjacency n) (w : Weights n)
+private theorem reached_checked {n : Nat} (A : Adjacency n) (w : Weights n) :
+    reached A w (MeasuredFallbackResidualGuard.runChecked A w) =
+      reached A w (MeasuredFallbackResidualGuard.run A w) :=
+  reached_using checked A w
+
+def cutsWithShortUsing {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n)
     (short : Option (List (Finset (Edge n))) × Nat) : List (Finset (Edge n)) × Nat :=
   match short.1 with
   | some result => (result,short.2)
   | none =>
-    let residual := MeasuredFallbackResidualGuard.runChecked A w
+    let residual := MeasuredFallbackResidualGuard.runUsing backend A w
     let chosen := reached A w residual
     (chosen.1.cuts,short.2+residual.work+chosen.1.recorded+chosen.2)
+
+def cutsWithShort {n : Nat} (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat) : List (Finset (Edge n)) × Nat :=
+  cutsWithShortUsing checked A w short
+
+theorem cutsWithShortUsing_value {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat)
+    (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) :
+    (cutsWithShortUsing backend A w short).1 = (cuts A w).1 := by
+  cases selected : (MeasuredFallbackShortGuard.prepare A w).1
+  · simp only [cutsWithShortUsing,cuts,same,selected,reached_using]
+  · simp only [cutsWithShortUsing,cuts,same,selected]
+
+theorem cutsWithShortUsing_delta {n width cap : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n)
+    (short : Option (List (Finset (Edge n))) × Nat)
+    (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) (paid : short.2 ≤ cap) (size : n.size ≤ width) :
+    (cutsWithShortUsing backend A w short).2 ≤ (cuts A w).2+cap+2*backend.budget n width := by
+  have addresses := MeasuredFallbackResidualGuard.runUsing_work backend A w size
+  cases selected : (MeasuredFallbackShortGuard.prepare A w).1
+  · simp only [cutsWithShortUsing,cuts,same,selected,reached_using]
+    omega
+  · simp only [cutsWithShortUsing,cuts,same,selected]
+    omega
 
 def cutsChecked {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
   cutsWithShort A w (MeasuredFallbackShortGuard.prepare A w)
@@ -141,7 +170,7 @@ theorem cutsWithShort_value {n : Nat} (A : Adjacency n) (w : Weights n)
     (short : Option (List (Finset (Edge n))) × Nat)
     (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) :
     (cutsWithShort A w short).1 = (cutsChecked A w).1 := by
-  simp only [cutsWithShort,cutsChecked,same]
+  simp only [cutsWithShort,cutsWithShortUsing,cutsChecked,same]
   split <;> rfl
 
 theorem cutsWithShort_delta {n cap : Nat} (A : Adjacency n) (w : Weights n)
@@ -149,22 +178,23 @@ theorem cutsWithShort_delta {n cap : Nat} (A : Adjacency n) (w : Weights n)
     (same : short.1 = (MeasuredFallbackShortGuard.prepare A w).1) (paid : short.2 ≤ cap) :
     (cutsWithShort A w short).2 ≤ (cutsChecked A w).2+cap := by
   cases chosen : (MeasuredFallbackShortGuard.prepare A w).1 <;>
-    simp only [cutsWithShort,cutsChecked,same,chosen] <;> omega
+    simp only [cutsWithShort,cutsWithShortUsing,cutsChecked,same,chosen] <;> omega
 
 theorem cutsChecked_value {n : Nat} (A : Adjacency n) (w : Weights n) :
     (cutsChecked A w).1 = RationalOriginalEdgeSampler.cuts A w := by
   rw [← cuts_value]
   cases short : (MeasuredFallbackShortGuard.prepare A w).1
-  · simp only [cutsChecked,cutsWithShort,cuts,short,reached_checked]
-  · simp only [cutsChecked,cutsWithShort,cuts,short]
+  · simp only [cutsChecked,cutsWithShort,cutsWithShortUsing,cuts,short,reached_using]
+  · simp only [cutsChecked,cutsWithShort,cutsWithShortUsing,cuts,short]
 
 theorem cutsChecked_delta {n width : Nat} (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
     (cutsChecked A w).2 ≤ (cuts A w).2+2*MeasuredFallbackCheckedMass.budget n width := by
   have addresses := MeasuredFallbackResidualGuard.runChecked_work A w size
+  change (MeasuredFallbackResidualGuard.runUsing checked A w).work ≤ _ at addresses
   cases short : (MeasuredFallbackShortGuard.prepare A w).1
-  · simp only [cutsChecked,cutsWithShort,cuts,short,reached_checked]
+  · simp only [cutsChecked,cutsWithShort,cutsWithShortUsing,cuts,short,reached_using]
     omega
-  · simp only [cutsChecked,cutsWithShort,cuts,short,Nat.le_add_right]
+  · simp only [cutsChecked,cutsWithShort,cutsWithShortUsing,cuts,short,Nat.le_add_right]
 
 def drawCheckedSource (source tape : Bits) :=
   MeasuredGuardedAlignedDraw.drawSourceWithWork (fun A w => cutsChecked A w) source tape

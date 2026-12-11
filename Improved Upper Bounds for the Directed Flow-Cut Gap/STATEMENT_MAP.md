@@ -1785,3 +1785,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Checked fallback mass coordinates](verification/MEASURED_FALLBACK_CHECKED_MASS_20261211.md) measure the reached adjacency and weight index checks in the original and residual mass scans. The same stored fractions, guard decisions and complete literal result hold, with a combined source-length bound on recorded fees.
 
 [Shared checked short-family mass](verification/MEASURED_FALLBACK_CHECKED_SHORT_MASS_20261211.md) checks one stored mass for the ordered unit and near-unit decisions. Only the chosen short construction runs, with the same checked downstream fallback on refusal and the same complete literal output.
+
+[Binary-addressed fallback mass](verification/MEASURED_FALLBACK_BIT_ADDRESSED_DRAW_20261211.md) replaces checked host shortcuts for the measured mass reads with binary row and column walks. The same literal output and ordered cuts are preserved, with a source-length bound for the recorded work. That bound still leaves host bank materialization and other structural costs open.

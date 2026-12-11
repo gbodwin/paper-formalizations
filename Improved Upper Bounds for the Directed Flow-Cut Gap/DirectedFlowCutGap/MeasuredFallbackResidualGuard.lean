@@ -13,6 +13,7 @@ open RationalExactEdgeOracle (Edge)
 open RationalEdgeDecomposition (originalTotal)
 open RationalGuardedLargeBudgetEdgeFamily (certifiedLower)
 open MeasuredCommonArcs (maskSupport)
+open MeasuredFallbackMassBackend (Backend checked)
 
 structure Result (n : Nat) where
   singleton : Option (Finset (Edge n))
@@ -35,8 +36,11 @@ private def runWith {n : Nat} (original : MeasuredFallbackResidualMass.Result)
 def run {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
   runWith (MeasuredFallbackResidualMass.build A w) (MeasuredFallbackResidualScan.build A w)
 
+def runUsing {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) : Result n :=
+  runWith (MeasuredFallbackResidualMass.buildUsing backend A w) (MeasuredFallbackResidualScan.buildUsing backend A w)
+
 def runChecked {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
-  runWith (MeasuredFallbackResidualMass.buildChecked A w) (MeasuredFallbackResidualScan.buildChecked A w)
+  runUsing checked A w
 
 private theorem original_value {n : Nat} (initial : MeasuredFallbackResidualMass.Result)
     (lookup : Nat → MeasuredFallbackResidualScan.Result n) : (runWith initial lookup).original = initial := by
@@ -44,6 +48,10 @@ private theorem original_value {n : Nat} (initial : MeasuredFallbackResidualMass
   split
   · rfl
   · split <;> rfl
+
+theorem runUsing_original {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) :
+    (runUsing backend A w).original = MeasuredFallbackResidualMass.buildUsing backend A w :=
+  original_value _ _
 
 theorem runChecked_original {n : Nat} (A : Adjacency n) (w : Weights n) :
     (runChecked A w).original = MeasuredFallbackResidualMass.buildChecked A w :=
@@ -138,22 +146,22 @@ theorem run_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
     · change original.work+residual.work+unit.2+3 ≤ _
       omega
 
-theorem runChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
-    let checked := runChecked A w
+theorem runUsing_shape {n : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) :
+    let checked := runUsing backend A w
     let old := run A w
     (checked.singleton,checked.useResidual) = (old.singleton,old.useResidual) := by
-  let current := MeasuredFallbackResidualMass.buildChecked A w
+  let current := MeasuredFallbackResidualMass.buildUsing backend A w
   let prior := MeasuredFallbackResidualMass.build A w
-  have original := MeasuredFallbackResidualMass.buildChecked_shape A w
+  have original := MeasuredFallbackResidualMass.buildUsing_shape backend A w
   have subunit : current.subunit = prior.subunit :=
     congrArg (fun (out : Fraction × Bool × Nat) => out.2.1) original
   have lower : current.lower = prior.lower := congrArg (fun (out : Fraction × Bool × Nat) => out.2.2) original
   have mass : current.mass = prior.mass := congrArg (fun (out : Fraction × Bool × Nat) => out.1) original
-  have residual := MeasuredFallbackResidualScan.buildChecked_shape A w prior.lower
-  have flags : (MeasuredFallbackResidualScan.buildChecked A w prior.lower).flags =
+  have residual := MeasuredFallbackResidualScan.buildUsing_shape backend A w prior.lower
+  have flags : (MeasuredFallbackResidualScan.buildUsing backend A w prior.lower).flags =
       (MeasuredFallbackResidualScan.build A w prior.lower).flags :=
     congrArg (fun (out : Adjacency n × Fraction) => out.1) residual
-  have remaining : (MeasuredFallbackResidualScan.buildChecked A w prior.lower).mass =
+  have remaining : (MeasuredFallbackResidualScan.buildUsing backend A w prior.lower).mass =
       (MeasuredFallbackResidualScan.build A w prior.lower).mass :=
     congrArg (fun (out : Adjacency n × Fraction) => out.2) residual
   change ((runWith current _).singleton,(runWith current _).useResidual) =
@@ -165,22 +173,22 @@ theorem runChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
     · simp only [ite_eq_right early,ite_eq_left unit]
     · simp only [ite_eq_right early,ite_eq_right unit]
 
-theorem runChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
-    (runChecked A w).work ≤ (run A w).work+2*MeasuredFallbackCheckedMass.budget n width := by
-  let current := MeasuredFallbackResidualMass.buildChecked A w
+theorem runUsing_work {n width : Nat} (backend : Backend) (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
+    (runUsing backend A w).work ≤ (run A w).work+2*backend.budget n width := by
+  let current := MeasuredFallbackResidualMass.buildUsing backend A w
   let prior := MeasuredFallbackResidualMass.build A w
-  have original := MeasuredFallbackResidualMass.buildChecked_shape A w
+  have original := MeasuredFallbackResidualMass.buildUsing_shape backend A w
   have subunit : current.subunit = prior.subunit :=
     congrArg (fun (out : Fraction × Bool × Nat) => out.2.1) original
   have lower : current.lower = prior.lower := congrArg (fun (out : Fraction × Bool × Nat) => out.2.2) original
   have mass : current.mass = prior.mass := congrArg (fun (out : Fraction × Bool × Nat) => out.1) original
-  have originalAddress := MeasuredFallbackCheckedMass.build_paid A w size
-  have residualAddress := MeasuredFallbackResidualScan.buildChecked_work A w prior.lower size
-  have originalFee : current.work = prior.work+(MeasuredFallbackCheckedMass.build A w).addressWork :=
-    MeasuredFallbackResidualMass.buildChecked_work A w
-  have remaining : (MeasuredFallbackResidualScan.buildChecked A w prior.lower).mass =
+  have originalAddress := backend.paid A w size
+  have residualAddress := MeasuredFallbackResidualScan.buildUsing_work backend A w prior.lower size
+  have originalFee : current.work = prior.work+(backend.build A w).addressWork :=
+    MeasuredFallbackResidualMass.buildUsing_work backend A w
+  have remaining : (MeasuredFallbackResidualScan.buildUsing backend A w prior.lower).mass =
       (MeasuredFallbackResidualScan.build A w prior.lower).mass :=
-    congrArg (fun (out : Adjacency n × Fraction) => out.2) (MeasuredFallbackResidualScan.buildChecked_shape A w prior.lower)
+    congrArg (fun (out : Adjacency n × Fraction) => out.2) (MeasuredFallbackResidualScan.buildUsing_shape backend A w prior.lower)
   change (runWith current _).work ≤ (runWith prior _).work+_
   simp only [runWith,subunit,lower,mass,remaining,originalFee]
   by_cases early : prior.subunit = true
@@ -191,5 +199,15 @@ theorem runChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (size 
       omega
     · simp only [ite_eq_right early,ite_eq_right unit]
       omega
+
+theorem runChecked_shape {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let measured := runChecked A w
+    let old := run A w
+    (measured.singleton,measured.useResidual) = (old.singleton,old.useResidual) :=
+  runUsing_shape checked A w
+
+theorem runChecked_work {n width : Nat} (A : Adjacency n) (w : Weights n) (size : n.size ≤ width) :
+    (runChecked A w).work ≤ (run A w).work+2*MeasuredFallbackCheckedMass.budget n width :=
+  runUsing_work checked A w size
 
 end DirectedFlowCutGap.MeasuredFallbackResidualGuard
