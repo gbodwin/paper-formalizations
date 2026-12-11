@@ -16,20 +16,20 @@ open FiniteAmplification (probability probability_eq_sum)
 private abbrev Cut (n : ℕ) := Finset (Fin n × Fin n)
 private abbrev Result (n : ℕ) := (Cut n × Bool) × EncodedSolverBits.Tape
 
-private def ordered {n : ℕ} [NeZero n] (A : Adjacency n) : Bool :=
+def ordered {n : ℕ} [NeZero n] (A : Adjacency n) : Bool :=
   (List.finRange n).all fun s => (List.finRange n).all fun t =>
     decide (A[s.val][t.val] = true ↔ t = s+1)
 
-private theorem ordered_graph {n : ℕ} [NeZero n] {A : Adjacency n} (found : ordered A = true) :
+theorem ordered_graph {n : ℕ} [NeZero n] {A : Adjacency n} (found : ordered A = true) :
     graph A = cycle n := by
   simp only [ordered,List.all_eq_true,decide_eq_true_eq] at found
   ext s t
   exact found s (List.mem_finRange _) t (List.mem_finRange _)
 
-private def arcWeights {n : ℕ} [NeZero n] (w : Weights n) (i : Fin n) : ℚ≥0 :=
+def arcWeights {n : ℕ} [NeZero n] (w : Weights n) (i : Fin n) : ℚ≥0 :=
   (BinaryRational.decode w[i.val][(i+1).val]).value
 
-private theorem arc_weights {n : ℕ} [NeZero n] (w : Weights n) (s t : Fin n)
+theorem arc_weights {n : ℕ} [NeZero n] (w : Weights n) (s t : Fin n)
     (adjacent : (cycle n).Adj s t) :
     RationalWeightedCycleFamily.originalWeight (arcWeights w) (s,t) = weights w (s,t) := by
   change t = s+1 at adjacent
@@ -106,7 +106,7 @@ private theorem selected_draw {n : ℕ} {source : Bits} {A : Adjacency n} {w : W
     simp only [ComputedPotentialWire.selectedEdges,Option.map_some,frame,Option.bind_some,
       MeasuredPairedOutputCodec.edge_spec,MeasuredPairedCutSearch.unpack_tag,DirectDemandWire.mask_edges]
 
-private theorem uniform_count {n : ℕ} (cuts : List (Cut n)) (positive : 0 < cuts.length) (e : Fin n × Fin n) :
+theorem uniform_count {n : ℕ} (cuts : List (Cut n)) (positive : 0 < cuts.length) (e : Fin n × Fin n) :
     probability (FiniteDrawTrees.uniformDraw cuts.length positive) (fun i => e ∈ cuts.get i) =
       ((cuts.countP (fun X => decide (e ∈ X)) : ℕ) : ℝ)/cuts.length := by
   unfold FiniteDrawTrees.uniformDraw

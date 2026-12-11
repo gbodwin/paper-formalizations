@@ -1,7 +1,7 @@
 import DirectedFlowCutGap.RationalWeightedCycleFamily
 import DirectedFlowCutGap.UniformRationalCycleFactor
 
-/-! Clear the original denominators once. For a nontrivial rational
+/-! Use a common multiple of the original denominators. For a nontrivial rational
 cycle, the sum of the cleared lengths is itself a common denominator
 for the normalized lengths. -/
 namespace DirectedFlowCutGap.RationalCycleIntegerPacking

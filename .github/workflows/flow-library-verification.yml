@@ -457,7 +457,7 @@ jobs:
       - name: Check compact and addressed rational cycle construction
         if: github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: |
-          for fixture in RationalCycleIntegerPackingSmoke AddressedRationalCycleFamilySmoke; do
+          for fixture in RationalCycleIntegerPackingSmoke AddressedRationalCycleFamilySmoke AddressedRationalCycleWireSmoke; do
             lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/$fixture.lean"
           done
       - &flow_recheck
