@@ -220,6 +220,26 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/WeakComponentExactFactorSmoke.lean"
+      - name: Check the no-trial factor on small weak components
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SmallComponentsExactFactorSmoke.lean"
+      - name: Check measured weak-component preparation
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MeasuredSmallComponentsSmoke.lean"
+      - name: Check the shared threshold computation for component factors
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SharedDemandSmallComponentsSmoke.lean"
+      - name: Check the shared component factor in the paid-first sequential draw
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SmallComponentSequentialSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
