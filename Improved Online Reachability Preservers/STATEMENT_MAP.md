@@ -12732,3 +12732,37 @@ existing all-cutoff construction. No bound on individual or total overlaps
 is required. Earlier obstructions to specific splitting rules still apply.
 
 [Packing lemma](OnlineReachabilityPreservers/HalfFiveWeightedPartition.lean#L87) · [Synchronized cuts](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L582) · [Load charge](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L15)
+
+### Half-six degree splitting for arbitrary overlaps
+
+For any positive integer width D, simple indexed rows excluding half
+bridges through six admit a degree split with no additional rows. For
+input mass M, n labels and T nonempty rows, it keeps at least (M+T)/10
+incidences, gives every copy degree at most D and uses at most
+n + 2 floor(M/D) labels. Projection of each output row is an ordered
+sublist of the original. The output still excludes half bridges through
+six and distinct rows share at most one label. When the input already
+has that intersection property, the mass bound improves to M/5.
+
+At one label, divide arrivals into blocks of width D. Score each row
+by the latest river block among terminal patterns where that row is the
+second arc of the transitive triangle, using block zero by default.
+The shared-row order lemma puts the river block between the score of
+the outgoing cycle row and the score of the second triangle arc. Keep
+either the occurrences whose arrival block equals their score or a
+directed cut from arrival blocks to scores. One choice keeps at least
+a fifth. In the first case group by arrival block. In the second case
+pack each score separately in groups of at most D. If the two later
+roles share a copy, their scores coincide. The river then lies in that
+block in the first case and cannot have survived the cut in the second.
+This rules out a new terminal collision. Opposite pruning handles the
+general input before this construction.
+
+This solves the degree split in isolation. The label allowance may
+exceed n, and controlling the path lengths and all four caps together
+at half cutoff six remains open.
+
+[Directed cut](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L57)
+· [Local partition](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L140)
+· [Unique intersections](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L199)
+· [Arbitrary overlaps](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L304)
