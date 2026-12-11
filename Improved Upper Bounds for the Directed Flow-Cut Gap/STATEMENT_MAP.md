@@ -2062,3 +2062,11 @@ factor for accepted original graph frames and the complete unchanged
 literal cut result on every source and tape. The recorded work bound still
 uses the actual exhaustive inventory, projected field widths and the
 existing host ledgers for the unreduced arithmetic and row layout.
+
+`MachineAddressedGraphFallback` uses addressed word operations for raw
+projection products, sums, reciprocal cross-products, signed normalization,
+pivots and terminal signs. It preserves the least exact factor of every
+accepted original graph, and the earlier complete literal cut result for
+all sources and tapes. Its work bound retains the exhaustive inventory and
+projected widths. Trial row assembly and host orchestration retain their
+prior recorded models.
