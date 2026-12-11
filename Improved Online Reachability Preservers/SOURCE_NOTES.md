@@ -3462,10 +3462,10 @@ truncated on empty rows. In the same charge inequality, this bound
 can supply the incidence cost directly from row lengths and corner
 spans. Both output forms keep the same retention and caps.
 
-[Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1567)
-· [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1591)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1636)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1662).
+[Mark crossing corners](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1587)
+· [Charge marked positions](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1652)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1660)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1686).
 
 For rows with repeated intersections, the same mask may also
 cover opposite comparisons. When a forward pair crosses a
@@ -3481,6 +3481,20 @@ comparisons and preserves six of the eight incidences.
 · [Consecutive split with a combined cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1303)
 · [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1423)
 · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1501).
+
+Choose a separate band width \(S_i\le L\) on each source row.
+Each relevant crossing corner or opposite comparison must start
+within that band on the row where it crosses. This criterion uses
+the starting rank relative to its block boundary and applies even
+when the comparison spans several blocks. The same charge uses
+\(\sum_i S_i\lfloor(\ell_i-1)/L\rfloor\) for the erasure count,
+so rows with no relevant crossing can use width zero. Both
+retention bounds and all four caps are preserved.
+
+[Row-specific boundary mask](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1551)
+· [Charge each row separately](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1607)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1712)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1746).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

@@ -1546,13 +1546,33 @@ theorem regularization_literal_output_average_half_six_of_contiguous_corner_cove
     vertices support degree original
     (contiguousOppositeCover_of_unique (fun {i j x y} => @unique i j x y)) covers chargeBudget
 
+/-- Mark the last positions before each occupied successor block,
+using a separate band width for each source row. -/
+noncomputable def rowCornerBoundaryBands {n r : ℕ} (rows : Fin r → List (Fin n)) (L : ℕ)
+    (span : Fin r → ℕ) : Finset (Fin r × Fin n) :=
+  (pieceIncidences rows univ).filter fun cell =>
+    L-span cell.1 ≤ (rows cell.1).idxOf cell.2 % L ∧
+      L*((rows cell.1).idxOf cell.2 / L+1) < (rows cell.1).length
+
 /-- Mark the last positions before each boundary that has an occupied
 block on its right. The final block needs no mark. -/
 noncomputable def cornerBoundaryBand {n r : ℕ} (rows : Fin r → List (Fin n)) (L span : ℕ) :
     Finset (Fin r × Fin n) :=
-  (pieceIncidences rows univ).filter fun cell =>
-    L-span ≤ (rows cell.1).idxOf cell.2 % L ∧
-      L*((rows cell.1).idxOf cell.2 / L+1) < (rows cell.1).length
+  rowCornerBoundaryBands rows L (fun _ => span)
+
+private theorem next_block_boundary_le_rank {a b L : ℕ}
+    (earlier : a < b) (crossing : a/L ≠ b/L) : L*(a/L+1) ≤ b := by
+  have diff := (Nat.div_le_div_right earlier.le).lt_of_ne crossing
+  exact (Nat.mul_le_mul_left L (Nat.succ_le_of_lt diff)).trans (Nat.mul_div_le b L)
+
+private theorem mem_rowCornerBoundaryBands_of_crossing {n r L : ℕ} {rows : Fin r → List (Fin n)}
+    {span : Fin r → ℕ} {i : Fin r} {x y : Fin n} (step : Before rows i x y)
+    (crossing : (rows i).idxOf x/L ≠ (rows i).idxOf y/L)
+    (width : L-span i ≤ (rows i).idxOf x % L) :
+    (i,x) ∈ rowCornerBoundaryBands rows L span := by
+  have border := next_block_boundary_le_rank step.2.2 crossing
+  exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,step.1⟩,
+    width,border.trans_lt (List.idxOf_lt_length_of_mem step.2.1)⟩
 
 /-- The protected corner pairs are directed forward on their supporting row. -/
 theorem ThreeBridgeCornerPairOn.before {n r : ℕ} {rows : Fin r → List (Fin n)}
@@ -1573,28 +1593,24 @@ theorem cornerBoundaryBand_covers_crossing {n r L span : ℕ} (rows : Fin r → 
   have step := corner.before
   let a := (rows i).idxOf x
   let b := (rows i).idxOf y
-  have earlier : a < b := step.2.2
-  have diff : a/L < b/L := (Nat.div_le_div_right earlier.le).lt_of_ne crossing
-  have border : L*(a/L+1) ≤ b :=
-    (Nat.mul_le_mul_left _ (Nat.succ_le_of_lt diff)).trans (Nat.mul_div_le b L)
+  have border : L*(a/L+1) ≤ b := next_block_boundary_le_rank step.2.2 crossing
   have data := Nat.mod_add_div a L
   have bound := near i x y corner
   change b ≤ a+span at bound
   have width : L-span ≤ a % L := by
     rw [Nat.mul_add, Nat.mul_one] at border
     omega
-  exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,step.1⟩,
-    width,border.trans_lt (List.idxOf_lt_length_of_mem step.2.1)⟩
+  exact mem_rowCornerBoundaryBands_of_crossing step crossing width
 
 /-- Every marked incidence is charged to a boundary with an occupied
 successor block and an offset within the band. -/
-theorem cornerBoundaryBand_card_le {n r L span : ℕ} (rows : Fin r → List (Fin n))
-    (positive : 0 < L) (spanFit : span ≤ L) :
-    (cornerBoundaryBand rows L span).card ≤ span*(∑ i, ((rows i).length-1)/L) := by
+theorem rowCornerBoundaryBands_card_le {n r L : ℕ} (rows : Fin r → List (Fin n))
+    (span : Fin r → ℕ) (positive : 0 < L) (spanFit : ∀ i, span i ≤ L) :
+    (rowCornerBoundaryBands rows L span).card ≤ ∑ i, span i*(((rows i).length-1)/L) := by
   classical
-  let mask := cornerBoundaryBand rows L span
-  let Boundaries := Σ i : Fin r, Fin (((rows i).length-1)/L)
-  let charge (cell : mask) : Boundaries × Fin span := by
+  let mask := rowCornerBoundaryBands rows L span
+  let Charges := Σ i : Fin r, Fin (((rows i).length-1)/L) × Fin (span i)
+  let charge (cell : mask) : Charges := by
     let i := cell.val.1
     let rank := (rows i).idxOf cell.val.2
     have marked := (mem_filter.mp cell.property).2
@@ -1605,20 +1621,21 @@ theorem cornerBoundaryBand_card_le {n r L span : ℕ} (rows : Fin r → List (Fi
       change (rank/L+1)*L ≤ (rows i).length-1
       rw [Nat.mul_comm]
       omega
-    have lo : L-span ≤ rank % L := marked.1
+    have lo : L-span i ≤ rank % L := marked.1
     have hi : rank % L < L := Nat.mod_lt _ positive
-    exact ⟨⟨i,⟨rank/L,bound⟩⟩,⟨rank%L-(L-span),by omega⟩⟩
+    have fit := spanFit i
+    exact ⟨i,⟨⟨rank/L,bound⟩,⟨rank%L-(L-span i),by omega⟩⟩⟩
   have inj : Function.Injective charge := by
     rintro ⟨⟨i,x⟩,markedX⟩ ⟨⟨j,y⟩,markedY⟩ equal
-    have sameRow := congrArg (fun k : Boundaries × Fin span => k.1.fst) equal
+    have sameRow := congrArg (fun k : Charges => k.fst) equal
     change i = j at sameRow
     subst j
-    have sameBlock := congrArg (fun k : Boundaries × Fin span => k.1.snd.val) equal
-    have sameOffset := congrArg (fun k : Boundaries × Fin span => k.2.val) equal
+    have sameBlock := congrArg (fun k : Charges => k.snd.1.val) equal
+    have sameOffset := congrArg (fun k : Charges => k.snd.2.val) equal
     change (rows i).idxOf x/L = (rows i).idxOf y/L at sameBlock
-    change (rows i).idxOf x%L-(L-span) = (rows i).idxOf y%L-(L-span) at sameOffset
-    have loX : L-span ≤ (rows i).idxOf x%L := (mem_filter.mp markedX).2.1
-    have loY : L-span ≤ (rows i).idxOf y%L := (mem_filter.mp markedY).2.1
+    change (rows i).idxOf x%L-(L-span i) = (rows i).idxOf y%L-(L-span i) at sameOffset
+    have loX : L-span i ≤ (rows i).idxOf x%L := (mem_filter.mp markedX).2.1
+    have loY : L-span i ≤ (rows i).idxOf y%L := (mem_filter.mp markedY).2.1
     have onX : x ∈ rows i := (mem_pieceIncidences.mp (mem_filter.mp markedX).1).2
     have dx := Nat.mod_add_div ((rows i).idxOf x) L
     have dy := Nat.mod_add_div ((rows i).idxOf y) L
@@ -1627,9 +1644,16 @@ theorem cornerBoundaryBand_card_le {n r L span : ℕ} (rows : Fin r → List (Fi
       omega)
     exact Subtype.ext (Prod.ext rfl xy)
   have bound := Fintype.card_le_of_injective charge inj
-  simpa only [mask,Boundaries,Fintype.card_coe,Fintype.card_prod,Fintype.card_sigma,Fintype.card_fin,
+  simpa only [mask,Charges,Fintype.card_coe,Fintype.card_prod,Fintype.card_sigma,Fintype.card_fin,
     Nat.mul_comm] using bound
 
+/-- Every marked incidence is charged to a boundary with an occupied
+successor block and an offset within the band. -/
+theorem cornerBoundaryBand_card_le {n r L span : ℕ} (rows : Fin r → List (Fin n))
+    (positive : 0 < L) (spanFit : span ≤ L) :
+    (cornerBoundaryBand rows L span).card ≤ span*(∑ i, ((rows i).length-1)/L) := by
+  simpa only [cornerBoundaryBand, Finset.mul_sum] using
+    rowCornerBoundaryBands_card_le rows (fun _ => span) positive (fun _ => spanFit)
 
 /-- The boundary band supplies a deterministic incidence charge for the
 indexed half-six output. -/
@@ -1683,4 +1707,73 @@ theorem regularization_literal_output_average_half_six_of_corner_boundary_band
     exact Or.inl (cornerBoundaryBand_covers_crossing rows near corner crossing)
   · exact (Nat.add_le_add_right
       (Nat.mul_le_mul_left _ (cornerBoundaryBand_card_le rows positive spanFit)) _).trans chargeBudget
+/-- A separate boundary width for each row charges crossing corners and
+opposite comparisons for the indexed half-six output. -/
+theorem regularization_list_output_average_half_six_of_row_corner_boundary_bands
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (span : Fin r → ℕ) (spanFit : ∀ i, span i ≤ L)
+    (oppositeBand : ∀ i q x y, i ≠ q → Before rows i x y → Before rows q y x →
+      (rows i).idxOf x/L ≠ (rows i).idxOf y/L →
+      (rows q).idxOf y/L = (rows q).idxOf x/L →
+      L-span i ≤ (rows i).idxOf x % L)
+    (cornerBand : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x/L ≠ (rows i).idxOf y/L →
+      L-span i ≤ (rows i).idxOf x % L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*(∑ i, span i*(((rows i).length-1)/L)) + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_list_output_average_half_six_of_contiguous_corner_cover_and_opposites
+    rows simple half positive rowFit
+    vertices support degree (rowCornerBoundaryBands rows L span)
+  · intro i q x y different forward reverse crossing together
+    exact Or.inl (mem_rowCornerBoundaryBands_of_crossing forward crossing
+      (oppositeBand i q x y different forward reverse crossing together))
+  · intro i x y corner crossing
+    exact Or.inl (mem_rowCornerBoundaryBands_of_crossing corner.before crossing
+      (cornerBand i x y corner crossing))
+  · exact (Nat.add_le_add_right
+      (Nat.mul_le_mul_left _ (rowCornerBoundaryBands_card_le rows span positive spanFit)) _).trans chargeBudget
+
+/-- A separate boundary width for each row charges crossing corners and
+opposite comparisons for the distinct nonempty half-six output. -/
+theorem regularization_literal_output_average_half_six_of_row_corner_boundary_bands
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < L) (rowFit : occupiedContiguousPieceCount rows L ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (vertices : Finset (Fin n)) (support : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (span : Fin r → ℕ) (spanFit : ∀ i, span i ≤ L)
+    (oppositeBand : ∀ i q x y, i ≠ q → Before rows i x y → Before rows q y x →
+      (rows i).idxOf x/L ≠ (rows i).idxOf y/L →
+      (rows q).idxOf y/L = (rows q).idxOf x/L →
+      L-span i ≤ (rows i).idxOf x % L)
+    (cornerBand : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x/L ≠ (rows i).idxOf y/L →
+      L-span i ≤ (rows i).idxOf x % L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*(∑ i, span i*(((rows i).length-1)/L)) + 16*(D*vertices.card + L*occupiedContiguousPieceCount rows L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  apply regularization_literal_output_average_half_six_of_contiguous_corner_cover_and_opposites
+    rows simple half hn hp positive rowFit vertexMass dense pCap
+    vertices support degree (rowCornerBoundaryBands rows L span)
+  · intro i q x y different forward reverse crossing together
+    exact Or.inl (mem_rowCornerBoundaryBands_of_crossing forward crossing
+      (oppositeBand i q x y different forward reverse crossing together))
+  · intro i x y corner crossing
+    exact Or.inl (mem_rowCornerBoundaryBands_of_crossing corner.before crossing
+      (cornerBand i x y corner crossing))
+  · exact (Nat.add_le_add_right
+      (Nat.mul_le_mul_left _ (rowCornerBoundaryBands_card_le rows span positive spanFit)) _).trans chargeBudget
+
 end OnlineReachabilityPreservers
