@@ -1793,3 +1793,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Measured record-bank construction](verification/MEASURED_FALLBACK_PACKED_BANKS_20261211.md) accounts for the row and cell layout in every reached mass scan, including the source-length bound for the literal entry. Host array access and the overall addressed-machine bit bound remain open.
 
 [Sequential fallback mass traversal](verification/MEASURED_FALLBACK_SEQUENTIAL_MASS_20261211.md) scans the two record banks together and retains the exact row-major fractions. The layout and traversal together have a quadratic recorded-work bound with unchanged literal output.
+
+[Residual budget without self-loops](verification/RATIONAL_LOOPLESS_RESIDUAL_BUDGET_20261211.md) extends the original-factor compact family certificate while retaining the original total weight. The same checkpoint gives an exponential measured lower bound on the exhaustive inventory stage when reached.
