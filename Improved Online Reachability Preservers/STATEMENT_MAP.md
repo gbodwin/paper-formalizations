@@ -5301,8 +5301,8 @@ a charge for this cover and the quarter-width peeling costs gives
 a witness regular at its own averages with the specified retention.
 [Boundary rank test](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L47)
 · [Cheaper endpoint cover](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L141)
-· [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
-· [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L195)
+· [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L201)
+· [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L221)
 · [One shared return incidence](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L114)
 · [Retain 21 incidences](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L164).
 
@@ -5318,6 +5318,27 @@ only the earlier nested right-return test. Other rows may have
 interleaving pieces.
 [Three projected alternatives](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
 · [Keep three-bridge rows in one piece](OnlineReachabilityPreservers/CyclicSplits.lean#L1694).
+
+A retained simple partner-unique half-six-free family that uses at most one
+quarter of its original path budget can be packed with path width
+\(L=\lfloor3M/p\rfloor\). Assume the supplied rows participating in an
+original full three-bridge have length at most \(L\). Such rows keep
+one piece, even while other paths are cut. A nested right-return final
+incidence charges a distinct original incidence, namely the end of
+the last arc of a directed two-step return whose final row arrives
+before the row carrying the comparison that closes the triangle.
+If \(E\) counts those original incidences, \(64E\le M\) and
+\(8Dn\le9M\) for an input degree cap \(D\) pay for the output-average
+bounds. Here \(M\) is the mass of the retained input and \(p\le M\).
+The indexed witness retains at least \(M/64\) within both original
+budgets. When \(0<n\le M\) and \(p\le n^2\), a distinct nonempty
+witness retains at least \(M/1152\).
+[Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L343)
+· [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
+· [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
+· [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L30)
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L64)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L164).
 
 When two-step returns cannot switch copies, a half-six bridge from
 vertex splitting a half-six-free input projects to a directed

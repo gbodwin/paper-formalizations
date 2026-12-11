@@ -1,0 +1,187 @@
+import OnlineReachabilityPreservers.HalfSixShortThreeRowsTerminalPacking
+import OnlineReachabilityPreservers.MarkedComponentQuarterOutput
+
+/-! Charge nested returns to original incidences and fit the output-average caps. -/
+
+set_option autoImplicit false
+
+namespace OnlineReachabilityPreservers
+
+open Finset
+open scoped Sigma.Lex
+local notation "Before" => SourceAudit.BeforeIn
+
+/-- The two-step return ends on row `c`, earlier than the row of the
+comparison `t → v` that completes the directed triangle. -/
+def OriginalEarlierReturnArcTerminal {I V : Type*} [LinearOrder I] [DecidableEq V]
+    (rows : I → List V) (c : I) (t : V) : Prop :=
+  ∃ (r a : I) (v z : V), c < r ∧ r ≠ a ∧ a ≠ c ∧
+    Before rows r t v ∧ Before rows a v z ∧ Before rows c z t
+
+/-- This charge depends only on original comparisons and arrival order. -/
+noncomputable def originalEarlierReturnArcTerminals {I V : Type*}
+    [Fintype I] [LinearOrder I] [Fintype V] [DecidableEq V]
+    (rows : I → List V) : Finset (I × V) := by
+  classical
+  exact (pieceIncidences rows univ).filter fun x => OriginalEarlierReturnArcTerminal rows x.1 x.2
+
+/-- Disjoint siblings ensure that an original final-arc incidence can
+be charged by at most one final-arc piece. -/
+theorem earlierNestedReturnArcTerminals_card_le_original {I J V : Type*}
+    [LinearOrder I] [Fintype I] [LinearOrder J] [Fintype J] [LinearOrder V] [Fintype V]
+    {rows : I → List V} {pieces : J → List V} (parent : J → I) (mono : Monotone parent)
+    (steps : ∀ {i x y}, Before pieces i x y → Before rows (parent i) x y)
+    (apart : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False) :
+    (earlierNestedReturnArcTerminals rows pieces parent).card ≤ (originalEarlierReturnArcTerminals rows).card := by
+  classical
+  let project (cell : J × V) : I × V := (parent cell.1, cell.2)
+  have goes : Set.MapsTo project (earlierNestedReturnArcTerminals rows pieces parent)
+      (originalEarlierReturnArcTerminals rows) := by
+    rintro ⟨c,t⟩ on
+    obtain ⟨j,i,a,u,s,v,z,distinct,same,ia,ic,ac,outer,inner,enter,leave,first,last,earlier⟩ :=
+      mem_earlierNestedReturnArcTerminals.mp on
+    have earlyJ : parent c < parent j :=
+      (mono earlier.le).lt_of_ne (fun equal => ic (same.trans equal.symm))
+    have early : parent c < parent i := same.symm ▸ earlyJ
+    have originalLast := steps last
+    refine mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,originalLast.2.1⟩, ?_⟩
+    exact ⟨parent i,parent a,v,z,early,ia,ac,leave,steps first,originalLast⟩
+  have unique : Set.InjOn project (earlierNestedReturnArcTerminals rows pieces parent) := by
+    rintro ⟨c,t⟩ first ⟨d,s⟩ last same
+    obtain ⟨parents, rfl⟩ := Prod.mk.inj same
+    have tC : t ∈ pieces c := (mem_pieceIncidences.mp (mem_filter.mp first).1).2
+    have tD : t ∈ pieces d := (mem_pieceIncidences.mp (mem_filter.mp last).1).2
+    have equal : c = d := by
+      by_contra different
+      exact apart different parents tC tD
+    exact congrArg (·,t) equal
+  exact card_le_card_of_injOn project goes unique
+
+/-- A quarter of the original row budget, a degree cap close to the
+mean, short original full-three rows, and few earlier original return
+incidences give an output-average half-six witness with `M/64` mass.
+The input is the supplied retained partner-unique family. -/
+theorem regularization_list_output_average_half_six_of_quarter_rows_and_original_returns
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (short : ∀ b : Bridge (Before rows) 1,
+      (rows b.river).length ≤ 3*(∑ i, (rows i).length)/p ∧
+      ∀ a, (rows (b.arc a)).length ≤ 3*(∑ i, (rows i).length)/p)
+    (returnBudget : 64*(originalEarlierReturnArcTerminals rows).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  let L := 3*M/p
+  let C := L/2+1
+  have mPos : 0 < M := hp.trans_le dense
+  have widthPos : 0 < L := (Nat.le_div_iff_mul_le hp).2 (by omega : 1*p ≤ 3*M)
+  obtain ⟨sizes, pieces, proper, width, step, apart, mass, degrees, remainder, repair⟩ :=
+    exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_rows rows simple half unique widthPos short
+  let J := Σₗ i : Fin r, Fin (sizes i)
+  let parent : J → Fin r := Sigma.fst
+  let full : Finset J := univ.filter fun i => L/2 < (pieces i).length
+  have shortCount : (univ \ full).card ≤ r := by
+    have same : univ \ full = univ.filter fun i => (pieces i).length ≤ L/2 := by
+      ext i
+      simp [full]
+    rwa [same]
+  have fullMass : C*full.card ≤ M := calc
+    _ = ∑ _ ∈ full, C := by simp [Nat.mul_comm]
+    _ ≤ ∑ i ∈ full, (pieces i).length :=
+      sum_le_sum fun i h => Nat.succ_le_of_lt (mem_filter.mp h).2
+    _ ≤ ∑ i : J, (pieces i).length := sum_le_sum_of_subset (subset_univ full)
+    _ = M := mass
+  have rounded : 3*M < L*p+p := Nat.lt_mul_div_succ _ hp |>.trans_eq (by dsimp [L]; ring)
+  have size : L+1 ≤ 2*C := by dsimp [C]; omega
+  have fitFull : 3*full.card ≤ 2*p := by
+    apply Nat.le_of_mul_le_mul_right _ mPos
+    calc
+      (3*full.card)*M = (3*M)*full.card := by ring
+      _ ≤ (2*C*p)*full.card := Nat.mul_le_mul_right _ (calc
+        _ ≤ (L+1)*p := rounded.le.trans_eq (by ring)
+        _ ≤ _ := Nat.mul_le_mul_right _ size)
+      _ = (2*p)*(C*full.card) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left _ fullMass
+  have counted : Fintype.card J = (univ \ full).card + full.card := by
+    rw [← card_univ]
+    exact (card_sdiff_add_card_eq_card (subset_univ full)).symm
+  have pFit : Fintype.card J ≤ p := by rw [counted]; omega
+  have rowBudget : 4*(L*Fintype.card J) ≤ 11*M := by
+    have shortFee : 4*(L*(univ \ full).card) ≤ 3*M := calc
+      _ = L*(4*(univ \ full).card) := by ring
+      _ ≤ L*p := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ _ := Nat.div_mul_le_self _ _
+    have fullFee : L*full.card ≤ 2*M := calc
+      _ ≤ (2*C)*full.card := Nat.mul_le_mul_right _ (by omega)
+      _ = 2*(C*full.card) := by ring
+      _ ≤ _ := Nat.mul_le_mul_left _ fullMass
+    rw [counted, Nat.mul_add, Nat.mul_add]
+    omega
+  let T := earlierNestedReturnArcTerminals rows pieces parent
+  have mono : Monotone parent := by
+    intro i j on
+    rcases Sigma.Lex.le_def.mp on with ord | ⟨same, _⟩
+    · exact ord.le
+    · exact same.le
+  have hit := earlierNestedReturnArcTerminals_card_le_original parent mono
+    (fun {i x y} => @step i x y) (fun {i j x} => @apart i j x)
+  have charged : 64*T.card ≤ M := (Nat.mul_le_mul_left _ hit).trans returnBudget
+  obtain ⟨safe, ledger⟩ := repair T (fun j c t edge =>
+    Or.inr (earlierNestedReturnArcTerminals_cover rows pieces parent j c t edge))
+  let kept := erasePieceIncidences pieces T
+  have included : T ⊆ pieceIncidences pieces univ := filter_subset _ _
+  rw [inter_eq_right.mpr included] at ledger
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces T i
+  have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤ D := by
+    apply le_trans (card_le_card (show occurrences (fun i => (kept i).toFinset) v ⊆
+      occurrences (fun i => (pieces i).toFinset) v from ?_)) ((degrees v).trans_le (degree v))
+    intro i on
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp on))))
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
+    regularization_list_output_average_peel_charge_after_caps (half := true) (k := 6) (n := n) (p := p)
+      kept (fun i => (sub i).nodup (proper i)) safe (by simp) pFit
+      (fun i => (sub i).length_le.trans (width i)) keptDegree
+  have countReal : ((∑ i, (kept i).length : ℕ):ℝ) + T.card = M := by exact_mod_cast ledger
+  have dReal : (8:ℝ)*(D*n) ≤ 9*(M:ℝ) := by exact_mod_cast degreeBudget
+  have lReal : (4:ℝ)*(L*Fintype.card J) ≤ 11*(M:ℝ) := by exact_mod_cast rowBudget
+  have eReal : (64:ℝ)*T.card ≤ M := by exact_mod_cast charged
+  have enough : M ≤ 64*(∑ i, (clean i).length) := by
+    simp only [Fintype.card_fin] at retained
+    exact_mod_cast (show (M:ℝ) ≤ 64*((∑ i, (clean i).length : ℕ):ℝ) by
+      linarith only [countReal,dReal,lReal,eReal,retained])
+  have after : (∑ i, (kept i).length) + T.card = M := ledger
+  exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+
+/-- The same original-return criterion gives a distinct nonempty
+output when the ambient budgets admit distinct endpoint pairs. -/
+theorem regularization_literal_output_average_half_six_of_quarter_rows_and_original_returns
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (few : 4*r ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (short : ∀ b : Bridge (Before rows) 1,
+      (rows b.river).length ≤ 3*(∑ i, (rows i).length)/p ∧
+      ∀ a, (rows (b.arc a)).length ≤ 3*(∑ i, (rows i).length)/p)
+    (returnBudget : 64*(originalEarlierReturnArcTerminals rows).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_quarter_rows_and_original_returns
+        rows simple half unique hp few dense degree degreeBudget short returnBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+end OnlineReachabilityPreservers

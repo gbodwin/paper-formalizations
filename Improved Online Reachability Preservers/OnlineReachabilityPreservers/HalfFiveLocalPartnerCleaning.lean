@@ -336,4 +336,77 @@ theorem regularization_literal_frozen_half_five_of_local_opposite_partners {n p 
         rows (fun i => (valid i).2) free unique hn hp dense long)
   exact ⟨v,vFit,q,qFit,clean,injective,fun i => ⟨live i,simple i⟩,allowed,lower,upper,caps⟩
 
+
+/-- Partner-unique opposite comparisons can be aligned without cutting
+a row that already fits the width. The split preserves each original
+vertex degree and has at most one short remainder per original row. -/
+theorem split_of_local_opposite_partners_keeping_short_rows_intact {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 2) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧
+      AlignedOppositePieces rows pieces (fun i => i.fst) ∧
+      (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+      (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+      (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+      (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let links (i : Fin p) (x y : Fin n) :=
+    x ∈ rows i ∧ y ∈ rows i ∧ ((rows i).length ≤ L ∨
+      oppositeChunkKey rows L i x = oppositeChunkKey rows L i y)
+  have pools (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups := by
+    by_cases short : (rows i).length ≤ L
+    · let S := (rows i).toFinset
+      by_cases empty : S = ∅
+      · refine ⟨∅, ?_, ?_, ?_, ?_, ?_⟩
+        · simp [S, empty]
+        · simp
+        · simp
+        · simp
+        · intro x _ h
+          have member : x ∈ S := List.mem_toFinset.mpr h.1
+          simp [empty] at member
+      · refine ⟨{S}, ?_, ?_, ?_, ?_, ?_⟩
+        · simp [S]
+        · intro a fa b fb apart
+          have eqA := mem_singleton.mp fa
+          have eqB := mem_singleton.mp fb
+          exact (apart (eqA.trans eqB.symm)).elim
+        · intro g on
+          rw [mem_singleton.mp on]
+          exact nonempty_iff_ne_empty.mpr empty
+        · intro g on
+          rw [mem_singleton.mp on]
+          exact (List.toFinset_card_le _).trans short
+        · intro x y h
+          exact ⟨S, mem_singleton_self S, List.mem_toFinset.mpr h.1, List.mem_toFinset.mpr h.2.1⟩
+    · obtain ⟨groups, packed⟩ := exists_capped_path_partition_of_chunk_keys rows positive i
+      refine ⟨groups, packed.cover, packed.apart, packed.nonempty, packed.fits, ?_⟩
+      intro x y h
+      exact packed.together ⟨h.1, h.2.1, h.2.2.resolve_left short⟩
+  obtain ⟨sizes, pieces, pieceSimple, profile, width, mass, degrees, remainder⟩ :=
+    split_of_capped_path_partitions_preserving simple links pools
+      (fun sizes pieces => (∀ i, (pieces i).length ≤ L) →
+        AlignedOppositePieces rows pieces (fun i => i.fst) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j))
+      (fun sizes pieces pieceSimple members covers steps apart together width => by
+        have aligned := alignedOppositePieces_of_packed_chunks rows free unique positive width
+          (fun {_ _} h => covers h) (fun {_ _ _ _} same left right key =>
+            together same left right ⟨members left, same.symm ▸ members right, Or.inr key⟩)
+        refine ⟨aligned, fun {_ _ _} h => steps h, fun {_ _ _} h => apart h, ?_⟩
+        intro i j same short onI onJ
+        obtain ⟨x, left⟩ := List.exists_mem_of_ne_nil (pieces i) onI
+        obtain ⟨y, right⟩ := List.exists_mem_of_ne_nil (pieces j) onJ
+        exact together same left right ⟨members left, same.symm ▸ members right, Or.inl short⟩)
+  obtain ⟨aligned, steps, apart, intact⟩ := profile width
+  exact ⟨sizes, pieces, pieceSimple, aligned, fun {i x y} => @steps i x y, fun {i j x} => @apart i j x,
+    fun {i j} => @intact i j, width, mass, degrees, remainder⟩
+
 end OnlineReachabilityPreservers
