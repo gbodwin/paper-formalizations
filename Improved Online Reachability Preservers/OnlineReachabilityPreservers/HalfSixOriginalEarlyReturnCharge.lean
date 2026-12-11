@@ -1297,34 +1297,34 @@ private theorem contiguousOppositeCover_of_unique {n r L : ℕ} {rows : Fin r �
   intro i q x y different forward back _ _
   exact (listBefore_ne forward (unique different forward.1 back.2.1 forward.2.1 back.1)).elim
 
-/-- A consecutive split cannot form a nested return on two sibling pieces.
-A mask can also repair the crossing corner pairs and the opposite
-comparisons that would otherwise survive the split. -/
-theorem halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites
-    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+/-- For separated sibling blocks, the crossing tests depend only on
+their original block labels and surviving incidences. -/
+theorem halfSix_erase_separated_blocks_of_crossing_covers
+    {n r : ℕ} {J : Type*} [LinearOrder J] [Fintype J]
+    (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (half : HalfBridgeFree (Before rows) 6)
+    (pieces : J → List (Fin n)) (parent : J → Fin r) (mono : Monotone parent)
+    (tag : Fin r → Fin n → ℕ) (label : J → ℕ)
+    (membership : ∀ j x, x ∈ pieces j ↔ x ∈ rows (parent j) ∧ tag (parent j) x = label j)
+    (originalSub : ∀ j, (pieces j).Sublist (rows (parent j)))
+    (apart : ∀ ⦃i j x⦄, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (separated : ∀ ⦃i j⦄, i ≠ j → parent i = parent j →
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before rows (parent i) x y) ∨
+      (∀ ⦃x y⦄, x ∈ pieces i → y ∈ pieces j → Before rows (parent i) y x))
     (original : Finset (Fin r × Fin n))
-    (oppositeCover : ContiguousOppositeCover rows L original)
-    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
-      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+    (oppositeCover : ∀ i q x y, i ≠ q → Before rows i x y → Before rows q y x →
+      tag i x ≠ tag i y → tag q y = tag q x →
+      (i,x) ∈ original ∨ (i,y) ∈ original ∨ (q,y) ∈ original ∨ (q,x) ∈ original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y → tag i x ≠ tag i y →
       (i,x) ∈ original ∨ (i,y) ∈ original) :
-    let pieces := splitListPaths rows L
     ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
       HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
-      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length := by
-  let J := ListBlockIndex rows L
-  let pieces := splitListPaths rows L
-  let parent (j : J) := j.fst
-  have mono : Monotone parent := by
-    intro i j le
-    rcases Sigma.Lex.le_def.mp le with h | ⟨h,_⟩
-    · exact h.le
-    · exact h.le
-  have simplePieces (j : J) : (pieces j).Nodup := List.filter_sublist.nodup (simple (parent j))
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ j, (pieces j).length := by
+  have simplePieces (j : J) : (pieces j).Nodup := (originalSub j).nodup (simple (parent j))
   have steps {i : J} {x y : Fin n} (h : Before pieces i x y) : Before rows (parent i) x y :=
-    listBefore_of_sublist (paths := fun j : J => rows (parent j)) (simple (parent i)) List.filter_sublist h
+    listBefore_of_sublist (paths := fun j : J => rows (parent j)) (simple (parent i)) (originalSub i) h
   obtain ⟨deleted,inside,card,marked⟩ := exists_occupied_lift_of_original_incidence_mask (pieces := pieces)
-    parent original (fun {_ _ _} => splitListPaths_disjoint)
+    parent original (fun {i j x} => @apart i j x)
   let kept := erasePieceIncidences pieces deleted
   have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
   have lift {i x y} (h : Before kept i x y) : Before pieces i x y :=
@@ -1334,26 +1334,23 @@ theorem halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites
     exact (mem_erasePieceIncidences.mp on).2 ((marked i x).mpr ⟨(sub i).subset on,hit⟩)
   have sameBlock {i j : J} {x y : Fin n} (same : parent i = parent j)
       (first : x ∈ kept i) (last : y ∈ kept j)
-      (agree : (rows (parent i)).idxOf x / L = (rows (parent i)).idxOf y / L) : i = j := by
+      (agree : tag (parent i) x = tag (parent i) y) : i = j := by
     have firstOn := (sub i).subset first
-    change i.fst = j.fst at same
-    change (rows i.fst).idxOf x / L = (rows i.fst).idxOf y / L at agree
-    have dataX := mem_localPathBlock.mp firstOn
-    have dataY := mem_localPathBlock.mp ((sub j).subset last)
+    have dataX := (membership i x).mp firstOn
+    have dataY := (membership j y).mp ((sub j).subset last)
     have cross : x ∈ pieces j := by
-      apply mem_localPathBlock.mpr
-      refine ⟨same ▸ dataX.1,?_⟩
-      exact (congrArg (fun k => (rows k).idxOf x / L) same.symm).trans
-        (agree.trans ((congrArg (fun k => (rows k).idxOf y / L) same).trans dataY.2))
+      refine (membership j x).mpr ⟨same ▸ dataX.1,?_⟩
+      exact (congrArg (fun k => tag k x) same.symm).trans
+        (agree.trans ((congrArg (fun k => tag k y) same).trans dataY.2))
     by_contra different
-    exact splitListPaths_disjoint different same firstOn cross
+    exact apart different same firstOn cross
   have opposite {i j q : J} {x y : Fin n} (same : parent i = parent j) (different : parent i ≠ parent q)
       (forward : Before rows (parent i) x y) (backward : Before kept q y x)
       (left : x ∈ kept i) (right : y ∈ kept j) : i = j := by
     apply sameBlock same left right
     by_contra crossing
-    have yBlock := (mem_localPathBlock.mp ((sub q).subset backward.1)).2
-    have xBlock := (mem_localPathBlock.mp ((sub q).subset backward.2.1)).2
+    have yBlock := ((membership q y).mp ((sub q).subset backward.1)).2
+    have xBlock := ((membership q x).mp ((sub q).subset backward.2.1)).2
     rcases oppositeCover (parent i) (parent q) x y different forward (steps (lift backward)) crossing
         (yBlock.trans xBlock.symm) with hit | hit | hit | hit
     · exact unmarked left hit
@@ -1382,17 +1379,49 @@ theorem halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites
     refine halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test parent mono
       (fun {_ _ _} h => steps (lift h))
       (fun {_ _ _} different same left right =>
-        splitListPaths_disjoint different same ((sub _).subset left) ((sub _).subset right))
+        apart different same ((sub _).subset left) ((sub _).subset right))
       (fun {i j q x y} => @opposite i j q x y) half (fun old {i j} => cornerSafe old i j) ?_
     intro i j a c u v t w z different same _ _ _ outer inner start stop _ _ _
     obtain forward | reverse :=
-      contiguousBlocks_separated (paths := rows) (width := L) different same
+      separated different same
     · exact (forward ((lift outer).2.1) ((lift inner).2.1)).2.2.asymm stop.2.2
     · exact (reverse ((lift outer).1) ((lift inner).1)).2.2.asymm start.2.2
   have tally := erasePieceIncidences_mass_add_loss simplePieces univ deleted
   change (∑ i : J, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
     ∑ i : J, (pieces i).length at tally
   rw [inter_eq_right.mpr inside] at tally
+  exact ⟨deleted,inside,card,safe,tally⟩
+
+/-- A consecutive split cannot form a nested return on two sibling pieces.
+A mask can also repair the crossing corner pairs and the opposite
+comparisons that would otherwise survive the split. -/
+theorem halfSix_erase_contiguous_of_crossing_corner_cover_and_opposites
+    {n r L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6)
+    (original : Finset (Fin r × Fin n))
+    (oppositeCover : ContiguousOppositeCover rows L original)
+    (covers : ∀ i x y, ThreeBridgeCornerPairOn rows i x y →
+      (rows i).idxOf x / L ≠ (rows i).idxOf y / L →
+      (i,x) ∈ original ∨ (i,y) ∈ original) :
+    let pieces := splitListPaths rows L
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      HalfBridgeFree (Before (erasePieceIncidences pieces deleted)) 6 ∧
+      (∑ j, (erasePieceIncidences pieces deleted j).length) + deleted.card = ∑ i, (rows i).length := by
+  let J := ListBlockIndex rows L
+  let pieces := splitListPaths rows L
+  let parent (j : J) := j.fst
+  have mono : Monotone parent := by
+    intro i j le
+    rcases Sigma.Lex.le_def.mp le with h | ⟨h,_⟩
+    · exact h.le
+    · exact h.le
+  obtain ⟨deleted,inside,card,safe,tally⟩ :=
+    halfSix_erase_separated_blocks_of_crossing_covers rows simple half pieces parent mono
+      (fun i x => (rows i).idxOf x/L) (fun j => j.snd.val)
+      (fun _ _ => mem_localPathBlock) (fun _ => List.filter_sublist)
+      (fun {_ _ _} => splitListPaths_disjoint)
+      (fun {_ _} => contiguousBlocks_separated (paths := rows) (width := L))
+      original oppositeCover covers
   exact ⟨deleted,inside,card,safe,tally.trans (splitListPaths_size rows simple L)⟩
 
 /-- A consecutive split cannot form a nested return on two sibling pieces.
