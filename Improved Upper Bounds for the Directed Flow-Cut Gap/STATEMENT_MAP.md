@@ -1805,3 +1805,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 In the off-diagonal quota fixtures, the positive self-loop is decisive for the earlier budget refusal only in the exact-unit example. The near-unit example would still fail that earlier guard after loop removal.
 
 [Off-diagonal literal source work](verification/MEASURED_LOOPLESS_LITERAL_BUDGET_20261211.md) bounds the measured parser and certificate from the source length alone, including decoded refusals and malformed inputs.
+
+[Serialized off-diagonal singleton](verification/MEASURED_LOOPLESS_SINGLETON_WIRE_20261211.md) writes and recovers the original-order mask of an accepted deterministic cut. It reads no random bits and bounds the combined recorded work from the source length.
