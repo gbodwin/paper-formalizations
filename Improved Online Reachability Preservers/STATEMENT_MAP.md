@@ -9505,8 +9505,17 @@ estimate bounds the literal half maximum by both \(4bd\) and
 four starting-average caps. The restricted full family fits both
 budgets and has mass in \([M/16,M]\).
 [Independent layer and slope widths](OnlineReachabilityPreservers/WengerThreeRows.lean#L461)
-· [Half mass at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L15)
-· [Starting caps at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L220).
+· [Half mass at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L44)
+· [Starting caps at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L387).
+
+At the same minimum budget \(8192^3\), the cutoff-three result
+extends to \(5\max(n,p)\le11\min(n,p)\). The field scale is chosen
+with a tighter switch between consecutive powers of two. The full
+witness still meets the four caps at the literal half maximum's
+starting averages, fits both original budgets, and retains at least
+one sixteenth of that maximum.
+[Half mass estimate at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L71)
+· [Starting caps at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L262).
 
 For a field of order \(q\), take \(\nu\) outside the image of
 \(z\mapsto z^2+z\) and use slope \((s,t,s^2+st-\nu t^2)\).

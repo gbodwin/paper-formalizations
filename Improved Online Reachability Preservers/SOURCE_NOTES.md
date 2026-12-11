@@ -6711,8 +6711,17 @@ local-order upper bound and recurrence of Theorem 43.
   this proves both upper caps. The one restricted full-three
   family fits the original budgets and retains at least \(M/16\).
   [Independent widths and transposition](OnlineReachabilityPreservers/WengerThreeRows.lean#L461)
-  · [Half mass estimate](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L15)
-  · [Starting caps at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L220).
+  · [Half mass estimate](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L44)
+  · [Starting caps at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L387).
+
+At the same minimum budget \(8192^3\), the cutoff-three result
+extends to \(5\max(n,p)\le11\min(n,p)\). The field scale is chosen
+with a tighter switch between consecutive powers of two. The full
+witness still meets the four caps at the literal half maximum's
+starting averages, fits both original budgets, and retains at least
+one sixteenth of that maximum.
+[Half mass estimate at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L71)
+· [Starting caps at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L262).
 
   A second finite-field construction treats the exact budget pairs
   \((q^4,q^5)\) and \((q^5,q^4)\). The map \(z\mapsto z^2+z\)

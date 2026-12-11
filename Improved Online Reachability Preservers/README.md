@@ -6703,7 +6703,16 @@ conclusion at cutoff three to \(\max(n,p)\le2\min(n,p)\)
 when \(\min(n,p)\ge8192^3\). The full witness meets both budgets
 and all four starting caps, with mass in \([M/16,M]\) at the literal
 half maximum.
-[Starting-average witness at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L220).
+[Starting-average witness at ratio at most two](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L387).
+
+At the same minimum budget \(8192^3\), the cutoff-three result
+extends to \(5\max(n,p)\le11\min(n,p)\). The field scale is chosen
+with a tighter switch between consecutive powers of two. The full
+witness still meets the four caps at the literal half maximum's
+starting averages, fits both original budgets, and retains at least
+one sixteenth of that maximum.
+[Half mass estimate at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L71)
+· [Starting caps at ratio eleven fifths](OnlineReachabilityPreservers/FactorTwoFrozenFullThree.lean#L262).
 
 For a finite field of order \(q\ge5\), cutoff three also admits the
 starting-average conclusion at \((n,p)=(q^4,q^5)\) and \((q^5,q^4)\).
