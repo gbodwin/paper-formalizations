@@ -10450,34 +10450,33 @@ still measured against \(M\).
 
 [Cycle bound two below the proposed bridge](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L91) · [Safe convex split through the shorter cycle cutoff](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L250) · [Original caps after an earlier loss](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L370) · [Indexed frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L404) · [Distinct nonempty frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L432) · [Opposite pairs and directed triangles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L466).
 
-### Splitting through cutoff five with opposite comparisons excluded
+### Splitting through cutoff five with opposite comparisons across pieces excluded
 
-At cutoff five the directed-triangle restriction can be removed.
-The proposed bridge has at most four arcs. Adjacent projected
-arcs cannot have the same parent because the pieces are disjoint.
-The first and last cannot share a parent because the original
-river's direction would then be parallel or opposite to a
-comparison on that parent. Thus any remaining repeated parent
-occurs two steps apart. If the comparison needed to shortcut
-those steps ran backward, the parent would supply a comparison
-opposite to the single intervening arc.
+The row-split condition excludes an opposite pair when one comparison
+joins labels in two pieces of its row and the reverse comparison lies
+within an actual piece of another row. For rows indexed by arrival, excluding
+this configuration is equivalent to the existing conflict graph having
+no edges. Opposite pairs with both comparisons internal to pieces are
+permitted, as are directed triangles. The proof covers arbitrary
+disjoint ordered sublists as well as consecutive width blocks.
 
-An interior arc cannot use another piece of the river's parent.
-Convexity puts that piece before or after the river interval.
-With at most four arcs in the chain this forces an old parallel
-or opposite comparison. The shortened bridge therefore keeps
-the river and final parents, including the half-mode chronology.
+The projection uses the existing size-five split proof. Any bridge on
+the pieces would project to a bridge with the same length and labels and
+with each arc and river assigned to its parent row. The original exclusion
+of parallel comparisons and the crossed-comparison condition ensure that
+these parent rows are distinct. Keeping pieces in parent arrival order
+preserves the required final-arc chronology in half mode. An incidence
+deletion covering the edges of the crossed-comparison graph suffices for
+this projection in both bridge modes through cutoff five.
 
-In half mode, the vertex split needs only the exclusion of
-projected returns of length at most two, which follows from
-excluding opposite comparisons. Full exclusion is already
-preserved by vertex splitting. With both splits available, the original
-budgets and caps are attained with mass at least \(M/16\) in
-both bridge modes through cutoff five. The literal version
-uses cutoff at least two. After earlier deletions, the same
-proof uses the original-average margin \(8(r+2)M \le 9rK\) when
-the surviving rows of mass \(K\) have no opposite comparisons.
-Applying this cleaning to unrestricted inputs still requires
-controlling the mass lost when removing opposite comparisons.
+For frozen cleaning, the criterion concerns the actual width blocks after
+vertex splitting. In half mode the vertex split separately needs the
+absence of a return of length at most \(k-3\) between distinct copies of the
+same label. Full exclusion is preserved by vertex splitting. With surviving mass \(K\) and original mass
+\(M\), the original budgets and all four caps are attained with mass
+at least \(M/r\) under \(8(r+2)M \le 9rK\). The earlier indexed and distinct nonempty
+results follow from excluding all opposite comparisons, with retention
+\(M/16\) at the original mass. The unrestricted original-average result
+still requires control of the mass lost in meeting the split conditions.
 
-[Projection of a split bridge](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L18) · [Consecutive width blocks](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L222) · [Original caps after an earlier loss](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L245) · [Indexed cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L282) · [Distinct nonempty cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L296).
+[Exact conflict graph](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L21) · [Projection preserving every row and label](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L45) · [Cut-conflict deletion](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L98) · [Consecutive width blocks](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L134) · [Cleaning with the copied-piece condition](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L296) · [Opposite-free cleaning after an earlier loss](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L224) · [Indexed opposite-free cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L261) · [Distinct nonempty opposite-free cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L275)
