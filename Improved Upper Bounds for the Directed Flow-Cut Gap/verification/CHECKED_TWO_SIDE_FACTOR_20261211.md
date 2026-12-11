@@ -6,8 +6,7 @@ rational endpoints and midpoints representing the level cuts. Passing means
 every represented cut separates all original threshold demands. The finite
 representative theorem transfers that check to the real level selected by
 the existing all-cost argument. This yields rounding factor one for the
-original weights, without enumerating candidate subsets or testing rational
-factor feasibility. On a passing assignment, the original empty-cut check
+original weights, without a powerset search or rational factor-feasibility trials. On a passing assignment, the original empty-cut check
 distinguishes exact factors zero and one. A failing assignment returns `none`.
 
 `checkedFactor_paid` bounds the recorded original-demand construction and
@@ -19,6 +18,6 @@ The query assumes the caller supplies the side assignment. It gives no
 complete recognition procedure for all factor-one instances.
 
 The executable fixture checks eleven levels on a directed four-cycle with
-half-weight arcs. The alternating labels pass, the positive endpoint cap is
+half-weight arcs. The eleven entries include repeats. The alternating labels pass, the positive endpoint cap is
 four, and the existing exact solver agrees on factor one. Uniform labels
 refuse. The zero-weight cycle passes with factor zero.

@@ -928,6 +928,14 @@ also charges the distinct-support guard and certifies at most `2n` slots
 when it returns a frame. It declines when support exceeds `n`.
 Unrestricted dense support and full addressed-machine bit time remain open.
 
+The [priced-cut oracle interface](verification/PRICED_CUT_ORACLE_FAMILY_20261211.md)
+checks Theorem 33’s repeated-pricing construction for caller-supplied cut
+choices. The oracle must cut the original demands, avoid the designated light
+arcs, and meet the stated raised-weight price inequality. Under the light-mass
+and original-factor hypotheses, all tied choices satisfy the same original
+arc marginal upper bounds. The stored implementation preserves the ordered cut history
+and charges the oracle calls separately using a supplied reached-price fee.
+
 The [binary grid-index sampler](DirectedFlowCutGap/MeasuredChargedCompactWire.lean)
 charges binary division and coordinate decoding for canonical mask reads,
 compact row reconstruction, and the linear branch's distinct-support check.
@@ -1857,3 +1865,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [One threshold query in the checked sequential fallback](verification/SHARED_DEMAND_COMPONENT_SEQUENTIAL_20261211.md) uses one reached global empty-cut check after all represented blocks pass the endpoint guard. The paid-first sequential entry preserves its literal frame, unread tape and fair-tape distribution.
 
 [Checked two-side factor certificates](verification/CHECKED_TWO_SIDE_FACTOR_20261211.md) validate each representative cut against one shared original demand list. A supplied side assignment can certify exact factor one even when both positive endpoint counts exceed two. The optional query returns zero exactly when the empty cut suffices on an accepted instance.
+
+[Pricing from checked two-side levels](verification/CHECKED_TWO_SIDE_PRICED_FAMILY_20261211.md) reuses the certified finite inventory for every reached price. Under the light-mass bound it finds an affordable cut that avoids the designated light arcs and verifies original-weight marginals for the resulting family.

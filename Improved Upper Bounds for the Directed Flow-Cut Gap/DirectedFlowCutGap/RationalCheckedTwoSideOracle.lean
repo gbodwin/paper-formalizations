@@ -67,7 +67,7 @@ def prepareChecked (A : Adjacency n) (w : Weights n) (side : Edge n → Bool) :
     (some ⟨cuts, empty.1⟩, demands.2 + checked.2 + empty.2 + 3)
   else (none, demands.2 + checked.2 + 3)
 
-private theorem prepareChecked_fields (A : Adjacency n) (w : Weights n) (side : Edge n → Bool)
+theorem prepareChecked_fields (A : Adjacency n) (w : Weights n) (side : Edge n → Bool)
     (entry : CheckedLevels n) (accepted : (prepareChecked A w side).1 = some entry) :
     entry.cuts = (levels A w side).map (cut A w side) ∧
     (∀ X ∈ entry.cuts, IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w))) ∧

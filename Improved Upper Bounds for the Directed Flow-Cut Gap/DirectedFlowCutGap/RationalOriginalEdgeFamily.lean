@@ -143,21 +143,18 @@ private theorem horizon_valid {n k : ℕ} (hk : 0 < k) (A : Adjacency n) (w : We
 theorem build_length {n : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0) (k : ℕ) :
     (build A w α k).cuts.length=horizon A w α k := RationalWeakFamily.run_length ..
 
-/-- Every output cut is valid and excludes all designated light arcs. The
-counts are relative to the original weights and the certified original factor. -/
-theorem build_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
+
+private theorem existsRaisedCut {n k : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
     (hk : 0 < k) (hα : 0 < α) (small : lightMass A w α k ≤ 1/4)
-    (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ)) :
-    let L := (build A w α k).cuts
-    (∀ X ∈ L, Good A w X ∧ Disjoint X (light A w α k)) ∧
-      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
-        8*(originalWeight A w e : ℝ)*(α : ℝ) := by
+    (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ))
+    (c : Edge n → ℝ) (hc : ∀ e, 0 ≤ c e) :
+    ∃ X : Finset (Edge n), (Good A w X ∧ Disjoint X (light A w α k)) ∧
+      (∑ e ∈ X, c e) ≤ ((2*α : ℚ≥0) : ℝ)*mwPotential (fun e => (raised A w α k e : ℝ)) c := by
   let S := light A w α k
   let μ := originalWeight A w
   let P (X : Finset (Edge n)) := Good A w X
   let Q (X : Finset (Edge n)) := P X ∧ Disjoint X S
   let r := raised A w α k
-  let select (c : Edge n → ℚ≥0) := (selectAvoiding A (demands A w) S c).getD ∅
   have cert (c : Edge n → ℝ) (hc : ∀ e, 0 ≤ c e) : ∃ X : Finset (Edge n),
       P X ∧ (∑ e ∈ X, c e) ≤ (α : ℝ)*mwPotential (fun e => (μ e : ℝ)) c := by
     obtain ⟨X,⟨arcs,cut⟩,price⟩ := factor.real_cost_round c hc
@@ -183,22 +180,43 @@ theorem build_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
     split_ifs
     · exact mul_nonneg (hc e) (NNRat.cast_nonneg _)
     · exact mul_le_mul_of_nonneg_left (NNRat.cast_le.mpr (le_max_right _ _)) (hc e)
-  have rational (c : Edge n → ℚ≥0) :
-      Q (select c) ∧ (∑ e ∈ select c, c e) ≤ (2*α) * ∑ e, c e * r e := by
-    obtain ⟨Y,⟨valid,apart⟩,paid⟩ := sound (fun e => (c e : ℝ)) (fun _ => NNRat.cast_nonneg _)
-    obtain ⟨X,chosen,arcs,cut,excluded,minCost⟩ :=
-      selectAvoiding_minimum A (demands A w) S c valid.1 valid.2 apart
-    have realCost : (∑ e ∈ Y, c e) ≤ (2*α) * ∑ e, c e * r e := by
-      apply (NNRat.cast_le (K := ℝ)).mp
-      simpa only [NNRat.cast_sum,NNRat.cast_mul,mwPotential] using paid
-    rw [show select c=X by simp only [select,chosen,Option.getD_some]]
-    exact ⟨⟨⟨arcs,cut⟩,excluded⟩,minCost.trans realCost⟩
+  exact sound c hc
+
+/-- Use any executable priced-cut oracle obeying the same validity and
+price bound. Ties may produce different lists. -/
+def buildUsing {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ≥0) (k : Nat)
+    (select : (Edge n → ℚ≥0) → Finset (Edge n)) :
+    RationalWeakFamily.History (Edge n) :=
+  RationalWeakFamily.run (raised A w α k) (2*α) (scale k) select (horizon A w α k)
+
+theorem buildUsing_length {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℚ≥0) (k : Nat)
+    (select : (Edge n → ℚ≥0) → Finset (Edge n)) :
+    (buildUsing A w α k select).cuts.length = horizon A w α k :=
+  RationalWeakFamily.run_length ..
+
+/-- The deletion bound uses the original weights for every compliant oracle.
+The oracle is required to avoid arcs below the checked floor and to satisfy
+a bound on each reached price objective. -/
+theorem buildUsing_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
+    (hk : 0 < k) (hα : 0 < α) (small : lightMass A w α k ≤ 1/4)
+    (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ))
+    (select : (Edge n → ℚ≥0) → Finset (Edge n))
+    (oracle : ∀ c, (Good A w (select c) ∧ Disjoint (select c) (light A w α k)) ∧
+      (∑ e ∈ select c, c e) ≤ (2*α) * ∑ e, c e * max (floor k α) (originalWeight A w e)) :
+    let L := (buildUsing A w α k select).cuts
+    (∀ X ∈ L, Good A w X ∧ Disjoint X (light A w α k)) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        8*(originalWeight A w e : ℝ)*(α : ℝ) := by
+  let S := light A w α k
+  let P (X : Finset (Edge n)) := Good A w X
+  let Q (X : Finset (Edge n)) := P X ∧ Disjoint X S
+  let r := raised A w α k
   have properties := RationalWeakFamily.run_spec r (2*α) (scale k) Q select
     (fun e => (floor_pos hk hα).trans_le (le_max_left _ _)) (by positivity)
     (by unfold scale; positivity)
     (fun e => (scale_eq hk hα).le.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) zero_le))
-    rational sound (horizon A w α k) (horizon_valid hk A w α hα)
-  let L := (build A w α k).cuts
+    oracle (existsRaisedCut A w α hk hα small factor) (horizon A w α k) (horizon_valid hk A w α hα)
+  let L := (buildUsing A w α k select).cuts
   have good : ∀ X ∈ L, Q X := properties.1
   refine ⟨good,?_⟩
   intro e
@@ -209,16 +227,42 @@ theorem build_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
       exact Finset.disjoint_left.mp (good X hX).2 (decide_eq_true_eq.mp mem) he
     rw [absent,Nat.cast_zero,zero_div]
     positivity
-  · have weight : r e=μ e := max_eq_right (outside A w α k e he)
+  · have weight : r e=originalWeight A w e := max_eq_right (outside A w α k e he)
     have h := properties.2 e
     change (L.countP (fun X => decide (e ∈ X)) : ℝ) ≤
       4*(r e : ℝ)*((2*α : ℚ≥0) : ℝ)*(horizon A w α k : ℝ) at h
-    have size : L.length=horizon A w α k := build_length A w α k
+    have size : L.length=horizon A w α k := buildUsing_length A w α k select
     have pos : 0 < (horizon A w α k : ℝ) := Nat.cast_pos.mpr (RationalWeakFamily.edgeRounds_pos _ _)
     rw [size]
     apply (div_le_iff₀ pos).mpr
     rw [weight,NNRat.cast_mul,NNRat.cast_ofNat] at h
     exact h.trans_eq (by ring)
+
+/-- Every output cut is valid and excludes all designated light arcs. The
+counts are relative to the original weights and the certified original factor. -/
+theorem build_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
+    (hk : 0 < k) (hα : 0 < α) (small : lightMass A w α k ≤ 1/4)
+    (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ)) :
+    let L := (build A w α k).cuts
+    (∀ X ∈ L, Good A w X ∧ Disjoint X (light A w α k)) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        8*(originalWeight A w e : ℝ)*(α : ℝ) := by
+  let S := light A w α k
+  let Q (X : Finset (Edge n)) := Good A w X ∧ Disjoint X S
+  let r := raised A w α k
+  let select (c : Edge n → ℚ≥0) := (selectAvoiding A (demands A w) S c).getD ∅
+  have rational (c : Edge n → ℚ≥0) :
+      Q (select c) ∧ (∑ e ∈ select c, c e) ≤ (2*α) * ∑ e, c e * r e := by
+    obtain ⟨Y,⟨valid,apart⟩,paid⟩ := existsRaisedCut A w α hk hα small factor
+      (fun e => (c e : ℝ)) (fun _ => NNRat.cast_nonneg _)
+    obtain ⟨X,chosen,arcs,cut,excluded,minCost⟩ :=
+      selectAvoiding_minimum A (demands A w) S c valid.1 valid.2 apart
+    have realCost : (∑ e ∈ Y, c e) ≤ (2*α) * ∑ e, c e * r e := by
+      apply (NNRat.cast_le (K := ℝ)).mp
+      simpa only [NNRat.cast_sum,NNRat.cast_mul,mwPotential] using paid
+    rw [show select c=X by simp only [select,chosen,Option.getD_some]]
+    exact ⟨⟨⟨arcs,cut⟩,excluded⟩,minCost.trans realCost⟩
+  exact buildUsing_spec A w α hk hα small factor select rational
 
 theorem adaptive_spec {n : ℕ} (hn : 0 < n) (A : Adjacency n) (w : Weights n)
     (α : ℚ≥0) (hα : 0 < α) (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ)) :
@@ -400,5 +444,41 @@ theorem draw_law {n : ℕ} (hn : 0 < n) (A : Adjacency n) (w : Weights n) (α : 
   have nonnegative : (0 : ℝ) ≤ (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) := by positivity
   exact (mul_le_of_le_one_left nonnegative (sub_le_self _ ENNReal.toReal_nonneg)).trans
     ((adaptive_spec_all hn A w α factor).2 e)
+
+theorem buildUsing_nonempty {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (α : ℚ≥0) (k : Nat) (select : (Edge n → ℚ≥0) → Finset (Edge n)) :
+    0 < (buildUsing A w α k select).cuts.length := by
+  rw [buildUsing_length]
+  exact RationalWeakFamily.edgeRounds_pos _ _
+
+noncomputable def lawUsing {n : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
+    (k : Nat) (select : (Edge n → ℚ≥0) → Finset (Edge n)) : PMF (Finset (Edge n)) :=
+  let L := (buildUsing A w α k select).cuts
+  WeakDecomposition.familyLaw (buildUsing_nonempty A w α k select) (fun i : Fin L.length => L[i.val])
+
+theorem lawUsing_spec {n k : ℕ} (A : Adjacency n) (w : Weights n) (α : ℚ≥0)
+    (hk : 0 < k) (hα : 0 < α) (small : lightMass A w α k ≤ 1/4)
+    (factor : HasEdgeRoundingFactor (graph A) (weights w) (α : ℝ))
+    (select : (Edge n → ℚ≥0) → Finset (Edge n))
+    (oracle : ∀ c, (Good A w (select c) ∧ Disjoint (select c) (light A w α k)) ∧
+      (∑ e ∈ select c, c e) ≤ (2*α) * ∑ e, c e * max (floor k α) (originalWeight A w e)) :
+    (∀ X ∈ (lawUsing A w α k select).support,
+      Good A w X ∧ Disjoint X (light A w α k)) ∧
+      ∀ e, ((lawUsing A w α k select).toOuterMeasure {X | e ∈ X}).toReal ≤
+        8*(originalWeight A w e : ℝ)*(α : ℝ) := by
+  let L := (buildUsing A w α k select).cuts
+  have certified := buildUsing_spec A w α hk hα small factor select oracle
+  refine ⟨?_,?_⟩
+  · intro X member
+    exact WeakDecomposition.familyLaw_support (buildUsing_nonempty A w α k select)
+      (fun i : Fin L.length => L[i.val]) (fun Y => Good A w Y ∧ Disjoint Y (light A w α k))
+      (fun i => certified.1 _ (List.getElem_mem (l := L) i.isLt)) member
+  · intro e
+    change ((WeakDecomposition.familyLaw (buildUsing_nonempty A w α k select)
+      (fun i : Fin L.length => L[i.val])).toOuterMeasure {X | e ∈ X}).toReal ≤ _
+    rw [WeakDecomposition.familyLaw_marginal]
+    have counted := index_count L (fun X : Finset (Edge n) => e ∈ X)
+    rw [counted]
+    exact certified.2 e
 
 end DirectedFlowCutGap.RationalOriginalEdgeFamily
