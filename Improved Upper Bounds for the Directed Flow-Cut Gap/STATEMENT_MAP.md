@@ -1813,3 +1813,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Paid closure priority and sequential fallback](verification/MEASURED_PAID_CLOSURE_SEQUENTIAL_DRAW_20261211.md) composes the checked paid mask with the prior full fallback frame, preserving the entire prior optional output on refusal and recording both reached fees.
 
 [Paid-first fair-tape contract](verification/PAID_CLOSURE_SEQUENTIAL_FAIR_TAPE_20261211.md) verifies cut validity, exact suffix and the existing source-length tape budget for the concrete literal dispatcher. Approval gives a point mass with coefficient two and refusal preserves the earlier law.
+
+[Exact rational factor by weak components](verification/WEAK_COMPONENT_EXACT_FACTOR_20261211.md) computes the original instance factor as the maximum of the factors of the represented components, retaining zero-weight connectors in the full graph. The per-block exhaustive solver and its remaining runtime obligations are unchanged.

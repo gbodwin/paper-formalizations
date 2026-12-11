@@ -2045,6 +2045,7 @@ import DirectedFlowCutGap.VertexRounding
 import DirectedFlowCutGap.VertexSourceCacheLayout
 import DirectedFlowCutGap.VertexSourceTerminalLayout
 import DirectedFlowCutGap.VertexToEdgeReduction
+import DirectedFlowCutGap.WeakComponentExactFactor
 import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.WeakDecomposition
 import DirectedFlowCutGap.WeakDecompositionBounds

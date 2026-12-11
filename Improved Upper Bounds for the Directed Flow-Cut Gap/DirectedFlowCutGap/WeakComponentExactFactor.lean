@@ -1,0 +1,206 @@
+import DirectedFlowCutGap.AutomaticWeakLabels
+import DirectedFlowCutGap.RationalInstanceEdgeFactor
+import DirectedFlowCutGap.WeakDecompositionBounds
+
+/-! The exact per-instance factor splits across weak components.
+Padding a component with isolated vertices reuses the rational input format. -/
+namespace DirectedFlowCutGap.WeakComponentExactFactor
+
+open scoped BigOperators NNReal ENNReal
+open BinaryFractionalWalkOracle (Adjacency graph)
+open RationalEdgeThresholds (Weights weights)
+open RationalInstanceEdgeFactor (least leastSupported leastSupported_eq least_valid least_le_of_factor)
+
+noncomputable section
+
+variable {V B : Type*} [Fintype V] [DecidableEq V] [Fintype B] [DecidableEq B]
+
+def componentEdges (G : Digraph V) (label : V → B) (b : B) : Finset (V × V) :=
+  (graphEdges G).filter fun e => label e.1 = b
+
+omit [DecidableEq V] [Fintype B] in
+private theorem component_graphEdges (G : Digraph V) (label : V → B) (b : B) :
+    graphEdges (restrictEdges G (componentEdges G label b)) = componentEdges G label b := by
+  ext e
+  rw [mem_graphEdges]
+  exact ⟨And.right,fun h => ⟨(mem_graphEdges G e).mp (Finset.mem_filter.mp h).1,h⟩⟩
+
+omit [Fintype B] in
+private theorem path_mem_component {G : Digraph V} {label : V → B}
+    (same : ∀ {s t}, G.Adj s t → label s = label t)
+    {s t : V} (p : SimplePath G s t) :
+    p.edges ⊆ componentEdges G label (label s) := by
+  have labelAt (i : Fin (p.edgeLength+1)) : label (p.vertex i) = label s := by
+    induction i using Fin.induction with
+    | zero => rw [p.source_eq]
+    | succ i ih => exact (same (p.adjacent i)).symm.trans ih
+  intro e he
+  obtain ⟨i,rfl⟩ := (p.mem_edges e).mp he
+  exact Finset.mem_filter.mpr ⟨p.edges_subset_graphEdges (p.edgeAt_mem_edges i),labelAt i.castSucc⟩
+
+theorem factor_iff_components (G : Digraph V) (w : V × V → ℝ≥0) (label : V → B)
+    (same : ∀ {s t}, G.Adj s t → label s = label t) (a : ℝ) (nonneg : 0 ≤ a) :
+    HasEdgeRoundingFactor G w a ↔
+      ∀ b, HasEdgeRoundingFactor (restrictEdges G (componentEdges G label b)) w a := by
+  classical
+  constructor
+  · intro factor b
+    let E := componentEdges G label b
+    let H := restrictEdges G E
+    have local_edges : graphEdges H = E := component_graphEdges G label b
+    refine ⟨nonneg,fun c => ?_⟩
+    let cE (e : V × V) : ℝ≥0 := if e ∈ E then c e else 0
+    obtain ⟨X, xEdges, xCut, xCost⟩ := factor.round cE
+    let Y := X.filter fun e => e ∈ E
+    have yEdges : Y ⊆ graphEdges H := by
+      rw [local_edges]
+      exact fun _ h => (Finset.mem_filter.mp h).2
+    refine ⟨Y,yEdges,?_⟩
+    constructor
+    · intro s t far p
+      have len : 0 < p.edgeLength := by
+        by_contra! h
+        have zero : p.edges = ∅ := Finset.card_eq_zero.mp (p.card_edges.trans (Nat.eq_zero_of_le_zero h))
+        have tooShort : (1 : ℝ≥0) ≤ p.edgeWeight w :=
+          (coe_le_edgeDistance_iff H w s t 1).mp far p
+        simp [SimplePath.edgeWeight,zero] at tooShort
+      let i : Fin p.edgeLength := ⟨0,len⟩
+      have source : label s = b := by
+        have member : p.edgeAt i ∈ E := (p.edge_adj (p.edgeAt_mem_edges i)).2
+        have zero : i.castSucc = 0 := Fin.ext rfl
+        have h := (Finset.mem_filter.mp member).2
+        simpa [SimplePath.edgeAt,zero,p.source_eq] using h
+      have original : (s,t) ∈ edgeThresholdDemands G w := by
+        apply (coe_le_edgeDistance_iff G w s t 1).mpr
+        intro q
+        have inside := path_mem_component same q
+        rw [source] at inside
+        have kept : (q.restrictTo E inside).edges = q.edges := rfl
+        simpa only [SimplePath.edgeWeight,kept] using
+          (coe_le_edgeDistance_iff H w s t 1).mp far (q.restrictTo E inside)
+      obtain ⟨e,onPath,inX⟩ := xCut s t original p.forgetRestriction
+      have member : e ∈ p.edges := by simpa [SimplePath.forgetRestriction] using onPath
+      exact ⟨e,member,Finset.mem_filter.mpr ⟨inX,(p.edge_adj member).2⟩⟩
+    · have yCost : edgeCutCost H c Y = edgeCutCost G cE X := by
+        rw [edgeCutCost_eq_sum_of_subset _ _ yEdges,edgeCutCost_eq_sum_of_subset _ _ xEdges]
+        simp [Y,cE,Finset.sum_filter]
+      have fractional : weightedEdgeCost G cE w = weightedEdgeCost H c w := by
+        unfold weightedEdgeCost
+        rw [local_edges, show E = (graphEdges G).filter (fun e => e ∈ E) by
+          ext e
+          exact ⟨fun h => Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp h).1,h⟩,fun h => (Finset.mem_filter.mp h).2⟩]
+        simp [cE,Finset.sum_filter,ite_mul]
+      rwa [yCost,← fractional]
+  · intro each
+    refine ⟨nonneg,fun c => ?_⟩
+    choose cut contained valid bound using fun b => (each b).round c
+    let E := componentEdges G label
+    let H (b : B) := restrictEdges G (E b)
+    have local_edges (b : B) : graphEdges (H b) = E b := component_graphEdges G label b
+    have localSubset (b : B) : cut b ⊆ E b := (contained b).trans_eq (local_edges b)
+    have cutDisjoint : ((Finset.univ : Finset B) : Set B).PairwiseDisjoint cut := by
+      intro b _ d _ different
+      exact Finset.disjoint_left.mpr fun e hB hD => different <|
+        ((Finset.mem_filter.mp (localSubset b hB)).2).symm.trans
+          (Finset.mem_filter.mp (localSubset d hD)).2
+    let X := Finset.univ.biUnion cut
+    have xEdges : X ⊆ graphEdges G := by
+      intro e h
+      obtain ⟨b,_,inB⟩ := Finset.mem_biUnion.mp h
+      exact (Finset.mem_filter.mp (localSubset b inB)).1
+    refine ⟨X,xEdges,?_,?_⟩
+    · intro s t far p
+      let b := label s
+      have inside := path_mem_component same p
+      have farLocal : (s,t) ∈ edgeThresholdDemands (H b) w := by
+        apply (coe_le_edgeDistance_iff (H b) w s t 1).mpr
+        intro q
+        simpa only [SimplePath.edgeWeight,SimplePath.forgetRestriction,SimplePath.changeGraph_edges] using
+          (coe_le_edgeDistance_iff G w s t 1).mp far q.forgetRestriction
+      obtain ⟨e,onPath,inCut⟩ := valid b s t farLocal (p.restrictTo (E b) inside)
+      have kept : (p.restrictTo (E b) inside).edges = p.edges := rfl
+      exact ⟨e,kept ▸ onPath,
+        Finset.mem_biUnion.mpr ⟨b,Finset.mem_univ _,inCut⟩⟩
+    · have costSum : edgeCutCost G c X = ∑ b : B, edgeCutCost (H b) c (cut b) := by
+        rw [edgeCutCost_eq_sum_of_subset _ _ xEdges,Finset.sum_biUnion cutDisjoint]
+        exact Finset.sum_congr rfl fun b _ => (edgeCutCost_eq_sum_of_subset _ _ (contained b)).symm
+      have weightSum : (∑ b : B, weightedEdgeCost (H b) c w) = weightedEdgeCost G c w := by
+        simp only [weightedEdgeCost,local_edges,E,componentEdges]
+        exact Finset.sum_fiberwise_of_maps_to (fun _ _ => Finset.mem_univ _) _
+      rw [costSum,NNReal.coe_sum,← weightSum,NNReal.coe_sum,Finset.mul_sum]
+      exact Finset.sum_le_sum fun b _ => bound b
+
+end
+
+section
+
+private def restrictMatrix {n : Nat} (A : Adjacency n) (label : Fin n → Fin n) (b : Fin n) :
+    Adjacency n :=
+  Vector.ofFn fun u => Vector.ofFn fun v => A[u.val][v.val] && decide (label u = b)
+
+private theorem restrictMatrix_graph {n : Nat} (A : Adjacency n)
+    (label : Fin n → Fin n) (b : Fin n) :
+    graph (restrictMatrix A label b) = restrictEdges (graph A) (componentEdges (graph A) label b) := by
+  ext s t
+  change (restrictMatrix A label b)[s.val][t.val] = true ↔
+    (graph A).Adj s t ∧ (s,t) ∈ componentEdges (graph A) label b
+  simp only [restrictMatrix,Vector.getElem_ofFn,Fin.eta,Bool.and_eq_true,decide_eq_true_eq,componentEdges,
+    Finset.mem_filter,mem_graphEdges]
+  change ((graph A).Adj s t ∧ label s = b) ↔ _
+  tauto
+
+private theorem noEdges_zero {n : Nat} (A : Adjacency n) (w : Weights n)
+    (empty : graphEdges (graph A) = ∅) :
+    HasEdgeRoundingFactor (graph A) (weights w) 0 := by
+  refine ⟨le_rfl,fun c => ⟨∅,Finset.empty_subset _,?_,by simp [edgeCutCost]⟩⟩
+  intro s t demand p
+  have noPathEdges : p.edges = ∅ := Finset.eq_empty_iff_forall_notMem.mpr
+    (fun _ h => by simpa [empty] using p.edges_subset_graphEdges h)
+  have mass : (1 : ℝ≥0) ≤ p.edgeWeight (weights w) :=
+    (coe_le_edgeDistance_iff (graph A) (weights w) s t 1).mp demand p
+  simp [SimplePath.edgeWeight,noPathEdges] at mass
+
+/-- Solve independently on each represented weak component and take the maximum.
+Each local instance uses the same encoding with all other vertices isolated. -/
+def leastByComponent {n : Nat} (A : Adjacency n) (w : Weights n) : Nat :=
+  let labels := (AutomaticWeakLabels.derive A).1
+  let label (u : Fin n) := labels[u.val]
+  let reps := Finset.univ.image label
+  reps.sup fun b => leastSupported (restrictMatrix A label b) w
+
+theorem leastByComponent_eq {n : Nat} (A : Adjacency n) (w : Weights n) :
+    leastByComponent A w = leastSupported A w := by
+  let label (u : Fin n) := (AutomaticWeakLabels.derive A).1[u.val]
+  let H (b : Fin n) := restrictMatrix A label b
+  let reps := Finset.univ.image label
+  let k := leastByComponent A w
+  have same {s t} (h : (graph A).Adj s t) : label s = label t := AutomaticWeakLabels.adjacent A h
+  have round (a : Nat) : HasEdgeRoundingFactor (graph A) (weights w) (a : ℝ) ↔
+      ∀ b, HasEdgeRoundingFactor (graph (H b)) (weights w) (a : ℝ) := by
+    simpa only [H,restrictMatrix_graph] using
+      factor_iff_components (graph A) (weights w) label same (a : ℝ) (Nat.cast_nonneg _)
+  apply le_antisymm
+  · apply Finset.sup_le
+    intro b _
+    rw [leastSupported_eq,leastSupported_eq]
+    exact least_le_of_factor _ _ _ ((round _).mp (least_valid A w) b)
+  · rw [leastSupported_eq]
+    apply least_le_of_factor
+    apply (round k).mpr
+    intro b
+    by_cases hit : b ∈ reps
+    · have le : leastSupported (H b) w ≤ k := Finset.le_sup (f := fun b => leastSupported (H b) w) hit
+      have valid := least_valid (H b) w
+      rw [← leastSupported_eq] at valid
+      exact WeakDecomposition.edge_factor_mono valid (Nat.cast_le.mpr le)
+    · have empty : graphEdges (graph (H b)) = ∅ := by
+        change graphEdges (graph (restrictMatrix A label b)) = ∅
+        rw [restrictMatrix_graph,component_graphEdges]
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        intro e h
+        exact hit (Finset.mem_image.mpr ⟨e.1,Finset.mem_univ _,(Finset.mem_filter.mp h).2⟩)
+      exact WeakDecomposition.edge_factor_mono (noEdges_zero _ _ empty) (Nat.cast_nonneg k)
+
+end
+
+end DirectedFlowCutGap.WeakComponentExactFactor
