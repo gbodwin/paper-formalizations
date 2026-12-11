@@ -141,6 +141,60 @@ theorem half_three_mass_le_four_in_rectangular_quadratic_cells {n p N P q layers
   exact half_three_mass_le_four_in_quadratic_cells_of_product qPos layerLarge slopeLarge near
     shape nFit nCell pFit pCell paths simple half three
 
+/-- A smaller regular full-three family can be compared with the
+literal half maximum at enlarged budgets. Singletons supply any
+missing rows of the benchmark, while the original regular family
+supplies the frozen caps. -/
+theorem literal_half_maximum_frozen_full_three_of_smaller_regular_rows
+    {n p N P length degree W : ℕ} (rows : Fin P → List (Fin N))
+    (valid : ∀ i, (rows i).Nodup ∧ (rows i).length = length)
+    (free : BridgeFree (Before rows) 3)
+    (degrees : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree)
+    (lengthLarge : 2 ≤ length) (positiveN : 0 < n) (positiveP : 0 < p)
+    (nFit : N ≤ n) (pFit : P ≤ p) (spare : p-P ≤ n)
+    (nNear : n ≤ 2*N) (pNear : p ≤ 2*P)
+    (balance : N*degree = W ∧ P*length = W)
+    (upperBound : ∀ other : Fin p → List (Fin n), (∀ i, (other i).Nodup) →
+      HalfBridgeFree (Before other) 3 → (∑ i, (other i).length) ≤ 4*W) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      W ≤ M ∧ M ≤ 4*W ∧ frozenListCaps n p M rows := by
+  have longRow (i) : 2 ≤ (rows i).length := (valid i).2.symm ▸ lengthLarge
+  obtain ⟨padded, injective, paddedValid, paddedFree, paddedMass⟩ :=
+    exists_literal_full_disjoint_copies_with_singletons (t := 1)
+      rows (fun i => (valid i).1) longRow (by decide) free
+      (by simpa using nFit) (by simpa using pFit) (by simpa using spare)
+  obtain ⟨paths, unique, simple, half, maximal, _, _⟩ := localOrderDistinctExtremal_isDense (k := 3) true positiveP
+    ⟨padded, injective, paddedValid, paddedFree.halfFree⟩
+  let M := ∑ i, (paths i).length
+  have exactMass : (∑ i, (rows i).length) = W := by
+    simpa only [fun i => (valid i).2, sum_const, smul_eq_mul, card_univ, Fintype.card_fin] using balance.2
+  have lower : W ≤ M := by
+    rw [← exactMass]
+    simpa only [one_mul] using paddedMass.trans (maximal padded injective paddedValid paddedFree.halfFree)
+  have upper : M ≤ 4*W := upperBound paths (fun i => (simple i).2) half
+  have interval {B b width : ℕ} (bPos : 0 < b) (fit : B ≤ b) (near : b ≤ 2*B) (vol : B*width = W) :
+      (M:ℝ)/(4*(b:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/b := by
+    have boundLow : W ≤ b*width := vol.symm.trans_le (Nat.mul_le_mul_right _ fit)
+    have boundHigh : b*width ≤ 2*W := by
+      simpa only [Nat.mul_assoc, vol] using Nat.mul_le_mul_right width near
+    have lowerReal : (M:ℝ) ≤ 4*((b:ℝ)*width) := by
+      exact_mod_cast upper.trans (Nat.mul_le_mul_left 4 boundLow)
+    have upperNat : b*width ≤ 4*M := by omega
+    have upperReal : (b:ℝ)*width ≤ 4*(M:ℝ) := by exact_mod_cast upperNat
+    refine ⟨(div_le_iff₀ (by positivity)).mpr ?_, (le_div_iff₀ (Nat.cast_pos.mpr bPos)).mpr ?_⟩
+    · convert lowerReal using 1
+      ring
+    · simpa only [mul_comm (width:ℝ)] using upperReal
+  have caps : frozenListCaps n p M rows := by
+    simp only [frozenListCaps, degrees, fun i => (valid i).2]
+    exact ⟨fun _ => interval positiveN nFit nNear balance.1, fun _ => interval positiveP pFit pNear balance.2⟩
+  exact ⟨paths, unique, simple, half, maximal, lower, upper, caps⟩
+
 /-- The cutoff-three literal comparison extends from a restricted
 quadratic budget pair to all integer budgets in the next coordinate
 cell. The full witness is the regular grid family. Singletons are used
@@ -189,40 +243,16 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_quadratic_cells_of_produ
     quadratic_full_three_rows_on_slopes_and_layers F hLayers hSlopes fitLayers fitSlopes shape
   have shapeLength : 2 ≤ length :=
     shape.elim (fun h => h.2.2.1.symm ▸ hLayers) (fun h => h.2.2.1.symm ▸ hSlopes)
-  have longRow (i) : 2 ≤ (rows i).length := (valid i).2.symm ▸ shapeLength
-  have spare : p-P ≤ n := by omega
-  obtain ⟨padded, injective, paddedValid, paddedFree, paddedMass⟩ :=
-    exists_literal_full_disjoint_copies_with_singletons (t := 1)
-      rows (fun i => (valid i).1) longRow (by decide) free
-      (by simpa using nFit) (by simpa using pFit) (by simpa using spare)
-  obtain ⟨paths, unique, simple, half, maximal, _, _⟩ := localOrderDistinctExtremal_isDense (k := 3) true hp
-    ⟨padded, injective, paddedValid, paddedFree.halfFree⟩
-  let M := ∑ i, (paths i).length
   have balance : N*degree = W ∧ P*length = W := by
     rcases shape with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;> constructor <;> dsimp [W] <;> ring
   have exactMass : (∑ i, (rows i).length) = W := mass.trans balance.2
-  have lower : W ≤ M := by
-    rw [← exactMass]
-    simpa only [one_mul] using paddedMass.trans (maximal padded injective paddedValid paddedFree.halfFree)
-  have upper : M ≤ 4*W :=
+  have upperBound (other : Fin p → List (Fin n)) (simple : ∀ i, (other i).Nodup)
+      (half : HalfBridgeFree (Before other) 3) : (∑ i, (other i).length) ≤ 4*W :=
     half_three_mass_le_four_in_quadratic_cells_of_product qPos layerLarge slopeLarge near dims nFit nCell pFit pCell
-      paths (fun i => (simple i).2) half le_rfl
-  have interval {B b width : ℕ} (bPos : 0 < b) (fit : B ≤ b) (near : b ≤ 2*B) (vol : B*width = W) :
-      (M:ℝ)/(4*(b:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/b := by
-    have boundLow : W ≤ b*width := vol.symm.trans_le (Nat.mul_le_mul_right _ fit)
-    have boundHigh : b*width ≤ 2*W := by
-      simpa only [Nat.mul_assoc, vol] using Nat.mul_le_mul_right width near
-    have lowerReal : (M:ℝ) ≤ 4*((b:ℝ)*width) := by
-      exact_mod_cast upper.trans (Nat.mul_le_mul_left 4 boundLow)
-    have upperNat : b*width ≤ 4*M := by omega
-    have upperReal : (b:ℝ)*width ≤ 4*(M:ℝ) := by exact_mod_cast upperNat
-    refine ⟨(div_le_iff₀ (by positivity)).mpr ?_, (le_div_iff₀ (Nat.cast_pos.mpr bPos)).mpr ?_⟩
-    · convert lowerReal using 1
-      ring
-    · simpa only [mul_comm (width:ℝ)] using upperReal
-  have caps : frozenListCaps n p M rows := by
-    simp only [frozenListCaps, degrees, fun i => (valid i).2]
-    exact ⟨fun _ => interval hn nFit (by omega) balance.1, fun _ => interval hp pFit (by omega) balance.2⟩
+      other simple half le_rfl
+  obtain ⟨paths, unique, simple, half, maximal, lower, upper, caps⟩ :=
+    literal_half_maximum_frozen_full_three_of_smaller_regular_rows rows valid free degrees shapeLength
+      hn hp nFit pFit (by omega) (by omega) (by omega) balance upperBound
   exact ⟨paths, unique, simple, half, maximal, rows, distinct, valid, free, degrees,
     exactMass, exactMass.trans_le lower, by rw [exactMass]; exact upper, caps⟩
 

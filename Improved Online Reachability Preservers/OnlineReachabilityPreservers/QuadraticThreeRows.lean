@@ -244,7 +244,7 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_quadratic_budgets (F : T
 /-- Restrict the first coordinate and the slope sets independently in
 the quadratic incidence family. Both orientations retain the exact
 degrees and full exclusion through size three. -/
-theorem quadratic_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]
+theorem quadratic_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
     {layers slopes n p length degree : ℕ} (twoLayers : 2 ≤ layers) (twoSlopes : 2 ≤ slopes)
     (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
     (shape : let q := Fintype.card F
@@ -254,7 +254,8 @@ theorem quadratic_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fi
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
-      listOutputAverageCaps rows := by
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
   classical
   let q := Fintype.card F
   let Points := Fin layers × F × F × F
@@ -309,9 +310,27 @@ theorem quadratic_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fi
   have pointCard : Fintype.card Points = layers*q^3 := by simp [Points, q, pow_succ, Nat.mul_assoc]
   have lineCard : Fintype.card Lines = slopes*q^3 := by simp [Lines, q, pow_succ, Nat.mul_assoc]
   rcases shape with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
-  · exact fullThreeRows_of_finiteIncidence hit pairUnique noTriangle pointCard lineCard rowSize vertexSize twoLayers
-  · exact fullThreeRows_of_finiteIncidence (fun v i => hit i v) (IncidencePairUnique.swap (hit := hit) pairUnique)
+  · exact fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle pointCard lineCard rowSize vertexSize twoLayers
+  · exact fullThreeRows_of_finiteIncidence_with_incidence (fun v i => hit i v) (IncidencePairUnique.swap (hit := hit) pairUnique)
       (IncidenceNoTriangle.swap (hit := hit) noTriangle) lineCard pointCard vertexSize rowSize twoSlopes
+
+/-- Independently restrict the layers and slopes while retaining
+regular full-three-free rows. -/
+theorem quadratic_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ} (twoLayers : 2 ≤ layers) (twoSlopes : 2 ≤ slopes)
+    (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
+    (shape : let q := Fintype.card F
+      (n = layers*q^3 ∧ p = slopes*q^3 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^3 ∧ p = layers*q^3 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows := by
+  obtain ⟨rows, unique, lengths, free, mass, degrees, caps, _, _⟩ :=
+    quadratic_full_three_rows_on_slopes_and_layers_with_incidence
+      F twoLayers twoSlopes fitLayers fitSlopes shape
+  exact ⟨rows, unique, lengths, free, mass, degrees, caps⟩
 
 /-- Keeping any prescribed number of first-coordinate layers preserves
 full-three exclusion and the incidence degrees on the remaining points.

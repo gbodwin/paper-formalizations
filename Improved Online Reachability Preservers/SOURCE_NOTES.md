@@ -6696,7 +6696,7 @@ At the exact budget pair \((u q^3,s q^3)\) or its transpose, the
 full-three witness has mass \(usq^3\), at least a quarter of the
 literal half maximum. It satisfies the four caps at the half
 maximum’s starting averages.
-[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L319)
 · [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
 · [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
 
@@ -6710,7 +6710,7 @@ mass comparison at the exact budgets. The regular full witness uses
 the smaller grid counts and meets all four starting-average caps.
 [Locate the exact budget cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L31)
 · [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L127)
-· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L233).
+· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L263).
 
 The same proof handles more unequal restrictions when both retained
 counts are at least 40 and \(q^3\le4us\). For example, when \(q=256\),
@@ -6718,7 +6718,18 @@ one can keep 64 layers and all 65,536 slopes. The original budgets
 can still exceed the grid budgets by less than \(q^3\) on each side,
 and either orientation is allowed.
 [Half mass bound under the product condition](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L60)
-· [Literal cutoff-three witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L148).
+· [Literal cutoff-three witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L202).
+
+The quadratic rows can also be used in both directions. This keeps
+their lengths and the vertex budget, and doubles the row budget,
+vertex degrees and mass. The doubled quadratic cells use the weaker
+product condition \(q^3\le8us\), with both counts at least 40.
+Each original budget may still exceed its corresponding grid
+budget by less than \(q^3\). The regular full witness attains the four
+starting-average caps and at least one quarter of the literal half
+maximum at cutoff three.
+[Use both row directions](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L16)
+· [Literal witness for doubled row budgets](OnlineReachabilityPreservers/DoubledQuadraticBudgetCells.lean#L40).
 
   Retaining \(m\) first-coordinate layers, with \(2\le m\le q\),
   gives regular full-three counts \((mq^3,q^5)\) and their transpose.
@@ -6738,7 +6749,7 @@ and either orientation is allowed.
   satisfies \(4S>9q^6\), violating the cubic bound. The regular
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
-  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L319)
+  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L338)
   · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L225)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L100)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L515).
