@@ -1795,3 +1795,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Sequential fallback mass traversal](verification/MEASURED_FALLBACK_SEQUENTIAL_MASS_20261211.md) scans the two record banks together and retains the exact row-major fractions. The layout and traversal together have a quadratic recorded-work bound with unchanged literal output.
 
 [Residual budget without self-loops](verification/RATIONAL_LOOPLESS_RESIDUAL_BUDGET_20261211.md) extends the original-factor compact family certificate while retaining the original total weight. The same checkpoint gives an exponential measured lower bound on the exhaustive inventory stage when reached.
+
+[Literal off-diagonal residual sampler](verification/RATIONAL_LOOPLESS_RESIDUAL_SAMPLER_20261211.md) selects the newly certified compact family on the original graph. It proves exact behavior on earlier budget routes and the finite-tape law at the original universal factor.
