@@ -150,7 +150,7 @@ private def coordWidth (L : Nat) : Nat :=
 def sourceBudget (L : Nat) : Nat :=
   MeasuredFallbackCheckedSourceBudget.budget L+tableEnvelope L (coordWidth L) MeasuredFallbackCoordinates.budget
 
-private theorem typed_budget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+theorem typed_budget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
     budget A w source.length ≤ sourceBudget source.length := by
   have dim := (MeasuredRescaleWire.unpack_fields decoded).1

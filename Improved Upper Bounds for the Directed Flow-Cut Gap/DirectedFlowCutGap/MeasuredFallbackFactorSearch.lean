@@ -3,6 +3,7 @@ import DirectedFlowCutGap.MeasuredFallbackTrialRows
 import DirectedFlowCutGap.MeasuredFallbackSupport
 import DirectedFlowCutGap.MeasuredFallbackCheckedSupport
 import DirectedFlowCutGap.MeasuredFallbackCoordinates
+import DirectedFlowCutGap.MeasuredFallbackCoordinateReads
 
 /-! Assemble the exact factor query from measured closure checks and stored
 trial rows, with the same integer bisection decisions and trial count. -/
@@ -311,5 +312,174 @@ theorem runWithCoordinates_setup_paid {n width : Nat} (A : Adjacency n) (w : Wei
     (runWithCoordinates A w).setup ≤ checkedSetupBudget n width (demands A w).length+
       MeasuredFallbackCoordinates.budget n width :=
   (runWithCoordinates_setup_delta A w dim).trans (Nat.add_le_add_right (runChecked_setup_paid A w dim fit) _)
+
+private def indexedTrial {n : Nat} (A : Adjacency n) (w : Weights n)
+    (coordinates : Vector (Edge n) (supportDimension A w)) (cuts : List (StoredCorridorCutMask.Mask n)) (k : Nat) :
+    Bool × Nat :=
+  let stored := MeasuredFallbackCoordinateReads.build A w coordinates cuts k
+  let solved := MeasuredBinaryElimination.solve (supportDimension A w) stored.rows
+  (solved.1.isNone,stored.arithmeticWork+solved.2+stored.coordinateWork)
+
+private theorem indexedTrial_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (coordinates : Vector (Edge n) (supportDimension A w)) (cuts : List (StoredCorridorCutMask.Mask n))
+    (exactCoords : coordinates.get = supportCoordinates A w) (k : Nat) :
+    indexedTrial A w coordinates cuts k =
+      ((trial A w cuts k).1,(trial A w cuts k).2+
+        (MeasuredFallbackCoordinateReads.build A w coordinates cuts k).coordinateWork) := by
+  let stored := MeasuredFallbackCoordinateReads.build A w coordinates cuts k
+  let reference := MeasuredFallbackTrialRows.buildMasks A w (supportCoordinates A w) cuts k
+  have value : (stored.rows,stored.arithmeticWork) = reference := by
+    simpa only [exactCoords] using MeasuredFallbackCoordinateReads.build_value A w coordinates cuts k
+  have rows : stored.rows = reference.1 := congrArg Prod.fst value
+  have fee : stored.arithmeticWork = reference.2 := congrArg Prod.snd value
+  change ((MeasuredBinaryElimination.solve (supportDimension A w) stored.rows).1.isNone,
+    stored.arithmeticWork+(MeasuredBinaryElimination.solve (supportDimension A w) stored.rows).2+stored.coordinateWork) = _
+  rw [rows,fee]
+  rfl
+
+private def prepareIndexedCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) (flags : Adjacency n)
+    (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
+    (cuts : List (StoredCorridorCutMask.Mask n)) : (Nat → Bool × Nat) × Nat :=
+  let stored := MeasuredFallbackCoordinates.build A w flags exactFlags
+  (indexedTrial A w stored.1 cuts,stored.2)
+
+private theorem prepareIndexedCoordinates_decision {n : Nat} (A : Adjacency n) (w : Weights n)
+    (flags : Adjacency n) (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0))
+    (cuts : List (StoredCorridorCutMask.Mask n)) :
+    (fun k => ((prepareIndexedCoordinates A w flags exactFlags cuts).1 k).1) = fun k => (trial A w cuts k).1 := by
+  funext k
+  have same := indexedTrial_value A w _ cuts (funext (MeasuredFallbackCoordinates.build_value A w flags exactFlags)) k
+  change (indexedTrial A w (MeasuredFallbackCoordinates.build A w flags exactFlags).1 cuts k).1 = _
+  rw [same]
+
+def runWithIndexedCoordinateFlags {n : Nat} (A : Adjacency n) (w : Weights n)
+    (support : MeasuredFallbackCheckedSupport.Data n) (flags : Adjacency n)
+    (exactFlags : ∀ s t : Fin n, flags[s.val][t.val] = decide (originalWeight A w (s,t)=0)) : Result :=
+  let bits := MeasuredFallbackCheckedSupport.cap support
+  let limit := DirectNaturalView.decode bits.1
+  runPreparedWith A w support.zero limit.1 (support.work+bits.2+limit.2)
+    (prepareIndexedCoordinates A w flags exactFlags)
+
+def runWithIndexedCoordinates {n : Nat} (A : Adjacency n) (w : Weights n) : Result :=
+  let stored := MeasuredFallbackCheckedSupport.buildWithFlags A w
+  runWithIndexedCoordinateFlags A w stored.1 stored.2 (MeasuredFallbackCheckedSupport.flags_value A w)
+
+theorem runWithIndexedCoordinates_decisions {n : Nat} (A : Adjacency n) (w : Weights n) :
+    ((runWithIndexedCoordinates A w).factor,(runWithIndexedCoordinates A w).calls) =
+      ((runWithCoordinates A w).factor,(runWithCoordinates A w).calls) := by
+  simp only [runWithIndexedCoordinates,runWithIndexedCoordinateFlags,runWithCoordinates,
+    runWithCoordinateFlags,runPreparedWith]
+  split
+  · rfl
+  · split
+    · rfl
+    · split
+      · rfl
+      · rw [bisectCounted_value,bisectCounted_value,prepareIndexedCoordinates_decision,prepareCoordinates_value]
+
+theorem runWithIndexedCoordinates_setup {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithIndexedCoordinates A w).setup = (runWithCoordinates A w).setup := by
+  simp only [runWithIndexedCoordinates,runWithIndexedCoordinateFlags,runWithCoordinates,
+    runWithCoordinateFlags,runPreparedWith]
+  split
+  · rfl
+  · split
+    · rfl
+    · split <;> rfl
+
+private theorem coordinateCount_le {n : Nat} (A : Adjacency n) (w : Weights n) : supportDimension A w ≤ n*n := by
+  rw [RationalInstanceEdgeFactor.supportDimension_eq]
+  simpa only [Edge,Fintype.card_prod,Fintype.card_fin] using
+    (Finset.card_le_univ ((Finset.univ : Finset (Edge n)).filter fun e => 0 < originalWeight A w e))
+
+private theorem counted_delta (current previous : Nat → Bool × Nat) (extra fuel lo hi : Nat)
+    (same : ∀ k, (current k).1 = (previous k).1)
+    (paid : ∀ k, (current k).2 ≤ (previous k).2+extra) :
+    (bisectCounted current fuel lo hi).2.2 ≤ (bisectCounted previous fuel lo hi).2.2+fuel*extra := by
+  induction fuel generalizing lo hi with
+  | zero => simp [bisectCounted]
+  | succ fuel ih =>
+    by_cases interval : lo < hi
+    · let mid := lo+(hi-lo)/2
+      have reached := paid mid
+      have high := ih lo mid
+      have low := ih (mid+1) hi
+      have decisions := same mid
+      simp only [bisectCounted,interval,ite_true,Nat.succ_mul]
+      change (current mid).2+
+          (if (current mid).1 then bisectCounted current fuel lo mid
+            else bisectCounted current fuel (mid+1) hi).2.2 ≤
+        (previous mid).2+
+          (if (previous mid).1 then bisectCounted previous fuel lo mid
+            else bisectCounted previous fuel (mid+1) hi).2.2+
+          (fuel*extra+extra)
+      rw [decisions]
+      by_cases take : (previous mid).1 = true
+      · simp only [take,ite_true]
+        omega
+      · simp only [take,Bool.false_eq_true,ite_false]
+        omega
+    · simp only [bisectCounted,interval,ite_false,Nat.zero_le]
+
+def indexedTrialAllowance {n : Nat} (A : Adjacency n) (w : Weights n) : Nat :=
+  ((endpointCap A w).log2+1)*MeasuredFallbackCoordinateReads.budget (supportDimension A w) (n*n)
+
+theorem indexedTrialAllowance_le {n length : Nat} (A : Adjacency n) (w : Weights n) (dim : n ≤ length) :
+    indexedTrialAllowance A w ≤ (length.log2+1)*MeasuredFallbackCoordinateReads.budget (length*length) (length*length) := by
+  have cells := Nat.mul_le_mul dim dim
+  have trials : (endpointCap A w).log2+1 ≤ length.log2+1 := by
+    simpa only [Nat.log2_eq_log_two] using Nat.add_le_add_right (Nat.log_mono_right (b := 2)
+      ((RationalInstanceEdgeFactor.endpointCap_le_vertices A w).trans dim)) 1
+  have reads : BinaryVectorAccess.budget (n*n) ≤ BinaryVectorAccess.budget (length*length) := by
+    unfold BinaryVectorAccess.budget
+    gcongr
+  exact Nat.mul_le_mul trials (Nat.mul_le_mul ((coordinateCount_le A w).trans cells) reads)
+
+theorem runWithIndexedCoordinates_trialWork_delta {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (runWithIndexedCoordinates A w).trialWork ≤ (runWithCoordinates A w).trialWork+indexedTrialAllowance A w := by
+  let flags := (MeasuredFallbackCheckedSupport.buildWithFlags A w).2
+  have exactFlags := MeasuredFallbackCheckedSupport.flags_value A w
+  let coordinates := (MeasuredFallbackCoordinates.build A w flags exactFlags).1
+  have coordinateFits : (supportDimension A w).size ≤ n*n :=
+    (Nat.size_le.mpr (supportDimension A w).lt_two_pow_self).trans (coordinateCount_le A w)
+  have lookup := funext (MeasuredFallbackCoordinates.build_value A w flags exactFlags)
+  have paid (cuts : List (StoredCorridorCutMask.Mask n)) (k : Nat) :
+      (indexedTrial A w coordinates cuts k).2 ≤ (trial A w cuts k).2+
+        MeasuredFallbackCoordinateReads.budget (supportDimension A w) (n*n) := by
+    rw [indexedTrial_value A w coordinates cuts lookup k]
+    exact Nat.add_le_add_left (MeasuredFallbackCoordinateReads.build_paid A w coordinates cuts k coordinateFits) _
+  have capValue : BinaryArithmetic.value
+      (MeasuredFallbackCheckedSupport.cap (MeasuredFallbackCheckedSupport.buildWithFlags A w).1).1 =
+      endpointCap A w := MeasuredFallbackCheckedSupport.cap_value A w
+  simp only [runWithIndexedCoordinates,runWithIndexedCoordinateFlags,runWithCoordinates,runWithCoordinateFlags,
+    runPreparedWith,indexedTrialAllowance,DirectNaturalView.decode_eq,BinaryNaturalView.decode_value,capValue]
+  split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · split
+      · exact Nat.zero_le _
+      · rw [prepareCoordinates_value]
+        let cuts := (MeasuredFallbackCutEnumeration.buildPreparedMasks A (ChargedEdgeThresholdDemands.demands A w).1
+          (MeasuredFallbackCheckedSupport.buildWithFlags A w).1.zero).1
+        exact counted_delta (prepareIndexedCoordinates A w flags exactFlags cuts).1 (trial A w cuts) _
+          ((endpointCap A w).log2+1) 1 (endpointCap A w)
+          (fun k => congrFun (prepareIndexedCoordinates_decision A w flags exactFlags cuts) k)
+          (paid cuts)
+
+theorem runWithIndexedCoordinates_trialWork_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (dimension : n ≤ 2^width)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    let cuts := RationalInstanceEdgeFactor.supportedMinimalCutsLocal A w
+    (runWithIndexedCoordinates A w).trialWork ≤ ((endpointCap A w).log2+1)*
+      (perTrialBudget (supportDimension A w) cuts.length width+
+        MeasuredFallbackCoordinateReads.budget (supportDimension A w) (n*n)) := by
+  have same : (runWithCoordinates A w).trialWork = (runChecked A w).trialWork :=
+    congrArg (fun (result : Nat × Nat × Nat) => result.2.2) (runWithCoordinates_shape A w)
+  have baseline := runChecked_trialWork_paid A w positive dimension fit
+  rw [← same] at baseline
+  dsimp only
+  rw [Nat.mul_add]
+  exact (runWithIndexedCoordinates_trialWork_delta A w).trans (Nat.add_le_add_right baseline _)
 
 end DirectedFlowCutGap.MeasuredFallbackFactorSearch

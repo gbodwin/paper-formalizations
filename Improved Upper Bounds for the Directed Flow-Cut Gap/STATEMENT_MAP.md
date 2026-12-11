@@ -1771,3 +1771,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Checked factor support and endpoint counts](verification/MEASURED_FALLBACK_CHECKED_SUPPORT_20261211.md) extend both literal fallback branches with charged index checks and binary endpoint counting. Lean proves the same exact factor, trial count, trial work and ordered results, with a source-length bound on recorded fees.
 
 [Shared trial coordinates](verification/MEASURED_FALLBACK_COORDINATES_20261211.md) materialize positive support in the same order once for a reached bisection. Both literal fallback branches preserve the exact outputs, and the bound in source length includes the added coordinate preparation.
+
+[Checked trial coordinate reads](verification/MEASURED_FALLBACK_COORDINATE_READS_20261211.md) charge the reached binary index checks in both fallback paths. Lean preserves the exact rows, factor decisions and full literal output and bounds the combined recorded fees in the source length.
