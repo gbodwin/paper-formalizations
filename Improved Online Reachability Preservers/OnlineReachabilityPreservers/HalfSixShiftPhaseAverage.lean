@@ -72,17 +72,30 @@ def commonPhaseCrossingOnlyCount (L a b c d : ℕ) : ℕ :=
   let shift := (c%L+L-a%L)%L
   (U-shift-A)+(min L (L+U-shift)-max A (L-shift))
 
-/-- The exact common-phase crossing count for arbitrary starting rank
-residues. The two terms count the residues before and after wraparound
-when translating the first start to the second. -/
-theorem phasedComparison_crossing_only_count {a b c d L : ℕ}
-    (positive : 0 < L) (first : a ≤ b) (second : c ≤ d) :
-    (univ.filter fun s : Fin L =>
-      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
-      commonPhaseCrossingOnlyCount L a b c d := by
-  classical
-  unfold commonPhaseCrossingOnlyCount
-  dsimp only
+/-- The residues at the first start for which only its comparison
+crosses. The two intervals lie on opposite sides of the wrap. -/
+def commonPhaseCrossingOnlyResidues (L a b c d : ℕ) : Finset ℕ :=
+  let A := L-min L (b-a)
+  let U := L-min L (d-c)
+  let shift := (c%L+L-a%L)%L
+  Ico A (U-shift) ∪ Ico (max A (L-shift)) (min L (L+U-shift))
+
+theorem commonPhaseCrossingOnlyResidues_lt {L a b c d x : ℕ}
+    (on : x ∈ commonPhaseCrossingOnlyResidues L a b c d) : x < L := by
+  simp only [commonPhaseCrossingOnlyResidues,mem_union,mem_Ico,lt_min_iff] at on
+  have upper : L-min L (d-c) ≤ L := Nat.sub_le _ _
+  omega
+
+theorem phasedComparison_crosses_iff_mem_residues {a b L : ℕ}
+    (positive : 0 < L) (ordered : a ≤ b) (s : Fin L) :
+    (a+s.val)/L ≠ (b+s.val)/L ↔ (a+s.val)%L ∈ Ico (L-min L (b-a)) L := by
+  rw [mem_Ico,phasedComparison_crosses_iff positive ordered]
+  exact (and_iff_left (Nat.mod_lt _ positive)).symm
+
+theorem phasedComparison_crossing_only_iff_mem_residues {a b c d L : ℕ}
+    (positive : 0 < L) (first : a ≤ b) (second : c ≤ d) (s : Fin L) :
+    ((a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) ↔
+      (a+s.val)%L ∈ commonPhaseCrossingOnlyResidues L a b c d := by
   let A := L-min L (b-a)
   let U := L-min L (d-c)
   let s₀ := c%L+L-a%L
@@ -110,41 +123,69 @@ theorem phasedComparison_crossing_only_count {a b c d L : ℕ}
       omega
     · rw [Nat.mod_eq_of_lt (Nat.lt_of_not_ge wrap)]
       omega
-  have bounds {x : ℕ} (on : x ∈ left ∪ right) : x < L := by
-    simp only [left,right,mem_union,mem_Ico,lt_min_iff] at on
-    omega
-  have correspondence (s : Fin L) :
-      ((a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) ↔
-        (a+s.val)%L ∈ left ∪ right := by
-    rw [← beforeAfter (Nat.mod_lt _ positive), shiftRank]
-    rw [phasedComparison_crosses_iff positive first]
-    change (A ≤ (a+s.val)%L ∧ _) ↔ (A ≤ (a+s.val)%L ∧ _)
-    apply and_congr_right
-    intro _
-    rw [← not_ne_iff, phasedComparison_crosses_iff positive second]
-    exact not_le
+  change _ ↔ (a+s.val)%L ∈ left ∪ right
+  rw [← beforeAfter (Nat.mod_lt _ positive), shiftRank]
+  rw [phasedComparison_crosses_iff positive first]
+  change (A ≤ (a+s.val)%L ∧ _) ↔ (A ≤ (a+s.val)%L ∧ _)
+  apply and_congr_right
+  intro _
+  rw [← not_ne_iff, phasedComparison_crosses_iff positive second]
+  exact not_le
+
+/-- Adding a fixed start permutes the phases modulo the positive width. -/
+theorem card_common_phases_with_residue_in {L : ℕ} (a : ℕ) (positive : 0 < L)
+    (allowed : Finset ℕ) (bounds : ∀ x ∈ allowed, x < L) :
+    (univ.filter fun s : Fin L => (a+s.val)%L ∈ allowed).card = allowed.card := by
+  apply card_bij (fun s _ => (a+s.val)%L)
+  · intro s on
+    exact (mem_filter.mp on).2
+  · intro s _ t _ equal
+    have cancel := Nat.ModEq.add_left_cancel' a equal
+    exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt s.isLt, Nat.mod_eq_of_lt t.isLt] using cancel)
+  · intro x on
+    let y := x+L-a%L
+    let s : Fin L := ⟨y%L,Nat.mod_lt _ positive⟩
+    have sum : a%L+y = x+L := by
+      dsimp [y]
+      have := Nat.mod_lt a positive
+      omega
+    have rem : (a+s.val)%L = x := calc
+      _ = (a%L+y)%L := by simp [s,Nat.add_mod_mod]
+      _ = (x+L)%L := by rw [sum]
+      _ = x := by simp [Nat.mod_eq_of_lt (bounds x on)]
+    exact ⟨s,mem_filter.mpr ⟨mem_univ _,rem ▸ on⟩,rem⟩
+
+/-- The exact common-phase crossing count for arbitrary starting rank
+residues. The two terms count the residues before and after wraparound
+when translating the first start to the second. -/
+theorem phasedComparison_crossing_only_count {a b c d L : ℕ}
+    (positive : 0 < L) (first : a ≤ b) (second : c ≤ d) :
+    (univ.filter fun s : Fin L =>
+      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
+      commonPhaseCrossingOnlyCount L a b c d := by
+  classical
+  let A := L-min L (b-a)
+  let U := L-min L (d-c)
+  let shift := (c%L+L-a%L)%L
+  let left := Ico A (U-shift)
+  let right := Ico (max A (L-shift)) (min L (L+U-shift))
   have count :
       (univ.filter fun s : Fin L =>
         (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
         (left ∪ right).card := by
-    apply card_bij (fun s _ => (a+s.val)%L)
-    · intro s on
-      exact (correspondence s).mp (mem_filter.mp on).2
-    · intro s _ t _ equal
-      have cancel := Nat.ModEq.add_left_cancel' a equal
-      exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt s.isLt, Nat.mod_eq_of_lt t.isLt] using cancel)
-    · intro x on
-      let y := x+L-a%L
-      let s : Fin L := ⟨y%L,Nat.mod_lt _ positive⟩
-      have sum : a%L+y = x+L := by
-        dsimp [y]
-        have := Nat.mod_lt a positive
-        omega
-      have rem : (a+s.val)%L = x := calc
-        _ = (a%L+y)%L := by simp [s,Nat.add_mod_mod]
-        _ = (x+L)%L := by rw [sum]
-        _ = x := by simp [Nat.mod_eq_of_lt (bounds on)]
-      exact ⟨s,mem_filter.mpr ⟨mem_univ _,(correspondence s).mpr (rem ▸ on)⟩,rem⟩
+    have intervals : (univ.filter fun s : Fin L =>
+        (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) =
+        univ.filter fun s : Fin L => (a+s.val)%L ∈ commonPhaseCrossingOnlyResidues L a b c d := by
+      ext s
+      constructor
+      · intro hit
+        exact mem_filter.mpr ⟨mem_univ _,(phasedComparison_crossing_only_iff_mem_residues
+          positive first second s).mp (mem_filter.mp hit).2⟩
+      · intro hit
+        exact mem_filter.mpr ⟨mem_univ _,(phasedComparison_crossing_only_iff_mem_residues
+          positive first second s).mpr (mem_filter.mp hit).2⟩
+    rw [intervals]
+    exact card_common_phases_with_residue_in a positive _ (fun _ => commonPhaseCrossingOnlyResidues_lt)
   have apart : Disjoint left right := by
     apply disjoint_left.mpr
     intro x leftOn rightOn
@@ -152,8 +193,9 @@ theorem phasedComparison_crossing_only_count {a b c d L : ℕ}
     simp only [right,mem_Ico,max_le_iff,lt_min_iff] at rightOn
     omega
   rw [count,card_union_of_disjoint apart]
-  simp only [left,right,Nat.card_Ico]
+  simp only [left,right,Nat.card_Ico,commonPhaseCrossingOnlyCount]
   rfl
+
 
 /-- When the two starts have equal rank residues, common offsets
 give nested crossing events. Counting the offsets where the first

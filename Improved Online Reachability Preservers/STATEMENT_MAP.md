@@ -5536,9 +5536,9 @@ on the occupied block count for all allowed phases, together with
 four caps.
 
 [Count crossing offsets](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L25)
-· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L316)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L361)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L394).
+· [Choose phases and a cover](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L358)
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L403)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L436).
 
 For a nonempty row of length \(m\) with phase \(t<L\), exactly
 \(1+\lfloor(m-1+t)/L\rfloor\) blocks are occupied. Empty rows use no
@@ -5556,7 +5556,7 @@ and all four output-average caps.
 
 [Exact shifted block count](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L12)
 · [Attained uniform ceiling](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L111)
-· [Cover from distinct marked endpoints](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L276)
+· [Cover from distinct marked endpoints](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L318)
 · [Average over allowed phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L191)
 · [Indexed budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L226)
 · [Distinct nonempty budgeted phases](OnlineReachabilityPreservers/HalfSixShiftPhaseBudget.lean#L256).
@@ -5847,8 +5847,8 @@ over all common offsets. If 24 times this sum is at most \(LK\),
 the same output guarantees hold under the inherited sparse rectangle
 and interval hypotheses.
 
-[Exact count at equal residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L162)
-· [Bound at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L200)
+[Exact count at equal residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L204)
+· [Bound at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L242)
 · [Rank bound on the total mask](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1026)
 · [Indexed sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L203)
 · [Distinct nonempty sparse rectangle under the rank bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L229).
@@ -5862,11 +5862,26 @@ marginal rank bound. It may still overcount incidences marked by
 several cases. The same sparse rectangle guarantees follow when 24
 times this exact case-count sum is at most \(LK\).
 
-[Exact count at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L78)
+[Exact count at arbitrary residues](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L161)
 · [Exact case-count bound on the total mask](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L954)
 · [Comparison with the marginal rank bound](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1012)
 · [Indexed sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L255)
 · [Distinct nonempty sparse rectangle under the exact case bound](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L281).
+
+A single original incidence can be marked by several active cases.
+Its starting rank is fixed, so all its protected corner and reversal
+windows use the same residue coordinate. Form their union before
+counting phases. Summing these union sizes over the selected rectangle’s
+incidences gives the total size of its common-phase masks. It is at most
+the sum over exact case counts. If 24 times the sum over incidences is
+at most \(LK\), the sparse rectangle gives the same output bounds under
+the inherited interval and density hypotheses.
+
+[Opposite-case residue windows](OnlineReachabilityPreservers/HalfSixShiftPhaseAverage.lean#L95)
+· [Exact total from residue unions](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1091)
+· [Comparison with exact case counts](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1133)
+· [Indexed output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L307)
+· [Distinct nonempty output using residue unions](OnlineReachabilityPreservers/HalfSixCommonRowPhaseMean.lean#L334).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

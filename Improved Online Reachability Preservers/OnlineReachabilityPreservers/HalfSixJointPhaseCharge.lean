@@ -1030,4 +1030,111 @@ theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
   exact (sum_halfSixJointPhaseMask_common_le_exact_pair_debit rows positive).trans
     (halfSixCommonPhaseExactPairDebit_le_rank_debit rows positive)
 
+/-- For one incidence, union the residue intervals that would mark it.
+All intervals use the rank of that incidence as the common start. -/
+noncomputable def halfSixCommonPhaseEndpointResidues {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) (cell : Fin r × Fin n) : Finset ℕ :=
+  let i := cell.1
+  let x := cell.2
+  let rank j v := (rows j).idxOf v
+  let corners := univ.filter fun y => ThreeBridgeCornerPairOn rows i x y
+  let reverses := univ.filter fun qy : Fin r × Fin n =>
+    i ≠ qy.1 ∧ Before rows i x qy.2 ∧ Before rows qy.1 qy.2 x
+  (corners.biUnion fun y => Ico (L-min L (rank i y-rank i x)) L) ∪
+    reverses.biUnion fun qy =>
+      commonPhaseCrossingOnlyResidues L (rank i x) (rank i qy.2) (rank qy.1 qy.2) (rank qy.1 x)
+
+theorem halfSixCommonPhaseEndpointResidues_lt {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (cell : Fin r × Fin n) {x : ℕ}
+    (on : x ∈ halfSixCommonPhaseEndpointResidues rows L cell) : x < L := by
+  rcases mem_union.mp on with corner | reverse
+  · obtain ⟨_,_,span⟩ := mem_biUnion.mp corner
+    exact (mem_Ico.mp span).2
+  · obtain ⟨_,_,span⟩ := mem_biUnion.mp reverse
+    exact commonPhaseCrossingOnlyResidues_lt span
+
+theorem mem_halfSixJointPhaseMask_common_iff_residue {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) (s : Fin L) (cell : Fin r × Fin n)
+    (present : cell ∈ pieceIncidences rows univ) :
+    cell ∈ halfSixJointPhaseMask rows (fun _ => s) ↔
+      ((rows cell.1).idxOf cell.2+s.val)%L ∈ halfSixCommonPhaseEndpointResidues rows L cell := by
+  obtain ⟨i,x⟩ := cell
+  constructor
+  · intro marked
+    obtain ⟨y,cross,reason⟩ := (mem_filter.mp marked).2
+    rcases reason with corner | ⟨step,q,apart,reverse,stays⟩
+    · exact mem_union_left _ (mem_biUnion.mpr ⟨y,mem_filter.mpr ⟨mem_univ _,corner⟩,
+        (phasedComparison_crosses_iff_mem_residues positive corner.before.2.2.le s).mp cross⟩)
+    · exact mem_union_right _ (mem_biUnion.mpr ⟨(q,y),mem_filter.mpr ⟨mem_univ _,apart,step,reverse⟩,
+        (phasedComparison_crossing_only_iff_mem_residues positive step.2.2.le reverse.2.2.le s).mp
+          ⟨cross,not_ne_iff.mp stays⟩⟩)
+  · intro residue
+    apply mem_filter.mpr
+    refine ⟨present,?_⟩
+    rcases mem_union.mp residue with left | right
+    · obtain ⟨y,reason,inside⟩ := mem_biUnion.mp left
+      have corner := (mem_filter.mp reason).2
+      exact ⟨y,(phasedComparison_crosses_iff_mem_residues positive corner.before.2.2.le s).mpr inside,Or.inl corner⟩
+    · obtain ⟨⟨q,y⟩,reason,inside⟩ := mem_biUnion.mp right
+      obtain ⟨apart,step,reverse⟩ := (mem_filter.mp reason).2
+      have steps := (phasedComparison_crossing_only_iff_mem_residues
+        positive step.2.2.le reverse.2.2.le s).mpr inside
+      exact ⟨y,steps.1,Or.inr ⟨step,q,apart,reverse,not_ne_iff.mpr steps.2⟩⟩
+
+/-- Sum the number of marked residues once per original incidence. -/
+noncomputable def halfSixCommonPhaseEndpointDebit {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
+  ∑ cell ∈ pieceIncidences rows univ, (halfSixCommonPhaseEndpointResidues rows L cell).card
+
+/-- Unions inside each incidence remove all duplicate charges. The
+comparison residues recover the exact total size of the common masks. -/
+theorem sum_halfSixJointPhaseMask_common_eq_endpoint_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) =
+      halfSixCommonPhaseEndpointDebit rows L := by
+  let active (cell : Fin r × Fin n) (s : Fin L) :=
+    cell ∈ halfSixJointPhaseMask rows (fun _ => s)
+  have masked (s : Fin L) : halfSixJointPhaseMask rows (fun _ => s) =
+      (pieceIncidences rows univ).filter (fun cell => active cell s) := by
+    ext cell
+    constructor
+    · intro hit
+      exact mem_filter.mpr ⟨(mem_filter.mp hit).1,hit⟩
+    · intro hit
+      exact (mem_filter.mp hit).2
+  calc
+    _ = ∑ cell ∈ pieceIncidences rows univ, (univ.filter fun s => active cell s).card := by
+      simp_rw [masked]
+      convert sum_filter_card_transpose (pieceIncidences rows univ) active using 1 <;>
+        apply sum_congr rfl <;>
+        intro _ _ <;>
+        apply congrArg Finset.card <;>
+        ext _ <;>
+        simp
+    _ = _ := by
+      unfold halfSixCommonPhaseEndpointDebit
+      apply sum_congr rfl
+      intro cell present
+      have phases : (univ.filter fun s => active cell s) = univ.filter fun s : Fin L =>
+          ((rows cell.1).idxOf cell.2+s.val)%L ∈ halfSixCommonPhaseEndpointResidues rows L cell := by
+        ext s
+        constructor
+        · intro hit
+          exact mem_filter.mpr ⟨mem_univ _,
+            (mem_halfSixJointPhaseMask_common_iff_residue rows positive s cell present).mp (mem_filter.mp hit).2⟩
+        · intro hit
+          exact mem_filter.mpr ⟨mem_univ _,
+            (mem_halfSixJointPhaseMask_common_iff_residue rows positive s cell present).mpr (mem_filter.mp hit).2⟩
+      rw [phases]
+      exact card_common_phases_with_residue_in _ positive _ (fun _ => halfSixCommonPhaseEndpointResidues_lt rows cell)
+
+/-- Comparing the sums isolates the repeated incidence charges in
+the exact case-count bound. -/
+theorem halfSixCommonPhaseEndpointDebit_le_exact_pair_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    halfSixCommonPhaseEndpointDebit rows L ≤ halfSixCommonPhaseExactPairDebit rows L := by
+  rw [← sum_halfSixJointPhaseMask_common_eq_endpoint_debit rows positive]
+  exact sum_halfSixJointPhaseMask_common_le_exact_pair_debit rows positive
+
+
 end OnlineReachabilityPreservers

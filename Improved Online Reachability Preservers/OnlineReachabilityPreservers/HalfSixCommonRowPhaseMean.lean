@@ -302,4 +302,58 @@ theorem exists_aligned_half_six_sparse_rectangle_with_exact_pair_debit_and_liter
   exact output ((Nat.mul_le_mul_left 24 (sum_halfSixJointPhaseMask_common_le_exact_pair_debit
     rows positive)).trans debit)
 
+/-- The residue union at each incidence gives the exact common-phase
+mask condition for the indexed sparse rectangle. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_endpoint_debit {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (largeN : 12 ≤ n) (largeP : 12 ≤ p)
+    (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      4*((∑ i, (paths i).length)/529)/n) :
+    let M := ∑ i, (paths i).length
+    ∃ a ≤ n, ∃ rows : Fin p → List (Fin a),
+      let mass := ∑ i, (rows i).length
+      let L := 4*mass/p
+      M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      (24*halfSixCommonPhaseEndpointDebit rows L ≤ L*mass →
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+          M ≤ 12696*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean) := by
+  obtain ⟨a,fit,rows,lower,upper,positive,valid,safe,output⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_mean_mask_debit paths simple half
+      largeN largeP denseV denseR charge
+  refine ⟨a,fit,rows,lower,upper,positive,valid,safe,?_⟩
+  intro debit
+  apply output
+  rw [sum_halfSixJointPhaseMask_common_eq_endpoint_debit rows positive]
+  exact debit
+
+/-- The same residue formula gives distinct nonempty output under the
+inherited literal budget condition. -/
+theorem exists_aligned_half_six_sparse_rectangle_with_endpoint_debit_and_literal_output {n p : ℕ} (paths : Fin p → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (largeN : 12 ≤ n) (largeP : 12 ≤ p) (pCap : p ≤ n^2)
+    (denseV : 529*n ≤ ∑ i, (paths i).length) (denseR : 529*p ≤ ∑ i, (paths i).length)
+    (charge : ∀ v, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths v, (ranks.2-ranks.1)) <
+      4*((∑ i, (paths i).length)/529)/n) :
+    let M := ∑ i, (paths i).length
+    ∃ a ≤ n, ∃ rows : Fin p → List (Fin a),
+      let mass := ∑ i, (rows i).length
+      let L := 4*mass/p
+      M ≤ 529*mass ∧ mass ≤ M ∧ 0 < L ∧
+      (∀ i, (rows i).Nodup) ∧ HalfBridgeFree (Before rows) 6 ∧
+      (24*halfSixCommonPhaseEndpointDebit rows L ≤ L*mass →
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+          M ≤ (18*12696)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean) := by
+  obtain ⟨a,fit,rows,lower,upper,positive,valid,safe,output⟩ :=
+    exists_aligned_half_six_sparse_rectangle_with_mean_mask_and_literal_output paths simple half
+      largeN largeP pCap denseV denseR charge
+  refine ⟨a,fit,rows,lower,upper,positive,valid,safe,?_⟩
+  intro debit
+  apply output
+  rw [sum_halfSixJointPhaseMask_common_eq_endpoint_debit rows positive]
+  exact debit
+
 end OnlineReachabilityPreservers
