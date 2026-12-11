@@ -12,14 +12,42 @@ open RationalEdgeThresholds (Weights)
 open RationalExactEdgeOracle (Edge)
 open MeasuredFallbackConstruction (Result)
 
-private def select {n : Nat} (A : Adjacency n) (w : Weights n)
-    (checked : MeasuredFallbackResidualGuard.Result n) : Result n :=
+def selectWithBudget {n : Nat} (A : Adjacency n) (w : Weights n)
+    (checked : MeasuredFallbackResidualGuard.Result n) (large : Unit → Bool × Nat) : Result n × Nat :=
   match checked.singleton with
-  | some cut => ⟨[cut],0,0,0,0⟩
+  | some cut => (⟨[cut],0,0,0,0⟩,0)
   | none =>
-    if checked.useResidual then MeasuredFallbackBisectionConstruction.processed A w
-    else if RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w then MeasuredFallbackBisectionConstruction.processed A w
-    else MeasuredFallbackBisectionConstruction.ordinary A w
+    if checked.useResidual then (MeasuredFallbackBisectionConstruction.processed A w,0)
+    else
+      let choice := large ()
+      let result := if choice.1 then MeasuredFallbackBisectionConstruction.processed A w
+        else MeasuredFallbackBisectionConstruction.ordinary A w
+      (result,choice.2)
+
+def select {n : Nat} (A : Adjacency n) (w : Weights n)
+    (checked : MeasuredFallbackResidualGuard.Result n) : Result n :=
+  (selectWithBudget A w checked (fun _ => (RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w,0))).1
+
+theorem selectWithBudget_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (checked : MeasuredFallbackResidualGuard.Result n) (large : Unit → Bool × Nat)
+    (same : (large ()).1 = RationalGuardedLargeBudgetEdgeFamily.useLargeBudget A w) :
+    (selectWithBudget A w checked large).1 = select A w checked := by
+  cases found : checked.singleton with
+  | some cut => simp only [select,selectWithBudget,found]
+  | none =>
+    by_cases reached : checked.useResidual = true
+    · simp only [select,selectWithBudget,found,ite_eq_left reached]
+    · simp only [select,selectWithBudget,found,ite_eq_right reached,same]
+
+theorem selectWithBudget_paid {n cap : Nat} (A : Adjacency n) (w : Weights n)
+    (checked : MeasuredFallbackResidualGuard.Result n) (large : Unit → Bool × Nat)
+    (paid : (large ()).2 ≤ cap) : (selectWithBudget A w checked large).2 ≤ cap := by
+  dsimp only [selectWithBudget]
+  split
+  · exact Nat.zero_le _
+  · split
+    · exact Nat.zero_le _
+    · exact paid
 
 private theorem select_value {n width : Nat} (A : Adjacency n) (w : Weights n)
     (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
@@ -30,12 +58,13 @@ private theorem select_value {n width : Nat} (A : Adjacency n) (w : Weights n)
   | some cut =>
     have old : RationalResidualGuardedEdgeFamily.singleton A w = some cut := singleton.symm.trans found
     change select A w checked = _
-    simp only [select,MeasuredFallbackBudgetDispatch.afterShort,found,old]
+    simp only [select,selectWithBudget,MeasuredFallbackBudgetDispatch.afterShort,found,old]
   | none =>
     have old : RationalResidualGuardedEdgeFamily.singleton A w = none := singleton.symm.trans found
     have decision : checked.useResidual = RationalResidualGuardedEdgeFamily.useResidualBudget A w := fallback found
     change select A w checked = _
-    simp only [select,MeasuredFallbackBudgetDispatch.afterShort,found,old,decision]
+    simp only [select,selectWithBudget,MeasuredFallbackBudgetDispatch.afterShort,found,old,decision]
+    split <;> rfl
 
 def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
   let short := MeasuredFallbackShortGuard.prepare A w

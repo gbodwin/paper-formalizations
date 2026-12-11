@@ -1779,3 +1779,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Measured fallback budget dispatch](verification/MEASURED_FALLBACK_BUDGET_DISPATCH_20261211.md) records the reached vertex check and unit and near-unit preparation. The exact ordered cuts and complete literal result are preserved, including when the previous fallback is reached.
 
 [Measured residual-budget fallback dispatch](verification/MEASURED_FALLBACK_RESIDUAL_DISPATCH_20261211.md) measures the original and processed residual masses, paid mask, and singleton and residual-budget decisions. Lean preserves the complete literal result and bounds the combined recorded counters.
+
+[Measured large-budget fallback decision](verification/MEASURED_FALLBACK_LARGE_BUDGET_20261211.md) reuses the stored original mass and certified lower factor for the last fallback budget comparison. Lean preserves the reached branch, ordered result, and complete literal frame with a combined source-length bound on recorded work.

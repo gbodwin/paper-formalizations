@@ -18,18 +18,26 @@ structure Result (n : Nat) where
   singleton : Option (Finset (Edge n))
   useResidual : Bool
   work : Nat
+  original : MeasuredFallbackResidualMass.Result
 
 def run {n : Nat} (A : Adjacency n) (w : Weights n) : Result n :=
   let original := MeasuredFallbackResidualMass.build A w
-  if original.subunit then ⟨some ∅,false,original.work+1⟩
+  if original.subunit then ⟨some ∅,false,original.work+1,original⟩
   else
     let residual := MeasuredFallbackResidualScan.build A w original.lower
     let unit := BinaryRational.le BinaryRational.one residual.mass
     let prior := original.work+residual.work+unit.2
     if unit.1 then
       let within := BinaryRational.le residual.mass original.mass
-      ⟨none,decide (0<n) && within.1,prior+within.2+4⟩
-    else ⟨some (maskSupport residual.flags),false,prior+3⟩
+      ⟨none,decide (0<n) && within.1,prior+within.2+4,original⟩
+    else ⟨some (maskSupport residual.flags),false,prior+3,original⟩
+
+theorem run_original {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (run A w).original = MeasuredFallbackResidualMass.build A w := by
+  dsimp only [run]
+  split
+  · rfl
+  · split <;> rfl
 
 private theorem le_value (a b : Fraction) :
     (BinaryRational.le a b).1 = true ↔ (decode a).value ≤ (decode b).value := by
