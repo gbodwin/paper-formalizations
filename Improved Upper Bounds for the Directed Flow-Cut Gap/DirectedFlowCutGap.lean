@@ -469,6 +469,7 @@ import DirectedFlowCutGap.CachedHeapBuild
 import DirectedFlowCutGap.CachedHeapCopies
 import DirectedFlowCutGap.CachedHeapRecords
 import DirectedFlowCutGap.CachedHeapWidths
+import DirectedFlowCutGap.CachedInventoryStates
 import DirectedFlowCutGap.CachedRawProgramTable
 import DirectedFlowCutGap.CachedReferenceExecution
 import DirectedFlowCutGap.CachedReferenceHeap
@@ -978,6 +979,7 @@ import DirectedFlowCutGap.HeavyResidualSurplusQuota
 import DirectedFlowCutGap.HeavyResidualSurplusQuotaWire
 import DirectedFlowCutGap.ImmutableReferenceSimulation
 import DirectedFlowCutGap.ImmutableReferenceTerminal
+import DirectedFlowCutGap.IncrementalInventorySignature
 import DirectedFlowCutGap.IndexedCopiedDispatch
 import DirectedFlowCutGap.IndexedPairEmit
 import DirectedFlowCutGap.IndexedRationalRead

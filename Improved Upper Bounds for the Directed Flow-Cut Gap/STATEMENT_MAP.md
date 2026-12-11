@@ -1789,3 +1789,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Residual marginal-count search](verification/RESIDUAL_SIGNATURE_SEARCH_20261211.md) adds an optimizer that keeps one reachable ordered family per marginal-count vector. Lean verifies exact minimization, original-weight marginals and cut validity, and bounds states and candidate extensions. The previous exhaustive entry remains available.
 
 [Binary marginal-count work](verification/MEASURED_RESIDUAL_COUNT_STATES_20261211.md) makes the component count-state optimizer charge canonical binary increments and comparisons between retained keys. It verifies original-demand aligned cuts and factor-two marginals, with separate terms still needed for other work.
+
+[Cached binary marginal counts](verification/CACHED_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact ordered measured output while charging one incremental update per newly extended coordinate. The state comparisons remain separately charged.

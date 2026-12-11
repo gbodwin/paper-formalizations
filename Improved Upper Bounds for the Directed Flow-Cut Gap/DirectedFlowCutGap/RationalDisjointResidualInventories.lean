@@ -1,5 +1,5 @@
 import DirectedFlowCutGap.RationalResidualComponentHorizon
-import DirectedFlowCutGap.MeasuredInventoryStates
+import DirectedFlowCutGap.CachedInventoryStates
 
 /-! Optimize the short fixed-length cut inventory separately in each
 residual component, then align the original-demand cuts. -/
@@ -510,5 +510,59 @@ theorem cutsByMeasuredCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n
   simp only [cutsByMeasuredCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
   exact Finset.sum_le_sum fun b _ =>
     MeasuredInventoryStates.states_steps_le (present (coordinates A w b)) (blockCandidates A w b) _
+
+def blockSearchByCachedCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    Option (List (Finset (Edge n))) × Nat :=
+  let selected := CachedInventoryStates.families (present (coordinates A w b)) (blockCandidates A w b)
+    (componentSize A w+1)
+  (selected.1.minOn? (loss A w),selected.2)
+
+theorem blockSearchByCachedCounts_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockSearchByCachedCounts A w b).1 = (blockSearchByMeasuredCounts A w b).1 := by
+  simp only [blockSearchByCachedCounts,blockSearchByMeasuredCounts,CachedInventoryStates.families_value,
+    MeasuredInventoryStates.minimize]
+
+private def blockCachedCuts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    List (Finset (Edge n)) × Nat :=
+  let result := blockSearchByCachedCounts A w b
+  (result.1.get (by rw [blockSearchByCachedCounts_value]; exact foundByMeasuredCounts A w b),result.2)
+
+private theorem blockCachedCuts_value {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockCachedCuts A w b).1 = (blockMeasuredCuts A w b).1 := by
+  unfold blockCachedCuts blockMeasuredCuts
+  exact Option.get_congr (blockSearchByCachedCounts_value A w b)
+
+def cutsByCachedCounts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) × Nat :=
+  let plans := Vector.ofFn (blockCachedCuts A w)
+  (align (T := componentSize A w+1) (certifiedPaid A w) (fun (b : Fin n) => plans[b.val].1)
+    (fun b => by simpa only [plans,Vector.getElem_ofFn,blockCachedCuts_value] using (blockMeasuredCuts_spec A w b).1),
+    (plans.toList.map Prod.snd).sum)
+
+private theorem align_congr {n T : Nat} (paid : Finset (Edge n))
+    {first second : Fin n → List (Finset (Edge n))}
+    (equal : first = second) (lengthFirst : ∀ b, (first b).length = T)
+    (lengthSecond : ∀ b, (second b).length = T) :
+    align paid first lengthFirst = align paid second lengthSecond := by
+  subst second
+  rfl
+
+theorem cutsByCachedCounts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (cutsByCachedCounts A w).1 = (cutsByMeasuredCounts A w).1 := by
+  unfold cutsByCachedCounts cutsByMeasuredCounts
+  apply align_congr
+  · funext b
+    simp only [Vector.getElem_ofFn,blockCachedCuts_value]
+  · intro b
+    simpa only [Vector.getElem_ofFn,blockCachedCuts_value] using (blockMeasuredCuts_spec A w b).1
+  · intro b
+    simpa only [Vector.getElem_ofFn] using (blockMeasuredCuts_spec A w b).1
+
+theorem cutsByCachedCounts_steps_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let T := componentSize A w+1
+    (cutsByCachedCounts A w).2 ≤ ∑ b : Fin n, T*CachedInventoryStates.roundBudget
+      (coordinates A w b).length ((blockCandidates A w b).length*T^(coordinates A w b).length) T := by
+  simp only [cutsByCachedCounts,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
+  exact Finset.sum_le_sum fun b _ =>
+    CachedInventoryStates.families_steps_le (present (coordinates A w b)) (blockCandidates A w b) _
 
 end DirectedFlowCutGap.RationalDisjointResidualInventories
