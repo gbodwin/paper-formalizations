@@ -1809,3 +1809,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Serialized off-diagonal singleton](verification/MEASURED_LOOPLESS_SINGLETON_WIRE_20261211.md) writes and recovers the original-order mask of an accepted deterministic cut. It reads no random bits and bounds the combined recorded work from the source length.
 
 [Paid singleton closure check](verification/MEASURED_PAID_SINGLETON_CLOSURE_20261211.md) checks the maximal paid nonloop cut against the original threshold demand list when the subunit test fails. It characterizes exactly when a subset of that certified paid set can solve every original demand and preserves the literal mask and unread tape. The proof bounds recorded validation and output charges by literal source length.
+
+[Paid closure priority and sequential fallback](verification/MEASURED_PAID_CLOSURE_SEQUENTIAL_DRAW_20261211.md) composes the checked paid mask with the prior full fallback frame, preserving the entire prior optional output on refusal and recording both reached fees.
