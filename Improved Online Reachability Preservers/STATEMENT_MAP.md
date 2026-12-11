@@ -5980,6 +5980,21 @@ then suffice for the rounded cleaning bound.
 · [No charge for aligned pairs in one group](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L1474)
 · [Cleaning under aligned group origins](OnlineReachabilityPreservers/HalfSixGroupedOriginAlignment.lean#L184).
 
+The reversal constraints can fail to balance even on simple rows
+that exclude half-bridges of every size. At width three, the rows
+\((0,1,2,3)\), \((1,0,4,5)\) and \((3,2,5,4)\) give a reversal on every
+row pair. Both spans are one and each pair prescribes a consistent
+difference. The directed triangle has weights zero, zero and one
+modulo three, so there are no aligned origins when all three rows
+form one group. The same family already has uniform degree two and
+row length four and meets all four output-average caps.
+
+[All-size half-bridge exclusion](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L31)
+· [Consistent differences and spans on each edge](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L48)
+· [Nonzero triangle sum](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L66)
+· [No aligned origins for the single group](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L79)
+· [The original family meets the caps](OnlineReachabilityPreservers/HalfSixGroupedOriginObstruction.lean#L96).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
