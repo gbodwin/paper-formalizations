@@ -2160,3 +2160,8 @@ superpolynomial runtime.
 give a quadratic-row LP at the literal exact-factor entry. Only the shortest
 threshold-reaching cyclic interval at each start is needed in each cut
 cardinality class. Lean checks the equivalence to the full reference system.
+
+[Tuned thinning after retaining demand paths](verification/TUNED_RETAINED_DEMANDS_20261211.md)
+uses the positive support of the residual demand-path graph to set the
+multiplier. The precision, horizon parameter and marginal factor use the
+original total. All cuts meet the original demands.

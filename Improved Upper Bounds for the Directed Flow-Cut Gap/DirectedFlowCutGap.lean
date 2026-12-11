@@ -2162,6 +2162,7 @@ import DirectedFlowCutGap.TotalAddressedExecution
 import DirectedFlowCutGap.TotalGuardedPackedExecution
 import DirectedFlowCutGap.TotalRawGraphExecution
 import DirectedFlowCutGap.TotalTypedDispatch
+import DirectedFlowCutGap.TunedResidualThinningFamily
 import DirectedFlowCutGap.TunedThinningFamily
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
