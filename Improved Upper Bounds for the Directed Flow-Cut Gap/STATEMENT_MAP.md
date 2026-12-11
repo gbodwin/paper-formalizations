@@ -1777,3 +1777,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Binary factor bisection control](verification/MEASURED_FALLBACK_BISECTION_CONTROL_20261211.md) charges the reached iterations' fuel calculation, comparisons, midpoint arithmetic and rejection increment. The same factor, oracle calls, trial work and literal result hold in both fallback paths, with a bound in source length on the recorded fees.
 
 [Measured fallback budget dispatch](verification/MEASURED_FALLBACK_BUDGET_DISPATCH_20261211.md) records the reached vertex check and unit and near-unit preparation. The exact ordered cuts and complete literal result are preserved, including when the previous fallback is reached.
+
+[Measured residual-budget fallback dispatch](verification/MEASURED_FALLBACK_RESIDUAL_DISPATCH_20261211.md) measures the original and processed residual masses, paid mask, and singleton and residual-budget decisions. Lean preserves the complete literal result and bounds the combined recorded counters.
