@@ -153,6 +153,50 @@ theorem exists_earlier_nested_terminal_cover (paths : I → List V) (pieces : J 
   · exact ⟨_,filter_subset _ _,(min_eq_right right).symm,
       fun j c t edge => Or.inr (earlierNestedReturnArcTerminals_cover paths pieces parent j c t edge)⟩
 
+/-- A terminal cover preserves half-six exclusion when the split keeps
+each old river, first arc, and earlier final arc in at most one piece. -/
+theorem halfSix_erase_nested_terminal_cover_of_intact_three_bridge_roles {paths : I → List V} {pieces : J → List V}
+    (parent : J → I) (mono : Monotone parent) (simple : ∀ i, (pieces i).Nodup)
+    (steps : ∀ {i x y}, Before pieces i x y → Before paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      Before paths (parent i) x y → Before pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (Before paths) 6)
+    (intact : ∀ (old : Bridge (Before paths) 1) ⦃i j : J⦄,
+      parent i = parent j → (parent i = old.river ∨ parent i = old.arc 0 ∨
+        (parent i = old.arc 1 ∧ old.arc 1 < old.arc 0)) →
+      pieces i ≠ [] → pieces j ≠ [] → i = j)
+    (deleted : Finset (J × V))
+    (cover : ∀ j c t, EarlierNestedReturnTerminalPair paths pieces parent j c t →
+      (j,t) ∈ deleted ∨ (c,t) ∈ deleted) :
+    let kept := erasePieceIncidences pieces deleted
+    HalfBridgeFree (Before kept) 6 ∧
+      (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card = ∑ i, (pieces i).length := by
+  classical
+  dsimp only
+  let kept := erasePieceIncidences pieces deleted
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
+  have lift {i x y} (step : Before kept i x y) : Before pieces i x y :=
+    listBefore_of_sublist (simple i) (sub i) step
+  have nonemptyParent {i : J} (live : kept i ≠ []) : pieces i ≠ [] := by
+    intro empty
+    exact live (List.sublist_nil.mp (empty ▸ sub i))
+  refine ⟨?_, ?_⟩
+  · refine halfSixFree_of_intact_three_bridge_roles_and_earlier_nested_right_return_test parent mono
+      (fun {_ _ _} h => steps (lift h))
+      (fun {_ _ _} apart same left right => disjoint apart same ((sub _).subset left) ((sub _).subset right))
+      (fun {_ _ _ _ _} same diff forward back left right =>
+        together same diff forward (lift back) ((sub _).subset left) ((sub _).subset right))
+      half (fun old {_ _} same on left right =>
+        intact old same on (nonemptyParent left) (nonemptyParent right)) ?_
+    intro i j a c u s t v z apart same ia ic ac outer inner start stop first last earlier
+    have edge : EarlierNestedReturnTerminalPair paths pieces parent j c t :=
+      ⟨i,a,u,s,v,z,apart,same,ia,ic,ac,lift outer,lift inner,start,stop,lift first,lift last,earlier⟩
+    rcases cover j c t edge with atRiver | atReturn
+    · exact (mem_erasePieceIncidences.mp inner.2.1).2 atRiver
+    · exact (mem_erasePieceIncidences.mp last.2.1).2 atReturn
+  · exact erasePieceIncidences_mass_add_loss simple univ deleted
+
 /-- For an opposite-safe split of half-six-free paths with at most one nonempty
 piece per full-three participant, a terminal cover preserves exclusion after erasure. -/
 theorem halfSix_erase_nested_terminal_cover_of_intact_three_bridge_rows {paths : I → List V} {pieces : J → List V}
@@ -171,30 +215,13 @@ theorem halfSix_erase_nested_terminal_cover_of_intact_three_bridge_rows {paths :
     let kept := erasePieceIncidences pieces deleted
     HalfBridgeFree (Before kept) 6 ∧
       (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card = ∑ i, (pieces i).length := by
-  classical
-  dsimp only
-  let kept := erasePieceIncidences pieces deleted
-  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
-  have lift {i x y} (step : Before kept i x y) : Before pieces i x y :=
-    listBefore_of_sublist (simple i) (sub i) step
-  have nonemptyParent {i : J} (live : kept i ≠ []) : pieces i ≠ [] := by
-    intro empty
-    exact live (List.sublist_nil.mp (empty ▸ sub i))
-  refine ⟨?_, ?_⟩
-  · refine halfSixFree_of_intact_three_bridge_rows_and_earlier_nested_right_return_test parent mono
-      (fun {_ _ _} h => steps (lift h))
-      (fun {_ _ _} apart same left right => disjoint apart same ((sub _).subset left) ((sub _).subset right))
-      (fun {_ _ _ _ _} same diff forward back left right =>
-        together same diff forward (lift back) ((sub _).subset left) ((sub _).subset right))
-      half (fun old {_ _} same on left right =>
-        intact old same on (nonemptyParent left) (nonemptyParent right)) ?_
-    intro i j a c u s t v z apart same ia ic ac outer inner start stop first last earlier
-    have edge : EarlierNestedReturnTerminalPair paths pieces parent j c t :=
-      ⟨i,a,u,s,v,z,apart,same,ia,ic,ac,lift outer,lift inner,start,stop,lift first,lift last,earlier⟩
-    rcases cover j c t edge with atRiver | atReturn
-    · exact (mem_erasePieceIncidences.mp inner.2.1).2 atRiver
-    · exact (mem_erasePieceIncidences.mp last.2.1).2 atReturn
-  · exact erasePieceIncidences_mass_add_loss simple univ deleted
+  refine halfSix_erase_nested_terminal_cover_of_intact_three_bridge_roles parent mono simple
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half
+    (fun old {_ _} same role left right => intact old same ?_ left right) deleted cover
+  rcases role with river | first | ⟨last, _⟩
+  · exact Or.inl river
+  · exact Or.inr ⟨0, first⟩
+  · exact Or.inr ⟨1, last⟩
 
 /-- Full-three exclusion in the parents makes the intact-row test
 automatic. A terminal cover then restores half-six exclusion. -/

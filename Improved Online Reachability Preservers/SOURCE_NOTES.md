@@ -3287,8 +3287,8 @@ a charge for this cover and the quarter-width peeling costs gives
 a witness regular at its own averages with the specified retention.
 [Boundary rank test](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L47)
 · [Cheaper endpoint cover](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L141)
-· [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L201)
-· [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L221)
+· [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L228)
+· [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L248)
 · [One shared return incidence](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L114)
 · [Retain 21 incidences](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L164).
 
@@ -3303,7 +3303,7 @@ row participating in an original full three-bridge therefore leaves
 only the earlier nested right-return test. Other rows may have
 interleaving pieces.
 [Three projected alternatives](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
-· [Keep three-bridge rows in one piece](OnlineReachabilityPreservers/CyclicSplits.lean#L1694).
+· [Keep three-bridge rows in one piece](OnlineReachabilityPreservers/CyclicSplits.lean#L1751).
 
 A retained simple partner-unique half-six-free family that uses at most one
 quarter of its original path budget can be packed with path width
@@ -3320,11 +3320,11 @@ The indexed witness retains at least \(M/64\) within both original
 budgets. When \(0<n\le M\) and \(p\le n^2\), a distinct nonempty
 witness retains at least \(M/1152\).
 [Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L343)
-· [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
-· [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L78)
+· [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L202)
+· [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L109)
 · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L83)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L202)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L249).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L226)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L297).
 
 The original return count can be restricted further to triangles
 whose closing row exceeds \(L\). The closing row of any new nested
@@ -3334,10 +3334,25 @@ injection into original final-arc incidences therefore charges only
 returns with a longer closing row. With the other hypotheses above,
 the restricted count suffices for both the indexed \(M/64\) and
 distinct nonempty \(M/1152\) guarantees.
-[Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
+[Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L82)
 · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L206)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L274).
+
+Keep at most one nonempty piece for each original full three-bridge
+river and first arc, and for a final arc that arrives before its
+first arc. In the repeated second and fifth arc positions, the half-six
+piece bridge has its final arc before its river. This places the
+original final arc before its first arc. With the protected rows
+fitting \(L=\lfloor3M/p\rfloor\), the same return charge, budgets, and
+output-average caps give indexed \(M/64\) and distinct nonempty
+\(M/1152\) witnesses under the respective existing hypotheses.
+
+[Role-sensitive projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1694)
+· [Terminal cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
+· [Role-sensitive packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L17)
 · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L98)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L223).
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L247).
 
 Under unique intersections, a new half-six bridge after vertex copying
 projects to a three-bridge and a directed three-cycle at the same
