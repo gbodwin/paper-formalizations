@@ -4561,6 +4561,21 @@ conditional cleaning theorem.
 · [Comparison with symmetric rowwise tolerance](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L198)
 · [Conditional cleaning at the minimum debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalAsymmetricBandDebit.lean#L212).
 
+For equal gaps and opposite signs, one residue determined by the
+reflected rank sum decides asymmetric band eligibility. The
+alternating sum of the four edge residues forces a width cost.
+Each of the two pairs of rows across the cycle must pay at least
+the cyclic distance of the alternating sum from zero. For the
+width-ten padded cycle this distance is five. A full band cover
+under alternating signs has debit at least
+320, and a choice of origins and widths attains that value. This
+bound requires band coverage of every opposite comparison.
+
+[Exact reflected residue test](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricCycleObstruction.lean#L176)
+· [Four-cycle width bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricCycleObstruction.lean#L118)
+· [Sharp alternating full-cover debit bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricLower.lean#L224)
+· [Full cover at debit 320](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricLower.lean#L252).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
