@@ -12802,3 +12802,33 @@ The row-length bounds remain open in general and output rows may be empty.
 
 [Witness definition](OnlineReachabilityPreservers/HalfSixDegreeBounds.lean#L55)
 · [Two-sided degree theorem](OnlineReachabilityPreservers/HalfSixDegreeBounds.lean#L154)
+
+### Endpoint order for half-six row splitting
+
+Suppose distinct rows meet at most once and there is no half-bridge
+through five. Write x, y, z in order on P. All steps below other than
+the comparisons on P use external rows.
+
+* If z → u → x and both y and z lead to t, with y → t arriving before
+  z → t, then z → u and z → t must use the same row.
+* If z → u → x and t leads to both y and z, the row t → y cannot
+  arrive after P.
+* If x → t → z and z → u → y, the closing step u → y cannot arrive
+  before P.
+
+In the first case at most one shared departure row is possible for
+fixed P and z, even when the other vertices vary. At each vertex,
+a directed cut or the set of rows with no exception retains at least
+a fifth of its occurrences and removes every shared departure. For
+simple half-six-free input with unique intersections this preserves
+half-six exclusion and gives ordered sublists. On arbitrary simple indexed
+input, first pruning opposite intersections gives at least (M + T)/10
+retained incidences for T nonempty input rows. Controlling the number
+and lengths of pieces in a simultaneous row split remains open.
+
+[First arc](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L70)
+· [Second arc](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L98)
+· [River](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L137)
+· [Uniqueness](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L184)
+· [Removal](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L200)
+· [Arbitrary overlaps](OnlineReachabilityPreservers/HalfSixRowEndpointOrder.lean#L252)

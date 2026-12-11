@@ -51,7 +51,7 @@ private theorem restrict_free (rows : Fin p → List V) (simple : ∀ i, (rows i
 end
 
 /-- A degree-regular projected subfamily at the input averages, allowing
-unused row indices. The vertices are exactly the surviving labels. -/
+unused row indices. The degree bounds apply to every output label. -/
 def HalfSixDegreeWitness {n p : ℕ} (rows : Fin p → List (Fin n)) (M K : ℕ) : Prop :=
   ∃ (W : Type) (_ord : LinearOrder W) (_fin : Fintype W) (project : W → Fin n)
       (out : Fin p → List W),
