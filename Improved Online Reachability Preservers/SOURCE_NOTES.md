@@ -7875,6 +7875,28 @@ occupied support is \(5/4-1/D\) times its budget.
 · [Singleton padding](OnlineReachabilityPreservers/FrozenClippingMarginAudit.lean#L422)
 · [Simultaneous support bounds](OnlineReachabilityPreservers/OccupiedWidthSupportSharpness.lean#L16).
 
+
+### Reordering the supports cannot always give full exclusion
+
+The ordered rows `[[0,1],[1,3],[2,3,0],[1,2]]` have unique
+pairwise intersections and exclude every half bridge. Any ordering
+of the same supports contains a full bridge of size three. The
+three two-vertex rows join the hub \(1\) to the three labels on
+the longer row. Two of the spokes point in the same direction
+relative to the hub. The comparison between their tips on the
+longer row completes a three-bridge.
+
+For this example, the largest mass attainable by fully bridge-free
+orders on sub-supports of the original rows is eight, down from
+nine. Deleting label \(2\) from the long row attains eight and
+excludes full bridges at every size. This rules out a conversion
+that only reorders the original supports. Lemma 39 allows a full
+witness using different supports.
+[Opposite directions at the hub](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L22)
+· [Original half exclusion](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L94)
+· [Obstruction on unchanged supports](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L100)
+· [Exact mass with deletions](OnlineReachabilityPreservers/FullThreeSupportReorderingAudit.lean#L125).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
