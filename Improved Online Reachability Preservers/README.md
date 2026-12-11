@@ -3418,9 +3418,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L452)
   · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L233)
   · [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L165)
-  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L83)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L286)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L384).
+  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L119)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L345)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L469).
 
   The original return count can be restricted further to triangles
   whose closing row exceeds \(L\). The closing row of any new nested
@@ -3431,9 +3431,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   the restricted count suffices for both the indexed \(M/64\) and
   distinct nonempty \(M/1152\) guarantees.
   [Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L138)
-  · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L266)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L361).
+  · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L105)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L325)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L446).
 
   Keep at most one nonempty piece for each original full three-bridge
   river and first arc, and for a final arc that arrives before its
@@ -3447,8 +3447,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Role-sensitive projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1782)
   · [Terminal cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L206)
   · [Role-sensitive packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L93)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L214)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L307).
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L250)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L366).
 
   Only the two relevant corners of each protected bridge comparison
   have to stay in the same piece. Mark these corners on their original
@@ -3463,8 +3463,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Marked vertices and their aligned chunks](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L341)
   · [Terminal cover with corner protection](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
   · [Packing of protected corners](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L27)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L239)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L334).
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L301)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L393).
+
+  The original closing comparison of a nested return needs two
+  predecessors in its closing row. Count an earlier return terminal
+  only if one of its overlong closing rows has those predecessors.
+  Several qualifying triangles can share one charged terminal.
+  The same \(M/64\) charge allowance now applies to this smaller original set.
+
+  [Original interior terminal set](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L49)
+  · [Project the terminal charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L69)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L275)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L419).
 
   Half-six cleaning at the output averages allows both full three-bridges
   and directed three-cycles on distinct rows. Each full three-bridge
