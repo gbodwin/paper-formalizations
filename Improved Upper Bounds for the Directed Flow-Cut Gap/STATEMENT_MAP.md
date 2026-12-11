@@ -1791,3 +1791,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Positive residual arc count](verification/RATIONAL_RESIDUAL_GUARD_DOMINANCE_20261211.md) gives a sufficient condition for the original-factor vertex-count horizon. Large-budget acceptance already implies residual acceptance when the surviving positive residual arcs are loopless. When the count condition fails, the exact residual mass can still certify the family.
 
 [Measured record-bank construction](verification/MEASURED_FALLBACK_PACKED_BANKS_20261211.md) accounts for the row and cell layout in every reached mass scan, including the source-length bound for the literal entry. Host array access and the overall addressed-machine bit bound remain open.
+
+[Sequential fallback mass traversal](verification/MEASURED_FALLBACK_SEQUENTIAL_MASS_20261211.md) scans the two record banks together and retains the exact row-major fractions. The layout and traversal together have a quadratic recorded-work bound with unchanged literal output.
