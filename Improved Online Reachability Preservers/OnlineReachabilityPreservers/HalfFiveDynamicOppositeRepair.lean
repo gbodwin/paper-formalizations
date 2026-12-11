@@ -1,5 +1,5 @@
 import OnlineReachabilityPreservers.FrozenHalfFourConflicts
-import OnlineReachabilityPreservers.HalfFivePartnerForestRepair
+import OnlineReachabilityPreservers.HalfFiveInteriorReverse
 
 /-! Count surviving shared labels on opposite row pairs as incidences are erased. -/
 
@@ -246,7 +246,7 @@ private theorem exists_compatible_sublists_of_small_degree (rows : Fin p → Lis
     (cells : Finset (Cell p V)) (within : cells ⊆ pieceIncidences rows univ)
     (degree : ∀ c ∈ cells, survivingOppositeDegree rows cells c < 2) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
-      UniqueOppositePartnersAtVertices kept ∧ (∑ i, (kept i).length) = cells.card := by
+      UniqueOppositePartnersAtVertices kept ∧ (∑ i, (kept i).length) = cells.card ∧ pieceIncidences kept univ = cells := by
   let occupied := pieceIncidences rows univ
   let kept := erasePieceIncidences rows (occupied \ cells)
   have sub := erasePieceIncidences_sublist rows (occupied \ cells)
@@ -260,7 +260,7 @@ private theorem exists_compatible_sublists_of_small_degree (rows : Fin p → Lis
       exact by_contra fun off => no ⟨mem_pieceIncidences.mpr ⟨mem_univ _,on⟩,off⟩
     · intro on
       exact ⟨(mem_pieceIncidences.mp (within on)).2,fun no => no.2 on⟩
-  refine ⟨kept,sub,?_,?_⟩
+  refine ⟨kept,sub,?_,?_,exactCells⟩
   · intro x i j k first second
     have on : (i,x) ∈ cells := by
       rw [← exactCells]
@@ -289,7 +289,7 @@ theorem exists_half_mass_partner_repair (rows : Fin p → List V) (simple : ∀ 
       UniqueOppositePartnersAtVertices kept ∧ (∑ i, (rows i).length) ≤ 2*(∑ i, (kept i).length) := by
   let occupied := pieceIncidences rows univ
   obtain ⟨cells,within,degree,budget⟩ := exists_subset_with_small_opposite_degree rows occupied 2
-  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells within degree
+  obtain ⟨kept,sub,unique,mass,_⟩ := exists_compatible_sublists_of_small_degree rows simple cells within degree
   refine ⟨kept,sub,unique,?_⟩
   have cardLe := card_le_card within
   have paid := survivingOppositePotential_le_mass rows occupied free
@@ -306,7 +306,7 @@ theorem exists_partner_repair_of_bounded_opposite_pairs (rows : Fin p → List V
   let occupied := pieceIncidences rows univ
   obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
   obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
-  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+  obtain ⟨kept,sub,unique,mass,_⟩ := exists_compatible_sublists_of_small_degree rows simple cells
     (secondSub.trans firstSub) secondDegree
   refine ⟨kept,sub,unique,?_⟩
   let M := ∑ i, (rows i).length
@@ -403,7 +403,7 @@ theorem exists_partner_repair_of_initial_potential (rows : Fin p → List V) (si
         2*(∑ i, (kept i).length)+oppositePairOverlapPotential rows := by
   let occupied := pieceIncidences rows univ
   obtain ⟨cells,within,degree,budget⟩ := exists_subset_with_small_opposite_degree rows occupied 2
-  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells within degree
+  obtain ⟨kept,sub,unique,mass,_⟩ := exists_compatible_sublists_of_small_degree rows simple cells within degree
   refine ⟨kept,sub,unique,?_⟩
   have cardLe := card_le_card within
   have paid := survivingOppositePotential_le_initial rows occupied
@@ -420,7 +420,7 @@ theorem exists_partner_repair_with_overlap_excess_of_initial_potential (rows : F
   let occupied := pieceIncidences rows univ
   obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
   obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
-  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+  obtain ⟨kept,sub,unique,mass,_⟩ := exists_compatible_sublists_of_small_degree rows simple cells
     (secondSub.trans firstSub) secondDegree
   have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
   have firstLe := card_le_card firstSub
@@ -440,7 +440,7 @@ theorem exists_bounded_partner_repair_of_initial_potential (rows : Fin p → Lis
   let occupied := pieceIncidences rows univ
   obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
   obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
-  obtain ⟨kept,sub,unique,mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+  obtain ⟨kept,sub,unique,mass,_⟩ := exists_compatible_sublists_of_small_degree rows simple cells
     (secondSub.trans firstSub) secondDegree
   refine ⟨kept,sub,unique,?_⟩
   let M := ∑ i, (rows i).length
@@ -568,7 +568,7 @@ theorem exists_partner_repair_of_overlap_tail_and_initial_potential
     exists_subset_with_small_opposite_degree rows occupied 3
   obtain ⟨cells, secondSub, secondDegree, secondBudget⟩ :=
     exists_subset_with_small_opposite_degree rows middle 2
-  obtain ⟨kept, sub, unique, mass⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+  obtain ⟨kept, sub, unique, mass, _⟩ := exists_compatible_sublists_of_small_degree rows simple cells
     (secondSub.trans firstSub) secondDegree
   let M := ∑ i, (rows i).length
   let a := occupied.card - middle.card
@@ -626,6 +626,174 @@ theorem exists_partner_repair_of_overlap_tail_with_nonempty_credit
   exact ⟨kept, sub, unique, by
     change 2*(r+2)*M + (r+2)*T ≤ 2*(2*r+3)*(∑ i, (kept i).length) + oppositePairOverlapTail rows (r+1)
     omega⟩
+
+private def insideLabels (rows : Fin p → List V) (s : Finset (Cell p V)) (a : Pair p) :=
+  (survivingCommon rows s a).filter fun x => InteriorReverse rows x a.1 a.2
+
+omit [Fintype V] in
+private theorem interior_count {rows : Fin p → List V} (free : HalfBridgeFree (Before rows) 4)
+    (s : Finset (Cell p V)) (a : Pair p) (early : a.1 < a.2)
+    (wide : 2 ≤ (survivingCommon rows s a).card) :
+    (survivingCommon rows s a).card ≤ (insideLabels rows s a).card + 2 := by
+  let t := survivingCommon rows s a
+  have nonempty : t.Nonempty := card_pos.mp (lt_of_lt_of_le (by decide : 0 < 2) wide)
+  obtain ⟨l,hl,low⟩ := exists_min_image t (rows a.1).idxOf nonempty
+  obtain ⟨r,hr,high⟩ := exists_max_image t (rows a.1).idxOf nonempty
+  have both {v} (h : v ∈ t) : v ∈ rows a.1 ∧ v ∈ rows a.2 := by
+    simpa [originalCommon] using (mem_filter.mp h).1
+  have reverse {v w} (hv : v ∈ t) (hw : w ∈ t) (step : Before rows a.1 v w) :
+      Before rows a.2 w v :=
+    (listBefore_total (both hw).2 (both hv).2 (listBefore_ne step).symm).resolve_right
+      (no_parallel_list_steps free (by decide) early.ne step)
+  have subset : t ⊆ insideLabels rows s a ∪ {l,r} := by
+    intro x hx
+    by_cases left : x = l
+    · simp [left]
+    by_cases right : x = r
+    · simp [right]
+    have lx := (listBefore_total (both hl).1 (both hx).1 (Ne.symm left)).resolve_right
+      (fun h => (low x hx).not_gt h.2.2)
+    have xr := (listBefore_total (both hx).1 (both hr).1 right).resolve_right
+      (fun h => (high x hx).not_gt h.2.2)
+    exact mem_union_left _ (mem_filter.mpr ⟨hx,⟨l,lx,reverse hl hx lx⟩,⟨r,xr,reverse hx hr xr⟩⟩)
+  exact (card_le_card subset).trans ((card_union_le _ _).trans
+    (Nat.add_le_add_left (card_le_two) _))
+
+private def interiorLeaf (rows : Fin p → List V) (c : Cell p V) : Prop :=
+  ∀ ⦃j k⦄, InteriorReverse rows c.2 c.1 j → InteriorReverse rows c.2 c.1 k → j = k
+
+omit [Fintype V] in
+private theorem leaf_endpoint {rows : Fin p → List V} (free : HalfBridgeFree (Before rows) 4)
+    {x : V} {i j : Fin p} (ij : InteriorReverse rows x i j) :
+    interiorLeaf rows (i,x) ∨ interiorLeaf rows (j,x) := by
+  by_cases only : ∀ k, InteriorReverse rows x i k → k = j
+  · exact Or.inl fun {_ _} a b => (only _ a).trans (only _ b).symm
+  push Not at only
+  obtain ⟨k,ik,ne⟩ := only
+  have other (l) (jl : InteriorReverse rows x j l) : i = l :=
+    Classical.byContradiction fun h => no_three_interior_reversals free ne h ik ij jl
+  exact Or.inr fun {_ _} a b => (other _ a).symm.trans (other _ b)
+
+omit [Fintype V] in
+private theorem interior_packing {rows : Fin p → List V} (free : HalfBridgeFree (Before rows) 4)
+    (s : Finset (Cell p V)) (small : ∀ c ∈ s, survivingOppositeDegree rows s c < 3) :
+    3 * (∑ a ∈ activeOppositePairs rows s, (insideLabels rows s a).card) ≤ 2 * s.card := by
+  let pairs := activeOppositePairs rows s
+  let ends (a : Pair p) := ({a.1,a.2} : Finset (Fin p)).product (insideLabels rows s a)
+  let weight (c : Cell p V) : ℕ := if interiorLeaf rows c then 2 else 1
+  let score (a : Pair p) (c : Cell p V) := if c ∈ ends a then weight c else 0
+  have early {a} (ha : a ∈ pairs) : a.1 < a.2 := by
+    obtain ⟨_,lt,_⟩ := mem_orderedOppositePairs.mp (mem_filter.mp ha).1
+    exact lt
+  have lower (a) (ha : a ∈ pairs) :
+      3 * (insideLabels rows s a).card ≤ ∑ c ∈ s, score a c := by
+    have within : ends a ⊆ s := by
+      intro c hc
+      obtain ⟨row,label⟩ := mem_product.mp hc
+      exact activePairCells_subset rows s a (mem_product.mpr ⟨row,(mem_filter.mp label).1⟩)
+    have eq : s.filter (· ∈ ends a) = ends a := filter_mem_eq_inter .. |>.trans (inter_eq_right.mpr within)
+    simp only [score, ← sum_filter, eq, ends]
+    erw [sum_product, sum_pair (early ha).ne, ← sum_add_distrib]
+    rw [Nat.mul_comm, ← smul_eq_mul, ← sum_const]
+    apply sum_le_sum
+    intro x hx
+    rcases leaf_endpoint free (mem_filter.mp hx).2 with left | right
+    · simp only [weight,ite_eq_left left]; split <;> decide
+    · simp only [weight,ite_eq_left right]; split <;> decide
+  have upper (c : Cell p V) (hc : c ∈ s) : (∑ a ∈ pairs, score a c) ≤ 2 := by
+    let touch := pairs.filter fun a => c ∈ ends a
+    have bound : touch.card ≤ survivingOppositeDegree rows s c := by
+      apply card_le_card
+      intro a ha
+      obtain ⟨old,inc⟩ := mem_filter.mp ha
+      obtain ⟨row,label⟩ := mem_product.mp inc
+      exact mem_filter.mpr ⟨(mem_filter.mp old).1,(mem_filter.mp old).2,
+        (mem_insert.mp row).imp_right mem_singleton.mp,(mem_filter.mp label).1⟩
+    simp only [score, ← sum_filter, sum_const, smul_eq_mul]
+    change touch.card * weight c ≤ 2
+    by_cases leaf : interiorLeaf rows c
+    · have repr (a) (ha : a ∈ touch) :
+          ∃ j, InteriorReverse rows c.2 c.1 j ∧ a = (min c.1 j, max c.1 j) := by
+        obtain ⟨old,inc⟩ := mem_filter.mp ha
+        obtain ⟨row,label⟩ := mem_product.mp inc
+        have rev := (mem_filter.mp label).2
+        have lt := early old
+        rcases (mem_insert.mp row).imp_right mem_singleton.mp with h | h
+        · rw [h]; exact ⟨a.2,rev,by simp [min_eq_left lt.le,max_eq_right lt.le]⟩
+        · rw [h]; exact ⟨a.1,rev.symm,by simp [min_eq_right lt.le,max_eq_left lt.le]⟩
+      have one : touch.card ≤ 1 := by
+        apply card_le_one.mpr
+        intro a ha b hb
+        obtain ⟨j,hj,aj⟩ := repr a ha
+        obtain ⟨k,hk,bk⟩ := repr b hb
+        rw [aj,bk,leaf hj hk]
+      simp only [weight,ite_eq_left leaf]
+      omega
+    · simpa [weight,leaf] using bound.trans (Nat.le_of_lt_succ (small c hc))
+  rw [mul_sum]
+  refine (sum_le_sum lower).trans ?_
+  rw [sum_comm]
+  exact (sum_le_sum upper).trans (by simp [Nat.mul_comm])
+
+omit [Fintype V] in
+private theorem interior_potential {rows : Fin p → List V} (free : HalfBridgeFree (Before rows) 4)
+    (s : Finset (Cell p V)) (small : ∀ c ∈ s, survivingOppositeDegree rows s c < 3) :
+    6 * survivingOppositePotential rows s ≤ 5 * s.card := by
+  have packed := interior_packing free s small
+  have handshake := active_common_mass_le_cells rows s small
+  rw [survivingOppositePotential_eq_active_sum]
+  have paid : 2 * (∑ a ∈ activeOppositePairs rows s, ((survivingCommon rows s a).card - 1)) ≤
+      (∑ a ∈ activeOppositePairs rows s, (survivingCommon rows s a).card) +
+      ∑ a ∈ activeOppositePairs rows s, (insideLabels rows s a).card := by
+    rw [mul_sum, ← sum_add_distrib]
+    apply sum_le_sum
+    intro a ha
+    obtain ⟨old,wide⟩ := mem_filter.mp ha
+    obtain ⟨_,early,_⟩ := mem_orderedOppositePairs.mp old
+    have enough := interior_count free s a early wide
+    omega
+  omega
+
+/-- At half cutoff four the interior reversals give the same retention
+as an overlap cap of six, with no restriction on intersection sizes. -/
+theorem exists_partner_repair_of_interior_reversals (rows : Fin p → List V)
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 4) :
+    ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧
+      UniqueOppositePartnersAtVertices kept ∧
+      14 * (∑ i, (rows i).length) + 7 * (∑ i, if rows i = [] then 0 else 1) +
+        13 * oppositePairOverlapPotential kept ≤
+        26 * (∑ i, (kept i).length) := by
+  let occupied := pieceIncidences rows univ
+  obtain ⟨middle,firstSub,firstDegree,firstBudget⟩ := exists_subset_with_small_opposite_degree rows occupied 3
+  obtain ⟨cells,secondSub,secondDegree,secondBudget⟩ := exists_subset_with_small_opposite_degree rows middle 2
+  obtain ⟨kept,sub,unique,mass,exactCells⟩ := exists_compatible_sublists_of_small_degree rows simple cells
+    (secondSub.trans firstSub) secondDegree
+  have original : occupied.card = ∑ i, (rows i).length := pieceIncidences_card simple univ
+  have first := survivingOppositePotential_le_initial rows occupied
+  have second := interior_potential free middle firstDegree
+  have credit := oppositePairOverlapPotential_add_nonempty_le_mass rows
+    (fun _ h => free (h.trans (by decide)))
+  have residual : oppositePairOverlapPotential kept ≤ survivingOppositePotential rows cells := by
+    have subset : orderedOppositePairs kept ⊆ orderedOppositePairs rows := by
+      intro a ha
+      obtain ⟨x,lt,opp⟩ := mem_orderedOppositePairs.mp ha
+      have on := (mem_filter.mp (degree_filter_of_opposite simple sub exactCells opp)).1
+      simpa only [min_eq_left lt.le,max_eq_right lt.le] using on
+    unfold oppositePairOverlapPotential survivingOppositePotential
+    refine le_trans ?_ (sum_le_sum_of_subset subset)
+    apply sum_le_sum
+    intro a _
+    apply Nat.sub_le_sub_right
+    apply card_le_card
+    intro x hx
+    obtain ⟨hi,hj⟩ := mem_inter.mp hx
+    have hi' := List.mem_toFinset.mp hi
+    have hj' := List.mem_toFinset.mp hj
+    rw [← exactCells]
+    exact mem_filter.mpr ⟨mem_inter.mpr ⟨List.mem_toFinset.mpr ((sub _).subset hi'),
+      List.mem_toFinset.mpr ((sub _).subset hj')⟩,mem_pieceIncidences.mpr ⟨mem_univ _,hi'⟩,
+      mem_pieceIncidences.mpr ⟨mem_univ _,hj'⟩⟩
+  exact ⟨kept,sub,unique,by omega⟩
 
 end DynamicPotential
 

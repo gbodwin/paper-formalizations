@@ -12680,3 +12680,27 @@ case at original averages remains open.
 · [Deduct the upper tail from the lower charge](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L107)
 · [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L329)
 · [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L403).
+
+### Interior reversals and unrestricted partner repair
+
+At a fixed label, join two rows when their common labels extend to both
+sides of that label. Under half-bridge exclusion through four, each edge
+has a leaf endpoint. Otherwise the two outer rows of a three-edge walk
+would each have to arrive before the other. This uses the interior condition
+on all three edges. The graph of all opposite partners can contain squares.
+
+In the intermediate system of maximum partner degree two, charge each
+interior edge two units at a leaf and one at its other end. Each occupied
+cell pays at most two units. Thus for B intermediate cells, at most 2B/3
+common labels counted over row pairs are interior. The total common count
+on active pairs is at most B by double counting, so their potential (sum
+of common counts minus one per active pair) is at most 5B/6.
+
+For original mass M and T nonempty rows, the resulting ordered sublists
+have unique opposite partners at every cell. Their mass K and remaining
+potential F satisfy **26K ≥ 14M + 7T + 13F**, with no bound on overlaps.
+This proves the repair step for half-five. Fitting both original budgets
+with the required upper and lower caps remains a separate step.
+
+[Interior obstruction](OnlineReachabilityPreservers/HalfFiveInteriorReverse.lean#L102)
+· [Repair with residual credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L759)
