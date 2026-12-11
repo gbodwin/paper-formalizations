@@ -116,7 +116,7 @@ private theorem add_one_raw (word : Bits) : (add false word [true]).1 = (increme
   | nil => rfl
   | cons bit more => cases bit <;> cases more <;> rfl
 
-private theorem increment_width {word : Bits} {width : ℕ} (fit : word.length ≤ width)
+theorem increment_width {word : Bits} {width : ℕ} (fit : word.length ≤ width)
     (below : value word+1 < 2^width) : (increment true word).1.length ≤ width := by
   induction word generalizing width with
   | nil =>
@@ -269,7 +269,7 @@ theorem run_paid (accept : ℕ → Bool × ℕ) {fuel width : ℕ} {lo hi : Bits
   runUsing_paid step step_value step_length step_paid successor successor_width
     (fun word => (successor_spec word).2.2) accept low high
 
-private def sizeWords (word : Bits) : ℕ × ℕ :=
+def sizeWords (word : Bits) : ℕ × ℕ :=
   let source := SelfDelimitedWordProgram.encode word
   let read := MachineNaturalSize.observe (source++[]) (MachineNaturalSize.fuel word.length)
   let framed := 8*(source.length+1)
@@ -279,10 +279,10 @@ private def sizeWords (word : Bits) : ℕ × ℕ :=
     let decoded := BinaryNaturalView.decode answer
     (decoded.1,framed+read.2+decoded.2+8)
 
-private def sizeWordsBudget (width : ℕ) : ℕ :=
+def sizeWordsBudget (width : ℕ) : ℕ :=
   8*(2*width+2)+MachineNaturalSize.observationBudget width+16*(width+2)^2+8
 
-private theorem sizeWords_spec (word : Bits) :
+theorem sizeWords_spec (word : Bits) :
     (sizeWords word).1 = (value word).size ∧ (sizeWords word).2 ≤ sizeWordsBudget word.length := by
   obtain ⟨found,paid⟩ := MachineNaturalSize.observe_spec word []
   have frame : (SelfDelimitedWordProgram.encode word).length+1 = 2*word.length+2 := by
@@ -291,7 +291,7 @@ private theorem sizeWords_spec (word : Bits) :
   simp only [sizeWords,found,frame,BinaryNaturalView.decode_value,MachineNaturalSize.output_value,true_and]
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add_left paid _) decode) 8
 
-private theorem sizeWordsBudget_mono {small large : ℕ} (fit : small ≤ large) :
+theorem sizeWordsBudget_mono {small large : ℕ} (fit : small ≤ large) :
     sizeWordsBudget small ≤ sizeWordsBudget large := by
   unfold sizeWordsBudget MachineNaturalSize.observationBudget MachineNaturalSize.fuel
   dsimp only

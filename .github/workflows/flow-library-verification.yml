@@ -345,6 +345,16 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/RetainedBisectionWordsSmoke.lean"
+      - name: Check the addressed bisection service
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/AddressedBisectionServiceSmoke.lean"
+      - name: Check the bounded retained-state scheduler
+        if: github.ref_name == 'codex/flow-integrated-paper-20261211'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/AddressedBisectionSchedulerSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |
@@ -2143,6 +2153,8 @@ jobs:
             module: DirectedFlowCutGap.MeasuredFallbackAddressedStepConstruction
           - fixture: RetainedBisectionFallbackSmoke
             module: DirectedFlowCutGap.MeasuredFallbackRetainedWordsConstruction
+          - fixture: AddressedStateFallbackSmoke
+            module: DirectedFlowCutGap.MeasuredFallbackAddressedStateConstruction
           - fixture: AddressedProjectionSourceControlsPairedWiresSmoke
             module: DirectedFlowCutGap.AddressedProjectionSourceValidity
           - fixture: AddressedSharedProjectionControlsSmoke

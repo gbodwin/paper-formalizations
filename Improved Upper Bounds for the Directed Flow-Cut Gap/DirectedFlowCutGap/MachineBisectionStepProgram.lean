@@ -78,12 +78,12 @@ def payload (upper lower : Bits) : Bits := (add false upper lower).1.tail
 def output (upper lower : Bits) : Bits :=
   if (lessEqual upper lower).1 then [true] else false :: payload upper lower
 
-private def closeSteps (upper lower : Bits) : ℕ := (readerSteps upper lower+(BinaryComparisonProgram.steps upper lower+3))+2
-
-def steps (upper lower : Bits) : ℕ :=
-  closeSteps upper lower+
+def coreSteps (upper lower : Bits) : ℕ :=
+  (BinaryComparisonProgram.steps upper lower+3)+2+
     if (lessEqual upper lower).1 then 0
     else (BinaryAdditionProgram.steps false upper lower+1)+2+(4*(payload upper lower).length+1)
+
+def steps (upper lower : Bits) : ℕ := readerSteps upper lower+coreSteps upper lower
 
 private theorem tail_run {heap : NaturalHeap} {d : ℕ} {word : Bits}
     (rep : BoolList heap d word) (next a b c : ℕ) (suffix : Bits) :
@@ -141,10 +141,12 @@ private theorem add_and_emit {upper lower : Bits} {done : NaturalState 48}
       (4*(payload upper lower).length+1))
       (FramedBinaryOperands.control done.heap done.next done.registers.a done.registers.b done.registers.c
         done.registers.d done.source (addLabel 60)) ((payload upper lower).map Event.emit) final ∧
-      final.pc = emitLabel 4 ∧ final.stack = [] ∧ final.source = done.source := by
+      final.pc = emitLabel 4 ∧ final.stack = [] ∧ final.source = done.source ∧
+      BoolList final.heap final.registers.d (add false upper lower).1 ∧ final.next = final.heap.length ∧
+      ∃ extra, final.heap = done.heap++extra ∧ extra.length = BinaryAdditionProgram.cells false upper lower := by
   let before := BinaryAdditionProgram.state done.heap done.next done.registers.a done.registers.b done.registers.c
     done.registers.d [] done.source 60
-  obtain ⟨sum,run,rep,_,_,source,atEnd,stack,_,_,_,_,_,_⟩ :=
+  obtain ⟨sum,run,rep,_,_,source,atEnd,stack,_,_,_,next,extended,_⟩ :=
     BinaryAdditionProgram.add_high false before rfl dense left right rfl
   have added : NaturalRun program (BinaryAdditionProgram.steps false upper lower+1)
       (FramedBinaryOperands.control done.heap done.next done.registers.a done.registers.b done.registers.c
@@ -165,12 +167,66 @@ private theorem add_and_emit {upper lower : Bits} {done : NaturalState 48}
         sum.source (emitLabel 0)) ((payload upper lower).map Event.emit) final := by
     simpa [payload,final,FramedBinaryOperands.control,HeapWordEmit.state,ReferenceProgramLabels.state] using
       ReferenceProgramLabels.run emitLabel HeapWordEmit.program program emit_slots printed
-  refine ⟨final,?_,rfl,rfl,source⟩
+  refine ⟨final,?_,rfl,rfl,source,rep,next,extended⟩
   simpa only [List.nil_append] using ConcreteExpressionProgram.append_run
     (ConcreteExpressionProgram.append_run added loaded) emitted
 
 set_option maxRecDepth 4096 in
 private theorem emit_halt : program (emitLabel 4) = .halt := by rfl
+
+/-- The computed sum remains in the addressed heap at the last register.
+A closed interval instead retains its Boolean tag. This interface permits
+a caller to reuse the midpoint by address after emitting the word. -/
+theorem calculate_high {heap : NaturalHeap} {next lhs rhs c d : ℕ} {upper lower suffix : Bits}
+    (dense : next = heap.length) (leftWord : BoolList heap lhs upper) (rightWord : BoolList heap rhs lower) :
+    ∃ final, NaturalRun program (coreSteps upper lower)
+      (FramedBinaryOperands.control heap next lhs rhs c d suffix (compareLabel 30))
+      ((output upper lower).map Event.emit) final ∧ final.pc = emitLabel 4 ∧ final.stack = [] ∧
+      final.source = suffix ∧ final.next = final.heap.length ∧
+      (∃ extra, final.heap = heap++extra ∧ extra.length ≤ BinaryComparisonProgram.cells upper lower+1+
+        BinaryAdditionProgram.cells false upper lower) ∧
+      if (lessEqual upper lower).1 then final.heap[final.registers.d]? = some (.flag true)
+      else BoolList final.heap final.registers.d (add false upper lower).1 := by
+  let before := BinaryComparisonProgram.state heap next lhs rhs c d [] suffix 30
+  obtain ⟨done,comparison,flag,leftRep,rightRep,lAddr,rAddr,_,stack,tape,atEnd,nextAddr,extended,_⟩ :=
+    BinaryComparisonProgram.compare_high before rfl dense leftWord rightWord rfl
+  have compared : NaturalRun program (BinaryComparisonProgram.steps upper lower+3)
+      (FramedBinaryOperands.control heap next lhs rhs c d suffix (compareLabel 30)) []
+      (ReferenceProgramLabels.state compareLabel done) := by
+    simpa [before,FramedBinaryOperands.control,BinaryComparisonProgram.state,ReferenceProgramLabels.state] using
+      ReferenceProgramLabels.run compareLabel BinaryComparisonProgram.program program compare_slots comparison
+  have selected := select_step atEnd stack flag
+  cases closed : (lessEqual upper lower).1 with
+  | true =>
+    let out := FramedBinaryOperands.control done.heap done.next done.registers.a done.registers.b
+      done.registers.c done.registers.d done.source (emitLabel 4)
+    refine ⟨out,?_,rfl,rfl,tape,nextAddr,?_,?_⟩
+    · simpa [coreSteps,output,closed,out,Nat.add_assoc] using
+        ConcreteExpressionProgram.append_run compared selected
+    · obtain ⟨extra,heapEq,count⟩ := extended
+      exact ⟨extra,heapEq,count.le.trans (Nat.le_add_right _ _)⟩
+    · simpa only [closed,ite_true,out,FramedBinaryOperands.control] using flag
+  | false =>
+    have left : BoolList done.heap done.registers.a upper := by rw [lAddr]; exact leftRep
+    have right : BoolList done.heap done.registers.b lower := by rw [rAddr]; exact rightRep
+    obtain ⟨out,emitted,atExit,noFrames,retained,sum,newNext,addedHeap⟩ := add_and_emit nextAddr left right
+    have tagged := ConcreteExpressionProgram.append_run
+      (by simpa only [closed,ite_false,Bool.false_eq_true] using selected) emitted
+    refine ⟨out,?_,atExit,noFrames,retained.trans tape,newNext,?_,?_⟩
+    · have count : coreSteps upper lower =
+          (BinaryComparisonProgram.steps upper lower+3)+
+            (2+((BinaryAdditionProgram.steps false upper lower+1)+2+(4*(payload upper lower).length+1))) := by
+        simp only [coreSteps,closed,Bool.false_eq_true,ite_false]
+        omega
+      rw [count]
+      simpa only [output,closed,Bool.false_eq_true,ite_false,List.map_cons,List.nil_append,List.cons_append] using
+        ConcreteExpressionProgram.append_run compared tagged
+    · obtain ⟨extra,heapEq,count⟩ := extended
+      obtain ⟨more,allEq,added⟩ := addedHeap
+      refine ⟨extra++more,?_,?_⟩
+      · simpa only [heapEq,before,BinaryComparisonProgram.state,List.append_assoc] using allEq
+      · rw [List.length_append,count,added]
+    · simpa only [closed,Bool.false_eq_true,ite_false] using sum
 
 theorem compute_bit (upper lower suffix : Bits) :
     ∃ charge out, Run program (steps upper lower) charge (initial (input upper lower++suffix))
@@ -180,42 +236,11 @@ theorem compute_bit (upper lower suffix : Bits) :
   obtain ⟨heap,lhs,rhs,read,leftWord,rightWord,dense⟩ :=
     FramedBinaryOperands.read program firstLabel secondLabel (compareLabel 30) first_slots second_slots
       rfl rfl upper lower suffix
-  let size := (3*upper.length+2)+3*lower.length+2
-  let before := BinaryComparisonProgram.state heap size lhs rhs 0 rhs [] suffix 30
-  obtain ⟨done,comparison,flag,leftRep,rightRep,lAddr,rAddr,_,stack,tape,atEnd,next,_,_⟩ :=
-    BinaryComparisonProgram.compare_high before rfl dense leftWord rightWord rfl
-  have compared : NaturalRun program (BinaryComparisonProgram.steps upper lower+3)
-      (FramedBinaryOperands.control heap size lhs rhs 0 rhs suffix (compareLabel 30)) []
-      (ReferenceProgramLabels.state compareLabel done) := by
-    simpa [before,FramedBinaryOperands.control,BinaryComparisonProgram.state,ReferenceProgramLabels.state] using
-      ReferenceProgramLabels.run compareLabel BinaryComparisonProgram.program program compare_slots comparison
-  have selected := select_step atEnd stack flag
-  obtain ⟨final,whole,endAt,empty,remaining⟩ :
-      ∃ final, NaturalRun program (steps upper lower) (eraseState (initial (input upper lower++suffix)))
-        ((input upper lower).map Event.request++(output upper lower).map Event.emit) final ∧
-        final.pc = emitLabel 4 ∧ final.stack = [] ∧ final.source = suffix := by
-    cases closed : (lessEqual upper lower).1 with
-    | true =>
-      let out := FramedBinaryOperands.control done.heap done.next done.registers.a done.registers.b
-        done.registers.c done.registers.d done.source (emitLabel 4)
-      refine ⟨out,?_,rfl,rfl,tape⟩
-      simpa [steps,closeSteps,output,initial,closed,out] using
-        ConcreteExpressionProgram.append_run (ConcreteExpressionProgram.append_run read compared) selected
-    | false =>
-      have left : BoolList done.heap done.registers.a upper := by rw [lAddr]; exact leftRep
-      have right : BoolList done.heap done.registers.b lower := by rw [rAddr]; exact rightRep
-      obtain ⟨out,emitted,atExit,noFrames,retained⟩ := add_and_emit next left right
-      have tagged := ConcreteExpressionProgram.append_run
-        (by simpa only [closed,ite_false,Bool.false_eq_true] using selected) emitted
-      refine ⟨out,?_,atExit,noFrames,retained.trans tape⟩
-      have count : steps upper lower =
-          (readerSteps upper lower+(BinaryComparisonProgram.steps upper lower+3))+
-            (2+((BinaryAdditionProgram.steps false upper lower+1)+2+(4*(payload upper lower).length+1))) := by
-        simp only [steps,closeSteps,closed,Bool.false_eq_true,ite_false]
-        omega
-      rw [count]
-      simpa only [output,closed,Bool.false_eq_true,ite_false,initial,List.map_cons,List.nil_append,List.append_nil,List.cons_append] using
-        ConcreteExpressionProgram.append_run (ConcreteExpressionProgram.append_run read compared) tagged
+  obtain ⟨final,calculated,endAt,empty,remaining,_,_,_⟩ := calculate_high dense leftWord rightWord (c := 0) (d := rhs)
+    (suffix := suffix)
+  have whole : NaturalRun program (steps upper lower) (eraseState (initial (input upper lower++suffix)))
+      ((input upper lower).map Event.request++(output upper lower).map Event.emit) final := by
+    exact ConcreteExpressionProgram.append_run read calculated
   have stop : tickNatural program final = none := by
     unfold tickNatural
     rw [endAt,emit_halt]
@@ -265,7 +290,7 @@ theorem steps_le (upper lower : Bits) : steps upper lower ≤ fuel (upper.length
     unfold payload
     rw [List.length_tail]
     omega
-  unfold fuel steps closeSteps readerSteps
+  unfold fuel steps coreSteps readerSteps
   split <;> omega
 
 def observe (source : Bits) (gas : ℕ) : PhysicalCoverAccess.Read (Bits × Bits) :=

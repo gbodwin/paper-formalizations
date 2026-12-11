@@ -1942,3 +1942,10 @@ preserve the exact oracle trials, factor and literal tape contract. The
 addressed size, midpoint and successor reuse the endpoint words, and
 the positive-width control allowance is bounded by the typed
 single-frame allowance.
+
+[Retained addressed state in exact bisection](verification/ADDRESSED_STATE_BISECTION_20261211.md)
+preserves both endpoint references across the checked midpoint and
+oracle answer. It keeps the exact factor, oracle trial ledger and
+literal unread tape. A degree-six polynomial bounds the recorded
+scalar control, including the reached readback and the growing
+addressed heap. The general feasibility oracle remains exhaustive.
