@@ -4206,6 +4206,25 @@ and the average adaptive charge for the signed phases.
 · [Exact boundary cost is preserved](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L180)
 · [Conditional cleaning from the average adaptive charge](OnlineReachabilityPreservers/HalfSixShiftedOppositeReflection.lean#L208).
 
+If the graph linking rows with opposite comparisons is
+acyclic, the signs and origins can be constructed whenever
+each linked pair has a constant reflected rank sum for its
+opposite comparisons. Order the rows by recursively removing a
+row with at most one neighbor and putting it last. The order
+is used to assign the signs and origins while the path system
+keeps its original arrival order. At any positive block width,
+the signed phases then align the opposite comparisons. With
+short protected corners, the sparse row bounds
+\(3|\{i: \pi_i\ne\varnothing\}|\le p\) and \(3M\le Lp\) fit
+all the shifted splits into the row budget. The exact mean
+boundary debit and the rounded fees from the original degree,
+block width, and both budgets give the retention criterion.
+
+[Assign signs and pair residues along the auxiliary order](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L13)
+· [Order a finite acyclic graph](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L188)
+· [Align phases for acyclic opposite comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L232)
+· [Cleaning with the sparse row and retention budgets](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L248).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
