@@ -29,21 +29,47 @@ private theorem localOrderAdmissible_iff_no_violating_bridge {I V : Type*} [Line
     · exact fun d fits => ⟨fun b => noBridge ⟨d,fits,b,Or.inl rfl⟩⟩
     · exact fun d fits b earlier => noBridge ⟨d,fits,b,Or.inr earlier⟩
 
-/-- To check a change to one row that preserves its previous comparisons,
-it is enough to test its new comparisons individually. -/
-theorem localOrderAdmissible_iff_no_forbidden_comparison {I V : Type*} [LinearOrder I] [DecidableEq V]
+/-- A single-row replacement is admissible exactly when every comparison
+in the replacement row is individually permitted. -/
+theorem localOrderAdmissible_single_row_replacement_iff {I V : Type*} [LinearOrder I] [DecidableEq V]
     {rows updated : I → List V} {half : Bool} {k : ℕ} (i : I)
-    (free : localOrderAdmissible half k rows) (outside : ∀ j, j≠i → updated j = rows j)
-    (retained : ∀ {j u v}, Before rows j u v → Before updated j u v) :
+    (free : localOrderAdmissible half k rows) (outside : ∀ j, j≠i → updated j = rows j) :
     localOrderAdmissible half k updated ↔
       ∀ u v, Before updated i u v → ¬ forbiddenAddedComparison half k rows i u v := by
   rw [localOrderAdmissible_iff_no_violating_bridge half k updated]
   constructor
   · intro safe u v step ⟨d,fit,bridge,mode⟩
-    let actual := bridge.mapPaths id Function.injective_id (after := Before updated) (fun r a b h => by
-      rcases h with old | ⟨rfl,rfl,rfl⟩
-      · exact retained old
-      · exact step)
+    have noOriginal := (localOrderAdmissible_iff_no_violating_bridge half k rows).mp free
+    have oldOff {r a b} (different : r ≠ i)
+        (comparison : Before rows r a b ∨ (r=i ∧ a=u ∧ b=v)) : Before rows r a b := by
+      exact comparison.resolve_right (fun new => different new.1)
+    have updatedOff {r a b} (different : r ≠ i) (comparison : Before rows r a b) : Before updated r a b := by
+      simpa only [SourceAudit.BeforeIn,outside r different] using comparison
+    have river : Before updated bridge.river (bridge.vertex 0) (bridge.vertex (Fin.last (d+1))) := by
+      rcases bridge.riverStep with old | ⟨which,left,right⟩
+      · by_cases owner : bridge.river=i
+        · let original : Bridge (Before rows) d := { bridge with
+            riverStep := old
+            arcStep := fun a => oldOff (fun eq => bridge.river_ne_arc a (owner.trans eq.symm)) (bridge.arcStep a) }
+          exact (noOriginal ⟨d,fit,original,mode⟩).elim
+        · exact updatedOff owner old
+      · rw [which,left,right]
+        exact step
+    have arcs (a) : Before updated (bridge.arc a) (bridge.vertex a.castSucc) (bridge.vertex a.succ) := by
+      rcases bridge.arcStep a with old | ⟨which,left,right⟩
+      · by_cases owner : bridge.arc a=i
+        · let original : Bridge (Before rows) d := { bridge with
+            riverStep := oldOff (fun eq => bridge.river_ne_arc a (eq.trans owner.symm)) bridge.riverStep
+            arcStep := fun j => by
+              by_cases same : j=a
+              · subst j
+                exact old
+              · exact oldOff (fun eq => same (bridge.distinctArcs (eq.trans owner.symm))) (bridge.arcStep j) }
+          exact (noOriginal ⟨d,fit,original,mode⟩).elim
+        · exact updatedOff owner old
+      · rw [which,left,right]
+        exact step
+    let actual : Bridge (Before updated) d := {bridge with riverStep := river, arcStep := arcs}
     exact safe ⟨d,fit,actual,mode⟩
   · intro safe ⟨d,fit,b,mode⟩
     have other {j u v} (different : j≠i) (step : Before updated j u v) : Before rows j u v := by
@@ -71,6 +97,23 @@ theorem localOrderAdmissible_iff_no_forbidden_comparison {I V : Type*} [LinearOr
       riverStep := other river b.riverStep
       arcStep := fun j => other (fun h => arc ⟨j,h⟩) (b.arcStep j) }
     exact (localOrderAdmissible_iff_no_violating_bridge half k rows).mp free ⟨d,fit,old,mode⟩
+
+/-- To check a change to one row that preserves its previous comparisons,
+it is enough to test its new comparisons individually. -/
+theorem localOrderAdmissible_iff_no_forbidden_comparison {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows updated : I → List V} {half : Bool} {k : ℕ} (i : I)
+    (free : localOrderAdmissible half k rows) (outside : ∀ j, j≠i → updated j = rows j)
+    (retained : ∀ {j u v}, Before rows j u v → Before updated j u v) :
+    localOrderAdmissible half k updated ↔
+      ∀ u v, Before updated i u v → ¬ forbiddenAddedComparison half k rows i u v := by
+  constructor
+  · intro safe u v step ⟨d,fit,bridge,mode⟩
+    let actual := bridge.mapPaths id Function.injective_id (after := Before updated) (fun r a b h => by
+      rcases h with old | ⟨rfl,rfl,rfl⟩
+      · exact retained old
+      · exact step)
+    exact (localOrderAdmissible_iff_no_violating_bridge half k updated).mp safe ⟨d,fit,actual,mode⟩
+  · exact (localOrderAdmissible_single_row_replacement_iff i free outside).mpr
 
 /-- Insert a missing vertex at a specified position of a single row. -/
 def insertIncidenceAt {I V : Type*} [DecidableEq I] (rows : I → List V)
@@ -290,5 +333,58 @@ theorem literal_maximum_conflicting_insertions {n p k : ℕ} {half : Bool}
   rw [insertIncidenceAt_mass rows i x fit] at maximal
   omega
 
+
+private theorem row_change_length_le_of_mass_le {n p : ℕ} {rows updated : Fin p → List (Fin n)}
+    (i : Fin p) (same : ∀ j, j≠i → updated j=rows j)
+    (mass : ∑ j, (updated j).length ≤ ∑ j, (rows j).length) : (updated i).length ≤ (rows i).length := by
+  have old := Finset.sum_erase_add Finset.univ (fun j => (rows j).length) (Finset.mem_univ i)
+  have new := Finset.sum_erase_add Finset.univ (fun j => (updated j).length) (Finset.mem_univ i)
+  have balance : ∑ j ∈ Finset.univ.erase i, (updated j).length =
+      ∑ j ∈ Finset.univ.erase i, (rows j).length := by
+    apply Finset.sum_congr rfl
+    intro j inside
+    rw [same j (Finset.mem_erase.mp inside).1]
+  rw [balance] at new
+  omega
+
+/-- Each row at an indexed maximum is longest among simple replacements
+whose ordered comparisons are all individually permitted. -/
+theorem indexed_maximum_row_longest_of_permitted_comparisons {n p k : ℕ} {half : Bool}
+    {rows updated : Fin p → List (Fin n)} (i : Fin p) (free : localOrderAdmissible half k rows)
+    (maximum : ∀ other : Fin p → List (Fin n), (∀ j, (other j).Nodup) → localOrderAdmissible half k other →
+      (∑ j, (other j).length) ≤ ∑ j, (rows j).length)
+    (same : ∀ j, j≠i → updated j=rows j) (simple : ∀ j, (updated j).Nodup)
+    (permitted : ∀ u v, Before updated i u v → ¬ forbiddenAddedComparison half k rows i u v) :
+    (updated i).length ≤ (rows i).length :=
+  row_change_length_le_of_mass_le i same (maximum updated simple
+    ((localOrderAdmissible_single_row_replacement_iff i free same).mpr permitted))
+
+/-- The exact literal maximum obeys the same longest-row property at
+cutoff at least two, since a longer valid replacement is distinct. -/
+theorem literal_maximum_row_longest_of_permitted_comparisons {n p k : ℕ} {half : Bool}
+    {rows updated : Fin p → List (Fin n)} (i : Fin p) (free : localOrderAdmissible half k rows)
+    (nonempty : ∀ j, rows j ≠ []) (distinct : Function.Injective rows) (two : 2 ≤ k)
+    (maximum : ∀ other : Fin p → List (Fin n), (∀ j, (other j).Nodup) → (∀ j, other j ≠ []) →
+      Function.Injective other → localOrderAdmissible half k other →
+      (∑ j, (other j).length) ≤ ∑ j, (rows j).length)
+    (same : ∀ j, j≠i → updated j=rows j) (simple : ∀ j, (updated j).Nodup)
+    (permitted : ∀ u v, Before updated i u v → ¬ forbiddenAddedComparison half k rows i u v) :
+    (updated i).length ≤ (rows i).length := by
+  by_contra! longer
+  have legal := (localOrderAdmissible_single_row_replacement_iff i free same).mpr permitted
+  have halfFree : HalfBridgeFree (Before updated) k := by
+    cases half
+    · exact BridgeFree.halfFree legal
+    · exact legal
+  have positive := List.length_pos_of_ne_nil (nonempty i)
+  have long : 2 ≤ (updated i).length := by omega
+  have distinctUpdated := distinct_of_single_row_change i distinct same (simple i) long two halfFree
+  have nonemptyUpdated (j : Fin p) : updated j ≠ [] := by
+    by_cases eq : j=i
+    · subst j
+      exact List.length_pos_iff.mp (by omega)
+    · exact fun nil => nonempty j ((same j eq).symm.trans nil)
+  exact longer.not_ge (row_change_length_le_of_mass_le i same
+    (maximum updated simple nonemptyUpdated distinctUpdated legal))
 
 end OnlineReachabilityPreservers

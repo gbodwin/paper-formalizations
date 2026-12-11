@@ -14390,4 +14390,20 @@ the same budgets. Every missing incidence therefore has two forbidden
 comparisons \(x\to u\) and \(v\to x\) with the rank of \(v\) at most the rank
 of \(u\). The distinct nonempty form takes cutoff at least two.
 
-[One-row comparison test](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L34) · [Position bounds](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L159) · [Existence criterion](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L188) · [Indexed maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L234) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L277).
+[One-row comparison test](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L103) · [Position bounds](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L202) · [Existence criterion](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L231) · [Indexed maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L277) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L320).
+
+### Replacing an entire row
+
+In an admissible family, replace any one row while keeping the other rows
+in their original positions. The resulting family is admissible exactly
+when each comparison in the replacement row is individually permitted.
+A violating bridge can use the replaced row only once. If its comparison
+were an old comparison, the entire bridge would already occur in the
+original family.
+
+At an exact maximum, every row is therefore a longest simple sequence
+whose forward comparisons are individually permitted at that row. The
+distinct nonempty version uses cutoff at least two. In that case, a longer
+admissible replacement is nonempty and cannot duplicate an unchanged row.
+
+[Replacement criterion](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L34) · [Indexed maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L352) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L364).
