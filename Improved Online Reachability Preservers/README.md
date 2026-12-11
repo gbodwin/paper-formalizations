@@ -14892,6 +14892,24 @@ constrained to those supports.
 · [Upper bound with deletions](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L142)
 · [All-size witness attaining the bound](OnlineReachabilityPreservers/HalfOnlySpokeFan.lean#L225).
 
+A separate obstruction to deleting and reordering incidences comes
+from the starting-average caps. For any finite bridge cutoff and
+\(t\ge5\), build a regular full-bridge-free core of width \(t^2\)
+on \(b\) paths and vertices, and add \(tb\) disjoint singleton paths
+and vertices. Both original averages are exactly \(t\).
+Retaining subsets of original path supports and applying only the
+upper length cap leaves at most a fraction \(5/(t+1)\) of the
+original mass. Applying the lower length cap to retained paths
+excludes every padded singleton and improves the bound to \(4/(t+1)\).
+The same bounds follow from the degree caps when retained vertex
+degrees are bounded by their original degrees. Taking regular
+prefixes in the core attains the stronger retention bound with
+distinct nonempty full-bridge-free paths and all four original caps.
+This is a restriction on cleaning arbitrary inputs while retaining
+original supports or original vertex labels and incidence counts.
+The example has no extremality hypothesis.
+[Exact bounds and attaining prefixes](OnlineReachabilityPreservers/FrozenSupportRetentionAudit.lean#L42).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
