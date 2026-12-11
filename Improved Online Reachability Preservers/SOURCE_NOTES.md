@@ -10163,3 +10163,26 @@ constant retention or all four bounds at the original averages.
 · [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L217)
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L250)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L265)
+
+### Reduction to separate row partitions at half cutoff six
+
+At output averages, one can afford a constant excess in the number
+of short pieces. For positive c and r, assume M ≥ max(n,p) with both
+budgets positive. Given at most cp simple half-six-free pieces on n
+labels, of total mass between M/r and M and maximum length cM/p,
+trim at most p pieces to a common length. This keeps at least
+M/(4r²c²) before the controlled-row theorem. The result needs no
+lower length or degree hypothesis.
+
+In particular, after the shared-departure repair, take L = ⌊M/p⌋.
+For each repaired row of length d, it would suffice to find disjoint
+ordered sublists of length at most L retaining at least d/r, using
+at most c(1 + ⌊d/L⌋) pieces and satisfying both rank separations.
+The independent choices concatenate in parent order into at most 3cp
+pieces and retain at least M/(10r). The proof of this reduction is
+unconditional. Existence of the indicated partitions in general
+remains open.
+
+[Short pieces](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L70)
+· [Local packing problem](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L118)
+· [Reduction](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L129)
