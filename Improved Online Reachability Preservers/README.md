@@ -3058,8 +3058,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   fail on the same dense full-five-free input. The checked construction
   has equal budgets, length and degree 13 throughout, and already
   meets all four original-average caps.
-  [Dense example](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L499).
-  [An uneven-length example](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L793) also exceeds both thresholds,
+  [Dense example](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L500).
+  [An uneven-length example](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L780) also exceeds both thresholds,
   and every rowwise sublist respecting the original width has less than half the mass.
   Keeping only the long-row prefixes still gives both budgets, all four
   original-average caps, and two fifths of the mass.
@@ -3067,7 +3067,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   across the \(N\) long paths and \(9N\) short paths, where \(D\) is the
   original upper degree cap. This optimum is below the whole-input peeling
   charge. Its minimum cut certifies a margin of \(96N-63N\) on the long-row
-  rectangle. [Exact minimum cut and local margin](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L1265).
+  rectangle. [Exact minimum cut and local margin](OnlineReachabilityPreservers/HalfFiveLinkBranchingAudit.lean#L1189).
 - If vertices above the original degree width carry at least 71 percent
   of the input mass, [counting their actual copies](OnlineReachabilityPreservers/HalfFiveHeavyWidthCleaning.lean)
   gives the same half-five guarantees without a bound on the number of
@@ -6937,7 +6937,7 @@ with either budget one above its grid value.
 · [Literal cutoff-three witness for Hermitian budget cells](OnlineReachabilityPreservers/FlexibleHermitianBudgetCells.lean#L78).
 
 Disjoint copies replace the step \(q^5\) by \(tq^5\) for any positive
-copy count \(t\). The common length and degree stay fixed. If
+copy count \(t\). The same width and field bounds apply. If
 \(tq^5\le4wd\), the same cutoff-three comparison and four
 starting-average caps hold throughout the copied budget cell,
 with regular mass \(wdtq^5\).
@@ -6945,12 +6945,30 @@ For example, two copies over the field of order nine give length
 81 and degree 365. The original budgets satisfy
 \(9{,}565{,}938\le n<9{,}684{,}036\) and
 \(43{,}105{,}770\le p<43{,}223{,}868\). Lean proves that none of
-these budget pairs lies in any single-field Hermitian cell
+these budget pairs meets the single-field Hermitian guards
 in either orientation.
 [Disjoint copies of regular families](OnlineReachabilityPreservers/CopiedRegularBudgetCells.lean#L15)
 · [Copied Hermitian witness](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L16)
 · [Entire two-copy cell over the field of order nine](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L45)
 · [That cell excludes every single-field Hermitian cell](OnlineReachabilityPreservers/CopiedHermitianBudgetCells.lean#L77).
+
+The two disjoint families can also have different grid steps,
+provided their row lengths and vertex degrees agree. Their disjoint
+union has the sum of the steps and the same length and degree.
+A Hermitian family over the field of order nine and a Wenger family
+over the field of order 241 share length 81 and degree 362. Their
+total step is \(9^5+241^2=117{,}130\), with regular mass
+\(3{,}434{,}485{,}860\). The full witness meets all four starting
+caps at cutoff three and has at least one quarter of the literal
+half maximum throughout
+\(9{,}487{,}530\le n<9{,}604{,}660\) and
+\(42{,}401{,}060\le p<42{,}518{,}190\). This whole cell lies
+outside the preceding Hermitian guards even when any positive
+number of copies of a single Hermitian family is allowed.
+[Disjoint union of regular families](OnlineReachabilityPreservers/DisjointUnionRegularity.lean#L90)
+· [Comparison at a sum of two grid steps](OnlineReachabilityPreservers/CombinedRegularBudgetCells.lean#L15)
+· [Hermitian and Wenger comparison](OnlineReachabilityPreservers/HermitianWengerBudgetCells.lean#L18)
+· [Exclusion from every copied Hermitian cell](OnlineReachabilityPreservers/HermitianWengerBudgetCells.lean#L59).
 
 For simple rows, taking both orientations gives full-three exclusion
 exactly when the original incidence relation has unique pair

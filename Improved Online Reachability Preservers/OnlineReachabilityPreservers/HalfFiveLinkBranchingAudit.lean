@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.DisjointUnionRegularity
 import OnlineReachabilityPreservers.FullDisjointUnion
 import OnlineReachabilityPreservers.FrozenIncidenceCutCleaning
 import OnlineReachabilityPreservers.HalfFiveBranchingCleaning
@@ -575,26 +576,12 @@ private theorem shortRows_full (n : ℕ) : BridgeFree (Before (shortRows n)) 5 :
     have bound := (finProdFinEquiv.symm (b.arc 1)).1.isLt
     omega
 
-private theorem padded_left_row {n p v q : ℕ} (left : Fin p → List (Fin n))
-    (right : Fin q → List (Fin v)) (i : Fin p) :
-    finSumListRows left right (i.castAdd q) = (left i).map (Fin.castAdd v) := by
-  have decode := finSumFinEquiv.symm_apply_apply (Sum.inl i : Fin p ⊕ Fin q)
-  rw [finSumFinEquiv_apply_left] at decode
-  simp [finSumListRows, decode, sumListRows, List.map_map, Function.comp_def]
-
-private theorem padded_right_row {n p v q : ℕ} (left : Fin p → List (Fin n))
-    (right : Fin q → List (Fin v)) (i : Fin q) :
-    finSumListRows left right (i.natAdd p) = (right i).map (Fin.natAdd n) := by
-  have decode := finSumFinEquiv.symm_apply_apply (Sum.inr i : Fin p ⊕ Fin q)
-  rw [finSumFinEquiv_apply_right] at decode
-  simp [finSumListRows, decode, sumListRows, List.map_map, Function.comp_def]
-
 private theorem padded_left_before {n p v q : ℕ} {left : Fin p → List (Fin n)}
     {right : Fin q → List (Fin v)} (simple : ∀ i, (left i).Nodup)
     {i : Fin p} {x y : Fin n} :
     Before (finSumListRows left right) (i.castAdd q) (x.castAdd v) (y.castAdd v) ↔
       Before left i x y := by
-  have code := padded_left_row left right i
+  have code := finSumListRows_left left right i
   constructor
   · intro step
     have mapped : Before (fun j => (left j).map (Fin.castAdd v)) i (x.castAdd v) (y.castAdd v) := by
@@ -624,7 +611,7 @@ private theorem padded_left_opposite {n p v q : ℕ} {left : Fin p → List (Fin
     (padded_left_before simple).mpr opposite.2.1,
     (padded_left_before simple).mpr opposite.2.2.1, ?_⟩
   rintro ⟨z, xz, zy, common⟩
-  rw [padded_left_row] at common
+  rw [finSumListRows_left] at common
   obtain ⟨w, on, rfl⟩ := List.mem_map.mp common
   exact opposite.2.2.2 ⟨w, (padded_left_before simple).mp xz,
     (padded_left_before simple).mp zy, on⟩
@@ -670,7 +657,7 @@ private theorem padded_branching {n p v q : ℕ} {left : Fin p → List (Fin n)}
     apply mem_filter.mpr
     refine ⟨?_, j.castAdd q, k.castAdd q, fun same => diff (Fin.castAdd_injective _ _ same),
       ⟨jl, a.castAdd v, move jo⟩, ⟨kl, b.castAdd v, move ko⟩⟩
-    simpa only [union, padded_left_row, List.mem_toFinset] using
+    simpa only [union, finSumListRows_left, List.mem_toFinset] using
       List.mem_map_of_mem (f := Fin.castAdd v) (List.mem_toFinset.mp member)
   change ∑ i, (cells i).card ≤ ∑ i, (paddedCells i).card
   rw [Fin.sum_univ_add]
@@ -727,7 +714,7 @@ private theorem unevenRows_clipping {cut : Fin (longSize + 9 * longSize) →
     calc
       _ ≤ ∑ _ : Fin (9 * longSize), 2 := sum_le_sum fun i _ => by
         have bound := (sub (i.natAdd longSize)).length_le
-        simpa only [unevenRows, padded_right_row, List.length_map, shortRows, List.length_cons,
+        simpa only [unevenRows, finSumListRows_right, List.length_map, shortRows, List.length_cons,
           List.length_nil, Nat.zero_add, Nat.reduceAdd] using bound
       _ = _ := by simp; omega
   omega
@@ -766,7 +753,7 @@ private theorem unevenRows_witness :
     refine ⟨fun b => (indexedAuditRows_full_five 220 size).false ?_⟩
     exact b.mapPaths id Function.injective_id (fun i _ _ h => listBefore_of_sublist (indexedAuditRows_nodup 220 i) (sub i) h)
   · intro i
-    rw [unevenRows, padded_left_row]
+    rw [unevenRows, finSumListRows_left]
     exact (sub i).map _
   · constructor
     · intro x
@@ -879,14 +866,6 @@ private theorem uneven_long_group_large : 868 ≤ Nat.card (ReducedWordGroup 221
   simpa only [Nat.card_prod, Nat.card_fin, Nat.reduceMul] using size
 
 
-private theorem castAdd_ne_natAdd {a b : ℕ} (i : Fin a) (j : Fin b) :
-    i.castAdd b ≠ j.natAdd a := by
-  intro same
-  have values := congrArg Fin.val same
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at values
-  have bound := i.isLt
-  omega
-
 private def trimShortSources (n D : ℕ) (i : Fin (9 * n)) : List (Fin (9 + n)) :=
   let pair := finProdFinEquiv.symm i
   if pair.2.val < D then shortRows n i else [pair.2.natAdd 9]
@@ -905,15 +884,15 @@ private theorem trimShortSources_source_mem {n D : ℕ} (i : Fin (9 * n)) (s : F
     ⟨fun eq => ((Fin.castAdd_injective _ _) eq).symm, fun eq => by rw [eq]⟩
   by_cases h : (finProdFinEquiv.symm i).2.val < D
   · simp only [trimShortSources, shortRows, h, ite_true, List.mem_cons, List.not_mem_nil, or_false,
-      castAdd_ne_natAdd, left, and_true]
-  · simp only [trimShortSources, h, ite_false, List.mem_singleton, castAdd_ne_natAdd, and_false]
+      finSumCastAdd_ne_natAdd, left, and_true]
+  · simp only [trimShortSources, h, ite_false, List.mem_singleton, finSumCastAdd_ne_natAdd, and_false]
 
 private theorem trimShortSources_target_mem {n D : ℕ} (i : Fin (9 * n)) (t : Fin n) :
     t.natAdd 9 ∈ trimShortSources n D i ↔ (finProdFinEquiv.symm i).2 = t := by
   have right : t.natAdd 9 = (finProdFinEquiv.symm i).2.natAdd 9 ↔ (finProdFinEquiv.symm i).2 = t :=
     ⟨fun eq => ((Fin.natAdd_injective _ _) eq).symm, fun eq => by rw [eq]⟩
   have separate : t.natAdd 9 ≠ (finProdFinEquiv.symm i).1.castAdd n :=
-    (castAdd_ne_natAdd _ _).symm
+    (finSumCastAdd_ne_natAdd _ _).symm
   by_cases h : (finProdFinEquiv.symm i).2.val < D
   · simp only [trimShortSources, shortRows, h, ite_true, List.mem_cons, List.not_mem_nil, or_false,
       separate, false_or, right]
@@ -959,61 +938,6 @@ private theorem trimShortSources_target_degree {n D : ℕ} (t : Fin n) :
     · rintro ⟨s, rfl⟩
       simp only [mapApply, Equiv.symm_apply_apply]
   rw [support, card_map, card_univ, Fintype.card_fin]
-
-private theorem padded_degree_left {n p v q : ℕ} (left : Fin p → List (Fin n))
-    (right : Fin q → List (Fin v)) (x : Fin n) :
-    (occurrences (fun i => (finSumListRows left right i).toFinset) (x.castAdd v)).card =
-      (occurrences (fun i => (left i).toFinset) x).card := by
-  let embed : Fin p ↪ Fin (p + q) := ⟨Fin.castAdd q, Fin.castAdd_injective _ _⟩
-  have support : occurrences (fun i => (finSumListRows left right i).toFinset) (x.castAdd v) =
-      (occurrences (fun i => (left i).toFinset) x).map embed := by
-    ext i
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · simp only [mem_occurrences, List.mem_toFinset, padded_left_row, List.mem_map, mem_map,
-        embed, Function.Embedding.coeFn_mk]
-      constructor
-      · rintro ⟨y, on, eq⟩
-        have same := Fin.castAdd_injective _ _ eq
-        exact ⟨j, same ▸ on, rfl⟩
-      · rintro ⟨k, on, eq⟩
-        have same := Fin.castAdd_injective _ _ eq
-        exact ⟨x, same ▸ on, rfl⟩
-    · simp only [mem_occurrences, List.mem_toFinset, padded_right_row, List.mem_map, mem_map,
-        embed, Function.Embedding.coeFn_mk]
-      constructor
-      · rintro ⟨y, _, eq⟩
-        exact (castAdd_ne_natAdd x y eq.symm).elim
-      · rintro ⟨k, _, eq⟩
-        exact (castAdd_ne_natAdd k j eq).elim
-  rw [support, card_map]
-
-private theorem padded_degree_right {n p v q : ℕ} (left : Fin p → List (Fin n))
-    (right : Fin q → List (Fin v)) (x : Fin v) :
-    (occurrences (fun i => (finSumListRows left right i).toFinset) (x.natAdd n)).card =
-      (occurrences (fun i => (right i).toFinset) x).card := by
-  let embed : Fin q ↪ Fin (p + q) := ⟨Fin.natAdd p, Fin.natAdd_injective _ _⟩
-  have support : occurrences (fun i => (finSumListRows left right i).toFinset) (x.natAdd n) =
-      (occurrences (fun i => (right i).toFinset) x).map embed := by
-    ext i
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · simp only [mem_occurrences, List.mem_toFinset, padded_left_row, List.mem_map, mem_map,
-        embed, Function.Embedding.coeFn_mk]
-      constructor
-      · rintro ⟨y, _, eq⟩
-        exact (castAdd_ne_natAdd y x eq).elim
-      · rintro ⟨k, _, eq⟩
-        exact (castAdd_ne_natAdd j k eq.symm).elim
-    · simp only [mem_occurrences, List.mem_toFinset, padded_right_row, List.mem_map, mem_map,
-        embed, Function.Embedding.coeFn_mk]
-      constructor
-      · rintro ⟨y, on, eq⟩
-        have same := Fin.natAdd_injective _ _ eq
-        exact ⟨j, same ▸ on, rfl⟩
-      · rintro ⟨k, on, eq⟩
-        have same := Fin.natAdd_injective _ _ eq
-        exact ⟨x, same ▸ on, rfl⟩
-  rw [support, card_map]
-
 
 private abbrev unevenN := longSize + (9 + longSize)
 private abbrev unevenP := longSize + 9 * longSize
@@ -1092,7 +1016,7 @@ private theorem unevenCutA_source (s : Fin 9) : unevenShortSource s ∉ unevenCu
 private theorem unevenCutA_target (t : Fin longSize) : unevenShortTarget t ∈ unevenCutA := by
   by_contra outside
   obtain ⟨s, same⟩ := (unevenCutA_omits _).mp outside
-  exact castAdd_ne_natAdd s t (Fin.natAdd_injective _ _ same)
+  exact finSumCastAdd_ne_natAdd s t (Fin.natAdd_injective _ _ same)
 
 private theorem unevenCutB_omits :
     unevenCutBᶜ = (univ : Finset (Fin longSize)).map unevenLongEmbed := by
@@ -1102,12 +1026,12 @@ private theorem unevenCutB_omits :
       j.castAdd (9 * longSize) ∈ univ.map unevenLongEmbed
     simp only [mem_compl, mem_map, mem_univ, true_and]
     have on : ∃ k, unevenLongEmbed k = j.castAdd (9 * longSize) := ⟨j,rfl⟩
-    exact ⟨fun _ => on, fun _ ⟨k,same⟩ => castAdd_ne_natAdd j k same.symm⟩
+    exact ⟨fun _ => on, fun _ ⟨k,same⟩ => finSumCastAdd_ne_natAdd j k same.symm⟩
   · change j.natAdd longSize ∈ (univ.map unevenShortEmbed)ᶜ ↔
       j.natAdd longSize ∈ univ.map unevenLongEmbed
     simp only [mem_compl, mem_map, mem_univ, true_and]
     have on : ∃ k, unevenShortEmbed k = j.natAdd longSize := ⟨j,rfl⟩
-    exact ⟨fun h => (h on).elim, fun ⟨k,same⟩ _ => castAdd_ne_natAdd k j same⟩
+    exact ⟨fun h => (h on).elim, fun ⟨k,same⟩ _ => finSumCastAdd_ne_natAdd k j same⟩
 
 private theorem unevenCutB_omits_iff (i : Fin unevenP) :
     i ∉ unevenCutB ↔ ∃ j : Fin longSize, j.castAdd (9 * longSize) = i := by
@@ -1132,7 +1056,7 @@ private theorem unevenCutB_omitted_card : unevenCutBᶜ.card = longSize := by
 private theorem unevenShort_original (i : Fin (9 * longSize)) :
     unevenRows (i.natAdd longSize) =
       [unevenShortSource (finProdFinEquiv.symm i).1, unevenShortTarget (finProdFinEquiv.symm i).2] := by
-  rw [unevenRows, padded_right_row]
+  rw [unevenRows, finSumListRows_right]
   rfl
 
 private theorem unevenCut_rectangle :
@@ -1165,14 +1089,14 @@ private def unevenCutKept : Fin unevenP → List (Fin unevenN) :=
 
 private theorem unevenCutKept_sublist (i : Fin unevenP) : (unevenCutKept i).Sublist (unevenRows i) := by
   refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-  · rw [unevenCutKept, unevenRows, padded_left_row, padded_left_row]
+  · rw [unevenCutKept, unevenRows, finSumListRows_left, finSumListRows_left]
     exact (auditPrefixRows_sublist 220 (by decide) j).map _
-  · rw [unevenCutKept, unevenRows, padded_right_row, padded_right_row]
+  · rw [unevenCutKept, unevenRows, finSumListRows_right, finSumListRows_right]
     exact (trimShortSources_sublist _ _ j).map _
 
 private theorem unevenCutKept_length (i : Fin unevenP) : (unevenCutKept i).length ≤ 96 := by
   refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-  · rw [unevenCutKept, padded_left_row, List.length_map]
+  · rw [unevenCutKept, finSumListRows_left, List.length_map]
     exact (List.length_ofFn).le
   · have bound := (unevenCutKept_sublist (j.natAdd longSize)).length_le
     rw [unevenShort_original, List.length_cons, List.length_cons, List.length_nil] at bound
@@ -1181,9 +1105,9 @@ private theorem unevenCutKept_length (i : Fin unevenP) : (unevenCutKept i).lengt
 private theorem unevenCutKept_degree (v : Fin unevenN) :
     (occurrences (fun i => (unevenCutKept i).toFinset) v).card ≤ unevenD := by
   refine Fin.addCases (fun j => ?_) (fun j => ?_) v
-  · rw [unevenCutKept, padded_degree_left, auditPrefixRows_degree 220 (by decide)]
+  · rw [unevenCutKept, finSumListRows_degree_left, auditPrefixRows_degree 220 (by decide)]
     exact unevenDegree_bounds.1
-  · rw [unevenCutKept, padded_degree_right]
+  · rw [unevenCutKept, finSumListRows_degree_right]
     refine Fin.addCases (fun s => ?_) (fun t => ?_) j
     · rw [trimShortSources_source_degree unevenDegree_bounds.2.2]
     · rw [trimShortSources_target_degree]
@@ -1199,24 +1123,24 @@ private theorem unevenCut_saturated :
     rcases present with rfl | rfl
     · exact (unevenCutA_source _ inA).elim
     · change _ ∈ unevenCutKept (j.natAdd longSize)
-      rw [unevenCutKept, padded_right_row]
+      rw [unevenCutKept, finSumListRows_right]
       apply List.mem_map_of_mem
       exact (trimShortSources_target_mem j _).mpr rfl
   · intro i outside
     obtain ⟨j,rfl⟩ := (unevenCutB_omits_iff i).mp outside
-    rw [unevenCutKept, padded_left_row, List.length_map]
+    rw [unevenCutKept, finSumListRows_left, List.length_map]
     exact List.length_ofFn
   · intro v outside
     obtain ⟨s,rfl⟩ := (unevenCutA_omits v).mp outside
     change (occurrences (fun i => (unevenCutKept i).toFinset)
       ((s.castAdd longSize).natAdd longSize)).card = unevenD
-    rw [unevenCutKept, padded_degree_right, trimShortSources_source_degree unevenDegree_bounds.2.2]
+    rw [unevenCutKept, finSumListRows_degree_right, trimShortSources_source_degree unevenDegree_bounds.2.2]
   · intro i outsideRow v outsideLabel present
     obtain ⟨j,rfl⟩ := (unevenCutB_omits_iff i).mp outsideRow
     obtain ⟨s,rfl⟩ := (unevenCutA_omits v).mp outsideLabel
-    rw [unevenCutKept, padded_left_row] at present
+    rw [unevenCutKept, finSumListRows_left] at present
     obtain ⟨x,_,same⟩ := List.mem_map.mp present
-    exact castAdd_ne_natAdd x (s.castAdd longSize) same
+    exact finSumCastAdd_ne_natAdd x (s.castAdd longSize) same
 
 
 private theorem unevenCut_capacity :
