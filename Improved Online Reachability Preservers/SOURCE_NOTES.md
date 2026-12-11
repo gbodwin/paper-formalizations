@@ -4284,10 +4284,10 @@ comparison. The mixed criterion gives the four output caps
 under the same sparse row and retention bounds.
 
 [Exact aligned-rank test](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L11)
-· [The mixed mask covers all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L226)
-· [Total erasures from selected bands and exceptional cases](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L238)
-· [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L247)
-· [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L261).
+· [The mixed mask covers all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L375)
+· [Total erasures from selected bands and exceptional cases](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L387)
+· [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L396)
+· [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L410).
 
 On an opposite comparison graph with opposite signs at
 the ends of every edge, the required origin sums become
@@ -4395,7 +4395,7 @@ the selected sources lowers the total debit from 22 to 10.
 The resulting budget gives a capped half-six-free witness
 with at least half the original incidences.
 
-[Choose which comparisons the band covers](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L182)
+[Choose which comparisons the band covers](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L331)
 · [Cost on selected source rows](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L11)
 · [Comparison with the whole-input charge](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L29)
 · [Conditional cleaner with reflected centers](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L71)
@@ -4417,6 +4417,21 @@ half-six cleaner.
 · [Exact minimum debit for fixed origins and signs](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L175)
 · [Bound from using every eligible case](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L196)
 · [Conditional cleaning with the minimum debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L207).
+
+Each source row can use its own two-sided boundary tolerance.
+Summed over the signed phases, that row contributes its length
+times the smaller of the block width and twice its tolerance.
+If twice the tolerance reaches the width, every incidence on
+the row is marked. Such a row can pay for its chosen comparisons
+without the reflected-rank test. Otherwise each chosen
+comparison must pass that test at its source tolerance. The
+same corner charges and retention inequality give a conditional
+half-six cleaner.
+
+[Exact signed phase count with row-specific tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L99)
+· [Every incidence in a saturated band](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L85)
+· [Joint cover for row-specific tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L161)
+· [Conditional cleaning with row-specific tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L267).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
