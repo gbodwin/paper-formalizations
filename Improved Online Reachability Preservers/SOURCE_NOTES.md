@@ -1854,6 +1854,27 @@ integer quotient keeps at least half of its original limit. Each
 support limit then gives an \(M/8\) mass guarantee, and the mass
 limit gives an \(M/2\) guarantee.
 
+With path length \(w\ge2\) and vertex degree \(d\ge1\), increasing
+coordinate fibers give a full-bridge-free family at every cutoff on
+exactly \(w^d\) vertices and \(d w^{d-1}\) rows. Repeat one grid when
+it fits both original budgets and the mass and its regular values
+meet the four caps. The result has mass between \(M/8\) and \(M\).
+For supported budgets one can take \(d=\lceil M/(4n)\rceil\) and
+\(w=\max(2,\lceil M/(4p)\rceil)\). If both means are bounded by
+\(C\), the condition \(g^{g+1}\le\min(n,p)\), for
+\(g=\max(2,\lceil C/4\rceil)\), suffices at every cutoff.
+In the coordinate grid, a comparison along an axis increases
+that coordinate and fixes every other coordinate. A bridge chain
+is therefore nondecreasing in every coordinate. Its endpoints share
+the river's fixed coordinates, so all arcs must use the river's axis.
+There is just one fiber on that axis through the first vertex, which
+would make the first arc the river. One row per axis contains each
+vertex, and summing incidences gives the exact row count.
+[Coordinate fibers](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L165)
+· [Compatible grid](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L235)
+· [Rounded dimensions](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L261)
+· [Cutoff-independent threshold](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L303).
+
 Fix a bound \(C\) on both original averages. In the dense case the
 ceilings of \(M/(4n)\) and \(M/(4p)\) choose the two regular values
 and satisfy all four caps. Each value is at most \(C\). There are

@@ -2564,6 +2564,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   length at least two. The vertex and row counts are respectively
   the row length and the degree times one positive integer.
   [Prescribed degree and length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
+- With path length \(w\ge2\) and vertex degree \(d\ge1\), increasing
+  coordinate fibers give a full-bridge-free family at every cutoff on
+  exactly \(w^d\) vertices and \(d w^{d-1}\) rows. Repeat one grid when
+  it fits both original budgets and the mass and its regular values
+  meet the four caps. The result has mass between \(M/8\) and \(M\).
+  For supported budgets one can take \(d=\lceil M/(4n)\rceil\) and
+  \(w=\max(2,\lceil M/(4p)\rceil)\). If both means are bounded by
+  \(C\), the condition \(g^{g+1}\le\min(n,p)\), for
+  \(g=\max(2,\lceil C/4\rceil)\), suffices at every cutoff.
+  [Coordinate fibers](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L165)
+  · [Compatible grid](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L235)
+  · [Rounded dimensions](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L261)
+  · [Cutoff-independent threshold](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L303).
 - For any fixed bound on the two original averages, the same
   original-budget conclusion holds once both budgets are sufficiently
   large for the bound and the cutoff. In the dense case, choose the

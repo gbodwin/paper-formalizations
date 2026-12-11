@@ -4553,6 +4553,20 @@ nonempty and simple and exclude all full bridges through the cutoff.
 [Incidence girth](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L107)
 · [Prescribed degree and row length](OnlineReachabilityPreservers/BiregularBridgeFreePaths.lean#L141).
 
+With path length \(w\ge2\) and vertex degree \(d\ge1\), increasing
+coordinate fibers give a full-bridge-free family at every cutoff on
+exactly \(w^d\) vertices and \(d w^{d-1}\) rows. Repeat one grid when
+it fits both original budgets and the mass and its regular values
+meet the four caps. The result has mass between \(M/8\) and \(M\).
+For supported budgets one can take \(d=\lceil M/(4n)\rceil\) and
+\(w=\max(2,\lceil M/(4p)\rceil)\). If both means are bounded by
+\(C\), the condition \(g^{g+1}\le\min(n,p)\), for
+\(g=\max(2,\lceil C/4\rceil)\), suffices at every cutoff.
+[Coordinate fibers](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L165)
+· [Compatible grid](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L235)
+· [Rounded dimensions](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L261)
+· [Cutoff-independent threshold](OnlineReachabilityPreservers/CoordinateFiberPaths.lean#L303).
+
 The common upper bound on the two input means may be any fixed
 natural number. The threshold on both original budgets can depend on
 that bound and the finite cutoff. The output fits both budgets and
