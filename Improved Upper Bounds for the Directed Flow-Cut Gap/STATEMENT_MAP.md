@@ -1763,3 +1763,5 @@ output and `drawSource_paid` uses widths derived from the decoded source to
 bound the added recorded work. The bound retains the instance horizon and
 cut inventory size. Host preparation and full addressed bit time remain
 open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONSTRUCTION_20261210.md).
+
+[Source-length fallback work](verification/MEASURED_FALLBACK_SOURCE_BUDGET_20261211.md) bounds the sum of the literal draw and reached fallback construction counters by the input source length alone. The envelope allows exhaustive exact-factor search and exponential corridor visits. It covers recorded operations, with complete addressed-machine bit time still open.

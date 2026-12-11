@@ -665,6 +665,10 @@ private theorem workBudget_dimension_mono {n N : Nat} (dimension : n ≤ N) (m B
     (workBudget_width_mono k (m+m*m) ((endpointWidth_ge _).trans (endpointWidth_ge _)))
   exact larger.trans ((Nat.le_add_left ..).trans (Nat.le_add_right ..))
 
+theorem workBudget_monotone {n N m M B C : Nat} (dimension : n ≤ N) (rows : m ≤ M) (width : B ≤ C) :
+    workBudget n m B ≤ workBudget N M C :=
+  (workBudget_mono n rows B).trans ((workBudget_dimension_mono dimension M B).trans (workBudget_width_mono N M width))
+
 theorem rationalWorkBudget_monotone {n N m M a A : Nat} (dimension : n ≤ N) (rows : m ≤ M) (magnitude : a ≤ A) :
     rationalWorkBudget n m a ≤ rationalWorkBudget N M A := by
   have width := Nat.size_le_size magnitude
