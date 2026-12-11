@@ -14934,6 +14934,22 @@ exactly that endpoint's original degree divided by \(c\).
 · [Matching factorization](OnlineReachabilityPreservers/RegularIncidenceMatchings.lean#L64)
 · [Balanced coloring](OnlineReachabilityPreservers/RegularIncidenceMatchings.lean#L178).
 
+Taking each color in the original order partitions each path into
+sublists and assigns every original incidence to exactly one layer.
+Copying vertices by color puts these layers on disjoint labels and keeps
+the original path arrival order within each layer, so both kinds of
+bridge exclusion survive at the original cutoff. For a regular
+rectangular subsystem on \(n\) labels and \(p\) rows with degrees \(cd\)
+and lengths \(c\ell\), the new budgets are \(cn\) and \(cp\). Each local
+count becomes \(d\) or \(\ell\), and every original incidence is retained.
+With cutoff and divided lengths at least two, all output rows are distinct
+and nonempty. If these budgets and degrees fit the original limits, the
+same construction gives the four starting-average caps. It assumes a
+biregular subsystem with divisible degrees.
+[Partition into sublists](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L20)
+· [Mass-preserving path layers](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L124)
+· [Starting-average caps](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L175).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
