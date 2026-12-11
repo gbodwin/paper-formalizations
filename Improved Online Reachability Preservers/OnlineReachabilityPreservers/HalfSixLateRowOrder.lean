@@ -195,4 +195,73 @@ theorem halfSixTerminalPattern_chain_length_of_common_early_block
   exact predecessor_count_injective _ (by simpa [occurrences] using hasTerminal i)
     (by simpa [occurrences] using hasTerminal j) count
 
+/-- Every surviving dependency chain stays inside one later copy. When
+both later incidences avoid the band, the distinct rows of the chain
+fit in just the portion of that copy outside the band. -/
+theorem halfSixTerminalPattern_chain_length_in_later_band_complement
+    {rows : I → List V}
+    (free : HalfBridgeFree (Before rows) 5)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    {v : V} {n width span : ℕ} (widthPos : 0 < width)
+    (patterns : Fin (n+1) → HalfSixTerminalPattern rows v)
+    (chain : ∀ i : Fin n, (patterns i.castSucc).triangle.arc 1 = (patterns i.succ).cycle 0)
+    (live : ∀ i, (patterns i).SurvivesVertexBlocks width)
+    (outside : ∀ i, span ≤ degreeOccurrenceRank rows ((patterns i).cycle 0) v % width ∧
+      span ≤ degreeOccurrenceRank rows ((patterns i).triangle.arc 1) v % width) :
+    n+2 ≤ width-span := by
+  let row : Fin (n+2) → I := Fin.cases ((patterns 0).cycle 0) (fun i => (patterns i).triangle.arc 1)
+  have fromRow (i : Fin (n+1)) : row i.castSucc = (patterns i).cycle 0 := by
+    refine Fin.cases rfl (fun j => ?_) i
+    exact chain j
+  have toRow (i : Fin (n+1)) : row i.succ = (patterns i).triangle.arc 1 := rfl
+  have ordered := halfSixTerminalPattern_chain_strict_rivers free (fun {_ _ _ _} => unique) patterns chain
+  have before {i j : Fin (n+2)} (lt : i < j) : row i ≠ row j := by
+    rcases Fin.eq_castSucc_or_eq_last i with ⟨a,rfl⟩ | rfl
+    · rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨b,rfl⟩
+      · exact (Fin.not_lt_zero _ lt).elim
+      · rw [fromRow,toRow]
+        intro same
+        have le : a ≤ b := by
+          have h := Fin.lt_def.mp lt
+          simp only [Fin.val_castSucc,Fin.val_succ] at h
+          exact Fin.le_iff_val_le_val.mpr (by omega)
+        have joins := (patterns a).river_le_cycleEnd_of_shared_lateRow free
+          (fun {_ _ _ _} => unique) (patterns b) same.symm
+        exact (patterns a).earlier.not_ge ((ordered.monotone le).trans joins)
+    · exact ((Fin.le_last j).not_gt lt).elim
+  have rowInj : Function.Injective row := by
+    intro i j same
+    rcases lt_trichotomy i j with lt | eq | gt
+    · exact (before lt same).elim
+    · exact eq
+    · exact (before gt same.symm).elim
+  let r (i : Fin (n+2)) := degreeOccurrenceRank rows (row i) v
+  have eachEdge (i : Fin (n+1)) : r i.castSucc / width = r i.succ / width := by
+    change listVertexBlockRank rows width (row i.castSucc) v = listVertexBlockRank rows width (row i.succ) v
+    rw [fromRow,toRow]
+    exact (live i).2.2.1.symm
+  have oneBlock (i : Fin (n+2)) : r i / width = r 0 / width := by
+    induction i using Fin.induction with
+    | zero => rfl
+    | succ i previous => exact (eachEdge i).symm.trans previous
+  have eachVisited (i : Fin (n+2)) : v ∈ rows (row i) := by
+    refine Fin.cases (patterns 0).outStep.1 (fun j => ?_) i
+    exact Eq.mp (congrArg (fun x : V => x ∈ rows ((patterns j).triangle.arc 1)) (patterns j).terminal)
+      ((patterns j).triangle.arcStep 1).2.1
+  have lo (i : Fin (n+2)) : span ≤ r i % width :=
+    Fin.cases (outside 0).1 (fun j => (outside j).2) i
+  let offset (i : Fin (n+2)) : Fin (width-span) :=
+    ⟨r i % width - span, by have := lo i; have := Nat.mod_lt (r i) widthPos; omega⟩
+  rw [← Fintype.card_fin (n+2), ← Fintype.card_fin (width-span)]
+  apply Fintype.card_le_of_injective offset
+  intro i j same
+  have h := congrArg Fin.val same
+  change r i % width - span = r j % width - span at h
+  have remainder : r i % width = r j % width := by have := lo i; have := lo j; omega
+  have ex : r i = r j := by
+    rw [← Nat.mod_add_div (r i) width, ← Nat.mod_add_div (r j) width, oneBlock i, oneBlock j, remainder]
+  apply rowInj
+  exact predecessor_count_injective _ (by simpa [occurrences] using eachVisited i)
+    (by simpa [occurrences] using eachVisited j) ex
+
 end OnlineReachabilityPreservers

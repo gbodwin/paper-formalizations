@@ -7863,8 +7863,9 @@ the possible terminal obstructions at half cutoff six.
 
 For each terminal pattern that survives the raw degree split, consider
 the two original incidences where its later copy appears. When both
-ranks fall outside the band, put those two incidences in the same
-pair. For simple rows with unique intersections, deleting one
+occurrence remainders are at least the span, put those two incidences
+in the same pair. An earlier or nonterminal incidence of the pattern
+may already be deleted by the band. For simple rows with unique intersections, deleting one
 incidence from each such pair protects half-six exclusion at the
 chosen degree width. The copied-row mask uses the original ranks and
 block boundaries. Its size is at most the sum of the band size and
@@ -7878,6 +7879,28 @@ for unrestricted cleaning remains open.
 · [Cost after copying](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L61)
 · [Half-six exclusion after deletion](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L91)
 · [Packing bound](OnlineReachabilityPreservers/HalfSixResidualTerminalPairs.lean#L131).
+
+
+### Chain lengths and clique covers after degree bands
+
+In a chain of surviving patterns, all the later incidences are in
+one copy of the terminal. The rows in the chain are distinct. If
+both later incidences of each pattern avoid a band of span \(s\)
+inside width \(D\), the chain uses at most \(D-s\) rows.
+
+The undirected graph of the remaining incidence pairs can still be a
+clique. The construction joins copies of one path family at a single
+vertex and interleaves the early arrivals. The original rows have
+unique pairwise intersections and exclude half bridges at every
+cutoff. At the chosen degree width \(2t\), the residual graph is
+exactly the clique on the \(t-s\) later rows outside span \(s\)
+when \(s\le t\). On a clique of \(q\) such rows any cover has at
+least \(q-1\) incidences, and a disjoint packing has at most
+\(\lfloor q/2\rfloor\) pairs. For odd \(q\ge3\) the factor two in
+the packing-to-cover bound is attained.
+[Later block capacity](OnlineReachabilityPreservers/HalfSixLateRowOrder.lean#L201)
+· [Exact residual clique](OnlineReachabilityPreservers/HalfSixResidualTerminalClique.lean#L421)
+· [Cover and packing bounds](OnlineReachabilityPreservers/HalfSixResidualTerminalClique.lean#L479).
 
 ### The crossed-return radius for full exclusion
 
