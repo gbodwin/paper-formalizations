@@ -1027,6 +1027,60 @@ theorem localOrderExtremal_frozen_up_to_eight_paths (n p k : ℕ) (half : Bool)
   · intro j small b _
     exact (legal small).false b
 
+/-- Upper caps and expanded support bounds persist under incidence
+deletion from the fixed width blocks. -/
+theorem regularization_list_frozen_after_width_sublists_of_mass
+    {half : Bool} {k n p M retention : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    {kept : ListBlockIndex (splitListVertices rows (4*M/n)) (4*M/p) →
+      List (ListVertexBlockIndex rows (4*M/n))}
+    (sub : ∀ i, (kept i).Sublist (listRegularizedPaths rows (4*M/n) (4*M/p) i))
+    (allowed : localOrderAdmissible half k kept)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (rows i).length) ≤ M)
+    (lower : 8*(retention+2)*M ≤ 9*retention*(∑ i, (kept i).length)) :
+    ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  let K := ∑ i, (rows i).length
+  let D := 4*M/n
+  let L := 4*M/p
+  let raw := listRegularizedPaths rows D L
+  obtain ⟨widthD,trimD,_⟩ := four_average_width hn dense
+  obtain ⟨widthL,trimL,_⟩ := four_average_width hp long
+  change 0 < D at widthD
+  change 0 < L at widthL
+  obtain ⟨rawV,rawI⟩ := regularization_list_counts rows simple widthD widthL
+  have vCap : 3*Fintype.card (ListVertexBlockIndex rows D) ≤ 4*n := by
+    have less : K/D ≤ M/D := Nat.div_le_div_right upper
+    simp only [Fintype.card_fin] at rawV
+    change 3*(M/D) ≤ n at trimD
+    change Fintype.card (ListVertexBlockIndex rows D) ≤ n+K/D at rawV
+    omega
+  have iCap : 3*Fintype.card (ListBlockIndex (splitListVertices rows D) L) ≤ 4*p := by
+    have less : K/L ≤ M/L := Nat.div_le_div_right upper
+    simp only [Fintype.card_fin] at rawI
+    change 3*(M/L) ≤ p at trimL
+    change Fintype.card (ListBlockIndex (splitListVertices rows D) L) ≤ p+K/L at rawI
+    omega
+  obtain ⟨mass,length,degree⟩ := regularization_list_mass_caps rows simple D L widthD widthL
+  have keptSimple (i : ListBlockIndex (splitListVertices rows D) L) : (kept i).Nodup :=
+    (sub i).nodup (listRegularizedPaths_simple rows simple D L i)
+  have shorter (i : ListBlockIndex (splitListVertices rows D) L) : (kept i).length ≤ (raw i).length :=
+    (sub i).length_le
+  have cappedLength (i : ListBlockIndex (splitListVertices rows D) L) : (kept i).length ≤ L :=
+    (shorter i).trans (length i)
+  have cappedDegree (v : ListVertexBlockIndex rows D) :
+      (occurrences (fun i => (kept i).toFinset) v).card ≤ D := by
+    refine (card_le_card ?_).trans (degree v)
+    intro i present
+    have onKept : v ∈ kept i :=
+      List.mem_toFinset.mp ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp present)
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset onKept))
+  exact regularization_list_frozen_after_caps_with_room_of_mass kept keptSimple allowed
+    hn hp dense long vCap iCap cappedLength cappedDegree
+    (((sum_le_sum fun i _ => shorter i).trans_eq mass).trans upper) lower
+
 /-- Split with the original width caps when a retained subsystem has
 sufficient mass, and the bridge condition survives those particular splits. -/
 theorem regularization_list_frozen_after_width_blocks_of_mass {half : Bool} {k n p M retention : ℕ}
@@ -1038,31 +1092,11 @@ theorem regularization_list_frozen_after_width_blocks_of_mass {half : Bool} {k n
     ∃ n' ≤ n, ∃ p' ≤ p, ∃ clean : Fin p' → List (Fin n'),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
-  let K := ∑ i, (paths i).length
-  let D := 4*M/n
-  let L := 4*M/p
-  let pieces := listRegularizedPaths paths D L
-  obtain ⟨widthD,trimD,_⟩ := four_average_width hn dense
-  obtain ⟨widthL,trimL,_⟩ := four_average_width hp long
-  change 0 < D at widthD
-  change 0 < L at widthL
-  obtain ⟨rawV,rawI⟩ := regularization_list_counts paths simple widthD widthL
-  have vCap : 3*Fintype.card (ListVertexBlockIndex paths D) ≤ 4*n := by
-    have less : K/D ≤ M/D := Nat.div_le_div_right upper
-    simp only [Fintype.card_fin] at rawV
-    change 3*(M/D) ≤ n at trimD
-    change Fintype.card (ListVertexBlockIndex paths D) ≤ n+K/D at rawV
-    omega
-  have iCap : 3*Fintype.card (ListBlockIndex (splitListVertices paths D) L) ≤ 4*p := by
-    have less : K/L ≤ M/L := Nat.div_le_div_right upper
-    simp only [Fintype.card_fin] at rawI
-    change 3*(M/L) ≤ p at trimL
-    change Fintype.card (ListBlockIndex (splitListVertices paths D) L) ≤ p+K/L at rawI
-    omega
-  obtain ⟨mass,length,degree⟩ := regularization_list_mass_caps paths simple D L widthD widthL
-  exact regularization_list_frozen_after_caps_with_room_of_mass pieces
-    (listRegularizedPaths_simple paths simple D L) allowed
-    hn hp dense long vCap iCap length degree (mass.trans_le upper) (by rw [mass]; exact lower)
+  obtain ⟨widthD,_,_⟩ := four_average_width hn dense
+  obtain ⟨widthL,_,_⟩ := four_average_width hp long
+  have mass := (regularization_list_mass_caps paths simple _ _ widthD widthL).1
+  exact regularization_list_frozen_after_width_sublists_of_mass paths simple
+    (fun _ => List.Sublist.refl _) allowed hn hp dense long upper (by rw [mass]; exact lower)
 
 theorem large_average_width_budget {M q : ℕ} (hq : 0 < q) (large : 8*q ≤ M) :
     31*(M/(4*M/q)) ≤ 8*q := by

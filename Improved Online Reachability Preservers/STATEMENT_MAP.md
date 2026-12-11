@@ -4053,7 +4053,7 @@ degree blocks number at most \(39n/31\), so exceptions on at most
 \(7n/93\) copied vertices fit the \(4n/3\) support allowance. If the
 binary refinement separates every tested return, it therefore supplies
 the support premise for the full \(M/16\) cleaning witness.
-[Width budget](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1067)
+[Width budget](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1101)
 · [Binary copy count](OnlineReachabilityPreservers/FullReturnBinaryCopies.lean#L11)
 · [Small exception certificate](OnlineReachabilityPreservers/FullReturnBinaryCopies.lean#L44).
 
@@ -10480,3 +10480,26 @@ results follow from excluding all opposite comparisons, with retention
 still requires control of the mass lost in meeting the split conditions.
 
 [Exact conflict graph](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L21) · [Projection preserving every row and label](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L45) · [Cut-conflict deletion](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L98) · [Consecutive width blocks](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L134) · [Cleaning with the copied-piece condition](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L296) · [Opposite-free cleaning after an earlier loss](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L224) · [Indexed opposite-free cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L261) · [Distinct nonempty opposite-free cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L275)
+
+### Repairing short crossed comparisons at the original width
+
+After the vertex split, take consecutive row blocks of width
+\(L=\lfloor4M/p\rfloor\). Consider an opposite pair for which one
+comparison crosses a block boundary and its reverse lies inside one
+block. If the crossed comparison spans at most \(s\) original row
+positions, its later endpoint lies among the first \(s\) positions of
+its block. Delete those first positions from each noninitial block.
+This removes every crossed conflict and preserves the input bridge
+exclusion through cutoff five.
+
+Charge each deletion to its row, its preceding cut, and its offset
+from the cut. Thus a row of length \(a\) contributes at most
+\(s\lfloor a/L\rfloor\) deletions. When \(16s\le L\), at most \(M/16\)
+incidences are deleted. With the short-return condition on the
+vertex split in half mode, the surviving rows can be fitted to both
+original budgets. The resulting witness has all four original-average
+caps and mass at least \(M/37\). The span condition is a sufficient
+hypothesis for this repair. The unrestricted cleaning proof still
+requires a bound or a different repair for long crossed comparisons.
+
+[Rank-band deletion](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L19) · [Preservation through cutoff five](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L27) · [Exact deletion bound](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L83) · [Width-weighted deletion bound](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L132) · [Cleaning at the original averages](OnlineReachabilityPreservers/HalfFiveRightRankBands.lean#L151) · [Fitting retained sublists to the original budgets](OnlineReachabilityPreservers/LocalFrozenCleaning.lean#L1032)
