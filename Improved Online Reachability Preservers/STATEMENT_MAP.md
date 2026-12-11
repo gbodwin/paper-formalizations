@@ -6141,6 +6141,22 @@ unrestricted estimate on the resulting charge remains open.
 · [Bound the adaptive charge after extending the seed](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L242)
 · [Cleaning from average residual packing bounds](OnlineReachabilityPreservers/HalfSixShiftedConstraintPacking.lean#L259).
 
+Fix a band width and mark the first positions of every shifted
+block after the initial block. Every active constraint left
+unhit has a forward crossing longer than the band. Over one
+common phase cycle, each occupied incidence is marked in at
+most the smaller of the band width and the block width many
+phases. If these seed masks fit the row budget, the average
+band cost, surviving support fees, and long packing bounds
+give a sufficient budget for cleaning. The unrestricted
+packing and support bounds remain open.
+
+[Short crossing meets the boundary band](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L18)
+· [Residual constraints have long crossings](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L50)
+· [Band cost over all phases](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L73)
+· [Adaptive charge from a fitted band and long packing](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L114)
+· [Cleaning from the average band and packing costs](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L131).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
