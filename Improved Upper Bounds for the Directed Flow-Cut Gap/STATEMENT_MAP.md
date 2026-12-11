@@ -1797,3 +1797,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Residual budget without self-loops](verification/RATIONAL_LOOPLESS_RESIDUAL_BUDGET_20261211.md) extends the original-factor compact family certificate while retaining the original total weight. The same checkpoint gives an exponential measured lower bound on the exhaustive inventory stage when reached.
 
 [Literal off-diagonal residual sampler](verification/RATIONAL_LOOPLESS_RESIDUAL_SAMPLER_20261211.md) selects the newly certified compact family on the original graph. It proves exact behavior on earlier budget routes and the finite-tape law at the original universal factor.
+
+[Measured off-diagonal residual singleton](verification/MEASURED_OFF_DIAGONAL_RESIDUAL_SINGLETON_20261211.md) returns the original-valid paid cut with the entire tape when the off-diagonal residual is subunit. The stored binary certificate and measured parser share the original mass bound.
