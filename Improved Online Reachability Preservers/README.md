@@ -14801,7 +14801,19 @@ The indexed guarantee is \(M/392\), including the linear-mass case.
 The distinct nonempty guarantee is \(M/7056\). The dense-case span
 tests remain sufficient hypotheses on the chosen rectangle.
 
-[Peeling after repair](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L18) · [Fitting a selected quarter](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L70) · [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L136) · [Indexed full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L219) · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L271) · [Distinct nonempty full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L290)
+[Peeling after repair](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L18) · [Fitting a selected quarter](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L70) · [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L212) · [Indexed full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L260) · [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L331) · [Distinct nonempty full witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L346)
+
+For half-six cleaning, the selected quarter may instead pass the
+focused terminal rank test at its degree width. Opposite pruning
+already gives the unique intersections needed by that test. The row
+interval test, one thirty-second span budgets, and condition \(M\le73m\)
+on the selected quarter are the same. The indexed and distinct
+nonempty witnesses retain at least \(M/392\) and \(M/7056\)
+respectively within the original budgets and at their own averages.
+Existence of a qualifying quarter for arbitrary dense inputs remains open.
+[Focused quarter condition](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L136)
+· [Indexed half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L159)
+· [Distinct nonempty half-six witness](OnlineReachabilityPreservers/RankBandOutputAverageCleaning.lean#L312).
 
 ### The crossed-return radius for full exclusion
 

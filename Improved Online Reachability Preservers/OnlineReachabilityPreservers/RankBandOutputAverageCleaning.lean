@@ -131,11 +131,34 @@ def HalfSixRankBandQuarters {n p : ℕ} (rows : Fin p → List (Fin n)) : Prop :
       ShortCopiedReturnDegreeSpanLE quarter D 3 degreeSpan ∧
       CrossedTwoStepIntervalRankSpanLE (splitListVertices quarter D) L pathSpan
 
+/-- In the dense case, a quarter may pass either the copied-return test
+or the test just on surviving terminal patterns at its own widths. -/
+def HalfSixFocusedRankBandQuarters {n p : ℕ} (rows : Fin p → List (Fin n)) : Prop :=
+  let M := ∑ i, (rows i).length
+  let pruned := removeOppositeIntersections rows
+  392*max n p < M → ∃ (A : Finset (Fin n)) (B : Finset (Fin p)),
+    A.card ≤ n/4 ∧ B.card ≤ p/4 ∧
+    let quarter := restrictListPaths pruned A B
+    let m := ∑ i : B, (quarter i).length
+    M ≤ 73*m ∧
+    let D := 2*m/n
+    let L := 2*m/p
+    ∃ degreeSpan pathSpan, 32*degreeSpan ≤ D ∧ 32*pathSpan ≤ L ∧
+      (ShortCopiedReturnDegreeSpanLE quarter D 3 degreeSpan ∨
+        SurvivingHalfSixTerminalRankSpanLE quarter D degreeSpan) ∧
+      CrossedTwoStepIntervalRankSpanLE (splitListVertices quarter D) L pathSpan
+
+private theorem HalfSixRankBandQuarters.toFocused {n p : ℕ} {rows : Fin p → List (Fin n)}
+    (room : HalfSixRankBandQuarters rows) : HalfSixFocusedRankBandQuarters rows := by
+  intro high
+  obtain ⟨A,B,aFit,bFit,lower,degreeSpan,pathSpan,degreeWidth,pathWidth,terminals,interval⟩ := room high
+  exact ⟨A,B,aFit,bFit,lower,degreeSpan,pathSpan,degreeWidth,pathWidth,Or.inl terminals,interval⟩
+
 /-- With both span tests on the dense exact quarters, half-six cleaning
 keeps the original budgets and attains the caps at the witness's own averages. -/
-theorem regularization_list_output_average_half_six_of_rank_band_quarters {n p : ℕ}
+theorem regularization_list_output_average_half_six_of_focused_rank_band_quarters {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
-    (free : HalfBridgeFree (Before rows) 6) (room : HalfSixRankBandQuarters rows)
+    (free : HalfBridgeFree (Before rows) 6) (room : HalfSixFocusedRankBandQuarters rows)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
@@ -175,9 +198,27 @@ theorem regularization_list_output_average_half_six_of_rank_band_quarters {n p :
   have opposite : CrossedWidthReturnSpanLE (splitListVertices quarter D) L 1 pathSpan :=
     crossedWidthReturnSpanLE_one_of_unique (fun i => splitListVertices_simple quarter D i (quarterSimple i))
       (fun {_ _ _ _} => splitListVertices_unique quarterSimple (fun {_ _ _ _} => quarterUnique)) L pathSpan
-  exact ⟨A,B,aFit,bFit,lower,twoRankBandPieces quarter D L degreeSpan pathSpan, twoRankBandPieces_sublist quarter D L degreeSpan pathSpan,
-    halfBridgeFree_six_twoRankBandPieces quarterSimple quarterFree posD posL terminals opposite interval,
+  have repaired : HalfBridgeFree (Before (twoRankBandPieces quarter D L degreeSpan pathSpan)) 6 := by
+    rcases terminals with returns | focused
+    · exact halfBridgeFree_six_twoRankBandPieces quarterSimple quarterFree posD posL returns opposite interval
+    · exact halfBridgeFree_six_twoRankBandPieces_of_terminal_spans quarterSimple quarterFree
+        (fun {_ _ _ _} => quarterUnique) posD posL focused opposite interval
+  exact ⟨A,B,aFit,bFit,lower,twoRankBandPieces quarter D L degreeSpan pathSpan,
+    twoRankBandPieces_sublist quarter D L degreeSpan pathSpan, repaired,
     twoRankBandPieces_mass quarterSimple posD posL degreeWidth pathWidth⟩
+
+/-- With both span tests on the dense exact quarters, half-six cleaning
+keeps the original budgets and attains the caps at the witness's own averages. -/
+theorem regularization_list_output_average_half_six_of_rank_band_quarters {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 6) (room : HalfSixRankBandQuarters rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 392*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean :=
+  regularization_list_output_average_half_six_of_focused_rank_band_quarters rows simple free
+    room.toFocused hn hp dense long
 
 /-- A right band spanning at most a sixteenth of its width leaves at
 least fifteen sixteenths of the mass of the original rows. -/
@@ -266,6 +307,25 @@ theorem regularization_list_output_average_full_of_rank_band_quarters {n p k : �
   rw [copyMass] at keepMass
   exact ⟨A,B,aFit,bFit,lower,kept,erasePieceIncidences_sublist raw bands,keepFree,keepMass⟩
 
+/-- The focused quarter test also applies to the literal family of
+distinct nonempty paths. -/
+theorem regularization_literal_output_average_half_six_of_focused_rank_band_quarters {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 6) (room : HalfSixFocusedRankBandQuarters rows)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧ M ≤ 7056*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vFit,q,qFit,clean,inj,nonempty,simple,allowed,keep,upper,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed (half := true) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense
+      (regularization_list_output_average_half_six_of_focused_rank_band_quarters rows
+        (fun i => (valid i).2) free room hn hp dense)
+  exact ⟨v,vFit,q,qFit,clean,inj,fun i => ⟨nonempty i,simple i⟩,allowed,keep,upper,caps⟩
+
 /-- A feasible literal half-six family admits a distinct nonempty witness
 under the same quarter rank tests. -/
 theorem regularization_literal_output_average_half_six_of_rank_band_quarters {n p : ℕ}
@@ -277,13 +337,9 @@ theorem regularization_literal_output_average_half_six_of_rank_band_quarters {n 
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
       HalfBridgeFree (Before clean) 6 ∧ M ≤ 7056*(∑ i, (clean i).length) ∧
-      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
-  obtain ⟨v,vFit,q,qFit,clean,inj,nonempty,simple,allowed,keep,upper,caps⟩ :=
-    regularization_list_output_average_distinct_of_indexed (half := true) rows distinct
-      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense
-      (regularization_list_output_average_half_six_of_rank_band_quarters rows
-        (fun i => (valid i).2) free room hn hp dense)
-  exact ⟨v,vFit,q,qFit,clean,inj,fun i => ⟨nonempty i,simple i⟩,allowed,keep,upper,caps⟩
+      (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean :=
+  regularization_literal_output_average_half_six_of_focused_rank_band_quarters rows distinct valid free
+    room.toFocused hn hp dense
 
 /-- The full-cutoff quarter test also gives distinct nonempty rows
 from a feasible literal family. -/
