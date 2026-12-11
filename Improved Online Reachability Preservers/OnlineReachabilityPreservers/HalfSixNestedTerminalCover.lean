@@ -153,6 +153,48 @@ theorem exists_earlier_nested_terminal_cover (paths : I → List V) (pieces : J 
   · exact ⟨_,filter_subset _ _,(min_eq_right right).symm,
       fun j c t edge => Or.inr (earlierNestedReturnArcTerminals_cover paths pieces parent j c t edge)⟩
 
+/-- A terminal cover only needs cohabitation of the original corner
+pairs whose incidences survive its erasure. -/
+theorem halfSix_erase_nested_terminal_cover_of_surviving_three_bridge_corners {paths : I → List V} {pieces : J → List V}
+    (parent : J → I) (mono : Monotone parent) (simple : ∀ i, (pieces i).Nodup)
+    (steps : ∀ {i x y}, Before pieces i x y → Before paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      Before paths (parent i) x y → Before pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (Before paths) 6)
+    (deleted : Finset (J × V))
+    (cohabit : ∀ (old : Bridge (Before paths) 1) ⦃i j : J⦄, parent i = parent j →
+      ((parent i = old.river ∧ old.vertex 0 ∈ erasePieceIncidences pieces deleted i ∧ old.vertex 2 ∈ erasePieceIncidences pieces deleted j) ∨
+        (parent i = old.arc 0 ∧ old.vertex 0 ∈ erasePieceIncidences pieces deleted i ∧ old.vertex 1 ∈ erasePieceIncidences pieces deleted j) ∨
+        (parent i = old.arc 1 ∧ old.arc 1 < old.arc 0 ∧
+          old.vertex 1 ∈ erasePieceIncidences pieces deleted i ∧ old.vertex 2 ∈ erasePieceIncidences pieces deleted j)) →
+      i = j)
+    (cover : ∀ j c t, EarlierNestedReturnTerminalPair paths pieces parent j c t →
+      (j,t) ∈ deleted ∨ (c,t) ∈ deleted) :
+    let kept := erasePieceIncidences pieces deleted
+    HalfBridgeFree (Before kept) 6 ∧
+      (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card = ∑ i, (pieces i).length := by
+  classical
+  dsimp only
+  let kept := erasePieceIncidences pieces deleted
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
+  have lift {i x y} (step : Before kept i x y) : Before pieces i x y :=
+    listBefore_of_sublist (simple i) (sub i) step
+  refine ⟨?_, ?_⟩
+  · refine halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test parent mono
+      (fun {_ _ _} h => steps (lift h))
+      (fun {_ _ _} apart same left right => disjoint apart same ((sub _).subset left) ((sub _).subset right))
+      (fun {_ _ _ _ _} same diff forward back left right =>
+        together same diff forward (lift back) ((sub _).subset left) ((sub _).subset right))
+      half cohabit ?_
+    intro i j a c u s t v z apart same ia ic ac outer inner start stop first last earlier
+    have edge : EarlierNestedReturnTerminalPair paths pieces parent j c t :=
+      ⟨i,a,u,s,v,z,apart,same,ia,ic,ac,lift outer,lift inner,start,stop,lift first,lift last,earlier⟩
+    rcases cover j c t edge with atRiver | atReturn
+    · exact (mem_erasePieceIncidences.mp inner.2.1).2 atRiver
+    · exact (mem_erasePieceIncidences.mp last.2.1).2 atReturn
+  · exact erasePieceIncidences_mass_add_loss simple univ deleted
+
 /-- Terminal cover erasure preserves half-six exclusion when siblings
 keep the relevant original three-bridge corner pairs together. -/
 theorem halfSix_erase_nested_terminal_cover_of_cohabiting_three_bridge_corners {paths : I → List V} {pieces : J → List V}
@@ -174,32 +216,15 @@ theorem halfSix_erase_nested_terminal_cover_of_cohabiting_three_bridge_corners {
     let kept := erasePieceIncidences pieces deleted
     HalfBridgeFree (Before kept) 6 ∧
       (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card = ∑ i, (pieces i).length := by
-  classical
-  dsimp only
-  let kept := erasePieceIncidences pieces deleted
-  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces deleted i
-  have lift {i x y} (step : Before kept i x y) : Before pieces i x y :=
-    listBefore_of_sublist (simple i) (sub i) step
-  refine ⟨?_, ?_⟩
-  · refine halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test parent mono
-      (fun {_ _ _} h => steps (lift h))
-      (fun {_ _ _} apart same left right => disjoint apart same ((sub _).subset left) ((sub _).subset right))
-      (fun {_ _ _ _ _} same diff forward back left right =>
-        together same diff forward (lift back) ((sub _).subset left) ((sub _).subset right))
-      half ?_ ?_
-    · intro old i j same role
-      apply cohabit old same
-      rcases role with ⟨r,x,z⟩ | ⟨a,x,y⟩ | ⟨a,early,y,z⟩
-      · exact Or.inl ⟨r,(sub i).subset x,(sub j).subset z⟩
-      · exact Or.inr (Or.inl ⟨a,(sub i).subset x,(sub j).subset y⟩)
-      · exact Or.inr (Or.inr ⟨a,early,(sub i).subset y,(sub j).subset z⟩)
-    intro i j a c u s t v z apart same ia ic ac outer inner start stop first last earlier
-    have edge : EarlierNestedReturnTerminalPair paths pieces parent j c t :=
-      ⟨i,a,u,s,v,z,apart,same,ia,ic,ac,lift outer,lift inner,start,stop,lift first,lift last,earlier⟩
-    rcases cover j c t edge with atRiver | atReturn
-    · exact (mem_erasePieceIncidences.mp inner.2.1).2 atRiver
-    · exact (mem_erasePieceIncidences.mp last.2.1).2 atReturn
-  · exact erasePieceIncidences_mass_add_loss simple univ deleted
+  refine halfSix_erase_nested_terminal_cover_of_surviving_three_bridge_corners parent mono simple
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together)
+    half deleted ?_ cover
+  intro old i j same role
+  apply cohabit old same
+  rcases role with ⟨r,x,z⟩ | ⟨a,x,y⟩ | ⟨a,early,y,z⟩
+  · exact Or.inl ⟨r,(mem_erasePieceIncidences.mp x).1,(mem_erasePieceIncidences.mp z).1⟩
+  · exact Or.inr (Or.inl ⟨a,(mem_erasePieceIncidences.mp x).1,(mem_erasePieceIncidences.mp y).1⟩)
+  · exact Or.inr (Or.inr ⟨a,early,(mem_erasePieceIncidences.mp y).1,(mem_erasePieceIncidences.mp z).1⟩)
 
 /-- A terminal cover preserves half-six exclusion when the split keeps
 each old river, first arc, and earlier final arc in at most one piece. -/

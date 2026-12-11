@@ -3383,8 +3383,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   a witness regular at its own averages with the specified retention.
   [Boundary rank test](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L47)
   · [Cheaper endpoint cover](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L141)
-  · [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L259)
-  · [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L279)
+  · [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L284)
+  · [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L304)
   · [One shared return incidence](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L114)
   · [Retain 21 incidences](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L164).
 
@@ -3416,11 +3416,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   budgets. When \(0<n\le M\) and \(p\le n^2\), a distinct nonempty
   witness retains at least \(M/1152\).
   [Keep short rows intact](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L484)
-  · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L233)
+  · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L258)
   · [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L165)
-  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L235)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L847)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1130).
+  · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L259)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L939)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1250).
 
   The original return count can be restricted further to triangles
   whose closing row exceeds \(L\). The closing row of any new nested
@@ -3431,9 +3431,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   the restricted count suffices for both the indexed \(M/64\) and
   distinct nonempty \(M/1152\) guarantees.
   [Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L138)
-  · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L221)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L827)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1107).
+  · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L245)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L919)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1227).
 
   Keep at most one nonempty piece for each original full three-bridge
   river and first arc, and for a final arc that arrives before its
@@ -3445,10 +3445,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(M/1152\) witnesses under the respective existing hypotheses.
 
   [Role-sensitive projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1782)
-  · [Terminal cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L206)
+  · [Terminal cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L231)
   · [Role-sensitive packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L93)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L576)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L868).
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L641)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L960).
 
   Only the two relevant corners of each protected bridge comparison
   have to stay in the same piece. Mark these corners on their original
@@ -3461,10 +3461,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
   [Keep the necessary bridge corners together](OnlineReachabilityPreservers/CyclicSplits.lean#L1722)
   · [Marked vertices and their aligned chunks](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L341)
-  · [Terminal cover with corner protection](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
+  · [Terminal cover with corner protection](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L200)
   · [Packing of protected corners](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L27)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L803)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L895).
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L895)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L987).
 
   The original closing comparison of a nested return needs two
   predecessors in its closing row. Count an earlier return terminal
@@ -3472,10 +3472,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Several qualifying triangles can share one charged terminal.
   The same \(M/64\) charge allowance now applies to this smaller original set.
 
-  [Original interior terminal set](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L172)
-  · [Project the terminal charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L192)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L601)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L921).
+  [Original interior terminal set](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L196)
+  · [Project the terminal charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L216)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L666)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1013).
 
   A cover can choose either the closing-row incidence or the
   final-arc incidence for each original interior return on an overlong
@@ -3486,9 +3486,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retention guarantees and output-average caps stay in force.
 
   [Original interior return pair](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
-  · [Lift the original terminal cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L140)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L626)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L948).
+  · [Lift the original terminal cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L175)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L691)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1040).
 
   The positive packing width \(L\) may instead be chosen directly. Write
   \(C=\lfloor L/2\rfloor+1\). There are at most \(r\) short pieces
@@ -3496,8 +3496,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   budget fits when \(r+\lfloor M/C\rfloor\le p\). Apply the same
   combined charge and linked-component conditions at the chosen width.
 
-  [Chosen-width indexed result](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L729)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1054).
+  [Chosen-width indexed result](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L794)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1146).
 
   Each nonempty short piece already uses one incidence. For
   \(B=\min(r,M)\) and \(C=\lfloor L/2\rfloor+1\), the nonempty
@@ -3511,10 +3511,27 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   with both budgets and all four output-average caps.
 
   [Peeling on a covering support](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
-  · [Nonempty piece bound](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L247)
-  · [Indexed result with a supplied cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L753)
-  · [Indexed result with terminal minima](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L777)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1079).
+  · [Nonempty piece bound](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L271)
+  · [Indexed result with a supplied cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L818)
+  · [Indexed result with terminal minima](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L869)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1171).
+
+  The original incidence mask can hit corner links as well as
+  nested terminal pairs. Omit a required corner link if one endpoint
+  is in the mask on its supporting row. Pack the remaining linked
+  components with the aligned opposite chunks. The same mask must
+  meet every earlier interior return pair on an overlong row. Its
+  pullback covers the nested terminals and removes every occupied
+  incidence marked by the mask. Each marked original incidence
+  is charged at most once. For mask size \(E\), the occupied
+  row bound and the combined budget \(64E+16(D|A|+LQ)\le63M\)
+  give both retention guarantees and all four output-average caps.
+
+  [Cohabitation after erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
+  · [Packing the surviving corner links](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L208)
+  · [Lift an original mask](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L141)
+  · [Indexed single-mask result](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L843)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1198).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
@@ -3524,8 +3541,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(64E+16(Dn+Lr)\le31M\) gives the same retention and four
   output-average caps with the linked-component packing.
 
-  [Indexed joint charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L702)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1027).
+  [Indexed joint charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L767)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1119).
 
   At each terminal vertex, consider interior returns with an overlong
   closing row. Choose all their closing incidences at that vertex or
@@ -3537,8 +3554,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Original closing rows](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L67)
   · [Original final rows](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L74)
   · [Cover using the smaller set per vertex](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L82)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L652)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L976).
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L717)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1068).
 
   Several required corner pairs on a long row can fit in separate pieces.
   Form the components generated by those pairs and the whole aligned
@@ -3551,9 +3568,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   [Components of aligned chunks and corner pairs](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L514)
   · [Pack the linked components](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L531)
   · [Required bridge corner pairs](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L193)
-  · [Half-six terminal packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L202)
-  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L677)
-  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1002).
+  · [Half-six terminal packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L279)
+  · [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L742)
+  · [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1094).
 
   Half-six cleaning at the output averages allows both full three-bridges
   and directed three-cycles on distinct rows. Each full three-bridge

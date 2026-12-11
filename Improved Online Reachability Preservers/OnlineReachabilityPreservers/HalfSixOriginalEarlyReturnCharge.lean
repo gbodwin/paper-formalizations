@@ -135,6 +135,41 @@ private theorem pieceTerminalProject_injOn {I J V : Type*}
     exact apart different parents (mem_pieceIncidences.mp jm).2 (mem_pieceIncidences.mp cm).2
   exact congrArg (·,t) same
 
+/-- Pull back an original incidence mask. The pullback covers the
+nested terminals and erases each occupied incidence marked by the
+mask, at a charge of at most one per original incidence. -/
+theorem exists_lifted_nested_terminal_cover_of_original_interior_cover {I J V : Type*}
+    [LinearOrder I] [LinearOrder J] [Fintype J] [Fintype V] [LinearOrder V]
+    {rows : I → List V} {pieces : J → List V} (parent : J → I) (mono : Monotone parent)
+    (eligible : I → Prop) (original : Finset (I × V))
+    (covers : ∀ r c t, eligible r → OriginalEarlierInteriorReturnTerminalPair rows r c t →
+      (r,t) ∈ original ∨ (c,t) ∈ original)
+    (splitParent : ∀ {i j}, i ≠ j → parent i = parent j → pieces i ≠ [] → pieces j ≠ [] →
+      eligible (parent i))
+    (steps : ∀ {i x y}, Before pieces i x y → Before rows (parent i) x y)
+    (apart : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False) :
+    ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
+      (∀ i x, x ∈ pieces i → (parent i,x) ∈ original → (i,x) ∈ deleted) ∧
+      ∀ j c t, EarlierNestedReturnTerminalPair rows pieces parent j c t →
+        (j,t) ∈ deleted ∨ (c,t) ∈ deleted := by
+  classical
+  let project (cell : J × V) : I × V := (parent cell.1, cell.2)
+  let deleted := (pieceIncidences pieces univ).filter fun cell => project cell ∈ original
+  have injective : Set.InjOn project (↑deleted : Set (J × V)) :=
+    (pieceTerminalProject_injOn (parent := parent) (fun {_ _ _} => apart)).mono (filter_subset _ _)
+  refine ⟨deleted,filter_subset _ _,card_le_card_of_injOn project
+    (fun _ h => (mem_filter.mp h).2) injective,?_,?_⟩
+  · intro i x occupied removed
+    exact mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,occupied⟩,removed⟩
+  · intro j c t edge
+    have projected := edge.projects_interior mono (fun {_ _ _} => steps)
+    obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,_,_,_,last,_⟩ := edge
+    have allowed : eligible (parent j) := same ▸
+      splitParent different same (List.ne_nil_of_mem outer.1) (List.ne_nil_of_mem inner.1)
+    rcases covers (parent j) (parent c) t allowed projected with onRiver | onReturn
+    · exact Or.inl (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,inner.2.1⟩,onRiver⟩)
+    · exact Or.inr (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,last.2.1⟩,onReturn⟩)
+
 /-- Lift a cover of original interior-return pairs into a cover on the
 actual pieces. Disjoint siblings charge each original incidence at most once. -/
 theorem exists_nested_terminal_cover_of_original_interior_cover {I J V : Type*}
@@ -150,21 +185,10 @@ theorem exists_nested_terminal_cover_of_original_interior_cover {I J V : Type*}
     ∃ deleted ⊆ pieceIncidences pieces univ, deleted.card ≤ original.card ∧
       ∀ j c t, EarlierNestedReturnTerminalPair rows pieces parent j c t →
         (j,t) ∈ deleted ∨ (c,t) ∈ deleted := by
-  classical
-  let project (cell : J × V) : I × V := (parent cell.1, cell.2)
-  let deleted := (pieceIncidences pieces univ).filter fun cell => project cell ∈ original
-  have injective : Set.InjOn project (↑deleted : Set (J × V)) :=
-    (pieceTerminalProject_injOn (parent := parent) (fun {_ _ _} => apart)).mono (filter_subset _ _)
-  refine ⟨deleted,filter_subset _ _,card_le_card_of_injOn project
-    (fun _ h => (mem_filter.mp h).2) injective,?_⟩
-  intro j c t edge
-  have projected := edge.projects_interior mono (fun {_ _ _} => steps)
-  obtain ⟨i,a,u,s,v,z,different,same,_,_,_,outer,inner,_,_,_,last,_⟩ := edge
-  have allowed : eligible (parent j) := same ▸
-    splitParent different same (List.ne_nil_of_mem outer.1) (List.ne_nil_of_mem inner.1)
-  rcases covers (parent j) (parent c) t allowed projected with onRiver | onReturn
-  · exact Or.inl (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,inner.2.1⟩,onRiver⟩)
-  · exact Or.inr (mem_filter.mpr ⟨mem_pieceIncidences.mpr ⟨mem_univ _,last.2.1⟩,onReturn⟩)
+  obtain ⟨deleted,inside,cost,_,cover⟩ :=
+    exists_lifted_nested_terminal_cover_of_original_interior_cover parent mono eligible original covers
+      (fun {_ _} => splitParent) (fun {_ _ _} => steps) (fun {_ _ _} => apart)
+  exact ⟨deleted,inside,cost,cover⟩
 
 /-- The closing comparison of a nested return starts at the third
 of four ordered vertices in its original row. Count only original
@@ -248,13 +272,14 @@ def occupiedPackingPieceBound (r M L : ℕ) : ℕ :=
   let B := min r M
   B + (M-B)/(L/2+1)
 
-/-- Charge the occupied rectangle. Each nonempty short piece consumes
-one incidence before the remaining mass pays for the long pieces. -/
-private theorem regularization_list_output_average_half_six_of_occupied_packing_and_cover
+/-- Use one original mask both to omit corner constraints and to
+cover nested terminal pairs. -/
+private theorem regularization_list_output_average_half_six_of_masked_packing_and_cover
     {n p r D L : ℕ} (rows : Fin r → List (Fin n))
     (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
     (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
     (packing :
       ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
         (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
@@ -266,13 +291,13 @@ private theorem regularization_list_output_average_half_six_of_occupied_packing_
           (occurrences (fun i => (rows i).toFinset) v).card) ∧
         ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin r, Fin (sizes i))).card ≤ r ∧
         ∀ (deleted : Finset ((Σₗ i : Fin r, Fin (sizes i)) × Fin n)),
+          (∀ i x, x ∈ pieces i → (i.fst,x) ∈ original → (i,x) ∈ deleted) →
           (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
             (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
           let kept := erasePieceIncidences pieces deleted
           HalfBridgeFree (Before kept) 6 ∧
             (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
               ∑ i, (rows i).length)
-    (original : Finset (Fin r × Fin n))
     (covers : ∀ i c t, L < (rows i).length →
       OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
     (chargeBudget : let M := ∑ i, (rows i).length
@@ -339,8 +364,8 @@ private theorem regularization_list_output_average_half_six_of_occupied_packing_
     rcases Sigma.Lex.le_def.mp on with ord | ⟨same, _⟩
     · exact ord.le
     · exact same.le
-  obtain ⟨T, included, hit, terminalCover⟩ :=
-    exists_nested_terminal_cover_of_original_interior_cover parent mono
+  obtain ⟨T, included, hit, liftMask, terminalCover⟩ :=
+    exists_lifted_nested_terminal_cover_of_original_interior_cover parent mono
       (fun i => L < (rows i).length) original covers
       (fun {_ _} apart same left right => by
         by_contra! shortRow
@@ -348,7 +373,7 @@ private theorem regularization_list_output_average_half_six_of_occupied_packing_
       (fun {i x y} => @step i x y) (fun {i j x} => @apart i j x)
   have charged : 64*T.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M :=
     (Nat.add_le_add_right (Nat.mul_le_mul_left _ hit) _).trans chargeBudget
-  obtain ⟨safe, ledger⟩ := repair T terminalCover
+  obtain ⟨safe, ledger⟩ := repair T liftMask terminalCover
   let kept := erasePieceIncidences pieces T
   rw [inter_eq_right.mpr included] at ledger
   have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces T i
@@ -386,6 +411,46 @@ private theorem regularization_list_output_average_half_six_of_occupied_packing_
       linarith only [countReal,rowReal,eReal,retained])
   have after : (∑ i, (kept i).length) + T.card = M := ledger
   exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+
+/-- Charge the occupied rectangle. Each nonempty short piece consumes
+one incidence before the remaining mass pays for the long pieces. -/
+private theorem regularization_list_output_average_half_six_of_occupied_packing_and_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n))
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (packing :
+      ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
+        (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+        (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+        (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+          (occurrences (fun i => (rows i).toFinset) v).card) ∧
+        ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin r, Fin (sizes i))).card ≤ r ∧
+        ∀ (deleted : Finset ((Σₗ i : Fin r, Fin (sizes i)) × Fin n)),
+          (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+            (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+          let kept := erasePieceIncidences pieces deleted
+          HalfBridgeFree (Before kept) 6 ∧
+            (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+              ∑ i, (rows i).length)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i c t, L < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨sizes,pieces,proper,width,step,apart,intact,mass,degrees,remainder,repair⟩ := packing
+  exact regularization_list_output_average_half_six_of_masked_packing_and_cover
+    rows rowFit vertices vertexSupport degree original
+    ⟨sizes,pieces,proper,width,fun {i x y} => @step i x y,fun {i j x} => @apart i j x,
+      fun {i j} => @intact i j,mass,degrees,remainder,fun deleted _ => repair deleted⟩
+    covers chargeBudget
 
 /-- The actual row count fits whenever the short remainders and the
 mass bound on the longer pieces fit together. -/
@@ -772,6 +837,33 @@ theorem regularization_list_output_average_half_six_of_occupied_linked_packing_c
     (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
     original covers chargeBudget
 
+/-- Charge one mask that erases unwanted corner incidences and covers
+overlong interior returns. Only corner pairs outside that mask need to
+fit within their linked components. -/
+theorem regularization_list_output_average_half_six_of_masked_linked_packing_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (widthPos : 0 < L)
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (fits : ∀ i x, x ∈ rows i →
+      (linkedAlignedPathVertices rows L (unmaskedThreeBridgeCornerPairOn rows original) i x).card ≤ L)
+    (covers : ∀ i c t, L < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  exact regularization_list_output_average_half_six_of_masked_packing_and_cover
+    rows rowFit vertices vertexSupport degree original
+    (exists_halfSix_packing_with_terminal_cover_of_small_unmasked_corner_components
+      rows simple half unique widthPos original fits)
+    covers chargeBudget
+
 /-- Use only the supplied occupied support in the degree charge and
 the incidence-funded bound on nonempty pieces in the row charge. -/
 theorem regularization_list_output_average_half_six_of_occupied_linked_packing_charge
@@ -1100,6 +1192,34 @@ theorem regularization_literal_output_average_half_six_of_occupied_linked_packin
       (retention := 64) (by decide) hn hp vertexMass dense pCap
       (regularization_list_output_average_half_six_of_occupied_linked_packing_charge
         rows simple half unique widthPos rowFit vertices vertexSupport degree fits chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- The single-mask charge also gives distinct nonempty output. -/
+theorem regularization_literal_output_average_half_six_of_masked_linked_packing_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (widthPos : 0 < L)
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (original : Finset (Fin r × Fin n))
+    (fits : ∀ i x, x ∈ rows i →
+      (linkedAlignedPathVertices rows L (unmaskedThreeBridgeCornerPairOn rows original) i x).card ≤ L)
+    (covers : ∀ i c t, L < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_masked_linked_packing_cover
+        rows simple half unique widthPos rowFit vertices vertexSupport degree original fits covers chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 /-- The same original-return criterion gives a distinct nonempty
