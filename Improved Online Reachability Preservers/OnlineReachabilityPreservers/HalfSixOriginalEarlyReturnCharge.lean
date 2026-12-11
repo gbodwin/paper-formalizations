@@ -91,20 +91,29 @@ theorem earlierNestedReturnArcTerminals_card_le_original {I J V : Type*}
     (fun {_ _ _} => steps) (fun {_ _ _} => apart)
   exact restricted.trans (card_le_card (originalEarlierReturnArcTerminalsOn_subset rows _))
 
-/-- The original return charge fits output-average caps when each old
-full-three river, first arc, and earlier final arc fits the split width.
-The partner-unique input uses a quarter of the row budget and the
-witness retains at least `M/64`. -/
-theorem regularization_list_output_average_half_six_of_quarter_rows_and_short_three_bridge_roles
-    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
-    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+/-- Fit an unchanged-mass terminal packing and charge its long returns. -/
+private theorem regularization_list_output_average_half_six_of_quarter_rows_and_packing
+    {n p r D : ℕ} (rows : Fin r → List (Fin n))
     (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
     (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
     (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
-    (short : ∀ b : Bridge (Before rows) 1,
-      (rows b.river).length ≤ 3*(∑ i, (rows i).length)/p ∧
-      (rows (b.arc 0)).length ≤ 3*(∑ i, (rows i).length)/p ∧
-      (b.arc 1 < b.arc 0 → (rows (b.arc 1)).length ≤ 3*(∑ i, (rows i).length)/p))
+    (packing : let L := 3*(∑ i, (rows i).length)/p
+      ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
+        (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+        (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+        (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+          (occurrences (fun i => (rows i).toFinset) v).card) ∧
+        ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin r, Fin (sizes i))).card ≤ r ∧
+        ∀ (deleted : Finset ((Σₗ i : Fin r, Fin (sizes i)) × Fin n)),
+          (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+            (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+          let kept := erasePieceIncidences pieces deleted
+          HalfBridgeFree (Before kept) 6 ∧
+            (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+              ∑ i, (rows i).length)
     (returnBudget : 64*(originalEarlierReturnArcTerminalsOn rows
       (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)).card ≤ ∑ i, (rows i).length) :
     let M := ∑ i, (rows i).length
@@ -116,9 +125,8 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_short_th
   let L := 3*M/p
   let C := L/2+1
   have mPos : 0 < M := hp.trans_le dense
-  have widthPos : 0 < L := (Nat.le_div_iff_mul_le hp).2 (by omega : 1*p ≤ 3*M)
   obtain ⟨sizes, pieces, proper, width, step, apart, intact, mass, degrees, remainder, repair⟩ :=
-    exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_roles rows simple half unique widthPos short
+    packing
   let J := Σₗ i : Fin r, Fin (sizes i)
   let parent : J → Fin r := Sigma.fst
   let full : Finset J := univ.filter fun i => L/2 < (pieces i).length
@@ -199,6 +207,58 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_short_th
   have after : (∑ i, (kept i).length) + T.card = M := ledger
   exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
 
+/-- The original return charge fits output-average caps when each old
+full-three river, first arc, and earlier final arc fits the split width.
+The partner-unique input uses a quarter of the row budget and the
+witness retains at least `M/64`. -/
+theorem regularization_list_output_average_half_six_of_quarter_rows_and_short_three_bridge_roles
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (short : ∀ b : Bridge (Before rows) 1,
+      (rows b.river).length ≤ 3*(∑ i, (rows i).length)/p ∧
+      (rows (b.arc 0)).length ≤ 3*(∑ i, (rows i).length)/p ∧
+      (b.arc 1 < b.arc 0 → (rows (b.arc 1)).length ≤ 3*(∑ i, (rows i).length)/p))
+    (returnBudget : 64*(originalEarlierReturnArcTerminalsOn rows
+      (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
+    (Nat.le_div_iff_mul_le hp).2 (by omega)
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few dense degree degreeBudget
+    (exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_roles rows simple half unique widthPos short)
+    returnBudget
+
+/-- The half-six packing and original return charge only require
+the marked three-bridge corners and their whole aligned chunks to fit.
+The witness keeps both budgets and at least `M/64` with output averages. -/
+theorem regularization_list_output_average_half_six_of_quarter_rows_and_protected_three_bridge_corners
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (marked : Fin r → Finset (Fin n))
+    (fits : ∀ i, (protectedAlignedPathVertices rows (3*(∑ j, (rows j).length)/p) i (marked i)).card ≤
+      3*(∑ j, (rows j).length)/p)
+    (protects : ThreeBridgeCornersMarked rows marked)
+    (returnBudget : 64*(originalEarlierReturnArcTerminalsOn rows
+      (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
+    (Nat.le_div_iff_mul_le hp).2 (by omega)
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing rows hp few dense degree degreeBudget
+    (exists_halfSix_packing_with_terminal_cover_of_protected_three_bridge_corners
+      rows simple half unique widthPos marked fits protects)
+    returnBudget
+
 /-- A quarter of the original row budget, a degree cap close to the
 mean, and short original full-three rows give an output-average
 half-six witness if few earlier returns close on an overlong row.
@@ -267,6 +327,33 @@ theorem regularization_literal_output_average_half_six_of_quarter_rows_and_short
       (retention := 64) (by decide) hn hp vertexMass dense pCap
       (regularization_list_output_average_half_six_of_quarter_rows_and_short_three_bridge_roles
         rows simple half unique hp few dense degree degreeBudget short returnBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- Protected corner packing gives a distinct nonempty output-average
+witness retaining at least `M/1152` when the literal budgets fit. -/
+theorem regularization_literal_output_average_half_six_of_quarter_rows_and_protected_three_bridge_corners
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (few : 4*r ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (marked : Fin r → Finset (Fin n))
+    (fits : ∀ i, (protectedAlignedPathVertices rows (3*(∑ j, (rows j).length)/p) i (marked i)).card ≤
+      3*(∑ j, (rows j).length)/p)
+    (protects : ThreeBridgeCornersMarked rows marked)
+    (returnBudget : 64*(originalEarlierReturnArcTerminalsOn rows
+      (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)).card ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_quarter_rows_and_protected_three_bridge_corners
+        rows simple half unique hp few dense degree degreeBudget marked fits protects returnBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 /-- The same original-return criterion gives a distinct nonempty

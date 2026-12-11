@@ -1534,10 +1534,9 @@ theorem fullBridgeFree_of_extended_crossed_return_test [LinearOrder I]
       (fun _ size => free (size.trans (by decide))) extended nested b near.1 atTwo
 
 
-/-- A failed projection at half cutoff six either supplies one of three
-original full-three bridges on the displayed parents or strictly nests the
-river inside the middle arc. This uses only original half-six exclusion. -/
-theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I] [LinearOrder J]
+/-- Locate the parent three-bridge and identify the corners
+in its two occupied sibling pieces, or exhibit a nested river. -/
+theorem halfSix_full_three_corners_or_nested_river_of_opposite_safe_split [LinearOrder I] [LinearOrder J]
     {paths : I → List V} {pieces : J → List V} (parent : J → I)
     (mono : Monotone parent)
     (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
@@ -1548,11 +1547,11 @@ theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I
     (b : Bridge (ListBefore pieces) 4) (earlier : b.arc 4 < b.river) :
     (∃ old : Bridge (ListBefore paths) 1,
       (parent (b.arc 0) = parent (b.arc 3) ∧ old.river = parent (b.arc 4) ∧
-        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent b.river) ∨
+        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent b.river ∧ old.vertex 0 = b.vertex 4 ∧ old.vertex 1 = b.vertex 0) ∨
       (parent (b.arc 1) = parent (b.arc 4) ∧ old.river = parent (b.arc 0) ∧
-        old.arc 0 = parent b.river ∧ old.arc 1 = parent (b.arc 1)) ∨
+        old.arc 0 = parent b.river ∧ old.arc 1 = parent (b.arc 1) ∧ old.vertex 1 = b.vertex 5 ∧ old.vertex 2 = b.vertex 1) ∨
       (parent (b.arc 2) = parent b.river ∧ old.river = parent (b.arc 2) ∧
-        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent (b.arc 1))) ∨
+        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent (b.arc 1) ∧ old.vertex 0 = b.vertex 0 ∧ old.vertex 2 = b.vertex 2)) ∨
     (parent (b.arc 2) = parent b.river ∧
       ListBefore paths (parent (b.arc 2)) (b.vertex 2) (b.vertex 0) ∧
       ListBefore paths (parent (b.arc 2)) (b.vertex 5) (b.vertex 3)) := by
@@ -1586,7 +1585,7 @@ theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I
         (near 5 4 (by decide) (by decide)) forward e4 river early).elim
     · let old := threeListBridge (near 0 5 (by decide) (by decide))
         (near 4 0 (by decide) (by decide)) (near 4 5 (by decide) (by decide)) back river e4
-      exact Or.inl ⟨old,Or.inl ⟨same03,rfl,rfl,rfl⟩⟩
+      exact Or.inl ⟨old,Or.inl ⟨same03,rfl,rfl,rfl,rfl,rfl⟩⟩
   by_cases same14 : p 1 = p 4
   · have v5 : v 5 ∈ paths (p 1) := same14.symm ▸ e4.2.1
     rcases listBefore_total e1.1 v5 (fun h => (by decide : (1 : Fin 6) ≠ 5) (b.distinctVertices h)) with forward | back
@@ -1594,7 +1593,7 @@ theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I
         (near 5 1 (by decide) (by decide)) e0 forward river (same14.symm ▸ early)).elim
     · let old := threeListBridge (near 5 1 (by decide) (by decide))
         (near 0 5 (by decide) (by decide)) (near 0 1 (by decide) (by decide)) river back e0
-      exact Or.inl ⟨old,Or.inr (Or.inl ⟨same14,rfl,rfl,rfl⟩)⟩
+      exact Or.inl ⟨old,Or.inr (Or.inl ⟨same14,rfl,rfl,rfl,rfl,rfl⟩)⟩
   have same25 : p 2 = p 5 := by
     by_contra apart
     have reverse : p 5 ≠ p 2 := fun same => apart same.symm
@@ -1614,8 +1613,37 @@ theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I
   rcases listBefore_total v0 e2.1 (fun h => (by decide : (0 : Fin 6) ≠ 2) (b.distinctVertices h)) with forward | enter
   · let old := threeListBridge (near 0 1 (by decide) (by decide))
       (near 2 0 (by decide) (by decide)) (near 2 1 (by decide) (by decide)) e0 e1 forward
-    exact Or.inl ⟨old,Or.inr (Or.inr ⟨same25,rfl,rfl,rfl⟩)⟩
+    exact Or.inl ⟨old,Or.inr (Or.inr ⟨same25,rfl,rfl,rfl,rfl,rfl⟩)⟩
   · exact Or.inr ⟨same25,enter,leave⟩
+
+/-- A failed projection at half cutoff six either supplies one of three
+original full-three bridges on the displayed parents or strictly nests the
+river inside the middle arc. This uses only original half-six exclusion. -/
+theorem halfSix_full_three_or_nested_river_of_opposite_safe_split [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (mono : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (ListBefore paths) 6)
+    (b : Bridge (ListBefore pieces) 4) (earlier : b.arc 4 < b.river) :
+    (∃ old : Bridge (ListBefore paths) 1,
+      (parent (b.arc 0) = parent (b.arc 3) ∧ old.river = parent (b.arc 4) ∧
+        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent b.river) ∨
+      (parent (b.arc 1) = parent (b.arc 4) ∧ old.river = parent (b.arc 0) ∧
+        old.arc 0 = parent b.river ∧ old.arc 1 = parent (b.arc 1)) ∨
+      (parent (b.arc 2) = parent b.river ∧ old.river = parent (b.arc 2) ∧
+        old.arc 0 = parent (b.arc 0) ∧ old.arc 1 = parent (b.arc 1))) ∨
+    (parent (b.arc 2) = parent b.river ∧
+      ListBefore paths (parent (b.arc 2)) (b.vertex 2) (b.vertex 0) ∧
+      ListBefore paths (parent (b.arc 2)) (b.vertex 5) (b.vertex 3)) := by
+  obtain ⟨old, h | h | h⟩ | nested := halfSix_full_three_corners_or_nested_river_of_opposite_safe_split parent mono
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half b earlier
+  · exact Or.inl ⟨old,Or.inl ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1⟩⟩
+  · exact Or.inl ⟨old,Or.inr (Or.inl ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1⟩)⟩
+  · exact Or.inl ⟨old,Or.inr (Or.inr ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1⟩)⟩
+  · exact Or.inr nested
 
 /-- If the original rows forbid half bridges through six and full bridges
 through three, a new half-six bridge in an opposite-safe split can only
@@ -1688,6 +1716,66 @@ theorem halfSixFree_of_nested_return_test [LinearOrder I] [LinearOrder J]
   intro i j a c u s t v z apart same otherA otherC different outer inner enter leave first last _
   exact nested apart same otherA otherC different outer inner enter leave (Or.inr ⟨first,last⟩)
 
+/-- Keep the two corners of each relevant parent three-bridge comparison
+in one piece whenever both survive. The nested right-return test
+then preserves half-six exclusion. -/
+theorem halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test
+    [LinearOrder I] [LinearOrder J] {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (mono : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (ListBefore paths) 6)
+    (cohabit : ∀ (old : Bridge (ListBefore paths) 1) ⦃i j : J⦄,
+      parent i = parent j →
+      ((parent i = old.river ∧ old.vertex 0 ∈ pieces i ∧ old.vertex 2 ∈ pieces j) ∨
+        (parent i = old.arc 0 ∧ old.vertex 0 ∈ pieces i ∧ old.vertex 1 ∈ pieces j) ∨
+        (parent i = old.arc 1 ∧ old.arc 1 < old.arc 0 ∧
+          old.vertex 1 ∈ pieces i ∧ old.vertex 2 ∈ pieces j)) →
+      i = j)
+    (nested : ∀ ⦃i j a c : J⦄ ⦃u s t v z : V⦄, i ≠ j → parent i = parent j →
+      parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+      ListBefore pieces i u v → ListBefore pieces j s t →
+      ListBefore paths (parent i) u s → ListBefore paths (parent i) t v →
+      ListBefore pieces a v z → ListBefore pieces c z t → c < j → False) :
+    HalfBridgeFree (ListBefore pieces) 6 := by
+  intro k bound b earlier
+  have noParallel {a c : I} {x y : V} (apart : a ≠ c)
+      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
+    no_parallel_list_steps half (by decide) apart first second
+  by_cases short : k ≤ 3
+  · let old := listBridge_after_opposite_safe_split_through_five parent (fun {_ _ _} => steps)
+      (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) short b
+    exact half bound old ((mono earlier.le).lt_of_ne (old.river_ne_arc _).symm)
+  have size : k = 4 := by omega
+  subst k
+  have nearby := bridgeSlots_parent_near parent (fun {_ _ _} => steps)
+    (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
+  rcases halfSix_full_three_corners_or_nested_river_of_opposite_safe_split parent mono
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half b earlier with
+    ⟨old, case03 | case14 | case25⟩ | ⟨same, enter, leave⟩
+  · obtain ⟨same, _, first, _, x, y⟩ := case03
+    have close := cohabit old same.symm (Or.inr (Or.inl
+      ⟨same.symm.trans first.symm, x ▸ (b.arcStep 3).2.1, y ▸ (b.arcStep 0).1⟩))
+    exact (by decide : (3 : Fin 5) ≠ 0) (b.distinctArcs close)
+  · obtain ⟨same, _, first, last, y, z⟩ := case14
+    have apart : parent (b.arc 4) ≠ parent b.river := nearby.1 4
+    have early := (mono earlier.le).lt_of_ne apart
+    have arcOrder : old.arc 1 < old.arc 0 := by
+      rw [last, first, same]
+      exact early
+    have close := cohabit old same.symm (Or.inr (Or.inr
+      ⟨same.symm.trans last.symm, arcOrder, y ▸ (b.arcStep 4).2.1, z ▸ (b.arcStep 1).1⟩))
+    exact (by decide : (4 : Fin 5) ≠ 1) (b.distinctArcs close)
+  · obtain ⟨same, river, _, _, x, z⟩ := case25
+    have close := cohabit old same.symm (Or.inl
+      ⟨same.symm.trans river.symm, x ▸ b.riverStep.1, z ▸ (b.arcStep 2).1⟩)
+    exact b.river_ne_arc 2 close
+  · exact nested (b.river_ne_arc 2).symm same
+      (nearby.1 2) (nearby.2 (by decide) 2 (by decide)) (nearby.1 3)
+      (b.arcStep 2) b.riverStep enter leave (b.arcStep 3) (b.arcStep 4) earlier
+
 /-- A supporting row needs to stay intact when it is a river or first
 arc of a full three-bridge, or a final arc earlier than its first arc.
 Other rows can interleave subject to the earlier right-return test. -/
@@ -1710,40 +1798,14 @@ theorem halfSixFree_of_intact_three_bridge_roles_and_earlier_nested_right_return
       ListBefore paths (parent i) u s → ListBefore paths (parent i) t v →
       ListBefore pieces a v z → ListBefore pieces c z t → c < j → False) :
     HalfBridgeFree (ListBefore pieces) 6 := by
-  intro k bound b earlier
-  have noParallel {a c : I} {x y : V} (apart : a ≠ c)
-      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
-    no_parallel_list_steps half (by decide) apart first second
-  by_cases short : k ≤ 3
-  · let old := listBridge_after_opposite_safe_split_through_five parent (fun {_ _ _} => steps)
-      (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) short b
-    exact half bound old ((mono earlier.le).lt_of_ne (old.river_ne_arc _).symm)
-  have size : k = 4 := by omega
-  subst k
-  have arcNonempty (a : Fin 5) : pieces (b.arc a) ≠ [] :=
-    List.ne_nil_of_mem (b.arcStep a).1
-  have riverNonempty : pieces b.river ≠ [] :=
-    List.ne_nil_of_mem b.riverStep.1
-  have nearby := bridgeSlots_parent_near parent (fun {_ _ _} => steps)
-    (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
-  rcases halfSix_full_three_or_nested_river_of_opposite_safe_split parent mono
-    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half b earlier with
-    ⟨old, case03 | case14 | case25⟩ | ⟨same, enter, leave⟩
-  · exact (by decide : (0:Fin 5) ≠ 3) (b.distinctArcs
-      (intact old case03.1 (Or.inr (Or.inl case03.2.2.1.symm)) (arcNonempty 0) (arcNonempty 3)))
-  · have apart : parent (b.arc 4) ≠ parent b.river := nearby.1 4
-    have early := (mono earlier.le).lt_of_ne apart
-    have arcOrder : old.arc 1 < old.arc 0 := by
-      rw [case14.2.2.1,case14.2.2.2,case14.1]
-      exact early
-    exact (by decide : (1:Fin 5) ≠ 4) (b.distinctArcs
-      (intact old case14.1 (Or.inr (Or.inr ⟨case14.2.2.2.symm,arcOrder⟩))
-        (arcNonempty 1) (arcNonempty 4)))
-  · exact (b.river_ne_arc 2)
-      (intact old case25.1 (Or.inl case25.2.1.symm) (arcNonempty 2) riverNonempty).symm
-  · exact nested (b.river_ne_arc 2).symm same
-      (nearby.1 2) (nearby.2 (by decide) 2 (by decide)) (nearby.1 3)
-      (b.arcStep 2) b.riverStep enter leave (b.arcStep 3) (b.arcStep 4) earlier
+  refine halfSixFree_of_cohabiting_three_bridge_corners_and_earlier_nested_right_return_test parent mono
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half ?_
+    (fun {i j a c u s t v z} => @nested i j a c u s t v z)
+  intro old i j same role
+  rcases role with ⟨r,x,z⟩ | ⟨a,x,y⟩ | ⟨a,earlier,y,z⟩
+  · exact intact old same (Or.inl r) (List.ne_nil_of_mem x) (List.ne_nil_of_mem z)
+  · exact intact old same (Or.inr (Or.inl a)) (List.ne_nil_of_mem x) (List.ne_nil_of_mem y)
+  · exact intact old same (Or.inr (Or.inr ⟨a,earlier⟩)) (List.ne_nil_of_mem y) (List.ne_nil_of_mem z)
 
 /-- Original full three-bridges can be present when their supporting
 rows keep a single nonempty piece. Other rows may interleave their pieces,

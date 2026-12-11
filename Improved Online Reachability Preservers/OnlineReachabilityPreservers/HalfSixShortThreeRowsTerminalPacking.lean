@@ -11,6 +11,82 @@ open Finset
 open scoped Sigma.Lex
 local notation "Before" => SourceAudit.BeforeIn
 
+/-- Mark the two corners required on each original full-three river
+and first arc, and on each final arc earlier than its first arc. -/
+def ThreeBridgeCornersMarked {n p : ℕ} (rows : Fin p → List (Fin n))
+    (marked : Fin p → Finset (Fin n)) : Prop :=
+  ∀ b : Bridge (Before rows) 1,
+    (b.vertex 0 ∈ marked b.river ∧ b.vertex 2 ∈ marked b.river) ∧
+    (b.vertex 0 ∈ marked (b.arc 0) ∧ b.vertex 1 ∈ marked (b.arc 0)) ∧
+    (b.arc 1 < b.arc 0 →
+      b.vertex 1 ∈ marked (b.arc 1) ∧ b.vertex 2 ∈ marked (b.arc 1))
+
+/-- The corner pairs may fit together even on overlong original rows.
+Saturating their marks under the aligned chunks yields a packing with
+an exact terminal-cover erasure guarantee. -/
+theorem exists_halfSix_packing_with_terminal_cover_of_protected_three_bridge_corners {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L)
+    (marked : Fin p → Finset (Fin n))
+    (fits : ∀ i, (protectedAlignedPathVertices rows L i (marked i)).card ≤ L)
+    (protects : ThreeBridgeCornersMarked rows marked) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+      (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+      (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p ∧
+      ∀ (deleted : Finset ((Σₗ i : Fin p, Fin (sizes i)) × Fin n)),
+        (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+          (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+        let kept := erasePieceIncidences pieces deleted
+        HalfBridgeFree (Before kept) 6 ∧
+          (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+            ∑ i, (rows i).length := by
+  obtain ⟨sizes, pieces, proper, aligned, steps, apart, intact, cohabit, width, mass, degrees, remainder⟩ :=
+    split_of_local_opposite_partners_with_protected_vertices rows simple
+      (fun _ size => half (size.trans (by decide))) unique positive marked fits
+  let J := Σₗ i : Fin p, Fin (sizes i)
+  have mono : Monotone (fun i : J => i.fst) := by
+    intro i j h
+    rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
+    · exact hlt.le
+    · exact eq.le
+  have together {i j q : J} {x y : Fin n} (same : i.fst = j.fst) (_other : i.fst ≠ q.fst)
+      (forward : Before rows i.fst x y) (backward : Before pieces q y x)
+      (left : x ∈ pieces i) (right : y ∈ pieces j) : i = j := by
+    obtain ⟨k, kp, first, last⟩ := (aligned forward (steps backward)).mpr
+      ⟨q,rfl,backward.2.1,backward.1⟩
+    have ik : i = k := by
+      by_contra different
+      exact apart different kp.symm left first
+    have kj : k = j := by
+      by_contra different
+      exact apart different (kp.trans same) last right
+    exact ik.trans kj
+  have keepThree (b : Bridge (Before rows) 1) {i j : J} (same : i.fst = j.fst)
+      (involved : (i.fst = b.river ∧ b.vertex 0 ∈ pieces i ∧ b.vertex 2 ∈ pieces j) ∨
+        (i.fst = b.arc 0 ∧ b.vertex 0 ∈ pieces i ∧ b.vertex 1 ∈ pieces j) ∨
+        (i.fst = b.arc 1 ∧ b.arc 1 < b.arc 0 ∧ b.vertex 1 ∈ pieces i ∧ b.vertex 2 ∈ pieces j)) :
+      i = j := by
+    obtain ⟨r, a, z⟩ := protects b
+    rcases involved with ⟨river,x,y⟩ | ⟨first,x,y⟩ | ⟨last,early,x,y⟩
+    · exact cohabit same x y (river.symm ▸ r.1) (river.symm ▸ r.2)
+    · exact cohabit same x y (first.symm ▸ a.1) (first.symm ▸ a.2)
+    · exact cohabit same x y (last.symm ▸ (z early).1) (last.symm ▸ (z early).2)
+  refine ⟨sizes, pieces, proper, width, fun {i x y} => @steps i x y,
+    fun {i j x} => @apart i j x, fun {i j} => @intact i j,
+    mass, degrees, remainder, ?_⟩
+  intro deleted cover
+  obtain ⟨free, tally⟩ := halfSix_erase_nested_terminal_cover_of_cohabiting_three_bridge_corners (fun i : J => i.fst)
+    mono proper (fun {i x y} => @steps i x y) (fun {i j x} => @apart i j x)
+    (fun {_ _ _ _ _} => together) half (fun b {_ _} => keepThree b) deleted cover
+  exact ⟨free,tally.trans mass⟩
+
 /-- Align opposite comparisons and keep short rows intact. The rows
 required to fit before the split are each old full-three river, first
 arc, and any final arc that precedes its first arc. -/
@@ -37,44 +113,24 @@ theorem exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_roles {
         HalfBridgeFree (Before kept) 6 ∧
           (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
             ∑ i, (rows i).length := by
-  obtain ⟨sizes, pieces, proper, aligned, steps, apart, intact, width, mass, degrees, remainder⟩ :=
-    split_of_local_opposite_partners_keeping_short_rows_intact rows simple
-      (fun _ size => half (size.trans (by decide))) unique positive
-  let J := Σₗ i : Fin p, Fin (sizes i)
-  have mono : Monotone (fun i : J => i.fst) := by
-    intro i j h
-    rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
-    · exact hlt.le
-    · exact eq.le
-  have together {i j q : J} {x y : Fin n} (same : i.fst = j.fst) (_other : i.fst ≠ q.fst)
-      (forward : Before rows i.fst x y) (backward : Before pieces q y x)
-      (left : x ∈ pieces i) (right : y ∈ pieces j) : i = j := by
-    obtain ⟨k, kp, first, last⟩ := (aligned forward (steps backward)).mpr
-      ⟨q,rfl,backward.2.1,backward.1⟩
-    have ik : i = k := by
-      by_contra different
-      exact apart different kp.symm left first
-    have kj : k = j := by
-      by_contra different
-      exact apart different (kp.trans same) last right
-    exact ik.trans kj
-  have keepThree (b : Bridge (Before rows) 1) {i j : J} (same : i.fst = j.fst)
-      (involved : i.fst = b.river ∨ i.fst = b.arc 0 ∨
-        (i.fst = b.arc 1 ∧ b.arc 1 < b.arc 0))
-      (left : pieces i ≠ []) (right : pieces j ≠ []) : i = j := by
-    apply intact same _ left right
-    rcases involved with river | first | ⟨last, earlier⟩
-    · exact river.symm ▸ (short b).1
-    · exact first.symm ▸ (short b).2.1
-    · exact last.symm ▸ (short b).2.2 earlier
-  refine ⟨sizes, pieces, proper, width, fun {i x y} => @steps i x y,
-    fun {i j x} => @apart i j x, fun {i j} => @intact i j,
-    mass, degrees, remainder, ?_⟩
-  intro deleted cover
-  obtain ⟨free, tally⟩ := halfSix_erase_nested_terminal_cover_of_intact_three_bridge_roles (fun i : J => i.fst)
-    mono proper (fun {i x y} => @steps i x y) (fun {i j x} => @apart i j x)
-    (fun {_ _ _ _ _} => together) half (fun b {_ _} => keepThree b) deleted cover
-  exact ⟨free,tally.trans mass⟩
+  classical
+  let marked (i : Fin p) := if (rows i).length ≤ L then (rows i).toFinset else ∅
+  have fits : ∀ i, (protectedAlignedPathVertices rows L i (marked i)).card ≤ L := by
+    intro i
+    by_cases shortRow : (rows i).length ≤ L
+    · exact (card_filter_le _ _).trans ((List.toFinset_card_le _).trans shortRow)
+    · simp [protectedAlignedPathVertices, marked, shortRow]
+  have marks {i : Fin p} {x : Fin n} (on : x ∈ rows i) (shortRow : (rows i).length ≤ L) :
+      x ∈ marked i := by
+    simpa [marked, shortRow] using on
+  have protects : ThreeBridgeCornersMarked rows marked := by
+    intro b
+    obtain ⟨river, first, final⟩ := short b
+    exact ⟨⟨marks b.riverStep.1 river,marks b.riverStep.2.1 river⟩,
+      ⟨marks (b.arcStep 0).1 first,marks (b.arcStep 0).2.1 first⟩,
+      fun early => ⟨marks (b.arcStep 1).1 (final early),marks (b.arcStep 1).2.1 (final early)⟩⟩
+  exact exists_halfSix_packing_with_terminal_cover_of_protected_three_bridge_corners
+    rows simple half unique positive marked fits protects
 
 /-- If the original full three-bridge rows fit the width already, align
 the opposite comparisons without cutting those rows. A cover of the
