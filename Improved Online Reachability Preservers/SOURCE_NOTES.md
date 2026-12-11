@@ -9929,6 +9929,28 @@ original averages remains open.
 
 [Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
 · [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
-· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L270)
-· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L284)
-· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L308).
+· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L271)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L285)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L309).
+
+### Original-average half-five caps after clipping opposite overlaps
+
+An opposite pair sharing more than seven labels can have its excess
+charged to deletions in the earlier row. These deletions spare the first
+label of each nonempty row. They use at most \(X_7\) incidences in total,
+and the remaining excess above six is at most \(X_6-X_7\).
+
+For simple nonempty half-five-free input with positive original budgets
+at most \(M\), write \(p\) for the number of original rows. The indexed and
+distinct nonempty witnesses fit both original budgets, meet all four
+original-average caps, and retain at least \(M/2000\) provided
+\(256X_7\le p\) when \(M\le72p\), or
+\(32X_6+416X_7\le M+224p\) when \(M>72p\). The distinct nonempty form
+also assumes distinct input rows. Individual opposite overlaps can have
+any size under these total-excess conditions. The unrestricted cutoff-five
+case at original averages remains open.
+
+[Clip oversized opposite overlaps](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L16)
+· [Deduct the upper tail from the lower charge](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L107)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L329)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L403).

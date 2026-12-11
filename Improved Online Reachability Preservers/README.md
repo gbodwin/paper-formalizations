@@ -15647,7 +15647,7 @@ the degree-only fit. The resulting indexed and distinct nonempty
 witnesses keep \(M/2000\), both original budgets, and all four caps
 at the original averages.
 
-[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L130) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L147) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L181).
+[Fit the seven-label pieces](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L131) · [Indexed criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L148) · [Distinct nonempty criterion](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L182).
 
 **Repair seven-label overlaps in closed blocks at any mean row length.**
 When \(M\ge72p\), the path-trim denominator is at least \(281M/18\).
@@ -15666,7 +15666,7 @@ An alternative long-mean repair follows from compatible marks with
 \(104F\le99M+39P\), where \(F\) is the unmarked overlap charge and \(P\)
 counts protected incidences.
 
-[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L252) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
+[Long-mean fitting](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L253) · [Block repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L15) · [Overlap-charge repair](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L52) · [Combine the two mean ranges](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L67) · [Indexed witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L88) · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFiveSevenLabelBlockRepair.lean#L109).
 
 **Fit the paths when the vertex degrees already meet the upper cap.**
 Suppose the original vertex degrees are at most \(\lfloor4M/n\rfloor\)
@@ -16878,6 +16878,28 @@ original averages remains open.
 
 [Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
 · [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
-· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L270)
-· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L284)
-· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L308).
+· [Count the seven-label pairs](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L271)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L285)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L309).
+
+### Half-five cleaning after clipping oversized opposite overlaps
+
+An opposite pair sharing more than seven labels can have its excess
+charged to deletions in the earlier row. These deletions spare the first
+label of each nonempty row. They use at most \(X_7\) incidences in total,
+and the remaining excess above six is at most \(X_6-X_7\).
+
+For simple nonempty half-five-free input with positive original budgets
+at most \(M\), write \(p\) for the number of original rows. The indexed and
+distinct nonempty witnesses fit both original budgets, meet all four
+original-average caps, and retain at least \(M/2000\) provided
+\(256X_7\le p\) when \(M\le72p\), or
+\(32X_6+416X_7\le M+224p\) when \(M>72p\). The distinct nonempty form
+also assumes distinct input rows. Individual opposite overlaps can have
+any size under these total-excess conditions. The unrestricted cutoff-five
+case at original averages remains open.
+
+[Clip oversized opposite overlaps](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L16)
+· [Deduct the upper tail from the lower charge](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L107)
+· [Indexed original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L329)
+· [Distinct nonempty original-average witness](OnlineReachabilityPreservers/HalfFiveSevenLabelCohorts.lean#L403).

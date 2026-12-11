@@ -1,5 +1,6 @@
 import OnlineReachabilityPreservers.HalfFiveFittedRowRepair
 import OnlineReachabilityPreservers.HalfFivePackedRowCohorts
+import OnlineReachabilityPreservers.HalfFiveThresholdOverlapClipping
 
 /-! Near-full path pieces for seven-label opposite overlaps. -/
 
@@ -13,9 +14,9 @@ local notation "Before" => SourceAudit.BeforeIn
 
 private theorem seven_label_path_margin {x u y a : ℝ}
     (lo : 1 / 72 ≤ x) (hi : x ≤ 1 / 8) (upper : u ≤ 1) (sum : y + a = u)
-    (repair : 16 + 8 * x ≤ 30 * u) (paid : (16 - 28 * x) * a ≤ u ^ 2) :
+    (repair : 256 + 127 * x ≤ 480 * u) (paid : (16 - 28 * x) * a ≤ u ^ 2) :
     14 / 27 ≤ y := by
-  let k := (16 + 8 * x) / 30
+  let k := (256 + 127 * x) / 480
   let c := 16 - 28 * x
   have lower : k ≤ u := by dsimp [k]; linarith
   have cpos : 0 < c := by dsimp [c]; linarith
@@ -33,7 +34,7 @@ private theorem seven_label_path_margin {x u y a : ℝ}
 
 private theorem seven_label_path_fit {p M K R loss cap : ℕ} (pos : 0 < M)
     (density : 8 * p ≤ M) (bounded : M ≤ 72 * p)
-    (upper : K ≤ M) (split : R + loss = K) (repair : 16 * M + 8 * p ≤ 30 * K)
+    (upper : K ≤ M) (split : R + loss = K) (repair : 256 * M + 127 * p ≤ 480 * K)
     (capacity : 16 * M ≤ 4 * (cap * p) + 28 * p)
     (paid : 4 * (cap * p) * loss ≤ K ^ 2) :
     14 * M ≤ 27 * R := by
@@ -50,8 +51,8 @@ private theorem seven_label_path_fit {p M K R loss cap : ℕ} (pos : 0 < M)
     rw [← add_div]
     congr 1
     exact_mod_cast split
-  have kLower : (16 : ℝ) + 8 * ((p : ℝ) / M) ≤ 30 * ((K : ℝ) / M) := by
-    have cast : (16 : ℝ) * M + 8 * (p : ℝ) ≤ 30 * (K : ℝ) := by exact_mod_cast repair
+  have kLower : (256 : ℝ) + 127 * ((p : ℝ) / M) ≤ 480 * ((K : ℝ) / M) := by
+    have cast : (256 : ℝ) * M + 127 * (p : ℝ) ≤ 480 * (K : ℝ) := by exact_mod_cast repair
     have normalized := (div_le_div_iff_of_pos_right mPos).mpr cast
     convert normalized using 1 <;> field_simp [mPos.ne']
   have castCap : (16 : ℝ) * M ≤ 4 * ((cap : ℝ) * p) + 28 * (p : ℝ) := by exact_mod_cast capacity
@@ -140,7 +141,7 @@ theorem regularization_list_frozen_half_five_of_seven_label_cohort_margin {n p M
       frozenListCaps n p M clean := by
   exact regularization_list_frozen_half_five_of_seven_label_path_margin rows simple free unique hn hp dense
     long upper (fun _ _ _ split cap paid =>
-      seven_label_path_fit (show 0 < M by omega) long widthAverage upper split mass cap paid) bounded
+      seven_label_path_fit (show 0 < M by omega) long widthAverage upper split (by omega) cap paid) bounded
 
 /-- For nonempty input with original mean row length at most 72, the
 nonempty-row repair credit suffices for seven-label opposite overlaps. -/
@@ -321,6 +322,102 @@ theorem regularization_literal_frozen_half_five_of_sparse_seven_label_overlaps {
       (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
       (fun _ => regularization_list_frozen_half_five_of_sparse_seven_label_overlaps rows
         (fun i => (valid i).2) (fun i => (valid i).1) free hn hp dense bounded tail)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- A small initial overlap excess above seven allows clipping unbounded
+opposite pairs while keeping all four caps at the original averages. -/
+theorem regularization_list_frozen_half_five_of_seven_label_tail_clipping {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (nonempty : ∀ i, rows i ≠ [])
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length)
+    (shortCredit : (∑ i, (rows i).length) ≤ 72 * p → 256 * oppositePairOverlapTail rows 7 ≤ p)
+    (longCredit : 72 * p < (∑ i, (rows i).length) →
+      32 * oppositePairOverlapTail rows 6 + 416 * oppositePairOverlapTail rows 7 ≤
+        (∑ i, (rows i).length) + 224 * p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  let M := ∑ i, (rows i).length
+  have along : p ≤ M := by
+    calc
+      p = ∑ _ : Fin p, 1 := by simp
+      _ ≤ _ := sum_le_sum fun i _ => List.length_pos_iff.mpr (nonempty i)
+  by_cases low : M ≤ 8 * max n p
+  · obtain ⟨v, vFit, q, qFit, clean, simple, allowed, retained, upper, caps⟩ :=
+      regularization_list_frozen_low_mass rows simple free (by decide) hn hp dense along low
+    exact ⟨v, vFit, q, qFit, clean, simple, fun _ ok bridge _ => (allowed ok).false bridge,
+      by omega, upper, caps⟩
+  · have nRoom : 8*n ≤ M := (Nat.mul_le_mul_left _ (le_max_left n p)).trans (le_of_lt (not_le.mp low))
+    have pRoom : 8*p ≤ M := (Nat.mul_le_mul_left _ (le_max_right n p)).trans (le_of_lt (not_le.mp low))
+    have freeTwo : HalfBridgeFree (Before rows) 2 := fun _ h => free (h.trans (by decide))
+    obtain ⟨clipped, sub, stillNonempty, fit, cost⟩ :=
+      exists_sublists_capping_opposite_overlaps rows simple freeTwo (show 0 < 7 by decide)
+    have clipSimple (i : Fin p) : (clipped i).Nodup := (sub i).nodup (simple i)
+    have clipFree : HalfBridgeFree (Before clipped) 5 :=
+      localOrderAdmissible_of_sublist (half := true) simple sub free
+    have clipThree : HalfBridgeFree (Before clipped) 3 := fun _ h => clipFree (h.trans (by decide))
+    have clipNonempty (i : Fin p) : clipped i ≠ [] := stillNonempty i (nonempty i)
+    have clippedUpper : (∑ i, (clipped i).length) ≤ M := sum_le_sum fun i _ => (sub i).length_le
+    have pack (kept : Fin p → List (Fin n)) (keptSub : ∀ i, (kept i).Sublist (clipped i))
+        (unique : UniqueOppositePartnersAtVertices kept)
+        (margin : ∀ R loss cap : ℕ, R + loss = ∑ i, (kept i).length →
+          16 * M ≤ 4 * (cap * p) + 28 * p → 4 * (cap * p) * loss ≤ (∑ i, (kept i).length)^2 → 14 * M ≤ 27 * R) :
+        ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+          (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+          M ≤ 2000 * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+          frozenListCaps n p M clean :=
+      regularization_list_frozen_half_five_of_seven_label_path_margin kept
+        (fun i => (keptSub i).nodup (clipSimple i))
+        (localOrderAdmissible_of_sublist (half := true) clipSimple keptSub clipFree) unique hn hp nRoom pRoom
+        ((sum_le_sum fun i _ => (keptSub i).length_le).trans clippedUpper) margin
+        (boundedOppositeOverlap_of_sublist clipSimple keptSub fit)
+    rcases le_or_gt M (72 * p) with short | long
+    · obtain ⟨kept, keptSub, unique, mass⟩ :=
+        exists_partner_repair_of_bounded_opposite_pairs_with_nonempty_credit clipped clipSimple clipThree 6 fit
+      have widthPay : 16 * (∑ i, (clipped i).length) + 8 * p ≤ 30 * (∑ i, (kept i).length) := by
+        simpa [clipNonempty] using mass
+      have clipPay : 256 * oppositePairOverlapTail rows 7 ≤ p := shortCredit short
+      have keptMass : 256 * M + 127 * p ≤ 480 * (∑ i, (kept i).length) := by omega
+      exact pack kept keptSub unique (fun _ _ _ split capacity paid =>
+        seven_label_path_fit (by omega) pRoom short
+          ((sum_le_sum fun i _ => (keptSub i).length_le).trans clippedUpper)
+          split keptMass capacity paid)
+    · obtain ⟨kept, keptSub, unique, mass⟩ :=
+        exists_partner_repair_of_overlap_tail_with_nonempty_credit clipped clipSimple clipThree 5
+      have tailPay : oppositePairOverlapTail clipped 6 + oppositePairOverlapTail rows 7 ≤
+          oppositePairOverlapTail rows 6 :=
+        oppositePairOverlapTail_add_overflow_le_initial rows clipped simple sub (by decide) fit
+      have repairPay : 14 * (∑ i, (clipped i).length) + 7 * p ≤
+          26 * (∑ i, (kept i).length) + oppositePairOverlapTail clipped 6 := by
+        simpa [clipNonempty] using mass
+      have clipPay := longCredit long
+      have keptMass : 447 * M ≤ 832 * (∑ i, (kept i).length) := by omega
+      exact pack kept keptSub unique (fun _ _ _ split capacity paid =>
+        seven_label_long_mean_path_fit (by omega) long.le
+          ((sum_le_sum fun i _ => (keptSub i).length_le).trans clippedUpper)
+          split keptMass capacity paid)
+
+/-- The threshold clipping criterion for distinct nonempty path systems. -/
+theorem regularization_literal_frozen_half_five_of_seven_label_tail_clipping {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (shortCredit : (∑ i, (rows i).length) ≤ 72 * p → 256 * oppositePairOverlapTail rows 7 ≤ p)
+    (longCredit : 72 * p < (∑ i, (rows i).length) →
+      32 * oppositePairOverlapTail rows 6 + 416 * oppositePairOverlapTail rows 7 ≤
+        (∑ i, (rows i).length) + 224 * p) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 2000 * (∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 2000) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun _ => regularization_list_frozen_half_five_of_seven_label_tail_clipping rows
+        (fun i => (valid i).2) (fun i => (valid i).1) free hn hp dense shortCredit longCredit)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
 end OnlineReachabilityPreservers
