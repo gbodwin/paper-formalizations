@@ -269,4 +269,13 @@ theorem doubleTerminalAdaptiveRows_halfFree (k : ℕ) :
     HalfBridgeFree (BeforeIn doubleTerminalAdaptiveRows) k :=
   halfFree_of_no_earlier_final_prefix (tracked := 0) (by decide) k
 
+/-- The terminal example with a reversed row and two singleton arrivals. -/
+def reversedPaddedTerminalRows (i : Fin 11) : List (Fin 9) :=
+  ![[4,3],[0],[0],[4,2],[0,2],[2,5],[2,6],[0,1],[1,2],[2,3],[3,4]] i
+
+set_option maxRecDepth 20000 in
+/-- The earlier reverse comparison leaves the input half-bridge-free. -/
+theorem reversedPaddedTerminalRows_halfFree (k : ℕ) : HalfBridgeFree (BeforeIn reversedPaddedTerminalRows) k :=
+  halfFree_of_no_earlier_final_prefix (tracked := 0) (by decide +kernel) k
+
 end OnlineReachabilityPreservers.SourceAudit

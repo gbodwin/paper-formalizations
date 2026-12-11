@@ -30,6 +30,13 @@ def HalfSixTerminalPattern.SurvivesCopyJoins {I V W : Type*}
   copy (p.cycle 2) v = copy p.triangle.river v ∧
   copy (p.triangle.arc 1) v ≠ copy p.triangle.river v
 
+/-- The six copied vertices in the order of a surviving terminal detour. -/
+def HalfSixTerminalPattern.copyVertices {I V W : Type*} [LinearOrder I] [DecidableEq V]
+    {paths : I → List V} {v : V} (p : HalfSixTerminalPattern paths v) (copy : I → V → W) : Fin 6 → W :=
+  ![copy p.triangle.river (p.triangle.vertex 0), copy (p.triangle.arc 1) (p.triangle.vertex 1),
+    copy (p.triangle.arc 1) v, copy (p.cycle 1) p.firstCorner,
+    copy (p.cycle 2) p.secondCorner, copy p.triangle.river v]
+
 /-- A terminal pattern survives vertex relabeling when all six copy
 joins hold and the two occurrences of its terminal take distinct labels. -/
 def HalfSixTerminalPattern.SurvivesRankedVertexBlocks {I V : Type*}
@@ -43,14 +50,21 @@ def HalfSixTerminalPattern.SurvivesRankedVertexBlocks {I V : Type*}
   rank (p.cycle 2) v = rank p.triangle.river v ∧
   rank (p.triangle.arc 1) v ≠ rank p.triangle.river v
 
-/-- An obstruction in individually relabeled rows gives one surviving
-terminal pattern in the original simple half-six-free family. -/
-theorem rankedListVertexPaths_halfFree_six_of_no_surviving_pattern {I V : Type*}
+/-- Whenever an opposite comparison survives at its shared middle copy,
+its two outer occurrences use the same copy as well. -/
+def RankedOppositeReturnsStayTogether {I V : Type*} [LinearOrder I] [DecidableEq V]
+    (paths : I → List V) (rank : I → V → ℕ) : Prop :=
+  ∀ ⦃i j x y⦄, Before paths i x y → Before paths j y x →
+    rank i y = rank j y → rank i x = rank j x
+
+/-- When opposite returns agree at both ends, a new obstruction gives
+a terminal pattern with six distinct copied vertices. -/
+theorem rankedListVertexPaths_halfFree_six_of_aligned_opposite_returns {I V : Type*}
     [LinearOrder I] [DecidableEq V] {paths : I → List V}
     (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
-    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
-    (rank : I → V → ℕ)
-    (safe : ∀ v (p : HalfSixTerminalPattern paths v), ¬ p.SurvivesRankedVertexBlocks rank) :
+    (rank : I → V → ℕ) (align : RankedOppositeReturnsStayTogether paths rank)
+    (safe : ∀ v (p : HalfSixTerminalPattern paths v), ¬ (p.SurvivesRankedVertexBlocks rank ∧
+      Function.Injective (p.copyVertices fun i u => (u,rank i u)))) :
     HalfBridgeFree (Before (rankedListVertexPaths paths rank)) 6 := by
   let copies := rankedListVertexPaths paths rank
   have project (i : I) : (copies i).map Prod.fst = paths i := by
@@ -63,10 +77,11 @@ theorem rankedListVertexPaths_halfFree_six_of_no_surviving_pattern {I V : Type*}
       (same : x.1 = z.1) : x = z := by
     have f := step first
     have l : Before paths j y.1 x.1 := same.symm ▸ step last
-    by_cases eq : i = j
-    · subst j
-      exact (lt_asymm f.2.2 l.2.2).elim
-    · exact (listBefore_ne f (unique eq f.1 l.2.1 f.2.1 l.1)).elim
+    have right : rank i y.1 = rank j y.1 :=
+      ((mem_rankedListVertexPaths.mp first.2.1).2).trans ((mem_rankedListVertexPaths.mp last.1).2).symm
+    have left := align f l right
+    exact Prod.ext same (((mem_rankedListVertexPaths.mp first.1).2).symm.trans
+      (left.trans (same.symm ▸ (mem_rankedListVertexPaths.mp last.2.1).2)))
   have localRank {i x} (on : x ∈ copies i) : rank i x.1 = x.2 := by
     obtain ⟨v,k⟩ := x
     exact (mem_rankedListVertexPaths.mp on).2
@@ -94,8 +109,19 @@ theorem rankedListVertexPaths_halfFree_six_of_no_surviving_pattern {I V : Type*}
   have into : rank (p.cycle 2) v = (b.vertex 5).2 := localRank (b.arcStep 4).2.1
   have join {i j : I} {x : V × ℕ} (a : x ∈ copies i) (b : x ∈ copies j) : rank i x.1 = rank j x.1 :=
     (localRank a).trans (localRank b).symm
+  have asCopy {i : I} {x : V × ℕ} (on : x ∈ copies i) : (x.1,rank i x.1) = x :=
+    Prod.ext rfl (localRank on)
+  have agrees : p.copyVertices (fun i u => (u,rank i u)) = b.vertex := by
+    funext i
+    fin_cases i
+    · exact asCopy b.riverStep.1
+    · exact asCopy (b.arcStep 1).1
+    · exact Prod.ext terminal.symm prefixEnd
+    · exact asCopy (b.arcStep 3).1
+    · exact asCopy (b.arcStep 4).1
+    · exact asCopy b.riverStep.2.1
   apply safe v p
-  refine ⟨?_,?_,prefixEnd.trans out.symm,?_,?_,into.trans river.symm,?_⟩
+  refine ⟨⟨?_,?_,prefixEnd.trans out.symm,?_,?_,into.trans river.symm,?_⟩,agrees.symm ▸ b.distinctVertices⟩
   · exact join b.riverStep.1 (b.arcStep 0).1
   · exact join (b.arcStep 0).2.1 (b.arcStep 1).1
   · exact join (b.arcStep 2).2.1 (b.arcStep 3).1
@@ -103,6 +129,23 @@ theorem rankedListVertexPaths_halfFree_six_of_no_surviving_pattern {I V : Type*}
   · intro eq
     exact (by decide : (2 : Fin 6) ≠ 5)
       (b.distinctVertices (Prod.ext terminal (prefixEnd.symm.trans (eq.trans river))))
+
+/-- An obstruction in individually relabeled rows gives one surviving
+terminal pattern in the original simple half-six-free family. -/
+theorem rankedListVertexPaths_halfFree_six_of_no_surviving_pattern {I V : Type*}
+    [LinearOrder I] [DecidableEq V] {paths : I → List V}
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (unique : ∀ {i j x y}, i ≠ j → x ∈ paths i → x ∈ paths j → y ∈ paths i → y ∈ paths j → x = y)
+    (rank : I → V → ℕ)
+    (safe : ∀ v (p : HalfSixTerminalPattern paths v), ¬ p.SurvivesRankedVertexBlocks rank) :
+    HalfBridgeFree (Before (rankedListVertexPaths paths rank)) 6 := by
+  apply rankedListVertexPaths_halfFree_six_of_aligned_opposite_returns simple free rank
+  · intro i j x y first last _
+    by_cases same : i = j
+    · subst j
+      rfl
+    · exact (listBefore_ne first (unique same first.1 last.2.1 first.2.1 last.1)).elim
+  · exact fun v p live => safe v p live.1
 
 /-- For a backward terminal pattern, the two joins at the terminal
 cannot both survive if its two required copies differ. -/
@@ -155,8 +198,69 @@ private theorem lift_step {i : I} {x y : V × ℕ}
   rw [← pos x hx,← pos y hy]
   exact step.2.2
 
-/-- An existing terminal pattern gives a size-six half-bridge whenever
-all copied joins survive and its two terminal occurrences separate. -/
+/-- A terminal pattern with surviving joins and six distinct copied
+vertices gives a size-six half-bridge. -/
+theorem HalfSixTerminalPattern.not_halfFree_of_copy_joins_and_distinct {I V W : Type*}
+    [LinearOrder I] [DecidableEq V] [DecidableEq W] {paths : I → List V} {rows : I → List W}
+    {v : V} (p : HalfSixTerminalPattern paths v) (copy : I → V → W)
+    (lifts : ∀ ⦃i x y⦄, Before paths i x y → Before rows i (copy i x) (copy i y))
+    (live : p.SurvivesCopyJoins copy) (distinctVertices : Function.Injective (p.copyVertices copy)) : ¬ HalfBridgeFree (Before rows) 6 := by
+  let b := p.triangle
+  have terminal : b.vertex (Fin.last 2) = v := p.terminal
+  have river : Before paths b.river (b.vertex 0) v := terminal ▸ b.riverStep
+  have first : Before paths (b.arc 0) (b.vertex 0) (b.vertex 1) := b.arcStep 0
+  have second : Before paths (b.arc 1) (b.vertex 1) v := terminal ▸ b.arcStep 1
+  obtain ⟨join0, join1, join2, join3, join4, join5, split⟩ := live
+  let x0 := copy b.river (b.vertex 0)
+  let x1 := copy (b.arc 1) (b.vertex 1)
+  let x2 := copy (b.arc 1) v
+  let x3 := copy (p.cycle 1) p.firstCorner
+  let x4 := copy (p.cycle 2) p.secondCorner
+  let x5 := copy b.river v
+  have joinsAtStart : copy b.river (b.vertex 0) = copy (b.arc 0) (b.vertex 0) := join0
+  have joinsInPrefix : copy (b.arc 0) (b.vertex 1) = copy (b.arc 1) (b.vertex 1) := join1
+  have joinsAtPrefix : copy (b.arc 1) v = copy (p.cycle 0) v := join2
+  have joinsAtRiver : copy (p.cycle 2) v = copy b.river v := join5
+  let arcs : Fin 5 → I := ![b.arc 0, b.arc 1, p.cycle 0, p.cycle 1, p.cycle 2]
+  have distinctArcs : Function.Injective arcs := by
+    intro i j same
+    fin_cases i <;> fin_cases j <;> simp [arcs] at same ⊢ <;>
+      first
+      | exact (by decide : (0 : Fin 2) ≠ 1) (b.distinctArcs same)
+      | exact (by decide : (1 : Fin 2) ≠ 0) (b.distinctArcs same)
+      | exact p.arc_ne_cycle _ _ same
+      | exact p.arc_ne_cycle _ _ same.symm
+      | exact (by decide : (0 : Fin 3) ≠ 1) (p.distinctCycleRows same)
+      | exact (by decide : (0 : Fin 3) ≠ 2) (p.distinctCycleRows same)
+      | exact (by decide : (1 : Fin 3) ≠ 0) (p.distinctCycleRows same)
+      | exact (by decide : (1 : Fin 3) ≠ 2) (p.distinctCycleRows same)
+      | exact (by decide : (2 : Fin 3) ≠ 0) (p.distinctCycleRows same)
+      | exact (by decide : (2 : Fin 3) ≠ 1) (p.distinctCycleRows same)
+  have river_ne_arc (i : Fin 5) : b.river ≠ arcs i := by
+    fin_cases i
+    · exact b.river_ne_arc 0
+    · exact b.river_ne_arc 1
+    · exact p.river_ne_cycle 0
+    · exact p.river_ne_cycle 1
+    · exact p.river_ne_cycle 2
+  let witness : Bridge (Before rows) 4 := by
+    refine ⟨p.copyVertices copy, arcs, b.river, distinctVertices, distinctArcs, river_ne_arc,
+      lifts river, ?_⟩
+    intro i
+    fin_cases i
+    · change Before rows (b.arc 0) x0 x1
+      simpa only [x0,x1,joinsAtStart,← joinsInPrefix] using lifts first
+    · exact lifts second
+    · change Before rows (p.cycle 0) x2 x3
+      simpa only [x2,x3,joinsAtPrefix,← join3] using lifts p.outStep
+    · change Before rows (p.cycle 1) x3 x4
+      simpa only [x3,x4,← join4] using lifts p.middleStep
+    · change Before rows (p.cycle 2) x4 x5
+      simpa only [x4,x5,← joinsAtRiver] using lifts p.inStep
+  exact fun free => free (by decide) witness p.earlier
+
+/-- A terminal pattern with surviving joins and six distinct copied
+vertices gives a size-six half-bridge. -/
 theorem HalfSixTerminalPattern.not_halfFree_of_copy_joins {I V W : Type*}
     [LinearOrder I] [DecidableEq V] [DecidableEq W] {paths : I → List V} {rows : I → List W}
     {v : V} (p : HalfSixTerminalPattern paths v) (copy : I → V → W) (project : W → V)
@@ -177,10 +281,6 @@ theorem HalfSixTerminalPattern.not_halfFree_of_copy_joins {I V W : Type*}
   let x4 := copy (p.cycle 2) p.secondCorner
   let x5 := copy b.river v
   have apart : x2 ≠ x5 := split
-  have joinsAtStart : copy b.river (b.vertex 0) = copy (b.arc 0) (b.vertex 0) := join0
-  have joinsInPrefix : copy (b.arc 0) (b.vertex 1) = copy (b.arc 1) (b.vertex 1) := join1
-  have joinsAtPrefix : copy (b.arc 1) v = copy (p.cycle 0) v := join2
-  have joinsAtRiver : copy (p.cycle 2) v = copy b.river v := join5
   have xa : b.vertex 0 ≠ p.firstCorner := by
     intro equal
     have same := unique (p.river_ne_cycle 0) river.1 (equal ▸ p.outStep.2.1)
@@ -227,7 +327,6 @@ theorem HalfSixTerminalPattern.not_halfFree_of_copy_joins {I V W : Type*}
       | exact yb eq
       | exact yb eq.symm
   let vertices : Fin 6 → W := ![x0, x1, x2, x3, x4, x5]
-  let arcs : Fin 5 → I := ![b.arc 0, b.arc 1, p.cycle 0, p.cycle 1, p.cycle 2]
   let forget : Fin 6 → Fin 5 := ![0, 1, 2, 3, 4, 2]
   have projection (i : Fin 6) : project (vertices i) = old (forget i) := by
     fin_cases i <;> simp [vertices,old,forget,x0,x1,x2,x3,x4,x5,projects]
@@ -236,42 +335,8 @@ theorem HalfSixTerminalPattern.not_halfFree_of_copy_joins {I V W : Type*}
     have eq := oldInj ((projection i).symm.trans ((congrArg project same).trans (projection j)))
     fin_cases i <;> fin_cases j <;> simp [forget] at eq ⊢ <;>
       first | exact apart same | exact apart same.symm
-  have distinctArcs : Function.Injective arcs := by
-    intro i j same
-    fin_cases i <;> fin_cases j <;> simp [arcs] at same ⊢ <;>
-      first
-      | exact (by decide : (0 : Fin 2) ≠ 1) (b.distinctArcs same)
-      | exact (by decide : (1 : Fin 2) ≠ 0) (b.distinctArcs same)
-      | exact p.arc_ne_cycle _ _ same
-      | exact p.arc_ne_cycle _ _ same.symm
-      | exact (by decide : (0 : Fin 3) ≠ 1) (p.distinctCycleRows same)
-      | exact (by decide : (0 : Fin 3) ≠ 2) (p.distinctCycleRows same)
-      | exact (by decide : (1 : Fin 3) ≠ 0) (p.distinctCycleRows same)
-      | exact (by decide : (1 : Fin 3) ≠ 2) (p.distinctCycleRows same)
-      | exact (by decide : (2 : Fin 3) ≠ 0) (p.distinctCycleRows same)
-      | exact (by decide : (2 : Fin 3) ≠ 1) (p.distinctCycleRows same)
-  have river_ne_arc (i : Fin 5) : b.river ≠ arcs i := by
-    fin_cases i
-    · exact b.river_ne_arc 0
-    · exact b.river_ne_arc 1
-    · exact p.river_ne_cycle 0
-    · exact p.river_ne_cycle 1
-    · exact p.river_ne_cycle 2
-  let witness : Bridge (Before rows) 4 := by
-    refine ⟨vertices, arcs, b.river, distinctVertices, distinctArcs, river_ne_arc,
-      lifts river, ?_⟩
-    intro i
-    fin_cases i
-    · change Before rows (b.arc 0) x0 x1
-      simpa only [x0,x1,joinsAtStart,← joinsInPrefix] using lifts first
-    · exact lifts second
-    · change Before rows (p.cycle 0) x2 x3
-      simpa only [x2,x3,joinsAtPrefix,← join3] using lifts p.outStep
-    · change Before rows (p.cycle 1) x3 x4
-      simpa only [x3,x4,← join4] using lifts p.middleStep
-    · change Before rows (p.cycle 2) x4 x5
-      simpa only [x4,x5,← joinsAtRiver] using lifts p.inStep
-  exact fun free => free (by decide) witness p.earlier
+  exact p.not_halfFree_of_copy_joins_and_distinct copy (fun {i x y} step => @lifts i x y step)
+    ⟨join0,join1,join2,join3,join4,join5,split⟩ distinctVertices
 
 /-- A surviving terminal pattern gives the size-six bridge directly. -/
 theorem HalfSixTerminalPattern.not_halfFree_rankedVertexBlocks {v : V} (p : HalfSixTerminalPattern paths v)
@@ -288,6 +353,27 @@ theorem HalfSixTerminalPattern.not_halfFree_rankedVertexBlocks {v : V} (p : Half
   exact p.not_halfFree_of_copy_joins copy Prod.fst (fun _ _ => rfl) (fun {_ _ _} => lifts)
     (fun {_ _ _ _} => unique) (by simpa [HalfSixTerminalPattern.SurvivesRankedVertexBlocks,
       HalfSixTerminalPattern.SurvivesCopyJoins,copy] using live)
+
+/-- In the aligned-opposite case, a new half-six bridge is equivalent
+to a surviving terminal pattern with six distinct copied vertices. -/
+theorem rankedListVertexPaths_halfFree_six_iff_of_aligned_opposite_returns
+    (simple : ∀ i, (paths i).Nodup) (free : HalfBridgeFree (Before paths) 6)
+    (rank : I → V → ℕ) (align : RankedOppositeReturnsStayTogether paths rank) :
+    HalfBridgeFree (Before (rankedListVertexPaths paths rank)) 6 ↔
+      ∀ v (p : HalfSixTerminalPattern paths v), ¬ (p.SurvivesRankedVertexBlocks rank ∧
+        Function.Injective (p.copyVertices fun i u => (u,rank i u))) := by
+  constructor
+  · intro safe v p live
+    let copy (i : I) (u : V) := (u,rank i u)
+    have lifts {i x y} (step : Before paths i x y) :
+        Before (rankedListVertexPaths paths rank) i (copy i x) (copy i y) :=
+      lift_step (mem_rankedListVertexPaths.mpr ⟨step.1,rfl⟩)
+        (mem_rankedListVertexPaths.mpr ⟨step.2.1,rfl⟩) (simple i) step
+    have joins : p.SurvivesCopyJoins copy := by
+      simpa [HalfSixTerminalPattern.SurvivesRankedVertexBlocks,
+        HalfSixTerminalPattern.SurvivesCopyJoins,copy] using live.1
+    exact p.not_halfFree_of_copy_joins_and_distinct copy (fun {_ _ _} => lifts) joins live.2 safe
+  · exact rankedListVertexPaths_halfFree_six_of_aligned_opposite_returns simple free rank align
 
 end RankedCopyLifts
 

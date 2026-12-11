@@ -3685,13 +3685,34 @@ vertex phase. Then average these conditional means. If this mean is \(F\) and
 distinct nonempty witness retains \(M/(18R)\). Both meet the two
 original budgets and all four output-average caps.
 
-[Exact six-join obstruction under vertex relabeling](OnlineReachabilityPreservers/HalfSixRankedVertexBlocks.lean#L297)
+[Exact six-join obstruction under vertex relabeling](OnlineReachabilityPreservers/HalfSixRankedVertexBlocks.lean#L383)
 · [Exact safe vertex phases within budget](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L35)
-· [Vertex phases that admit a masked row phase](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L49)
-· [Indexed output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L65)
-· [Distinct nonempty output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L91)
-· [Strict nine-label example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L195)
-· [Half-six exclusion in the example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L252).
+· [Vertex phases that admit a masked row phase](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L55)
+· [Indexed output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L100)
+· [Distinct nonempty output from the conditional phase means](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L120)
+· [Strict nine-label example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L224)
+· [Half-six exclusion in the example](OnlineReachabilityPreservers/HalfSixGlobalVertexPhases.lean#L281).
+
+The exact terminal obstruction extends to repeated intersections
+when the vertex phase aligns each opposite comparison. If the
+two rows of an opposite comparison share one endpoint copy, they
+must share the other. Under this condition a new half-six bridge
+occurs exactly when an original terminal pattern keeps all six
+joins and its six copied vertices are distinct. The phase test
+checks this criterion and the occupied label budget. The same
+nested mean over vertex phases with feasible masked rows gives
+both retention guarantees and all four caps under the charge
+bound. In the eleven-row width-three example, two original rows
+share both endpoints in opposite order. Their two directions
+survive at the same pair of copies, and nine labels suffice.
+
+[Alignment at opposite comparison endpoints](OnlineReachabilityPreservers/HalfSixRankedVertexBlocks.lean#L55)
+· [Exact obstruction under aligned opposite comparisons](OnlineReachabilityPreservers/HalfSixRankedVertexBlocks.lean#L359)
+· [Exact budget and safety test for aligned phases](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L24)
+· [Indexed output for aligned phases](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L43)
+· [Distinct nonempty output for aligned phases](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L63)
+· [Repeated-intersection example](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L143)
+· [Half-six exclusion in the aligned example](OnlineReachabilityPreservers/HalfSixAlignedVertexPhases.lean#L159).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

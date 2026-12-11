@@ -44,12 +44,17 @@ theorem mem_halfSixGlobalVertexPhaseAssignments_iff {n r D : ℕ}
       (fun {i j x y} => @unique i j x y) shift]
   simp [halfSixGlobalVertexPhaseAssignments]
 
+/-- Keep candidate vertex phases that admit a masked row assignment within the path budget. -/
+noncomputable def halfSixUsableVertexPhasesIn {n r D : ℕ} (paths : Fin r → List (Fin n))
+    (L p : ℕ) (candidates : Finset (Fin n → Fin D)) : Finset (Fin n → Fin D) :=
+  candidates.filter fun shift =>
+    (halfSixSurvivingPhaseAssignments (indexedShiftedVertexRows paths D (fun v => (shift v).val)) L p).Nonempty
+
 /-- Keep only safe, budgeted vertex assignments that admit at least
 one feasible masked row assignment. -/
 noncomputable def halfSixJointUsableVertexPhases {n r : ℕ} (paths : Fin r → List (Fin n))
     (D L p : ℕ) : Finset (Fin n → Fin D) :=
-  (halfSixGlobalVertexPhaseAssignments paths D).filter fun shift =>
-    (halfSixSurvivingPhaseAssignments (indexedShiftedVertexRows paths D (fun v => (shift v).val)) L p).Nonempty
+  halfSixUsableVertexPhasesIn paths L p (halfSixGlobalVertexPhaseAssignments paths D)
 
 /-- For a fixed vertex assignment, average its rounded charge over
 its feasible row phases only. -/
@@ -58,6 +63,36 @@ noncomputable def halfSixConditionalRowCharge {n r D : ℕ} (paths : Fin r → L
   let rows := indexedShiftedVertexRows paths D (fun v => (shift v).val)
   𝔼 rowPhase ∈ halfSixSurvivingPhaseAssignments rows L p,
     (halfSixSurvivingPhaseCharge rows D rowPhase : ℚ)
+
+/-- Choose a usable vertex phase with small conditional row charge.
+The outer average uses exactly the vertex assignments with a
+feasible row phase. -/
+theorem regularization_list_output_average_half_six_of_usable_vertex_phase_pool
+    {n p r D L retention : ℕ} (paths : Fin r → List (Fin n))
+    (simple : ∀ i, (paths i).Nodup)
+    (candidates : Finset (Fin n → Fin D))
+    (valid : ∀ shift ∈ candidates,
+      (univ.biUnion fun i => (shiftedListVertexPaths paths D (fun v => (shift v).val) i).toFinset).card ≤ n ∧
+        HalfBridgeFree (Before (shiftedListVertexPaths paths D (fun v => (shift v).val))) 6)
+    (positiveD : 0 < D) (positiveL : 0 < L) (retentionPos : 0 < retention)
+    (existsUsable : (halfSixUsableVertexPhasesIn paths L p candidates).Nonempty)
+    (chargeBudget : let M := ∑ i, (paths i).length
+      (M:ℚ)+(retention:ℚ)*(𝔼 shift ∈ halfSixUsableVertexPhasesIn paths L p candidates,
+        halfSixConditionalRowCharge paths L p shift) ≤ (retention*M : ℕ)) :
+    let M := ∑ i, (paths i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  let feasible := halfSixUsableVertexPhasesIn paths L p candidates
+  have mean : (𝔼 shift ∈ feasible, halfSixConditionalRowCharge paths L p shift) ≤
+      𝔼 shift ∈ feasible, halfSixConditionalRowCharge paths L p shift := le_rfl
+  obtain ⟨shift,member,small⟩ := exists_le_of_expect_le existsUsable mean
+  obtain ⟨vertexFit,rowsFit⟩ := mem_filter.mp member
+  obtain ⟨labels,safe⟩ := valid shift vertexFit
+  apply regularization_list_output_average_half_six_of_safe_copies_and_surviving_row_phases paths simple
+    (fun v => (shift v).val) positiveD positiveL retentionPos safe labels rowsFit
+  have scales := mul_le_mul_of_nonneg_left small (Nat.cast_nonneg retention : (0:ℚ) ≤ retention)
+  exact (add_le_add_right scales _).trans chargeBudget
 
 /-- Choose a usable vertex phase with small conditional row charge.
 The outer average uses exactly the vertex assignments with a
@@ -75,17 +110,11 @@ theorem regularization_list_output_average_half_six_of_joint_vertex_and_row_char
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
       M ≤ retention*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
-  let feasible := halfSixJointUsableVertexPhases paths D L p
-  have mean : (𝔼 shift ∈ feasible, halfSixConditionalRowCharge paths L p shift) ≤
-      𝔼 shift ∈ feasible, halfSixConditionalRowCharge paths L p shift := le_rfl
-  obtain ⟨shift,member,small⟩ := exists_le_of_expect_le existsUsable mean
-  obtain ⟨vertexFit,rowsFit⟩ := mem_filter.mp member
-  obtain ⟨labels,safe⟩ := (mem_halfSixGlobalVertexPhaseAssignments_iff paths simple half
-    (fun {i j x y} => @unique i j x y) positiveD shift).mp vertexFit
-  apply regularization_list_output_average_half_six_of_safe_copies_and_surviving_row_phases paths simple
-    (fun v => (shift v).val) positiveD positiveL retentionPos safe labels rowsFit
-  have scales := mul_le_mul_of_nonneg_left small (Nat.cast_nonneg retention : (0:ℚ) ≤ retention)
-  exact (add_le_add_right scales _).trans chargeBudget
+  exact regularization_list_output_average_half_six_of_usable_vertex_phase_pool paths simple
+    (halfSixGlobalVertexPhaseAssignments paths D) (fun shift member =>
+      (mem_halfSixGlobalVertexPhaseAssignments_iff paths simple half
+        (fun {i j x y} => @unique i j x y) positiveD shift).mp member)
+    positiveD positiveL retentionPos existsUsable chargeBudget
 
 /-- The joint average also gives distinct nonempty output rows. -/
 theorem regularization_literal_output_average_half_six_of_joint_vertex_and_row_charge
