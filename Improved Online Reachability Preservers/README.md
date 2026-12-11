@@ -14457,3 +14457,23 @@ duplicate would give a parallel comparison of size two, and the proof
 checks both budgets through the fixed vertex and row sets.
 
 [Indexed minimum-square maximum](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L53) · [Distinct nonempty minimum-square maximum](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L65) · [Indexed obstruction after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L181) · [Distinct nonempty obstruction after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumObstructions.lean#L197).
+
+### Short cycles through incidences of longer rows
+
+At a maximum minimizing squared row lengths, take a row at least two
+labels longer than another and remove one incidence of the longer row.
+The shorter row still reaches any missing label by an incidence walk of
+length at most \(2k-1\). For a label already in the shorter row, its
+original incidence gives a walk of length one. Thus these routes can
+avoid any specified incidence of the longer row.
+
+For each incidence of the longer row, route between its endpoints by
+using another label of that row and the two short walks through the
+shorter row. This supplies an original incidence cycle containing the
+specified edge, of length at most \(4k\). If a short incidence trail
+already uses that edge to reach a missing label from the shorter row,
+the bound improves to \(4k-2\) in the indexed case. The indexed
+all-incidences result uses positive cutoff and the distinct nonempty
+result uses cutoff at least two.
+
+[Indexed walk after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L25) · [Distinct nonempty walk after trimming](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L52) · [Cycle using an incidence on a short trail](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L191) · [All long-row incidences, indexed](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L267) · [All long-row incidences, distinct nonempty](OnlineReachabilityPreservers/IncidenceBalancedMaximumRouteCycles.lean#L281).
