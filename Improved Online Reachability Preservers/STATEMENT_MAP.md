@@ -9527,6 +9527,17 @@ starting-average caps.
 · [Half mass at quadratic budgets](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L179)
 · [Quadratic-budget literal frozen case](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L205).
 
+The layers and slopes of this quadratic family can be restricted
+independently. Over a field of order \(q\ge36\), keep \(u\) layers
+with \(q/2\le u\le q\), and \(s\) slopes with \(q^2/2\le s\le q^2\).
+At the exact budget pair \((u q^3,s q^3)\) or its transpose, the
+full-three witness has mass \(usq^3\), at least a quarter of the
+literal half maximum. It satisfies the four caps at the half
+maximum’s starting averages.
+[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+· [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
+· [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
+
 For \(q\ge16\), the cutoff-three claim extends to the rectangles
 \(N\le n\le9N/8\), \(P\le p\le9P/8\) above either quadratic
 budget \((N,P)\). Take \(q-1\) first-coordinate layers in the
@@ -9539,7 +9550,7 @@ at least \(q^5(q-1)\). The latest-hit bound gives
 \(M\le4q^5(q-1)\), where \(M\) is the literal half maximum.
 The restricted full witness meets the four starting-average caps and
 has mass \(q^5(q-1)\) between \(M/4\) and \(M\).
-[Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+[Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L319)
 · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L225)
 · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L100)
 · [Literal frozen case near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L515).

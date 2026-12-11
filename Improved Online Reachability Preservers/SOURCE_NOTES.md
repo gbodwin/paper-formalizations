@@ -6689,6 +6689,17 @@ local-order upper bound and recurrence of Theorem 43.
   · [Half mass bound](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L179)
   · [Starting caps at quadratic budgets](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L205).
 
+The layers and slopes of this quadratic family can be restricted
+independently. Over a field of order \(q\ge36\), keep \(u\) layers
+with \(q/2\le u\le q\), and \(s\) slopes with \(q^2/2\le s\le q^2\).
+At the exact budget pair \((u q^3,s q^3)\) or its transpose, the
+full-three witness has mass \(usq^3\), at least a quarter of the
+literal half maximum. It satisfies the four caps at the half
+maximum’s starting averages.
+[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+· [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
+· [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
+
   Retaining \(m\) first-coordinate layers, with \(2\le m\le q\),
   gives regular full-three counts \((mq^3,q^5)\) and their transpose.
   Choose \(m=q-1\) when \(q\ge16\). For either base budget
@@ -6707,7 +6718,7 @@ local-order upper bound and recurrence of Theorem 43.
   satisfies \(4S>9q^6\), violating the cubic bound. The regular
   restricted witness has mass \(W\), meets both budgets, and fits
   all four starting-average caps at the literal maximum.
-  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+  [Restricted field layers](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L319)
   · [Full disjoint union](OnlineReachabilityPreservers/FullDisjointUnion.lean#L225)
   · [Half mass near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L100)
   · [Starting caps near quadratic budgets](OnlineReachabilityPreservers/QuadraticBudgetFrozenFullThree.lean#L515).

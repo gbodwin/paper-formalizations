@@ -6713,6 +6713,17 @@ literal half maximum, with all four starting-average caps.
 [Quadratic construction](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L152)
 · [Starting-average witness at quadratic budgets](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L205).
 
+The layers and slopes of this quadratic family can be restricted
+independently. Over a field of order \(q\ge36\), keep \(u\) layers
+with \(q/2\le u\le q\), and \(s\) slopes with \(q^2/2\le s\le q^2\).
+At the exact budget pair \((u q^3,s q^3)\) or its transpose, the
+full-three witness has mass \(usq^3\), at least a quarter of the
+literal half maximum. It satisfies the four caps at the half
+maximum’s starting averages.
+[Restrict both coordinates](OnlineReachabilityPreservers/QuadraticThreeRows.lean#L247)
+· [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
+· [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
+
 For \(q\ge16\), start from either quadratic budget pair \((N,P)\).
 The same cutoff-three result holds for \(N\le n\le9N/8\) and
 \(P\le p\le9P/8\). Restrict the construction to \(q-1\) layers.
