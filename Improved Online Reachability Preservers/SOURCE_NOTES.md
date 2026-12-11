@@ -3253,6 +3253,25 @@ The unrestricted cleaning existence statement remains open.
 · [First split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L239)
 · [Second split through five](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L245).
 
+For disjoint path pieces kept in parent arrival order, assume every
+retained reverse comparison keeps its two endpoints in one piece of
+the opposite parent. If the original paths exclude half bridges through
+six and full bridges through three, any new half-six bridge uses two
+pieces of one parent as its third arc and its river. In that parent's
+original order the river lies strictly inside the third arc. The
+right-hand two-step return ends on a piece arriving before the river,
+so excluding just those right-hand returns is sufficient for half-six
+exclusion even for interleaving pieces. The five-row example starts
+fully bridge-free at every size. Splitting its long row
+`[2,0,5,3]` into `[2,3]` and `[0,5]` creates a nested half-six bridge
+while keeping all original incidences.
+[Nested-river projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
+· [Earlier right-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1612)
+· [Either-direction nested test](OnlineReachabilityPreservers/CyclicSplits.lean#L1646)
+· [Original exclusion](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L39)
+· [Split satisfies the other hypotheses](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L57)
+· [Created bridge](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L78).
+
 Under unique intersections, a new half-six bridge after vertex copying
 projects to a three-bridge and a directed three-cycle at the same
 terminal. All six supporting rows are distinct. The last row of the

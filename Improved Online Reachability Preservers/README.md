@@ -3349,6 +3349,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   cutoff. The examples concern the factor-four width construction.
   [Vertex copying](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L148)
   · [Path cutting](OnlineReachabilityPreservers/HalfSixUniqueSplitAudit.lean#L205).
+  For disjoint path pieces kept in parent arrival order, assume every
+  retained reverse comparison keeps its two endpoints in one piece of
+  the opposite parent. If the original paths exclude half bridges through
+  six and full bridges through three, any new half-six bridge uses two
+  pieces of one parent as its third arc and its river. In that parent's
+  original order the river lies strictly inside the third arc. The
+  right-hand two-step return ends on a piece arriving before the river,
+  so excluding just those right-hand returns is sufficient for half-six
+  exclusion even for interleaving pieces. The five-row example starts
+  fully bridge-free at every size. Splitting its long row
+  `[2,0,5,3]` into `[2,3]` and `[0,5]` creates a nested half-six bridge
+  while keeping all original incidences.
+  [Nested-river projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1540)
+  · [Earlier right-return test](OnlineReachabilityPreservers/CyclicSplits.lean#L1612)
+  · [Either-direction nested test](OnlineReachabilityPreservers/CyclicSplits.lean#L1646)
+  · [Original exclusion](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L39)
+  · [Split satisfies the other hypotheses](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L57)
+  · [Created bridge](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L78).
+
   Half-six cleaning at the output averages allows both full three-bridges
   and directed three-cycles on distinct rows. Each full three-bridge
   must have its terminal and supporting rows outside every such directed

@@ -1533,4 +1533,129 @@ theorem fullBridgeFree_of_extended_crossed_return_test [LinearOrder I]
   · exact bridgeSlots_full_seven_of_extended_returns parent (fun {_ _ _} => steps)
       (fun _ size => free (size.trans (by decide))) extended nested b near.1 atTwo
 
+
+/-- If the original rows forbid half bridges through six and full bridges
+through three, a new half-six bridge in an opposite-safe split can only
+come from its river nested inside its middle arc on a common parent. -/
+theorem halfSix_nested_river_of_opposite_safe_split [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (mono : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (ListBefore paths) 6) (three : BridgeFree (ListBefore paths) 3)
+    (b : Bridge (ListBefore pieces) 4) (earlier : b.arc 4 < b.river) :
+    parent (b.arc 2) = parent b.river ∧
+      ListBefore paths (parent (b.arc 2)) (b.vertex 2) (b.vertex 0) ∧
+      ListBefore paths (parent (b.arc 2)) (b.vertex 5) (b.vertex 3) := by
+  let s := bridgeSlots b
+  let p := parent ∘ s
+  let v := b.vertex
+  have noParallel {a c : I} {x y : V} (apart : a ≠ c)
+      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
+    no_parallel_list_steps three.halfFree (by decide) apart first second
+  have nearby := bridgeSlots_parent_near parent (fun {_ _ _} => steps)
+    (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
+  have two (i : Fin 6) : p i ≠ p ((i+1)+1) :=
+    nearby.2 (by decide) i (short_cycle_self_apart (by decide) i).1
+  have near (i j : Fin 6) (apart : i ≠ j) (nonopposite : j ≠ i+3) : p i ≠ p j :=
+    cyclic_parent_distinct_near nearby.1 two i j (cyclicNearSix i j apart nonopposite)
+  have early : p 4 < p 5 := (mono earlier.le).lt_of_ne (near 4 5 (by decide) (by decide))
+  have e0 : ListBefore paths (p 0) (v 0) (v 1) := steps (b.arcStep 0)
+  have e1 : ListBefore paths (p 1) (v 1) (v 2) := steps (b.arcStep 1)
+  have e2 : ListBefore paths (p 2) (v 2) (v 3) := steps (b.arcStep 2)
+  have e3 : ListBefore paths (p 3) (v 3) (v 4) := steps (b.arcStep 3)
+  have e4 : ListBefore paths (p 4) (v 4) (v 5) := steps (b.arcStep 4)
+  have river : ListBefore paths (p 5) (v 0) (v 5) := steps b.riverStep
+  have noThree (old : Bridge (ListBefore paths) 1) : False := (three (by decide)).false old
+  have short {a c r : I} {x y z : V} (ac : a ≠ c) (ra : r ≠ a) (rc : r ≠ c)
+      (first : ListBefore paths a x y) (last : ListBefore paths c y z)
+      (riverStep : ListBefore paths r x z) (early : c < r) : False :=
+    half (by decide) (threeListBridge ac ra rc first last riverStep) early
+  have no03 : p 0 ≠ p 3 := by
+    intro same
+    have v4 : v 4 ∈ paths (p 0) := same.symm ▸ e3.2.1
+    rcases listBefore_total e0.1 v4 (fun h => (by decide : (0 : Fin 6) ≠ 4) (b.distinctVertices h)) with forward | back
+    · exact short (near 0 4 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
+        (near 5 4 (by decide) (by decide)) forward e4 river early
+    · exact noThree (threeListBridge (near 0 5 (by decide) (by decide))
+        (near 4 0 (by decide) (by decide)) (near 4 5 (by decide) (by decide)) back river e4)
+  have no14 : p 1 ≠ p 4 := by
+    intro same
+    have v5 : v 5 ∈ paths (p 1) := same.symm ▸ e4.2.1
+    rcases listBefore_total e1.1 v5 (fun h => (by decide : (1 : Fin 6) ≠ 5) (b.distinctVertices h)) with forward | back
+    · exact short (near 0 1 (by decide) (by decide)) (near 5 0 (by decide) (by decide))
+        (near 5 1 (by decide) (by decide)) e0 forward river (same.symm ▸ early)
+    · exact noThree (threeListBridge (near 5 1 (by decide) (by decide))
+        (near 0 5 (by decide) (by decide)) (near 0 1 (by decide) (by decide)) river back e0)
+  have same25 : p 2 = p 5 := by
+    by_contra apart
+    have reverse : p 5 ≠ p 2 := fun same => apart same.symm
+    have atThree (i : Fin 6) : p i ≠ p (((i+1)+1)+1) := by
+      fin_cases i
+      exacts [no03, no14, apart, no03.symm, no14.symm, reverse]
+    have injective := cyclic_parent_injective_through_seven (by decide) (by decide) nearby.1 two atThree
+    exact half (by decide) (liftBridgeOfInjectiveSlots parent (fun {_ _ _} => steps) b injective) early
+  have enter : ListBefore paths (p 2) (v 2) (v 0) := by
+    have v0 : v 0 ∈ paths (p 2) := same25.symm ▸ river.1
+    exact (listBefore_total v0 e2.1 (fun h => (by decide : (0 : Fin 6) ≠ 2) (b.distinctVertices h))).resolve_left
+      (fun forward => noThree (threeListBridge (near 0 1 (by decide) (by decide))
+        (near 2 0 (by decide) (by decide)) (near 2 1 (by decide) (by decide)) e0 e1 forward))
+  have leave : ListBefore paths (p 2) (v 5) (v 3) :=
+    (bridgeSlots_return_of_repeated_parent parent (fun {_ _ _} => steps) three
+      le_rfl b nearby.1 two 2 same25).1
+  exact ⟨same25, enter, leave⟩
+
+/-- On full-three-free parents, only the right nested return with final
+piece earlier than the river needs to be tested. Sibling pieces may interleave. -/
+theorem halfSixFree_of_earlier_nested_right_return_test [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (mono : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (ListBefore paths) 6) (three : BridgeFree (ListBefore paths) 3)
+    (nested : ∀ ⦃i j a c : J⦄ ⦃u s t v z : V⦄, i ≠ j → parent i = parent j →
+      parent i ≠ parent a → parent i ≠ parent c → parent a ≠ parent c →
+      ListBefore pieces i u v → ListBefore pieces j s t →
+      ListBefore paths (parent i) u s → ListBefore paths (parent i) t v →
+      ListBefore pieces a v z → ListBefore pieces c z t → c < j → False) :
+    HalfBridgeFree (ListBefore pieces) 6 := by
+  intro k bound b earlier
+  have noParallel {a c : I} {x y : V} (apart : a ≠ c)
+      (first : ListBefore paths a x y) (second : ListBefore paths c x y) : False :=
+    no_parallel_list_steps three.halfFree (by decide) apart first second
+  by_cases short : k ≤ 3
+  · let old := listBridge_after_opposite_safe_split_through_five parent (fun {_ _ _} => steps)
+      (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) short b
+    exact half bound old ((mono earlier.le).lt_of_ne (old.river_ne_arc _).symm)
+  have size : k = 4 := by omega
+  subst k
+  obtain ⟨same, enter, leave⟩ := halfSix_nested_river_of_opposite_safe_split parent mono
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half three b earlier
+  have nearby := bridgeSlots_parent_near parent (fun {_ _ _} => steps)
+    (fun {_ _ _} => disjoint) (fun _ {_ _ _ _} => noParallel) (fun _ {_ _ _ _ _} => together) b
+  have apart : b.arc 2 ≠ b.river := (b.river_ne_arc 2).symm
+  exact nested apart same (nearby.1 2) (nearby.2 (by decide) 2 (by decide)) (nearby.1 3)
+    (b.arcStep 2) b.riverStep enter leave (b.arcStep 3) (b.arcStep 4) earlier
+
+/-- The test that excludes either direction of a nested crossed return
+also preserves half-six exclusion for interleaved pieces. -/
+theorem halfSixFree_of_nested_return_test [LinearOrder I] [LinearOrder J]
+    {paths : I → List V} {pieces : J → List V} (parent : J → I)
+    (mono : Monotone parent)
+    (steps : ∀ {i x y}, ListBefore pieces i x y → ListBefore paths (parent i) x y)
+    (disjoint : ∀ {i j x}, i ≠ j → parent i = parent j → x ∈ pieces i → x ∈ pieces j → False)
+    (together : ∀ {i j q x y}, parent i = parent j → parent i ≠ parent q →
+      ListBefore paths (parent i) x y → ListBefore pieces q y x → x ∈ pieces i → y ∈ pieces j → i = j)
+    (half : HalfBridgeFree (ListBefore paths) 6) (three : BridgeFree (ListBefore paths) 3)
+    (nested : NoNestedCrossedTwoStepReturn paths pieces parent) :
+    HalfBridgeFree (ListBefore pieces) 6 := by
+  apply halfSixFree_of_earlier_nested_right_return_test parent mono
+    (fun {_ _ _} => steps) (fun {_ _ _} => disjoint) (fun {_ _ _ _ _} => together) half three
+  intro i j a c u s t v z apart same otherA otherC different outer inner enter leave first last _
+  exact nested apart same otherA otherC different outer inner enter leave (Or.inr ⟨first,last⟩)
+
 end OnlineReachabilityPreservers
