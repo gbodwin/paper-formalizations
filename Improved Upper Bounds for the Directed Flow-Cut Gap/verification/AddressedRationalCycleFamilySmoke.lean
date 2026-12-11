@@ -18,9 +18,11 @@ def main : IO Unit := do
     throw (IO.userError "the addressed pack changed the compact denominator or the aligned numerators")
   let rendered := AddressedRationalCycleFamily.family input
   let reference := RationalWeightedCycleFamily.family (RationalCycleIntegerPacking.weights input)
-  let seam := [arc (3 : Fin 4),arc (0 : Fin 4),arc (1 : Fin 4)]
+  let seamIndices : List (Fin 4) := [2,3,0]
+  let seam := seamIndices.map arc
+  let seamMass := (seamIndices.map (RationalCycleIntegerPacking.weights input)).sum
   unless rendered.1 == reference && rendered.1.length == 6 && packWork < rendered.2 &&
-      rendered.1.all (fun cut => seam.any (fun edge => decide (edge ∈ cut))) do
+      decide (1 ≤ seamMass) && rendered.1.all (fun cut => seam.any (fun edge => decide (edge ∈ cut))) do
     throw (IO.userError "the addressed chain changed the six-cut fixture or the wraparound demand")
   IO.println s!"PASS addressed denominator 373 and six ordered cuts, pack {packWork}, packed construction {rendered.2}"
   let small : Vector Fraction 3 := #v[word (1/5),word (1/5),word (1/5)]
