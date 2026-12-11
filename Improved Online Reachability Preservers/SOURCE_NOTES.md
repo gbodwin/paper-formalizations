@@ -4495,7 +4495,7 @@ each block has the same band eligibility.
 · [Absorb the starting ranks into the origins](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L60)
 · [Padded four-cycle excludes every half-bridge](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L61)
 · [No three-bridge corner](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L210)
-· [Exact reduction of the source debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L472).
+· [Exact reduction of the source debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleCases.lean#L503).
 
 On this four-cycle, the minimum debit over all origins and signs
 is 394 with rowwise tolerances and 483 with a shared tolerance.
@@ -4575,6 +4575,19 @@ bound requires band coverage of every opposite comparison.
 · [Four-cycle width bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricCycleObstruction.lean#L118)
 · [Sharp alternating full-cover debit bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricLower.lean#L224)
 · [Full cover at debit 320](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricLower.lean#L252).
+
+On the alternating width-ten cycle, the individually charged
+comparisons in a block pay enough to buy its shorter fitting band.
+Each source can therefore replace its band and individual repairs
+by bands covering both incident blocks, with no greater debit.
+The width lower bound and attaining choice give an exact optimizer
+minimum of 320 over all origins and alternating signs, with
+individual exceptions allowed.
+
+[Exchange individual charges for fitting bands](OnlineReachabilityPreservers/HalfSixShiftedReflectionAsymmetricBandExchange.lean#L49)
+· [Replace mixed repairs by full coverage](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L68)
+· [Lower bound with exceptions](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L105)
+· [Exact alternating minimum](OnlineReachabilityPreservers/HalfSixShiftedReflectionCycleAsymmetricOptimal.lean#L122).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

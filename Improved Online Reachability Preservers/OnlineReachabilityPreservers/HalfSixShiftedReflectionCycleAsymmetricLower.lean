@@ -62,7 +62,7 @@ private theorem cycleLabel_rank_sum (e : Fin 4) (a : Fin 16) :
   have small := a.isLt
   omega
 
-private theorem cycleLabel_forward_fits_iff (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
+theorem cycleLabel_forward_fits_iff (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (head tail : Fin 4 → ℕ) (e : Fin 4) (a b : Fin 16) (ordered : a < b)
     (different : s (cycleEdges e).1 ≠ s (cycleEdges e).2) :
     let i := (cycleEdges e).1
@@ -96,7 +96,7 @@ private theorem cycleLabel_forward_fits_iff (o : Fin 4 → Fin 10) (s : Fin 4 �
     halfSixOppositeCaseFitsAsymmetricBand_iff_of_equal_gap paddedCycleRows o s head tail
       i j (cycleLabel e a) (cycleLabel e b) (by decide) different forward reverse equalGap
 
-private theorem cycleLabel_backward_fits_iff (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
+theorem cycleLabel_backward_fits_iff (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (head tail : Fin 4 → ℕ) (e : Fin 4) (a b : Fin 16) (ordered : a < b)
     (different : s (cycleEdges e).1 ≠ s (cycleEdges e).2) :
     let i := (cycleEdges e).1
@@ -206,7 +206,7 @@ private theorem paddedCycle_asymmetricBand_all_sources (i : Fin 4) :
   · exact ⟨_, last.1, rfl⟩
   · exact ⟨_, last.2, rfl⟩
 
-private theorem paddedCycleAsymmetricBandDebit_all_eq (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
+theorem paddedCycleAsymmetricBandDebit_all_eq (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (head tail : Fin 4 → ℕ) :
     halfSixAsymmetricBandRepairDebit paddedCycleRows o s head tail 0 (fun _ => True) =
       ∑ i, min 10 (head i + tail i) * (paddedCycleRows i).length := by

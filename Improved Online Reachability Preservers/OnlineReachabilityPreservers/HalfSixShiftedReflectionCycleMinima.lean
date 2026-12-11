@@ -7,7 +7,7 @@ namespace PaddedReflectionCycle
 open Finset
 open scoped BigOperators Classical
 
-private def cycleEdgeCharge (residue : ℕ) : ℕ :=
+def cycleEdgeCharge (residue : ℕ) : ℕ :=
   let d := min residue (10 - residue)
   d * (110 - 11 * d)
 
@@ -156,7 +156,7 @@ private theorem cycleBlockDebit_eq_normalized (o : Fin 4 → Fin 10) (s : Fin 4 
   intro b hb
   rw [dite_eq_left (mem_range.mp hb)]
 
-private theorem cycleBlockDebit_eq_cycleEdgeCharge (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
+theorem cycleBlockDebit_eq_cycleEdgeCharge (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (e : Fin 4) (opposite : s (cycleEdges e).1 ≠ s (cycleEdges e).2) :
     cycleBlockDebit o s e = cycleEdgeCharge (cycleResidue o e) := by
   rw [cycleBlockDebit_eq_normalized, normalizedBlockDebit_opposite _ _ _ _ opposite]
@@ -171,10 +171,10 @@ private theorem cycleBlockDebit_lower_of_sameSign (o : Fin 4 → Fin 10) (s : Fi
   rw [cycleBlockDebit_eq_normalized, ← same]
   apply reverseBlockSumAtEqualSign_lower
 
-private def sourceEdges (i : Fin 4) : Fin 4 × Fin 4 :=
+def sourceEdges (i : Fin 4) : Fin 4 × Fin 4 :=
   ![(0,1), (0,2), (2,3), (1,3)] i
 
-private theorem cycleSelectedEdgeDebit_eq_two
+theorem cycleSelectedEdgeDebit_eq_two
     (o : Fin 4 → Fin 10) (s : Fin 4 → Bool) (i : Fin 4) (Q : Fin 4 → Prop) :
     let a := (sourceEdges i).1
     let b := (sourceEdges i).2

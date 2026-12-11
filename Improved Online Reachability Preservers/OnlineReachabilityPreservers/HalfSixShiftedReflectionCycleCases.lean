@@ -438,7 +438,7 @@ noncomputable def cycleSelectedEdgeDebit (o : Fin 4 → Fin 10) (s : Fin 4 → B
 
 private theorem paddedCycleCase_filtered_sum (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (source : Fin 4) (P : PaddedCase → Prop) (Q : Fin 4 → Prop)
-    (corresponds : ∀ e d a b, P (paddedCycleCase (e,d,a,b)) ↔ Q e) :
+    (corresponds : ∀ e d a b, a < b → (P (paddedCycleCase (e,d,a,b)) ↔ Q e)) :
     (∑ z ∈ (halfSixSignedOppositeCases paddedCycleRows).filter (fun z => z.1 = source ∧ P z),
       halfSixSignedOppositePairDebitOn paddedCycleRows o s {z}) =
       cycleSelectedEdgeDebit o s source Q := by
@@ -452,9 +452,22 @@ private theorem paddedCycleCase_filtered_sum (o : Fin 4 → Fin 10) (s : Fin 4 �
           then halfSixSignedOppositePairDebitOn paddedCycleRows o s {paddedCycleCase (e,d,a,b)}
           else 0) else 0) =
         if (cycleDirections e d).1 = source ∧ Q e then cycleBlockDebit o s e else 0 := by
-    simp only [paddedCycleCase_charge, corresponds]
-    by_cases chosen : (cycleDirections e d).1 = source ∧ Q e <;>
-      simp [paddedCycleCase, cycleBlockDebit, chosen]
+    calc
+      _ = ∑ a : Fin 16, ∑ b : Fin 16, if a < b then
+          (if (cycleDirections e d).1 = source ∧ Q e then cycleRankCharge o s e a b else 0) else 0 := by
+        apply sum_congr rfl
+        intro a _
+        apply sum_congr rfl
+        intro b _
+        by_cases ordered : a < b
+        · rw [ite_eq_left ordered, ite_eq_left ordered, paddedCycleCase_charge]
+          have same : ((paddedCycleCase (e,d,a,b)).1 = source ∧ P (paddedCycleCase (e,d,a,b))) ↔
+              ((cycleDirections e d).1 = source ∧ Q e) := and_congr_right' (corresponds e d a b ordered)
+          exact if_congr same rfl rfl
+        · rw [ite_eq_right ordered, ite_eq_right ordered]
+      _ = _ := by
+        by_cases chosen : (cycleDirections e d).1 = source ∧ Q e <;>
+          simp [cycleBlockDebit, chosen]
   simp only [expand, Fintype.sum_bool, cycleDirections, Bool.false_eq_true, ite_false, ite_true,
     Prod.swap]
   have apart : (cycleEdges e).1 ≠ (cycleEdges e).2 := by
@@ -465,6 +478,24 @@ private theorem paddedCycleCase_filtered_sum (o : Fin 4 → Fin 10) (s : Fin 4 �
   · simp [first,second]
   · simp [first,second]
   · simp [first,second]
+
+/-- Sum the charges of selected cases at one source, when a property
+of cases agrees with an edge property on each orientation of the block. -/
+theorem paddedCycleCase_charge_sum_of_edge_property
+    (o : Fin 4 → Fin 10) (s : Fin 4 → Bool) (source : Fin 4)
+    (P : Fin 4 × Fin 4 × Fin 69 × Fin 69 → Prop) (Q : Fin 4 → Prop)
+    (forward : ∀ (e : Fin 4) (a b : Fin 16), a < b →
+      (P ((cycleEdges e).1, (cycleEdges e).2, cycleLabel e a, cycleLabel e b) ↔ Q e))
+    (backward : ∀ (e : Fin 4) (a b : Fin 16), a < b →
+      (P ((cycleEdges e).2, (cycleEdges e).1, cycleLabel e b, cycleLabel e a) ↔ Q e)) :
+    (∑ z ∈ (halfSixSignedOppositeCases paddedCycleRows).filter (fun z => z.1 = source ∧ P z),
+      halfSixSignedOppositePairDebitOn paddedCycleRows o s {z}) =
+    cycleSelectedEdgeDebit o s source Q := by
+  apply paddedCycleCase_filtered_sum
+  intro e d a b ordered
+  cases d
+  · exact forward e a b ordered
+  · exact backward e a b ordered
 
 /-- The optimizer at a source row reduces exactly to a sum of incident
 block charges. At the prescribed tolerance, every comparison in a block
@@ -482,12 +513,12 @@ theorem paddedCycleSourceDebit_eq (o : Fin 4 → Fin 10) (s : Fin 4 → Bool)
     (∑ z ∈ cases.filter (fun z => z.1 = source ∧ fit z), cost z) +
     (∑ z ∈ cases.filter (fun z => z.1 = source ∧ ¬fit z), cost z) = _
   dsimp only [fit, cases, cost]
-  rw [paddedCycleCase_filtered_sum o s source _ (cycleEdgeFits o s T) (paddedCycleCase_fit o s T)]
+  rw [paddedCycleCase_filtered_sum o s source _ (cycleEdgeFits o s T) (fun e d a b _ => paddedCycleCase_fit o s T e d a b)]
   apply congrArg (min (min 10 (2 * T) * (paddedCycleRows source).length)
     (cycleSelectedEdgeDebit o s source (cycleEdgeFits o s T)) + ·)
   refine Eq.trans ?_ (paddedCycleCase_filtered_sum o s source (fun z => ¬fit z)
     (fun e => ¬cycleEdgeFits o s T e)
-    (fun e d a b => not_congr (paddedCycleCase_fit o s T e d a b)))
+    (fun e d a b _ => not_congr (paddedCycleCase_fit o s T e d a b)))
   apply sum_congr _ (fun _ _ => rfl)
   ext z
   simp only [mem_filter, fit]
