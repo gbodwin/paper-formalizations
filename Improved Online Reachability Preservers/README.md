@@ -4691,6 +4691,19 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact charge of a long reversed block](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L149)
   · [Sufficient payment of the shorter band](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedBlocks.lean#L191).
 
+  The same exact block charge holds in either sign direction. A consecutive
+  reversed block in two actual rows has an injective map from its increasing
+  rank pairs to the opposite comparisons on the source. All of those pairs
+  have the block's reflected threshold. If \(2\ell\le(2m-L)(L-d)\), where
+  \(\ell\) is the source row length, this block alone pays for its threshold
+  group. Under the equal-gap and opposite-sign hypotheses, one such block
+  at every realized source threshold suffices to attain the mixed minimum
+  with full bands.
+
+  [Exact block charge in either sign direction](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedGroupDebit.lean#L35)
+  · [Payment by an actual reversed block](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedGroupDebit.lean#L79)
+  · [Full-band optimum from long reversed blocks](OnlineReachabilityPreservers/HalfSixShiftedReflectionReversedGroupDebit.lean#L165).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
