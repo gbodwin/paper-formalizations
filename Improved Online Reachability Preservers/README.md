@@ -4,6 +4,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
 ## Checked results
 
+- [Half-five cleaning at the unrestricted maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L162) preserves both original budgets and all four original-average caps with retention of at least M/2000.
+
 - [`forwardPath_spec`](OnlineReachabilityPreservers/Growth.lean) proves the
   forward path specification, including priority for previously purchased edges.
   The reachability computation is exact. Each path search uses at most `n` steps.
@@ -2075,7 +2077,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   half-five-preserving shift of the full input requires at least
   \(2704H\) labels, exceeding the three-halves allowance of \(2688H\).
   This bounds the unchanged-incidence shift method. The general
-  half-five cleaning assertion remains open.
+  half-five cleaning theorem below permits deletions.
   [Original template exclusion](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L248)
   · [Active petals require an auxiliary cut](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L467)
   · [Local copy lower bound](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L562)
@@ -2107,7 +2109,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   Adding a multiple of the width to a vertex offset only relabels
   that vertex's copies, so arbitrary offsets give the same impossibility.
   The obstruction applies to shifted splitting with every incidence
-  retained. The unrestricted half-five cleaning claim remains open.
+  retained. The unrestricted half-five theorem below permits deletions.
   [Half-five exclusion in the shared core](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L94)
   · [Exact helper arrival ranks](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L285)
   · [Counting obstruction at width 51](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L491)
@@ -2376,8 +2378,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   satisfies the two factor-four starting-average upper caps and the
   lower caps \(aM/n\) and \(bM/p\).
   This allows two coefficients \(7/30\), or \(1/4\) and \(13/60\).
-  Both indexed and literal versions hold. The unrestricted exact lower
-  coefficients \(a=b=1/4\) remain open at half cutoff five.
+  Both indexed and literal versions hold. The weighted packing proof below gives all four original caps at half cutoff five.
   [Indexed witness](OnlineReachabilityPreservers/HalfFiveStartingLowerCaps.lean#L30)
   · [Literal witness](OnlineReachabilityPreservers/HalfFiveStartingLowerCaps.lean#L49).
 - Integer degrees and lengths recover all four exact starting caps for
@@ -6165,8 +6166,7 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   reversed block together in each triangle. Removing their reversals
   costs at least \(c-1\) out of \(6c\) incidences there.
   With \(c\ge 8\), every two-class sublist repair retains less than \(6M/7\).
-  The general existence of a cleaned witness at half cutoff five
-  remains open.
+  The weighted packing proof below gives all four original caps at half cutoff five.
   [Dense repair obstruction](OnlineReachabilityPreservers/HalfBridgeDenseRepairObstruction.lean#L50).
 
   With complete row graphs in place of triangles, the repair can
@@ -8460,7 +8460,7 @@ and kernel replay.
 
 The companion PaperLab includes an interactive trace and a source-linked
 proof map. Unrestricted half-bridge cleaning at the original averages
-remains open from cutoff five. At the witness's own averages it remains
+remains open from cutoff six. At the witness's own averages it remains
 open from cutoff six. For positive budgets and \(k\ge2\), full cleaning
 with the original averages now holds when \(4k\ge3\min(n,p)\).
 It also holds when \(n\le p\) and \(5k\ge3n\), or when the original mass
@@ -16873,8 +16873,7 @@ sharing seven labels. In the long-mean case, this charge gives
 There is no bound on the original mean row length. Both witnesses keep
 the original vertex and row budgets, all four original-average caps,
 and at least \(M/2000\) incidences. The distinct nonempty witness also
-assumes distinct input rows. The unrestricted cutoff-five case at
-original averages remains open.
+assumes distinct input rows. The weighted packing proof below gives all four original caps at half cutoff five.
 
 [Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
 · [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
@@ -16896,8 +16895,7 @@ original-average caps, and retain at least \(M/2000\) provided
 \(256X_7\le p\) when \(M\le72p\), or
 \(32X_6+416X_7\le M+224p\) when \(M>72p\). The distinct nonempty form
 also assumes distinct input rows. Individual opposite overlaps can have
-any size under these total-excess conditions. The unrestricted cutoff-five
-case at original averages remains open.
+any size under these total-excess conditions. The weighted packing proof below gives all four original caps at half cutoff five.
 
 [Clip oversized opposite overlaps](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L16)
 · [Deduct the upper tail from the lower charge](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L107)
@@ -16906,8 +16904,8 @@ case at original averages remains open.
 
 ### Interior reversals and unrestricted partner repair
 
-At a fixed label, join two rows when their common labels extend to both
-sides of that label. Under half-bridge exclusion through four, each edge
+For simple rows, join two rows at a fixed label when they have reversed
+comparisons on both sides of that label. Under half-bridge exclusion through four, each edge
 has a leaf endpoint. Otherwise the two outer rows of a three-edge walk
 would each have to arrive before the other. This uses the interior condition
 on all three edges. The graph of all opposite partners can contain squares.
@@ -16920,10 +16918,36 @@ on active pairs is at most B by double counting, so their potential (sum
 of common counts minus one per active pair) is at most 5B/6.
 
 For original mass M and T nonempty rows, the resulting ordered sublists
-have unique opposite partners at every cell. Their mass K and remaining
+have at most one opposite partner at every retained cell. Their mass K and remaining
 potential F satisfy **26K ≥ 14M + 7T + 13F**, with no bound on overlaps.
-This proves the repair step for half-five. Fitting both original budgets
-with the required upper and lower caps remains a separate step.
+This proves the repair step for half-five. The weighted packing argument below
+then fits both original budgets and all four caps.
 
 [Interior obstruction](OnlineReachabilityPreservers/HalfFiveInteriorReverse.lean#L102)
 · [Repair with residual credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L759)
+
+### Lemma 23 at half cutoff five with original averages
+
+For positive budgets n and p, consider indexed simple rows excluding
+half bridges through five with mass M at least both budgets. There is
+a witness on at most n vertices and p rows, still excluding half bridges
+through five, of mass between M/2000 and M. Every degree lies between
+M/(4n) and 4M/n and every length between M/(4p) and 4M/p. The indexed
+maximum satisfies the density hypotheses. For distinct nonempty input
+rows the witness can also be taken distinct and nonempty.
+
+[Indexed theorem](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L79) · [Distinct nonempty rows](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L144) · [Unrestricted maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L162)
+
+After the interior-reversal repair, let K be the retained mass and F the
+remaining overlap potential. For 61K ≥ 34M, the earlier sequential fitting
+bound applies. Otherwise, count each partnered label twice for packing
+only. The total load W is at most K + 4F, so 13W + 56M ≤ 117K. Pack
+constrained labels first and fill gaps with singletons. At most one piece
+per original row has load below the width. The actual pieces retain
+their original order and synchronized opposite cuts. Trimming by load
+loses at most W²/(15M) actual incidences, leaving at least 14M/27 for
+the degree fit and the two lower caps. The low-density case uses the
+existing all-cutoff construction. No bound on individual or total overlaps
+is required. Earlier obstructions to specific splitting rules still apply.
+
+[Packing lemma](OnlineReachabilityPreservers/HalfFiveWeightedPartition.lean#L87) · [Synchronized cuts](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L582) · [Load charge](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L15)

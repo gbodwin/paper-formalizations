@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.HalfFiveBoundedLocalPartners
+import OnlineReachabilityPreservers.HalfFiveWeightedPartition
 
 /-! Half-five cleaning with one opposite partner per vertex.
 Support cohorts can exceed the width. Their shared ordering gives
@@ -571,5 +571,72 @@ theorem split_of_local_opposite_partners_with_linked_vertices {n p L : ℕ}
   intro i j x y same left right link
   exact together same left right
     (linkedAlignedPathVertices_eq ⟨members left,same.symm ▸ members right,Or.inr (Or.inr link)⟩)
+
+/-- Occupied labels that have an opposite partner on another row. -/
+noncomputable def partneredLabels {n p : ℕ} (rows : Fin p → List (Fin n)) (i : Fin p) : Finset (Fin n) := by
+  classical
+  exact (rows i).toFinset.filter fun x => ∃ j, OppositeAtVertex rows x i j
+
+/-- Double-count partnered labels for the load profile only. The actual
+pieces still partition the original incidences and obey the same width. -/
+theorem split_of_weighted_opposite_partners {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ HalfBridgeFree (Before pieces) 5 ∧
+      UniqueOppositePartnersAtVertices pieces ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      ∃ load : (Σₗ i : Fin p, Fin (sizes i)) → ℕ, (∀ i, (pieces i).length ≤ load i) ∧
+        (∑ i, load i) ≤ (∑ i, (rows i).length) + ∑ i, (partneredLabels rows i).card ∧
+        ({i ∈ univ | load i < L} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let heavy := partneredLabels rows
+  let links (i : Fin p) (x y : Fin n) :=
+    x ∈ heavy i ∧ y ∈ heavy i ∧ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y
+  have pools (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups ∧
+      ∀ a ∈ groups, ∀ b ∈ groups, cellLoad (heavy i) a < L → cellLoad (heavy i) b < L → a = b := by
+    have sub : heavy i ⊆ (rows i).toFinset := filter_subset _ _
+    apply weighted_partition positive sub
+    apply CappedPathPartition.of_labels _ _ (oppositeChunkKey rows L i) _ _ (fun _ _ h => h)
+    rintro ⟨key,rank⟩
+    refine le_trans (card_le_card ?_) (orderBlock_card (localOppositeCohortSet rows i key) positive rank)
+    intro x hx
+    obtain ⟨on,eq⟩ := mem_filter.mp hx
+    exact (mem_oppositeChunk rows L i key rank x).mpr ⟨List.mem_toFinset.mp (sub on),eq⟩
+  obtain ⟨sizes,pieces,simplePieces,safe,width,mass,profile⟩ :=
+    split_of_weighted_capped_path_partitions simple links heavy pools
+      (fun _ pieces => HalfBridgeFree (Before pieces) 5 ∧ UniqueOppositePartnersAtVertices pieces)
+      (fun sizes pieces pieceSimple width members covers steps apart together => by
+        have parentMono : Monotone (fun (i : Σₗ i : Fin p, Fin (sizes i)) => i.fst) := by
+          intro i j h
+          rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
+          · exact hlt.le
+          · exact eq.le
+        have aligned : AlignedOppositePieces rows pieces (fun j => j.fst) := by
+          apply alignedOppositePieces_of_packed_chunks rows (fun _ h => free (h.trans (by decide)))
+            unique positive width (fun {_ _} h => covers h)
+          intro a b x y parent xa yb eq
+          have key : localOppositeCohort rows a.fst x = localOppositeCohort rows a.fst y :=
+            congrArg Prod.fst eq
+          have left := members xa
+          have right : y ∈ rows a.fst := parent.symm ▸ members yb
+          by_cases hx : ∃ j, OppositeAtVertex rows x a.fst j
+          · obtain ⟨j,hj⟩ := hx
+            have hy := oppositeAtVertex_of_cohort (key.symm.trans (localOppositeCohort_partner unique hj))
+            exact together parent xa yb ⟨mem_filter.mpr ⟨List.mem_toFinset.mpr left, j,hj⟩,
+              mem_filter.mpr ⟨List.mem_toFinset.mpr right,j,hy⟩,eq⟩
+          · have same : x = y := by
+              unfold localOppositeCohort at key
+              rw [dite_eq_right hx] at key
+              split at key
+              · contradiction
+              · exact Sum.inr.inj key
+            exact Classical.byContradiction fun ne => apart ne parent xa (same.symm ▸ yb)
+        exact ⟨halfFive_of_alignedOppositePieces free pieceSimple parentMono
+            (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d) aligned,
+          uniqueOppositePartnersAtVertices_of_disjoint_pieces unique
+            (fun {_ _ _} h => steps h) (fun {_ _ _} a b c d => apart a b c d)⟩)
+  exact ⟨sizes,pieces,simplePieces,safe.1,safe.2,width,mass,profile⟩
 
 end OnlineReachabilityPreservers

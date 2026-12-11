@@ -1516,7 +1516,7 @@ auxiliary label. Together with the occupied center copies, a
 half-five-preserving shift of the full input requires at least
 \(2704H\) labels, exceeding the three-halves allowance of \(2688H\).
 This bounds the unchanged-incidence shift method. The general
-half-five cleaning assertion remains open.
+half-five cleaning theorem below permits deletions.
 [Original template exclusion](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L248)
 · [Active petals require an auxiliary cut](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L467)
 · [Local copy lower bound](OnlineReachabilityPreservers/HalfFiveSharedTerminalShiftAudit.lean#L562)
@@ -1550,7 +1550,7 @@ of length 32, and raises the original length width to 128.
 Adding a multiple of the width to a vertex offset only relabels
 that vertex's copies, so arbitrary offsets give the same impossibility.
 The obstruction applies to shifted splitting with every incidence
-retained. The unrestricted half-five cleaning claim remains open.
+retained. The unrestricted half-five theorem below permits deletions.
 [Half-five exclusion in the shared core](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L94)
 · [Exact helper arrival ranks](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L285)
 · [Counting obstruction at width 51](OnlineReachabilityPreservers/HalfFiveSharedHelperShiftAudit.lean#L491)
@@ -2602,8 +2602,7 @@ condition under both splits of that family. Restricting to a quarter of
 each support leaves room for the copies. The output has both original
 budgets, at least \(M/392\) of the unrestricted indexed maximum, and all
 four factor-four caps relative to its own averages. This uses the
-averages in the statement of the cited cleaning lemma. The proof's
-original-average version remains open at unrestricted half cutoff five.
+averages in the statement of the cited cleaning lemma. The weighted packing proof below gives all four original caps at half cutoff five.
 [Half-five output-average cleaning](OnlineReachabilityPreservers/HalfFiveAverageCleaning.lean)
 · [Cited Bridge Girth cleaning statement](https://arxiv.org/pdf/2212.11944v4#page=15).
 
@@ -2648,7 +2647,7 @@ is \(124aMp+4p^2<27M^2+54Mp\). It bounds the vertex peeling charge
 by \(M/4\) and uses the exact row charge \(ap\). With \(M>5p\),
 \(620ap\le135M+266p\) implies the quadratic test. That inequality
 holds throughout the mean-length intervals \([82/5,20]\) and
-\([21,24]\). General half-five cleaning remains open.
+\([21,24]\). The weighted packing theorem below handles general half-five cleaning.
 [Positive crop margin](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L13)
 · [Half-five quadratic test](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L73)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/HalfFivePositiveCrop.lean#L125).
@@ -9924,8 +9923,7 @@ sharing seven labels. In the long-mean case, this charge gives
 There is no bound on the original mean row length. Both witnesses keep
 the original vertex and row budgets, all four original-average caps,
 and at least \(M/2000\) incidences. The distinct nonempty witness also
-assumes distinct input rows. The unrestricted cutoff-five case at
-original averages remains open.
+assumes distinct input rows. The weighted packing proof below gives all four original caps at half cutoff five.
 
 [Exact initial-potential repair](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L560)
 · [Repair with nonempty-row credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L607)
@@ -9947,8 +9945,7 @@ original-average caps, and retain at least \(M/2000\) provided
 \(256X_7\le p\) when \(M\le72p\), or
 \(32X_6+416X_7\le M+224p\) when \(M>72p\). The distinct nonempty form
 also assumes distinct input rows. Individual opposite overlaps can have
-any size under these total-excess conditions. The unrestricted cutoff-five
-case at original averages remains open.
+any size under these total-excess conditions. The weighted packing proof below gives all four original caps at half cutoff five.
 
 [Clip oversized opposite overlaps](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L16)
 · [Deduct the upper tail from the lower charge](OnlineReachabilityPreservers/HalfFiveThresholdOverlapClipping.lean#L107)
@@ -9957,8 +9954,8 @@ case at original averages remains open.
 
 ### Interior reversals and unrestricted partner repair
 
-At a fixed label, join two rows when their common labels extend to both
-sides of that label. Under half-bridge exclusion through four, each edge
+For simple rows, join two rows at a fixed label when they have reversed
+comparisons on both sides of that label. Under half-bridge exclusion through four, each edge
 has a leaf endpoint. Otherwise the two outer rows of a three-edge walk
 would each have to arrive before the other. This uses the interior condition
 on all three edges. The graph of all opposite partners can contain squares.
@@ -9971,10 +9968,36 @@ on active pairs is at most B by double counting, so their potential (sum
 of common counts minus one per active pair) is at most 5B/6.
 
 For original mass M and T nonempty rows, the resulting ordered sublists
-have unique opposite partners at every cell. Their mass K and remaining
+have at most one opposite partner at every retained cell. Their mass K and remaining
 potential F satisfy **26K ≥ 14M + 7T + 13F**, with no bound on overlaps.
-This proves the repair step for half-five. Fitting both original budgets
-with the required upper and lower caps remains a separate step.
+This proves the repair step for half-five. The weighted packing argument below
+then fits both original budgets and all four caps.
 
 [Interior obstruction](OnlineReachabilityPreservers/HalfFiveInteriorReverse.lean#L102)
 · [Repair with residual credit](OnlineReachabilityPreservers/HalfFiveDynamicOppositeRepair.lean#L759)
+
+### Lemma 23 at half cutoff five with original averages
+
+For positive budgets n and p, consider indexed simple rows excluding
+half bridges through five with mass M at least both budgets. There is
+a witness on at most n vertices and p rows, still excluding half bridges
+through five, of mass between M/2000 and M. Every degree lies between
+M/(4n) and 4M/n and every length between M/(4p) and 4M/p. The indexed
+maximum satisfies the density hypotheses. For distinct nonempty input
+rows the witness can also be taken distinct and nonempty.
+
+[Indexed theorem](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L79) · [Distinct nonempty rows](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L144) · [Unrestricted maximum](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L162)
+
+After the interior-reversal repair, let K be the retained mass and F the
+remaining overlap potential. For 61K ≥ 34M, the earlier sequential fitting
+bound applies. Otherwise, count each partnered label twice for packing
+only. The total load W is at most K + 4F, so 13W + 56M ≤ 117K. Pack
+constrained labels first and fill gaps with singletons. At most one piece
+per original row has load below the width. The actual pieces retain
+their original order and synchronized opposite cuts. Trimming by load
+loses at most W²/(15M) actual incidences, leaving at least 14M/27 for
+the degree fit and the two lower caps. The low-density case uses the
+existing all-cutoff construction. No bound on individual or total overlaps
+is required. Earlier obstructions to specific splitting rules still apply.
+
+[Packing lemma](OnlineReachabilityPreservers/HalfFiveWeightedPartition.lean#L87) · [Synchronized cuts](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L582) · [Load charge](OnlineReachabilityPreservers/FrozenHalfFiveCleaning.lean#L15)
