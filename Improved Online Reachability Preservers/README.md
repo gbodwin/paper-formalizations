@@ -14974,6 +14974,20 @@ minima. The formulas expose both budgets for equitable splitting.
 [Equitable path sublists and per-endpoint counts](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L195)
 · [Exact occupied support counts and bridge exclusion](OnlineReachabilityPreservers/BalancedIncidenceLayerPaths.lean#L263).
 
+If the two sums of occupied counts fit the original budgets, remove
+the unused labels and empty rows. This preserves incidence mass,
+degrees of retained vertices, lengths of retained rows, and the
+supplied bridge exclusion. For each original positive count \(m\),
+the positive copies have local counts in
+\([\max(1,\lfloor m/c\rfloor),\lceil m/c\rceil]\). If these intervals
+fit the starting-average caps, the compacted output meets those four
+caps and retains the entire selected mass. For cutoff at least two
+and starting average length strictly above four, every retained row has
+length at least two and the rows are distinct. The occupied count
+and interval conditions are hypotheses for this cleaning.
+[Exact degree after discarding unused support](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L13)
+· [Cleaning under the occupied count and cap conditions](OnlineReachabilityPreservers/EquitableFrozenLayers.lean#L64).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
