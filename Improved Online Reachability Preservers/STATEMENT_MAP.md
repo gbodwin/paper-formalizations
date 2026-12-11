@@ -6222,7 +6222,28 @@ block width, and both budgets give the retention criterion.
 [Assign signs and pair residues along the auxiliary order](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L13)
 · [Order a finite acyclic graph](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L188)
 · [Align phases for acyclic opposite comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L232)
-· [Cleaning with the sparse row and retention budgets](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L248).
+· [Cleaning with the sparse row and retention budgets](OnlineReachabilityPreservers/HalfSixShiftedReflectionForestOffsets.lean#L300).
+
+Any signed phase comparison has a positive-phase
+representative. For a row with negative sign, reflect the
+end residue to get the new start, then preserve the original
+rank span. Exact common-phase counts then give the number
+of forward crossings with a surviving reverse, for arbitrary
+fixed signs and origins. The count is bounded by the excess
+of the clipped forward span plus the cyclic distance between
+the two transformed start residues. Short protected corners
+are covered by the boundary band. Mark the first incidence of
+each long crossed corner or active opposite pair. The band
+count and these case counts bound the total erasures over
+the signed cycle. Together with the sparse row bounds and
+rounded support fees, this gives an output-average cleaning
+criterion for the supplied phase choices.
+
+[Exact signed opposite-pair count](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L75)
+· [Bound by spans and cyclic distance](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L121)
+· [Cover all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L185)
+· [Total signed-phase erasure bound](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L239)
+· [Cleaning with imperfect alignment](OnlineReachabilityPreservers/HalfSixShiftedReflectionPairCounts.lean#L291).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

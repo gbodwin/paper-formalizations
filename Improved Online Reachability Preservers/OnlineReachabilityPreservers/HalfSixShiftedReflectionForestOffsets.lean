@@ -243,6 +243,58 @@ theorem exists_halfSixOppositeReflectionAligned_of_acyclic {n r L : ℕ}
     exact reflected (order i) (order j) (order.injective.ne ordered.ne)
 
 
+/-- A bound on the total erasures over a finite cycle of fitted
+shifted covers gives an average debit with fixed rounded fees. -/
+theorem regularization_list_output_average_half_six_of_shifted_cover_sum
+    {n p r L D retention : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (positive : 0 < L)
+    (phase : Fin L → Fin r → Fin L) (masks : Fin L → Finset (Fin r × Fin n)) (E : ℕ)
+    (covers : ∀ s, HalfSixJointPhaseCover rows (phase s) (masks s))
+    (erasures : (∑ s : Fin L, (masks s).card) ≤ E)
+    (rowSupport : 3 * (univ.filter fun i => rows i ≠ []).card ≤ p)
+    (mass : 3 * (∑ i, (rows i).length) ≤ L * p)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (debit : let M := ∑ i, (rows i).length
+      let C := ((D - 1) / 4) * n + ((L - 1) / 4) * p
+      (M : ℚ) + (retention : ℚ) * ((E : ℚ) / L + (C : ℚ)) ≤ (retention * M : ℕ)) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ retention * (∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      listOutputAverageCaps clean := by
+  let M := ∑ i, (rows i).length
+  let C := ((D - 1) / 4) * n + ((L - 1) / 4) * p
+  have fits (s : Fin L) :
+      (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (phase s i).val) (masks s)).card ≤ p :=
+    (maskedShiftedHalfSixOccupied_card_le_raw rows _ (masks s)).trans
+      (shiftedHalfSix_every_phase_fits_sparse_row_support rows simple positive (phase s) rowSupport mass)
+  have cost (s : Fin L) :
+      (halfSixMinimumAdaptiveFittingCharge rows p (phase s) : ℚ) ≤ ((masks s).card : ℚ) + (C : ℚ) := by
+    have minimum := halfSixMinimumAdaptiveFittingCharge_le rows p (phase s) (covers s) (fits s)
+    have fixed := halfSixAdaptiveSurvivingCharge_le_fixed rows simple positive (phase s) (masks s) degree
+    have labelFit : (maskedShiftedHalfSixVertices rows (L := L) (fun i => (phase s i).val)
+        (masks s)).card ≤ n := by
+      exact (card_le_univ (maskedShiftedHalfSixVertices rows (L := L) (fun i => (phase s i).val)
+        (masks s))).trans_eq (Fintype.card_fin n)
+    have fees := Nat.add_le_add (Nat.mul_le_mul_left ((D - 1) / 4) labelFit)
+      (Nat.mul_le_mul_left ((L - 1) / 4) (fits s))
+    rw [← Nat.cast_add]
+    exact_mod_cast (minimum.trans fixed).trans
+      (show halfSixCoverSurvivingSupportCharge rows D (phase s) (masks s) ≤
+        (masks s).card + C by unfold halfSixCoverSurvivingSupportCharge C; omega)
+  have phases : (univ : Finset (Fin L)).Nonempty := ⟨⟨0, positive⟩, mem_univ _⟩
+  have mean := Finset.expect_le_expect (s := (univ : Finset (Fin L))) (fun s _ => cost s)
+  rw [Finset.expect_add_distrib, Finset.expect_const phases] at mean
+  have maskMean : (𝔼 s : Fin L, ((masks s).card : ℚ)) ≤ (E : ℚ) / L := by
+    rw [Fintype.expect_eq_sum_div_card, ← Nat.cast_sum, Fintype.card_fin]
+    exact div_le_div_of_nonneg_right (by exact_mod_cast erasures) (Nat.cast_nonneg L)
+  have comparison := mean.trans (add_le_add maskMean (le_refl (C : ℚ)))
+  obtain ⟨s, _, cheap⟩ := exists_le_of_expect_le phases comparison
+  apply regularization_list_output_average_half_six_of_minimum_adaptive_charge rows simple half
+    {phase s} (singleton_nonempty _)
+  rw [Finset.expect_singleton]
+  exact (add_le_add_right (mul_le_mul_of_nonneg_left cheap (Nat.cast_nonneg retention)) (M : ℚ)).trans debit
+
 /-- A sparse row support and a debit estimated from the original
 degree bound and exact boundary cost suffice for the acyclic case. -/
 theorem regularization_list_output_average_half_six_of_acyclic_reflection
@@ -269,38 +321,12 @@ theorem regularization_list_output_average_half_six_of_acyclic_reflection
   obtain ⟨origin, sign, aligned⟩ := exists_halfSixOppositeReflectionAligned_of_acyclic
     rows positive acyclic reflected
   let phase := shiftedSignedCommonHalfSixPhase origin sign
-  let seed s := halfSixShiftedBoundarySeed rows (phase s) span
-  let M := ∑ i, (rows i).length
-  let E := ∑ i, let clipped := min (min L span) (rows i).length
-    clipped * (clipped - 1) / 2 + ((rows i).length - clipped) * clipped
-  let C := ((D - 1) / 4) * n + ((L - 1) / 4) * p
-  have fits (s : Fin L) :
-      (maskedShiftedHalfSixOccupied rows (L := L) (fun i => (phase s i).val) (seed s)).card ≤ p :=
-    (maskedShiftedHalfSixOccupied_card_le_raw rows _ (seed s)).trans
-      (shiftedHalfSix_every_phase_fits_sparse_row_support rows simple positive (phase s) rowSupport mass)
-  apply regularization_list_output_average_half_six_of_signed_reflection rows simple half origin sign
-    positive span aligned short fits
-  have cost (s : Fin L) :
-      (halfSixAdaptiveSurvivingCharge rows (phase s) (seed s) : ℚ) ≤ ((seed s).card : ℚ) + (C : ℚ) := by
-    have fixed := halfSixAdaptiveSurvivingCharge_le_fixed rows simple positive (phase s) (seed s) degree
-    have labelFit : (maskedShiftedHalfSixVertices rows (L := L) (fun i => (phase s i).val)
-        (seed s)).card ≤ n := by
-      exact (card_le_univ (maskedShiftedHalfSixVertices rows (L := L) (fun i => (phase s i).val)
-        (seed s))).trans_eq (Fintype.card_fin n)
-    have fees := Nat.add_le_add (Nat.mul_le_mul_left ((D - 1) / 4) labelFit)
-      (Nat.mul_le_mul_left ((L - 1) / 4) (fits s))
-    rw [← Nat.cast_add]
-    exact_mod_cast fixed.trans (show halfSixCoverSurvivingSupportCharge rows D (phase s) (seed s) ≤
-      (seed s).card + C by unfold halfSixCoverSurvivingSupportCharge C; omega)
-  have phases : (univ : Finset (Fin L)).Nonempty := ⟨⟨0, positive⟩, mem_univ _⟩
-  have mean := Finset.expect_le_expect (s := (univ : Finset (Fin L))) (fun s _ => cost s)
-  rw [Finset.expect_add_distrib, Finset.expect_const phases] at mean
-  have exactSeed : (𝔼 s : Fin L, ((seed s).card : ℚ)) = (E : ℚ) / L := by
-    rw [Fintype.expect_eq_sum_div_card, ← Nat.cast_sum, Fintype.card_fin]
-    change ((∑ s : Fin L, (halfSixShiftedBoundarySeed rows (phase s) span).card : ℕ) : ℚ) / L = _
-    rw [sum_halfSixSignedBoundarySeed_card_eq_common,
-      sum_halfSixShiftedBoundarySeed_card_eq_row_lengths rows simple origin positive span]
-  rw [exactSeed] at mean
-  exact (add_le_add_right (mul_le_mul_of_nonneg_left mean (Nat.cast_nonneg retention)) (M : ℚ)).trans debit
+  let masks s := halfSixShiftedBoundarySeed rows (phase s) span
+  refine regularization_list_output_average_half_six_of_shifted_cover_sum rows simple half positive
+    phase masks _ (fun s => halfSixJointPhaseCover_of_signed_reflection_and_short_corners rows origin sign
+      s span aligned short) ?_ rowSupport mass degree debit
+  change (∑ s : Fin L, (halfSixShiftedBoundarySeed rows (phase s) span).card) ≤ _
+  rw [sum_halfSixSignedBoundarySeed_card_eq_common,
+    sum_halfSixShiftedBoundarySeed_card_eq_row_lengths rows simple origin positive span]
 
 end OnlineReachabilityPreservers
