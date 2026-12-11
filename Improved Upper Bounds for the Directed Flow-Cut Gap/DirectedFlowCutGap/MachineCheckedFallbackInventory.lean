@@ -35,15 +35,9 @@ private theorem candidates_nodup {n : ℕ} (A : Adjacency n) (avoid : Finset (Ed
     (candidates A avoid).Nodup :=
   ((RetainedTapeInput.allPairs_nodup n).filter _).filter _
 
-private def inspect {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) : Option (Mask n) × ℕ :=
-  let minimal := allRestored A D mask
-  (if minimal.1 then some mask else none,minimal.2+1)
-
 private def buildFrom {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (allowed : List (Edge n))
     (distinct : allowed.Nodup) : List (Mask n) × ℕ :=
-  let feasible := MachinePrunedMaskFeasibility.build A D allowed.reverse (List.nodup_reverse.mpr distinct)
-  let inspected := feasible.1.map (inspect A D)
-  (inspected.filterMap Prod.fst,feasible.2+(inspected.map Prod.snd).sum+inspected.length)
+  MachinePrunedMaskFeasibility.buildMinimal A D (allRestored A D) allowed.reverse (List.nodup_reverse.mpr distinct)
 
 def build {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) : List (Mask n) × ℕ :=
   buildFrom A D (candidates A avoid) (candidates_nodup A avoid)
@@ -53,30 +47,48 @@ def buildUsingFlags {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (excluded : 
   let finished := buildFrom A D allowed.1 (MachineCheckedInventoryArcScan.scan_nodup A excluded)
   (finished.1,allowed.2+finished.2)
 
+private def feasibleMinimal {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n)) : Bool :=
+  corridorFeasible A D X &&
+    ((RetainedTapeInput.allPairs n).filter fun e => e ∈ X).all
+      (fun e => !(corridorFeasible A D (X.erase e)))
+
 private def criterion {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) : Bool :=
-  corridorFeasible A D (toCut mask) &&
-    ((RetainedTapeInput.allPairs n).filter fun e => e ∈ toCut mask).all
-      (fun e => !(corridorFeasible A D ((toCut mask).erase e)))
+  feasibleMinimal A D (toCut mask)
+
+private theorem feasibleMinimal_accepted {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (X : Finset (Edge n))
+    (kept : feasibleMinimal A D X = true) : corridorFeasible A D X = true :=
+  (Bool.and_eq_true_iff.mp kept).1
+
+private theorem feasibleMinimal_reject {n : ℕ} (A : Adjacency n) (D : List (Edge n))
+    (X Y : Finset (Edge n)) (subset : X ⊆ Y) (strict : X ≠ Y) (accepted : corridorFeasible A D X = true) :
+    feasibleMinimal A D Y = false := by
+  have extra : ∃ e ∈ Y, e ∉ X := by
+    by_contra! allInside
+    exact strict (Finset.Subset.antisymm subset allInside)
+  obtain ⟨e,inY,notInX⟩ := extra
+  have stillContains : X ⊆ Y.erase e := by
+    intro f inX
+    exact Finset.mem_erase.mpr ⟨(fun same => notInX (same ▸ inX)),subset inX⟩
+  have result := MachinePrunedMaskFeasibility.monotone A D X (Y.erase e) stillContains accepted
+  apply Bool.eq_false_of_not_eq_true
+  intro kept
+  have restored := List.all_eq_true.mp (Bool.and_eq_true_iff.mp kept).2 e
+    (List.mem_filter.mpr ⟨RetainedTapeInput.mem_allPairs _,decide_eq_true inY⟩)
+  simp only [result,Bool.not_true,Bool.false_eq_true] at restored
 
 private theorem buildFrom_value {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (allowed : List (Edge n))
     (distinct : allowed.Nodup) : (buildFrom A D allowed distinct).1 =
       (MeasuredFallbackCutMasks.enumerate allowed.reverse).1.filter (criterion A D) := by
+  apply (List.map_inj_right (fun _ _ same => MeasuredLiteralCutMask.cut_injective same)).mp
   let raw := (MeasuredFallbackCutMasks.enumerate allowed.reverse).1
-  let accepted := fun mask : Mask n => corridorFeasible A D (toCut mask)
-  let minimal := fun mask : Mask n => (allRestored A D mask).1
-  let visited := (MachinePrunedMaskFeasibility.build A D allowed.reverse (List.nodup_reverse.mpr distinct)).1
-  have masks : visited = raw.filter accepted := by
-    apply (List.map_inj_right (fun _ _ same => MeasuredLiteralCutMask.cut_injective same)).mp
-    rw [show (raw.filter accepted).map toCut = (raw.map toCut).filter (corridorFeasible A D) from List.filter_map.symm]
-    simp only [visited,MachinePrunedMaskFeasibility.build_value,raw,MeasuredFallbackCutMasks.enumerate_cuts]
-  have inspectValue (mask : Mask n) : (inspect A D mask).1 = Option.guard minimal mask := by
-    simp only [inspect,minimal,Option.guard]
-  change (visited.map (inspect A D)).filterMap Prod.fst = raw.filter (criterion A D)
-  rw [List.filterMap_map]
-  simp only [Function.comp_def,inspectValue,List.filterMap_eq_filter (p := minimal),masks,List.filter_filter]
-  apply List.filter_congr
-  intro mask _
-  simp only [criterion,accepted,minimal,allRestored_value,Bool.and_comm]
+  have lifted : (raw.filter (criterion A D)).map toCut = (raw.map toCut).filter (feasibleMinimal A D) :=
+    (List.filter_map (p := feasibleMinimal A D)).symm
+  rw [lifted]
+  have finishValue (mask : Mask n) (accepted : corridorFeasible A D (toCut mask) = true) :
+      (allRestored A D mask).1 = feasibleMinimal A D (toCut mask) := by
+    simp only [feasibleMinimal,accepted,Bool.true_and,allRestored_value]
+  simp only [buildFrom,MachinePrunedMaskFeasibility.buildMinimal_value A D (allRestored A D) (feasibleMinimal A D)
+    (feasibleMinimal_accepted A D) (feasibleMinimal_reject A D) finishValue,raw,MeasuredFallbackCutMasks.enumerate_cuts]
 
 theorem buildUsingFlags_value {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (excluded : Adjacency n)
     (avoid : Finset (Edge n)) (saved : ∀ e : Edge n, excluded[e.1.val][e.2.val] = decide (e ∈ avoid)) :
@@ -144,11 +156,11 @@ private theorem candidates_length {n : ℕ} (A : Adjacency n) (avoid : Finset (E
     (candidates A avoid).length ≤ n*n := by
   exact (List.length_filter_le ..).trans ((List.length_filter_le ..).trans_eq (allPairs_length n))
 
-private def inspectBudget (n demandCount : ℕ) : ℕ :=
-  n*n*(restoreBudget n demandCount+1)+1
+private def restoreAllBudget (n demandCount : ℕ) : ℕ :=
+  n*n*(restoreBudget n demandCount+1)
 
-private theorem inspect_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) :
-    (inspect A D mask).2 ≤ inspectBudget n D.length := by
+private theorem allRestored_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) :
+    (allRestored A D mask).2 ≤ restoreAllBudget n D.length := by
   let rows := (RetainedTapeInput.allPairs n).map (restore A D mask)
   have each (row : Bool × ℕ) (listed : row ∈ rows) : row.2 ≤ restoreBudget n D.length := by
     obtain ⟨e,_,rfl⟩ := List.mem_map.mp listed
@@ -156,35 +168,16 @@ private theorem inspect_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (ma
   have reached := feesBound rows _ each
   have size : rows.length = n*n := by simp only [rows,List.length_map,allPairs_length]
   rw [size] at reached
-  have restored : (allRestored A D mask).2 ≤ n*n*(restoreBudget n D.length+1) := by
-    simpa only [allRestored,rows,List.length_map,allPairs_length] using reached
-  exact Nat.add_le_add_right restored _
+  simpa only [allRestored,restoreAllBudget,rows,List.length_map,allPairs_length] using reached
 
 def budget (n demandCount : ℕ) : ℕ :=
-  MachinePrunedMaskFeasibility.budget n demandCount (n*n)+2^(n*n)*(inspectBudget n demandCount+1)
+  MachinePrunedMaskFeasibility.minimalBudget n demandCount (n*n) (restoreAllBudget n demandCount)
 
 private theorem buildFrom_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (edges : List (Edge n))
     (distinct : edges.Nodup) (edgeCount : edges.length ≤ n*n) : (buildFrom A D edges distinct).2 ≤ budget n D.length := by
-  let allowed := edges.reverse
-  let masks := MachinePrunedMaskFeasibility.build A D allowed (List.nodup_reverse.mpr distinct)
-  let inspected := masks.1.map (inspect A D)
-  have allowedCount : allowed.length ≤ n*n := by
-    simpa only [allowed,List.length_reverse] using edgeCount
-  have masksCount : masks.1.length ≤ 2^(n*n) :=
-    (MachinePrunedMaskFeasibility.build_length A D allowed (List.nodup_reverse.mpr distinct)).trans
-      (Nat.pow_le_pow_right (by decide) allowedCount)
-  have count : inspected.length = masks.1.length := List.length_map _
-  have issued : masks.2 ≤ MachinePrunedMaskFeasibility.budget n D.length (n*n) :=
-    (MachinePrunedMaskFeasibility.build_paid A D allowed (List.nodup_reverse.mpr distinct)).trans
-      (MachinePrunedMaskFeasibility.budget_mono allowedCount)
-  have used := feesBound inspected (inspectBudget n D.length) (fun row listed => by
-    obtain ⟨mask,_,rfl⟩ := List.mem_map.mp listed
-    exact inspect_paid A D mask)
-  rw [count] at used
-  change masks.2+(inspected.map Prod.snd).sum+inspected.length ≤
-    MachinePrunedMaskFeasibility.budget n D.length (n*n)+2^(n*n)*(inspectBudget n D.length+1)
-  rw [Nat.add_assoc,count]
-  exact Nat.add_le_add issued (used.trans (Nat.mul_le_mul_right _ masksCount))
+  have allowedCount : edges.reverse.length ≤ n*n := by simpa only [List.length_reverse] using edgeCount
+  exact (MachinePrunedMaskFeasibility.buildMinimal_paid A D (allRestored A D) _ (allRestored_paid A D)
+    edges.reverse (List.nodup_reverse.mpr distinct)).trans (MachinePrunedMaskFeasibility.minimalBudget_mono allowedCount)
 
 theorem build_paid {n : ℕ} (A : Adjacency n) (D : List (Edge n)) (avoid : Finset (Edge n)) :
     (build A D avoid).2 ≤ budget n D.length :=

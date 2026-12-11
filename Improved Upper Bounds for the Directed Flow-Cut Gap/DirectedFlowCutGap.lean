@@ -1433,6 +1433,7 @@ import DirectedFlowCutGap.MeteredSortedLabels
 import DirectedFlowCutGap.MeteredSurplusSlots
 import DirectedFlowCutGap.MinimalInventoryAntichain
 import DirectedFlowCutGap.MinimalInventoryCuts
+import DirectedFlowCutGap.MinimalInventoryPruning
 import DirectedFlowCutGap.MinimumClosureCut
 import DirectedFlowCutGap.MinimumClosureOptimizer
 import DirectedFlowCutGap.MinimumClosureProblem

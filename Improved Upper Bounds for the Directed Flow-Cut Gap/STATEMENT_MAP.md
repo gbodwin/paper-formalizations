@@ -2117,3 +2117,8 @@ monotone original demand test. Inclusion reuses an already accepted
 completion. The addressed implementation and restoration filter preserve
 the exact ordered minimal inventory and therefore the typed and literal
 reference results. The recorded bound remains exponential in general.
+
+[Feasible prefix pruning](verification/MINIMAL_PREFIX_INVENTORY_20261211.md)
+also skips strict supersets of an already feasible selected prefix. The last
+edge reuses both known check values. The checker certifies the same ordered
+minimal mask inventory and a recorded-work bound with exponential worst case.

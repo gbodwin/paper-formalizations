@@ -25,6 +25,6 @@ def main : IO Unit := do
   let expandedCost := expanded.2 + (tests.map Prod.snd).sum
   let actual := MachineCheckedFallbackInventory.build direct demands {(0,2)}
   unless stopped.1.isEmpty && (tests.all fun row => !row.1) &&
-      stopped.2 < expandedCost && actual.1.isEmpty && actual.2 == stopped.2 do
+      stopped.2 < expandedCost && actual.1.isEmpty && actual.2 ≤ stopped.2 do
     throw (IO.userError "an unremovable direct arc did not stop the addressed search at its root")
   IO.println s!"PASS the rejected completion skips the exhaustive inventory, recorded {stopped.2} of {expandedCost} reference units"
