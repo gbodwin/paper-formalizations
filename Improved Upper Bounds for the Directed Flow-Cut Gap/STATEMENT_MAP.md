@@ -1892,3 +1892,10 @@ checks the usual original threshold graph encoding and uses one fair bit on
 acceptable inputs. The result satisfies the exact prepared law, separates
 the original threshold demands and preserves the unread suffix. Each
 marginal is bounded by the arc's weight times the original universal factor.
+
+[Addressed solver width clamp](verification/MACHINE_CLAMPED_SOURCE_CONTROLS_20261211.md)
+runs the setup's lower bound on dimension width through a fixed-address
+maximum program. It preserves the old draw bound, exponent and confidence
+count and adds the reached clamp fee. Charged original-source parsing
+retains the parsed graph and returns the clamped controls within a
+polynomial in source length and numerical confidence.
