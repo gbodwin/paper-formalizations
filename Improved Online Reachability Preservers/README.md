@@ -1011,12 +1011,12 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   with caps at their own averages retain \(M/392\) indexed or
   \(M/7056\) literal. Both budgets hold in all four results. The
   literal versions take distinct nonempty simple paths and \(k\ge2\).
-  [Projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L533)
-  · [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L712)
-  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L781)
-  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L828)
-  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L867)
-  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L894).
+  [Projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L565)
+  · [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L744)
+  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L813)
+  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L860)
+  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L899)
+  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L926).
 - The same four incidence-graph results allow short cycles. They
   require that no two edge-disjoint cycles through a common row or
   vertex label have combined length at most \(2k\). This condition
@@ -1024,11 +1024,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   trail of length at most \(2k\).
   [Cycle-pair condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L27)
   · [Trail equivalence](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L148)
-  · [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L703)
-  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L767)
-  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L814)
-  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L841)
-  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L878).
+  · [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L735)
+  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L799)
+  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L846)
+  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L873)
+  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L910).
   The combined length is needed. A simple input with no half-bridges
   has edge-disjoint incidence cycles of lengths four and eight. Any two
   cycles individually of length at most six share an edge, yet the
@@ -1045,10 +1045,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   \(k\), the witness retains \(M/16\) with both positive budgets and
   all four starting caps when \(M\) is at least both budgets. The
   literal version takes and gives distinct nonempty rows for \(k\ge2\).
-  [Projection on occupied labels](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L489)
-  · [Width tests](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L641)
-  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L746)
-  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L792).
+  [Projection on occupied labels](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L521)
+  · [Width tests](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L673)
+  · [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L778)
+  · [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L824).
 - A projection that identifies no occupied incidences sends a bridge to
   a closed trail of length at most \(2k\). If the trail revisits a label
   before closure, cut it at the two visits and shorten both circuits
@@ -1065,10 +1065,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   all four output-average caps and \(M/392\).
   [Marked edges after a revisit](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L59)
   · [Short-cycle projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L20)
-  · [Bridge projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L118)
-  · [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L246)
-  · [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
-  · [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
+  · [Bridge projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L137)
+  · [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L265)
+  · [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L278)
+  · [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L298).
 - For the row test after degree copying, it suffices to impose the
   marked pair condition in the original graph. Mapping a cycle may identify vertices.
   Orient each short cycle with its root-incident marked edge first, so
@@ -2180,11 +2180,11 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   both budgets, the four original caps, and at least \(M/16\).
   A test at the overlong original rows also suffices. The literal
   versions use distinct nonempty paths and \(k\ge2\).
-  [Copied width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L967)
-  · [Indexed copied-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1009)
-  · [Literal copied-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1027)
-  · [Indexed original-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1048)
-  · [Literal original-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1065).
+  [Copied width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L999)
+  · [Indexed copied-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1041)
+  · [Literal copied-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1059)
+  · [Indexed original-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1080)
+  · [Literal original-row test](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1097).
 - For caps at the witness's own averages, the cycle-pair test applies
   to original rows of length above sixteen and, in half mode, original
   vertices of degree above sixteen. For simple input excluding the
@@ -2193,8 +2193,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   retains at least \(M/392\). The literal version takes and gives
   distinct nonempty paths for \(k\ge2\) and retains \(M/7056\).
   [Dense rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L324)
-  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
-  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
+  · [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1117)
+  · [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1177).
 - Delete each copied row label from the incidence graph in turn and
   group its neighbors by connected component in the remaining graph.
   If each group fits the original path width, pack whole groups into
@@ -14333,7 +14333,7 @@ orientations have opposite comparisons, and a larger bridge needs more than
 two distinct rows. A bridge using only forward copies would already occur in
 the original family.
 
-[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L259).
+[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1201) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1343) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L259).
 
 ### Selective reversal at exact half-bridge maxima
 
@@ -14352,3 +14352,21 @@ every longer-than-average row lies on an incidence cycle of length at
 most `2k`.
 
 [Half-bridge preservation with arrival order](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L271) · [Indexed maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L352) · [Distinct nonempty maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L374) · [Cycles through longer-than-average rows](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L438).
+
+### Missing incidences at bridge-free maxima
+
+A bridge of size \(s\) has a simple cycle of length \(2s\) in the incidence
+graph, with both edges of each bridge comparison. If appending a missing
+vertex to a row creates a bridge, its incidence cycle uses the new edge.
+The rest of the cycle gives a walk from the row to the vertex in the
+original incidence graph.
+
+At an indexed maximum with either form of bridge exclusion through
+cutoff \(k\), every missing row–vertex incidence therefore has an
+original connecting walk of length at most \(2k-1\). Otherwise the
+append would increase mass by one within the same two budgets. The
+distinct nonempty maximum has the same property at \(k\ge 2\).
+A duplicate of the enlarged row would give a parallel comparison,
+excluded already at size two.
+
+[Bridge cycle](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L124) · [Preservation under an append](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L105) · [Indexed maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L152) · [Distinct nonempty maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L167).

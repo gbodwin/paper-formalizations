@@ -3546,12 +3546,12 @@ budgets, all four original caps and \(M/16\). With caps at the witness's
 own averages they give \(M/392\) indexed or \(M/7056\) literal.
 The literal results use cutoff at least two and distinct nonempty
 simple paths.
-[Incidence projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L533)
-· [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L712)
-· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L781)
-· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L828)
-· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L867)
-· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L894).
+[Incidence projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L565)
+· [Width splits](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L744)
+· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L813)
+· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L860)
+· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L899)
+· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L926).
 
 The same guarantees follow when two edge-disjoint incidence cycles
 through any one label always have combined length greater than \(2k\).
@@ -3564,11 +3564,11 @@ cutoff and the same four types of witnesses hold even when some cycles
 are short. A graph with one cycle, for example, satisfies the condition
 at every cutoff.
 [Trail equivalence](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L148)
-· [Widths](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L703)
-· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L767)
-· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L814)
-· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L841)
-· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L878).
+· [Widths](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L735)
+· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L799)
+· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L846)
+· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L873)
+· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L910).
 
 The combined bound \(2k\) includes imbalanced lengths. A simple
 ten-row example on twenty vertex labels excludes every half-bridge.
@@ -3591,10 +3591,10 @@ same exclusion, all four starting caps, both positive budgets, and
 at least \(M/16\) of the mass when \(M\) is at least both budgets.
 The distinct nonempty literal version uses \(k\ge2\).
 [Pointwise condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L16)
-· [Occupied-label projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L489)
-· [Width tests](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L641)
-· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L746)
-· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L792).
+· [Occupied-label projection](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L521)
+· [Width tests](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L673)
+· [Indexed starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L778)
+· [Literal starting caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L824).
 
 In full mode the degree split already preserves every input bridge
 cutoff. The subsequent split needs the pointwise condition only at
@@ -3604,11 +3604,11 @@ and retention \(M/16\) follow. Testing the overlong rows in the original
 graph also suffices, because the copied graph projects injectively
 on its edges. The pointwise test transfers under this projection.
 Both tests give indexed and distinct nonempty literal witnesses.
-[Copied-row width theorem](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L967)
-· [Indexed copied-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1009)
-· [Literal copied-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1027)
-· [Indexed original-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1048)
-· [Literal original-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1065).
+[Copied-row width theorem](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L999)
+· [Indexed copied-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1041)
+· [Literal copied-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1059)
+· [Indexed original-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1080)
+· [Literal original-row criterion](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1097).
 
 For output-average caps, the linear-mass construction covers input
 of mass at most \(392\max(n,p)\). Otherwise select a rectangle with
@@ -3622,8 +3622,8 @@ both budgets, and all four own-average caps, retaining \(M/392\) or
 \(M/7056\), respectively. Literal input and output are distinct and
 nonempty, with cutoff at least two.
 [Rectangle rule](OnlineReachabilityPreservers/LocalAverageCleaning.lean#L324)
-· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1085)
-· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1145).
+· [Indexed output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1117)
+· [Literal output caps](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1177).
 
 The splitting rule can instead group neighbors by component after
 deleting their common incidence label. Two copies of that label in one
@@ -3743,7 +3743,7 @@ collision. All corners, arc labels and the river label then project
 injectively. Preserving incidences makes the projected walks valid.
 Preserving comparisons and parent arrival order transports the chosen
 bridge exclusion through the selected cutoff.
-[Bridge's closed walk](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L334)
+[Bridge's closed walk](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L380)
 · [Half-length walk](OnlineReachabilityPreservers/ShortIncidenceProjection.lean#L13)
 · [First-return bound](OnlineReachabilityPreservers/IncidenceComponentCleaning.lean#L29)
 · [Projection in either mode](OnlineReachabilityPreservers/ShortIncidenceProjection.lean#L56).
@@ -5400,7 +5400,7 @@ of an incidence graph. Girth above \(2k\) lifts its full bridge
 exclusion through \(k\). Girth above four makes the global opposite
 pruning exactly equal to assembling the relabeled local pruned rows.
 [Relabeled rows](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L14)
-· [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1348)
+· [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1380)
 · [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
 · [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
 
@@ -6320,7 +6320,7 @@ This rules out a universal guarantee for the proposed two-class
 repair. The existential cleaning statement remains open.
 [Finite involutions](OnlineReachabilityPreservers/FiniteReducedWordPermutations.lean#L104)
 · [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L151)
-· [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1333)
+· [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1365)
 · [Mass lost in triangle supports](OnlineReachabilityPreservers/HalfBridgeTriangleGluing.lean#L156).
 
 Complete row graphs strengthen this obstruction at any prescribed finite
@@ -7056,10 +7056,10 @@ marked tests are at widths \(\lfloor 2m/n\rfloor\) and
 all four output-average caps and \(M/392\).
 [Marked edges after a revisit](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L59)
 · [Short-cycle projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L20)
-· [Bridge projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L118)
-· [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L246)
-· [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L259)
-· [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L279).
+· [Bridge projection](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L137)
+· [Degree and row splits](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L265)
+· [Starting-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L278)
+· [Output-average caps](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L298).
 
 For the row test after degree copying, it suffices to impose the
 marked pair condition in the original graph. Mapping a cycle may identify vertices.
@@ -10101,7 +10101,7 @@ orientations have opposite comparisons, and a larger bridge needs more than
 two distinct rows. A bridge using only forward copies would already occur in
 the original family.
 
-[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L259).
+[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1201) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1343) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L259).
 
 ### Selective reversal at exact half-bridge maxima
 
@@ -10120,3 +10120,21 @@ every longer-than-average row lies on an incidence cycle of length at
 most `2k`.
 
 [Half-bridge preservation with arrival order](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L271) · [Indexed maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L352) · [Distinct nonempty maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L374) · [Cycles through longer-than-average rows](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L438).
+
+### Missing incidences at bridge-free maxima
+
+A bridge of size \(s\) has a simple cycle of length \(2s\) in the incidence
+graph, with both edges of each bridge comparison. If appending a missing
+vertex to a row creates a bridge, its incidence cycle uses the new edge.
+The rest of the cycle gives a walk from the row to the vertex in the
+original incidence graph.
+
+At an indexed maximum with either form of bridge exclusion through
+cutoff \(k\), every missing row–vertex incidence therefore has an
+original connecting walk of length at most \(2k-1\). Otherwise the
+append would increase mass by one within the same two budgets. The
+distinct nonempty maximum has the same property at \(k\ge 2\).
+A duplicate of the enlarged row would give a parallel comparison,
+excluded already at size two.
+
+[Bridge cycle](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L124) · [Preservation under an append](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L105) · [Indexed maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L152) · [Distinct nonempty maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L167).

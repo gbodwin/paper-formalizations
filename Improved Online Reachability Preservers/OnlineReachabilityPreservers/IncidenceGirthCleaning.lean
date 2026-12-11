@@ -328,15 +328,17 @@ private theorem incidence_cycle_walk {paths : I → List V} {d : ℕ}
     simp only [walk,Walk.support_copy,Walk.support_ofSupport,support,List.getElem_ofFn]
   exact ⟨walk,length,fun _ h => atIndex h⟩
 
-/-- A bridge traces a closed alternating incidence walk containing every
-corner, every arc label and the river label. Its length is twice the
-bridge size. -/
-theorem Bridge.exists_incidence_closed_walk {pieces : J → List W} {d : ℕ}
+/-- The alternating incidence walk records the two edges at each comparison. -/
+theorem Bridge.exists_incidence_closed_walk_with_steps {pieces : J → List W} {d : ℕ}
     (b : Bridge (Before pieces) d) :
     ∃ w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)),
       w.length = 2*(d+2) ∧
       (∀ i, Sum.inr (b.vertex i) ∈ w.support) ∧
-      (∀ i, Sum.inl (b.arc i) ∈ w.support) ∧ Sum.inl b.river ∈ w.support := by
+      (∀ i, Sum.inl (b.arc i) ∈ w.support) ∧ Sum.inl b.river ∈ w.support ∧
+      (∀ i, s(Sum.inl (b.arc i),Sum.inr (b.vertex i.castSucc)) ∈ w.edges ∧
+        s(Sum.inl (b.arc i),Sum.inr (b.vertex i.succ)) ∈ w.edges) ∧
+      s(Sum.inl b.river,Sum.inr (b.vertex 0)) ∈ w.edges ∧
+      s(Sum.inl b.river,Sum.inr (b.vertex (Fin.last (d+1)))) ∈ w.edges := by
   obtain ⟨w,length,indexed⟩ := incidence_cycle_walk b.vertex (incidenceSlots b) (incidence_slot_corners b)
   have first : incidenceCycleVertex b.vertex (incidenceSlots b) 0 = Sum.inr (b.vertex 0) := by
     simpa only [Fin.val_zero,Nat.mul_zero] using incidence_cycle_even b.vertex (incidenceSlots b) (0 : Fin (d+2))
@@ -350,9 +352,39 @@ theorem Bridge.exists_incidence_closed_walk {pieces : J → List W} {d : ℕ}
     rw [supports]
     have fit : 2*i.val+1 ≤ w.length := by rw [length]; have := i.isLt; omega
     exact Walk.mem_support_iff_exists_getVert.mpr ⟨_,(indexed _ fit).trans (incidence_cycle_odd _ _ i),fit⟩
-  exact ⟨walk,(Walk.length_copy _ _ _).trans length,vertices,
+  have total : walk.length = 2*(d+2) := (Walk.length_copy _ _ _).trans length
+  have position {t : ℕ} (fit : t ≤ 2*(d+2)) : walk.getVert t = incidenceCycleVertex b.vertex (incidenceSlots b) t :=
+    (Walk.getVert_copy _ _ _ _).trans (indexed t (length ▸ fit))
+  have firstEdge (i : Fin (d+2)) : s(Sum.inl (incidenceSlots b i),Sum.inr (b.vertex i)) ∈ walk.edges := by
+    apply walk.mk_mem_edges_iff_exists.mpr
+    have fit := i.isLt
+    refine ⟨2*i.val,by omega,?_⟩
+    rw [position (by omega),position (by omega),incidence_cycle_even,incidence_cycle_odd,Sym2.eq_swap]
+  have lastEdge (i : Fin (d+2)) : s(Sum.inl (incidenceSlots b i),Sum.inr (b.vertex (i+1))) ∈ walk.edges := by
+    apply walk.mk_mem_edges_iff_exists.mpr
+    have fit := i.isLt
+    refine ⟨2*i.val+1,by omega,?_⟩
+    rw [position (by omega),position (by omega),incidence_cycle_odd,incidence_cycle_next]
+  refine ⟨walk,total,vertices,
     fun i => by simpa only [incidenceSlots,Fin.snoc_castSucc] using paths i.castSucc,
-    by simpa only [incidenceSlots,Fin.snoc_last] using paths (Fin.last (d+1))⟩
+    by simpa only [incidenceSlots,Fin.snoc_last] using paths (Fin.last (d+1)),?_,?_,?_⟩
+  · intro i
+    simpa only [incidenceSlots,Fin.snoc_castSucc,incidence_next_arc] using
+      And.intro (firstEdge i.castSucc) (lastEdge i.castSucc)
+  · simpa only [incidenceSlots,Fin.snoc_last,incidence_next_river] using lastEdge (Fin.last (d+1))
+  · simpa only [incidenceSlots,Fin.snoc_last] using firstEdge (Fin.last (d+1))
+
+/-- A bridge traces a closed alternating incidence walk containing every
+corner, every arc label and the river label. Its length is twice the
+bridge size. -/
+theorem Bridge.exists_incidence_closed_walk {pieces : J → List W} {d : ℕ}
+    (b : Bridge (Before pieces) d) :
+    ∃ w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)),
+      w.length = 2*(d+2) ∧
+      (∀ i, Sum.inr (b.vertex i) ∈ w.support) ∧
+      (∀ i, Sum.inl (b.arc i) ∈ w.support) ∧ Sum.inl b.river ∈ w.support := by
+  obtain ⟨w,length,corners,arcs,river,_,_,_⟩ := b.exists_incidence_closed_walk_with_steps
+  exact ⟨w,length,corners,arcs,river⟩
 
 omit [DecidableEq V] in
 private theorem projected_bridge_incidence_injective {paths : I → List V} {pieces : J → List W} {d : ℕ}

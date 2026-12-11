@@ -55,15 +55,11 @@ theorem KeepsRootedCycleEdgePairs.injOn_cycle {A B : Type*} {G : SimpleGraph A} 
   · exact (between later iFit same.symm).symm
 
 
-/-- The alternating incidence walk of a bridge is a simple cycle. It
-covers all corner vertices and all its arc and river rows. -/
-theorem Bridge.exists_incidence_cycle {J W : Type*} [DecidableEq W]
-    {pieces : J → List W} {d : ℕ} (b : Bridge (Before pieces) d) :
-    ∃ w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)),
-      w.IsCycle ∧ w.length = 2 * (d+2) ∧
-      (∀ i, Sum.inr (b.vertex i) ∈ w.support) ∧
-      (∀ i, Sum.inl (b.arc i) ∈ w.support) ∧ Sum.inl b.river ∈ w.support := by
-  obtain ⟨w,length,vertices,arcs,river⟩ := b.exists_incidence_closed_walk
+private theorem bridge_incidence_walk_isCycle {J W : Type*} [DecidableEq W]
+    {pieces : J → List W} {d : ℕ} (b : Bridge (Before pieces) d)
+    (w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)))
+    (length : w.length = 2*(d+2)) (vertices : ∀ i, Sum.inr (b.vertex i) ∈ w.support)
+    (arcs : ∀ i, Sum.inl (b.arc i) ∈ w.support) (river : Sum.inl b.river ∈ w.support) : w.IsCycle := by
   classical
   let slots : Fin (d+2) → J := Fin.snoc b.arc b.river
   have slotInj : Function.Injective slots :=
@@ -111,7 +107,30 @@ theorem Bridge.exists_incidence_cycle {J W : Type*} [DecidableEq W]
     exact w.tail_support_perm_dropLast_support.nodup_iff.mpr noDup
   have isCycle : w.IsCycle := Walk.isCycle_iff_isPath_tail_and_le_length.mpr
     ⟨Walk.IsPath.mk' tailNodup,by omega⟩
-  exact ⟨w,isCycle,length,vertices,arcs,river⟩
+  exact isCycle
+
+/-- The alternating incidence walk of a bridge is a simple cycle. It
+covers all corner vertices and all its arc and river rows. -/
+theorem Bridge.exists_incidence_cycle {J W : Type*} [DecidableEq W]
+    {pieces : J → List W} {d : ℕ} (b : Bridge (Before pieces) d) :
+    ∃ w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)),
+      w.IsCycle ∧ w.length = 2 * (d+2) ∧
+      (∀ i, Sum.inr (b.vertex i) ∈ w.support) ∧
+      (∀ i, Sum.inl (b.arc i) ∈ w.support) ∧ Sum.inl b.river ∈ w.support := by
+  obtain ⟨w,length,vertices,arcs,river⟩ := b.exists_incidence_closed_walk
+  exact ⟨w,bridge_incidence_walk_isCycle b w length vertices arcs river,length,vertices,arcs,river⟩
+
+/-- The simple incidence cycle uses both edges of each bridge comparison. -/
+theorem Bridge.exists_incidence_cycle_with_steps {J W : Type*} [DecidableEq W]
+    {pieces : J → List W} {d : ℕ} (b : Bridge (Before pieces) d) :
+    ∃ w : (pathIncidenceGraph pieces).Walk (.inr (b.vertex 0)) (.inr (b.vertex 0)),
+      w.IsCycle ∧ w.length = 2*(d+2) ∧
+      (∀ i, s(Sum.inl (b.arc i),Sum.inr (b.vertex i.castSucc)) ∈ w.edges ∧
+        s(Sum.inl (b.arc i),Sum.inr (b.vertex i.succ)) ∈ w.edges) ∧
+      s(Sum.inl b.river,Sum.inr (b.vertex 0)) ∈ w.edges ∧
+      s(Sum.inl b.river,Sum.inr (b.vertex (Fin.last (d+1)))) ∈ w.edges := by
+  obtain ⟨w,length,vertices,arcs,river,arcEdges,riverFirst,riverLast⟩ := b.exists_incidence_closed_walk_with_steps
+  exact ⟨w,bridge_incidence_walk_isCycle b w length vertices arcs river,length,arcEdges,riverFirst,riverLast⟩
 
 /-- Ordered splitting preserves either bridge exclusion when short
 rooted cycle pairs cannot attach to distinct copies at their root. -/
