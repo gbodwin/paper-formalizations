@@ -1,3 +1,4 @@
+import Mathlib.Order.Interval.Finset.Nat
 import OnlineReachabilityPreservers.HalfSixShiftedContiguousCleaning
 
 /-! Choose shifted half-six cut phases by averaging their crossing costs. -/
@@ -62,6 +63,97 @@ theorem phasedComparison_crossing_count {a b L : ℕ} (positive : 0 < L) (ordere
       exact Nat.le_add_right _ _
     · rw [rem]
       simp [target]
+
+/-- Compute the number of common phases that cut the first comparison
+while leaving the second comparison intact. -/
+def commonPhaseCrossingOnlyCount (L a b c d : ℕ) : ℕ :=
+  let A := L-min L (b-a)
+  let U := L-min L (d-c)
+  let shift := (c%L+L-a%L)%L
+  (U-shift-A)+(min L (L+U-shift)-max A (L-shift))
+
+/-- The exact common-phase crossing count for arbitrary starting rank
+residues. The two terms count the residues before and after wraparound
+when translating the first start to the second. -/
+theorem phasedComparison_crossing_only_count {a b c d L : ℕ}
+    (positive : 0 < L) (first : a ≤ b) (second : c ≤ d) :
+    (univ.filter fun s : Fin L =>
+      (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
+      commonPhaseCrossingOnlyCount L a b c d := by
+  classical
+  unfold commonPhaseCrossingOnlyCount
+  dsimp only
+  let A := L-min L (b-a)
+  let U := L-min L (d-c)
+  let s₀ := c%L+L-a%L
+  let shift := s₀%L
+  let left := Ico A (U-shift)
+  let right := Ico (max A (L-shift)) (min L (L+U-shift))
+  have shiftSmall : shift < L := Nat.mod_lt _ positive
+  have Ule : U ≤ L := Nat.sub_le _ _
+  have shiftRank (s : Fin L) : ((a+s.val)%L+shift)%L = (c+s.val)%L := by
+    have sum : a%L+s₀ = c%L+L := by
+      dsimp [s₀]
+      have := Nat.mod_lt a positive
+      omega
+    calc
+      _ = ((a%L+s₀)+s.val)%L := by
+        dsimp [shift]
+        simp only [Nat.mod_add_mod, Nat.add_mod_mod]
+        rw [Nat.add_right_comm, Nat.add_assoc, Nat.add_assoc, Nat.mod_add_mod]
+      _ = _ := by rw [sum,Nat.add_right_comm,Nat.add_mod_right,Nat.mod_add_mod]
+  have beforeAfter {x : ℕ} (small : x < L) :
+      A ≤ x ∧ (x+shift)%L < U ↔ x ∈ left ∪ right := by
+    simp only [left,right,mem_union,mem_Ico,max_le_iff,lt_min_iff]
+    by_cases wrap : L ≤ x+shift
+    · rw [Nat.mod_eq_sub_mod wrap,Nat.mod_eq_of_lt (show x+shift-L < L by omega)]
+      omega
+    · rw [Nat.mod_eq_of_lt (Nat.lt_of_not_ge wrap)]
+      omega
+  have bounds {x : ℕ} (on : x ∈ left ∪ right) : x < L := by
+    simp only [left,right,mem_union,mem_Ico,lt_min_iff] at on
+    omega
+  have correspondence (s : Fin L) :
+      ((a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L) ↔
+        (a+s.val)%L ∈ left ∪ right := by
+    rw [← beforeAfter (Nat.mod_lt _ positive), shiftRank]
+    rw [phasedComparison_crosses_iff positive first]
+    change (A ≤ (a+s.val)%L ∧ _) ↔ (A ≤ (a+s.val)%L ∧ _)
+    apply and_congr_right
+    intro _
+    rw [← not_ne_iff, phasedComparison_crosses_iff positive second]
+    exact not_le
+  have count :
+      (univ.filter fun s : Fin L =>
+        (a+s.val)/L ≠ (b+s.val)/L ∧ (c+s.val)/L = (d+s.val)/L).card =
+        (left ∪ right).card := by
+    apply card_bij (fun s _ => (a+s.val)%L)
+    · intro s on
+      exact (correspondence s).mp (mem_filter.mp on).2
+    · intro s _ t _ equal
+      have cancel := Nat.ModEq.add_left_cancel' a equal
+      exact Fin.ext (by simpa [Nat.ModEq, Nat.mod_eq_of_lt s.isLt, Nat.mod_eq_of_lt t.isLt] using cancel)
+    · intro x on
+      let y := x+L-a%L
+      let s : Fin L := ⟨y%L,Nat.mod_lt _ positive⟩
+      have sum : a%L+y = x+L := by
+        dsimp [y]
+        have := Nat.mod_lt a positive
+        omega
+      have rem : (a+s.val)%L = x := calc
+        _ = (a%L+y)%L := by simp [s,Nat.add_mod_mod]
+        _ = (x+L)%L := by rw [sum]
+        _ = x := by simp [Nat.mod_eq_of_lt (bounds on)]
+      exact ⟨s,mem_filter.mpr ⟨mem_univ _,(correspondence s).mpr (rem ▸ on)⟩,rem⟩
+  have apart : Disjoint left right := by
+    apply disjoint_left.mpr
+    intro x leftOn rightOn
+    simp only [left,mem_Ico] at leftOn
+    simp only [right,mem_Ico,max_le_iff,lt_min_iff] at rightOn
+    omega
+  rw [count,card_union_of_disjoint apart]
+  simp only [left,right,Nat.card_Ico]
+  rfl
 
 /-- When the two starts have equal rank residues, common offsets
 give nested crossing events. Counting the offsets where the first

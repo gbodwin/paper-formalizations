@@ -939,12 +939,22 @@ private theorem sum_filter_card_transpose {C T : Type*} [Fintype T]
   simp only [card_eq_sum_ones, sum_filter]
   exact sum_comm
 
+/-- Summing exact case counts removes the slack in the marginal rank
+charge. An incidence can still be marked by multiple cases. -/
+noncomputable def halfSixCommonPhaseExactPairDebit {n r : ℕ}
+    (rows : Fin r → List (Fin n)) (L : ℕ) : ℕ :=
+  let rank i x := (rows i).idxOf x
+  (∑ c ∈ halfSixCornerPhaseCases rows, min L (rank c.1 c.2.2-rank c.1 c.2.1)) +
+    ∑ c ∈ halfSixOppositePhaseCases rows,
+      commonPhaseCrossingOnlyCount L
+        (rank c.1 c.2.2.1) (rank c.1 c.2.2.2) (rank c.2.1 c.2.2.2) (rank c.2.1 c.2.2.1)
+
 /-- Counting active cases bounds the number of distinct marked
 incidences, with both comparisons evaluated at the same offset. -/
-theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
+theorem sum_halfSixJointPhaseMask_common_le_exact_pair_debit {n r L : ℕ}
     (rows : Fin r → List (Fin n)) (positive : 0 < L) :
     (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) ≤
-      halfSixCommonPhaseRankDebit rows L := by
+      halfSixCommonPhaseExactPairDebit rows L := by
   let corners := halfSixCornerPhaseCases rows
   let opposites := halfSixOppositePhaseCases rows
   let corner (c : Fin r × Fin n × Fin n) (s : Fin L) :=
@@ -972,7 +982,7 @@ theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
           ext _ <;>
           simp
     _ ≤ _ := by
-      unfold halfSixCommonPhaseRankDebit
+      unfold halfSixCommonPhaseExactPairDebit
       apply Nat.add_le_add
       · apply sum_le_sum
         intro c on
@@ -993,8 +1003,31 @@ theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
         intro c on
         obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
         simpa only [opposite,rowPhaseCrosses,not_not] using
-          phasedComparison_crossing_only_count_le (L := L) positive
+          (phasedComparison_crossing_only_count (L := L) positive
             (show (rows c.1).idxOf c.2.2.1 ≤ (rows c.1).idxOf c.2.2.2 from forward.2.2.le)
-            (show (rows c.2.1).idxOf c.2.2.2 ≤ (rows c.2.1).idxOf c.2.2.1 from reverse.2.2.le)
+            (show (rows c.2.1).idxOf c.2.2.2 ≤ (rows c.2.1).idxOf c.2.2.1 from reverse.2.2.le)).le
+
+/-- Exact common-phase case counts give a bound at least as tight as
+the marginal charge. -/
+theorem halfSixCommonPhaseExactPairDebit_le_rank_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    halfSixCommonPhaseExactPairDebit rows L ≤ halfSixCommonPhaseRankDebit rows L := by
+  unfold halfSixCommonPhaseExactPairDebit halfSixCommonPhaseRankDebit
+  apply Nat.add_le_add_left
+  apply sum_le_sum
+  intro c on
+  obtain ⟨_,forward,reverse⟩ := (mem_filter.mp on).2
+  have first := forward.2.2.le
+  have second := reverse.2.2.le
+  rw [← phasedComparison_crossing_only_count positive first second]
+  exact phasedComparison_crossing_only_count_le positive first second
+
+/-- The marginal rank charge also bounds the common-phase mask. -/
+theorem sum_halfSixJointPhaseMask_common_le_rank_debit {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (positive : 0 < L) :
+    (∑ s : Fin L, (halfSixJointPhaseMask rows (fun _ => s)).card) ≤
+      halfSixCommonPhaseRankDebit rows L := by
+  exact (sum_halfSixJointPhaseMask_common_le_exact_pair_debit rows positive).trans
+    (halfSixCommonPhaseExactPairDebit_le_rank_debit rows positive)
 
 end OnlineReachabilityPreservers
