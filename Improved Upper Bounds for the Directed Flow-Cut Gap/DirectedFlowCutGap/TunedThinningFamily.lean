@@ -1,11 +1,13 @@
 import DirectedFlowCutGap.ExactEdgeFactorThinning
 import DirectedFlowCutGap.WeakDecompositionCriticalBudgets
+import DirectedFlowCutGap.WeakDecompositionPositiveArcCount
 
 /-! The tuned reweighting can spend a quantitative increase in budget
 without invoking an oracle at the enlarged factor. -/
 namespace DirectedFlowCutGap.ExactFlowCutGap
 
 open scoped BigOperators NNReal
+open WeakDecomposition (positiveArcs)
 
 private theorem tuned_quota {factor W U multiplier cardCap : ℝ} (factorOne : 1 ≤ factor)
     (mOne : 1 ≤ multiplier) (wNonneg : 0 ≤ W) (cardNonneg : 0 ≤ cardCap) (original : W ≤ U)
@@ -38,11 +40,13 @@ private theorem tuned_quota {factor W U multiplier cardCap : ℝ} (factorOne : 1
       mul_le_mul_of_nonneg_left sumBound (div_nonneg uNonneg plusPos.le)
     _ = _ := by field_simp
 
-theorem edge_uniform_of_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+private theorem edge_uniform_of_thinning_support {n multiplier : ℕ} {arcCap : ℝ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w)
+    (supportBound : let W := totalEdgeWeight G w
+      ((positiveArcs G (budgetReweight (efg n W*multiplier) w)).card : ℝ) ≤ arcCap)
     (condition : let W := totalEdgeWeight G w
       let a : ℝ := efg n W
-      2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤ a^2*(multiplier : ℝ)*(W : ℝ)) :
+      2*arcCap+a*(W : ℝ) ≤ a^2*(multiplier : ℝ)*(W : ℝ)) :
     let W := totalEdgeWeight G w
     let T := factorScaledEdgeHorizon n multiplier W
     ∃ X : Fin T → Finset (Fin n × Fin n),
@@ -79,9 +83,15 @@ theorem edge_uniform_of_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n
       have wOne : (1 : ℝ) ≤ (W : ℝ) := by exact_mod_cast totalOne
       have Uone : (1 : ℝ) ≤ (U : ℝ) := wOne.trans Wle
       have size : 2 ≤ (2*(a : ℝ))*(U : ℝ) := by nlinarith only [aOne,Uone,mul_nonneg (sub_nonneg.mpr aOne) (sub_nonneg.mpr Uone)]
-      have quota := tuned_quota aOne mOne W.coe_nonneg (Nat.cast_nonneg (graphEdges G).card) Wle reweighted condition
-      have thinned := graph_rounding_of_thinning nPos G q W (rate := 2*(a : ℝ)) (cardCap := (graphEdges G).card)
-        (by positivity) le_rfl size quota
+      let active := positiveArcs G q
+      have count : (active.card : ℝ) ≤ arcCap := supportBound
+      have activeSubset : active ⊆ graphEdges G := Finset.filter_subset _ _
+      have zeroOutside (e : Fin n × Fin n) (actual : e ∈ graphEdges G) (outside : e ∉ active) : q e = 0 := by
+        by_contra! nonzero
+        exact outside (Finset.mem_filter.mpr ⟨actual,lt_of_le_of_ne bot_le (Ne.symm nonzero)⟩)
+      have quota := tuned_quota aOne mOne W.coe_nonneg ((Nat.cast_nonneg active.card).trans count) Wle reweighted condition
+      have thinned := graph_rounding_of_thinning_on nPos G q W (rate := 2*(a : ℝ))
+        (by positivity) active activeSubset zeroOutside count size quota
       convert thinned using 1
       push_cast
       ring
@@ -91,6 +101,60 @@ theorem edge_uniform_of_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n
   push_cast
   change 8*(5*(a : ℝ))*(w e : ℝ) ≤ 40*(a : ℝ)*(w e : ℝ)
   nlinarith
+
+theorem edge_uniform_of_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w)
+    (condition : let W := totalEdgeWeight G w
+      let a : ℝ := efg n W
+      2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤ a^2*(multiplier : ℝ)*(W : ℝ)) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (efg n W : ℝ) * (w e : ℝ) :=
+  edge_uniform_of_thinning_support vertices positive G w totalOne
+    (by exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)) condition
+
+private theorem reweighted_support_subset {n k : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    positiveArcs G (budgetReweight k w) ⊆ positiveArcs G w := by
+  intro e support
+  obtain ⟨actual,weighted⟩ := Finset.mem_filter.mp support
+  apply Finset.mem_filter.mpr
+  refine ⟨actual,?_⟩
+  by_contra! invalid
+  have zero : w e = 0 := le_antisymm invalid bot_le
+  simp [budgetReweight,zero] at weighted
+
+theorem edge_uniform_of_positive_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w)
+    (condition : let W := totalEdgeWeight G w
+      let a : ℝ := efg n W
+      2*((positiveArcs G w).card : ℝ)+a*(W : ℝ) ≤ a^2*(multiplier : ℝ)*(W : ℝ)) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (efg n W : ℝ) * (w e : ℝ) :=
+  edge_uniform_of_thinning_support vertices positive G w totalOne
+    (by exact_mod_cast Finset.card_le_card (reweighted_support_subset G w)) condition
+
+/-- This sharper condition counts only arcs that survive the tuned reweighting. -/
+theorem edge_uniform_of_retained_thinning_budget {n multiplier : ℕ} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (totalOne : 1 ≤ totalEdgeWeight G w)
+    (condition : let W := totalEdgeWeight G w
+      let a := efg n W
+      let count := (positiveArcs G (budgetReweight (a*multiplier) w)).card
+      2*(count : ℝ)+(a : ℝ)*(W : ℝ) ≤ (a : ℝ)^2*(multiplier : ℝ)*(W : ℝ)) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (efg n W : ℝ) * (w e : ℝ) :=
+  edge_uniform_of_thinning_support vertices positive G w totalOne le_rfl condition
 
 noncomputable def thinningMultiplier {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) : ℕ :=
   let W := totalEdgeWeight G w
@@ -111,11 +175,12 @@ theorem thinningMultiplier_le {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin 
       ((efg n (totalEdgeWeight G w) : ℝ)^2*(totalEdgeWeight G w : ℝ)) by positivity)
   linarith
 
-theorem thinningMultiplier_covers {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
-    (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w) :
+private theorem thinningMultiplier_covers_card {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w) (arcCount : ℕ) :
     let W := totalEdgeWeight G w
     let a : ℝ := efg n W
-    2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤ a^2*(thinningMultiplier G w : ℝ)*(W : ℝ) := by
+    2*(arcCount : ℝ)+a*(W : ℝ) ≤
+      a^2*((1+⌈(2*(arcCount : ℝ))/(a^2*(W : ℝ))⌉₊ : ℕ) : ℝ)*(W : ℝ) := by
   let W := totalEdgeWeight G w
   let a : ℝ := efg n W
   have aOne : 1 ≤ a := by
@@ -124,17 +189,20 @@ theorem thinningMultiplier_covers {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (F
     exact_mod_cast positive
   have wPos : 0 < (W : ℝ) := by exact_mod_cast (show 0 < W from zero_lt_one.trans_le totalOne)
   have massPos : 0 < a^2*(W : ℝ) := by positivity
-  have covers := (div_le_iff₀ massPos).mp (Nat.le_ceil ((2*((graphEdges G).card : ℝ))/(a^2*(W : ℝ))))
+  have covers := (div_le_iff₀ massPos).mp (Nat.le_ceil ((2*(arcCount : ℝ))/(a^2*(W : ℝ))))
   have base : a*(W : ℝ) ≤ a^2*(W : ℝ) := by
     have aNonneg : 0 ≤ a := by linarith
     have baseFactor : a ≤ a^2 := by nlinarith only [mul_nonneg aNonneg (sub_nonneg.mpr aOne)]
     exact mul_le_mul_of_nonneg_right baseFactor wPos.le
-  change 2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤ a^2*(thinningMultiplier G w : ℝ)*(W : ℝ)
-  unfold thinningMultiplier
-  change 2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤
-    a^2*((1+⌈(2*((graphEdges G).card : ℝ))/(a^2*(W : ℝ))⌉₊ : ℕ) : ℝ)*(W : ℝ)
   push_cast
   nlinarith only [covers,base]
+
+theorem thinningMultiplier_covers {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (totalOne : 1 ≤ totalEdgeWeight G w) :
+    let W := totalEdgeWeight G w
+    let a : ℝ := efg n W
+    2*((graphEdges G).card : ℝ)+a*(W : ℝ) ≤ a^2*(thinningMultiplier G w : ℝ)*(W : ℝ) :=
+  thinningMultiplier_covers_card vertices G w totalOne (graphEdges G).card
 
 theorem edge_uniform_thinning_adaptive {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
     let W := totalEdgeWeight G w
@@ -150,5 +218,42 @@ theorem edge_uniform_thinning_adaptive {n : ℕ} (vertices : 2 ≤ n) (G : Digra
     positivity
   · exact edge_uniform_of_thinning_budget vertices (thinningMultiplier_pos G w) G w (le_of_not_gt small)
       (thinningMultiplier_covers vertices G w (le_of_not_gt small))
+
+
+/-- The tuned horizon can use the number of positively weighted actual arcs. -/
+noncomputable def positiveThinningMultiplier {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) : ℕ :=
+  let W := totalEdgeWeight G w
+  let a : ℝ := efg n W
+  1+⌈(2*((positiveArcs G w).card : ℝ))/(a^2*(W : ℝ))⌉₊
+
+theorem positiveThinningMultiplier_pos {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    0 < positiveThinningMultiplier G w := by simp [positiveThinningMultiplier,Nat.one_add]
+
+theorem positiveThinningMultiplier_le {n : ℕ} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    let a : ℝ := efg n W
+    (positiveThinningMultiplier G w : ℝ) ≤ 2+(2*((positiveArcs G w).card : ℝ))/(a^2*(W : ℝ)) := by
+  dsimp only
+  unfold positiveThinningMultiplier
+  push_cast
+  have ceil := Nat.ceil_lt_add_one (show 0 ≤ (2*((positiveArcs G w).card : ℝ))/
+      ((efg n (totalEdgeWeight G w) : ℝ)^2*(totalEdgeWeight G w : ℝ)) by positivity)
+  linarith
+
+theorem edge_uniform_positive_thinning_adaptive {n : ℕ} (vertices : 2 ≤ n)
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n (positiveThinningMultiplier G w) W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40*(efg n W : ℝ)*(w e : ℝ) := by
+  by_cases small : totalEdgeWeight G w < 1
+  · refine ⟨fun _ => ∅,fun _ => ⟨Finset.empty_subset _,TinyEdgePreprocessing.empty_cut_of_total_lt_one G w small⟩,?_⟩
+    intro e
+    simp
+    positivity
+  · exact edge_uniform_of_positive_thinning_budget vertices (positiveThinningMultiplier_pos G w) G w
+      (le_of_not_gt small) (thinningMultiplier_covers_card vertices G w (le_of_not_gt small) (positiveArcs G w).card)
 
 end DirectedFlowCutGap.ExactFlowCutGap

@@ -2143,3 +2143,9 @@ and provides a cycle-first literal sampler for every ordered rational
 cycle. Both paths return the paired wire.
 On noncycles the decoded cut and suffix match the original sampler.
 The recorded clock and remaining unrestricted obligations are distinguished.
+
+[Positive-weight thinning support](verification/POSITIVE_THINNING_FAMILY_20261211.md)
+strengthens the tuned family at marginal `40 a w(e)`. The adaptive multiplier
+uses only the number of positively weighted actual arcs. A sharper fixed
+multiplier test counts only arcs that survive reweighting. Both results keep
+the original total, marginal factor, and demands.
