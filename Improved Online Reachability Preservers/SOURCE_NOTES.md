@@ -3506,8 +3506,8 @@ all four output-average caps.
 
 [Erasure on separated blocks](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1302)
 · [Shifted crossing covers](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L149)
-· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L184)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L238).
+· [Indexed output averages](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L239)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L266).
 
 The protected spans also give a sufficient charge with phases and
 a cover chosen by averaging. A pair at rank difference \(b-a\)
@@ -3579,6 +3579,20 @@ output guarantees.
 · [Exact endpoint probability sum](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L550)
 · [Indexed output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L608)
 · [Distinct nonempty output with exact charge](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L630).
+
+The mass guarantee can also be kept in additive form. If \(M\)
+is the input mass and \(C\) is the output mass, then
+\(4M\le4C+4E+D|A|+LQ\), charging a cover of size \(E\), occupied
+vertex support \(A\), and \(Q\) occupied blocks. When the cover is
+selected by joint averaging, use its exact endpoint mean \(\bar E\)
+in the charge. For any positive integer \(R\), the inequality
+\(4M+R(4\bar E+D|A|+LQ)\le4RM\) yields retention \(M/R\) in
+indexed form and \(M/(18R)\) in distinct nonempty form, with the same
+budgets and all four caps.
+
+[Additive mass guarantee](OnlineReachabilityPreservers/HalfSixShiftedContiguousCleaning.lean#L182)
+· [Indexed retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L653)
+· [Distinct nonempty retention with slack](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L710).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
