@@ -6155,7 +6155,21 @@ packing and support bounds remain open.
 · [Residual constraints have long crossings](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L50)
 · [Band cost over all phases](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L73)
 · [Adaptive charge from a fitted band and long packing](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L114)
-· [Cleaning from the average band and packing costs](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L131).
+· [Cleaning from the average band and packing costs](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L193).
+
+The exact number of common phases marking an occupied
+incidence at rank \(k\) is \(\min(L,\mathrm{span},k)\), since
+the residue has to precede both the band width and the
+incidence's original rank. Summing gives the exact erasure
+total over all \(L\) phases. In a simple row of length \(\ell\),
+set \(c=\min(L,\mathrm{span},\ell)\). This row contributes
+\(c(c-1)/2+(\ell-c)c\). Dividing the sum by \(L\) gives
+the boundary debit in the refined conditional criterion.
+
+[Exact per-incidence phase count](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L237)
+· [Summing the marked phases](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L272)
+· [Exact formula from row lengths](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L327)
+· [Cleaning from the exact boundary debit](OnlineReachabilityPreservers/HalfSixShiftedBoundaryBandPacking.lean#L351).
 
 An increasing row and its reversal on the same \(8m\) labels
 are full-bridge-free at every cutoff. At block width \(4m\),
