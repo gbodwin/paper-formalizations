@@ -9698,7 +9698,16 @@ starting-average comparison now covers budgets at least
 and field order \(q\ge8\). The doubled restricted witness fits
 both budgets and retains at least one quarter of the literal half
 maximum.
-[Preservation under both orientations](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L62) · [Doubled Hermitian rows](OnlineReachabilityPreservers/HermitianThreeRows.lean#L536) · [Starting-average witness with doubled rows](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1125).
+[Preservation under both orientations](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L64) · [Doubled Hermitian rows](OnlineReachabilityPreservers/HermitianThreeRows.lean#L536) · [Starting-average witness with doubled rows](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1125).
+
+For simple rows, taking both orientations gives full-three exclusion
+exactly when the original incidence relation has unique pair
+incidences and no incidence triangle. At every cutoff \(k\), original incidence
+girth strictly greater than \(2k\) suffices. Applying this to the
+regular high-girth family gives, at any finite cutoff, a full-free
+family for each prescribed row length of at least two. It has twice as
+many rows as vertices and vertex degree twice its row length.
+[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L172) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L286).
 
 
 The literal exact-count domains differ. At four vertices and eleven rows,
